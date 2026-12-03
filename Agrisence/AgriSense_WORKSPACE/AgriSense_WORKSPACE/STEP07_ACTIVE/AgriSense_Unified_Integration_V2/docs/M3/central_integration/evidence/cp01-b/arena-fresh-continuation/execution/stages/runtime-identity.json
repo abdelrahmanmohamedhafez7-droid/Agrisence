@@ -1,0 +1,251 @@
+{
+  "R2_RUNTIME_IDENTITY": "PASS",
+  "a3_root": "$A3_ROOT",
+  "actual_interpreter_sha256": "4ee8ea57af758bec77b79f29724aee25eb8861e4211d85feea6d99da277bf4d6",
+  "actual_libcrypto_sha256": "ee324053b32eb29a4f77aba31f17505bd36ab07ada87207d5edb934f6ee1bad8",
+  "application_executed": false,
+  "application_executed_before_authority": false,
+  "application_imported": false,
+  "application_imported_before_authority": false,
+  "attempt_id": "CENTRAL-INTEGRATION-CP01-B-ARENA-ATTEMPT-002",
+  "build_provenance": {
+    "actual_package_freeze_entries": 123,
+    "actual_package_freeze_sha256": "75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597",
+    "approved_package_freeze_entries": 123,
+    "approved_package_freeze_sha256": "75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597",
+    "build_command_hashes_path": "$ATTEMPT_ROOT/orchestration/runtime-command-hashes.sha256",
+    "build_command_hashes_sha256": "e82c229d1e87284eeca946c9fd732396216311a5f804dedc844b489ff3cc34ea",
+    "build_exit": "0",
+    "build_log_bytes": 3117311,
+    "build_log_path": "$ATTEMPT_ROOT/evidence/runtime-build.log",
+    "build_log_sha256": "f2ba1826732d54da0d6ca969cf0a505fab82aeb9884e4aee0931aeec3a3324f7",
+    "build_tools_freeze_path": "$A3_ROOT/evidence/build-tools-freeze.txt",
+    "build_tools_freeze_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
+    "compiler_and_host": {
+      "file-version": "NOT_INSTALLED; readelf and objdump were used for ELF class, architecture, SONAME and dynamic metadata.",
+      "gcc-config": "Using built-in specs.\nCOLLECT_GCC=gcc\nCOLLECT_LTO_WRAPPER=/usr/lib/gcc/x86_64-linux-gnu/12/lto-wrapper\nOFFLOAD_TARGET_NAMES=nvptx-none:amdgcn-amdhsa\nOFFLOAD_TARGET_DEFAULT=1\nTarget: x86_64-linux-gnu\nConfigured with: ../src/configure -v --with-pkgversion='Debian 12.2.0-14+deb12u1' --with-bugurl=file:///usr/share/doc/gcc-12/README.Bugs --enable-languages=c,ada,c++,go,d,fortran,objc,obj-c++,m2 --prefix=/usr --with-gcc-major-version-only --program-suffix=-12 --program-prefix=x86_64-linux-gnu- --enable-shared --enable-linker-build-id --libexecdir=/usr/lib --without-included-gettext --enable-threads=posix --libdir=/usr/lib --enable-nls --enable-clocale=gnu --enable-libstdcxx-debug --enable-libstdcxx-time=yes --with-default-libstdcxx-abi=new --enable-gnu-unique-object --disable-vtable-verify --enable-plugin --enable-default-pie --with-system-zlib --enable-libphobos-checking=release --with-target-system-zlib=auto --enable-objc-gc=auto --enable-multiarch --disable-werror --enable-cet --with-arch-32=i686 --with-abi=m64 --with-multilib-list=m32,m64,mx32 --enable-multilib --with-tune=generic --enable-offload-targets=nvptx-none=/build/reproducible-path/gcc-12-12.2.0/debian/tmp-nvptx/usr,amdgcn-amdhsa=/build/reproducible-path/gcc-12-12.2.0/debian/tmp-gcn/usr --enable-offload-defaulted --without-cuda-driver --enable-checking=release --build=x86_64-linux-gnu --host=x86_64-linux-gnu --target=x86_64-linux-gnu\nThread model: posix\nSupported LTO compression algorithms: zlib zstd\ngcc version 12.2.0 (Debian 12.2.0-14+deb12u1)",
+      "gcc-target": "x86_64-linux-gnu",
+      "gcc-version": "gcc (Debian 12.2.0-14+deb12u1) 12.2.0\nCopyright (C) 2022 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+      "glibc": "ldd (Debian GLIBC 2.36-9+deb12u14) 2.36\nCopyright (C) 2022 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\nWritten by Roland McGrath and Ulrich Drepper.",
+      "ld-version": "GNU ld (GNU Binutils for Debian) 2.40\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis program is free software; you may redistribute it under the terms of\nthe GNU General Public License version 3 or (at your option) a later version.\nThis program has absolutely no warranty.",
+      "meson-version": "1.9.2",
+      "ninja-version": "1.13.0.git.kitware.jobserver-pipe-1",
+      "objdump-version": "GNU objdump (GNU Binutils for Debian) 2.40\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis program is free software; you may redistribute it under the terms of\nthe GNU General Public License version 3 or (at your option) any later version.\nThis program has absolutely no warranty.",
+      "pkg-config-version": "3.0.7\n$A3_ROOT/build-tools/bin/pkg-config:8: UserWarning: PKG_CONFIG_PATH not specified, and the system is unavailable! The 'pkgconf' executable provided by pkgconf-pypi does not support searching for system-level .pc files, you must provide a search path instead. If you want the search path to be computed from the installed Python packages, please use the 'pkgconf-pypi' executable instead, or set FORCE_PKGCONF_PYPI.\n  sys.exit(_vanilla_entrypoint())",
+      "readelf-version": "GNU readelf (GNU Binutils for Debian) 2.40\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis program is free software; you may redistribute it under the terms of\nthe GNU General Public License version 3 or (at your option) any later version.\nThis program has absolutely no warranty.",
+      "uname": "Linux e2b.local 6.1.158+ #1 SMP PREEMPT_DYNAMIC Mon May 11 18:48:24 UTC 2026 x86_64 GNU/Linux"
+    },
+    "native_linkage_file": "$ATTEMPT_ROOT/gates/native-linkage.txt",
+    "native_linkage_sha256": "14b78549a55711aeb8478d811e587724d4f4e1d5fb0f9c008af00322cc98d7b7"
+  },
+  "compatibility_probe": "3.12.12 (main, Dec  3 2026, 00:07:13) [GCC 12.2.0] OpenSSL 3.0.20 7 Apr 2026 3.50.4 2025-07-30 19:33:53 4d8adfb30e03f9cf27f800a2c1ba3c48fb4ca1b08b0f5ed59a4d5ecbf45e20a3 1.3.1 2.11.0+cu130 5.1.0 False",
+  "conditional_build_identity_requirements": {
+    "OpenCV_and_framework_compatibility_probes_pass": true,
+    "actual_build_inputs_and_compiler_configuration_recorded": true,
+    "actual_native_linkage_verified": true,
+    "complete_123_entry_freeze_and_pip_check_pass": true,
+    "exact_approved_source_archives": true,
+    "historical_manifests_and_protected_inputs_unchanged": true,
+    "native_architecture_sonames_and_resolved_private_paths_verified": true,
+    "post_execution_reverification": "MANDATORY_PENDING_APPLICATION",
+    "required_runtime_versions_and_exact_sqlite_source_id_match": true,
+    "reviewed_build_procedure_and_attempt_substitutions_recorded": true,
+    "source_attributable_candidate_digests_frozen_before_application": true,
+    "suppressed_startup_venv_site_pth_and_cpu_only_gates_pass": true
+  },
+  "execution_head": "9055dcc85cfc237aa731f6503ed47337d3965b81",
+  "execution_tree": "0c1d851b5517dcd974e79872b1def0e6c497fcc6",
+  "finalized_for_application_execution": true,
+  "hashes": {
+    "runtime/deps/lib/libGL.so.1": "cd3246d2629ed0f4b0d4ec0bc9e8f65b6bf070185d19d1def7a0b244aadf1982",
+    "runtime/deps/lib/libGLX.so.0": "d821bb16eb0a35e692d7976e6fdb53194c371e7ad32c4fbdc43b4222cfe8dca6",
+    "runtime/deps/lib/libsqlite3.so.0": "6d6b691c138bd431f748fcfc76fc40a22ccd57c463aa24978d0dcb9833f56d86",
+    "runtime/deps/lib/libz.so.1": "bc19eb69a6c27e3c1f8cdbbaf5d006e407f5953f5520c81c09bff548a0781eb4",
+    "runtime/deps/lib64/libcrypto.so.3": "ee324053b32eb29a4f77aba31f17505bd36ab07ada87207d5edb934f6ee1bad8",
+    "runtime/deps/lib64/libssl.so.3": "d5ec6e5e8e8bf4f5c21145ed673af42e9c3873c288f2edbe50abd15ce99eef0e",
+    "runtime/python312/bin/python3.12": "4ee8ea57af758bec77b79f29724aee25eb8861e4211d85feea6d99da277bf4d6",
+    "runtime/venv/bin/python": "4ee8ea57af758bec77b79f29724aee25eb8861e4211d85feea6d99da277bf4d6",
+    "runtime/venv/lib/python3.12/site-packages/distutils-precedence.pth": "2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224"
+  },
+  "historical_R2_native_digest_comparison": {
+    "runtime/deps/lib/libGL.so.1": {
+      "actual_sha256": "cd3246d2629ed0f4b0d4ec0bc9e8f65b6bf070185d19d1def7a0b244aadf1982",
+      "different": true,
+      "historical_R2_sha256": "2cf0a7dcb2b949ff37eeabff83317b0b3449fc0054b2b4821a95d733d807dea8"
+    },
+    "runtime/deps/lib/libGLX.so.0": {
+      "actual_sha256": "d821bb16eb0a35e692d7976e6fdb53194c371e7ad32c4fbdc43b4222cfe8dca6",
+      "different": true,
+      "historical_R2_sha256": "49d00b212aeebd8f461e0de3bade787e9f7645477d5c6767f11d62478a3f109d"
+    },
+    "runtime/deps/lib/libsqlite3.so.0": {
+      "actual_sha256": "6d6b691c138bd431f748fcfc76fc40a22ccd57c463aa24978d0dcb9833f56d86",
+      "different": false,
+      "historical_R2_sha256": "6d6b691c138bd431f748fcfc76fc40a22ccd57c463aa24978d0dcb9833f56d86"
+    },
+    "runtime/deps/lib/libz.so.1": {
+      "actual_sha256": "bc19eb69a6c27e3c1f8cdbbaf5d006e407f5953f5520c81c09bff548a0781eb4",
+      "different": false,
+      "historical_R2_sha256": "bc19eb69a6c27e3c1f8cdbbaf5d006e407f5953f5520c81c09bff548a0781eb4"
+    },
+    "runtime/deps/lib64/libcrypto.so.3": {
+      "actual_sha256": "ee324053b32eb29a4f77aba31f17505bd36ab07ada87207d5edb934f6ee1bad8",
+      "different": true,
+      "historical_R2_sha256": "7bb1653ca1167fe856409ed85a8885761d5a96f71817c4a2ec99f29367125b09"
+    },
+    "runtime/deps/lib64/libssl.so.3": {
+      "actual_sha256": "d5ec6e5e8e8bf4f5c21145ed673af42e9c3873c288f2edbe50abd15ce99eef0e",
+      "different": false,
+      "historical_R2_sha256": "d5ec6e5e8e8bf4f5c21145ed673af42e9c3873c288f2edbe50abd15ce99eef0e"
+    },
+    "runtime/python312/bin/python3.12": {
+      "actual_sha256": "4ee8ea57af758bec77b79f29724aee25eb8861e4211d85feea6d99da277bf4d6",
+      "different": true,
+      "historical_R2_sha256": "728d0b03603a713302233ebdad3de7fb7914a3ba3518ff1065e39136a164afa3"
+    },
+    "runtime/venv/lib/python3.12/site-packages/distutils-precedence.pth": {
+      "actual_sha256": "2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224",
+      "different": false,
+      "historical_R2_sha256": "2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224"
+    }
+  },
+  "historical_binary_equivalence_claimed": false,
+  "historical_difference_policy": "Prospective source-attributable candidate digests; exact upstream archives and build procedure, ELF metadata/linkage, versions, complete freeze and compatibility probes independently required.",
+  "historical_hash_comparison": {
+    "CP01A_interpreter": "a3f18ede5c06a53eaee9386a5a921bd2e49efefeb5b55a79f3ba2f6396030a75",
+    "CP01A_libcrypto": "4731c326145bf6dec2a050e56c606f890c9648d0de4939db8aa16253c410bbc8",
+    "R2_interpreter": "728d0b03603a713302233ebdad3de7fb7914a3ba3518ff1065e39136a164afa3",
+    "R2_libcrypto": "7bb1653ca1167fe856409ed85a8885761d5a96f71817c4a2ec99f29367125b09"
+  },
+  "interpreter": "$A3_ROOT/runtime/venv/bin/python",
+  "native_files": {
+    "runtime/deps/lib/libGL.so.1": {
+      "bytes": 768456,
+      "objdump_file_header": "\n$A3_ROOT/runtime/deps/lib/libGL.so.1.7.0:     file format elf64-x86-64\narchitecture: i386:x86-64, flags 0x00000150:\nHAS_SYMS, DYNAMIC, D_PAGED\nstart address 0x0000000000000000\n\n",
+      "path": "$A3_ROOT/runtime/deps/lib/libGL.so.1",
+      "readelf_header": "ELF Header:\n  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 \n  Class:                             ELF64\n  Data:                              2's complement, little endian\n  Version:                           1 (current)\n  OS/ABI:                            UNIX - System V\n  ABI Version:                       0\n  Type:                              DYN (Shared object file)\n  Machine:                           Advanced Micro Devices X86-64\n  Version:                           0x1\n  Entry point address:               0x0\n  Start of program headers:          64 (bytes into file)\n  Start of section headers:          766152 (bytes into file)\n  Flags:                             0x0\n  Size of this header:               64 (bytes)\n  Size of program headers:           56 (bytes)\n  Number of program headers:         9\n  Size of section headers:           64 (bytes)\n  Number of section headers:         36\n  Section header string table index: 35\n",
+      "resolved_path": "$A3_ROOT/runtime/deps/lib/libGL.so.1.7.0",
+      "sha256": "cd3246d2629ed0f4b0d4ec0bc9e8f65b6bf070185d19d1def7a0b244aadf1982",
+      "soname": "libGL.so.1",
+      "symlink": true
+    },
+    "runtime/deps/lib/libGLX.so.0": {
+      "bytes": 549752,
+      "objdump_file_header": "\n$A3_ROOT/runtime/deps/lib/libGLX.so.0.0.0:     file format elf64-x86-64\narchitecture: i386:x86-64, flags 0x00000150:\nHAS_SYMS, DYNAMIC, D_PAGED\nstart address 0x0000000000000000\n\n",
+      "path": "$A3_ROOT/runtime/deps/lib/libGLX.so.0",
+      "readelf_header": "ELF Header:\n  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 \n  Class:                             ELF64\n  Data:                              2's complement, little endian\n  Version:                           1 (current)\n  OS/ABI:                            UNIX - System V\n  ABI Version:                       0\n  Type:                              DYN (Shared object file)\n  Machine:                           Advanced Micro Devices X86-64\n  Version:                           0x1\n  Entry point address:               0x0\n  Start of program headers:          64 (bytes into file)\n  Start of section headers:          547448 (bytes into file)\n  Flags:                             0x0\n  Size of this header:               64 (bytes)\n  Size of program headers:           56 (bytes)\n  Number of program headers:         9\n  Size of section headers:           64 (bytes)\n  Number of section headers:         36\n  Section header string table index: 35\n",
+      "resolved_path": "$A3_ROOT/runtime/deps/lib/libGLX.so.0.0.0",
+      "sha256": "d821bb16eb0a35e692d7976e6fdb53194c371e7ad32c4fbdc43b4222cfe8dca6",
+      "soname": "libGLX.so.0",
+      "symlink": true
+    },
+    "runtime/deps/lib/libsqlite3.so.0": {
+      "bytes": 1526000,
+      "objdump_file_header": "\n$A3_ROOT/runtime/deps/lib/libsqlite3.so.0:     file format elf64-x86-64\narchitecture: i386:x86-64, flags 0x00000150:\nHAS_SYMS, DYNAMIC, D_PAGED\nstart address 0x0000000000000000\n\n",
+      "path": "$A3_ROOT/runtime/deps/lib/libsqlite3.so.0",
+      "readelf_header": "ELF Header:\n  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 \n  Class:                             ELF64\n  Data:                              2's complement, little endian\n  Version:                           1 (current)\n  OS/ABI:                            UNIX - System V\n  ABI Version:                       0\n  Type:                              DYN (Shared object file)\n  Machine:                           Advanced Micro Devices X86-64\n  Version:                           0x1\n  Entry point address:               0x0\n  Start of program headers:          64 (bytes into file)\n  Start of section headers:          1524144 (bytes into file)\n  Flags:                             0x0\n  Size of this header:               64 (bytes)\n  Size of program headers:           56 (bytes)\n  Number of program headers:         9\n  Size of section headers:           64 (bytes)\n  Number of section headers:         29\n  Section header string table index: 28\n",
+      "resolved_path": "$A3_ROOT/runtime/deps/lib/libsqlite3.so.0",
+      "sha256": "6d6b691c138bd431f748fcfc76fc40a22ccd57c463aa24978d0dcb9833f56d86",
+      "soname": "libsqlite3.so.0",
+      "symlink": false
+    },
+    "runtime/deps/lib/libz.so.1": {
+      "bytes": 125176,
+      "objdump_file_header": "\n$A3_ROOT/runtime/deps/lib/libz.so.1.3.1:     file format elf64-x86-64\narchitecture: i386:x86-64, flags 0x00000150:\nHAS_SYMS, DYNAMIC, D_PAGED\nstart address 0x0000000000000000\n\n",
+      "path": "$A3_ROOT/runtime/deps/lib/libz.so.1",
+      "readelf_header": "ELF Header:\n  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 \n  Class:                             ELF64\n  Data:                              2's complement, little endian\n  Version:                           1 (current)\n  OS/ABI:                            UNIX - System V\n  ABI Version:                       0\n  Type:                              DYN (Shared object file)\n  Machine:                           Advanced Micro Devices X86-64\n  Version:                           0x1\n  Entry point address:               0x0\n  Start of program headers:          64 (bytes into file)\n  Start of section headers:          123256 (bytes into file)\n  Flags:                             0x0\n  Size of this header:               64 (bytes)\n  Size of program headers:           56 (bytes)\n  Number of program headers:         9\n  Size of section headers:           64 (bytes)\n  Number of section headers:         30\n  Section header string table index: 29\n",
+      "resolved_path": "$A3_ROOT/runtime/deps/lib/libz.so.1.3.1",
+      "sha256": "bc19eb69a6c27e3c1f8cdbbaf5d006e407f5953f5520c81c09bff548a0781eb4",
+      "soname": "libz.so.1",
+      "symlink": true
+    },
+    "runtime/deps/lib64/libcrypto.so.3": {
+      "bytes": 5297424,
+      "objdump_file_header": "\n$A3_ROOT/runtime/deps/lib64/libcrypto.so.3:     file format elf64-x86-64\narchitecture: i386:x86-64, flags 0x00000150:\nHAS_SYMS, DYNAMIC, D_PAGED\nstart address 0x0000000000000000\n\n",
+      "path": "$A3_ROOT/runtime/deps/lib64/libcrypto.so.3",
+      "readelf_header": "ELF Header:\n  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 \n  Class:                             ELF64\n  Data:                              2's complement, little endian\n  Version:                           1 (current)\n  OS/ABI:                            UNIX - System V\n  ABI Version:                       0\n  Type:                              DYN (Shared object file)\n  Machine:                           Advanced Micro Devices X86-64\n  Version:                           0x1\n  Entry point address:               0x0\n  Start of program headers:          64 (bytes into file)\n  Start of section headers:          5295504 (bytes into file)\n  Flags:                             0x0\n  Size of this header:               64 (bytes)\n  Size of program headers:           56 (bytes)\n  Number of program headers:         9\n  Size of section headers:           64 (bytes)\n  Number of section headers:         30\n  Section header string table index: 29\n",
+      "resolved_path": "$A3_ROOT/runtime/deps/lib64/libcrypto.so.3",
+      "sha256": "ee324053b32eb29a4f77aba31f17505bd36ab07ada87207d5edb934f6ee1bad8",
+      "soname": "libcrypto.so.3",
+      "symlink": false
+    },
+    "runtime/deps/lib64/libssl.so.3": {
+      "bytes": 788880,
+      "objdump_file_header": "\n$A3_ROOT/runtime/deps/lib64/libssl.so.3:     file format elf64-x86-64\narchitecture: i386:x86-64, flags 0x00000150:\nHAS_SYMS, DYNAMIC, D_PAGED\nstart address 0x0000000000000000\n\n",
+      "path": "$A3_ROOT/runtime/deps/lib64/libssl.so.3",
+      "readelf_header": "ELF Header:\n  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 \n  Class:                             ELF64\n  Data:                              2's complement, little endian\n  Version:                           1 (current)\n  OS/ABI:                            UNIX - System V\n  ABI Version:                       0\n  Type:                              DYN (Shared object file)\n  Machine:                           Advanced Micro Devices X86-64\n  Version:                           0x1\n  Entry point address:               0x0\n  Start of program headers:          64 (bytes into file)\n  Start of section headers:          786960 (bytes into file)\n  Flags:                             0x0\n  Size of this header:               64 (bytes)\n  Size of program headers:           56 (bytes)\n  Number of program headers:         9\n  Size of section headers:           64 (bytes)\n  Number of section headers:         30\n  Section header string table index: 29\n",
+      "resolved_path": "$A3_ROOT/runtime/deps/lib64/libssl.so.3",
+      "sha256": "d5ec6e5e8e8bf4f5c21145ed673af42e9c3873c288f2edbe50abd15ce99eef0e",
+      "soname": "libssl.so.3",
+      "symlink": false
+    },
+    "runtime/python312/bin/python3.12": {
+      "bytes": 31457336,
+      "objdump_file_header": "\n$A3_ROOT/runtime/python312/bin/python3.12:     file format elf64-x86-64\narchitecture: i386:x86-64, flags 0x00000150:\nHAS_SYMS, DYNAMIC, D_PAGED\nstart address 0x000000000010d010\n\n",
+      "path": "$A3_ROOT/runtime/python312/bin/python3.12",
+      "readelf_header": "ELF Header:\n  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 \n  Class:                             ELF64\n  Data:                              2's complement, little endian\n  Version:                           1 (current)\n  OS/ABI:                            UNIX - System V\n  ABI Version:                       0\n  Type:                              DYN (Position-Independent Executable file)\n  Machine:                           Advanced Micro Devices X86-64\n  Version:                           0x1\n  Entry point address:               0x10d010\n  Start of program headers:          64 (bytes into file)\n  Start of section headers:          31454648 (bytes into file)\n  Flags:                             0x0\n  Size of this header:               64 (bytes)\n  Size of program headers:           56 (bytes)\n  Number of program headers:         14\n  Size of section headers:           64 (bytes)\n  Number of section headers:         42\n  Section header string table index: 41\n",
+      "resolved_path": "$A3_ROOT/runtime/python312/bin/python3.12",
+      "sha256": "4ee8ea57af758bec77b79f29724aee25eb8861e4211d85feea6d99da277bf4d6",
+      "symlink": false
+    },
+    "runtime/venv/bin/python": {
+      "bytes": 31457336,
+      "objdump_file_header": "\n$A3_ROOT/runtime/python312/bin/python3.12:     file format elf64-x86-64\narchitecture: i386:x86-64, flags 0x00000150:\nHAS_SYMS, DYNAMIC, D_PAGED\nstart address 0x000000000010d010\n\n",
+      "path": "$A3_ROOT/runtime/venv/bin/python",
+      "readelf_header": "ELF Header:\n  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 \n  Class:                             ELF64\n  Data:                              2's complement, little endian\n  Version:                           1 (current)\n  OS/ABI:                            UNIX - System V\n  ABI Version:                       0\n  Type:                              DYN (Position-Independent Executable file)\n  Machine:                           Advanced Micro Devices X86-64\n  Version:                           0x1\n  Entry point address:               0x10d010\n  Start of program headers:          64 (bytes into file)\n  Start of section headers:          31454648 (bytes into file)\n  Flags:                             0x0\n  Size of this header:               64 (bytes)\n  Size of program headers:           56 (bytes)\n  Number of program headers:         14\n  Size of section headers:           64 (bytes)\n  Number of section headers:         42\n  Section header string table index: 41\n",
+      "resolved_path": "$A3_ROOT/runtime/python312/bin/python3.12",
+      "sha256": "4ee8ea57af758bec77b79f29724aee25eb8861e4211d85feea6d99da277bf4d6",
+      "symlink": true
+    },
+    "runtime/venv/lib/python3.12/site-packages/distutils-precedence.pth": {
+      "bytes": 151,
+      "classification": "plain text; exact installed bytes are pinned by SHA-256",
+      "path": "$A3_ROOT/runtime/venv/lib/python3.12/site-packages/distutils-precedence.pth",
+      "resolved_path": "$A3_ROOT/runtime/venv/lib/python3.12/site-packages/distutils-precedence.pth",
+      "sha256": "2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224",
+      "symlink": false
+    }
+  },
+  "native_linkage": "PASS",
+  "resolved_interpreter": "$A3_ROOT/runtime/python312/bin/python3.12",
+  "runtime_reentry_result": "PASS",
+  "runtime_root": "$A3_ROOT/runtime",
+  "runtime_versions": {
+    "glvnd_source_tag": "v1.6.0",
+    "openssl": "3.0.20",
+    "python": "3.12.12",
+    "sqlite": "3.50.4",
+    "sqlite_source_id": "2025-07-30 19:33:53 4d8adfb30e03f9cf27f800a2c1ba3c48fb4ca1b08b0f5ed59a4d5ecbf45e20a3",
+    "zlib": "1.3.1"
+  },
+  "source_archive_verification": {
+    "R2_SOURCE_ARCHIVES": "PASS",
+    "archive_count": 11,
+    "ordered_relative_content_hashes_equal": true,
+    "original_manifest_sha256": "bf14438adab2705a6cd81ede13f9aff92cb5507883aab400e5b028106d5a583f",
+    "private_manifest_sha256": "31f6bd8845384c0fed7cc68aa19867ac641987df669bfcbef79ef25e1afb267b"
+  },
+  "status": "QUALIFIED_CANDIDATE_FOR_FRESH_APPLICATION_EXECUTION_AUTHORITY",
+  "system_library_identities": {
+    "/usr/lib/x86_64-linux-gnu/libX11.so.6": {
+      "resolved": "/usr/lib/x86_64-linux-gnu/libX11.so.6.4.0",
+      "sha256": "688d7edc1a02a0e7993722d57a42821b22435e249071554625a5ec4784787d3d",
+      "soname": "libX11.so.6"
+    },
+    "/usr/lib/x86_64-linux-gnu/libXext.so.6": {
+      "resolved": "/usr/lib/x86_64-linux-gnu/libXext.so.6.4.0",
+      "sha256": "32471a718f4cfef053aae4b84154ebb34ad16996d5db5dd6254e41e5fb36079e",
+      "soname": "libXext.so.6"
+    },
+    "/usr/lib/x86_64-linux-gnu/libffi.so.8": {
+      "resolved": "/usr/lib/x86_64-linux-gnu/libffi.so.8.1.2",
+      "sha256": "983e72b7e964f3db43fe8a3dc8b338e731fade6ca38df6867aebb58186aaeb68",
+      "soname": "libffi.so.8"
+    },
+    "/usr/lib/x86_64-linux-gnu/liblzma.so.5": {
+      "resolved": "/usr/lib/x86_64-linux-gnu/liblzma.so.5.4.1",
+      "sha256": "aaead752b2f290547267341891424f17244d86a95202c3f3a41cc75c77d76821",
+      "soname": "liblzma.so.5"
+    }
+  }
+}

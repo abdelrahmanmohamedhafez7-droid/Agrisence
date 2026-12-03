@@ -1,0 +1,272 @@
+{"A3_WRAPPER": "START", "a3_root": "$A3_ROOT", "a3_root_components_checked": 4, "a3_root_mode": "0o700", "assigned_dir": "$A3_ROOT/db-assignments/a3-482fda22-zlw1ga4e", "assignment_root": "$A3_ROOT/db-assignments", "assignment_root_created": false, "assignment_root_mode": "0o700", "assignment_root_uid": 1001, "backend_root": "$BACKEND", "child_cmd": ["$A3_ROOT/runtime/venv/bin/python", "-E", "-s", "-S", "-B", "$BACKEND/scripts/f02_b3_2_runtime/parallel_a3/a3_launch.py", "--mode", "pytest", "--", "-q", "-ra", "--tb=short", "-o", "xfail_strict=true", "--junitxml=$A3_ROOT/evidence/cp01-b-r2/s3-proof-cases.xml", "tests/test_f02_b3_2_s3_r6.py", "tests/test_f02_b3_2_s3_r7.py", "tests/test_f02_b3_2_s3_r1.py", "tests/test_f02_b3_2_s3_r5.py", "tests/test_f02_b3_2_s3_r8.py", "tests/test_f02_b3_2_s3_r9.py", "tests/test_f02_b3_2_s3_r3.py", "tests/test_f02_b3_2_s3_r4.py", "tests/test_m3_d_water_source.py", "tests/test_m3_d_pump_simulation.py", "tests/test_f02_b3_2_s3_r10_policy.py", "tests/test_f02_b3_2_s3_r10_water.py", "tests/test_f02_b3_2_s3_r10_simulation.py", "tests/test_f02_b3_2_s3_r10_audit.py", "tests/test_f02_b3_2_s3_r11_scope.py", "tests/test_f02_b3_2_s3_r11_simulation.py", "tests/test_f02_b3_2_s3_r12_callers.py", "tests/test_f02_b3_2_s3_r12_simulation.py", "tests/test_f02_b3_2_s3_r13_policy.py", "tests/test_f02_b3_2_s3_r13_flags.py", "tests/test_f02_b3_2_s3_r13_simulation.py", "tests/test_f02_b3_2_s3_r14_representation.py", "tests/test_f02_b3_2_s3_r14_shared_carrier.py", "tests/test_f02_b3_2_s3_r14_downstream.py", "tests/test_f02_b3_2_s3_r14_audit.py", "tests/test_f02_b3_2_s3_r14_rounding_discovery.py", "tests/test_f02_b3_2_s3_r15_numerical.py", "tests/test_f02_b3_2_s3_r15_confirmation_discovery.py", "tests/test_f02_b3_2_s3_r15_audit.py", "tests/test_f02_b3_2_s3_r16_numerical.py", "tests/test_f02_b3_2_s3_r16_audit.py", "tests/test_f02_b3_2_s3_r17_accounting.py", "tests/test_f02_b3_2_s3_r17_flow_discovery.py", "tests/test_f02_b3_2_s3_r17_simulation.py", "tests/test_f02_b3_2_s3_r18_flow.py", "tests/test_f02_b3_2_s3_r18_accounting.py", "tests/test_f02_b3_2_s3_r18_a06.py", "tests/test_f02_b3_2_s3_r18_numeric_domain.py", "tests/test_f02_b3_2_s3_r18_numeric_audit.py", "tests/test_f02_b3_2_s3_r18_package_b.py", "tests/test_f02_b3_2_database_isolation.py", "tests/test_f02_b3_2_s3_r19_c01.py", "tests/test_f02_b3_2_s3_r20_d01.py", "tests/test_f02_b3_2_s3_r21_d02.py", "tests/test_f02_b3_2_s3_r22_d03.py", "tests/test_f02_b3_2_s3_r23_d04.py", "tests/test_f02_b3_2_s3_r24_d05.py", "tests/test_f02_b3_2_s1_r4.py", "tests/test_f02_b3_2_s3_r25_global_inventory.py"], "db_path": "$A3_ROOT/db-assignments/a3-482fda22-zlw1ga4e/state.sqlite3", "interpreter": "$A3_ROOT/runtime/venv/bin/python", "label": "s3-proof-cases", "launch_suppression": {"flags": {"ignore_environment": true, "no_site": true, "no_user_site": true}, "suppressed": true}, "launcher": "$BACKEND/scripts/f02_b3_2_runtime/parallel_a3/a3_launch.py", "mode": "pytest", "post_state": "$A3_ROOT/evidence/poststate/482fda223cf14538bbcaf3892b9ed1f0.json", "pth_baseline": "$BACKEND/scripts/f02_b3_2_runtime/parallel_a3/a3_pth_baseline.json", "raw_mode_without_gate": false, "resolved": "$A3_ROOT/runtime/python312/bin/python3.12", "run_id": "482fda223cf14538bbcaf3892b9ed1f0", "runtime_root": "$A3_ROOT/runtime", "tmpdir": {"components_checked": 2, "created": false, "mode": "0o700", "path": "$A3_TMP", "uid": 1001}, "version": "3.12.12"}
+{"A3_LAUNCH": "READY", "duration_seconds": 0.013, "mode": "pytest", "pth_verified": ["distutils-precedence.pth"], "sys_path": ["$BACKEND", "$BACKEND/scripts/f02_b3_2_runtime/parallel_a3", "$A3_ROOT/runtime/python312/lib/python312.zip", "$A3_ROOT/runtime/python312/lib/python3.12", "$A3_ROOT/runtime/python312/lib/python3.12/lib-dynload", "$A3_ROOT/runtime/venv/lib/python3.12/site-packages"]}
+........................................................................ [  1%]
+........................................................................ [  3%]
+........................................................................ [  5%]
+........................................................................ [  7%]
+........................................................................ [  9%]
+........................................................................ [ 11%]
+........................................................................ [ 13%]
+........................................................................ [ 15%]
+........................................................................ [ 17%]
+........................................................................ [ 18%]
+........................................................................ [ 20%]
+........................................................................ [ 22%]
+........................................................................ [ 24%]
+........................................................................ [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 30%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 36%]
+........................................................................ [ 37%]
+........................................................................ [ 39%]
+........................................................................ [ 41%]
+........................................................................ [ 43%]
+........................................................................ [ 45%]
+........................................................................ [ 47%]
+........................................................................ [ 49%]
+........................................................................ [ 51%]
+........................................................................ [ 53%]
+........................................................................ [ 55%]
+........................................................................ [ 56%]
+........................................................................ [ 58%]
+........................................................................ [ 60%]
+........................................................................ [ 62%]
+........................................................................ [ 64%]
+........................................................................ [ 66%]
+........................................................................ [ 68%]
+........................................................................ [ 70%]
+........................................................................ [ 72%]
+........................................................................ [ 73%]
+........................................................................ [ 75%]
+........................................................................ [ 77%]
+........................................................................ [ 79%]
+........................................................................ [ 81%]
+.................................................................F.F.... [ 83%]
+.............F...FF..................................................... [ 85%]
+........................................................................ [ 87%]
+.................................................F....F................. [ 89%]
+..................FF.............................................FFFFF.F [ 91%]
+F....................................................................... [ 92%]
+........................................................................ [ 94%]
+........................................................................ [ 96%]
+........................................................................ [ 98%]
+.............................................F.....                      [100%]
+=================================== FAILURES ===================================
+________ test_actual_sqlite_history_direct_and_http_workflow_authority _________
+tests/test_f02_b3_2_s3_r16_numerical.py:75: in test_actual_sqlite_history_direct_and_http_workflow_authority
+    assert result['details']['decision']=='irrigate_recommended' and result['details']['dose_ml']==0.8
+E   AssertionError: assert ('irrigate_recommended' == 'irrigate_recommended'
+E     
+E       irrigate_recommended and 0.9 == 0.8)
+____________ test_sqlite_policy_and_usage_are_read_in_same_snapshot ____________
+tests/test_f02_b3_2_s3_r16_numerical.py:109: in test_sqlite_policy_and_usage_are_read_in_same_snapshot
+    assert out['effective_policy']['max_daily_ml']==149.0 and out['details']['dose_ml']==0.8
+E   assert (149.0 == 149.0 and 0.9 == 0.8)
+__ test_real_persisted_confirmations_exact_sum_independent_of_operation_order __
+tests/test_f02_b3_2_s3_r17_accounting.py:29: in test_real_persisted_confirmations_exact_sum_independent_of_operation_order
+    assert s1['_exact_daily_used']==s2['_exact_daily_used']==Fraction(148.0)+Fraction(0.1)
+E   assert Fraction(3602879701896397, 36028797018963968) == Fraction(148, 1)
+_ test_confirmation_replaces_only_own_reservation_preserving_prior_exact_usage _
+tests/test_f02_b3_2_s3_r17_accounting.py:58: in test_confirmation_replaces_only_own_reservation_preserving_prior_exact_usage
+    assert snap['_exact_daily_used']==Fraction(148.0)+Fraction(0.1)+Fraction(result['uncertain_ml'])
+E   assert Fraction(183746864796716237, 36028797018963968) == ((Fraction(148, 1) + Fraction(3602879701896397, 36028797018963968)) + Fraction(5, 1))
+E    +  where Fraction(148, 1) = Fraction(148.0)
+E    +  and   Fraction(3602879701896397, 36028797018963968) = Fraction(0.1)
+E    +  and   Fraction(5, 1) = Fraction(5.0)
+__________ test_successful_confirmation_replaces_own_reservation_once __________
+tests/test_f02_b3_2_s3_r17_accounting.py:66: in test_successful_confirmation_replaces_own_reservation_once
+    assert before['_exact_daily_used']==Fraction(148)+Fraction(0.1)+Fraction(op['reservation_ml'])
+E   assert Fraction(3602879701896397, 18014398509481984) == ((Fraction(148, 1) + Fraction(3602879701896397, 36028797018963968)) + Fraction(3602879701896397, 36028797018963968))
+E    +  where Fraction(148, 1) = Fraction(148)
+E    +  and   Fraction(3602879701896397, 36028797018963968) = Fraction(0.1)
+E    +  and   Fraction(3602879701896397, 36028797018963968) = Fraction(0.1)
+_ test_malformed_confirmed_delivery_direct_http_workflow_fails_closed_and_mutation_recreates _
+tests/test_f02_b3_2_s3_r18_accounting.py:107: in test_malformed_confirmed_delivery_direct_http_workflow_fails_closed_and_mutation_recreates
+    req=request(one,now);good=_independent_rule4(req);assert good['details']['dose_ml']==0.8
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   assert 0.9 == 0.8
+__ test_stale_advisory_does_not_authorize_later_creation_after_policy_change ___
+tests/test_f02_b3_2_s3_r18_accounting.py:149: in test_stale_advisory_does_not_authorize_later_creation_after_policy_change
+    assert op['reservation_ml']==0.8 and not op['physical_pump_command']
+E   assert (0.9 == 0.8)
+_ test_concurrent_policy_commit_between_advisory_and_create_is_recomputed_and_durable _
+tests/test_f02_b3_2_s3_r18_a06.py:262: in test_concurrent_policy_commit_between_advisory_and_create_is_recomputed_and_durable
+    assert operation["reservation_ml"] == 0.8
+E   assert 0.9 == 0.8
+_ test_workflow_policy_cycle_and_usage_share_one_snapshot_during_concurrent_commit _
+tests/test_f02_b3_2_s3_r18_a06.py:324: in test_workflow_policy_cycle_and_usage_share_one_snapshot_during_concurrent_commit
+    assert result["simulation_projection"]["daily_used_ml"] == 148.1
+E   assert 0.1 == 148.1
+_______ test_missing_correct_database_configuration_fails_before_import ________
+tests/test_f02_b3_2_database_isolation.py:75: in test_missing_correct_database_configuration_fails_before_import
+    _assert_rejected_before_app_import(env, f"{DATABASE_ENV} is required before application import")
+tests/test_f02_b3_2_database_isolation.py:59: in _assert_rejected_before_app_import
+    assert result.returncode == 23, result.stdout + result.stderr
+E   AssertionError: Traceback (most recent call last):
+E       File "<string>", line 3, in <module>
+E     ModuleNotFoundError: No module named 'database_isolation'
+E     
+E   assert 1 == 23
+E    +  where 1 = CompletedProcess(args=['$A3_ROOT/runtime/venv/bin/python', '-c...nt call last):\n  File "<string>", line 3, in <module>\nModuleNotFoundError: No module named \'database_isolation\'\n').returncode
+___ test_misspelled_only_configuration_fails_without_opening_owner_sentinel ____
+tests/test_f02_b3_2_database_isolation.py:87: in test_misspelled_only_configuration_fails_without_opening_owner_sentinel
+    _assert_rejected_before_app_import(env, f"{MISSPELLED_DATABASE_ENV} is forbidden; use {DATABASE_ENV}")
+tests/test_f02_b3_2_database_isolation.py:59: in _assert_rejected_before_app_import
+    assert result.returncode == 23, result.stdout + result.stderr
+E   AssertionError: Traceback (most recent call last):
+E       File "<string>", line 3, in <module>
+E     ModuleNotFoundError: No module named 'database_isolation'
+E     
+E   assert 1 == 23
+E    +  where 1 = CompletedProcess(args=['$A3_ROOT/runtime/venv/bin/python', '-c...nt call last):\n  File "<string>", line 3, in <module>\nModuleNotFoundError: No module named \'database_isolation\'\n').returncode
+_____ test_correct_but_ineffective_assignment_mismatch_fails_before_import _____
+tests/test_f02_b3_2_database_isolation.py:109: in test_correct_but_ineffective_assignment_mismatch_fails_before_import
+    _assert_rejected_before_app_import(
+tests/test_f02_b3_2_database_isolation.py:59: in _assert_rejected_before_app_import
+    assert result.returncode == 23, result.stdout + result.stderr
+E   AssertionError: Traceback (most recent call last):
+E       File "<string>", line 3, in <module>
+E     ModuleNotFoundError: No module named 'database_isolation'
+E     
+E   assert 1 == 23
+E    +  where 1 = CompletedProcess(args=['$A3_ROOT/runtime/venv/bin/python', '-c...nt call last):\n  File "<string>", line 3, in <module>\nModuleNotFoundError: No module named \'database_isolation\'\n').returncode
+_ test_real_store_with_ineffective_path_is_rejected_without_identity_patching __
+tests/test_f02_b3_2_database_isolation.py:117: in test_real_store_with_ineffective_path_is_rejected_without_identity_patching
+    from pytest_db_isolation import _CONFIG
+scripts/f02_b3_2_runtime/pytest_db_isolation.py:16: in <module>
+    _CONFIG = validate_environment()
+              ^^^^^^^^^^^^^^^^^^^^^^
+scripts/f02_b3_2_runtime/database_isolation.py:87: in validate_environment
+    raise DatabaseIsolationError("assigned database, isolation root, report, and TMPDIR are required")
+E   database_isolation.DatabaseIsolationError: assigned database, isolation root, report, and TMPDIR are required
+______ test_child_attestation_rejects_parent_or_runtime_identity_mismatch ______
+tests/test_f02_b3_2_database_isolation.py:128: in test_child_attestation_rejects_parent_or_runtime_identity_mismatch
+    from pytest_db_isolation import _CONFIG
+scripts/f02_b3_2_runtime/pytest_db_isolation.py:16: in <module>
+    _CONFIG = validate_environment()
+              ^^^^^^^^^^^^^^^^^^^^^^
+scripts/f02_b3_2_runtime/database_isolation.py:87: in validate_environment
+    raise DatabaseIsolationError("assigned database, isolation root, report, and TMPDIR are required")
+E   database_isolation.DatabaseIsolationError: assigned database, isolation root, report, and TMPDIR are required
+_________ test_hash_pinned_fixture_raw_writable_connection_is_blocked __________
+tests/test_f02_b3_2_database_isolation.py:181: in test_hash_pinned_fixture_raw_writable_connection_is_blocked
+    with pytest.raises(DatabaseIsolationError, match="blocked SQLite connection"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE DatabaseIsolationError
+____ test_sqlite_open_outside_private_root_is_blocked_before_file_mutation _____
+tests/test_f02_b3_2_database_isolation.py:187: in test_sqlite_open_outside_private_root_is_blocked_before_file_mutation
+    from pytest_db_isolation import _CONFIG
+scripts/f02_b3_2_runtime/pytest_db_isolation.py:16: in <module>
+    _CONFIG = validate_environment()
+              ^^^^^^^^^^^^^^^^^^^^^^
+scripts/f02_b3_2_runtime/database_isolation.py:87: in validate_environment
+    raise DatabaseIsolationError("assigned database, isolation root, report, and TMPDIR are required")
+E   database_isolation.DatabaseIsolationError: assigned database, isolation root, report, and TMPDIR are required
+_____ test_g01_g02_global_gate_requires_child_and_generator_prerequisites ______
+tests/test_f02_b3_2_s3_r25_global_inventory.py:1301: in test_g01_g02_global_gate_requires_child_and_generator_prerequisites
+    assert not audit['strict_safety_preflight']()
+E   AssertionError: assert not ['runtime root differs from the authorized A1 root', 'HOME is outside the A1 runtime root', 'XDG_CACHE_HOME is outside...NDUCTOR_CACHE_DIR is required', 'TRITON_CACHE_DIR is required', 'AGRISENCE_BUILD_TOOLS is outside the A1 runtime root']
+E    +  where ['runtime root differs from the authorized A1 root', 'HOME is outside the A1 runtime root', 'XDG_CACHE_HOME is outside...NDUCTOR_CACHE_DIR is required', 'TRITON_CACHE_DIR is required', 'AGRISENCE_BUILD_TOOLS is outside the A1 runtime root'] = <function strict_safety_preflight at 0x7f2866cb0220>()
+----------------------------- Captured stdout call -----------------------------
+AUDIT_ARTIFACT_JUNIT=$A3_TMP/pytest-of-user/pytest-2/test_g01_g02_global_gate_requi0/new.xml SHA256=55a2c4dabbdd641e56e0ce28262e1d43b8fff7534ced8580f39ba573eca56f2c
+STRICT_SAFETY_PREFLIGHT_ISSUE=runtime root differs from the authorized A1 root
+STRICT_SAFETY_PREFLIGHT_ISSUE=HOME is outside the A1 runtime root
+STRICT_SAFETY_PREFLIGHT_ISSUE=XDG_CACHE_HOME is outside the A1 runtime root
+STRICT_SAFETY_PREFLIGHT_ISSUE=TORCHINDUCTOR_CACHE_DIR is required
+STRICT_SAFETY_PREFLIGHT_ISSUE=TRITON_CACHE_DIR is required
+STRICT_SAFETY_PREFLIGHT_ISSUE=AGRISENCE_BUILD_TOOLS is outside the A1 runtime root
+STRICT_SAFETY_PREFLIGHT=FAIL
+=============================== warnings summary ===============================
+../../../../../../../a3-runtime/runtime/venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  $A3_ROOT/runtime/venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:59: SyntaxWarning: invalid escape sequence '\['
+    for root in ('args\[0\]', 'payload', 'soil'):
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:92: SyntaxWarning: invalid escape sequence '\['
+    for root,consumer in [('args\[0\]', 'rule1'), ('soil','rule1'), ('payload','rule1'),
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:93: SyntaxWarning: invalid escape sequence '\['
+    ('args\[0\]\.context\.soil_analysis','greenhouse_request')]:
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:111: SyntaxWarning: invalid escape sequence '\['
+    for root,consumer in [('args\[0\]', 'rule1'), ('payload','rule1'), ('soil','rule1'),
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:112: SyntaxWarning: invalid escape sequence '\['
+    ('args\[0\]\.context\.soil_analysis','greenhouse_request')]:
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:150: SyntaxWarning: invalid escape sequence '\['
+    for root,consumer in [('args\[0\]','rule1'),('soil','rule1'),('payload','rule1'),
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:151: SyntaxWarning: invalid escape sequence '\['
+    ('args\[0\]\.context\.soil_analysis','greenhouse_request'),
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:200: SyntaxWarning: invalid escape sequence '\['
+    for root,consumer in [('args\[0\]','rule1'),('payload','rule1'),('soil','rule1'),
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:201: SyntaxWarning: invalid escape sequence '\['
+    ('args\[0\]\.context\.soil_analysis','greenhouse_request')]:
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:1661: SyntaxWarning: invalid escape sequence '\.'
+    for field in ('temp_10m','rh_10m'):s3alias('ventilation','forecast\.'+field,'rule3.forecast_'+field,'derived_prediction',vent)
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:1673: SyntaxWarning: invalid escape sequence '\['
+    for root in ('active_command','active_operations\[\d+\]'):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_f02_b3_2_s3_r16_numerical.py::test_actual_sqlite_history_direct_and_http_workflow_authority
+FAILED tests/test_f02_b3_2_s3_r16_numerical.py::test_sqlite_policy_and_usage_are_read_in_same_snapshot
+FAILED tests/test_f02_b3_2_s3_r17_accounting.py::test_real_persisted_confirmations_exact_sum_independent_of_operation_order
+FAILED tests/test_f02_b3_2_s3_r17_accounting.py::test_confirmation_replaces_only_own_reservation_preserving_prior_exact_usage
+FAILED tests/test_f02_b3_2_s3_r17_accounting.py::test_successful_confirmation_replaces_own_reservation_once
+FAILED tests/test_f02_b3_2_s3_r18_accounting.py::test_malformed_confirmed_delivery_direct_http_workflow_fails_closed_and_mutation_recreates
+FAILED tests/test_f02_b3_2_s3_r18_accounting.py::test_stale_advisory_does_not_authorize_later_creation_after_policy_change
+FAILED tests/test_f02_b3_2_s3_r18_a06.py::test_concurrent_policy_commit_between_advisory_and_create_is_recomputed_and_durable
+FAILED tests/test_f02_b3_2_s3_r18_a06.py::test_workflow_policy_cycle_and_usage_share_one_snapshot_during_concurrent_commit
+FAILED tests/test_f02_b3_2_database_isolation.py::test_missing_correct_database_configuration_fails_before_import
+FAILED tests/test_f02_b3_2_database_isolation.py::test_misspelled_only_configuration_fails_without_opening_owner_sentinel
+FAILED tests/test_f02_b3_2_database_isolation.py::test_correct_but_ineffective_assignment_mismatch_fails_before_import
+FAILED tests/test_f02_b3_2_database_isolation.py::test_real_store_with_ineffective_path_is_rejected_without_identity_patching
+FAILED tests/test_f02_b3_2_database_isolation.py::test_child_attestation_rejects_parent_or_runtime_identity_mismatch
+FAILED tests/test_f02_b3_2_database_isolation.py::test_hash_pinned_fixture_raw_writable_connection_is_blocked
+FAILED tests/test_f02_b3_2_database_isolation.py::test_sqlite_open_outside_private_root_is_blocked_before_file_mutation
+FAILED tests/test_f02_b3_2_s3_r25_global_inventory.py::test_g01_g02_global_gate_requires_child_and_generator_prerequisites
+17 failed, 3778 passed, 34 warnings in 102.86s (0:01:42)
+{"A3_WRAPPER_FINAL": "FAIL", "assigned_dir": "$A3_ROOT/db-assignments/a3-482fda22-zlw1ga4e", "child_status": 1, "db_path": "$A3_ROOT/db-assignments/a3-482fda22-zlw1ga4e/state.sqlite3", "duration_seconds": 104.677, "label": "s3-proof-cases", "mode": "pytest", "overall_status": 1, "post_state_detail": {"assignment_entries": ["state.sqlite3"], "attestation": {"app_db_path": "$A3_ROOT/db-assignments/a3-482fda22-zlw1ga4e/state.sqlite3", "app_module": "api.app", "env_db_path": "$A3_ROOT/db-assignments/a3-482fda22-zlw1ga4e/state.sqlite3", "matches": true, "pragma_database_list": [[0, "main", "$A3_ROOT/db-assignments/a3-482fda22-zlw1ga4e/state.sqlite3"]], "pragma_main": "$A3_ROOT/db-assignments/a3-482fda22-zlw1ga4e/state.sqlite3", "store_db_path": "$A3_ROOT/db-assignments/a3-482fda22-zlw1ga4e/state.sqlite3"}, "db_path": "$A3_ROOT/db-assignments/a3-482fda22-zlw1ga4e/state.sqlite3", "gate_pass": true, "mandatory_safety": {"gate": "PASS", "launch": "SUPPRESSED_OK", "startup": "PASS", "tripwire": "EMPTY"}, "post_state": "PASS", "pytest_exitstatus": 1, "startup": {"app_modules_imported_before_gate": [], "interpreter": "$A3_ROOT/runtime/venv/bin/python", "launch": {"backend_deferred_until_after_gate": true, "flags": {"dont_write_bytecode": true, "ignore_environment": true, "no_site": true, "no_user_site": true}, "present": true, "pythonhashseed_honoured": false, "verdict": "SUPPRESSED_OK"}, "pth_baseline": "$BACKEND/scripts/f02_b3_2_runtime/parallel_a3/a3_pth_baseline.json", "pth_files": ["$A3_ROOT/runtime/venv/lib/python3.12/site-packages/distutils-precedence.pth"], "pth_verified": {"distutils-precedence.pth": "2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224"}, "pythonhome_set": false, "pythonnousersite": "1", "pythonpath": [], "pythonstartup_set": false, "sitecustomize_loaded": false, "sys_path_head": ["$BACKEND/scripts/f02_b3_2_runtime/parallel_a3", "$BACKEND", "$BACKEND/scripts/f02_b3_2_runtime/parallel_a3", "$A3_ROOT/runtime/python312/lib/python312.zip"], "user_site_enabled": false, "usercustomize_loaded": false, "version": "3.12.12"}, "tripwire_hits": []}, "post_state_path": "$A3_ROOT/evidence/poststate/482fda223cf14538bbcaf3892b9ed1f0.json", "post_state_status": "PASS", "run_id": "482fda223cf14538bbcaf3892b9ed1f0"}

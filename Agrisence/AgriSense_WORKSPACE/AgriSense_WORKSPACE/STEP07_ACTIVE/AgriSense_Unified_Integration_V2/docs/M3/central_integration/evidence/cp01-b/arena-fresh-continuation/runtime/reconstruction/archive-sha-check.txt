@@ -1,0 +1,11 @@
+$A3_ROOT/runtime/cpython-3.12.12.tar.gz: OK
+$A3_ROOT/runtime/src/zlib.tar.gz: OK
+$A3_ROOT/runtime/src/openssl.tar.gz: OK
+$A3_ROOT/runtime/src/sqlite.tar.gz: OK
+$A3_ROOT/runtime/src/sqlite-header.tar.gz: OK
+$A3_ROOT/runtime/src/bzip.tar.gz: OK
+$A3_ROOT/runtime/src/xz.tar.gz: OK
+$A3_ROOT/runtime/src/ffi.tar.gz: OK
+$A3_ROOT/runtime/src/glvnd.tar.gz: OK
+$A3_ROOT/runtime/src/xorgproto.tar.gz: OK
+$A3_ROOT/runtime/src/chromium-net.tar.gz: OK

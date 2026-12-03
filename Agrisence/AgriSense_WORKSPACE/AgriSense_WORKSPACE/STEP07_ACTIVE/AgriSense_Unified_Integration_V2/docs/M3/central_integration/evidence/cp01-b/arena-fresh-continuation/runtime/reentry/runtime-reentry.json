@@ -1,0 +1,14 @@
+{
+  "R2_RUNTIME_REENTRY": "PASS",
+  "actual_interpreter_sha256": "4ee8ea57af758bec77b79f29724aee25eb8861e4211d85feea6d99da277bf4d6",
+  "actual_libcrypto_sha256": "ee324053b32eb29a4f77aba31f17505bd36ab07ada87207d5edb934f6ee1bad8",
+  "all_runtime_gates_passed": true,
+  "application_code_imported": false,
+  "application_execution": false,
+  "attempt_id": "CENTRAL-INTEGRATION-CP01-B-ARENA-ATTEMPT-002",
+  "native_hash_count": 9,
+  "package_freeze_sha256": "75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597",
+  "runtime_identity_manifest": "$ATTEMPT_ROOT/orchestration/r2-runtime-identity.json",
+  "runtime_identity_manifest_sha256": "8ad187c70ef991f9a65cd9530d7096209005719f13e1cb2fb7f0cd035cde86df",
+  "source_archive_count": 11
+}

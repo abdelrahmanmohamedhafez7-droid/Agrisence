@@ -1,0 +1,224 @@
+{
+  "A1_reference_records": [
+    {
+      "path": "docs/M3/central_integration/evidence/cp01-a/s3-proof-handoff.json",
+      "role": "accepted 49-suite/3,795-node handoff and original proof/source identities",
+      "sha256": "007ce8b4c3b41317f7a5ae8dae146fb10b38ae8de90122438374123853c91b38"
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/cp01-a/test-count-reconciliation.json",
+      "role": "A1 target reconciliation; CP01-A execution explicitly NOT_RUN",
+      "sha256": "b53642d28cbd229decd0b2e31eea92ecf9976ddb7a5f44d3b08b2a1a512fec4e"
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/cp01-a/runtime/",
+      "role": "accepted A1 runtime build/dependency/native/package evidence; pointer only",
+      "sha256": null
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/cp01-a/scientific-before-preservation.txt",
+      "role": "existing protected/scientific integrity observation; historical evidence, not fresh integrated execution",
+      "sha256": "67a48b8fdcb63a2d9f9e1e6d10fdef897522d049a5939201a86f5debafb8f827"
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/cp01-a/scientific-after-source.txt",
+      "role": "existing protected/scientific integrity observation; historical evidence, not fresh integrated execution",
+      "sha256": "67a48b8fdcb63a2d9f9e1e6d10fdef897522d049a5939201a86f5debafb8f827"
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/cp01-a/scientific-after-recovery.txt",
+      "role": "existing protected/scientific integrity observation; historical evidence, not fresh integrated execution",
+      "sha256": "67a48b8fdcb63a2d9f9e1e6d10fdef897522d049a5939201a86f5debafb8f827"
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/cp01-a/protected-after-source.json",
+      "role": "existing protected/scientific integrity observation; historical evidence, not fresh integrated execution",
+      "sha256": "84e46c3d7e2bef0239437ade8f6aa15885dca2af674f76b352691a1a7ce38c8d"
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/cp01-a/protected-after-recovery.json",
+      "role": "existing protected/scientific integrity observation; historical evidence, not fresh integrated execution",
+      "sha256": "84e46c3d7e2bef0239437ade8f6aa15885dca2af674f76b352691a1a7ce38c8d"
+    }
+  ],
+  "attempt_orchestration_sources": [
+    {
+      "bytes": 916,
+      "path": "$ATTEMPT_ROOT/orchestration/run-authorized-stages.sh",
+      "sha256": "71ec6ea0e08e365b82b43cd55a50c221e7c841590d16ec17ec3c4966ff6d28ed"
+    },
+    {
+      "bytes": 16207,
+      "path": "$ATTEMPT_ROOT/orchestration/r2_application_stages.sh",
+      "sha256": "b54dcde3d6ecd67fc5a5d0a5cff69f67ab85c94573d7c7078412ef6e27dc957e"
+    },
+    {
+      "bytes": 2660,
+      "path": "$ATTEMPT_ROOT/orchestration/r2-fetch-verified-archives.sh",
+      "sha256": "193a6f0f878f76594900781d14ec937e37ab96397697b0784043f1a0b93cc6d9"
+    },
+    {
+      "bytes": 820,
+      "path": "$ATTEMPT_ROOT/orchestration/r2-install-build-tools.sh",
+      "sha256": "731725affd0b19fea8a717a73d6b5a3ed0f65aff3aeff731c5dd49bb159fee87"
+    },
+    {
+      "bytes": 1423,
+      "path": "$ATTEMPT_ROOT/orchestration/r2-run-runtime-build.sh",
+      "sha256": "e8c19909815fe150ecec682261be2502036ca4ebf388ee26af47577edd9cf51d"
+    },
+    {
+      "bytes": 2094,
+      "path": "$ATTEMPT_ROOT/orchestration/run-bounded-build.sh",
+      "sha256": "a39aae01627bd564d9b8445f48ec698739124124a55dc123fad18b3fd8dfe5e5"
+    },
+    {
+      "bytes": 3174,
+      "path": "$ATTEMPT_ROOT/orchestration/run-runtime-reentry.sh",
+      "sha256": "5417387eff5619a15c4826e4d63d8c3e3db082fefb6e1a57c33f71c30e0155d3"
+    },
+    {
+      "bytes": 7349,
+      "path": "$ATTEMPT_ROOT/orchestration/finalize-native-candidate.py",
+      "sha256": "85ec987bb463457b0de56c767a4c55eec3d618b44ec04783553b579e946e69c5"
+    },
+    {
+      "bytes": 9997,
+      "path": "$ATTEMPT_ROOT/orchestration/qualify-native-candidate.py",
+      "sha256": "949271bcfebea1e21450849804a5dbcbc90bd0ff8de6da237fc8cb8767fe35dc"
+    }
+  ],
+  "checkout_head": "9055dcc85cfc237aa731f6503ed47337d3965b81",
+  "checkout_tree": "0c1d851b5517dcd974e79872b1def0e6c497fcc6",
+  "read_only_inventory": true,
+  "sources": [
+    {
+      "execution_subject": "9055dcc85cfc237aa731f6503ed47337d3965b81",
+      "git_blob": "d367c311db9f165ac10e39ad46aecec083b328bb",
+      "path": "tests/test_f02_b3_2_s3_r16_numerical.py",
+      "relevance": "failed tests/assertions",
+      "sha256": "d5b12bdd7682f6ef24aa9542835491d86b54c16f4df1af4936db3de82ba20ea6",
+      "size_bytes": 20398
+    },
+    {
+      "execution_subject": "9055dcc85cfc237aa731f6503ed47337d3965b81",
+      "git_blob": "b917b59bb2fd2208ace9f6059f62086aac654e4f",
+      "path": "tests/test_f02_b3_2_s3_r17_accounting.py",
+      "relevance": "failed tests/assertions",
+      "sha256": "080c81f30748c378b7ed38cb55aaa392a7e7eee9e28dc5663e30ccffadbcb1f3",
+      "size_bytes": 7579
+    },
+    {
+      "execution_subject": "9055dcc85cfc237aa731f6503ed47337d3965b81",
+      "git_blob": "5f0cc379d4d27a70ace83732bd4bd5cefa8dde91",
+      "path": "tests/test_f02_b3_2_s3_r18_accounting.py",
+      "relevance": "failed tests/assertions",
+      "sha256": "7f86afee3568f93d0d8c85bc1a7da148d3dae0febeb3b2b4d8662a3e7ad9d75f",
+      "size_bytes": 24297
+    },
+    {
+      "execution_subject": "9055dcc85cfc237aa731f6503ed47337d3965b81",
+      "git_blob": "9e063601efefcd3b2aa5393fd66dfd3e9f5e6a3c",
+      "path": "tests/test_f02_b3_2_s3_r18_a06.py",
+      "relevance": "failed tests/assertions",
+      "sha256": "b600cc5298308798567eaf004e4b9a198b5f78f5ab6a7f974670f5b0b5b5dbc2",
+      "size_bytes": 15709
+    },
+    {
+      "execution_subject": "9055dcc85cfc237aa731f6503ed47337d3965b81",
+      "git_blob": "8a7180827f9c0c9382472ec0f9e3952f6ce9c1ae",
+      "path": "tests/test_f02_b3_2_database_isolation.py",
+      "relevance": "failed tests/assertions",
+      "sha256": "607e6346c556d6bd7dc2ae1698c6fc900bc76920329f5e5e6865882fd63fa3da",
+      "size_bytes": 7451
+    },
+    {
+      "execution_subject": "9055dcc85cfc237aa731f6503ed47337d3965b81",
+      "git_blob": "a1072bb1226fd145b501d5900ef6d4859a44ac08",
+      "path": "tests/test_f02_b3_2_s3_r25_global_inventory.py",
+      "relevance": "failed tests/assertions",
+      "sha256": "bc3b6a8dcf2762b63875eb164a19f9022e78fd829d6335f77f1ad8a4accb7494",
+      "size_bytes": 106404
+    },
+    {
+      "execution_subject": "9055dcc85cfc237aa731f6503ed47337d3965b81",
+      "git_blob": "448f4a6886b82eeddbf38cc2b6f895c36f25c849",
+      "path": "api/unified_workflow.py",
+      "relevance": "production calculation/persistence or launcher/isolation authority",
+      "sha256": "21f036b97bb7352347fb691256506f1586dffb750c8446b3cea9d4a5923118ad",
+      "size_bytes": 86235
+    },
+    {
+      "execution_subject": "9055dcc85cfc237aa731f6503ed47337d3965b81",
+      "git_blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+      "path": "api/app.py",
+      "relevance": "production calculation/persistence or launcher/isolation authority",
+      "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be",
+      "size_bytes": 120634
+    },
+    {
+      "execution_subject": "9055dcc85cfc237aa731f6503ed47337d3965b81",
+      "git_blob": "6a9f28a4e0e271f7b23f8604fba401d20a4b490b",
+      "path": "services/persistence.py",
+      "relevance": "production calculation/persistence or launcher/isolation authority",
+      "sha256": "64401f418f57fc7ffb18e221e5592c8171e2b4e2ccfd0db880f53e853d95467f",
+      "size_bytes": 51333
+    },
+    {
+      "execution_subject": "9055dcc85cfc237aa731f6503ed47337d3965b81",
+      "git_blob": "472fe274546ce59d8daf355bf49be549cfb3d078",
+      "path": "services/pump_simulation.py",
+      "relevance": "production calculation/persistence or launcher/isolation authority",
+      "sha256": "024075cc0ef01686cfa5ac2259453bd9a85befa60b161573fefec4dcf0554af7",
+      "size_bytes": 147655
+    },
+    {
+      "execution_subject": "9055dcc85cfc237aa731f6503ed47337d3965b81",
+      "git_blob": "759e2c9d81f34a105a51198ff2f1d12d9ae7232f",
+      "path": "scripts/f02_b3_2_runtime/database_isolation.py",
+      "relevance": "production calculation/persistence or launcher/isolation authority",
+      "sha256": "8a4f07714e3aa161ea34f8b657c64083c3560b1bcfcd626f8df95035ee1ad5c7",
+      "size_bytes": 17198
+    },
+    {
+      "execution_subject": "9055dcc85cfc237aa731f6503ed47337d3965b81",
+      "git_blob": "65a7afb12204a0106f168d902a160ac3c80bbef9",
+      "path": "scripts/f02_b3_2_runtime/pytest_db_isolation.py",
+      "relevance": "production calculation/persistence or launcher/isolation authority",
+      "sha256": "ac7e2764b386b2768b76231cb06c2a2f66cb002f5b2fd859ad9582658c9508e7",
+      "size_bytes": 1005
+    },
+    {
+      "execution_subject": "9055dcc85cfc237aa731f6503ed47337d3965b81",
+      "git_blob": "27a48b9b6d991fcedc1e746d4cf900a0b284499c",
+      "path": "scripts/f02_b3_2_runtime/parallel_a3/a3_launch.py",
+      "relevance": "production calculation/persistence or launcher/isolation authority",
+      "sha256": "2f465b758a2942e3486be89c11dda3c78cd77ffff38407b9e3f5b3803f68f15b",
+      "size_bytes": 21389
+    },
+    {
+      "execution_subject": "9055dcc85cfc237aa731f6503ed47337d3965b81",
+      "git_blob": "4001c41635b178e4b846ec5e790a42c26952ecdc",
+      "path": "scripts/f02_b3_2_runtime/parallel_a3/a3_pytest_plugin.py",
+      "relevance": "production calculation/persistence or launcher/isolation authority",
+      "sha256": "a95d5058d25a4f3d5f25e0f56320bd6e568f1f34722b30a94ca4acf74a07fe52",
+      "size_bytes": 2390
+    },
+    {
+      "execution_subject": "9055dcc85cfc237aa731f6503ed47337d3965b81",
+      "git_blob": "f364af22e89c764e2372c6dc99d960b49d1d7ce9",
+      "path": "scripts/f02_b3_2_runtime/parallel_a3/a3_run.py",
+      "relevance": "production calculation/persistence or launcher/isolation authority",
+      "sha256": "da09e356b906adff3da43248ffef0f2bc10831e443393a1f2fa2e5816af8c394",
+      "size_bytes": 31777
+    },
+    {
+      "execution_subject": "9055dcc85cfc237aa731f6503ed47337d3965b81",
+      "git_blob": "6cefebe3e3989c25574e3a982f6f75598ec34135",
+      "path": "docs/M3/evidence/f02-b3-2-s3-r6/strict-completion-audit.py",
+      "relevance": "production calculation/persistence or launcher/isolation authority",
+      "sha256": "22cffbbb9656731504b047cef5447aba4d7272bd536864e65c063fb5dd240261",
+      "size_bytes": 106794
+    }
+  ]
+}

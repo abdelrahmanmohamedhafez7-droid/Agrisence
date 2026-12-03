@@ -1,0 +1,18 @@
+{
+  "R2_INITIAL_SUPPRESSED_STARTUP": "PASS",
+  "base_prefix": "$A3_ROOT/runtime/python312",
+  "cpython_312_s_flag_prefix_semantics": "PASS_BASE_PREFIX_WHEN_site_py_SUPPRESSED",
+  "executable": "$A3_ROOT/runtime/venv/bin/python",
+  "flags": {
+    "dont_write_bytecode": 1,
+    "ignore_environment": 1,
+    "no_site": 1,
+    "no_user_site": 1
+  },
+  "parent_db_environment": "BOTH_ABSENT",
+  "prefix": "$A3_ROOT/runtime/python312",
+  "resolved_executable": "$A3_ROOT/runtime/python312/bin/python3.12",
+  "site_packages_on_sys_path": false,
+  "venv_prefix_verified_separately_by_normal_suppressed_user_site_gate": true,
+  "version": "3.12.12 (main, Dec  3 2026, 00:07:13) [GCC 12.2.0]"
+}

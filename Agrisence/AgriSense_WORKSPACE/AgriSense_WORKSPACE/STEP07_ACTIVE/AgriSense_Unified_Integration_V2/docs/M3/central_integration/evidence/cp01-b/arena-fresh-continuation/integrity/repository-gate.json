@@ -1,0 +1,27 @@
+{
+  "R2_REPOSITORY_PROTECTED_STATE": "PASS",
+  "application_code_imported": false,
+  "central_descendant_commits": 6,
+  "checksum_entries": {
+    "CP00": 147,
+    "CP01A": 55,
+    "CP01B_BLOCKED": 44,
+    "CP01B_R1": 23,
+    "CP01B_R2": 76
+  },
+  "clean_and_no_unexpected_ignored": true,
+  "default_db_and_sidecars": "ABSENT_METADATA_ONLY",
+  "head": "9055dcc85cfc237aa731f6503ed47337d3965b81",
+  "parent_db_environment": "BOTH_ABSENT",
+  "protected_paths": 126,
+  "s3": {
+    "cases": 3795,
+    "conditions": 22,
+    "source_identities": 73,
+    "suites": 49
+  },
+  "scientific_artifacts": 26,
+  "source_payload": 24,
+  "source_to_current_evidence_additions": 208,
+  "tree": "0c1d851b5517dcd974e79872b1def0e6c497fcc6"
+}

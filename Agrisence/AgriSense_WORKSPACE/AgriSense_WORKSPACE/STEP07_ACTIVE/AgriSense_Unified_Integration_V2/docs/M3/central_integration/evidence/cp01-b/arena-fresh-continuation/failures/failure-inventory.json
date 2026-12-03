@@ -1,0 +1,271 @@
+{
+  "classification_counts": {
+    "BEHAVIORAL_OR_ACCOUNTING_DISCREPANCIES": 9,
+    "HARNESS_OR_ISOLATION_SETUP_FAILURES": 7,
+    "RUNTIME_ENVIRONMENT_ASSUMPTION_MISMATCH": 1
+  },
+  "collected": 3795,
+  "failed": 17,
+  "failures": [
+    {
+      "assertion_expected": "dose_ml 0.8",
+      "cause_status": "unresolved; preliminary classification only",
+      "exception_or_assertion_type": "AssertionError",
+      "node_id": "tests.test_f02_b3_2_s3_r16_numerical::test_actual_sqlite_history_direct_and_http_workflow_authority",
+      "observed": "0.9 vs 0.8",
+      "preliminary_classification": "BEHAVIORAL_OR_ACCOUNTING_DISCREPANCY",
+      "relevant_execution_evidence": [
+        "execution/stages/s3-proof-cases.xml",
+        "execution/stages/s3-proof-cases.log",
+        "execution/stages/s3-proof-cases-verdict.json",
+        "execution/child-poststate/482fda223cf14538bbcaf3892b9ed1f0.json"
+      ],
+      "source_location": "tests/test_f02_b3_2_s3_r16_numerical.py:75"
+    },
+    {
+      "assertion_expected": "dose_ml 0.8; max_daily_ml 149.0",
+      "cause_status": "unresolved; preliminary classification only",
+      "exception_or_assertion_type": "assert (149.0 == 149.0 and 0.9 == 0.8)",
+      "node_id": "tests.test_f02_b3_2_s3_r16_numerical::test_sqlite_policy_and_usage_are_read_in_same_snapshot",
+      "observed": "max_daily_ml 149.0 matched; dose 0.9 vs 0.8",
+      "preliminary_classification": "BEHAVIORAL_OR_ACCOUNTING_DISCREPANCY",
+      "relevant_execution_evidence": [
+        "execution/stages/s3-proof-cases.xml",
+        "execution/stages/s3-proof-cases.log",
+        "execution/stages/s3-proof-cases-verdict.json",
+        "execution/child-poststate/482fda223cf14538bbcaf3892b9ed1f0.json"
+      ],
+      "source_location": "tests/test_f02_b3_2_s3_r16_numerical.py:109"
+    },
+    {
+      "assertion_expected": "Fraction(148)+Fraction(0.1), order invariant",
+      "cause_status": "unresolved; preliminary classification only",
+      "exception_or_assertion_type": "assert Fraction(3602879701896397, 36028797018963968) == Fraction(148, 1)",
+      "node_id": "tests.test_f02_b3_2_s3_r17_accounting::test_real_persisted_confirmations_exact_sum_independent_of_operation_order",
+      "observed": "Fraction(3602879701896397,36028797018963968), differing from expected expression",
+      "preliminary_classification": "BEHAVIORAL_OR_ACCOUNTING_DISCREPANCY",
+      "relevant_execution_evidence": [
+        "execution/stages/s3-proof-cases.xml",
+        "execution/stages/s3-proof-cases.log",
+        "execution/stages/s3-proof-cases-verdict.json",
+        "execution/child-poststate/482fda223cf14538bbcaf3892b9ed1f0.json"
+      ],
+      "source_location": "tests/test_f02_b3_2_s3_r17_accounting.py:29"
+    },
+    {
+      "assertion_expected": "Fraction(148)+Fraction(0.1)+Fraction(uncertain_ml)",
+      "cause_status": "unresolved; preliminary classification only",
+      "exception_or_assertion_type": "assert Fraction(183746864796716237, 36028797018963968) == ((Fraction(148, 1) + Fraction(3602879701896397, 36028797018963968)) + Fraction(5, 1))\n +  where Fraction(148, 1) = Fraction(148.0)\n +  and   Fraction(3602879701896397, 36028797018963968) = Fraction(0.1)\n +  and   Fraction(5, 1) = Fraction(5.0)",
+      "node_id": "tests.test_f02_b3_2_s3_r17_accounting::test_confirmation_replaces_only_own_reservation_preserving_prior_exact_usage",
+      "observed": "Fraction(183746864796716237,36028797018963968), differing from expected exact sum",
+      "preliminary_classification": "BEHAVIORAL_OR_ACCOUNTING_DISCREPANCY",
+      "relevant_execution_evidence": [
+        "execution/stages/s3-proof-cases.xml",
+        "execution/stages/s3-proof-cases.log",
+        "execution/stages/s3-proof-cases-verdict.json",
+        "execution/child-poststate/482fda223cf14538bbcaf3892b9ed1f0.json"
+      ],
+      "source_location": "tests/test_f02_b3_2_s3_r17_accounting.py:58"
+    },
+    {
+      "assertion_expected": "Fraction(148)+Fraction(0.1)+Fraction(reservation_ml)",
+      "cause_status": "unresolved; preliminary classification only",
+      "exception_or_assertion_type": "assert Fraction(3602879701896397, 18014398509481984) == ((Fraction(148, 1) + Fraction(3602879701896397, 36028797018963968)) + Fraction(3602879701896397, 36028797018963968))\n +  where Fraction(148, 1) = Fraction(148)\n +  and   Fraction(3602879701896397, 36028797018963968) = Fraction(0.1)\n +  and   Fraction(3602879701896397, 36028797018963968) = Fraction(0.1)",
+      "node_id": "tests.test_f02_b3_2_s3_r17_accounting::test_successful_confirmation_replaces_own_reservation_once",
+      "observed": "Fraction(3602879701896397,18014398509481984), differing from expected exact sum",
+      "preliminary_classification": "BEHAVIORAL_OR_ACCOUNTING_DISCREPANCY",
+      "relevant_execution_evidence": [
+        "execution/stages/s3-proof-cases.xml",
+        "execution/stages/s3-proof-cases.log",
+        "execution/stages/s3-proof-cases-verdict.json",
+        "execution/child-poststate/482fda223cf14538bbcaf3892b9ed1f0.json"
+      ],
+      "source_location": "tests/test_f02_b3_2_s3_r17_accounting.py:66"
+    },
+    {
+      "assertion_expected": "dose_ml 0.8",
+      "cause_status": "unresolved; preliminary classification only",
+      "exception_or_assertion_type": "assert 0.9 == 0.8",
+      "node_id": "tests.test_f02_b3_2_s3_r18_accounting::test_malformed_confirmed_delivery_direct_http_workflow_fails_closed_and_mutation_recreates",
+      "observed": "0.9 vs 0.8",
+      "preliminary_classification": "BEHAVIORAL_OR_ACCOUNTING_DISCREPANCY",
+      "relevant_execution_evidence": [
+        "execution/stages/s3-proof-cases.xml",
+        "execution/stages/s3-proof-cases.log",
+        "execution/stages/s3-proof-cases-verdict.json",
+        "execution/child-poststate/482fda223cf14538bbcaf3892b9ed1f0.json"
+      ],
+      "source_location": "tests/test_f02_b3_2_s3_r18_accounting.py:107"
+    },
+    {
+      "assertion_expected": "reservation_ml 0.8 and no physical pump command",
+      "cause_status": "unresolved; preliminary classification only",
+      "exception_or_assertion_type": "assert (0.9 == 0.8)",
+      "node_id": "tests.test_f02_b3_2_s3_r18_accounting::test_stale_advisory_does_not_authorize_later_creation_after_policy_change",
+      "observed": "reservation_ml 0.9 vs expected 0.8",
+      "preliminary_classification": "BEHAVIORAL_OR_ACCOUNTING_DISCREPANCY",
+      "relevant_execution_evidence": [
+        "execution/stages/s3-proof-cases.xml",
+        "execution/stages/s3-proof-cases.log",
+        "execution/stages/s3-proof-cases-verdict.json",
+        "execution/child-poststate/482fda223cf14538bbcaf3892b9ed1f0.json"
+      ],
+      "source_location": "tests/test_f02_b3_2_s3_r18_accounting.py:149"
+    },
+    {
+      "assertion_expected": "reservation_ml 0.8",
+      "cause_status": "unresolved; preliminary classification only",
+      "exception_or_assertion_type": "assert 0.9 == 0.8",
+      "node_id": "tests.test_f02_b3_2_s3_r18_a06::test_concurrent_policy_commit_between_advisory_and_create_is_recomputed_and_durable",
+      "observed": "reservation_ml 0.9 vs expected 0.8",
+      "preliminary_classification": "BEHAVIORAL_OR_ACCOUNTING_DISCREPANCY",
+      "relevant_execution_evidence": [
+        "execution/stages/s3-proof-cases.xml",
+        "execution/stages/s3-proof-cases.log",
+        "execution/stages/s3-proof-cases-verdict.json",
+        "execution/child-poststate/482fda223cf14538bbcaf3892b9ed1f0.json"
+      ],
+      "source_location": "tests/test_f02_b3_2_s3_r18_a06.py:262"
+    },
+    {
+      "assertion_expected": "daily_used_ml 148.1",
+      "cause_status": "unresolved; preliminary classification only",
+      "exception_or_assertion_type": "assert 0.1 == 148.1",
+      "node_id": "tests.test_f02_b3_2_s3_r18_a06::test_workflow_policy_cycle_and_usage_share_one_snapshot_during_concurrent_commit",
+      "observed": "daily_used_ml 0.1 vs 148.1",
+      "preliminary_classification": "BEHAVIORAL_OR_ACCOUNTING_DISCREPANCY",
+      "relevant_execution_evidence": [
+        "execution/stages/s3-proof-cases.xml",
+        "execution/stages/s3-proof-cases.log",
+        "execution/stages/s3-proof-cases-verdict.json",
+        "execution/child-poststate/482fda223cf14538bbcaf3892b9ed1f0.json"
+      ],
+      "source_location": "tests/test_f02_b3_2_s3_r18_a06.py:324"
+    },
+    {
+      "assertion_expected": "child exits 23 with required DB env rejection before app import",
+      "cause_status": "unresolved; preliminary classification only",
+      "exception_or_assertion_type": "AssertionError",
+      "node_id": "tests.test_f02_b3_2_database_isolation::test_missing_correct_database_configuration_fails_before_import",
+      "observed": "ModuleNotFoundError database_isolation; child exit 1 vs expected 23",
+      "preliminary_classification": "HARNESS_OR_ISOLATION_SETUP_FAILURE",
+      "relevant_execution_evidence": [
+        "execution/stages/s3-proof-cases.xml",
+        "execution/stages/s3-proof-cases.log",
+        "execution/stages/s3-proof-cases-verdict.json",
+        "execution/child-poststate/482fda223cf14538bbcaf3892b9ed1f0.json"
+      ],
+      "source_location": "tests/test_f02_b3_2_database_isolation.py:75"
+    },
+    {
+      "assertion_expected": "child exits 23 with forbidden misspelled env rejection before app import",
+      "cause_status": "unresolved; preliminary classification only",
+      "exception_or_assertion_type": "AssertionError",
+      "node_id": "tests.test_f02_b3_2_database_isolation::test_misspelled_only_configuration_fails_without_opening_owner_sentinel",
+      "observed": "ModuleNotFoundError database_isolation; child exit 1 vs expected 23",
+      "preliminary_classification": "HARNESS_OR_ISOLATION_SETUP_FAILURE",
+      "relevant_execution_evidence": [
+        "execution/stages/s3-proof-cases.xml",
+        "execution/stages/s3-proof-cases.log",
+        "execution/stages/s3-proof-cases-verdict.json",
+        "execution/child-poststate/482fda223cf14538bbcaf3892b9ed1f0.json"
+      ],
+      "source_location": "tests/test_f02_b3_2_database_isolation.py:87"
+    },
+    {
+      "assertion_expected": "child exits 23 with assignment mismatch rejection before app import",
+      "cause_status": "unresolved; preliminary classification only",
+      "exception_or_assertion_type": "AssertionError",
+      "node_id": "tests.test_f02_b3_2_database_isolation::test_correct_but_ineffective_assignment_mismatch_fails_before_import",
+      "observed": "ModuleNotFoundError database_isolation; child exit 1 vs expected 23",
+      "preliminary_classification": "HARNESS_OR_ISOLATION_SETUP_FAILURE",
+      "relevant_execution_evidence": [
+        "execution/stages/s3-proof-cases.xml",
+        "execution/stages/s3-proof-cases.log",
+        "execution/stages/s3-proof-cases-verdict.json",
+        "execution/child-poststate/482fda223cf14538bbcaf3892b9ed1f0.json"
+      ],
+      "source_location": "tests/test_f02_b3_2_database_isolation.py:109"
+    },
+    {
+      "assertion_expected": "verify_store_binding raises DatabaseIsolationError: store.db_path differs",
+      "cause_status": "unresolved; preliminary classification only",
+      "exception_or_assertion_type": "database_isolation.DatabaseIsolationError",
+      "node_id": "tests.test_f02_b3_2_database_isolation::test_real_store_with_ineffective_path_is_rejected_without_identity_patching",
+      "observed": "DatabaseIsolationError: assigned DB/isolation/report/TMPDIR configuration absent",
+      "preliminary_classification": "HARNESS_OR_ISOLATION_SETUP_FAILURE",
+      "relevant_execution_evidence": [
+        "execution/stages/s3-proof-cases.xml",
+        "execution/stages/s3-proof-cases.log",
+        "execution/stages/s3-proof-cases-verdict.json",
+        "execution/child-poststate/482fda223cf14538bbcaf3892b9ed1f0.json"
+      ],
+      "source_location": "tests/test_f02_b3_2_database_isolation.py:117"
+    },
+    {
+      "assertion_expected": "wrong parent and wrong executable digest each rejected",
+      "cause_status": "unresolved; preliminary classification only",
+      "exception_or_assertion_type": "database_isolation.DatabaseIsolationError",
+      "node_id": "tests.test_f02_b3_2_database_isolation::test_child_attestation_rejects_parent_or_runtime_identity_mismatch",
+      "observed": "DatabaseIsolationError: assigned DB/isolation/report/TMPDIR configuration absent",
+      "preliminary_classification": "HARNESS_OR_ISOLATION_SETUP_FAILURE",
+      "relevant_execution_evidence": [
+        "execution/stages/s3-proof-cases.xml",
+        "execution/stages/s3-proof-cases.log",
+        "execution/stages/s3-proof-cases-verdict.json",
+        "execution/child-poststate/482fda223cf14538bbcaf3892b9ed1f0.json"
+      ],
+      "source_location": "tests/test_f02_b3_2_database_isolation.py:128"
+    },
+    {
+      "assertion_expected": "raw fixture connect raises DatabaseIsolationError",
+      "cause_status": "unresolved; preliminary classification only",
+      "exception_or_assertion_type": "Failed",
+      "node_id": "tests.test_f02_b3_2_database_isolation::test_hash_pinned_fixture_raw_writable_connection_is_blocked",
+      "observed": "no exception raised",
+      "preliminary_classification": "HARNESS_OR_ISOLATION_SETUP_FAILURE",
+      "relevant_execution_evidence": [
+        "execution/stages/s3-proof-cases.xml",
+        "execution/stages/s3-proof-cases.log",
+        "execution/stages/s3-proof-cases-verdict.json",
+        "execution/child-poststate/482fda223cf14538bbcaf3892b9ed1f0.json"
+      ],
+      "source_location": "tests/test_f02_b3_2_database_isolation.py:181"
+    },
+    {
+      "assertion_expected": "outside-private-root connect raises DatabaseIsolationError, sentinel unchanged",
+      "cause_status": "unresolved; preliminary classification only",
+      "exception_or_assertion_type": "database_isolation.DatabaseIsolationError",
+      "node_id": "tests.test_f02_b3_2_database_isolation::test_sqlite_open_outside_private_root_is_blocked_before_file_mutation",
+      "observed": "DatabaseIsolationError: assigned DB/isolation/report/TMPDIR configuration absent",
+      "preliminary_classification": "HARNESS_OR_ISOLATION_SETUP_FAILURE",
+      "relevant_execution_evidence": [
+        "execution/stages/s3-proof-cases.xml",
+        "execution/stages/s3-proof-cases.log",
+        "execution/stages/s3-proof-cases-verdict.json",
+        "execution/child-poststate/482fda223cf14538bbcaf3892b9ed1f0.json"
+      ],
+      "source_location": "tests/test_f02_b3_2_database_isolation.py:187"
+    },
+    {
+      "assertion_expected": "strict_safety_preflight returns no issues under expected A1 runtime environment",
+      "cause_status": "unresolved; preliminary classification only",
+      "exception_or_assertion_type": "AssertionError",
+      "node_id": "tests.test_f02_b3_2_s3_r25_global_inventory::test_g01_g02_global_gate_requires_child_and_generator_prerequisites",
+      "observed": "runtime root/HOME/cache/build-tools mismatch and TorchInductor/Triton cache missing",
+      "preliminary_classification": "RUNTIME_ENVIRONMENT_ASSUMPTION_MISMATCH",
+      "relevant_execution_evidence": [
+        "execution/stages/s3-proof-cases.xml",
+        "execution/stages/s3-proof-cases.log",
+        "execution/stages/s3-proof-cases-verdict.json",
+        "execution/child-poststate/482fda223cf14538bbcaf3892b9ed1f0.json"
+      ],
+      "source_location": "tests/test_f02_b3_2_s3_r25_global_inventory.py:1301"
+    }
+  ],
+  "note": "Preliminary Central review inventory; not a causal finding. Original failed result is unchanged.",
+  "passed": 3778,
+  "pytest_exit": 1,
+  "source_junit_sha256": "05c790a5ebc40a740c0ab8e4cc94403f46698fb4955c5c8588004a239c67988e",
+  "source_transcript_sha256": "6255ad42f6cb65c83d446053946efbcc03eb52d3f349855b1552c406260e57b9"
+}

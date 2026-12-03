@@ -1,0 +1,50 @@
+MODULE=$A3_ROOT/runtime/python312/bin/python3.12
+	linux-vdso.so.1 (0x00007ffe327f6000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f724f57a000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f724ec1e000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f724f660000)
+
+MODULE=$A3_ROOT/runtime/python312/lib/python3.12/lib-dynload/_ssl.cpython-312-x86_64-linux-gnu.so
+	linux-vdso.so.1 (0x00007ffceeffc000)
+	libssl.so.3 => $A3_ROOT/runtime/deps/lib64/libssl.so.3 (0x00007f0687819000)
+	libcrypto.so.3 => $A3_ROOT/runtime/deps/lib64/libcrypto.so.3 (0x00007f0687200000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f068701e000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f06878fa000)
+
+MODULE=$A3_ROOT/runtime/python312/lib/python3.12/lib-dynload/_sqlite3.cpython-312-x86_64-linux-gnu.so
+	linux-vdso.so.1 (0x00007fffbffbc000)
+	libsqlite3.so.0 => $A3_ROOT/runtime/deps/lib/libsqlite3.so.0 (0x00007f76e5fdb000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f76e5df5000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f76e5d15000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f76e6159000)
+
+MODULE=$A3_ROOT/runtime/python312/lib/python3.12/lib-dynload/zlib.cpython-312-x86_64-linux-gnu.so
+	linux-vdso.so.1 (0x00007ffc2fcc8000)
+	libz.so.1 => $A3_ROOT/runtime/deps/lib/libz.so.1 (0x00007f4f447cf000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f4f445e9000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f4f447fd000)
+
+MODULE=$A3_ROOT/runtime/deps/lib/libGL.so.1
+	linux-vdso.so.1 (0x00007ffff7e6e000)
+	libGLdispatch.so.0 => $A3_ROOT/runtime/deps/lib/libGLdispatch.so.0 (0x00007f760e6e0000)
+	libGLX.so.0 => $A3_ROOT/runtime/deps/lib/libGLX.so.0 (0x00007f760e6a3000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f760e4bd000)
+	libX11.so.6 => /lib/x86_64-linux-gnu/libX11.so.6 (0x00007f760e37b000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f760e822000)
+	libxcb.so.1 => /lib/x86_64-linux-gnu/libxcb.so.1 (0x00007f760e34f000)
+	libXau.so.6 => /lib/x86_64-linux-gnu/libXau.so.6 (0x00007f760e34a000)
+	libXdmcp.so.6 => /lib/x86_64-linux-gnu/libXdmcp.so.6 (0x00007f760e000000)
+	libbsd.so.0 => /lib/x86_64-linux-gnu/libbsd.so.0 (0x00007f760e334000)
+	libmd.so.0 => /lib/x86_64-linux-gnu/libmd.so.0 (0x00007f760e327000)
+
+MODULE=$A3_ROOT/runtime/deps/lib/libGLX.so.0
+	linux-vdso.so.1 (0x00007ffee6538000)
+	libGLdispatch.so.0 => $A3_ROOT/runtime/deps/lib/libGLdispatch.so.0 (0x00007fb86405d000)
+	libX11.so.6 => /lib/x86_64-linux-gnu/libX11.so.6 (0x00007fb863f17000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007fb863d35000)
+	libxcb.so.1 => /lib/x86_64-linux-gnu/libxcb.so.1 (0x00007fb863d0b000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007fb864155000)
+	libXau.so.6 => /lib/x86_64-linux-gnu/libXau.so.6 (0x00007fb863d04000)
+	libXdmcp.so.6 => /lib/x86_64-linux-gnu/libXdmcp.so.6 (0x00007fb863a00000)
+	libbsd.so.0 => /lib/x86_64-linux-gnu/libbsd.so.0 (0x00007fb863cee000)
+	libmd.so.0 => /lib/x86_64-linux-gnu/libmd.so.0 (0x00007fb863ce1000)

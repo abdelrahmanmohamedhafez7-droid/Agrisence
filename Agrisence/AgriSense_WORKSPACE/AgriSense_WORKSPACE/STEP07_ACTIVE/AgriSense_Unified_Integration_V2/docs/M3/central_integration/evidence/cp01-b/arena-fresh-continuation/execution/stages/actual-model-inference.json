@@ -1,0 +1,49 @@
+{
+  "R2_ACTUAL_MODEL_INFERENCE": "PASS",
+  "cucumber": {
+    "evidence": "REAL_FROZEN_MODEL_INFERENCE_TEST_NODES_PASSED",
+    "mock_substitute_accepted": false,
+    "nodes": [
+      {
+        "classname": "tests_disease.test_parallel_s4_cucumber_hybrid",
+        "name": "test_real_direct_prediction_percent_to_probability",
+        "outcome": "PASSED",
+        "time_seconds": 0.67
+      },
+      {
+        "classname": "tests_disease.test_parallel_s4_cucumber_hybrid",
+        "name": "test_real_route_prediction_envelope",
+        "outcome": "PASSED",
+        "time_seconds": 0.409
+      },
+      {
+        "classname": "tests_disease.test_parallel_s4_cucumber_hybrid",
+        "name": "test_real_hybrid_execution_with_debug_fusion_fields",
+        "outcome": "PASSED",
+        "time_seconds": 0.178
+      }
+    ],
+    "test_source_sha256": "cdbfdc33f572a67ed55ac05707c760c9ab9b6a79ef2b9b2b703415201083f4b4"
+  },
+  "focused_s4_junit_sha256": "d350755a10ad9ff5eef2e78c76ed369b7571e5a2543f9e3e840e261b60beec04",
+  "note": "These specific source-declared real inference nodes exercise the registered frozen models; fault-injection/mock cases are not used as this attestation.",
+  "tomato": {
+    "evidence": "REAL_FROZEN_MODEL_INFERENCE_TEST_NODES_PASSED",
+    "mock_substitute_accepted": false,
+    "nodes": [
+      {
+        "classname": "tests_disease.test_parallel_s4_tomato_model",
+        "name": "test_real_direct_prediction_contract",
+        "outcome": "PASSED",
+        "time_seconds": 0.046
+      },
+      {
+        "classname": "tests_disease.test_parallel_s4_tomato_model",
+        "name": "test_real_route_prediction_envelope",
+        "outcome": "PASSED",
+        "time_seconds": 0.073
+      }
+    ],
+    "test_source_sha256": "91c12a4900af725de052f2e46da157b3392c3e98e98cb281b77a4aaeca5c82e3"
+  }
+}

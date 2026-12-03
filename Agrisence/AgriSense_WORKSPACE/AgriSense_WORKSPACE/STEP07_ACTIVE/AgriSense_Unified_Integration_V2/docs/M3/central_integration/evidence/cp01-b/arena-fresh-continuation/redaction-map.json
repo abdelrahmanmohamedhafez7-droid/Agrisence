@@ -1,0 +1,1663 @@
+{
+  "authority/dispatch-authority.json": {
+    "published_bytes": 570,
+    "published_sha256": "c37ebc3c484d010720283975e43d367ea14ca5b8be1eec07d7a2c959ac7fbbb6",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 570,
+    "source_location": "$ATTEMPT_ROOT/gates/dispatch-authority.json",
+    "source_sha256": "c37ebc3c484d010720283975e43d367ea14ca5b8be1eec07d7a2c959ac7fbbb6"
+  },
+  "authority/dispatch-authority.log": {
+    "published_bytes": 552,
+    "published_sha256": "443711ab6d4ba74c74028c2293be2dfdcd1b3cc708ac76d0e5a359a9dc646808",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 552,
+    "source_location": "$ATTEMPT_ROOT/gates/dispatch-authority.log",
+    "source_sha256": "443711ab6d4ba74c74028c2293be2dfdcd1b3cc708ac76d0e5a359a9dc646808"
+  },
+  "authority/fresh-execution-authority.json": {
+    "published_bytes": 2261,
+    "published_sha256": "b90bd5c5f7e215c76a767faf01f9367f751373b44c85f3bec2181598145b5818",
+    "redactions": [
+      "absolute sandbox paths normalized",
+      "execution authority nonce"
+    ],
+    "source_bytes": 2261,
+    "source_location": "$ATTEMPT_ROOT/orchestration/fresh-execution-authority.json",
+    "source_sha256": "da8f51002100ddce858c990ad8b6bc898fa73dbac95c65f29508c9eb52337c41"
+  },
+  "authority/fresh-reentry-authority.json": {
+    "published_bytes": 1510,
+    "published_sha256": "e8f2b18a187cbba9dddc257482359756f162e7fd676c363a36e739fba8becfe4",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 1737,
+    "source_location": "$ATTEMPT_ROOT/orchestration/fresh-reentry-authority.json",
+    "source_sha256": "c67ae7f2d7e916d9bbdf829f1561b33d5ccce35dafbd4e3d44d2d5856b3c43d4"
+  },
+  "authority/frozen-refs-actual.json": {
+    "published_bytes": 726,
+    "published_sha256": "f23b33152ee659cc46de7850e6a20c13e8925fb0904d18231185f9651db7c19c",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 726,
+    "source_location": "$ATTEMPT_ROOT/gates/frozen-refs-actual.json",
+    "source_sha256": "f23b33152ee659cc46de7850e6a20c13e8925fb0904d18231185f9651db7c19c"
+  },
+  "authority/just-in-time-authority-pass.json": {
+    "published_bytes": 755,
+    "published_sha256": "0ac5f3f3c02711540c29aff5ab7f32180de8348b8ad57d14cdf8f7d422f87554",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 755,
+    "source_location": "$ATTEMPT_ROOT/gates/just-in-time-authority-pass.json",
+    "source_sha256": "0ac5f3f3c02711540c29aff5ab7f32180de8348b8ad57d14cdf8f7d422f87554"
+  },
+  "authority/just-in-time-authority-pass.log": {
+    "published_bytes": 729,
+    "published_sha256": "28781c35f97d32eae5793d222c32a4ff2e8fc2b09cda62b73c1e463eeb61e9b2",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 729,
+    "source_location": "$ATTEMPT_ROOT/gates/just-in-time-authority-pass.log",
+    "source_sha256": "28781c35f97d32eae5793d222c32a4ff2e8fc2b09cda62b73c1e463eeb61e9b2"
+  },
+  "authority/r2-assert-authority-pre-dispatch.log": {
+    "published_bytes": 552,
+    "published_sha256": "443711ab6d4ba74c74028c2293be2dfdcd1b3cc708ac76d0e5a359a9dc646808",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 552,
+    "source_location": "$ATTEMPT_ROOT/gates/r2-assert-authority-pre-dispatch.log",
+    "source_sha256": "443711ab6d4ba74c74028c2293be2dfdcd1b3cc708ac76d0e5a359a9dc646808"
+  },
+  "authority/r2-command-hashes-final.txt": {
+    "published_bytes": 2616,
+    "published_sha256": "114db2f56c5e5259b66d238527c092a192e71aedded7faa2874e97d2eb335c03",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2616,
+    "source_location": "$ATTEMPT_ROOT/orchestration/r2-command-hashes-final.txt",
+    "source_sha256": "114db2f56c5e5259b66d238527c092a192e71aedded7faa2874e97d2eb335c03"
+  },
+  "authority/r2-create-authority.log": {
+    "published_bytes": 178,
+    "published_sha256": "d79be564cae197a964870be03c0a8decd25ac037a9794315fd5410ab0cefa6e4",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 178,
+    "source_location": "$ATTEMPT_ROOT/gates/r2-create-authority.log",
+    "source_sha256": "d79be564cae197a964870be03c0a8decd25ac037a9794315fd5410ab0cefa6e4"
+  },
+  "execution/child-poststate/482fda223cf14538bbcaf3892b9ed1f0.json": {
+    "published_bytes": 2469,
+    "published_sha256": "f0df4b91fc993206cb04cd1d906fcea3f97e5df94f5d0316b5a86f869c3994f0",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 3809,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/poststate/482fda223cf14538bbcaf3892b9ed1f0.json",
+    "source_sha256": "a536a646a1c0a53030655611952f3f9221aa255d86e3c8b57a6333aaaf87ce8e"
+  },
+  "execution/child-poststate/482fda223cf14538bbcaf3892b9ed1f0.summary.json": {
+    "published_bytes": 2742,
+    "published_sha256": "017f4237b47be37b5851d091e1b2d977fc7489c09a8901b80b6033a18785efc1",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 4082,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/poststate/482fda223cf14538bbcaf3892b9ed1f0.summary.json",
+    "source_sha256": "c38a0f470cd26a380494fb71ece31fc918e6956e0efa308f7fcd89c797714804"
+  },
+  "execution/enclosing-runner.exit": {
+    "published_bytes": 2,
+    "published_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2,
+    "source_location": "$ATTEMPT_ROOT/evidence/application-stages-enclosing.exit",
+    "source_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+  },
+  "execution/enclosing-runner.log": {
+    "published_bytes": 282,
+    "published_sha256": "baca424a33b94bcd21ef594a8ecca3704cb01c536d3914bd41ac9da0588449de",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 338,
+    "source_location": "$ATTEMPT_ROOT/evidence/application-stages-enclosing.log",
+    "source_sha256": "4c62f7c2076289b3a06df8329525365a67b423b2d39a926658885129b0dd4797"
+  },
+  "execution/procedure/assert-fresh-execution-authority.py": {
+    "published_bytes": 4676,
+    "published_sha256": "fc6a2d5da747024c80c992242b4154d3f5301efbba8eccebff65e4739caa8904",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 4724,
+    "source_location": "$ATTEMPT_ROOT/orchestration/assert-fresh-execution-authority.py",
+    "source_sha256": "d8c547fd75d8f07bccfc271b63abd3b51473aa31182915877e6bf97a6beb18be"
+  },
+  "execution/procedure/create-fresh-execution-authority.py": {
+    "published_bytes": 7626,
+    "published_sha256": "4e4dee1d000d379a07152a9ccfce6b46fe510e3c74cb372bf5e7a7b748d7aa2e",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 7674,
+    "source_location": "$ATTEMPT_ROOT/orchestration/create-fresh-execution-authority.py",
+    "source_sha256": "414bd9cc700d7ac209f1ce549d355ce42c7f63b580c39f07d349f584f05e30b9"
+  },
+  "execution/procedure/finalize-native-candidate.py": {
+    "published_bytes": 7309,
+    "published_sha256": "d08784955d2c27db89a69ac082c29df9e50ab154e289c0b87b9521ced9541867",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 7349,
+    "source_location": "$ATTEMPT_ROOT/orchestration/finalize-native-candidate.py",
+    "source_sha256": "85ec987bb463457b0de56c767a4c55eec3d618b44ec04783553b579e946e69c5"
+  },
+  "execution/procedure/qualify-native-candidate.py": {
+    "published_bytes": 9957,
+    "published_sha256": "e144de40963345dc2f6fd96983435bc9495a21bd35b10b72d93570d816491b7f",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 9997,
+    "source_location": "$ATTEMPT_ROOT/orchestration/qualify-native-candidate.py",
+    "source_sha256": "949271bcfebea1e21450849804a5dbcbc90bd0ff8de6da237fc8cb8767fe35dc"
+  },
+  "execution/procedure/r2-fetch-verified-archives.sh": {
+    "published_bytes": 2604,
+    "published_sha256": "105396cb0ecda49273ef37d75ce79c791e5412df4c749388d11c335cba13c49c",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2660,
+    "source_location": "$ATTEMPT_ROOT/orchestration/r2-fetch-verified-archives.sh",
+    "source_sha256": "193a6f0f878f76594900781d14ec937e37ab96397697b0784043f1a0b93cc6d9"
+  },
+  "execution/procedure/r2-install-build-tools.sh": {
+    "published_bytes": 764,
+    "published_sha256": "db9bc2711389fce1004f4d91b64615288e755644aaf7c15696435eeeade355d1",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 820,
+    "source_location": "$ATTEMPT_ROOT/orchestration/r2-install-build-tools.sh",
+    "source_sha256": "731725affd0b19fea8a717a73d6b5a3ed0f65aff3aeff731c5dd49bb159fee87"
+  },
+  "execution/procedure/r2-run-runtime-build.sh": {
+    "published_bytes": 1308,
+    "published_sha256": "472972612274fbfc1432ad0e0bcd10b1918a16b953f2b49200796af80d3ea56e",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 1423,
+    "source_location": "$ATTEMPT_ROOT/orchestration/r2-run-runtime-build.sh",
+    "source_sha256": "e8c19909815fe150ecec682261be2502036ca4ebf388ee26af47577edd9cf51d"
+  },
+  "execution/procedure/r2_application-stages.sh": {
+    "published_bytes": 16151,
+    "published_sha256": "72ed9ab9957db3875b2c056568dcfc6539c65d418ddb79e18bb7fc1775cebac0",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 16207,
+    "source_location": "$ATTEMPT_ROOT/orchestration/r2_application_stages.sh",
+    "source_sha256": "b54dcde3d6ecd67fc5a5d0a5cff69f67ab85c94573d7c7078412ef6e27dc957e"
+  },
+  "execution/procedure/r2_composed-proof-verifier.py": {
+    "published_bytes": 10105,
+    "published_sha256": "007c612559c125461b7451ce79bd855a0a041da26ee36b1acddde77ac1b4879b",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 10105,
+    "source_location": "$ATTEMPT_ROOT/orchestration/r2_composed_proof_verifier.py",
+    "source_sha256": "007c612559c125461b7451ce79bd855a0a041da26ee36b1acddde77ac1b4879b"
+  },
+  "execution/procedure/r2_measure_execution-issues.py": {
+    "published_bytes": 3902,
+    "published_sha256": "8fef2e59ecf83f3561c865a3cdf8ea9100f57dc24febb663e2ce1827dba2399c",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 3902,
+    "source_location": "$ATTEMPT_ROOT/orchestration/r2_measure_execution_issues.py",
+    "source_sha256": "8fef2e59ecf83f3561c865a3cdf8ea9100f57dc24febb663e2ce1827dba2399c"
+  },
+  "execution/procedure/run-authorized-stages.sh": {
+    "published_bytes": 876,
+    "published_sha256": "2b6ce330543451d0e655500edacb51877cb0e48c3fbb1c22c69d16ec9f09a63d",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 916,
+    "source_location": "$ATTEMPT_ROOT/orchestration/run-authorized-stages.sh",
+    "source_sha256": "71ec6ea0e08e365b82b43cd55a50c221e7c841590d16ec17ec3c4966ff6d28ed"
+  },
+  "execution/procedure/run-bounded-build.sh": {
+    "published_bytes": 2054,
+    "published_sha256": "ee0e65fb1caeaea941cc20870776223b483718bced9c9d07ef2c73df63fdef09",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2094,
+    "source_location": "$ATTEMPT_ROOT/orchestration/run-bounded-build.sh",
+    "source_sha256": "a39aae01627bd564d9b8445f48ec698739124124a55dc123fad18b3fd8dfe5e5"
+  },
+  "execution/procedure/run-runtime-reentry.sh": {
+    "published_bytes": 3134,
+    "published_sha256": "12cf0539dd8cc9bb2be96ace08b6231ec038a73c76ee22722cb151fd5df589d2",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 3174,
+    "source_location": "$ATTEMPT_ROOT/orchestration/run-runtime-reentry.sh",
+    "source_sha256": "5417387eff5619a15c4826e4d63d8c3e3db082fefb6e1a57c33f71c30e0155d3"
+  },
+  "execution/stages/actual-model-inference.json": {
+    "published_bytes": 1815,
+    "published_sha256": "dd7c2bf50f756abcac6f53e67ca837409275987ae44bf7959667a7f48a6877a4",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 1815,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/actual-model-inference.json",
+    "source_sha256": "dd7c2bf50f756abcac6f53e67ca837409275987ae44bf7959667a7f48a6877a4"
+  },
+  "execution/stages/actual-model-inference.log": {
+    "published_bytes": 1521,
+    "published_sha256": "3ae294c76da4b586a909c0fdbfbebd3bcc817053e67808ab9001bb00c5df66bd",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 1521,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/actual-model-inference.log",
+    "source_sha256": "3ae294c76da4b586a909c0fdbfbebd3bcc817053e67808ab9001bb00c5df66bd"
+  },
+  "execution/stages/control-suite.fresh.json": {
+    "published_bytes": 30377,
+    "published_sha256": "919c2a09275022e72cac2c2cecd75e11fa4573200207831b28cbf393d7885c3b",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 32227,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/control-suite.fresh.json",
+    "source_sha256": "03945b3e857230450434c5e1afe011ae2af24f0df8b58268a8a9fe705838f01b"
+  },
+  "execution/stages/controls-start-ns.txt": {
+    "published_bytes": 20,
+    "published_sha256": "d219e77a15f475de5c1600618dacb9cf52e98492e6bb6ede8bca094728b7c661",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 20,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/controls-start-ns.txt",
+    "source_sha256": "d219e77a15f475de5c1600618dacb9cf52e98492e6bb6ede8bca094728b7c661"
+  },
+  "execution/stages/controls-verdict.json": {
+    "published_bytes": 302,
+    "published_sha256": "d2cf6a7892447208b5dbc0e2789c4388867f329b4d7a341d4ddc890c7089b01a",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 358,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/controls-verdict.json",
+    "source_sha256": "ca5259ec11c41cdbdf4e54abb83a095a1f0d4b3544925c10bc163b7fe9457cb6"
+  },
+  "execution/stages/controls.command.txt": {
+    "published_bytes": 852,
+    "published_sha256": "d102c96c69a7c7bab38bc63e403deca1c85e441d6315ea83ba70ce86dfdbdd9e",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 1471,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/controls.command.txt",
+    "source_sha256": "4882ab396fb9376d272654bed7c50127b4e4537868d7b532b7c852ebcb3ff9ed"
+  },
+  "execution/stages/controls.log": {
+    "published_bytes": 21514,
+    "published_sha256": "ea0990f41a2f018a96f9d33ad4c0ccf83d967ccb27de3ca0281a514bdea97d82",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 23154,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/controls.log",
+    "source_sha256": "3d83e219011cae160b9eb02586809166691e5d040962a666858e30b2faf65600"
+  },
+  "execution/stages/controls.producer-exit": {
+    "published_bytes": 2,
+    "published_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/controls.producer-exit",
+    "source_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  "execution/stages/controls.protected.json": {
+    "published_bytes": 21668,
+    "published_sha256": "720598fb2ada8889da67752b0b7482ea3b546fb3c4ba321b2cc663bf04727296",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 22336,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/controls.protected.json",
+    "source_sha256": "bd704e7f175214b80114ece8421bbb7f89afffdf8e6f00856ae98c4b27ad53a3"
+  },
+  "execution/stages/controls.protected.log": {
+    "published_bytes": 1509,
+    "published_sha256": "3dadc84dc9e98101b6a305728beb76eb4e2eac105dd3884247d3a2b43eb722fb",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2177,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/controls.protected.log",
+    "source_sha256": "1aec7c65a906d04921b9c0e21487bad45a306b8c95391dba64d847c19573c876"
+  },
+  "execution/stages/controls.pth-post.txt": {
+    "published_bytes": 80,
+    "published_sha256": "2397385658d095ee7b5a121afa60305d2a14ba565c197e11db842b36940f04a1",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 136,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/controls.pth-post.txt",
+    "source_sha256": "91b338a18a38e60f9c34b719ddda31a8b6235d9ab375f55727bc413ccb317aad"
+  },
+  "execution/stages/controls.runtime.json": {
+    "published_bytes": 481,
+    "published_sha256": "68132e97473b06b1a1605ef36867275dc82f2ff0b280d955cbf6348b0f863e2f",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 481,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/controls.runtime.json",
+    "source_sha256": "68132e97473b06b1a1605ef36867275dc82f2ff0b280d955cbf6348b0f863e2f"
+  },
+  "execution/stages/controls.runtime.log": {
+    "published_bytes": 465,
+    "published_sha256": "8954e6e47b76092508507bad34ecaf393e827d04e06faa3dfe635b6638250406",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 465,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/controls.runtime.log",
+    "source_sha256": "8954e6e47b76092508507bad34ecaf393e827d04e06faa3dfe635b6638250406"
+  },
+  "execution/stages/controls.stage-exit": {
+    "published_bytes": 2,
+    "published_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/controls.stage-exit",
+    "source_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  "execution/stages/controls.verifier-exit": {
+    "published_bytes": 2,
+    "published_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/controls.verifier-exit",
+    "source_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  "execution/stages/distutils-precedence.pth.baseline": {
+    "published_bytes": 151,
+    "published_sha256": "2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 151,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/distutils-precedence.pth.baseline",
+    "source_sha256": "2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224"
+  },
+  "execution/stages/enclosing-exit.txt": {
+    "published_bytes": 23,
+    "published_sha256": "d6f7c674980f1dcb88f4c6296976713f1150ee8a8d85bd605e406627a63f690b",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 23,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/enclosing-exit.txt",
+    "source_sha256": "d6f7c674980f1dcb88f4c6296976713f1150ee8a8d85bd605e406627a63f690b"
+  },
+  "execution/stages/execution-issues.json": {
+    "published_bytes": 6244,
+    "published_sha256": "e5e8983c56ee686d34a431a13e5d27a4d51e0d6b8030777513fe8c39b4a6915f",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 6916,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/execution-issues.json",
+    "source_sha256": "c97a385c8262918d07e8b77dc379d87d530e0a16ae3c199595ca16fae7adad40"
+  },
+  "execution/stages/execution-issues.log": {
+    "published_bytes": 58,
+    "published_sha256": "2515715ce61dd3ed69141936649c9170768d98128f1a88796f3fbfca63b866e6",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 58,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/execution-issues.log",
+    "source_sha256": "2515715ce61dd3ed69141936649c9170768d98128f1a88796f3fbfca63b866e6"
+  },
+  "execution/stages/focused-s1-verdict.json": {
+    "published_bytes": 1177,
+    "published_sha256": "882d0d81339a1001bd2781ad5e9750e42a9d91cc1a4f98df5e25c08d6921a9aa",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 1569,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-s1-verdict.json",
+    "source_sha256": "a1339d6ae5334fe9422e16474271f2a120926f7e11ca2cd3dbc7d48b06d8ce29"
+  },
+  "execution/stages/focused-s1-verdict.log": {
+    "published_bytes": 1027,
+    "published_sha256": "2b6b1292a7bf225dfbacd5b10185c2ac4c9753fb5be2572b4af3c3ae5a4e07e9",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 1419,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-s1-verdict.log",
+    "source_sha256": "2af47c005d4c293f52a17982115c112e2129065afce8dc124011cd9a58e87887"
+  },
+  "execution/stages/focused-s1.command.txt": {
+    "published_bytes": 1147,
+    "published_sha256": "5118eac0f3f0c45b443541bb23be39a77db6559186b9fc4678f257da9ac00c6c",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 1822,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-s1.command.txt",
+    "source_sha256": "ccc1b68abe1816c0bf46a84d0751aada494110da3fd1716b2e0204ec2b642867"
+  },
+  "execution/stages/focused-s1.log": {
+    "published_bytes": 5146,
+    "published_sha256": "79676fd2e6d6397ea42baa1a8ea924bdd8d5389215f66dfa62365148411ba926",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 8332,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-s1.log",
+    "source_sha256": "9d636309365ec8a79a2af0ba807ba9e735643ec7214bbfae61e29f5f0ab1196d"
+  },
+  "execution/stages/focused-s1.producer-exit": {
+    "published_bytes": 2,
+    "published_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-s1.producer-exit",
+    "source_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  "execution/stages/focused-s1.protected.json": {
+    "published_bytes": 21668,
+    "published_sha256": "720598fb2ada8889da67752b0b7482ea3b546fb3c4ba321b2cc663bf04727296",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 22336,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-s1.protected.json",
+    "source_sha256": "bd704e7f175214b80114ece8421bbb7f89afffdf8e6f00856ae98c4b27ad53a3"
+  },
+  "execution/stages/focused-s1.protected.log": {
+    "published_bytes": 1509,
+    "published_sha256": "3dadc84dc9e98101b6a305728beb76eb4e2eac105dd3884247d3a2b43eb722fb",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2177,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-s1.protected.log",
+    "source_sha256": "1aec7c65a906d04921b9c0e21487bad45a306b8c95391dba64d847c19573c876"
+  },
+  "execution/stages/focused-s1.pth-post.txt": {
+    "published_bytes": 80,
+    "published_sha256": "2397385658d095ee7b5a121afa60305d2a14ba565c197e11db842b36940f04a1",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 136,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-s1.pth-post.txt",
+    "source_sha256": "91b338a18a38e60f9c34b719ddda31a8b6235d9ab375f55727bc413ccb317aad"
+  },
+  "execution/stages/focused-s1.runtime.json": {
+    "published_bytes": 481,
+    "published_sha256": "68132e97473b06b1a1605ef36867275dc82f2ff0b280d955cbf6348b0f863e2f",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 481,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-s1.runtime.json",
+    "source_sha256": "68132e97473b06b1a1605ef36867275dc82f2ff0b280d955cbf6348b0f863e2f"
+  },
+  "execution/stages/focused-s1.runtime.log": {
+    "published_bytes": 465,
+    "published_sha256": "8954e6e47b76092508507bad34ecaf393e827d04e06faa3dfe635b6638250406",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 465,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-s1.runtime.log",
+    "source_sha256": "8954e6e47b76092508507bad34ecaf393e827d04e06faa3dfe635b6638250406"
+  },
+  "execution/stages/focused-s1.stage-exit": {
+    "published_bytes": 2,
+    "published_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-s1.stage-exit",
+    "source_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  "execution/stages/focused-s1.verifier-exit": {
+    "published_bytes": 2,
+    "published_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-s1.verifier-exit",
+    "source_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  "execution/stages/focused-s1.xml": {
+    "published_bytes": 41066,
+    "published_sha256": "f6af7776ed1c0125c7f4736801707d2d3d5c7e589309ad651bd6e6b867f1f78f",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 41066,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-s1.xml",
+    "source_sha256": "f6af7776ed1c0125c7f4736801707d2d3d5c7e589309ad651bd6e6b867f1f78f"
+  },
+  "execution/stages/focused-s2-verdict.json": {
+    "published_bytes": 1177,
+    "published_sha256": "c9883c4b7c40450ba797428224047e8718d467536651bce01d60a1de63d569e2",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 1569,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-s2-verdict.json",
+    "source_sha256": "3818d471ad5ab1344fc9b21055468516c57eb5217f41c17d9d22f48bcdd72502"
+  },
+  "execution/stages/focused-s2-verdict.log": {
+    "published_bytes": 1027,
+    "published_sha256": "1b944bfaa2e7eedd0e1259876e786dce7b68cd84c82a05a4b8124e224d2760b4",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 1419,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-s2-verdict.log",
+    "source_sha256": "369d0e0ff7d11800b5660664de33e70fa11890bf9e8dba3dfc0cc94edd0b8db0"
+  },
+  "execution/stages/focused-s2.command.txt": {
+    "published_bytes": 1031,
+    "published_sha256": "68dc7ce0c271161196c5bc4a02e3c03790a01a6375080dcc80424cc5bb3e6f19",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 1706,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-s2.command.txt",
+    "source_sha256": "a01d2e4f77826b114b31e1e63bac2170768a0c760ed5d9e640cfdde35358e3b0"
+  },
+  "execution/stages/focused-s2.log": {
+    "published_bytes": 4856,
+    "published_sha256": "666628be96b13ce20cace321e330a558376e0c931924f3c25e6ccf38cfbc8e06",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 8042,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-s2.log",
+    "source_sha256": "62b0ab17970dec83ec2cdcd0046319d8c135127aa220cb57a1de8ec585f1a3df"
+  },
+  "execution/stages/focused-s2.producer-exit": {
+    "published_bytes": 2,
+    "published_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-s2.producer-exit",
+    "source_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  "execution/stages/focused-s2.protected.json": {
+    "published_bytes": 21668,
+    "published_sha256": "720598fb2ada8889da67752b0b7482ea3b546fb3c4ba321b2cc663bf04727296",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 22336,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-s2.protected.json",
+    "source_sha256": "bd704e7f175214b80114ece8421bbb7f89afffdf8e6f00856ae98c4b27ad53a3"
+  },
+  "execution/stages/focused-s2.protected.log": {
+    "published_bytes": 1509,
+    "published_sha256": "3dadc84dc9e98101b6a305728beb76eb4e2eac105dd3884247d3a2b43eb722fb",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2177,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-s2.protected.log",
+    "source_sha256": "1aec7c65a906d04921b9c0e21487bad45a306b8c95391dba64d847c19573c876"
+  },
+  "execution/stages/focused-s2.pth-post.txt": {
+    "published_bytes": 80,
+    "published_sha256": "2397385658d095ee7b5a121afa60305d2a14ba565c197e11db842b36940f04a1",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 136,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-s2.pth-post.txt",
+    "source_sha256": "91b338a18a38e60f9c34b719ddda31a8b6235d9ab375f55727bc413ccb317aad"
+  },
+  "execution/stages/focused-s2.runtime.json": {
+    "published_bytes": 481,
+    "published_sha256": "68132e97473b06b1a1605ef36867275dc82f2ff0b280d955cbf6348b0f863e2f",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 481,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-s2.runtime.json",
+    "source_sha256": "68132e97473b06b1a1605ef36867275dc82f2ff0b280d955cbf6348b0f863e2f"
+  },
+  "execution/stages/focused-s2.runtime.log": {
+    "published_bytes": 465,
+    "published_sha256": "8954e6e47b76092508507bad34ecaf393e827d04e06faa3dfe635b6638250406",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 465,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-s2.runtime.log",
+    "source_sha256": "8954e6e47b76092508507bad34ecaf393e827d04e06faa3dfe635b6638250406"
+  },
+  "execution/stages/focused-s2.stage-exit": {
+    "published_bytes": 2,
+    "published_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-s2.stage-exit",
+    "source_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  "execution/stages/focused-s2.verifier-exit": {
+    "published_bytes": 2,
+    "published_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-s2.verifier-exit",
+    "source_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  "execution/stages/focused-s2.xml": {
+    "published_bytes": 20529,
+    "published_sha256": "ae6ae79b302e1b0e5d2e04e86d98499a9e955432cb2dfac068f2edb2f4a3cef9",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 20529,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-s2.xml",
+    "source_sha256": "ae6ae79b302e1b0e5d2e04e86d98499a9e955432cb2dfac068f2edb2f4a3cef9"
+  },
+  "execution/stages/focused-s4-verdict.json": {
+    "published_bytes": 1177,
+    "published_sha256": "4e3bdf49a98c80e18de8ab615c9bffdbca9c55c0a399f1a7011703e562104fe9",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 1569,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-s4-verdict.json",
+    "source_sha256": "a916803599bde5ee277e5c66dcc0775c728f3199dc8a45ec9bd456d139ac95e3"
+  },
+  "execution/stages/focused-s4-verdict.log": {
+    "published_bytes": 1027,
+    "published_sha256": "79f7a3173e03ee2a33a842cf0f1f07505a764d98cfd67eb5cc01c9cd14e4c607",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 1419,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-s4-verdict.log",
+    "source_sha256": "c37fc4f0cb3e602181a57f0d95d96f35d7786cf34c8c45ec17b387bd15fcf16c"
+  },
+  "execution/stages/focused-s4.command.txt": {
+    "published_bytes": 1451,
+    "published_sha256": "4edec01991a7ed380917e5c34eae2ed720108a7ec365434b59c5b3d0b007383e",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2126,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-s4.command.txt",
+    "source_sha256": "f2d1ec4f2d537dc7e71b09e776bdb7916f7510bd2250feabfdea613f509c0b74"
+  },
+  "execution/stages/focused-s4.log": {
+    "published_bytes": 5379,
+    "published_sha256": "c76d6680c271b6cba6440fc4eb3a0de13b6fdad665b3e505aa774bbe2c7710f3",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 8565,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-s4.log",
+    "source_sha256": "e3d6809cce4a6299dbbd13b5ef704b32903aebfff425485370846b52bb948fe6"
+  },
+  "execution/stages/focused-s4.producer-exit": {
+    "published_bytes": 2,
+    "published_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-s4.producer-exit",
+    "source_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  "execution/stages/focused-s4.protected.json": {
+    "published_bytes": 21668,
+    "published_sha256": "720598fb2ada8889da67752b0b7482ea3b546fb3c4ba321b2cc663bf04727296",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 22336,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-s4.protected.json",
+    "source_sha256": "bd704e7f175214b80114ece8421bbb7f89afffdf8e6f00856ae98c4b27ad53a3"
+  },
+  "execution/stages/focused-s4.protected.log": {
+    "published_bytes": 1509,
+    "published_sha256": "3dadc84dc9e98101b6a305728beb76eb4e2eac105dd3884247d3a2b43eb722fb",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2177,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-s4.protected.log",
+    "source_sha256": "1aec7c65a906d04921b9c0e21487bad45a306b8c95391dba64d847c19573c876"
+  },
+  "execution/stages/focused-s4.pth-post.txt": {
+    "published_bytes": 80,
+    "published_sha256": "2397385658d095ee7b5a121afa60305d2a14ba565c197e11db842b36940f04a1",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 136,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-s4.pth-post.txt",
+    "source_sha256": "91b338a18a38e60f9c34b719ddda31a8b6235d9ab375f55727bc413ccb317aad"
+  },
+  "execution/stages/focused-s4.runtime.json": {
+    "published_bytes": 481,
+    "published_sha256": "68132e97473b06b1a1605ef36867275dc82f2ff0b280d955cbf6348b0f863e2f",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 481,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-s4.runtime.json",
+    "source_sha256": "68132e97473b06b1a1605ef36867275dc82f2ff0b280d955cbf6348b0f863e2f"
+  },
+  "execution/stages/focused-s4.runtime.log": {
+    "published_bytes": 465,
+    "published_sha256": "8954e6e47b76092508507bad34ecaf393e827d04e06faa3dfe635b6638250406",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 465,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-s4.runtime.log",
+    "source_sha256": "8954e6e47b76092508507bad34ecaf393e827d04e06faa3dfe635b6638250406"
+  },
+  "execution/stages/focused-s4.stage-exit": {
+    "published_bytes": 2,
+    "published_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-s4.stage-exit",
+    "source_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  "execution/stages/focused-s4.verifier-exit": {
+    "published_bytes": 2,
+    "published_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-s4.verifier-exit",
+    "source_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  "execution/stages/focused-s4.xml": {
+    "published_bytes": 21723,
+    "published_sha256": "d350755a10ad9ff5eef2e78c76ed369b7571e5a2543f9e3e840e261b60beec04",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 21723,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-s4.xml",
+    "source_sha256": "d350755a10ad9ff5eef2e78c76ed369b7571e5a2543f9e3e840e261b60beec04"
+  },
+  "execution/stages/focused-workflows-verdict.json": {
+    "published_bytes": 1182,
+    "published_sha256": "44c3f349b66b7ae2b98e6328856b396d487ecc0dd0f8114cd58b3a854cdc8a5c",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 1574,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-workflows-verdict.json",
+    "source_sha256": "0e77b0793b84f2cf759647eae966fbd70d9892fafd1dde49c7f6f1c6c7ae5858"
+  },
+  "execution/stages/focused-workflows-verdict.log": {
+    "published_bytes": 1032,
+    "published_sha256": "05d247f15b12019faab70edbb432399825072402c211894ff9978158342066cc",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 1424,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-workflows-verdict.log",
+    "source_sha256": "18433175deadf9a0ecdddf8410b6aa3b2f378f10ddd3faa6e2d3f31143bf0a7c"
+  },
+  "execution/stages/focused-workflows.command.txt": {
+    "published_bytes": 1124,
+    "published_sha256": "33a19dd8bb22d2b1504725b6fcb737b73975db6ee701bbe0d47f1cc0ebc484f2",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 1799,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-workflows.command.txt",
+    "source_sha256": "effed7be93c576186de4ba2227c2159265fc7cbac93c8b19d7e2bb219679af09"
+  },
+  "execution/stages/focused-workflows.log": {
+    "published_bytes": 4961,
+    "published_sha256": "845f33d80f74a6addec6824efe0cd19883dece87010a5db4d2c03990d9fd2a1b",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 8147,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-workflows.log",
+    "source_sha256": "4fbadd20ebb0e0da0c2a4f9c57e6cc199f9f75319d2a61e5121c7a763153c245"
+  },
+  "execution/stages/focused-workflows.producer-exit": {
+    "published_bytes": 2,
+    "published_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-workflows.producer-exit",
+    "source_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  "execution/stages/focused-workflows.protected.json": {
+    "published_bytes": 21668,
+    "published_sha256": "720598fb2ada8889da67752b0b7482ea3b546fb3c4ba321b2cc663bf04727296",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 22336,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-workflows.protected.json",
+    "source_sha256": "bd704e7f175214b80114ece8421bbb7f89afffdf8e6f00856ae98c4b27ad53a3"
+  },
+  "execution/stages/focused-workflows.protected.log": {
+    "published_bytes": 1509,
+    "published_sha256": "3dadc84dc9e98101b6a305728beb76eb4e2eac105dd3884247d3a2b43eb722fb",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2177,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-workflows.protected.log",
+    "source_sha256": "1aec7c65a906d04921b9c0e21487bad45a306b8c95391dba64d847c19573c876"
+  },
+  "execution/stages/focused-workflows.pth-post.txt": {
+    "published_bytes": 80,
+    "published_sha256": "2397385658d095ee7b5a121afa60305d2a14ba565c197e11db842b36940f04a1",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 136,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-workflows.pth-post.txt",
+    "source_sha256": "91b338a18a38e60f9c34b719ddda31a8b6235d9ab375f55727bc413ccb317aad"
+  },
+  "execution/stages/focused-workflows.runtime.json": {
+    "published_bytes": 481,
+    "published_sha256": "68132e97473b06b1a1605ef36867275dc82f2ff0b280d955cbf6348b0f863e2f",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 481,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-workflows.runtime.json",
+    "source_sha256": "68132e97473b06b1a1605ef36867275dc82f2ff0b280d955cbf6348b0f863e2f"
+  },
+  "execution/stages/focused-workflows.runtime.log": {
+    "published_bytes": 465,
+    "published_sha256": "8954e6e47b76092508507bad34ecaf393e827d04e06faa3dfe635b6638250406",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 465,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-workflows.runtime.log",
+    "source_sha256": "8954e6e47b76092508507bad34ecaf393e827d04e06faa3dfe635b6638250406"
+  },
+  "execution/stages/focused-workflows.stage-exit": {
+    "published_bytes": 2,
+    "published_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-workflows.stage-exit",
+    "source_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  "execution/stages/focused-workflows.verifier-exit": {
+    "published_bytes": 2,
+    "published_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-workflows.verifier-exit",
+    "source_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  "execution/stages/focused-workflows.xml": {
+    "published_bytes": 11231,
+    "published_sha256": "730b3c89ef77c044e6cb230afed06997636598885a1f3538d0907233289c7ffd",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 11231,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/focused-workflows.xml",
+    "source_sha256": "730b3c89ef77c044e6cb230afed06997636598885a1f3538d0907233289c7ffd"
+  },
+  "execution/stages/fresh-reentry-authority.json": {
+    "published_bytes": 1510,
+    "published_sha256": "e8f2b18a187cbba9dddc257482359756f162e7fd676c363a36e739fba8becfe4",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 1737,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/fresh-reentry-authority.json",
+    "source_sha256": "c67ae7f2d7e916d9bbdf829f1561b33d5ccce35dafbd4e3d44d2d5856b3c43d4"
+  },
+  "execution/stages/fresh-s3-composed-failure.exit": {
+    "published_bytes": 2,
+    "published_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/fresh-s3-composed-failure.exit",
+    "source_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+  },
+  "execution/stages/fresh-s3-composed-failure.json": {
+    "published_bytes": 52725,
+    "published_sha256": "bbacbf62d105bd45e3117c393e41992a4c46d5589286bb9b1465f36d7bebe8c3",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 52725,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/fresh-s3-composed-failure.json",
+    "source_sha256": "bbacbf62d105bd45e3117c393e41992a4c46d5589286bb9b1465f36d7bebe8c3"
+  },
+  "execution/stages/fresh-s3-composed-failure.log": {
+    "published_bytes": 921,
+    "published_sha256": "d1e1722f63543c915ed6bf52f5bc391ea2da79d75eae08808817e8e3c85e8867",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 921,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/fresh-s3-composed-failure.log",
+    "source_sha256": "d1e1722f63543c915ed6bf52f5bc391ea2da79d75eae08808817e8e3c85e8867"
+  },
+  "execution/stages/generator-check-verdict.json": {
+    "published_bytes": 1089,
+    "published_sha256": "30b139060ae35365a40bb204bfa5859afa05e9f238522819872fb18c42f9a4ce",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 1481,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/generator-check-verdict.json",
+    "source_sha256": "755200167d6986b615e3d66a6a5ac8d8502a9a0e626278df00e18f7665d2c0d2"
+  },
+  "execution/stages/generator-check-verdict.log": {
+    "published_bytes": 963,
+    "published_sha256": "9f690f9b6a03a3e2b93008e2324e7d17e9e3d168eeade3c6e6d8895314def839",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 1355,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/generator-check-verdict.log",
+    "source_sha256": "665848fcfe1fe0bb7ff99d38a78cbd1c4396434141c800c75bc64667b4797dca"
+  },
+  "execution/stages/generator-check.command.txt": {
+    "published_bytes": 949,
+    "published_sha256": "2db48ad1b8c64e554e0e516b3f398748d29f1251011d8b0dade5ced5b7646895",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 1735,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/generator-check.command.txt",
+    "source_sha256": "561878325ecc237e6f0f971d090457d313f94371eb539b58441d8fa1e869a7e6"
+  },
+  "execution/stages/generator-check.log": {
+    "published_bytes": 6055,
+    "published_sha256": "207b32cd6a457de015124cb748b9c7301ffbf260aad7b8ba4fcae1d5f741982f",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 10911,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/generator-check.log",
+    "source_sha256": "ceacda5511e2e0f20da7db3a2eccdc4147dc4767feda7ec0cdfa5a56e93ee087"
+  },
+  "execution/stages/generator-check.producer-exit": {
+    "published_bytes": 2,
+    "published_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/generator-check.producer-exit",
+    "source_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  "execution/stages/generator-check.protected.json": {
+    "published_bytes": 21668,
+    "published_sha256": "720598fb2ada8889da67752b0b7482ea3b546fb3c4ba321b2cc663bf04727296",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 22336,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/generator-check.protected.json",
+    "source_sha256": "bd704e7f175214b80114ece8421bbb7f89afffdf8e6f00856ae98c4b27ad53a3"
+  },
+  "execution/stages/generator-check.protected.log": {
+    "published_bytes": 1509,
+    "published_sha256": "3dadc84dc9e98101b6a305728beb76eb4e2eac105dd3884247d3a2b43eb722fb",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2177,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/generator-check.protected.log",
+    "source_sha256": "1aec7c65a906d04921b9c0e21487bad45a306b8c95391dba64d847c19573c876"
+  },
+  "execution/stages/generator-check.pth-post.txt": {
+    "published_bytes": 80,
+    "published_sha256": "2397385658d095ee7b5a121afa60305d2a14ba565c197e11db842b36940f04a1",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 136,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/generator-check.pth-post.txt",
+    "source_sha256": "91b338a18a38e60f9c34b719ddda31a8b6235d9ab375f55727bc413ccb317aad"
+  },
+  "execution/stages/generator-check.runtime.json": {
+    "published_bytes": 481,
+    "published_sha256": "68132e97473b06b1a1605ef36867275dc82f2ff0b280d955cbf6348b0f863e2f",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 481,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/generator-check.runtime.json",
+    "source_sha256": "68132e97473b06b1a1605ef36867275dc82f2ff0b280d955cbf6348b0f863e2f"
+  },
+  "execution/stages/generator-check.runtime.log": {
+    "published_bytes": 465,
+    "published_sha256": "8954e6e47b76092508507bad34ecaf393e827d04e06faa3dfe635b6638250406",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 465,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/generator-check.runtime.log",
+    "source_sha256": "8954e6e47b76092508507bad34ecaf393e827d04e06faa3dfe635b6638250406"
+  },
+  "execution/stages/generator-check.stage-exit": {
+    "published_bytes": 2,
+    "published_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/generator-check.stage-exit",
+    "source_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  "execution/stages/generator-check.verifier-exit": {
+    "published_bytes": 2,
+    "published_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/generator-check.verifier-exit",
+    "source_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  "execution/stages/pth-baseline-check.txt": {
+    "published_bytes": 66,
+    "published_sha256": "bdea0d4af442ab96e8daeed2cde75270f6f24857b9dc856307945116aa12d8a7",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 122,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/pth-baseline-check.txt",
+    "source_sha256": "07f79ce2b4f8e6f4fe9e0d3242a3368113aeff5d92b22c7db11aeb0276927250"
+  },
+  "execution/stages/pth-restore.txt": {
+    "published_bytes": 80,
+    "published_sha256": "2397385658d095ee7b5a121afa60305d2a14ba565c197e11db842b36940f04a1",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 136,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/pth-restore.txt",
+    "source_sha256": "91b338a18a38e60f9c34b719ddda31a8b6235d9ab375f55727bc413ccb317aad"
+  },
+  "execution/stages/runtime-identity.json": {
+    "published_bytes": 25449,
+    "published_sha256": "26cb6720d34ca81034f659b2cabfdf0e7c90984f2b482df7db5da4b727107ee0",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 27361,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/runtime-identity.json",
+    "source_sha256": "8ad187c70ef991f9a65cd9530d7096209005719f13e1cb2fb7f0cd035cde86df"
+  },
+  "execution/stages/s3-proof-cases-verdict.json": {
+    "published_bytes": 1550,
+    "published_sha256": "943545e44b4d1e3b5c91457533c8b30e351d5ae065a38088632406ea2fc2951b",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 1942,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/s3-proof-cases-verdict.json",
+    "source_sha256": "968ada6f1c48089dc346670d3953d52dee1022cceca6e25a97d579feb8d24256"
+  },
+  "execution/stages/s3-proof-cases-verdict.log": {
+    "published_bytes": 1380,
+    "published_sha256": "672920cbc642d6381eadd5d7321c429014e55aa469f1635a2b17fa05848f1210",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 1772,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/s3-proof-cases-verdict.log",
+    "source_sha256": "bb2c77e0283ee3109616bdb765d7266b331640353429ae9226f1e4795b1f071a"
+  },
+  "execution/stages/s3-proof-cases.command.txt": {
+    "published_bytes": 2812,
+    "published_sha256": "14f4c89e506e334451031b78fdeb17bef9b2dd4030e76bd50e7de1b1610c8a0d",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 3487,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/s3-proof-cases.command.txt",
+    "source_sha256": "cdc6765807585b716401a61802a0679038abf84219a6899b1133be028c1192ff"
+  },
+  "execution/stages/s3-proof-cases.log": {
+    "published_bytes": 28890,
+    "published_sha256": "e1845594f5068242f09745cbc34708f3cddb6cc998cff1567b6e74748d090c72",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 32248,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/s3-proof-cases.log",
+    "source_sha256": "6255ad42f6cb65c83d446053946efbcc03eb52d3f349855b1552c406260e57b9"
+  },
+  "execution/stages/s3-proof-cases.producer-exit": {
+    "published_bytes": 2,
+    "published_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/s3-proof-cases.producer-exit",
+    "source_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+  },
+  "execution/stages/s3-proof-cases.protected.json": {
+    "published_bytes": 21668,
+    "published_sha256": "720598fb2ada8889da67752b0b7482ea3b546fb3c4ba321b2cc663bf04727296",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 22336,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/s3-proof-cases.protected.json",
+    "source_sha256": "bd704e7f175214b80114ece8421bbb7f89afffdf8e6f00856ae98c4b27ad53a3"
+  },
+  "execution/stages/s3-proof-cases.protected.log": {
+    "published_bytes": 1509,
+    "published_sha256": "3dadc84dc9e98101b6a305728beb76eb4e2eac105dd3884247d3a2b43eb722fb",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2177,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/s3-proof-cases.protected.log",
+    "source_sha256": "1aec7c65a906d04921b9c0e21487bad45a306b8c95391dba64d847c19573c876"
+  },
+  "execution/stages/s3-proof-cases.pth-post.txt": {
+    "published_bytes": 80,
+    "published_sha256": "2397385658d095ee7b5a121afa60305d2a14ba565c197e11db842b36940f04a1",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 136,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/s3-proof-cases.pth-post.txt",
+    "source_sha256": "91b338a18a38e60f9c34b719ddda31a8b6235d9ab375f55727bc413ccb317aad"
+  },
+  "execution/stages/s3-proof-cases.runtime.json": {
+    "published_bytes": 481,
+    "published_sha256": "68132e97473b06b1a1605ef36867275dc82f2ff0b280d955cbf6348b0f863e2f",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 481,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/s3-proof-cases.runtime.json",
+    "source_sha256": "68132e97473b06b1a1605ef36867275dc82f2ff0b280d955cbf6348b0f863e2f"
+  },
+  "execution/stages/s3-proof-cases.runtime.log": {
+    "published_bytes": 465,
+    "published_sha256": "8954e6e47b76092508507bad34ecaf393e827d04e06faa3dfe635b6638250406",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 465,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/s3-proof-cases.runtime.log",
+    "source_sha256": "8954e6e47b76092508507bad34ecaf393e827d04e06faa3dfe635b6638250406"
+  },
+  "execution/stages/s3-proof-cases.stage-exit": {
+    "published_bytes": 2,
+    "published_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/s3-proof-cases.stage-exit",
+    "source_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  "execution/stages/s3-proof-cases.verifier-exit": {
+    "published_bytes": 2,
+    "published_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/s3-proof-cases.verifier-exit",
+    "source_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+  },
+  "execution/stages/s3-proof-cases.xml": {
+    "published_bytes": 608889,
+    "published_sha256": "bfd1c85f0ab25235ef3d9595fbf5e5d5cc652329bd412f92406670b4e2021a27",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 609225,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/cp01-b-r2/s3-proof-cases.xml",
+    "source_sha256": "05c790a5ebc40a740c0ab8e4cc94403f46698fb4955c5c8588004a239c67988e"
+  },
+  "identity/actual-execution-branch.txt": {
+    "published_bytes": 157,
+    "published_sha256": "c1f7395b4d5f1d3d207080ef296b2eaeaac99247216e845cece2fe1fc37d8453",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 157,
+    "source_location": "$ATTEMPT_ROOT/evidence/execution-branch.txt",
+    "source_sha256": "c1f7395b4d5f1d3d207080ef296b2eaeaac99247216e845cece2fe1fc37d8453"
+  },
+  "identity/actual-execution-subject.txt": {
+    "published_bytes": 170,
+    "published_sha256": "267b46bc9d407333956977b3326375ecfa67a7b11448dbb5fcdc3b6e1ad6b65f",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 170,
+    "source_location": "$ATTEMPT_ROOT/evidence/checkout-subject.txt",
+    "source_sha256": "267b46bc9d407333956977b3326375ecfa67a7b11448dbb5fcdc3b6e1ad6b65f"
+  },
+  "identity/remote-descendant-gate.json": {
+    "published_bytes": 292,
+    "published_sha256": "ad4ca3e6cfae2ac816a922fce1637d2ecb0776319d7d16903c3ada4d4dd6e944",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 292,
+    "source_location": "$ATTEMPT_ROOT/gates/current-remote-descendant.json",
+    "source_sha256": "ad4ca3e6cfae2ac816a922fce1637d2ecb0776319d7d16903c3ada4d4dd6e944"
+  },
+  "integrity/protected-before.json": {
+    "published_bytes": 21668,
+    "published_sha256": "720598fb2ada8889da67752b0b7482ea3b546fb3c4ba321b2cc663bf04727296",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 22336,
+    "source_location": "$ATTEMPT_ROOT/gates/protected-before.json",
+    "source_sha256": "bd704e7f175214b80114ece8421bbb7f89afffdf8e6f00856ae98c4b27ad53a3"
+  },
+  "integrity/protected-before.log": {
+    "published_bytes": 1509,
+    "published_sha256": "3dadc84dc9e98101b6a305728beb76eb4e2eac105dd3884247d3a2b43eb722fb",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2177,
+    "source_location": "$ATTEMPT_ROOT/gates/protected-before.log",
+    "source_sha256": "1aec7c65a906d04921b9c0e21487bad45a306b8c95391dba64d847c19573c876"
+  },
+  "integrity/repository-gate.json": {
+    "published_bytes": 721,
+    "published_sha256": "72a02ff0a39333492a7a8d4e2f44dd2c4c7f23fa041a15b08774c29cf5bc826e",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 721,
+    "source_location": "$ATTEMPT_ROOT/gates/repository.json",
+    "source_sha256": "72a02ff0a39333492a7a8d4e2f44dd2c4c7f23fa041a15b08774c29cf5bc826e"
+  },
+  "integrity/repository-gate.log": {
+    "published_bytes": 647,
+    "published_sha256": "bce38cf15366cf3fac44f299bc01730f0a153cc50ecb54156eacdbafbfaa5864",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 647,
+    "source_location": "$ATTEMPT_ROOT/gates/repository.log",
+    "source_sha256": "bce38cf15366cf3fac44f299bc01730f0a153cc50ecb54156eacdbafbfaa5864"
+  },
+  "runtime/identity/r2-runtime-identity.json": {
+    "published_bytes": 25449,
+    "published_sha256": "26cb6720d34ca81034f659b2cabfdf0e7c90984f2b482df7db5da4b727107ee0",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 27361,
+    "source_location": "$ATTEMPT_ROOT/orchestration/r2-runtime-identity.json",
+    "source_sha256": "8ad187c70ef991f9a65cd9530d7096209005719f13e1cb2fb7f0cd035cde86df"
+  },
+  "runtime/identity/runtime-command-hashes.sha256": {
+    "published_bytes": 1353,
+    "published_sha256": "fbef3e26b69836c66c89923f619ce96c17d921016104c6b4ba35814502f27fd7",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2642,
+    "source_location": "$ATTEMPT_ROOT/orchestration/runtime-command-hashes.sha256",
+    "source_sha256": "e82c229d1e87284eeca946c9fd732396216311a5f804dedc844b489ff3cc34ea"
+  },
+  "runtime/qualification/approved-package-freeze.txt": {
+    "published_bytes": 2292,
+    "published_sha256": "75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2292,
+    "source_location": "$ATTEMPT_ROOT/evidence/approved-package-freeze.txt",
+    "source_sha256": "75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597"
+  },
+  "runtime/qualification/build-tools-freeze.txt": {
+    "published_bytes": 96,
+    "published_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 96,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/build-tools-freeze.txt",
+    "source_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2"
+  },
+  "runtime/qualification/native-hashes.sha256": {
+    "published_bytes": 900,
+    "published_sha256": "c3ef833094be36567e2729a97dc3c2aa8805d8d42edd7d7849e8b4c4e1735cd0",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 900,
+    "source_location": "$ATTEMPT_ROOT/gates/native-hashes.sha256",
+    "source_sha256": "c3ef833094be36567e2729a97dc3c2aa8805d8d42edd7d7849e8b4c4e1735cd0"
+  },
+  "runtime/qualification/native-linkage.txt": {
+    "published_bytes": 2928,
+    "published_sha256": "500c58c452c2a5b91801c9beda239088215604749e41789ef8ccf5f5990ef577",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 3656,
+    "source_location": "$ATTEMPT_ROOT/gates/native-linkage.txt",
+    "source_sha256": "14b78549a55711aeb8478d811e587724d4f4e1d5fb0f9c008af00322cc98d7b7"
+  },
+  "runtime/qualification/native-qualification.exit": {
+    "published_bytes": 2,
+    "published_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2,
+    "source_location": "$ATTEMPT_ROOT/gates/native-qualification.exit",
+    "source_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  "runtime/qualification/native-qualification.log": {
+    "published_bytes": 1594,
+    "published_sha256": "e8b299227a44656e1b425c37931a6f3b5c716b6d40732be139bd67cd4304ee7a",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 1594,
+    "source_location": "$ATTEMPT_ROOT/gates/native-qualification.log",
+    "source_sha256": "e8b299227a44656e1b425c37931a6f3b5c716b6d40732be139bd67cd4304ee7a"
+  },
+  "runtime/qualification/pip-check.exit": {
+    "published_bytes": 2,
+    "published_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2,
+    "source_location": "$ATTEMPT_ROOT/gates/pip-check-before.exit",
+    "source_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  "runtime/qualification/pip-check.txt": {
+    "published_bytes": 30,
+    "published_sha256": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 30,
+    "source_location": "$ATTEMPT_ROOT/gates/pip-check-before.log",
+    "source_sha256": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09"
+  },
+  "runtime/qualification/runtime-dependencies.json": {
+    "published_bytes": 1574,
+    "published_sha256": "40de08e77754d16143d8b9bf2eebb84612dedee20693953bd9fcbf1e3ad5d430",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 1854,
+    "source_location": "$ATTEMPT_ROOT/gates/runtime-dependencies.json",
+    "source_sha256": "f1ffdbea2d017fcc8b2f522249d5245ace9a6ea79dcab405e933103d2fd37dfb"
+  },
+  "runtime/qualification/runtime-dependencies.log": {
+    "published_bytes": 555,
+    "published_sha256": "5a16355363a8a26ee7b690f0f8db307a3ded0ee2877945adbf2d7bd694382437",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 555,
+    "source_location": "$ATTEMPT_ROOT/gates/runtime-dependencies.log",
+    "source_sha256": "5a16355363a8a26ee7b690f0f8db307a3ded0ee2877945adbf2d7bd694382437"
+  },
+  "runtime/qualification/runtime-preflight-freeze.txt": {
+    "published_bytes": 2292,
+    "published_sha256": "75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2292,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/runtime/runtime-preflight-freeze.txt",
+    "source_sha256": "75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597"
+  },
+  "runtime/qualification/runtime-preflight-verdict.txt": {
+    "published_bytes": 91,
+    "published_sha256": "049cee250b8d89968eb73f1afd8d0fcc9e17a51b0d9437c505ae81c676da73b3",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 91,
+    "source_location": "$ATTEMPT_ROOT/gates/runtime-preflight-verdict.txt",
+    "source_sha256": "049cee250b8d89968eb73f1afd8d0fcc9e17a51b0d9437c505ae81c676da73b3"
+  },
+  "runtime/qualification/startup-suppressed.json": {
+    "published_bytes": 685,
+    "published_sha256": "dde5a97f773c87f492920d4b374da11ad5983f257f2e9ce36b23e8d0c5e755be",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 909,
+    "source_location": "$ATTEMPT_ROOT/gates/startup-suppressed.json",
+    "source_sha256": "4e82ffd85fc202d6d681c923091936c6bee517f13b4cb6020ba486130ac6f7be"
+  },
+  "runtime/qualification/startup-suppressed.log": {
+    "published_bytes": 641,
+    "published_sha256": "abce5f228a6656216d184920366463a7698a72f75767fd354b4f828e2cfa212d",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 865,
+    "source_location": "$ATTEMPT_ROOT/gates/startup-suppressed.log",
+    "source_sha256": "d4a9bb27481a29d009ef7eb861b7f9c76bf8924ca18f8ee4200302fa00ac39cc"
+  },
+  "runtime/reconstruction/archive-fetch.log": {
+    "published_bytes": 9845,
+    "published_sha256": "ba11d4de431b74ec21d2d31e68bcda61543c635b4ef972852df8344bd9c26b13",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 10461,
+    "source_location": "$ATTEMPT_ROOT/evidence/archive-fetch.log",
+    "source_sha256": "3142b66fab7329fed42e89f39b980e4de5dc67e7ff6387005184529c992ec7ec"
+  },
+  "runtime/reconstruction/archive-sha-check.txt": {
+    "published_bytes": 439,
+    "published_sha256": "f62ee8a6f90ee2394c7b63adaa0fbb2fb96deb0c74e908a6fa3a4e99df55d054",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 1055,
+    "source_location": "$ATTEMPT_ROOT/evidence/archive-sha-check.txt",
+    "source_sha256": "dc557ab5a7ff89361db142616999641948a7b237d2cafc0056800540b835d082"
+  },
+  "runtime/reconstruction/build-tools-install.exit": {
+    "published_bytes": 2,
+    "published_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2,
+    "source_location": "$ATTEMPT_ROOT/evidence/build-tools-install.exit",
+    "source_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  "runtime/reconstruction/build-tools-install.log": {
+    "published_bytes": 1870,
+    "published_sha256": "1ef12160099fcc108290ce07ba6eb0cd6d0bb02fe5a188f17cf933d2e232d2ec",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2094,
+    "source_location": "$ATTEMPT_ROOT/evidence/build-tools-install.log",
+    "source_sha256": "f7a771b79d623e2d6043f2d43a91149fefbd00a4cbbc3c4cc80c37f358134c8b"
+  },
+  "runtime/reconstruction/runtime-build.exit": {
+    "published_bytes": 2,
+    "published_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 2,
+    "source_location": "$ATTEMPT_ROOT/evidence/runtime-build.exit",
+    "source_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  "runtime/reconstruction/runtime-build.log": {
+    "published_bytes": 2398516,
+    "published_sha256": "6c0b12291a98ecaa67dcac11954a1d31ad2fefddf5828ed200d04606127c8bcf",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 3117311,
+    "source_location": "$ATTEMPT_ROOT/evidence/runtime-build.log",
+    "source_sha256": "f2ba1826732d54da0d6ca969cf0a505fab82aeb9884e4aee0931aeec3a3324f7"
+  },
+  "runtime/reconstruction/source-archive-verification.json": {
+    "published_bytes": 302,
+    "published_sha256": "a3db115804f6aa33c6dfc586952c976876a0bc9fc4dc847199aa4738e67f5e36",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 302,
+    "source_location": "$ATTEMPT_ROOT/evidence/source-archive-verification.json",
+    "source_sha256": "a3db115804f6aa33c6dfc586952c976876a0bc9fc4dc847199aa4738e67f5e36"
+  },
+  "runtime/reconstruction/source-archives.sha256": {
+    "published_bytes": 1121,
+    "published_sha256": "0536102cfc593b92d5977bdd6847d11b36b3a14e21d78cdf05ed3dc08acfd560",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 1737,
+    "source_location": "$ATTEMPT_ROOT/a3-runtime/evidence/source-archives.sha256",
+    "source_sha256": "31f6bd8845384c0fed7cc68aa19867ac641987df669bfcbef79ef25e1afb267b"
+  },
+  "runtime/reentry/RUNTIME_REENTRY_PASS.txt": {
+    "published_bytes": 27,
+    "published_sha256": "148c8f7f891018a2cf61d0c05bc934a63b0b62b63f6c765766fb3425efd26ea1",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 27,
+    "source_location": "$ATTEMPT_ROOT/gates/RUNTIME_REENTRY_PASS.txt",
+    "source_sha256": "148c8f7f891018a2cf61d0c05bc934a63b0b62b63f6c765766fb3425efd26ea1"
+  },
+  "runtime/reentry/dispatch-runtime-reverify.json": {
+    "published_bytes": 481,
+    "published_sha256": "68132e97473b06b1a1605ef36867275dc82f2ff0b280d955cbf6348b0f863e2f",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 481,
+    "source_location": "$ATTEMPT_ROOT/gates/dispatch-runtime-reverify.json",
+    "source_sha256": "68132e97473b06b1a1605ef36867275dc82f2ff0b280d955cbf6348b0f863e2f"
+  },
+  "runtime/reentry/native-hashes-after-reentry.txt": {
+    "published_bytes": 342,
+    "published_sha256": "852fbc6756e4f5b78f60342bd46432ad28a416f951febf1b2aa51ee71ad633cd",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 342,
+    "source_location": "$ATTEMPT_ROOT/gates/native-hashes-after-reentry.txt",
+    "source_sha256": "852fbc6756e4f5b78f60342bd46432ad28a416f951febf1b2aa51ee71ad633cd"
+  },
+  "runtime/reentry/native-hashes-before-reentry.txt": {
+    "published_bytes": 342,
+    "published_sha256": "852fbc6756e4f5b78f60342bd46432ad28a416f951febf1b2aa51ee71ad633cd",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 342,
+    "source_location": "$ATTEMPT_ROOT/gates/native-hashes-before-reentry.txt",
+    "source_sha256": "852fbc6756e4f5b78f60342bd46432ad28a416f951febf1b2aa51ee71ad633cd"
+  },
+  "runtime/reentry/runtime-reentry.json": {
+    "published_bytes": 747,
+    "published_sha256": "8f576cabd569afd957b649e725c9d24f39ebbe7013bf5dcfffaa0516912589ce",
+    "redactions": [
+      "absolute sandbox paths normalized"
+    ],
+    "source_bytes": 787,
+    "source_location": "$ATTEMPT_ROOT/gates/runtime-reentry.json",
+    "source_sha256": "e718872430e0f9e7d9d5d4ab002ac94b25bf1b74d3b4e0a6fa859517a5490148"
+  }
+}

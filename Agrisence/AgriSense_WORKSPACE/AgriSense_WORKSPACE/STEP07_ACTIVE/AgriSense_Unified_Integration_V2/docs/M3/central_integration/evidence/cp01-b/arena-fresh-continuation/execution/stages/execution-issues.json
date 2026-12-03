@@ -1,0 +1,257 @@
+{
+  "R2_MEASURED_EXECUTION_ISSUES": "FAIL",
+  "attempt_id": "CENTRAL-INTEGRATION-CP01-B-ARENA-ATTEMPT-002",
+  "context": "authoritative",
+  "database_paths": [
+    "$A3_ROOT/db-assignments/a3-dc95e03a-721y9cwj/state.sqlite3",
+    "$A3_ROOT/db-assignments/a3-dd3cabc6-832f607o/state.sqlite3",
+    "$A3_ROOT/db-assignments/a3-b11b22f9-4zy9ulhy/state.sqlite3",
+    "$A3_ROOT/db-assignments/a3-500672da-tgaopre1/state.sqlite3",
+    "$A3_ROOT/db-assignments/a3-482fda22-zlw1ga4e/state.sqlite3",
+    "$A3_ROOT/db-assignments/a3-55c490f3-4j1z92cv/state.sqlite3"
+  ],
+  "derivation": "Computed from actual repository, authority, control, wrapper, exit, evidence, protected-state, assignment and DB observations; never prepopulated.",
+  "fixture_only": false,
+  "fresh_execution": true,
+  "issues": [
+    "s3-proof-cases_wrapper",
+    "s3-proof-cases_producer_exit: 1",
+    "s3-proof-cases_verifier_exit: 1"
+  ],
+  "observations": {
+    "a3_controls": {
+      "detail": null,
+      "pass": true
+    },
+    "default_db_absent": {
+      "detail": null,
+      "pass": true
+    },
+    "default_db_absent-journal": {
+      "detail": null,
+      "pass": true
+    },
+    "default_db_absent-shm": {
+      "detail": null,
+      "pass": true
+    },
+    "default_db_absent-wal": {
+      "detail": null,
+      "pass": true
+    },
+    "focused-s1_command.txt_persistence": {
+      "detail": null,
+      "pass": true
+    },
+    "focused-s1_log_persistence": {
+      "detail": null,
+      "pass": true
+    },
+    "focused-s1_producer_exit": {
+      "detail": 0,
+      "pass": true
+    },
+    "focused-s1_protected": {
+      "detail": null,
+      "pass": true
+    },
+    "focused-s1_stage_exit": {
+      "detail": 0,
+      "pass": true
+    },
+    "focused-s1_verifier_exit": {
+      "detail": 0,
+      "pass": true
+    },
+    "focused-s1_wrapper": {
+      "detail": null,
+      "pass": true
+    },
+    "focused-s2_command.txt_persistence": {
+      "detail": null,
+      "pass": true
+    },
+    "focused-s2_log_persistence": {
+      "detail": null,
+      "pass": true
+    },
+    "focused-s2_producer_exit": {
+      "detail": 0,
+      "pass": true
+    },
+    "focused-s2_protected": {
+      "detail": null,
+      "pass": true
+    },
+    "focused-s2_stage_exit": {
+      "detail": 0,
+      "pass": true
+    },
+    "focused-s2_verifier_exit": {
+      "detail": 0,
+      "pass": true
+    },
+    "focused-s2_wrapper": {
+      "detail": null,
+      "pass": true
+    },
+    "focused-s4_command.txt_persistence": {
+      "detail": null,
+      "pass": true
+    },
+    "focused-s4_log_persistence": {
+      "detail": null,
+      "pass": true
+    },
+    "focused-s4_producer_exit": {
+      "detail": 0,
+      "pass": true
+    },
+    "focused-s4_protected": {
+      "detail": null,
+      "pass": true
+    },
+    "focused-s4_stage_exit": {
+      "detail": 0,
+      "pass": true
+    },
+    "focused-s4_verifier_exit": {
+      "detail": 0,
+      "pass": true
+    },
+    "focused-s4_wrapper": {
+      "detail": null,
+      "pass": true
+    },
+    "focused-workflows_command.txt_persistence": {
+      "detail": null,
+      "pass": true
+    },
+    "focused-workflows_log_persistence": {
+      "detail": null,
+      "pass": true
+    },
+    "focused-workflows_producer_exit": {
+      "detail": 0,
+      "pass": true
+    },
+    "focused-workflows_protected": {
+      "detail": null,
+      "pass": true
+    },
+    "focused-workflows_stage_exit": {
+      "detail": 0,
+      "pass": true
+    },
+    "focused-workflows_verifier_exit": {
+      "detail": 0,
+      "pass": true
+    },
+    "focused-workflows_wrapper": {
+      "detail": null,
+      "pass": true
+    },
+    "fresh_authority": {
+      "detail": null,
+      "pass": true
+    },
+    "generator-check_command.txt_persistence": {
+      "detail": null,
+      "pass": true
+    },
+    "generator-check_log_persistence": {
+      "detail": null,
+      "pass": true
+    },
+    "generator-check_producer_exit": {
+      "detail": 0,
+      "pass": true
+    },
+    "generator-check_protected": {
+      "detail": null,
+      "pass": true
+    },
+    "generator-check_stage_exit": {
+      "detail": 0,
+      "pass": true
+    },
+    "generator-check_verifier_exit": {
+      "detail": 0,
+      "pass": true
+    },
+    "generator-check_wrapper": {
+      "detail": null,
+      "pass": true
+    },
+    "parent_database_environment": {
+      "detail": null,
+      "pass": true
+    },
+    "repository_clean": {
+      "detail": null,
+      "pass": true
+    },
+    "repository_subject": {
+      "detail": null,
+      "pass": true
+    },
+    "s3-proof-cases_command.txt_persistence": {
+      "detail": null,
+      "pass": true
+    },
+    "s3-proof-cases_log_persistence": {
+      "detail": null,
+      "pass": true
+    },
+    "s3-proof-cases_producer_exit": {
+      "detail": 1,
+      "pass": false
+    },
+    "s3-proof-cases_protected": {
+      "detail": null,
+      "pass": true
+    },
+    "s3-proof-cases_stage_exit": {
+      "detail": 0,
+      "pass": true
+    },
+    "s3-proof-cases_verifier_exit": {
+      "detail": 1,
+      "pass": false
+    },
+    "s3-proof-cases_wrapper": {
+      "detail": null,
+      "pass": false
+    },
+    "unique_private_database_assignments": {
+      "detail": [
+        "$A3_ROOT/db-assignments/a3-dc95e03a-721y9cwj/state.sqlite3",
+        "$A3_ROOT/db-assignments/a3-dd3cabc6-832f607o/state.sqlite3",
+        "$A3_ROOT/db-assignments/a3-b11b22f9-4zy9ulhy/state.sqlite3",
+        "$A3_ROOT/db-assignments/a3-500672da-tgaopre1/state.sqlite3",
+        "$A3_ROOT/db-assignments/a3-482fda22-zlw1ga4e/state.sqlite3",
+        "$A3_ROOT/db-assignments/a3-55c490f3-4j1z92cv/state.sqlite3"
+      ],
+      "pass": true
+    },
+    "unique_run_identities": {
+      "detail": [
+        "dc95e03a445248d9ab6766deb458582d",
+        "dd3cabc6d8a846f3b5c74068a5821835",
+        "b11b22f978d142bb809752111e47eecf",
+        "500672da0fdc4f88be1cfe69c0dfac0d",
+        "482fda223cf14538bbcaf3892b9ed1f0",
+        "55c490f3bd244f2db2f2713619bcadb3"
+      ],
+      "pass": true
+    }
+  },
+  "run_ids": [
+    "dc95e03a445248d9ab6766deb458582d",
+    "dd3cabc6d8a846f3b5c74068a5821835",
+    "b11b22f978d142bb809752111e47eecf",
+    "500672da0fdc4f88be1cfe69c0dfac0d",
+    "482fda223cf14538bbcaf3892b9ed1f0",
+    "55c490f3bd244f2db2f2713619bcadb3"
+  ]
+}

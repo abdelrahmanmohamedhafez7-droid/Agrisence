@@ -1,0 +1,53 @@
+{
+  "attempt_root": {
+    "exists": true,
+    "gid": 1001,
+    "mode": "0o700",
+    "path": "$ATTEMPT_ROOT",
+    "size_bytes": 4096,
+    "type": "directory",
+    "uid": 1001
+  },
+  "excluded": [
+    "runtime binaries",
+    "native libs",
+    "venv",
+    "models",
+    "databases/sidecars",
+    "caches",
+    "owner data"
+  ],
+  "execution_checkout": {
+    "branch": "arena/d047b5b9-agrisence",
+    "head": "9055dcc85cfc237aa731f6503ed47337d3965b81",
+    "path": "$ATTEMPT_ROOT/checkout-parent/checkout",
+    "tree": "0c1d851b5517dcd974e79872b1def0e6c497fcc6",
+    "working_tree_status": [
+      "# branch.oid 9055dcc85cfc237aa731f6503ed47337d3965b81",
+      "# branch.head arena/d047b5b9-agrisence",
+      "# branch.upstream origin/arena/d047b5b9-agrisence",
+      "# branch.ab +0 -1"
+    ]
+  },
+  "non_destructive": true,
+  "observed_at_utc": "2026-12-03",
+  "runtime_build_root": {
+    "exists": true,
+    "gid": 1001,
+    "mode": "0o700",
+    "path": "$ATTEMPT_ROOT/a3-runtime/runtime",
+    "size_bytes": 4096,
+    "type": "directory",
+    "uid": 1001
+  },
+  "runtime_copy_not_published": true,
+  "runtime_root": {
+    "exists": true,
+    "gid": 1001,
+    "mode": "0o700",
+    "path": "$ATTEMPT_ROOT/a3-runtime",
+    "size_bytes": 128,
+    "type": "directory",
+    "uid": 1001
+  }
+}
