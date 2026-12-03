@@ -1,0 +1,40 @@
+{
+  "outside_reachability": {
+    "probes": [
+      {
+        "host": "192.0.2.1",
+        "port": 9,
+        "connected": false,
+        "error": "OSError: [Errno 101] Network is unreachable"
+      },
+      {
+        "host": "198.51.100.1",
+        "port": 9,
+        "connected": false,
+        "error": "OSError: [Errno 101] Network is unreachable"
+      },
+      {
+        "host": "203.0.113.1",
+        "port": 9,
+        "connected": false,
+        "error": "OSError: [Errno 101] Network is unreachable"
+      },
+      {
+        "host": "1.1.1.1",
+        "port": 9,
+        "connected": false,
+        "error": "OSError: [Errno 101] Network is unreachable"
+      }
+    ],
+    "denied": 4,
+    "total": 4,
+    "ok": true,
+    "note": "connection attempts are made from inside the measured namespace; a denial is recorded as an observed failed connection, not inferred from a missing route"
+  },
+  "in_namespace_listener": {
+    "listeners": [],
+    "owned_pids": [],
+    "listener_count": 0
+  },
+  "note": "denials are observed failed connection attempts from inside the measured namespace"
+}
