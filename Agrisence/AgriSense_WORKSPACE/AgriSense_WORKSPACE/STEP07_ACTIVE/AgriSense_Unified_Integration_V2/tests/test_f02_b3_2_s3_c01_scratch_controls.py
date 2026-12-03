@@ -49,6 +49,9 @@ from database_isolation import (  # noqa: E402
 
 PRIVATE_PARENT = Path('/tmp/a3-tmp')
 RUN_ID = 'control-run-0123456789abcdef'
+# Directories this suite created, so cleanup can never touch the launcher's
+# live run-bound scratch (which the composed guard is actively scoped to).
+_OWNED = set()
 
 
 def _record(name, ok, detail):
@@ -65,17 +68,28 @@ def _scratch(name, run_id=RUN_ID, mode=0o700):
     path = PRIVATE_PARENT / f'a3-run-{run_id}'
     path.mkdir(parents=True, exist_ok=True)
     path.chmod(mode)
+    _OWNED.add(path)
     return path
 
 
 @pytest.fixture(autouse=True)
 def _clean_scratch():
     yield
-    for child in PRIVATE_PARENT.glob('a3-run-*'):
+    live = _composed_scratch() if COMPOSED else None
+    for child in sorted(_OWNED, key=lambda item: len(item.parts), reverse=True):
+        if live is not None and child == live:
+            continue
+        for entry in sorted(child.rglob('*'),
+                            key=lambda item: len(item.parts), reverse=True):
+            if entry.is_dir() and not entry.is_symlink():
+                entry.rmdir()
+            else:
+                entry.unlink(missing_ok=True)
         try:
             child.rmdir()
         except OSError:
             pass
+    _OWNED.clear()
 
 
 def test_a1_managed_simulation_succeeds_inside_run_bound_scratch(tmp_path):
