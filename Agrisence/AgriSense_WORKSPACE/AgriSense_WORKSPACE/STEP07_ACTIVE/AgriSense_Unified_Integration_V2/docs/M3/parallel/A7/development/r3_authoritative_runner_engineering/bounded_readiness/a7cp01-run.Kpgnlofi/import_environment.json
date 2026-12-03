@@ -1,0 +1,30 @@
+{
+  "python_executable": "/usr/bin/python3",
+  "python_version": "3.11.2",
+  "PYTHONPATH": "/home/user/a7r3/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness:/tmp/a7cp01-toolchain.AWY8pWM6/pylib",
+  "A7_PYLIB": "/tmp/a7cp01-toolchain.AWY8pWM6/pylib",
+  "A7_TOOLCHAIN_ROOT": "/tmp/a7cp01-toolchain.AWY8pWM6",
+  "probe_exit": 0,
+  "child_netns": {
+    "net": "net:[4026531840]",
+    "pid": "pid:[4026531836]",
+    "exit": 0
+  },
+  "modules": {
+    "paho.mqtt.client": "/tmp/a7cp01-toolchain.AWY8pWM6/pylib/paho/mqtt/client.py",
+    "pytest": "/tmp/a7cp01-toolchain.AWY8pWM6/pylib/pytest/__init__.py",
+    "jsonschema": "/tmp/a7cp01-toolchain.AWY8pWM6/pylib/jsonschema/__init__.py",
+    "rfc8785": "/tmp/a7cp01-toolchain.AWY8pWM6/pylib/rfc8785/__init__.py",
+    "a7h.infra": "/home/user/a7r3/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/infra.py"
+  },
+  "sys_path": [
+    "",
+    "/home/user/a7r3/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness",
+    "/tmp/a7cp01-toolchain.AWY8pWM6/pylib",
+    "/usr/lib/python311.zip",
+    "/usr/lib/python3.11",
+    "/usr/lib/python3.11/lib-dynload",
+    "/usr/local/lib/python3.11/dist-packages",
+    "/usr/lib/python3/dist-packages"
+  ]
+}
