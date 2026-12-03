@@ -529,7 +529,13 @@ def dispatch(mode: str, rest: list[str], port: int | None) -> int:
             'installed_after_post_gate_creation': True,
             'created_database': creation['path'],
         }
-        os.environ['A3_LAUNCH_STATE'] = json.dumps(STATE, sort_keys=True, default=str)
+        _prior = os.environ.get('A3_LAUNCH_STATE')
+        try:
+            _held = json.loads(_prior) if _prior else {}
+        except ValueError:
+            _held = {}
+        _held.update(STATE)          # STATE wins; nothing already published is dropped
+        os.environ['A3_LAUNCH_STATE'] = json.dumps(_held, sort_keys=True, default=str)
         import pytest  # noqa: PLC0415
         args = ['-p', 'a3_pytest_plugin', *rest]
         return int(pytest.main(args))
@@ -601,12 +607,18 @@ def main(argv: list[str]) -> int:
     # launcher's full record and a legitimate PASS cannot be distinguished from an
     # unmeasured one.  Only the actually measured values are copied — never a
     # synthesised PASS.
-    state['gate'] = {'A3_DB_GUARD': report.get('A3_DB_GUARD'),
-                     'REASON': report.get('REASON'),
-                     'startup': report.get('startup')}
+    _verdict = {'A3_DB_GUARD': report.get('A3_DB_GUARD'),
+                'REASON': report.get('REASON'),
+                'startup': report.get('startup')}
+    state['gate'] = _verdict
+    # dispatch() republishes the module-level STATE *after* the post-gate creation, so
+    # the verdict must live there too or that write erases the only evidence the
+    # plugin is allowed to rely on.
+    STATE['gate'] = _verdict
     # `dispatch` republishes A3_LAUNCH_STATE; keep the measured verdict reachable so
     # the plugin can reuse it (it falls back to the real gate when absent).
     _prior = os.environ.get('A3_LAUNCH_STATE')
+    _carried = {}
     if _prior:
         try:
             _carried = json.loads(_prior)
@@ -614,7 +626,10 @@ def main(argv: list[str]) -> int:
             _carried = {}
         if isinstance(_carried.get('post_gate_exclusive_creation'), dict):
             state['post_gate_exclusive_creation'] = _carried['post_gate_exclusive_creation']
-    os.environ['A3_LAUNCH_STATE'] = json.dumps(state, sort_keys=True, default=str)
+    # Merge-preserving like every other write: a later phase never erases a verdict
+    # that an earlier phase actually measured.
+    _carried.update(state)
+    os.environ['A3_LAUNCH_STATE'] = json.dumps(_carried, sort_keys=True, default=str)
     print(json.dumps({'A3_LAUNCH': 'READY', 'mode': mode, 'duration_seconds':
                       round(time.time() - started, 3),
                       'sys_path': sys.path[:6],

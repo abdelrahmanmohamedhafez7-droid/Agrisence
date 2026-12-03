@@ -110,6 +110,51 @@ def main() -> int:
     check('unparseable env falls back (empty state)',
           plugin_predicate({}, env_assigned=assigned, env_target=target, uid=uid) is None)
 
+    # Structural proof that no A3_LAUNCH_STATE write discards an already published
+    # key.  Source line order is NOT execution order here: the create helper is
+    # defined above dispatch().  What matters is that exactly one write establishes
+    # the record (main()'s first publication, before the gate) and every write that
+    # runs afterwards merges instead of replacing.
+    src = launcher.read_text()
+    lines = src.splitlines()
+    tree = ast.parse(src)
+
+    def enclosing(lineno: int) -> str:
+        for node in ast.walk(tree):
+            if isinstance(node, ast.FunctionDef) and node.lineno <= lineno <= (node.end_lineno or node.lineno):
+                return node.name
+        return '<module>'
+
+    writes = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign) and len(node.targets) == 1:
+            tgt = node.targets[0]
+            if (isinstance(tgt, ast.Subscript) and isinstance(tgt.value, ast.Attribute)
+                    and tgt.value.attr == 'environ'
+                    and getattr(tgt.slice, 'value', None) == 'A3_LAUNCH_STATE'):
+                call = node.value
+                var = (call.args[0].id if isinstance(call, ast.Call) and call.args
+                       and isinstance(call.args[0], ast.Name) else None)
+                merged = False
+                if var:
+                    for prev in reversed(lines[:node.lineno - 1]):
+                        if f'{var}.update(' in prev:
+                            merged = True
+                            break
+                        if prev.startswith('def ') or prev.startswith('    def '):
+                            break
+                writes.append({'line': node.lineno, 'fn': enclosing(node.lineno),
+                               'dumps_var': var, 'merge_preserving': merged})
+
+    establishing = [w['line'] for w in writes
+                    if w['fn'] == 'main' and not w['merge_preserving']]
+    check('exactly one write establishes the record (in main, pre-gate)',
+          len(establishing) == 1, establishing)
+    offending = [w for w in writes
+                 if w['merge_preserving'] is False and w['line'] not in establishing]
+    check('every later A3_LAUNCH_STATE write merges instead of replacing',
+          not offending, {'establishing': establishing, 'writes': sorted(writes, key=lambda w: w['line'])})
+
     RESULT['REHEARSAL'] = 'PASS' if all(c['ok'] for c in RESULT['checks']) else 'FAIL'
     print(json.dumps(RESULT, indent=2, sort_keys=True))
     return 0 if RESULT['REHEARSAL'] == 'PASS' else 1

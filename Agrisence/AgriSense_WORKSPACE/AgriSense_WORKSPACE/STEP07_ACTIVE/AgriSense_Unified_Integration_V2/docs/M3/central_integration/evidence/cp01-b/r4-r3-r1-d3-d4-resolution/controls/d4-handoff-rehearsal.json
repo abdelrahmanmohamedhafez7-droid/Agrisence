@@ -5,9 +5,9 @@
       "check": "launcher writes A3_LAUNCH_STATE in dispatch/creation and in main",
       "detail": [
         496,
-        585,
-        617,
-        532
+        591,
+        632,
+        538
       ],
       "ok": true
     },
@@ -59,6 +59,48 @@
     {
       "check": "unparseable env falls back (empty state)",
       "detail": null,
+      "ok": true
+    },
+    {
+      "check": "exactly one write establishes the record (in main, pre-gate)",
+      "detail": [
+        591
+      ],
+      "ok": true
+    },
+    {
+      "check": "every later A3_LAUNCH_STATE write merges instead of replacing",
+      "detail": {
+        "establishing": [
+          591
+        ],
+        "writes": [
+          {
+            "dumps_var": "_merged",
+            "fn": "create_assigned_database_after_gate",
+            "line": 496,
+            "merge_preserving": true
+          },
+          {
+            "dumps_var": "_held",
+            "fn": "dispatch",
+            "line": 538,
+            "merge_preserving": true
+          },
+          {
+            "dumps_var": "state",
+            "fn": "main",
+            "line": 591,
+            "merge_preserving": false
+          },
+          {
+            "dumps_var": "_carried",
+            "fn": "main",
+            "line": 632,
+            "merge_preserving": true
+          }
+        ]
+      },
       "ok": true
     }
   ]
