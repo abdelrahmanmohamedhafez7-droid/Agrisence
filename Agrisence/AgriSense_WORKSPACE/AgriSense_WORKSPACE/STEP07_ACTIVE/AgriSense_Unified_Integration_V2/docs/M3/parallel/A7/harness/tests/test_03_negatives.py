@@ -1687,6 +1687,9 @@ def test_n28_camera_capture_status_admitted_on_selected_tls(
     assert broker.spec.listeners[0].kind == "tls", broker.spec.listeners[0]
     tls = {"cafile": str(pki["ca_crt"])}
     payload = f01.vector("capture_status").wire_bytes
+    # TLS is a property of the listener, not of the device: the boundary receiver observes the same
+    # listener the device publishes to, so it has to authenticate over TLS too or it never connects.
+
 
     with recorder.control(
         "A7-N28",
@@ -1700,7 +1703,7 @@ def test_n28_camera_capture_status_admitted_on_selected_tls(
         causal_stage=f"{TRUSTED_CONTEXT}.accepted",
     ) as ctl:
         boundary = start_boundary(boundaries, "n28", port=port, mode="envelope_supported_tls",
-                                 passwords=passwords, tls=None)
+                                 passwords=passwords, tls=tls)
         device, connect = connect_device(
             devices, client_id="a7-tls-cam-1", port=port, principal=hs.VEC_CAM,
             passwords=passwords, tls=tls,
