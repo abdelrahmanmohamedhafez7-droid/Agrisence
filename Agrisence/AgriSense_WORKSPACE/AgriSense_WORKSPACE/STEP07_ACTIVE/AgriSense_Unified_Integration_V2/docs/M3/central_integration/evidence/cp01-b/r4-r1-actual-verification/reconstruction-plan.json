@@ -16,7 +16,10 @@
     "private_attempt_marker_created": true,
     "11_source_archives_verified": true,
     "build_tools_freeze_and_pip_check": "PASS",
-    "runtime_build_command": "RUNNING; actual exit not observed yet",
+    "runtime_build_command": "COMPLETED; observed exit 0; full log at private a3-runtime/evidence/runtime-build.log",
+    "runtime_build_log_sha256": "212441460757cdc6977402a92bf203e3d1bf9e1f8d07a04ae074d6a5779b1bb3",
+    "candidate_source_preflight": "PASS after four fail-closed control repairs; private evidence/candidate-preflight.json",
+    "candidate_runtime_preflight": "PENDING; no application dispatch allowed before PASS and fresh authority",
     "application_dispatch": false
   },
   "root_must_be_absent_and_non_symlink": true,

@@ -23,6 +23,14 @@
     "prior_named_runtime_exists": false,
     "reuse_candidate_qualified": false,
     "new_reconstruction_started": true,
+    "observed_runtime_state": {
+      "single_authorized_build_exit": 0,
+      "local_runtime_preflight": "PASS; no portable deployment or independent approval claim",
+      "candidate_source_preflight": "PASS after four read-only fail-closed control defects were recorded and corrected",
+      "candidate_runtime_preflight": "PENDING",
+      "application_execution_or_authority": false,
+      "private_evidence_root": "/home/user/central-integration-cp01-b-r4-r1-arena-b7904c38-attempt-001"
+    },
     "required_runtime": {
       "cpython": "3.12.12",
       "sqlite": "3.50.4; source id 2025-07-30 19:33:53 4d8adfb30e03f9cf27f800a2c1ba3c48fb4ca1b08b0f5ed59a4d5ecbf45e20a3",
@@ -49,6 +57,8 @@
     }
   },
   "application_execution": {
+    "candidate_source_preflight": "PASS; control-only read-only source/protected-state checks completed",
+    "candidate_runtime_preflight": "PENDING",
     "authority_issued": false,
     "pytest_collection": false,
     "application_process_started": false,
