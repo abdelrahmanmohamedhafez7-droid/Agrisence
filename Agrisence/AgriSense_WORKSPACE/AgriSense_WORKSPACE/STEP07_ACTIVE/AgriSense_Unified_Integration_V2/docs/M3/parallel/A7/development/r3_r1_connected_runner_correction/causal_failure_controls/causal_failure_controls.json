@@ -7,7 +7,7 @@
       "fault": "CONTRADICTORY_CHILD_AND_WRAPPER_RESULTS",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run._xje0hm4",
+      "run_root": "a7cp01-run.f6mxxh8u",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:PRODUCER_WRAPPER",
@@ -78,7 +78,7 @@
       "fault": "FAILED_ADAPTER_BUILD",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.29pc_v9y",
+      "run_root": "a7cp01-run.zdw09jt6",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:ADAPTER_BUILD",
@@ -134,7 +134,7 @@
       "fault": "FAILED_CLEANUP",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.4vltabii",
+      "run_root": "a7cp01-run.zqi6qx2z",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:PROCESS_CLEANUP",
@@ -178,7 +178,7 @@
       "fault": "FAILED_ENTRY_PREREQUISITE",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.mbc9lbvm",
+      "run_root": "a7cp01-run.rt9svpvg",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:ENTRY_GATE",
@@ -214,7 +214,7 @@
       "fault": "FAILED_EVIDENCE_COPY",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.3wb0xzxu",
+      "run_root": "a7cp01-run.m3uvd2s0",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:EVIDENCE_COPY",
@@ -289,6 +289,11 @@
           "ok": true,
           "reason": "OK"
         },
+        "PHASE_A": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
         "EVIDENCE_COPY": {
           "exit": 1,
           "ok": false,
@@ -315,7 +320,7 @@
       "fault": "FAILED_MANDATORY_POSTCONDITION",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.tb9ehsn8",
+      "run_root": "a7cp01-run.ov72j4jx",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:POST_EXECUTION_REPOSITORY_INTEGRITY",
@@ -401,7 +406,7 @@
       "fault": "FAILED_NAMESPACE_SETUP",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.f661uf6h",
+      "run_root": "a7cp01-run.d2px6z2f",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:NAMESPACE_SETUP",
@@ -447,7 +452,7 @@
       "fault": "FAILED_OR_MISSING_VERIFIER_RESULT",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.7fg8m7gs",
+      "run_root": "a7cp01-run.etyodpdt",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:SEMANTIC_VERIFIER",
@@ -543,7 +548,7 @@
       "fault": "FAILED_POST_RUN_INTEGRITY_CHECK",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.yc7fuyob",
+      "run_root": "a7cp01-run.kfbyo5am",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:POST_EXECUTION_REPOSITORY_INTEGRITY",
@@ -629,7 +634,7 @@
       "fault": "FAILED_POST_RUN_RUNTIME_FREEZE",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.9jg3telg",
+      "run_root": "a7cp01-run.cfivp0s_",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:POST_EXECUTION_RUNTIME_INTEGRITY",
@@ -720,7 +725,7 @@
       "fault": "FAILED_SCREENING",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.j2h81cbu",
+      "run_root": "a7cp01-run.8bblx_vj",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:EVIDENCE_SCREENING",
@@ -795,6 +800,11 @@
           "ok": true,
           "reason": "OK"
         },
+        "PHASE_A": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
         "EVIDENCE_COPY": {
           "exit": 0,
           "ok": true,
@@ -826,7 +836,7 @@
       "fault": "FAILED_TEST_PRODUCER",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.1vs9tvju",
+      "run_root": "a7cp01-run.ilxmkl2f",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:TEST_PRODUCER",
@@ -892,7 +902,7 @@
       "fault": "ISOLATION_PREREQUISITE_MISSING",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.1rgcaq5h",
+      "run_root": "a7cp01-run.gompxyrz",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:NAMESPACE_SETUP",
@@ -938,8 +948,8 @@
       "fault": "MISSING_COMMITTED_ARTIFACT",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.o2c04xnm",
-      "stderr": "Evidence for run a7cp01-run.o2c04xnm is complete and screened but is NOT yet verified as\ncommitted. That is the intended end state of an uncommitted run.\n\nTo establish committed evidence, run these and then re-verify. The force add is required\nbecause in-flight evidence lives behind the reviewed ignore rule; only committed evidence\ncan pass the staged/committed/remote gates:\n  git add -f Agrisence",
+      "run_root": "a7cp01-run.cdrnlmal",
+      "stderr": "Evidence for run a7cp01-run.cdrnlmal is complete and screened but is NOT yet verified as\ncommitted. That is the intended end state of an uncommitted run.\n\nTo establish committed evidence, run these and then re-verify. The force add is required\nbecause in-flight evidence lives behind the reviewed ignore rule; only committed evidence\ncan pass the staged/committed/remote gates:\n  git add -f Agrisence",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:COMMITTED_ARTIFACT_VERIFICATION",
       "stages": {
@@ -1013,6 +1023,11 @@
           "ok": true,
           "reason": "OK"
         },
+        "PHASE_A": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
         "EVIDENCE_COPY": {
           "exit": 0,
           "ok": true,
@@ -1049,7 +1064,7 @@
       "fault": "MISSING_MANIFEST_LISTED_ARTIFACT",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.yfcc962p",
+      "run_root": "a7cp01-run.nelrpyhp",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:MANIFEST_COMPLETENESS",
@@ -1124,6 +1139,11 @@
           "ok": true,
           "reason": "OK"
         },
+        "PHASE_A": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
         "EVIDENCE_COPY": {
           "exit": 0,
           "ok": true,
@@ -1160,7 +1180,7 @@
       "fault": "MISSING_PRODUCER_LOG",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.b31y4ah3",
+      "run_root": "a7cp01-run.08rh5oqe",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:LOGGER",
@@ -1236,7 +1256,7 @@
       "fault": "MISSING_REQUIRED_CONTROL",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.hepf7jd5",
+      "run_root": "a7cp01-run.g4nzy_hs",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:SEMANTIC_VERIFIER",
@@ -1332,7 +1352,7 @@
       "fault": "MISSING_REQUIRED_CONTROL_EVIDENCE",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.po1oweif",
+      "run_root": "a7cp01-run.l98rl1lr",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:SEMANTIC_VERIFIER",
@@ -1428,7 +1448,7 @@
       "fault": "UNCONTROLLED_IMPORT_PATH",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.v6ifuygv",
+      "run_root": "a7cp01-run.60rr2es8",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:ENTRY_GATE",
@@ -1465,8 +1485,8 @@
     "fault": "NONE",
     "mode": "readiness",
     "enclosing_exit": 1,
-    "run_root": "a7cp01-run._uudxz4j",
-    "stderr": "Evidence for run a7cp01-run._uudxz4j is complete and screened but is NOT yet verified as\ncommitted. That is the intended end state of an uncommitted run.\n\nTo establish committed evidence, run these and then re-verify. The force add is required\nbecause in-flight evidence lives behind the reviewed ignore rule; only committed evidence\ncan pass the staged/committed/remote gates:\n  git add -f Agrisence",
+    "run_root": "a7cp01-run.0aj6cffa",
+    "stderr": "Evidence for run a7cp01-run.0aj6cffa is complete and screened but is NOT yet verified as\ncommitted. That is the intended end state of an uncommitted run.\n\nTo establish committed evidence, run these and then re-verify. The force add is required\nbecause in-flight evidence lives behind the reviewed ignore rule; only committed evidence\ncan pass the staged/committed/remote gates:\n  git add -f Agrisence",
     "certified": false,
     "certification_reason": "MANDATORY_STAGE_FAILED:COMMITTED_ARTIFACT_VERIFICATION",
     "stages": {
@@ -1536,6 +1556,11 @@
         "reason": "OK"
       },
       "PROCESS_CLEANUP": {
+        "exit": 0,
+        "ok": true,
+        "reason": "OK"
+      },
+      "PHASE_A": {
         "exit": 0,
         "ok": true,
         "reason": "OK"
