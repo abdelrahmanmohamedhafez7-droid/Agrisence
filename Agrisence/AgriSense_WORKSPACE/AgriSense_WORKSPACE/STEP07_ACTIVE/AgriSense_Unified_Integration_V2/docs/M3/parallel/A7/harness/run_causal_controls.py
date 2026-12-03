@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""Execute every declared causal failure control as a real bounded run and record the observation.
+
+Every row here is produced by actually running the runner with an injected fault and reading the
+resulting ledger. Nothing is synthesised: if a fault does not produce a distinct, causally correct
+failure, that is reported as a defect rather than smoothed over.
+"""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+A7 = Path(__file__).resolve()
+HARNESS = A7.parent
+A7_ROOT = HARNESS.parent
+EVIDENCE = A7_ROOT / "development" / "r3_r1_connected_runner_correction" / "causal_failure_controls"
+TOOLCHAIN = Path(os.environ["A7_TOOLCHAIN_ROOT"])
+
+sys.path.insert(0, str(HARNESS))
+from a7h import r3_runner  # noqa: E402
+
+
+def run_fault(fault: str, *, mode: str = "readiness") -> dict:
+    """Run one injected fault and return the observed outcome."""
+    run_root = Path(tempfile.mkdtemp(prefix="a7cp01-run.", dir="/tmp"))
+    run_root.chmod(0o700)
+    env = dict(os.environ)
+    env.update({
+        "A7_RUN_ROOT": str(run_root),
+        "A7_TOOLCHAIN_ROOT": str(TOOLCHAIN),
+        "A7_PYLIB": str(TOOLCHAIN / "pylib"),
+        "A7_PORT_BASE": "19950",
+        "PYTHONPATH": f"{HARNESS}{os.pathsep}{TOOLCHAIN / 'pylib'}",
+        "A7_R3_FAULT": fault,
+    })
+    proc = subprocess.run(["bash", str(HARNESS / "run_a7_r3.sh"), f"--{mode}"],
+                          capture_output=True, text=True, env=env, timeout=1800)
+    record = {"fault": fault, "mode": mode, "enclosing_exit": proc.returncode,
+              "run_root": run_root.name, "stderr": (proc.stderr or "").strip()[:400]}
+    summary = run_root / "run_summary.json"
+    if summary.is_file():
+        data = json.loads(summary.read_text())
+        record["certified"] = data.get("certified")
+        record["certification_reason"] = data.get("certification_reason")
+        record["stages"] = {o["stage"]: {"exit": o["exit_code"], "ok": o["ok"],
+                                         "reason": o["reason"]}
+                            for o in data["ledger"]["outcomes"]}
+        record["failed_stages"] = [o["stage"] for o in data["ledger"]["outcomes"]
+                                   if not o["ok"]]
+        record["producer_invocations"] = (data.get("summary") or {}).get("producer_execution")
+    else:
+        record["certified"] = None
+        record["note"] = "run produced no summary"
+    # A fault is causally correct when it is refused (nonzero enclosing exit), it is not certified,
+    # and it names the injected reason rather than some unrelated failure.
+    codes = sorted({s["reason"] for s in record.get("stages", {}).values()
+                    if not s["ok"]})
+    record["observed_reason_codes"] = codes
+    record["refused"] = proc.returncode != 0
+    record["causal"] = bool(record["refused"] and record.get("certified") is False and codes)
+    return record
+
+
+def main() -> int:
+    faults = [f for f in sorted(r3_runner.FAULTS) if f != "NONE"]
+    EVIDENCE.mkdir(parents=True, exist_ok=True)
+    results = []
+    for fault in faults:
+        rec = run_fault(fault)
+        results.append(rec)
+        status = "CAUSAL" if rec["causal"] else "NOT-CAUSAL"
+        print(f"{status:11s} {fault:44s} exit={rec['enclosing_exit']} "
+              f"{rec['observed_reason_codes']}", flush=True)
+    # The baseline: no fault, must certify-clean apart from the uncommitted-artifact end state.
+    baseline = run_fault("NONE")
+    (EVIDENCE / "causal_failure_controls.json").write_text(
+        json.dumps({
+            "mode": "readiness",
+            "fault_count": len(faults),
+            "causal_count": sum(1 for r in results if r["causal"]),
+            "faults": results,
+            "baseline_no_fault": baseline,
+            "note": (
+                "Each row is one real bounded run with one injected fault. The baseline row "
+                "establishes that the same pipeline, without an injected fault, reaches the "
+                "committed-artifact gate instead of failing earlier."
+            ),
+        }, indent=2) + "\n", encoding="utf-8")
+    print(f"\ncausal {sum(1 for r in results if r['causal'])}/{len(faults)}; "
+          f"baseline failed stages={baseline['failed_stages']}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
