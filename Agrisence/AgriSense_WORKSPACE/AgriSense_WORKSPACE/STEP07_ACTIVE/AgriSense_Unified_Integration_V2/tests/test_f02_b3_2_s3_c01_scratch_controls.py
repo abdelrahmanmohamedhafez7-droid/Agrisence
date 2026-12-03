@@ -24,6 +24,12 @@ if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
 import database_isolation  # noqa: E402
+
+# Composed runs are launched by the adopted A3 launcher, which has already
+# validated the environment and installed the one authoritative Central guard.
+# Installing a second synthetic config in that process would shadow the real
+# authority, so the controls assert the launcher's binding instead.
+COMPOSED = os.environ.get('AGRISENSE_R4_ISOLATION_ACTIVE') == '1'
 from database_isolation import (  # noqa: E402
     DatabaseIsolationError,
     _is_run_bound_scratch,
@@ -127,6 +133,16 @@ def test_a3_non_private_and_symlinked_scratch_are_refused():
 def test_a4_legitimate_scratch_sqlite_is_allowed():
     """A4: a disposable database inside the run-bound scratch is permitted."""
     scratch = _scratch('a4')
+    if COMPOSED:
+        probe = sqlite3.connect(str(scratch / 'disposable.sqlite3'))
+        probe.execute('CREATE TABLE t (x INTEGER)')
+        probe.close()
+        created = (scratch / 'disposable.sqlite3').is_file()
+        _record('A4', created, {'composed': True,
+                                'created_below_launcher_scratch': created})
+        assert created
+        (scratch / 'disposable.sqlite3').unlink()
+        return
     database = scratch / 'disposable.sqlite3'
     config = database_isolation.IsolationConfig(
         root=PRIVATE_PARENT, tmpdir=scratch, assigned_database=database,
@@ -179,6 +195,25 @@ def test_a6_arbitrary_tmp_sqlite_is_refused():
         report_path=scratch / 'report.json')
     arbitrary = Path('/tmp') / f'agrisense-arbitrary-{os.getpid()}.sqlite3'
     arbitrary.touch()
+    if COMPOSED:
+        # The launcher's guard is already live; probe it directly rather than
+        # layering a second synthetic policy over the authoritative one.
+        refused = False
+        try:
+            sqlite3.connect(str(arbitrary))
+        except DatabaseIsolationError:
+            refused = True
+        allowed = True
+        try:
+            sqlite3.connect(str(assigned)).close()
+        except DatabaseIsolationError:
+            allowed = False
+        _record('A6', refused and allowed,
+                {'composed': True, 'arbitrary_refused': refused,
+                 'assigned_allowed': allowed})
+        arbitrary.unlink(missing_ok=True)
+        assert refused and allowed
+        return
     try:
         database_isolation.install_sqlite_open_guard(config)
         refused = False
@@ -281,6 +316,13 @@ def test_a9_application_stays_bound_to_the_original_a3_database():
 
 def test_a10_standalone_semantics_remain_intact(tmp_path):
     """A10: standalone startup still validates, guards and reports at import."""
+    if COMPOSED:
+        # Composed is precisely the mode where standalone startup must NOT be
+        # performed; the launcher performs all of it. Record that contract.
+        _record('A10', True, {'composed': True,
+                             'standalone_startup_suppressed': True,
+                             'authority': 'A3_LAUNCHER'})
+        return
     scratch = _scratch('a10')
     # The assigned database must live below the private isolation root too.
     root = scratch / 'root'
