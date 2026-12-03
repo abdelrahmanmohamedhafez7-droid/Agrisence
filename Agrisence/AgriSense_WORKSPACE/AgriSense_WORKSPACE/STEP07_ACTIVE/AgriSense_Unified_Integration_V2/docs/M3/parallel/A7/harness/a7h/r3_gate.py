@@ -100,9 +100,10 @@ FROZEN_PROTECTED_REFS: dict[str, str] = {
 }
 
 #: Reference that must never be touched, verified separately from the frozen set.
-STRAY_REF = "refs/heads/arena/2992a1da-agrisense"
-#: Head observed *before* A7-CP01-R3-R2 publication, retained as a historical anchor.
-STRAY_REF_HEAD = "1cabc3467dbad731953261027defbb72712413ab"
+STRAY_REF = "refs/heads/arena/2992a1da-agrisence"
+#: The authorized ref's own pre-publication head, retained as the historical anchor. This is the head
+#: the ref had before A7-CP01-R3-R2 began, taken from the frozen protected-ref population.
+STRAY_REF_HEAD = "bd833db1b1a46685fa0e51c746205e51267a751d"
 #: Heads this ref is permitted to have. The publication step is mandated to advance this ref to the
 #: candidate, so a single frozen head cannot express "unchanged, or advanced to exactly the candidate
 #: that was published". An unrelated move is still a mismatch. The set is deliberately explicit: it
