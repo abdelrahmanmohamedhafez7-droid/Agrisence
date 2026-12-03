@@ -1,6 +1,6 @@
 {
   "blocking_findings": 0,
-  "files_scanned": 200,
+  "files_scanned": 222,
   "files_skipped": 0,
   "findings": [
     {
@@ -16,7 +16,7 @@
     "github_token",
     "private_key_block"
   ],
-  "report_sha256_self": "29c3edc6d051b1a9def0d8887c82ee9f9ea573cd88aebb12e3b310765457691f",
+  "report_sha256_self": "5217dfa582c73b46d034d94785e5382c934e59dacba24cae3b8350ba12cafb79",
   "root": "r2_r2_final_narrow_closure",
   "scope_limitation": "positive pattern screening only; not a proof that no secret of any form exists, and not a claim of comprehensive secret absence",
   "tool": "a7-r2r2-screen/1",

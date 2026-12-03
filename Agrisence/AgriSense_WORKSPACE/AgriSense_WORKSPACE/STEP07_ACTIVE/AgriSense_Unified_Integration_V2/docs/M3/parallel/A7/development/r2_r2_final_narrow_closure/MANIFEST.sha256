@@ -1,10 +1,11 @@
 # A7-R2-R2 evidence digest manifest
-# generated_utc=2026-12-03T18:05:13Z
+# generated_utc=2026-12-03T18:06:32Z
 # sha256  bytes  path (relative to development/r2_r2_final_narrow_closure)
 # Lists only files that are actually published. Files whose extension is *.log cannot be
 # published under a pre-existing repository ignore rule; their byte-identical .log.txt
 # derivatives are listed instead, and the mapping plus digests are recorded in
 # PUBLICATION_GAP_CORRECTION.json.
+8d1c9b4033838cfda76e46b432773cfa2b688ca85e8340fc705e64eb9737542e  5247  FINAL_PACKET.md
 cbb1933dc098e688dcce5548da72db3583bc9507e199c5e8ae3f41681d61e699  5784  OUTCOMES.md
 4995a6d8534b7ab5248cbdf7a66f360c19435fe072608ce4ddfc48281f843174  8040  PUBLICATION_GAP_CORRECTION.json
 f78723b3be04bb30e3d79dfcab1bc346af11c60ff820248d716a274f0048d670  2133  attempt_01_failed/ATTEMPT.md
@@ -197,7 +198,7 @@ e1d1548ac887be1e255bb889da0e583e05c47555265072109aeef488ce8268b5  6776  historic
 b465857139a49c15d791233b4665266336295a4f4d4a002c84dc7f5d948008d6  83980  historical_evidence_recovery/changed_paths.nul
 9913a2febcc20de99f4353ab8123f58904cc3d67358c4e7e416b6ad886cc29e2  488  historical_evidence_recovery/entry_identity.txt
 adac4c247b2703e380b0e162e3a42e2e18d1926cfe4e79d620e2726f2dc64223  1200  historical_evidence_recovery/survival_probe.txt
-63371f26cabc1bc649ad74d193675e270bae35faab872044070b8a87c3ca387b  739  publication_screening/screening_report.json
+f012719932f477cbd4cab6bf9246b80611e97df27e6c9aecd4986c98ec7f10ec  739  publication_screening/screening_report.json
 8c922c5f646b216adfa7dbe900f2a423a250f2c957b07b733c1936c581cec55d  967313  runtime_qualification/01_provision_transcript.log.txt
 b6d1a31379b0091347406adedcd3e4f5d45262ef9a867b4c8191bd1363b338e4  74  runtime_qualification/domain_a_pre.txt
 cbc9ea6536f464150d19512fc402b149b5d62b731d6b8b425f1b19d38259d36a  75923  runtime_qualification/domain_b_pre.txt
