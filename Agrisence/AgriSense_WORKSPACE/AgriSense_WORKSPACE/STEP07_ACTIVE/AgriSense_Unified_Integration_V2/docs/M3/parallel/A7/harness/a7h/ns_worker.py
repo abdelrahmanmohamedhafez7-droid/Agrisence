@@ -231,14 +231,15 @@ def authorize_spawn(argv: Any, *, run_dir: str, harness: str,
             if not target.startswith(os.path.realpath(run_dir) + os.sep):
                 raise CommandRefused("ARGUMENT_OUTSIDE_RUN_DIR", argument=extra)
     if matched["argument_pattern"] == "json-spec-path":
-        if len(extras) > 1:
-            raise CommandRefused("TOO_MANY_ARGUMENTS", argv=argv)
-        for extra in extras:
-            target = os.path.realpath(extra)
-            if not target.startswith(os.path.realpath(run_dir) + os.sep):
-                raise CommandRefused("ARGUMENT_OUTSIDE_RUN_DIR", argument=extra)
-            if not target.endswith(".json") or not os.path.isfile(target):
-                raise CommandRefused("ARGUMENT_NOT_A_SPEC_FILE", argument=extra)
+        if len(extras) != 1:
+            # Exactly one: the spec handoff is a single run-directory file, and permitting zero or
+            # several would reopen the argument channel this contract exists to close.
+            raise CommandRefused("SPEC_ARGUMENT_COUNT", argv=argv)
+        target = os.path.realpath(extras[0])
+        if not target.startswith(os.path.realpath(run_dir) + os.sep):
+            raise CommandRefused("ARGUMENT_OUTSIDE_RUN_DIR", argument=extras[0])
+        if not target.endswith(".json") or not os.path.isfile(target):
+            raise CommandRefused("ARGUMENT_NOT_A_SPEC_FILE", argument=extras[0])
 
     resolved_cwd = os.path.realpath(cwd) if cwd else os.path.realpath(harness)
     allowed_cwds = [os.path.realpath(_expand(p, python=resolved_python, run_dir=run_dir,

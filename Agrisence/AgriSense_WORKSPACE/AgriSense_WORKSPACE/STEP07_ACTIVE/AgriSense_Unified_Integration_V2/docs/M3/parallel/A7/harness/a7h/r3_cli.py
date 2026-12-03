@@ -388,7 +388,10 @@ class ProducerExecution:
 #: producer's own status. It writes the trusted observation *before* exiting, so the outer observer
 #: can compare the wrapper's OS exit against the status it claims to have observed.
 _WRAPPER_SOURCE = """import json, os, subprocess, sys, time
-spec = json.loads(sys.argv[1])
+# argv[1] is a path to a JSON spec file inside the run directory, not the spec itself. The namespace
+# worker's command contract permits exactly one JSON spec-file argument, which is what keeps the
+# spawnable command finite; an inline JSON blob is indistinguishable from a free-form argument.
+spec = json.load(open(sys.argv[1], encoding="utf-8"))
 started = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 # The wrapper is itself spawned by the namespace supervisor, so its own namespace identity is the
 # authoritative statement of where the producer ran. Recording it here (rather than in the harness,
@@ -472,7 +475,7 @@ def _producer_stage(population: tuple[str, ...], execution: "ProducerExecution",
         }
         spec_path = runner.run_dir / "producer_spec.json"
         spec_path.write_text(json.dumps(spec, indent=2), encoding="utf-8")
-        argv = [sys.executable, str(wrapper), json.dumps(spec)]
+        argv = [sys.executable, str(wrapper), str(spec_path)]
 
         t0 = time.time()
         exit_code: int | None = None
