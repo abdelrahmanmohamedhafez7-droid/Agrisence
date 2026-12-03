@@ -1660,7 +1660,7 @@ def test_n27_camera_capture_status_is_admitted(
 
 
 def test_n28_camera_capture_status_admitted_on_selected_tls(
-    brokers, boundaries, devices, pki, f01, recorder, topic_of
+    brokers, boundaries, devices, pki, f01, registry, recorder, topic_of
 ):
     """A7-N28. Camera admission on the *selected supported TLS* profile.
 
@@ -1675,7 +1675,14 @@ def test_n28_camera_capture_status_admitted_on_selected_tls(
     (F01 accepted -> trusted_context.accepted) and image_upload is still refused at
     trusted_context.stream_capability with no image bytes transported.
     """
-    broker = brokers.get("envelope_supported_tls")
+    # The selected supported profile is only a supported profile when it runs with its built-in
+    # validator and registry. Constructing it through the manager would silently start an
+    # unvalidated broker with the right name, so it is built the same way test_13 builds it.
+    from a7h.infra import Broker  # noqa: PLC0415 - mirrors the supported-profile construction
+    broker = Broker(brokers.toolchain, brokers.run_root,
+                    brokers._spec("envelope_supported_tls"), supported_registry=registry)
+    brokers._all.append(broker)
+    broker.start()
     port = broker.spec.listeners[0].port
     assert broker.spec.listeners[0].kind == "tls", broker.spec.listeners[0]
     tls = {"cafile": str(pki["ca_crt"])}

@@ -178,9 +178,17 @@ def test_r3a_valid_entry_gate_path(tmp_path, recorder):
                  "precondition passes",
     ) as ctl:
         probe = _probe()
+        # The positive path must not depend on live remote branch state. The gate's protected-ref
+        # check is exercised as a control in its own right; here the probe answers from the frozen
+        # population so the property under test is "every mandatory check passes", not "the remote
+        # happens to be in a particular state right now".
+        frozen = _frozen_refs()
         gate = _gate(_assignment(expected_runtime=_runtime_identity(probe)),
                      toolchain_root=toolchain, run_root=runroot,
-                     runtime_probe=lambda: probe)
+                     runtime_probe=lambda: probe,
+                     remote_probe=lambda ref: frozen.get(
+                         ref.replace("refs/heads/", ""),
+                         _stray_ref_head() if "2992a1da-agrisense" in ref else None))
         result = gate.require(include_runtime=True)
         observed = result.as_dict()
         ctl.observe(**observed)
