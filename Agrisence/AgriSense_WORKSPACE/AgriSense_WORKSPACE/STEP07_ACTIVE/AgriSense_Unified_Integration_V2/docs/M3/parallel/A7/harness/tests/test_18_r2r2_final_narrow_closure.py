@@ -61,7 +61,7 @@ BOUNDED_ABSENCE_SECONDS = 2.0
 # ---------------------------------------------------------------------------
 # helpers
 # ---------------------------------------------------------------------------
-def _subject(brokers, boundaries, registry, passwords, subject, extra_acl_lines=()):
+def _subject(brokers, boundaries, registry, passwords, subject):
     """Build one fully isolated experiment subject.
 
     The supported broker profile has a fixed name, and both the broker directory and the ACL/password
@@ -89,10 +89,6 @@ def _subject(brokers, boundaries, registry, passwords, subject, extra_acl_lines=
         boundary_principal=hs.BOUNDARY_PRINCIPAL,
         observer_principal=hs.OBSERVER_PRINCIPAL,
     )
-    if extra_acl_lines:
-        # Study-scoped additions, recorded in the control that uses them. The accepted base text is
-        # otherwise unmodified, and the additions never touch the principals or topics under test.
-        acl_text += "\n".join(extra_acl_lines) + "\n"
     acl_path = root.path("acls", "envelope_supported_tls.acl")
     acl_path.write_text(acl_text, encoding="utf-8")
     acl_path.chmod(0o600)
@@ -164,37 +160,45 @@ def _subscription_readiness(boundary):
     }
 
 
-def _retained_probe(devices, broker, passwords, pki, client_id):
-    """A fresh raw observer used to read the retained store on the trusted prefix.
+def _retained_from_receiver(boundary, digest, timeout=6.0):
+    """Read the retained *store* through a mandatory selected receiver.
 
-    The mandatory selected receiver deliberately receives only *live* deliveries, and the accepted
-    registry grants the ordinary observer principal read on ``a7/v1/#`` only, so that principal cannot
-    see ``a7/trusted/#``. The subject broker therefore carries one study-scoped additional read grant
-    for this evidence-reading principal (see ``_subject``); the principals and topics under test are
-    unaffected and the receiver keeps its unmodified accepted subscription.
+    The accepted registry grants no principal read access to ``a7/trusted/#`` except the receiver
+    itself, and the finite ACL baseline is a preflight invariant that may not be amended. The
+    receiver is therefore the only instrument that can observe the trusted prefix at all -- and it is
+    the correct one: it journals every inbound delivery with the wire ``retain`` flag, the exact
+    payload digest and its own decision.
+
+    A receiver started *after* a retained publication receives that value immediately with
+    ``retain=True``; a receiver started after the value has expired does not. That difference is a
+    statement about the broker's retained store, not about an earlier publish having been delivered.
     """
-    client, conn = connect_device(devices, client_id=client_id, port=broker.spec.listeners[0].port,
-                                  principal=hs.OBSERVER_PRINCIPAL, passwords=passwords,
-                                  tls={"cafile": str(pki["ca_crt"])})
-    assert conn.connected, conn.summary()
-    return client
+    return boundary.wait_record(
+        lambda e: (e.get("record") == "message"
+                   and e["observed"].get("retain") is True
+                   and e["observed"].get("payload_sha256") == digest),
+        timeout=timeout,
+    )
 
 
-def _observed_retained(client, trusted_topic, digest, timeout=6.0):
-    """Read the broker's actual stored retained value on ``trusted_topic``.
-
-    Subscribing to a topic that already holds a retained message makes the broker deliver it
-    immediately with ``retain=True``. That is direct evidence about the retained *store*, as opposed
-    to evidence that some publish was delivered earlier.
-    """
-    client.start_background()
-    try:
-        client.subscribe(trusted_topic, qos=1)
-        msg = client.wait_message(
-            lambda m: m.retain and m.payload_sha256 == digest, timeout=timeout)
-    finally:
-        client.stop_background()
-    return msg
+def _store_summary(record):
+    """Compact, publishable summary of one retained-store observation record."""
+    if record is None:
+        return None
+    observed = record["observed"]
+    decision = record.get("decision", {})
+    return {
+        "boundary": record.get("boundary"),
+        "topic": observed.get("topic"),
+        "payload_sha256": observed.get("payload_sha256"),
+        "payload_len": observed.get("payload_len"),
+        "retain": observed.get("retain"),
+        "qos": observed.get("qos"),
+        "other_properties": observed.get("other_properties"),
+        "received_utc": observed.get("received_utc"),
+        "admitted": decision.get("admitted"),
+        "stage": decision.get("stage"),
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -202,8 +206,7 @@ def _observed_retained(client, trusted_topic, digest, timeout=6.0):
 # ---------------------------------------------------------------------------
 def test_r2r2_g03c_causal_expiry(brokers, boundaries, devices, passwords, pki, f01, registry,
                                  recorder):
-    broker, boundaries, pki, subject_root = _subject(brokers, boundaries, registry, passwords, "g03c-expiry",
-             extra_acl_lines=[f"topic read {registry.trusted_prefix}#"])
+    broker, boundaries, pki, subject_root = _subject(brokers, boundaries, registry, passwords, "g03c-expiry")
     boundary = _receiver(boundaries, broker, passwords, "r1-r2r2-expiry")
     node = registry.node(hs.NODE_VEC_MAIN)
     port = broker.spec.listeners[0].port
@@ -251,32 +254,20 @@ def test_r2r2_g03c_causal_expiry(brokers, boundaries, devices, passwords, pki, f
         assert rec_exp["decision"]["stage"] == r2_policy.B_TRANSPORT_RETAIN
         assert _delivered_payload(rec_exp) == expiring
 
-        # ---- 3. observer visibility self-check (positive control on the probe's own authority) ----
-        # Before any absence is treated as expiry, the same observer must be able to read a retained
-        # value on the trusted prefix at all. Without this, "absent" could be an ACL artefact of the
-        # probe rather than a property of the retained store -- which is exactly the instrument error
-        # that invalidated the earlier attempts.
-        early_observer = _retained_probe(devices, broker, passwords, pki, "a7-r2r2-early-obs")
-        probe_visibility = _observed_retained(early_observer, trusted + topic_expiring, d_exp, timeout=3.0)
-        if probe_visibility is None:
-            # fall back: prove the probe can read *some* retained trusted-prefix value by publishing a
-            # comparison arm first, then re-reading the expiring topic
-            t_vis = time.monotonic()
-            pub_vis = publisher.publish(topic_comparison, comparison, qos=1, retain=True)
-            assert pub_vis.published and pub_vis.reason_code == 0, pub_vis.summary()
-            vis = _observed_retained(early_observer, trusted + topic_comparison, d_cmp)
-            ctl.evidence(probe_visibility_fallback={
-                "trusted_topic": trusted + topic_comparison,
-                "sha256": d_cmp, "observed": vis is not None, "monotonic": t_vis,
-            })
-            assert vis is not None, ("retained-store probe cannot read any trusted-prefix value; "
-                                     "absence of the expiring value is uninterpretable")
+        # ---- 3. early retained availability, read from the retained store --------------
+        # A second mandatory receiver is started *after* the retained publish. If the store holds the
+        # value, it is delivered immediately with retain=True. This uses the only principal with any
+        # visibility on the trusted prefix and leaves the finite ACL baseline untouched.
+        early_store = _receiver(boundaries, broker, passwords, "r1-r2r2-expiry-early")
+        early_ready = _subscription_readiness(early_store)
+        assert early_ready["all_subscriptions_granted"] is True, early_ready
         t_early = time.monotonic()
-        early_retained = _observed_retained(early_observer, trusted + topic_expiring, d_exp)
+        early_retained = _retained_from_receiver(early_store, d_exp)
         assert early_retained is not None, "expiring value must be present in the retained store early"
-        assert early_retained.retain is True
-        assert early_retained.payload_sha256 == d_exp
-        assert len(early_retained.payload) == len(expiring)
+        assert early_retained["observed"]["payload_len"] == len(expiring)
+        # the retained copy delivered to a fresh receiver is still refused by the same unchanged policy
+        assert early_retained["decision"]["admitted"] is False
+        assert early_retained["decision"]["stage"] == r2_policy.B_TRANSPORT_RETAIN
 
         # ---- 4. comparison arm: equivalent retained value, no expiry -------------------
         t_pub_cmp = time.monotonic()
@@ -285,11 +276,8 @@ def test_r2r2_g03c_causal_expiry(brokers, boundaries, devices, passwords, pki, f
         rec_cmp = _wait_occurrence(boundary, d_cmp, 0, timeout=EARLY_DEADLINE_SECONDS + 3)
         assert rec_cmp is not None, "comparison message must reach the selected receiver"
         t_cmp = time.monotonic()
-        cmp_retained = _observed_retained(early_observer, trusted + topic_comparison, d_cmp)
+        cmp_retained = _retained_from_receiver(early_store, d_cmp)
         assert cmp_retained is not None, "comparison value must be present in the retained store early"
-        assert cmp_retained.retain is True
-        assert cmp_retained.payload_sha256 == d_cmp
-        early_observer.close()
 
         # ---- 5. no overwrite: nothing else is published to the expiring topic ---------
         # Publication history is recorded explicitly so the absence cannot be attributed to
@@ -300,6 +288,7 @@ def test_r2r2_g03c_causal_expiry(brokers, boundaries, devices, passwords, pki, f
                         {"topic": topic_comparison, "monotonic": t_pub_cmp,
                          "sha256": d_cmp, "retain": True,
                          "message_expiry_interval": None}]
+        early_store.stop()
 
         # ---- 6. wait past the expiry interval plus a bounded margin -------------------
         deadline = t_pub_exp + EXPIRY_INTERVAL_SECONDS + 2.0
@@ -311,43 +300,36 @@ def test_r2r2_g03c_causal_expiry(brokers, boundaries, devices, passwords, pki, f
         late_boundary = _receiver(boundaries, broker, passwords, "r1-r2r2-expiry-late")
         late_ready = _subscription_readiness(late_boundary)
         assert late_ready["all_subscriptions_granted"] is True, late_ready
-        late_observer = _retained_probe(devices, broker, passwords, pki, "a7-r2r2-late-obs")
 
         # The comparison arm is read FIRST and must succeed. It is the positive control that makes the
-        # subsequent absence on the expiring topic interpretable: the same client, on the same broker,
-        # in the same session, demonstrably receives a retained trusted-prefix value. An observer that
-        # received nothing at all would prove nothing about expiry.
-        late_observer.start_background()
-        try:
-            late_observer.subscribe(trusted + topic_expiring, qos=1)
-            late_observer.subscribe(trusted + topic_comparison, qos=1)
-            cmp_now = _observed_retained(late_observer, trusted + topic_comparison, d_cmp, timeout=5.0)
-            assert cmp_now is not None, (
-                "late observer received no retained comparison value; its silence on the expiring "
-                "topic is uninterpretable and cannot be reported as expiry")
-            expired_now = late_observer.wait_message(
-                lambda m: m.retain and m.payload_sha256 == d_exp, timeout=2.0)
+        # subsequent absence on the expiring topic interpretable: the same receiver, on the same
+        # broker, in the same session, demonstrably receives the retained comparison value. A receiver
+        # that observed nothing at all would prove nothing about expiry.
+        cmp_now = _retained_from_receiver(late_boundary, d_cmp, timeout=5.0)
+        assert cmp_now is not None, (
+            "late receiver received no retained comparison value; its silence on the expiring "
+            "topic is uninterpretable and cannot be reported as expiry")
+        assert cmp_now["observed"]["retain"] is True
 
-            # ---- 8. bounded absence on the expiring class ----------------------------
-            time.sleep(BOUNDED_ABSENCE_SECONDS)
-            expired_again = [m for m in late_observer.messages if m.payload_sha256 == d_exp]
-        finally:
-            late_observer.stop_background()
+        # ---- 8. bounded absence on the expiring class --------------------------------
+        time.sleep(BOUNDED_ABSENCE_SECONDS)
+        expired_now = _retained_from_receiver(late_boundary, d_exp, timeout=1.0)
+        expired_again = [m for m in late_boundary.messages()
+                         if m["observed"]["payload_sha256"] == d_exp]
 
-        # ---- 9. sentinel admitted by the *same* late observer ------------------------
+        # ---- 9. sentinel admitted by the *same* late receiver ------------------------
         pub_sen = publisher.publish(topic_expiring, sentinel, qos=1)
         assert pub_sen.published and pub_sen.reason_code == 0, pub_sen.summary()
         rec_sen = _wait_occurrence(late_boundary, d_sen, 0, timeout=LATE_WAIT_SECONDS)
         assert rec_sen is not None, "the late receiver must receive the live sentinel"
         assert rec_sen["decision"]["admitted"] is True
         assert rec_sen["decision"]["stage"] == r2_policy.B_ACCEPTED
-        late_observer.close()
 
         causal = {
             "expiring_value_present_early": early_retained is not None,
             "expiring_value_absent_late": expired_now is None and not expired_again,
             "comparison_value_present_late": cmp_now is not None,
-            "late_observer_positive_control": cmp_now is not None,
+            "late_reader_positive_control": cmp_now is not None,
             "no_intervening_publish": len([p for p in publications
                                            if p["topic"] == topic_expiring]) == 1,
             "late_receiver_admitted_sentinel": True,
@@ -365,7 +347,7 @@ def test_r2r2_g03c_causal_expiry(brokers, boundaries, devices, passwords, pki, f
                 "rewritten_topic": trusted + topic_expiring,
                 "publication_monotonic": t_pub_exp,
                 "early_retained_read_monotonic": t_early,
-                "early_retained_observed": early_retained.summary(),
+                "early_retained_observed": _store_summary(early_retained),
                 "early_selected_receiver_decision": {
                     "stage": rec_exp["decision"]["stage"],
                     "admitted": rec_exp["decision"]["admitted"]},
@@ -376,22 +358,31 @@ def test_r2r2_g03c_causal_expiry(brokers, boundaries, devices, passwords, pki, f
                 "rewritten_topic": trusted + topic_comparison,
                 "publication_monotonic": t_pub_cmp,
                 "early_retained_read_monotonic": t_cmp,
-                "early_retained_observed": cmp_retained.summary(),
-                "late_retained_observed": cmp_now.summary() if cmp_now else None,
+                "early_retained_observed": _store_summary(cmp_retained),
+                "late_retained_observed": _store_summary(cmp_now),
             },
-            observers={
-                "early_observer_principal": hs.OBSERVER_PRINCIPAL,
-                "early_observer_acl_basis": "synth-principal-observer holds topic read on a7/#",
-                "late_observer_principal": hs.OBSERVER_PRINCIPAL,
-                "late_observer_assignment": "r1-r2r2-expiry-late",
-                "note": ("the raw observer is used only to read retained store state; application "
-                         "decisions come exclusively from the mandatory selected receiver journals"),
+            retained_store_instruments={
+                "method": ("fresh mandatory selected receivers started after publication; a retained "
+                           "value is delivered immediately with the wire retain flag set"),
+                "early_reader_assignment": "r1-r2r2-expiry-early",
+                "late_reader_assignment": "r1-r2r2-expiry-late",
+                "reader_principal": hs.BOUNDARY_PRINCIPAL,
+                "acl_basis": ("the accepted ACL grants topic read a7/trusted/# to the boundary "
+                              "principal only; the observer principal holds a7/v1/# and cannot read "
+                              "the trusted prefix, so no raw observer is used and the finite ACL "
+                              "baseline is left unmodified"),
+                "note": ("retained store state and application decisions both come from the "
+                         "mandatory selected receiver journals; every retained delivery observed "
+                         "here was still refused at trusted_context.transport_policy_retain"),
             },
             late_observation={
                 "monotonic": t_late,
                 "elapsed_since_expiring_publish": t_late - t_pub_exp,
                 "expiring_present_after_expiry": expired_now is not None,
                 "expiring_occurrences_in_bounded_window": len(expired_again),
+                "early_store_read_retain_flag": early_retained["observed"].get("retain"),
+                "late_comparison_read_retain_flag": cmp_now["observed"].get("retain"),
+                "late_expiring_read_present": expired_now is not None,
                 "bounded_absence_window_seconds": BOUNDED_ABSENCE_SECONDS,
                 "late_receiver_assignment": "r1-r2r2-expiry-late",
                 "late_receiver_subscription_readiness": late_ready,
