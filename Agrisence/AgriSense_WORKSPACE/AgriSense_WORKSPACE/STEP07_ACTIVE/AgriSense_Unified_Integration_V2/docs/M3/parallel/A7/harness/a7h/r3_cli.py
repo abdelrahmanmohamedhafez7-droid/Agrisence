@@ -112,6 +112,19 @@ def child_env() -> dict[str, str]:
     return env
 
 
+def _child_netns(env: dict[str, str]) -> dict[str, Any]:
+    """Read the network namespace identity *inside* the child environment."""
+    probe = ("import os\n"
+             "print(os.readlink('/proc/self/ns/net'))\n"
+             "print(os.readlink('/proc/self/ns/pid'))\n")
+    proc = subprocess.run([sys.executable, "-c", probe], capture_output=True, text=True,
+                          env=env, timeout=60)
+    lines = (proc.stdout or "").strip().splitlines()
+    return {"net": lines[0] if lines else None,
+            "pid": lines[1] if len(lines) > 1 else None,
+            "exit": proc.returncode}
+
+
 def record_import_environment(run_dir: Path, env: dict[str, str]) -> dict[str, Any]:
     """Record the actual import environment the producer will use, with module origins."""
     probe = (
@@ -138,6 +151,9 @@ def record_import_environment(run_dir: Path, env: dict[str, str]) -> dict[str, A
         "A7_PYLIB": env.get("A7_PYLIB"),
         "A7_TOOLCHAIN_ROOT": env.get("A7_TOOLCHAIN_ROOT"),
         "probe_exit": proc.returncode,
+        # The measured network identity of the *child*, not of the harness. A run that claims
+        # isolation but never records the child's own namespace is unfalsifiable.
+        "child_netns": (lambda: (os.readlink("/proc/self/ns/net")))() if False else _child_netns(env),
         **observed,
     }
     (run_dir / "import_environment.json").write_text(json.dumps(record, indent=2) + "\n",
