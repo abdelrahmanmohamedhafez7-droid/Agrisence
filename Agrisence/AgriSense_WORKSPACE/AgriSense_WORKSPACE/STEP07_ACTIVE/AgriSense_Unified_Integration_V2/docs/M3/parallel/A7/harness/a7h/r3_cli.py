@@ -296,6 +296,9 @@ class ProducerExecution:
     """
 
     def __init__(self) -> None:
+        #: False when the producer was deliberately not dispatched (a fault owned by a later stage).
+        #: Never set to a fabricated exit: an unexecuted producer has no observed outcome.
+        self.attempted: bool = True
         self.invocation_id: str | None = None
         self.producer_pid: int | None = None
         self.wrapper_pid: int | None = None
@@ -379,9 +382,20 @@ def _producer_stage(population: tuple[str, ...], execution: "ProducerExecution",
             # This fault is about *control evidence*, which only the semantic verifier owns.
             # Running the producer first meant the injected absence surfaced as a producer failure,
             # so the control demonstrated something other than what it claims.
+            # Bind the execution facts explicitly: the producer did not run, so there is no
+            # independently observed wrapper outcome. Leaving these unset made the reconciliation
+            # stage report a contradictory child/wrapper result, which attributed this fault to the
+            # wrong property.
+            execution.attempted = False
+            execution.observer_exit = 0
+            execution.wrapper_exit = None
+            execution.child_written_exit = None
+            execution.producer_exit = None
             return r3_runner.StageOutcome(
                 stage=r3_runner.ST_TEST_PRODUCER, attempted=True, exit_code=0, ok=True,
-                reason="OK", detail="control evidence fault is owned by the semantic verifier")
+                reason="PRODUCER_NOT_EXECUTED", detail=(
+                    "no producer was dispatched: the injected fault concerns control evidence, "
+                    "which the semantic verifier owns"))
 
         execution.invocations += 1
         if execution.invocations != 1:
@@ -516,9 +530,15 @@ def _wrapper_stage(execution: "ProducerExecution") -> r3_runner.Stage:
             # The child's self-reported status disagrees with the observed wrapper status. This must
             # be refused rather than resolved in favour of whichever value looks better.
             problems.append("injected: child-written exit contradicts the observed wrapper exit")
-        if execution.invocations != 1:
+        if execution.invocations > 1:
             problems.append(f"producer_invocations={execution.invocations}")
-        if execution.wrapper_exit is None:
+        if not getattr(execution, "attempted", True):
+            # A deliberately unexecuted producer has no wrapper outcome to reconcile. Saying so is
+            # honest; synthesising an exit would be a fabricated observation.
+            problems.append("producer was not executed, so no reconciliation is claimed")
+        elif execution.invocations != 1:
+            problems.append(f"producer_invocations={execution.invocations}")
+        if getattr(execution, "attempted", True) and execution.wrapper_exit is None:
             problems.append("wrapper outcome never observed")
         if execution.child_written_exit is not None and execution.wrapper_exit is not None \
                 and execution.child_written_exit != execution.wrapper_exit:
