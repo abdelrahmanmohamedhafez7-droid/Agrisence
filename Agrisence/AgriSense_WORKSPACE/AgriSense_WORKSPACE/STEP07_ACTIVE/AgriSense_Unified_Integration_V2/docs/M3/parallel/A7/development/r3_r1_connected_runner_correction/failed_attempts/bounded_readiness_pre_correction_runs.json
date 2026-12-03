@@ -1,0 +1,1029 @@
+{
+  "count": 8,
+  "note": "Digests recorded before removal; the run roots are disposable scratch and were never published.",
+  "runs": [
+    {
+      "run_id": "a7cp01-run.066l_4on",
+      "stage": "STAGE_2_CORRECTIVE_SOURCE",
+      "disposition": "SUPERSEDED_PRE_EVIDENCE_POLICY_CORRECTION",
+      "why": "This run predates the publication-policy-driven evidence inventory. Its package contains PKI private keys, certificates, a built adapter .so and broker configuration, which the evidence policy refuses to publish. The underlying producer execution succeeded; only the package composition was wrong, and it was corrected in source before any of this was published.",
+      "reason_codes": [
+        "UNCONTROLLED_IGNORED_OUTPUT",
+        "ARTIFACT_EXCLUDED_BY_IGNORE_RULE"
+      ],
+      "artifact_count": 13,
+      "withheld_publication": [],
+      "files": [
+        {
+          "path": "MANIFEST.sha256",
+          "sha256": "d7dc88dee4cece04042ba47830c94e09852acad045d02e6be22ad632f4d66050",
+          "bytes": 1094
+        },
+        {
+          "path": "collection.txt",
+          "sha256": "bacc5b0848c75fa90f4a2218b243611d75391b1a1edddb589c208f15f51ffd04",
+          "bytes": 6120
+        },
+        {
+          "path": "controls.json",
+          "sha256": "4cec940b53bf586ae7e5b204ff8b838e21cb7c7029129c53f9a18f048e25d855",
+          "bytes": 234381
+        },
+        {
+          "path": "entry_gate.json",
+          "sha256": "c1b7c0c934de3c15c0d6f6666908d6504d3dad8a873b282d1e82aba514aaf238",
+          "bytes": 19046
+        },
+        {
+          "path": "logger_summary.json",
+          "sha256": "f7d83d6c71aeb682c8d16364623a5b71c21891a6c4e736d83ec66dd49996960f",
+          "bytes": 56
+        },
+        {
+          "path": "producer.log.txt",
+          "sha256": "bb28dd1887074dde4447ab798e6a63243c2ab0bf2bf95fe0a767ad297765399e",
+          "bytes": 99
+        },
+        {
+          "path": "producer_execution.json",
+          "sha256": "af7406a148f105d2fe1bc3975c6859bb7884876705c1413a7c63e82e8f9a2835",
+          "bytes": 463
+        },
+        {
+          "path": "producer_observation.json",
+          "sha256": "7f80560c964e965c4a9d75953b0b357700bd76da8a8f7d3521754e355347784d",
+          "bytes": 158
+        },
+        {
+          "path": "producer_spec.json",
+          "sha256": "664018a2b6f027983969c491720ac40fb6ec58c58cbb7b38c89160c1f38897c4",
+          "bytes": 2179
+        },
+        {
+          "path": "pytest_exit.txt",
+          "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+          "bytes": 1
+        },
+        {
+          "path": "pytest_session.json",
+          "sha256": "006aba2102eb595929c266bbd1e699f976a833bd0a63bfb27f3528190bc7614d",
+          "bytes": 140
+        },
+        {
+          "path": "semantic_verifier.json",
+          "sha256": "4476da832c6dd81eab522b69022b0e7a58bf5a36171a50c334b2dc61bf69fd4b",
+          "bytes": 1152
+        },
+        {
+          "path": "wrapper_reconciliation.json",
+          "sha256": "1db432fd733e658d27c9a71a06a9a186b4394e830f6690a806297ec6555fcff4",
+          "bytes": 244
+        }
+      ]
+    },
+    {
+      "run_id": "a7cp01-run.3tp0uqsk",
+      "stage": "STAGE_2_CORRECTIVE_SOURCE",
+      "disposition": "SUPERSEDED_PRE_EVIDENCE_POLICY_CORRECTION",
+      "why": "This run predates the publication-policy-driven evidence inventory. Its package contains PKI private keys, certificates, a built adapter .so and broker configuration, which the evidence policy refuses to publish. The underlying producer execution succeeded; only the package composition was wrong, and it was corrected in source before any of this was published.",
+      "reason_codes": [
+        "UNCONTROLLED_IGNORED_OUTPUT",
+        "ARTIFACT_EXCLUDED_BY_IGNORE_RULE"
+      ],
+      "artifact_count": 13,
+      "withheld_publication": [],
+      "files": [
+        {
+          "path": "MANIFEST.sha256",
+          "sha256": "38b89c1823242e2c39d13e5653e0c73829e3dc4c1c524dd804cd270c2d9bbb62",
+          "bytes": 1094
+        },
+        {
+          "path": "collection.txt",
+          "sha256": "bacc5b0848c75fa90f4a2218b243611d75391b1a1edddb589c208f15f51ffd04",
+          "bytes": 6120
+        },
+        {
+          "path": "controls.json",
+          "sha256": "6b3735e627f3a701957eb1d6d559fa0a67eb67bf00c80419d52848a73441359e",
+          "bytes": 225031
+        },
+        {
+          "path": "entry_gate.json",
+          "sha256": "07b226e81e08e550a5a53ce65ff1e9344ca9913859b891e01186c3f87cf9ef7f",
+          "bytes": 15984
+        },
+        {
+          "path": "logger_summary.json",
+          "sha256": "f7d83d6c71aeb682c8d16364623a5b71c21891a6c4e736d83ec66dd49996960f",
+          "bytes": 56
+        },
+        {
+          "path": "producer.log.txt",
+          "sha256": "d23db9d1cf2c9e0a662d77b6fbd70fe7eb1850335acb805392fbbff2ee334797",
+          "bytes": 99
+        },
+        {
+          "path": "producer_execution.json",
+          "sha256": "c4e1dff22ddbd8d9eefdadfb32590b823a56a52007ab9da27984d11b300d4bb6",
+          "bytes": 463
+        },
+        {
+          "path": "producer_observation.json",
+          "sha256": "a1e32034b2c1aec02dcdcedae3ddf77ed12613e3b7c436c3bd0e3001fe9b70fe",
+          "bytes": 158
+        },
+        {
+          "path": "producer_spec.json",
+          "sha256": "c6f7ca8a153bbf617161f20af8777e162b53e31ffadd6018c45506f1fc4b0958",
+          "bytes": 2142
+        },
+        {
+          "path": "pytest_exit.txt",
+          "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+          "bytes": 1
+        },
+        {
+          "path": "pytest_session.json",
+          "sha256": "7326b58b9031a1f51b10319cbfca11c2ad2d30f1180c83ee36a63e51fd04c9dc",
+          "bytes": 140
+        },
+        {
+          "path": "semantic_verifier.json",
+          "sha256": "9a740af40b507470a29b1fede9dc2eaa16449da0321b8ec7853b4da4f9d2e9c6",
+          "bytes": 1152
+        },
+        {
+          "path": "wrapper_reconciliation.json",
+          "sha256": "939827ac5e490aca5ae67d56cc6cb5fcedfabe86c8f82af403cff956e9543815",
+          "bytes": 244
+        }
+      ]
+    },
+    {
+      "run_id": "a7cp01-run.YPKPMkhO",
+      "stage": "STAGE_2_CORRECTIVE_SOURCE",
+      "disposition": "SUPERSEDED_PRE_EVIDENCE_POLICY_CORRECTION",
+      "why": "This run predates the publication-policy-driven evidence inventory. Its package contains PKI private keys, certificates, a built adapter .so and broker configuration, which the evidence policy refuses to publish. The underlying producer execution succeeded; only the package composition was wrong, and it was corrected in source before any of this was published.",
+      "reason_codes": [
+        "UNCONTROLLED_IGNORED_OUTPUT",
+        "ARTIFACT_EXCLUDED_BY_IGNORE_RULE"
+      ],
+      "artifact_count": 80,
+      "withheld_publication": [
+        "acls/envelope_supported_tls.acl",
+        "acls/envelope_verified.acl",
+        "adapter_build.log",
+        "boundaries/c02/stderr.log",
+        "boundaries/c02/stdout.log",
+        "boundaries/r1-extra-field/stderr.log",
+        "boundaries/r1-extra-field/stdout.log",
+        "boundaries/r1-positive/stderr.log",
+        "boundaries/r1-positive/stdout.log",
+        "boundaries/r1-trust-change/stderr.log",
+        "boundaries/r1-trust-change/stdout.log",
+        "boundaries/r1-unique/stderr.log",
+        "boundaries/r1-unique/stdout.log",
+        "brokers/envelope_supported_tls/broker.log",
+        "brokers/envelope_supported_tls/mosquitto.conf",
+        "brokers/envelope_verified/broker.log",
+        "brokers/envelope_verified/mosquitto.conf",
+        "pki/ca.crt",
+        "pki/ca.key",
+        "pki/ca.srl",
+        "pki/client-dev-a-untrusted.crt",
+        "pki/client-dev-a-untrusted.csr",
+        "pki/client-dev-a-untrusted.ext",
+        "pki/client-dev-a-untrusted.key",
+        "pki/client-dev-a.crt",
+        "pki/client-dev-a.csr",
+        "pki/client-dev-a.ext",
+        "pki/client-dev-a.key",
+        "pki/openssl.cnf",
+        "pki/server-untrusted.crt",
+        "pki/server-untrusted.csr",
+        "pki/server-untrusted.ext",
+        "pki/server-untrusted.key",
+        "pki/server-wronghost.crt",
+        "pki/server-wronghost.csr",
+        "pki/server-wronghost.ext",
+        "pki/server-wronghost.key",
+        "pki/server.crt",
+        "pki/server.csr",
+        "pki/server.ext",
+        "pki/server.key",
+        "pki/untrusted-ca.crt",
+        "pki/untrusted-ca.key",
+        "pki/untrusted-ca.srl",
+        "plugin/a7_identity_forward.so"
+      ],
+      "files": [
+        {
+          "path": "acls/envelope_supported_tls.acl",
+          "sha256": "9060244d765cecbbac815a9cf18fd807a43275a3d16e916dfff40ca0cb9a4db0",
+          "bytes": 1402
+        },
+        {
+          "path": "acls/envelope_verified.acl",
+          "sha256": "c5fece5e31d88371de2cc522c85f1a89cf2a85097945c29c84564f07f91a6294",
+          "bytes": 1349
+        },
+        {
+          "path": "adapter_build.log",
+          "sha256": "6616732c4a962929c6d2436d290d6a94572f299d9898e9ae3b99cc374ce6b5bc",
+          "bytes": 190
+        },
+        {
+          "path": "boundaries/c02/config.json",
+          "sha256": "847851a9693e11809144959fb461a2606541c64b15651bbb739f4d9b516cc864",
+          "bytes": 937
+        },
+        {
+          "path": "boundaries/c02/journal.jsonl",
+          "sha256": "2f75006a4f4e4e70759738e83758d04d380b2a125d082a4116d762465d268a7d",
+          "bytes": 5837
+        },
+        {
+          "path": "boundaries/c02/stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "path": "boundaries/c02/stdout.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "path": "boundaries/r1-extra-field/config.json",
+          "sha256": "7be4844d1994057a69d7dce89190f7812fa911699650534bdf5a45ed5b5e43da",
+          "bytes": 921
+        },
+        {
+          "path": "boundaries/r1-extra-field/journal.jsonl",
+          "sha256": "65529bc129fd20aeca04eeb323089a8157a55c153d82c3549bb97ae259d71493",
+          "bytes": 2538
+        },
+        {
+          "path": "boundaries/r1-extra-field/stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "path": "boundaries/r1-extra-field/stdout.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "path": "boundaries/r1-positive/config.json",
+          "sha256": "8a8fd005ade0b7cc3278aa67119751e691ee3c5ad13fcd2607d09e8c6c063cb0",
+          "bytes": 976
+        },
+        {
+          "path": "boundaries/r1-positive/journal.jsonl",
+          "sha256": "2ee94db641805b9bf7ac35ac0df781c897b1e62fdc9dbbd0163b1f0ed37cffe1",
+          "bytes": 5972
+        },
+        {
+          "path": "boundaries/r1-positive/stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "path": "boundaries/r1-positive/stdout.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "path": "boundaries/r1-trust-change/config.json",
+          "sha256": "63f75eb66347ac8c6b30bd55c6565792498cdc87f39a1ef143f83f1c6b759d71",
+          "bytes": 934
+        },
+        {
+          "path": "boundaries/r1-trust-change/journal.jsonl",
+          "sha256": "922ec0bb60099f5bf41d50c79e5f8c485a17d4a882926e7be100991c7795ea00",
+          "bytes": 2547
+        },
+        {
+          "path": "boundaries/r1-trust-change/stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "path": "boundaries/r1-trust-change/stdout.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "path": "boundaries/r1-unique/config.json",
+          "sha256": "eb1f40db528b517cd5340a241a4127ceaf3e6e47bca0129b76ac65bb2130560b",
+          "bytes": 968
+        },
+        {
+          "path": "boundaries/r1-unique/journal.jsonl",
+          "sha256": "b470f118affa2dd10bf896809b61587d5ca8a21203e4c75c6a560eabb6ef11db",
+          "bytes": 2493
+        },
+        {
+          "path": "boundaries/r1-unique/stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "path": "boundaries/r1-unique/stdout.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "path": "boundaries.json",
+          "sha256": "37643d0618b542419661c2a0cd678c3c12ce5fd4d5fd1998e55e58f762ef6165",
+          "bytes": 2176
+        },
+        {
+          "path": "brokers/envelope_supported_tls/broker.log",
+          "sha256": "14a282a08096b28e2a59051adfd5b0e9e83d81556fcf393e2b9828d83e44c9f4",
+          "bytes": 656
+        },
+        {
+          "path": "brokers/envelope_supported_tls/mosquitto.conf",
+          "sha256": "ed896683d3f5b87edf0e12f9d5198f7d1db7cc309a95515ed8ed0c3de3f6a744",
+          "bytes": 761
+        },
+        {
+          "path": "brokers/envelope_verified/broker.log",
+          "sha256": "80a727686d92f04d7e60ea39ec81c8d79feb55012f44c004d6a179063f664241",
+          "bytes": 663
+        },
+        {
+          "path": "brokers/envelope_verified/mosquitto.conf",
+          "sha256": "eff4128f8b5839205fee96bdf72663120b5e4631ef23b97147743ae5f4069d29",
+          "bytes": 612
+        },
+        {
+          "path": "brokers.json",
+          "sha256": "3aaa10ab8844df79f2c561b8ab66fd0600188b335f9fa88810411ab68fa35fde",
+          "bytes": 6641
+        },
+        {
+          "path": "collection.txt",
+          "sha256": "e6f7eba6470d422c32df336916033c043d283438d1e4f1cc5fdf8c9dbd4716be",
+          "bytes": 7195
+        },
+        {
+          "path": "controls.json",
+          "sha256": "9f40e4ddd6d1f76702b247718c42801f3d249cae2baf6a0e7f38b374eed0ef09",
+          "bytes": 297095
+        },
+        {
+          "path": "entry_gate.json",
+          "sha256": "2e72962cd24fbdbbcd94fd84dc5cc50db30f3f2fee065311d4aa24bf8aa81bf9",
+          "bytes": 36896
+        },
+        {
+          "path": "import_environment.json",
+          "sha256": "e125a1175a3b2cd363e596e1cc69fb7d75800f7497a391268028b5ff15885357",
+          "bytes": 1425
+        },
+        {
+          "path": "logger_summary.json",
+          "sha256": "f7d83d6c71aeb682c8d16364623a5b71c21891a6c4e736d83ec66dd49996960f",
+          "bytes": 56
+        },
+        {
+          "path": "namespace_reachability.json",
+          "sha256": "083bd52b3b661863d8609598b038d444c4a0e39ce82a8381e854189d0538923d",
+          "bytes": 1099
+        },
+        {
+          "path": "namespace_setup.json",
+          "sha256": "f7c55f0c9f9d3a89ba4d66ca2a72d179472f4cf9404f57793b0363ede27e24cd",
+          "bytes": 2879
+        },
+        {
+          "path": "nsmp.ready.json",
+          "sha256": "dcbad8bacb8014b49aa5e37091825c1140c3aba4e4db71b384ec8c594fe1e084",
+          "bytes": 76
+        },
+        {
+          "path": "nsmp_worker.log.txt",
+          "sha256": "e289caff50e8375bfb68489bc98edb4f08728c46b338f973437a6db1736aff0e",
+          "bytes": 2952
+        },
+        {
+          "path": "pki/ca.crt",
+          "sha256": "cc701857da5992b7cca91bed6ea65339bb12eff78aee8cd2a39ef00d3f59ab50",
+          "bytes": 1168
+        },
+        {
+          "path": "pki/ca.key",
+          "sha256": "725dbc6d26d7dce5fc62d540334c200b9b155a0a1cce5073f2a86355211e0e1e",
+          "bytes": 1704
+        },
+        {
+          "path": "pki/ca.srl",
+          "sha256": "11cbf0474a7a1fbef998d63773c8f401ddd4e563fae564d9ed8968771216d2fa",
+          "bytes": 41
+        },
+        {
+          "path": "pki/client-dev-a-untrusted.crt",
+          "sha256": "85b81a1c4e0b9429838be6152ae399f44f30b702df7c9226ff38000793c0cab4",
+          "bytes": 1302
+        },
+        {
+          "path": "pki/client-dev-a-untrusted.csr",
+          "sha256": "87c17a7e15ca6d4f006a8fdcdfe0fc1447edaca2fed7dd24a3950892bb08392b",
+          "bytes": 940
+        },
+        {
+          "path": "pki/client-dev-a-untrusted.ext",
+          "sha256": "54869214b236fa67421cb177cab3886de2cabdc2e7b2a4bb6b969b2259c068ce",
+          "bytes": 137
+        },
+        {
+          "path": "pki/client-dev-a-untrusted.key",
+          "sha256": "b265b6d2965a6e63cfa7dbdd2ab3c68f7d26acb4fdb1cc1ca6aae0616f60646a",
+          "bytes": 1704
+        },
+        {
+          "path": "pki/client-dev-a.crt",
+          "sha256": "e705c2a20b01b545f792ce39923fa135c285191b3cf91bb54fd06ef9f9f344d4",
+          "bytes": 1285
+        },
+        {
+          "path": "pki/client-dev-a.csr",
+          "sha256": "178edd14feb0c5239690ad826da3aba3ce739868fff9746b66c79f7bfffca583",
+          "bytes": 940
+        },
+        {
+          "path": "pki/client-dev-a.ext",
+          "sha256": "54869214b236fa67421cb177cab3886de2cabdc2e7b2a4bb6b969b2259c068ce",
+          "bytes": 137
+        },
+        {
+          "path": "pki/client-dev-a.key",
+          "sha256": "e1911902fddbc86e06ee1e4486d3bd4a3456b14e8df72019192801ea57691cc3",
+          "bytes": 1704
+        },
+        {
+          "path": "pki/openssl.cnf",
+          "sha256": "8d12bee9eaacb3b7ea3c4332ed13dda91732de740fa8a98a1d4288bbfe56ef3c",
+          "bytes": 342
+        },
+        {
+          "path": "pki/server-untrusted.crt",
+          "sha256": "315de34af6acb44ef39f62ad993dd2d16b38ea40c8450d4ae05e3572d1b1f974",
+          "bytes": 1277
+        },
+        {
+          "path": "pki/server-untrusted.csr",
+          "sha256": "f0fdafe97767eb4e8c48616a58516b2be66bf1827b63b5768a9cde405d6791a4",
+          "bytes": 924
+        },
+        {
+          "path": "pki/server-untrusted.ext",
+          "sha256": "4836947f5aa394d56b21a362d500564a85f988432985651b1de858296e882e6f",
+          "bytes": 138
+        },
+        {
+          "path": "pki/server-untrusted.key",
+          "sha256": "31decb046056b53fa479e4932a2238bf63ce3b2a73334cde4344ad309ba7d8c3",
+          "bytes": 1704
+        },
+        {
+          "path": "pki/server-wronghost.crt",
+          "sha256": "098d926572349a1025f20291755857c52d5d6ceacae0c87dfd80a8e71196988d",
+          "bytes": 1273
+        },
+        {
+          "path": "pki/server-wronghost.csr",
+          "sha256": "83b7db0fb5e757d3c71011b6968d28dad3cab43930158ea1f75c4061986216d8",
+          "bytes": 932
+        },
+        {
+          "path": "pki/server-wronghost.ext",
+          "sha256": "a50243b4df8ffde11c70cf7558dbbd0465af055caa45a0f277edef3bc8fbdf78",
+          "bytes": 132
+        },
+        {
+          "path": "pki/server-wronghost.key",
+          "sha256": "f515884ff64922aeb61499c8c01529f087bc7214e77f53268185ecc3832364a0",
+          "bytes": 1708
+        },
+        {
+          "path": "pki/server.crt",
+          "sha256": "664609213708eeda8132a895bb8cf3ee04632407dbe0c650d576eefae4c9c624",
+          "bytes": 1261
+        },
+        {
+          "path": "pki/server.csr",
+          "sha256": "73a0c60e44a0a7276a10162b3eee53747f4058ce126fef76578264a40bc0d29e",
+          "bytes": 924
+        },
+        {
+          "path": "pki/server.ext",
+          "sha256": "4836947f5aa394d56b21a362d500564a85f988432985651b1de858296e882e6f",
+          "bytes": 138
+        },
+        {
+          "path": "pki/server.key",
+          "sha256": "6c70e5ff6949961cd07133171d91cdfbdcd8b882bdafe29bb7ebb6ad1b2bd338",
+          "bytes": 1708
+        },
+        {
+          "path": "pki/untrusted-ca.crt",
+          "sha256": "7cf0e40b04ab0f7d1c997d23c3d3a077f25a24b42376c0fd810d78fa0b5412da",
+          "bytes": 1196
+        },
+        {
+          "path": "pki/untrusted-ca.key",
+          "sha256": "2bf393854cef0e8177132969f341cbb22831808410b920aa442744c45ed086da",
+          "bytes": 1704
+        },
+        {
+          "path": "pki/untrusted-ca.srl",
+          "sha256": "83ababd5d05a6ca99958a8fe6f07381a2c930fd7385254f64a3de8e7e4666487",
+          "bytes": 41
+        },
+        {
+          "path": "plugin/a7_identity_forward.so",
+          "sha256": "b8db46186c23eb8346cd6afa7cd6c61d3863215ecc8e469e5916179fa52efb3d",
+          "bytes": 21256
+        },
+        {
+          "path": "process_cleanup.json",
+          "sha256": "006b1d1833f9e7d0e89fedf8b8d42288cbab925272aae7228197860a03dcb7d3",
+          "bytes": 150
+        },
+        {
+          "path": "producer.log.txt",
+          "sha256": "75e873eff16a5844721a68e7c9ae1b2e2bf0d4d116e18a72953db639530496bd",
+          "bytes": 100
+        },
+        {
+          "path": "producer_execution.json",
+          "sha256": "a94340fa77f6c04e747fd426935040ae7df8189440bca2867ae27605d73d61ec",
+          "bytes": 901
+        },
+        {
+          "path": "producer_observation.json",
+          "sha256": "0557dc37c31e138500024bb71c4dc60a6d9a4b5ed4adda4788eac352dc52ed5a",
+          "bytes": 570
+        },
+        {
+          "path": "producer_spec.json",
+          "sha256": "2ca0a00f48d659ac9e77b06422ae1aa1a0c0587e1e3cda0d6744e1a2022b79a6",
+          "bytes": 2528
+        },
+        {
+          "path": "pw.txt",
+          "sha256": "671e512a873b12d152e04f746c1c9fc903a5bf1b90b5e30c40defd99f81efd2c",
+          "bytes": 1230
+        },
+        {
+          "path": "pytest_exit.txt",
+          "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+          "bytes": 1
+        },
+        {
+          "path": "pytest_session.json",
+          "sha256": "267c305a56417530f69d6887793c7a1a814e01fcd8a173d447fd7d07e1b74382",
+          "bytes": 141
+        },
+        {
+          "path": "repository_post.json",
+          "sha256": "9cb3175870eb784a09899122646d93ddfd41ed208fcbf6cb710e617e742e4771",
+          "bytes": 257
+        },
+        {
+          "path": "runtime_post.json",
+          "sha256": "bb6b8d96ae390a3d06538a2e3e8ebfad5ef59e942501ee0f06fc6c83f40dfb0c",
+          "bytes": 697
+        },
+        {
+          "path": "runtime_qualification.json",
+          "sha256": "b6d9ebd00b49989be077d2c840d166f222b2aeb29e9beeef68f7d5274b9d1782",
+          "bytes": 4147
+        },
+        {
+          "path": "semantic_verifier.json",
+          "sha256": "507580f14198095a65b4a85344295f3801942f141314693a5e3d221dfb98c74b",
+          "bytes": 1275
+        },
+        {
+          "path": "wrapper.log.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "path": "wrapper_reconciliation.json",
+          "sha256": "ef0c70c9f492d8e3cb2adddf92ce2c383742249213796dc5657d16fa3c3f6ef0",
+          "bytes": 238
+        }
+      ]
+    },
+    {
+      "run_id": "a7cp01-run._bpxiins",
+      "stage": "STAGE_2_CORRECTIVE_SOURCE",
+      "disposition": "SUPERSEDED_PRE_EVIDENCE_POLICY_CORRECTION",
+      "why": "This run predates the publication-policy-driven evidence inventory. Its package contains PKI private keys, certificates, a built adapter .so and broker configuration, which the evidence policy refuses to publish. The underlying producer execution succeeded; only the package composition was wrong, and it was corrected in source before any of this was published.",
+      "reason_codes": [
+        "UNCONTROLLED_IGNORED_OUTPUT",
+        "ARTIFACT_EXCLUDED_BY_IGNORE_RULE"
+      ],
+      "artifact_count": 13,
+      "withheld_publication": [],
+      "files": [
+        {
+          "path": "MANIFEST.sha256",
+          "sha256": "4d98ef92c95dc5620d83d3bc23f4d0b557ebd1d578a5f7095697b1073a726a59",
+          "bytes": 1094
+        },
+        {
+          "path": "collection.txt",
+          "sha256": "a8c4ba7b7f635dc63248cffd87e492bfebcf298bb4ef85e0b004a8d567e88890",
+          "bytes": 6120
+        },
+        {
+          "path": "controls.json",
+          "sha256": "34b176f49d864033b158a96018a72ba96febfb90a5365490e415476b23423f71",
+          "bytes": 215655
+        },
+        {
+          "path": "entry_gate.json",
+          "sha256": "e9b92188d22c4f2610508e2725ce82bdf15cab05be85aa27ec8de566f7fdec27",
+          "bytes": 12922
+        },
+        {
+          "path": "logger_summary.json",
+          "sha256": "f7d83d6c71aeb682c8d16364623a5b71c21891a6c4e736d83ec66dd49996960f",
+          "bytes": 56
+        },
+        {
+          "path": "producer.log.txt",
+          "sha256": "23505acf1ed820c728f6142c837c821f59e36cef3c938cb8ccbac1b61248aab5",
+          "bytes": 99
+        },
+        {
+          "path": "producer_execution.json",
+          "sha256": "f96b37fe24941ae741d34d1469380f1655b2d9e49db52ced61c0d4aca7e852e5",
+          "bytes": 463
+        },
+        {
+          "path": "producer_observation.json",
+          "sha256": "159780f604f842c567187ae3e401ecf8c56455f03aace6507852125166d5d0b9",
+          "bytes": 158
+        },
+        {
+          "path": "producer_spec.json",
+          "sha256": "4debcfebf2b8cecfe42a011aa2b7aca6e1e227e99fe9c6143be306a193c6ada1",
+          "bytes": 2142
+        },
+        {
+          "path": "pytest_exit.txt",
+          "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+          "bytes": 1
+        },
+        {
+          "path": "pytest_session.json",
+          "sha256": "907aa815249cf1b49cae39ef8fb7b706628d577fd89a409faccfcb6e2024fd7d",
+          "bytes": 140
+        },
+        {
+          "path": "semantic_verifier.json",
+          "sha256": "a1e9a1025ecfc5a4f9c4de9231bea51737ec3d070f2ee9c6128535febb0774aa",
+          "bytes": 1152
+        },
+        {
+          "path": "wrapper_reconciliation.json",
+          "sha256": "046509ebefbd76f60025dfe98d6f1568110034e8c7a3e746275e7cd052b9de7b",
+          "bytes": 244
+        }
+      ]
+    },
+    {
+      "run_id": "a7cp01-run.qth1rzh4",
+      "stage": "STAGE_2_CORRECTIVE_SOURCE",
+      "disposition": "SUPERSEDED_PRE_EVIDENCE_POLICY_CORRECTION",
+      "why": "This run predates the publication-policy-driven evidence inventory. Its package contains PKI private keys, certificates, a built adapter .so and broker configuration, which the evidence policy refuses to publish. The underlying producer execution succeeded; only the package composition was wrong, and it was corrected in source before any of this was published.",
+      "reason_codes": [
+        "UNCONTROLLED_IGNORED_OUTPUT",
+        "ARTIFACT_EXCLUDED_BY_IGNORE_RULE"
+      ],
+      "artifact_count": 14,
+      "withheld_publication": [],
+      "files": [
+        {
+          "path": "MANIFEST.sha256",
+          "sha256": "6d1908ee2eb580727934733381d627f9dd1d9eb20036aefedf6827e46520b7fc",
+          "bytes": 1186
+        },
+        {
+          "path": "collection.txt",
+          "sha256": "bacc5b0848c75fa90f4a2218b243611d75391b1a1edddb589c208f15f51ffd04",
+          "bytes": 6120
+        },
+        {
+          "path": "controls.json",
+          "sha256": "95080c8adb9c736ef5976b5332a51f28af5fb41543af198f5e4fe60318598753",
+          "bytes": 262484
+        },
+        {
+          "path": "entry_gate.json",
+          "sha256": "d67e0f0036159aab63072485363f2c62669a594efbbb265ee4c6e143d292a806",
+          "bytes": 28232
+        },
+        {
+          "path": "logger_summary.json",
+          "sha256": "f7d83d6c71aeb682c8d16364623a5b71c21891a6c4e736d83ec66dd49996960f",
+          "bytes": 56
+        },
+        {
+          "path": "producer.log.txt",
+          "sha256": "cd1e8d59ea644b9b94751c866f766db9dbd3214c223fef1a0d8d6a5069aa786f",
+          "bytes": 99
+        },
+        {
+          "path": "producer_execution.json",
+          "sha256": "edb7acf2ae7cd0201be4c91b66f3a5dcf600b667dce0440fa88e0824e87f6cb7",
+          "bytes": 463
+        },
+        {
+          "path": "producer_observation.json",
+          "sha256": "5fe1aefe99c4219d975e7026573a524292ea5dbf708c297d4f858c733b58fcc5",
+          "bytes": 158
+        },
+        {
+          "path": "producer_spec.json",
+          "sha256": "d01d73ae2d2b8c469298894f0beb5eae0735f9a79f8fa704d15473fec3e8e18b",
+          "bytes": 2142
+        },
+        {
+          "path": "pytest_exit.txt",
+          "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+          "bytes": 1
+        },
+        {
+          "path": "pytest_session.json",
+          "sha256": "bfaf1a098e8c489e9769b85d12f16b7151b3a16a211fff849c01ed7accedbd32",
+          "bytes": 140
+        },
+        {
+          "path": "repository_post.json",
+          "sha256": "bf7f44686fc0ff12bc943fcff0d0c141ddcd219e464e82611c49d86fa53c7a46",
+          "bytes": 257
+        },
+        {
+          "path": "semantic_verifier.json",
+          "sha256": "fa1cac6e7cbbf68e21650703534d64cf7e3872d77d8b0224e99ec029d4c7442a",
+          "bytes": 1152
+        },
+        {
+          "path": "wrapper_reconciliation.json",
+          "sha256": "87be41cf3057b02f91025641913f0a599a670cd9f7f3e241997087a417dbb0af",
+          "bytes": 244
+        }
+      ]
+    },
+    {
+      "run_id": "a7cp01-run.vflpz110",
+      "stage": "STAGE_2_CORRECTIVE_SOURCE",
+      "disposition": "SUPERSEDED_PRE_EVIDENCE_POLICY_CORRECTION",
+      "why": "This run predates the publication-policy-driven evidence inventory. Its package contains PKI private keys, certificates, a built adapter .so and broker configuration, which the evidence policy refuses to publish. The underlying producer execution succeeded; only the package composition was wrong, and it was corrected in source before any of this was published.",
+      "reason_codes": [
+        "UNCONTROLLED_IGNORED_OUTPUT",
+        "ARTIFACT_EXCLUDED_BY_IGNORE_RULE"
+      ],
+      "artifact_count": 13,
+      "withheld_publication": [],
+      "files": [
+        {
+          "path": "MANIFEST.sha256",
+          "sha256": "a15f15b5b773cfa6fafe8b63dce58fe425e71ed04fa0b689a2a2e022f372a85e",
+          "bytes": 1094
+        },
+        {
+          "path": "collection.txt",
+          "sha256": "a8c4ba7b7f635dc63248cffd87e492bfebcf298bb4ef85e0b004a8d567e88890",
+          "bytes": 6120
+        },
+        {
+          "path": "controls.json",
+          "sha256": "ab6dd83c2dc9a062364c90261b5a70079e4488e06b10f5e9fd2eda2a147eee70",
+          "bytes": 243751
+        },
+        {
+          "path": "entry_gate.json",
+          "sha256": "f130d468491c31a0aca821b0acd575171a1aa9cc3d3ab8898d6fe505c075796f",
+          "bytes": 22108
+        },
+        {
+          "path": "logger_summary.json",
+          "sha256": "f7d83d6c71aeb682c8d16364623a5b71c21891a6c4e736d83ec66dd49996960f",
+          "bytes": 56
+        },
+        {
+          "path": "producer.log.txt",
+          "sha256": "8db235c659ff40512ab0c4a669ac34b1bff0a77c09587df436969efdd1a0b58b",
+          "bytes": 99
+        },
+        {
+          "path": "producer_execution.json",
+          "sha256": "6ff43839393fc7804c8bcd2aeec6a14249229c23b71b46a2eea78b35f3228b50",
+          "bytes": 463
+        },
+        {
+          "path": "producer_observation.json",
+          "sha256": "4b407039bfe9b00c464f41cea0243e0c6e2240ad1276b0a0e93b0dc19a85e647",
+          "bytes": 158
+        },
+        {
+          "path": "producer_spec.json",
+          "sha256": "73a8f0892d017a8a7450d41310348bda19e868f60ffa55dfbd9011bdff95b13a",
+          "bytes": 2142
+        },
+        {
+          "path": "pytest_exit.txt",
+          "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+          "bytes": 1
+        },
+        {
+          "path": "pytest_session.json",
+          "sha256": "7a0af82ee9ce65af97c13f935334778e8e197a02e9054b445e7c1c8c74d9b60f",
+          "bytes": 140
+        },
+        {
+          "path": "semantic_verifier.json",
+          "sha256": "b0b492571798f449f93aa3fe87b142350240b64c00ed21624311580c561117ea",
+          "bytes": 1152
+        },
+        {
+          "path": "wrapper_reconciliation.json",
+          "sha256": "9698b85c8cd81f8c9572423e8a6b06eacdf9a95b9696a5555a2ef88427dd2030",
+          "bytes": 244
+        }
+      ]
+    },
+    {
+      "run_id": "a7cp01-run.vjyts894",
+      "stage": "STAGE_2_CORRECTIVE_SOURCE",
+      "disposition": "SUPERSEDED_PRE_EVIDENCE_POLICY_CORRECTION",
+      "why": "This run predates the publication-policy-driven evidence inventory. Its package contains PKI private keys, certificates, a built adapter .so and broker configuration, which the evidence policy refuses to publish. The underlying producer execution succeeded; only the package composition was wrong, and it was corrected in source before any of this was published.",
+      "reason_codes": [
+        "UNCONTROLLED_IGNORED_OUTPUT",
+        "ARTIFACT_EXCLUDED_BY_IGNORE_RULE"
+      ],
+      "artifact_count": 14,
+      "withheld_publication": [],
+      "files": [
+        {
+          "path": "MANIFEST.sha256",
+          "sha256": "7e178c48ab5ccc569515055fa3393229bcd31bfd9a42ed867151608052f2c460",
+          "bytes": 1186
+        },
+        {
+          "path": "collection.txt",
+          "sha256": "a8c4ba7b7f635dc63248cffd87e492bfebcf298bb4ef85e0b004a8d567e88890",
+          "bytes": 6120
+        },
+        {
+          "path": "controls.json",
+          "sha256": "6140f1683051b402aa778190c292d8c2066f21442fc178b8152c0034a1df7897",
+          "bytes": 272576
+        },
+        {
+          "path": "entry_gate.json",
+          "sha256": "35cc46fbdd69d078c7d2500ac5db6fffde3ab66caf8e277fa6888e8b0d3e4fb0",
+          "bytes": 31531
+        },
+        {
+          "path": "logger_summary.json",
+          "sha256": "f7d83d6c71aeb682c8d16364623a5b71c21891a6c4e736d83ec66dd49996960f",
+          "bytes": 56
+        },
+        {
+          "path": "producer.log.txt",
+          "sha256": "7bba45bfb09982fe5605b849a2c9f5724d013c4484c7c3cc3bfe95bfccfdc06e",
+          "bytes": 99
+        },
+        {
+          "path": "producer_execution.json",
+          "sha256": "8822b67f3a1e21a76f19b9c8d7e2b1b52cbe9212b096040f1c0239df59e48a5b",
+          "bytes": 463
+        },
+        {
+          "path": "producer_observation.json",
+          "sha256": "edae56afdf6ccf5d0a3005e45463bd5eb4d7df607330098437ad5ec03bf9b8e0",
+          "bytes": 158
+        },
+        {
+          "path": "producer_spec.json",
+          "sha256": "bbcdd8d77dff67ade90875efa13d448705e907fd1d7074ec6e91f42d2e4b677d",
+          "bytes": 2142
+        },
+        {
+          "path": "pytest_exit.txt",
+          "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+          "bytes": 1
+        },
+        {
+          "path": "pytest_session.json",
+          "sha256": "ab4bcd1a3c54123bfb1e4cedb6cde7730edcd21a92f8a14b38b44299c7d5d18b",
+          "bytes": 140
+        },
+        {
+          "path": "repository_post.json",
+          "sha256": "39256c1be434e50df5f8cc859ad0f6c7b50d697b26ef474894899be3ba1b101e",
+          "bytes": 257
+        },
+        {
+          "path": "semantic_verifier.json",
+          "sha256": "6aa05f6cef7a014a2fdfc998aa2979dd16fa8b1c52c1a8f1fe3c9f83f25bac34",
+          "bytes": 1152
+        },
+        {
+          "path": "wrapper_reconciliation.json",
+          "sha256": "8e498282bfd0c43ae841b58314d22be8b5b1360e8c135b576e1c3bb7f6756003",
+          "bytes": 244
+        }
+      ]
+    },
+    {
+      "run_id": "a7cp01-run.xktjbj38",
+      "stage": "STAGE_2_CORRECTIVE_SOURCE",
+      "disposition": "SUPERSEDED_PRE_EVIDENCE_POLICY_CORRECTION",
+      "why": "This run predates the publication-policy-driven evidence inventory. Its package contains PKI private keys, certificates, a built adapter .so and broker configuration, which the evidence policy refuses to publish. The underlying producer execution succeeded; only the package composition was wrong, and it was corrected in source before any of this was published.",
+      "reason_codes": [
+        "UNCONTROLLED_IGNORED_OUTPUT",
+        "ARTIFACT_EXCLUDED_BY_IGNORE_RULE"
+      ],
+      "artifact_count": 13,
+      "withheld_publication": [],
+      "files": [
+        {
+          "path": "MANIFEST.sha256",
+          "sha256": "c64e6223a2cf04e8f224ae0a9693965ee5b4005102b1e16b7ed271ff4141ac7e",
+          "bytes": 1094
+        },
+        {
+          "path": "collection.txt",
+          "sha256": "bacc5b0848c75fa90f4a2218b243611d75391b1a1edddb589c208f15f51ffd04",
+          "bytes": 6120
+        },
+        {
+          "path": "controls.json",
+          "sha256": "7dcdba5635ce7c5f14c447d81b42c53756e1f322fdfdaa6aef4fedb293e56c38",
+          "bytes": 253117
+        },
+        {
+          "path": "entry_gate.json",
+          "sha256": "51a3cea1e1cb3b8c69cbcb91e6a70868e0f62cb955f7e1d71b6e6e6992bd6985",
+          "bytes": 25170
+        },
+        {
+          "path": "logger_summary.json",
+          "sha256": "f7d83d6c71aeb682c8d16364623a5b71c21891a6c4e736d83ec66dd49996960f",
+          "bytes": 56
+        },
+        {
+          "path": "producer.log.txt",
+          "sha256": "09f6532d9dec17841acfec3c9dd38034bac0b5901622584521405672dbf530d7",
+          "bytes": 99
+        },
+        {
+          "path": "producer_execution.json",
+          "sha256": "a08bfb5e2577fabdbce15eb6f5a42af251dd622434e93a39d387df694aaddd58",
+          "bytes": 463
+        },
+        {
+          "path": "producer_observation.json",
+          "sha256": "3f24f7faab13dfe1f1d246254946d2b608e7c6c69436210e3cbcb525a85e20e6",
+          "bytes": 158
+        },
+        {
+          "path": "producer_spec.json",
+          "sha256": "cf62899ab37edbcb9f071eb99142d3546b5f313da5898667c92d3c56e7675335",
+          "bytes": 2179
+        },
+        {
+          "path": "pytest_exit.txt",
+          "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+          "bytes": 1
+        },
+        {
+          "path": "pytest_session.json",
+          "sha256": "db2558d16a35b89a42df2b3c203496ec33a55bc29dea811d74861c24b31628d6",
+          "bytes": 140
+        },
+        {
+          "path": "semantic_verifier.json",
+          "sha256": "4d2f9fe4933c1ad62b787b6e7f02afe35935a94a803551b7b8ed4641e7027890",
+          "bytes": 1152
+        },
+        {
+          "path": "wrapper_reconciliation.json",
+          "sha256": "27bcf358ac7d686e4fa9e57888fff5a7c70390c86d88680c3a05531e480a8d6a",
+          "bytes": 244
+        }
+      ]
+    }
+  ]
+}
