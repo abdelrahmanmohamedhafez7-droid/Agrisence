@@ -1,0 +1,41 @@
+# SHA-256 manifest — r4-r3-r3-isolation-proof-compatibility
+# files=35  unique_digests=25  duplicate_groups=1
+
+702fde5a3db7583805b4d898e06c0bc4ba7f5cd8f6166ca363da23cd7e5a9257  COORDINATION-CORRECTIONS.md
+13166d767ad7d01d43321aa42580dbad6ecb525e7c413435cb842b8b1b1cc508  G01-recovered-logs.txt
+1837ca0327c0718d21cc33553bd97f66930aa9685afbc0f1a7f178fc70f3a003  candidate_strict_preflight.py
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  execution/r4b-fixture.exit.txt
+05f6b19f699da05ce20fe82f36eaa52629da485af7e94a56d4da6acd4904f024  execution/r4b-fixture.log.txt
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  execution/r4b-i1.exit.txt
+0952f38476ece3711b57502fbed41b25428a6b847da76204f1dcec74e7b0f9e6  execution/r4b-i1.log.txt
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  execution/r4b-i2.exit.txt
+655a53d95720d766b429709acd9386209330636567f0948e131e65a0b5a4c21c  execution/r4b-i2.log.txt
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  execution/r4b-i3.exit.txt
+25019d2eb2991dd38d71d048b4b12f4a9b3d3350d0155e7a3d7156fd92d4ed78  execution/r4b-i3.log.txt
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  execution/r4b-i4.exit.txt
+1faadbc819afdc90eb625b51f026d2cc8fa974dfad54bd07a21913c8f4e87be1  execution/r4b-i4.log.txt
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  execution/r4b-i5.exit.txt
+cfdf25e52664cdc2ff0596b40387ab97296cbe5fcd39560251da68477bbd295e  execution/r4b-i5.log.txt
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  execution/r4b-i6.exit.txt
+e1ffae5f1c7fef5a4554df580119b54e96e0ddd12726fe7415a5c56794a9ad57  execution/r4b-i6.log.txt
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  execution/r4b-i7.exit.txt
+6fedf098a9a3c73faf1ffa2fe1cfcc32296601684c320b32d8ce09b0a0a2a76e  execution/r4b-i7.log.txt
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  execution/r4b-seven.exit.txt
+af7867e90702f21734c54f39c27b1bb5574384c0efa54cba8685da97332edfc8  execution/r4b-seven.log.txt
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  execution/r4c-nine.exit.txt
+66125526f54a3b0e7297814a5e51a1eeb2663020fcb3a7a8f0e1774c72e5cfc7  execution/r4c-nine.log.txt
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  execution/r4g-gatedump.exit.txt
+c42e5e45508d57837730c0b09b73581b7be0d07d3f3ef2157d26e49e76ebd406  execution/r4g-gatedump.log.txt
+608fbbca138397bd3275d23ee4c466752a82d5881cc23ed80e2547e2b7ab5cb6  g04-causal-controls.json
+12167446f88b6e5649280dd8df1678e75660e2da7e829967efd3dcc17082cb38  g04_causal_controls.py
+c2eafd212cd6200c6a4281a323261eb6f547fc5dcea30cdb2c28f16342ff6468  g05-candidate-preflight-controls.json
+f5ece7efd187b4366d7b4b07bbcb02508f2fa0883982561f8a1569fcab2081eb  g05_candidate_preflight_controls.py
+7d8369505150947eb3e33f18c8e00443dc1cf2ca960a2a0716defa3ea6edd729  g06-connected-controls.json
+e3100507c50de75a8eaefb68480fcd9231334b123400e0070afa28d5f885d0de  g06_connected_controls.py
+31394b0e6c6c999b61e746c70fea7d5fa676a740c51a19b2ac077b2bb462d4b8  gate-report-measured.json
+1c0531f66b6263d5aa2e22f97f2d820e3d4e961acccf6f3ebcfac415eaa014ce  proposals/01-r25-canonical-adoption.patch
+73f00ebcb4dd67658a707d2ddcee94f1e58447a5fb741ba651b93fa9c0249f1a  proposals/02-accounting-deterministic-clock.patch
+3d24951706a0ec369e39d5f1efbd54a6ec5e1f5daee6958817bb19afd4463ca2  tests_dump_gate.py
+
+# duplicate-content groups:
+# 9a271f2a916b0b6e… ['execution/r4b-fixture.exit.txt', 'execution/r4b-i1.exit.txt', 'execution/r4b-i2.exit.txt', 'execution/r4b-i3.exit.txt', 'execution/r4b-i4.exit.txt', 'execution/r4b-i5.exit.txt', 'execution/r4b-i6.exit.txt', 'execution/r4b-i7.exit.txt', 'execution/r4b-seven.exit.txt', 'execution/r4c-nine.exit.txt', 'execution/r4g-gatedump.exit.txt']
