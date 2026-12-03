@@ -2,7 +2,6 @@
 46251de0cb0a1484e18c7ac29ce5c5757971e8c61b1f5f4a9646a167f603def6  ./EVIDENCE_INDEX.md
 a9c839acd552d526088d8c6e0c83e5ea6ad797803249f349993030f843e110ed  ./R4-R1-STATIC-REVIEW.md
 06f868daf9f3aea2b6a962f492c85b60dedaa455ec96186ff67ad485923d61ed  ./candidate-preflight-initial-control.json
-97e1a1cf84e84dec778d6ce19ccb1192f7032d458b46bd9d8353f1d57309cd9e  ./commands/__pycache__/candidate_runtime_preflight.cpython-311.pyc
 81612e0778f758dcbdad30dbb7eac7384f1c8c549e58848de8125af7fd333408  ./commands/candidate_preflight.py
 fbc7f7eaa33182d395cffc6d5b0dffcedc50e7c8456466cb8c3a34fc02506ba1  ./commands/candidate_runtime_preflight.py
 d4775de54b868720caf3e8342df9c05b2322c0af224f8cf2549aa0f27829f042  ./commands/reconstruct-runtime-once.sh
