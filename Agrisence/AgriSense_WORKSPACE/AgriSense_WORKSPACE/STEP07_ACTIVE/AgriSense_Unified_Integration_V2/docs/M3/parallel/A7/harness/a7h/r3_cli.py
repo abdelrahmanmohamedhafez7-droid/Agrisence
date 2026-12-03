@@ -952,8 +952,10 @@ def commit_instructions(run_id: str) -> str:
     return (
         f"\nEvidence for run {run_id} is complete and screened but is NOT yet verified as\n"
         f"committed. That is the intended end state of an uncommitted run.\n\n"
-        f"To establish committed evidence, run these and then re-verify:\n"
-        f"  git add {rel}\n"
+        f"To establish committed evidence, run these and then re-verify. The force add is required\n"
+        f"because in-flight evidence lives behind the reviewed ignore rule; only committed evidence\n"
+        f"can pass the staged/committed/remote gates:\n"
+        f"  git add -f {rel}\n"
         f"  git commit -m 'A7-CP01-R3: bounded readiness evidence {run_id}'\n"
         f"  bash run_a7_r3.sh --verify-committed {run_id}\n")
 

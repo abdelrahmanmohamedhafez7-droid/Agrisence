@@ -1,0 +1,15 @@
+# A7-CP01-R3: in-flight evidence staging.
+#
+# A run's own evidence is written while the run is executing, so a *second* run in the same checkout
+# would otherwise be refused by the entry gate for presenting untracked source. Marking the
+# in-flight tree ignored is a narrow, reviewed exception:
+#
+#   * only paths directly under bounded_readiness/ named a7cp01-run.<id>/ are eligible;
+#   * every eligible file is checked to be non-executable evidence (json/jsonl/txt/md/sha256/log.txt
+#     or a runner script emitted by the run itself);
+#   * anything executable or source-shaped under that prefix is still a gate failure, so the ignore
+#     rule cannot be used to substitute executable content;
+#   * durable evidence is committed explicitly, and only committed evidence can pass the
+#     staged/committed/remote gates.
+.docs_staging_placeholder
+bounded_readiness/a7cp01-run.*/

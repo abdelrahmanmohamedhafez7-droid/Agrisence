@@ -533,16 +533,57 @@ class GateRefused(RuntimeError):
         self.result = result
 
 
+#: Evidence extensions a run may legitimately produce in flight. Nothing executable appears here
+#: on purpose: the ignore rule must not become a way to hide runnable content from the gate.
+_EVIDENCE_EXTENSIONS = frozenset({
+    ".json", ".jsonl", ".txt", ".md", ".sha256", ".log", ".out",
+})
+_EVIDENCE_NAMES = frozenset({"MANIFEST.sha256"})
+
+
+def _in_flight_evidence(rel: str) -> bool:
+    """True for a path that is an in-flight run evidence artifact and nothing else.
+
+    The check is deliberately narrow and content-shaped rather than prefix-only. A predicate of the
+    form "starts with the evidence directory" would let an attacker place an executable script there
+    and have it ignored; requiring both the run-directory shape and a non-executable extension keeps
+    the exception from becoming a substitution channel.
+    """
+    path = Path(rel)
+    parts = path.parts
+    marker = ("development", "r3_authoritative_runner_engineering", "bounded_readiness")
+    if marker not in [tuple(parts[i:i + len(marker)]) for i in range(len(parts))]:
+        return False
+    try:
+        idx = next(i for i in range(len(parts))
+                   if tuple(parts[i:i + len(marker)]) == marker)
+    except StopIteration:
+        return False
+    rest = parts[idx + len(marker):]
+    if not rest:
+        return False
+    run_segment = rest[0]
+    if not run_segment.startswith("a7cp01-run."):
+        return False
+    name = path.name
+    if name in _EVIDENCE_NAMES:
+        return True
+    return path.suffix in _EVIDENCE_EXTENSIONS
+
+
 def _ignored_allowed(rel: str) -> bool:
     """Ignored paths that may legitimately exist without substituting executable source.
 
-    Only python bytecode caches and pytest caches qualify. Anything else ignored is treated as an
+    Python bytecode caches and pytest caches qualify. In-flight run evidence qualifies only under
+    the narrow :func:`_in_flight_evidence` predicate. Anything else ignored is treated as an
     uncontrolled substitution channel and fails the gate.
     """
     parts = Path(rel).parts
     if any(p in {"__pycache__", ".pytest_cache"} for p in parts):
         return True
-    return rel.endswith(".pyc")
+    if rel.endswith(".pyc"):
+        return True
+    return _in_flight_evidence(rel)
 
 
 def _sanitize_url(url: str) -> str:
