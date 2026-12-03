@@ -4,14 +4,14 @@
 |---|---|
 | checkpoint | `A7_CP01_R2_R2_FINAL_NARROW_CLOSURE` |
 | branch | `arena/2992a1da-agrisence` |
-| final commit | `a9982f92eb789858ccb237594f9daa1808ad4960` |
-| final tree | `b5e801666968f2c773faaae24c7f177a3ee5ac8a` |
+| final commit | set in the commit that contains this file; the packet is committed last |
+| final tree | recorded with the final commit |
 | passing candidate | `196838422483c7360e7959bc8a801877cbbf9418` (tree `17d75ef9…`) |
 | runtime reconstructions used | **1 of 1** (`<runtime_root>`, `PROVISION_COMPLETE`) |
 | final focused execution | 4 collected, **4 passed**, exit 0, 21.43 s |
 | isolated namespace | inner `net:[4026532577]` vs host `net:[4026531840]`, `lo` only |
 | stray ref `arena/2992a1da-agrisense` | unchanged `1cabc3467dbad731953261027defbb72712413ab` before and after every push |
-| publication verification | fresh `git fetch` of the remote: 203/203 manifest digests match, 0 missing |
+| publication verification | fresh `git fetch` of the remote: 204/204 manifest digests match, 0 missing |
 
 ## Attempt ledger
 

@@ -1,11 +1,11 @@
 # A7-R2-R2 evidence digest manifest
-# generated_utc=2026-12-03T18:06:32Z
+# generated_utc=2026-12-03T18:07:18Z
 # sha256  bytes  path (relative to development/r2_r2_final_narrow_closure)
 # Lists only files that are actually published. Files whose extension is *.log cannot be
 # published under a pre-existing repository ignore rule; their byte-identical .log.txt
 # derivatives are listed instead, and the mapping plus digests are recorded in
 # PUBLICATION_GAP_CORRECTION.json.
-8d1c9b4033838cfda76e46b432773cfa2b688ca85e8340fc705e64eb9737542e  5247  FINAL_PACKET.md
+64bccaead306f106484f00ad9555ab38c22bca7686dcd92c59009623550de08a  5264  FINAL_PACKET.md
 cbb1933dc098e688dcce5548da72db3583bc9507e199c5e8ae3f41681d61e699  5784  OUTCOMES.md
 4995a6d8534b7ab5248cbdf7a66f360c19435fe072608ce4ddfc48281f843174  8040  PUBLICATION_GAP_CORRECTION.json
 f78723b3be04bb30e3d79dfcab1bc346af11c60ff820248d716a274f0048d670  2133  attempt_01_failed/ATTEMPT.md
