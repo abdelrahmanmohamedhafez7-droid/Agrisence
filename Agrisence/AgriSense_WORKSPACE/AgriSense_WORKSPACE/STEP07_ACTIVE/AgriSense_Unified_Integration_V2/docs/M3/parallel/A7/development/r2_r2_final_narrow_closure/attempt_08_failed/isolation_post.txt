@@ -1,0 +1,18 @@
+listeners_after:
+State Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
+mosquitto_processes:
+none
+boundary_processes:
+15747 /usr/bin/python3 -m a7h.boundary --config <run_root>/subjects/g03c-expiry/boundaries/r1-r2r2-expiry/config.json
+15926 /usr/bin/python3 -m a7h.boundary --config <run_root>/subjects/g06-camera/boundaries/r1-r2r2-camera/config.json
+16541 /usr/bin/python3 -m a7h.boundary --config <run_root>/subjects/g06-camera/boundaries/r1-r2r2-camera/config.json
+16951 /usr/bin/python3 -m a7h.boundary --config <run_root>/subjects/g03c-expiry/boundaries/r1-r2r2-expiry/config.json
+16959 /usr/bin/python3 -m a7h.boundary --config <run_root>/subjects/g03c-expiry/boundaries/r1-r2r2-expiry-early/config.json
+17099 /usr/bin/python3 -m a7h.boundary --config <run_root>/subjects/g06-camera/boundaries/r1-r2r2-camera/config.json
+17619 /usr/bin/python3 -m a7h.boundary --config <run_root>/subjects/g03c-expiry/boundaries/r1-r2r2-expiry/config.json
+17627 /usr/bin/python3 -m a7h.boundary --config <run_root>/subjects/g03c-expiry/boundaries/r1-r2r2-expiry-early/config.json
+17780 /usr/bin/python3 -m a7h.boundary --config <run_root>/subjects/g06-camera/boundaries/r1-r2r2-camera/config.json
+18188 sh -c  set -u ip link set lo up || exit 71 [ "$(readlink /proc/self/ns/net)" != "$A7_HOST_NETNS" ] || exit 71 {   echo "inner_netns=$(readlink /proc/self/ns/net)"   echo "host_netns=$A7_HOST_NETNS"   echo "interfaces:"; ip -o link show   echo "addresses:"; ip -o addr show   echo "routes4:"; ip route show   echo "routes6:"; ip -6 route show   echo "listeners_before:"; ss -ltn } > "$A7_RUN_ROOT/isolation_pre.txt" 2>&1 cd "$1" || exit 71 python3 -m pytest $2 -p no:cacheprovider -v -rA --tb=short > "$A7_RUN_ROOT/pytest.txt" 2>&1 echo $? > "$A7_RUN_ROOT/pytest_exit.txt" {   echo "listeners_after:"; ss -ltn   echo "mosquitto_processes:"; pgrep -a mosquitto || echo none   echo "boundary_processes:"; pgrep -a -f "a7h.boundary" || echo none } > "$A7_RUN_ROOT/isolation_post.txt" 2>&1 exit "$(cat "$A7_RUN_ROOT/pytest_exit.txt")"  sh /home/user/a7r2r2/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness tests/test_18_r2r2_final_narrow_closure.py tests/test_19_r2r2_field_level.py
+18304 /usr/bin/python3 -m a7h.boundary --config <run_root>/subjects/g03c-expiry/boundaries/r1-r2r2-expiry/config.json
+18319 /usr/bin/python3 -m a7h.boundary --config <run_root>/subjects/g03c-expiry/boundaries/r1-r2r2-expiry-early/config.json
+18386 /usr/bin/python3 -m a7h.boundary --config <run_root>/subjects/g06-camera/boundaries/r1-r2r2-camera/config.json

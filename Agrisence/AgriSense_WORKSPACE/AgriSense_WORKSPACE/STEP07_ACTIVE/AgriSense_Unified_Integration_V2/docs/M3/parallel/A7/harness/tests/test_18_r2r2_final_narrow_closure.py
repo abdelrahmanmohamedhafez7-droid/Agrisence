@@ -290,7 +290,7 @@ def test_r2r2_g03c_causal_expiry(brokers, boundaries, devices, passwords, pki, f
         # the same way: by a fresh receiver started after that arm's publication, for which the broker
         # can only serve the retained copy. Using the same instrument for both arms is what makes the
         # comparison valid.
-        early_store.close()
+        early_store.stop()
         comparison_store = _receiver(boundaries, broker, passwords, "r1-r2r2-expiry-comparison")
         comparison_ready = _subscription_readiness(comparison_store)
         assert comparison_ready["all_subscriptions_granted"] is True, comparison_ready
@@ -298,7 +298,7 @@ def test_r2r2_g03c_causal_expiry(brokers, boundaries, devices, passwords, pki, f
         assert cmp_retained is not None, "comparison value must be present in the retained store early"
         assert cmp_retained["decision"]["admitted"] is False
         assert cmp_retained["decision"]["stage"] == r2_policy.B_TRANSPORT_RETAIN
-        comparison_store.close()
+        comparison_store.stop()
 
         # ---- 5. no overwrite: nothing else is published to the expiring topic ---------
         # Publication history is recorded explicitly so the absence cannot be attributed to
