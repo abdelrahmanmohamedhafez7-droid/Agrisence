@@ -30,6 +30,8 @@ from __future__ import annotations
 
 import os
 
+import pytest
+
 from database_isolation import (
     install_sqlite_open_guard,
     validate_a3_assignment,
@@ -194,8 +196,17 @@ def _verified_hook_order(config) -> str:
     return f"a3_configure_ran:{a3_pytest_plugin.A3_REUSE_REASON}"
 
 
+@pytest.hookimpl(trylast=True)
 def pytest_configure(config):  # noqa: ANN001
-    """Bind composed configuration, or fail closed.  Standalone is already done."""
+    """Bind composed configuration, or fail closed.  Standalone is already done.
+
+    ``trylast`` is load-bearing, not decoration.  pluggy invokes hook
+    implementations last-registered-first, and the launcher registers
+    ``a3_pytest_plugin`` *before* this module, so a plain implementation here runs
+    before the A3 attestation exists and adoption can only ever fail.  Marking this
+    hook ``trylast`` makes the ordering explicit and independent of registration
+    order, which is exactly what the composed contract requires.
+    """
     global _STARTUP_STATE
     if _STARTUP_STATE is not None:
         return  # standalone: startup already completed at import time.
