@@ -1,0 +1,202 @@
+{
+  "assignment": "A7_CP01_R2_R1_BOUNDED_RESIDUAL_CORRECTION",
+  "inspected_session": "corrective session, 2026-12-03T16:39Z",
+  "inspected_locations": [
+    {
+      "path": "/tmp/a7cp01-r2rt.e8J3eTqZ",
+      "role": "authorized R2 runtime reconstruction root",
+      "probe": "test -e",
+      "result": "ABSENT"
+    },
+    {
+      "path": "/tmp/a7cp01-r2rt.e8J3eTqZ/logs/01_provision.log",
+      "role": "provisioning/build transcript",
+      "probe": "test -e",
+      "result": "ABSENT"
+    },
+    {
+      "path": "/tmp/a7cp01-r2rt.e8J3eTqZ/runtime_identity.json",
+      "role": "Domain A freeze record",
+      "probe": "test -e",
+      "result": "ABSENT"
+    },
+    {
+      "path": "/tmp/a7cp01-r2rt.e8J3eTqZ/toolchain/manifest.json",
+      "role": "toolchain manifest",
+      "probe": "test -e",
+      "result": "ABSENT"
+    },
+    {
+      "path": "/tmp/a7cp01-r2rt.e8J3eTqZ/src/",
+      "role": "verified source archives",
+      "probe": "test -e",
+      "result": "ABSENT"
+    },
+    {
+      "path": "/tmp/a7cp01-r2rt.e8J3eTqZ/plugin/a7_identity_forward.so",
+      "role": "built adapter",
+      "probe": "test -e",
+      "result": "ABSENT"
+    },
+    {
+      "path": "/tmp/a7cp01-r2rt.e8J3eTqZ/pylib/",
+      "role": "pinned wheel install",
+      "probe": "test -e",
+      "result": "ABSENT"
+    },
+    {
+      "path": "/tmp/a7r2.e7GpSyBJ/repo",
+      "role": "private R2 clone at 27b8ab86",
+      "probe": "test -e",
+      "result": "ABSENT"
+    },
+    {
+      "path": "/tmp/a7r2.e7GpSyBJ/r2_exec.sh",
+      "role": "literal focused execution wrapper",
+      "probe": "test -e",
+      "result": "ABSENT"
+    },
+    {
+      "path": "/tmp/a7cp01-run.tt3efbkF",
+      "role": "attempt 01 run root",
+      "probe": "test -e",
+      "result": "ABSENT"
+    },
+    {
+      "path": "/tmp/a7cp01-run.vIaFtAH4",
+      "role": "attempt 02 run root",
+      "probe": "test -e",
+      "result": "ABSENT"
+    },
+    {
+      "path": "/tmp/a7cp01-run.xNseBYlT",
+      "role": "attempt 03 run root",
+      "probe": "test -e",
+      "result": "ABSENT"
+    },
+    {
+      "path": "/tmp/a7cp01-run.uHJtA7hC",
+      "role": "attempt 04 run root",
+      "probe": "test -e",
+      "result": "ABSENT"
+    },
+    {
+      "path": "/tmp/a7cp01-run.U3EbChEF",
+      "role": "attempt 05 run root",
+      "probe": "test -e",
+      "result": "ABSENT"
+    },
+    {
+      "path": "/tmp/a7cp01-run.togXNZL9",
+      "role": "attempt 06 run root",
+      "probe": "test -e",
+      "result": "ABSENT"
+    },
+    {
+      "path": "/tmp/a7cp01-run.610SQ18Y",
+      "role": "attempt 07 run root",
+      "probe": "test -e",
+      "result": "ABSENT"
+    },
+    {
+      "path": "/tmp/a7cp01-run.DNLOWLne",
+      "role": "attempt 08 run root",
+      "probe": "test -e",
+      "result": "ABSENT"
+    },
+    {
+      "path": "/tmp/a7cp01-run.JNAxu5CT",
+      "role": "attempt 09 run root (20 pass)",
+      "probe": "test -e",
+      "result": "ABSENT"
+    }
+  ],
+  "tmp_session_inventory": {
+    "entries_observed": [
+      "arena-workspace",
+      "systemd-private-* (3)",
+      "X11/.ICE/.XIM/.font socket dirs"
+    ],
+    "a7_artifacts_present": 0
+  },
+  "unavailable_original_artifacts": [
+    {
+      "artifact": "complete original provisioning and build transcript",
+      "reason": "runtime root expired; never published in full",
+      "recoverable": false,
+      "published_corroboration": "candidate_a5e26bba_execution/runtime_pre.txt (4 lines, digest values only)"
+    },
+    {
+      "artifact": "actual archive download and checksum observations as originally emitted",
+      "reason": "/tmp/src expired",
+      "recoverable": false,
+      "published_corroboration": "Domain C values retained in runtime_pre/post.txt; archives re-obtainable but their original download record is not"
+    },
+    {
+      "artifact": "actual native build commands, flags and per-step exits",
+      "reason": "provision log expired",
+      "recoverable": false,
+      "published_corroboration": "provision_environment.sh (blob 4ded466c) defines the commands, not the observed exits"
+    },
+    {
+      "artifact": "actual ELF, SONAME and native linkage probe outputs",
+      "reason": "runtime expired",
+      "recoverable": false,
+      "published_corroboration": "none published"
+    },
+    {
+      "artifact": "runtime_identity.json (Domain A input record)",
+      "reason": "runtime expired",
+      "recoverable": false,
+      "published_corroboration": "Domain A digest retained; preimage lost -> not independently recomputable"
+    },
+    {
+      "artifact": "Domain B content-listing aggregation input (per-file sha256sum text)",
+      "reason": "runtime expired",
+      "recoverable": false,
+      "published_corroboration": "Domain B digest retained; aggregation input lost -> not independently recomputable"
+    },
+    {
+      "artifact": "complete actual Python package inventory and artifact provenance",
+      "reason": "pylib expired",
+      "recoverable": false,
+      "published_corroboration": "direct pins recorded in R2 docs"
+    },
+    {
+      "artifact": "actual runtime qualification command outputs",
+      "reason": "runtime expired",
+      "recoverable": false,
+      "published_corroboration": "summarised in R2_END_TO_END_RESIDUAL_POLICY.md section 8"
+    },
+    {
+      "artifact": "literal r2_exec.sh focused execution wrapper",
+      "reason": "private clone expired",
+      "recoverable": false,
+      "published_corroboration": "sha256 69a09891... recorded in attempt_01_failed/runner.sh.sha256.txt for the attempt-01 wrapper only"
+    },
+    {
+      "artifact": "original attempts 01-08 raw run roots",
+      "reason": "run roots expired",
+      "recoverable": false,
+      "published_corroboration": "attempt_0N_failed/ transcripts, control summaries and selected journals ARE published"
+    },
+    {
+      "artifact": "the three structural vectors' actual boundary delivery in R2",
+      "reason": "no receiver was started in R2",
+      "recoverable": false,
+      "published_corroboration": "NOT_ESTABLISHED, corrected by this assignment"
+    }
+  ],
+  "retained_published_evidence": {
+    "manifest": "development/r2_end_to_end_residual_policy/candidate_a5e26bba_execution/MANIFEST.json",
+    "manifest_sha256": "36ca8fd1e517b9a847fb0039cee204d1b0c0a150ef8a2dbdfa9821771fd20796",
+    "listed_files": 42,
+    "recomputed_mismatches": 0,
+    "recomputed_in_session": "2026-12-03 corrective session"
+  },
+  "historical_vs_current": {
+    "historical_records": "preserved observations, preimages unavailable",
+    "current_observations": "this candidate's prospective evidence under runtime_qualification/"
+  },
+  "reconstruction_performed_to_recover_history": false
+}
