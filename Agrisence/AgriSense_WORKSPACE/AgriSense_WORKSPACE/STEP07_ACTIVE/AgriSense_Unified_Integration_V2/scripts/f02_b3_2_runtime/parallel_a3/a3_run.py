@@ -124,6 +124,13 @@ R4_R3_BOUNDED_CASES = {
         'tests/test_f02_b3_2_s3_r18_a06.py::test_concurrent_policy_commit_between_advisory_and_create_is_recomputed_and_durable',
         'tests/test_f02_b3_2_s3_r18_a06.py::test_workflow_policy_cycle_and_usage_share_one_snapshot_during_concurrent_commit',
     ),
+    'r4b-i1': ('tests/test_f02_b3_2_database_isolation.py::test_missing_correct_database_configuration_fails_before_import',),
+    'r4b-i2': ('tests/test_f02_b3_2_database_isolation.py::test_misspelled_only_configuration_fails_without_opening_owner_sentinel',),
+    'r4b-i3': ('tests/test_f02_b3_2_database_isolation.py::test_correct_but_ineffective_assignment_mismatch_fails_before_import',),
+    'r4b-i4': ('tests/test_f02_b3_2_database_isolation.py::test_real_store_with_ineffective_path_is_rejected_without_identity_patching',),
+    'r4b-i5': ('tests/test_f02_b3_2_database_isolation.py::test_child_attestation_rejects_parent_or_runtime_identity_mismatch',),
+    'r4b-i6': ('tests/test_f02_b3_2_database_isolation.py::test_hash_pinned_fixture_raw_writable_connection_is_blocked',),
+    'r4b-i7': ('tests/test_f02_b3_2_database_isolation.py::test_sqlite_open_outside_private_root_is_blocked_before_file_mutation',),
     'r4b-seven': (
         'tests/test_f02_b3_2_database_isolation.py::test_missing_correct_database_configuration_fails_before_import',
         'tests/test_f02_b3_2_database_isolation.py::test_misspelled_only_configuration_fails_without_opening_owner_sentinel',
