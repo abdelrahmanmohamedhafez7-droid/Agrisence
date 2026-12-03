@@ -428,7 +428,7 @@ class EntryGate:
         from a7h import private_root  # noqa: PLC0415 - path set above is the accepted module
 
         obs: dict[str, Any] = {}
-        for kind, raw in (("toolchain", self.toolchain_root), ("run", self.run_root)):
+        for kind, raw in self._required_roots():
             if not raw:
                 return CheckResult("private_assignment", R_INVALID_PRIVATE_ROOT, False,
                                    {**obs, "kind": kind, "raw": None},
@@ -446,6 +446,18 @@ class EntryGate:
                                    f"{kind} root failed private-root validation")
             obs[kind] = str(raw)
         return CheckResult("private_assignment", R_OK, True, obs)
+
+    def _required_roots(self) -> tuple[tuple[str, str | None], ...]:
+        """Which private roots this mode genuinely requires.
+
+        A host-only run dispatches no broker, no receiver and no runtime-dependent work, so a
+        toolchain root is not merely unnecessary but must *not* be fabricated to satisfy a check.
+        Recording the actual requirement per mode keeps the gate honest in both directions: it
+        refuses a missing root where one is needed, and it does not demand a root where none is.
+        """
+        if self.assignment.mode == "host-only":
+            return (("run", self.run_root),)
+        return (("toolchain", self.toolchain_root), ("run", self.run_root))
 
     def check_runtime_identity(self) -> CheckResult:
         if self.runtime_probe is None:
