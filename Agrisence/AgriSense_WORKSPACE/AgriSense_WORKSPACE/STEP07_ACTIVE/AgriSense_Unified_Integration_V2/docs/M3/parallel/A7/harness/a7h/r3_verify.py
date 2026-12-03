@@ -1,0 +1,445 @@
+"""A7-CP01-R3-B: the semantic control verifier.
+
+Two separate obligations live here, and mixing them is how a runner ends up certifying nonsense:
+
+``reconcile_collection``
+    Compares the *actual* pytest collection output with the committed control manifest. Counts alone
+    are never sufficient: a substituted node with the same total must be rejected.
+
+``verify_controls``
+    Consumes the structured control records and the required evidence artifacts, then decides whether
+    each control's *measured semantics* satisfy the manifest. ``status == "PASS"`` written by the
+    producer is treated as an unverified claim. A record may say PASS and still be rejected here if
+    the observations that would make PASS true are absent, malformed or contradictory.
+
+The reason codes below are the contract used by the causal negative controls.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Iterable
+
+# ---------------------------------------------------------------------------
+# reason codes (equivalent-precise set permitted by the assignment)
+# ---------------------------------------------------------------------------
+V_OK = "OK"
+
+V_MISSING_REQUIRED_TEST = "MISSING_REQUIRED_TEST"
+V_UNEXPECTED_TEST_NODE = "UNEXPECTED_CONTROL_SUBSTITUTION"
+V_UNEXPECTED_TEST = "UNEXPECTED_TEST_NODE"
+V_MISSING_REQUIRED_CONTROL = "MISSING_REQUIRED_CONTROL"
+V_DUPLICATE_CONTROL = "DUPLICATE_CONTROL_RECORD"
+V_MALFORMED_CONTROL = "MALFORMED_CONTROL_RECORD"
+V_FAILED_CONTROL = "FAILED_CONTROL"
+V_NOT_EXECUTED = "MANDATORY_CONTROL_NOT_EXECUTED"
+V_UNAPPROVED_SKIP = "UNAPPROVED_SKIP"
+V_MISSING_EVIDENCE = "MISSING_REQUIRED_EVIDENCE"
+V_EVIDENCE_DIGEST = "EVIDENCE_DIGEST_MISMATCH"
+V_CONTRADICTORY = "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+V_WRONG_IDENTITY = "WRONG_EXECUTION_IDENTITY"
+V_MISSING_CAUSAL = "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+V_MANIFEST_MALFORMED = "CONTROL_MANIFEST_MALFORMED"
+V_UNEXPECTED_RECORD = "UNEXPECTED_CONTROL_SUBSTITUTION"
+
+# Reason codes whose presence in a control's observed payload proves a *refusal* happened.
+# PUBACK 16 (no matching subscribers) is deliberately absent: it is not an authorization denial.
+AUTHORIZATION_DENIAL_CODES = {135}
+
+
+@dataclass
+class Violation:
+    code: str
+    subject: str
+    detail: str = ""
+    evidence: dict[str, Any] = field(default_factory=dict)
+
+    def as_dict(self) -> dict[str, Any]:
+        return {"code": self.code, "subject": self.subject, "detail": self.detail,
+                "evidence": self.evidence}
+
+
+@dataclass
+class Verdict:
+    ok: bool = False
+    violations: list[Violation] = field(default_factory=list)
+    checked_controls: int = 0
+    checked_evidence: int = 0
+    reasons: list[str] = field(default_factory=list)
+
+    @property
+    def exit_code(self) -> int:
+        return 0 if self.ok else 1
+
+    def fail(self, code: str, subject: str, detail: str = "", **evidence: Any) -> None:
+        self.ok = False
+        self.violations.append(Violation(code, subject, detail, dict(evidence)))
+        if code not in self.reasons:
+            self.reasons.append(code)
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "ok": self.ok,
+            "exit_code": self.exit_code,
+            "checked_controls": self.checked_controls,
+            "checked_evidence": self.checked_evidence,
+            "reasons": sorted({v.code for v in self.violations}),
+            "violations": [v.as_dict() for v in self.violations],
+        }
+
+
+# ---------------------------------------------------------------------------
+# manifest
+# ---------------------------------------------------------------------------
+def load_manifest(path: Path) -> dict[str, Any]:
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    if raw.get("schema") != "a7-r3-control-manifest/1":
+        raise ValueError(f"{V_MANIFEST_MALFORMED}: unexpected schema {raw.get('schema')!r}")
+    controls = raw.get("controls")
+    if not isinstance(controls, list) or not controls:
+        raise ValueError(f"{V_MANIFEST_MALFORMED}: controls must be a non-empty list")
+    seen: set[str] = set()
+    for c in controls:
+        for key in ("control_id", "pytest_node_id"):
+            if not c.get(key):
+                raise ValueError(f"{V_MANIFEST_MALFORMED}: control missing {key}")
+        if c["control_id"] in seen:
+            raise ValueError(f"{V_MANIFEST_MALFORMED}: duplicate control_id {c['control_id']}")
+        seen.add(c["control_id"])
+    return raw
+
+
+# ---------------------------------------------------------------------------
+# collection reconciliation
+# ---------------------------------------------------------------------------
+_COLLECTED_RE = re.compile(r"^(?P<node>tests/[^:\s]+::[^\s]+?)::(?P<param>.*)$")
+
+
+def parse_collection_line(line: str) -> str | None:
+    """Extract the module::function node id from a pytest ``--collect-only -q`` line."""
+    line = line.strip()
+    if not line or line.startswith("=") or line.startswith("no tests ran"):
+        return None
+    if "::" not in line:
+        return None
+    node = line.split("[")[0]
+    if line.count("::") >= 2:
+        module, func = node.split("::")[0], node.split("::")[1]
+        return f"{module}::{func}"
+    return node
+
+
+def reconcile_collection(
+    collected_stdout: str, manifest: dict[str, Any]
+) -> tuple[Verdict, set[str]]:
+    """Exact node-identity reconciliation; totals are not accepted as proof."""
+    verdict = Verdict()
+    required = {c["pytest_node_id"] for c in manifest["controls"] if c.get("mandatory", True)}
+    declared_optional = {
+        c["pytest_node_id"] for c in manifest["controls"] if not c.get("mandatory", True)
+    }
+    actual = {
+        node
+        for node in (parse_collection_line(l) for l in collected_stdout.splitlines())
+        if node
+    }
+    for node in sorted(required - actual):
+        verdict.fail(V_MISSING_REQUIRED_TEST, node, "required test node was not collected")
+    for node in sorted(actual - required - declared_optional):
+        verdict.fail(V_UNEXPECTED_TEST, node, "collected node is not authorized by the manifest")
+    verdict.ok = not verdict.violations
+    verdict.checked_controls = len(required)
+    return verdict, actual
+
+
+# ---------------------------------------------------------------------------
+# semantic control verification
+# ---------------------------------------------------------------------------
+def _digest(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _as_records(controls_json: Any) -> list[dict[str, Any]]:
+    if isinstance(controls_json, list):
+        return list(controls_json)
+    for key in ("controls", "results"):
+        if isinstance(controls_json, dict) and isinstance(controls_json.get(key), list):
+            return list(controls_json[key])
+    raise ValueError(f"{V_MALFORMED_CONTROL}: unrecognized controls.json shape")
+
+
+def verify_controls(
+    *,
+    manifest: dict[str, Any],
+    controls_json: Any,
+    run_dir: Path,
+    expected_candidate: str,
+    expected_run_id: str | None = None,
+) -> Verdict:
+    verdict = Verdict()
+    try:
+        records = _as_records(controls_json)
+    except ValueError as exc:
+        verdict.fail(V_MALFORMED_CONTROL, "controls.json", str(exc))
+        return verdict
+
+    by_id: dict[str, dict[str, Any]] = {}
+    for rec in records:
+        cid = rec.get("control_id")
+        if not cid:
+            verdict.fail(V_MALFORMED_CONTROL, "<anon>", "record has no control_id")
+            continue
+        if cid in by_id:
+            verdict.fail(V_DUPLICATE_CONTROL, cid, "the same control was recorded more than once")
+            continue
+        by_id[cid] = rec
+
+    # execution identity binding: records must belong to the candidate under test
+    for cid, rec in by_id.items():
+        cand = rec.get("candidate")
+        if cand not in (None, expected_candidate):
+            verdict.fail(V_WRONG_IDENTITY, cid,
+                         "control record is attributed to a different candidate",
+                         expected=expected_candidate, actual=cand)
+        if expected_run_id is not None:
+            rid = rec.get("run_id")
+            if rid is not None and rid != expected_run_id:
+                verdict.fail(V_WRONG_IDENTITY, cid, "control record belongs to another run",
+                             expected=expected_run_id, actual=rid)
+
+    declared = {c["control_id"] for c in manifest["controls"]}
+    for cid in sorted(declared - set(by_id)):
+        verdict.fail(V_MISSING_REQUIRED_CONTROL, cid, "required control produced no record")
+    for cid in sorted(set(by_id) - declared):
+        verdict.fail(V_UNEXPECTED_RECORD, cid, "record is not authorized by the manifest")
+
+    for spec in manifest["controls"]:
+        cid = spec["control_id"]
+        rec = by_id.get(cid)
+        if rec is None:
+            continue
+        _verify_one(spec, rec, run_dir=run_dir, verdict=verdict)
+
+    verdict.ok = not verdict.violations
+    verdict.checked_controls = len(declared)
+    return verdict
+
+
+def _verify_one(spec: dict[str, Any], rec: dict[str, Any], *, run_dir: Path,
+                verdict: Verdict) -> None:
+    cid = spec["control_id"]
+    status = rec.get("status")
+
+    if not isinstance(status, str) or not status:
+        verdict.fail(V_MALFORMED_CONTROL, cid, "control has no status")
+        return
+    if status == "NOT_EXECUTED":
+        if spec.get("mandatory", True):
+            verdict.fail(V_NOT_EXECUTED, cid, "mandatory control was not executed")
+        return
+    if status in {"SKIPPED", "SKIP"}:
+        if not spec.get("permitted_skip_reason"):
+            verdict.fail(V_UNAPPROVED_SKIP, cid, "skip is not approved for this control")
+        return
+    if status != "PASS":
+        verdict.fail(V_FAILED_CONTROL, cid, f"control status is {status!r}", status=status)
+        return
+
+    # --- artifacts ------------------------------------------------------
+    for rel in spec.get("required_evidence_artifacts", []):
+        path = run_dir / rel
+        if not path.is_file():
+            verdict.fail(V_MISSING_EVIDENCE, cid, f"required artifact absent: {rel}")
+            continue
+        verdict.checked_evidence += 1
+        want = (spec.get("required_evidence_digests") or {}).get(rel)
+        if want and _digest(path) != want:
+            verdict.fail(V_EVIDENCE_DIGEST, cid, f"artifact digest mismatch: {rel}",
+                         expected=want, actual=_digest(path))
+
+    # --- semantics ------------------------------------------------------
+    sem = spec.get("semantics") or {}
+    observed = rec.get("observed")
+    if not isinstance(observed, dict) or not observed:
+        verdict.fail(V_MISSING_CAUSAL, cid, "control recorded no structured observations")
+        return
+
+    for key, want in (sem.get("required_observations") or {}).items():
+        actual = _lookup(observed, key)
+        if actual != want:
+            verdict.fail(V_MISSING_CAUSAL, cid, f"required observation {key} != {want!r}",
+                         expected=want, actual=actual)
+
+    for key in sem.get("required_present", []):
+        if _lookup(observed, key) in (None, "", [], {}):
+            verdict.fail(V_MISSING_CAUSAL, cid, f"required observation {key} is absent")
+
+    for key, want in (sem.get("required_minimum") or {}).items():
+        actual = _lookup(observed, key)
+        if not isinstance(actual, (int, float)) or actual < want:
+            verdict.fail(V_MISSING_CAUSAL, cid, f"observed {key} below required minimum",
+                         expected_minimum=want, actual=actual)
+
+    for rule in sem.get("semantic_rules", []):
+        _apply_rule(rule, cid, observed, verdict)
+
+
+def _apply_rule(rule: dict[str, Any], cid: str, observed: dict[str, Any],
+                verdict: Verdict) -> None:
+    """Finite set of named semantic rules.
+
+    Each rule encodes a domain fact that a bare PASS string cannot express. They are deliberately
+    explicit rather than a mini-expression language so their meaning is auditable.
+    """
+    kind = rule.get("rule")
+    field_path = rule.get("field", "")
+    value = _lookup(observed, field_path)
+
+    if kind == "puback_is_authorization_denial":
+        codes = value if isinstance(value, list) else [value]
+        bad = [c for c in codes if c not in AUTHORIZATION_DENIAL_CODES]
+        if not codes or bad:
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         "refusal codes are not authorization denial (135)",
+                         actual=codes, offending=bad)
+        return
+    if kind == "puback_is_not_authorization_denial":
+        # PUBACK 16 means "no matching subscribers" and must never be read as a denial.
+        codes = value if isinstance(value, list) else [value]
+        if any(c in AUTHORIZATION_DENIAL_CODES for c in codes):
+            verdict.fail(V_CONTRADICTORY, cid,
+                         "control labels a non-denial code as an authorization denial", actual=codes)
+        return
+    if kind == "puback_zero_is_not_admission":
+        # broker acceptance (0) alone does not establish application admission
+        if value == 0 and _lookup(observed, rule.get("admission_field", "admitted")) is not False:
+            verdict.fail(V_CONTRADICTORY, cid,
+                         "PUBACK 0 was treated as application admission",
+                         actual=value)
+        return
+    if kind == "admitted_requires_stage":
+        admitted = _lookup(observed, rule.get("admission_field", "admitted"))
+        stage = _lookup(observed, rule.get("stage_field", "stage"))
+        if admitted is True and stage != rule.get("required_stage"):
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         "admission recorded without the required attributable stage",
+                         admitted=admitted, stage=stage, required=rule.get("required_stage"))
+        return
+    if kind == "rejection_requires_stage":
+        rejected = value is False or value in (False, "false")
+        stage = _lookup(observed, rule.get("stage_field", "stage"))
+        allowed = set(rule.get("allowed_stages", []))
+        if rejected and stage not in allowed:
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         "rejection has no attributable permitted stage", stage=stage,
+                         allowed=sorted(allowed))
+        return
+    if kind == "absence_requires_positive_control":
+        # absence may only be interpreted when a positive control succeeded in the same record
+        if value is True or value == 0:
+            pc = _lookup(observed, rule.get("positive_control_field", "positive_control"))
+            if pc is not True:
+                verdict.fail(V_MISSING_CAUSAL, cid,
+                             "absence was asserted without a successful positive control",
+                             actual=value, positive_control=pc)
+        return
+    if kind == "qos_retransmission_distinct_from_republish":
+        dup = _lookup(observed, rule.get("dup_field", "dup"))
+        mid_same = _lookup(observed, rule.get("same_packet_id_field", "same_packet_id"))
+        if not (dup is True and mid_same is True):
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         "retransmission evidence requires DUP=true and an unchanged packet id",
+                         dup=dup, same_packet_id=mid_same)
+        return
+    if kind == "synthetic_non_admission_not_production_claim":
+        claim = _lookup(observed, rule.get("claim_field", "production_effect_claimed"))
+        if claim is True:
+            verdict.fail(V_CONTRADICTORY, cid,
+                         "synthetic non-admission was reported as a production-side-effect claim")
+        return
+    verdict.fail(V_MANIFEST_MALFORMED, cid, f"unknown semantic rule {kind!r}")
+
+
+def _lookup(observed: dict[str, Any], dotted: str) -> Any:
+    """Resolve ``a.b.c`` and ``list[0].field`` style paths without raising."""
+    cur: Any = observed
+    for part in dotted.split("."):
+        if not part:
+            continue
+        m = re.fullmatch(r"([^\[]*)((?:\[\d+\])*)", part)
+        name, indexes = (m.group(1), m.group(2)) if m else (part, "")
+        if name:
+            if not isinstance(cur, dict) or name not in cur:
+                return None
+            cur = cur[name]
+        for idx in re.findall(r"\[(\d+)\]", indexes):
+            if not isinstance(cur, list) or int(idx) >= len(cur):
+                return None
+            cur = cur[int(idx)]
+    return cur
+
+
+def overall(
+    collection: Verdict, controls: Verdict, *, exit_code: int, exit_code_path: Path | None
+) -> Verdict:
+    """Combine stage verdicts with the producer's own exit status.
+
+    A zero producer exit does not rescue a failed semantic check, and a nonzero producer exit is
+    never overridden by a hopeful verifier result.
+    """
+    combined = Verdict()
+    combined.violations = collection.violations + controls.violations
+    combined.checked_controls = controls.checked_controls
+    combined.checked_evidence = controls.checked_evidence
+    if exit_code != 0:
+        combined.fail(V_FAILED_CONTROL, "producer",
+                      f"test producer exited {exit_code}", exit_code=exit_code)
+    if exit_code_path is not None:
+        raw = exit_code_path.read_text(encoding="utf-8").strip() if exit_code_path.is_file() else ""
+        if raw != str(exit_code):
+            combined.fail(V_CONTRADICTORY, "producer",
+                          "child-written exit file disagrees with the independently observed exit",
+                          observed=exit_code, child_written=raw or None)
+    combined.reasons = sorted({v.code for v in combined.violations})
+    combined.ok = not combined.violations
+    return combined
+
+
+def main(argv: list[str] | None = None) -> int:
+    import sys
+
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if not argv:
+        print("usage: python3 -m a7h.r3_verify <spec.json>", file=sys.stderr)
+        return 64
+    spec = json.loads(Path(argv[0]).read_text(encoding="utf-8"))
+    manifest = load_manifest(Path(spec["manifest_path"]))
+    run_dir = Path(spec["run_dir"])
+
+    verdicts: list[Verdict] = []
+    if spec.get("collection_stdout_path"):
+        text = Path(spec["collection_stdout_path"]).read_text(encoding="utf-8", errors="replace")
+        v, _ = reconcile_collection(text, manifest)
+        verdicts.append(v)
+    controls_json = json.loads(Path(spec["controls_json_path"]).read_text(encoding="utf-8"))
+    verdicts.append(verify_controls(
+        manifest=manifest, controls_json=controls_json, run_dir=run_dir,
+        expected_candidate=spec["expected_candidate"],
+        expected_run_id=spec.get("expected_run_id"),
+    ))
+    final = overall(
+        verdicts[0] if len(verdicts) > 1 else Verdict(ok=True),
+        verdicts[-1],
+        exit_code=int(spec.get("producer_exit", 0)),
+        exit_code_path=Path(spec["producer_exit_path"]) if spec.get("producer_exit_path") else None,
+    )
+    print(json.dumps(final.as_dict(), indent=2))
+    return final.exit_code
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

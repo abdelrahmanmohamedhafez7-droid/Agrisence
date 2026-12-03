@@ -1,0 +1,4 @@
+wrote Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/requirements_and_control_manifest/control_manifest.json
+control_count=113
+test_node_count=113
+manifest_sha256=1872ea1d5a7e8c977c74ead5b1ffb48e51f996ab4892e80fc70b5c4a59aecaa3
