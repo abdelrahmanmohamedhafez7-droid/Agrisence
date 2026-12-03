@@ -1,0 +1,31 @@
+....F...............                                                     [100%]
+=================================== FAILURES ===================================
+____________________ test_r2d_identity_and_principal_policy ____________________
+tests/test_15_r2_end_to_end_policy.py:422: in test_r2d_identity_and_principal_policy
+    assert _wait_for(boundary, valid, timeout=1.5) is None, (
+E   AssertionError: an unmapped principal's message must never reach the boundary
+E   assert {'boundary': 'r1-r2d-identity', 'decision': {'admitted': True, 'claims': {'claimed_binding_revision': 3, 'claimed_boot...MFoifV19fSwic2hhMjU2IjoiMTI2OGFiODlhZWZmOTkwODgzM2ViMzVkY2I0ZjhjMzI4ZTFjYmIwNzhkNGYwYWIyNzBiZTI2OWYwMjk5NWY4NCJ9', ...} is None
+E    +  where {'boundary': 'r1-r2d-identity', 'decision': {'admitted': True, 'claims': {'claimed_binding_revision': 3, 'claimed_boot...MFoifV19fSwic2hhMjU2IjoiMTI2OGFiODlhZWZmOTkwODgzM2ViMzVkY2I0ZjhjMzI4ZTFjYmIwNzhkNGYwYWIyNzBiZTI2OWYwMjk5NWY4NCJ9', ...} = _wait_for(<a7h.harness_support.BoundaryProcess object at 0x7f9b87135810>, b'{"session_id":"session-1","content":{"protocol_version":"f01-msg/3.0","mode":"simulation","environment":"lab-sim","n...,"observed_at":"2026-01-02T10:00:00Z"}]}},"sha256":"1268ab89aeff9908833eb35dcb4f8c328e1cbb078d4f0ab270be269f02995f84"}', timeout=1.5)
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/test_15_r2_end_to_end_policy.py::test_r2b_applicability_matrix
+PASSED tests/test_15_r2_end_to_end_policy.py::test_r2b_selected_route_executes_applicable_vectors
+PASSED tests/test_15_r2_end_to_end_policy.py::test_r2a_nonapplicable_transport_classes
+PASSED tests/test_15_r2_end_to_end_policy.py::test_r2c_version_policy
+PASSED tests/test_15_r2_end_to_end_policy.py::test_r2d_lifecycle_and_reconnect
+PASSED tests/test_15_r2_end_to_end_policy.py::test_r2e_retained_and_stale_policy
+PASSED tests/test_15_r2_end_to_end_policy.py::test_r2f_selected_route_neighbours
+PASSED tests/test_13_supported_tls.py::test_selected_tls_envelope_and_denials
+PASSED tests/test_13_supported_tls.py::test_selected_prelaunch_refusal
+PASSED tests/test_13_supported_tls.py::test_selected_lifecycle_failure_stops_broker
+PASSED tests/test_13_supported_tls.py::test_selected_receiver_mutation_stops_processes
+PASSED tests/test_13_supported_tls.py::test_selected_receiver_unlisted_field_change_is_refused
+PASSED tests/test_13_supported_tls.py::test_selected_receiver_reuse_is_refused_before_dispatch
+PASSED tests/test_13_supported_tls.py::test_selected_unexpected_owned_listener_observation_stops_broker
+PASSED tests/test_13_supported_tls.py::test_receiver_argv_requires_exact_module
+PASSED tests/test_13_supported_tls.py::test_selected_lifecycle_failure_has_nonzero_bounded_exit
+PASSED tests/test_12_supported_profile.py::test_supported_profile_actual_broker_and_namespace_deny
+PASSED tests/test_12_supported_profile.py::test_profile_rejects_configuration_mutations_before_launch
+PASSED tests/test_12_supported_profile.py::test_profile_post_start_substitution_stops_broker
+FAILED tests/test_15_r2_end_to_end_policy.py::test_r2d_identity_and_principal_policy
+1 failed, 19 passed in 24.06s

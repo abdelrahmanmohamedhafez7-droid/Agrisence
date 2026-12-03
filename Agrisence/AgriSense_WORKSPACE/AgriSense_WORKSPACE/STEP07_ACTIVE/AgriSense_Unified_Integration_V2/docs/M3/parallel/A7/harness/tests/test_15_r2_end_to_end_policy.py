@@ -417,9 +417,13 @@ def test_r2d_identity_and_principal_policy(brokers, boundaries, devices, passwor
                                           principal=unknown, passwords=passwords,
                                           tls={"cafile": str(pki["ca_crt"])})
         assert conn_u.connected, "unmapped principal may authenticate but must not be authorized"
-        unmapped = client_u.publish(topic, valid, qos=1)
+        # A payload unique to this attempt: the canonical bytes were already delivered once by a
+        # mapped principal, so identical bytes cannot prove absence.
+        unmapped_raw = f01.rebuild("telemetry", sequence=901, event_id="evt-901")
+        assert hs.sha256_hex(unmapped_raw) != hs.sha256_hex(valid)
+        unmapped = client_u.publish(topic, unmapped_raw, qos=1)
         assert unmapped.published and unmapped.reason_code == 135, unmapped.summary()
-        assert _wait_for(boundary, valid, timeout=1.5) is None, (
+        assert _wait_for(boundary, unmapped_raw, timeout=1.5) is None, (
             "an unmapped principal's message must never reach the boundary")
         observed["unmapped_principal"] = {
             "stage": r2_policy.STAGE_AUTHZ, "admitted": False,

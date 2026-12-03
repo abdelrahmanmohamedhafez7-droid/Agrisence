@@ -1,0 +1,132 @@
+{
+  "candidate": "6fdcd876278578862c2d768b50245b1c12164a81",
+  "pytest_exit": 1,
+  "wrapper_exit": 1,
+  "status_counts": {
+    "PASS": 19,
+    "FAIL": 1
+  },
+  "collected_controls": 20,
+  "controls": [
+    {
+      "control_id": "A7-R2-B:matrix",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R2-B:live",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R2-A",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R2-C",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R2-D:identity",
+      "status": "FAIL",
+      "error_type": "AssertionError",
+      "error": "an unmapped principal's message must never reach the boundary\nassert {'boundary': 'r1-r2d-identity', 'decision': {'admitted': True, 'claims': {'claimed_binding_revision': 3, 'claimed_boot...MFoifV19fSwic2hhMjU2IjoiMTI2OGFiODlhZWZmOTkwODgzM2ViMzVkY2I0ZjhjMzI4ZTFjYmIwNzhkNGYwYWIyNzBiZTI2OWYwMjk5NWY4NCJ9', ...} is None\n +  where {'boundary': 'r1-r2d-identity', 'decision': {'admitted': True, 'claims': {'claimed_binding_revision': 3, 'claimed_boot...MFoifV19fSwic2hhMjU2IjoiMTI2OGFiODlhZWZmOTkwODgzM2ViMzVkY2I0ZjhjMzI4ZTFjYmIwNzhkNGYwYWIyNzBiZTI2OWYwMjk5NWY4NCJ9', ...} = _wait_for(<a7h.harness_support.BoundaryProcess object at 0x7f9b87135810>, b'{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"n...,\"observed_at\":\"2026-01-02T10:00:0"
+    },
+    {
+      "control_id": "A7-R2-D:lifecycle",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R2-E",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R2-F",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-01",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-02",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-03",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-04",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-05",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-06",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-07",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-08",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-09",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-C02",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-C03",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-C04",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    }
+  ]
+}
