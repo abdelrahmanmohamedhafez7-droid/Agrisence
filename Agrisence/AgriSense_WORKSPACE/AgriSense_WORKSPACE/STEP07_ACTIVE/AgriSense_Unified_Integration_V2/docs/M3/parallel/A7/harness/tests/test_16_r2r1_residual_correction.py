@@ -642,6 +642,10 @@ def test_r2r1_g04_policy_dispositions(brokers, boundaries, devices, passwords, p
 
         # Admission ordering: a retained message with a superseded session is refused by the
         # session authority, which precedes the retention stage.
+        client, conn = connect_device(devices, client_id="a7-r2r1-g04", port=port,
+                                      principal=node.principal, passwords=passwords,
+                                      tls={"cafile": str(pki["ca_crt"])})
+        assert conn.connected, conn.summary()
         retained_superseded = f01.rebuild("telemetry", session_id="synth-session-old",
                                          sequence=981, event_id="evt-981")
         sent = client.publish(registry.topic_for(node, "telemetry"), retained_superseded, qos=1,

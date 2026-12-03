@@ -1,0 +1,10 @@
+{
+  "causal_stage": "policy_disposition",
+  "control_id": "A7-R2R1-G04",
+  "duration_s": 0.0017,
+  "expected": "retained inbound refusal is the adopted synthetic policy; the admission ordering observed is identity/boot/session/binding/capability before retention; version policy refuses non-selected versions with no forward authority; the temporal inventory establishes no freshness authority on this route",
+  "notes": [],
+  "observed": {},
+  "status": "ERROR",
+  "title": "retention, version and temporal dispositions match the accepted source"
+}

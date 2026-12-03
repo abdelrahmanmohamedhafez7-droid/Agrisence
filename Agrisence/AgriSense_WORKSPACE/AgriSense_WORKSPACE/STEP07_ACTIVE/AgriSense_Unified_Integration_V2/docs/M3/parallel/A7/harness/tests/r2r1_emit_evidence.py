@@ -178,5 +178,5 @@ def emit(run_root: Path, f01, registry, *, candidate: str,
         }, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         written.append(filename)
 
-    return {"cases": len(rows), "completeness": completeness, "summary": summary,
-            "files": written}
+    return {"cases": len(rows), "rows": rows, "completeness": completeness,
+            "summary": summary, "files": written}

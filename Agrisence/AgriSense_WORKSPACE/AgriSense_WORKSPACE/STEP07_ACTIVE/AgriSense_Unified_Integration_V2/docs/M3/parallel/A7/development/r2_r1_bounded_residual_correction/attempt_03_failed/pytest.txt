@@ -1,0 +1,26 @@
+.....F.FF                                                                [100%]
+=================================== FAILURES ===================================
+______________________ test_r2r1_g04_policy_dispositions _______________________
+tests/test_16_r2r1_residual_correction.py:647: in test_r2r1_g04_policy_dispositions
+    sent = client.publish(registry.topic_for(node, "telemetry"), retained_superseded, qos=1,
+E   NameError: name 'client' is not defined
+_____________________ test_r2r1_g02_emit_reconciled_matrix _____________________
+tests/test_17_r2r1_evidence_emission.py:58: in test_r2r1_g02_emit_reconciled_matrix
+    assert summary["classification"]["GENUINELY_NONAPPLICABLE"] == 0
+E   KeyError: 'GENUINELY_NONAPPLICABLE'
+__________________ test_r2r1_g04c_temporal_inventory_complete __________________
+tests/test_17_r2r1_evidence_emission.py:94: in test_r2r1_g04c_temporal_inventory_complete
+    assert recon["all_admitted_carry_sent_at"] is False or recon[
+E   KeyError: 'all_admitted_carry_sent_at'
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/test_16_r2r1_residual_correction.py::test_r2r1_g01_structural_ingress
+PASSED tests/test_16_r2r1_residual_correction.py::test_r2r1_g01b_active_observer_absence
+PASSED tests/test_16_r2r1_residual_correction.py::test_r2r1_g03a_publisher_reconnect
+PASSED tests/test_16_r2r1_residual_correction.py::test_r2r1_g03b_retention_lifecycle
+PASSED tests/test_16_r2r1_residual_correction.py::test_r2r1_g03c_expiry
+PASSED tests/test_16_r2r1_residual_correction.py::test_r2r1_g04b_temporal_inventory
+FAILED tests/test_16_r2r1_residual_correction.py::test_r2r1_g04_policy_dispositions
+FAILED tests/test_17_r2r1_evidence_emission.py::test_r2r1_g02_emit_reconciled_matrix
+FAILED tests/test_17_r2r1_evidence_emission.py::test_r2r1_g04c_temporal_inventory_complete
+3 failed, 6 passed in 11.52s

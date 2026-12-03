@@ -53,9 +53,16 @@ def test_r2r1_g02_emit_reconciled_matrix(run_root, f01, registry, recorder,
         # The corrective candidate must have produced real observations, not a PREDICTED_ONLY table.
         assert status["CORRECTIVE_CANDIDATE_OBSERVATION"] >= 15, status
         assert status["REUSED_PRIOR_OBSERVATION"] >= 30, status
-        assert summary["classification"]["STRUCTURAL_INGRESS_EXPERIMENT"] == 3
-        assert summary["classification"]["BROKER_AUTHORIZATION_DENIAL"] == 12
-        assert summary["classification"]["GENUINELY_NONAPPLICABLE"] == 0
+        classification = summary["classification"]
+        assert classification["STRUCTURAL_INGRESS_EXPERIMENT"] == 3, classification
+        assert classification["BROKER_AUTHORIZATION_DENIAL"] == 12, classification
+        assert classification["GENUINELY_NONAPPLICABLE_ROUTE"] == 0, classification
+        assert classification["NEGATIVE_MQTT_CAPABILITY_PROBE"] == 5, classification
+        assert classification["POSITIVE_SELECTED_ROUTE_APPLICABLE"] == 31, classification
+        # camera upload is canonical HTTPS: never counted as a positive MQTT route
+        uploads = [r for r in produced["rows"] if r["CANONICAL_STREAM"] == "image_upload"]
+        assert len(uploads) == 5, len(uploads)
+        assert not any(r["POSITIVE_SELECTED_ROUTE_APPLICABILITY"] for r in uploads)
 
         corpus = rc.corpus_identity(f01)
         assert corpus["matches_expected"], corpus
@@ -90,9 +97,9 @@ def test_r2r1_g04c_temporal_inventory_complete(f01, registry, recorder, run_root
         assert len(rows) == 54
         assert summary["freshness_adjudicated_rows"] == 0
         assert summary["A7_PRODUCTION_FRESHNESS_AUTHORITY"] == "NOT_ESTABLISHED"
+        assert recon["source_vectors_carrying_sent_at"] == 51, recon
         assert recon["source_vectors_carrying_sent_at"] > recon["earlier_r2_annotated_count"]
-        assert recon["all_admitted_carry_sent_at"] is False or recon[
-            "source_vectors_carrying_sent_at_up"] > 0
+        assert recon["source_vectors_carrying_sent_at_up"] == 39, recon
         ctl.observe(rows=len(rows), summary=summary, reconciliation=recon)
         ctl.note("Production freshness remains a mandatory downstream requirement owned by F02-C; "
                  "A7 implements no freshness, replay window or clock authority.")

@@ -144,8 +144,10 @@ def reconciled_matrix(
             classification = BROKER_AUTHORIZATION_DENIED
             experimental = "negative probe: device principal attempts a down-stream write"
 
+        # image_upload is canonical camera HTTPS: its MQTT presence is an adverse probe only,
+        # never a positive selected-route applicability, even when the vector is MQTT-shaped.
         row["POSITIVE_SELECTED_ROUTE_APPLICABILITY"] = (
-            applicability == "APPLICABLE_SELECTED_ROUTE")
+            applicability == "APPLICABLE_SELECTED_ROUTE" and stream != "image_upload")
         row["NEGATIVE_SELECTED_ROUTE_PROBE_APPLICABILITY"] = classification in (
             STRUCTURAL_INGRESS, BROKER_AUTHORIZATION_DENIED, NEGATIVE_CAPABILITY_PROBE)
         row["STRUCTURAL_INGRESS_CLASSIFICATION"] = (
@@ -242,9 +244,7 @@ def summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "classification": {
             POSITIVE_APPLICABLE: count("POSITIVE_SELECTED_ROUTE_APPLICABILITY", True),
             NEGATIVE_CAPABILITY_PROBE: sum(
-                1 for r in rows if r["ACTUAL_EXPERIMENTAL_PROBE_TRANSPORT"]
-                == "negative probe: device principal attempts a down-stream write"
-                and r["CANONICAL_STREAM"] == "image_upload"),
+                1 for r in rows if r["CANONICAL_STREAM"] == "image_upload"),
             STRUCTURAL_INGRESS: count("STRUCTURAL_INGRESS_CLASSIFICATION", STRUCTURAL_INGRESS),
             BROKER_AUTHORIZATION_DENIED: count("BROKER_AUTHORIZATION_CLASSIFICATION",
                                                BROKER_AUTHORIZATION_DENIED),
