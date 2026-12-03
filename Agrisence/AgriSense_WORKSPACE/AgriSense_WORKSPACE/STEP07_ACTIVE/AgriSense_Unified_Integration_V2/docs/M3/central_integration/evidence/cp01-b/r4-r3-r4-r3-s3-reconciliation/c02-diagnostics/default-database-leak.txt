@@ -1,0 +1,7 @@
+observed_utc=2026-12-03T21:49:50Z
+path=Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3
+size=151552
+mtime=2026-12-03 21:48:33.563867670 +0000
+sha256=c03dbcc3fbc276b1081f1f369ff5a91fb805971d1d6b86cd3bc0502478a6c134
+git_tracked=NO
+git_ignored=YES
