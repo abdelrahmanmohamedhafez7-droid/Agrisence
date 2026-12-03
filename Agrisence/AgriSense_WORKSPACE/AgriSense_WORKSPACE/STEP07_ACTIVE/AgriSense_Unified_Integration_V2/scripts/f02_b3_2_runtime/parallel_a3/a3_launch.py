@@ -473,6 +473,8 @@ def create_assigned_database_after_gate(gate_report: dict) -> dict:
     st_after = os.lstat(str(target))
     if _stat.S_ISLNK(st_after.st_mode) or (st_after.st_dev, st_after.st_ino) != (created['dev'], created['ino']):
         _fail('POST_GATE_CREATE_SUBSTITUTED', path=str(target))
+    # The record must also ride on the environment the child inherits, because the
+    # plugin reads os.environ; STATE is a convenience mirror for the wrapper's log.
     created.update({'guard_verdict_before_create': gate_report.get('A3_DB_GUARD'),
                     'guard_reason_before_create': gate_report.get('REASON'),
                     'target_absent_before_create': True,
@@ -585,6 +587,15 @@ def main(argv: list[str]) -> int:
 
     exposed = expose_backend()
     state['exposed'] = exposed
+    # D4: the plugin must be able to observe the guard verdict it may reuse, and
+    # any post-gate creation record.  Without this the reduced state overwrites the
+    # launcher's full record and a legitimate PASS cannot be distinguished from an
+    # unmeasured one.  Only the actually measured values are copied — never a
+    # synthesised PASS.
+    state['gate'] = {'A3_DB_GUARD': report.get('A3_DB_GUARD'),
+                     'REASON': report.get('REASON'),
+                     'startup': report.get('startup')}
+    state['post_gate_exclusive_creation'] = STATE.get('post_gate_exclusive_creation')
     os.environ['A3_LAUNCH_STATE'] = json.dumps(state, sort_keys=True, default=str)
     print(json.dumps({'A3_LAUNCH': 'READY', 'mode': mode, 'duration_seconds':
                       round(time.time() - started, 3),
