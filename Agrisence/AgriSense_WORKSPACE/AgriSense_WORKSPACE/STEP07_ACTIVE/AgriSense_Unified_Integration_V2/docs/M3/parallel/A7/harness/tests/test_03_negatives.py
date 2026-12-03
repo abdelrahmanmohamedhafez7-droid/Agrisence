@@ -1760,8 +1760,12 @@ def test_n28_camera_capture_status_admitted_on_selected_tls(
             image_upload_decision_stage=(denied[0]["decision"]["stage"] if denied else None),
             image_bytes_transported=(bool(denied) and denied[0].get("raw_len", 0) > 0),
         )
-        assert image.reason_code == NOT_AUTHORIZED, image.reason_code
+        # The interlock lives in the trusted context, not in the broker ACL: the broker accepts the
+        # publish (as A7-N23 records) and the trusted context refuses it at stream_capability. What
+        # must be false is that any image payload was carried forward.
+        assert image.published and image.reason_code == 0, image.summary()
         assert denied, "image_upload should have been observed and refused at the boundary"
         assert denied[0]["decision"]["admitted"] is False, denied[0]["decision"]
         assert denied[0]["decision"]["stage"] == f"{TRUSTED_CONTEXT}.stream_capability", \
             denied[0]["decision"]["stage"]
+        assert denied[0]["decision"]["f01_outcome"] == "accepted", denied[0]["decision"]
