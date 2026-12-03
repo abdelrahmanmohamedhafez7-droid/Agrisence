@@ -1,0 +1,4 @@
+fe599864016763e2643bbf2ae66828eea287e5b548ad4f0f0338e7738936321c  <runtime_root>/toolchain/mosquitto/sbin/mosquitto
+d43d4f12ea496c852e5f933cefd5689f98abd27ae6e947e6b5ed0e7a616fe7b7  <runtime_root>/toolchain/openssl/bin/openssl
+00d0c2252f8bbb46be9a9c8a54db331999c8863551d6d5e36378b2ba71717f99  <runtime_root>/toolchain/mosquitto/lib/libmosquitto.so.1
+1ddafb0d691488478dedc31f7bd72cd6f16def8c5770f0a0ea186921f1f227aa  <runtime_root>/plugin/a7_identity_forward.so
