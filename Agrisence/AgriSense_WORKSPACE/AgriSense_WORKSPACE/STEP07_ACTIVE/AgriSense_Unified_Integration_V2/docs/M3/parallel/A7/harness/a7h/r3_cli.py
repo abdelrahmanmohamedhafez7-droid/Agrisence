@@ -2035,7 +2035,7 @@ def _derive_assignment(*, mode: str) -> dict[str, Any]:
         "protected_refs": {
             "parallel/a7-secure-transport": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
         },
-        "stray_ref": "refs/heads/arena/2992a1da-agrisense",
+        "stray_ref": r3_gate.STRAY_REF,
         "stray_ref_head": "1cabc3467dbad731953261027defbb72712413ab",
         # Deliberately empty: a derived assignment never claims runtime authority, and the gate
         # refuses this shape for readiness and authoritative execution.

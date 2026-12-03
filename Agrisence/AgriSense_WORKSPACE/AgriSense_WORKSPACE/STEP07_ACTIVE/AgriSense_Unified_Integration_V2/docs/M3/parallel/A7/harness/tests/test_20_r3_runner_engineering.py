@@ -209,7 +209,7 @@ def test_r3a_valid_entry_gate_path(tmp_path, recorder):
                      runtime_probe=lambda: probe,
                      remote_probe=lambda ref: frozen.get(
                          ref.replace("refs/heads/", ""),
-                         _stray_ref_head() if "2992a1da-agrisense" in ref else None))
+                         _stray_ref_head() if ref == r3_gate.STRAY_REF else None))
         result = gate.require(include_runtime=True)
         observed = result.as_dict()
         ctl.observe(**observed)
@@ -250,7 +250,7 @@ def test_r3a_candidate_identity_controls(tmp_path, recorder, case, break_field, 
         if break_field == "branch":
             raw["branch"] = "arena/not-the-assigned-branch"
         elif break_field == "publication_target":
-            raw["publication_target"] = "refs/heads/arena/2992a1da-agrisense"
+            raw["publication_target"] = r3_gate.STRAY_REF
         elif break_field == "candidate_head":
             raw["candidate_head"] = "0" * 40
         elif break_field == "candidate_tree":
@@ -401,28 +401,30 @@ def test_r3a_protected_and_stray_reference_controls(tmp_path, recorder):
         raw = _assignment()
         raw["protected_refs"] = {"parallel/a7-secure-transport":
                                  "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"}
-        raw["stray_ref"] = "refs/heads/arena/2992a1da-agrisense"
-        raw["stray_ref_head"] = "1cabc3467dbad731953261027defbb72712413ab"
+        # Derived from the gate's own constants: a literal here silently stopped guarding the
+        # authorized ref the moment the ref name was corrected.
+        raw["stray_ref"] = r3_gate.STRAY_REF
+        raw["stray_ref_head"] = r3_gate.STRAY_REF_HEAD
 
         good = _gate(raw, toolchain_root=toolchain, run_root=runroot,
                      runtime_probe=lambda: {"qualified": True},
                      remote_probe=_stub_remote({
                          "parallel/a7-secure-transport":
                              "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
-                         "arena/2992a1da-agrisense":
-                             "1cabc3467dbad731953261027defbb72712413ab"}))
+                         r3_gate.STRAY_REF.replace("refs/heads/", ""):
+                             r3_gate.STRAY_REF_HEAD}))
         bad_protected = _gate(raw, toolchain_root=toolchain, run_root=runroot,
                               runtime_probe=lambda: {"qualified": True},
                               remote_probe=_stub_remote({
                                   "parallel/a7-secure-transport": "f" * 40,
-                                  "arena/2992a1da-agrisense":
-                                      "1cabc3467dbad731953261027defbb72712413ab"}))
+                                  r3_gate.STRAY_REF.replace("refs/heads/", ""):
+                                      r3_gate.STRAY_REF_HEAD}))
         bad_stray = _gate(raw, toolchain_root=toolchain, run_root=runroot,
                           runtime_probe=lambda: {"qualified": True},
                           remote_probe=_stub_remote({
                               "parallel/a7-secure-transport":
                                   "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
-                              "arena/2992a1da-agrisense": "e" * 40}))
+                              r3_gate.STRAY_REF.replace("refs/heads/", ""): "e" * 40}))
         ok_p = good.check_protected_refs()
         ok_s = good.check_stray_ref()
         bp = bad_protected.check_protected_refs()
