@@ -45,14 +45,24 @@ EVIDENCE_ROOT = A7_ROOT / "development" / "r3_authoritative_runner_engineering"
 #: This is *not* the complete final authoritative population (that is R4's population, recorded in
 #: the control manifest). It is the set of controls directly affected by the runner engineering plus
 #: the accepted selected-transport controls the readiness path depends on.
-READINESS_POPULATION: tuple[str, ...] = (
+#: Population that requires no broker, no namespace and no qualified runtime.
+HOST_ONLY_POPULATION: tuple[str, ...] = (
     "tests/test_20_r3_runner_engineering.py",
-    "tests/test_06_private_root.py",
     "tests/test_07_acl_preflight.py",
+)
+
+#: Population additionally executed when a qualified runtime is assigned. These controls start real
+#: brokers and receivers inside a distinct network namespace, so they cannot run host-only.
+RUNTIME_POPULATION: tuple[str, ...] = HOST_ONLY_POPULATION + (
+    "tests/test_06_private_root.py",
     "tests/test_12_supported_profile.py",
     "tests/test_13_supported_tls.py",
-    "tests/test_19_r2r2_field_level.py",
 )
+
+#: Default readiness population. ``test_19`` is deliberately excluded: its assertions read the
+#: preserved R2 published evidence, so it belongs to the final authoritative population where that
+#: evidence is part of the verified package, not to a bounded readiness run.
+READINESS_POPULATION: tuple[str, ...] = RUNTIME_POPULATION
 
 
 def _utc() -> str:
@@ -630,8 +640,13 @@ def main(argv: list[str] | None = None) -> int:
     raw["mode"] = args.mode
     assignment = r3_gate.Assignment.from_dict(raw)
 
-    population = READINESS_POPULATION
     toolchain_root = os.environ.get("A7_TOOLCHAIN_ROOT")
+    if args.mode == "host-only":
+        population = HOST_ONLY_POPULATION
+    elif toolchain_root:
+        population = RUNTIME_POPULATION
+    else:
+        population = HOST_ONLY_POPULATION
     run_root = os.environ.get("A7_RUN_ROOT")
     port_base = int(os.environ.get("A7_PORT_BASE", "18840"))
 
