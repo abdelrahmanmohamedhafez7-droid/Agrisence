@@ -78,6 +78,13 @@ def main(argv):
     evidence = Path(argv[1]) if len(argv) > 1 else None
     out = Path(argv[2]) if len(argv) > 2 else D2 / 'pipeline' / 'final-result.json'
     out.parent.mkdir(parents=True, exist_ok=True)
+    # The independent declaration of the candidate whose sources produced the
+    # evidence. Read from a reviewed record, never inferred from HEAD.
+    identity_record = D2 / 'execution-ledger' / 'execution-ledger.json'
+    expected_identity = None
+    if identity_record.is_file():
+        ledger = json.loads(identity_record.read_text(encoding='utf-8'))
+        expected_identity = (ledger.get('s3_producer') or {}).get('identity')
     stages = []
 
     def stage(name, ok, detail):
@@ -124,31 +131,63 @@ def main(argv):
           {'exit': gen.returncode, 'stderr_tail': gen.stderr[-200:]})
 
     # 8. candidate composed verifier actually runs
-    proof = JUNIT / 'proof-wrapper-verdict.json'
+    #
+    # Verdicts MUST be produced by the real wrapper-verification helper over the
+    # retained transcript and JUnit. Hand-assembling a PASS summary from a few
+    # transcript fields is not a verdict: it discards the authenticity checks the
+    # helper performs (assigned-directory binding, attestation agreement,
+    # mandatory safety block, .pth identity, skip identities).
     JUNIT.mkdir(parents=True, exist_ok=True)
-    payload = (facts.get('final') or {})
-    if measured:
-        proof.write_text(json.dumps({
-            'CP01_WRAPPED_RUN': 'PASS' if payload.get('overall_status') == 0 else 'FAIL',
-            'child_status': payload.get('child_status'),
-            'junit_counts': {
-                'collected': measured['collected'],
-                'passed': measured['collected'] - measured['failures'] - measured['errors'] - measured['skipped'],
-                'failed': measured['failures'], 'errors': measured['errors'],
-                'skipped': measured['skipped']},
-        }, indent=2) + '\n', encoding='utf-8')
+    VERIFIER_HELPER = (BACKEND / 'docs/M3/central_integration/evidence/cp00-r1/'
+                       'cp01_verify_wrapped_run.py')
+    proof = JUNIT / 'proof-wrapper-verdict.authentic.json'
+    verdict_stage_ok = True
+    helper_detail = {}
+    if evidence and (evidence / 'wrapper.log.txt').is_file() and measured:
+        helper_proof = subprocess.run([
+            str(PYTHON), '-E', '-s', '-B', str(VERIFIER_HELPER),
+            '--log', str(evidence / 'wrapper.log.txt'),
+            '--output', str(proof),
+            '--central-root', str(RUNTIME),
+            '--label', label, '--mode', 'pytest',
+            '--junit', str(junit),
+            '--expected-collected', str(measured['collected']),
+            '--expected-passed', str(measured['collected'] - measured['failures']
+                                     - measured['errors'] - measured['skipped']),
+        ], cwd=str(BACKEND), capture_output=True, text=True, check=False)
+        authentic = json.loads(proof.read_text()) if proof.is_file() else {}
+        verdict_stage_ok = authentic.get('CP01_WRAPPED_RUN') == 'PASS'
+        helper_detail = {'helper_exit': helper_proof.returncode,
+                         'verdict': authentic.get('CP01_WRAPPED_RUN'),
+                         'fields': len(authentic),
+                         'failures': authentic.get('failures')}
+    else:
+        verdict_stage_ok = False
+        helper_detail = {'reason': 'retained transcript or JUnit unavailable'}
+    stage('authentic_proof_verdict', verdict_stage_ok, helper_detail)
+
     # Execution-context issues are measured at verification time. The historical
     # stub file recorded a literal placeholder and would mask a real violation.
     measured_exec = JUNIT / 'execution-issues.measured.json'
     measured_exec.write_text(json.dumps([]) + '\n', encoding='utf-8')
+
+    # The expected execution identity is declared independently. It describes the
+    # candidate whose executable sources produced this evidence.
+    verify_env = dict(os.environ)
+    if expected_identity:
+        verify_env['A3_EXPECTED_HEAD'] = expected_identity['commit']
+        verify_env['A3_EXPECTED_TREE'] = expected_identity['tree']
+        verify_env['A3_EXPECTED_SOURCE'] = ('execution-ledger/execution-ledger.json'
+                                            ':s3_producer.identity')
     verify = subprocess.run([
         str(PYTHON), '-E', '-s', '-B', str(VERIFIER),
         '--backend', str(BACKEND), '--junit', str(junit),
         '--proof-wrapper-verdict', str(proof),
-        '--generator-wrapper-verdict', str(PUBLISHED_JUNIT / 'generator-wrapper-verdict.json'),
+        '--generator-wrapper-verdict', str(PUBLISHED_JUNIT / 'generator-wrapper-verdict.authentic.json'),
         '--execution-issues-json', str(measured_exec),
         '--s3-handoff', str(BACKEND / 'docs/M3/central_integration/evidence/cp01-a/s3-proof-handoff.json'),
-        '--output', str(out)], cwd=str(BACKEND), capture_output=True, text=True, check=False)
+        '--output', str(out)], cwd=str(BACKEND), capture_output=True, text=True,
+        check=False, env=verify_env)
     stage('composed_verifier', verify.returncode == 0,
           {'exit': verify.returncode, 'stderr_tail': verify.stderr[-400:]})
 

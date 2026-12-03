@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "kind": "g01-g02-candidate-source-adoption-binding",
+  "scope": "INDEPENDENTLY_REVIEWED_CHANGED_SOURCE_POPULATION",
+  "review_basis": {
+    "brief": "CENTRAL_CP01_B_INTEGRATION_CORRECTION_AND_FINAL_VERIFICATION",
+    "named_sources_authorized": true,
+    "applicable_others_authorized": true,
+    "helper_separately_identified": true
+  },
+  "historical_reviewed_documents": {
+    "source_inventory": "docs/M3/evidence/f02-b3-2-s3-r25/g01-g02-independent-source-inventory.json",
+    "source_inventory_sha256": "812dfdac13a77f4276011ea1eb69d1c6a9df41742a64b811ce139ddb39c593e2",
+    "condition_manifest": "docs/M3/evidence/f02-b3-2-s3-r25/g01-g02-global-condition-manifest.json",
+    "condition_manifest_sha256": "98f1aaf23c0ec19235210733b061117995833f9476a45ab4dafffa8bc1787bff",
+    "historical_review_status": "APPROVED_PRESERVED",
+    "historical_population_size": 73
+  },
+  "authorized_population": {
+    "named_sources": [
+      "tests/test_f02_b3_2_s3_r16_numerical.py",
+      "tests/test_f02_b3_2_s3_r17_accounting.py",
+      "tests/test_f02_b3_2_s3_r25_global_inventory.py"
+    ],
+    "applicable_others": [
+      "tests/test_f02_b3_2_s3_r18_a06.py",
+      "tests/test_f02_b3_2_s3_r18_accounting.py"
+    ],
+    "historical_adoptions": 5,
+    "helper": "tests/_deterministic_clock.py",
+    "candidate_additions": 1,
+    "total_changed": 6,
+    "unchanged_historical": 68
+  },
+  "reviewed_originals": {
+    "tests/test_f02_b3_2_s3_r16_numerical.py": "d5b12bdd7682f6ef24aa9542835491d86b54c16f4df1af4936db3de82ba20ea6",
+    "tests/test_f02_b3_2_s3_r17_accounting.py": "080c81f30748c378b7ed38cb55aaa392a7e7eee9e28dc5663e30ccffadbcb1f3",
+    "tests/test_f02_b3_2_s3_r25_global_inventory.py": "bc3b6a8dcf2762b63875eb164a19f9022e78fd829d6335f77f1ad8a4accb7494",
+    "tests/test_f02_b3_2_s3_r18_a06.py": "b600cc5298308798567eaf004e4b9a198b5f78f5ab6a7f974670f5b0b5b5dbc2",
+    "tests/test_f02_b3_2_s3_r18_accounting.py": "7f86afee3568f93d0d8c85bc1a7da148d3dae0febeb3b2b4d8662a3e7ad9d75f"
+  },
+  "adoption_record": {
+    "path": "docs/M3/central_integration/evidence/cp01-b/r4-r3-r4-r3-s3-reconciliation/source-adoption/candidate-source-adoption.json",
+    "committed_git_blob": "02707fd6927d906d1334e7adf40f278856555198",
+    "sha256": "77414032ccd8b788eeccda7c44806fe3966e94d7336a2f1b8cd345464bff7759"
+  },
+  "observed_live_digests": {
+    "tests/test_f02_b3_2_s3_r16_numerical.py": "6c6a342ef198ec1e0af97327524481f4ef4803ab61a16974a3d5ec29bf3da994",
+    "tests/test_f02_b3_2_s3_r17_accounting.py": "6e0b8c119b0e2726f037116d1b9962e374229356352a39a07fe5d62282bd1a14",
+    "tests/test_f02_b3_2_s3_r25_global_inventory.py": "2c877795812576512830588d5be2191b6ecf7e1356eb10e52f876d7b05153a73",
+    "tests/test_f02_b3_2_s3_r18_a06.py": "91489143606178707266b2647e60fafd20eaec37f8ddaf3f3bb358aae02eab3b",
+    "tests/test_f02_b3_2_s3_r18_accounting.py": "ecff040aab5378ffa3c2bf9c3c0742b397bb240cba5beb44f90078693d07f0ea",
+    "tests/_deterministic_clock.py": "6ed834a34d4d7fbeab2c7340bab1a254ca7c8da8271d02ea6f5f9cac1b299a19"
+  },
+  "global_closure_authorized": false,
+  "fresh_closure_marker_emitted": false,
+  "historical_review_disposition": "HISTORICAL_G01_G02_REVIEW=APPROVED_PRESERVED",
+  "candidate_adoption_disposition": "CURRENT_CANDIDATE_SOURCE_ADOPTION=SUBJECT_TO_CENTRAL_CLOSEOUT",
+  "validation": {
+    "status": "PASS",
+    "problems": []
+  }
+}

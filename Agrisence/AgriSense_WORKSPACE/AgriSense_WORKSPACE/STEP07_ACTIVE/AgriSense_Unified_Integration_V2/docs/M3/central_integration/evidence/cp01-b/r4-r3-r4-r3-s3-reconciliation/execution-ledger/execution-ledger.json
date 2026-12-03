@@ -1,0 +1,264 @@
+{
+  "schema_version": 1,
+  "kind": "cp01-b-execution-ledger",
+  "checkpoint": "CENTRAL_CP01_B_INTEGRATED_S4_FINAL_EVIDENCE_CLOSEOUT",
+  "purpose": "Attribute every accepted result to the commit that actually produced it. Execution, verification and publication identities are distinct and are never inferred from each other.",
+  "provenance_method": "Each producer identity is established from (a) the wall-clock window of the surviving wrapper transcript, (b) the commit timestamps in first-parent history, and (c) the resulting executable-source diff. No transcript records a commit hash, so attribution is derived, not read.",
+  "s3_producer": {
+    "identity": {
+      "commit": "1412f5e020ae8e2ee0d241cc9589f512e92c4718",
+      "tree": "b634e5d2264c7972ce492f735929498db1fe4e8a"
+    },
+    "label": "r4-r3-s3full-r4-ec88d30d1381427d94fe0a6d02908b7e",
+    "run_id": "d7f3c48307c34a53a933fdf8efa2299b",
+    "started_utc": "2026-12-03T22:04:15Z",
+    "transcript_mtime_utc": "2026-12-03 22:05:59",
+    "duration_seconds": 104.646,
+    "invocation": [
+      "python",
+      "-E",
+      "-s",
+      "-S",
+      "-B",
+      "parallel_a3/a3_run.py",
+      "--mode",
+      "pytest",
+      "--label",
+      "r4-r3-s3full-r4-ec88d30d1381427d94fe0a6d02908b7e",
+      "--",
+      "tests/test_f02_b3_2_s3_r6.py",
+      "tests/test_f02_b3_2_s3_r7.py",
+      "tests/test_f02_b3_2_s3_r1.py",
+      "tests/test_f02_b3_2_s3_r5.py",
+      "tests/test_f02_b3_2_s3_r8.py",
+      "tests/test_f02_b3_2_s3_r9.py",
+      "tests/test_f02_b3_2_s3_r3.py",
+      "tests/test_f02_b3_2_s3_r4.py",
+      "tests/test_m3_d_water_source.py",
+      "tests/test_m3_d_pump_simulation.py",
+      "tests/test_f02_b3_2_s3_r10_policy.py",
+      "tests/test_f02_b3_2_s3_r10_water.py",
+      "tests/test_f02_b3_2_s3_r10_simulation.py",
+      "tests/test_f02_b3_2_s3_r10_audit.py",
+      "tests/test_f02_b3_2_s3_r11_scope.py",
+      "tests/test_f02_b3_2_s3_r11_simulation.py",
+      "tests/test_f02_b3_2_s3_r12_callers.py",
+      "tests/test_f02_b3_2_s3_r12_simulation.py",
+      "tests/test_f02_b3_2_s3_r13_policy.py",
+      "tests/test_f02_b3_2_s3_r13_flags.py",
+      "tests/test_f02_b3_2_s3_r13_simulation.py",
+      "tests/test_f02_b3_2_s3_r14_representation.py",
+      "tests/test_f02_b3_2_s3_r14_shared_carrier.py",
+      "tests/test_f02_b3_2_s3_r14_downstream.py",
+      "tests/test_f02_b3_2_s3_r14_audit.py",
+      "tests/test_f02_b3_2_s3_r14_rounding_discovery.py",
+      "tests/test_f02_b3_2_s3_r15_numerical.py",
+      "tests/test_f02_b3_2_s3_r15_confirmation_discovery.py",
+      "tests/test_f02_b3_2_s3_r15_audit.py",
+      "tests/test_f02_b3_2_s3_r16_numerical.py",
+      "tests/test_f02_b3_2_s3_r16_audit.py",
+      "tests/test_f02_b3_2_s3_r17_accounting.py",
+      "tests/test_f02_b3_2_s3_r17_flow_discovery.py",
+      "tests/test_f02_b3_2_s3_r17_simulation.py",
+      "tests/test_f02_b3_2_s3_r18_flow.py",
+      "tests/test_f02_b3_2_s3_r18_accounting.py",
+      "tests/test_f02_b3_2_s3_r18_a06.py",
+      "tests/test_f02_b3_2_s3_r18_numeric_domain.py",
+      "tests/test_f02_b3_2_s3_r18_numeric_audit.py",
+      "tests/test_f02_b3_2_s3_r18_package_b.py",
+      "tests/test_f02_b3_2_database_isolation.py",
+      "tests/test_f02_b3_2_s3_r19_c01.py",
+      "tests/test_f02_b3_2_s3_r20_d01.py",
+      "tests/test_f02_b3_2_s3_r21_d02.py",
+      "tests/test_f02_b3_2_s3_r22_d03.py",
+      "tests/test_f02_b3_2_s3_r23_d04.py",
+      "tests/test_f02_b3_2_s3_r24_d05.py",
+      "tests/test_f02_b3_2_s1_r4.py",
+      "tests/test_f02_b3_2_s3_r25_global_inventory.py"
+    ],
+    "population": "49 proof suites",
+    "result": {
+      "collected": 3796,
+      "passed": 3796,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "wrapper_exit": 0,
+      "post_state": "PASS"
+    },
+    "transcript": "docs/M3/central_integration/evidence/cp01-b/r4-r3-r4-r3-s3-reconciliation/s3-attempt-2/transcript.log.txt",
+    "transcript_sha256": "0567a57f1b5c87ff8c2bcc78f98a43423930da0270c79935dae72bba31d500fe"
+  },
+  "s3_junit": {
+    "path": "docs/M3/central_integration/evidence/cp01-b/r4-r3-r4-r3-s3-reconciliation/junit/s3-complete.xml",
+    "sha256": "8e79d496fe9624189887e052cc7e2b1dd9e80032ae547bd5ab90897b8d66d110",
+    "internal_timestamp": "2026-12-03T22:12:00.312707+00:00",
+    "cases": 3796,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "producer_label": "r4-r3-s3junit-r4-f88c0265c082493895f6b4dc1772a89b",
+    "producer_run_id": "b855106f035f40f4933a57fe29c05911",
+    "note": "This JUnit was emitted by a SECOND S3 execution that re-ran the same inventory at the same executable source state to capture machine-readable output. It is the artifact Central recorded (8e79d496...). The first S3 run produced no JUnit; only its transcript survives."
+  },
+  "s3_confirming_run": {
+    "identity": {
+      "commit": "1412f5e020ae8e2ee0d241cc9589f512e92c4718",
+      "tree": "b634e5d2264c7972ce492f735929498db1fe4e8a"
+    },
+    "label": "r4-r3-s3junit-r4-f88c0265c082493895f6b4dc1772a89b",
+    "run_id": "b855106f035f40f4933a57fe29c05911",
+    "started_utc": "2026-12-03T22:11:59Z",
+    "result": {
+      "collected": 3796,
+      "passed": 3796,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "wrapper_exit": 0,
+      "post_state": "PASS"
+    },
+    "same_executable_state_as_s3_producer": true
+  },
+  "generator_producer": {
+    "identity": {
+      "commit": "1412f5e020ae8e2ee0d241cc9589f512e92c4718",
+      "tree": "b634e5d2264c7972ce492f735929498db1fe4e8a"
+    },
+    "label": "r4-r3-gencheck-r4-f88c0265c082493895f6b4dc1772a89b",
+    "run_id": "2abd19e0cfb04af2ad145f148be8d896",
+    "started_utc": "2026-12-03T22:29:45Z",
+    "invocation": [
+      "python",
+      "-E",
+      "-s",
+      "-S",
+      "-B",
+      "parallel_a3/a3_run.py",
+      "--mode",
+      "script",
+      "--",
+      "scripts/generate_f02_b3_2_partial_matrix.py",
+      "--check"
+    ],
+    "result": {
+      "child_exit": 0,
+      "wrapper_exit": 0,
+      "post_state": "PASS"
+    }
+  },
+  "regression_producer": {
+    "identity": {
+      "commit": "1412f5e020ae8e2ee0d241cc9589f512e92c4718",
+      "tree": "b634e5d2264c7972ce492f735929498db1fe4e8a"
+    },
+    "label": "r4-r3-regress-r4-9d2b329905794497aba517678c09366a",
+    "run_id": "05e2b3bcb1b24a32a00229453eb89447",
+    "started_utc": "2026-12-03T22:33:10Z",
+    "transcript_mtime_utc": "2026-12-03 22:37:29",
+    "duration_seconds": 256.312,
+    "invocation": [
+      "python",
+      "-E",
+      "-s",
+      "-S",
+      "-B",
+      "parallel_a3/a3_run.py",
+      "--mode",
+      "pytest",
+      "--location",
+      "tests",
+      "tests_disease"
+    ],
+    "result": {
+      "collected": 7816,
+      "passed": 7815,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 1,
+      "wrapper_exit": 0,
+      "post_state": "PASS"
+    },
+    "transcript": "docs/M3/central_integration/evidence/cp01-b/r4-r3-r4-r3-s3-reconciliation/pipeline/full-regression.log.txt",
+    "transcript_sha256": "7486dc69d3b2c0f9603c5f397bfa1d95eb66fb18f4baf9d419ba322e3538ae10",
+    "superseded_earlier_run": {
+      "label": "r4-r3-regress-r4-b60fbedef410467eb2538d907eb27bd2",
+      "run_id": "5b67d480f5464a2b9c448d685af62600",
+      "result": "7815 passed / 1 skipped, exit 0, post_state PASS",
+      "identity": {
+        "commit": "228b0f18fe574651881e6ccba9f3a8afbc7bf3f2",
+        "tree": "08c5fa88c36b936db9603e877582346439e4da04"
+      },
+      "disposition": "SUPERSEDED_BY_LATER_RUN_AT_SAME_EXECUTABLE_STATE",
+      "reason": "Executed at 22:10:52, before the S3 attempt-2 evidence commit. It has the same executable sources and the same 7815/1 result; it is retained but is not the accepted run."
+    }
+  },
+  "verification": {
+    "identity": {
+      "commit": "c47f14d5deddb1e365f42e6c68560ab32414df0d",
+      "tree": "f451013187f7288c0692409eb958eed540131e05"
+    },
+    "junit_consumed_sha256": "8e79d496fe9624189887e052cc7e2b1dd9e80032ae547bd5ab90897b8d66d110"
+  },
+  "publication": {
+    "identity": {
+      "commit": "c47f14d5deddb1e365f42e6c68560ab32414df0d",
+      "tree": "f451013187f7288c0692409eb958eed540131e05"
+    }
+  },
+  "executable_source_comparison": {
+    "method": "git diff --name-only <producer> <HEAD> filtered to non-evidence paths",
+    "producer_to_head_changed_executable_paths": [],
+    "conclusion": "ZERO executable source changes between the S3/generator/regression producer and the semantic verification candidate. Every later commit in that range is verification tooling or evidence only."
+  },
+  "evidence_only_publication_increment": {
+    "from": "68383e4",
+    "to": "c47f14d",
+    "non_evidence_paths": [],
+    "conclusion": "EVIDENCE_ONLY"
+  },
+  "identity_corrections_against_the_previous_packet": [
+    {
+      "claim": "The coordination packet named 1412f5e as the S3 execution candidate.",
+      "reality": "1412f5e was committed at 22:30:09, AFTER both S3 runs (22:05:59 and 22:13:41). It is the commit that first recorded the S3 evidence and first contained a CORRECTED r25 executable source.",
+      "resolution": "The accepted S3 executions ran at the r25 source state of 228b0f1/29e4c9d (test-name count 19, digest 8771c561...). That digest is identical before and after the 1412f5e refactor, so the executed collection is the same and S3 attribution to that population is sound; but the historical HEAD claim was wrong."
+    },
+    {
+      "claim": "The earlier pipeline record named 228b0f1 as the verification context.",
+      "reality": "228b0f1 is the first S3 evidence commit (22:06:16) and is also the producer identity of the superseded 22:10:52 regression run.",
+      "resolution": "Recorded explicitly; not conflated with the accepted regression."
+    },
+    {
+      "claim": "The final pipeline used HEAD as expected execution identity.",
+      "reality": "That let the checkout serve as its own authority.",
+      "resolution": "The verifier now requires an independently declared expected identity and fails closed when none is supplied."
+    }
+  ],
+  "shared_test_name_digest_across_r25_versions": {
+    "digest": "8771c561fbc5b6096d556450608321499628ed9fc0b35062f715af1324712bb8",
+    "count": 19,
+    "identical_at": [
+      "29e4c9d",
+      "1412f5e",
+      "HEAD"
+    ],
+    "significance": "The later r25 file rearrangement did not change the executed test population, so the 3796 figure is stable across it."
+  },
+  "unavailable_historical_artifacts": [
+    {
+      "artifact": "S3 attempt-1 original JUnit (the 3,783/12 run)",
+      "status": "UNAVAILABLE",
+      "limitation": "The retained attempt-1 record carries a transcript and exit file but no JUnit. Its counts are preserved as recorded text only."
+    },
+    {
+      "artifact": "Full-regression JUnit for either run",
+      "status": "UNAVAILABLE",
+      "limitation": "Both regression runs were executed without --junitxml. The accepted 7816/7815/1 counts come from the wrapper transcript summary line, and the single skip identity was recovered by direct targeted execution rather than from a historical JUnit."
+    },
+    {
+      "artifact": "Commit hash inside any wrapper transcript",
+      "status": "NOT_RECORDED",
+      "limitation": "The adopted launcher records run_id, label, assigned dir and exits, but not the producing commit. Execution attribution here is derived from timestamps plus executable-state comparison, and is labelled as such."
+    }
+  ]
+}

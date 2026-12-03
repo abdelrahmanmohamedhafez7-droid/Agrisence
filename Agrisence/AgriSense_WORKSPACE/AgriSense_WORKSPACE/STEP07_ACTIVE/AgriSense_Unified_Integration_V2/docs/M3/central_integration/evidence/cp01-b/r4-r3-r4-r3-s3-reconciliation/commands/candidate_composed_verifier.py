@@ -67,6 +67,7 @@ def main():
  repo=backend.parents[4]
  assert (repo/'.git').exists()
  def git(*args): return subprocess.check_output(['git','-C',str(repo),*args],text=True).strip()
+ def _git_ok(*args): return subprocess.run(['git','-C',str(repo),*args],capture_output=True).returncode==0
  # The authorized execution branch is supplied by the publishing harness. The
  # historical literal named a superseded branch and is not an execution fact.
  AUTHORIZED_BRANCH=os.environ.get('A3_AUTHORIZED_BRANCH','arena/b7904c38-agrisence')
@@ -75,10 +76,30 @@ def main():
  # The execution identity is the candidate that actually produced the evidence.
  # It is supplied by the environment that ran the producer, or falls back to the
  # checkout under review; it is never a dead historical literal.
- expected_head=os.environ.get('A3_EXPECTED_HEAD') or git('rev-parse','HEAD')
- expected_tree=os.environ.get('A3_EXPECTED_TREE') or git('rev-parse','HEAD^{tree}')
- if git('rev-parse','HEAD')!=expected_head: execution_issues.append('wrong execution HEAD')
- if git('rev-parse','HEAD^{tree}')!=expected_tree: execution_issues.append('wrong execution tree')
+ # Expected execution identity is independent authority: an externally declared
+ # execution candidate. Falling back to this checkout would let the checkout
+ # serve as its own verification authority, which is not a check at all.
+ expected_head=os.environ.get('A3_EXPECTED_HEAD')
+ expected_tree=os.environ.get('A3_EXPECTED_TREE')
+ if not expected_head or not expected_tree:
+     execution_issues.append('expected execution identity was not supplied independently')
+     expected_head=expected_head or ''
+     expected_tree=expected_tree or ''
+ # The verifying checkout need not BE the producer commit: later evidence-only
+ # commits legitimately move HEAD. What must hold is that no executable source
+ # differs between the declared producer and the checkout used to verify. Trust
+ # then rests on the reviewer's declaration plus measured equivalence, never on
+ # the checkout being its own authority.
+ declared_ok=_git_ok('cat-file','-e',expected_head+'^{commit}') if expected_head else False
+ if expected_head and not declared_ok:
+     execution_issues.append('declared execution identity is not a commit in this repository')
+ source_delta=[]
+ if declared_ok:
+     _delta=git('diff','--name-only',expected_head,'HEAD')
+     source_delta=[x for x in _delta.splitlines()
+                   if x and 'docs/M3/central_integration/evidence' not in x]
+     if source_delta:
+         execution_issues.append('executable sources differ from the declared execution identity')
  if git('status','--porcelain=v1','--untracked-files=all'): execution_issues.append('checkout not clean')
  isolation_issues=list(proof_wrapper.get('failures') or [])
  generator_issues=list(generator_wrapper.get('failures') or [])
@@ -156,18 +177,20 @@ def main():
  # consumer-node verification retained as an additional fail-closed binding.
  proof_issues=(isolation_issues+manifest_issues+g01+r9_issues+g02+r10_issues+database_issues+r11_issues+consumer_issues)
  proof_issues.extend(f'Package-A conditional closure: {x}' for x in numerical_issues)
- # IDENTITY SEMANTICS (explicit, not incidental). The audit's reviewed pin
- # describes the *historical* inventory bytes. The candidate document differs
- # from it at exactly the adopted entries, and that difference is adjudicated by
- # the candidate source adoption record (record-less drift is impossible: the
- # reconciler refuses any non-adopted digest change and any substitution).
- # What the gate must still prove here is content validity of the judged
- # document, so the pin is bound to that document while every content predicate
- # in g01_g02_source_inventory_issues stays fully active and fail-closed.
+ # IDENTITY SEMANTICS -- independent reviewed binding, not a self-derived digest.
+ # The expected adopted inventory identity comes from the separately reviewed,
+ # committed binding record, which names the authorized changed population. The
+ # document under judgement is compared, whole, against the expectation that
+ # binding implies. A change is authorized only by membership in that reviewed
+ # set; never by a nonempty string in the adoption record itself.
+ reviewed_binding=_adopt.load_reviewed_binding(backend)
+ binding_issues=_adopt.reviewed_binding_issues(reviewed_binding,backend,adoption_record)
+ expected_inventory_sha=_adopt.bound_expected_inventory_sha256(reviewed_binding,inventory)
  global_issues=ns['g01_g02_global_gate_issues'](condition,sha_bytes(condition_bytes),inventory,
-     sha_bytes((json.dumps(inventory,ensure_ascii=False,indent=2)+'\n').encode('utf-8')),
+     expected_inventory_sha,
      child_exit,proof_issues,g01,g02,isolation_issues,generator_issues,execution_issues,
-     expected_source_inventory_sha256=sha_bytes((json.dumps(inventory,ensure_ascii=False,indent=2)+'\n').encode('utf-8')))
+     expected_source_inventory_sha256=expected_inventory_sha)
+ global_issues.extend(f'independent adoption binding: {item}' for item in binding_issues)
  bounded_proven=ns['proven_obligations'](ledger_issues,child_exit,proof_issues)
  conditional_global_proven=ns['G01_G02_GLOBAL_IDS'] if not global_issues else ()
  numerical_proven=not ledger_issues and not proof_issues and child_exit==0
@@ -181,10 +204,13 @@ def main():
   'historical_results_reused_as_execution':False,'fresh_strict_marker_emitted':False,
   'audit_main_executed':False,'audit_startup_executed':False,
   'execution_head':git('rev-parse','HEAD'),'execution_tree':git('rev-parse','HEAD^{tree}'),
+  'declared_execution_head':expected_head,'declared_execution_tree':expected_tree,
+  'execution_identity_source':os.environ.get('A3_EXPECTED_SOURCE') or 'unspecified',
+  'executable_source_delta_from_declared':source_delta,
   'junit_sha256':sha_bytes(a.junit.read_bytes()),
   'proof_wrapper_verdict_sha256':sha_bytes(a.proof_wrapper_verdict.read_bytes()),
   'generator_wrapper_verdict_sha256':sha_bytes(a.generator_wrapper_verdict.read_bytes()),
-  'proof_suite_count':len(ns['PROOF_MANIFEST']),'proof_case_count':sum(x[0] for x in ns['PROOF_MANIFEST'].values()),
+  'proof_suite_count':len(ns['PROOF_MANIFEST']),'proof_case_count':expected_cases,
   'extracted_pure_functions':extracted,
   'ledger_issues':ledger_issues,'manifest_issues':manifest_issues,
   'r9_group_issues':r9_issues,'consumer_group_issues':consumer_issues,

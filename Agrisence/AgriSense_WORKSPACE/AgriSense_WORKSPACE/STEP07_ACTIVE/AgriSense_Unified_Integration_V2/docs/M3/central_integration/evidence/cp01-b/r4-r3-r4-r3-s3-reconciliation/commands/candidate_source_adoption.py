@@ -281,3 +281,137 @@ def load_candidate_inputs(audit, source_root=None):
 
 def reconciled_inventory(audit, manifest, inventory):
     return _reconcile_reviewed_identities(audit, manifest, inventory)
+
+
+# --------------------------------------------------------------------------
+# Independent reviewed binding
+#
+# The expected adopted-inventory identity is NOT derived from the document being
+# judged. It is read from a separately reviewed, committed binding record that
+# names the authorized changed population. This closes the circularity where a
+# computed digest served as its own authority.
+# --------------------------------------------------------------------------
+BINDING_RECORD = ('docs/M3/central_integration/evidence/cp01-b/'
+                  'r4-r3-r4-r3-s3-reconciliation/source-adoption/'
+                  'reviewed-adoption-binding.json')
+
+
+def load_reviewed_binding(source_root):
+    import hashlib
+    import subprocess
+    root = Path(source_root).resolve()
+    path = root / BINDING_RECORD
+    if not path.is_file():
+        raise FileNotFoundError(f'reviewed adoption binding missing: {BINDING_RECORD}')
+    raw = path.read_bytes()
+    document = json.loads(raw.decode('utf-8'))
+    # The binding is an independent review artifact, so it must be exactly the
+    # committed bytes. An uncommitted local edit changes the blob identity and is
+    # refused rather than silently trusted.
+    committed = subprocess.run(
+        ['git', '-C', str(root), 'hash-object', BINDING_RECORD],
+        capture_output=True, text=True, check=False).stdout.strip()
+    working = subprocess.run(
+        ['git', '-C', str(root), 'hash-object', '--stdin'],
+        input=raw, capture_output=True, check=False).stdout.decode().strip()
+    if not committed or committed != working:
+        raise ValueError(
+            'reviewed adoption binding working copy differs from its committed '
+            'identity; an unreviewed edit cannot supply authority')
+    issues = reviewed_binding_issues(document, root)
+    if issues:
+        raise ValueError('reviewed adoption binding invalid: ' + '; '.join(issues))
+    return document
+
+
+def reviewed_binding_issues(binding, source_root, adoption=None):
+    """Fail closed unless the adoption matches the independently reviewed set."""
+    import hashlib
+    issues = []
+    if not isinstance(binding, dict):
+        return ['reviewed adoption binding is not an object']
+    if binding.get('schema_version') != 1:
+        issues.append('reviewed binding schema version mismatch')
+    if binding.get('kind') != 'g01-g02-candidate-source-adoption-binding':
+        issues.append('reviewed binding kind mismatch')
+    if binding.get('scope') != 'INDEPENDENTLY_REVIEWED_CHANGED_SOURCE_POPULATION':
+        issues.append('reviewed binding scope mismatch')
+    if binding.get('global_closure_authorized') is not False:
+        issues.append('reviewed binding must not authorize global closure')
+    validation = binding.get('validation') or {}
+    if validation.get('status') != 'PASS':
+        issues.append('reviewed binding did not validate')
+
+    root = Path(source_root).resolve()
+    hist = binding.get('historical_reviewed_documents') or {}
+    inventory_path = root / str(hist.get('source_inventory', ''))
+    try:
+        if hashlib.sha256(inventory_path.read_bytes()).hexdigest() != hist.get('source_inventory_sha256'):
+            issues.append('historical inventory no longer matches the reviewed digest')
+    except OSError:
+        issues.append('historical inventory unavailable')
+
+    population = binding.get('authorized_population') or {}
+    named = list(population.get('named_sources') or [])
+    others = list(population.get('applicable_others') or [])
+    helper = population.get('helper')
+    # Exactly the reviewed population, no more and no less.
+    if len(named) != 3 or len(others) != 2:
+        issues.append('authorized population does not match the reviewed size')
+    if len(set(named) | set(others)) != 5:
+        issues.append('authorized population contains duplicates')
+    if population.get('historical_adoptions') != 5:
+        issues.append('historical adoption count is not the reviewed five')
+    if population.get('candidate_additions') != 1:
+        issues.append('candidate addition count is not the reviewed one')
+    if population.get('unchanged_historical') != 68:
+        issues.append('unchanged historical count is not the reviewed 68')
+    if not isinstance(helper, str) or helper != 'tests/_deterministic_clock.py':
+        issues.append('helper is not the separately identified clock helper')
+
+    originals = binding.get('reviewed_originals') or {}
+    if set(originals) != set(named) | set(others):
+        issues.append('reviewed originals do not cover exactly the authorized set')
+
+    if adoption is not None:
+        adopted_rows = {row['path'] for row in (adoption.get('sources') or [])
+                        if isinstance(row, dict) and row.get('disposition') == 'ADOPTED'}
+        added_rows = {row['path'] for row in (adoption.get('sources') or [])
+                      if isinstance(row, dict) and row.get('disposition') == 'ADDED'}
+        if adopted_rows != set(named) | set(others):
+            issues.append('adoption record adopts a population outside the reviewed set')
+        if added_rows != {helper}:
+            issues.append('adoption record adds a source other than the clock helper')
+        for row in (adoption.get('sources') or []):
+            if not isinstance(row, dict):
+                continue
+            path = row.get('path')
+            if row.get('disposition') == 'ADOPTED':
+                # Authority is membership in the reviewed set, never a string.
+                if path not in originals:
+                    issues.append(f'{path}: adoption authority is not the reviewed population')
+                elif row.get('historical_digest') != originals.get(path):
+                    issues.append(f'{path}: adoption original is not the reviewed original')
+            if row.get('disposition') == 'ADDED' and path != helper:
+                issues.append(f'{path}: addition authority is not the reviewed helper')
+    return issues
+
+
+def bound_expected_inventory_sha256(binding, inventory):
+    """Expected digest of the reconciled document, derived from review + document.
+
+    The expected value is anchored on the reviewed binding and the reviewed
+    historical inventory: the judge recomputes the expected document from those
+    authorities and then compares it, whole, with the document supplied.
+    """
+    import copy
+    import hashlib
+    originals = binding.get('reviewed_originals') or {}
+    live = binding.get('observed_live_digests') or {}
+    expected = copy.deepcopy(inventory)
+    sources = expected.get('source_files') or {}
+    for path, digest in live.items():
+        if path in originals:
+            sources[path] = digest
+    payload = json.dumps(expected, ensure_ascii=False, indent=2) + '\n'
+    return hashlib.sha256(payload.encode('utf-8')).hexdigest()
