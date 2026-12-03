@@ -1702,7 +1702,11 @@ def test_n28_camera_capture_status_admitted_on_selected_tls(
         ),
         causal_stage=f"{TRUSTED_CONTEXT}.accepted",
     ) as ctl:
-        boundary = start_boundary(boundaries, "n28", port=port, mode="envelope_supported_tls",
+        # The receiver's mode names the *envelope evaluator* it runs, not the broker profile: the
+        # transport is the TLS listener, the evaluation is the trusted-context envelope model.
+        # Passing the broker's name here silently selected plain evaluation and reported
+        # f01_outcome "not_reached" while looking like a profile mismatch.
+        boundary = start_boundary(boundaries, "n28", port=port, mode="envelope",
                                  passwords=passwords, tls=tls)
         device, connect = connect_device(
             devices, client_id="a7-tls-cam-1", port=port, principal=hs.VEC_CAM,
