@@ -319,7 +319,7 @@ def private_path_predicates(issues: list, *, allow_active_audit_temp: bool = Fal
                     if entries:
                         issues.add('dedicated /tmp audit root is not empty before execution')
                 elif (len(entries) != 1 or entries[0].is_symlink() or
-                      not entries[0].name.startswith('agrisense-r6-audit-')):
+                      not entries[0].name.startswith('agrisence-r6-audit-')):
                     issues.add('dedicated /tmp audit root contains unexpected entries')
                 else:
                     _private_owned_directory(entries[0], 'active audit temp root', issues)
