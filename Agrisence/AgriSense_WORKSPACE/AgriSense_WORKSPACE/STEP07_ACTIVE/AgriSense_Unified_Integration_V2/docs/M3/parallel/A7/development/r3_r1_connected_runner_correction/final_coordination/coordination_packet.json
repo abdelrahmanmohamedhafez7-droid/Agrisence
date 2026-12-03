@@ -388,7 +388,7 @@
     },
     "EXACT_PROPOSED_R4_EXECUTION_SPECIFICATION": {
       "mode": "authoritative",
-      "population": "READINESS_POPULATION + tests/test_19_r3_published_evidence.py (the authoritative population, which reads the preserved R2 published evidence)",
+      "population": "READINESS_POPULATION + the modules the control manifest declares but that are absent from READINESS_POPULATION, derived from the manifest itself (tests/test_01_baseline.py, test_02_propagation.py, test_04_tls.py, test_05_property_faults.py, test_08_f01_vectors.py, test_09_qos.py, test_10_retention.py, test_11_vector_transport.py, test_14_g01_process_identity.py, test_15_r2_end_to_end_policy.py, test_16_r2r1_residual_correction.py, test_17_r2r1_evidence_emission.py, test_19_r2r2_field_level.py, test_21_r3r1_connected_corrections.py)",
       "preconditions": [
         "A7_TOOLCHAIN_ROOT names a runtime qualified to the same pinned archive digests (openssl-3.0.22 3ece7b95, mosquitto v2.0.23 8edc7c2a) and the same four python pins",
         "an authorization record binding the exact candidate head and tree exists and is validated before dispatch; without it the runner fails closed with NO_AUTHORIZATION_RECORD (69)",
@@ -410,7 +410,13 @@
         "enabling unconditional authoritative execution",
         "closing or merging PR #7",
         "any production, deployment or actuation action"
-      ]
+      ],
+      "population_correction": {
+        "was_replaced": true,
+        "defect": "the previous population string named a test_19 module that does not exist; the only test_19 module in the candidate is the R2R2 field-level module",
+        "actual_module": "tests/test_19_r2r2_field_level.py",
+        "rule": "the authoritative population must be derived from the control manifest's declared pytest_node_id set rather than a hand-written module list, so a module that exists only in a document cannot enter the population"
+      }
     },
     "completion": {
       "stages_completed": [
@@ -425,5 +431,9 @@
     }
   },
   "unpublished_work": 0,
-  "worktree_clean": false
+  "worktree_clean": false,
+  "coordination_packet_amendment": {
+    "amended_utc": "R3-R2",
+    "reason": "Central-flagged nonexistent test module in the proposed R4 population"
+  }
 }

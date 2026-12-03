@@ -1,5 +1,5 @@
 {
-  "control_count": 164,
+  "control_count": 165,
   "controls": [
     {
       "adverse_observation_only": false,
@@ -62,7 +62,11 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "rejected_mutations": 3
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -83,7 +87,15 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_present": [
+          "attestation.config_sha256",
+          "attestation.acl_sha256",
+          "attestation.password_file_sha256",
+          "attestation.registry_sha256",
+          "attestation.broker_sha256"
+        ]
+      }
     },
     {
       "adverse_observation_only": false,
@@ -104,7 +116,11 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "broker_started": false
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -125,7 +141,12 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "broker_exited": true,
+          "post_start_mutation_seen": true
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -167,7 +188,15 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "nonempty_rejected_without_overwrite": true,
+          "symlink_rejected": true,
+          "traversal_rejected": true,
+          "valid_root": true,
+          "world_readable_rejected": true
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -188,7 +217,17 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "session_established": false
+        },
+        "semantic_rules": [
+          {
+            "field": "conack_reason_code",
+            "rule": "puback_is_authorization_denial"
+          }
+        ]
+      }
     },
     {
       "adverse_observation_only": false,
@@ -209,7 +248,14 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "semantic_rules": [
+          {
+            "field": "conack_reason_code",
+            "rule": "puback_is_authorization_denial"
+          }
+        ]
+      }
     },
     {
       "adverse_observation_only": false,
@@ -230,7 +276,14 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "semantic_rules": [
+          {
+            "field": "conack_reason_code",
+            "rule": "puback_is_authorization_denial"
+          }
+        ]
+      }
     },
     {
       "adverse_observation_only": false,
@@ -251,7 +304,22 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "denied_payload_reached_boundary": false
+        },
+        "semantic_rules": [
+          {
+            "field": "puback_reason_code",
+            "rule": "puback_is_authorization_denial"
+          },
+          {
+            "field": "denied_payload_reached_boundary",
+            "positive_control_field": "sentinel_delivered",
+            "rule": "absence_requires_positive_control"
+          }
+        ]
+      }
     },
     {
       "adverse_observation_only": false,
@@ -272,7 +340,22 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "denied_payload_reached_boundary": false
+        },
+        "semantic_rules": [
+          {
+            "field": "puback_reason_code",
+            "rule": "puback_is_authorization_denial"
+          },
+          {
+            "field": "denied_payload_reached_boundary",
+            "positive_control_field": "sentinel_delivered",
+            "rule": "absence_requires_positive_control"
+          }
+        ]
+      }
     },
     {
       "adverse_observation_only": false,
@@ -293,7 +376,18 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "beta_reached_device": false
+        },
+        "semantic_rules": [
+          {
+            "field": "beta_reached_device",
+            "positive_control_field": "own_positive_delivered",
+            "rule": "absence_requires_positive_control"
+          }
+        ]
+      }
     },
     {
       "adverse_observation_only": false,
@@ -314,7 +408,18 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "adapter_ran_for_denied_topic": false,
+          "denied_payload_reached_boundary": false
+        },
+        "semantic_rules": [
+          {
+            "field": "puback_reason_code",
+            "rule": "puback_is_authorization_denial"
+          }
+        ]
+      }
     },
     {
       "adverse_observation_only": false,
@@ -335,7 +440,18 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "device_envelopes_received": 0
+        },
+        "semantic_rules": [
+          {
+            "field": "device_envelopes_received",
+            "positive_control_field": "boundary_received",
+            "rule": "absence_requires_positive_control"
+          }
+        ]
+      }
     },
     {
       "adverse_observation_only": false,
@@ -356,7 +472,11 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "admitted": false
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -377,7 +497,11 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "admitted": false
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -398,7 +522,11 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "admitted": false
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -419,7 +547,11 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "admitted": false
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -440,7 +572,11 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "admitted": false
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -461,7 +597,11 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "admitted": false
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -482,7 +622,11 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "admitted": false
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -503,7 +647,11 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "admitted": false
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -524,7 +672,11 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "admitted": false
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -545,7 +697,11 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "admitted": false
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -566,7 +722,11 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "admitted": false
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -587,7 +747,11 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "admitted": false
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -608,7 +772,11 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "admitted": false
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -629,7 +797,11 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "admitted": false
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -650,7 +822,13 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "admitted": false,
+          "f01_outcome": "accepted",
+          "image_bytes_transported": false
+        }
+      }
     },
     {
       "adverse_observation_only": true,
@@ -671,7 +849,13 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "adapter_ran": false,
+          "admitted": true,
+          "failure_mode": "trusted_namespace_write_acl_violated"
+        }
+      }
     },
     {
       "adverse_observation_only": true,
@@ -692,7 +876,13 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "adapter_ran": false,
+          "admitted": true,
+          "failure_mode": "property_mode_pattern_coverage_violated"
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -713,7 +903,11 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "admitted": false
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -734,7 +928,62 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "admitted": true,
+          "f01_outcome": "accepted"
+        },
+        "semantic_rules": [
+          {
+            "admission_field": "admitted",
+            "required_stage": "trusted_context.accepted",
+            "rule": "admitted_requires_stage",
+            "stage_field": "decision_stage"
+          }
+        ]
+      }
+    },
+    {
+      "adverse_observation_only": false,
+      "applicable_transport_profile": "development_profiles",
+      "control_family": "authorization_and_identity_negatives",
+      "control_id": "A7-N28",
+      "control_id_derivation": "literal",
+      "downstream_dependencies": [],
+      "expected_causal_reason_where_required": null,
+      "expected_causal_rejection_stage": null,
+      "expected_measured_outcome": "PASS",
+      "mandatory": true,
+      "nonapplicability_source_authority": null,
+      "parameterized_case_identities": [],
+      "permitted_nonapplicability": null,
+      "prerequisite_requirements": [],
+      "pytest_node_id": "tests/test_03_negatives.py::test_n28_camera_capture_status_admitted_on_selected_tls",
+      "required_evidence_artifacts": [],
+      "required_negative_observations": [],
+      "required_positive_observations": [],
+      "semantics": {
+        "required_observations": {
+          "admitted": true,
+          "f01_outcome": "accepted",
+          "image_bytes_transported": false,
+          "image_upload_admitted": false
+        },
+        "semantic_rules": [
+          {
+            "admission_field": "admitted",
+            "required_stage": "trusted_context.accepted",
+            "rule": "admitted_requires_stage",
+            "stage_field": "decision_stage"
+          },
+          {
+            "field": "tls_verify_mode",
+            "hostname_field": "tls_check_hostname",
+            "listener_field": "listener_kind",
+            "rule": "selected_tls_transport_verified"
+          }
+        ]
+      }
     },
     {
       "adverse_observation_only": false,
@@ -1768,7 +2017,12 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "allowed": true,
+          "dispatch_permitted": true
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -1796,7 +2050,12 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "allowed": false,
+          "dispatch_permitted": false
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -1824,7 +2083,12 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "allowed": false,
+          "dispatch_permitted": false
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -1852,7 +2116,12 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "allowed": false,
+          "dispatch_permitted": false
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -1880,7 +2149,12 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "allowed": false,
+          "dispatch_permitted": false
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -1908,7 +2182,12 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "allowed": false,
+          "dispatch_permitted": false
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -1936,7 +2215,12 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "allowed": false,
+          "dispatch_permitted": false
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -1957,7 +2241,11 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "error": "ASSIGNMENT_MISSING: candidate_head"
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -1978,7 +2266,12 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "after.ok": false,
+          "baseline.ok": true
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -1999,7 +2292,13 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "missing_root.ok": false,
+          "pointer_file.ok": false,
+          "reused_run_root.ok": false
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -2020,7 +2319,13 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "good.ok": true,
+          "unqualified.ok": false,
+          "wrong_version.ok": false
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -2041,7 +2346,14 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "bad_protected.ok": false,
+          "bad_stray.ok": false,
+          "good_protected.ok": true,
+          "good_stray.ok": true
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -2062,7 +2374,12 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "first.ok": true,
+          "second.ok": true
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -2083,7 +2400,11 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "verdict.ok": true
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -2424,7 +2745,11 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "verdict.ok": false
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -2445,7 +2770,12 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "v135.ok": true,
+          "v16.ok": false
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -2466,7 +2796,12 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "bad.ok": false,
+          "good.ok": true
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -2487,7 +2822,12 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "clean.ok": true,
+          "combined.ok": false
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -2508,7 +2848,12 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "control_count": 164,
+          "test_node_count": 132
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -3308,7 +3653,17 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "certification_reason": "MANDATORY_STAGE_FAILED:POST_EXECUTION_REPOSITORY_INTEGRITY",
+          "certified": false,
+          "enclosing_exit": 1,
+          "postcondition_exit": 3,
+          "producer_exit": 0,
+          "producer_ok": true,
+          "wrapper_exit": 0
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -3329,7 +3684,12 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "certified": true,
+          "enclosing_exit": 0
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -3350,7 +3710,11 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "readiness_fault": "PERMITTED"
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -3371,7 +3735,11 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "result.ok": false
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -3392,7 +3760,11 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "result.ok": false
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -3413,7 +3785,11 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "result.ok": false
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -3434,12 +3810,16 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "result.ok": false
+        }
+      }
     },
     {
       "adverse_observation_only": false,
       "applicable_transport_profile": "development_profiles",
-      "control_family": "unclassified",
+      "control_family": "connected_runner_correction",
       "control_id": "A7-R3R1-G01-PREREQ",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
@@ -3460,7 +3840,7 @@
     {
       "adverse_observation_only": false,
       "applicable_transport_profile": "development_profiles",
-      "control_family": "unclassified",
+      "control_family": "connected_runner_correction",
       "control_id": "A7-R3R1-G02-ISOLATION",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
@@ -3481,7 +3861,7 @@
     {
       "adverse_observation_only": false,
       "applicable_transport_profile": "development_profiles",
-      "control_family": "unclassified",
+      "control_family": "connected_runner_correction",
       "control_id": "A7-R3R1-G02-REFUSE",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
@@ -3502,7 +3882,7 @@
     {
       "adverse_observation_only": false,
       "applicable_transport_profile": "development_profiles",
-      "control_family": "unclassified",
+      "control_family": "connected_runner_correction",
       "control_id": "A7-R3R1-G02-SUBJECT",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
@@ -3523,7 +3903,7 @@
     {
       "adverse_observation_only": false,
       "applicable_transport_profile": "development_profiles",
-      "control_family": "unclassified",
+      "control_family": "connected_runner_correction",
       "control_id": "A7-R3R1-G02-UNMEASURED",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
@@ -3544,7 +3924,7 @@
     {
       "adverse_observation_only": false,
       "applicable_transport_profile": "development_profiles",
-      "control_family": "unclassified",
+      "control_family": "connected_runner_correction",
       "control_id": "A7-R3R1-G03-ROOT",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
@@ -3565,7 +3945,7 @@
     {
       "adverse_observation_only": false,
       "applicable_transport_profile": "development_profiles",
-      "control_family": "unclassified",
+      "control_family": "connected_runner_correction",
       "control_id": "A7-R3R1-G04-CASES",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
@@ -3586,7 +3966,7 @@
     {
       "adverse_observation_only": false,
       "applicable_transport_profile": "development_profiles",
-      "control_family": "unclassified",
+      "control_family": "connected_runner_correction",
       "control_id": "A7-R3R1-G04-COMBINE",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
@@ -3607,7 +3987,7 @@
     {
       "adverse_observation_only": false,
       "applicable_transport_profile": "development_profiles",
-      "control_family": "unclassified",
+      "control_family": "connected_runner_correction",
       "control_id": "A7-R3R1-G04-RUNID",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
@@ -3628,7 +4008,7 @@
     {
       "adverse_observation_only": false,
       "applicable_transport_profile": "development_profiles",
-      "control_family": "unclassified",
+      "control_family": "connected_runner_correction",
       "control_id": "A7-R3R1-G05-FAULTS",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
@@ -3649,7 +4029,7 @@
     {
       "adverse_observation_only": false,
       "applicable_transport_profile": "development_profiles",
-      "control_family": "unclassified",
+      "control_family": "connected_runner_correction",
       "control_id": "A7-R3R1-G05-JOURNALDURABLE",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
@@ -3670,7 +4050,7 @@
     {
       "adverse_observation_only": false,
       "applicable_transport_profile": "development_profiles",
-      "control_family": "unclassified",
+      "control_family": "connected_runner_correction",
       "control_id": "A7-R3R1-G05-LOG",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
@@ -3691,7 +4071,7 @@
     {
       "adverse_observation_only": false,
       "applicable_transport_profile": "development_profiles",
-      "control_family": "unclassified",
+      "control_family": "connected_runner_correction",
       "control_id": "A7-R3R1-G05-NULJOURNAL",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
@@ -3712,7 +4092,7 @@
     {
       "adverse_observation_only": false,
       "applicable_transport_profile": "development_profiles",
-      "control_family": "unclassified",
+      "control_family": "connected_runner_correction",
       "control_id": "A7-R3R1-G05-POSTCOND",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
@@ -3733,7 +4113,7 @@
     {
       "adverse_observation_only": false,
       "applicable_transport_profile": "development_profiles",
-      "control_family": "unclassified",
+      "control_family": "connected_runner_correction",
       "control_id": "A7-R3R1-G05-SINGLE",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
@@ -3754,7 +4134,7 @@
     {
       "adverse_observation_only": false,
       "applicable_transport_profile": "development_profiles",
-      "control_family": "unclassified",
+      "control_family": "connected_runner_correction",
       "control_id": "A7-R3R1-G07-BIND",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
@@ -3775,7 +4155,7 @@
     {
       "adverse_observation_only": false,
       "applicable_transport_profile": "development_profiles",
-      "control_family": "unclassified",
+      "control_family": "connected_runner_correction",
       "control_id": "A7-R3R1-G07-DENY",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
@@ -3796,7 +4176,7 @@
     {
       "adverse_observation_only": false,
       "applicable_transport_profile": "development_profiles",
-      "control_family": "unclassified",
+      "control_family": "connected_runner_correction",
       "control_id": "A7-R3R1-G07-SHARED",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
@@ -4031,6 +4411,7 @@
     "authorization_and_identity_negatives",
     "canonical_f01_vectors",
     "canonical_vector_transport",
+    "connected_runner_correction",
     "end_to_end_policy",
     "evidence_emission",
     "field_level_attribution",
@@ -4046,10 +4427,9 @@
     "runner_engineering",
     "selected_tls_lifecycle",
     "supported_profile",
-    "tls_and_mtls_profiles",
-    "unclassified"
+    "tls_and_mtls_profiles"
   ],
   "generated_from": "harness/tests/test_*.py (actual source scan)",
   "schema": "a7-r3-control-manifest/1",
-  "test_node_count": 132
+  "test_node_count": 133
 }

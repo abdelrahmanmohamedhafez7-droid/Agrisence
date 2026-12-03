@@ -12,6 +12,8 @@ Usage:
 
 from __future__ import annotations
 
+import copy
+
 import hashlib
 import json
 import os
@@ -48,6 +50,10 @@ FAMILY_BY_MODULE = {
     "test_18_r2r2_final_narrow_closure.py": "final_narrow_closure",
     "test_19_r2r2_field_level.py": "field_level_attribution",
     "test_20_r3_runner_engineering.py": "runner_engineering",
+    # These were previously absent from the map and fell through to "unclassified", which is not a
+    # family: an unclassified control cannot be reasoned about as a group and its applicable
+    # transport profile was never stated.
+    "test_21_r3r1_connected_corrections.py": "connected_runner_correction",
 }
 
 # Declared semantics for controls whose PASS string is not sufficient. Every entry here encodes a
@@ -84,6 +90,151 @@ SEMANTICS: dict[str, dict[str, Any]] = {
             {"rule": "qos_retransmission_distinct_from_republish"},
         ],
     },
+    # ---- negative controls -------------------------------------------------
+    # Each of these records an admission decision. "admitted is False" alone does not say the denial
+    # happened where the control claims it did, so the attributable stage is required wherever a
+    # control denies at the trusted context rather than at the broker.
+    "A7-N01": {"required_observations": {"session_established": False},
+               "semantic_rules": [{"rule": "puback_is_authorization_denial",
+                                   "field": "conack_reason_code"}]},
+    "A7-N02": {"semantic_rules": [{"rule": "puback_is_authorization_denial",
+                                   "field": "conack_reason_code"}]},
+    "A7-N03": {"semantic_rules": [{"rule": "puback_is_authorization_denial",
+                                   "field": "conack_reason_code"}]},
+    "A7-N04": {"required_observations": {"denied_payload_reached_boundary": False},
+               "semantic_rules": [
+                   {"rule": "puback_is_authorization_denial", "field": "puback_reason_code"},
+                   {"rule": "absence_requires_positive_control",
+                    "field": "denied_payload_reached_boundary",
+                    "positive_control_field": "sentinel_delivered"}]},
+    "A7-N05": {"required_observations": {"denied_payload_reached_boundary": False},
+               "semantic_rules": [
+                   {"rule": "puback_is_authorization_denial", "field": "puback_reason_code"},
+                   {"rule": "absence_requires_positive_control",
+                    "field": "denied_payload_reached_boundary",
+                    "positive_control_field": "sentinel_delivered"}]},
+    "A7-N06": {"required_observations": {"beta_reached_device": False},
+               "semantic_rules": [{"rule": "absence_requires_positive_control",
+                                   "field": "beta_reached_device",
+                                   "positive_control_field": "own_positive_delivered"}]},
+    "A7-N07": {"required_observations": {"adapter_ran_for_denied_topic": False,
+                                         "denied_payload_reached_boundary": False},
+               "semantic_rules": [
+                   {"rule": "puback_is_authorization_denial", "field": "puback_reason_code"}]},
+    "A7-N08": {"required_observations": {"device_envelopes_received": 0},
+               "semantic_rules": [{"rule": "absence_requires_positive_control",
+                                   "field": "device_envelopes_received",
+                                   "positive_control_field": "boundary_received"}]},
+    "A7-N09": {"required_observations": {"admitted": False}},
+    "A7-N10": {"required_observations": {"admitted": False}},
+    "A7-N11": {"required_observations": {"admitted": False}},
+    "A7-N12": {"required_observations": {"admitted": False}},
+    "A7-N13": {"required_observations": {"admitted": False}},
+    "A7-N14": {"required_observations": {"admitted": False}},
+    "A7-N15": {"required_observations": {"admitted": False}},
+    "A7-N16": {"required_observations": {"admitted": False}},
+    "A7-N17": {"required_observations": {"admitted": False}},
+    "A7-N18": {"required_observations": {"admitted": False}},
+    "A7-N19": {"required_observations": {"admitted": False}},
+    "A7-N20": {"required_observations": {"admitted": False}},
+    "A7-N21": {"required_observations": {"admitted": False}},
+    "A7-N22": {"required_observations": {"admitted": False}},
+    "A7-N23": {"required_observations": {"admitted": False, "f01_outcome": "accepted",
+                                         "image_bytes_transported": False}},
+    # Adverse observations, not prevention evidence. The broker admitted the forged principal's
+    # publish *because* the tested defence was broken; what the record must show is that the trusted
+    # adapter never ran for it. Requiring an admission stage here would dress a defence failure up
+    # as a normal admission.
+    "A7-N24": {"required_observations": {"admitted": True, "adapter_ran": False,
+                                         "failure_mode": "trusted_namespace_write_acl_violated"}},
+    "A7-N25": {"required_observations": {"admitted": True, "adapter_ran": False,
+                                         "failure_mode": "property_mode_pattern_coverage_violated"}},
+    "A7-N26": {"required_observations": {"admitted": False}},
+    "A7-N27": {"required_observations": {"admitted": True, "f01_outcome": "accepted"},
+               "semantic_rules": [{"rule": "admitted_requires_stage", "admission_field": "admitted",
+                                   "stage_field": "decision_stage",
+                                   "required_stage": "trusted_context.accepted"}]},
+    # The camera admission on the selected supported TLS profile. Both directions are required on
+    # the same listener, so a camera that is merely refused everything cannot pass.
+    "A7-N28": {"required_observations": {"admitted": True, "f01_outcome": "accepted",
+                                         "image_upload_admitted": False,
+                                         "image_bytes_transported": False},
+               "semantic_rules": [
+                   {"rule": "admitted_requires_stage", "admission_field": "admitted",
+                    "stage_field": "decision_stage", "required_stage": "trusted_context.accepted"},
+                   {"rule": "selected_tls_transport_verified", "field": "tls_verify_mode",
+                    "hostname_field": "tls_check_hostname", "listener_field": "listener_kind"}]},
+
+    # ---- infrastructure and preflight --------------------------------------
+    "A7-I01": {"required_observations": {"valid_root": True, "traversal_rejected": True,
+                                         "world_readable_rejected": True,
+                                         "symlink_rejected": True,
+                                         "nonempty_rejected_without_overwrite": True}},
+    "A7-C01": {"required_observations": {"rejected_mutations": 3}},
+    # C02 records a broker attestation: the digests must actually be present, and their values are
+    # checked against the artifacts by the producer's own attestation assertions rather than by this
+    # manifest, which must not hardcode digests that change per run.
+    "A7-C02": {"required_present": ["attestation.config_sha256", "attestation.acl_sha256",
+                                    "attestation.password_file_sha256",
+                                    "attestation.registry_sha256", "attestation.broker_sha256"]},
+    "A7-C03": {"required_observations": {"broker_started": False}},
+    "A7-C04": {"required_observations": {"post_start_mutation_seen": True,
+                                         "broker_exited": True}},
+
+    # ---- runner entry gate -------------------------------------------------
+    "A7-R3-A01": {"required_observations": {"allowed": True, "dispatch_permitted": True}},
+    "A7-R3-A02-INCORRECT_CANDIDATE": {"required_observations": {"allowed": False,
+                                                               "dispatch_permitted": False}},
+    "A7-R3-A02-WRONG_TREE": {"required_observations": {"allowed": False,
+                                                      "dispatch_permitted": False}},
+    "A7-R3-A02-WRONG_PARENT": {"required_observations": {"allowed": False,
+                                                        "dispatch_permitted": False}},
+    "A7-R3-A02-WRONG_BRANCH": {"required_observations": {"allowed": False,
+                                                        "dispatch_permitted": False}},
+    "A7-R3-A02-WRONG_TARGET": {"required_observations": {"allowed": False,
+                                                        "dispatch_permitted": False}},
+    "A7-R3-A02-MISSING_MANDATORY_SOURCE_RECORD": {
+        "required_observations": {"allowed": False, "dispatch_permitted": False}},
+    "A7-R3-A03": {"required_observations": {"error": "ASSIGNMENT_MISSING: candidate_head"}},
+    "A7-R3-A04": {"required_observations": {"baseline.ok": True, "after.ok": False}},
+    "A7-R3-A05": {"required_observations": {"pointer_file.ok": False,
+                                            "reused_run_root.ok": False,
+                                            "missing_root.ok": False}},
+    "A7-R3-A06": {"required_observations": {"good.ok": True, "unqualified.ok": False,
+                                            "wrong_version.ok": False}},
+    "A7-R3-A07": {"required_observations": {"good_protected.ok": True, "bad_protected.ok": False,
+                                            "good_stray.ok": True, "bad_stray.ok": False}},
+    "A7-R3-A08": {"required_observations": {"first.ok": True, "second.ok": True}},
+
+    # ---- failure propagation ------------------------------------------------
+    # D02 is the observed producer-succeeds / mandatory-postcondition-fails chain. The specific
+    # reason and the enclosing exit are the point: the producer and wrapper both exited 0, the
+    # postcondition exited nonzero, certification was refused and the enclosing process was nonzero.
+    "A7-R3-D02": {"required_observations": {
+        "producer_ok": True, "producer_exit": 0, "wrapper_exit": 0,
+        "postcondition_exit": 3, "certified": False, "enclosing_exit": 1,
+        "certification_reason": "MANDATORY_STAGE_FAILED:POST_EXECUTION_REPOSITORY_INTEGRITY"}},
+    # D03 is the positive control for the propagation matrix: with no fault the same pipeline does
+    # certify internally (certified True, enclosing exit 0). That is a statement about the runner's
+    # own bookkeeping, not about publication, and the CLI now reports certification as Phase A's
+    # EXECUTED_NOT_CERTIFIED regardless.
+    "A7-R3-D03": {"required_observations": {"certified": True, "enclosing_exit": 0}},
+    "A7-R3-D04": {"required_observations": {"readiness_fault": "PERMITTED"}},
+
+    # ---- semantic verifier negatives ---------------------------------------
+    "A7-R3-B01": {"required_observations": {"verdict.ok": True}},
+    "A7-R3-B03": {"required_observations": {"verdict.ok": False}},
+    "A7-R3-B04": {"required_observations": {"v135.ok": True, "v16.ok": False}},
+    "A7-R3-B05": {"required_observations": {"good.ok": True, "bad.ok": False}},
+    "A7-R3-B06": {"required_observations": {"clean.ok": True, "combined.ok": False}},
+    "A7-R3-B07": {"required_observations": {"control_count": 164, "test_node_count": 132}},
+
+    # ---- evidence gate ------------------------------------------------------
+    "A7-R3-E01": {"required_observations": {"result.ok": False}},
+    "A7-R3-E02": {"required_observations": {"result.ok": False}},
+    "A7-R3-E03": {"required_observations": {"result.ok": False}},
+    "A7-R3-E04": {"required_observations": {"result.ok": False}},
+
     "A7-R3-CAM01": {
         "semantic_rules": [
             {"rule": "admitted_requires_stage", "admission_field": "admitted",
@@ -360,7 +511,9 @@ def _nodes_and_controls() -> list[dict[str, Any]]:
                     "nonapplicability_source_authority": None,
                     "prerequisite_requirements": [],
                     "downstream_dependencies": [],
-                    "semantics": SEMANTICS.get(cid, {}),
+                    # Deep-copied: a built manifest that shares dicts with this module lets any
+                    # later mutation of either one silently change what the other asserts.
+                    "semantics": copy.deepcopy(SEMANTICS.get(cid, {})),
                 })
     return rows
 

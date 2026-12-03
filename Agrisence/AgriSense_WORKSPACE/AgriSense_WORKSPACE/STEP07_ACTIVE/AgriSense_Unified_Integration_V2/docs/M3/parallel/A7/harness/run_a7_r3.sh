@@ -22,7 +22,7 @@ REPO_ROOT="$(git -C "$A7_ROOT" rev-parse --show-toplevel 2>/dev/null)" || {
     echo "REFUSED: cannot resolve repository root" >&2; exit 65; }
 
 usage() {
-    echo "usage: $0 --host-only | --readiness <assignment.json> | --authoritative <assignment.json> | --verify-committed <run-id>" >&2
+    echo "usage: $0 --host-only | --readiness <assignment.json> | --authoritative <assignment.json> | --verify-committed <run-id> | --finalize <run-id>" >&2
     exit 64
 }
 
@@ -37,6 +37,11 @@ case "$MODE_ARG" in
     --verify-committed)
         shift
         exec python3 -m a7h.r3_cli --verify-committed "${1:?run id required}" ;;
+    --finalize)
+        # Phase B. Separate process by design: it must not be able to observe its own producer's
+        # in-memory state, only what the authenticated remote and the committed record show.
+        shift
+        exec python3 -m a7h.r3_cli --finalize "${1:?run id required}" ;;
     *) usage ;;
 esac
 shift || true

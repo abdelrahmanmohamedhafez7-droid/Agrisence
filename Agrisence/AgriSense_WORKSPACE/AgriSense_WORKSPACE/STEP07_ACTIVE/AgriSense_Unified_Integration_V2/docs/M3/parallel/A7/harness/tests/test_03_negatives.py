@@ -1657,3 +1657,97 @@ def test_n27_camera_capture_status_is_admitted(
             claimed_stream=(decision.get("claims") or {}).get("claimed_stream"),
             admitted=True,
         )
+
+
+def test_n28_camera_capture_status_admitted_on_selected_tls(
+    brokers, boundaries, devices, pki, f01, recorder, topic_of
+):
+    """A7-N28. Camera admission on the *selected supported TLS* profile.
+
+    A7-N27 established camera admission on the plaintext ``envelope`` profile. The selected
+    supported transport is ``envelope_supported_tls``, and a control that admits the camera on a
+    plaintext listener says nothing about the profile the product actually runs. A5 (``a5e26bba``,
+    raw sha256 ``e60a2f70...``) previously exercised this broker, so this control re-establishes the
+    admission on the profile the manifest attributes to selected TLS rather than re-running the six
+    accepted camera ACL denial investigations, which stay untouched.
+
+    Both directions are observed on the same TLS listener: capture_status is admitted end to end
+    (F01 accepted -> trusted_context.accepted) and image_upload is still refused at
+    trusted_context.stream_capability with no image bytes transported.
+    """
+    broker = brokers.get("envelope_supported_tls")
+    port = broker.spec.listeners[0].port
+    assert broker.spec.listeners[0].kind == "tls", broker.spec.listeners[0]
+    tls = {"cafile": str(pki["ca_crt"])}
+    payload = f01.vector("capture_status").wire_bytes
+
+    with recorder.control(
+        "A7-N28",
+        family=FAMILY,
+        title="camera capture_status is admitted on the selected supported TLS profile",
+        expected=(
+            "on the server-authenticated TLS listener the capture_status vector is accepted by F01 "
+            "and admitted at trusted_context.accepted for the camera principal, while image_upload "
+            "remains refused at trusted_context.stream_capability"
+        ),
+        causal_stage=f"{TRUSTED_CONTEXT}.accepted",
+    ) as ctl:
+        boundary = start_boundary(boundaries, "n28", port=port, mode="envelope_supported_tls",
+                                 passwords=passwords, tls=None)
+        device, connect = connect_device(
+            devices, client_id="a7-tls-cam-1", port=port, principal=hs.VEC_CAM,
+            passwords=passwords, tls=tls,
+        )
+        assert connect.connected, connect.summary()
+        # The transport really is server-authenticated TLS: record the negotiated properties rather
+        # than asserting the profile by name.
+        tls_state = connect.tls or {}
+        assert tls_state.get("verify_mode") == "CERT_REQUIRED", tls_state
+        assert tls_state.get("check_hostname") is True, tls_state
+
+        topic = topic_of(hs.NODE_VEC_CAM, "capture_status")
+        published = device.publish(topic, payload, qos=1)
+        ctl.observe(
+            publish_topic=topic,
+            puback_reason_code=published.reason_code,
+            published=published.published,
+            payload_sha256=sha256_hex(payload),
+            payload_len=len(payload),
+            broker_mark=broker.mark(),
+            listener_kind=broker.spec.listeners[0].kind,
+            tls_verify_mode=tls_state.get("verify_mode"),
+            tls_check_hostname=tls_state.get("check_hostname"),
+        )
+        assert published.published and published.reason_code == 0, (
+            f"publish to {topic} over TLS was refused with reason {published.reason_code}")
+        messages = boundary.wait_messages(1, timeout=5.0)
+        assert len(messages) == 1, messages
+        record = messages[0]
+        decision = record["decision"]
+        assert decision["f01_outcome"] == "accepted", decision
+        assert decision["admitted"] is True, decision
+        assert decision["stage"] == "trusted_context.accepted", decision["stage"]
+        assert record["raw_sha256"] == sha256_hex(payload)
+
+        # The interlock still refuses image_upload on this same profile.
+        image_payload = f01.vector("image_upload_1").wire_bytes
+        image_topic = topic_of(hs.NODE_VEC_CAM, "image_upload")
+        image = device.publish(image_topic, image_payload, qos=1)
+        denied = boundary.wait_messages(1, timeout=5.0)
+        ctl.finish(
+            vector="capture_status",
+            payload_len=record["raw_len"],
+            f01_outcome=decision["f01_outcome"],
+            decision_stage=decision["stage"],
+            admitted=True,
+            claimed_stream=(decision.get("claims") or {}).get("claimed_stream"),
+            image_upload_puback_reason_code=image.reason_code,
+            image_upload_admitted=bool(denied) and denied[0]["decision"]["admitted"],
+            image_upload_decision_stage=(denied[0]["decision"]["stage"] if denied else None),
+            image_bytes_transported=(bool(denied) and denied[0].get("raw_len", 0) > 0),
+        )
+        assert image.reason_code == NOT_AUTHORIZED, image.reason_code
+        assert denied, "image_upload should have been observed and refused at the boundary"
+        assert denied[0]["decision"]["admitted"] is False, denied[0]["decision"]
+        assert denied[0]["decision"]["stage"] == f"{TRUSTED_CONTEXT}.stream_capability", \
+            denied[0]["decision"]["stage"]

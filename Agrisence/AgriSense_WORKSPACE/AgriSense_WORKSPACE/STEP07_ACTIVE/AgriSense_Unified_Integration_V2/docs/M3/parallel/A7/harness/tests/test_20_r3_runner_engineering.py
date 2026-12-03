@@ -40,6 +40,39 @@ def scratch(tmp_path: Path) -> Path:
     return d
 
 
+def _frozen_refs() -> dict:
+    from a7h import r3_gate  # noqa: PLC0415 - the gate is the authority for the frozen set
+    return dict(r3_gate.FROZEN_PROTECTED_REFS)
+
+
+def _stray_ref() -> str:
+    from a7h import r3_gate  # noqa: PLC0415
+    return r3_gate.STRAY_REF
+
+
+def _stray_ref_head() -> str:
+    from a7h import r3_gate  # noqa: PLC0415
+    return r3_gate.STRAY_REF_HEAD
+
+
+def _runtime_identity() -> dict:
+    """A syntactically complete runtime identity: one key per declared domain."""
+    from a7h import r3_gate  # noqa: PLC0415
+    return {domain: f"fixture-{domain}" for domain in r3_gate.RUNTIME_IDENTITY_DOMAINS}
+
+
+def _manifest_sha() -> str:
+    import hashlib  # noqa: PLC0415
+    path = Path(__file__).resolve().parent.parent.parent / "development" / \
+        "r3_authoritative_runner_engineering" / "requirements_and_control_manifest" / \
+        "control_manifest.json"
+    return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else ""
+
+
+def _population() -> tuple:
+    from a7h import r3_cli  # noqa: PLC0415
+    return r3_cli.READINESS_POPULATION
+
 def _assignment(**overrides) -> dict:
     """A syntactically complete assignment; individual tests break one field at a time."""
     repo = _repo_root()
@@ -65,10 +98,21 @@ def _assignment(**overrides) -> dict:
         "write_scope": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/"
                        "AgriSense_Unified_Integration_V2/docs/M3/parallel/A7",
         "mode": "host-only",
-        "protected_refs": {},
-        "stray_ref": "",
-        "stray_ref_head": "",
-        "expected_runtime": {},
+        # A certifying assignment must name the complete frozen reference population and a full
+        # runtime identity. An assignment that supplies only the references the caller happens to
+        # think of cannot detect a reference the caller left out, so the gate refuses it; tests that
+        # need a narrowed set override it explicitly.
+        "protected_refs": dict(_frozen_refs()),
+        "stray_ref": _stray_ref(),
+        "stray_ref_head": _stray_ref_head(),
+        "expected_runtime": dict(_runtime_identity()),
+        "common_baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+        "control_manifest_sha256": _manifest_sha(),
+        "population": list(_population()),
+        "approved_execution_mode": "readiness",
+        "private_runtime_assignment": "A7_RUN_ROOT:private validated run root",
+        "fresh_run_assignment": "fresh private run directory per run",
+        "source_inventory_sha256": "",
     }
     base.update(overrides)
     return base
@@ -573,6 +617,19 @@ def test_r3d_authoritative_mode_remains_fail_closed(tmp_path, recorder):
 # ---------------------------------------------------------------------------
 # R3-B: semantic verifier controls
 # ---------------------------------------------------------------------------
+def _record(control_id: str, *, node: str = "tests/t_x.py::test_x", status: str = "PASS",
+            observed: dict | None = None, **extra) -> dict:
+    """A control record shaped the way the producer writes them.
+
+    Identity is part of the record: the verifier refuses a record that does not say which test
+    produced it, because a self-declared control id alone lets any test emit any id.
+    """
+    rec = {"control_id": control_id, "node": node, "status": status,
+           "observed": observed if observed is not None else {"x": 1}}
+    rec.update(extra)
+    return rec
+
+
 def _manifest_with(controls: list[dict]) -> dict:
     return {"schema": "a7-r3-control-manifest/1", "controls": controls}
 
@@ -598,7 +655,7 @@ def test_r3b_verifier_accepts_semantically_valid_record(tmp_path, recorder):
             required_evidence_artifacts=["obs.json"], semantics={})])
         verdict = r3_verify.verify_controls(
             manifest=manifest,
-            controls_json=[{"control_id": "A7-T-01", "status": "PASS", "observed": {"x": 1}}],
+            controls_json=[_record("A7-T-01", observed={"x": 1})],
             run_dir=tmp_path, expected_candidate="cand")
         ctl.observe(verdict=verdict.as_dict())
         assert verdict.ok is True, verdict.as_dict()
@@ -611,33 +668,32 @@ def test_r3b_verifier_accepts_semantically_valid_record(tmp_path, recorder):
     [
         ("MISSING_REQUIRED_CONTROL", [], None, r3_verify.V_MISSING_REQUIRED_CONTROL),
         ("FAILED_CONTROL",
-         [{"control_id": "A7-T-01", "status": "FAIL", "observed": {"x": 1}}], None,
+         [_record("A7-T-01", status="FAIL", observed={"x": 1})], None,
          r3_verify.V_FAILED_CONTROL),
         ("MANDATORY_CONTROL_NOT_EXECUTED",
-         [{"control_id": "A7-T-01", "status": "NOT_EXECUTED", "observed": {}}], None,
+         [_record("A7-T-01", status="NOT_EXECUTED")], None,
          r3_verify.V_NOT_EXECUTED),
         ("UNAPPROVED_SKIP",
-         [{"control_id": "A7-T-01", "status": "SKIPPED", "observed": {}}], None,
+         [_record("A7-T-01", status="SKIPPED")], None,
          r3_verify.V_UNAPPROVED_SKIP),
         ("DUPLICATE_CONTROL_RECORD",
-         [{"control_id": "A7-T-01", "status": "PASS", "observed": {"x": 1}},
-          {"control_id": "A7-T-01", "status": "PASS", "observed": {"x": 1}}], None,
+         [_record("A7-T-01", observed={"x": 1}),
+          _record("A7-T-01", observed={"x": 1})], None,
          r3_verify.V_DUPLICATE_CONTROL),
         ("UNEXPECTED_CONTROL_SUBSTITUTION",
-         [{"control_id": "A7-T-01", "status": "PASS", "observed": {"x": 1}},
-          {"control_id": "A7-T-99", "status": "PASS", "observed": {"x": 1}}], None,
+         [_record("A7-T-01", observed={"x": 1}),
+          _record("A7-T-99", observed={"x": 1})], None,
          r3_verify.V_UNEXPECTED_RECORD),
         ("MISSING_REQUIRED_EVIDENCE",
-         [{"control_id": "A7-T-01", "status": "PASS", "observed": {"x": 1}}],
+         [_record("A7-T-01", observed={"x": 1})],
          {"required_evidence_artifacts": ["absent.json"]}, r3_verify.V_MISSING_EVIDENCE),
         ("WRONG_EXECUTION_IDENTITY",
-         [{"control_id": "A7-T-01", "status": "PASS", "observed": {"x": 1},
-           "candidate": "other-candidate"}], None, r3_verify.V_WRONG_IDENTITY),
+         [_record("A7-T-01", observed={"x": 1}, candidate="other-candidate")], None, r3_verify.V_WRONG_IDENTITY),
         ("MALFORMED_CONTROL_RECORD",
          [{"control_id": "A7-T-01", "observed": {"x": 1}}], None,
          r3_verify.V_MALFORMED_CONTROL),
         ("MISSING_REQUIRED_CAUSAL_OBSERVATION",
-         [{"control_id": "A7-T-01", "status": "PASS", "observed": {"x": 1}}],
+         [_record("A7-T-01", observed={"x": 1})],
          {"semantics": {"required_observations": {"needed": True}}},
          r3_verify.V_MISSING_CAUSAL),
     ],
@@ -672,7 +728,8 @@ def test_r3b_verifier_rejects_pass_without_observations(tmp_path, recorder):
     ) as ctl:
         manifest = _manifest_with([_control_spec()])
         verdict = r3_verify.verify_controls(
-            manifest=manifest, controls_json=[{"control_id": "A7-T-01", "status": "PASS"}],
+            # No observations at all: the record claims PASS with nothing behind it.
+            manifest=manifest, controls_json=[_record("A7-T-01", observed={})],
             run_dir=tmp_path, expected_candidate="cand")
         ctl.observe(verdict=verdict.as_dict())
         assert verdict.ok is False
@@ -692,13 +749,11 @@ def test_r3b_puback_semantics_are_not_interchangeable(tmp_path, recorder):
             {"rule": "puback_is_authorization_denial", "field": "puback_codes"}]})])
         v135 = r3_verify.verify_controls(
             manifest=manifest,
-            controls_json=[{"control_id": "A7-T-01", "status": "PASS",
-                            "observed": {"puback_codes": [135]}}],
+            controls_json=[_record("A7-T-01", observed={"puback_codes": [135]})],
             run_dir=tmp_path, expected_candidate="cand")
         v16 = r3_verify.verify_controls(
             manifest=manifest,
-            controls_json=[{"control_id": "A7-T-01", "status": "PASS",
-                            "observed": {"puback_codes": [16]}}],
+            controls_json=[_record("A7-T-01", observed={"puback_codes": [16]})],
             run_dir=tmp_path, expected_candidate="cand")
 
         manifest_zero = _manifest_with([_control_spec(semantics={"semantic_rules": [
@@ -706,8 +761,8 @@ def test_r3b_puback_semantics_are_not_interchangeable(tmp_path, recorder):
              "admission_field": "admitted"}]})])
         v_zero_bad = r3_verify.verify_controls(
             manifest=manifest_zero,
-            controls_json=[{"control_id": "A7-T-01", "status": "PASS",
-                            "observed": {"puback_reason_code": 0, "admitted": True}}],
+            controls_json=[_record("A7-T-01",
+                                           observed={"puback_reason_code": 0, "admitted": True})],
             run_dir=tmp_path, expected_candidate="cand")
         ctl.observe(v135=v135.as_dict(), v16=v16.as_dict(), v_zero=v_zero_bad.as_dict())
         assert v135.ok is True, v135.as_dict()

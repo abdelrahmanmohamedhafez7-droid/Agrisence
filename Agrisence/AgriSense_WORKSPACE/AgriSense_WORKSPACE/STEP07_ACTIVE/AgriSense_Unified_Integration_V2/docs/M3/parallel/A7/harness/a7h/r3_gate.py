@@ -87,6 +87,41 @@ def _run(args: list[str], cwd: Path | None = None) -> tuple[int, str]:
 # ---------------------------------------------------------------------------
 # assignment
 # ---------------------------------------------------------------------------
+#: The complete frozen reference population. Enforcing only whichever entries a caller happens to
+#: supply lets a caller narrow the set it is checked against, which is not enforcement.
+FROZEN_PROTECTED_REFS: dict[str, str] = {
+    "arena/39adb68d-agrisence": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+    "arena/33eb9825-agrisence": "73075c2952d1fc4d42a82735e09a883f5443d150",
+    "arena/eb780cb6-agrisence": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+    "arena/ab4efc72-agrisence": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+    "parallel/a5-offline-tooling": "40e6eb71f4ffa1e720a82bcff31dd6ed13ae07dd",
+    "arena/797cdd6a-agrisence": "0b811b56c9562f3ae88758ce0630d3b4ad4f0a7c",
+    "parallel/a7-secure-transport": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+}
+
+#: Reference that must never be touched, verified separately from the frozen set.
+STRAY_REF = "refs/heads/arena/2992a1da-agrisense"
+STRAY_REF_HEAD = "1cabc3467dbad731953261027defbb72712413ab"
+
+#: Runtime identity domains that a certifying assignment must pin. An empty map is not "no
+#: constraints"; it is an unpinned runtime, and it is refused for readiness and authoritative modes.
+RUNTIME_IDENTITY_DOMAINS = (
+    "archive_sha256",       # pinned upstream source archives
+    "executable_sha256",    # native binaries and shared objects actually executed
+    "elf_machine",          # architecture and class of those binaries
+    "library_resolution",   # private library resolution / SONAME
+    "python_packages",      # installed dependency identity
+    "import_origins",       # where the controlled imports actually resolve
+)
+
+R_ASSIGNMENT_INCOMPLETE = "ASSIGNMENT_INCOMPLETE"
+R_ASSIGNMENT_NOT_EXPLICIT = "ASSIGNMENT_NOT_EXPLICIT"
+R_ASSIGNMENT_CONTRADICTORY = "ASSIGNMENT_CONTRADICTORY"
+R_PROTECTED_REF_INCOMPLETE = "PROTECTED_REFERENCE_SET_INCOMPLETE"
+R_RUNTIME_UNPINNED = "RUNTIME_IDENTITY_UNPINNED"
+R_SOURCE_DIGEST_MISSING = "SOURCE_MANIFEST_DIGEST_MISSING"
+
+
 @dataclass(frozen=True)
 class Assignment:
     """The explicit, externally supplied expectations for one execution.
@@ -94,6 +129,11 @@ class Assignment:
     Every field here must come from the authorization record, not from discovery. ``from_dict``
     refuses to fill in a missing mandatory field: an absent expectation is a failure, never a
     default.
+
+    A *derived* assignment (built from the checkout under evaluation) is only ever acceptable for
+    non-certifying host-only development controls. Readiness and authoritative execution must be
+    driven by an explicit assignment, because otherwise the expected identities are simply read back
+    from the thing being evaluated and the check cannot fail.
     """
 
     repository: str
@@ -110,6 +150,14 @@ class Assignment:
     stray_ref_head: str = ""
     source_inventory_sha256: str = ""
     expected_runtime: dict[str, str] = field(default_factory=dict)
+    common_baseline: str = ""
+    control_manifest_sha256: str = ""
+    population: tuple[str, ...] = ()
+    approved_execution_mode: str = ""
+    private_runtime_assignment: str = ""
+    fresh_run_assignment: str = ""
+    #: True only for the internal helper that reads the checkout. Never set by a caller.
+    derived: bool = False
 
     MANDATORY = (
         "repository",
@@ -123,11 +171,58 @@ class Assignment:
         "mode",
     )
 
+    #: Fields that only a certifying (readiness / authoritative) assignment must carry.
+    CERTIFYING_MANDATORY = (
+        "common_baseline",
+        "source_inventory_sha256",
+        "control_manifest_sha256",
+        "approved_execution_mode",
+        "private_runtime_assignment",
+        "fresh_run_assignment",
+    )
+
     @classmethod
     def from_dict(cls, raw: dict[str, Any]) -> "Assignment":
         missing = [k for k in cls.MANDATORY if not raw.get(k)]
         if missing:
             raise ValueError(f"{R_ASSIGNMENT_MISSING}: {','.join(sorted(missing))}")
+        mode = raw["mode"]
+        derived = bool(raw.get("derived", False))
+        if mode in ("readiness", "authoritative") and derived:
+            raise ValueError(
+                f"{R_ASSIGNMENT_NOT_EXPLICIT}: {mode} execution requires an explicit assignment "
+                "supplied from outside the checkout under evaluation; a derived assignment may "
+                "authorize non-certifying host-only development controls only")
+        if mode in ("readiness", "authoritative"):
+            absent = [k for k in cls.CERTIFYING_MANDATORY if not raw.get(k)]
+            if absent:
+                raise ValueError(f"{R_ASSIGNMENT_INCOMPLETE}: {','.join(sorted(absent))}")
+            if not raw.get("population"):
+                raise ValueError(f"{R_ASSIGNMENT_INCOMPLETE}: population")
+            runtime = raw.get("expected_runtime") or {}
+            if not runtime:
+                raise ValueError(
+                    f"{R_RUNTIME_UNPINNED}: readiness and authoritative execution require an "
+                    "expected runtime identity; an empty map leaves the runtime unconstrained")
+            unknown = sorted(set(runtime) - set(RUNTIME_IDENTITY_DOMAINS))
+            if unknown:
+                raise ValueError(f"{R_ASSIGNMENT_INCOMPLETE}: unknown runtime domains {unknown}")
+            gaps = [d for d in RUNTIME_IDENTITY_DOMAINS if not runtime.get(d)]
+            if gaps:
+                raise ValueError(f"{R_RUNTIME_UNPINNED}: {','.join(gaps)}")
+            supplied = dict(raw.get("protected_refs") or {})
+            absent_refs = sorted(set(FROZEN_PROTECTED_REFS) - set(supplied))
+            if absent_refs:
+                raise ValueError(
+                    f"{R_PROTECTED_REF_INCOMPLETE}: {','.join(absent_refs)}")
+            wrong = {b: h for b, h in supplied.items()
+                     if b in FROZEN_PROTECTED_REFS and h != FROZEN_PROTECTED_REFS[b]}
+            if wrong:
+                raise ValueError(f"{R_ASSIGNMENT_CONTRADICTORY}: protected refs {sorted(wrong)}")
+            if raw.get("stray_ref") and raw["stray_ref"] != STRAY_REF:
+                raise ValueError(f"{R_ASSIGNMENT_CONTRADICTORY}: stray_ref")
+            if raw.get("stray_ref_head") and raw["stray_ref_head"] != STRAY_REF_HEAD:
+                raise ValueError(f"{R_ASSIGNMENT_CONTRADICTORY}: stray_ref_head")
         return cls(
             repository=raw["repository"],
             origin=raw["origin"],
@@ -137,12 +232,19 @@ class Assignment:
             candidate_tree=raw["candidate_tree"],
             candidate_parent=raw["candidate_parent"],
             write_scope=raw["write_scope"],
-            mode=raw["mode"],
+            mode=mode,
             protected_refs=dict(raw.get("protected_refs") or {}),
             stray_ref=raw.get("stray_ref", ""),
             stray_ref_head=raw.get("stray_ref_head", ""),
             source_inventory_sha256=raw.get("source_inventory_sha256", ""),
             expected_runtime=dict(raw.get("expected_runtime") or {}),
+            common_baseline=raw.get("common_baseline", ""),
+            control_manifest_sha256=raw.get("control_manifest_sha256", ""),
+            population=tuple(raw.get("population") or ()),
+            approved_execution_mode=raw.get("approved_execution_mode", ""),
+            private_runtime_assignment=raw.get("private_runtime_assignment", ""),
+            fresh_run_assignment=raw.get("fresh_run_assignment", ""),
+            derived=derived,
         )
 
 
@@ -210,7 +312,10 @@ def source_inventory(repo_root: Path, scope: str) -> tuple[int, list[dict[str, s
     for rel in sorted(paths):
         rrc, blob = _run_bytes(["git", "-C", str(repo_root), "show", f"HEAD:{rel}"])
         if rrc != 0:
-            raise RuntimeError(f"cannot read committed blob for {rel}")
+            # A tracked path with no blob at HEAD is staged-but-not-committed or conflicted, so the
+            # inventory describes a tree that is not the committed candidate. Name the condition
+            # rather than reporting an opaque failure.
+            raise RuntimeError(f"SOURCE_NOT_COMMITTED_AT_HEAD: {rel}")
         import hashlib
 
         entries.append(
@@ -353,12 +458,29 @@ class EntryGate:
     def check_protected_refs(self) -> CheckResult:
         mismatches = {}
         observed = {}
-        for ref, expected in sorted(self.assignment.protected_refs.items()):
+        # The complete frozen population is enforced for every certifying mode. Iterating only
+        # ``assignment.protected_refs`` let a caller shrink the set of references it was checked
+        # against, so an unlisted reference could move unobserved.
+        required = dict(FROZEN_PROTECTED_REFS) if self.assignment.mode in (
+            "readiness", "authoritative") else dict(self.assignment.protected_refs)
+        missing = sorted(set(FROZEN_PROTECTED_REFS) - set(required))
+        for ref, expected in sorted(required.items()):
             actual = self.remote_probe(f"refs/heads/{ref}")
             observed[ref] = actual
             if actual != expected:
                 mismatches[ref] = {"expected": expected, "actual": actual}
-        obs = {"observed": observed, "mismatches": mismatches}
+        certifying = self.assignment.mode in ("readiness", "authoritative")
+        obs = {"observed": observed, "mismatches": mismatches,
+               "required_count": len(required),
+               "enforced_complete_frozen_set": not missing,
+               "not_enforced": missing if missing else None}
+        # Only a certifying mode must cover the whole frozen population. A non-certifying host-only
+        # control may check a narrower set, but the narrowing is recorded so it can never be read as
+        # full coverage of the protected references.
+        if missing and certifying:
+            return CheckResult("protected_refs", R_PROTECTED_REF_INCOMPLETE, False,
+                               {**obs, "missing": missing},
+                               "the complete frozen reference population is not enforced")
         if mismatches:
             return CheckResult("protected_refs", R_PROTECTED_REFERENCE_MISMATCH, False, obs,
                                "a protected reference does not match its frozen identity")
@@ -418,6 +540,11 @@ class EntryGate:
         if count == 0:
             return CheckResult("source_inventory", R_MISSING_MANDATORY_SOURCE_RECORD, False, obs,
                                "committed executable source inventory is empty")
+        if self.assignment.mode in ("readiness", "authoritative") \
+                and not self.assignment.source_inventory_sha256:
+            return CheckResult("source_inventory", R_SOURCE_DIGEST_MISSING, False, obs,
+                               "a certifying run must bind the expected executed-source digest; "
+                               "an optional digest cannot detect a substituted source tree")
         if self.assignment.source_inventory_sha256 and digest != self.assignment.source_inventory_sha256:
             return CheckResult("source_inventory", R_SOURCE_INVENTORY_MISMATCH, False, obs,
                                "committed source inventory digest does not match the assignment")

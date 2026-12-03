@@ -30,6 +30,9 @@ class ControlResult:
     family: str
     title: str
     expected: str
+    #: The pytest node that produced this record. Bound by the recorder from the live test context,
+    #: not passed by the caller, so a test cannot attribute its result to another test's control.
+    node: str | None = None
     status: str = "INCOMPLETE"
     causal_stage: str | None = None
     observed: dict[str, Any] = field(default_factory=dict)
@@ -45,6 +48,7 @@ class ControlResult:
     def as_dict(self) -> dict[str, Any]:
         return {
             "control_id": self.control_id,
+            "node": self.node,
             "family": self.family,
             "title": self.title,
             "expected": self.expected,
@@ -113,10 +117,31 @@ class ControlContext:
         return False
 
 
+def current_test_node() -> str | None:
+    """The pytest node currently executing, or ``None`` outside a test.
+
+    Read from pytest's own item stack rather than a fixture argument so that a helper, a fixture
+    finaliser and a nested call all report the same node as the test that owns them.
+    """
+    try:
+        import pytest  # noqa: PLC0415 - optional dependency at record time
+
+        item = getattr(pytest, "current_node", None)
+        nodeid = getattr(item, "nodeid", None)
+        if isinstance(nodeid, str) and nodeid:
+            return nodeid.replace("\\", "/")
+    except Exception:  # pragma: no cover - pytest always present in the producer
+        return None
+    return None
+
+
 class ControlRecorder:
     def __init__(self, path: Path):
         self.path = path
         self.results: list[ControlResult] = []
+        #: Set by the run so every record can be attributed to the run that produced it.
+        self.candidate: str | None = None
+        self.run_id: str | None = None
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._persist()
 
@@ -131,6 +156,7 @@ class ControlRecorder:
     ) -> ControlContext:
         result = ControlResult(
             control_id=control_id,
+            node=current_test_node(),
             family=family,
             title=title,
             expected=expected,
@@ -144,6 +170,7 @@ class ControlRecorder:
     ) -> None:
         result = ControlResult(
             control_id=control_id,
+            node=current_test_node(),
             family=family,
             title=title,
             expected=expected,
@@ -159,6 +186,8 @@ class ControlRecorder:
     def _persist(self) -> None:
         payload = {
             "generated_utc": _utc(),
+            "candidate": self.candidate,
+            "run_id": self.run_id,
             "control_count": len(self.results),
             "status_counts": self.status_counts(),
             "controls": [r.as_dict() for r in self.results],

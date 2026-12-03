@@ -34,7 +34,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from . import ns_worker, r3_evidence, r3_gate, r3_runner, r3_verify
+from . import ns_worker, r3_evidence, r3_finalize, r3_gate, r3_runner, r3_verify
 
 HARNESS = Path(__file__).resolve().parent.parent
 A7_ROOT = HARNESS.parent
@@ -105,6 +105,13 @@ def child_env() -> dict[str, str]:
     env = {k: v for k, v in os.environ.items() if k not in {
         "PYTHONPATH", "PYTHONHOME", "PYTHONSTARTUP", "PYTHONUSERBASE"}}
     env["PYTHONPATH"] = os.pathsep.join(deduped)
+    # Declared execution identity. Without these the child cannot attribute a control record to the
+    # candidate or run that produced it, and the verifier can only compare against whatever the
+    # record happens to claim.
+    for name in ("A7_CANDIDATE_HEAD", "A7_CANDIDATE_TREE", "A7_RUN_ID"):
+        value = os.environ.get(name)
+        if value:
+            env[name] = value
     # The broker's own startup guard refuses to run on an indistinguishable network. Satisfy it
     # with a measurement of *this* (pre-namespace) process rather than a constant or a caller
     # supplied value: the guard then proves the child is somewhere else, which is the whole point.
@@ -394,6 +401,11 @@ def _producer_stage(population: tuple[str, ...], execution: "ProducerExecution",
         # Record the real import environment before the producer runs, so a later claim about
         # which modules were importable is checkable rather than asserted.
         env = child_env()
+        # The declared execution identity travels with the producer, so the control records it emits
+        # can be attributed to this candidate and this run instead of being taken on trust.
+        env["A7_CANDIDATE_HEAD"] = runner.candidate
+        env["A7_CANDIDATE_TREE"] = getattr(runner, "candidate_tree", "") or ""
+        env["A7_RUN_ID"] = runner.run_dir.name
         record_import_environment(runner.run_dir, env)
         invocation_id = f"{runner.run_dir.name}-producer-{execution.invocations}"
         execution.invocation_id = invocation_id
@@ -1245,6 +1257,44 @@ def _find_owned_listener(worker: Any, runner: r3_runner.Runner) -> dict[str, Any
             "listener_count": max(0, len(observation.listeners))}
 
 
+def _loaded_adapter_stage(worker_holder: dict[str, Any]) -> r3_runner.Stage:
+    """Bind the adapter the experiment broker actually loaded to the committed source.
+
+    Building a plugin into the run directory proves only that a compiler ran. The property that
+    matters is that the broker's own process mappings contain the artifact built from the committed
+    source, so a separately built but unused plugin cannot be certified.
+    """
+
+    def action(runner: r3_runner.Runner) -> r3_runner.StageOutcome:
+        built = (runner.context.get("adapter") or {})
+        expected = built.get("compiled_adapter_sha256")
+        plugin_path = Path(built["built_artifact"]) if built.get("built_artifact") else None
+        worker = (worker_holder or {}).get("worker")
+        if plugin_path is None or not expected:
+            return r3_runner.StageOutcome(
+                stage=r3_runner.ST_LOADED_ADAPTER_BINDING, attempted=True, exit_code=1, ok=False,
+                reason="NO_BUILT_ADAPTER", detail="no built adapter artifact is attributed")
+        identity = _adapter_identity(worker, plugin_path) if worker is not None else {
+            "loaded": False, "probes": [], "binary_present": plugin_path.is_file(),
+            "note": "no measured namespace holds the experimental broker in this mode"}
+        payload = {**built, **identity, "expected_compiled_sha256": expected,
+                   "committed_source_sha256": built.get("committed_adapter_source_sha256")}
+        (runner.run_dir / "loaded_adapter_binding.json").write_text(
+            json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+        runner.context["loaded_adapter"] = payload
+        if runner.mode in ("readiness", "authoritative"):
+            if not identity.get("loaded"):
+                return r3_runner.StageOutcome(
+                    stage=r3_runner.ST_LOADED_ADAPTER_BINDING, attempted=True, exit_code=1,
+                    ok=False, reason="ADAPTER_NOT_LOADED_BY_BROKER",
+                    detail="the experimental broker is not mapped to the built adapter",
+                    observed=payload)
+        return r3_runner.StageOutcome(
+            stage=r3_runner.ST_LOADED_ADAPTER_BINDING, attempted=True, exit_code=0, ok=True,
+            reason="OK", observed=payload)
+    return r3_runner.Stage(r3_runner.ST_LOADED_ADAPTER_BINDING, action)
+
+
 def _cleanup_stage(worker_holder: dict[str, Any]) -> r3_runner.Stage:
     """Terminate exactly the processes the worker owns and verify they are gone.
 
@@ -1286,6 +1336,11 @@ def _adapter_stage(toolchain_root: str | None) -> r3_runner.Stage:
         out = runner.run_dir / "plugin" / "a7_identity_forward.so"
         out.parent.mkdir(parents=True, exist_ok=True)
         script = HARNESS / "plugin" / "build_plugin.sh"
+        # The committed adapter source is part of the executed-source identity. Record it before the
+        # build so the compiled artifact can be attributed to a specific source file, not merely to
+        # "whatever was in the tree".
+        committed_source = HARNESS / "plugin" / "a7_identity_forward.c"
+        committed_source_sha = _sha256(committed_source) if committed_source.is_file() else None
         proc = subprocess.run(["bash", str(script), str(src), str(out)],
                               capture_output=True, text=True, timeout=900,
                               env={**os.environ, "A7_MOSQ_PREFIX":
@@ -1293,9 +1348,23 @@ def _adapter_stage(toolchain_root: str | None) -> r3_runner.Stage:
                                    "A7_PYLIB": str(Path(toolchain_root) / "pylib")})
         (runner.run_dir / "adapter_build.log").write_text(
             f"EXIT={proc.returncode}\n{proc.stdout}\n{proc.stderr}", encoding="utf-8")
+        built_sha = _sha256(out) if out.is_file() else None
         ok = proc.returncode == 0 and out.is_file()
-        payload = {"build_exit": proc.returncode,
-                   "plugin_sha256": _sha256(out) if out.is_file() else None}
+        payload = {
+            "build_exit": proc.returncode,
+            "committed_adapter_source": str(committed_source),
+            "committed_adapter_source_sha256": committed_source_sha,
+            "compiled_adapter_sha256": built_sha,
+            "built_artifact": str(out),
+            "build_equals_source_present": bool(committed_source_sha and built_sha),
+        }
+        runner.context["adapter"] = payload
+        if not committed_source_sha:
+            return r3_runner.StageOutcome(
+                stage=r3_runner.ST_ADAPTER_BUILD, attempted=True, exit_code=1, ok=False,
+                reason="ADAPTER_SOURCE_MISSING",
+                detail="the committed adapter source is not present in the candidate",
+                observed=payload)
         return r3_runner.StageOutcome(
             stage=r3_runner.ST_ADAPTER_BUILD, attempted=True, exit_code=0 if ok else 1,
             ok=ok, reason="OK" if ok else "ADAPTER_BUILD_FAILED", observed=payload)
@@ -1341,6 +1410,11 @@ def _stages(assignment: r3_gate.Assignment, *, mode: str, run_dir: Path,
         _wrapper_stage(execution),
         _logger_stage(),
     ]
+    # The loaded-adapter binding only means something where an adapter was built and a broker ran.
+    # In host-only mode there is no adapter artefact, so requiring one would make the narrowest mode
+    # fail for a reason that does not apply to it.
+    if mode in ("readiness", "authoritative"):
+        stages.append(_loaded_adapter_stage(worker_holder))
     # Post-execution integrity is mandatory in every mode. Omitting it in host-only would mean the
     # narrowest mode had the weakest postconditions, which is backwards: a host-only run still makes
     # claims about a specific tree and must still prove the tree did not move underneath it.
@@ -1398,6 +1472,38 @@ def verify_committed(run_id: str) -> int:
     return 0 if result.ok else 1
 
 
+def finalize_run(run_id: str) -> int:
+    """Phase B: verify the published artifacts, then and only then record finalization.
+
+    This is a separate process from the run on purpose. It reads the Phase A record the run left
+    behind, and it establishes publication by authenticating to the origin and hashing the artifacts
+    out of a tree it fetches. A locally committed artifact is not evidence of publication, and a
+    local ``git cat-file`` says nothing about what the remote holds.
+    """
+    target = EVIDENCE_ROOT / "bounded_readiness" / run_id
+    repo = Path(os.environ.get("A7_REPO_ROOT") or HARNESS)
+    origin = os.environ.get("A7_PUBLICATION_ORIGIN") or subprocess.run(
+        ["git", "-C", str(repo), "remote", "get-url", "origin"],
+        capture_output=True, text=True).stdout.strip()
+    publication_target = os.environ.get("A7_PUBLICATION_TARGET", "")
+    expected_candidate = os.environ.get("A7_EXPECTED_CANDIDATE", "")
+    if not publication_target or not expected_candidate:
+        print(json.dumps({"run_id": run_id, "finalized": False,
+                          "reason_codes": ["FINALIZATION_NOT_ASSIGNED"],
+                          "detail": "A7_PUBLICATION_TARGET and A7_EXPECTED_CANDIDATE are required; "
+                                    "a finalizer that infers the branch it publishes to cannot "
+                                    "detect publishing to the wrong one"}, indent=2))
+        return 65
+    result = r3_finalize.finalize(
+        run_dir=target, evidence_dir=target, repo=repo, origin=origin,
+        publication_target=publication_target, expected_candidate=expected_candidate)
+    r3_finalize.write_phase_b(target, result)
+    print(json.dumps({k: result.get(k) for k in
+                      ("phase", "finalized", "reason_codes", "remote_head", "local_head",
+                       "artifact_count", "verified_from_fetched_remote")}, indent=2))
+    return 0 if result.get("finalized") else 1
+
+
 def commit_instructions(run_id: str) -> str:
     rel = (EVIDENCE_ROOT / "bounded_readiness" / run_id).relative_to(
         Path(os.environ.get("A7_REPO_ROOT") or HARNESS))
@@ -1433,6 +1539,74 @@ def _validate_fresh_run_root(raw: str | None) -> tuple[Path | None, str | None]:
     except Exception as exc:
         return None, f"{type(exc).__name__}: {exc}"
     return Path(str(validated)), None
+
+
+#: Preconditions an authorized run must satisfy *in addition* to holding a record. Each is checked
+#: against live state, because a record that says these were true at issue time says nothing about
+#: the tree and remote as they are now.
+AUTHORITATIVE_HELD_REASON = "FINAL_AUTHORITATIVE_POPULATION_RESERVED_FOR_R4"
+
+
+def _authoritative_preconditions(*, assignment: r3_gate.Assignment,
+                                 manifest_path: Path) -> dict[str, Any]:
+    """Re-derive the connected preconditions an authorized run would need.
+
+    Every check here is a live observation, not a reading of the authorization record. The result is
+    a refusal while R4 is not authorized, but the refusal is produced by the same code path that
+    would have to pass for the population to be dispatched, so the path is exercised rather than
+    described.
+    """
+    repo = Path(os.environ.get("A7_REPO_ROOT") or HARNESS)
+    checks: dict[str, Any] = {}
+
+    def _git(*a: str) -> str:
+        return subprocess.run(["git", "-C", str(repo), *a], capture_output=True,
+                              text=True).stdout.strip()
+
+    head = _git("rev-parse", "HEAD")
+    tree = _git("rev-parse", "HEAD^{tree}")
+    dirty = [ln for ln in _git("status", "--porcelain").splitlines() if ln.strip()]
+    checks["candidate_head_is_checked_out"] = {
+        "ok": head == assignment.candidate_head, "observed": head,
+        "expected": assignment.candidate_head}
+    checks["candidate_tree_matches"] = {
+        "ok": tree == assignment.candidate_tree, "observed": tree,
+        "expected": assignment.candidate_tree}
+    checks["worktree_clean"] = {"ok": not dirty, "dirty": dirty[:20]}
+
+    origin = os.environ.get("A7_PUBLICATION_ORIGIN") or _git("remote", "get-url", "origin")
+    remote_probe = os.environ.get("A7_REMOTE_HEAD")
+    checks["publication_origin_known"] = {"ok": bool(origin), "origin": origin}
+    checks["publication_origin_explicit"] = {
+        "ok": bool(os.environ.get("A7_PUBLICATION_ORIGIN")),
+        "note": "an origin inferred from the checkout is not an assigned publication target"}
+    checks["remote_head_assigned"] = {
+        "ok": bool(remote_probe), "observed": remote_probe,
+        "note": "the remote head is supplied by the authorization, not inferred locally"}
+
+    manifest_digest = (hashlib.sha256(manifest_path.read_bytes()).hexdigest()
+                       if manifest_path.is_file() else None)
+    checks["manifest_present"] = {"ok": bool(manifest_digest), "sha256": manifest_digest}
+    scope = _authoritative_scope(assignment=assignment, manifest_path=manifest_path)
+    checks["declared_population_complete"] = {
+        "ok": scope["required_control_count"] > 0 and scope["required_test_node_count"] > 0,
+        "controls": scope["required_control_count"], "nodes": scope["required_test_node_count"]}
+
+    # Authorization to execute the final population is a separate grant that has not been issued.
+    checks["final_population_authorized"] = {
+        "ok": os.environ.get("A7_R4_AUTHORIZED") == "1",
+        "note": "R4 is not authorized; no setting of this variable is honoured in R3"}
+
+    failed = sorted(name for name, c in checks.items() if not c["ok"])
+    return {
+        "reason_code": AUTHORITATIVE_HELD_REASON if not failed else "PRECONDITION_FAILED:" +
+                      ",".join(failed[:4]),
+        "detail": ("the connected authorized path evaluated and held: the final authoritative "
+                   "population is reserved for R4" if not failed else
+                   f"authorized path re-checked live preconditions and refused: {failed[:6]}"),
+        "checks": checks,
+        "failed": failed,
+    }
 
 
 def _authoritative_scope(*, assignment: r3_gate.Assignment, manifest_path: Path) -> dict[str, Any]:
@@ -1522,11 +1696,15 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="a7h.r3_cli")
     parser.add_argument("--mode", choices=("host-only", "readiness", "authoritative"))
     parser.add_argument("--verify-committed", metavar="RUN_ID")
+    parser.add_argument("--finalize", metavar="RUN_ID",
+                        help="Phase B: verify published artifacts on the authenticated remote")
     parser.add_argument("--assignment")
     parser.add_argument("--fault", default=os.environ.get("A7_R3_FAULT", "NONE"))
     parser.add_argument("--describe-authoritative-scope", action="store_true")
     args = parser.parse_args(argv)
 
+    if args.finalize:
+        return finalize_run(args.finalize)
     if args.verify_committed:
         return verify_committed(args.verify_committed)
     if not args.mode:
@@ -1560,7 +1738,11 @@ def main(argv: list[str] | None = None) -> int:
                            "required_control_count", "required_parameter_case_count")}, indent=2))
         return 0
 
-    # ---- G07: default-deny authoritative execution ------------------------------
+    # ---- G07: the connected authorized path, default-deny ------------------------
+    # The authorization record is only the *first* precondition. What the mode cannot do is jump
+    # straight from "record accepted" to "run the final population": R4 is not authorized, and the
+    # preconditions below are re-checked against the live repository and remote rather than trusted
+    # from the record. A refusal here is a refusal of a *connected* path, not of a stub.
     if args.mode == "authoritative":
         allowed, code, detail = _authoritative_authorized(assignment=assignment,
                                                           manifest_path=manifest_path)
@@ -1573,16 +1755,24 @@ def main(argv: list[str] | None = None) -> int:
                      "binding this candidate HEAD, tree and control manifest digest"),
             "recorded_utc": _utc(),
         }
-        if not allowed:
-            out = (EVIDENCE_ROOT / "bounded_readiness"
-                   / f"authoritative_refusal.{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}.json")
-            out.parent.mkdir(parents=True, exist_ok=True)
-            out.write_text(json.dumps(refusal, indent=2) + "\n", encoding="utf-8")
-            print(json.dumps(refusal, indent=2))
-            return 69
-        print(json.dumps({**refusal, "status": "AUTHORIZED"}, indent=2))
-        # Even when authorized, the final population is reserved for R4 and is not executed here.
-        print("REFUSED: final authoritative acceptance is reserved for R4", file=sys.stderr)
+        if allowed:
+            preconditions = _authoritative_preconditions(
+                assignment=assignment, manifest_path=manifest_path)
+            refusal = {
+                "mode": "authoritative",
+                "status": "AUTHORIZED_BUT_HELD",
+                "reason_code": preconditions["reason_code"],
+                "detail": preconditions["detail"],
+                "preconditions": preconditions["checks"],
+                "recorded_utc": _utc(),
+            }
+        out = (EVIDENCE_ROOT / "bounded_readiness"
+               / f"authoritative_refusal.{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}.json")
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps({**refusal,
+                                   "final_population_dispatched": False,
+                                   "dispatched_stages": []}, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps(refusal, indent=2))
         return 69
 
     # ---- owned run root, validated before use ----------------------------------
@@ -1631,6 +1821,7 @@ def main(argv: list[str] | None = None) -> int:
     certified, reason = runner.certify()
     enclosing = runner.enclosing_exit()
 
+    certified_by_producer = certified
     summary = {
         "mode": args.mode,
         "run_id": run_dir.name,
@@ -1649,20 +1840,35 @@ def main(argv: list[str] | None = None) -> int:
     }
     (run_dir / "run_summary.json").write_text(json.dumps(summary, indent=2) + "\n",
                                               encoding="utf-8")
+
+    # Phase A never certifies. Even a run whose own pipeline reported success is only EXECUTED here:
+    # nothing in this process can observe the published state, so claiming certification from inside
+    # it would be self-certification.
+    verification = runner.context.get("verifier") or {}
+    phase_a = r3_finalize.write_phase_a(
+        run_dir, summary=summary, verification=verification,
+        why=(f"producer pipeline reported {reason}; Phase A cannot verify publication"
+             if certified_by_producer else
+             f"mandatory stage failed: {reason}"))
+    summary["certified"] = False
+    summary["phase_a_outcome"] = phase_a["outcome"]
+    summary["phase_b_required"] = True
+
     print(json.dumps({k: summary[k] for k in
                       ("mode", "certified", "certification_reason", "candidate", "fault",
-                       "enclosing_exit")}, indent=2))
+                       "enclosing_exit", "phase_a_outcome")}, indent=2))
     if not certified and reason == "MANDATORY_STAGE_FAILED:COMMITTED_ARTIFACT_VERIFICATION":
         print(commit_instructions(run_dir.name), file=sys.stderr)
     return 0 if certified else 1
 
 
 def _derive_assignment(*, mode: str) -> dict[str, Any]:
-    """Build the assignment for the *approved* branch only.
+    """Build an assignment by reading the checkout. Host-only development controls only.
 
-    In production the assignment comes from the authorization record. For the bounded readiness
-    path it is derived from the repository, which is acceptable precisely because readiness makes no
-    acceptance claim. The authoritative path must never use this helper.
+    This helper reads the expected identities from the very tree being evaluated, so it cannot
+    detect a wrong candidate: whatever is checked out becomes the expectation. It is therefore
+    marked ``derived=True`` and ``Assignment.from_dict`` refuses it for readiness and authoritative
+    modes. A certifying run must be driven by an explicit assignment supplied from outside.
     """
     repo = Path(os.environ.get("A7_REPO_ROOT") or subprocess.run(
         ["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True
@@ -1689,7 +1895,10 @@ def _derive_assignment(*, mode: str) -> dict[str, Any]:
         },
         "stray_ref": "refs/heads/arena/2992a1da-agrisense",
         "stray_ref_head": "1cabc3467dbad731953261027defbb72712413ab",
+        # Deliberately empty: a derived assignment never claims runtime authority, and the gate
+        # refuses this shape for readiness and authoritative execution.
         "expected_runtime": {},
+        "derived": True,
     }
 
 

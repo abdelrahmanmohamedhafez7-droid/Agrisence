@@ -45,6 +45,9 @@ ST_TEST_COLLECTION = "TEST_COLLECTION"
 ST_TEST_PRODUCER = "TEST_PRODUCER"
 ST_PRODUCER_WRAPPER = "PRODUCER_WRAPPER"
 ST_LOGGER = "LOGGER"
+#: Building an adapter and *loading* it are different properties. A build-only stage certified a
+#: plugin the broker never mapped, so the binding of the loaded artifact gets its own stage.
+ST_LOADED_ADAPTER_BINDING = "LOADED_ADAPTER_BINDING"
 ST_POST_REPO_INTEGRITY = "POST_EXECUTION_REPOSITORY_INTEGRITY"
 ST_POST_RUNTIME_INTEGRITY = "POST_EXECUTION_RUNTIME_INTEGRITY"
 ST_SEMANTIC_VERIFIER = "SEMANTIC_VERIFIER"
@@ -66,6 +69,7 @@ READINESS_STAGES: tuple[str, ...] = (
     ST_TEST_PRODUCER,
     ST_PRODUCER_WRAPPER,
     ST_LOGGER,
+    ST_LOADED_ADAPTER_BINDING,
     # Integrity is confirmed before the results are certified: a result whose source or runtime
     # changed underneath it must not be semantically verified as if it were attributable.
     ST_POST_REPO_INTEGRITY,
@@ -139,6 +143,9 @@ DOWNSTREAM_OF: dict[str, tuple[str, ...]] = {
     "ISOLATION_PREREQUISITE_MISSING": (ST_NAMESPACE_SETUP,),
     "UNCONTROLLED_IMPORT_PATH": (ST_ENTRY_GATE,),
     "FAILED_POST_RUN_RUNTIME_FREEZE": (ST_POST_RUNTIME_INTEGRITY,),
+    "ADAPTER_NOT_LOADED_BY_BROKER": (ST_LOADED_ADAPTER_BINDING,),
+    "ADAPTER_SOURCE_MISSING": (ST_ADAPTER_BUILD,),
+    "NO_BUILT_ADAPTER": (ST_LOADED_ADAPTER_BINDING,),
 }
 
 #: Stages that are cleanup or diagnostics. They are still executed after an earlier failure, because
@@ -271,6 +278,10 @@ class Runner:
                 "during R3")
         self.mode = mode
         self.run_dir = run_dir
+        #: The candidate identity stages attribute their observations to. Exposed directly because a
+        #: stage must be able to hand it to a child process without reaching into the ledger.
+        self.candidate = candidate
+        self.candidate_tree = ""
         self.ledger = RunLedger(mode=mode, run_id=run_id, fault=fault, candidate=candidate)
         self._fault = fault
         self._faults_enabled = faults_enabled

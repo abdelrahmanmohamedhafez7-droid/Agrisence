@@ -456,7 +456,13 @@ def ports() -> hs.PortAllocator:
 
 @pytest.fixture(scope="session")
 def recorder(run_root: RunRoot) -> hs.ControlRecorder:
-    return hs.ControlRecorder(run_root.path("controls.json"))
+    rec = hs.ControlRecorder(run_root.path("controls.json"))
+    # Bind the execution identity the run declared, so every record is attributable to the
+    # candidate and run under test rather than to an anonymous producer process.
+    rec.candidate = os.environ.get("A7_CANDIDATE_HEAD") or None
+    rec.run_id = os.environ.get("A7_RUN_ID") or None
+    rec._persist()
+    return rec
 
 
 @pytest.fixture(scope="session")

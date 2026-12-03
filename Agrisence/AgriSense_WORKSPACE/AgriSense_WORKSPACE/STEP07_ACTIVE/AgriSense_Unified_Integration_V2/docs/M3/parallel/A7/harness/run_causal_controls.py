@@ -118,8 +118,31 @@ def main() -> int:
                 "committed-artifact gate instead of failing earlier."
             ),
         }, indent=2) + "\n", encoding="utf-8")
-    print(f"\ncausal {sum(1 for r in results if r['causal'])}/{len(faults)}; "
+    causal_count = sum(1 for r in results if r["causal"])
+    print(f"\ncausal {causal_count}/{len(faults)}; "
           f"baseline failed stages={baseline['failed_stages']}")
+
+    # The driver's own process must fail when a mandatory causal control fails. Returning 0 while
+    # printing a partial count made a failed causal matrix indistinguishable from a clean run to
+    # every caller that only reads the exit status, including the enclosing readiness process.
+    missing = [r["fault"] for r in results if not r["causal"]]
+    defects = {r["fault"]: r["defect"] for r in results if r.get("defect")}
+    baseline_ok = bool(baseline.get("differs_from_faults", True))
+    summary = {
+        "causal_count": causal_count,
+        "fault_count": len(faults),
+        "non_causal_faults": missing,
+        "defects": defects,
+        "baseline_failed_stages": baseline["failed_stages"],
+        "enclosing_exit": 0 if (causal_count == len(faults) and not defects) else 1,
+    }
+    (EVIDENCE / "causal_driver_exit.json").write_text(
+        json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    if causal_count != len(faults) or defects:
+        print(json.dumps(summary, indent=2))
+        print("CAUSAL_CONTROL_MATRIX_INCOMPLETE: a mandatory causal control did not behave "
+              "causally", file=sys.stderr)
+        return 1
     return 0
 
 

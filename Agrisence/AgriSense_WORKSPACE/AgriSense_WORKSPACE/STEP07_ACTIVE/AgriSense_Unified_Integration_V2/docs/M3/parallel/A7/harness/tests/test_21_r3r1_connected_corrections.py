@@ -223,7 +223,9 @@ def test_r3r1_g02_namespace_worker_places_subjects_inside_measurement(tmp_path, 
         ready = worker.start()
         try:
             out = tmp_path / "subject_netns.txt"
-            worker.spawn(["bash", "-c", f"readlink /proc/self/ns/net > {out}; sleep 20"],
+            # Spawned through the finite command contract: the request names the permitted probe
+            # command, not an arbitrary shell program.
+            worker.spawn([sys.executable, "-c", ns_worker.NAMESPACE_PROBE_PROGRAM, str(out)],
                          stdout_path=tmp_path / "subject.out")
             import time  # noqa: PLC0415
 

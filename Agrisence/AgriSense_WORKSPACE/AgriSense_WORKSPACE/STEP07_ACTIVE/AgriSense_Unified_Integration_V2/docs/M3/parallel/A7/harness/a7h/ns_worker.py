@@ -87,6 +87,179 @@ class NamespaceError(RuntimeError):
     """Raised when the worker cannot establish or report a measured namespace."""
 
 
+#: The single permitted ``-c`` program text. It writes its own network namespace identity to the
+#: path given as ``argv[1]`` and then waits to be reaped, so a caller controls only where the result
+#: goes, never what runs. Defined before the allowlist because the allowlist pins it verbatim.
+NAMESPACE_PROBE_PROGRAM = (
+    "import os,sys,time;"
+    "open(sys.argv[1],'w').write(os.readlink('/proc/self/ns/net'));"
+    "time.sleep(120)"
+)
+
+#: The finite set of commands the namespace worker is permitted to execute.
+#:
+#: The worker is a long-lived process holding a CAP-carrying namespace and the parent end of the
+#: result channel, so "spawn whatever the caller asks" made every request an arbitrary code
+#: execution primitive: a single compromised or mistaken caller could run any binary with any
+#: environment inside the measured namespace. The allowlist is expressed as exact argv prefixes over
+#: *resolved executables*, so `python3 -m pytest ...` is permitted while `python3 -c '...'` or a
+#: PATH-shimmed `pytest` are not.
+COMMAND_ALLOWLIST: tuple[dict[str, Any], ...] = (
+    {
+        "name": "producer-wrapper",
+        "argv_prefix": ("{python}", "{run_dir}/producer_wrapper.py"),
+        "cwd": "{run_dir}",
+        "argument_pattern": "json-spec-path",
+    },
+    {
+        # The measured-namespace probe subject. It is the only command permitted to run with `-c`,
+        # and the program text is fixed here rather than supplied by the caller: the whole point of
+        # the probe is to read the namespace identity from inside the namespace, which needs a
+        # one-liner, but "caller may pass any -c" would put arbitrary execution straight back.
+        "name": "namespace-probe",
+        "argv_prefix": ("{python}", "-c", NAMESPACE_PROBE_PROGRAM),
+        "cwd": "{run_dir}",
+        "argument_pattern": "probe-path",
+    },
+)
+
+
+#: Environment variables a spawned child may inherit or be given. Anything else is refused: the
+#: namespace worker's own environment contains credentials for the result socket, and a caller must
+#: not be able to read it back out of a child.
+PERMITTED_ENV_KEYS: frozenset[str] = frozenset({
+    "PATH", "HOME", "LANG", "LC_ALL", "TZ", "TMPDIR",
+    "PYTHONPATH", "PYTHONHASHSEED", "PYTHONDONTWRITEBYTECODE", "PYTHONUNBUFFERED",
+    "LD_LIBRARY_PATH", "LD_PRELOAD",
+    "A7_PYLIB", "A7_TOOLCHAIN_ROOT", "A7_MOSQ_PREFIX", "A7_OPENSSL_PREFIX", "A7_PLUGIN_SO",
+    "A7_RUN_ROOT", "A7_EVIDENCE_ROOT", "A7_PORT_BASE", "A7_REPO_ROOT", "A7_SCENARIO",
+    "A7_HOST_NETNS", "A7_NAMESPACE_SOCKET", "A7_CANDIDATE_HEAD", "A7_CANDIDATE_TREE", "A7_RUN_ID",
+    "A7_BOUNDARY_NAME", "A7_BOUNDARY_MODE", "A7_BOUNDARY_PORT",
+})
+
+#: Prefixes under which a spawned child's cwd may live. A child may not be pointed at `/etc`, at the
+#: repository root, or at any path a caller chooses.
+PERMITTED_CWD_PREFIXES: tuple[str, ...] = ("{run_dir}", "{harness}")
+
+
+class CommandRefused(PermissionError):
+    """A spawn request did not satisfy the finite command contract."""
+
+    def __init__(self, reason: str, **detail: Any):
+        super().__init__(reason)
+        self.reason = reason
+        self.detail = detail
+
+
+def command_contract() -> dict[str, Any]:
+    """The contract as data, so the caller and the worker can be compared, not trusted."""
+    return {
+        "allowed_commands": [
+            {"name": c["name"], "argv_prefix": list(c["argv_prefix"]),
+             "cwd": c["cwd"], "argument_pattern": c["argument_pattern"]}
+            for c in COMMAND_ALLOWLIST
+        ],
+        "permitted_env_keys": sorted(PERMITTED_ENV_KEYS),
+        "permitted_cwd_prefixes": list(PERMITTED_CWD_PREFIXES),
+        "argv_is_not_a_free_parameter": True,
+        "env_allowlisted": True,
+        "cwd_confined": True,
+    }
+
+
+def _expand(pattern: str, *, python: str, run_dir: str, harness: str) -> str:
+    return pattern.format(python=python, run_dir=run_dir, harness=harness)
+
+
+def _prefix_matches(argv: list[str], prefix: list[str], resolved_python: str) -> bool:
+    """Compare a request against one allowlist prefix.
+
+    The interpreter is compared by resolved binary identity; an argument that names a file is
+    compared by resolved path so a symlink cannot smuggle a different program in; flags and the
+    pinned ``-c`` program text are compared literally.
+    """
+    for index, (actual, want) in enumerate(zip(argv, prefix)):
+        if index == 0:
+            if os.path.realpath(actual) != resolved_python:
+                return False
+            continue
+        if want.startswith("/"):
+            if os.path.realpath(actual) != want:
+                return False
+            continue
+        if actual != want:
+            return False
+    return True
+
+
+def authorize_spawn(argv: Any, *, run_dir: str, harness: str,
+                    cwd: Any = None, env: Any = None,
+                    python: str | None = None) -> dict[str, Any]:
+    """Resolve a spawn request against the finite contract or refuse it.
+
+    Returns the normalized request (resolved executable, checked cwd, filtered env) so the worker
+    executes exactly what was authorized rather than re-reading the original request.
+    """
+    if not isinstance(argv, (list, tuple)) or not argv or not all(isinstance(a, str) for a in argv):
+        raise CommandRefused("INVALID_ARGV", argv=argv)
+    interpreter = python or sys.executable
+    resolved_python = os.path.realpath(interpreter)
+    head = os.path.realpath(argv[0])
+    if head != resolved_python:
+        raise CommandRefused("EXECUTABLE_NOT_PERMITTED", requested=argv[0], resolved=head)
+
+    matched = None
+    for rule in COMMAND_ALLOWLIST:
+        prefix = [_expand(t, python=resolved_python, run_dir=os.path.realpath(run_dir),
+                          harness=os.path.realpath(harness)) for t in rule["argv_prefix"]]
+        if len(argv) < len(prefix):
+            continue
+        if _prefix_matches(argv, prefix, resolved_python):
+            matched = rule
+            break
+    if matched is None:
+        raise CommandRefused("ARGV_NOT_IN_ALLOWLIST", argv=argv)
+
+    # Every remaining argument must be a JSON spec file path that exists under the run directory.
+    # This is what makes the permitted entrypoints parameterisable without making argv free-form.
+    extras = list(argv[len(matched["argv_prefix"]):])
+    if matched["argument_pattern"] == "probe-path":
+        if len(extras) > 1:
+            raise CommandRefused("TOO_MANY_ARGUMENTS", argv=argv)
+        for extra in extras:
+            target = os.path.realpath(extra)
+            if not target.startswith(os.path.realpath(run_dir) + os.sep):
+                raise CommandRefused("ARGUMENT_OUTSIDE_RUN_DIR", argument=extra)
+    if matched["argument_pattern"] == "json-spec-path":
+        if len(extras) > 1:
+            raise CommandRefused("TOO_MANY_ARGUMENTS", argv=argv)
+        for extra in extras:
+            target = os.path.realpath(extra)
+            if not target.startswith(os.path.realpath(run_dir) + os.sep):
+                raise CommandRefused("ARGUMENT_OUTSIDE_RUN_DIR", argument=extra)
+            if not target.endswith(".json") or not os.path.isfile(target):
+                raise CommandRefused("ARGUMENT_NOT_A_SPEC_FILE", argument=extra)
+
+    resolved_cwd = os.path.realpath(cwd) if cwd else os.path.realpath(harness)
+    allowed_cwds = [os.path.realpath(_expand(p, python=resolved_python, run_dir=run_dir,
+                                             harness=harness))
+                    for p in PERMITTED_CWD_PREFIXES]
+    if not any(resolved_cwd == a or resolved_cwd.startswith(a + os.sep) for a in allowed_cwds):
+        raise CommandRefused("CWD_NOT_PERMITTED", cwd=resolved_cwd)
+
+    supplied = {str(k): str(v) for k, v in (env or {}).items()}
+    refused = sorted(set(supplied) - PERMITTED_ENV_KEYS)
+    if refused:
+        raise CommandRefused("ENVIRONMENT_NOT_PERMITTED", keys=refused)
+
+    return {
+        "command": matched["name"],
+        "argv": [resolved_python, *argv[1:]],
+        "cwd": resolved_cwd,
+        "env": supplied,
+    }
+
+
 def _utc() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
@@ -153,18 +326,32 @@ def _worker_main(sock_path: str, ready_path: str, log_path: str) -> int:
         if op == OP_OBSERVE:
             return {"ok": True, "observation": observe()}
         if op == OP_SPAWN:
-            argv = req.get("argv") or []
-            if not isinstance(argv, list) or not all(isinstance(a, str) for a in argv):
-                return {"ok": False, "reason": "INVALID_ARGV"}
-            env = {str(k): str(v) for k, v in (req.get("env") or {}).items()}
-            cwd = req.get("cwd") or None
+            # The contract is enforced here, in the process that actually holds the namespace and the
+            # privileges, not only in the caller that produced the request.
+            try:
+                authorized = authorize_spawn(
+                    req.get("argv"),
+                    run_dir=str(req.get("run_dir") or ""),
+                    harness=str(req.get("harness") or ""),
+                    cwd=req.get("cwd"),
+                    env=req.get("env"),
+                    python=req.get("python"),
+                )
+            except CommandRefused as exc:
+                emit("spawn_refused", reason=exc.reason, detail=exc.detail)
+                return {"ok": False, "reason": exc.reason, "detail": exc.detail}
+            argv = authorized["argv"]
+            env = authorized["env"]
+            cwd = authorized["cwd"]
             stdout_path = req.get("stdout_path")
             proc = subprocess.Popen(argv, cwd=cwd, env=env or None,
                                     stdout=subprocess.PIPE if not stdout_path else open(stdout_path, "wb"),
                                     stderr=subprocess.STDOUT if not stdout_path else subprocess.STDOUT)
-            children[proc.pid] = {"argv": argv, "started_utc": _utc(), "exit": None,
+            children[proc.pid] = {"argv": argv, "command": authorized["command"],
+                                  "started_utc": _utc(), "exit": None,
                                   "stdout_path": stdout_path}
-            emit("spawn", pid=proc.pid, argv=argv, stdout_path=stdout_path)
+            emit("spawn", pid=proc.pid, argv=argv, command=authorized["command"],
+                 stdout_path=stdout_path)
             return {"ok": True, "pid": proc.pid, "netns": netns}
         if op == OP_SPAWN_DETACHED:
             # Detached: the worker does not block, and the child's exit is collected by reap().
@@ -326,6 +513,10 @@ class PredicateResult:
     observed: dict[str, Any] = field(default_factory=dict)
 
 
+#: The harness root a spawned command may live under or be launched from.
+HARNESS_DIRECTORY = Path(__file__).resolve().parent.parent
+
+
 class NamespaceWorker:
     """Owns one long-lived private network namespace and every experimental subject inside it."""
 
@@ -396,7 +587,15 @@ class NamespaceWorker:
 
     def spawn(self, argv: list[str], *, stdout_path: Path | None = None,
               env: dict[str, str] | None = None, cwd: str | None = None) -> int:
+        """Spawn inside the namespace subject to the finite command contract.
+
+        The request states the run directory and harness root it is authorized under, so the worker
+        re-derives the same decision instead of accepting the caller's argv as given.
+        """
         resp = self.request({"op": OP_SPAWN, "argv": argv,
+                             "run_dir": str(self.run_dir),
+                             "harness": str(HARNESS_DIRECTORY),
+                             "python": sys.executable,
                              "stdout_path": str(stdout_path) if stdout_path else None,
                              "env": env or {}, "cwd": cwd})
         if not resp.get("ok"):

@@ -43,8 +43,15 @@ V_EVIDENCE_DIGEST = "EVIDENCE_DIGEST_MISMATCH"
 V_CONTRADICTORY = "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
 V_WRONG_IDENTITY = "WRONG_EXECUTION_IDENTITY"
 V_MISSING_CAUSAL = "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+#: A control record must be attributable to the test the manifest names for that control. Matching on
+#: a self-declared control id alone lets any test in the population emit any id it likes.
+V_CONTROL_NODE_MISMATCH = "CONTROL_RECORD_NODE_MISMATCH"
+V_CONTROL_NODE_UNBOUND = "CONTROL_RECORD_NODE_UNBOUND"
 V_MANIFEST_MALFORMED = "CONTROL_MANIFEST_MALFORMED"
 V_UNEXPECTED_RECORD = "UNEXPECTED_CONTROL_SUBSTITUTION"
+#: A control whose PASS is supported by nothing checkable. Distinct from a missing observation: the
+#: producer did record something, but the manifest gave the verifier no way to judge it.
+V_UNCHECKED_CLAIM = "UNCHECKED_CONTROL_CLAIM"
 
 # Reason codes whose presence in a control's observed payload proves a *refusal* happened.
 # PUBACK 16 (no matching subscribers) is deliberately absent: it is not an authorization denial.
@@ -282,6 +289,24 @@ def verify_controls(
                 verdict.fail(V_WRONG_IDENTITY, cid, "control record belongs to another run",
                              expected=expected_run_id, actual=rid)
 
+    # Identity binding: the record must say which test produced it, and that test must be the one the
+    # manifest assigns to this control. A record with no node cannot be attributed at all.
+    declared_rows = {c["control_id"]: c for c in manifest["controls"]}
+    for cid, rec in sorted(by_id.items()):
+        spec = declared_rows.get(cid)
+        if spec is None:
+            continue
+        node = rec.get("node")
+        if not node:
+            verdict.fail(V_CONTROL_NODE_UNBOUND, cid,
+                         "control record does not identify the test that produced it")
+            continue
+        if node != spec.get("pytest_node_id"):
+            verdict.fail(V_CONTROL_NODE_MISMATCH, cid,
+                         "control record was produced by a test the manifest does not assign "
+                         "to this control",
+                         expected=spec.get("pytest_node_id"), actual=node)
+
     declared = {c["control_id"] for c in manifest["controls"]}
     for cid in sorted(declared - set(by_id)):
         verdict.fail(V_MISSING_REQUIRED_CONTROL, cid, "required control produced no record")
@@ -337,6 +362,15 @@ def _verify_one(spec: dict[str, Any], rec: dict[str, Any], *, run_dir: Path,
     observed = rec.get("observed")
     if not isinstance(observed, dict) or not observed:
         verdict.fail(V_MISSING_CAUSAL, cid, "control recorded no structured observations")
+        return
+
+    # A PASS string is not semantic coverage. For every control the manifest must either declare
+    # what its PASS means, or require an artifact that is checked. Otherwise the only evidence for
+    # the control is the producer's own word.
+    if not sem and not spec.get("required_evidence_artifacts"):
+        verdict.fail(V_UNCHECKED_CLAIM, cid,
+                     "control declares neither a semantic contract nor a required evidence "
+                     "artifact; its PASS cannot be verified")
         return
 
     for key, want in (sem.get("required_observations") or {}).items():
@@ -425,6 +459,22 @@ def _apply_rule(rule: dict[str, Any], cid: str, observed: dict[str, Any],
             verdict.fail(V_MISSING_CAUSAL, cid,
                          "retransmission evidence requires DUP=true and an unchanged packet id",
                          dup=dup, same_packet_id=mid_same)
+        return
+    if kind == "selected_tls_transport_verified":
+        # An admission is only evidence about the selected supported transport if the transport
+        # actually was that profile. Asserting the broker name is not evidence; the negotiated TLS
+        # state and the listener kind are.
+        verify_mode = _lookup(observed, rule.get("field", "tls_verify_mode"))
+        hostname = _lookup(observed, rule.get("hostname_field", "tls_check_hostname"))
+        listener = _lookup(observed, rule.get("listener_field", "listener_kind"))
+        if listener != "tls":
+            verdict.fail(V_CONTRADICTORY, cid,
+                         "control claims the selected TLS profile but not on a TLS listener",
+                         listener=listener)
+        if verify_mode != "CERT_REQUIRED" or hostname is not True:
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         "the connection was not server-authenticated TLS with hostname checking",
+                         verify_mode=verify_mode, check_hostname=hostname)
         return
     if kind == "synthetic_non_admission_not_production_claim":
         claim = _lookup(observed, rule.get("claim_field", "production_effect_claimed"))
