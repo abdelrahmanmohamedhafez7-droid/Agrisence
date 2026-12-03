@@ -659,15 +659,66 @@ def _stages(assignment: r3_gate.Assignment, *, mode: str, run_dir: Path,
     return stages
 
 
+def verify_committed(run_id: str) -> int:
+    """Re-verify a finished run's evidence after it has been committed.
+
+    This is deliberately a separate invocation rather than something the run does for itself. A
+    runner that staged and committed its own evidence and then declared that evidence verified would
+    be certifying itself: the whole R2 defect was artifacts that were present but never actually
+    committed, and the only way that check has any force is if the committing is an act outside the
+    run and the verification re-reads the committed blobs.
+    """
+    target = EVIDENCE_ROOT / "bounded_readiness" / run_id
+    manifest_path = target / r3_evidence.MANIFEST_SELF_NAME
+    if not manifest_path.is_file():
+        print(f"REFUSED: no evidence package for run {run_id} at {target}", file=sys.stderr)
+        return 66
+    repo = Path(os.environ.get("A7_REPO_ROOT") or subprocess.run(
+        ["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True).stdout.strip())
+    entries, parsed = r3_evidence.parse_manifest(manifest_path.read_text(encoding="utf-8"))
+    result = r3_evidence.combine([
+        parsed,
+        r3_evidence.verify_manifest(repo=repo, evidence_root=target, entries=entries,
+                                    require_staged=True, require_committed=True),
+        r3_evidence.verify_committed_bytes(repo=repo, evidence_root=target, entries=entries),
+    ], "committed_artifact_verification")
+
+    payload = {"run_id": run_id, "evidence_root": str(target), **result.as_dict()}
+    out = A7_ROOT / "development" / "r3_authoritative_runner_engineering" / \
+        "bounded_readiness" / f"{run_id}.committed_verification.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({"run_id": run_id, "ok": result.ok,
+                      "reason_codes": result.as_dict()["reason_codes"],
+                      "verified_artifacts": result.checks}, indent=2))
+    return 0 if result.ok else 1
+
+
+def commit_instructions(run_id: str) -> str:
+    rel = (EVIDENCE_ROOT / "bounded_readiness" / run_id).relative_to(
+        Path(os.environ.get("A7_REPO_ROOT") or HARNESS))
+    return (
+        f"\nEvidence for run {run_id} is complete and screened but is NOT yet verified as\n"
+        f"committed. That is the intended end state of an uncommitted run.\n\n"
+        f"To establish committed evidence, run these and then re-verify:\n"
+        f"  git add {rel}\n"
+        f"  git commit -m 'A7-CP01-R3: bounded readiness evidence {run_id}'\n"
+        f"  bash run_a7_r3.sh --verify-committed {run_id}\n")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="a7h.r3_cli")
-    parser.add_argument("--mode", required=True,
-                        choices=("host-only", "readiness", "authoritative"))
+    parser.add_argument("--mode", choices=("host-only", "readiness", "authoritative"))
+    parser.add_argument("--verify-committed", metavar="RUN_ID")
     parser.add_argument("--assignment")
     parser.add_argument("--fault", default=os.environ.get("A7_R3_FAULT", "NONE"))
     parser.add_argument("--run-dir")
     args = parser.parse_args(argv)
 
+    if args.verify_committed:
+        return verify_committed(args.verify_committed)
+    if not args.mode:
+        parser.error("--mode is required unless --verify-committed is given")
     if args.mode == "authoritative":
         print("REFUSED: authoritative execution requires explicit Central R4 authorization",
               file=sys.stderr)
@@ -730,6 +781,8 @@ def main(argv: list[str] | None = None) -> int:
     print(json.dumps({k: summary[k] for k in
                       ("mode", "certified", "certification_reason", "candidate", "fault")},
                      indent=2))
+    if not certified and reason == "MANDATORY_STAGE_FAILED:COMMITTED_ARTIFACT_VERIFICATION":
+        print(commit_instructions(run_dir.name), file=sys.stderr)
     return 0 if certified else 1
 
 

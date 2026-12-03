@@ -1,0 +1,567 @@
+{
+  "collection": {
+    "ok": false,
+    "exit_code": 1,
+    "checked_controls": 113,
+    "checked_evidence": 0,
+    "reasons": [
+      "MISSING_REQUIRED_TEST"
+    ],
+    "violations": [
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_01_baseline.py::test_b01_ordinary_subscriber_has_no_principal",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_01_baseline.py::test_b02_caller_properties_are_visible_on_ordinary_path",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_02_propagation.py::test_p01_envelope_dev_a",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_02_propagation.py::test_p02_envelope_dev_b_same_tenant",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_02_propagation.py::test_p03_envelope_dev_c_other_tenant",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_02_propagation.py::test_p04_two_principals_are_independent",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_02_propagation.py::test_p05_property_mode_principal",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_02_propagation.py::test_p06_property_mode_requires_mqtt5_receiver",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_02_propagation.py::test_p07_envelope_ignores_caller_properties",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_02_propagation.py::test_p08_spoofed_client_id_does_not_change_principal",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_02_propagation.py::test_p09_raw_bytes_preserved_for_all_accepted_v3_shapes",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_03_negatives.py::test_n01_anonymous_connection_refused",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_03_negatives.py::test_n02_wrong_password_refused",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_03_negatives.py::test_n03_unknown_username_refused",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_03_negatives.py::test_n04_cross_device_publish_denied",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_03_negatives.py::test_n05_cross_tenant_publish_denied",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_03_negatives.py::test_n06_cross_tenant_subscribe_denied",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_03_negatives.py::test_n07_publish_into_trusted_namespace_denied",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_03_negatives.py::test_n08_subscribe_to_trusted_namespace_denied",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_03_negatives.py::test_n09_device_a_claiming_device_b",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_03_negatives.py::test_n10_cross_tenant_identity_claim",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_03_negatives.py::test_n11_topic_payload_stream_mismatch",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_03_negatives.py::test_n12_spoofed_client_id_with_conflicting_claim",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_03_negatives.py::test_n13_caller_metadata_cannot_override_principal",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_03_negatives.py::test_n14_missing_principal_anonymous_publish",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_03_negatives.py::test_n15_unknown_device_mapping",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_03_negatives.py::test_n16_stale_session",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_03_negatives.py::test_n17_stale_boot",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_03_negatives.py::test_n18_stale_binding_revision",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_03_negatives.py::test_n19_unauthorized_stream_capability",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_03_negatives.py::test_n20_unauthorized_channel_capability",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_03_negatives.py::test_n21_unauthorized_resource_capability",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_03_negatives.py::test_n22_revoked_credential",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_03_negatives.py::test_n23_camera_upload_interlock",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_03_negatives.py::test_n24_trusted_namespace_forgery_under_broken_acl",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_03_negatives.py::test_n25_property_mode_forgery_outside_pattern",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_03_negatives.py::test_n26_property_mode_uncovered_topic_without_forgery",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_04_tls.py::test_mtls_authenticated_publisher",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_04_tls.py::test_mtls_missing_client_certificate",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_04_tls.py::test_mtls_untrusted_client_certificate",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_04_tls.py::test_tls_plaintext_refused",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_04_tls.py::test_tls_positive_end_to_end",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_04_tls.py::test_tls_wrong_ca",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_04_tls.py::test_tls_wrong_hostname",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_05_property_faults.py::test_property_construction_failures_are_fail_closed",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_06_private_root.py::test_root_validation_rejects_unsafe_targets",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_08_f01_vectors.py::test_all_v3_selected_accepted_vectors",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_08_f01_vectors.py::test_version_boundary_is_server_owned",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_09_qos.py::test_qos1_deliberate_republication_is_not_retransmission",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_09_qos.py::test_qos1_retransmission_after_lost_puback",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_10_retention.py::test_broker_expiry_prevents_late_retained_delivery",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_10_retention.py::test_retained_command_is_adverse_without_application_policy",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_10_retention.py::test_retained_envelope_delivery",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_11_vector_transport.py::test_v3_corpus_transmitted_unmodified_and_f01_evaluated",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_12_supported_profile.py::test_profile_post_start_substitution_stops_broker",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_12_supported_profile.py::test_profile_rejects_configuration_mutations_before_launch",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_12_supported_profile.py::test_supported_profile_actual_broker_and_namespace_deny",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_13_supported_tls.py::test_receiver_argv_requires_exact_module",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_13_supported_tls.py::test_selected_lifecycle_failure_has_nonzero_bounded_exit",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_13_supported_tls.py::test_selected_lifecycle_failure_stops_broker",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_13_supported_tls.py::test_selected_prelaunch_refusal",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_13_supported_tls.py::test_selected_receiver_mutation_stops_processes",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_13_supported_tls.py::test_selected_receiver_reuse_is_refused_before_dispatch",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_13_supported_tls.py::test_selected_receiver_unlisted_field_change_is_refused",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_13_supported_tls.py::test_selected_tls_envelope_and_denials",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_13_supported_tls.py::test_selected_unexpected_owned_listener_observation_stops_broker",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_14_g01_process_identity.py::test_g01_controlled_process_reassignment_refused",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_14_g01_process_identity.py::test_g01_positive_selected_lifecycle",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_15_r2_end_to_end_policy.py::test_r2a_nonapplicable_transport_classes",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_15_r2_end_to_end_policy.py::test_r2b_applicability_matrix",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_15_r2_end_to_end_policy.py::test_r2b_selected_route_executes_applicable_vectors",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_15_r2_end_to_end_policy.py::test_r2c_version_policy",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_15_r2_end_to_end_policy.py::test_r2d_identity_and_principal_policy",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_15_r2_end_to_end_policy.py::test_r2d_lifecycle_and_reconnect",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_15_r2_end_to_end_policy.py::test_r2e_retained_and_stale_policy",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_15_r2_end_to_end_policy.py::test_r2f_selected_route_neighbours",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_16_r2r1_residual_correction.py::test_r2r1_g01_structural_ingress",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_16_r2r1_residual_correction.py::test_r2r1_g01b_active_observer_absence",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_16_r2r1_residual_correction.py::test_r2r1_g03a_publisher_reconnect",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_16_r2r1_residual_correction.py::test_r2r1_g03b_retention_lifecycle",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_16_r2r1_residual_correction.py::test_r2r1_g03c_expiry",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_16_r2r1_residual_correction.py::test_r2r1_g04_policy_dispositions",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_16_r2r1_residual_correction.py::test_r2r1_g04b_temporal_inventory",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_17_r2r1_evidence_emission.py::test_r2r1_g02_emit_reconciled_matrix",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_17_r2r1_evidence_emission.py::test_r2r1_g04c_temporal_inventory_complete",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_18_r2r2_final_narrow_closure.py::test_r2r2_g03c_causal_expiry",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_18_r2r2_final_narrow_closure.py::test_r2r2_g06_camera_acl",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_19_r2r2_field_level.py::test_r2r2_g02_emitted_fields",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      },
+      {
+        "code": "MISSING_REQUIRED_TEST",
+        "subject": "tests/test_19_r2r2_field_level.py::test_r2r2_g04_temporal_attribution",
+        "detail": "required test node was not collected",
+        "evidence": {}
+      }
+    ]
+  },
+  "controls": {
+    "ok": true,
+    "exit_code": 0,
+    "checked_controls": 48,
+    "checked_evidence": 0,
+    "reasons": [],
+    "violations": []
+  },
+  "final": {
+    "ok": true,
+    "exit_code": 0,
+    "checked_controls": 48,
+    "checked_evidence": 0,
+    "reasons": [],
+    "violations": []
+  },
+  "expected_nodes": 24,
+  "collected_nodes": 24,
+  "missing": [],
+  "unexpected": []
+}
