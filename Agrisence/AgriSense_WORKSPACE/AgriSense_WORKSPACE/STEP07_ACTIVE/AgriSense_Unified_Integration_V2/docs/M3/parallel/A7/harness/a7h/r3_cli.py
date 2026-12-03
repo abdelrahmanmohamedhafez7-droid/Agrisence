@@ -1263,16 +1263,12 @@ def _adapter_identity(worker: Any, plugin_path: Path) -> dict[str, Any]:
     for pid_text, info in kids.items():
         if not str(pid_text).isdigit():
             continue
-        maps_path = Path(f"/proc/{pid_text}/maps")
-        if not maps_path.is_file():
-            continue
-        try:
-            maps = maps_path.read_text(errors="replace")
-        except Exception:
-            continue
-        for line in maps.splitlines():
-            if "a7_identity_forward" in line:
-                probes.append({"pid": int(pid_text), "maps_line": line.strip()})
+        # Mappings observed inside the namespace by the worker. Reading /proc/<pid>/maps here would
+        # resolve a namespace-local PID against the harness process's own PID namespace, so the hit
+        # would describe a different process or none at all.
+        for line in info.get("plugin_maps") or []:
+            probes.append({"pid": int(pid_text), "comm": info.get("comm"),
+                           "maps_line": line.strip()})
     loaded = bool(probes)
     identity = {"loaded": loaded, "probes": probes, "expected_sha256": want,
                 "binary_present": plugin_path.is_file()}

@@ -388,7 +388,16 @@ def _worker_main(sock_path: str, ready_path: str, log_path: str) -> int:
                         b"\0", b" ").decode("utf-8", "replace").strip()
                 except OSError:
                     continue
-                listing.append({"pid": int(entry), "comm": comm, "cmdline": cmdline[:400]})
+                hits = []
+                try:
+                    with open(f"/proc/{entry}/maps", encoding="utf-8", errors="replace") as mh:
+                        for line in mh:
+                            if "a7_identity_forward" in line:
+                                hits.append(line.strip())
+                except OSError:
+                    pass
+                listing.append({"pid": int(entry), "comm": comm, "cmdline": cmdline[:400],
+                                "plugin_maps": hits})
             return {"ok": True, "processes": listing, "netns": netns}
         if op == OP_PROBE_CONNECT:
             host = str(req.get("host") or "")
