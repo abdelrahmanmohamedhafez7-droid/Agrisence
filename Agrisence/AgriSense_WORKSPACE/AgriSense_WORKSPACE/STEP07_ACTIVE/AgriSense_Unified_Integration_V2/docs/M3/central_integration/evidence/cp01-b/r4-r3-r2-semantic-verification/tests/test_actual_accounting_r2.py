@@ -304,8 +304,14 @@ def _run(case: str, evaluation: datetime, expected_timezone: str):
     first_exact = Fraction.from_float(float(first["delivered_ml"]))
     second_exact = Fraction.from_float(float(second["delivered_ml"]))
     used_exact = first_exact + second_exact
-    ceiling = _decision_usage_ceiling(used_exact)
-    cycle_used = float(usage.get("_exact_cycle_used", 0))
+    # The decision input is the per-scope ceiling of the ACTUAL daily/cycle exact
+    # sums, which differ across the midnight boundary: the 148.0 mL confirmation
+    # belongs to the previous trusted local day, so daily is only 0.1 mL while
+    # cycle and lifetime still carry both confirmations.
+    daily_exact = Fraction(str(usage["_exact_daily_used"]))
+    cycle_exact = Fraction(str(usage["_exact_cycle_used"]))
+    daily_decision_used = _decision_usage_ceiling(daily_exact)
+    cycle_decision_used = _decision_usage_ceiling(cycle_exact)
     with localcontext() as context:
         context.prec = 1200
         for name, result in paths.items():
@@ -315,8 +321,8 @@ def _run(case: str, evaluation: datetime, expected_timezone: str):
             details = result.get("details") or {}
             dose_actual = details.get("dose_ml")
             oracle = _expected_dose(
-                requested=0.9, max_daily=149.0, daily_used=ceiling,
-                max_cycle=300.0, cycle_used=cycle_used, flow=6.0, max_run_s=300.0)
+                requested=0.9, max_daily=149.0, daily_used=daily_decision_used,
+                max_cycle=300.0, cycle_used=cycle_decision_used, flow=6.0, max_run_s=300.0)
             exact[name] = {
                 "present": True,
                 "status": result.get("status"),
@@ -329,14 +335,16 @@ def _run(case: str, evaluation: datetime, expected_timezone: str):
                                         and float(dose_actual) == oracle["safe_amount_ml"]),
                 "used_exact_fraction": str(used_exact),
                 "used_decimal_ml": str(Decimal(used_exact.numerator) / Decimal(used_exact.denominator)),
-                "decision_usage_ceiling": ceiling,
+                "daily_decision_usage_ceiling": daily_decision_used,
+                "cycle_decision_usage_ceiling": cycle_decision_used,
                 "oracle": oracle,
             }
         cap = Fraction.from_float(149.0)
         exact["_dose_permissibility"] = {
-            "dose_0_8_permissible": (used_exact + Fraction.from_float(0.8)) <= cap,
-            "dose_0_9_exceeds_same_day_exact_cap": (used_exact + Fraction.from_float(0.9)) > cap,
-            "dose_0_9_total_exact": str(used_exact + Fraction.from_float(0.9)),
+            "daily_exact_used": str(daily_exact),
+            "dose_0_8_permissible": (daily_exact + Fraction.from_float(0.8)) <= cap,
+            "dose_0_9_total_exact": str(daily_exact + Fraction.from_float(0.9)),
+            "dose_0_9_exceeds_same_day_exact_cap": (daily_exact + Fraction.from_float(0.9)) > cap,
             "cap_exact": str(cap),
         }
 
@@ -408,6 +416,11 @@ def _run(case: str, evaluation: datetime, expected_timezone: str):
     assert report["no_physical_actuation"] is True, "physical actuation observed; abort"
     assert report["database_snapshot_unchanged_by_advisory_paths"] is True, "advisory path mutated DB"
 
+    # Same-day: 148.1 mL used against a 149.0 mL cap leaves just under 0.9, so the
+    # application truncates to 0.8.  Midnight: only 0.1 mL counts against today's
+    # cap, so the full 0.9 mL request is permissible and is not truncated.
+    expected_dose_ml = 0.8 if case == "same-day" else 0.9
+
     for name, entry in exact.items():
         if name.startswith("_"):
             continue
@@ -420,8 +433,8 @@ def _run(case: str, evaluation: datetime, expected_timezone: str):
         assert isinstance(entry["dose_actual_ml"], (int, float)), f"{name}: no recommended dose"
         assert entry["dose_matches_oracle"] is True, (
             f"{name}: dose {entry['dose_actual_ml']!r} != independent oracle {entry['dose_expected_ml']!r}")
-        assert entry["dose_actual_ml"] == 0.8, (
-            f"{name}: expected 0.8 mL under the exact same-day cap, got {entry['dose_actual_ml']!r}")
+        assert entry["dose_actual_ml"] == expected_dose_ml, (
+            f"{name}: expected {expected_dose_ml} mL, got {entry['dose_actual_ml']!r}")
 
     assert exact["_dose_permissibility"]["dose_0_8_permissible"] is True
     assert exact["_dose_permissibility"]["dose_0_9_exceeds_same_day_exact_cap"] is True
