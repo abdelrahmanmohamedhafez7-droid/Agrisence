@@ -1,0 +1,22 @@
+{
+  "R2_INITIAL_SUPPRESSED_STARTUP": "PASS",
+  "application_imported": false,
+  "base_prefix": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/python312",
+  "executable": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/venv/bin/python",
+  "flags": {
+    "dont_write_bytecode": 1,
+    "ignore_environment": 1,
+    "no_site": 1,
+    "no_user_site": 1
+  },
+  "observed_behavior": "with -S, sys.prefix equals the base prefix (R/python312); pyvenv.cfg is not applied. Venv prefix resolution is asserted by the site-enabled probe gates/venv-prefix.json.",
+  "parent_db_environment": "BOTH_ABSENT",
+  "prefix": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/python312",
+  "probe_argv_flags": "-E -s -S -B",
+  "resolved_executable": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/python312/bin/python3.12",
+  "site_module_loaded": false,
+  "site_packages_on_sys_path": false,
+  "template_defect_corrected": "original asserted sys.prefix==R/venv together with -S, which is unsatisfiable on CPython 3.12.12",
+  "venv_prefix_observable_under_S": false,
+  "version": "3.12.12 (main, Dec  3 2026, 17:42:06) [GCC 12.2.0]"
+}

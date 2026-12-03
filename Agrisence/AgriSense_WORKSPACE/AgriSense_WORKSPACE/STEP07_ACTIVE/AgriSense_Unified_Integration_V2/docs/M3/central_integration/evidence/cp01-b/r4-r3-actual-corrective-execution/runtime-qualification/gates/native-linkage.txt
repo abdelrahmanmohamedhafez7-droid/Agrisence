@@ -1,0 +1,50 @@
+MODULE=/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/python312/bin/python3.12
+	linux-vdso.so.1 (0x00007ffe1ebea000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007fd822120000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007fd821f3e000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007fd8228d1000)
+
+MODULE=/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/python312/lib/python3.12/lib-dynload/_ssl.cpython-312-x86_64-linux-gnu.so
+	linux-vdso.so.1 (0x00007ffcc1b1a000)
+	libssl.so.3 => /home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/deps/lib64/libssl.so.3 (0x00007f3297850000)
+	libcrypto.so.3 => /home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/deps/lib64/libcrypto.so.3 (0x00007f3297200000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f329701e000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f3297931000)
+
+MODULE=/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/python312/lib/python3.12/lib-dynload/_sqlite3.cpython-312-x86_64-linux-gnu.so
+	linux-vdso.so.1 (0x00007ffe16b78000)
+	libsqlite3.so.0 => /home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/deps/lib/libsqlite3.so.0 (0x00007f90330dc000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f9032ef6000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f9032e16000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f903325a000)
+
+MODULE=/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/python312/lib/python3.12/lib-dynload/zlib.cpython-312-x86_64-linux-gnu.so
+	linux-vdso.so.1 (0x00007ffd3c9e1000)
+	libz.so.1 => /home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/deps/lib/libz.so.1 (0x00007f293f714000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f293f52e000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f293f742000)
+
+MODULE=/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/deps/lib/libGL.so.1
+	linux-vdso.so.1 (0x00007ffe041dd000)
+	libGLdispatch.so.0 => /home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/deps/lib/libGLdispatch.so.0 (0x00007f093bf8c000)
+	libGLX.so.0 => /home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/deps/lib/libGLX.so.0 (0x00007f093bf4f000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f093bd69000)
+	libX11.so.6 => /lib/x86_64-linux-gnu/libX11.so.6 (0x00007f093bc27000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f093c0ce000)
+	libxcb.so.1 => /lib/x86_64-linux-gnu/libxcb.so.1 (0x00007f093bbfb000)
+	libXau.so.6 => /lib/x86_64-linux-gnu/libXau.so.6 (0x00007f093bbf6000)
+	libXdmcp.so.6 => /lib/x86_64-linux-gnu/libXdmcp.so.6 (0x00007f093b800000)
+	libbsd.so.0 => /lib/x86_64-linux-gnu/libbsd.so.0 (0x00007f093bbe0000)
+	libmd.so.0 => /lib/x86_64-linux-gnu/libmd.so.0 (0x00007f093bbd3000)
+
+MODULE=/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/deps/lib/libGLX.so.0
+	linux-vdso.so.1 (0x00007ffe15ba7000)
+	libGLdispatch.so.0 => /home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/deps/lib/libGLdispatch.so.0 (0x00007f605e497000)
+	libX11.so.6 => /lib/x86_64-linux-gnu/libX11.so.6 (0x00007f605e351000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f605e16f000)
+	libxcb.so.1 => /lib/x86_64-linux-gnu/libxcb.so.1 (0x00007f605e145000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f605e58f000)
+	libXau.so.6 => /lib/x86_64-linux-gnu/libXau.so.6 (0x00007f605e13e000)
+	libXdmcp.so.6 => /lib/x86_64-linux-gnu/libXdmcp.so.6 (0x00007f605de00000)
+	libbsd.so.0 => /lib/x86_64-linux-gnu/libbsd.so.0 (0x00007f605e128000)
+	libmd.so.0 => /lib/x86_64-linux-gnu/libmd.so.0 (0x00007f605e11b000)

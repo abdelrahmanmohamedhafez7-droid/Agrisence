@@ -1,0 +1,1 @@
+LOCAL_RUNTIME_PREFLIGHT=PASS; portable deployment and independent approval not established

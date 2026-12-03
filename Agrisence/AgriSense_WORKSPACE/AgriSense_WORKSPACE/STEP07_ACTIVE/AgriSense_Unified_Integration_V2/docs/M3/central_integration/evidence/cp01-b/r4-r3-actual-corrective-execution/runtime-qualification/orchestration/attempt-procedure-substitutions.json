@@ -1,0 +1,87 @@
+{
+  "a3_root": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime",
+  "attempt_id": "CP01B-R4R3-0a25b6096d854f8c86f8102bfa14e738",
+  "attempt_root": "/home/user/cp01b-r4r3-attempt-25224b0",
+  "candidate_head": "25224b0e4810a86561ffa47d8d21f8ff2b9f2ab1",
+  "candidate_tree": "fd5c6e2a920dfc7a617609234bc15491627713bb",
+  "first_bounded_build_attempt": {
+    "archives_fetched_and_verified": "11/11",
+    "build_tools": "installed and frozen",
+    "compilation_started": false,
+    "exit": 1,
+    "failure": "runtime-build.log: cd $ATTEMPT_ROOT/checkout/... No such file or directory",
+    "python312_created": false,
+    "result": "STOPPED_BEFORE_COMPILATION",
+    "venv_created": false
+  },
+  "historical_binary_equality_required": false,
+  "original_templates": [
+    {
+      "attempt_copy_sha256": "c94e888829e8f88dbd83a07ecefd566c5afbfead6644ffbd1063c3df7340d8d1",
+      "name": "r2-fetch-verified-archives.sh",
+      "path_substitution": "/home/user/central-integration-cp01-b-r2-arena-d047b5b9-attempt-001 -> /home/user/cp01b-r4r3-attempt-25224b0",
+      "source_sha256": "0ce7ebdd74cca8b6e78012506456a773fac7c10b28cf7d326a63b867a9c9e1bc"
+    },
+    {
+      "attempt_copy_sha256": "4d8d11abe7c17e1c7f8054a08f998c2ef93666eaae63ef2cd74939faa4d94eb0",
+      "name": "r2-install-build-tools.sh",
+      "path_substitution": "/home/user/central-integration-cp01-b-r2-arena-d047b5b9-attempt-001 -> /home/user/cp01b-r4r3-attempt-25224b0",
+      "source_sha256": "d2aea93b467e9215f1f128b0daf9174f7e9f079da23e197c4cc1d76340208821"
+    },
+    {
+      "attempt_copy_sha256": "f5b75e60e0fcd906b892fe2f2e20bf958a1c753dffe84dbadd2b8a73098c23a5",
+      "name": "r2-run-runtime-build.sh",
+      "path_substitution": "/home/user/central-integration-cp01-b-r2-arena-d047b5b9-attempt-001 -> /home/user/cp01b-r4r3-attempt-25224b0",
+      "source_sha256": "4aa31a284adb3c277b15b76b6b6778671561220b5726749d697f782dbf68af94"
+    },
+    {
+      "attempt_copy_sha256": "ee0e65fb1caeaea941cc20870776223b483718bced9c9d07ef2c73df63fdef09",
+      "attempt_placeholder": "$ATTEMPT_ROOT supplied only through the private execution environment",
+      "name": "run-bounded-build.sh",
+      "source_sha256": "ee0e65fb1caeaea941cc20870776223b483718bced9c9d07ef2c73df63fdef09"
+    },
+    {
+      "attempt_copy_sha256": "12cf0539dd8cc9bb2be96ace08b6231ec038a73c76ee22722cb151fd5df589d2",
+      "attempt_placeholder": "$ATTEMPT_ROOT supplied only through the private execution environment",
+      "name": "run-runtime-reentry.sh",
+      "source_sha256": "12cf0539dd8cc9bb2be96ace08b6231ec038a73c76ee22722cb151fd5df589d2"
+    },
+    {
+      "attempt_copy_sha256": "e784921d36ca724c4be334ea30fb3dee7c76e7c21cf74bcb3647b4e8c0feb020",
+      "name": "qualify-native-candidate.py",
+      "source_sha256": "e144de40963345dc2f6fd96983435bc9495a21bd35b10b72d93570d816491b7f",
+      "substitutions": {
+        "attempt_id": "CP01B-R4R3-0a25b6096d854f8c86f8102bfa14e738",
+        "attempt_root": "/home/user/cp01b-r4r3-attempt-25224b0",
+        "candidate_head": "25224b0e4810a86561ffa47d8d21f8ff2b9f2ab1",
+        "candidate_tree": "fd5c6e2a920dfc7a617609234bc15491627713bb",
+        "historical_binary_equality_gate": "removed; differences remain recorded descriptively"
+      }
+    },
+    {
+      "attempt_copy_sha256": "5f54f6996a665480da5bc584e74b6d5ddfb523c69e467729d2747a092bd076bb",
+      "name": "finalize-native-candidate.py",
+      "source_sha256": "d08784955d2c27db89a69ac082c29df9e50ab154e289c0b87b9521ced9541867",
+      "substitutions": {
+        "attempt_id": "CP01B-R4R3-0a25b6096d854f8c86f8102bfa14e738",
+        "attempt_root": "/home/user/cp01b-r4r3-attempt-25224b0",
+        "candidate_head": "25224b0e4810a86561ffa47d8d21f8ff2b9f2ab1",
+        "candidate_tree": "fd5c6e2a920dfc7a617609234bc15491627713bb",
+        "historical_binary_equality_gate": "removed; differences remain recorded descriptively"
+      }
+    },
+    {
+      "attempt_copy_sha256": "375afdcfebcd26ded482400b6814694b4a252618bd4dcfa64261cdf6eda8462b",
+      "name": "r2-run-runtime-build.sh(build-root correction)",
+      "source_sha256": "f5b75e60e0fcd906b892fe2f2e20bf958a1c753dffe84dbadd2b8a73098c23a5",
+      "substitutions": {
+        "attempt_copy_sha256": "375afdcfebcd26ded482400b6814694b4a252618bd4dcfa64261cdf6eda8462b",
+        "reason": "execution checkout lives at checkout-parent/checkout in this attempt layout; previous value pointed at a non-existent checkout directory and the build stopped at cd before any compiler ran",
+        "source_sha256": "f5b75e60e0fcd906b892fe2f2e20bf958a1c753dffe84dbadd2b8a73098c23a5",
+        "substitution": "REPO=/home/user/cp01b-r4r3-attempt-25224b0/checkout -> REPO=/home/user/cp01b-r4r3-attempt-25224b0/checkout-parent/checkout"
+      }
+    }
+  ],
+  "recipe_hashes_file": "/home/user/cp01b-r4r3-attempt-25224b0/orchestration/runtime-command-hashes.sha256",
+  "recipe_hashes_file_sha256": "eecae417671ed033f34b73967503cba7b6c9a20c503ab8ff8cc7bbd018b9487e"
+}

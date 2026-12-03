@@ -1,0 +1,37 @@
+{
+  "approved_package_freeze_entries": 123,
+  "approved_package_freeze_sha256": "75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597",
+  "archive_manifest_sha256": "bf14438adab2705a6cd81ede13f9aff92cb5507883aab400e5b028106d5a583f",
+  "archive_rows": 11,
+  "archive_rows_well_formed_unique": true,
+  "build_started": false,
+  "build_tools_freeze_entries": 6,
+  "build_tools_freeze_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
+  "candidate_head": "25224b0e4810a86561ffa47d8d21f8ff2b9f2ab1",
+  "candidate_tree": "fd5c6e2a920dfc7a617609234bc15491627713bb",
+  "fetch_archive_rows": 11,
+  "fetch_hashes_match_ordered_manifest": true,
+  "fetch_script_hash": "105396cb0ecda49273ef37d75ce79c791e5412df4c749388d11c335cba13c49c",
+  "prebuild_pin_validation": "PASS",
+  "recipe_hashes_file_rows": 10,
+  "recipe_hashes_file_sha256": "fbef3e26b69836c66c89923f619ce96c17d921016104c6b4ba35814502f27fd7",
+  "recipe_identities": {
+    "build-gl.sh": {
+      "bytes": 2005,
+      "sha256": "70e433da2cd1735835e385bb9afab96b2546c48494fb78101a62992a34aa799d"
+    },
+    "build-native.sh": {
+      "bytes": 3053,
+      "sha256": "319ba07cea150feecd85129b1035649fd90eac4b16afd67f712f5ad12aa700b1"
+    },
+    "build-python.sh": {
+      "bytes": 1675,
+      "sha256": "5bbbff615e948bc33c2f0136c1c5000cc873cb49f60277faa1724aea9b5d0543"
+    },
+    "runtime.sh": {
+      "bytes": 4020,
+      "sha256": "fa6aa4f7c9b0fe81641cf4300f765d3b71eedf307dab1a0a294bd52092ece2bd"
+    }
+  },
+  "required_recipe_count": 4
+}

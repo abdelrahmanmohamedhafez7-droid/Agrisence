@@ -1,0 +1,17 @@
+{
+  "R2_VENV_PREFIX_RESOLUTION": "PASS",
+  "application_imports": "NONE",
+  "base_prefix": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/python312",
+  "executable": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/venv/bin/python",
+  "prefix": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/venv",
+  "pth_inventory": [
+    {
+      "path": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/venv/lib/python3.12/site-packages/distutils-precedence.pth",
+      "sha256": "2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224"
+    }
+  ],
+  "resolved_executable": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/python312/bin/python3.12",
+  "sitecustomize_loaded": false,
+  "user_site_enabled": false,
+  "usercustomize_loaded": false
+}

@@ -1,0 +1,50 @@
+{
+  "R2_RUNTIME_DEPENDENCY_AND_STARTUP": "PASS",
+  "app_modules_after_dependencies": [],
+  "application_imports": "NONE",
+  "cpu_only_actual_execution": true,
+  "database_operations": "IN_MEMORY_SQLITE_ONLY",
+  "startup": {
+    "app_modules_before_dependencies": [],
+    "base_prefix": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/python312",
+    "executable": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/venv/bin/python",
+    "flags": {
+      "dont_write_bytecode": 1,
+      "ignore_environment": 1,
+      "no_site": 0,
+      "no_user_site": 1
+    },
+    "prefix": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/venv",
+    "pth_inventory": [
+      {
+        "path": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/venv/lib/python3.12/site-packages/distutils-precedence.pth",
+        "sha256": "2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224"
+      }
+    ],
+    "resolved_executable": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/python312/bin/python3.12",
+    "sitecustomize_loaded": false,
+    "user_site_enabled": false,
+    "usercustomize_loaded": false
+  },
+  "torch_cuda_available": false,
+  "torch_cuda_device_count": 0,
+  "ultralytics_autoinstall": false,
+  "versions": {
+    "catboost": "1.2.8",
+    "cv2": "5.1.0",
+    "keras": "3.13.2",
+    "lightgbm": "4.6.0",
+    "numpy": "2.1.3",
+    "openssl": "OpenSSL 3.0.20 7 Apr 2026",
+    "pandas": "2.2.3",
+    "python": "3.12.12",
+    "sqlite": "3.50.4",
+    "sqlite_source_id": "2025-07-30 19:33:53 4d8adfb30e03f9cf27f800a2c1ba3c48fb4ca1b08b0f5ed59a4d5ecbf45e20a3",
+    "tensorflow": "2.20.0",
+    "torch": "2.11.0+cu130",
+    "torchvision": "0.26.0+cu130",
+    "ultralytics": "8.4.192",
+    "xgboost": "3.1.3",
+    "zlib": "1.3.1"
+  }
+}
