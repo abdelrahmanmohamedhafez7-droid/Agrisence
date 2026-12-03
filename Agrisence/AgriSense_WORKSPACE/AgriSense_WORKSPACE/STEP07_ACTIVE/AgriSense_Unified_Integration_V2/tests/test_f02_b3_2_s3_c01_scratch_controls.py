@@ -10,6 +10,7 @@ cite actual process outcomes rather than prose.
 """
 from __future__ import annotations
 
+import itertools
 import json
 import os
 import sqlite3
@@ -52,6 +53,13 @@ RUN_ID = 'control-run-0123456789abcdef'
 # Directories this suite created, so cleanup can never touch the launcher's
 # live run-bound scratch (which the composed guard is actively scoped to).
 _OWNED = set()
+_SENTINELS = set()
+_COUNTER = itertools.count()
+
+
+def _sha(path):
+    import hashlib
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
 def _record(name, ok, detail):
@@ -65,11 +73,126 @@ def _record(name, ok, detail):
 
 
 def _scratch(name, run_id=RUN_ID, mode=0o700):
-    path = PRIVATE_PARENT / f'a3-run-{run_id}'
-    path.mkdir(parents=True, exist_ok=True)
-    path.chmod(mode)
+    """Allocate a fresh, exclusive scratch directory owned by this process.
+
+    A pre-existing directory is never adopted, chmod-ed or cleaned: its
+    ownership and identity were not established here, so touching it would be
+    exactly the violation these controls exist to prevent.
+    """
+    token = f'{run_id}-{name}-{os.getpid()}-{next(_COUNTER)}'
+    path = PRIVATE_PARENT / f'a3-run-{token}'
+    PRIVATE_PARENT.mkdir(mode=0o700, parents=True, exist_ok=True)
+    path.mkdir(mode=mode, parents=False, exist_ok=False)   # exclusive by contract
     _OWNED.add(path)
     return path
+
+
+def _run_bound_scratch():
+    """The canonical run-bound scratch shape, allocated exclusively once.
+
+    Required for the controls that assert the real `_is_run_bound_scratch`
+    predicate, which only accepts `/tmp/a3-tmp/a3-run-<A3_RUN_ID>`.
+    """
+    path = PRIVATE_PARENT / f'a3-run-{RUN_ID}'
+    if path in _OWNED:
+        return path
+    PRIVATE_PARENT.mkdir(mode=0o700, parents=True, exist_ok=True)
+    path.mkdir(mode=0o700, parents=False, exist_ok=False)
+    _OWNED.add(path)
+    return path
+
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts.f02_b3_2_runtime import database_isolation as _di_module  # noqa: E402
+
+HELPER_IDENTITY = {
+    'module': str(Path(_di_module.__file__).resolve()),
+    'sha256': __import__('hashlib').sha256(Path(_di_module.__file__).read_bytes()).hexdigest(),
+}
+
+
+def _probe_script():
+    """The bounded child used for every synthetic audit-hook installation.
+
+    Python audit hooks cannot be uninstalled through any supported API, so a
+    synthetic hook must never be installed in the interpreter that runs the
+    test session. Each synthetic policy probe therefore runs here, in a fresh
+    child process that dies with its hook.
+    """
+    return r"""
+import hashlib, json, os, sqlite3, sys
+from pathlib import Path
+
+backend, mode, payload = sys.argv[1], sys.argv[2], json.loads(sys.argv[3])
+sys.path.insert(0, str(Path(backend) / 'scripts' / 'f02_b3_2_runtime'))
+import database_isolation
+
+out = {'mode': mode, 'child_pid': os.getpid()}
+out['helper_module'] = str(Path(database_isolation.__file__).resolve())
+out['helper_sha256'] = hashlib.sha256(Path(database_isolation.__file__).read_bytes()).hexdigest()
+
+if mode == 'a4_observed':
+    from pathlib import Path as P
+    target = P(payload['target'])
+    opened = []
+    def hook(event, args):
+        if event == 'open' and args and isinstance(args[0], (str, P)):
+            opened.append(str(args[0]))
+    sys.addaudithook(hook)
+    with sqlite3.connect(str(target)) as c:
+        c.execute('CREATE TABLE t (x INTEGER)')
+        c.execute('INSERT INTO t VALUES (1)')
+    out['created'] = target.is_file()
+    out['audited_opens'] = len(opened)
+    out['created_inside_scratch'] = str(target).startswith(payload['scratch'])
+    print(json.dumps(out)); raise SystemExit(0)
+
+# synthetic policy probe: install the real guard in THIS process only.
+config = database_isolation.IsolationConfig(
+    root=Path(payload['root']), tmpdir=Path(payload['tmpdir']),
+    assigned_database=Path(payload['assigned']),
+    report_path=Path(payload['report_path']))
+database_isolation.install_sqlite_open_guard(config)
+out['guard_installed'] = True
+
+def attempt(path):
+    try:
+        sqlite3.connect(str(path)).close()
+        return {'permitted': True, 'error': None}
+    except database_isolation.DatabaseIsolationError as exc:
+        return {'permitted': False, 'error': 'DatabaseIsolationError', 'message': str(exc)[:200]}
+    except Exception as exc:
+        return {'permitted': False, 'error': type(exc).__name__, 'message': str(exc)[:200]}
+
+out['prohibited'] = attempt(payload['prohibited'])
+out['permitted'] = attempt(payload['assigned'])
+print(json.dumps(out))
+"""
+
+
+def _run_probe(mode, payload, expected_helper_sha):
+    """Execute the bounded child and return its structured, verified evidence."""
+    backend = str(Path(__file__).resolve().parents[1])
+    result = subprocess.run(
+        [sys.executable, '-E', '-s', '-B', '-c', _probe_script(),
+         backend, mode, json.dumps(payload)],
+        capture_output=True, text=True, check=False, cwd='/tmp')
+    evidence = {'child_exit': result.returncode, 'mode': mode,
+                'stderr_tail': result.stderr[-400:]}
+    if result.returncode != 0:
+        evidence['parsed'] = None
+        return evidence
+    try:
+        parsed = json.loads(result.stdout.strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        parsed = None
+    evidence['parsed'] = parsed
+    if parsed is not None:
+        # Verify the child imported exactly the intended isolation helper.
+        evidence['helper_origin_match'] = (
+            parsed.get('helper_sha256') == expected_helper_sha)
+        evidence['child_pid_differs'] = parsed.get('child_pid') != os.getpid()
+    return evidence
 
 
 @pytest.fixture(autouse=True)
@@ -89,12 +212,23 @@ def _clean_scratch():
             child.rmdir()
         except OSError:
             pass
+    for parent in sorted(_SENTINELS, key=lambda p: len(p.parts), reverse=True):
+        for entry in sorted(parent.rglob('*'), key=lambda p: len(p.parts), reverse=True):
+            if entry.is_dir() and not entry.is_symlink():
+                entry.rmdir()
+            else:
+                entry.unlink(missing_ok=True)
+        parent.rmdir()
+    _SENTINELS.clear()
     _OWNED.clear()
 
 
 def test_a1_managed_simulation_succeeds_inside_run_bound_scratch(tmp_path):
     """A1: the managed simulation runs successfully with real scratch paths."""
-    scratch = _scratch('a1')
+    # _is_run_bound_scratch accepts exactly one shape: /tmp/a3-tmp/a3-run-<run_id>
+    # with the run id this process was launched with. So A1 must use that exact
+    # shape; the per-test token used elsewhere would (correctly) be refused.
+    scratch = _run_bound_scratch()
     assert _is_run_bound_scratch(scratch, {'A3_RUN_ID': RUN_ID})
     backend = Path(__file__).resolve().parents[1]
     probe = scratch / 'probe.py'
@@ -171,33 +305,30 @@ def test_a4_legitimate_scratch_sqlite_is_allowed():
         target.unlink(missing_ok=True)
         assert created
         return
+    # The observational audit hook is installed in a bounded child, never in the
+    # pytest interpreter: sys.addaudithook cannot be undone, so installing it
+    # here would leave persistent instrumentation in the test session.
     scratch = _scratch('a4')
     database = scratch / 'disposable.sqlite3'
-    config = database_isolation.IsolationConfig(
-        root=PRIVATE_PARENT, tmpdir=scratch, assigned_database=database,
-        report_path=scratch / 'report.json')
-    opened = []
-    hook_installed = False
-
-    def hook(event, args):
-        nonlocal hook_installed
-        if event == 'open' and args and isinstance(args[0], (str, os.PathLike)):
-            opened.append(Path(args[0]))
-
-    sys.addaudithook(hook)
-    hook_installed = True
-    try:
-        with sqlite3.connect(database) as connection:
-            connection.execute('CREATE TABLE t (x INTEGER)')
-            connection.execute('INSERT INTO t VALUES (1)')
-        ok = database.is_file()
-        detail = {'created': ok, 'audited_opens': len(opened),
-                  'hook_installed': hook_installed,
-                  'within_scratch': str(database).startswith(str(scratch))}
-        _record('A4', ok, detail)
-        assert ok and hook_installed
-    finally:
-        database.unlink(missing_ok=True)
+    evidence = _run_probe('a4_observed',
+                          {'target': str(database), 'scratch': str(scratch)},
+                          HELPER_IDENTITY['sha256'])
+    parsed = evidence.get('parsed') or {}
+    ok = bool(parsed.get('created')) and evidence['child_exit'] == 0
+    _record('A4', ok, {
+        'observed_in_child_process': True,
+        'child_exit': evidence['child_exit'],
+        'created': parsed.get('created'),
+        'audited_opens': parsed.get('audited_opens'),
+        'created_inside_scratch': parsed.get('created_inside_scratch'),
+        'helper_origin_match': evidence.get('helper_origin_match'),
+        'hook_left_in_test_interpreter': False,
+        'limit': ('An observational open-event hook demonstrates that the '
+                  'interpreter can observe file opens; it does NOT prove the '
+                  'full SQLite protection mechanism, which A6/A7 exercise.'),
+    })
+    assert ok, evidence
+    database.unlink(missing_ok=True)
 
 
 def test_a5_sibling_run_scratch_is_refused():
@@ -218,55 +349,72 @@ def test_a5_sibling_run_scratch_is_refused():
 def test_a6_arbitrary_tmp_sqlite_is_refused():
     """A6: an arbitrary /tmp database outside the scratch domain is refused."""
     scratch = _scratch('a6')
-    assigned = scratch / 'assigned.sqlite3'
-    arbitrary = Path('/tmp') / f'agrisense-arbitrary-{os.getpid()}.sqlite3'
+    arbitrary = Path('/tmp') / f'agrisense-arbitrary-{os.getpid()}-{next(_COUNTER)}.sqlite3'
     arbitrary.touch()
     if COMPOSED:
-        # Never touch the launcher's assigned database here: its post-state
-        # attestation must observe an untouched application store, and a
-        # deliberate connect to it would be a real (if harmless) violation.
-        # The launcher's guard is already live; probe it directly rather than
-        # layering a second synthetic policy over the authoritative one.
+        # Under the real launcher the authoritative guard is live in THIS
+        # process. A refusal only counts if the guard raised its own causal
+        # error type; a generic OperationalError from a missing file proves
+        # nothing about the audit hook.
         refused = False
+        refusal = {}
         try:
-            sqlite3.connect(str(arbitrary))
-        except DatabaseIsolationError:
+            sqlite3.connect(str(arbitrary)).close()
+        except DatabaseIsolationError as exc:
             refused = True
+            refusal = {'error': 'DatabaseIsolationError', 'message': str(exc)[:160]}
+        except Exception as exc:
+            refusal = {'error': type(exc).__name__, 'message': str(exc)[:160]}
         live = _composed_scratch()
-        permitted = live / f'a6-permitted-{os.getpid()}.sqlite3'
-        allowed = True
+        # The permitted direction must be the launcher's own run-bound scratch,
+        # exercised through the same guard.
+        permitted = live / f'a6-permitted-{os.getpid()}-{next(_COUNTER)}.sqlite3'
+        allowed = False
+        permission = {}
         try:
             sqlite3.connect(str(permitted)).close()
-        except DatabaseIsolationError:
-            allowed = False
-        _record('A6', refused and allowed,
-                {'composed': True, 'arbitrary_refused': refused,
-                 'permitted_domain_allowed': allowed,
-                 'domain': str(live)})
+            allowed = True
+            permission = {'permitted': True}
+        except Exception as exc:
+            permission = {'permitted': False, 'error': type(exc).__name__,
+                          'message': str(exc)[:160]}
+        finally:
+            permitted.unlink(missing_ok=True)
+        ok = refused and allowed
+        _record('A6', ok, {'composed': True, 'arbitrary_refused': refused,
+                           'refusal': refusal, 'permission': permission,
+                           'domain': str(live),
+                           'guard_source': 'A3_LAUNCHER_IN_PROCESS'})
         arbitrary.unlink(missing_ok=True)
-        assert refused and allowed
+        assert ok, {'refusal': refusal, 'permission': permission}
         return
-    config = database_isolation.IsolationConfig(
-        root=PRIVATE_PARENT, tmpdir=scratch, assigned_database=assigned,
-        report_path=scratch / 'report.json')
-    try:
-        database_isolation.install_sqlite_open_guard(config)
-        refused = False
-        try:
-            sqlite3.connect(str(arbitrary))
-        except DatabaseIsolationError:
-            refused = True
-        allowed = True
-        try:
-            probe = sqlite3.connect(str(assigned))
-            probe.close()
-        except DatabaseIsolationError:
-            allowed = False
-        _record('A6', refused and allowed,
-                {'arbitrary_refused': refused, 'assigned_allowed': allowed})
-        assert refused and allowed
-    finally:
-        arbitrary.unlink(missing_ok=True)
+    # Synthetic policy control: install the real guard in a bounded child so the
+    # process-wide audit hook dies with it instead of poisoning this session.
+    planned = scratch / 'planned.sqlite3'      # inside the guarded domain
+    evidence = _run_probe('a6_synthetic', {
+        'root': str(PRIVATE_PARENT), 'tmpdir': str(scratch),
+        'assigned': str(planned), 'report_path': str(scratch / 'report.json'),
+        'prohibited': str(arbitrary)}, HELPER_IDENTITY['sha256'])
+    parsed = evidence.get('parsed') or {}
+    prohibited = parsed.get('prohibited') or {}
+    permitted = parsed.get('permitted') or {}
+    # Both directions are required, and refusals must be the *intended causal*
+    # DatabaseIsolationError -- not a generic error or a nonexistent-file refusal,
+    # which would be no evidence at all.
+    refused = (prohibited.get('permitted') is False
+               and prohibited.get('error') == 'DatabaseIsolationError')
+    allowed = permitted.get('permitted') is True
+    ok = (evidence['child_exit'] == 0 and refused and allowed
+          and evidence.get('helper_origin_match') is True
+          and evidence.get('child_pid_differs') is True)
+    _record('A6', ok, {
+        'isolated_subprocess': True, 'child_exit': evidence['child_exit'],
+        'prohibited_error': prohibited.get('error'),
+        'prohibited_message': prohibited.get('message'),
+        'permitted_ok': allowed, 'helper_origin_match': evidence.get('helper_origin_match'),
+        'hook_left_in_test_interpreter': False})
+    arbitrary.unlink(missing_ok=True)
+    assert ok, {'evidence': evidence, 'refused': refused, 'allowed': allowed}
 
 
 def test_a7_owner_sentinel_is_refused_before_mutation():
@@ -276,40 +424,66 @@ def test_a7_owner_sentinel_is_refused_before_mutation():
     repository database would itself be the violation this control forbids, and
     the launcher's post-state attestation must observe it untouched.
     """
+    # Sentinels are disposable fixtures allocated by this test, never a real
+    # owner or repository database. Their bytes are recorded before and after so
+    # "refused before mutation" rests on measurement, not on an absent path.
     scratch = _scratch('a7')
-    owner_candidates = [
-        Path('/home/user') / '.agrisense' / 'owner.sqlite3',
-        Path(__file__).resolve().parents[1] / 'data' / 'owner-sentinel.sqlite3',
-    ]
-    before = {str(path): path.exists() for path in owner_candidates}
+    # The sentinels live OUTSIDE the synthetic guarded root. That is the whole
+    # point: a file inside the permitted domain would be allowed by design, so
+    # placing them there would test nothing about owner-database refusal.
+    sentinel_parent = Path('/tmp') / f'a3-owner-sentinels-{os.getpid()}-{next(_COUNTER)}'
+    sentinel_parent.mkdir(mode=0o700, parents=False, exist_ok=False)
+    _SENTINELS.add(sentinel_parent)
+    sentinels = []
+    for name in ('owner-sentinel-a', 'owner-sentinel-b'):
+        path = sentinel_parent / f'{name}.sqlite3'
+        path.write_bytes(f'SENTINEL:{name}:{os.getpid()}'.encode())
+        sentinels.append(path)
+    before = {str(p): _sha(p) for p in sentinels}
     assigned = scratch / 'a7-assigned.sqlite3'
-    refused = []
+
     if COMPOSED:
-        # The launcher's Central guard is authoritative in this process.
-        for candidate in owner_candidates:
+        # Under the real launcher the authoritative Central guard is already
+        # live in process; probing a non-run-bound disposable must be refused by
+        # that guard with the causal error type.
+        results = []
+        for path in sentinels:
             try:
-                sqlite3.connect(f'file:{candidate}?mode=ro', uri=True).close()
-                refused.append(False)
-            except (DatabaseIsolationError, sqlite3.OperationalError):
-                refused.append(True)
+                sqlite3.connect(str(path)).close()
+                results.append({'permitted': True, 'error': None})
+            except DatabaseIsolationError as exc:
+                results.append({'permitted': False, 'error': 'DatabaseIsolationError',
+                                'message': str(exc)[:160]})
+            except Exception as exc:
+                results.append({'permitted': False, 'error': type(exc).__name__,
+                                'message': str(exc)[:160]})
+        refused = all(r['permitted'] is False
+                      and r['error'] == 'DatabaseIsolationError' for r in results)
+        detail = {'composed': True, 'results': results}
     else:
-        config = database_isolation.IsolationConfig(
-            root=PRIVATE_PARENT, tmpdir=scratch, assigned_database=assigned,
-            report_path=scratch / 'report.json')
-        database_isolation.install_sqlite_open_guard(config)
-        for candidate in owner_candidates:
-            try:
-                sqlite3.connect(str(candidate)).close()
-                refused.append(False)
-            except DatabaseIsolationError:
-                refused.append(True)
-    after = {str(path): path.exists() for path in owner_candidates}
+        evidence = _run_probe('a7_synthetic', {
+            'root': str(PRIVATE_PARENT), 'tmpdir': str(scratch),
+            'assigned': str(assigned), 'report_path': str(scratch / 'report.json'),
+            'prohibited': str(sentinels[0])}, HELPER_IDENTITY['sha256'])
+        parsed = evidence.get('parsed') or {}
+        prohibited = parsed.get('prohibited') or {}
+        refused = (prohibited.get('permitted') is False
+                   and prohibited.get('error') == 'DatabaseIsolationError'
+                   and evidence['child_exit'] == 0
+                   and evidence.get('helper_origin_match') is True)
+        detail = {'composed': False, 'isolated_subprocess': True,
+                  'child_exit': evidence['child_exit'],
+                  'prohibited_error': prohibited.get('error'),
+                  'prohibited_message': prohibited.get('message')}
+
+    after = {str(p): _sha(p) for p in sentinels}
     untouched = before == after
-    ok = all(refused) and untouched
-    _record('A7', ok, {'composed': COMPOSED, 'refused': refused,
-                       'owner_paths_untouched': untouched,
-                       'owner_paths_absent': all(not value for value in after.values())})
-    assert ok, (refused, before, after)
+    ok = bool(refused) and untouched
+    detail.update({'owner_paths_untouched': untouched,
+                   'sentinel_bytes_recorded': True,
+                   'sentinel_count': len(sentinels)})
+    _record('A7', ok, detail)
+    assert ok, detail
 
 
 def test_a8_forged_and_stale_assignments_are_refused(monkeypatch, tmp_path):
