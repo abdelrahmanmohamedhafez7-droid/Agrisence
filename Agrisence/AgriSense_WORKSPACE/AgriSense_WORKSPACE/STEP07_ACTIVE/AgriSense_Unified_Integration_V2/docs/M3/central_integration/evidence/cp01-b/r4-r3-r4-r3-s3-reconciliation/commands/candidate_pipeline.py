@@ -183,7 +183,7 @@ def main(argv):
         str(PYTHON), '-E', '-s', '-B', str(VERIFIER),
         '--backend', str(BACKEND), '--junit', str(junit),
         '--proof-wrapper-verdict', str(proof),
-        '--generator-wrapper-verdict', str(PUBLISHED_JUNIT / 'generator-wrapper-verdict.authentic.json'),
+        '--generator-wrapper-verdict', str(PUBLISHED_JUNIT / 'generator-wrapper-verdict.json'),
         '--execution-issues-json', str(measured_exec),
         '--s3-handoff', str(BACKEND / 'docs/M3/central_integration/evidence/cp01-a/s3-proof-handoff.json'),
         '--output', str(out)], cwd=str(BACKEND), capture_output=True, text=True,
