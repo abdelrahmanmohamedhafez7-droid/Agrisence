@@ -3,7 +3,7 @@
   "entry_head": "423a7c2d8a33be5e72f2d0e7db10634804ca53e4",
   "execution_head": "0a161995df6fff300486c3d9f9f20c824a1d5887",
   "execution_tree": "1cbe954daf88cc53feecaa989b8019a3aef684f6",
-  "file_count": 26,
+  "file_count": 28,
   "files": {
     "README.md": {
       "bytes": 8560,
@@ -85,9 +85,17 @@
       "bytes": 1614,
       "sha256": "a785f34d5d320b0a37c5e32860d75326bb660a287557f1b0c60ef45072b88804"
     },
+    "frozen-refs-final.json": {
+      "bytes": 1614,
+      "sha256": "a785f34d5d320b0a37c5e32860d75326bb660a287557f1b0c60ef45072b88804"
+    },
     "protected-before.json": {
       "bytes": 22272,
       "sha256": "5d3d65d5c3f8f27c8b8d9582f5331abf297b295b9377bf32bacd2de30adf640b"
+    },
+    "protected-final.json": {
+      "bytes": 22272,
+      "sha256": "99be6ffa0fbf2045a6544ee8578524d7cc4ebae170ecfb3519d3b557d80ef959"
     },
     "results/midnight-crossing-148d7754011b4f5988bf63df2cda0167.json": {
       "bytes": 25802,
@@ -109,5 +117,12 @@
       "bytes": 15742,
       "sha256": "e41c5becbaef19de1fac92ab61312f65452558ed67f28d2132bcc5a5c07b246c"
     }
+  },
+  "final_verification": {
+    "default_database_absent": true,
+    "frozen_refs": "PASS 8/8",
+    "guard_blob": "12de0e0131c164354c3cb945f14add7907bc9cb0",
+    "native_hashes": "9/9",
+    "protected": "PASS 126/126"
   }
 }
