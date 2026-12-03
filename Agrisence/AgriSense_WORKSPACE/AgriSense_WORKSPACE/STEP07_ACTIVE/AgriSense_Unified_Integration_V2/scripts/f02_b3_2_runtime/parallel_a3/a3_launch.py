@@ -401,6 +401,92 @@ def write_server_attestation(port: int) -> dict:
     return record
 
 
+CREATE_FLAG_NOFOLLOW = getattr(os, 'O_NOFOLLOW', 0)
+
+
+def create_assigned_database_after_gate(gate_report: dict) -> dict:
+    """D4 refined Option B: exclusive creation of the exact A3-assigned database.
+
+    Contract ordering enforced here and recorded, never inferred:
+
+        original A3 pre-import gate == PASS  ->  THIS exclusive create  ->  SQLite
+        isolation install  ->  application import
+
+    The frozen guard already ran with the target absent; nothing about its result
+    is rewritten.  Only the reviewed composed pytest/application path calls this,
+    and it re-validates the assignment and canonical target immediately before
+    creating, so an unexpected file appearing between the gate and this call is a
+    hard rejection rather than a silent accept.
+    """
+    if gate_report.get('A3_DB_GUARD') != 'PASS':
+        _fail('POST_GATE_CREATE_WITHOUT_PASSING_GUARD',
+              guard=gate_report.get('A3_DB_GUARD'), reason=gate_report.get('REASON'))
+    raw_assigned = os.environ.get('A3_LANE_PROCESS_DIR') or ''
+    raw_target = os.environ.get('AGRISENSE_DB_PATH') or ''
+    if not raw_assigned or not raw_target:
+        _fail('POST_GATE_CREATE_ENVIRONMENT_INCOMPLETE')
+    assigned = Path(raw_assigned)
+    target = Path(raw_target)
+    root = Path(os.environ.get('A3_DB_ASSIGNMENT_ROOT') or '')
+    if not raw_assigned.startswith('/') or not raw_target.startswith('/'):
+        _fail('POST_GATE_CREATE_PATH_NOT_ABSOLUTE')
+    if os.path.realpath(raw_assigned) != raw_assigned:
+        _fail('POST_GATE_CREATE_ASSIGNMENT_NOT_CANONICAL', assigned=raw_assigned)
+    if os.path.realpath(os.path.dirname(raw_target)) != raw_assigned:
+        _fail('POST_GATE_CREATE_TARGET_OUTSIDE_ASSIGNMENT', target=raw_target)
+    if target.name != 'state.sqlite3' or target.parent != assigned:
+        _fail('POST_GATE_CREATE_TARGET_NOT_ASSIGNED_NAME', target=str(target))
+    if not str(root) or assigned.parent != root:
+        _fail('POST_GATE_CREATE_ASSIGNMENT_NOT_DIRECT_CHILD', root=str(root))
+    st_assigned = os.lstat(assigned)
+    import stat as _stat
+    if _stat.S_ISLNK(st_assigned.st_mode) or not _stat.S_ISDIR(st_assigned.st_mode):
+        _fail('POST_GATE_CREATE_ASSIGNMENT_UNSAFE', detail='not a real directory')
+    if st_assigned.st_uid != os.getuid() or (st_assigned.st_mode & 0o077):
+        _fail('POST_GATE_CREATE_ASSIGNMENT_UNSAFE', detail='owner/mode',
+              uid=st_assigned.st_uid, mode=oct(st_assigned.st_mode & 0o777))
+    unexpected = sorted(os.listdir(assigned))
+    if unexpected:
+        _fail('POST_GATE_CREATE_ASSIGNMENT_NOT_FRESH', entries=unexpected)
+    for suffix in ('', '-wal', '-shm', '-journal'):
+        candidate = Path(str(target) + suffix)
+        if os.path.lexists(candidate):
+            _fail('POST_GATE_CREATE_TARGET_PREEXISTS', path=str(candidate),
+                  detail='refusing to remove an unexpected pre-existing file')
+    try:
+        fd = os.open(str(target), os.O_CREAT | os.O_EXCL | os.O_RDWR | CREATE_FLAG_NOFOLLOW, 0o600)
+    except OSError as exc:
+        _fail('POST_GATE_CREATE_FAILED', error=f'{type(exc).__name__}: {exc}')
+    try:
+        os.fchmod(fd, 0o600)
+        st_target = os.fstat(fd)
+        created = {'path': str(target), 'size': st_target.st_size,
+                   'owner': st_target.st_uid, 'mode': oct(st_target.st_mode & 0o777),
+                   'nlink': st_target.st_nlink, 'dev': st_target.st_dev, 'ino': st_target.st_ino,
+                   'o_nofollow_supported': bool(CREATE_FLAG_NOFOLLOW)}
+        if (not _stat.S_ISREG(st_target.st_mode) or st_target.st_uid != os.getuid()
+                or (st_target.st_mode & 0o777) != 0o600 or st_target.st_size != 0
+                or st_target.st_nlink != 1):
+            _fail('POST_GATE_CREATE_IDENTITY_UNSAFE', detail=created)
+    finally:
+        os.close(fd)
+    st_after = os.lstat(str(target))
+    if _stat.S_ISLNK(st_after.st_mode) or (st_after.st_dev, st_after.st_ino) != (created['dev'], created['ino']):
+        _fail('POST_GATE_CREATE_SUBSTITUTED', path=str(target))
+    created.update({'guard_verdict_before_create': gate_report.get('A3_DB_GUARD'),
+                    'guard_reason_before_create': gate_report.get('REASON'),
+                    'target_absent_before_create': True,
+                    'assignment_entries_before_create': [],
+                    'created_after_guard': True,
+                    'created_before_application_import': True,
+                    'owning_pid': os.getpid(), 'owning_uid': os.getuid(),
+                    'created_at_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())})
+    STATE['post_gate_exclusive_creation'] = created
+    os.environ['A3_LAUNCH_STATE'] = json.dumps(STATE, sort_keys=True, default=str)
+    print(json.dumps({'A3_POST_GATE_CREATION': 'PASS', **created}, sort_keys=True, default=str), flush=True)
+    return created
+
+
 def dispatch(mode: str, rest: list[str], port: int | None) -> int:
     if mode == 'pytest':
         # Add exactly the reviewed runtime helper directory; never consume caller
@@ -413,6 +499,10 @@ def dispatch(mode: str, rest: list[str], port: int | None) -> int:
             _fail('A3_ISOLATION_HELPER_PRELOADED')
         if str(helper_dir) not in sys.path:
             sys.path.insert(0, str(helper_dir))
+        # D4: the original guard has now actually passed with the target absent.
+        # Exclusive creation happens here — still before pytest, before the
+        # application-loading plugin and before any SQLite connection.
+        creation = create_assigned_database_after_gate(GATE_REPORT)
         try:
             import database_isolation  # noqa: PLC0415
             isolation_config = database_isolation.install_a3_sqlite_guard()
@@ -425,6 +515,8 @@ def dispatch(mode: str, rest: list[str], port: int | None) -> int:
             'assigned_database': str(isolation_config.assigned_database),
             'tmpdir': str(isolation_config.tmpdir),
             'report_path': str(isolation_config.report_path),
+            'installed_after_post_gate_creation': True,
+            'created_database': creation['path'],
         }
         os.environ['A3_LAUNCH_STATE'] = json.dumps(STATE, sort_keys=True, default=str)
         import pytest  # noqa: PLC0415

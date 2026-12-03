@@ -301,14 +301,22 @@ def allocate_assignment(run_id: str, assignment_root: Path) -> tuple[Path, Path]
     if os.path.realpath(str(assigned)) != str(assigned) or assigned.parent != assignment_root:
         _die('ASSIGNMENT_CREATION_UNSAFE', detail='not a direct real child of the trusted root')
     db_path = assigned / 'state.sqlite3'
+    # D4 (Central-authorized refined Option B): the parent allocates ONLY the
+    # private directory.  The target and every sidecar must stay absent here so
+    # that the frozen A3 first-launch absence gate sees a genuinely fresh
+    # assignment.  Exclusive creation is deferred to the trusted launcher, after
+    # the original guard has actually passed and before any application import.
+    if os.lstat(assigned).st_mode & 0o077:
+        _die('ASSIGNMENT_CREATION_UNSAFE', detail=oct(os.lstat(assigned).st_mode & 0o777))
     try:
-        fd = os.open(db_path, os.O_CREAT | os.O_EXCL | os.O_RDWR, 0o600)
-        os.close(fd)
+        entries = sorted(os.listdir(assigned))
     except OSError as exc:
-        _die('ASSIGNMENT_DATABASE_PRECREATE_FAILED', error=f'{type(exc).__name__}: {exc}')
-    db_info = os.lstat(db_path)
-    if stat.S_ISLNK(db_info.st_mode) or not stat.S_ISREG(db_info.st_mode) or db_info.st_uid != os.getuid() or db_info.st_mode & 0o077:
-        _die('ASSIGNMENT_DATABASE_PRECREATE_UNSAFE', detail=oct(db_info.st_mode & 0o777))
+        _die('ASSIGNMENT_INSPECTION_FAILED', error=f'{type(exc).__name__}: {exc}')
+    if entries:
+        _die('ASSIGNMENT_NOT_FRESH', entries=entries,
+             detail='a first launch requires an empty assignment directory')
+    if os.path.lexists(db_path):
+        _die('ASSIGNMENT_TARGET_PREEXISTS', path=str(db_path))
     return assigned, db_path
 
 
@@ -351,7 +359,15 @@ def build_environment(run_id: str, assigned: Path, db_path: Path,
         # Child-owned pytest temporary databases live below the same private
         # attempt root as the A3 assignment, satisfying the existing isolation
         # helper's private-root relation without relaxing its checks.
+        # Two distinct roles, deliberately kept separate:
+        #   A3_TMPDIR              -> the historical runtime-prerequisite directory
+        #                             /tmp/a3-tmp, validated/created literally below.
+        #   TMPDIR (this entry)    -> the actual per-assignment child temporary
+        #                             directory, under the isolation root.
         'TMPDIR': str(child_tmpdir),
+        'A3_TMPDIR': str(tmpdir),
+        'A3_PREREQUISITE_TMPDIR': str(tmpdir),
+        'A3_CHILD_TMPDIR': str(child_tmpdir),
         'AGRISENSE_ISOLATION_ASSIGNED_DB': str(db_path),
         'AGRISENSE_ISOLATION_ROOT': str(isolation_root),
         'AGRISENSE_ISOLATION_REPORT': str(isolation_report),
@@ -389,7 +405,13 @@ def build_environment(run_id: str, assigned: Path, db_path: Path,
             tmp_info.st_uid != os.getuid() or tmp_info.st_mode & 0o077):
         _die('PYTEST_TMPDIR_CREATION_UNSAFE', path=str(child_tmpdir),
              mode=oct(tmp_info.st_mode & 0o777))
-    return env
+    return env, {'prerequisite_tmpdir': str(tmpdir), 'child_tmpdir': str(child_tmpdir),
+                 'child_tmpdir_identity': {'mode': oct(tmp_info.st_mode & 0o777),
+                                          'uid': tmp_info.st_uid,
+                                          'under_isolation_root': child_tmpdir.is_relative_to(isolation_root),
+                                          'separate_from_assignment': child_tmpdir != assigned,
+                                          'separate_from_post_state': child_tmpdir != post_state.parent},
+                 'distinct_paths': str(tmpdir) != str(child_tmpdir)}
 
 
 # --------------------------------------------------------------------------- #
@@ -839,7 +861,7 @@ def main(argv: list[str]) -> int:
     post_state_dir.mkdir(parents=True, exist_ok=True)
     post_state = post_state_dir / f'{run_id}.json'
     tripwire = a3_root / 'tmp' / f'tripwire-{run_id}.log'
-    env = build_environment(run_id, assigned, db_path, post_state, tripwire,
+    env, tmpdir_facts = build_environment(run_id, assigned, db_path, post_state, tripwire,
                             require_attest, a3_root, assignment_root, tmpdir)
 
     bounded_facts = None
@@ -858,7 +880,7 @@ def main(argv: list[str]) -> int:
                       'assigned_dir': str(assigned), 'db_path': str(db_path),
                       'post_state': str(post_state),
                       'launch_suppression': suppression,
-                      'tmpdir': tmp_info,
+                      'tmpdir': tmp_info, 'tmpdir_roles': tmpdir_facts,
                       'raw_mode_without_gate': mode == 'raw',
                       **identity, **backend_info, **launcher_info,
                       **root_info, 'bounded_execution': bounded_facts}, sort_keys=True), flush=True)

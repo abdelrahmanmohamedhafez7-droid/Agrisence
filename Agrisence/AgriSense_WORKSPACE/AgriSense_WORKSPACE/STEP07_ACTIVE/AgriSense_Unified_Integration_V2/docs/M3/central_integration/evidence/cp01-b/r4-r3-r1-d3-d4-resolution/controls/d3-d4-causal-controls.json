@@ -1,0 +1,119 @@
+{
+  "CONTROL_SUITE": "D3_D4_CAUSAL",
+  "application_modules_imported": false,
+  "controls": 12,
+  "failed": 0,
+  "guard_blob_expected": "12de0e0131c164354c3cb945f14add7907bc9cb0",
+  "guard_blob_sha1": "12de0e0131c164354c3cb945f14add7907bc9cb0",
+  "guard_module_under_test": "/home/user/cp01b-r4r3-attempt-25224b0/checkout-parent/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3/a3_db_guard.py",
+  "guard_unmodified": true,
+  "host_python": "3.12.12",
+  "owner_database_touched": false,
+  "passed": 12,
+  "results": [
+    {
+      "control": "1-fresh-assignment-absent-target",
+      "entries": [],
+      "guard_verdict": "PASS",
+      "reason": null,
+      "result": "PASS",
+      "target_absent": true
+    },
+    {
+      "control": "2-guard-pass-before-exclusive-create",
+      "created_regular_owner_only_zero_length_single_link": true,
+      "guard_verdict": "PASS",
+      "result": "PASS",
+      "target_existed_when_gate_ran": false
+    },
+    {
+      "control": "3-exclusive-create-exact-assigned-file",
+      "mode": "0o600",
+      "result": "PASS",
+      "second_attempt": "refused",
+      "size": 0
+    },
+    {
+      "control": "4-existing-target-rejected-by-original-guard",
+      "file_not_removed": true,
+      "guard_verdict": "REJECTED",
+      "reason": "SystemExit(3)",
+      "result": "PASS"
+    },
+    {
+      "control": "5-intruder-between-gate-and-create-refused",
+      "refused_reason": "POST_GATE_CREATE_TARGET_PREEXISTS",
+      "result": "PASS"
+    },
+    {
+      "control": "6-symlink-sidecar-hardlink-ownership-violations",
+      "group_readable_assignment_rejected": true,
+      "hardlink_detected": true,
+      "hardlink_rejected_by_guard": true,
+      "result": "PASS",
+      "sidecar_rejected": true,
+      "symlink_target_rejected": true
+    },
+    {
+      "control": "7-child-tmpdir-isolation-root-correlation",
+      "isolation_root": "/home/user/cp01b-r4r3-attempt-25224b0/controls/ctl-c7-36x9munm/a3/db-assignments",
+      "result": "PASS",
+      "tmpdir": "/home/user/cp01b-r4r3-attempt-25224b0/controls/ctl-c7-36x9munm/a3/tmp/pytest-run",
+      "under_isolation_root": true
+    },
+    {
+      "control": "8-wrong-or-escaping-tmpdir-refused",
+      "escaping_result": "DatabaseIsolationError",
+      "missing_result": "DatabaseIsolationError",
+      "permissive_result": "DatabaseIsolationError",
+      "result": "PASS"
+    },
+    {
+      "control": "9-sqlite-guard-installed-before-application-import",
+      "creation_only_in_pytest_branch": true,
+      "dispatch_indices": {
+        "import_pytest": 1908,
+        "load_plugin": 1947,
+        "post_gate_create": 948,
+        "sqlite_isolate": 1115
+      },
+      "dispatch_order": [
+        "post_gate_create",
+        "sqlite_isolate",
+        "import_pytest",
+        "load_plugin"
+      ],
+      "gate_before_dispatch": true,
+      "parent_still_precreates": false,
+      "plugin_hook_check_before_app_import": true,
+      "result": "PASS"
+    },
+    {
+      "control": "10-legacy-standalone-isolation-preserved",
+      "fixture_pins": true,
+      "legacy_environment": true,
+      "missing_tmpdir_still_refused": true,
+      "result": "PASS"
+    },
+    {
+      "control": "11-failure-prevents-downstream-dispatch",
+      "guard_verdict": "REJECTED",
+      "reason": "SystemExit(3)",
+      "result": "PASS",
+      "target_created_after_rejection": false
+    },
+    {
+      "control": "12-no-fabricated-gate-reuse-without-launcher-record",
+      "fallback_to_real_gate_present": true,
+      "requires_launcher_creation_record": true,
+      "requires_matching_target_and_owner": true,
+      "result": "PASS"
+    }
+  ],
+  "source_hashes": {
+    "a3_launch.py": "e1d43ac4b92a7434582c5ae778b86368c40739b8ea5dce7871576206c5a4592b",
+    "a3_pytest_plugin.py": "0579938271ba0c14db5d9a99a38e0d0c3b4718d5b89c488e374b4787167d14da",
+    "a3_run.py": "b4f920163648a5a23b7a1adf38ed60abf579c3cf24e06b62d1211955988bf48a",
+    "database_isolation.py": "583e6e49030e380ed929225c1779361aa61127dd83f0fe1124a4320bb9604d17"
+  }
+}
