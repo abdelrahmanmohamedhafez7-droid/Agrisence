@@ -53,8 +53,13 @@ Usage (from the backend root; note the mandatory suppression flags)::
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import platform
+import re
+import sqlite3
+import ssl
 import stat
 import subprocess
 import sys
@@ -85,7 +90,9 @@ RESERVED_CALLER_VARS = (REQUIRED_ENV_NAME, FORBIDDEN_ENV_NAME, ASSIGNMENT_ENV_NA
                         POST_STATE_ENV_NAME, TRIPWIRE_ENV_NAME, 'A3_RUN_ID',
                         'A3_REQUIRE_APP_ATTEST', 'A3_DB_ASSIGNMENT_ROOT',
                         'A3_CONTROLLED_RESTART', 'A3_REQUIRE_SUPPRESSED_LAUNCH',
-                        'A3_LAUNCH_STATE')
+                        'A3_LAUNCH_STATE', 'AGRISENSE_ISOLATION_ASSIGNED_DB',
+                        'AGRISENSE_ISOLATION_ROOT', 'AGRISENSE_ISOLATION_REPORT',
+                        'AGRISENSE_R4_ISOLATION_ACTIVE', 'AGRISENSE_FARM_LOCATIONS_SHA256')
 
 SIDECAR_SUFFIXES = ('-wal', '-shm', '-journal')
 EXPECTED_ASSIGNMENT_CONTENT = {'state.sqlite3'} | {f'state.sqlite3{s}' for s in SIDECAR_SUFFIXES}
@@ -98,6 +105,26 @@ STARTUP_REQUIRED_KEYS = (
     'pth_files', 'pythonstartup_set', 'pythonhome_set', 'sys_path_head',
     'app_modules_imported_before_gate', 'interpreter', 'version', 'launch',
 )
+
+# Central-bounded mode has no caller command tail. Each identifier expands to a
+# reviewed, finite node population; control-only tooling never calls this mode.
+R4_R3_BOUNDED_CASES = {
+    'r4a-same-day': ('docs/M3/central_integration/evidence/cp01-b/r4-r3-actual-corrective-execution/tests/test_actual_accounting.py::test_same_day',),
+    'r4a-midnight': ('docs/M3/central_integration/evidence/cp01-b/r4-r3-actual-corrective-execution/tests/test_actual_accounting.py::test_midnight_crossing',),
+    'r4b-seven': (
+        'tests/test_f02_b3_2_database_isolation.py::test_missing_correct_database_configuration_fails_before_import',
+        'tests/test_f02_b3_2_database_isolation.py::test_misspelled_only_configuration_fails_without_opening_owner_sentinel',
+        'tests/test_f02_b3_2_database_isolation.py::test_correct_but_ineffective_assignment_mismatch_fails_before_import',
+        'tests/test_f02_b3_2_database_isolation.py::test_real_store_with_ineffective_path_is_rejected_without_identity_patching',
+        'tests/test_f02_b3_2_database_isolation.py::test_child_attestation_rejects_parent_or_runtime_identity_mismatch',
+        'tests/test_f02_b3_2_database_isolation.py::test_hash_pinned_fixture_raw_writable_connection_is_blocked',
+        'tests/test_f02_b3_2_database_isolation.py::test_sqlite_open_outside_private_root_is_blocked_before_file_mutation',
+    ),
+}
+R4_R3_TIMEZONE_FIXTURES = {
+    'r4a-same-day': ('UTC', 'farm_locations_utc.json'),
+    'r4a-midnight': ('Africa/Cairo', 'farm_locations_cairo.json'),
+}
 
 
 def _die(reason: str, **extra) -> None:
@@ -273,7 +300,16 @@ def allocate_assignment(run_id: str, assignment_root: Path) -> tuple[Path, Path]
         _die('ASSIGNMENT_CREATION_UNSAFE', detail=oct(st.st_mode & 0o777))
     if os.path.realpath(str(assigned)) != str(assigned) or assigned.parent != assignment_root:
         _die('ASSIGNMENT_CREATION_UNSAFE', detail='not a direct real child of the trusted root')
-    return assigned, assigned / 'state.sqlite3'
+    db_path = assigned / 'state.sqlite3'
+    try:
+        fd = os.open(db_path, os.O_CREAT | os.O_EXCL | os.O_RDWR, 0o600)
+        os.close(fd)
+    except OSError as exc:
+        _die('ASSIGNMENT_DATABASE_PRECREATE_FAILED', error=f'{type(exc).__name__}: {exc}')
+    db_info = os.lstat(db_path)
+    if stat.S_ISLNK(db_info.st_mode) or not stat.S_ISREG(db_info.st_mode) or db_info.st_uid != os.getuid() or db_info.st_mode & 0o077:
+        _die('ASSIGNMENT_DATABASE_PRECREATE_UNSAFE', detail=oct(db_info.st_mode & 0o777))
+    return assigned, db_path
 
 
 # --------------------------------------------------------------------------- #
@@ -283,6 +319,14 @@ def build_environment(run_id: str, assigned: Path, db_path: Path,
                       post_state: Path, tripwire: Path, require_attest: bool,
                       a3_root: Path, assignment_root: Path, tmpdir: Path) -> dict:
     runtime = Path(os.environ.get('AGRISENCE_RUNTIME_ROOT', str(a3_root / 'runtime')))
+    isolation_root = a3_root.parent
+    isolation_info = isolation_root.lstat()
+    if (stat.S_ISLNK(isolation_info.st_mode) or not stat.S_ISDIR(isolation_info.st_mode) or
+            isolation_info.st_uid != os.getuid() or isolation_info.st_mode & 0o077):
+        _die('ISOLATION_ROOT_UNSAFE', path=str(isolation_root),
+             mode=oct(isolation_info.st_mode & 0o777))
+    child_tmpdir = a3_root / 'tmp' / f'pytest-{run_id}'
+    isolation_report = post_state.with_suffix('.isolation.json')
     env = {k: v for k, v in os.environ.items()
            if k not in ('PYTHONSTARTUP', 'PYTHONHOME', 'PYTHONPATH', 'PYTEST_ADDOPTS',
                         'PYTEST_PLUGINS', 'PYTEST_DEBUG', 'PYTEST_CURRENT_TEST',
@@ -304,7 +348,13 @@ def build_environment(run_id: str, assigned: Path, db_path: Path,
         # F04: a validated private directory below /tmp (the baseline F02 preflight
         # refuses sandboxes outside /tmp).  It is never "repaired" — only accepted
         # when already safe, or created 0700 where absent.
-        'TMPDIR': str(tmpdir),
+        # Child-owned pytest temporary databases live below the same private
+        # attempt root as the A3 assignment, satisfying the existing isolation
+        # helper's private-root relation without relaxing its checks.
+        'TMPDIR': str(child_tmpdir),
+        'AGRISENSE_ISOLATION_ASSIGNED_DB': str(db_path),
+        'AGRISENSE_ISOLATION_ROOT': str(isolation_root),
+        'AGRISENSE_ISOLATION_REPORT': str(isolation_report),
         'PYTHONNOUSERSITE': '1',
         'PYTHONDONTWRITEBYTECODE': '1',
         # PYTHONPATH is deliberately NOT set any more: children are launched under
@@ -333,6 +383,12 @@ def build_environment(run_id: str, assigned: Path, db_path: Path,
                       'cache/matplotlib', 'tmp', 'home/.config/Ultralytics',
                       'home/.local/share'):
         Path(a3_root, directory).mkdir(parents=True, exist_ok=True)
+    child_tmpdir.mkdir(mode=0o700, exist_ok=False)
+    tmp_info = child_tmpdir.lstat()
+    if (stat.S_ISLNK(tmp_info.st_mode) or not stat.S_ISDIR(tmp_info.st_mode) or
+            tmp_info.st_uid != os.getuid() or tmp_info.st_mode & 0o077):
+        _die('PYTEST_TMPDIR_CREATION_UNSAFE', path=str(child_tmpdir),
+             mode=oct(tmp_info.st_mode & 0o777))
     return env
 
 
@@ -535,10 +591,11 @@ def validate_post_state(*, post_state: Path, db_path: Path, assigned: Path,
 # --------------------------------------------------------------------------- #
 # main
 # --------------------------------------------------------------------------- #
-def parse_args(argv: list[str]) -> tuple[str, str, bool, list[str]]:
+def parse_args(argv: list[str]) -> tuple[str, str, bool, list[str], str | None]:
     mode = None
     label = 'run'
     require_attest = True
+    bounded_case: str | None = None
     rest: list[str] = []
     i = 0
     while i < len(argv):
@@ -552,6 +609,9 @@ def parse_args(argv: list[str]) -> tuple[str, str, bool, list[str]]:
         elif a == '--require-app-attest':
             i += 1
             require_attest = argv[i] not in ('0', 'false', 'False', 'no')
+        elif a == '--case':
+            i += 1
+            bounded_case = argv[i]
         elif a == '--':
             rest = argv[i + 1:]
             break
@@ -559,12 +619,173 @@ def parse_args(argv: list[str]) -> tuple[str, str, bool, list[str]]:
             rest = argv[i:]
             break
         i += 1
-    if mode not in ('pytest', 'script', 'raw'):
+    if mode == 'bounded-r4':
+        if bounded_case not in R4_R3_BOUNDED_CASES or rest:
+            _die('BOUNDED_R4_CASE_INVALID', case=bounded_case,
+                 detail='case must be in the fixed allowlist and no command tail is accepted')
+        if not require_attest:
+            _die('BOUNDED_R4_APP_ATTEST_REQUIRED')
+        expected_label = rf'r4-r3-{re.escape(bounded_case)}-[0-9a-f]{{32}}'
+        if not re.fullmatch(expected_label, label):
+            _die('BOUNDED_R4_CORRELATION_LABEL_INVALID', case=bounded_case)
+    elif bounded_case is not None:
+        _die('BOUNDED_R4_CASE_WITH_NON_BOUNDED_MODE')
+    if mode not in ('pytest', 'script', 'raw', 'bounded-r4'):
         _die('MODE_INVALID', detail=mode)
-    return mode, label, require_attest, rest
+    return mode, label, require_attest, rest, bounded_case
 
 
-def child_command(mode: str, rest: list[str]) -> list[str]:
+def bounded_r4_preflight(case: str, label: str, attempt_root: Path,
+                         a3_root: Path, run_id: str, child_env: dict[str, str]) -> dict:
+    """Remeasure the exact qualified candidate before finite R4 dispatch."""
+    if os.environ.get('AGRISENCE_FARM_LOCATIONS'):
+        _die('BOUNDED_R4_REQUEST_CONTROLLED_TIMEZONE_REJECTED')
+    repo = Path(subprocess.check_output(['git', '-C', str(BACKEND), 'rev-parse', '--show-toplevel'], text=True).strip())
+    branch = subprocess.check_output(['git', '-C', str(repo), 'branch', '--show-current'], text=True).strip()
+    origin = subprocess.check_output(['git', '-C', str(repo), 'remote', 'get-url', 'origin'], text=True).strip()
+    head = subprocess.check_output(['git', '-C', str(repo), 'rev-parse', 'HEAD'], text=True).strip()
+    tree = subprocess.check_output(['git', '-C', str(repo), 'rev-parse', 'HEAD^{tree}'], text=True).strip()
+    dirty = subprocess.check_output(['git', '-C', str(repo), 'status', '--porcelain=v1'], text=True)
+    if branch != 'arena/b7904c38-agrisence' or origin != 'https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git' or dirty:
+        _die('BOUNDED_R4_CANDIDATE_REPOSITORY_REJECTED', branch=branch, origin=origin, dirty=bool(dirty))
+    try:
+        attempt_stat = os.lstat(attempt_root)
+        a3_stat = os.lstat(a3_root)
+    except OSError:
+        _die('BOUNDED_R4_ATTEMPT_ROOT_UNSAFE')
+    if (not attempt_root.is_absolute() or stat.S_ISLNK(attempt_stat.st_mode) or
+            not stat.S_ISDIR(attempt_stat.st_mode) or attempt_stat.st_uid != os.getuid() or
+            stat.S_IMODE(attempt_stat.st_mode) != 0o700 or
+            attempt_root.resolve(strict=True) != attempt_root or
+            stat.S_ISLNK(a3_stat.st_mode) or not stat.S_ISDIR(a3_stat.st_mode) or
+            a3_stat.st_uid != os.getuid() or stat.S_IMODE(a3_stat.st_mode) != 0o700 or
+            not a3_root.resolve(strict=True).is_relative_to(attempt_root)):
+        _die('BOUNDED_R4_ATTEMPT_ROOT_UNSAFE')
+    qual_parent = attempt_root / 'orchestration'
+    if qual_parent.is_symlink() or not qual_parent.is_dir() or qual_parent.stat().st_uid != os.getuid() or stat.S_IMODE(qual_parent.stat().st_mode) != 0o700:
+        _die('BOUNDED_R4_RUNTIME_QUALIFICATION_DIRECTORY_UNSAFE')
+    qual_path = qual_parent / 'r2-runtime-identity.json'
+    if qual_path.is_symlink() or not qual_path.is_file():
+        _die('BOUNDED_R4_RUNTIME_QUALIFICATION_MISSING')
+    qst = qual_path.stat()
+    if qst.st_uid != os.getuid() or qst.st_mode & 0o077:
+        _die('BOUNDED_R4_RUNTIME_QUALIFICATION_MODE_UNSAFE')
+    try:
+        qualification = json.loads(qual_path.read_text(encoding='utf-8'))
+    except Exception as exc:
+        _die('BOUNDED_R4_RUNTIME_QUALIFICATION_MALFORMED', error=f'{type(exc).__name__}: {exc}')
+    if (qualification.get('finalized_for_application_execution') is not True or
+            qualification.get('execution_head') != head or
+            qualification.get('execution_tree') != tree or
+            qualification.get('application_imported') is not False or
+            qualification.get('application_executed') is not False):
+        _die('BOUNDED_R4_RUNTIME_QUALIFICATION_NOT_CANDIDATE_BOUND')
+    runtime = a3_root / 'runtime'
+    relpaths = (
+        'runtime/python312/bin/python3.12', 'runtime/venv/bin/python',
+        'runtime/deps/lib64/libcrypto.so.3', 'runtime/deps/lib64/libssl.so.3',
+        'runtime/deps/lib/libsqlite3.so.0', 'runtime/deps/lib/libz.so.1',
+        'runtime/deps/lib/libGL.so.1', 'runtime/deps/lib/libGLX.so.0',
+        'runtime/venv/lib/python3.12/site-packages/distutils-precedence.pth',
+    )
+    def digest(path: Path) -> str:
+        h = hashlib.sha256()
+        with path.open('rb') as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b''):
+                h.update(chunk)
+        return h.hexdigest()
+    measured = {}
+    for rel in relpaths:
+        path = attempt_root / 'a3-runtime' / rel.removeprefix('runtime/')
+        if path.is_symlink():
+            resolved = path.resolve(strict=True)
+            if not resolved.is_relative_to(runtime.resolve(strict=True)):
+                _die('BOUNDED_R4_NATIVE_SYMLINK_ESCAPE', path=str(path), resolved=str(resolved))
+        if not path.is_file():
+            _die('BOUNDED_R4_NATIVE_FILE_MISSING', path=str(path))
+        measured[rel] = digest(path)
+    if qualification.get('hashes') != measured:
+        _die('BOUNDED_R4_NATIVE_IDENTITY_DRIFT')
+    attempt_evidence = attempt_root / 'evidence'
+    build_exit = attempt_evidence / 'runtime-build.exit'
+    if not build_exit.is_file() or build_exit.read_text().strip() != '0':
+        _die('BOUNDED_R4_BUILD_EXIT_NOT_ZERO')
+    tools_freeze = a3_root / 'evidence' / 'build-tools-freeze.txt'
+    if not tools_freeze.is_file() or digest(tools_freeze) != '60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2':
+        _die('BOUNDED_R4_BUILD_TOOLS_FREEZE_MISMATCH')
+    live_python = runtime / 'venv/bin/python'
+    freeze = subprocess.run([str(live_python), '-E', '-s', '-B', '-m', 'pip', 'freeze', '--all'],
+        cwd=str(BACKEND), env={**child_env, 'LD_LIBRARY_PATH': f'{runtime}/deps/lib:{runtime}/deps/lib64'},
+        capture_output=True, text=True, check=False)
+    if freeze.returncode != 0:
+        _die('BOUNDED_R4_LIVE_FREEZE_FAILED', exit=freeze.returncode, stderr=freeze.stderr[-2000:])
+    freeze_digest = hashlib.sha256(freeze.stdout.encode()).hexdigest()
+    if len(freeze.stdout.splitlines()) != 123 or freeze_digest != '75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597':
+        _die('BOUNDED_R4_LIVE_FREEZE_MISMATCH', entries=len(freeze.stdout.splitlines()), sha256=freeze_digest)
+    pip_check = subprocess.run([str(live_python), '-E', '-s', '-B', '-m', 'pip', 'check'],
+        cwd=str(BACKEND), env={**child_env, 'LD_LIBRARY_PATH': f'{runtime}/deps/lib:{runtime}/deps/lib64'},
+        capture_output=True, text=True, check=False)
+    if pip_check.returncode != 0:
+        _die('BOUNDED_R4_PIP_CHECK_FAILED', exit=pip_check.returncode, output=pip_check.stdout + pip_check.stderr)
+    if (sys.version_info[:3] != (3, 12, 12) or sqlite3.sqlite_version != '3.50.4' or
+            sqlite3.connect(':memory:').execute('select sqlite_source_id()').fetchone()[0] !=
+            '2025-07-30 19:33:53 4d8adfb30e03f9cf27f800a2c1ba3c48fb4ca1b08b0f5ed59a4d5ecbf45e20a3' or
+            not ssl.OPENSSL_VERSION.startswith('OpenSSL 3.0.20') or platform.machine() != 'x86_64'):
+        _die('BOUNDED_R4_LIVE_RUNTIME_VERSIONS_MISMATCH', python=sys.version, sqlite=sqlite3.sqlite_version, openssl=ssl.OPENSSL_VERSION, machine=platform.machine())
+    nonce = label.rsplit('-', 1)[1]
+    nonce_id = hashlib.sha256(nonce.encode()).hexdigest()
+    consumed = attempt_root / f'.r4-r3-consumed-{nonce_id}'
+    ledger = {'case': case, 'nonce_id': nonce_id, 'attempt_id': uuid.uuid4().hex,
+              'a3_run_id': run_id, 'candidate_head': head, 'candidate_tree': tree,
+              'consumed_ns': time.time_ns(), 'dispatch_count': 1}
+    child_env.update({'AGRISENSE_R4_CANDIDATE_HEAD': head,
+        'AGRISENSE_R4_CANDIDATE_TREE': tree,
+        'AGRISENSE_R4_ATTEMPT_ID': ledger['attempt_id'],
+        'AGRISENSE_R4_NONCE_ID': nonce_id})
+    if case in R4_R3_TIMEZONE_FIXTURES:
+        timezone_name, filename = R4_R3_TIMEZONE_FIXTURES[case]
+        fixture_dir = attempt_root / 'fixtures'
+        fixture = fixture_dir / filename
+        if fixture_dir.is_symlink() or not fixture_dir.is_dir() or fixture_dir.stat().st_uid != os.getuid() or fixture_dir.stat().st_mode & 0o077:
+            _die('BOUNDED_R4_TIMEZONE_FIXTURE_DIRECTORY_UNSAFE')
+        if (fixture.is_symlink() or not fixture.is_file() or fixture.stat().st_uid != os.getuid() or
+                stat.S_IMODE(fixture.stat().st_mode) != 0o400):
+            _die('BOUNDED_R4_TIMEZONE_FIXTURE_UNSAFE')
+        try:
+            config = json.loads(fixture.read_text(encoding='utf-8'))
+            farm = config['farms']['al_zahra']
+            from zoneinfo import ZoneInfo
+            ZoneInfo(timezone_name)
+        except Exception as exc:
+            _die('BOUNDED_R4_TIMEZONE_FIXTURE_INVALID', error=f'{type(exc).__name__}: {exc}')
+        if (set(farm) != {'latitude', 'longitude', 'region', 'pinned', 'timezone'} or
+                farm['timezone'] != timezone_name or farm['region'] != 'giza' or farm['pinned'] is not True or
+                not isinstance(farm['latitude'], (int, float)) or not isinstance(farm['longitude'], (int, float))):
+            _die('BOUNDED_R4_TIMEZONE_FIXTURE_SCHEMA_MISMATCH')
+        fixture_digest = digest(fixture)
+        child_env['AGRISENCE_FARM_LOCATIONS'] = str(fixture)
+        child_env['AGRISENSE_FARM_LOCATIONS_SHA256'] = fixture_digest
+        ledger['timezone_fixture'] = str(fixture)
+        ledger['timezone_fixture_sha256'] = fixture_digest
+    else:
+        child_env.pop('AGRISENCE_FARM_LOCATIONS', None)
+    # Create the complete one-use record atomically; no existing artifact is overwritten.
+    try:
+        fd = os.open(consumed, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, 'w', encoding='utf-8') as stream:
+            json.dump(ledger, stream, sort_keys=True, indent=2)
+            stream.write('\n'); stream.flush(); os.fsync(stream.fileno())
+    except FileExistsError:
+        _die('BOUNDED_R4_NONCE_REPLAY_REJECTED', nonce_id=nonce_id)
+    return {'candidate_head': head, 'candidate_tree': tree,
+        'attempt_id': ledger['attempt_id'], 'nonce_id': nonce_id,
+        'a3_run_id': run_id, 'runtime_hashes': measured,
+        'package_freeze_sha256': freeze_digest, 'build_tools_freeze_sha256': digest(tools_freeze),
+        'timezone_fixture': ledger.get('timezone_fixture'),
+        'timezone_fixture_sha256': ledger.get('timezone_fixture_sha256')}
+
+
+def child_command(mode: str, rest: list[str], bounded_case: str | None = None) -> list[str]:
     """Application-capable children always go through the suppressed launcher."""
     if mode == 'raw':
         # Negative-control mode only: a plain interpreter with no gate and no
@@ -572,6 +793,13 @@ def child_command(mode: str, rest: list[str]) -> list[str]:
         if not rest:
             _die('MODE_RAW_REQUIRES_COMMAND')
         return [sys.executable, *rest]
+    if mode == 'bounded-r4':
+        if bounded_case not in R4_R3_BOUNDED_CASES or rest:
+            _die('BOUNDED_R4_DISPATCH_INVALID', case=bounded_case)
+        exact_nodes = R4_R3_BOUNDED_CASES[bounded_case]
+        return [sys.executable, '-E', '-s', '-S', '-B', str(LAUNCHER),
+                '--mode', 'pytest', '--', '-p', 'no:cacheprovider', '-q',
+                '--tb=short', '-ra', *exact_nodes]
     if mode == 'pytest':
         return [sys.executable, '-E', '-s', '-S', '-B', str(LAUNCHER),
                 '--mode', 'pytest', '--', *rest]
@@ -587,7 +815,7 @@ def child_command(mode: str, rest: list[str]) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
-    mode, label, require_attest, rest = parse_args(argv)
+    mode, label, require_attest, rest, bounded_case = parse_args(argv)
     started = time.time()
     suppression = verify_suppression()
     identity = verify_interpreter()
@@ -613,7 +841,16 @@ def main(argv: list[str]) -> int:
     env = build_environment(run_id, assigned, db_path, post_state, tripwire,
                             require_attest, a3_root, assignment_root, tmpdir)
 
-    cmd = child_command(mode, rest)
+    bounded_facts = None
+    if mode == 'bounded-r4':
+        caller_metadata = ('AGRISENSE_R4_CANDIDATE_HEAD', 'AGRISENSE_R4_CANDIDATE_TREE',
+                           'AGRISENSE_R4_ATTEMPT_ID', 'AGRISENSE_R4_NONCE_ID')
+        if any(os.environ.get(key) for key in caller_metadata):
+            _die('BOUNDED_R4_CALLER_METADATA_REJECTED')
+        bounded_facts = bounded_r4_preflight(bounded_case, label, a3_root.parent,
+                                              a3_root, run_id, env)
+
+    cmd = child_command(mode, rest, bounded_case)
 
     print(json.dumps({'A3_WRAPPER': 'START', 'mode': mode, 'label': label,
                       'run_id': run_id, 'child_cmd': cmd,
@@ -623,7 +860,7 @@ def main(argv: list[str]) -> int:
                       'tmpdir': tmp_info,
                       'raw_mode_without_gate': mode == 'raw',
                       **identity, **backend_info, **launcher_info,
-                      **root_info}, sort_keys=True), flush=True)
+                      **root_info, 'bounded_execution': bounded_facts}, sort_keys=True), flush=True)
 
     child_status = subprocess.call(cmd, cwd=str(BACKEND), env=env)
 

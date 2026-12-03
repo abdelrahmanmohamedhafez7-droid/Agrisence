@@ -1,0 +1,43 @@
+{
+  "authorized_paths": [
+    "scripts/f02_b3_2_runtime/parallel_a3/a3_run.py",
+    "scripts/f02_b3_2_runtime/parallel_a3/a3_launch.py",
+    "scripts/f02_b3_2_runtime/parallel_a3/a3_pytest_plugin.py",
+    "scripts/f02_b3_2_runtime/database_isolation.py",
+    "scripts/f02_b3_2_runtime/pytest_db_isolation.py"
+  ],
+  "entry_head": "09f259658fbf71864a385af0fa6f2604d22c2940",
+  "entry_tree": "27500e8545de43bc2883e610bd989c5d62110738",
+  "source_files": [
+    {
+      "git_blob_at_entry": "f364af22e89c764e2372c6dc99d960b49d1d7ce9",
+      "modified": false,
+      "path": "scripts/f02_b3_2_runtime/parallel_a3/a3_run.py",
+      "worktree_sha256_before_adoption": "da09e356b906adff3da43248ffef0f2bc10831e443393a1f2fa2e5816af8c394"
+    },
+    {
+      "git_blob_at_entry": "27a48b9b6d991fcedc1e746d4cf900a0b284499c",
+      "modified": false,
+      "path": "scripts/f02_b3_2_runtime/parallel_a3/a3_launch.py",
+      "worktree_sha256_before_adoption": "2f465b758a2942e3486be89c11dda3c78cd77ffff38407b9e3f5b3803f68f15b"
+    },
+    {
+      "git_blob_at_entry": "4001c41635b178e4b846ec5e790a42c26952ecdc",
+      "modified": false,
+      "path": "scripts/f02_b3_2_runtime/parallel_a3/a3_pytest_plugin.py",
+      "worktree_sha256_before_adoption": "a95d5058d25a4f3d5f25e0f56320bd6e568f1f34722b30a94ca4acf74a07fe52"
+    },
+    {
+      "git_blob_at_entry": "759e2c9d81f34a105a51198ff2f1d12d9ae7232f",
+      "modified": false,
+      "path": "scripts/f02_b3_2_runtime/database_isolation.py",
+      "worktree_sha256_before_adoption": "8a4f07714e3aa161ea34f8b657c64083c3560b1bcfcd626f8df95035ee1ad5c7"
+    },
+    {
+      "git_blob_at_entry": "65a7afb12204a0106f168d902a160ac3c80bbef9",
+      "modified": false,
+      "path": "scripts/f02_b3_2_runtime/pytest_db_isolation.py",
+      "worktree_sha256_before_adoption": "ac7e2764b386b2768b76231cb06c2a2f66cb002f5b2fd859ad9582658c9508e7"
+    }
+  ]
+}

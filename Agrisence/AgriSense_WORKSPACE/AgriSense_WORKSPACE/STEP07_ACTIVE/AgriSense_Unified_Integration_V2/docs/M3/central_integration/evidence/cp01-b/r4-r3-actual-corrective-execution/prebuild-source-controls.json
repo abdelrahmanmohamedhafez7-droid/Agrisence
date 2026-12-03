@@ -1,0 +1,43 @@
+{
+  "scope": "source_candidate_host_only_controls_before_runtime_reconstruction",
+  "entry_head": "09f259658fbf71864a385af0fa6f2604d22c2940",
+  "entry_tree": "27500e8545de43bc2883e610bd989c5d62110738",
+  "candidate_worktree_committed": false,
+  "syntax_compilation": {
+    "status": "PASS",
+    "interpreter": "host Python 3.11 (not runtime-qualified)",
+    "files": [
+      "scripts/f02_b3_2_runtime/parallel_a3/a3_run.py",
+      "scripts/f02_b3_2_runtime/parallel_a3/a3_launch.py",
+      "scripts/f02_b3_2_runtime/parallel_a3/a3_pytest_plugin.py",
+      "scripts/f02_b3_2_runtime/database_isolation.py",
+      "tests/test_actual_accounting.py",
+      "tests/test_a3_isolation_adoption.py"
+    ]
+  },
+  "adoption_host_controls": {
+    "status": "PASS",
+    "command": "python docs/M3/central_integration/evidence/cp01-b/r4-r3-actual-corrective-execution/tests/test_a3_isolation_adoption.py",
+    "collected": 8,
+    "passed": 8,
+    "failed": 0,
+    "meaning": "A3 assignment contract, actual SQLite audit-hook controls, helper import order, store/PRAGMA attestation source contract, post-import sidecar revalidation, and fixed bounded dispatch rejection; no application package was imported or run"
+  },
+  "full_a3_host_control_suite": {
+    "status": "INCOMPLETE_HOST_INTERPRETER_MISMATCH",
+    "command": "A3_ROOT=<fresh owner-only temporary root>/a3-runtime python scripts/f02_b3_2_runtime/parallel_a3/a3_controls.py",
+    "exit": 1,
+    "controls": 113,
+    "passed": 82,
+    "failed": 31,
+    "host_interpreter": "Python 3.11; wrapper requires the qualified CPython 3.12.12 runtime",
+    "failure_signature": "INTERPRETER_UNSUPPORTED / LAUNCH_INTERPRETER_UNSUPPORTED; expected runtime-native /tmp/a3-tmp was absent; this run does not establish an adopted-source regression",
+    "complete_console_log": "a3-controls-host.jsonl",
+    "repository_default_database_and_sidecars": "ABSENT before and after the controls"
+  },
+  "application_tests": "NOT_RUN",
+  "runtime_reconstruction": "NOT_STARTED",
+  "qualification": "NOT_ESTABLISHED",
+  "production_farm_configuration_or_resolver_modified": false,
+  "historical_s3_reexecuted": false
+}

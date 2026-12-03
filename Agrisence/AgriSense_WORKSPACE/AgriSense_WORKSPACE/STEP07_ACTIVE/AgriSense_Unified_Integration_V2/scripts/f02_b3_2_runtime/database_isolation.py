@@ -119,6 +119,87 @@ def validate_environment(environ: dict[str, str] | None = None) -> IsolationConf
     return IsolationConfig(root=root, assigned_database=database, report_path=report, tmpdir=tmpdir)
 
 
+def validate_a3_assignment(environ: dict[str, str] | None = None, *, pre_import: bool = True) -> IsolationConfig:
+    """Bind the isolation guard to A3's sole allocation, before app import.
+
+    A3 exclusively creates the assignment directory and empty state.sqlite3
+    before child launch; the application initializes that exact file only after
+    its mandatory pre-import gate.  The report is a sibling of A3 post-state.
+    """
+    env = os.environ if environ is None else environ
+    if MISSPELLED_DATABASE_ENV in env:
+        raise DatabaseIsolationError(f"{MISSPELLED_DATABASE_ENV} is forbidden")
+    required = ("A3_ROOT", "AGRISENSE_ISOLATION_ROOT", "A3_DB_ASSIGNMENT_ROOT",
+                "A3_LANE_PROCESS_DIR", DATABASE_ENV, "TMPDIR", "A3_POST_STATE_PATH")
+    missing = [name for name in required if not env.get(name)]
+    if missing:
+        raise DatabaseIsolationError("A3 assignment environment is incomplete: " + ",".join(missing))
+    a3_root = _absolute_path(env["A3_ROOT"], "A3_ROOT")
+    isolation_root = _absolute_path(env["AGRISENSE_ISOLATION_ROOT"], "AGRISENSE_ISOLATION_ROOT")
+    root = _absolute_path(env["A3_DB_ASSIGNMENT_ROOT"], "A3_DB_ASSIGNMENT_ROOT")
+    assignment = _absolute_path(env["A3_LANE_PROCESS_DIR"], "A3_LANE_PROCESS_DIR")
+    database = _absolute_path(env[DATABASE_ENV], DATABASE_ENV)
+    tmpdir = _absolute_path(env["TMPDIR"], "TMPDIR")
+    post_state = _absolute_path(env["A3_POST_STATE_PATH"], "A3_POST_STATE_PATH")
+    for path, label in ((isolation_root, "private attempt root"), (a3_root, "A3 root"),
+                        (root, "A3 assignment root"), (assignment, "A3 assignment"),
+                        (tmpdir, "A3 TMPDIR")):
+        _private_directory(path, label)
+    if (not a3_root.is_relative_to(isolation_root) or
+            not root.is_relative_to(a3_root) or not assignment.is_relative_to(root) or
+            not tmpdir.is_relative_to(isolation_root)):
+        raise DatabaseIsolationError("A3 assignment or TMPDIR is outside the private attempt root")
+    if database != assignment / "state.sqlite3":
+        raise DatabaseIsolationError("database path is not A3's exact assigned state.sqlite3")
+    if not post_state.parent.is_relative_to(a3_root) or post_state.is_symlink():
+        raise DatabaseIsolationError("A3 post-state path is outside its attempt root")
+    _private_directory(post_state.parent, "A3 post-state directory")
+    db_info = database.lstat()
+    if (not stat.S_ISREG(db_info.st_mode) or db_info.st_uid != os.getuid() or
+            stat.S_IMODE(db_info.st_mode) & 0o077):
+        raise DatabaseIsolationError("A3 state.sqlite3 must be pre-created owner-only by the A3 allocator")
+    entries = {entry.name for entry in assignment.iterdir()}
+    allowed_entries = {"state.sqlite3", *("state.sqlite3" + suffix for suffix in ("-wal", "-shm", "-journal"))}
+    if "state.sqlite3" not in entries or not entries <= allowed_entries:
+        raise DatabaseIsolationError("A3 assignment has unexpected contents")
+    for entry in entries:
+        info = os.lstat(assignment / entry)
+        if (stat.S_ISLNK(info.st_mode) or not stat.S_ISREG(info.st_mode) or
+                info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) & 0o077):
+            raise DatabaseIsolationError("A3 assignment contains an unsafe file")
+    if pre_import and entries != {"state.sqlite3"}:
+        raise DatabaseIsolationError("A3 assignment has sidecars before guarded application import")
+    report = post_state.with_suffix(".isolation.json")
+    if report.exists() or report.is_symlink():
+        raise DatabaseIsolationError("A3 isolation report already exists")
+    if pre_import and any((assignment / ("state.sqlite3" + suffix)).exists() or
+                          (assignment / ("state.sqlite3" + suffix)).is_symlink()
+                          for suffix in ("-wal", "-shm", "-journal")):
+        raise DatabaseIsolationError("A3 assigned database sidecar exists before guarded application import")
+    return IsolationConfig(root=root, assigned_database=database,
+                           report_path=report, tmpdir=tmpdir)
+
+
+def install_a3_sqlite_guard() -> IsolationConfig:
+    """Install the Central guard over A3's already-owned assignment.
+
+    The legacy isolation contract is still validated in full: its assigned DB,
+    private root, separate report, and private TMPDIR must all agree with the
+    A3-owned paths.  This adapter reconciles path ownership; it adds no allocator.
+    """
+    config = validate_a3_assignment()
+    legacy = validate_environment()
+    if (legacy.assigned_database != config.assigned_database or
+            legacy.report_path != config.report_path or
+            legacy.tmpdir != config.tmpdir or
+            legacy.root != Path(os.environ["AGRISENSE_ISOLATION_ROOT"]).resolve(strict=True) or
+            not Path(os.environ["A3_ROOT"]).resolve(strict=True).is_relative_to(legacy.root)):
+        raise DatabaseIsolationError("legacy isolation contract disagrees with A3-owned paths")
+    install_sqlite_open_guard(config)
+    os.environ["AGRISENSE_R4_ISOLATION_ACTIVE"] = "1"
+    return config
+
+
 def _sqlite_database_path(database: object) -> Path | None:
     """Resolve a sqlite3.connect argument; ``None`` denotes a safe memory DB."""
     if isinstance(database, bytes):
@@ -191,7 +272,7 @@ def install_sqlite_open_guard(config: IsolationConfig) -> None:
         actual = _sqlite_database_path(args[0])
         if actual is None:  # in-memory SQLite is not an owner/repository database
             return
-        if actual == config.assigned_database or actual.is_relative_to(config.root):
+        if actual == config.assigned_database or actual.is_relative_to(config.tmpdir):
             return
         if _approved_immutable_fixture_uri(args[0], actual):
             return
@@ -268,6 +349,43 @@ def write_isolation_report(config: IsolationConfig, store_facts: dict[str, objec
         "uid": os.getuid(),
         "verified_at_utc": datetime.now(timezone.utc).isoformat(),
         **store_facts,
+    }
+    payload = (json.dumps(report, sort_keys=True, indent=2) + "\n").encode("utf-8")
+    fd = os.open(config.report_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "wb") as stream:
+        stream.write(payload)
+        stream.flush()
+        os.fsync(stream.fileno())
+    return report
+
+
+def write_a3_isolation_report(config: IsolationConfig, store: object,
+                              configured_path: object, *, run_id: str) -> dict[str, object]:
+    """Write the A3-correlated child attestation after app import under the hook."""
+    if not isinstance(run_id, str) or not run_id or run_id != os.environ.get("A3_RUN_ID"):
+        raise DatabaseIsolationError("A3 run correlation mismatch")
+    facts = verify_store_binding(store, configured_path, config)
+    report: dict[str, object] = {
+        "schema": "cp01b-r4-a3-isolation-attestation-v1",
+        "status": "PASS",
+        "allocator": "A3_ONLY",
+        "run_id": run_id,
+        "assignment_id": Path(os.environ["A3_LANE_PROCESS_DIR"]).name,
+        "assigned_dir": os.environ["A3_LANE_PROCESS_DIR"],
+        "post_state_path": os.environ["A3_POST_STATE_PATH"],
+        "assigned_database_path": str(config.assigned_database),
+        "environment_database_path": str(_absolute_path(os.environ[DATABASE_ENV], DATABASE_ENV)),
+        "isolation_root": str(config.root),
+        "pytest_tmpdir": str(config.tmpdir),
+        "misspelled_variable_present": MISSPELLED_DATABASE_ENV in os.environ,
+        "audit_hook_installed": True,
+        "pid": os.getpid(),
+        "ppid": os.getppid(),
+        "uid": os.getuid(),
+        "executable": str(Path(sys.executable).resolve(strict=True)),
+        "executable_sha256": executable_sha256(),
+        "verified_at_utc": datetime.now(timezone.utc).isoformat(),
+        **facts,
     }
     payload = (json.dumps(report, sort_keys=True, indent=2) + "\n").encode("utf-8")
     fd = os.open(config.report_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)

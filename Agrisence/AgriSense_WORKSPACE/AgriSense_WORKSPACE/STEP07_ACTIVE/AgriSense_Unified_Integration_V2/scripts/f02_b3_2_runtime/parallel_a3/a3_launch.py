@@ -403,6 +403,30 @@ def write_server_attestation(port: int) -> dict:
 
 def dispatch(mode: str, rest: list[str], port: int | None) -> int:
     if mode == 'pytest':
+        # Add exactly the reviewed runtime helper directory; never consume caller
+        # PYTHONPATH (the interpreter is started with -E and startup is suppressed).
+        helper_dir = HERE.parent.resolve(strict=True)
+        helper_file = helper_dir / 'database_isolation.py'
+        if helper_file.is_symlink() or not helper_file.is_file():
+            _fail('A3_ISOLATION_HELPER_MISSING', path=str(helper_file))
+        if 'database_isolation' in sys.modules:
+            _fail('A3_ISOLATION_HELPER_PRELOADED')
+        if str(helper_dir) not in sys.path:
+            sys.path.insert(0, str(helper_dir))
+        try:
+            import database_isolation  # noqa: PLC0415
+            isolation_config = database_isolation.install_a3_sqlite_guard()
+        except Exception as exc:  # noqa: BLE001 - rejection is recorded before pytest/app import
+            _fail('A3_SQLITE_GUARD_REJECTED', error=f'{type(exc).__name__}: {exc}')
+        STATE['central_sqlite_guard'] = {
+            'installed_before_pytest': True,
+            'helper': str(helper_file),
+            'assignment_root': str(isolation_config.root),
+            'assigned_database': str(isolation_config.assigned_database),
+            'tmpdir': str(isolation_config.tmpdir),
+            'report_path': str(isolation_config.report_path),
+        }
+        os.environ['A3_LAUNCH_STATE'] = json.dumps(STATE, sort_keys=True, default=str)
         import pytest  # noqa: PLC0415
         args = ['-p', 'a3_pytest_plugin', *rest]
         return int(pytest.main(args))

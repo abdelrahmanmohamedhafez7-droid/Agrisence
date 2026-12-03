@@ -1,0 +1,46 @@
+{
+  "FROZEN_REF_RECHECK": "PASS",
+  "moving_a7_execution_ref_consumed": false,
+  "refs": {
+    "refs/heads/arena/33eb9825-agrisence": {
+      "actual": "73075c2952d1fc4d42a82735e09a883f5443d150",
+      "expected": "73075c2952d1fc4d42a82735e09a883f5443d150",
+      "match": true
+    },
+    "refs/heads/arena/39adb68d-agrisence": {
+      "actual": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+      "expected": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+      "match": true
+    },
+    "refs/heads/arena/797cdd6a-agrisence": {
+      "actual": "0b811b56c9562f3ae88758ce0630d3b4ad4f0a7c",
+      "expected": "0b811b56c9562f3ae88758ce0630d3b4ad4f0a7c",
+      "match": true
+    },
+    "refs/heads/arena/ab4efc72-agrisence": {
+      "actual": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "expected": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "match": true
+    },
+    "refs/heads/arena/eb780cb6-agrisence": {
+      "actual": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+      "expected": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+      "match": true
+    },
+    "refs/heads/parallel/a5-offline-tooling": {
+      "actual": "40e6eb71f4ffa1e720a82bcff31dd6ed13ae07dd",
+      "expected": "40e6eb71f4ffa1e720a82bcff31dd6ed13ae07dd",
+      "match": true
+    },
+    "refs/heads/parallel/a7-secure-transport": {
+      "actual": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "expected": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "match": true
+    },
+    "refs/heads/parallel/central-integration": {
+      "actual": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+      "expected": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+      "match": true
+    }
+  }
+}

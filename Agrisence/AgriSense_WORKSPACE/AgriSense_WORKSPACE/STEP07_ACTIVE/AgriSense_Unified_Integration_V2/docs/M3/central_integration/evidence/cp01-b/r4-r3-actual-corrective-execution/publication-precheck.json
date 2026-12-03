@@ -1,0 +1,19 @@
+{
+  "branch": "arena/b7904c38-agrisence",
+  "current_gate": "source candidate not yet committed; no application execution authorized until runtime qualification",
+  "dirty_paths": [
+    " M Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/database_isolation.py",
+    " M Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3/a3_launch.py",
+    " M Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3/a3_pytest_plugin.py",
+    " M Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3/a3_run.py",
+    "?? Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/cp01-b/r4-r3-actual-corrective-execution/"
+  ],
+  "head": "09f259658fbf71864a385af0fa6f2604d22c2940",
+  "origin": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+  "protected_path_baseline_count": 126,
+  "required_origin": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisense.git",
+  "required_pre_push_branch": "arena/b7904c38-agrisence",
+  "target_remote_head": "09f259658fbf71864a385af0fa6f2604d22c2940",
+  "tree": "27500e8545de43bc2883e610bd989c5d62110738",
+  "worktree_dirty": true
+}

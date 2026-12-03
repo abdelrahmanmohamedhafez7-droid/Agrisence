@@ -1,0 +1,11 @@
+66dd179da19cd9ddad5e4aada1ce30e9485c524b6a025abfe539a5be0991eb3e  ./CENTRAL-INTEGRATION-CP01-B-R4-R3-coordination-packet.md
+e70a4d882dd86b53335a9253aae1d8723f4d541733454c06749968e00fe18305  ./README.md
+4e8c2e63aee431dc99f5be6d82550e7f03179d6c0def9871042595f01ba2c9be  ./a3-controls-host.jsonl
+53d3f26f1d5bfc2f0629227c5aefcf6556227d4891bed9daedd53519d043ac0f  ./authorized-source-identities-after.json
+106e2f6faa69501b4c4142df8c6ecf0f4ac857616a19bb37d4a4e8bf6ad34f9c  ./authorized-source-identities-before.json
+9aecc8631997b187b522036c5e540dadd7b637be1bbb67054b9d9a54ad6a4881  ./frozen-ref-recheck.json
+900a0e7bf11a3923e9f7da01c66e2d42d3ceb26fb65bdf4074f2bab602fd2b9e  ./prebuild-source-controls.json
+0e3ef9ceb653bc25f636cefe7c95e5e554bf49eac44eb2ef6a7f00cf3396521b  ./publication-precheck.json
+7e0da653a60f736442d20db88e50ea036957e77d3031595ab224bd5ec6e99f0b  ./source-adoption.diff
+34102c8b7229373186effa59bc1bcb47d461c9fc2f74311121cd842c227bb9a6  ./tests/test_a3_isolation_adoption.py
+2a0d0a0a5cdc95f5e9086673b21ad8c12e012853708e040d12de71cf63a97320  ./tests/test_actual_accounting.py

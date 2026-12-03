@@ -1,0 +1,52 @@
+{
+  "entry_head": "09f259658fbf71864a385af0fa6f2604d22c2940",
+  "entry_tree": "27500e8545de43bc2883e610bd989c5d62110738",
+  "source_diff_sha256": "7e0da653a60f736442d20db88e50ea036957e77d3031595ab224bd5ec6e99f0b",
+  "source_files": [
+    {
+      "eligible": true,
+      "entry_blob": "f364af22e89c764e2372c6dc99d960b49d1d7ce9",
+      "entry_sha256": "da09e356b906adff3da43248ffef0f2bc10831e443393a1f2fa2e5816af8c394",
+      "modified": true,
+      "path": "scripts/f02_b3_2_runtime/parallel_a3/a3_run.py",
+      "proposed_git_blob": "58a05a4d95a62550e7bc91c50e46947b7f2081c3",
+      "proposed_worktree_sha256": "883fd96a0b1bf89d5dd1b7b8ea1481062432f069a3fa88f7731a06987a9bc5e0"
+    },
+    {
+      "eligible": true,
+      "entry_blob": "27a48b9b6d991fcedc1e746d4cf900a0b284499c",
+      "entry_sha256": "2f465b758a2942e3486be89c11dda3c78cd77ffff38407b9e3f5b3803f68f15b",
+      "modified": true,
+      "path": "scripts/f02_b3_2_runtime/parallel_a3/a3_launch.py",
+      "proposed_git_blob": "c00fd1c4811261572d770cd9fe2299297a3e0328",
+      "proposed_worktree_sha256": "79c3789c0eea0fabbdf57d066c9aa14958168978cb7f0fc94e04571eeda0d396"
+    },
+    {
+      "eligible": true,
+      "entry_blob": "4001c41635b178e4b846ec5e790a42c26952ecdc",
+      "entry_sha256": "a95d5058d25a4f3d5f25e0f56320bd6e568f1f34722b30a94ca4acf74a07fe52",
+      "modified": true,
+      "path": "scripts/f02_b3_2_runtime/parallel_a3/a3_pytest_plugin.py",
+      "proposed_git_blob": "407edad87101e70cd396951937145496fd65f018",
+      "proposed_worktree_sha256": "6b6692d61ea4dd97124475426c158c089f2d2cb1ab5a935dfea76d1e1141116e"
+    },
+    {
+      "eligible": true,
+      "entry_blob": "759e2c9d81f34a105a51198ff2f1d12d9ae7232f",
+      "entry_sha256": "8a4f07714e3aa161ea34f8b657c64083c3560b1bcfcd626f8df95035ee1ad5c7",
+      "modified": true,
+      "path": "scripts/f02_b3_2_runtime/database_isolation.py",
+      "proposed_git_blob": "ed9380e6ee90fe5ad862e58232ea86a6c6f77fd2",
+      "proposed_worktree_sha256": "583e6e49030e380ed929225c1779361aa61127dd83f0fe1124a4320bb9604d17"
+    },
+    {
+      "eligible": true,
+      "entry_blob": "65a7afb12204a0106f168d902a160ac3c80bbef9",
+      "entry_sha256": "ac7e2764b386b2768b76231cb06c2a2f66cb002f5b2fd859ad9582658c9508e7",
+      "modified": false,
+      "path": "scripts/f02_b3_2_runtime/pytest_db_isolation.py",
+      "proposed_git_blob": "65a7afb12204a0106f168d902a160ac3c80bbef9",
+      "proposed_worktree_sha256": "ac7e2764b386b2768b76231cb06c2a2f66cb002f5b2fd859ad9582658c9508e7"
+    }
+  ]
+}
