@@ -1,13 +1,16 @@
 {
-  "candidate_head": "6ddd6dcf2f9c4b5ce6b351309961b9fbc2ce175a",
-  "candidate_parent": "4c5398939da5289c4ea621ca0f7b6a4d9618e901",
+  "executed_candidate": {
+    "head": "4c5398939da5289c4ea621ca0f7b6a4d9618e901",
+    "parent": "d3f5fd2270ec14a76d995f78d11b06e65e311c78",
+    "tree": "a45cbe08feaf78cebff4849fb5dbb790aa09732e"
+  },
   "executed_g01_source": {
     "conftest.py": "4271e633d8271594585e4953a4cac76f9b032732bd4cabb554d49e101d01249d",
     "g01_worker.py": "8931289d2d2a55485a8f6ca48c4716bd51dfbb7a344f1ea36a191849f3104b88",
     "test_13_supported_tls.py": "3bbc4c1d2a5bc2020eb85cef8ebf2b1f0461106c7ddf8b71a757de04c6f8337d",
     "test_14_g01_process_identity.py": "f9b09c84b38547d5ef108c741e610aad980ef58d57358d92819dc29bd46fd60b"
   },
-  "note": "Evidence-only commit 6ddd6dc contains exactly these seven listed files plus SHA256SUMS; it does not modify executed source or tests.",
+  "note": "Values were read from published Git objects. Evidence-only commits after the executed candidate add or edit only files under development/r1_g01_runtime_recovery/; the executed source, tests and candidate tree a45cbe08 are unchanged by them. This file cannot contain its own digest.",
   "published_evidence_sha256": {
     "README.md": "1cc140aaec6870d0f4975ca68c1edf3832fdaa536db3caca92afa6644b4b05f6",
     "execution.json": "32aacf4dd0841b3a8e051fd02a4493d760e1d22ae3eef06a13413fc37f45aaeb",
@@ -17,5 +20,5 @@
     "negative_stderr.txt": "f1bf565b692dd9c55226b4975ba3eae8a43d811063297c47b19966ed93016edb",
     "pytest.txt": "eddb85e583fadba84412f5a47e2d203ea8700d9a0f7afa2bac0fcd7a34adce53"
   },
-  "verified_against": "refs/remotes/origin/arena/2992a1da-agrisence (remote-tracking object for arena/2992a1da-agrisence)"
+  "verified_against": "remote objects of arena/2992a1da-agrisence"
 }
