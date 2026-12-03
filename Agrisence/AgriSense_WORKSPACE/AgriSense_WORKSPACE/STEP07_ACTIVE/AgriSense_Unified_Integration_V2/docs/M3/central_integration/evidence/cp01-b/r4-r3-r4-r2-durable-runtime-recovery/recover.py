@@ -436,7 +436,27 @@ def stage_qualify(args) -> int:
             else:
                 native[str(so.relative_to(runtime_dir))] = {"sha256": sha256_file(so)}
     real = {k: v for k, v in native.items() if "symlink_to" not in v}
-    lines = [f"{v['sha256']}  {k}" for k, v in sorted(real.items())]
+    # The qualified native manifest is the exact nine required paths, expressed
+    # relative to the private A3 candidate root, with symlinks resolved so the
+    # recorded digest is of the file actually loaded.  An exact set -- not a
+    # subset, duplicate or extra entry -- so nothing can be silently omitted.
+    required = (
+        "runtime/python312/bin/python3.12",
+        "runtime/venv/bin/python",
+        "runtime/deps/lib64/libcrypto.so.3",
+        "runtime/deps/lib64/libssl.so.3",
+        "runtime/deps/lib/libsqlite3.so.0",
+        "runtime/deps/lib/libz.so.1",
+        "runtime/deps/lib/libGL.so.1",
+        "runtime/deps/lib/libGLX.so.0",
+        "runtime/venv/lib/python3.12/site-packages/distutils-precedence.pth",
+    )
+    lines = []
+    for rel in required:
+        target = rt / rel
+        if not target.is_file():
+            raise Blocker(f"required native artifact missing: {target}")
+        lines.append(f"{sha256_file(target)}  {rel}")
     (gates / "native-hashes.sha256").write_text("\n".join(lines) + "\n")
     (gates / "native-symlinks.json").write_text(
         json.dumps({k: v["symlink_to"] for k, v in native.items()
