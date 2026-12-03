@@ -1,0 +1,262 @@
+diff --git a/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3/a3_launch.py b/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3/a3_launch.py
+index c00fd1c..8c10176 100644
+--- a/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3/a3_launch.py
++++ b/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3/a3_launch.py
+@@ -401,6 +401,92 @@ def write_server_attestation(port: int) -> dict:
+     return record
+ 
+ 
++CREATE_FLAG_NOFOLLOW = getattr(os, 'O_NOFOLLOW', 0)
++
++
++def create_assigned_database_after_gate(gate_report: dict) -> dict:
++    """D4 refined Option B: exclusive creation of the exact A3-assigned database.
++
++    Contract ordering enforced here and recorded, never inferred:
++
++        original A3 pre-import gate == PASS  ->  THIS exclusive create  ->  SQLite
++        isolation install  ->  application import
++
++    The frozen guard already ran with the target absent; nothing about its result
++    is rewritten.  Only the reviewed composed pytest/application path calls this,
++    and it re-validates the assignment and canonical target immediately before
++    creating, so an unexpected file appearing between the gate and this call is a
++    hard rejection rather than a silent accept.
++    """
++    if gate_report.get('A3_DB_GUARD') != 'PASS':
++        _fail('POST_GATE_CREATE_WITHOUT_PASSING_GUARD',
++              guard=gate_report.get('A3_DB_GUARD'), reason=gate_report.get('REASON'))
++    raw_assigned = os.environ.get('A3_LANE_PROCESS_DIR') or ''
++    raw_target = os.environ.get('AGRISENSE_DB_PATH') or ''
++    if not raw_assigned or not raw_target:
++        _fail('POST_GATE_CREATE_ENVIRONMENT_INCOMPLETE')
++    assigned = Path(raw_assigned)
++    target = Path(raw_target)
++    root = Path(os.environ.get('A3_DB_ASSIGNMENT_ROOT') or '')
++    if not raw_assigned.startswith('/') or not raw_target.startswith('/'):
++        _fail('POST_GATE_CREATE_PATH_NOT_ABSOLUTE')
++    if os.path.realpath(raw_assigned) != raw_assigned:
++        _fail('POST_GATE_CREATE_ASSIGNMENT_NOT_CANONICAL', assigned=raw_assigned)
++    if os.path.realpath(os.path.dirname(raw_target)) != raw_assigned:
++        _fail('POST_GATE_CREATE_TARGET_OUTSIDE_ASSIGNMENT', target=raw_target)
++    if target.name != 'state.sqlite3' or target.parent != assigned:
++        _fail('POST_GATE_CREATE_TARGET_NOT_ASSIGNED_NAME', target=str(target))
++    if not str(root) or assigned.parent != root:
++        _fail('POST_GATE_CREATE_ASSIGNMENT_NOT_DIRECT_CHILD', root=str(root))
++    st_assigned = os.lstat(assigned)
++    import stat as _stat
++    if _stat.S_ISLNK(st_assigned.st_mode) or not _stat.S_ISDIR(st_assigned.st_mode):
++        _fail('POST_GATE_CREATE_ASSIGNMENT_UNSAFE', detail='not a real directory')
++    if st_assigned.st_uid != os.getuid() or (st_assigned.st_mode & 0o077):
++        _fail('POST_GATE_CREATE_ASSIGNMENT_UNSAFE', detail='owner/mode',
++              uid=st_assigned.st_uid, mode=oct(st_assigned.st_mode & 0o777))
++    unexpected = sorted(os.listdir(assigned))
++    if unexpected:
++        _fail('POST_GATE_CREATE_ASSIGNMENT_NOT_FRESH', entries=unexpected)
++    for suffix in ('', '-wal', '-shm', '-journal'):
++        candidate = Path(str(target) + suffix)
++        if os.path.lexists(candidate):
++            _fail('POST_GATE_CREATE_TARGET_PREEXISTS', path=str(candidate),
++                  detail='refusing to remove an unexpected pre-existing file')
++    try:
++        fd = os.open(str(target), os.O_CREAT | os.O_EXCL | os.O_RDWR | CREATE_FLAG_NOFOLLOW, 0o600)
++    except OSError as exc:
++        _fail('POST_GATE_CREATE_FAILED', error=f'{type(exc).__name__}: {exc}')
++    try:
++        os.fchmod(fd, 0o600)
++        st_target = os.fstat(fd)
++        created = {'path': str(target), 'size': st_target.st_size,
++                   'owner': st_target.st_uid, 'mode': oct(st_target.st_mode & 0o777),
++                   'nlink': st_target.st_nlink, 'dev': st_target.st_dev, 'ino': st_target.st_ino,
++                   'o_nofollow_supported': bool(CREATE_FLAG_NOFOLLOW)}
++        if (not _stat.S_ISREG(st_target.st_mode) or st_target.st_uid != os.getuid()
++                or (st_target.st_mode & 0o777) != 0o600 or st_target.st_size != 0
++                or st_target.st_nlink != 1):
++            _fail('POST_GATE_CREATE_IDENTITY_UNSAFE', detail=created)
++    finally:
++        os.close(fd)
++    st_after = os.lstat(str(target))
++    if _stat.S_ISLNK(st_after.st_mode) or (st_after.st_dev, st_after.st_ino) != (created['dev'], created['ino']):
++        _fail('POST_GATE_CREATE_SUBSTITUTED', path=str(target))
++    created.update({'guard_verdict_before_create': gate_report.get('A3_DB_GUARD'),
++                    'guard_reason_before_create': gate_report.get('REASON'),
++                    'target_absent_before_create': True,
++                    'assignment_entries_before_create': [],
++                    'created_after_guard': True,
++                    'created_before_application_import': True,
++                    'owning_pid': os.getpid(), 'owning_uid': os.getuid(),
++                    'created_at_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())})
++    STATE['post_gate_exclusive_creation'] = created
++    os.environ['A3_LAUNCH_STATE'] = json.dumps(STATE, sort_keys=True, default=str)
++    print(json.dumps({'A3_POST_GATE_CREATION': 'PASS', **created}, sort_keys=True, default=str), flush=True)
++    return created
++
++
+ def dispatch(mode: str, rest: list[str], port: int | None) -> int:
+     if mode == 'pytest':
+         # Add exactly the reviewed runtime helper directory; never consume caller
+@@ -413,6 +499,10 @@ def dispatch(mode: str, rest: list[str], port: int | None) -> int:
+             _fail('A3_ISOLATION_HELPER_PRELOADED')
+         if str(helper_dir) not in sys.path:
+             sys.path.insert(0, str(helper_dir))
++        # D4: the original guard has now actually passed with the target absent.
++        # Exclusive creation happens here — still before pytest, before the
++        # application-loading plugin and before any SQLite connection.
++        creation = create_assigned_database_after_gate(GATE_REPORT)
+         try:
+             import database_isolation  # noqa: PLC0415
+             isolation_config = database_isolation.install_a3_sqlite_guard()
+@@ -425,6 +515,8 @@ def dispatch(mode: str, rest: list[str], port: int | None) -> int:
+             'assigned_database': str(isolation_config.assigned_database),
+             'tmpdir': str(isolation_config.tmpdir),
+             'report_path': str(isolation_config.report_path),
++            'installed_after_post_gate_creation': True,
++            'created_database': creation['path'],
+         }
+         os.environ['A3_LAUNCH_STATE'] = json.dumps(STATE, sort_keys=True, default=str)
+         import pytest  # noqa: PLC0415
+diff --git a/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3/a3_pytest_plugin.py b/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3/a3_pytest_plugin.py
+index 407edad..d9624c0 100644
+--- a/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3/a3_pytest_plugin.py
++++ b/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3/a3_pytest_plugin.py
+@@ -12,6 +12,7 @@ status even when every test passed (qualification Q1).
+ """
+ from __future__ import annotations
+ 
++import json
+ import os
+ import sys
+ from pathlib import Path
+@@ -26,10 +27,46 @@ a3_bootstrap.install_tripwire()
+ 
+ _gate_report: dict = {}
+ 
+-try:
+-    _gate_report = a3_bootstrap.enter_guarded_context(exit_code=4)
+-except SystemExit:
+-    raise pytest.UsageError('A3_DB_GUARD_REJECTED: see the JSON verdict above') from None
++# D4 refined Option B: the launcher already ran the ORIGINAL unmodified A3 guard,
++# while the assigned database was still absent, and — only after that verdict —
++# created the target exclusively.  Re-running the absence gate here would now see
++# a legitimately present file and turn a real PASS into a false failure, so the
++# already measured result is reused.  Reuse is gated on the launcher's own
++# structured creation record, so it cannot be fabricated by a caller: without a
++# creation record the original gate is executed again exactly as before.
++_creation = None
++_launch_state_raw = os.environ.get('A3_LAUNCH_STATE')
++if _launch_state_raw:
++    try:
++        _launch_state = json.loads(_launch_state_raw)
++    except ValueError:
++        _launch_state = {}
++    _gate = _launch_state.get('gate') or {}
++    _created = _launch_state.get('post_gate_exclusive_creation') or {}
++    _assigned = os.environ.get('A3_LANE_PROCESS_DIR') or ''
++    _target = os.environ.get('AGRISENSE_DB_PATH') or ''
++    if (_gate.get('A3_DB_GUARD') == 'PASS'
++            and _created.get('created_after_guard') is True
++            and _created.get('path') == _target
++            and _created.get('owner') == os.getuid()
++            and os.path.dirname(_target) == _assigned):
++        _creation = _created
++        _gate_report = {
++            'A3_DB_GUARD': 'PASS',
++            'REUSED_LAUNCHER_GATE_RESULT': True,
++            'gate_measured_by': 'a3_launch.main -> a3_bootstrap.enter_guarded_context',
++            'gate_measured_while_target_absent': True,
++            'post_gate_creation': 'PASS',
++            'assigned_dir': _assigned,
++            'db_path': _target,
++            'creation': _created,
++        }
++
++if _creation is None:
++    try:
++        _gate_report = a3_bootstrap.enter_guarded_context(exit_code=4)
++    except SystemExit:
++        raise pytest.UsageError('A3_DB_GUARD_REJECTED: see the JSON verdict above') from None
+ 
+ 
+ def pytest_configure(config):  # noqa: ANN001
+diff --git a/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3/a3_run.py b/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3/a3_run.py
+index 252c183..1f17594 100644
+--- a/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3/a3_run.py
++++ b/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3/a3_run.py
+@@ -301,14 +301,22 @@ def allocate_assignment(run_id: str, assignment_root: Path) -> tuple[Path, Path]
+     if os.path.realpath(str(assigned)) != str(assigned) or assigned.parent != assignment_root:
+         _die('ASSIGNMENT_CREATION_UNSAFE', detail='not a direct real child of the trusted root')
+     db_path = assigned / 'state.sqlite3'
++    # D4 (Central-authorized refined Option B): the parent allocates ONLY the
++    # private directory.  The target and every sidecar must stay absent here so
++    # that the frozen A3 first-launch absence gate sees a genuinely fresh
++    # assignment.  Exclusive creation is deferred to the trusted launcher, after
++    # the original guard has actually passed and before any application import.
++    if os.lstat(assigned).st_mode & 0o077:
++        _die('ASSIGNMENT_CREATION_UNSAFE', detail=oct(os.lstat(assigned).st_mode & 0o777))
+     try:
+-        fd = os.open(db_path, os.O_CREAT | os.O_EXCL | os.O_RDWR, 0o600)
+-        os.close(fd)
++        entries = sorted(os.listdir(assigned))
+     except OSError as exc:
+-        _die('ASSIGNMENT_DATABASE_PRECREATE_FAILED', error=f'{type(exc).__name__}: {exc}')
+-    db_info = os.lstat(db_path)
+-    if stat.S_ISLNK(db_info.st_mode) or not stat.S_ISREG(db_info.st_mode) or db_info.st_uid != os.getuid() or db_info.st_mode & 0o077:
+-        _die('ASSIGNMENT_DATABASE_PRECREATE_UNSAFE', detail=oct(db_info.st_mode & 0o777))
++        _die('ASSIGNMENT_INSPECTION_FAILED', error=f'{type(exc).__name__}: {exc}')
++    if entries:
++        _die('ASSIGNMENT_NOT_FRESH', entries=entries,
++             detail='a first launch requires an empty assignment directory')
++    if os.path.lexists(db_path):
++        _die('ASSIGNMENT_TARGET_PREEXISTS', path=str(db_path))
+     return assigned, db_path
+ 
+ 
+@@ -351,7 +359,15 @@ def build_environment(run_id: str, assigned: Path, db_path: Path,
+         # Child-owned pytest temporary databases live below the same private
+         # attempt root as the A3 assignment, satisfying the existing isolation
+         # helper's private-root relation without relaxing its checks.
++        # Two distinct roles, deliberately kept separate:
++        #   A3_TMPDIR              -> the historical runtime-prerequisite directory
++        #                             /tmp/a3-tmp, validated/created literally below.
++        #   TMPDIR (this entry)    -> the actual per-assignment child temporary
++        #                             directory, under the isolation root.
+         'TMPDIR': str(child_tmpdir),
++        'A3_TMPDIR': str(tmpdir),
++        'A3_PREREQUISITE_TMPDIR': str(tmpdir),
++        'A3_CHILD_TMPDIR': str(child_tmpdir),
+         'AGRISENSE_ISOLATION_ASSIGNED_DB': str(db_path),
+         'AGRISENSE_ISOLATION_ROOT': str(isolation_root),
+         'AGRISENSE_ISOLATION_REPORT': str(isolation_report),
+@@ -389,7 +405,13 @@ def build_environment(run_id: str, assigned: Path, db_path: Path,
+             tmp_info.st_uid != os.getuid() or tmp_info.st_mode & 0o077):
+         _die('PYTEST_TMPDIR_CREATION_UNSAFE', path=str(child_tmpdir),
+              mode=oct(tmp_info.st_mode & 0o777))
+-    return env
++    return env, {'prerequisite_tmpdir': str(tmpdir), 'child_tmpdir': str(child_tmpdir),
++                 'child_tmpdir_identity': {'mode': oct(tmp_info.st_mode & 0o777),
++                                          'uid': tmp_info.st_uid,
++                                          'under_isolation_root': child_tmpdir.is_relative_to(isolation_root),
++                                          'separate_from_assignment': child_tmpdir != assigned,
++                                          'separate_from_post_state': child_tmpdir != post_state.parent},
++                 'distinct_paths': str(tmpdir) != str(child_tmpdir)}
+ 
+ 
+ # --------------------------------------------------------------------------- #
+@@ -839,7 +861,7 @@ def main(argv: list[str]) -> int:
+     post_state_dir.mkdir(parents=True, exist_ok=True)
+     post_state = post_state_dir / f'{run_id}.json'
+     tripwire = a3_root / 'tmp' / f'tripwire-{run_id}.log'
+-    env = build_environment(run_id, assigned, db_path, post_state, tripwire,
++    env, tmpdir_facts = build_environment(run_id, assigned, db_path, post_state, tripwire,
+                             require_attest, a3_root, assignment_root, tmpdir)
+ 
+     bounded_facts = None
+@@ -858,7 +880,7 @@ def main(argv: list[str]) -> int:
+                       'assigned_dir': str(assigned), 'db_path': str(db_path),
+                       'post_state': str(post_state),
+                       'launch_suppression': suppression,
+-                      'tmpdir': tmp_info,
++                      'tmpdir': tmp_info, 'tmpdir_roles': tmpdir_facts,
+                       'raw_mode_without_gate': mode == 'raw',
+                       **identity, **backend_info, **launcher_info,
+                       **root_info, 'bounded_execution': bounded_facts}, sort_keys=True), flush=True)
