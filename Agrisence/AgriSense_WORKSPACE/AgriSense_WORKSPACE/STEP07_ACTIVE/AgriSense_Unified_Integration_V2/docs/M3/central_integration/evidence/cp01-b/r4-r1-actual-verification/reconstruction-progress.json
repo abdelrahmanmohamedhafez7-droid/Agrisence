@@ -28,15 +28,21 @@
     "build_log_sha256": "212441460757cdc6977402a92bf203e3d1bf9e1f8d07a04ae074d6a5779b1bb3",
     "runtime_local_preflight": "PASS; portable deployment and independent approval not established",
     "candidate_source_preflight": "PASS; four control failures recorded and corrected before rerun",
-    "candidate_runtime_preflight": "PENDING; exact native identities, pip check/freeze, private paths, source pins and linkage have not yet been requalified",
+    "candidate_runtime_preflight": "First read-only report FAIL_CLOSED; reconstructed interpreter and pip were not executed. Corrected source recipe pin published for a bounded read-only rerun; native identity mismatches independently prohibit qualification.",
     "application_execution": false,
     "fresh_authority_issued": false
   },
   "candidate_preflight_controls": {
-    "failed_closed_attempts_recorded": 4,
-    "last_repair": "Correct frozen remote ref from arena/eb780cb6-agrisense to arena/eb780cb6-agrisence at 2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+    "source_gate_failed_closed_attempts_recorded": 4,
+    "last_source_gate_repair": "Correct frozen remote ref from arena/eb780cb6-agrisense to arena/eb780cb6-agrisence at 2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
     "source_gate_exit": 0,
-    "source_gate_manifest_sha256": "60839804455be8e56dc882412fce34fa634421c7f9344b40293626dbf0f93b79"
+    "source_gate_manifest_sha256": "60839804455be8e56dc882412fce34fa634421c7f9344b40293626dbf0f93b79",
+    "runtime_gate_first_exit": 1,
+    "runtime_gate_first_manifest_sha256": "6a78512a1ed5e346845984954588a4c01f9aabfd2bb236a1e9199733e2ada016",
+    "runtime_gate_control_failure": "build-python expected hash was malformed at 63 hex characters; prior evidence and the immutable candidate file confirm the corrected 64-character hash",
+    "runtime_gate_native_hash_mismatches": ["interpreter", "libcrypto", "libGL", "libGLX"],
+    "runtime_gate_reconstructed_interpreter_or_pip_executed": false,
+    "corrected_read_only_rerun": "pending publication of this control repair; application dispatch prohibited"
   },
   "durability": "No officially documented durable private store found; attempt remains on private local ext4 and no durability guarantee is claimed.",
   "decision": "Continue this sole bounded reconstruction only. Any build or mandatory qualification failure closes the one-attempt allowance; do not retry or use a second runtime."

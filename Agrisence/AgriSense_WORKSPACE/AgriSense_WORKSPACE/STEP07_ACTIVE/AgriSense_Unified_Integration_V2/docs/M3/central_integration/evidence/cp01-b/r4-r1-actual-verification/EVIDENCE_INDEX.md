@@ -9,7 +9,8 @@
 | `commands/reconstruct-runtime-once.sh` | Guarded one-attempt recovery procedure; verifies prior manifests and reviewed source build hashes, pins all 11 archives, captures candidate worktree/runtime build logs and actual exit, and forbids application dispatch | Invoked once; exit 0 observed; no application dispatch |
 | `candidate-preflight-initial-control.json` | Preserves four fail-closed read-only preflight control exits and their parser/path/schema/reference repairs; no application effects | All four exits recorded; final control repair published |
 | `commands/candidate_preflight.py` | Control-only candidate source/protected-state preflight for the clean private worktree | Rerun PASS after four control repairs; no application imports/process |
-| `commands/candidate_runtime_preflight.py` | Candidate-specific read-only runtime identity, package, private-root and native-linkage gate; writes evidence only under the private attempt root | Reviewed control published; preflight pending; application dispatch blocked until PASS plus fresh authority |
+| `commands/candidate_runtime_preflight.py` | Candidate-specific read-only runtime identity, package, private-root and native-linkage gate; writes evidence only under the private attempt root | First report failed closed; corrected recipe hash control is prepared; rerun pending; no application dispatch |
+| `candidate-runtime-preflight-control.json` | Records the malformed 63-character build-python hash pin, corroborating prior evidence, first report identity, measured native hash mismatches, and no-execution boundary | First control defect recorded; corrected gate rerun pending |
 | `PUBLISHED_SHA256SUMS` | Manifest for this evidence subtree | Regenerated and verified before publication |
 
 ## Scope reminder

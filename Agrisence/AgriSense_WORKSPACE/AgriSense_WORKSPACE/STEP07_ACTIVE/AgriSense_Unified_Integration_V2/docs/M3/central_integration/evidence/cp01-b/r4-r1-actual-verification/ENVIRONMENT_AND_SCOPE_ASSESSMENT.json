@@ -27,7 +27,8 @@
       "single_authorized_build_exit": 0,
       "local_runtime_preflight": "PASS; no portable deployment or independent approval claim",
       "candidate_source_preflight": "PASS after four read-only fail-closed control defects were recorded and corrected",
-      "candidate_runtime_preflight": "PENDING",
+      "candidate_runtime_preflight": "First read-only report FAIL_CLOSED due malformed build-python recipe hash constant and mandatory binary hash mismatches; corrected control rerun pending",
+      "reconstructed_interpreter_or_pip_executed": false,
       "application_execution_or_authority": false,
       "private_evidence_root": "/home/user/central-integration-cp01-b-r4-r1-arena-b7904c38-attempt-001"
     },
@@ -58,7 +59,8 @@
   },
   "application_execution": {
     "candidate_source_preflight": "PASS; control-only read-only source/protected-state checks completed",
-    "candidate_runtime_preflight": "PENDING",
+    "candidate_runtime_preflight": "First report failed closed on control hash plus mandatory native mismatch; corrected rerun pending and application dispatch prohibited",
+    "reconstructed_interpreter_or_pip_executed": false,
     "authority_issued": false,
     "pytest_collection": false,
     "application_process_started": false,

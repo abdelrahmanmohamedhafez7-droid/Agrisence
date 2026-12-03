@@ -33,12 +33,23 @@
     "captured_at_execution_from_clean_current_HEAD": true,
     "candidate_specific_private_worktree": true
   },
+  "post_execution_control_review": {
+    "discovered_after_single_runtime_build": "The recorded build-python.sh expected digest in the reconstruction launcher was 63 hex characters, and the build log reports `sha256sum: WARNING: 1 line is improperly formatted` with no `build-python.sh: OK` line. The observed runtime build exit 0 therefore does not establish that particular recipe hash check passed.",
+    "correct_candidate_recipe_sha256": "5bbbff615e948bc33c2f0136c1c5000cc873cb49f60277faa1724aea9b5d0543",
+    "basis": [
+      "clean detached candidate source at recorded head/tree",
+      "current candidate build-python.sh file SHA-256",
+      "prior R2/R3 published source and runtime recipe evidence"
+    ],
+    "reconstruction_retry": false,
+    "candidate_runtime_preflight_first_report": "private a3-runtime/evidence/candidate-runtime-preflight.json; failed closed before running reconstructed Python/pip due control hash typo and native identity mismatches"
+  },
   "reviewed_build_inputs": {
     "source_procedure": "R2 published runtime.sh/build-native.sh/build-python.sh/build-gl.sh; only private root and candidate worktree are adapted, no historical source is modified",
     "source_procedure_hashes": {
       "runtime.sh": "fa6aa4f7c9b0fe81641cf4300f765d3b71eedf307dab1a0a294bd52092ece2bd",
       "build-native.sh": "319ba07cea150feecd85129b1035649fd90eac4b16afd67f712f5ad12aa700b1",
-      "build-python.sh": "5bbbff615e948bc33c2f013c1c5000cc873cb49f60277faa1724aea9b5d0543",
+      "build-python.sh": "5bbbff615e948bc33c2f0136c1c5000cc873cb49f60277faa1724aea9b5d0543",
       "build-gl.sh": "70e433da2cd1735835e385bb9afab96b2546c48494fb78101a62992a34aa799d"
     },
     "archives": {

@@ -25,7 +25,7 @@ BUILD_TOOLS_FREEZE_SHA256 = "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b11
 RECIPE_SHA256 = {
     "scripts/f02_b3_2_runtime/runtime.sh": "fa6aa4f7c9b0fe81641cf4300f765d3b71eedf307dab1a0a294bd52092ece2bd",
     "scripts/f02_b3_2_runtime/build-native.sh": "319ba07cea150feecd85129b1035649fd90eac4b16afd67f712f5ad12aa700b1",
-    "scripts/f02_b3_2_runtime/build-python.sh": "5bbbff615e948bc33c2f013c1c5000cc873cb49f60277faa1724aea9b5d0543",
+    "scripts/f02_b3_2_runtime/build-python.sh": "5bbbff615e948bc33c2f0136c1c5000cc873cb49f60277faa1724aea9b5d0543",
     "scripts/f02_b3_2_runtime/build-gl.sh": "70e433da2cd1735835e385bb9afab96b2546c48494fb78101a62992a34aa799d",
 }
 ARCHIVES = {
@@ -70,6 +70,12 @@ def main() -> int:
     plan = json.loads((control_root / "reconstruction-plan.json").read_text())
     runtime = croot / "runtime"
     evidence = croot / "evidence"
+    run_index = 1
+    if (evidence / "candidate-runtime-preflight.json").exists():
+        run_index = 2
+        while (evidence / f"candidate-runtime-preflight-{run_index:03d}.json").exists():
+            run_index += 1
+    run_suffix = "" if run_index == 1 else f"-{run_index:03d}"
     failures: list[str] = []
     measurements: dict[str, object] = {}
 
@@ -111,6 +117,9 @@ def main() -> int:
             "mandatory native hash constants differ from the frozen reconstruction plan")
     require(plan["reviewed_build_inputs"]["runtime_pins"]["pip_freeze_sha256"] == FREEZE_SHA256,
             "runtime package freeze constant differs from frozen reconstruction plan")
+    require(plan["reviewed_build_inputs"]["source_procedure_hashes"] ==
+            {Path(key).name: value for key, value in RECIPE_SHA256.items()},
+            "runtime recipe hash map differs from corrected reconstruction-plan identity")
     for relative, expected in RECIPE_SHA256.items():
         recipe = backend / relative
         require(recipe.is_file() and sha(recipe) == expected,
@@ -237,7 +246,7 @@ def main() -> int:
     marker = "LOCAL_RUNTIME_PREFLIGHT=PASS; portable deployment and independent approval not established"
     marker_at = build_log_text.rfind(marker)
     measured_preflight = build_log_text[max(0, marker_at - 2500):marker_at + len(marker)] if marker_at >= 0 else ""
-    preflight_path = evidence / "candidate-runtime-preflight.log"
+    preflight_path = evidence / f"candidate-runtime-preflight{run_suffix}.log"
     pip_check_text = ((pip_check.stdout + pip_check.stderr) if pip_check is not None else "SKIPPED: mandatory runtime identity or earlier gate failed\n")
     pip_freeze_text = ((pip_freeze.stdout + pip_freeze.stderr) if pip_freeze is not None else "SKIPPED: mandatory runtime identity or earlier gate failed\n")
     preflight_path.write_text("=== pip check ===\n" + pip_check_text +
@@ -302,7 +311,7 @@ def main() -> int:
                          ("libGL", "libGLX.so.0")):
         require(f"{library} => {runtime_string}/deps/" in linkage_rows[key]["output"],
                 f"mandatory private linkage not proven: {key}:{library}")
-    link_path = evidence / "candidate-native-linkage.txt"
+    link_path = evidence / f"candidate-native-linkage{run_suffix}.txt"
     link_path.write_text("\n".join(f"=== {k} ===\n{v['output']}" for k, v in linkage_rows.items()))
     os.chmod(link_path, 0o600)
     measurements["linkage"] = {k: {"exit": v["exit"], "output_sha256": hashlib.sha256(v["output"].encode()).hexdigest()}
@@ -327,6 +336,7 @@ def main() -> int:
 
     record = {
         "schema": "central-cp01-b-r4-r1-candidate-runtime-preflight-v1",
+        "preflight_run": run_index,
         "R4_R1_CANDIDATE_RUNTIME_PREFLIGHT": "PASS" if not failures else "FAIL",
         "application_modules_imported": False,
         "application_process_started": False,
@@ -342,7 +352,7 @@ def main() -> int:
         "failures": failures,
         "disposition": "Runtime may be used for application execution only if this report is PASS and Central authority is freshly issued; any mandatory hash/exit failure blocks all application execution and consumes no additional reconstruction allowance.",
     }
-    out = evidence / "candidate-runtime-preflight.json"
+    out = evidence / f"candidate-runtime-preflight{run_suffix}.json"
     out.write_text(json.dumps(record, indent=2, sort_keys=True) + "\n")
     os.chmod(out, 0o600)
     print(json.dumps({"R4_R1_CANDIDATE_RUNTIME_PREFLIGHT": record["R4_R1_CANDIDATE_RUNTIME_PREFLIGHT"],

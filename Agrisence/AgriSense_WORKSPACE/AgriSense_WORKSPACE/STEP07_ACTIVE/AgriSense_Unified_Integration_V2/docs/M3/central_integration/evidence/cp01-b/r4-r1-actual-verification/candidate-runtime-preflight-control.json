@@ -1,0 +1,60 @@
+{
+  "schema": "central-cp01-b-r4-r1-candidate-runtime-preflight-control-v1",
+  "preflight_attempt": 1,
+  "actual_exit": 1,
+  "result": "FAIL_CLOSED_WITHOUT_RECONSTRUCTED_INTERPRETER_EXECUTION",
+  "private_report": "/home/user/central-integration-cp01-b-r4-r1-arena-b7904c38-attempt-001/a3-runtime/evidence/candidate-runtime-preflight.json",
+  "private_report_sha256": "6a78512a1ed5e346845984954588a4c01f9aabfd2bb236a1e9199733e2ada016",
+  "control_defect": {
+    "field": "build-python.sh expected recipe SHA-256",
+    "initial_recorded_value": "5bbbff615e948bc33c2f013c1c5000cc873cb49f60277faa1724aea9b5d0543",
+    "initial_value_hex_length": 63,
+    "correct_value": "5bbbff615e948bc33c2f0136c1c5000cc873cb49f60277faa1724aea9b5d0543",
+    "verified_candidate_file": "a3-runtime candidate checkout scripts/f02_b3_2_runtime/build-python.sh",
+    "independent_prior_evidence": [
+      "docs/M3/evidence/f02-b3-2-s3-r25/runtime-recovery-integrity-validation.txt",
+      "docs/M3/evidence/f02-b3-2-s3-r25/runtime-recovery-python-build.txt",
+      "docs/M3/evidence/f02-b3-2-s3-r26/current-runtime-recovery.log",
+      "docs/M3/central_integration/evidence/cp01-b/r3-existing-runtime-reuse/persistent-host-materials.json"
+    ],
+    "observed_original_reconstruction_log": "sha256sum: WARNING: 1 line is improperly formatted; there was no build-python.sh: OK line, while the script continued. The observed build exit 0 is not accepted as proof that this single recipe digest check passed.",
+    "scope": "The frozen candidate worktree was detached at the recorded head/tree and remains clean. No reconstruction retry or application execution is permitted. The corrected candidate-runtime preflight verifies the tracked recipe against the corrected prior-evidence identity."
+  },
+  "observed_runtime_gate_failures_independent_of_control_typo": [
+    {
+      "path": "runtime/python312/bin/python3.12",
+      "expected_sha256": "a3f18ede5c06a53eaee9386a5a921bd2e49efefeb5b55a79f3ba2f6396030a75",
+      "actual_sha256": "f0acc0acc02a3a32e5e6b4cb6e9895fa3ef4df49269f9bf268771a104a59aece"
+    },
+    {
+      "path": "runtime/deps/lib64/libcrypto.so.3",
+      "expected_sha256": "4731c326145bf6dec2a050e56c606f890c9648d0de4939db8aa16253c410bbc8",
+      "actual_sha256": "1f15cc723c70c11910f78d1dae28c7ae32e7287576ab8c0a6a40de0aac5e026b"
+    },
+    {
+      "path": "runtime/deps/lib/libGL.so.1",
+      "expected_sha256": "14b3bcd0640a8a4f87f8380736244b968e5127430a58496ab71437bb49c36d54",
+      "actual_sha256": "5a49064893536cc3ba57b09d93ddb51f4a1adb3acf21396bb64e1652bc8b624a"
+    },
+    {
+      "path": "runtime/deps/lib/libGLX.so.0",
+      "expected_sha256": "365ab24470015167a3d5e94cc67d44171f8e8078b1ecbf837ac37f265aee935f",
+      "actual_sha256": "f89f2547449b683f155e022cf80a4a6a1054dac04e9c9efd6055ddbf38a05a52"
+    }
+  ],
+  "other_measured_native_hashes_matching": [
+    "runtime/deps/lib64/libssl.so.3",
+    "runtime/deps/lib/libsqlite3.so.0",
+    "runtime/deps/lib/libz.so.1",
+    "runtime/venv/lib/python3.12/site-packages/distutils-precedence.pth"
+  ],
+  "gate_effects": {
+    "reconstructed_python_or_pip_executed": false,
+    "application_modules_imported": false,
+    "application_process_started": false,
+    "authority_issued": false,
+    "application_dispatch": false,
+    "ldd_linkage_inspection": "completed read-only; all examined links resolved, but exact native hash gate failed"
+  },
+  "repair": "Correct the build-python recipe identity to the 64-character value confirmed by the current detached clean candidate file and the prior protected/runtime evidence; retain the first report; publish the control repair before a single read-only gate rerun. Native hash mismatches remain hard blockers and do not authorize application execution."
+}
