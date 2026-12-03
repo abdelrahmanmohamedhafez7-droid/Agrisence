@@ -544,6 +544,17 @@ def _read_int(path: Path) -> int | None:
 def _repo_integrity_stage(repo: Path, expected_head: str, expected_tree: str
                           ) -> r3_runner.Stage:
     def action(runner: r3_runner.Runner) -> r3_runner.StageOutcome:
+        for fault, reason in (("FAILED_POST_RUN_INTEGRITY_CHECK", "POST_EXECUTION_REPOSITORY_CHANGED"),
+                              ("FAILED_MANDATORY_POSTCONDITION", "MANDATORY_POSTCONDITION_FAILED")):
+            if runner.fault_is(fault):
+                payload = {"fault": fault, "reason": reason,
+                           "note": "controlled mandatory postcondition failure"}
+                (runner.run_dir / "repository_post.json").write_text(
+                    json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+                return r3_runner.StageOutcome(
+                    stage=r3_runner.ST_POST_REPO_INTEGRITY, attempted=True, exit_code=1, ok=False,
+                    reason=reason, detail="controlled mandatory postcondition failure",
+                    observed=payload)
         head = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"],
                               capture_output=True, text=True).stdout.strip()
         tree = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD^{tree}"],
@@ -564,6 +575,14 @@ def _repo_integrity_stage(repo: Path, expected_head: str, expected_tree: str
 
 def _runtime_integrity_stage(toolchain_root: str, pre: dict[str, Any]) -> r3_runner.Stage:
     def action(runner: r3_runner.Runner) -> r3_runner.StageOutcome:
+        if runner.fault_is("FAILED_POST_RUN_RUNTIME_FREEZE"):
+            payload = {"fault": "FAILED_POST_RUN_RUNTIME_FREEZE",
+                       "note": "controlled: runtime identity changed after execution"}
+            (runner.run_dir / "runtime_post.json").write_text(
+                json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+            return r3_runner.StageOutcome(
+                stage=r3_runner.ST_POST_RUNTIME_INTEGRITY, attempted=True, exit_code=1, ok=False,
+                reason="RUNTIME_CHANGED_DURING_RUN", observed=payload)
         post = runtime_probe(Path(toolchain_root))
         keys = ("mosquitto_sha256", "openssl_sha256", "plugin_sha256", "mosquitto", "openssl")
         changed = {k: {"pre": pre.get(k), "post": post.get(k)}
