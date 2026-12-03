@@ -51,8 +51,17 @@ if _launch_state_raw:
             and _created.get('owner') == os.getuid()
             and os.path.dirname(_target) == _assigned):
         _creation = _created
-        _gate_report = {
-            'A3_DB_GUARD': 'PASS',
+        # Carry the launcher's FULL measured report: the mandatory post-state
+        # evidence (startup facts, tripwire state, launch verdict) is derived from
+        # it by a3_bootstrap.post_state_extras.  A reduced stub would silently
+        # erase evidence that was genuinely measured, so the recorded report is
+        # used verbatim and only annotated with provenance.
+        _measured = _launch_state.get('gate_report_full')
+        if isinstance(_measured, dict) and _measured.get('A3_DB_GUARD') == 'PASS':
+            _gate_report = dict(_measured)
+        else:
+            _gate_report = {'A3_DB_GUARD': 'PASS', 'startup': _launch_state.get('gate', {}).get('startup')}
+        _gate_report.update({
             'REUSED_LAUNCHER_GATE_RESULT': True,
             'gate_measured_by': 'a3_launch.main -> a3_bootstrap.enter_guarded_context',
             'gate_measured_while_target_absent': True,
@@ -60,7 +69,7 @@ if _launch_state_raw:
             'assigned_dir': _assigned,
             'db_path': _target,
             'creation': _created,
-        }
+        })
 
 if _creation is None:
     try:

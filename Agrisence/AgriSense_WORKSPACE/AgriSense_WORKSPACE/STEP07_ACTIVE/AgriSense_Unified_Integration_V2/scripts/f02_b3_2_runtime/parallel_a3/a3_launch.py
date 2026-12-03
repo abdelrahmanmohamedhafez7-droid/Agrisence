@@ -615,6 +615,7 @@ def main(argv: list[str]) -> int:
     # the verdict must live there too or that write erases the only evidence the
     # plugin is allowed to rely on.
     STATE['gate'] = _verdict
+    STATE['gate_report_full'] = dict(report)
     # `dispatch` republishes A3_LAUNCH_STATE; keep the measured verdict reachable so
     # the plugin can reuse it (it falls back to the real gate when absent).
     _prior = os.environ.get('A3_LAUNCH_STATE')
