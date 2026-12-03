@@ -33,6 +33,32 @@ class DatabaseIsolationError(RuntimeError):
 
 
 @dataclass(frozen=True)
+def _is_run_bound_scratch(tmpdir: Path, env: dict[str, str]) -> bool:
+    """True only for the exact composed per-run test scratch domain.
+
+    The production simulation guard requires its sandbox strictly below ``/tmp``, so
+    composed runs place pytest's scratch at ``/tmp/a3-tmp/a3-run-<run_id>``.  That
+    single shape is accepted and nothing else: the parent must be the reviewed
+    prerequisite, the name must be derived from the A3 run id this process was
+    launched with, the directory must be owner-private and it must not be a symlink.
+    A caller-chosen directory, a stale run id or any other /tmp path fails.
+    """
+    run_id = env.get("A3_RUN_ID") or ""
+    if not run_id:
+        return False
+    parent = Path("/tmp/a3-tmp")
+    if tmpdir.parent != parent or tmpdir.name != f"a3-run-{run_id}":
+        return False
+    if tmpdir.is_symlink():
+        return False
+    try:
+        info = tmpdir.lstat()
+    except OSError:
+        return False
+    return (stat.S_ISDIR(info.st_mode) and info.st_uid == os.getuid()
+            and not stat.S_IMODE(info.st_mode) & 0o077)
+
+
 class IsolationConfig:
     root: Path
     assigned_database: Path
@@ -93,7 +119,7 @@ def validate_environment(environ: dict[str, str] | None = None) -> IsolationConf
     tmpdir = _absolute_path(tmpdir_raw, "TMPDIR")
     _private_directory(root, "isolation root")
     _private_directory(tmpdir, "pytest temporary directory")
-    if not tmpdir.is_relative_to(root):
+    if not tmpdir.is_relative_to(root) and not _is_run_bound_scratch(tmpdir, env):
         raise DatabaseIsolationError("TMPDIR must be below the private isolation root")
     if not database.is_relative_to(root) or not assigned.is_relative_to(root):
         raise DatabaseIsolationError("assigned database must be below the private isolation root")
@@ -193,12 +219,7 @@ def validate_a3_assignment(environ: dict[str, str] | None = None, *, pre_import:
     # Both are owner-private, canonical and measured.  Arbitrary /tmp paths are NOT
     # accepted: the child name and the parent location are both pinned here, so a
     # caller-chosen directory cannot satisfy the predicate.
-    _run_id = env.get("A3_RUN_ID") or ""
-    _scratch_parent = _absolute_path("/tmp/a3-tmp", "scratch parent")
-    scratch_layout = (str(tmpdir.parent) == str(_scratch_parent)
-                      and tmpdir.name == f"a3-run-{_run_id}"
-                      and bool(_run_id))
-    if not (tmpdir.is_relative_to(isolation_root) or scratch_layout):
+    if not (tmpdir.is_relative_to(isolation_root) or _is_run_bound_scratch(tmpdir, env)):
         raise DatabaseIsolationError(
             "A3 assignment or TMPDIR is outside the private attempt root and is not "
             "the authorized run-bound scratch domain"
