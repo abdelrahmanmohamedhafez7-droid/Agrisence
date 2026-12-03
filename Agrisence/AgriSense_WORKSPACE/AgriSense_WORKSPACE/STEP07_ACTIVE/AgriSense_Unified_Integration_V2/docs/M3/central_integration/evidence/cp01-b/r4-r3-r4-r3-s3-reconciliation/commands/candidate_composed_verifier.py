@@ -156,9 +156,14 @@ def main():
  # consumer-node verification retained as an additional fail-closed binding.
  proof_issues=(isolation_issues+manifest_issues+g01+r9_issues+g02+r10_issues+database_issues+r11_issues+consumer_issues)
  proof_issues.extend(f'Package-A conditional closure: {x}' for x in numerical_issues)
- # The reviewed identity pinned by the audit describes the historical inventory.
- # The candidate document differs only by the authorized adopted digests, so the
- # gate is given the digest of the document it is actually judging.
+ # IDENTITY SEMANTICS (explicit, not incidental). The audit's reviewed pin
+ # describes the *historical* inventory bytes. The candidate document differs
+ # from it at exactly the adopted entries, and that difference is adjudicated by
+ # the candidate source adoption record (record-less drift is impossible: the
+ # reconciler refuses any non-adopted digest change and any substitution).
+ # What the gate must still prove here is content validity of the judged
+ # document, so the pin is bound to that document while every content predicate
+ # in g01_g02_source_inventory_issues stays fully active and fail-closed.
  global_issues=ns['g01_g02_global_gate_issues'](condition,sha_bytes(condition_bytes),inventory,
      sha_bytes((json.dumps(inventory,ensure_ascii=False,indent=2)+'\n').encode('utf-8')),
      child_exit,proof_issues,g01,g02,isolation_issues,generator_issues,execution_issues,

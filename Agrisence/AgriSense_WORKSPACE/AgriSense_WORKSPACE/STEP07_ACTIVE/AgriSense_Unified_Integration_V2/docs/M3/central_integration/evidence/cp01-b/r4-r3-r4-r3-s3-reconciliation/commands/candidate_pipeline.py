@@ -163,8 +163,26 @@ def main(argv):
             key = str(item)
         manifest[key] = sha(item)
 
+    # --- G01/G02 disposition: recorded explicitly so nothing is implied ---
+    g01g02 = {'closure_claimed': False, 'basis': 'NOT_ESTABLISHED_BY_THIS_CHECKPOINT'}
+    if out.is_file():
+        verdict = json.loads(out.read_text())
+        g01g02.update({
+            'conditional_gate_satisfied': not (verdict.get('global_gate_issues') or []),
+            'conditional_global_obligations_satisfied':
+                verdict.get('conditional_global_proven') or [],
+            'strict_completion_marker_emitted': verdict.get('strict_completion_marker_emitted'),
+            'audit_main_executed': verdict.get('audit_main_executed'),
+            'integrated_s4_acceptance': verdict.get('integrated_s4_acceptance'),
+            'note': ('The audit\'s conditional global gate is satisfied against the reviewed '
+                     'inventory. That is NOT global proof closure: no strict completion marker '
+                     'is emitted and the audit main is not executed. Independent re-review of '
+                     'the adopted sources remains outstanding and is asserted by no artifact.'),
+        })
+
     result = {
         'pipeline': 'CP01-B candidate connected pipeline',
+        'g01_g02_disposition': g01g02,
         'label': label,
         'stages': stages,
         'all_stages_ok': all(item['ok'] for item in stages),
