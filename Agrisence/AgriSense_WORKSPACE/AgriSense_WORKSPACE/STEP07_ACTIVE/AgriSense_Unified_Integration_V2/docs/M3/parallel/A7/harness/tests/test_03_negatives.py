@@ -1589,10 +1589,10 @@ def test_n26_property_mode_uncovered_topic_without_forgery(
         ctl.finish("PASS")
 
 
-def test_n24_camera_capture_status_is_admitted(
+def test_n27_camera_capture_status_is_admitted(
     brokers, boundaries, devices, passwords, f01, registry, recorder, topic_of
 ):
-    """The positive counterpart to A7-N23: the stream the camera IS permitted to send is admitted.
+    """A7-N27. The positive counterpart to A7-N23: the stream the camera IS permitted to send is admitted.
 
     Without this control every camera assertion in the corpus is a denial, so "the camera is
     restricted to capture_status" was only ever demonstrated in its negative direction. A run of
@@ -1604,7 +1604,7 @@ def test_n24_camera_capture_status_is_admitted(
     payload = f01.vector("capture_status").wire_bytes
 
     with recorder.control(
-        "A7-N24",
+        "A7-N27",
         family=FAMILY,
         title="camera capture_status metadata is admitted on the MQTT transport",
         expected=(

@@ -522,3 +522,67 @@ def test_r3r1_g01_prerequisites_are_source_derived(recorder):
         assert uses_make is True
         assert uses_configure is True
         ctl.finish("PASS")
+
+
+def test_r3r1_g05_journal_nul_corruption_is_refused(tmp_path):
+    """A journal with a NUL-filled record must not be readable as a complete observation.
+
+    This is the exact corruption observed once in 346 boundary journals during connected
+    readiness: one record's byte range replaced by NULs between two intact records. The previous
+    reader decoded with errors="replace" and emitted a bogus "unparseable_line" record, so the
+    observation count silently dropped by one and a missing observation could pass as a malformed
+    one.
+    """
+    from a7h import harness_support as hs
+
+    journal = tmp_path / "journal.jsonl"
+    good_a = json.dumps({"record": "authority", "seq": 1}) + "\n"
+    good_b = json.dumps({"record": "stopped", "seq": 3}) + "\n"
+    hole = b"\x00" * 3334
+    journal.write_bytes(good_a.encode() + hole + good_b.encode())
+
+    try:
+        entries = hs.read_journal(journal)
+    except hs.JournalCorrupt as exc:
+        assert "NUL" in str(exc)
+    else:
+        raise AssertionError(f"corrupt journal was accepted as {entries}")
+
+    # A clean journal of the same shape still reads, so the fix is not a blanket refusal.
+    clean = tmp_path / "clean.jsonl"
+    clean.write_bytes((good_a + json.dumps({"record": "message", "seq": 2}) + "\n"
+                       + good_b).encode())
+    assert [e["seq"] for e in hs.read_journal(clean)] == [1, 2, 3]
+
+
+def test_r3r1_g05_journal_records_are_durable_and_complete(tmp_path):
+    """Every emitted record must be on disk, in order, with no gap and no NUL bytes."""
+    from a7h import boundary
+
+    journal = tmp_path / "journal.jsonl"
+    b = boundary.Boundary.__new__(boundary.Boundary)
+    import threading
+
+    b.name = "durability"
+    b.journal_path = journal
+    b._journal = journal.open("w", encoding="utf-8")
+    b._seq = 0
+    b._lock = threading.Lock()
+
+    emitted = [b.record("probe", index=i, payload="x" * (200 + i))["seq"] for i in range(25)]
+    assert emitted == list(range(1, 26))
+    assert b._journal_broken() == ""
+
+    raw = journal.read_bytes()
+    assert b"\x00" not in raw
+    lines = [ln for ln in raw.decode().splitlines() if ln]
+    assert len(lines) == 25
+    assert [json.loads(ln)["seq"] for ln in lines] == list(range(1, 26))
+    b._journal.close()
+
+    # A journal that has been truncated behind the writer's back must be reported, not tolerated.
+    b._seq = 30
+    b._journal = journal.open("a", encoding="utf-8")
+    problem = b._journal_broken()
+    b._journal.close()
+    assert problem and "records" in problem

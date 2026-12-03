@@ -1,0 +1,17 @@
+{
+  "run_id": "a7cp01-run.1C1fFglS",
+  "artifact": "boundaries/n24/journal.jsonl",
+  "stage": "n24_capture_status_admission_positive",
+  "symptom": "exactly one record's byte range is filled with NUL bytes",
+  "total_bytes": 5742,
+  "nul_run_start": 2295,
+  "nul_run_end_exclusive": 5629,
+  "nul_run_len": 3334,
+  "nul_bytes_total": 3334,
+  "records_parseable_before_hole": 6,
+  "record_immediately_after_hole": "{\"record\": \"stopped\", \"seq\": 7, ",
+  "sha256": "b7656bc7cbdb8cf1f733dc63c3fac61083447962fa327abb8d792a75cf5b24a2",
+  "structural_finding": "The NUL run begins exactly at a record boundary (immediately after the newline terminating record 6) and ends exactly where record 7 ('stopped') begins. So this is not a truncated final write and not an interleaving of two streams: one whole record's bytes were replaced/never written while the surrounding records are intact.",
+  "reader_effect": "read_journal() decodes with errors='replace', so the hole becomes one bogus 'unparseable_line' entry. The record count then disagrees with the writer's own sequence number, and nothing in the harness surfaces that disagreement as an error.",
+  "consequence": "The test's wait_messages() never saw the message in its own boundary journal, and the admission was in fact observed by boundary n23. The positive therefore failed on an artifact-integrity defect rather than on a trust decision."
+}

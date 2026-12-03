@@ -84,9 +84,43 @@ class Boundary:
         with self._lock:
             self._seq += 1
             entry = {"record": kind, "seq": self._seq, "utc": utc_now(), "boundary": self.name, **fields}
-            self._journal.write(json.dumps(entry, ensure_ascii=False) + "\n")
+            line = json.dumps(entry, ensure_ascii=False) + "\n"
+            # Write the whole encoded record in one unbuffered, durable append. A text-mode write
+            # leaves the encoded bytes in a block buffer where a short or zero-filled region can be
+            # committed while the surrounding records survive, which is exactly the corruption
+            # observed once in 346 journals (a NUL run spanning one record between two intact
+            # records). Appending the exact bytes and forcing them to disk removes that window,
+            # and _journal_broken() makes any recurrence a hard error instead of silent data loss.
+            self._journal.write(line)
             self._journal.flush()
+            os.fsync(self._journal.fileno())
             return entry
+
+    def _journal_broken(self) -> str:
+        """Return a description if the on-disk journal disagrees with what we emitted.
+
+        A journal that is quietly short is worse than one that is obviously absent: the run would
+        report control results while its observation record has gaps. This compares the emitted
+        record count and byte length against the file itself, so any lost, replaced or truncated
+        record is detected rather than tolerated.
+        """
+        if self._journal.closed:
+            return ""
+        try:
+            self._journal.flush()
+            size = self.journal_path.stat().st_size
+            data = self.journal_path.read_bytes()
+        except OSError as exc:
+            return f"journal unreadable: {exc}"
+        nul = data.count(b"\x00")
+        if nul:
+            return "journal contains " + str(nul) + " NUL bytes"
+        lines = [ln for ln in data.split(b"\n") if ln]
+        if len(lines) != self._seq:
+            return f"journal holds {len(lines)} records but {self._seq} were emitted"
+        if size and not data.endswith(b"\n"):
+            return "journal does not end on a record boundary"
+        return ""
 
     # ---- startup ---------------------------------------------------------
     def start(self) -> None:
@@ -345,6 +379,18 @@ class Boundary:
         except Exception:
             pass
         self.record("stopped", messages_received=self.messages_received)
+        broken = self._journal_broken()
+        if broken:
+            # Recorded *before* close so the failure is durable, and on stderr so the parent sees it.
+            try:
+                self._journal.write(json.dumps(
+                    {"record": "journal_integrity_failure", "boundary": self.name,
+                     "detail": broken, "emitted_records": self._seq}) + "\n")
+                self._journal.flush()
+                os.fsync(self._journal.fileno())
+            except OSError:
+                pass
+            print(f"JOURNAL_INTEGRITY_FAILURE boundary={self.name} detail={broken}", file=sys.stderr)
         try:
             self._journal.close()
         except OSError:

@@ -197,17 +197,40 @@ class PortAllocator:
 # ---------------------------------------------------------------------------
 # journals
 # ---------------------------------------------------------------------------
-def read_journal(path: Path) -> list[dict[str, Any]]:
+class JournalCorrupt(RuntimeError):
+    """A journal is structurally damaged; its records cannot be trusted as a complete observation."""
+
+
+def read_journal(path: Path, *, strict: bool = True) -> list[dict[str, Any]]:
+    """Read a boundary journal, refusing to hide structural damage.
+
+    ``read_journal`` previously turned every damaged line into an
+    ``{"record": "unparseable_line"}`` entry. That made real corruption look like an ordinary
+    record: the caller's record count silently dropped by one and a missing observation could be
+    mistaken for an observation that happened to be malformed. NUL bytes and undecodable lines are
+    now a hard error, because a corrupt observation record must never be consumed as evidence.
+    """
     if not path.exists():
         return []
+    raw = path.read_bytes()
+    if b"\x00" in raw:
+        raise JournalCorrupt(
+            f"{path}: contains {raw.count(chr(0).encode())} NUL bytes "
+            f"({len(raw)} bytes total)")
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise JournalCorrupt(f"{path}: not valid UTF-8: {exc}") from exc
     out = []
-    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+    for number, line in enumerate(text.splitlines(), start=1):
         line = line.strip()
         if not line:
             continue
         try:
             out.append(json.loads(line))
-        except json.JSONDecodeError:
+        except json.JSONDecodeError as exc:
+            if strict:
+                raise JournalCorrupt(f"{path}: record {number} is not JSON: {exc}") from exc
             out.append({"record": "unparseable_line", "raw": line[:400]})
     return out
 
