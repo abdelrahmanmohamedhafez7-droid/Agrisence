@@ -1,0 +1,77 @@
+{
+  "schema": "central-cp01-b-r4-r1-r2-runtime-survival-v1",
+  "checkpoint": "CENTRAL_CP01_B_R4_R1_R2_EXISTING_RUNTIME_QUALIFICATION",
+  "conversation_authoritative_utc_date": "2026-12-02",
+  "host_observed_utc_clock": "2026-12-03T15:20:55Z",
+  "host_clock_note": "The sandbox clock date differs from the authoritative session date; both observations are retained without inferring a corrected time.",
+  "repository": {
+    "origin": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+    "authorized_branch": "arena/b7904c38-agrisence",
+    "local_head": "20e76739b36616350463bbd4f98f4d6acaf1a1fa",
+    "local_tree": "cddffb8f88f708a744d80551845be41756314044",
+    "local_parent": "ff858a1e38d9e534b548b5cb678332a2bb9d9f3c",
+    "remote_head_at_observation": "20e76739b36616350463bbd4f98f4d6acaf1a1fa",
+    "execution_branch_state": "advanced locally by fast-forward only to the exact already-published authorized branch head after verifying the staged tree byte-for-byte equals that remote commit tree; no merge commit, rebase, force push or branch remapping",
+    "changes_since_previous_r4_entry": 11,
+    "working_tree_clean_at_observation": true
+  },
+  "runtime_build_source_identity": {
+    "historical_runtime_source_head": "85b6b11d64d56d188874e53611535b3c0f3f8594",
+    "historical_runtime_source_tree": "883e149939b452d4dd2dbead3a7a164edcb1c597",
+    "separate_from_corrective_execution_candidate": true,
+    "corrective_execution_candidate_at_entry": "20e76739b36616350463bbd4f98f4d6acaf1a1fa"
+  },
+  "private_attempt_root": {
+    "path": "$R4_R1_ATTEMPT_ROOT",
+    "exists": false,
+    "symlink": false,
+    "a3_runtime_root_exists": false,
+    "runtime_root_exists": false,
+    "runtime_build_log_exists": false,
+    "runtime_build_exit_exists": false,
+    "first_runtime_preflight_report_exists": false,
+    "corrected_runtime_preflight_report_exists": false,
+    "native_linkage_output_exists": false,
+    "source_archive_manifest_exists": false,
+    "observed_owner_or_mode": "Not applicable: the attempt root itself is absent; no permission or ownership is inferred for absent descendants.",
+    "no_alternate_runtime_searched_or_substituted": true,
+    "additional_runtime_reconstructions_authorized": 0
+  },
+  "historical_public_records_surviving": {
+    "r4_r1_published_evidence_directory": "docs/M3/central_integration/evidence/cp01-b/r4-r1-actual-verification/",
+    "r4_r1_published_sha256s_sha256": "2f86cb5adca6c28455b6224a834c7d82c520ccb433a382f2b4b137725d688bfe",
+    "candidate_runtime_control_record_sha256": "1f8c24349f6f45df5b06bfa7ec0be0e69b97f575117039186d3aad5f5480a7c1",
+    "reconstruction_plan_sha256": "8987cdecb6b92d9f942f93801d8e79054bcb237929837a83d1a8c4520064d728",
+    "reconstruction_progress_sha256": "ef312e185b62e335687ca9fa648f7766ab0686a527bd039ec390d86094d94a92",
+    "recorded_build_exit": 0,
+    "recorded_build_log_sha256_unavailable_for_recomputation": "212441460757cdc6977402a92bf203e3d1bf9e1f8d07a04ae074d6a5779b1bb3",
+    "recorded_candidate_preflight_report_sha256s": [
+      "6a78512a1ed5e346845984954588a4c01f9aabfd2bb236a1e9199733e2ada016",
+      "9fb2519db3a5f4984e66b7c2b8ae32944a2f23548f69e04ec12152bb29c66771"
+    ],
+    "recorded_linkage_output_sha256_unavailable_for_recomputation": "eca9032e4f0990268a8fcfdc922a47c453f47cff4467894f03d18df4200b4e07",
+    "recorded_native_observations": {
+      "cpython_3_12_12": "f0acc0acc02a3a32e5e6b4cb6e9895fa3ef4df49269f9bf268771a104a59aece",
+      "libcrypto.so.3": "1f15cc723c70c11910f78d1dae28c7ae32e7287576ab8c0a6a40de0aac5e026b",
+      "libGL.so.1": "5a49064893536cc3ba57b09d93ddb51f4a1adb3acf21396bb64e1652bc8b624a",
+      "libGLX.so.0": "f89f2547449b683f155e022cf80a4a6a1054dac04e9c9efd6055ddbf38a05a52",
+      "libssl.so.3": "d5ec6e5e8e8bf4f5c21145ed673af42e9c3873c288f2edbe50abd15ce99eef0e",
+      "libsqlite3.so.0": "6d6b691c138bd431f748fcfc76fc40a22ccd57c463aa24978d0dcb9833f56d86",
+      "libz.so.1": "bc19eb69a6c27e3c1f8cdbbaf5d006e407f5953f5520c81c09bff548a0781eb4",
+      "distutils-precedence.pth": "2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224"
+    },
+    "recorded_runtime_freeze": {
+      "entries": 123,
+      "sha256": "75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597"
+    },
+    "preservation_limit": "The private report/build/linkage files themselves are absent in this workspace; only their previously published screened digests and derived measurements remain. No missing original is recreated or represented as byte-verified."
+  },
+  "distinct_prior_attempt_evidence": {
+    "path": "docs/M3/central_integration/evidence/cp01-b/arena-fresh-continuation/",
+    "manifest_sha256": "14bfd5d2e188869e8d8a3d559f0dff280dbde0a9352cdff67ea70e3784189072",
+    "manifest_verification": "PASS at this observation",
+    "runtime_build_log_sha256": "6c0b12291a98ecaa67dcac11954a1d31ad2fefddf5828ed200d04606127c8bcf",
+    "subject": "A distinct earlier attempt/source head 9055dcc85cfc237aa731f6503ed47337d3965b81, not the R4-R1 runtime build at 85b6b11d64d56d188874e53611535b3c0f3f8594; preserved in place and not substituted for missing current-attempt evidence."
+  },
+  "qualification_disposition": "EXISTING_RUNTIME_ABSENT; no static or runtime qualification execution against substitute binaries; no application process/tests/authority; proceed only with non-application static policy and harness work until a separately authorized owner-provided existing runtime becomes available."
+}
