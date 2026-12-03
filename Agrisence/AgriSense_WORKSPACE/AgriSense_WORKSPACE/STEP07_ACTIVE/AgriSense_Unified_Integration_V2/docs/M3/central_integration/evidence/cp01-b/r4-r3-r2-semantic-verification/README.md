@@ -84,7 +84,13 @@ the decision ceiling, the permitted volume, the pre-truncation amount and the tr
 Executed as the original, unmodified nodes (assertions and numerical oracles untouched):
 
 `tests/test_f02_b3_2_s3_r16_numerical.py` (2), `r17_accounting.py` (3), `r18_accounting.py` (2),
-`r18_a06.py` (2) → **`9 passed, 1 warning in 1.65s`**, enclosing exit **0**.
+`r18_a06.py` (2) → **`9 passed`**, enclosing exit **0**.
+
+Those nine are also the affected neighbours, not just the failing nodes: the set contains the
+mutation neighbour (`…r18_accounting.py::test_malformed_confirmed_delivery_direct_http_workflow_fails_closed_and_mutation_recreates`)
+and both concurrency neighbours (`…r18_a06.py::test_concurrent_policy_commit_between_advisory_and_create_is_recomputed_and_durable`,
+`…::test_workflow_policy_cycle_and_usage_share_one_snapshot_during_concurrent_commit`). No residual is
+left open inside this set.
 
 No canonical test was patched. The previously proposed deterministic-time patch remains
 proposal-only and was not needed here.
