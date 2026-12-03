@@ -14,8 +14,27 @@ import os
 from pathlib import Path
 import sqlite3
 import stat
+import sys
 
 import pytest
+
+# This module lives under the evidence tree, but reuses the backend's own reviewed
+# test helpers.  The A3 launcher constrains sys.path to the runtime, venv, launcher
+# directory and backend root, so the backend root is present but <backend>/tests is
+# not.  Resolve it from the measured sys.path (never from an environment variable)
+# and fail closed if it cannot be found.
+_BACKEND_ROOT = next(
+    (Path(entry) for entry in sys.path
+     if entry and (Path(entry) / 'tests' / 'test_f02_b3_2_s3_r2.py').is_file()
+     and (Path(entry) / 'scripts' / 'f02_b3_2_runtime').is_dir()),
+    None,
+)
+if _BACKEND_ROOT is None:
+    raise RuntimeError('backend root containing tests/ is not on the constrained sys.path')
+_TESTS_DIR = str(_BACKEND_ROOT / 'tests')
+if _TESTS_DIR not in sys.path:
+    sys.path.insert(0, _TESTS_DIR)
+
 import api.app as app
 from api.unified_workflow import WorkflowRequest, _independent_rule4, _result
 from services.pump_simulation import PumpSimulation, resource_key

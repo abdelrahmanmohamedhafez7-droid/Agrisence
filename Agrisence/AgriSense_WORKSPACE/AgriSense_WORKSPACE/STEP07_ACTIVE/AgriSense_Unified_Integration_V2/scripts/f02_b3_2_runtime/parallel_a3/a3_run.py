@@ -696,7 +696,8 @@ def bounded_r4_preflight(case: str, label: str, attempt_root: Path,
         return h.hexdigest()
     measured = {}
     for rel in relpaths:
-        path = attempt_root / 'a3-runtime' / rel.removeprefix('runtime/')
+        # a3_root is the private A3 root; native identities live at <a3_root>/runtime/...
+        path = a3_root / rel
         if path.is_symlink():
             resolved = path.resolve(strict=True)
             if not resolved.is_relative_to(runtime.resolve(strict=True)):
