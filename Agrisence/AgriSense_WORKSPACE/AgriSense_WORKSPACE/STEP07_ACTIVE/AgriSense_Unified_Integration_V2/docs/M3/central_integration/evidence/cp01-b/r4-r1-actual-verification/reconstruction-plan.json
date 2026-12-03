@@ -1,14 +1,24 @@
 {
   "schema": "central-cp01-b-r4-r1-single-runtime-reconstruction-plan-v1",
-  "status": "READY_TO_START; NOT_STARTED",
+  "status": "IN_PROGRESS; ONE_ATTEMPT_STARTED",
   "authorization": {
     "maximum_attempts": 1,
-    "attempts_started": 0,
+    "attempts_started": 1,
     "retries_permitted": false,
     "application_dispatch_in_this_script": false,
     "source": "Central R4-R1 assignment as recorded in the task handoff"
   },
   "private_root": "/home/user/central-integration-cp01-b-r4-r1-arena-b7904c38-attempt-001",
+  "attempt_execution": {
+    "runner_process_id": "r4-r1-runtime-qualification-de305705",
+    "runner_shell_pid": 3072,
+    "candidate_head": "85b6b11d64d56d188874e53611535b3c0f3f8594",
+    "private_attempt_marker_created": true,
+    "11_source_archives_verified": true,
+    "build_tools_freeze_and_pip_check": "PASS",
+    "runtime_build_command": "RUNNING; actual exit not observed yet",
+    "application_dispatch": false
+  },
   "root_must_be_absent_and_non_symlink": true,
   "runtime_files_never_tracked_or_uploaded": true,
   "runtime_storage": "Private local ext4 only; no officially documented durable storage was found and no persistence guarantee is claimed.",

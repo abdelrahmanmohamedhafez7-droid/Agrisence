@@ -22,7 +22,7 @@
     "prior_named_attempt_root_exists": false,
     "prior_named_runtime_exists": false,
     "reuse_candidate_qualified": false,
-    "new_reconstruction_started": false,
+    "new_reconstruction_started": true,
     "required_runtime": {
       "cpython": "3.12.12",
       "sqlite": "3.50.4; source id 2025-07-30 19:33:53 4d8adfb30e03f9cf27f800a2c1ba3c48fb4ca1b08b0f5ed59a4d5ecbf45e20a3",

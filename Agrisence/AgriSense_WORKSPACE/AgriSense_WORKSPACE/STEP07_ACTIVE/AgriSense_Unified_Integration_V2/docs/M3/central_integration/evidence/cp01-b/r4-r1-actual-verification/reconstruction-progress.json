@@ -1,0 +1,33 @@
+{
+  "schema": "central-cp01-b-r4-r1-reconstruction-progress-v1",
+  "attempt_id": "central-integration-cp01-b-r4-r1-arena-b7904c38-attempt-001",
+  "authorized_attempt_limit": 1,
+  "attempts_started": 1,
+  "retries_permitted": false,
+  "runner_process_id": "r4-r1-runtime-qualification-de305705",
+  "runner_shell_pid": 3072,
+  "candidate_head": "85b6b11d64d56d188874e53611535b3c0f3f8594",
+  "candidate_tree": "captured in the private attempt-started record; candidate checkout detached and clean",
+  "private_root": "/home/user/central-integration-cp01-b-r4-r1-arena-b7904c38-attempt-001",
+  "private_root_mode": "0700",
+  "private_runtime_data_tracked_or_uploaded": false,
+  "source_archives": {
+    "expected": 11,
+    "verified": 11,
+    "private_manifest": "/home/user/central-integration-cp01-b-r4-r1-arena-b7904c38-attempt-001/a3-runtime/evidence/source-archives.sha256",
+    "archive_digests_match_reviewed_pins": true
+  },
+  "build_tools": {
+    "python": "3.11.2",
+    "freeze_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
+    "pip_check": "PASS"
+  },
+  "runtime_build": {
+    "command_started": true,
+    "process_exit": "PENDING",
+    "observed_current_step": "torch 2.11.0 and torchvision 0.26.0 dependency installation; approved pinned constraints select CUDA-capable wheels, but the build is configured with CUDA_VISIBLE_DEVICES=-1 for later CPU-only qualification",
+    "application_execution": false
+  },
+  "durability": "No officially documented durable private store found; attempt remains on private local ext4 and no durability guarantee is claimed.",
+  "decision": "Continue this sole bounded reconstruction only. Any build or mandatory qualification failure closes the one-attempt allowance; do not retry or use a second runtime."
+}
