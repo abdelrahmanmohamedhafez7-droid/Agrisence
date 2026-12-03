@@ -145,7 +145,8 @@ def summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return {
         "total_rows": len(rows),
         "rows_carrying_sent_at": len(carries),
-        "rows_without_parsable_content": len([r for r in rows if not r["CONTENT_PARSED"]]),
+        "rows_without_parsable_content": len(
+            [r for r in rows if r["STREAM_TEMPORAL_CLASS"] == "NO_CANONICAL_STREAM"]),
         "rows_without_sent_at": len(rows) - len(carries),
         "streams_carrying_sent_at": sorted({r["CANONICAL_STREAM"] for r in carries}),
         "stream_classes": sorted({r["STREAM_TEMPORAL_CLASS"] for r in rows}),
