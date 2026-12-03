@@ -50,6 +50,15 @@ def _stray_ref() -> str:
     return r3_gate.STRAY_REF
 
 
+def _assignment_head() -> str:
+    """The candidate the gate is being asked to authorize in this test module."""
+    import subprocess  # noqa: PLC0415
+
+    repo = "/home/user/a7r3/repo"
+    return subprocess.run(["git", "-C", repo, "rev-parse", "HEAD"],
+                          capture_output=True, text=True).stdout.strip()
+
+
 def _stray_ref_head() -> str:
     """The head the positive control should assign.
 
@@ -60,7 +69,11 @@ def _stray_ref_head() -> str:
     from a7h import r3_gate  # noqa: PLC0415
 
     observed = r3_gate.STRAY_REF_CURRENT
-    return observed if observed in r3_gate.STRAY_REF_ALLOWED_HEADS else r3_gate.STRAY_REF_HEAD
+    # The positive control assigns whatever is actually there when that head is permitted at all;
+    # otherwise it falls back to the anchor. Permission is decided by the gate itself, so this
+    # helper cannot drift from the rule under test.
+    permitted = r3_gate.stray_ref_head_permitted(_assignment_head(), live=observed)
+    return observed if permitted else r3_gate.STRAY_REF_HEAD
 
 
 def _runtime_identity(probe: dict | None = None) -> dict:

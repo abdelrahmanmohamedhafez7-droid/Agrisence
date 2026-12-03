@@ -124,13 +124,26 @@ def _probe_stray_ref_head() -> str:
 
 
 STRAY_REF_CURRENT = _probe_stray_ref_head()
-STRAY_REF_ALLOWED_HEADS = frozenset({
-    "1cabc3467dbad731953261027defbb72712413ab",  # pre-publication anchor
-    "5bb9d2c2d8d678b4b2b3afd4a90d76f41a9aeff8",  # A7-CP01-R3 bounded readiness publication
-})
 
-#: Runtime identity domains that a certifying assignment must pin. An empty map is not "no
-#: constraints"; it is an unpinned runtime, and it is refused for readiness and authoritative modes.
+
+def stray_ref_head_permitted(candidate: str, *, live: str | None = None) -> bool:
+    """Whether the ref's current head is a head this assignment may see.
+
+    The ref is advanced by the publication step this assignment authorizes, so "unchanged" cannot be
+    the rule: refusing the published candidate would refuse the work the assignment mandates. A head
+    is permitted when it is the pre-publication anchor, or when it is exactly the candidate this
+    assignment binds -- i.e. the ref advanced to the thing that was published, not to something else.
+
+    Enumerating the heads instead of comparing against the candidate is what made this check fail
+    one publication behind reality: the anchor list could never contain a head that did not exist
+    when it was written.
+    """
+    head = (live if live is not None else STRAY_REF_CURRENT)
+    if not head:
+        return False
+    return head == STRAY_REF_HEAD or head == candidate
+
+
 RUNTIME_IDENTITY_DOMAINS = (
     "archive_sha256",       # pinned upstream source archives
     "executable_sha256",    # native binaries and shared objects actually executed
@@ -247,8 +260,8 @@ class Assignment:
                 raise ValueError(f"{R_ASSIGNMENT_CONTRADICTORY}: protected refs {sorted(wrong)}")
             if raw.get("stray_ref") and raw["stray_ref"] != STRAY_REF:
                 raise ValueError(f"{R_ASSIGNMENT_CONTRADICTORY}: stray_ref")
-            if (raw.get("stray_ref_head")
-                    and raw["stray_ref_head"] not in STRAY_REF_ALLOWED_HEADS):
+            if raw.get("stray_ref_head") and not stray_ref_head_permitted(
+                    raw.get("candidate_head", ""), live=raw["stray_ref_head"]):
                 raise ValueError(f"{R_ASSIGNMENT_CONTRADICTORY}: stray_ref_head")
         return cls(
             repository=raw["repository"],
@@ -521,7 +534,8 @@ class EntryGate:
                "expected": self.assignment.stray_ref_head, "actual": actual}
         # The assigned head is the expected value; it may only be one of the permitted heads. This
         # keeps the check meaningful for a ref whose advance was itself the mandated publication.
-        if actual != self.assignment.stray_ref_head or actual not in STRAY_REF_ALLOWED_HEADS:
+        if actual != self.assignment.stray_ref_head or not stray_ref_head_permitted(
+                self.assignment.candidate_head, live=actual):
             return CheckResult("stray_ref", R_STRAY_REFERENCE_MISMATCH, False, obs,
                                "stray reference moved to a head that is not permitted; stopping "
                                "rather than continuing")
