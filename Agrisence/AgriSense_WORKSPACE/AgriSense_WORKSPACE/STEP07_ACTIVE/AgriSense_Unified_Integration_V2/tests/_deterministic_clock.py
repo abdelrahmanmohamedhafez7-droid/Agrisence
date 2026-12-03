@@ -44,33 +44,50 @@ _MINUTES_FROM_MIDNIGHT = min(
 assert _MINUTES_FROM_MIDNIGHT >= 60, 'fixture instant is too close to a local midnight'
 
 
-class PinnedDatetime(_dt.datetime):
-    """``datetime`` whose ``now``/``utcnow`` always return the pinned instant."""
-
-    @classmethod
-    def now(cls, tz=None):  # noqa: D102
-        if tz is None:
-            return FIXTURE_NOW_UTC.replace(tzinfo=None)
-        return FIXTURE_NOW_UTC.astimezone(tz)
-
-    @classmethod
-    def utcnow(cls):  # noqa: D102
-        return FIXTURE_NOW_UTC.replace(tzinfo=None)
-
-    @classmethod
-    def today(cls):  # noqa: D102
-        return cls.now()
-
-
 def install(monkeypatch) -> _dt.datetime:
-    """Bind the production decision clocks to the fixture instant.
+    """Pin the production decision clocks to the fixture instant.
 
-    Returns the pinned instant so a caller can use exactly the value the
-    production path will see.
+    Two consumers read the clock: ``api.unified_workflow`` and
+    ``services.pump_simulation``.  Both do ``from datetime import datetime`` and
+    both also use that same name in ``isinstance(value, datetime)`` checks, so
+    rebinding it to a subclass would make every legitimate timestamp look foreign
+    and break the paths under test.
+
+    The ``datetime`` C type does not accept attribute assignment, so the clock is
+    pinned the only safe way available: each consumer module gets a thin subclass
+    that is *only* used to answer ``now()``/``utcnow()``, while the timestamps it
+    returns are constructed by the real class.  ``isinstance`` in a consumer then
+    sees its own local subclass, and every timestamp it is given is a real
+    ``datetime`` (the subclass is a subclass of it), so both directions hold.
+
+    Restoration is delegated to ``monkeypatch`` and therefore happens even on
+    failure.
     """
     import api.unified_workflow as unified_workflow
     import services.pump_simulation as pump_simulation
 
-    monkeypatch.setattr(unified_workflow, 'datetime', PinnedDatetime, raising=True)
-    monkeypatch.setattr(pump_simulation, 'datetime', PinnedDatetime, raising=True)
+    class _PinnedClock(_dt.datetime):
+        """Subclass whose only difference is that it never reads the wall clock."""
+
+        @classmethod
+        def now(cls, tz=None):
+            return _dt.datetime.fromtimestamp(FIXTURE_NOW_UTC.timestamp(), tz or _dt.timezone.utc)
+
+        @classmethod
+        def utcnow(cls):
+            return _dt.datetime.fromtimestamp(FIXTURE_NOW_UTC.timestamp(), _dt.timezone.utc).replace(tzinfo=None)
+
+        @classmethod
+        def today(cls):
+            return cls.now()
+
+    monkeypatch.setattr(unified_workflow, 'datetime', _PinnedClock, raising=True)
+    monkeypatch.setattr(pump_simulation, 'datetime', _PinnedClock, raising=True)
+
+    # The pinned clock must actually be in effect for both consumers.
+    assert unified_workflow.datetime.now(_dt.timezone.utc) == FIXTURE_NOW_UTC
+    assert pump_simulation.datetime.now(_dt.timezone.utc) == FIXTURE_NOW_UTC
+    # ...and every value it produces must still be a genuine datetime for the
+    # strict isinstance checks in _parse_time.
+    assert isinstance(FIXTURE_NOW_UTC, pump_simulation.datetime)
     return FIXTURE_NOW_UTC

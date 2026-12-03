@@ -1,6 +1,7 @@
 """R18 A06 fail-closed conversion and immutable confirmation-authority probes."""
-import pytest
 from __future__ import annotations
+
+import pytest
 
 from datetime import datetime, timedelta, timezone
 from _deterministic_clock import FIXTURE_NOW_UTC, install as _install_deterministic_clock
