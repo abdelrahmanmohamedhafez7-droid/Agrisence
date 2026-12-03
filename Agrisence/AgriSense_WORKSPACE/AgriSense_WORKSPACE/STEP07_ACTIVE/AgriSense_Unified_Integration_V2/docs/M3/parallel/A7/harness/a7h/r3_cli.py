@@ -127,6 +127,10 @@ def child_env() -> dict[str, str]:
         # These three names are the harness's own contract; take them from the same private root
         # that was qualified so a child can never point at a different toolchain.
         env["A7_PLUGIN_SO"] = str(root / "plugin" / "a7_identity_forward.so")
+        # The namespace worker starts subjects in its own environment. Naming the assigned runtime
+        # there is what makes a subject load the plugin this run built rather than whatever the
+        # harness process happened to have configured.
+        env["A7_ASSIGNED_RUNTIME_ROOT"] = str(root)
         env["A7_PYLIB"] = str(root / "pylib")
         env["LD_LIBRARY_PATH"] = str(root / "toolchain" / "mosquitto" / "lib")
     return env
@@ -1417,6 +1421,19 @@ def _adapter_stage(toolchain_root: str | None) -> r3_runner.Stage:
             f"EXIT={proc.returncode}\n{proc.stdout}\n{proc.stderr}", encoding="utf-8")
         built_sha = _sha256(out) if out.is_file() else None
         ok = proc.returncode == 0 and out.is_file()
+        if ok:
+            # Make the run's own build the artifact under test. Otherwise the brokers load the
+            # runtime's bundled plugin and every claim about "the adapter this run built" is about a
+            # file nothing executed.
+            promoted = Path(toolchain_root) / "plugin" / "a7_identity_forward.so"
+            promoted.parent.mkdir(parents=True, exist_ok=True)
+            promoted.write_bytes(out.read_bytes())
+            built_sha = _sha256(promoted)
+            payload_extra = {"promoted_to": str(promoted),
+                             "promoted_sha256": built_sha,
+                             "subjects_load_this_build": True}
+        else:
+            payload_extra = {"promoted_to": None, "subjects_load_this_build": False}
         payload = {
             "build_exit": proc.returncode,
             "committed_adapter_source": str(committed_source),
@@ -1424,6 +1441,7 @@ def _adapter_stage(toolchain_root: str | None) -> r3_runner.Stage:
             "compiled_adapter_sha256": built_sha,
             "built_artifact": str(out),
             "build_equals_source_present": bool(committed_source_sha and built_sha),
+            **payload_extra,
         }
         runner.context["adapter"] = payload
         if not committed_source_sha:

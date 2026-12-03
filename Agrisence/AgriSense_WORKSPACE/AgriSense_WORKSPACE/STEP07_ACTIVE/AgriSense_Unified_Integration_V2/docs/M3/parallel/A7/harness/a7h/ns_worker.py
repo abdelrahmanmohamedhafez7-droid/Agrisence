@@ -561,6 +561,10 @@ class NamespaceWorker:
                 stale.unlink()
             except FileNotFoundError:
                 pass
+        # The worker is started with an explicit environment rather than the ambient one. The
+        # assignment names the runtime a run is authorized against; inheriting the harness process's
+        # environment meant the subjects silently loaded a *different* plugin than the one this run
+        # built, so the record of "what the broker loaded" described the wrong artifact.
         code = ("import sys;sys.path.insert(0,{harness!r});"
                 "from a7h.ns_worker import _worker_main;"
                 "sys.exit(_worker_main({sock!r},{ready!r},{log!r}))")
@@ -568,11 +572,26 @@ class NamespaceWorker:
         argv = [sys.executable, "-c", code.format(harness=harness, sock=self.sock_path,
                                                   ready=str(self.ready_path),
                                                   log=str(self.log_path))]
+        worker_env = {k: v for k, v in os.environ.items()
+                      if k not in {"A7_PLUGIN_SO", "A7_MOSQ_PREFIX", "A7_OPENSSL_PREFIX",
+                                   "A7_PYLIB", "A7_TOOLCHAIN_ROOT", "LD_LIBRARY_PATH"}}
+        assigned = os.environ.get("A7_ASSIGNED_RUNTIME_ROOT")
+        if assigned:
+            root = Path(assigned)
+            worker_env.update({
+                "A7_TOOLCHAIN_ROOT": str(root),
+                "A7_MOSQ_PREFIX": str(root / "toolchain" / "mosquitto"),
+                "A7_OPENSSL_PREFIX": str(root / "toolchain" / "openssl"),
+                "A7_PLUGIN_SO": str(root / "plugin" / "a7_identity_forward.so"),
+                "A7_PYLIB": str(root / "pylib"),
+                "LD_LIBRARY_PATH": str(root / "toolchain" / "mosquitto" / "lib"),
+            })
         # -U: private user namespace (mode 0700 files, no host uid leakage)
         # -n: private network namespace
         # -p --fork: private PID namespace, so the worker is PID 1 and owns its descendants
         self.proc = subprocess.Popen(["unshare", "-Urnp", "--fork", "--mount-proc", *argv],
-                                     stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                                     stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                     env=worker_env)
         deadline = time.time() + timeout
         while time.time() < deadline:
             if self.ready_path.is_file():
