@@ -1,13 +1,13 @@
 {
   "mode": "readiness",
   "fault_count": 19,
-  "causal_count": 18,
+  "causal_count": 19,
   "faults": [
     {
       "fault": "CONTRADICTORY_CHILD_AND_WRAPPER_RESULTS",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.jdfwk4hl",
+      "run_root": "a7cp01-run._jdg_8oc",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:PRODUCER_WRAPPER",
@@ -78,7 +78,7 @@
       "fault": "FAILED_ADAPTER_BUILD",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.i122og19",
+      "run_root": "a7cp01-run.yn7dtomq",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:ADAPTER_BUILD",
@@ -134,7 +134,7 @@
       "fault": "FAILED_CLEANUP",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.ufv6ldu0",
+      "run_root": "a7cp01-run.0mb_sk67",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:PROCESS_CLEANUP",
@@ -178,7 +178,7 @@
       "fault": "FAILED_ENTRY_PREREQUISITE",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.l3qn6rt0",
+      "run_root": "a7cp01-run.j3imgvdi",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:ENTRY_GATE",
@@ -214,7 +214,7 @@
       "fault": "FAILED_EVIDENCE_COPY",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.t9efq9yv",
+      "run_root": "a7cp01-run.9mqxtdl8",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:EVIDENCE_COPY",
@@ -310,7 +310,7 @@
       "fault": "FAILED_MANDATORY_POSTCONDITION",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.ppfzzekv",
+      "run_root": "a7cp01-run.4dsfx29q",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:POST_EXECUTION_REPOSITORY_INTEGRITY",
@@ -391,7 +391,7 @@
       "fault": "FAILED_NAMESPACE_SETUP",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.xml7e4v5",
+      "run_root": "a7cp01-run.k5cdvmwh",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:NAMESPACE_SETUP",
@@ -437,7 +437,7 @@
       "fault": "FAILED_OR_MISSING_VERIFIER_RESULT",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.15o5f6b4",
+      "run_root": "a7cp01-run.x6xr43xs",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:SEMANTIC_VERIFIER",
@@ -528,7 +528,7 @@
       "fault": "FAILED_POST_RUN_INTEGRITY_CHECK",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.gtuipw9c",
+      "run_root": "a7cp01-run.urg1_lmz",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:POST_EXECUTION_REPOSITORY_INTEGRITY",
@@ -609,7 +609,7 @@
       "fault": "FAILED_POST_RUN_RUNTIME_FREEZE",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.nfh3nltn",
+      "run_root": "a7cp01-run.dq5jxnng",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:POST_EXECUTION_RUNTIME_INTEGRITY",
@@ -695,10 +695,10 @@
       "fault": "FAILED_SCREENING",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.u6o7zfn7",
+      "run_root": "a7cp01-run.1rkqy822",
       "stderr": "",
       "certified": false,
-      "certification_reason": "MANDATORY_STAGE_FAILED:TEST_PRODUCER",
+      "certification_reason": "MANDATORY_STAGE_FAILED:EVIDENCE_SCREENING",
       "stages": {
         "ENTRY_GATE": {
           "exit": 0,
@@ -731,22 +731,57 @@
           "reason": "OK"
         },
         "TEST_PRODUCER": {
-          "exit": 1,
-          "ok": false,
-          "reason": "TEST_PRODUCER_NONZERO"
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "PRODUCER_WRAPPER": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "LOGGER": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "POST_EXECUTION_REPOSITORY_INTEGRITY": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "POST_EXECUTION_RUNTIME_INTEGRITY": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "SEMANTIC_VERIFIER": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
         },
         "PROCESS_CLEANUP": {
           "exit": 0,
           "ok": true,
           "reason": "OK"
+        },
+        "EVIDENCE_COPY": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "EVIDENCE_SCREENING": {
+          "exit": 1,
+          "ok": false,
+          "reason": "INJECTED_FAILED_SCREENING"
         }
       },
       "failed_stages": [
-        "TEST_PRODUCER"
+        "EVIDENCE_SCREENING"
       ],
       "producer_invocations": null,
       "observed_reason_codes": [
-        "TEST_PRODUCER_NONZERO"
+        "INJECTED_FAILED_SCREENING"
       ],
       "refused": true,
       "differs_from_baseline": true,
@@ -754,15 +789,14 @@
       "declared_stage": [
         "EVIDENCE_SCREENING"
       ],
-      "failed_on_declared_stage": false,
-      "defect": "failed on ['TEST_PRODUCER'], but the fault declares ownership of ['EVIDENCE_SCREENING']",
-      "causal": false
+      "failed_on_declared_stage": true,
+      "causal": true
     },
     {
       "fault": "FAILED_TEST_PRODUCER",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run._j97_xur",
+      "run_root": "a7cp01-run.laikfa1u",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:TEST_PRODUCER",
@@ -828,7 +862,7 @@
       "fault": "ISOLATION_PREREQUISITE_MISSING",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.hu6yihne",
+      "run_root": "a7cp01-run.ufi1wrqq",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:NAMESPACE_SETUP",
@@ -874,8 +908,8 @@
       "fault": "MISSING_COMMITTED_ARTIFACT",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.dvs0kcjh",
-      "stderr": "Evidence for run a7cp01-run.dvs0kcjh is complete and screened but is NOT yet verified as\ncommitted. That is the intended end state of an uncommitted run.\n\nTo establish committed evidence, run these and then re-verify. The force add is required\nbecause in-flight evidence lives behind the reviewed ignore rule; only committed evidence\ncan pass the staged/committed/remote gates:\n  git add -f Agrisence",
+      "run_root": "a7cp01-run.4gbk5h2j",
+      "stderr": "Evidence for run a7cp01-run.4gbk5h2j is complete and screened but is NOT yet verified as\ncommitted. That is the intended end state of an uncommitted run.\n\nTo establish committed evidence, run these and then re-verify. The force add is required\nbecause in-flight evidence lives behind the reviewed ignore rule; only committed evidence\ncan pass the staged/committed/remote gates:\n  git add -f Agrisence",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:COMMITTED_ARTIFACT_VERIFICATION",
       "stages": {
@@ -980,7 +1014,7 @@
       "fault": "MISSING_MANIFEST_LISTED_ARTIFACT",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.31f7eda7",
+      "run_root": "a7cp01-run.dta7najn",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:MANIFEST_COMPLETENESS",
@@ -1086,7 +1120,7 @@
       "fault": "MISSING_PRODUCER_LOG",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.2hifhzju",
+      "run_root": "a7cp01-run.4_54n_op",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:LOGGER",
@@ -1162,7 +1196,7 @@
       "fault": "MISSING_REQUIRED_CONTROL",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.2vyt3xy2",
+      "run_root": "a7cp01-run.n5cqcrad",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:SEMANTIC_VERIFIER",
@@ -1253,7 +1287,7 @@
       "fault": "MISSING_REQUIRED_CONTROL_EVIDENCE",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.rs5ek3se",
+      "run_root": "a7cp01-run.b1stpk5_",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:SEMANTIC_VERIFIER",
@@ -1344,7 +1378,7 @@
       "fault": "UNCONTROLLED_IMPORT_PATH",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.k69oqyo2",
+      "run_root": "a7cp01-run.6cm4wynt",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:ENTRY_GATE",
@@ -1381,8 +1415,8 @@
     "fault": "NONE",
     "mode": "readiness",
     "enclosing_exit": 1,
-    "run_root": "a7cp01-run.tt56kr9v",
-    "stderr": "Evidence for run a7cp01-run.tt56kr9v is complete and screened but is NOT yet verified as\ncommitted. That is the intended end state of an uncommitted run.\n\nTo establish committed evidence, run these and then re-verify. The force add is required\nbecause in-flight evidence lives behind the reviewed ignore rule; only committed evidence\ncan pass the staged/committed/remote gates:\n  git add -f Agrisence",
+    "run_root": "a7cp01-run.h2yaysa_",
+    "stderr": "Evidence for run a7cp01-run.h2yaysa_ is complete and screened but is NOT yet verified as\ncommitted. That is the intended end state of an uncommitted run.\n\nTo establish committed evidence, run these and then re-verify. The force add is required\nbecause in-flight evidence lives behind the reviewed ignore rule; only committed evidence\ncan pass the staged/committed/remote gates:\n  git add -f Agrisence",
     "certified": false,
     "certification_reason": "MANDATORY_STAGE_FAILED:COMMITTED_ARTIFACT_VERIFICATION",
     "stages": {

@@ -38,7 +38,13 @@ from . import ns_worker, r3_evidence, r3_gate, r3_runner, r3_verify
 
 HARNESS = Path(__file__).resolve().parent.parent
 A7_ROOT = HARNESS.parent
-EVIDENCE_ROOT = A7_ROOT / "development" / "r3_authoritative_runner_engineering"
+#: Where a run's screened evidence package is assembled. It defaults to the published evidence
+#: tree, but an explicit override exists so that a *self-test* of the runner can exercise the real
+#: copy/screen/manifest/verify path without writing into the repository that is under test. Writing
+#: evidence into the repo during a test run makes the next entry gate see a dirty tree and refuse,
+#: which turns a hermetic test into a self-inflicted failure.
+EVIDENCE_ROOT = Path(os.environ.get(
+    "A7_EVIDENCE_ROOT", str(A7_ROOT / "development" / "r3_authoritative_runner_engineering")))
 
 #: The finite control population executed by the bounded readiness path.
 #:
