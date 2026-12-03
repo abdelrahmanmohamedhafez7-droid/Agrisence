@@ -1823,8 +1823,13 @@ def main(argv: list[str] | None = None) -> int:
     # The assignment names the evidence root it is bound to, and the manifest is read from there.
     # Reading from a fixed default meant a readiness run looked for the authoritative tree's manifest
     # and died with a bare FileNotFoundError, which says nothing about whose assignment was wrong.
-    evidence_root = Path(raw.get("evidence_root") or EVIDENCE_ROOT)
-    manifest_path = evidence_root / "requirements_and_control_manifest" / "control_manifest.json"
+    # The manifest is a committed control artifact, not run evidence, so the assignment may name it
+    # directly. Falling back to the evidence root keeps single-tree assignments working unchanged.
+    if raw.get("control_manifest_path"):
+        manifest_path = Path(raw["control_manifest_path"])
+    else:
+        evidence_root = Path(raw.get("evidence_root") or EVIDENCE_ROOT)
+        manifest_path = evidence_root / "requirements_and_control_manifest" / "control_manifest.json"
     if not manifest_path.is_file():
         print(f"REFUSED: control manifest absent under the assigned evidence root: {manifest_path}",
               file=sys.stderr)
