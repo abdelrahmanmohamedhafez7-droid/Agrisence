@@ -69,6 +69,13 @@ def _runtime_identity(probe: dict | None = None) -> dict:
             for domain in r3_gate.RUNTIME_IDENTITY_DOMAINS}
 
 
+def _probe() -> dict:
+    """A qualified runtime probe carrying every declared identity domain."""
+    from a7h import r3_gate  # noqa: PLC0415
+    return {"qualified": True,
+            **{domain: f"fixture-{domain}" for domain in r3_gate.RUNTIME_IDENTITY_DOMAINS}}
+
+
 def _manifest_sha() -> str:
     import hashlib  # noqa: PLC0415
     path = Path(__file__).resolve().parent.parent.parent / "development" / \
@@ -170,7 +177,7 @@ def test_r3a_valid_entry_gate_path(tmp_path, recorder):
         expected="the connected entry gate permits dispatch only after every mandatory "
                  "precondition passes",
     ) as ctl:
-        probe = {"qualified": True}
+        probe = _probe()
         gate = _gate(_assignment(expected_runtime=_runtime_identity(probe)),
                      toolchain_root=toolchain, run_root=runroot,
                      runtime_probe=lambda: probe)
