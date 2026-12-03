@@ -462,11 +462,29 @@ def _write_report(path: Path, value: dict) -> None:
         os.fsync(stream.fileno())
 
 
+def _expected_zone() -> str:
+    """The trusted zone the A3 preflight actually pinned for this case.
+
+    Derived from the hash-pinned fixture that the wrapper itself selected, never
+    from a constant: a hard-coded zone would silently disagree with the fixture.
+    """
+    fixture = Path(os.environ["AGRISENCE_FARM_LOCATIONS"])
+    if _digest(fixture) != os.environ["AGRISENSE_FARM_LOCATIONS_SHA256"]:
+        raise RuntimeError("timezone fixture does not match the A3 preflight hash pin")
+    pinned = json.loads(fixture.read_text(encoding="utf-8"))["farms"]["al_zahra"]["timezone"]
+    declared = os.environ.get("AGRISENSE_R4_EXPECTED_TIMEZONE")
+    if declared is not None and declared != pinned:
+        raise RuntimeError(f"declared timezone {declared!r} != pinned fixture zone {pinned!r}")
+    return pinned
+
+
 def test_same_day():
     _run("same-day", datetime.fromisoformat(
-        os.environ.get("AGRISENSE_R4_EVALUATION_SAME_DAY", "2026-12-03T12:19:54+00:00")), "UTC")
+        os.environ.get("AGRISENSE_R4_EVALUATION_SAME_DAY", "2026-12-03T12:19:54+00:00")),
+        _expected_zone())
 
 
 def test_midnight_crossing():
     _run("midnight-crossing", datetime.fromisoformat(
-        os.environ.get("AGRISENSE_R4_EVALUATION_MIDNIGHT", "2026-12-03T22:19:54+00:00")), "UTC")
+        os.environ.get("AGRISENSE_R4_EVALUATION_MIDNIGHT", "2026-12-03T22:19:54+00:00")),
+        _expected_zone())
