@@ -19,7 +19,7 @@ def observe(spec:Path,directory:Path,out:Path)->int:
  record['internal_derived_exit']=result.get('derived',{}).get('stage_exit') if isinstance(result,dict) else None
  record['status_consistent']=(p.returncode==int(marker)==record['internal_derived_exit']) if marker in ('0','1') and record['internal_derived_exit'] in (0,1) else False
  fd=os.open(out,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
- with os.fdopen(fd,'w') as f:json.dump(record,f,sort_keys=True,indent=2);f.write('\\n');f.flush();os.fsync(f.fileno())
+ with os.fdopen(fd,'w') as f:json.dump(record,f,sort_keys=True,indent=2);f.write('\n');f.flush();os.fsync(f.fileno())
  return p.returncode
 
 def main(argv=None):
