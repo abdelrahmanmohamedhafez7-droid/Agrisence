@@ -97,7 +97,9 @@ def child_env() -> dict[str, str]:
         env["A7_TOOLCHAIN_ROOT"] = str(root)
         env["A7_MOSQ_PREFIX"] = str(root / "toolchain" / "mosquitto")
         env["A7_OPENSSL_PREFIX"] = str(root / "toolchain" / "openssl")
-        env["A7_PLUGIN"] = str(root / "plugin" / "a7_identity_forward.so")
+        # These three names are the harness's own contract; take them from the same private root
+        # that was qualified so a child can never point at a different toolchain.
+        env["A7_PLUGIN_SO"] = str(root / "plugin" / "a7_identity_forward.so")
         env["A7_PYLIB"] = str(root / "pylib")
         env["LD_LIBRARY_PATH"] = str(root / "toolchain" / "mosquitto" / "lib")
     return env
