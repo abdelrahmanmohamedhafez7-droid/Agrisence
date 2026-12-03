@@ -186,10 +186,17 @@ def main(argv):
         '--generator-wrapper-verdict', str(PUBLISHED_JUNIT / 'generator-wrapper-verdict.json'),
         '--execution-issues-json', str(measured_exec),
         '--s3-handoff', str(BACKEND / 'docs/M3/central_integration/evidence/cp01-a/s3-proof-handoff.json'),
-        '--output', str(out)], cwd=str(BACKEND), capture_output=True, text=True,
-        check=False, env=verify_env)
-    stage('composed_verifier', verify.returncode == 0,
-          {'exit': verify.returncode, 'stderr_tail': verify.stderr[-400:]})
+        # The verifier's own verdict is a separate artifact from this pipeline's
+        # summary. They previously shared one path, so the summary overwrote the
+        # verdict and the semantic result was never actually retained.
+        '--output', str(STAGE / 'composed-verifier.json')], cwd=str(BACKEND),
+        capture_output=True, text=True, check=False, env=verify_env)
+    composed = (STAGE / 'composed-verifier.json')
+    composed_result = json.loads(composed.read_text()) if composed.is_file() else {}
+    stage('composed_verifier', verify.returncode == 0, {
+        'exit': verify.returncode, 'stderr_tail': verify.stderr[-400:],
+        'verdict': composed_result.get('CP01B_ORIGINAL_S3_COMPOSED_SEMANTICS'),
+        'proof_case_count': composed_result.get('proof_case_count')})
 
     # 9. manifest of this pipeline
     artifacts = [p for p in (junit, out, evidence / 'wrapper.log.txt' if evidence else None,
