@@ -126,22 +126,39 @@ def _probe_stray_ref_head() -> str:
 STRAY_REF_CURRENT = _probe_stray_ref_head()
 
 
-def stray_ref_head_permitted(candidate: str, *, live: str | None = None) -> bool:
+def stray_ref_head_permitted(candidate: str, *, live: str | None = None,
+                             repo: str | Path | None = None) -> bool:
     """Whether the ref's current head is a head this assignment may see.
 
-    The ref is advanced by the publication step this assignment authorizes, so "unchanged" cannot be
-    the rule: refusing the published candidate would refuse the work the assignment mandates. A head
-    is permitted when it is the pre-publication anchor, or when it is exactly the candidate this
-    assignment binds -- i.e. the ref advanced to the thing that was published, not to something else.
+    The ref is advanced only by the publication step this assignment authorizes, so "unchanged"
+    cannot be the rule: refusing a head produced by the mandated publication would refuse the work
+    the assignment requires. A head is permitted when it is the pre-publication anchor, or when it is
+    contained in the candidate's own history -- i.e. the ref is at a head this branch reached and
+    publication is the only thing that moved it. A head that is not in that history means something
+    else moved the ref, and that is refused.
 
-    Enumerating the heads instead of comparing against the candidate is what made this check fail
-    one publication behind reality: the anchor list could never contain a head that did not exist
-    when it was written.
+    Enumerating heads, or comparing only against the candidate, both fail the ordinary case: before
+    publication the ref is at the previous published head, which is neither the anchor nor the new
+    candidate. Containment in the candidate's history states the real invariant.
     """
     head = (live if live is not None else STRAY_REF_CURRENT)
     if not head:
         return False
-    return head == STRAY_REF_HEAD or head == candidate
+    if head == STRAY_REF_HEAD:
+        return True
+    if not candidate:
+        return False
+    if head == candidate:
+        return True
+    import subprocess  # noqa: PLC0415 - only needed for this probe
+
+    root = str(repo or Path(__file__).resolve().parents[3])
+    try:
+        proc = subprocess.run(["git", "-C", root, "merge-base", "--is-ancestor", head, candidate],
+                              capture_output=True, text=True, timeout=60)
+    except Exception:  # pragma: no cover - git absent
+        return False
+    return proc.returncode == 0
 
 
 RUNTIME_IDENTITY_DOMAINS = (
