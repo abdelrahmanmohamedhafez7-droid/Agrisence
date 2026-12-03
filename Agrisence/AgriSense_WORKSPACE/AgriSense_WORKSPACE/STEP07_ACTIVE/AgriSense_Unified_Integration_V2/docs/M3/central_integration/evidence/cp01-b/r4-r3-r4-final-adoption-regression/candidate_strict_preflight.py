@@ -56,12 +56,31 @@ import stat
 import subprocess
 import sys
 
-ATTEMPT_ROOT = Path('/home/user/cp01b-r4r3-attempt-25224b0')
+# The qualified attempt root and the backend under inspection are both supplied by
+# the live environment.  A hard-coded historical root made this preflight report a
+# missing runtime on every re-provisioned workspace, and the backend is not
+# necessarily a separate publication checkout -- it is whichever checkout the
+# execution is running from.  A historical literal remains only as a last resort.
+ATTEMPT_ROOT = Path(
+    os.environ.get('A3_ATTEMPT_ROOT')
+    or os.environ.get('A3_ROOT', '').removesuffix('/a3-runtime')
+    or '/home/user/cp01b-r4r3-attempt-25224b0')
 CANDIDATE_ROOT = ATTEMPT_ROOT / 'a3-runtime'
-RUNTIME_ROOT = CANDIDATE_ROOT / 'runtime'
-BUILD_TOOLS_ROOT = CANDIDATE_ROOT / 'build-tools'
-BACKEND_ROOT = (ATTEMPT_ROOT / 'checkout-parent/checkout/Agrisence/AgriSense_WORKSPACE/'
-                'AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2')
+RUNTIME_ROOT = Path(os.environ.get('AGRISENCE_RUNTIME_ROOT',
+                                   str(CANDIDATE_ROOT / 'runtime')))
+BUILD_TOOLS_ROOT = Path(os.environ.get('AGRISENCE_BUILD_TOOLS',
+                                       str(CANDIDATE_ROOT / 'build-tools')))
+BACKEND_ROOT = Path(os.environ.get(
+    'A3_BACKEND_ROOT',
+    str(ATTEMPT_ROOT / 'checkout-parent/checkout/Agrisence/AgriSense_WORKSPACE/'
+        'AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2')))
+if not BACKEND_ROOT.is_dir():
+    # Fall back to the backend that owns this very file: the nearest ancestor that
+    # actually contains the application tree.
+    for _ancestor in Path(__file__).resolve().parents:
+        if (_ancestor / 'tests').is_dir() and (_ancestor / 'scripts').is_dir():
+            BACKEND_ROOT = _ancestor
+            break
 HISTORICAL_A1_ROOT = Path('/home/user/.cache/agrisense-b32')
 
 NATIVE_MANIFEST = ATTEMPT_ROOT / 'gates/native-hashes.sha256'
