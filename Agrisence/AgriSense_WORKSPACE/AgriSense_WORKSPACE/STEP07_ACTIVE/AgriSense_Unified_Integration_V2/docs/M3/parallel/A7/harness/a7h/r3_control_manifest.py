@@ -167,12 +167,31 @@ def digest(manifest: dict[str, Any]) -> str:
     ).hexdigest()
 
 
+SCOPE_ROOT = Path(__file__).resolve().parent.parent.parent
+
+
+def _resolve_target(raw: Path) -> Path:
+    """Resolve the write target and refuse anything outside the authorized scope.
+
+    A repo-relative path interpreted from ``harness/`` silently created a duplicated nested tree
+    (``harness/Agrisence/.../A7/...``) that still looked like a successful write. A relative path is
+    therefore always resolved against the scope root, and any target outside it is refused outright.
+    """
+    target = raw if raw.is_absolute() else (SCOPE_ROOT / raw)
+    target = target.resolve()
+    scope = SCOPE_ROOT.resolve()
+    if scope != target and scope not in target.parents:
+        raise SystemExit(
+            f"REFUSED: manifest target {target} is outside the authorized A7 scope {scope}")
+    return target
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     manifest = build()
     body = json.dumps(manifest, indent=2, sort_keys=True) + "\n"
     if "--write" in argv:
-        target = Path(argv[argv.index("--write") + 1])
+        target = _resolve_target(Path(argv[argv.index("--write") + 1]))
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(body, encoding="utf-8")
         print(f"wrote {target}")
