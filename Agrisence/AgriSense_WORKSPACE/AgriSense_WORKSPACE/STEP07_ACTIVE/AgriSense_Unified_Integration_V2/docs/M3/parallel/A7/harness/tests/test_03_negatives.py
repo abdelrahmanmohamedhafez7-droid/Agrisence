@@ -1621,8 +1621,22 @@ def test_n27_camera_capture_status_is_admitted(
             passwords=passwords,
         )
         assert connect.connected, connect.summary()
-        published = device.publish(topic_of(hs.NODE_VEC_CAM, "capture_status"), payload, qos=1)
-        assert published.published and published.reason_code == 0
+        topic = topic_of(hs.NODE_VEC_CAM, "capture_status")
+        published = device.publish(topic, payload, qos=1)
+        # Record the broker's own verdict before asserting on it, so a refusal is diagnosable from
+        # the evidence rather than only from a pytest traceback.
+        ctl.observe(
+            publish_topic=topic,
+            puback_reason_code=published.reason_code,
+            published=published.published,
+            payload_sha256=sha256_hex(payload),
+            payload_len=len(payload),
+            broker_mark=broker.mark(),
+        )
+        assert published.published and published.reason_code == 0, (
+            f"publish to {topic} was refused with reason {published.reason_code}; "
+            f"the ACL grants this topic to the camera principal, so a refusal here means the "
+            f"broker did not authorize or could not route the message")
         messages = boundary.wait_messages(1, timeout=5.0)
         assert len(messages) == 1, messages
         record = messages[0]
