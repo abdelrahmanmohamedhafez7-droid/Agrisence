@@ -941,6 +941,25 @@ def evidence_inventory(source: Path) -> tuple[list[tuple[Path, str]], list[dict[
     return inventory, exclusions
 
 
+def _phase_a_stage(run_dir: Path) -> r3_runner.Stage:
+    """Write Phase A into the run directory before the evidence package is copied."""
+
+    def action(runner: r3_runner.Runner) -> r3_runner.StageOutcome:
+        verifier = runner.context.get("verifier") or {}
+        record = r3_finalize.write_phase_a(
+            run_dir, summary={"run_id": runner.run_dir.name,
+                              "candidate": runner.ledger.candidate,
+                              "mode": runner.ledger.mode},
+            verification=verifier,
+            why="Phase A executes and records; it never certifies. Publication is verified in Phase B.")
+        return r3_runner.StageOutcome(
+            stage=r3_runner.ST_PHASE_A, attempted=True, exit_code=0, ok=True, reason="OK",
+            observed={"outcome": record["outcome"], "digest": record["outcome_digest"],
+                      "phase_b_authorized": record["phase_b_authorized"]})
+
+    return r3_runner.Stage(r3_runner.ST_PHASE_A, action)
+
+
 def _copy_stage(source: Path, target: Path) -> r3_runner.Stage:
     def action(runner: r3_runner.Runner) -> r3_runner.StageOutcome:
         if runner.fault_is("FAILED_EVIDENCE_COPY"):
@@ -1530,6 +1549,11 @@ def _stages(assignment: r3_gate.Assignment, *, mode: str, run_dir: Path,
         # The package is assembled first and then screened, so screening judges exactly the bytes
         # that would be published. Screening the working directory instead would reject the helper
         # scripts that never ship and would say nothing about the package itself.
+        # Phase A is part of the evidence package, and the package is copied below. Writing it after
+        # the copy meant the published evidence never contained it and Phase B could only ever
+        # report it missing. The summary refreshes it once the ledger is final, keeping the digest in
+        # the summary honest.
+        _phase_a_stage(run_dir),
         _copy_stage(run_dir, evidence_target),
         _screening_stage(evidence_target),
         _manifest_stage(evidence_target),
@@ -1951,21 +1975,26 @@ def main(argv: list[str] | None = None) -> int:
         "ledger": ledger.as_dict(),
         "finished_utc": _utc(),
     }
-    (run_dir / "run_summary.json").write_text(json.dumps(summary, indent=2) + "\n",
-                                              encoding="utf-8")
-
     # Phase A never certifies. Even a run whose own pipeline reported success is only EXECUTED here:
     # nothing in this process can observe the published state, so claiming certification from inside
     # it would be self-certification.
+    #
+    # It is written *before* the summary and before the evidence copy. The copy stage copies only the
+    # run directory, so a Phase A written afterwards never reached the published evidence, and Phase B
+    # -- which is told to verify the published artifacts -- could only ever report that it was missing.
+    # The summary records the Phase A digest, so Phase A cannot be edited after the fact.
+    summary["certified"] = False
     verification = runner.context.get("verifier") or {}
     phase_a = r3_finalize.write_phase_a(
         run_dir, summary=summary, verification=verification,
         why=(f"producer pipeline reported {reason}; Phase A cannot verify publication"
              if certified_by_producer else
              f"mandatory stage failed: {reason}"))
-    summary["certified"] = False
     summary["phase_a_outcome"] = phase_a["outcome"]
+    summary["phase_a_digest"] = phase_a["outcome_digest"]
     summary["phase_b_required"] = True
+    (run_dir / "run_summary.json").write_text(json.dumps(summary, indent=2) + "\n",
+                                              encoding="utf-8")
 
     print(json.dumps({k: summary[k] for k in
                       ("mode", "certified", "certification_reason", "candidate", "fault",
