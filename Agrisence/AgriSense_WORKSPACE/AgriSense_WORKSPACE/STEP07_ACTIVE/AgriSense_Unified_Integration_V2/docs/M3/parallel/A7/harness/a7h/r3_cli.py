@@ -307,6 +307,10 @@ def _producer_stage(population: tuple[str, ...], execution: "ProducerExecution",
         else:
             proc = subprocess.run(argv, cwd=str(HARNESS), capture_output=True, text=True,
                                   timeout=3600, env=child_env())
+            # The wrapper's own OS exit is the observation. It must be bound here as well as in the
+            # namespaced branch; leaving it unbound made a successful producer report exit None,
+            # which the ledger correctly treated as a failure.
+            exit_code = proc.returncode
             execution.wrapper_pid = None
             execution.observer_exit = proc.returncode
             execution.wrapper_exit = proc.returncode
