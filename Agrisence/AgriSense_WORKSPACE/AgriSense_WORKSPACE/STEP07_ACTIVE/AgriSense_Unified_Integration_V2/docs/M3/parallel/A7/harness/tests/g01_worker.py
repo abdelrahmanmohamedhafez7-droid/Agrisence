@@ -80,7 +80,6 @@ def main(mode):
         assert messages[0]["decision"]["trusted"]["trusted_principal"] == hs.DEV_A
         record.update(delivery_exact=True, delivery_raw_sha256=hashlib.sha256(raw).hexdigest(),
                       publisher_tls=connection.tls, delivery_principal=hs.DEV_A)
-        devices.close_all()
         if mode == "positive":
             record["final_validation"] = verify_supported_receiver(broker, boundary)
             return
@@ -111,7 +110,7 @@ def main(mode):
         raise AssertionError("selected validator unexpectedly accepted the replacement")
     finally:
         devices.close_all()
-        if boundary is not None:
+        if boundary is not None and boundary.proc is not replacement:
             boundary.stop()
         for label, proc in (("original", original), ("replacement", replacement)):
             if proc is not None and proc.poll() is None:
