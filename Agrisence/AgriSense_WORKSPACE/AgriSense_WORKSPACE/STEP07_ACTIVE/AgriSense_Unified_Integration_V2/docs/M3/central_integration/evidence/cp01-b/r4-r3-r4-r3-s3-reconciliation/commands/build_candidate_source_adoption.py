@@ -239,6 +239,13 @@ def build(root: Path) -> tuple[dict, list[str]]:
         # Adoption reconciles source identity only. It never promotes a
         # synthetic COMPLETE/PROVEN fixture into real G01/G02 global proof.
         'global_closure_authorized': False,
+        # Every candidate-specific proof node this record introduces, so the
+        # composed verifier can derive its expected population without a
+        # hardcoded delta.
+        'candidate_control_nodes': [
+            'tests/test_f02_b3_2_s3_r25_global_inventory.py::'
+            'test_g01_g02_candidate_source_adoption_is_separate_and_fail_closed',
+        ],
         'clock_helper': clock_dependency,
         'sources': rows,
         'validation': {

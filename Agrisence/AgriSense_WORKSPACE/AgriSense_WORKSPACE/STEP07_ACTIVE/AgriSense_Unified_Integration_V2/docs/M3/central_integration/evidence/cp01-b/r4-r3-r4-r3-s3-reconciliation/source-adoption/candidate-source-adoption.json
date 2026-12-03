@@ -38,6 +38,9 @@
     "total": 6
   },
   "global_closure_authorized": false,
+  "candidate_control_nodes": [
+    "tests/test_f02_b3_2_s3_r25_global_inventory.py::test_g01_g02_candidate_source_adoption_is_separate_and_fail_closed"
+  ],
   "clock_helper": {
     "helper": "tests/_deterministic_clock.py",
     "helper_digest": "6ed834a34d4d7fbeab2c7340bab1a254ca7c8da8271d02ea6f5f9cac1b299a19",
@@ -643,7 +646,7 @@
       "in_historical_population": true,
       "historical_digest": "bc3b6a8dcf2762b63875eb164a19f9022e78fd829d6335f77f1ad8a4accb7494",
       "baseline_git_digest": "bc3b6a8dcf2762b63875eb164a19f9022e78fd829d6335f77f1ad8a4accb7494",
-      "adopted_digest": "e18132b682e7869aaed9e4e721ed112fba903fb9db547e84637e97374471817b",
+      "adopted_digest": "2c877795812576512830588d5be2191b6ecf7e1356eb10e52f876d7b05153a73",
       "disposition": "ADOPTED",
       "changed": true,
       "authorization": "BRIEF_7_NAMED_SOURCE",

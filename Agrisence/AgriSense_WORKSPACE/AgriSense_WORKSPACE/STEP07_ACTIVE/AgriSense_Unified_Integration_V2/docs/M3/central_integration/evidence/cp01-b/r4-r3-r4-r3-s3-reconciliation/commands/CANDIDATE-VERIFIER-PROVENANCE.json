@@ -1,0 +1,31 @@
+{
+  "candidate_verifier": "candidate_composed_verifier.py",
+  "candidate_verifier_sha256": "b247d5310f09539d9343d1db539fbeba25bed939ddf57f9ef748fb73837c34d0",
+  "derived_from": "docs/M3/central_integration/evidence/cp01-b/commands/cp01b_composed_proof_verifier.py",
+  "derived_from_sha256": "10ed0074969bf1f12a69518c1f3b44615e51165c1144d1cc5a8bbf1aee7b7219",
+  "historical_artifact_modified": false,
+  "changes": [
+    {
+      "kind": "KEYWORD_NAME_CORRECTION",
+      "target": "R9 proof_group_issues",
+      "detail": "historical copy passes 'required='; the active audit signature is required_groups="
+    },
+    {
+      "kind": "NO_CHANGE_NEEDED",
+      "target": "r10_consumer_group_issues family",
+      "detail": "verified these genuinely accept 'required='; left untouched"
+    }
+  ],
+  "why_not_edited_in_place": "the historical verifier is a preserved artifact; editing it would rewrite published evidence and hide the defect",
+  "stage_scope": [
+    "R9 proof groups",
+    "consumer groups",
+    "G01 groups",
+    "G02 groups",
+    "Package A",
+    "global gate",
+    "JUnit",
+    "handoff"
+  ],
+  "diff_lines": 1
+}

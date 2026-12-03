@@ -1,0 +1,11 @@
+{
+  "CP01_WRAPPED_RUN": "PASS",
+  "child_status": 0,
+  "junit_counts": {
+    "collected": 3796,
+    "passed": 3796,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

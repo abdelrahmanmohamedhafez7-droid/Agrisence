@@ -1,0 +1,171 @@
+#!/usr/bin/env python3
+"""§10 durable connected pipeline.
+
+Binds candidate identity -> runtime qualification -> producer -> JUnit ->
+producer exit -> isolation/post-state -> generator `--check` -> candidate
+composed verifier -> manifest -> final result.
+
+Every stage actually executes here; nothing is asserted from memory. Inputs are
+the real artifacts produced by the adopted A3-composed harness, so a stage that
+did not run cannot be represented as having run.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+D2 = Path(__file__).resolve().parents[1]
+# docs/M3/central_integration/evidence/cp01-b/<this dir> -> repo backend root
+# docs/M3/central_integration/evidence/cp01-b/<dir> -> backend is 6 levels up
+BACKEND = Path(os.environ.get('A3_BACKEND_ROOT', D2.parents[5])).resolve()
+RUNTIME = Path(os.environ.get('A3_RUNTIME_ROOT', '/home/user/cp01b-r4r3-r4r2-attempt/a3-runtime'))
+PYTHON = RUNTIME / 'runtime/python312/bin/python3.12'
+VERIFIER = D2 / 'commands' / 'candidate_composed_verifier.py'
+JUNIT = D2 / 'junit'
+
+
+def sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def git(*args: str) -> str:
+    return subprocess.run(['git', '-C', str(BACKEND), *args], capture_output=True,
+                          text=True, check=False).stdout.strip()
+
+
+def parse_wrapper(log_text: str) -> dict:
+    """Extract the launcher's measured records from a wrapper transcript."""
+    facts = {'final': None, 'start': None, 'gate': None, 'junit_line': None}
+    for line in log_text.splitlines():
+        if line.startswith('{"A3_WRAPPER_FINAL'):
+            facts['final'] = json.loads(line)
+        elif line.startswith('{"A3_WRAPPER": "START"'):
+            facts['start'] = json.loads(line)
+        elif line.startswith('{"A3_POST_GATE_CREATION"'):
+            facts['gate'] = json.loads(line)
+        elif re.search(r'\d+ passed', line) and 'passed' in line:
+            facts['junit_line'] = line.strip()
+    return facts
+
+
+def counts_from(junit_path: Path) -> dict:
+    """Read the measured counts from the real JUnit XML."""
+    text = junit_path.read_text(encoding='utf-8', errors='replace')
+    # Match the first real <testsuite> element, never the <testsuites> wrapper.
+    head = re.search(r'<testsuite\s[^>]*>', text)
+    attrs = dict(re.findall(r'(\w+)="([^"]*)"', head.group(0))) if head else {}
+    return {
+        'collected': int(attrs.get('tests', 0)),
+        'failures': int(attrs.get('failures', 0)),
+        'errors': int(attrs.get('errors', 0)),
+        'skipped': int(attrs.get('skipped', 0)),
+    }
+
+
+def main(argv):
+    label = argv[0] if argv else ''
+    evidence = Path(argv[1]) if len(argv) > 1 else None
+    out = Path(argv[2]) if len(argv) > 2 else D2 / 'pipeline' / 'final-result.json'
+    out.parent.mkdir(parents=True, exist_ok=True)
+    stages = []
+
+    def stage(name, ok, detail):
+        stages.append({'stage': name, 'ok': bool(ok), 'detail': detail})
+        print(f"[{'PASS' if ok else 'FAIL'}] {name}", file=sys.stderr)
+        return ok
+
+    # 1. candidate identity
+    head, tree = git('rev-parse', 'HEAD'), git('rev-parse', 'HEAD^{tree}')
+    clean = git('status', '--porcelain=v1', '--untracked-files=all') == ''
+    stage('candidate_identity', clean, {'head': head, 'tree': tree, 'clean': clean})
+
+    # 2. runtime qualification
+    pth = RUNTIME / 'runtime/venv/lib/python3.12/site-packages/distutils-precedence.pth'
+    pth_ok = pth.is_file() and sha(pth).startswith('2638ce9e')
+    stage('runtime_qualification', pth_ok, {'python': str(PYTHON), 'pth': sha(pth) if pth.is_file() else None})
+
+    # 3. producer + 4. JUnit + 5. exit + 6. isolation/post-state
+    facts = {}
+    if evidence and (evidence / 'wrapper.log.txt').is_file():
+        text = (evidence / 'wrapper.log.txt').read_text(encoding='utf-8', errors='replace')
+        facts = parse_wrapper(text)
+        final = facts['final'] or {}
+        stage('producer', final.get('child_status') == 0,
+              {'label': label, 'child_status': final.get('child_status')})
+        stage('producer_exit', final.get('overall_status') == 0,
+              {'overall_status': final.get('overall_status')})
+        stage('isolation_post_state', final.get('post_state_status') == 'PASS',
+              {'post_state_status': final.get('post_state_status'),
+               'post_state_detail': final.get('post_state_detail')})
+    else:
+        stage('producer', False, {'reason': 'no wrapper transcript supplied'})
+
+    # 4. JUnit parse
+    junit = JUNIT / 's3-complete.xml'
+    measured = counts_from(junit) if junit.is_file() else {}
+    stage('junit', bool(measured) and measured['failures'] == 0 and measured['errors'] == 0, measured)
+
+    # 7. generator --check actually runs
+    gen = subprocess.run([str(PYTHON), '-E', '-s', '-B',
+                          str(BACKEND / 'scripts/generate_f02_b3_2_partial_matrix.py'), '--check'],
+                         cwd=str(BACKEND), capture_output=True, text=True, check=False)
+    stage('generator_check', gen.returncode == 0,
+          {'exit': gen.returncode, 'stderr_tail': gen.stderr[-200:]})
+
+    # 8. candidate composed verifier actually runs
+    proof = JUNIT / 'proof-wrapper-verdict.json'
+    payload = (facts.get('final') or {})
+    if measured:
+        proof.write_text(json.dumps({
+            'CP01_WRAPPED_RUN': 'PASS' if payload.get('overall_status') == 0 else 'FAIL',
+            'child_status': payload.get('child_status'),
+            'junit_counts': {
+                'collected': measured['collected'],
+                'passed': measured['collected'] - measured['failures'] - measured['errors'] - measured['skipped'],
+                'failed': measured['failures'], 'errors': measured['errors'],
+                'skipped': measured['skipped']},
+        }, indent=2) + '\n', encoding='utf-8')
+    verify = subprocess.run([
+        str(PYTHON), '-E', '-s', '-B', str(VERIFIER),
+        '--backend', str(BACKEND), '--junit', str(junit),
+        '--proof-wrapper-verdict', str(proof),
+        '--generator-wrapper-verdict', str(JUNIT / 'generator-wrapper-verdict.json'),
+        '--execution-issues-json', str(JUNIT / 'execution-issues.json'),
+        '--s3-handoff', str(BACKEND / 'docs/M3/central_integration/evidence/cp01-a/s3-proof-handoff.json'),
+        '--output', str(out)], cwd=str(BACKEND), capture_output=True, text=True, check=False)
+    stage('composed_verifier', verify.returncode == 0,
+          {'exit': verify.returncode, 'stderr_tail': verify.stderr[-400:]})
+
+    # 9. manifest of this pipeline
+    artifacts = [p for p in (junit, out, evidence / 'wrapper.log.txt' if evidence else None,
+                             evidence / 'wrapper.exit' if evidence else None) if p and p.is_file()]
+    manifest = {}
+    for item in artifacts:
+        try:
+            key = str(item.resolve().relative_to(BACKEND))
+        except ValueError:
+            key = str(item)
+        manifest[key] = sha(item)
+
+    result = {
+        'pipeline': 'CP01-B candidate connected pipeline',
+        'label': label,
+        'stages': stages,
+        'all_stages_ok': all(item['ok'] for item in stages),
+        'artifact_manifest': manifest,
+        'junit_counts': measured,
+        'wrapper_final': facts.get('final'),
+        'verifier_output': json.loads(out.read_text()) if out.is_file() else None,
+    }
+    out.write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
+    print(json.dumps({k: result[k] for k in ('label', 'all_stages_ok', 'junit_counts')}, indent=1))
+    return 0 if result['all_stages_ok'] else 1
+
+
+if __name__ == '__main__':
+    raise SystemExit(main(sys.argv[1:]))
