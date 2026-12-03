@@ -1,11 +1,8 @@
 """R18 accounting evidence: real event-day histories, plus defensive fallback."""
+import pytest
 from datetime import datetime,timedelta,timezone
 from _deterministic_clock import FIXTURE_NOW_UTC, install as _install_deterministic_clock
 
-
-def now_utc():
-    """The single evaluation instant, pinned by the deterministic clock fixture."""
-    return FIXTURE_NOW_UTC
 
 @pytest.fixture(autouse=True)
 def _deterministic_decision_clock(monkeypatch):
@@ -17,6 +14,12 @@ def _deterministic_decision_clock(monkeypatch):
     teardown; production source is not modified and the system clock is untouched.
     """
     return _install_deterministic_clock(monkeypatch)
+
+
+def now_utc():
+    """The single evaluation instant, pinned by the deterministic clock fixture."""
+    return FIXTURE_NOW_UTC
+
 
 from fractions import Fraction
 import pytest
