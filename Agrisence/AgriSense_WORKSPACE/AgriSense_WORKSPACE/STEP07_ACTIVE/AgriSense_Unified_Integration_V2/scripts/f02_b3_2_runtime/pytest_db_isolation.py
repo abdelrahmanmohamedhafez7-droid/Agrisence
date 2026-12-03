@@ -83,11 +83,20 @@ def _adopt_composed_configuration():
     return config, facts, payload
 
 
-_adopted = _adopt_composed_configuration()
-if _adopted is not None:
-    _CONFIG, _STORE_FACTS, _REPORT = _adopted
-    COMPOSED_MODE = True
-else:
+_COMPOSED_STATE = None          # resolved lazily; see __getattr__ below
+
+
+def _resolve():
+    """Materialise the module-level configuration exactly once."""
+    global _CONFIG, _STORE_FACTS, _REPORT, COMPOSED_MODE, _COMPOSED_STATE
+    if _COMPOSED_STATE is not None:
+        return _COMPOSED_STATE
+    adopted = _adopt_composed_configuration()
+    if adopted is not None:
+        _CONFIG, _STORE_FACTS, _REPORT = adopted
+        COMPOSED_MODE = True
+        _COMPOSED_STATE = {"mode": "composed", "report_written_here": False}
+        return _COMPOSED_STATE
     _CONFIG = validate_environment()
     install_sqlite_open_guard(_CONFIG)
     COMPOSED_MODE = False
@@ -101,3 +110,20 @@ else:
             "fail-closed SQLite isolation guard rejected application startup: "
             f"{type(exc).__name__}: {exc}"
         ) from exc
+    _COMPOSED_STATE = {"mode": "standalone", "report_written_here": True}
+    return _COMPOSED_STATE
+
+
+def __getattr__(name):
+    """Expose the legacy names without forcing work at import time.
+
+    In composed A3 mode the authoritative report is written by the a3 plug-in's
+    ``pytest_configure``, which runs *after* ``-p`` module import.  Resolving at
+    import time would therefore always miss it and fall back to a standalone run
+    that collides with the report the launcher is about to write.  Resolution is
+    deferred until a test actually asks for ``_CONFIG``.
+    """
+    if name in {"_CONFIG", "_STORE_FACTS", "_REPORT"}:
+        _resolve()
+        return globals()[name]
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

@@ -76,8 +76,17 @@ def _same_process_gate_authority() -> tuple[bool, str]:
         return False, 'bootstrap_gate_report_absent_or_not_pass'
     if not _gate:
         return False, 'launcher_published_gate_absent'
-    if measured != _gate:
-        return False, 'launcher_published_gate_contradicts_bootstrap_state'
+    # The launcher publishes a deliberate PROJECTION of the measured report (verdict,
+    # reason, startup facts), not the whole thing, so identity is the wrong test.
+    # Agreement is: the projection carries no key that contradicts what this process
+    # actually measured, and it is not empty.
+    if set(_gate) - {'A3_DB_GUARD', 'REASON', 'startup'}:
+        return False, 'launcher_published_gate_has_unexpected_fields'
+    for key, published in _gate.items():
+        if key in measured and measured[key] != published:
+            return False, f'launcher_published_{key}_contradicts_bootstrap_state'
+    if _gate.get('A3_DB_GUARD') != measured.get('A3_DB_GUARD'):
+        return False, 'launcher_published_verdict_contradicts_bootstrap_state'
     # A complete report must carry the startup facts that were actually measured.
     if not isinstance(measured.get('startup'), dict):
         return False, 'measured_gate_report_incomplete_no_startup_block'
