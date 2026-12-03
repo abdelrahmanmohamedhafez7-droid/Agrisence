@@ -1,0 +1,478 @@
+[
+  {
+    "name": "envelope",
+    "conf_path": "/tmp/a7cp01-run.5RVz5KKh/brokers/envelope/mosquitto.conf",
+    "conf_sha256": "93b7449aea6187502304d63c86798ae32fd98a7252aea48e14c86ebe8de47385",
+    "log_path": "/tmp/a7cp01-run.5RVz5KKh/brokers/envelope/broker.log",
+    "plugin_mode": "envelope",
+    "allow_anonymous": false,
+    "listeners": [
+      {
+        "port": 19900,
+        "kind": "plain"
+      }
+    ],
+    "started_utc": "2026-12-03T23:09:41Z",
+    "stopped_utc": "2026-12-03T23:10:14Z",
+    "exit_code": 0,
+    "pid": 4390,
+    "network_namespace": "net:[4026532087]",
+    "attributed_listeners_at_start": [
+      {
+        "port": 19900,
+        "address": "127.0.0.1",
+        "inode": "4767681",
+        "owned_by_this_broker": true,
+        "family": "ipv4"
+      }
+    ]
+  },
+  {
+    "name": "property_read_probe",
+    "conf_path": "/tmp/a7cp01-run.5RVz5KKh/brokers/property_read_probe/mosquitto.conf",
+    "conf_sha256": "d3bd05ef290939b74a4c013bcad99421420a0b875c287dc126f52ab50cd6971e",
+    "log_path": "/tmp/a7cp01-run.5RVz5KKh/brokers/property_read_probe/broker.log",
+    "plugin_mode": "property",
+    "allow_anonymous": false,
+    "listeners": [
+      {
+        "port": 19901,
+        "kind": "plain"
+      }
+    ],
+    "started_utc": "2026-12-03T23:09:42Z",
+    "stopped_utc": "2026-12-03T23:10:14Z",
+    "exit_code": 0,
+    "pid": 4395,
+    "network_namespace": "net:[4026532087]",
+    "attributed_listeners_at_start": [
+      {
+        "port": 19901,
+        "address": "127.0.0.1",
+        "inode": "4768029",
+        "owned_by_this_broker": true,
+        "family": "ipv4"
+      }
+    ]
+  },
+  {
+    "name": "envelope_anon",
+    "conf_path": "/tmp/a7cp01-run.5RVz5KKh/brokers/envelope_anon/mosquitto.conf",
+    "conf_sha256": "f0c5fc64a137db7cedc972f25425c2ae34fe68363560d89f6890150e1a9a08b9",
+    "log_path": "/tmp/a7cp01-run.5RVz5KKh/brokers/envelope_anon/broker.log",
+    "plugin_mode": "envelope",
+    "allow_anonymous": true,
+    "listeners": [
+      {
+        "port": 19904,
+        "kind": "plain"
+      }
+    ],
+    "started_utc": "2026-12-03T23:09:44Z",
+    "stopped_utc": "2026-12-03T23:10:14Z",
+    "exit_code": 0,
+    "pid": 4416,
+    "network_namespace": "net:[4026532087]",
+    "attributed_listeners_at_start": [
+      {
+        "port": 19904,
+        "address": "127.0.0.1",
+        "inode": "4768941",
+        "owned_by_this_broker": true,
+        "family": "ipv4"
+      }
+    ]
+  },
+  {
+    "name": "envelope_broad",
+    "conf_path": "/tmp/a7cp01-run.5RVz5KKh/brokers/envelope_broad/mosquitto.conf",
+    "conf_sha256": "2e6e3f78f7550f0c24ce9fae8e81a41ae19b99f0f0f21060c4f10758d3388995",
+    "log_path": "/tmp/a7cp01-run.5RVz5KKh/brokers/envelope_broad/broker.log",
+    "plugin_mode": "envelope",
+    "allow_anonymous": false,
+    "listeners": [
+      {
+        "port": 19905,
+        "kind": "plain"
+      }
+    ],
+    "started_utc": "2026-12-03T23:09:45Z",
+    "stopped_utc": "2026-12-03T23:10:14Z",
+    "exit_code": 0,
+    "pid": 4419,
+    "network_namespace": "net:[4026532087]",
+    "attributed_listeners_at_start": [
+      {
+        "port": 19905,
+        "address": "127.0.0.1",
+        "inode": "4768216",
+        "owned_by_this_broker": true,
+        "family": "ipv4"
+      }
+    ]
+  },
+  {
+    "name": "envelope_trustedwrite",
+    "conf_path": "/tmp/a7cp01-run.5RVz5KKh/brokers/envelope_trustedwrite/mosquitto.conf",
+    "conf_sha256": "8aa6201b64c4493f88f63b5fc1b746dd4bee349aa6b4fd0cbb0b2064d807ec27",
+    "log_path": "/tmp/a7cp01-run.5RVz5KKh/brokers/envelope_trustedwrite/broker.log",
+    "plugin_mode": "envelope",
+    "allow_anonymous": false,
+    "listeners": [
+      {
+        "port": 19906,
+        "kind": "plain"
+      }
+    ],
+    "started_utc": "2026-12-03T23:09:46Z",
+    "stopped_utc": "2026-12-03T23:10:15Z",
+    "exit_code": 0,
+    "pid": 4438,
+    "network_namespace": "net:[4026532087]",
+    "attributed_listeners_at_start": [
+      {
+        "port": 19906,
+        "address": "127.0.0.1",
+        "inode": "4769167",
+        "owned_by_this_broker": true,
+        "family": "ipv4"
+      }
+    ]
+  },
+  {
+    "name": "property_narrow",
+    "conf_path": "/tmp/a7cp01-run.5RVz5KKh/brokers/property_narrow/mosquitto.conf",
+    "conf_sha256": "3e2d699c78325e4d25988bf242408c9488732e0aaeb2a09461f675e7a57d9341",
+    "log_path": "/tmp/a7cp01-run.5RVz5KKh/brokers/property_narrow/broker.log",
+    "plugin_mode": "property",
+    "allow_anonymous": false,
+    "listeners": [
+      {
+        "port": 19907,
+        "kind": "plain"
+      }
+    ],
+    "started_utc": "2026-12-03T23:09:47Z",
+    "stopped_utc": "2026-12-03T23:10:15Z",
+    "exit_code": 0,
+    "pid": 4441,
+    "network_namespace": "net:[4026532087]",
+    "attributed_listeners_at_start": [
+      {
+        "port": 19907,
+        "address": "127.0.0.1",
+        "inode": "4769179",
+        "owned_by_this_broker": true,
+        "family": "ipv4"
+      }
+    ]
+  },
+  {
+    "name": "envelope_supported_tls",
+    "conf_path": "/tmp/a7cp01-run.5RVz5KKh/brokers/envelope_supported_tls/mosquitto.conf",
+    "conf_sha256": "272491a624237b21a15a0af7bc20692d4e906bbf382d608d4411a9153888453d",
+    "log_path": "/tmp/a7cp01-run.5RVz5KKh/brokers/envelope_supported_tls/broker.log",
+    "plugin_mode": "envelope",
+    "allow_anonymous": false,
+    "listeners": [
+      {
+        "port": 19908,
+        "kind": "tls"
+      }
+    ],
+    "started_utc": "2026-12-03T23:09:47Z",
+    "stopped_utc": "2026-12-03T23:10:15Z",
+    "exit_code": 0,
+    "pid": 4451,
+    "network_namespace": "net:[4026532087]",
+    "attributed_listeners_at_start": [
+      {
+        "port": 19908,
+        "address": "127.0.0.1",
+        "inode": "4768479",
+        "owned_by_this_broker": true,
+        "family": "ipv4"
+      }
+    ]
+  },
+  {
+    "name": "envelope_verified",
+    "conf_path": "/tmp/a7cp01-run.5RVz5KKh/brokers/envelope_verified/mosquitto.conf",
+    "conf_sha256": "d8d97b1dda86d494afc8771310eb1a556c5a8419400316e8a3a96e23e9c3fcae",
+    "log_path": "/tmp/a7cp01-run.5RVz5KKh/brokers/envelope_verified/broker.log",
+    "plugin_mode": "envelope",
+    "allow_anonymous": false,
+    "listeners": [
+      {
+        "port": 19909,
+        "kind": "plain"
+      }
+    ],
+    "started_utc": "2026-12-03T23:09:48Z",
+    "stopped_utc": "2026-12-03T23:10:15Z",
+    "exit_code": 0,
+    "pid": 4465,
+    "network_namespace": "net:[4026532087]",
+    "attributed_listeners_at_start": [
+      {
+        "port": 19909,
+        "address": "127.0.0.1",
+        "inode": "4769282",
+        "owned_by_this_broker": true,
+        "family": "ipv4"
+      }
+    ]
+  },
+  {
+    "name": "envelope_verified",
+    "conf_path": "/tmp/a7cp01-run.5RVz5KKh/brokers/envelope_verified/mosquitto.conf",
+    "conf_sha256": "d8d97b1dda86d494afc8771310eb1a556c5a8419400316e8a3a96e23e9c3fcae",
+    "log_path": "/tmp/a7cp01-run.5RVz5KKh/brokers/envelope_verified/broker.log",
+    "plugin_mode": "envelope",
+    "allow_anonymous": false,
+    "listeners": [
+      {
+        "port": 19911,
+        "kind": "plain"
+      }
+    ],
+    "started_utc": "2026-12-03T23:09:49Z",
+    "stopped_utc": "2026-12-03T23:10:15Z",
+    "exit_code": 0,
+    "pid": 4468,
+    "network_namespace": "net:[4026532087]",
+    "attributed_listeners_at_start": [
+      {
+        "port": 19911,
+        "address": "127.0.0.1",
+        "inode": "4769353",
+        "owned_by_this_broker": true,
+        "family": "ipv4"
+      }
+    ]
+  },
+  {
+    "name": "envelope_supported_tls",
+    "conf_path": "/tmp/a7cp01-run.5RVz5KKh/brokers/envelope_supported_tls/mosquitto.conf",
+    "conf_sha256": "272491a624237b21a15a0af7bc20692d4e906bbf382d608d4411a9153888453d",
+    "log_path": "/tmp/a7cp01-run.5RVz5KKh/brokers/envelope_supported_tls/broker.log",
+    "plugin_mode": "envelope",
+    "allow_anonymous": false,
+    "listeners": [
+      {
+        "port": 19912,
+        "kind": "tls"
+      }
+    ],
+    "started_utc": "2026-12-03T23:09:50Z",
+    "stopped_utc": "2026-12-03T23:10:15Z",
+    "exit_code": 0,
+    "pid": 4472,
+    "network_namespace": "net:[4026532087]",
+    "attributed_listeners_at_start": [
+      {
+        "port": 19912,
+        "address": "127.0.0.1",
+        "inode": "4769360",
+        "owned_by_this_broker": true,
+        "family": "ipv4"
+      }
+    ]
+  },
+  {
+    "name": "envelope_supported_tls",
+    "conf_path": "/tmp/a7cp01-run.5RVz5KKh/brokers/envelope_supported_tls/mosquitto.conf",
+    "conf_sha256": "272491a624237b21a15a0af7bc20692d4e906bbf382d608d4411a9153888453d",
+    "log_path": "/tmp/a7cp01-run.5RVz5KKh/brokers/envelope_supported_tls/broker.log",
+    "plugin_mode": "envelope",
+    "allow_anonymous": false,
+    "listeners": [
+      {
+        "port": 19918,
+        "kind": "tls"
+      }
+    ],
+    "started_utc": "2026-12-03T23:09:53Z",
+    "stopped_utc": "2026-12-03T23:10:15Z",
+    "exit_code": 0,
+    "pid": 4496,
+    "network_namespace": "net:[4026532087]",
+    "attributed_listeners_at_start": [
+      {
+        "port": 19918,
+        "address": "127.0.0.1",
+        "inode": "4768751",
+        "owned_by_this_broker": true,
+        "family": "ipv4"
+      }
+    ]
+  },
+  {
+    "name": "envelope_supported_tls",
+    "conf_path": "/tmp/a7cp01-run.5RVz5KKh/brokers/envelope_supported_tls/mosquitto.conf",
+    "conf_sha256": "272491a624237b21a15a0af7bc20692d4e906bbf382d608d4411a9153888453d",
+    "log_path": "/tmp/a7cp01-run.5RVz5KKh/brokers/envelope_supported_tls/broker.log",
+    "plugin_mode": "envelope",
+    "allow_anonymous": false,
+    "listeners": [
+      {
+        "port": 19919,
+        "kind": "tls"
+      }
+    ],
+    "started_utc": "2026-12-03T23:09:53Z",
+    "stopped_utc": "2026-12-03T23:10:15Z",
+    "exit_code": 0,
+    "pid": 4509,
+    "network_namespace": "net:[4026532087]",
+    "attributed_listeners_at_start": [
+      {
+        "port": 19919,
+        "address": "127.0.0.1",
+        "inode": "4769828",
+        "owned_by_this_broker": true,
+        "family": "ipv4"
+      }
+    ]
+  },
+  {
+    "name": "envelope_supported_tls",
+    "conf_path": "/tmp/a7cp01-run.5RVz5KKh/brokers/envelope_supported_tls/mosquitto.conf",
+    "conf_sha256": "272491a624237b21a15a0af7bc20692d4e906bbf382d608d4411a9153888453d",
+    "log_path": "/tmp/a7cp01-run.5RVz5KKh/brokers/envelope_supported_tls/broker.log",
+    "plugin_mode": "envelope",
+    "allow_anonymous": false,
+    "listeners": [
+      {
+        "port": 19920,
+        "kind": "tls"
+      }
+    ],
+    "started_utc": "2026-12-03T23:09:54Z",
+    "stopped_utc": "2026-12-03T23:10:15Z",
+    "exit_code": 0,
+    "pid": 4527,
+    "network_namespace": "net:[4026532087]",
+    "attributed_listeners_at_start": [
+      {
+        "port": 19920,
+        "address": "127.0.0.1",
+        "inode": "4769567",
+        "owned_by_this_broker": true,
+        "family": "ipv4"
+      }
+    ]
+  },
+  {
+    "name": "envelope_supported_tls",
+    "conf_path": "/tmp/a7cp01-run.5RVz5KKh/brokers/envelope_supported_tls/mosquitto.conf",
+    "conf_sha256": "272491a624237b21a15a0af7bc20692d4e906bbf382d608d4411a9153888453d",
+    "log_path": "/tmp/a7cp01-run.5RVz5KKh/brokers/envelope_supported_tls/broker.log",
+    "plugin_mode": "envelope",
+    "allow_anonymous": false,
+    "listeners": [
+      {
+        "port": 19921,
+        "kind": "tls"
+      }
+    ],
+    "started_utc": "2026-12-03T23:09:54Z",
+    "stopped_utc": "2026-12-03T23:10:15Z",
+    "exit_code": 0,
+    "pid": 4545,
+    "network_namespace": "net:[4026532087]",
+    "attributed_listeners_at_start": [
+      {
+        "port": 19921,
+        "address": "127.0.0.1",
+        "inode": "4769608",
+        "owned_by_this_broker": true,
+        "family": "ipv4"
+      }
+    ]
+  },
+  {
+    "name": "envelope_supported_tls",
+    "conf_path": "/tmp/a7cp01-run.5RVz5KKh/brokers/envelope_supported_tls/mosquitto.conf",
+    "conf_sha256": "272491a624237b21a15a0af7bc20692d4e906bbf382d608d4411a9153888453d",
+    "log_path": "/tmp/a7cp01-run.5RVz5KKh/brokers/envelope_supported_tls/broker.log",
+    "plugin_mode": "envelope",
+    "allow_anonymous": false,
+    "listeners": [
+      {
+        "port": 19922,
+        "kind": "tls"
+      }
+    ],
+    "started_utc": "2026-12-03T23:09:55Z",
+    "stopped_utc": "2026-12-03T23:10:15Z",
+    "exit_code": 0,
+    "pid": 4563,
+    "network_namespace": "net:[4026532087]",
+    "attributed_listeners_at_start": [
+      {
+        "port": 19922,
+        "address": "127.0.0.1",
+        "inode": "4769636",
+        "owned_by_this_broker": true,
+        "family": "ipv4"
+      }
+    ]
+  },
+  {
+    "name": "envelope_supported_tls",
+    "conf_path": "/tmp/a7cp01-run.5RVz5KKh/subjects/g03c-expiry/brokers/envelope_supported_tls/mosquitto.conf",
+    "conf_sha256": "6bf7526c3f07c990d57bd429a4560b09dde7160ae123ca4ee6713bd362e69389",
+    "log_path": "/tmp/a7cp01-run.5RVz5KKh/subjects/g03c-expiry/brokers/envelope_supported_tls/broker.log",
+    "plugin_mode": "envelope",
+    "allow_anonymous": false,
+    "listeners": [
+      {
+        "port": 19924,
+        "kind": "tls"
+      }
+    ],
+    "started_utc": "2026-12-03T23:09:57Z",
+    "stopped_utc": "2026-12-03T23:10:15Z",
+    "exit_code": 0,
+    "pid": 4602,
+    "network_namespace": "net:[4026532087]",
+    "attributed_listeners_at_start": [
+      {
+        "port": 19924,
+        "address": "127.0.0.1",
+        "inode": "4770172",
+        "owned_by_this_broker": true,
+        "family": "ipv4"
+      }
+    ]
+  },
+  {
+    "name": "envelope_supported_tls",
+    "conf_path": "/tmp/a7cp01-run.5RVz5KKh/subjects/g06-camera/brokers/envelope_supported_tls/mosquitto.conf",
+    "conf_sha256": "919ffd5b50a226c5a6600bd2cc59f8e69b08e79fead017e973d6f15ff3aeb9b3",
+    "log_path": "/tmp/a7cp01-run.5RVz5KKh/subjects/g06-camera/brokers/envelope_supported_tls/broker.log",
+    "plugin_mode": "envelope",
+    "allow_anonymous": false,
+    "listeners": [
+      {
+        "port": 19925,
+        "kind": "tls"
+      }
+    ],
+    "started_utc": "2026-12-03T23:10:12Z",
+    "stopped_utc": "2026-12-03T23:10:15Z",
+    "exit_code": 0,
+    "pid": 4665,
+    "network_namespace": "net:[4026532087]",
+    "attributed_listeners_at_start": [
+      {
+        "port": 19925,
+        "address": "127.0.0.1",
+        "inode": "4771287",
+        "owned_by_this_broker": true,
+        "family": "ipv4"
+      }
+    ]
+  }
+]
