@@ -1,13 +1,28 @@
 {
-  "schema": "central-cp01-b-r4-r1-preflight-initial-control-v1",
-  "command_class": "read-only candidate/source preflight control; not an application stage",
-  "actual_exit": 1,
-  "result": "FAIL_CLOSED_BEFORE_SOURCE_OR_APPLICATION_CHECKS",
-  "failure": "The candidate preflight parser expected a key/value form for the private reconstruction marker, but the observed first line is the literal ONE_RECONSTRUCTION_STARTED marker.",
-  "application_modules_imported": false,
-  "application_process_started": false,
-  "runtime_mutated": false,
-  "authority_issued": false,
-  "repair": "candidate_preflight.py now validates the literal first line and retains the key/value parsing for candidate head/tree.",
-  "rerun_policy": "Only the read-only preflight control may be rerun after its parser fix. The one authorized runtime reconstruction is not repeated."
+  "schema": "central-cp01-b-r4-r1-preflight-control-failures-v1",
+  "command_class": "read-only candidate/source preflight controls; not an application stage",
+  "attempts": [
+    {
+      "ordinal": 1,
+      "actual_exit": 1,
+      "result": "FAIL_CLOSED_BEFORE_SOURCE_OR_APPLICATION_CHECKS",
+      "failure": "The candidate preflight parser expected a key/value form for the private reconstruction marker, but the observed first line is the literal ONE_RECONSTRUCTION_STARTED marker.",
+      "repair": "candidate_preflight.py now validates the literal first line and retains the key/value parsing for candidate head/tree."
+    },
+    {
+      "ordinal": 2,
+      "actual_exit": 1,
+      "result": "FAIL_CLOSED_BEFORE_PAYLOAD_OR_APPLICATION_CHECKS",
+      "failure": "The control received the candidate backend path already rooted at AgriSense_Unified_Integration_V2, then appended that workspace path a second time while locating CP01-A manifests.",
+      "repair": "candidate_preflight.py now treats the validated candidate backend argument as source_base directly."
+    }
+  ],
+  "shared_effects": {
+    "application_modules_imported": false,
+    "application_process_started": false,
+    "runtime_mutated": false,
+    "authority_issued": false,
+    "database_or_model_written": false
+  },
+  "rerun_policy": "Only the read-only candidate preflight control may be rerun after these path/parser repairs. The one authorized runtime reconstruction is not repeated."
 }

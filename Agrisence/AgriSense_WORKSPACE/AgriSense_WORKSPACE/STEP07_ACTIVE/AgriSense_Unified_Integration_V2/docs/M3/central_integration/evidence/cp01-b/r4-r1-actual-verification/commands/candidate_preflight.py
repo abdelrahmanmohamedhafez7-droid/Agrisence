@@ -63,7 +63,7 @@ def main() -> int:
     check(git(repo, "branch", "--show-current") == EXPECTED_BRANCH, "publication branch changed")
     check(git(repo, "merge-base", "--is-ancestor", REQUIRED_ANCESTOR, head) == "", "source candidate does not descend from required entry")
 
-    source_base = backend / "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2"
+    source_base = backend
     cp01a = source_base / "docs/M3/central_integration/evidence/cp01-a"
     payload = json.loads((cp01a / "payload-committed.json").read_text())
     check(payload.get("CP01A_PAYLOAD_COMMITTED") == "PASS" and len(payload.get("records", [])) == 24,
