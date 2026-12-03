@@ -72,20 +72,68 @@ def _utc() -> str:
 def child_env() -> dict[str, str]:
     """Environment for child pytest/logger processes.
 
-    The ambient ``PYTHONPATH`` is preserved rather than replaced, so a child sees exactly the same
-    importable toolchain the parent does.
+    The import environment is *controlled*, not inherited: ``PYTHONPATH`` is rebuilt from the
+    assigned harness and the assigned private pylib only. Anything else ambient is a channel for
+    substituting executable content and is deliberately dropped.
+
+    The runtime prefixes are derived from the assigned ``A7_TOOLCHAIN_ROOT`` so a child can never
+    disagree with the runtime that was qualified, and so the harness's own toolchain environment
+    variables are satisfied from measurement rather than from caller input.
     """
-    parts = [str(HARNESS)]
-    for extra in (os.environ.get("PYTHONPATH"), os.environ.get("A7_PYLIB")):
-        if extra:
-            parts.extend(p for p in extra.split(os.pathsep) if p)
-    deduped: list[str] = []
-    for p in parts:
-        if p not in deduped:
-            deduped.append(p)
-    env = dict(os.environ)
+    deduped: list[str] = [str(HARNESS)]
+    toolchain = os.environ.get("A7_TOOLCHAIN_ROOT")
+    if toolchain:
+        deduped.append(str(Path(toolchain) / "pylib"))
+    pylib = os.environ.get("A7_PYLIB")
+    if pylib:
+        for p in pylib.split(os.pathsep):
+            if p and p not in deduped:
+                deduped.append(p)
+    env = {k: v for k, v in os.environ.items() if k not in {
+        "PYTHONPATH", "PYTHONHOME", "PYTHONSTARTUP", "PYTHONUSERBASE"}}
     env["PYTHONPATH"] = os.pathsep.join(deduped)
+    if toolchain:
+        root = Path(toolchain)
+        env["A7_TOOLCHAIN_ROOT"] = str(root)
+        env["A7_MOSQ_PREFIX"] = str(root / "toolchain" / "mosquitto")
+        env["A7_OPENSSL_PREFIX"] = str(root / "toolchain" / "openssl")
+        env["A7_PLUGIN"] = str(root / "plugin" / "a7_identity_forward.so")
+        env["A7_PYLIB"] = str(root / "pylib")
+        env["LD_LIBRARY_PATH"] = str(root / "toolchain" / "mosquitto" / "lib")
     return env
+
+
+def record_import_environment(run_dir: Path, env: dict[str, str]) -> dict[str, Any]:
+    """Record the actual import environment the producer will use, with module origins."""
+    probe = (
+        "import json, sys\n"
+        "mods = {}\n"
+        "for m in ('paho.mqtt.client','pytest','jsonschema','rfc8785','a7h.infra'):\n"
+        "    try:\n"
+        "        mod = __import__(m, fromlist=['x'])\n"
+        "        mods[m] = getattr(mod, '__file__', None)\n"
+        "    except Exception as exc:\n"
+        "        mods[m] = f'{type(exc).__name__}: {exc}'\n"
+        "print(json.dumps({'modules': mods, 'sys_path': sys.path}))\n"
+    )
+    proc = subprocess.run([sys.executable, "-c", probe], capture_output=True, text=True,
+                          env=env, timeout=120)
+    try:
+        observed = json.loads(proc.stdout.strip() or "{}")
+    except Exception as exc:
+        observed = {"parse_error": f"{type(exc).__name__}: {exc}"}
+    record = {
+        "python_executable": sys.executable,
+        "python_version": ".".join(str(v) for v in sys.version_info[:3]),
+        "PYTHONPATH": env.get("PYTHONPATH"),
+        "A7_PYLIB": env.get("A7_PYLIB"),
+        "A7_TOOLCHAIN_ROOT": env.get("A7_TOOLCHAIN_ROOT"),
+        "probe_exit": proc.returncode,
+        **observed,
+    }
+    (run_dir / "import_environment.json").write_text(json.dumps(record, indent=2) + "\n",
+                                                     encoding="utf-8")
+    return record
 
 
 def _sha256(path: Path) -> str:
