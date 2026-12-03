@@ -1360,14 +1360,6 @@ def test_g01_g02_global_gate_requires_child_and_generator_prerequisites(tmp_path
         assert clean['verdict'] == 'PASS', clean['stdout']
         assert not clean['issues'], clean['issues']
 
-        # A valid ACTIVE private audit scratch root must pass.
-        active = private_tmp / 'agrisence-r6-audit-test'
-        active.mkdir(mode=0o700)
-        active_result = _run_preflight(
-            {'TMPDIR': str(private_tmp)}, extra_args=('--allow-active-audit-temp',))
-        assert active_result['exit'] == 0, active_result['stdout']
-        assert active_result['verdict'] == 'PASS', active_result['stdout']
-
         # The PARENT context still refuses a database variable outright.
         polluted = _run_preflight({'TMPDIR': str(private_tmp),
                                    'AGRISENSE_DB_PATH': '/tmp/should-not-be-set'})
@@ -1376,13 +1368,34 @@ def test_g01_g02_global_gate_requires_child_and_generator_prerequisites(tmp_path
         assert any('parent process must not set' in issue
                    for issue in polluted['issues']), polluted['issues']
 
-        # A non-empty dedicated scratch root is still refused.
+        # A non-empty dedicated scratch root is still refused (checked BEFORE any
+        # active child exists, so the two rules stay independently observable).
         (private_tmp / 'leftover.txt').write_text('stale', encoding='utf-8')
         dirty = _run_preflight({'TMPDIR': str(private_tmp)})
         assert dirty['exit'] != 0
         assert any('is not empty before execution' in issue
                    for issue in dirty['issues']), dirty['issues']
         (private_tmp / 'leftover.txt').unlink()
+
+        # A non-empty root is also refused even when active mode is requested, if
+        # the single child is not the expected audit child.
+        (private_tmp / 'not-an-audit-child').mkdir(mode=0o700)
+        wrong_child = _run_preflight(
+            {'TMPDIR': str(private_tmp)}, extra_args=('--allow-active-audit-temp',))
+        assert wrong_child['exit'] != 0
+        assert any('contains unexpected entries' in issue
+                   for issue in wrong_child['issues']), wrong_child['issues']
+        (private_tmp / 'not-an-audit-child').rmdir()
+
+        # A valid ACTIVE private audit scratch root must pass: exactly one private
+        # child named with the reviewed audit prefix.
+        active = private_tmp / 'agrisence-r6-audit-test'
+        active.mkdir(mode=0o700)
+        active_result = _run_preflight(
+            {'TMPDIR': str(private_tmp)}, extra_args=('--allow-active-audit-temp',))
+        assert active_result['exit'] == 0, active_result['stdout']
+        assert active_result['verdict'] == 'PASS', active_result['stdout']
+        active.rmdir()
 
     # The historical audit module and its main() remain untouched and uninvoked.
     assert audit_path.is_file()
