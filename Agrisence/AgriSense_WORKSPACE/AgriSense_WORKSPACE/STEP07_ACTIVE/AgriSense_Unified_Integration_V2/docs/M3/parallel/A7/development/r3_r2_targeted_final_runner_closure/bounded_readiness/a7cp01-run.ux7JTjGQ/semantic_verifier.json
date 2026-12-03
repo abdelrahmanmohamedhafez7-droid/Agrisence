@@ -1,0 +1,62 @@
+{
+  "run_id": "a7cp01-run.ux7JTjGQ",
+  "candidate": "69712104e1b537aef9255d4978e48ed09bb2f2d5",
+  "collection": {
+    "ok": true,
+    "exit_code": 0,
+    "checked_controls": 99,
+    "checked_evidence": 0,
+    "reasons": [],
+    "violations": []
+  },
+  "controls": {
+    "ok": true,
+    "exit_code": 0,
+    "checked_controls": 99,
+    "checked_evidence": 0,
+    "reasons": [],
+    "violations": []
+  },
+  "evidence": {
+    "ok": true,
+    "exit_code": 0,
+    "checked_controls": 0,
+    "checked_evidence": 0,
+    "reasons": [],
+    "violations": []
+  },
+  "producer": {
+    "observer_exit": 0,
+    "child_written_exit": 0,
+    "invocation_id": "a7cp01-run.ux7JTjGQ-producer-1"
+  },
+  "final": {
+    "ok": true,
+    "exit_code": 0,
+    "checked_controls": 99,
+    "checked_evidence": 0,
+    "reasons": [],
+    "violations": []
+  },
+  "expected_nodes": 99,
+  "collected_nodes": 99,
+  "selection": {
+    "population": [
+      "tests/test_20_r3_runner_engineering.py",
+      "tests/test_07_acl_preflight.py",
+      "tests/test_03_negatives.py",
+      "tests/test_06_private_root.py",
+      "tests/test_12_supported_profile.py",
+      "tests/test_13_supported_tls.py",
+      "tests/test_18_r2r2_final_narrow_closure.py"
+    ],
+    "nodes": 99,
+    "controls": 99
+  },
+  "contributions": [
+    "collection",
+    "semantic_controls",
+    "producer",
+    "evidence"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "invocation_id": "a7cp01-run.ux7JTjGQ-producer-1",
+  "producer_pid": 22,
+  "wrapper_pid": 21,
+  "producer_exit": 0,
+  "wrapper_exit": 0,
+  "child_written_exit": 0,
+  "observer_exit": 0,
+  "producer_invocations": 1,
+  "problems": []
+}
