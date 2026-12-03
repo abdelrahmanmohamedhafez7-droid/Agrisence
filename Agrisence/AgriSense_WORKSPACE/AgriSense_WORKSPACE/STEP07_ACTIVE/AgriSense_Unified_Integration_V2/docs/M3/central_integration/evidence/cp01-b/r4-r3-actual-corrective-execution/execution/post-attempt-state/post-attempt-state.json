@@ -1,0 +1,56 @@
+{
+  "POST_ATTEMPT_STATE": "RECORDED",
+  "a3_tmpdir_created_by_this_launch": "True",
+  "actuation": "NONE",
+  "application_imports": 0,
+  "assignment_dir": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-9230a344-0lknfq36",
+  "assignment_entries": [
+    "state.sqlite3"
+  ],
+  "consumed_nonce_file": "/home/user/cp01b-r4r3-attempt-25224b0/.r4-r3-consumed-aaf05515636f9502a54b896a4b2bf53d93e6ac5c763d280682e6eba1054df150",
+  "consumed_nonce_sha256": "10de2ae347f6f9ad377d69f06b3ae7a8804213fea404ddbd26420e9c24b96819",
+  "default_application_db": "ABSENT",
+  "defects": [
+    {
+      "component": "a3_run.bounded_r4_preflight",
+      "detail": "native path join duplicated runtime/; corrected to a3_root/rel",
+      "id": "D1",
+      "status": "FIXED_AND_PUBLISHED"
+    },
+    {
+      "component": "R3 R4-A test module",
+      "detail": "backend tests/ absent from constrained sys.path; explicit fail-closed bootstrap added",
+      "id": "D2",
+      "status": "FIXED_AND_PUBLISHED"
+    },
+    {
+      "component": "a3_run TMPDIR binding",
+      "detail": "A3_TMPDIR=/tmp/a3-tmp while tempfile resolves under TMPDIR=<A3>/tmp; database_isolation then needs TMPDIR below the isolation root",
+      "id": "D3",
+      "status": "CONFIRMED_NOT_FIXED"
+    },
+    {
+      "component": "a3_run pre-create vs frozen a3_db_guard section H",
+      "detail": "mutually exclusive on first launch; blocks every bounded case",
+      "id": "D4",
+      "status": "CONFIRMED_NOT_FIXED"
+    }
+  ],
+  "nonce_is_spent": "YES \u2014 this case label can never be dispatched again (keyed by nonce id), so any future retry needs a fresh authority nonce",
+  "state_sqlite3": {
+    "bytes": 0,
+    "empty_precreated_target": true,
+    "mode": "0o600",
+    "note": "byte-identical to the empty file the A3 allocator created; the guard rejected before any application import, so nothing opened or wrote it",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "tests_collected": 0,
+  "tmpdir_observation_correction": {
+    "actual_directory_exists": true,
+    "defect_count_total": 3,
+    "impact": "The database guard rejects before the child starts, so no sandbox was needed. For a running child the contract still fails: database_isolation.validate_environment requires TMPDIR to be a private directory below AGRISENSE_ISOLATION_ROOT, and /tmp/a3-tmp is neither created nor below that root. Recorded as a third integration defect to resolve together with the guard contradiction.",
+    "verification": "A3_TMPDIR is bound to /tmp/a3-tmp inside a3_run.py, but a3_run.py itself runs with TMPDIR=<A3>/tmp. tempfile therefore created <A3>/tmp/a3-tmp and the reported \"created\" flag refers to that directory, while /tmp/a3-tmp was never created by the wrapper.",
+    "wrapper_reported_created": true,
+    "wrapper_reported_path": "/tmp/a3-tmp"
+  }
+}

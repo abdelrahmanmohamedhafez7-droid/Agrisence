@@ -1,0 +1,63 @@
+{
+  "application_tests_run": 0,
+  "attempt": 1,
+  "blocker": "The adopted a3_run.py pre-creates <assignment>/state.sqlite3 (O_CREAT|O_EXCL) before child launch, while the frozen a3_db_guard.py section H requires the target and every sidecar to be ABSENT on first launch (\"TARGET_OR_SIDECAR_ALREADY_EXISTS\"). The two requirements are mutually exclusive for any non-controlled-restart launch, so no bounded case can reach the application.",
+  "bounded_facts": {
+    "a3_run_id": "9230a344aa87407b8ce2b9dbad6162d1",
+    "attempt_id": "f6e9795a3cfd4ac8a0ac69c4ac8ec046",
+    "build_tools_freeze_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
+    "candidate_head": "609e014e5cc0ab3384c0459c3b099741930d480d",
+    "candidate_tree": "528b75a72b23ae5049c0e2b80b1f5c36989f8ea3",
+    "nonce_id": "aaf05515636f9502a54b896a4b2bf53d93e6ac5c763d280682e6eba1054df150",
+    "package_freeze_sha256": "75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597",
+    "runtime_hashes": {
+      "runtime/deps/lib/libGL.so.1": "3a1bba4f49b1157f477682e06e1386731936e77a38a5f850a204454332c80bce",
+      "runtime/deps/lib/libGLX.so.0": "9d795fa9a44e453a3b7ee731fa3ecd214b0014f762a21d5ed2de697713404752",
+      "runtime/deps/lib/libsqlite3.so.0": "6d6b691c138bd431f748fcfc76fc40a22ccd57c463aa24978d0dcb9833f56d86",
+      "runtime/deps/lib/libz.so.1": "bc19eb69a6c27e3c1f8cdbbaf5d006e407f5953f5520c81c09bff548a0781eb4",
+      "runtime/deps/lib64/libcrypto.so.3": "a9bd25b1d89b09d8c3f0659a3c65d0629bf215251eb6a755eed10b1f198f09b1",
+      "runtime/deps/lib64/libssl.so.3": "d5ec6e5e8e8bf4f5c21145ed673af42e9c3873c288f2edbe50abd15ce99eef0e",
+      "runtime/python312/bin/python3.12": "6769a219d7f3b8dabea667955660a6108d42a82c579d734f48e2134e95f6c88c",
+      "runtime/venv/bin/python": "6769a219d7f3b8dabea667955660a6108d42a82c579d734f48e2134e95f6c88c",
+      "runtime/venv/lib/python3.12/site-packages/distutils-precedence.pth": "2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224"
+    },
+    "timezone_fixture": "/home/user/cp01b-r4r3-attempt-25224b0/fixtures/farm_locations_utc.json",
+    "timezone_fixture_sha256": "5fd26873d7e1d847bc63680c4b2d51b2c2e11f7a91ba090d554f18990716dfcc"
+  },
+  "child_exit": 3,
+  "evidence_files": {
+    "case.txt": {
+      "bytes": 13,
+      "sha256": "55740e8d6f7eb27e3474cadb0c438d8c81b098eae2623e408943d9b98b087f10"
+    },
+    "label.txt": {
+      "bytes": 52,
+      "sha256": "595113875d98983d66e519b80c2286dc73c14e4340aae502fc79153c4718c509"
+    },
+    "wrapper.exit": {
+      "bytes": 2,
+      "sha256": "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2"
+    },
+    "wrapper.log": {
+      "bytes": 6673,
+      "sha256": "de578d8713e7a02b35ed387f302a710d25631f2f539dda2e581f1a08d7f33440"
+    }
+  },
+  "guard": {
+    "A3_DB_GUARD": "FAIL",
+    "APPLICATION_IMPORT_REACHED": "NO",
+    "ASSIGNED_PROCESS_DIR": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-9230a344-0lknfq36",
+    "DATABASE_MUTATION": "NONE_BY_GUARD",
+    "DB_PATH": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-9230a344-0lknfq36/state.sqlite3",
+    "REASON": "TARGET_OR_SIDECAR_ALREADY_EXISTS"
+  },
+  "not_a_runtime_failure": "The runtime preflight and all bounded preconditions passed; this is an integration-contract contradiction, not a runtime or accounting result.",
+  "outer_observed_exit": 3,
+  "post_state_reason": "POST_STATE_MISSING",
+  "post_state_status": "FAIL",
+  "preflight": "PASS \u2014 candidate bound, native identity re-measured, 123-entry live freeze, pip check, runtime versions, one-use nonce consumed",
+  "safety_outcome": "FAIL_CLOSED \u2014 the guard rejected before any application import, no database mutation, no actuation, no test collected.",
+  "stage": "r4a-same-day",
+  "which_component_is_frozen": "a3_db_guard.py is NOT part of the authorized adoption (commit 25224b0 touched only a3_run.py, a3_launch.py, a3_pytest_plugin.py, database_isolation.py). The guard is frozen pre-existing code.",
+  "wrapper_exit": 3
+}

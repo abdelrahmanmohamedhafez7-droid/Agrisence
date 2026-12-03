@@ -26,3 +26,19 @@ No surviving private qualified runtime or attempt root was found in this sandbox
 ## Coordination status
 
 `CENTRAL-INTEGRATION-CP01-B-R4-R3-coordination-packet.md` is authoritative for current stage statuses, actual candidate identities, per-node results and remaining blockers. The package manifest covers only the durable R3 evidence subtree payload and excludes itself. Every future commit/push will be additive, normally published only to `refs/heads/arena/b7904c38-agrisence` after checking origin, target branch and frozen references.
+
+## Resumption update — runtime qualified, dispatch rejected by the frozen guard
+
+The single authorized reconstruction was completed and is intact. The runtime is live-qualified at the exact
+pinned identities; the durable records are under `runtime-qualification/`, and the rebinding from the build-time
+candidate to the final published candidate is recorded separately with provenance.
+
+One bounded dispatch (`r4a-same-day`) was actually executed and actually rejected by the frozen A3 pre-import
+guard with `TARGET_OR_SIDECAR_ALREADY_EXISTS`, before any application import, with exit 3 observed by the trusted
+outer process. `execution/R4-INTEGRATION-BLOCKER.md` states the exact contradiction; the byte-exact log and exit
+file are in `execution/r4a-same-day-attempt-1/`, and the post-attempt filesystem state (assignment contains only
+an empty `state.sqlite3`; default DB absent; nonce permanently spent) is in `execution/post-attempt-state/`.
+
+Two integration defects were found and corrected on the way to that dispatch (native-path join; test-helper path
+bootstrap), both published in `609e014e`. Two more require Central's decision because they touch frozen code or
+Central-reviewed isolation semantics. Nothing in this subtree is an R4-A/R4-B/R4-C/R4-D PASS.

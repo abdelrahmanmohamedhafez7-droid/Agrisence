@@ -1,0 +1,247 @@
+{
+  "R4_R3_BOUNDED_EVIDENCE_LEDGER": "PUBLISHED",
+  "files": {
+    "CENTRAL-INTEGRATION-CP01-B-R4-R3-coordination-packet.md": {
+      "bytes": 11040,
+      "sha256": "004809d9c0ca5c6a9823c3204f2ae54a258d19a062a202e1c9db38b7c6fcea08"
+    },
+    "README.md": {
+      "bytes": 7018,
+      "sha256": "0626a9aadd68f90e8bee697d54510b1f3b870bc0bd8743524431239d9c9aec29"
+    },
+    "a3-controls-host.jsonl": {
+      "bytes": 21293,
+      "sha256": "4e8c2e63aee431dc99f5be6d82550e7f03179d6c0def9871042595f01ba2c9be"
+    },
+    "authorized-source-identities-after.json": {
+      "bytes": 2509,
+      "sha256": "53d3f26f1d5bfc2f0629227c5aefcf6556227d4891bed9daedd53519d043ac0f"
+    },
+    "authorized-source-identities-before.json": {
+      "bytes": 1878,
+      "sha256": "106e2f6faa69501b4c4142df8c6ecf0f4ac857616a19bb37d4a4e8bf6ad34f9c"
+    },
+    "execution/R4-INTEGRATION-BLOCKER.md": {
+      "bytes": 5757,
+      "sha256": "71c6586f31aa66953924a5fc8e95a0508da7b2fd0626ad8dbe96acd6a84ff18f"
+    },
+    "execution/post-attempt-state/9230a344aa87407b8ce2b9dbad6162d1.summary.json": {
+      "bytes": 837,
+      "sha256": "00bd0426bc67ebae2d8db9207ece4fc84b45aee9af2554dce5eb89f8268e6970"
+    },
+    "execution/post-attempt-state/post-attempt-state.json": {
+      "bytes": 2873,
+      "sha256": "0de5e3b9557dda4437124a6c68dfb56c8cfae4a39496832d3147547459ac79ad"
+    },
+    "execution/r4a-same-day-attempt-1/case.txt": {
+      "bytes": 13,
+      "sha256": "55740e8d6f7eb27e3474cadb0c438d8c81b098eae2623e408943d9b98b087f10"
+    },
+    "execution/r4a-same-day-attempt-1/label.txt": {
+      "bytes": 52,
+      "sha256": "595113875d98983d66e519b80c2286dc73c14e4340aae502fc79153c4718c509"
+    },
+    "execution/r4a-same-day-attempt-1/result.json": {
+      "bytes": 4034,
+      "sha256": "0bc617239ebfc7cef1e9af76da05f83c8f7f839621a49fa3570374b49ad0cd78"
+    },
+    "execution/r4a-same-day-attempt-1/wrapper.exit": {
+      "bytes": 2,
+      "sha256": "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2"
+    },
+    "execution/r4a-same-day-attempt-1/wrapper.log": {
+      "bytes": 6673,
+      "sha256": "de578d8713e7a02b35ed387f302a710d25631f2f539dda2e581f1a08d7f33440"
+    },
+    "frozen-ref-recheck.json": {
+      "bytes": 1659,
+      "sha256": "9aecc8631997b187b522036c5e540dadd7b637be1bbb67054b9d9a54ad6a4881"
+    },
+    "prebuild-source-controls.json": {
+      "bytes": 2144,
+      "sha256": "900a0e7bf11a3923e9f7da01c66e2d42d3ceb26fb65bdf4074f2bab602fd2b9e"
+    },
+    "publication-precheck.json": {
+      "bytes": 1469,
+      "sha256": "0e3ef9ceb653bc25f636cefe7c95e5e554bf49eac44eb2ef6a7f00cf3396521b"
+    },
+    "runtime-qualification/MANIFEST.json": {
+      "bytes": 6655,
+      "sha256": "4f119f30f58b57420072da98d7c8f02b7380c9e92586a2cd7f6facdc3c1eb37f"
+    },
+    "runtime-qualification/README.md": {
+      "bytes": 5922,
+      "sha256": "f2c2622ecffa694ef89aec13fdb613cd71baba2d4ab49cca08c929226be6fb70"
+    },
+    "runtime-qualification/build/archive-fetch.exit": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "runtime-qualification/build/archive-sha-check.txt": {
+      "bytes": 879,
+      "sha256": "22bcecd5ffd9a3653d01777f7fbc98c93dc52421a4a98e2121c3156af031d4b9"
+    },
+    "runtime-qualification/build/build-tools-freeze.txt": {
+      "bytes": 96,
+      "sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2"
+    },
+    "runtime-qualification/build/build-tools-install.exit": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "runtime-qualification/build/build-tools-install.log": {
+      "bytes": 1580,
+      "sha256": "eac040a57c7eb4f418ab2db6c0849bfe050e963045020ada66935a3e3394b0a2"
+    },
+    "runtime-qualification/build/runtime-build.exit": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "runtime-qualification/build/runtime-build.log": {
+      "bytes": 2914376,
+      "sha256": "edcbdbc7181388f3e59a7be2aa9a1a5e95e8db3066cee982a68993a3dda36102"
+    },
+    "runtime-qualification/build/source-archive-verification.json": {
+      "bytes": 302,
+      "sha256": "83151a9a7f902d5934110988495899cf87a0f043c2a04e53e25a2505187d3cd6"
+    },
+    "runtime-qualification/gates/RUNTIME_REENTRY_PASS.txt": {
+      "bytes": 27,
+      "sha256": "148c8f7f891018a2cf61d0c05bc934a63b0b62b63f6c765766fb3425efd26ea1"
+    },
+    "runtime-qualification/gates/freeze-before-check.txt": {
+      "bytes": 66,
+      "sha256": "dd824a617a5b7a33d2b42f9dab0aef8cb4ace3dbaa771b96655ee7ee5d8fde37"
+    },
+    "runtime-qualification/gates/freeze-before.txt": {
+      "bytes": 2292,
+      "sha256": "75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597"
+    },
+    "runtime-qualification/gates/glvnd-project.json": {
+      "bytes": 147,
+      "sha256": "bbb50c11598ec0b75163b4316a7d26a81951886d2bd647579cabd6aa76520438"
+    },
+    "runtime-qualification/gates/glvnd-version-pkgconfig.txt": {
+      "bytes": 15,
+      "sha256": "2544303479330e0acd13536b0d9066c807094f21cc29d1fdd2094b2c93479672"
+    },
+    "runtime-qualification/gates/native-hashes-after-reentry.txt": {
+      "bytes": 342,
+      "sha256": "852fbc6756e4f5b78f60342bd46432ad28a416f951febf1b2aa51ee71ad633cd"
+    },
+    "runtime-qualification/gates/native-hashes-before-reentry.txt": {
+      "bytes": 342,
+      "sha256": "852fbc6756e4f5b78f60342bd46432ad28a416f951febf1b2aa51ee71ad633cd"
+    },
+    "runtime-qualification/gates/native-hashes.sha256": {
+      "bytes": 900,
+      "sha256": "3701f8de3fa03dff4d98cca248e0c565e8552847edee6816360e29b954395359"
+    },
+    "runtime-qualification/gates/native-linkage.txt": {
+      "bytes": 3448,
+      "sha256": "3e887a290be9a35b1b050a16c5e5425ce8dc05e7096d39ea0331b31bbb0a3e31"
+    },
+    "runtime-qualification/gates/pip-check-before.log": {
+      "bytes": 30,
+      "sha256": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09"
+    },
+    "runtime-qualification/gates/runtime-dependencies.json": {
+      "bytes": 1774,
+      "sha256": "607500d9f164b572842be03b6245231aa39cebb6a84b5d5baf3a2342d9761ff4"
+    },
+    "runtime-qualification/gates/runtime-dependencies.log": {
+      "bytes": 555,
+      "sha256": "5a16355363a8a26ee7b690f0f8db307a3ded0ee2877945adbf2d7bd694382437"
+    },
+    "runtime-qualification/gates/runtime-preflight-before.log": {
+      "bytes": 250,
+      "sha256": "5d5b5935b6143be5b2fc7666e472d2486eaeba2738b93fdc5710259a58f180b7"
+    },
+    "runtime-qualification/gates/runtime-preflight-verdict.txt": {
+      "bytes": 91,
+      "sha256": "049cee250b8d89968eb73f1afd8d0fcc9e17a51b0d9437c505ae81c676da73b3"
+    },
+    "runtime-qualification/gates/runtime-static.json": {
+      "bytes": 1627,
+      "sha256": "d2646677afe77d8e2026b38e4a2b4e4a4cb451a8d0ddd246496f03fdf9da9f15"
+    },
+    "runtime-qualification/gates/startup-suppressed.json": {
+      "bytes": 1152,
+      "sha256": "8ec0d9fe7670ebefe45ac8778de284acdf2b851b2aae74c95cb1e041f943d920"
+    },
+    "runtime-qualification/gates/startup-suppressed.log": {
+      "bytes": 1100,
+      "sha256": "a702c4e6f7b2835be1e31fcbe22c32b6c23ecfda492b3c83fa4c2236a51d6ab3"
+    },
+    "runtime-qualification/gates/venv-prefix.json": {
+      "bytes": 791,
+      "sha256": "8b8b682b2ebdf32122404f0ffc7c4b7a9b85a15b32bd1cff2cadc2bad912f56e"
+    },
+    "runtime-qualification/orchestration/attempt-procedure-substitutions.json": {
+      "bytes": 4955,
+      "sha256": "02a005ce105f87478488ac3c384cadf55de689809ec6c4050dd7a2fda5f83209"
+    },
+    "runtime-qualification/orchestration/prebuild-pin-validation.json": {
+      "bytes": 1528,
+      "sha256": "18275023eff9d08fb42e1aabcf8dc2c53e48265e4c3f37489a0e77c064b352ba"
+    },
+    "runtime-qualification/orchestration/qualify-native-candidate.py": {
+      "bytes": 9980,
+      "sha256": "e784921d36ca724c4be334ea30fb3dee7c76e7c21cf74bcb3647b4e8c0feb020"
+    },
+    "runtime-qualification/orchestration/r2-fetch-verified-archives.sh": {
+      "bytes": 2644,
+      "sha256": "c94e888829e8f88dbd83a07ecefd566c5afbfead6644ffbd1063c3df7340d8d1"
+    },
+    "runtime-qualification/orchestration/r2-install-build-tools.sh": {
+      "bytes": 804,
+      "sha256": "4d8d11abe7c17e1c7f8054a08f998c2ef93666eaae63ef2cd74939faa4d94eb0"
+    },
+    "runtime-qualification/orchestration/r2-run-runtime-build.sh": {
+      "bytes": 1391,
+      "sha256": "375afdcfebcd26ded482400b6814694b4a252618bd4dcfa64261cdf6eda8462b"
+    },
+    "runtime-qualification/orchestration/r2-runtime-identity-rebound.json": {
+      "bytes": 23173,
+      "sha256": "71ab3437698266795a664f904c376aabdd560c7f7a78a9a3ca661e776a1ec20c"
+    },
+    "runtime-qualification/orchestration/r2-runtime-identity.json": {
+      "bytes": 22563,
+      "sha256": "cb4df95033c53d40db86af260dbdc849ed115c078243e99277c79ad4a09cec45"
+    },
+    "runtime-qualification/orchestration/r2_initial_startup-suppressed.py": {
+      "bytes": 2254,
+      "sha256": "da09cc44e7a0094acb58b05a1d05a66b64ceee52f4cb93805c969298748a9721"
+    },
+    "runtime-qualification/orchestration/r2_venv_prefix.py": {
+      "bytes": 1854,
+      "sha256": "72a5363802ef32fc52f94e8e406c9244eb26e09b3453d5db7bcd370a9d07c549"
+    },
+    "runtime-qualification/orchestration/run-bounded-build.sh": {
+      "bytes": 2054,
+      "sha256": "ee0e65fb1caeaea941cc20870776223b483718bced9c9d07ef2c73df63fdef09"
+    },
+    "runtime-qualification/orchestration/run-runtime-reentry.sh": {
+      "bytes": 3309,
+      "sha256": "c52d3ebdf709d9c78aa45f259b2f48ca3b0d6d69299f39844065c2ba21326a87"
+    },
+    "runtime-qualification/orchestration/runtime-command-hashes.sha256": {
+      "bytes": 1098,
+      "sha256": "eecae417671ed033f34b73967503cba7b6c9a20c503ab8ff8cc7bbd018b9487e"
+    },
+    "source-adoption.diff": {
+      "bytes": 35644,
+      "sha256": "7e0da653a60f736442d20db88e50ea036957e77d3031595ab224bd5ec6e99f0b"
+    },
+    "tests/test_a3_isolation_adoption.py": {
+      "bytes": 9654,
+      "sha256": "34102c8b7229373186effa59bc1bcb47d461c9fc2f74311121cd842c227bb9a6"
+    },
+    "tests/test_actual_accounting.py": {
+      "bytes": 13506,
+      "sha256": "80af4526fd320eb82fa6344d0185ce0b54158840caf0d270eda0c783b4f321b4"
+    }
+  },
+  "run_head": "609e014e5cc0ab3384c0459c3b099741930d480d",
+  "run_tree": "528b75a72b23ae5049c0e2b80b1f5c36989f8ea3"
+}

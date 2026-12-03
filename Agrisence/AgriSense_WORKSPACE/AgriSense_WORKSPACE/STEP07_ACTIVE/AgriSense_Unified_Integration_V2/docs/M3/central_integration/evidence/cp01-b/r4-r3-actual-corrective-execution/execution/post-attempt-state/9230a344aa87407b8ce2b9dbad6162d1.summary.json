@@ -1,0 +1,18 @@
+{
+  "A3_WRAPPER_FINAL": "FAIL",
+  "assigned_dir": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-9230a344-0lknfq36",
+  "child_status": 3,
+  "db_path": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-9230a344-0lknfq36/state.sqlite3",
+  "duration_seconds": 1.078,
+  "label": "r4-r3-r4a-same-day-381ac08aa6d44271bd09fa76f4fd643c",
+  "mode": "bounded-r4",
+  "overall_status": 3,
+  "post_state_detail": {
+    "path": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/evidence/poststate/9230a344aa87407b8ce2b9dbad6162d1.json",
+    "post_state": "FAIL",
+    "reason": "POST_STATE_MISSING"
+  },
+  "post_state_path": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/evidence/poststate/9230a344aa87407b8ce2b9dbad6162d1.json",
+  "post_state_status": "FAIL",
+  "run_id": "9230a344aa87407b8ce2b9dbad6162d1"
+}

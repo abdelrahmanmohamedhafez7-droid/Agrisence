@@ -8,8 +8,15 @@ venvs, package caches, models, databases, nonces and archives remain outside Git
 
 ## Identity
 
-- Candidate head `25224b0e4810a86561ffa47d8d21f8ff2b9f2ab1`, tree `fd5c6e2a920dfc7a617609234bc15491627713bb`
-  (fresh checkout at `checkout-parent/checkout`). Candidate was clean at every build and gate boundary.
+- Built and qualified against candidate head `25224b0e4810a86561ffa47d8d21f8ff2b9f2ab1`,
+  tree `fd5c6e2a920dfc7a617609234bc15491627713bb` (fresh checkout at `checkout-parent/checkout`). The candidate was
+  clean at every build and gate boundary.
+- Two additive, candidate-bound corrections were published afterwards (native-path join in `a3_run.py`;
+  fail-closed helper bootstrap in the R3 test module). Native binaries were **not** rebuilt: `sha256sum -c` against
+  the unchanged `gates/native-hashes.sha256` still passes 9/9, and every live gate was re-run against the rebound
+  candidate `609e014e5cc0ab3384c0459c3b099741930d480d` / `528b75a72b23ae5049c0e2b80b1f5c36989f8ea3`.
+  The build-time identity is preserved unmodified in `orchestration/r2-runtime-identity.json`; its rebinding,
+  with provenance, is in `orchestration/r2-runtime-identity-rebound.json`.
 - Reviewed fetch procedure pins 11 archives in the same order as
   `r2-environment-recovery/runtime/source-archives-original.sha256`
   (SHA-256 `bf14438adab2705a6cd81ede13f9aff92cb5507883aab400e5b028106d5a583f`; 11 rows).
