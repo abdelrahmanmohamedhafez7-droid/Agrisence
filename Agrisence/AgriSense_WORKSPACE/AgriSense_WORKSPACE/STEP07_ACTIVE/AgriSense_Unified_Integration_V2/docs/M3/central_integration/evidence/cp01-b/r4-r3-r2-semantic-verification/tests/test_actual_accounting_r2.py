@@ -69,8 +69,11 @@ from test_m3_d_pump_simulation import (
     _irrigation_block, _start, _stop,
 )
 
-FARM = "al_zahra"
-PLOT = "plot_a"
+# The reused helper fixtures (test_m3_d_pump_simulation) create their operations for
+# THEIR module-level FARM/PLOT. A different plot here would put the confirmations in a
+# different resource scope than the one the diagnostic then inspects, so the scope is
+# taken from the helper module rather than redeclared.
+from test_m3_d_pump_simulation import FARM, PLOT  # noqa: E402  (scope of the fixtures)
 
 
 # --------------------------------------------------------------------------- #
