@@ -1,5 +1,23 @@
 """R17 exact-accounting partitions using real persisted lifecycle histories."""
 from datetime import datetime,timedelta,timezone
+from _deterministic_clock import FIXTURE_NOW_UTC, install as _install_deterministic_clock
+
+
+def now_utc():
+    """The single evaluation instant, pinned by the deterministic clock fixture."""
+    return FIXTURE_NOW_UTC
+
+@pytest.fixture(autouse=True)
+def _deterministic_decision_clock(monkeypatch):
+    """Bind the production decision clocks to the same instant the fixtures use.
+
+    Scope: this module only. Tests that deliberately exercise a midnight boundary
+    keep their own explicit instants and are unaffected because they never read
+    ``now_utc()``. The patch is applied through ``monkeypatch`` and is restored at
+    teardown; production source is not modified and the system clock is untouched.
+    """
+    return _install_deterministic_clock(monkeypatch)
+
 from decimal import Decimal, localcontext
 from fractions import Fraction
 import json
@@ -23,7 +41,7 @@ def reverse_history(store,now):
 
 
 def test_real_persisted_confirmations_exact_sum_independent_of_operation_order(tmp_path):
-    now=datetime.now(timezone.utc);forward,one,two=history(GreenhouseStore(tmp_path/'forward'),now);backward,small,large=reverse_history(GreenhouseStore(tmp_path/'backward'),now)
+    now=now_utc();forward,one,two=history(GreenhouseStore(tmp_path/'forward'),now);backward,small,large=reverse_history(GreenhouseStore(tmp_path/'backward'),now)
     s1=assert_persisted_accounting_exact(forward,one,now,forward._timezone(one['farm']))
     s2=assert_persisted_accounting_exact(backward,small,now,backward._timezone(small['farm']))
     assert s1['_exact_daily_used']==s2['_exact_daily_used']==Fraction(148.0)+Fraction(0.1)
@@ -34,7 +52,7 @@ def test_real_persisted_confirmations_exact_sum_independent_of_operation_order(t
 
 @pytest.mark.parametrize('invalid',[-1.0,float('inf'),float('nan')])
 def test_malformed_persisted_active_reservation_fails_closed_without_mutation(tmp_path,invalid):
-    now=datetime.now(timezone.utc);store=GreenhouseStore(tmp_path/'db');sim=PumpSimulation(store);op=_create(sim,now=now)
+    now=now_utc();store=GreenhouseStore(tmp_path/'db');sim=PumpSimulation(store);op=_create(sim,now=now)
     with store._connect() as c:
         row=c.execute('SELECT payload FROM pump_simulation_operations WHERE operation_id=?',(op['operation_id'],)).fetchone();payload=json.loads(row[0]);payload['reservation_ml']=invalid
         c.execute('UPDATE pump_simulation_operations SET payload=? WHERE operation_id=?',(json.dumps(payload),op['operation_id']))
@@ -45,7 +63,7 @@ def test_malformed_persisted_active_reservation_fails_closed_without_mutation(tm
 
 
 def test_confirmation_replaces_only_own_reservation_preserving_prior_exact_usage(tmp_path):
-    now=datetime.now(timezone.utc);store=GreenhouseStore(tmp_path/'db');sim,one,two=history(store,now)
+    now=now_utc();store=GreenhouseStore(tmp_path/'db');sim,one,two=history(store,now)
     t=now+timedelta(seconds=10);block=_irrigation_block(t);block['dose']['dose_ml']=10;block['moisture']['value']=22
     op=_create(sim,now=t,event_id='next-create',irrigation=block);op=_ack(sim,op,now=t+timedelta(seconds=1),event_id='next-ack');op=_start(sim,op,now=t+timedelta(seconds=2),event_id='next-start')
     # Nominal flow is 1 mL/min from the valid two-operation history; use a
@@ -59,7 +77,7 @@ def test_confirmation_replaces_only_own_reservation_preserving_prior_exact_usage
 
 
 def test_successful_confirmation_replaces_own_reservation_once(tmp_path):
-    now=datetime.now(timezone.utc);store=GreenhouseStore(tmp_path/'db');sim,one,two=history(store,now);t=now+timedelta(seconds=10)
+    now=now_utc();store=GreenhouseStore(tmp_path/'db');sim,one,two=history(store,now);t=now+timedelta(seconds=10)
     block=_irrigation_block(t);block['dose']['dose_ml']=0.1;block['moisture']['value']=22
     op=_create(sim,now=t,event_id='replace-create',irrigation=block);op=_ack(sim,op,now=t+timedelta(seconds=1),event_id='replace-ack');op=_start(sim,op,now=t+timedelta(seconds=2),event_id='replace-start');op=_stop(sim,op,now=t+timedelta(seconds=8),event_id='replace-stop');tc=t+timedelta(seconds=9)
     before=assert_persisted_accounting_exact(sim,one,tc,sim._timezone(one['farm']))

@@ -3,6 +3,24 @@
 Decimal.from_float supplies an independent exact binary64 oracle.
 """
 from datetime import datetime, timedelta, timezone
+from _deterministic_clock import FIXTURE_NOW_UTC, install as _install_deterministic_clock
+
+
+def now_utc():
+    """The single evaluation instant, pinned by the deterministic clock fixture."""
+    return FIXTURE_NOW_UTC
+
+@pytest.fixture(autouse=True)
+def _deterministic_decision_clock(monkeypatch):
+    """Bind the production decision clocks to the same instant the fixtures use.
+
+    Scope: this module only. Tests that deliberately exercise a midnight boundary
+    keep their own explicit instants and are unaffected because they never read
+    ``now_utc()``. The patch is applied through ``monkeypatch`` and is restored at
+    teardown; production source is not modified and the system clock is untouched.
+    """
+    return _install_deterministic_clock(monkeypatch)
+
 from decimal import Decimal, localcontext
 from fractions import Fraction
 import inspect
@@ -62,7 +80,7 @@ def request(op,now):
 
 
 def test_actual_sqlite_history_direct_and_http_workflow_authority(tmp_path,monkeypatch):
-    now=datetime.now(timezone.utc);store=GreenhouseStore(tmp_path/'db');sim,one,two=history(store,now)
+    now=now_utc();store=GreenhouseStore(tmp_path/'db');sim,one,two=history(store,now)
     monkeypatch.setattr(app,'store',store);monkeypatch.setattr(app,'pump_sim',sim)
     req=request(one,now);set_limit(sim,one,now-timedelta(seconds=10),149.1)
     before=dump(store);baseline=_independent_rule4(req)
@@ -83,7 +101,7 @@ def test_actual_sqlite_history_direct_and_http_workflow_authority(tmp_path,monke
 
 
 def test_actual_workflow_projection_guard_omission_recreates_reproduced_defect(tmp_path,monkeypatch):
-    now=datetime.now(timezone.utc);store=GreenhouseStore(tmp_path/'db');sim,one,two=history(store,now);set_limit(sim,one,now-timedelta(seconds=5),149.0)
+    now=now_utc();store=GreenhouseStore(tmp_path/'db');sim,one,two=history(store,now);set_limit(sim,one,now-timedelta(seconds=5),149.0)
     monkeypatch.setattr(app,'store',store)
     # Mutation replaces only the directed decision representation, not the
     # advisory or downstream guard; float conversion is R15's lossy projection.
@@ -98,7 +116,7 @@ def test_actual_workflow_projection_guard_omission_recreates_reproduced_defect(t
 
 def test_sqlite_policy_and_usage_are_read_in_same_snapshot(tmp_path,monkeypatch):
     import api.unified_workflow as workflow
-    now=datetime.now(timezone.utc);store=GreenhouseStore(tmp_path/'db');sim,one,two=history(store,now);set_limit(sim,one,now-timedelta(seconds=10),149.0)
+    now=now_utc();store=GreenhouseStore(tmp_path/'db');sim,one,two=history(store,now);set_limit(sim,one,now-timedelta(seconds=10),149.0)
     monkeypatch.setattr(app,'store',store);original=workflow.resolve_effective_policy
     def concurrent_change(conn,key,dose=None):
         with store._connect() as other:
@@ -119,7 +137,7 @@ def huge_operation(store,now,a=2**53):
 
 @pytest.mark.parametrize('route',['service','http'])
 def test_original_integer_confirmation_is_not_rounded_below_hard_cap(tmp_path,monkeypatch,route):
-    now=datetime.now(timezone.utc)-timedelta(seconds=20);store=GreenhouseStore(tmp_path/'db');sim,op,a,flow=huge_operation(store,now);t=now+timedelta(seconds=13)
+    now=now_utc()-timedelta(seconds=20);store=GreenhouseStore(tmp_path/'db');sim,op,a,flow=huge_operation(store,now);t=now+timedelta(seconds=13)
     ev=_good_confirm_evidence(t,delivered_ml=a+1,flow_ml_per_min=flow,execution_duration_s=10)
     if route=='service':out=_confirm(sim,op,now=t,evidence=ev)
     else:
@@ -135,7 +153,7 @@ def test_original_integer_confirmation_is_not_rounded_below_hard_cap(tmp_path,mo
 
 @pytest.mark.parametrize('value,expected',[(150.0,'confirmed'),(148.0,'confirmed'),(math.nextafter(150.0,math.inf),'failed')])
 def test_confirmation_exact_lower_and_adjacent_with_raw_event_and_replay(tmp_path,value,expected):
-    now=datetime.now(timezone.utc);store=GreenhouseStore(tmp_path/'db');sim=PumpSimulation(store);op,_=_full_run(sim,now=now);t=now+timedelta(seconds=87);ev=_good_confirm_evidence(t,delivered_ml=value)
+    now=now_utc();store=GreenhouseStore(tmp_path/'db');sim=PumpSimulation(store);op,_=_full_run(sim,now=now);t=now+timedelta(seconds=87);ev=_good_confirm_evidence(t,delivered_ml=value)
     out=_confirm(sim,op,now=t,evidence=ev);assert out['status']==expected
     assert out['delivered_ml']==(value if expected=='confirmed' else 0)
     with store._connect() as c:
@@ -158,7 +176,7 @@ def test_confirmation_hardcap_guard_omission_accepts_adjacent_overshoot(tmp_path
     import services.pump_simulation as module
     ns=dict(module.__dict__);exec(compile(source.replace(old,'',1),'<omit-confirm-hardcap>','exec'),ns)
     monkeypatch.setattr(PumpSimulation,'_validate_confirm_evidence',ns['_validate_confirm_evidence'])
-    now=datetime.now(timezone.utc);sim=PumpSimulation(GreenhouseStore(tmp_path/'db'));op,_=_full_run(sim,now=now);t=now+timedelta(seconds=87);v=math.nextafter(150.0,math.inf)
+    now=now_utc();sim=PumpSimulation(GreenhouseStore(tmp_path/'db'));op,_=_full_run(sim,now=now);t=now+timedelta(seconds=87);v=math.nextafter(150.0,math.inf)
     out=_confirm(sim,op,now=t,evidence=_good_confirm_evidence(t,delivered_ml=v))
     assert out['status']=='confirmed' and out['delivered_ml']>150.0
 
@@ -249,7 +267,7 @@ def test_persisted_exact_accounting_across_lifecycle_midnight_and_uncertainty(tm
 
 
 def test_actual_persisted_cycle_budget_and_sqlite_history_bind_workflow(tmp_path,monkeypatch):
-    now=datetime.now(timezone.utc);store=GreenhouseStore(tmp_path/'db');sim,one,two=history(store,now,cycle_limit=149)
+    now=now_utc();store=GreenhouseStore(tmp_path/'db');sim,one,two=history(store,now,cycle_limit=149)
     set_limit(sim,one,now-timedelta(seconds=5),400);monkeypatch.setattr(app,'store',store)
     req=request(one,now);baseline=req.model_copy(deep=True);baseline.irrigation['dose']['dose_ml']=0.8
     before=dump(store);good=_independent_rule4(baseline)
@@ -268,7 +286,7 @@ def test_actual_persisted_cycle_budget_and_sqlite_history_bind_workflow(tmp_path
 
 
 def test_actual_http_adjacent_confirmation_is_fault_not_delivery_and_replay_safe(tmp_path,monkeypatch):
-    now=datetime.now(timezone.utc)-timedelta(seconds=95);store=GreenhouseStore(tmp_path/'db');sim=PumpSimulation(store);op,_=_full_run(sim,now=now);t=now+timedelta(seconds=87);v=math.nextafter(150.0,math.inf)
+    now=now_utc()-timedelta(seconds=95);store=GreenhouseStore(tmp_path/'db');sim=PumpSimulation(store);op,_=_full_run(sim,now=now);t=now+timedelta(seconds=87);v=math.nextafter(150.0,math.inf)
     ev=_good_confirm_evidence(t,delivered_ml=v);body={'event_type':'confirm','event_id':'evt-confirm-1','expected_version':op['version'],'farm':op['farm'],'plot':op['plot'],'simulation':True,'simulation_confirmed':True,'evidence':ev}
     monkeypatch.setattr(app,'pump_sim',sim)
     with TestClient(app.app,raise_server_exceptions=False) as client:
@@ -281,7 +299,7 @@ def test_actual_http_adjacent_confirmation_is_fault_not_delivery_and_replay_safe
 
 
 def test_confirmation_wrong_scope_does_not_change_either_resource(tmp_path):
-    now=datetime.now(timezone.utc);store=GreenhouseStore(tmp_path/'db');sim=PumpSimulation(store);op,_=_full_run(sim,now=now);t=now+timedelta(seconds=87)
+    now=now_utc();store=GreenhouseStore(tmp_path/'db');sim=PumpSimulation(store);op,_=_full_run(sim,now=now);t=now+timedelta(seconds=87)
     before=dump(store)
     with pytest.raises(PumpSimulationError,match='scope|resource|farm|match'):
         _confirm(sim,op,now=t,evidence=_good_confirm_evidence(t),farm='other')
@@ -289,7 +307,7 @@ def test_confirmation_wrong_scope_does_not_change_either_resource(tmp_path):
 
 
 def test_inexact_integer_under_cap_does_not_become_fabricated_confirmed_delivery(tmp_path):
-    now=datetime.now(timezone.utc);store=GreenhouseStore(tmp_path/'db');sim,op,a,flow=huge_operation(store,now,a=2**53+4);t=now+timedelta(seconds=13);raw=2**53+1
+    now=now_utc();store=GreenhouseStore(tmp_path/'db');sim,op,a,flow=huge_operation(store,now,a=2**53+4);t=now+timedelta(seconds=13);raw=2**53+1
     out=_confirm(sim,op,now=t,evidence=_good_confirm_evidence(t,delivered_ml=raw,flow_ml_per_min=flow,execution_duration_s=10))
     assert out['status']=='failed' and out['delivered_ml']==0 and d(out['uncertain_ml'])>=d(raw)
     with store._connect() as c:

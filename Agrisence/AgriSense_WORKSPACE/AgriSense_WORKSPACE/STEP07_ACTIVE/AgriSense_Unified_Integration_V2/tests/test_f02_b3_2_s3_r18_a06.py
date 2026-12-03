@@ -2,6 +2,24 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
+from _deterministic_clock import FIXTURE_NOW_UTC, install as _install_deterministic_clock
+
+
+def now_utc():
+    """The single evaluation instant, pinned by the deterministic clock fixture."""
+    return FIXTURE_NOW_UTC
+
+@pytest.fixture(autouse=True)
+def _deterministic_decision_clock(monkeypatch):
+    """Bind the production decision clocks to the same instant the fixtures use.
+
+    Scope: this module only. Tests that deliberately exercise a midnight boundary
+    keep their own explicit instants and are unaffected because they never read
+    ``now_utc()``. The patch is applied through ``monkeypatch`` and is restored at
+    teardown; production source is not modified and the system clock is untouched.
+    """
+    return _install_deterministic_clock(monkeypatch)
+
 from fractions import Fraction
 import inspect
 import json
@@ -22,7 +40,7 @@ HUGE = 10 ** 400
 
 
 def _prepared(tmp_path):
-    now = datetime.now(timezone.utc) - timedelta(seconds=95)
+    now = now_utc() - timedelta(seconds=95)
     store = GreenhouseStore(tmp_path / "a06.sqlite3")
     sim = PumpSimulation(store)
     operation, _ = _full_run(sim, now=now)
@@ -197,7 +215,7 @@ def test_concurrent_policy_commit_between_advisory_and_create_is_recomputed_and_
     from test_f02_b3_2_s3_r16_numerical import history, request, set_limit
     from test_m3_d_pump_simulation import _create, _irrigation_block
 
-    now = datetime.now(timezone.utc)
+    now = now_utc()
     store = GreenhouseStore(tmp_path / "concurrent-create.sqlite3")
     sim, first, second = history(store, now)
     set_limit(sim, first, now - timedelta(seconds=10), 149.1)
@@ -277,7 +295,7 @@ def test_workflow_policy_cycle_and_usage_share_one_snapshot_during_concurrent_co
     from api.unified_workflow import _independent_rule4
     from test_f02_b3_2_s3_r16_numerical import history, request, set_limit
 
-    now = datetime.now(timezone.utc)
+    now = now_utc()
     store = GreenhouseStore(tmp_path / "concurrent-snapshot.sqlite3")
     sim, first, second = history(store, now, cycle_limit=149)
     set_limit(sim, first, now - timedelta(seconds=5), 149.0)

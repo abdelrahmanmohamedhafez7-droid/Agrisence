@@ -1,5 +1,23 @@
 """R18 accounting evidence: real event-day histories, plus defensive fallback."""
 from datetime import datetime,timedelta,timezone
+from _deterministic_clock import FIXTURE_NOW_UTC, install as _install_deterministic_clock
+
+
+def now_utc():
+    """The single evaluation instant, pinned by the deterministic clock fixture."""
+    return FIXTURE_NOW_UTC
+
+@pytest.fixture(autouse=True)
+def _deterministic_decision_clock(monkeypatch):
+    """Bind the production decision clocks to the same instant the fixtures use.
+
+    Scope: this module only. Tests that deliberately exercise a midnight boundary
+    keep their own explicit instants and are unaffected because they never read
+    ``now_utc()``. The patch is applied through ``monkeypatch`` and is restored at
+    teardown; production source is not modified and the system clock is untouched.
+    """
+    return _install_deterministic_clock(monkeypatch)
+
 from fractions import Fraction
 import pytest
 from services.persistence import GreenhouseStore
@@ -103,7 +121,7 @@ def test_malformed_confirmed_delivery_direct_http_workflow_fails_closed_and_muta
     from api.unified_workflow import _independent_rule4
     from test_f02_b3_2_s3_r16_numerical import history,set_limit,request
     from test_f02_b3_2_s3_r2 import dump
-    now=datetime.now(timezone.utc);store=GreenhouseStore(tmp_path/'db');sim,one,two=history(store,now);set_limit(sim,one,now-timedelta(seconds=5),149);monkeypatch.setattr(app,'store',store)
+    now=now_utc();store=GreenhouseStore(tmp_path/'db');sim,one,two=history(store,now);set_limit(sim,one,now-timedelta(seconds=5),149);monkeypatch.setattr(app,'store',store)
     req=request(one,now);good=_independent_rule4(req);assert good['details']['dose_ml']==0.8
     corrupt_selected(store,one,'delivered_ml','missing');before=dump(store)
     direct=_independent_rule4(req)
@@ -140,7 +158,7 @@ def test_stale_advisory_does_not_authorize_later_creation_after_policy_change(tm
     from test_f02_b3_2_s3_r16_numerical import history,set_limit,request
     from test_m3_d_pump_simulation import _irrigation_block
     from test_f02_b3_2_s3_r2 import dump
-    now=datetime.now(timezone.utc);store=GreenhouseStore(tmp_path/'db');sim,one,two=history(store,now);monkeypatch.setattr(app,'store',store)
+    now=now_utc();store=GreenhouseStore(tmp_path/'db');sim,one,two=history(store,now);monkeypatch.setattr(app,'store',store)
     set_limit(sim,one,now-timedelta(seconds=10),149.1);before=dump(store)
     advisory=_independent_rule4(request(one,now));assert advisory['details']['dose_ml']==0.9 and dump(store)==before
     set_limit(sim,one,now-timedelta(seconds=5),149.0)
@@ -156,7 +174,7 @@ def test_malformed_confirmed_accounting_blocks_actual_create_without_writes(tmp_
     from test_f02_b3_2_s3_r16_numerical import history,set_limit
     from test_m3_d_pump_simulation import _irrigation_block
     from test_f02_b3_2_s3_r2 import dump
-    now=datetime.now(timezone.utc);store=GreenhouseStore(tmp_path/'db');sim,one,two=history(store,now);set_limit(sim,one,now-timedelta(seconds=5),149.0)
+    now=now_utc();store=GreenhouseStore(tmp_path/'db');sim,one,two=history(store,now);set_limit(sim,one,now-timedelta(seconds=5),149.0)
     corrupt_selected(store,one,'delivered_ml','missing');before=dump(store)
     block=_irrigation_block(now);block['dose']['dose_ml']=0.9;block['moisture']['value']=22
     with pytest.raises(PumpSimulationError,match='stored accounting value'):_create(sim,now=now,event_id='corrupt-create',irrigation=block)
@@ -175,7 +193,7 @@ def closed_uncertain_cycle(store,now):
 @pytest.mark.parametrize('value',['', 'bad', -1, float('inf'), 'nan'])
 def test_malformed_closed_cycle_carried_uncertainty_blocks_new_cycle_without_write(tmp_path,value):
     from test_f02_b3_2_s3_r2 import dump
-    now=datetime.now(timezone.utc);store=GreenhouseStore(tmp_path/'db');sim,op,end=closed_uncertain_cycle(store,now)
+    now=now_utc();store=GreenhouseStore(tmp_path/'db');sim,op,end=closed_uncertain_cycle(store,now)
     with store._connect() as c:c.execute("UPDATE pump_simulation_cycles SET unresolved_uncertainty_ml=? WHERE resource_key=?",(value,op['resource_key']))
     before=dump(store)
     with pytest.raises(PumpSimulationError,match='stored accounting value'):
@@ -185,7 +203,7 @@ def test_malformed_closed_cycle_carried_uncertainty_blocks_new_cycle_without_wri
 
 def test_closed_cycle_uncertainty_default_omission_mutation_reopens_unauthorized_cycle(tmp_path,monkeypatch):
     from test_f02_b3_2_s3_r2 import dump
-    now=datetime.now(timezone.utc);store=GreenhouseStore(tmp_path/'db');sim,op,end=closed_uncertain_cycle(store,now)
+    now=now_utc();store=GreenhouseStore(tmp_path/'db');sim,op,end=closed_uncertain_cycle(store,now)
     with store._connect() as c:c.execute("UPDATE pump_simulation_cycles SET unresolved_uncertainty_ml='' WHERE resource_key=?",(op['resource_key'],))
     before=dump(store);t=end+timedelta(seconds=200)
     monkeypatch.setattr(sim,'_carried_unresolved_uncertainty',lambda conn,key: 0.0)
@@ -197,7 +215,7 @@ def test_closed_cycle_uncertainty_default_omission_mutation_reopens_unauthorized
 def test_malformed_active_reservation_cannot_timeout_reconcile_to_zero(tmp_path,monkeypatch):
     from services.pump_simulation import PumpSimulationError
     from test_f02_b3_2_s3_r2 import dump
-    now=datetime.now(timezone.utc);store=GreenhouseStore(tmp_path/'db');sim=PumpSimulation(store);op=_create(sim,now=now)
+    now=now_utc();store=GreenhouseStore(tmp_path/'db');sim=PumpSimulation(store);op=_create(sim,now=now)
     corrupt_selected(store,op,'reservation_ml','missing');before=dump(store);later=now+timedelta(hours=1)
     with pytest.raises(PumpSimulationError,match='stored accounting value'):
         _create(sim,now=later,event_id='timeout-after-corruption',irrigation=_irrigation_block(later))
@@ -215,7 +233,7 @@ def test_malformed_active_reservation_cannot_timeout_reconcile_to_zero(tmp_path,
 
 def test_valid_closed_cycle_uncertainty_still_blocks_new_cycle(tmp_path):
     from test_f02_b3_2_s3_r2 import dump
-    now=datetime.now(timezone.utc);store=GreenhouseStore(tmp_path/'db');sim,op,end=closed_uncertain_cycle(store,now)
+    now=now_utc();store=GreenhouseStore(tmp_path/'db');sim,op,end=closed_uncertain_cycle(store,now)
     before=dump(store);t=end+timedelta(seconds=200)
     with pytest.raises(PumpSimulationError,match='unresolved simulated uncertainty'):
         _create(sim,now=t,event_id='valid-carry-block',irrigation=_irrigation_block(t))
@@ -225,7 +243,7 @@ def test_valid_closed_cycle_uncertainty_still_blocks_new_cycle(tmp_path):
 @pytest.mark.parametrize('value',['', 'malformed', -1, float('inf'), 'nan'])
 def test_malformed_persisted_current_cycle_budget_fails_closed_without_write(tmp_path,value):
     from test_f02_b3_2_s3_r2 import dump
-    now=datetime.now(timezone.utc);store=GreenhouseStore(tmp_path/'db');sim=PumpSimulation(store);op=_create(sim,now=now)
+    now=now_utc();store=GreenhouseStore(tmp_path/'db');sim=PumpSimulation(store);op=_create(sim,now=now)
     with store._connect() as c:c.execute("UPDATE pump_simulation_cycles SET budget_ml=? WHERE resource_key=?",(value,op['resource_key']))
     before=dump(store)
     with pytest.raises(PumpSimulationError,match='stored (accounting value|current-cycle budget_ml)'):
@@ -234,7 +252,7 @@ def test_malformed_persisted_current_cycle_budget_fails_closed_without_write(tmp
 
 
 def test_exact_integer_current_cycle_budget_is_preserved(tmp_path):
-    now=datetime.now(timezone.utc);store=GreenhouseStore(tmp_path/'db');sim=PumpSimulation(store);op=_create(sim,now=now)
+    now=now_utc();store=GreenhouseStore(tmp_path/'db');sim=PumpSimulation(store);op=_create(sim,now=now)
     with store._connect() as c:c.execute("UPDATE pump_simulation_cycles SET budget_ml=300 WHERE resource_key=?",(op['resource_key'],))
     projection=sim.project_simulation_state(op['farm'],op['plot'],now=now)
     assert projection['current_cycle_budget_ml']==300.0
@@ -247,7 +265,7 @@ def test_operation_cycle_payload_relational_binding_mismatch_fails_closed_and_om
     from api.unified_workflow import _independent_rule4
     from test_f02_b3_2_s3_r16_numerical import history,set_limit,request
     from test_f02_b3_2_s3_r2 import dump
-    now=datetime.now(timezone.utc);store=GreenhouseStore(tmp_path/'db');sim,one,two=history(store,now,cycle_limit=149);set_limit(sim,one,now-timedelta(seconds=5),400)
+    now=now_utc();store=GreenhouseStore(tmp_path/'db');sim,one,two=history(store,now,cycle_limit=149);set_limit(sim,one,now-timedelta(seconds=5),400)
     monkeypatch.setattr(app,'store',store);monkeypatch.setattr(app,'pump_sim',sim)
     req=request(one,now);intact=_independent_rule4(req)
     assert intact['simulation_projection']['current_cycle_budget_ml']==149
@@ -277,7 +295,7 @@ def test_operation_cycle_payload_relational_binding_mismatch_fails_closed_and_om
 def test_legacy_payload_missing_cycle_number_uses_migration_backfill(tmp_path):
     import json
     from test_f02_b3_2_s3_r2 import dump
-    now=datetime.now(timezone.utc);store=GreenhouseStore(tmp_path/'db');sim=PumpSimulation(store);op=_create(sim,now=now)
+    now=now_utc();store=GreenhouseStore(tmp_path/'db');sim=PumpSimulation(store);op=_create(sim,now=now)
     with store._connect() as c:
         row=c.execute('SELECT payload,cycle_number FROM pump_simulation_operations WHERE operation_id=?',(op['operation_id'],)).fetchone()
         payload=json.loads(row['payload']);payload.pop('cycle_number');c.execute('UPDATE pump_simulation_operations SET payload=? WHERE operation_id=?',(json.dumps(payload),op['operation_id']))
@@ -292,7 +310,7 @@ def test_legacy_payload_missing_cycle_number_uses_migration_backfill(tmp_path):
 def test_malformed_operation_cycle_identity_fails_closed_without_write(tmp_path,value):
     import json
     from test_f02_b3_2_s3_r2 import dump
-    now=datetime.now(timezone.utc);store=GreenhouseStore(tmp_path/'db');sim=PumpSimulation(store);op=_create(sim,now=now)
+    now=now_utc();store=GreenhouseStore(tmp_path/'db');sim=PumpSimulation(store);op=_create(sim,now=now)
     with store._connect() as c:
         row=c.execute('SELECT payload FROM pump_simulation_operations WHERE operation_id=?',(op['operation_id'],)).fetchone();payload=json.loads(row['payload']);payload['cycle_number']=value
         c.execute('UPDATE pump_simulation_operations SET payload=? WHERE operation_id=?',(json.dumps(payload),op['operation_id']))
@@ -304,7 +322,7 @@ def test_malformed_operation_cycle_identity_fails_closed_without_write(tmp_path,
 
 def test_active_negative_zero_reservation_cannot_timeout_reconcile_to_zero(tmp_path,monkeypatch):
     from test_f02_b3_2_s3_r2 import dump
-    now=datetime.now(timezone.utc);store=GreenhouseStore(tmp_path/'db');sim=PumpSimulation(store)
+    now=now_utc();store=GreenhouseStore(tmp_path/'db');sim=PumpSimulation(store)
     op=_create(sim,now=now);corrupt_selected(store,op,'reservation_ml',-0.0);before=dump(store)
     later=now+timedelta(hours=1)
     with pytest.raises(PumpSimulationError,match='active reservation_ml must be positive'):
@@ -334,7 +352,7 @@ def test_zero_confirmed_delivery_fails_closed_in_workflow_and_http(tmp_path,monk
     from api.unified_workflow import _independent_rule4
     from test_f02_b3_2_s3_r16_numerical import history,set_limit,request
     from test_f02_b3_2_s3_r2 import dump
-    now=datetime.now(timezone.utc);store=GreenhouseStore(tmp_path/'db');sim,one,two=history(store,now)
+    now=now_utc();store=GreenhouseStore(tmp_path/'db');sim,one,two=history(store,now)
     set_limit(sim,one,now-timedelta(seconds=5),149.0)
     corrupt_selected(store,one,'delivered_ml',0.0);before=dump(store)
     monkeypatch.setattr(app,'store',store);monkeypatch.setattr(app,'pump_sim',sim)
