@@ -111,6 +111,8 @@ STARTUP_REQUIRED_KEYS = (
 R4_R3_BOUNDED_CASES = {
     'r4a-same-day': ('docs/M3/central_integration/evidence/cp01-b/r4-r3-actual-corrective-execution/tests/test_actual_accounting.py::test_same_day',),
     'r4a-midnight': ('docs/M3/central_integration/evidence/cp01-b/r4-r3-actual-corrective-execution/tests/test_actual_accounting.py::test_midnight_crossing',),
+    'r4a2-same-day': ('docs/M3/central_integration/evidence/cp01-b/r4-r3-r2-semantic-verification/tests/test_actual_accounting_r2.py::test_same_day',),
+    'r4a2-midnight': ('docs/M3/central_integration/evidence/cp01-b/r4-r3-r2-semantic-verification/tests/test_actual_accounting_r2.py::test_midnight_crossing',),
     'r4b-seven': (
         'tests/test_f02_b3_2_database_isolation.py::test_missing_correct_database_configuration_fails_before_import',
         'tests/test_f02_b3_2_database_isolation.py::test_misspelled_only_configuration_fails_without_opening_owner_sentinel',
@@ -124,6 +126,8 @@ R4_R3_BOUNDED_CASES = {
 R4_R3_TIMEZONE_FIXTURES = {
     'r4a-same-day': ('UTC', 'farm_locations_utc.json'),
     'r4a-midnight': ('Africa/Cairo', 'farm_locations_cairo.json'),
+    'r4a2-same-day': ('UTC', 'farm_locations_utc.json'),
+    'r4a2-midnight': ('Africa/Cairo', 'farm_locations_cairo.json'),
 }
 
 
