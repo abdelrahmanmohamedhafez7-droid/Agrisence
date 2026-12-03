@@ -501,6 +501,9 @@ def write_candidate_identity(root: Path, ident: dict) -> dict:
         "application_executed": False,
         "candidate_identity_is_measured_not_historical": True,
         **ident,
+        # the A3 wrapper reads these names specifically
+        "execution_head": ident["head"],
+        "execution_tree": ident["tree"],
         "runtime_root": str(rt / "runtime"),
         "hashes": hashes,
         "hash_count": len(hashes),
