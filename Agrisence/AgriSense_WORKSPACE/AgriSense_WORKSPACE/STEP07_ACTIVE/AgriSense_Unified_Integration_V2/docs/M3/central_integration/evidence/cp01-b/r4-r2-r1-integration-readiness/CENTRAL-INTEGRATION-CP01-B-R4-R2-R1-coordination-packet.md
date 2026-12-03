@@ -124,4 +124,22 @@ SOURCE_PAYLOAD_24_FILES=`PRESERVED`
 FROZEN_A3=`PRESERVED; unchanged`
 CANONICAL_PROOF_TESTS=`PRESERVED; not run`
 
-No branch switch, commit, push, merge, deployment, runtime reconstruction, app-mode execution, key issuance, or full regression was performed. The exact readiness package manifest will be verified after all R1 artifacts are finalized.
+## Publication and independent remote reconciliation
+
+PRESERVATION_RESULT=`PASS; additive, normal push; preservation-only scope`
+INITIAL_PRESERVATION_COMMIT=`7a7e6e6822bd644d3aee8de7666848e1ea4558da`
+INITIAL_PRESERVATION_TREE=`b6fd1a4c4c78f66b6f547022a6fd749135fd94f6`
+INITIAL_PRESERVATION_PARENT=`2f6c8948eef23ff94b3186d0f4be9f5f5bd3024a`
+INITIAL_PUSH=`PASS; normal non-force push only to refs/heads/arena/b7904c38-agrisence`
+REMOTE_FETCH_RECONCILIATION=`PASS; fetched remote target commit/tree/parent and verified complete 22-path delta`
+CHANGED_PATHS=`22; every path exclusively under the authorized R1 subtree`
+R1_MANIFEST=`PASS 21/21 payload entries; manifest SHA-256 72a935705937fa078ce15ae4d8bac5e6526ab55d71e369bd67fbab7f44889af6; manifest excludes itself`
+POST_PUBLICATION_EXECUTED_SOURCE_HASHES=`PASS; all eight R1 source/test blobs equal their post-run hashes; host log hash matches orchestration report; identity does not imply execution from committed candidate`
+FROZEN_REFERENCE_INTEGRITY=`PASS; A1-A6, previous Central, canonical Central, and immutable A7 references all match`
+WORKTREE_AFTER_INITIAL_PUSH=`CLEAN`
+ADDITIONAL_RUNTIME_OR_APPLICATION_EXECUTIONS_FOR_PRESERVATION=`0`
+READINESS=`BLOCKED_WITH_EXACT_IMPLEMENTATION_LIMITATIONS; application verification NOT_ESTABLISHED`
+
+The actual remote target after the initial push was commit `7a7e6e6822bd644d3aee8de7666848e1ea4558da`, tree `b6fd1a4c4c78f66b6f547022a6fd749135fd94f6`, parent `2f6c8948eef23ff94b3186d0f4be9f5f5bd3024a`. Independent `git fetch`/remote-ref inspection confirmed it exactly. Frozen ref verification included A1-A6 refs `arena/33eb9825-agrisence`, `arena/39adb68d-agrisence`, `arena/797cdd6a-agrisence`, `arena/ab4efc72-agrisence`, `arena/eb780cb6-agrisence`; previous Central `arena/d047b5b9-agrisence`; canonical Central `parallel/central-integration`; and immutable A7 `parallel/a7-secure-transport`, all at their preserved expected identities. No A7 moving source was used.
+
+The preservation operation performed one commit and one normal, non-force push; no branch switch, merge, deployment, runtime reconstruction, application-mode execution, key issuance, or full regression. Host-only tests were not rerun during publication. This packet’s publication summary records the completed initial preservation and independent verification; its own final content and package manifest are then committed as a same-subtree coordination update, followed by a second normal push and independent remote/worktree check. The final coordination update does not alter any implementation/test sources or the recorded host execution attribution.
