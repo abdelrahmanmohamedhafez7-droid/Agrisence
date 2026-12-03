@@ -245,11 +245,11 @@ def verify_manifest(*, repo: Path, evidence_root: Path, entries: list[dict[str, 
             result.fail(G_UNLISTED_ARTIFACT, rel, "artifact exists but is not listed in the manifest")
 
     if require_staged:
-        _check_git_presence(result, repo, evidence_root, listed, ("diff", "--cached", "--name-only"),
-                            G_NOT_STAGED, "artifact is not staged")
+        _check_index_presence(result, repo, evidence_root, listed, G_NOT_STAGED,
+                              "artifact is not staged")
     if require_committed:
-        _check_git_presence(result, repo, evidence_root, listed, ("ls-files",),
-                            G_NOT_COMMITTED, "artifact is not committed")
+        _check_committed_presence(result, repo, evidence_root, listed, G_NOT_COMMITTED,
+                                  "artifact is not committed")
     if require_remote:
         if not remote_ref:
             result.fail(G_NOT_REMOTE, "<ref>", "remote verification requested without a ref")
@@ -289,6 +289,48 @@ def _check_git_presence(result: GateResult, repo: Path, evidence_root: Path, lis
                             "published; publish a screened derivative instead")
             else:
                 result.fail(code, rel, detail)
+
+
+def _check_index_presence(result: GateResult, repo: Path, evidence_root: Path, listed: set[str],
+                          code: str, detail: str) -> None:
+    """Verify each artifact is recorded in the Git *index*.
+
+    Stagedness is a fact about the index, not a fact about the difference from ``HEAD``. Using
+    ``git diff --cached --name-only`` conflates the two: it lists paths that differ from ``HEAD``, so
+    an artifact that has been committed is reported as *not staged*, which is the opposite of the
+    truth and would make a successfully published package fail its own gate.
+    """
+    rc, out = _git(repo, "ls-files", "--cached", "-z")
+    if rc != 0:
+        result.fail(code, "<index>", "cannot read the Git index")
+        return
+    present = {p for p in out.split("\0") if p}
+    for rel in sorted(listed):
+        try:
+            repo_rel = _repo_relative(repo, evidence_root, rel)
+        except ValueError:
+            result.fail(G_UNSAFE_PATH, rel, "artifact is outside the repository")
+            continue
+        if repo_rel not in present:
+            result.fail(code, rel, detail)
+
+
+def _check_committed_presence(result: GateResult, repo: Path, evidence_root: Path,
+                              listed: set[str], code: str, detail: str) -> None:
+    """Verify each artifact exists as a path in the candidate commit, not merely tracked."""
+    rc, out = _git(repo, "ls-tree", "-r", "--name-only", "-z", "HEAD")
+    if rc != 0:
+        result.fail(code, "<HEAD>", "cannot read the committed tree")
+        return
+    present = {p for p in out.split("\0") if p}
+    for rel in sorted(listed):
+        try:
+            repo_rel = _repo_relative(repo, evidence_root, rel)
+        except ValueError:
+            result.fail(G_UNSAFE_PATH, rel, "artifact is outside the repository")
+            continue
+        if repo_rel not in present:
+            result.fail(code, rel, detail)
 
 
 def _check_remote(result: GateResult, repo: Path, evidence_root: Path, listed: set[str],
