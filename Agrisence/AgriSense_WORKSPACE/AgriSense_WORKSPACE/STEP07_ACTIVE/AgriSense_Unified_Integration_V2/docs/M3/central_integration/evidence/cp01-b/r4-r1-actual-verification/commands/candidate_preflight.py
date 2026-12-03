@@ -14,7 +14,7 @@ REQUIRED_ANCESTOR = "022484cf39c0723ed9be0fdae4ca264a55fb58d7"
 FROZEN_REMOTE_REFS = {
     "refs/heads/arena/39adb68d-agrisence": "41db190a46bd7427c0077035df8d13c0ceb34a22",
     "refs/heads/arena/33eb9825-agrisence": "73075c2952d1fc4d42a82735e09a883f5443d150",
-    "refs/heads/arena/eb780cb6-agrisense": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+    "refs/heads/arena/eb780cb6-agrisence": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
     "refs/heads/arena/ab4efc72-agrisence": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
     "refs/heads/parallel/a5-offline-tooling": "40e6eb71f4ffa1e720a82bcff31dd6ed13ae07dd",
     "refs/heads/arena/797cdd6a-agrisence": "0b811b56c9562f3ae88758ce0630d3b4ad4f0a7c",

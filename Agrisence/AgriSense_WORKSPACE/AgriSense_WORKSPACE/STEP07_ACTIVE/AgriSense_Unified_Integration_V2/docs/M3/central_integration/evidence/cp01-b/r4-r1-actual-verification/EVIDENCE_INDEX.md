@@ -7,7 +7,7 @@
 | `reconstruction-plan.json` | Single authorized private runtime reconstruction plan and exact pins | One attempt in progress; no retries |
 | `reconstruction-progress.json` | Observed private reconstruction progress, archive/tool verification and current build phase | Build running; no application execution |
 | `commands/reconstruct-runtime-once.sh` | Guarded one-attempt recovery procedure; verifies prior manifests and reviewed source build hashes, pins all 11 archives, captures candidate worktree/runtime build logs and actual exit, and forbids application dispatch | Invoked once; running |
-| `candidate-preflight-initial-control.json` | Preserves three fail-closed read-only preflight control exits and their parser/path/schema repairs; no application effects | Two exit-1 controls; final corrected preflight pending |
+| `candidate-preflight-initial-control.json` | Preserves four fail-closed read-only preflight control exits and their parser/path/schema/reference repairs; no application effects | Two exit-1 controls; final corrected preflight pending |
 | `commands/candidate_preflight.py` | Control-only candidate source/protected-state preflight for the clean private worktree | Parser repaired; read-only rerun pending |
 | `PUBLISHED_SHA256SUMS` | Manifest for this evidence subtree | To be generated before publication |
 
