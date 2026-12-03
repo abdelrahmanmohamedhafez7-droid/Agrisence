@@ -1314,8 +1314,16 @@ def test_g01_g02_global_gate_requires_child_and_generator_prerequisites(tmp_path
     backend_root = Path(__file__).resolve().parents[1]
     preflight = (backend_root / 'docs/M3/central_integration/evidence/cp01-b'
                  / 'r4-r3-r4-final-adoption-regression/candidate_strict_preflight.py')
-    attempt_root = Path('/home/user/cp01b-r4r3-attempt-25224b0')
-    runtime_root = attempt_root / 'a3-runtime/runtime'
+    # The qualified attempt root is a private, per-execution directory.  It is
+    # discovered from the live environment rather than assumed at one historical
+    # path: a re-provisioned workspace allocates a new root, and hard-coding the old
+    # one made this node report a missing runtime that simply was not there.
+    attempt_root = Path(
+        os.environ.get('A3_ATTEMPT_ROOT')
+        or os.environ.get('A3_ROOT', '').removesuffix('/a3-runtime')
+        or '/home/user/cp01b-r4r3-attempt-25224b0')
+    runtime_root = Path(os.environ.get(
+        'AGRISENCE_RUNTIME_ROOT', str(attempt_root / 'a3-runtime/runtime')))
 
     assert preflight.is_file(), preflight
     assert runtime_root.is_dir(), runtime_root
