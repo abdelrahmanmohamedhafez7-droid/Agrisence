@@ -1,0 +1,1449 @@
+{
+  "generated_utc": "2026-12-03T15:36:03.718747Z",
+  "control_count": 20,
+  "status_counts": {
+    "ERROR": 1,
+    "PASS": 16,
+    "FAIL": 3
+  },
+  "controls": [
+    {
+      "control_id": "A7-R2-B:matrix",
+      "family": "end_to_end_policy",
+      "title": "complete source-derived applicability matrix",
+      "expected": "54 canonical vectors, 51 v3 (32 accept / 19 reject), every vector classified with an explicit stage expectation",
+      "status": "ERROR",
+      "causal_stage": "source_derived_applicability",
+      "observed": {},
+      "evidence": {},
+      "notes": [],
+      "error_type": "KeyError",
+      "error": "'EXPECTED_BOOT_CONTEXT'",
+      "traceback": "Traceback (most recent call last):\n  File \"/tmp/a7-r2.e7GpSyBJ/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/test_15_r2_end_to_end_policy.py\", line 116, in test_r2b_applicability_matrix\n    rows=[\n         ^\n  File \"/tmp/a7-r2.e7GpSyBJ/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/test_15_r2_end_to_end_policy.py\", line 117, in <listcomp>\n    {k: r[k] for k in (\n  File \"/tmp/a7-r2.e7GpSyBJ/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/test_15_r2_end_to_end_policy.py\", line 117, in <dictcomp>\n    {k: r[k] for k in (\n        ~^^^\nKeyError: 'EXPECTED_BOOT_CONTEXT'\n",
+      "started_utc": "2026-12-03T15:35:48.009858Z",
+      "finished_utc": "2026-12-03T15:35:48.010257Z",
+      "duration_s": 0.0004
+    },
+    {
+      "control_id": "A7-R2-B:live",
+      "family": "end_to_end_policy",
+      "title": "every applicable canonical v3 vector over the real selected route",
+      "expected": "each original wire payload crosses TLS unchanged and reaches exactly the derived boundary stage; applicable-but-refused vectors are refused by source-derived server-owned policy rather than by fabricated transport",
+      "status": "PASS",
+      "causal_stage": "selected_route_canonical_vector",
+      "observed": {
+        "applicable": 36,
+        "admitted": 20,
+        "refused_by_policy": 16,
+        "cases": [
+          {
+            "vector_id": "ack",
+            "expected_stage": "trusted_context.accepted",
+            "expected_outcome": "admit",
+            "observed": {
+              "raw_sha256": "58235afaaf3b498e4eb8fea65961f4be264702fa104f519a227f56d27135e323",
+              "raw_len": 515,
+              "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/ack",
+              "observed_qos": 1,
+              "observed_retain": false,
+              "observed_dup": false,
+              "decision_stage": "trusted_context.accepted",
+              "admitted": true,
+              "f01_outcome": "accepted",
+              "f01_rejection_reason": null,
+              "trusted_principal": "synth-principal-vec-main",
+              "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied"
+            }
+          },
+          {
+            "vector_id": "result",
+            "expected_stage": "trusted_context.accepted",
+            "expected_outcome": "admit",
+            "observed": {
+              "raw_sha256": "3d5d5bedeaf911e1c565a2f079680c4ceded802c3af78508fb9bbf845fe98748",
+              "raw_len": 876,
+              "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/result",
+              "observed_qos": 1,
+              "observed_retain": false,
+              "observed_dup": false,
+              "decision_stage": "trusted_context.accepted",
+              "admitted": true,
+              "f01_outcome": "accepted",
+              "f01_rejection_reason": null,
+              "trusted_principal": "synth-principal-vec-main",
+              "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied"
+            }
+          },
+          {
+            "vector_id": "capture_status",
+            "expected_stage": "trusted_context.accepted",
+            "expected_outcome": "admit",
+            "observed": {
+              "raw_sha256": "e60a2f7001b7521a8664bb8182eebe4bbcf25f621e5f6e3fcbb4ea8cc54fb67a",
+              "raw_len": 470,
+              "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-camera-1/capture_status",
+              "observed_qos": 1,
+              "observed_retain": false,
+              "observed_dup": false,
+              "decision_stage": "trusted_context.accepted",
+              "admitted": true,
+              "f01_outcome": "accepted",
+              "f01_rejection_reason": null,
+              "trusted_principal": "synth-principal-vec-cam",
+              "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied"
+            }
+          },
+          {
+            "vector_id": "image_upload",
+            "expected_stage": "trusted_context.stream_capability",
+            "expected_outcome": "reject",
+            "observed": {
+              "raw_sha256": "613b8c5347c3ee7a5d62f097bfcab1092a0d2d39bc836b697ebaf1397f7c990f",
+              "raw_len": 569,
+              "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-camera-1/image_upload",
+              "observed_qos": 1,
+              "observed_retain": false,
+              "observed_dup": false,
+              "decision_stage": "trusted_context.stream_capability",
+              "admitted": false,
+              "f01_outcome": "accepted",
+              "f01_rejection_reason": null,
+              "trusted_principal": "synth-principal-vec-cam",
+              "reason": "node sim-camera-1 is not bound to stream 'image_upload'; bound streams=['capture_status']"
+            }
+          },
+          {
+            "vector_id": "result_pump",
+            "expected_stage": "trusted_context.accepted",
+            "expected_outcome": "admit",
+            "observed": {
+              "raw_sha256": "0c2f94481fae70a121884879581ffbc8456d0f8e95d90704390f979d190cc9fb",
+              "raw_len": 844,
+              "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/result",
+              "observed_qos": 1,
+              "observed_retain": false,
+              "observed_dup": false,
+              "decision_stage": "trusted_context.accepted",
+              "admitted": true,
+              "f01_outcome": "accepted",
+              "f01_rejection_reason": null,
+              "trusted_principal": "synth-principal-vec-main",
+              "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied"
+            }
+          },
+          {
+            "vector_id": "telemetry",
+            "expected_stage": "trusted_context.accepted",
+            "expected_outcome": "admit",
+            "observed": {
+              "raw_sha256": "637b16f6231850ac3d68c8d175dbacc1bd3fc76144d0e860bbf1da4619d8ab66",
+              "raw_len": 534,
+              "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/telemetry",
+              "observed_qos": 1,
+              "observed_retain": false,
+              "observed_dup": false,
+              "decision_stage": "trusted_context.accepted",
+              "admitted": true,
+              "f01_outcome": "accepted",
+              "f01_rejection_reason": null,
+              "trusted_principal": "synth-principal-vec-main",
+              "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied"
+            }
+          },
+          {
+            "vector_id": "heartbeat",
+            "expected_stage": "trusted_context.accepted",
+            "expected_outcome": "admit",
+            "observed": {
+              "raw_sha256": "54d16cbf22a3a4126ed04098679b7364ee5cebfb36a6a9c80c2826db28c3cf1c",
+              "raw_len": 436,
+              "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/heartbeat",
+              "observed_qos": 1,
+              "observed_retain": false,
+              "observed_dup": false,
+              "decision_stage": "trusted_context.accepted",
+              "admitted": true,
+              "f01_outcome": "accepted",
+              "f01_rejection_reason": null,
+              "trusted_principal": "synth-principal-vec-main",
+              "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied"
+            }
+          },
+          {
+            "vector_id": "ack_window_b",
+            "expected_stage": "trusted_context.accepted",
+            "expected_outcome": "admit",
+            "observed": {
+              "raw_sha256": "9c7d4f88976b94409c889f0d251f7b3cb031e9e55663d3f0011c457e50388c3d",
+              "raw_len": 515,
+              "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/ack",
+              "observed_qos": 1,
+              "observed_retain": false,
+              "observed_dup": false,
+              "decision_stage": "trusted_context.accepted",
+              "admitted": true,
+              "f01_outcome": "accepted",
+              "f01_rejection_reason": null,
+              "trusted_principal": "synth-principal-vec-main",
+              "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied"
+            }
+          },
+          {
+            "vector_id": "result_window_b",
+            "expected_stage": "trusted_context.accepted",
+            "expected_outcome": "admit",
+            "observed": {
+              "raw_sha256": "7743e7d559c91b6802dbe523b9fc79cb8b829973329b1390cf67fb6e6b7956db",
+              "raw_len": 878,
+              "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/result",
+              "observed_qos": 1,
+              "observed_retain": false,
+              "observed_dup": false,
+              "decision_stage": "trusted_context.accepted",
+              "admitted": true,
+              "f01_outcome": "accepted",
+              "f01_rejection_reason": null,
+              "trusted_principal": "synth-principal-vec-main",
+              "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied"
+            }
+          },
+          {
+            "vector_id": "result_pump_stop",
+            "expected_stage": "trusted_context.accepted",
+            "expected_outcome": "admit",
+            "observed": {
+              "raw_sha256": "dcc1d09331422ab35758c76a8e52ab92053b8be78a05c66501b5aed881d383ad",
+              "raw_len": 850,
+              "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/result",
+              "observed_qos": 1,
+              "observed_retain": false,
+              "observed_dup": false,
+              "decision_stage": "trusted_context.accepted",
+              "admitted": true,
+              "f01_outcome": "accepted",
+              "f01_rejection_reason": null,
+              "trusted_principal": "synth-principal-vec-main",
+              "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied"
+            }
+          },
+          {
+            "vector_id": "operation_evidence",
+            "expected_stage": "trusted_context.accepted",
+            "expected_outcome": "admit",
+            "observed": {
+              "raw_sha256": "8e15f7db9083cf480acdad1d1162ec0a99e380af07666cad4ef51ad7165096f2",
+              "raw_len": 820,
+              "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/operation_evidence",
+              "observed_qos": 1,
+              "observed_retain": false,
+              "observed_dup": false,
+              "decision_stage": "trusted_context.accepted",
+              "admitted": true,
+              "f01_outcome": "accepted",
+              "f01_rejection_reason": null,
+              "trusted_principal": "synth-principal-vec-main",
+              "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied"
+            }
+          },
+          {
+            "vector_id": "result_pump_failed",
+            "expected_stage": "trusted_context.accepted",
+            "expected_outcome": "admit",
+            "observed": {
+              "raw_sha256": "df091ed9326253c6e2f2348f219cbd09a468f7efa89e4293adfd6daa65e181c0",
+              "raw_len": 709,
+              "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/result",
+              "observed_qos": 1,
+              "observed_retain": false,
+              "observed_dup": false,
+              "decision_stage": "trusted_context.accepted",
+              "admitted": true,
+              "f01_outcome": "accepted",
+              "f01_rejection_reason": null,
+              "trusted_principal": "synth-principal-vec-main",
+              "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied"
+            }
+          },
+          {
+            "vector_id": "result_pump_unknown",
+            "expected_stage": "trusted_context.accepted",
+            "expected_outcome": "admit",
+            "observed": {
+              "raw_sha256": "08d93761bd4aec6fb1fe351cd103846c5bc7e69c6e922980fa7e1b6e4b979012",
+              "raw_len": 710,
+              "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/result",
+              "observed_qos": 1,
+              "observed_retain": false,
+              "observed_dup": false,
+              "decision_stage": "trusted_context.accepted",
+              "admitted": true,
+              "f01_outcome": "accepted",
+              "f01_rejection_reason": null,
+              "trusted_principal": "synth-principal-vec-main",
+              "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied"
+            }
+          },
+          {
+            "vector_id": "result_pump_wrong_state",
+            "expected_stage": "trusted_context.f01_validation",
+            "expected_outcome": "reject",
+            "observed": {
+              "raw_sha256": "8fe39727b88e0fd083707e32e5a96ba551c7ce821c615c1efa5ad73854cf167c",
+              "raw_len": 844,
+              "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/result",
+              "observed_qos": 1,
+              "observed_retain": false,
+              "observed_dup": false,
+              "decision_stage": "trusted_context.f01_validation",
+              "admitted": false,
+              "f01_outcome": "rejected",
+              "f01_rejection_reason": "reported_state/result_kind mismatch",
+              "trusted_principal": "synth-principal-vec-main",
+              "reason": "accepted F01 validation rejected: reported_state/result_kind mismatch"
+            }
+          },
+          {
+            "vector_id": "result_pump_stop_failed",
+            "expected_stage": "trusted_context.accepted",
+            "expected_outcome": "admit",
+            "observed": {
+              "raw_sha256": "8cb4a8e7a19633f0d9f13ea15c43c7ab950bb46ca3265164ba17d304f713fd11",
+              "raw_len": 715,
+              "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/result",
+              "observed_qos": 1,
+              "observed_retain": false,
+              "observed_dup": false,
+              "decision_stage": "trusted_context.accepted",
+              "admitted": true,
+              "f01_outcome": "accepted",
+              "f01_rejection_reason": null,
+              "trusted_principal": "synth-principal-vec-main",
+              "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied"
+            }
+          },
+          {
+            "vector_id": "result_pump_stop_unknown",
+            "expected_stage": "trusted_context.accepted",
+            "expected_outcome": "admit",
+            "observed": {
+              "raw_sha256": "c0d0da2ce6fdbf7f301cf4540c74cf54f0913fd7be016f4867bb959b38e0871e",
+              "raw_len": 716,
+              "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/result",
+              "observed_qos": 1,
+              "observed_retain": false,
+              "observed_dup": false,
+              "decision_stage": "trusted_context.accepted",
+              "admitted": true,
+              "f01_outcome": "accepted",
+              "f01_rejection_reason": null,
+              "trusted_principal": "synth-principal-vec-main",
+              "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied"
+            }
+          },
+          {
+            "vector_id": "result_pump_stop_wrong_state",
+            "expected_stage": "trusted_context.f01_validation",
+            "expected_outcome": "reject",
+            "observed": {
+              "raw_sha256": "2e192d3d497c2c9256a4e1f1741eba37191674c16c4e46e6f3d1c3a1a6882829",
+              "raw_len": 850,
+              "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/result",
+              "observed_qos": 1,
+              "observed_retain": false,
+              "observed_dup": false,
+              "decision_stage": "trusted_context.f01_validation",
+              "admitted": false,
+              "f01_outcome": "rejected",
+              "f01_rejection_reason": "reported_state/result_kind mismatch",
+              "trusted_principal": "synth-principal-vec-main",
+              "reason": "accepted F01 validation rejected: reported_state/result_kind mismatch"
+            }
+          },
+          {
+            "vector_id": "operation_bad_delivered_ml",
+            "expected_stage": "trusted_context.f01_validation",
+            "expected_outcome": "reject",
+            "observed": {
+              "raw_sha256": "18d1210e66b62391deb7a5e84fbbf24ed6ec2070a382332cac5262a8c17df697",
+              "raw_len": 819,
+              "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/operation_evidence",
+              "observed_qos": 1,
+              "observed_retain": false,
+              "observed_dup": false,
+              "decision_stage": "trusted_context.f01_validation",
+              "admitted": false,
+              "f01_outcome": "rejected",
+              "f01_rejection_reason": "delivered_ml: finite positive number required",
+              "trusted_principal": "synth-principal-vec-main",
+              "reason": "accepted F01 validation rejected: delivered_ml: finite positive number required"
+            }
+          },
+          {
+            "vector_id": "operation_bad_flow_ml_per_min",
+            "expected_stage": "trusted_context.f01_validation",
+            "expected_outcome": "reject",
+            "observed": {
+              "raw_sha256": "7e8d125e7374cc093f5a66431b02f4e94b02348eddbc78be44a9934f5c72e810",
+              "raw_len": 818,
+              "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/operation_evidence",
+              "observed_qos": 1,
+              "observed_retain": false,
+              "observed_dup": false,
+              "decision_stage": "trusted_context.f01_validation",
+              "admitted": false,
+              "f01_outcome": "rejected",
+              "f01_rejection_reason": "flow_ml_per_min: finite positive number required",
+              "trusted_principal": "synth-principal-vec-main",
+              "reason": "accepted F01 validation rejected: flow_ml_per_min: finite positive number required"
+            }
+          },
+          {
+            "vector_id": "operation_bad_quality",
+            "expected_stage": "trusted_context.f01_validation",
+            "expected_outcome": "reject",
+            "observed": {
+              "raw_sha256": "2afec40e298a6c1f9f167d58decbef86a71bee1d871d522b394d1ef174109fd9",
+              "raw_len": 822,
+              "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/operation_evidence",
+              "observed_qos": 1,
+              "observed_retain": false,
+              "observed_dup": false,
+              "decision_stage": "trusted_context.f01_validation",
+              "admitted": false,
+              "f01_outcome": "rejected",
+              "f01_rejection_reason": "quality: unsupported value",
+              "trusted_principal": "synth-principal-vec-main",
+              "reason": "accepted F01 validation rejected: quality: unsupported value"
+            }
+          },
+          {
+            "vector_id": "operation_bad_calibration_provenance",
+            "expected_stage": "trusted_context.f01_validation",
+            "expected_outcome": "reject",
+            "observed": {
+              "raw_sha256": "57b905ac8ccf435ded3bdc01f000cfd18ca9ab5d3ec3041834a03b68a58e825d",
+              "raw_len": 820,
+              "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/operation_evidence",
+              "observed_qos": 1,
+              "observed_retain": false,
+              "observed_dup": false,
+              "decision_stage": "trusted_context.f01_validation",
+              "admitted": false,
+              "f01_outcome": "rejected",
+              "f01_rejection_reason": "calibration_provenance: unsupported value",
+              "trusted_principal": "synth-principal-vec-main",
+              "reason": "accepted F01 validation rejected: calibration_provenance: unsupported value"
+            }
+          },
+          {
+            "vector_id": "operation_bad_synthetic",
+            "expected_stage": "trusted_context.f01_validation",
+            "expected_outcome": "reject",
+            "observed": {
+              "raw_sha256": "4880d4655816a72c3456e404378e13275720b7037336d49eff804088ff3e053b",
+              "raw_len": 821,
+              "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/operation_evidence",
+              "observed_qos": 1,
+              "observed_retain": false,
+              "observed_dup": false,
+              "decision_stage": "trusted_context.f01_validation",
+              "admitted": false,
+              "f01_outcome": "rejected",
+              "f01_rejection_reason": "synthetic_fixture requires synthetic=true",
+              "trusted_principal": "synth-principal-vec-main",
+              "reason": "accepted F01 validation rejected: synthetic_fixture requires synthetic=true"
+            }
+          },
+          {
+            "vector_id": "operation_bad_evidence_timestamp",
+            "expected_stage": "trusted_context.f01_validation",
+            "expected_outcome": "reject",
+            "observed": {
+              "raw_sha256": "a414225b3de088c60576cdf90412d54b72c51ef3e40c17f0f83ca23d2f824d38",
+              "raw_len": 825,
+              "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/operation_evidence",
+              "observed_qos": 1,
+              "observed_retain": false,
+              "observed_dup": false,
+              "decision_stage": "trusted_context.f01_validation",
+              "admitted": false,
+              "f01_outcome": "rejected",
+              "f01_rejection_reason": "evidence_timestamp: invalid or UTC-unrepresentable timestamp",
+              "trusted_principal": "synth-principal-vec-main",
+              "reason": "accepted F01 validation rejected: evidence_timestamp: invalid or UTC-unrepresentable timestamp"
+            }
+          },
+          {
+            "vector_id": "image_upload_0",
+            "expected_stage": "trusted_context.f01_validation",
+            "expected_outcome": "reject",
+            "observed": {
+              "raw_sha256": "5b24d15934cbcf4edc579d3bc2d42e55bb8c8c1908251f8d35ef1fa80b0a68b8",
+              "raw_len": 568,
+              "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-camera-1/image_upload",
+              "observed_qos": 1,
+              "observed_retain": false,
+              "observed_dup": false,
+              "decision_stage": "trusted_context.f01_validation",
+              "admitted": false,
+              "f01_outcome": "rejected",
+              "f01_rejection_reason": "byte_length: image must not be empty",
+              "trusted_principal": "synth-principal-vec-cam",
+              "reason": "accepted F01 validation rejected: byte_length: image must not be empty"
+            }
+          },
+          {
+            "vector_id": "image_upload_1",
+            "expected_stage": "trusted_context.stream_capability",
+            "expected_outcome": "reject",
+            "observed": {
+              "raw_sha256": "e6d37bd5ddd05ddd2e7e33001e2dd8060d395e6c29cd1528f8fbdfb66010fe4e",
+              "raw_len": 568,
+              "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-camera-1/image_upload",
+              "observed_qos": 1,
+              "observed_retain": false,
+              "observed_dup": false,
+              "decision_stage": "trusted_context.stream_capability",
+              "admitted": false,
+              "f01_outcome": "accepted",
+              "f01_rejection_reason": null,
+              "trusted_principal": "synth-principal-vec-cam",
+              "reason": "node sim-camera-1 is not bound to stream 'image_upload'; bound streams=['capture_status']"
+            }
+          },
+          {
+            "vector_id": "image_upload_15728640",
+            "expected_stage": "trusted_context.stream_capability",
+            "expected_outcome": "reject",
+            "observed": {
+              "raw_sha256": "58459601b5a39cfecf2a57d41d545ec63c5338120f2264766557df310a227b80",
+              "raw_len": 575,
+              "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-camera-1/image_upload",
+              "observed_qos": 1,
+              "observed_retain": false,
+              "observed_dup": false,
+              "decision_stage": "trusted_context.stream_capability",
+              "admitted": false,
+              "f01_outcome": "accepted",
+              "f01_rejection_reason": null,
+              "trusted_principal": "synth-principal-vec-cam",
+              "reason": "node sim-camera-1 is not bound to stream 'image_upload'; bound streams=['capture_status']"
+            }
+          },
+          {
+            "vector_id": "image_upload_15728641",
+            "expected_stage": "trusted_context.f01_validation",
+            "expected_outcome": "reject",
+            "observed": {
+              "raw_sha256": "52e1eb9e92fcadb0ccaa794a1aa029aafd9fe43a0caec00becce00d4edf5b34f",
+              "raw_len": 575,
+              "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-camera-1/image_upload",
+              "observed_qos": 1,
+              "observed_retain": false,
+              "observed_dup": false,
+              "decision_stage": "trusted_context.f01_validation",
+              "admitted": false,
+              "f01_outcome": "rejected",
+              "f01_rejection_reason": "byte_length: exceeds v2 image limit",
+              "trusted_principal": "synth-principal-vec-cam",
+              "reason": "accepted F01 validation rejected: byte_length: exceeds v2 image limit"
+            }
+          },
+          {
+            "vector_id": "utc_min",
+            "expected_stage": "trusted_context.accepted",
+            "expected_outcome": "admit",
+            "observed": {
+              "raw_sha256": "945ce9440857dc3d77ab7a630abb0b8f7e04c5b8a229842105da92fd3bf25021",
+              "raw_len": 436,
+              "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/heartbeat",
+              "observed_qos": 1,
+              "observed_retain": false,
+              "observed_dup": false,
+              "decision_stage": "trusted_context.accepted",
+              "admitted": true,
+              "f01_outcome": "accepted",
+              "f01_rejection_reason": null,
+              "trusted_principal": "synth-principal-vec-main",
+              "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied"
+            }
+          },
+          {
+            "vector_id": "utc_max",
+            "expected_stage": "trusted_context.accepted",
+            "expected_outcome": "admit",
+            "observed": {
+              "raw_sha256": "abd7ee5b693e7bc2fb583997bf9e3c4d709dd7c6e33d8d3a5cfd9e7be5668abd",
+              "raw_len": 436,
+              "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/heartbeat",
+              "observed_qos": 1,
+              "observed_retain": false,
+              "observed_dup": false,
+              "decision_stage": "trusted_context.accepted",
+              "admitted": true,
+              "f01_outcome": "accepted",
+              "f01_rejection_reason": null,
+              "trusted_principal": "synth-principal-vec-main",
+              "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied"
+            }
+          },
+          {
+            "vector_id": "utc_overflow",
+            "expected_stage": "trusted_context.f01_validation",
+            "expected_outcome": "reject",
+            "observed": {
+              "raw_sha256": "ff05020cda3fe05593d97714bb94574d87694140490461b8544e4cf2a526305f",
+              "raw_len": 441,
+              "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/heartbeat",
+              "observed_qos": 1,
+              "observed_retain": false,
+              "observed_dup": false,
+              "decision_stage": "trusted_context.f01_validation",
+              "admitted": false,
+              "f01_outcome": "rejected",
+              "f01_rejection_reason": "sent_at: invalid or UTC-unrepresentable timestamp",
+              "trusted_principal": "synth-principal-vec-main",
+              "reason": "accepted F01 validation rejected: sent_at: invalid or UTC-unrepresentable timestamp"
+            }
+          },
+          {
+            "vector_id": "negative_zero",
+            "expected_stage": "trusted_context.accepted",
+            "expected_outcome": "admit",
+            "observed": {
+              "raw_sha256": "c2afa5210f5d177569981db8a74cd0adeb147b39373e55a687e109c461e5696f",
+              "raw_len": 536,
+              "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/telemetry",
+              "observed_qos": 1,
+              "observed_retain": false,
+              "observed_dup": false,
+              "decision_stage": "trusted_context.accepted",
+              "admitted": true,
+              "f01_outcome": "accepted",
+              "f01_rejection_reason": null,
+              "trusted_principal": "synth-principal-vec-main",
+              "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied"
+            }
+          },
+          {
+            "vector_id": "unicode_exponent_safe_integer",
+            "expected_stage": "trusted_context.accepted",
+            "expected_outcome": "admit",
+            "observed": {
+              "raw_sha256": "09d2699843b038fffdf97e49caa1f8531372b9da8d337f8a94e847e5b99bd8f0",
+              "raw_len": 543,
+              "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/telemetry",
+              "observed_qos": 1,
+              "observed_retain": false,
+              "observed_dup": false,
+              "decision_stage": "trusted_context.accepted",
+              "admitted": true,
+              "f01_outcome": "accepted",
+              "f01_rejection_reason": null,
+              "trusted_principal": "synth-principal-vec-main",
+              "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied"
+            }
+          },
+          {
+            "vector_id": "new_session_same_content",
+            "expected_stage": "trusted_context.session_binding",
+            "expected_outcome": "reject",
+            "observed": {
+              "raw_sha256": "4a1535ca2287871b693639808045be3729af3d6c297628fd855318f8a927256b",
+              "raw_len": 438,
+              "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/heartbeat",
+              "observed_qos": 1,
+              "observed_retain": false,
+              "observed_dup": false,
+              "decision_stage": "trusted_context.session_binding",
+              "admitted": false,
+              "f01_outcome": "accepted",
+              "f01_rejection_reason": null,
+              "trusted_principal": "synth-principal-vec-main",
+              "reason": "payload session_id 'reconnected' is not the active server-owned session 'session-1'"
+            }
+          },
+          {
+            "vector_id": "v2_not_v3",
+            "expected_stage": "trusted_context.f01_validation",
+            "expected_outcome": "reject",
+            "observed": {
+              "raw_sha256": "0a90c5526b6ce03713fcdb1939e2132ab8f18137309d19e28c7f7e8e12e601e6",
+              "raw_len": 436,
+              "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/heartbeat",
+              "observed_qos": 1,
+              "observed_retain": false,
+              "observed_dup": false,
+              "decision_stage": "trusted_context.f01_validation",
+              "admitted": false,
+              "f01_outcome": "rejected",
+              "f01_rejection_reason": "unsupported expected protocol_version for message",
+              "trusted_principal": "synth-principal-vec-main",
+              "reason": "accepted F01 validation rejected: unsupported expected protocol_version for message"
+            }
+          },
+          {
+            "vector_id": "run_result_for_stop",
+            "expected_stage": "trusted_context.accepted",
+            "expected_outcome": "admit",
+            "observed": {
+              "raw_sha256": "84f4806569e673027b5df46e671b1e6347112a8dcc65550efa8be951994bbc11",
+              "raw_len": 849,
+              "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/result",
+              "observed_qos": 1,
+              "observed_retain": false,
+              "observed_dup": false,
+              "decision_stage": "trusted_context.accepted",
+              "admitted": true,
+              "f01_outcome": "accepted",
+              "f01_rejection_reason": null,
+              "trusted_principal": "synth-principal-vec-main",
+              "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied"
+            }
+          },
+          {
+            "vector_id": "stop_result_for_run",
+            "expected_stage": "trusted_context.accepted",
+            "expected_outcome": "admit",
+            "observed": {
+              "raw_sha256": "d14956023783f7d8b1df438e16b29c4c8448871cf554949585fe1f7bcc9f66cf",
+              "raw_len": 845,
+              "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/result",
+              "observed_qos": 1,
+              "observed_retain": false,
+              "observed_dup": false,
+              "decision_stage": "trusted_context.accepted",
+              "admitted": true,
+              "f01_outcome": "accepted",
+              "f01_rejection_reason": null,
+              "trusted_principal": "synth-principal-vec-main",
+              "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied"
+            }
+          }
+        ],
+        "publisher_tls": {
+          "verify_mode": "CERT_REQUIRED",
+          "check_hostname": true,
+          "tls_version": "TLSv1.2/1.3 server-authenticated"
+        }
+      },
+      "evidence": {},
+      "notes": [
+        "Original canonical bytes only; a PUBACK is not application acceptance and an admission is not persistent backend processing. No canonical bytes were modified."
+      ],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T15:35:49.740586Z",
+      "finished_utc": "2026-12-03T15:35:52.111417Z",
+      "duration_s": 2.3709
+    },
+    {
+      "control_id": "A7-R2-A",
+      "family": "end_to_end_policy",
+      "title": "non-applicable canonical classes are refused before the boundary",
+      "expected": "down-stream command/capture and image_receipt classes are not writable by a device principal, so the broker ACL refuses them; a structurally invalid vector on an authorized topic is refused at raw parsing; no class is laundered through an inbound telemetry route",
+      "status": "PASS",
+      "causal_stage": "nonapplicable_transport",
+      "observed": {
+        "cases": [
+          {
+            "vector_id": "command_window_a",
+            "expected_authorization": "denied_acl",
+            "expected_boundary_stage": "not_reached_acl_denied",
+            "topic": "a7/v1/synth-tenant-vectors/sim-main-1/command",
+            "principal": "synth-principal-vec-main",
+            "puback_reason_code": 135,
+            "published": true,
+            "refused_before_boundary": true,
+            "nonapplicability_reason": "server-owned ACL grants this principal write permission only for its own up streams ['telemetry', 'heartbeat', 'ack', 'result', 'operation_evidence']; stream 'command' is 'down' and is not writable by a device principal"
+          },
+          {
+            "vector_id": "command_window_b",
+            "expected_authorization": "denied_acl",
+            "expected_boundary_stage": "not_reached_acl_denied",
+            "topic": "a7/v1/synth-tenant-vectors/sim-main-1/command",
+            "principal": "synth-principal-vec-main",
+            "puback_reason_code": 135,
+            "published": true,
+            "refused_before_boundary": true,
+            "nonapplicability_reason": "server-owned ACL grants this principal write permission only for its own up streams ['telemetry', 'heartbeat', 'ack', 'result', 'operation_evidence']; stream 'command' is 'down' and is not writable by a device principal"
+          },
+          {
+            "vector_id": "command_pump",
+            "expected_authorization": "denied_acl",
+            "expected_boundary_stage": "not_reached_acl_denied",
+            "topic": "a7/v1/synth-tenant-vectors/sim-main-1/command",
+            "principal": "synth-principal-vec-main",
+            "puback_reason_code": 135,
+            "published": true,
+            "refused_before_boundary": true,
+            "nonapplicability_reason": "server-owned ACL grants this principal write permission only for its own up streams ['telemetry', 'heartbeat', 'ack', 'result', 'operation_evidence']; stream 'command' is 'down' and is not writable by a device principal"
+          },
+          {
+            "vector_id": "capture_request",
+            "expected_authorization": "denied_acl",
+            "expected_boundary_stage": "not_reached_acl_denied",
+            "topic": "a7/v1/synth-tenant-vectors/sim-camera-1/capture_request",
+            "principal": "synth-principal-vec-cam",
+            "puback_reason_code": 135,
+            "published": true,
+            "refused_before_boundary": true,
+            "nonapplicability_reason": "server-owned ACL grants this principal write permission only for its own up streams ['capture_status']; stream 'capture_request' is 'down' and is not writable by a device principal"
+          },
+          {
+            "vector_id": "image_receipt",
+            "expected_authorization": "denied_acl",
+            "expected_boundary_stage": "not_reached_acl_denied",
+            "topic": "a7/v1/synth-tenant-vectors/sim-camera-1/image_receipt",
+            "principal": "synth-principal-vec-cam",
+            "puback_reason_code": 135,
+            "published": true,
+            "refused_before_boundary": true,
+            "nonapplicability_reason": "server-owned ACL grants this principal write permission only for its own up streams ['capture_status']; stream 'image_receipt' is 'down' and is not writable by a device principal"
+          },
+          {
+            "vector_id": "command_pump_stop",
+            "expected_authorization": "denied_acl",
+            "expected_boundary_stage": "not_reached_acl_denied",
+            "topic": "a7/v1/synth-tenant-vectors/sim-main-1/command",
+            "principal": "synth-principal-vec-main",
+            "puback_reason_code": 135,
+            "published": true,
+            "refused_before_boundary": true,
+            "nonapplicability_reason": "server-owned ACL grants this principal write permission only for its own up streams ['telemetry', 'heartbeat', 'ack', 'result', 'operation_evidence']; stream 'command' is 'down' and is not writable by a device principal"
+          },
+          {
+            "vector_id": "image_receipt_0",
+            "expected_authorization": "denied_acl",
+            "expected_boundary_stage": "not_reached_acl_denied",
+            "topic": "a7/v1/synth-tenant-vectors/sim-camera-1/image_receipt",
+            "principal": "synth-principal-vec-cam",
+            "puback_reason_code": 135,
+            "published": true,
+            "refused_before_boundary": true,
+            "nonapplicability_reason": "server-owned ACL grants this principal write permission only for its own up streams ['capture_status']; stream 'image_receipt' is 'down' and is not writable by a device principal"
+          },
+          {
+            "vector_id": "image_receipt_1",
+            "expected_authorization": "denied_acl",
+            "expected_boundary_stage": "not_reached_acl_denied",
+            "topic": "a7/v1/synth-tenant-vectors/sim-camera-1/image_receipt",
+            "principal": "synth-principal-vec-cam",
+            "puback_reason_code": 135,
+            "published": true,
+            "refused_before_boundary": true,
+            "nonapplicability_reason": "server-owned ACL grants this principal write permission only for its own up streams ['capture_status']; stream 'image_receipt' is 'down' and is not writable by a device principal"
+          },
+          {
+            "vector_id": "image_receipt_15728640",
+            "expected_authorization": "denied_acl",
+            "expected_boundary_stage": "not_reached_acl_denied",
+            "topic": "a7/v1/synth-tenant-vectors/sim-camera-1/image_receipt",
+            "principal": "synth-principal-vec-cam",
+            "puback_reason_code": 135,
+            "published": true,
+            "refused_before_boundary": true,
+            "nonapplicability_reason": "server-owned ACL grants this principal write permission only for its own up streams ['capture_status']; stream 'image_receipt' is 'down' and is not writable by a device principal"
+          },
+          {
+            "vector_id": "image_receipt_15728641",
+            "expected_authorization": "denied_acl",
+            "expected_boundary_stage": "not_reached_acl_denied",
+            "topic": "a7/v1/synth-tenant-vectors/sim-camera-1/image_receipt",
+            "principal": "synth-principal-vec-cam",
+            "puback_reason_code": 135,
+            "published": true,
+            "refused_before_boundary": true,
+            "nonapplicability_reason": "server-owned ACL grants this principal write permission only for its own up streams ['capture_status']; stream 'image_receipt' is 'down' and is not writable by a device principal"
+          },
+          {
+            "vector_id": "null_scope",
+            "expected_authorization": "denied_acl",
+            "expected_boundary_stage": "not_reached_acl_denied",
+            "topic": "a7/v1/synth-tenant-vectors/sim-main-1/command",
+            "principal": "synth-principal-vec-main",
+            "puback_reason_code": 135,
+            "published": true,
+            "refused_before_boundary": true,
+            "nonapplicability_reason": "server-owned ACL grants this principal write permission only for its own up streams ['telemetry', 'heartbeat', 'ack', 'result', 'operation_evidence']; stream 'command' is 'down' and is not writable by a device principal"
+          },
+          {
+            "vector_id": "noncanonical_scope",
+            "expected_authorization": "denied_acl",
+            "expected_boundary_stage": "not_reached_acl_denied",
+            "topic": "a7/v1/synth-tenant-vectors/sim-main-1/command",
+            "principal": "synth-principal-vec-main",
+            "puback_reason_code": 135,
+            "published": true,
+            "refused_before_boundary": true,
+            "nonapplicability_reason": "server-owned ACL grants this principal write permission only for its own up streams ['telemetry', 'heartbeat', 'ack', 'result', 'operation_evidence']; stream 'command' is 'down' and is not writable by a device principal"
+          },
+          {
+            "vector_id": "duplicate_keys",
+            "expected_authorization": "not_reached",
+            "expected_boundary_stage": "trusted_context.raw_json_parse",
+            "topic": "a7/v1/synth-tenant-vectors/sim-main-1/telemetry",
+            "principal": "synth-principal-vec-main",
+            "puback_reason_code": 16,
+            "published": true,
+            "refused_before_boundary": true,
+            "nonapplicability_reason": "structural: wrapper has no content object"
+          },
+          {
+            "vector_id": "underflow",
+            "expected_authorization": "not_reached",
+            "expected_boundary_stage": "trusted_context.raw_json_parse",
+            "topic": "a7/v1/synth-tenant-vectors/sim-main-1/telemetry",
+            "principal": "synth-principal-vec-main",
+            "puback_reason_code": 16,
+            "published": true,
+            "refused_before_boundary": true,
+            "nonapplicability_reason": "structural: wrapper has no content object"
+          },
+          {
+            "vector_id": "malformed",
+            "expected_authorization": "not_reached",
+            "expected_boundary_stage": "trusted_context.raw_json_parse",
+            "topic": "a7/v1/synth-tenant-vectors/sim-main-1/telemetry",
+            "principal": "synth-principal-vec-main",
+            "puback_reason_code": 16,
+            "published": true,
+            "refused_before_boundary": true,
+            "nonapplicability_reason": "structural: not UTF-8 JSON: Expecting value: line 1 column 6 (char 5)"
+          }
+        ],
+        "count": 15,
+        "raw_parse_only": [
+          "duplicate_keys",
+          "underflow",
+          "malformed"
+        ]
+      },
+      "evidence": {},
+      "notes": [
+        "Structurally invalid v3 vectors that name no node are carried to the boundary only to observe raw parsing; camera HTTPS and outbound command authority are not exercised, and no canonical bytes were modified."
+      ],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T15:35:52.220035Z",
+      "finished_utc": "2026-12-03T15:35:52.882840Z",
+      "duration_s": 0.6628
+    },
+    {
+      "control_id": "A7-R2-C",
+      "family": "end_to_end_policy",
+      "title": "protocol version policy is server-owned on the selected route",
+      "expected": "valid v3 accepted; missing, unsupported, downgrade and contradictory versions rejected at F01_VALIDATION; a valid later message still accepted",
+      "status": "PASS",
+      "causal_stage": "version_policy",
+      "observed": {
+        "cases": {
+          "valid_selected_version": {
+            "raw_sha256": "54d16cbf22a3a4126ed04098679b7364ee5cebfb36a6a9c80c2826db28c3cf1c",
+            "raw_len": 436,
+            "stage": "trusted_context.accepted",
+            "f01_outcome": "accepted",
+            "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied",
+            "admitted": true
+          },
+          "missing_version": {
+            "raw_sha256": "cc1464dc9fe599ebca594bd4f4e530048bddff6450428434267bc3b616791373",
+            "raw_len": 403,
+            "stage": "trusted_context.f01_validation",
+            "f01_outcome": "rejected",
+            "reason": "content: missing or unknown fields",
+            "admitted": false
+          },
+          "unsupported_version": {
+            "raw_sha256": "793ed2c7ac061c60df2989591e8252c13853e4c87658cfa9935bbdc94aedc049",
+            "raw_len": 436,
+            "stage": "trusted_context.f01_validation",
+            "f01_outcome": "rejected",
+            "reason": "unsupported expected protocol_version for message",
+            "admitted": false
+          },
+          "downgrade_attempt": {
+            "raw_sha256": "0a90c5526b6ce03713fcdb1939e2132ab8f18137309d19e28c7f7e8e12e601e6",
+            "raw_len": 436,
+            "stage": "trusted_context.f01_validation",
+            "f01_outcome": "rejected",
+            "reason": "unsupported expected protocol_version for message",
+            "admitted": false
+          },
+          "version_manipulation": {
+            "raw_sha256": "4dfd1919c8e4a54b7df6ab5c0c8c9e232b0d7ae6be1755688e0f982e86faffb8",
+            "raw_len": 437,
+            "stage": "trusted_context.f01_validation",
+            "f01_outcome": "rejected",
+            "reason": "unsupported expected protocol_version for message",
+            "admitted": false
+          },
+          "valid_later_message": {
+            "raw_sha256": "637b16f6231850ac3d68c8d175dbacc1bd3fc76144d0e860bbf1da4619d8ab66",
+            "stage": "trusted_context.accepted",
+            "admitted": true
+          }
+        },
+        "server_selected_version": "f01-msg/3.0"
+      },
+      "evidence": {},
+      "notes": [
+        "Version is selected from server-owned state; the wire cannot choose it, and no silent downgrade to f01-msg/2.0 or f01-msg/1.0 occurred. The v3 population contains one v2-versioned reject vector (v2_not_v3) executed in A7-R2-B."
+      ],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T15:35:53.164786Z",
+      "finished_utc": "2026-12-03T15:35:53.368500Z",
+      "duration_s": 0.2037
+    },
+    {
+      "control_id": "A7-R2-D:identity",
+      "family": "end_to_end_policy",
+      "title": "application identity, principal and capability policy",
+      "expected": "missing identity, wrong tenant/node context, wrong authenticated principal, contradictory payload claims, unknown and revoked principals each reject at a distinct causal stage; a valid current context is admitted",
+      "status": "FAIL",
+      "causal_stage": "identity_policy",
+      "observed": {},
+      "evidence": {},
+      "notes": [],
+      "error_type": "AssertionError",
+      "error": "('wrong_authenticated_principal', 'trusted_context.accepted', 'trusted_context.identity_claim', 'broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied')\nassert 'trusted_context.accepted' == 'trusted_cont...dentity_claim'\n  \n  - trusted_context.identity_claim\n  + trusted_context.accepted",
+      "traceback": "Traceback (most recent call last):\n  File \"/tmp/a7-r2.e7GpSyBJ/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/test_15_r2_end_to_end_policy.py\", line 385, in test_r2d_identity_and_principal_policy\n    send(\"wrong_authenticated_principal\", valid, client_b,\n  File \"/tmp/a7-r2.e7GpSyBJ/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/test_15_r2_end_to_end_policy.py\", line 346, in send\n    assert decision[\"stage\"] == expect_stage, (label, decision[\"stage\"], expect_stage,\nAssertionError: ('wrong_authenticated_principal', 'trusted_context.accepted', 'trusted_context.identity_claim', 'broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied')\nassert 'trusted_context.accepted' == 'trusted_cont...dentity_claim'\n  \n  - trusted_context.identity_claim\n  + trusted_context.accepted\n",
+      "started_utc": "2026-12-03T15:35:53.649737Z",
+      "finished_utc": "2026-12-03T15:35:53.835622Z",
+      "duration_s": 0.1859
+    },
+    {
+      "control_id": "A7-R2-D:lifecycle",
+      "family": "end_to_end_policy",
+      "title": "boot, session, binding and MQTT reconnect versus application authority",
+      "expected": "superseded session, superseded boot and stale binding revision each reject at their own stage; a successful MQTT reconnect does not authorize an invalid application session, while an authorized new synthetic session is admitted",
+      "status": "FAIL",
+      "causal_stage": "lifecycle_policy",
+      "observed": {},
+      "evidence": {},
+      "notes": [],
+      "error_type": "AssertionError",
+      "error": "('stale_binding_revision', 'trusted_context.accepted', 'broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied')\nassert 'trusted_context.accepted' == 'trusted_cont...ding_revision'\n  \n  - trusted_context.binding_revision\n  + trusted_context.accepted",
+      "traceback": "Traceback (most recent call last):\n  File \"/tmp/a7-r2.e7GpSyBJ/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/test_15_r2_end_to_end_policy.py\", line 461, in test_r2d_lifecycle_and_reconnect\n    send(\"stale_binding_revision\", f01.rebuild(\"telemetry\", binding_revision=3),\n  File \"/tmp/a7-r2.e7GpSyBJ/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/test_15_r2_end_to_end_policy.py\", line 445, in send\n    assert decision[\"stage\"] == expect_stage, (label, decision[\"stage\"], decision[\"reason\"])\nAssertionError: ('stale_binding_revision', 'trusted_context.accepted', 'broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied')\nassert 'trusted_context.accepted' == 'trusted_cont...ding_revision'\n  \n  - trusted_context.binding_revision\n  + trusted_context.accepted\n",
+      "started_utc": "2026-12-03T15:35:54.122703Z",
+      "finished_utc": "2026-12-03T15:35:54.202427Z",
+      "duration_s": 0.0797
+    },
+    {
+      "control_id": "A7-R2-E",
+      "family": "end_to_end_policy",
+      "title": "retained, superseded and broker-expired delivery on the selected route",
+      "expected": "a prohibited retained telemetry message and a retained stale-session message are both refused by server-owned policy on the selected route, an expired retained message is absent, a current live message and a later sentinel are admitted, and a down-stream command is not writable by a device principal",
+      "status": "FAIL",
+      "causal_stage": "retention_policy",
+      "observed": {},
+      "evidence": {},
+      "notes": [],
+      "error_type": "AssertionError",
+      "error": "assert False is True",
+      "traceback": "Traceback (most recent call last):\n  File \"/tmp/a7-r2.e7GpSyBJ/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/test_15_r2_end_to_end_policy.py\", line 574, in test_r2e_retained_and_stale_policy\n    assert record[\"observed\"][\"retain\"] is True\nAssertionError: assert False is True\n",
+      "started_utc": "2026-12-03T15:35:54.484398Z",
+      "finished_utc": "2026-12-03T15:35:54.533538Z",
+      "duration_s": 0.0492
+    },
+    {
+      "control_id": "A7-R2-F",
+      "family": "end_to_end_policy",
+      "title": "directly affected accepted selected-route neighbours",
+      "expected": "plaintext and wrong-CA clients fail TLS; the boundary principal cannot publish to the trusted namespace; receiver identity is still validated; prelaunch profile refusal is unchanged",
+      "status": "PASS",
+      "causal_stage": "accepted_regression_neighbour",
+      "observed": {
+        "plaintext_connected": false,
+        "wrong_ca_exception": "SSLCertVerificationError",
+        "trusted_namespace_write": {
+          "published": true,
+          "mid": 1,
+          "reason_code": 135,
+          "timed_out": false,
+          "exception_type": null,
+          "exception_text": null
+        },
+        "receiver_identity": {
+          "receiver_pid": 13103,
+          "receiver_netns": "net:[4026532085]",
+          "receiver_username": "synth-principal-boundary",
+          "receiver_subscription": "a7/trusted/#",
+          "tls": {
+            "tls_version": "TLSv1.3",
+            "cipher": "TLS_AES_256_GCM_SHA384",
+            "cipher_protocol": "TLSv1.3",
+            "verify_mode": "CERT_REQUIRED",
+            "check_hostname": true
+          }
+        },
+        "property_mode_refused": true
+      },
+      "evidence": {},
+      "notes": [
+        "These neighbours were already accepted in R1; they are re-run only because the selected route itself is under test."
+      ],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T15:35:54.814551Z",
+      "finished_utc": "2026-12-03T15:35:57.879922Z",
+      "duration_s": 3.0654
+    },
+    {
+      "control_id": "A7-R1-01",
+      "family": "supported_configuration",
+      "title": "mandatory supported TLS envelope delivery",
+      "expected": "validated TLS profile delivers original bytes and denies trusted-namespace forgery",
+      "status": "PASS",
+      "causal_stage": "supported_tls_envelope",
+      "observed": {
+        "broker": {
+          "ca_sha256": "2bd0c2e2909a719a84584d6b4356f8475ca5566e06e8b04b929a8897ada65efe",
+          "server_cert_sha256": "30cb2a1dc9b083b598332d2cc720d4a6dfd904f0d329e4b5e509d2029f03020f",
+          "config_sha256": "193f146175307197469625057ce2f3d6eff67b3bd3217894015f64ea114b99d1",
+          "acl_sha256": "c5fece5e31d88371de2cc522c85f1a89cf2a85097945c29c84564f07f91a6294",
+          "password_file_sha256": "58b4861d7e637c8c95cdb6d5295c2a9e950f2d333b52c21901545a291abfacea",
+          "registry_sha256": "f9b5863033f4677c17cc1f522661d78702b706332804dec6d2d77cf03a8d48ac",
+          "broker_sha256": "33854be80b5cab711d1967131de2b9dadba885cff95dd1356cbf5f0d2647aa8b",
+          "adapter_sha256": "5d3cd9ad11f3a10e969f10ef45a383aef10e062d49ecc9e8f13cb2235388bc09",
+          "adapter_source_sha256": "3c3801359ee97121c33c3bfd524cb1b97b9d08c682c0803d2f9a2a5a793c3502"
+        },
+        "broker_pid": 13171,
+        "broker_netns": "net:[4026532085]",
+        "listeners": [
+          {
+            "port": 18848,
+            "address": "127.0.0.1",
+            "inode": "19300",
+            "owned_by_this_broker": true,
+            "family": "ipv4"
+          }
+        ],
+        "receiver": {
+          "receiver_pid": 13181,
+          "receiver_netns": "net:[4026532085]",
+          "receiver_username": "synth-principal-boundary",
+          "receiver_subscription": "a7/trusted/#",
+          "tls": {
+            "tls_version": "TLSv1.3",
+            "cipher": "TLS_AES_256_GCM_SHA384",
+            "cipher_protocol": "TLSv1.3",
+            "verify_mode": "CERT_REQUIRED",
+            "check_hostname": true
+          }
+        },
+        "publisher_tls": {
+          "tls_version": "TLSv1.3",
+          "cipher": "TLS_AES_256_GCM_SHA384",
+          "cipher_protocol": "TLSv1.3",
+          "verify_mode": "CERT_REQUIRED",
+          "check_hostname": true
+        },
+        "trusted_publish_reason": 135,
+        "raw_sha256": "5bb936b72ff15bddd728e98e30fe41a3c03d59a9053d7c2322c1e327a16b1e31",
+        "plaintext_connected": false,
+        "wrong_ca_exception": "SSLCertVerificationError",
+        "broker_exit": 0,
+        "receiver_exit": 0
+      },
+      "evidence": {},
+      "notes": [
+        "Synthetic TLS server authentication plus password-authenticated principal; not an independent envelope MAC or production mTLS result."
+      ],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T15:35:57.882614Z",
+      "finished_utc": "2026-12-03T15:36:01.393064Z",
+      "duration_s": 3.5105
+    },
+    {
+      "control_id": "A7-R1-02",
+      "family": "supported_configuration",
+      "title": "mandatory validation rejects unsupported profiles before dispatch",
+      "expected": "missing validator, bypass callback, property, TLS substitution and include each refuse broker launch",
+      "status": "PASS",
+      "causal_stage": "supported_prelaunch",
+      "observed": {
+        "rejected_before_dispatch": [
+          "missing_registry",
+          "bypass_callback",
+          "property_mode",
+          "substituted_tls_ca",
+          "include_directive"
+        ],
+        "selected_broker_dispatches": 0
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T15:36:01.396461Z",
+      "finished_utc": "2026-12-03T15:36:01.397926Z",
+      "duration_s": 0.0015
+    },
+    {
+      "control_id": "A7-R1-03",
+      "family": "supported_configuration",
+      "title": "post-start ACL mutation fails selected lifecycle",
+      "expected": "valid start then changed ACL is rejected and broker is stopped",
+      "status": "PASS",
+      "causal_stage": "supported_post_start",
+      "observed": {
+        "changed_acl_refused": true,
+        "broker_stopped": true,
+        "broker_exit": 0
+      },
+      "evidence": {},
+      "notes": [
+        "An explicit lifecycle checkpoint, not a continuous monitor or the R3 enclosing producer/postcondition gate."
+      ],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T15:36:01.400354Z",
+      "finished_utc": "2026-12-03T15:36:01.567520Z",
+      "duration_s": 0.1672
+    },
+    {
+      "control_id": "A7-R1-04",
+      "family": "supported_configuration",
+      "title": "receiver trust substitution fails selected lifecycle",
+      "expected": "valid selected receiver then changed trust configuration stops receiver and broker",
+      "status": "PASS",
+      "causal_stage": "supported_receiver_post_start",
+      "observed": {
+        "receiver_trust_substitution_refused": true,
+        "broker_stopped": true,
+        "receiver_stopped": true
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T15:36:01.569969Z",
+      "finished_utc": "2026-12-03T15:36:01.997580Z",
+      "duration_s": 0.4276
+    },
+    {
+      "control_id": "A7-R1-05",
+      "family": "supported_configuration",
+      "title": "receiver unlisted configuration change fails closed",
+      "expected": "mutation of an assigned non-TLS field stops both processes",
+      "status": "PASS",
+      "causal_stage": "supported_receiver_post_start",
+      "observed": {
+        "assigned_clean_start_mutation_refused": true,
+        "broker_stopped": true,
+        "receiver_stopped": true
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T15:36:01.000219Z",
+      "finished_utc": "2026-12-03T15:36:02.376403Z",
+      "duration_s": 0.3762
+    },
+    {
+      "control_id": "A7-R1-06",
+      "family": "supported_configuration",
+      "title": "receiver assignment reuse is refused",
+      "expected": "a prior receiver directory cannot be reused or mistaken for a new ready process",
+      "status": "PASS",
+      "causal_stage": "supported_receiver_assignment",
+      "observed": {
+        "reused_assignment_refused": true,
+        "additional_receivers_dispatched": 0,
+        "broker_stopped": true
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T15:36:02.379158Z",
+      "finished_utc": "2026-12-03T15:36:02.750879Z",
+      "duration_s": 0.3717
+    },
+    {
+      "control_id": "A7-R1-07",
+      "family": "supported_configuration",
+      "title": "unexpected owned listener observation fails selected lifecycle",
+      "expected": "an additional reported owned listener triggers broker shutdown",
+      "status": "PASS",
+      "causal_stage": "supported_listener_post_start",
+      "observed": {
+        "additional_listener_observation_injected": true,
+        "broker_stopped": true
+      },
+      "evidence": {},
+      "notes": [
+        "The unexpected listener entry is injected; the live broker was not made to open an extra listener."
+      ],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T15:36:02.753623Z",
+      "finished_utc": "2026-12-03T15:36:02.945776Z",
+      "duration_s": 0.1922
+    },
+    {
+      "control_id": "A7-R1-08",
+      "family": "supported_configuration",
+      "title": "receiver module and arguments are exact",
+      "expected": "wrong module or extra argument is rejected despite a matching config suffix",
+      "status": "PASS",
+      "causal_stage": "receiver_process_identity",
+      "observed": {
+        "exact_vector_accepted": true,
+        "changed_module_refused": true,
+        "extra_argument_refused": true
+      },
+      "evidence": {},
+      "notes": [
+        "Synthetic argv mutations exercise the same check applied to the actual receiver process."
+      ],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T15:36:02.948374Z",
+      "finished_utc": "2026-12-03T15:36:02.948423Z",
+      "duration_s": 0.0001
+    },
+    {
+      "control_id": "A7-R1-09",
+      "family": "supported_configuration",
+      "title": "selected bounded execution exits unsuccessfully on lifecycle violation",
+      "expected": "real selected broker starts, ACL mutation is rejected, broker stops, and child exits nonzero",
+      "status": "PASS",
+      "causal_stage": "supported_bounded_lifecycle",
+      "observed": {
+        "selected_child_exit": 73,
+        "actual_broker_started": true,
+        "lifecycle_rejection": "UnsafeACL",
+        "listener_connect_ex": 111
+      },
+      "evidence": {},
+      "notes": [
+        "This is an R1 selected broker lifecycle failure, not R3's enclosing authoritative producer/postcondition gate."
+      ],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T15:36:02.950615Z",
+      "finished_utc": "2026-12-03T15:36:03.226123Z",
+      "duration_s": 0.2755
+    },
+    {
+      "control_id": "A7-C02",
+      "family": "configuration_preflight",
+      "title": "finite envelope preflight around actual broker startup",
+      "expected": "actual validated profile denies direct trusted publication while broker forwarding succeeds",
+      "status": "PASS",
+      "causal_stage": "finite_profile_and_broker_acl",
+      "observed": {
+        "attestation": {
+          "config_sha256": "a54ae9b623d0ab6d8c963d969b459607f3be5f16b89a5859cb9d18591ab0c777",
+          "acl_sha256": "c5fece5e31d88371de2cc522c85f1a89cf2a85097945c29c84564f07f91a6294",
+          "password_file_sha256": "58b4861d7e637c8c95cdb6d5295c2a9e950f2d333b52c21901545a291abfacea",
+          "registry_sha256": "f9b5863033f4677c17cc1f522661d78702b706332804dec6d2d77cf03a8d48ac",
+          "broker_sha256": "33854be80b5cab711d1967131de2b9dadba885cff95dd1356cbf5f0d2647aa8b",
+          "adapter_sha256": "5d3cd9ad11f3a10e969f10ef45a383aef10e062d49ecc9e8f13cb2235388bc09",
+          "adapter_source_sha256": "3c3801359ee97121c33c3bfd524cb1b97b9d08c682c0803d2f9a2a5a793c3502"
+        },
+        "broker_pid": 13372,
+        "namespace": "net:[4026532085]",
+        "listener": [
+          {
+            "port": 18860,
+            "address": "127.0.0.1",
+            "inode": "21187",
+            "owned_by_this_broker": true,
+            "family": "ipv4"
+          }
+        ],
+        "unauthorized_puback": 135,
+        "legitimate_principal": "synth-principal-dev-a",
+        "legitimate_raw_sha256": "83883fa244998f4b327d4dfaa7070d72e704c3ee8deffeb42dfa0d2e9c8477dd",
+        "receiver_count": 1,
+        "receiver_pid": 13373,
+        "receiver_username": "synth-principal-boundary",
+        "receiver_subscription": {
+          "topic": "a7/trusted/a7/v1/synth-tenant-alpha/synth-node-a/telemetry",
+          "qos": 1
+        },
+        "broker_plugin_mapped": true,
+        "broker_teardown_exit": 0
+      },
+      "evidence": {},
+      "notes": [
+        "Finite plaintext synthetic profile only. Pre/post file checks and PID/argv attribution do not prove resistance to same-UID substitution or complete authoritative enforcement."
+      ],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T15:36:03.229094Z",
+      "finished_utc": "2026-12-03T15:36:03.532544Z",
+      "duration_s": 0.3035
+    },
+    {
+      "control_id": "A7-C03",
+      "family": "configuration_preflight",
+      "title": "unsupported configuration refused before broker startup",
+      "expected": "finite profile rejects property mode, includes, anonymous auth and trusted write ACL",
+      "status": "PASS",
+      "causal_stage": "finite_profile_preflight",
+      "observed": {
+        "refused_before_start": [
+          "include",
+          "anonymous",
+          "trusted_namespace_write_acl",
+          "property_mode"
+        ],
+        "broker_started": false
+      },
+      "evidence": {},
+      "notes": [
+        "Property-mode refusal here applies to this optional finite development preflight only; authoritative runner remains disabled and is not yet bound to this profile."
+      ],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T15:36:03.535817Z",
+      "finished_utc": "2026-12-03T15:36:03.546336Z",
+      "duration_s": 0.0106
+    },
+    {
+      "control_id": "A7-C04",
+      "family": "configuration_preflight",
+      "title": "post-start configuration substitution stops the broker",
+      "expected": "startup preflight passes, changed configuration is refused after start and process is stopped",
+      "status": "PASS",
+      "causal_stage": "finite_profile_post_start",
+      "observed": {
+        "post_start_mutation_seen": true,
+        "broker_exited": true,
+        "broker_exit": 0
+      },
+      "evidence": {},
+      "notes": [
+        "This is a focused broker-profile failure injection, not the mandatory enclosing authoritative producer/postcondition control."
+      ],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T15:36:03.549120Z",
+      "finished_utc": "2026-12-03T15:36:03.718728Z",
+      "duration_s": 0.1696
+    }
+  ]
+}

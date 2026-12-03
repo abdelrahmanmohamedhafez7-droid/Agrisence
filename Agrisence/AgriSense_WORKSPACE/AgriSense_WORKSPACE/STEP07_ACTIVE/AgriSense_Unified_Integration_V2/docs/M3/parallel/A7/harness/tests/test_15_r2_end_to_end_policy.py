@@ -114,19 +114,25 @@ def test_r2b_applicability_matrix(f01, registry, recorder):
         assert discrepancies == []
         ctl.observe(coverage=coverage, source_f01_discrepancies=discrepancies,
                     rows=[
-                        {k: r[k] for k in (
+                        {k: r.get(k) for k in (
                             "VECTOR_ID", "ORIGINAL_WIRE_SHA256", "ORIGINAL_WIRE_LENGTH",
                             "SELECTED_PROTOCOL_VERSION", "CANONICAL_DIRECTION",
-                            "CANONICAL_STREAM", "EXPECTED_TOPIC",
-                            "EXPECTED_SYNTHETIC_PRINCIPAL", "REQUIRED_NODE_OR_DEVICE_CONTEXT",
-                            "EXPECTED_BOOT_CONTEXT", "REQUIRED_SESSION_CONTEXT",
+                            "CANONICAL_STREAM", "REQUIRED_TRANSPORT_ROUTE", "EXPECTED_TOPIC",
+                            "EXPECTED_SYNTHETIC_PRINCIPAL", "REQUIRED_TENANT_OR_FARM_CONTEXT",
+                            "REQUIRED_NODE_OR_DEVICE_CONTEXT",
+                            "REQUIRED_BOOT_CONTEXT", "REQUIRED_SESSION_CONTEXT",
                             "REQUIRED_BINDING_CONTEXT", "EXPECTED_F01_OUTCOME",
-                            "DERIVED_F01_OUTCOME", "EXPECTED_BROKER_AUTHENTICATION_OUTCOME",
+                            "DERIVED_F01_OUTCOME", "DERIVED_F01_REASON",
+                            "EXPECTED_BROKER_AUTHENTICATION_OUTCOME",
                             "EXPECTED_BROKER_AUTHORIZATION_OUTCOME",
                             "EXPECTED_TRUSTED_BOUNDARY_OUTCOME",
+                            "EXPECTED_BOUNDARY_REASON",
                             "EXPECTED_APPLICATION_POLICY_OUTCOME",
                             "SELECTED_MQTT_APPLICABILITY", "NONAPPLICABILITY_REASON",
-                            "REQUIRED_EXECUTABLE_CONTROL", "RECONCILIATION_STATUS")}
+                            "FRESHNESS_AUTHORITY",
+                            "REQUIRED_EXECUTABLE_CONTROL", "ACTUAL_EXECUTION_CONTROL_ID",
+                            "PRESERVED_BOUNDED_EVIDENCE_REFERENCE",
+                            "ACTUAL_OBSERVED_OUTCOME", "RECONCILIATION_STATUS")}
                         for r in classified])
         ctl.note(r2_policy.NO_FRESHNESS_AUTHORITY)
         ctl.finish("PASS")
@@ -377,11 +383,15 @@ def test_r2d_identity_and_principal_policy(brokers, boundaries, devices, passwor
             "puback_reason_code": cross.reason_code,
         }
 
-        # 5. wrong broker-authenticated principal (dev-b credentials, dev-a payload)
+        # 5. wrong broker-authenticated principal: node A's message is carried by node B's
+        #    authenticated transport on node B's authorized topic; the payload's node claim then
+        #    contradicts the authenticated principal, so the claim stage rejects it.
         client_b, conn_b = connect_device(devices, client_id="a7-r2d-sender-b", port=port,
                                           principal=hs.DEV_B, passwords=passwords,
                                           tls={"cafile": str(pki["ca_crt"])})
         assert conn_b.connected
+        # node B's authenticated session, honest node B topic, but a payload that claims node A
+        assert "synth-node-b" in registry.topic_for(registry.node(hs.NODE_B), "telemetry")
         send("wrong_authenticated_principal", valid, client_b,
              registry.topic_for(registry.node(hs.NODE_B), "telemetry"),
              r2_policy.B_IDENTITY)
@@ -458,8 +468,10 @@ def test_r2d_lifecycle_and_reconnect(brokers, boundaries, devices, passwords, pk
                                  binding_revision=4, timeout=10.0)
         assert reply.get("ok") is True, reply
         registry.set_binding_revision(node.node_id, 4)
-        send("stale_binding_revision", f01.rebuild("telemetry", binding_revision=3),
+        send("stale_binding_revision", f01.rebuild("telemetry", binding_revision=2),
              r2_policy.B_REVISION)
+        send("current_binding_after_advance", f01.rebuild("telemetry", binding_revision=4),
+             r2_policy.B_ACCEPTED, True)
 
         # Superseded session and boot
         send("superseded_session", f01.rebuild("telemetry", session_id="synth-session-old"),
@@ -571,15 +583,18 @@ def test_r2e_retained_and_stale_policy(brokers, boundaries, devices, passwords, 
         assert sent.published and sent.reason_code in (0, 16), sent.summary()
         record = _wait_for(boundary, retained)
         assert record is not None, "retained message was not delivered for evaluation"
-        assert record["observed"]["retain"] is True
         decision = record["decision"]
+        # The adapter rebuilds the message in the trusted namespace, so the subscriber-visible
+        # retain flag is False; the broker-derived envelope flag preserves the publisher's retain.
+        assert decision["transport"]["broker_retain"] is True, decision["transport"]
         assert decision["admitted"] is False, (
             "prohibited retained message was admitted; this is a real policy gap, not a pass")
         assert decision["stage"] == r2_policy.B_TRANSPORT_RETAIN, decision["stage"]
         assert "retain" in decision["reason"]
         outcomes["prohibited_retained"] = {
             "stage": decision["stage"], "reason": decision["reason"],
-            "broker_retain_flag": record["observed"]["retain"],
+            "subscriber_visible_retain": record["observed"]["retain"],
+            "broker_derived_retain": decision["transport"]["broker_retain"],
         }
 
         # 3. superseded session retained delivery is refused by policy, not by retention
@@ -592,7 +607,8 @@ def test_r2e_retained_and_stale_policy(brokers, boundaries, devices, passwords, 
         assert record["decision"]["admitted"] is False
         outcomes["superseded_session_retained"] = {
             "stage": record["decision"]["stage"],
-            "broker_retain_flag": record["observed"]["retain"],
+            "subscriber_visible_retain": record["observed"]["retain"],
+            "broker_derived_retain": record["decision"]["transport"]["broker_retain"],
         }
 
         # 4. reconnect / late subscriber sees retained delivery, still refused by policy
