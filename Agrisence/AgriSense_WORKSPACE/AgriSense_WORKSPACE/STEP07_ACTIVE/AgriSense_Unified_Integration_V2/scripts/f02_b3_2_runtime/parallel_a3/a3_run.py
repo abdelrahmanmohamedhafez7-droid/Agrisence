@@ -124,6 +124,7 @@ R4_R3_BOUNDED_CASES = {
         'tests/test_f02_b3_2_s3_r18_a06.py::test_concurrent_policy_commit_between_advisory_and_create_is_recomputed_and_durable',
         'tests/test_f02_b3_2_s3_r18_a06.py::test_workflow_policy_cycle_and_usage_share_one_snapshot_during_concurrent_commit',
     ),
+    'r4g-gatedump': ('docs/M3/central_integration/evidence/cp01-b/r4-r3-r3-isolation-proof-compatibility/tests_dump_gate.py::test_dump_gate_report',),
     'r4b-fixture': ('tests/test_f02_b3_2_database_isolation.py::test_hash_pinned_immutable_fixture_uri_is_read_only_and_unchanged',),
     'r4f-hook': ('docs/M3/central_integration/evidence/cp01-b/r4-r3-r2-semantic-verification/tests/test_audit_hook_probe.py::test_audit_hook_is_active_and_blocks_outside_root',),
     'r4e-r25': ('tests/test_f02_b3_2_s3_r25_global_inventory.py::test_g01_g02_global_gate_requires_child_and_generator_prerequisites',),
