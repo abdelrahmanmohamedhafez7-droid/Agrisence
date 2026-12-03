@@ -289,7 +289,6 @@ def _producer_stage(population: tuple[str, ...], execution: "ProducerExecution",
             wrapper_pid = namespace.spawn(argv, stdout_path=runner.run_dir / "wrapper.log.txt")
             execution.wrapper_pid = wrapper_pid
             deadline = time.time() + 3600
-            exit_code = None
             while time.time() < deadline:
                 kids = namespace.list_children()
                 info = kids.get(str(wrapper_pid))
