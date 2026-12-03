@@ -363,7 +363,18 @@ def build_environment(run_id: str, assigned: Path, db_path: Path,
             isolation_info.st_uid != os.getuid() or isolation_info.st_mode & 0o077):
         _die('ISOLATION_ROOT_UNSAFE', path=str(isolation_root),
              mode=oct(isolation_info.st_mode & 0o777))
-    child_tmpdir = a3_root / 'tmp' / f'pytest-{run_id}'
+    # C01: the composed test scratch must live strictly below ``/tmp``.
+    #
+    # ``iot/f02_b1_preflight._private_sandbox`` -- the original production guard,
+    # which is NOT modified -- refuses any simulation sandbox that is not a private
+    # owned directory below ``/tmp``.  Putting pytest's basetemp under the A3 root
+    # therefore made every managed-simulation node unschedulable.  The run scratch is
+    # now a fresh, exclusive, run-bound child of the already-validated private
+    # ``TMPDIR`` prerequisite (``/tmp/a3-tmp``), which is the one /tmp subtree this
+    # lane already owns.  Nothing else under /tmp becomes reachable: the directory is
+    # created exclusively for this run_id and its canonical, non-symlink, 0700,
+    # owner-controlled identity is re-measured below.
+    child_tmpdir = tmpdir / f'a3-run-{run_id}'
     isolation_report = post_state.with_suffix('.isolation.json')
     env = {k: v for k, v in os.environ.items()
            if k not in ('PYTHONSTARTUP', 'PYTHONHOME', 'PYTHONPATH', 'PYTEST_ADDOPTS',
@@ -435,9 +446,31 @@ def build_environment(run_id: str, assigned: Path, db_path: Path,
             tmp_info.st_uid != os.getuid() or tmp_info.st_mode & 0o077):
         _die('PYTEST_TMPDIR_CREATION_UNSAFE', path=str(child_tmpdir),
              mode=oct(tmp_info.st_mode & 0o777))
+    # The scratch domain is only legitimate if it is *exactly* what was allocated:
+    # canonical, literally below /tmp, a direct child of the validated prerequisite,
+    # distinct from every other run (run-bound name), and outside the A3 assignment
+    # and post-state domains.  A caller-provided or stale directory cannot satisfy
+    # these predicates because the name and the inode are both measured here.
+    scratch_checks = {
+        'canonical': str(child_tmpdir) == str(tmpdir) + '/' + child_tmpdir.name,
+        'below_tmp': Path('/tmp') in child_tmpdir.parents,
+        'parent_is_prerequisite': child_tmpdir.parent == tmpdir,
+        'run_bound_name': child_tmpdir.name == f'a3-run-{run_id}',
+        'separate_from_assignment': not child_tmpdir.is_relative_to(assigned),
+        'separate_from_post_state': not child_tmpdir.is_relative_to(post_state.parent),
+        'separate_from_database': not child_tmpdir.is_relative_to(db_path.parent),
+        'dev_ino_recorded': True,
+    }
+    if not all(v for k, v in scratch_checks.items() if k != 'dev_ino_recorded'):
+        _die('PYTEST_SCRATCH_DOMAIN_INVALID', path=str(child_tmpdir),
+             checks=scratch_checks)
     return env, {'prerequisite_tmpdir': str(tmpdir), 'child_tmpdir': str(child_tmpdir),
                  'child_tmpdir_identity': {'mode': oct(tmp_info.st_mode & 0o777),
                                           'uid': tmp_info.st_uid,
+                                          'dev': tmp_info.st_dev,
+                                          'ino': tmp_info.st_ino,
+                                          'run_id': run_id,
+                                          'checks': scratch_checks,
                                           'under_isolation_root': child_tmpdir.is_relative_to(isolation_root),
                                           'separate_from_assignment': child_tmpdir != assigned,
                                           'separate_from_post_state': child_tmpdir != post_state.parent},

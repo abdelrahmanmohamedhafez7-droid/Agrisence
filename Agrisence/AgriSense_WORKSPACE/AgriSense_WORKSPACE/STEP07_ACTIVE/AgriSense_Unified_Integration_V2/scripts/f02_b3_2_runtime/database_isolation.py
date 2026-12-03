@@ -176,9 +176,33 @@ def validate_a3_assignment(environ: dict[str, str] | None = None, *, pre_import:
                         (tmpdir, "A3 TMPDIR")):
         _private_directory(path, label)
     if (not a3_root.is_relative_to(isolation_root) or
-            not root.is_relative_to(a3_root) or not assignment.is_relative_to(root) or
-            not tmpdir.is_relative_to(isolation_root)):
-        raise DatabaseIsolationError("A3 assignment or TMPDIR is outside the private attempt root")
+            not root.is_relative_to(a3_root) or not assignment.is_relative_to(root)):
+        raise DatabaseIsolationError("A3 assignment is outside the private attempt root")
+    # C01: the composed per-run test scratch domain.
+    #
+    # The original production simulation guard (``iot.f02_b1_preflight``) requires
+    # its sandbox to be a private owned directory strictly below ``/tmp``.  The test
+    # scratch therefore has to live under /tmp, while everything else in this lane is
+    # under the private attempt root.  Exactly TWO domains are therefore accepted:
+    #
+    #   (1) the legacy single-root layout, TMPDIR inside the attempt root; and
+    #   (2) a run-bound scratch ``/tmp/a3-tmp/a3-run-<run_id>``, which is a direct
+    #       child of the validated private prerequisite and whose run-bound name must
+    #       match the A3_RUN_ID this process was launched with.
+    #
+    # Both are owner-private, canonical and measured.  Arbitrary /tmp paths are NOT
+    # accepted: the child name and the parent location are both pinned here, so a
+    # caller-chosen directory cannot satisfy the predicate.
+    _run_id = env.get("A3_RUN_ID") or ""
+    _scratch_parent = _absolute_path("/tmp/a3-tmp", "scratch parent")
+    scratch_layout = (str(tmpdir.parent) == str(_scratch_parent)
+                      and tmpdir.name == f"a3-run-{_run_id}"
+                      and bool(_run_id))
+    if not (tmpdir.is_relative_to(isolation_root) or scratch_layout):
+        raise DatabaseIsolationError(
+            "A3 assignment or TMPDIR is outside the private attempt root and is not "
+            "the authorized run-bound scratch domain"
+        )
     if database != assignment / "state.sqlite3":
         raise DatabaseIsolationError("database path is not A3's exact assigned state.sqlite3")
     if not post_state.parent.is_relative_to(a3_root) or post_state.is_symlink():
