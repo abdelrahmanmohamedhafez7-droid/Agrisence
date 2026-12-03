@@ -1,5 +1,5 @@
 {
-  "control_count": 161,
+  "control_count": 162,
   "controls": [
     {
       "adverse_observation_only": false,
@@ -647,6 +647,27 @@
       "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_03_negatives.py::test_n23_camera_upload_interlock",
+      "required_evidence_artifacts": [],
+      "required_negative_observations": [],
+      "required_positive_observations": [],
+      "semantics": {}
+    },
+    {
+      "adverse_observation_only": true,
+      "applicable_transport_profile": "development_profiles",
+      "control_family": "authorization_and_identity_negatives",
+      "control_id": "A7-N24",
+      "control_id_derivation": "literal",
+      "downstream_dependencies": [],
+      "expected_causal_reason_where_required": null,
+      "expected_causal_rejection_stage": null,
+      "expected_measured_outcome": "PASS",
+      "mandatory": true,
+      "nonapplicability_source_authority": null,
+      "parameterized_case_identities": [],
+      "permitted_nonapplicability": null,
+      "prerequisite_requirements": [],
+      "pytest_node_id": "tests/test_03_negatives.py::test_n24_camera_capture_status_is_admitted",
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
@@ -3962,7 +3983,9 @@
       "semantics": {}
     }
   ],
-  "duplicate_control_ids_across_nodes": [],
+  "duplicate_control_ids_across_nodes": [
+    "A7-N24"
+  ],
   "families": [
     "acl_preflight",
     "authorization_and_identity_negatives",
@@ -3988,5 +4011,5 @@
   ],
   "generated_from": "harness/tests/test_*.py (actual source scan)",
   "schema": "a7-r3-control-manifest/1",
-  "test_node_count": 129
+  "test_node_count": 130
 }
