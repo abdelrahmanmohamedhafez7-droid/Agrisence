@@ -1,0 +1,17 @@
+{
+  "pre": {
+    "mosquitto_sha256": "be410dcfdd2d37f94a187c44869a7113ecbc95fd79d027b3302e17f5f745de11",
+    "openssl_sha256": "210c1554a6d6227e1f517ab55a2b16fa517f55723395bba68a586aa2b4d4cecd",
+    "plugin_sha256": "b8db46186c23eb8346cd6afa7cd6c61d3863215ecc8e469e5916179fa52efb3d",
+    "mosquitto": "2.0.23",
+    "openssl": "3.0.22"
+  },
+  "post": {
+    "mosquitto_sha256": "be410dcfdd2d37f94a187c44869a7113ecbc95fd79d027b3302e17f5f745de11",
+    "openssl_sha256": "210c1554a6d6227e1f517ab55a2b16fa517f55723395bba68a586aa2b4d4cecd",
+    "plugin_sha256": "b8db46186c23eb8346cd6afa7cd6c61d3863215ecc8e469e5916179fa52efb3d",
+    "mosquitto": "2.0.23",
+    "openssl": "3.0.22"
+  },
+  "changed": {}
+}
