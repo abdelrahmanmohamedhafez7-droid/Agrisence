@@ -439,6 +439,34 @@ def _screening_stage(target: Path) -> r3_runner.Stage:
     return r3_runner.Stage(r3_runner.ST_EVIDENCE_SCREENING, action)
 
 
+#: Artifacts that are working material rather than evidence. They stay in the run directory and are
+#: never claimed as part of an evidence package. Listing them explicitly is the point: an evidence
+#: package must be a positive inventory, so that anything reachable from the run directory cannot end
+#: up in the package merely because it happened to exist there.
+WORKING_ARTIFACTS = frozenset({
+    "logger.py",            # helper process source
+    "producer_wrapper.py",  # helper process source
+})
+
+#: Descriptive names for evidence that carries a machine-readable payload.
+EVIDENCE_NAME_REWRITES = {
+    "producer.log": "producer.log.txt",   # ".log" is excluded by ignore rules (R2 defect class)
+}
+
+
+def evidence_inventory(source: Path) -> list[tuple[Path, str]]:
+    """Return ``(source_path, relative_destination_name)`` for every publishable artifact."""
+    inventory: list[tuple[Path, str]] = []
+    for path in sorted(source.rglob("*")):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(source).as_posix()
+        if rel in WORKING_ARTIFACTS:
+            continue
+        inventory.append((path, EVIDENCE_NAME_REWRITES.get(rel, rel)))
+    return inventory
+
+
 def _copy_stage(source: Path, target: Path) -> r3_runner.Stage:
     def action(runner: r3_runner.Runner) -> r3_runner.StageOutcome:
         if runner.fault_is("FAILED_EVIDENCE_COPY"):
@@ -446,18 +474,21 @@ def _copy_stage(source: Path, target: Path) -> r3_runner.Stage:
                 stage=r3_runner.ST_EVIDENCE_COPY, attempted=True, exit_code=1, ok=False,
                 reason="INJECTED_FAILED_EVIDENCE_COPY", detail="controlled copy failure")
         target.mkdir(parents=True, exist_ok=True)
-        copied = 0
-        for path in sorted(source.rglob("*")):
-            if not path.is_file():
-                continue
-            rel = path.relative_to(source)
-            dest = target / rel
+        inventory = evidence_inventory(source)
+        copied: list[str] = []
+        for path, name in inventory:
+            dest = target / name
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_bytes(path.read_bytes())
-            copied += 1
+            copied.append(name)
         return r3_runner.StageOutcome(
             stage=r3_runner.ST_EVIDENCE_COPY, attempted=True, exit_code=0, ok=True, reason="OK",
-            observed={"files_copied": copied, "target": str(target)})
+            observed={"files_copied": len(copied),
+                      "inventory": copied,
+                      "excluded_working_artifacts": sorted(
+                          p.name for p in source.rglob("*")
+                          if p.is_file() and p.name in WORKING_ARTIFACTS),
+                      "target": str(target)})
     return r3_runner.Stage(r3_runner.ST_EVIDENCE_COPY, action)
 
 
@@ -617,8 +648,11 @@ def _stages(assignment: r3_gate.Assignment, *, mode: str, run_dir: Path,
         _verifier_stage(manifest_path, population),
         _cleanup_stage(),
         _listener_stage(port_base),
-        _screening_stage(run_dir),
+        # The package is assembled first and then screened, so screening judges exactly the bytes
+        # that would be published. Screening the working directory instead would reject the helper
+        # scripts that never ship and would say nothing about the package itself.
         _copy_stage(run_dir, evidence_target),
+        _screening_stage(evidence_target),
         _manifest_stage(evidence_target),
         _committed_verification_stage(evidence_target),
     ]
