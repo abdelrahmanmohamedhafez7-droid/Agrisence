@@ -407,15 +407,26 @@ def test_r2d_identity_and_principal_policy(brokers, boundaries, devices, passwor
         send("contradictory_payload_principal", f01.rebuild("telemetry", node_id=other.node_id),
              client, topic, r2_policy.B_IDENTITY)
 
-        # 7. unknown principal: authenticated but unmapped
+        # 7. authenticated but unmapped principal. The ACL is rendered from the *same*
+        #    server-owned registry that resolves identity, so such a principal has no write rule
+        #    at all and the broker itself refuses with 0x87 (not authorized). That is the
+        #    selected route's honest answer: unmapped principals cannot reach the boundary.
         unknown = "synth-principal-unknown"
         assert unknown in registry.principals_without_node
         client_u, conn_u = connect_device(devices, client_id="a7-r2d-sender-u", port=port,
                                           principal=unknown, passwords=passwords,
                                           tls={"cafile": str(pki["ca_crt"])})
-        assert conn_u.connected
-        record = send("unmapped_principal", valid, client_u, topic, r2_policy.B_MAPPING)
-        assert (record["decision"]["trusted"] or {}).get("trusted_principal") == unknown
+        assert conn_u.connected, "unmapped principal may authenticate but must not be authorized"
+        unmapped = client_u.publish(topic, valid, qos=1)
+        assert unmapped.published and unmapped.reason_code == 135, unmapped.summary()
+        assert _wait_for(boundary, valid, timeout=1.5) is None, (
+            "an unmapped principal's message must never reach the boundary")
+        observed["unmapped_principal"] = {
+            "stage": r2_policy.STAGE_AUTHZ, "admitted": False,
+            "reason": "no ACL rule exists for a principal with no server-owned node mapping",
+            "puback_reason_code": unmapped.reason_code,
+            "broker_authenticated": True,
+        }
 
         # 8. revoked synthetic principal (server-owned state changed through the receiver's
         #    accepted lifecycle control channel, then mirrored in this process's copy)

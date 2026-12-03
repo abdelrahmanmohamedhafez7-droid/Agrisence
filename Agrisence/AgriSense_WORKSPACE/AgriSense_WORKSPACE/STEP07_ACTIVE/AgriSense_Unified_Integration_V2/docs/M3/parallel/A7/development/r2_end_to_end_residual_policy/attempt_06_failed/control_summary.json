@@ -1,0 +1,132 @@
+{
+  "candidate": "7e4240abd40fb73bc4aa3f91a8a9866cc1356e66",
+  "pytest_exit": 1,
+  "wrapper_exit": 1,
+  "status_counts": {
+    "PASS": 19,
+    "FAIL": 1
+  },
+  "collected_controls": 20,
+  "controls": [
+    {
+      "control_id": "A7-R2-B:matrix",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R2-B:live",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R2-A",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R2-C",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R2-D:identity",
+      "status": "FAIL",
+      "error_type": "AssertionError",
+      "error": "('unmapped_principal', {'exception_text': None, 'exception_type': None, 'mid': 1, 'published': True, ...})\nassert (True and 135 == 0)\n +  where True = PubObservation(published=True, mid=1, reason_code=135, timed_out=False, exception_type=None, exception_text=None).published\n +  and   135 = PubObservation(published=True, mid=1, reason_code=135, timed_out=False, exception_type=None, exception_text=None).reason_code"
+    },
+    {
+      "control_id": "A7-R2-D:lifecycle",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R2-E",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R2-F",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-01",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-02",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-03",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-04",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-05",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-06",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-07",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-08",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-09",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-C02",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-C03",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-C04",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    }
+  ]
+}
