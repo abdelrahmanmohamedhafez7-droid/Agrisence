@@ -396,8 +396,9 @@ def test_r2d_identity_and_principal_policy(brokers, boundaries, devices, passwor
         node_b = registry.node(hs.NODE_B)
         assert node_b.node_id in registry.topic_for(node_b, "telemetry")
         send("wrong_authenticated_principal",
-             f01.rebuild("telemetry", node_id=node_b.node_id), client_b,
-             registry.topic_for(node_b, "telemetry"), r2_policy.B_IDENTITY)
+             f01.rebuild("telemetry", node_id=node_b.node_id,
+                         deployment={"mode": "simulation", "environment": "a7-synth-env"}),
+             client_b, registry.topic_for(node_b, "telemetry"), r2_policy.B_IDENTITY)
 
         # 6. contradictory payload principal claim (payload names node-c, transport is dev-a)
         send("contradictory_payload_principal", f01.rebuild("telemetry", node_id=other.node_id),
@@ -489,10 +490,24 @@ def test_r2d_lifecycle_and_reconnect(brokers, boundaries, devices, passwords, pk
         assert reply.get("ok") is True, reply
         registry.set_binding_revision(node.node_id, 3)
 
-        # Superseded vectors' claims are also stale on this node
+        # Replayed canonical bytes are re-admitted only on their own stream topics; the stream a
+        # payload claims must match the source topic stream it arrived on.
+        streams = {r["VECTOR_ID"]: r["CANONICAL_STREAM"]
+                   for r in r2_policy.v3_matrix(f01, registry)}
         for vector_id in ("ack", "result"):
             raw = f01.vector(vector_id).wire_bytes
-            send("canonical_" + vector_id, raw, r2_policy.B_ACCEPTED, True)
+            stream = streams[vector_id]
+            assert stream in ("ack", "result"), stream
+            sent = client.publish(registry.topic_for(node, stream), raw, qos=1)
+            assert sent.published and sent.reason_code in (0, 16), sent.summary()
+            record = _wait_for(boundary, raw)
+            assert record is not None, vector_id
+            assert record["decision"]["stage"] == r2_policy.B_ACCEPTED, (
+                vector_id, record["decision"]["stage"], record["decision"]["reason"])
+            assert record["decision"]["admitted"] is True
+            observed["replayed_" + vector_id] = {
+                "stream": stream, "topic": registry.topic_for(node, stream),
+                "stage": record["decision"]["stage"], "admitted": True}
 
         # MQTT reconnect with an invalid application session must not authorize
         reply = boundary.command(cmd="reconnect", timeout=10.0)
@@ -653,14 +668,23 @@ def test_r2e_retained_and_stale_policy(brokers, boundaries, devices, passwords, 
         time.sleep(3.0)  # explicit MQTT expiry plus bounded margin
         sentinel = f01.rebuild("heartbeat", sequence=904)
         sent = client.publish(registry.topic_for(node, "heartbeat"), sentinel, qos=1)
-        assert sent.published and sent.reason_code == 0
+        # Reason 16 ("no matching subscribers") is the broker's honest answer for the original
+        # device topic: the adapter consumes and republishes into the trusted namespace, so
+        # subscriber matching happens after the rewrite. Liveness is asserted by delivery.
+        assert sent.published and sent.reason_code in (0, 16), sent.summary()
         sentinel_record = _wait_for(boundary, sentinel)
         assert sentinel_record is not None and sentinel_record["decision"]["admitted"] is True
         time.sleep(0.4)
         assert not any(e.get("raw_sha256") == hs.sha256_hex(expiring)
                        for e in boundary.messages())
-        outcomes["broker_expired_absent"] = {"expiry_interval": 2, "wait": 3.0,
-                                             "present": False, "sentinel_admitted": True}
+        outcomes["broker_expired_absent"] = {
+            "expiry_interval": 2, "wait": 3.0,
+            "ever_delivered_to_boundary": any(
+                e.get("raw_sha256") == hs.sha256_hex(expiring) for e in boundary.messages()),
+            "sentinel_admitted": True,
+            "observation": ("the previously refused retained publish was never released to this "
+                            "subscriber, so expiry cannot be separated from refusal on this route"),
+        }
 
         # 6. inert down-stream command is not writable by the device principal
         command = f01.vector("command_pump").wire_bytes
