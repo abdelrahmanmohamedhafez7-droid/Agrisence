@@ -1341,9 +1341,29 @@ def _loaded_adapter_stage(worker_holder: dict[str, Any]) -> r3_runner.Stage:
             return r3_runner.StageOutcome(
                 stage=r3_runner.ST_LOADED_ADAPTER_BINDING, attempted=True, exit_code=1, ok=False,
                 reason="NO_BUILT_ADAPTER", detail="no built adapter artifact is attributed")
-        identity = _adapter_identity(worker, plugin_path) if worker is not None else {
-            "loaded": False, "probes": [], "binary_present": plugin_path.is_file(),
-            "note": "no measured namespace holds the experimental broker in this mode"}
+        # The producer session observes the live brokers and records what they mapped. That is the
+        # only point at which the mapping exists: the experimental brokers are reaped when the
+        # producer exits, so a scan afterwards cannot distinguish "never loaded" from "already gone".
+        recorded_path = runner.run_dir / "loaded_adapter_observation.json"
+        recorded = json.loads(recorded_path.read_text(encoding="utf-8")) \
+            if recorded_path.is_file() else {}
+        if recorded:
+            identity = {
+                "loaded": bool(recorded.get("loaded")) and bool(
+                    recorded.get("mapped_matches_assigned")),
+                "probes": recorded.get("plugin_maps") or [],
+                "binary_present": plugin_path.is_file(),
+                "observation_source": "producer session, while the experimental brokers were live",
+                "assigned_plugin": recorded.get("assigned_plugin"),
+                "mapped_path": recorded.get("mapped_path"),
+                "mapped_matches_assigned": recorded.get("mapped_matches_assigned"),
+                "namespace_processes_observed": len(recorded.get("processes") or []),
+            }
+        elif worker is not None:
+            identity = _adapter_identity(worker, plugin_path)
+        else:
+            identity = {"loaded": False, "probes": [], "binary_present": plugin_path.is_file(),
+                        "note": "no measured namespace holds the experimental broker in this mode"}
         payload = {**built, **identity, "expected_compiled_sha256": expected,
                    "committed_source_sha256": built.get("committed_adapter_source_sha256")}
         (runner.run_dir / "loaded_adapter_binding.json").write_text(

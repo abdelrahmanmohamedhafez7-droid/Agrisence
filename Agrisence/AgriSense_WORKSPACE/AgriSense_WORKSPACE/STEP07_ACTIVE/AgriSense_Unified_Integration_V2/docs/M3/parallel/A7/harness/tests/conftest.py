@@ -465,10 +465,58 @@ def recorder(run_root: RunRoot) -> hs.ControlRecorder:
     return rec
 
 
+def write_loaded_adapter_observation(run_root) -> dict:
+    """Record which namespace process maps the assigned adapter while the brokers are alive.
+
+    Namespace PIDs are local to the namespace, so this must be asked of the worker rather than
+    resolved from this process's own /proc. It must also happen before the brokers stop, because an
+    exited namespace child is reaped and leaves nothing to observe.
+    """
+    import os as _os
+
+    from a7h import ns_worker
+
+    sock = run_root.path("nsmp.sock")
+    payload: dict = {"observed": False, "processes": [], "plugin_maps": []}
+    if not _os.path.exists(sock):
+        payload["error"] = "namespace worker socket absent; no measured namespace to observe"
+    else:
+        worker = ns_worker.NamespaceWorker(run_dir=run_root.path("."), port_base=0)
+        worker.sock_path = str(sock)
+        response = worker.request({"op": ns_worker.OP_PROCESSES}, timeout=60)
+        payload["observed"] = bool(response.get("ok"))
+        payload["processes"] = response.get("processes") or []
+        payload["plugin_maps"] = [
+            {"pid": proc["pid"], "comm": proc.get("comm"), "maps_line": line}
+            for proc in payload["processes"] for line in (proc.get("plugin_maps") or [])
+        ]
+        assigned = _os.environ.get("A7_PLUGIN_SO")
+        payload["assigned_plugin"] = assigned
+        payload["loaded"] = bool(payload["plugin_maps"])
+        if payload["plugin_maps"] and assigned:
+            mapped = payload["plugin_maps"][0]["maps_line"].split()[-1]
+            payload["mapped_path"] = mapped
+            payload["mapped_matches_assigned"] = (
+                _os.path.realpath(mapped) == _os.path.realpath(assigned))
+    (run_root.path("loaded_adapter_observation.json")).write_text(
+        json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    return payload
+
+
 @pytest.fixture(scope="session")
 def brokers(run_root, toolchain, registry, password_file, ports, pki) -> BrokerManager:
     manager = BrokerManager(run_root, toolchain, registry, password_file, ports, pki)
     yield manager
+    # Observe the loaded adapter *before* the brokers are stopped. The brokers are children of the
+    # worker's namespace and they vanish (and are reaped) when they exit, so a later scan from outside
+    # finds nothing and cannot distinguish "never loaded" from "already gone".
+    try:
+        write_loaded_adapter_observation(run_root)
+    except Exception as exc:  # recorded, never hidden
+        (run_root.path("loaded_adapter_observation.json")).write_text(
+            json.dumps({"observed": False,
+                        "error": f"{type(exc).__name__}: {exc}"}, indent=2) + "\n",
+            encoding="utf-8")
     described = manager.stop_all()
     (run_root.path("brokers.json")).write_text(
         json.dumps(described, indent=2) + "\n", encoding="utf-8"
