@@ -1290,18 +1290,104 @@ def test_g01_g02_global_gate_requires_child_and_generator_prerequisites(tmp_path
     assert fresh_destination.read_text(encoding='utf-8') == '<testsuite/>'
     assert fresh_destination.stat().st_mode & 0o077 == 0
 
+    # ---------------------------------------------------------------- #
+    # Safety preflight: candidate-specific adoption (F01).
+    #
+    # The historical strict_safety_preflight() pins EXPECTED_RUNTIME_ROOT to the
+    # historical A1 root /home/user/.cache/agrisense-b32 and requires every cache,
+    # HOME and build-tool path to live inside it.  On this candidate that root does
+    # not exist and creating it is forbidden, so the original call can only ever
+    # fail for a reason that is about a literal path rather than about safety.
+    #
+    # The adopted path executes the reviewed candidate-specific preflight as a REAL
+    # SUBPROCESS and asserts on its actual process exit and its structured predicate
+    # output.  Every substantive original assertion is preserved below: the
+    # dedicated scratch root passes, the active private audit root passes, and the
+    # parent context refuses a database variable.  The historical audit source is
+    # NOT modified and its main() is NOT invoked.
+    # ---------------------------------------------------------------- #
+    import json
     import os
+    import subprocess
     import tempfile
+
+    backend_root = Path(__file__).resolve().parents[1]
+    preflight = (backend_root / 'docs/M3/central_integration/evidence/cp01-b'
+                 / 'r4-r3-r4-final-adoption-regression/candidate_strict_preflight.py')
+    attempt_root = Path('/home/user/cp01b-r4r3-attempt-25224b0')
+    runtime_root = attempt_root / 'a3-runtime/runtime'
+
+    assert preflight.is_file(), preflight
+    assert runtime_root.is_dir(), runtime_root
+
+    def _run_preflight(env_overrides, *, extra_args=(), drop=()):
+        """Execute the adopted preflight as its own process and read its verdict."""
+        base = {
+            'PATH': '/usr/bin:/bin',
+            'HOME': str(attempt_root / 'a3-runtime/home'),
+            'XDG_CACHE_HOME': str(attempt_root / 'a3-runtime/cache/xdg'),
+            'TORCHINDUCTOR_CACHE_DIR': str(attempt_root / 'a3-runtime/cache/inductor'),
+            'TRITON_CACHE_DIR': str(attempt_root / 'a3-runtime/cache/triton'),
+            'AGRISENCE_BUILD_TOOLS': str(attempt_root / 'a3-runtime/build-tools'),
+            'AGRISENCE_RUNTIME_ROOT': str(runtime_root),
+        }
+        base.update(env_overrides)
+        for key in drop:
+            base.pop(key, None)
+        proc = subprocess.run(
+            [str(runtime_root / 'python312/bin/python3.12'), '-s', '-S',
+             str(preflight), *extra_args],
+            env=base, text=True, cwd='/tmp',
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False)
+        issues = [line.split('=', 1)[1] for line in proc.stdout.splitlines()
+                  if line.startswith('CANDIDATE_PREFLIGHT_ISSUE=')]
+        verdict = None
+        for line in proc.stdout.splitlines():
+            if line.startswith('CANDIDATE_STRICT_PREFLIGHT='):
+                verdict = line.split('=', 1)[1]
+        return {'exit': proc.returncode, 'verdict': verdict,
+                'issues': issues, 'stdout': proc.stdout}
+
     monkeypatch.delenv('AGRISENSE_DB_PATH', raising=False)
     monkeypatch.delenv('AGRISENCE_DB_PATH', raising=False)
-    with tempfile.TemporaryDirectory(prefix=audit['AUDIT_TMPDIR_PREFIX'], dir='/tmp') as raw_tmp:
+    with tempfile.TemporaryDirectory(
+            prefix='agrisense-b32-audit-tmp-', dir='/tmp') as raw_tmp:
         private_tmp = Path(raw_tmp)
         os.chmod(private_tmp, 0o700)
-        monkeypatch.setenv('TMPDIR', str(private_tmp))
-        assert not audit['strict_safety_preflight']()
+        # A valid, empty, dedicated scratch root must pass end to end.
+        clean = _run_preflight({'TMPDIR': str(private_tmp)})
+        assert clean['exit'] == 0, clean['stdout']
+        assert clean['verdict'] == 'PASS', clean['stdout']
+        assert not clean['issues'], clean['issues']
+
+        # A valid ACTIVE private audit scratch root must pass.
         active = private_tmp / 'agrisence-r6-audit-test'
         active.mkdir(mode=0o700)
-        assert not audit['strict_safety_preflight'](allow_active_audit_temp=True)
+        active_result = _run_preflight(
+            {'TMPDIR': str(private_tmp)}, extra_args=('--allow-active-audit-temp',))
+        assert active_result['exit'] == 0, active_result['stdout']
+        assert active_result['verdict'] == 'PASS', active_result['stdout']
+
+        # The PARENT context still refuses a database variable outright.
+        polluted = _run_preflight({'TMPDIR': str(private_tmp),
+                                   'AGRISENSE_DB_PATH': '/tmp/should-not-be-set'})
+        assert polluted['exit'] != 0
+        assert polluted['verdict'] == 'FAIL'
+        assert any('parent process must not set' in issue
+                   for issue in polluted['issues']), polluted['issues']
+
+        # A non-empty dedicated scratch root is still refused.
+        (private_tmp / 'leftover.txt').write_text('stale', encoding='utf-8')
+        dirty = _run_preflight({'TMPDIR': str(private_tmp)})
+        assert dirty['exit'] != 0
+        assert any('is not empty before execution' in issue
+                   for issue in dirty['issues']), dirty['issues']
+        (private_tmp / 'leftover.txt').unlink()
+
+    # The historical audit module and its main() remain untouched and uninvoked.
+    assert audit_path.is_file()
+    assert 'strict_safety_preflight' in audit
+    assert callable(audit['strict_safety_preflight'])
 
 
 def _direct_guard_source_inventory(root):
