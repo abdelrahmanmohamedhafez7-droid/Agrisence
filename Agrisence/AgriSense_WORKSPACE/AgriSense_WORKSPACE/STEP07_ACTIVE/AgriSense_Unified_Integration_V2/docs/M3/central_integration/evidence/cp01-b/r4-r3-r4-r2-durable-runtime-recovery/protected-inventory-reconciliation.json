@@ -1,0 +1,36 @@
+{
+  "baseline_paths": 126,
+  "unchanged": 121,
+  "changed": [
+    {
+      "path": "tests/test_f02_b3_2_s3_r16_numerical.py",
+      "state": "CHANGED",
+      "before": "d5b12bdd7682f6ef24aa9542835491d86b54c16f4df1af4936db3de82ba20ea6",
+      "after": "6c6a342ef198ec1e0af97327524481f4ef4803ab61a16974a3d5ec29bf3da994"
+    },
+    {
+      "path": "tests/test_f02_b3_2_s3_r17_accounting.py",
+      "state": "CHANGED",
+      "before": "080c81f30748c378b7ed38cb55aaa392a7e7eee9e28dc5663e30ccffadbcb1f3",
+      "after": "6e0b8c119b0e2726f037116d1b9962e374229356352a39a07fe5d62282bd1a14"
+    },
+    {
+      "path": "tests/test_f02_b3_2_s3_r18_a06.py",
+      "state": "CHANGED",
+      "before": "b600cc5298308798567eaf004e4b9a198b5f78f5ab6a7f974670f5b0b5b5dbc2",
+      "after": "91489143606178707266b2647e60fafd20eaec37f8ddaf3f3bb358aae02eab3b"
+    },
+    {
+      "path": "tests/test_f02_b3_2_s3_r18_accounting.py",
+      "state": "CHANGED",
+      "before": "7f86afee3568f93d0d8c85bc1a7da148d3dae0febeb3b2b4d8662a3e7ad9d75f",
+      "after": "ecff040aab5378ffa3c2bf9c3c0742b397bb240cba5beb44f90078693d07f0ea"
+    },
+    {
+      "path": "tests/test_f02_b3_2_s3_r25_global_inventory.py",
+      "state": "CHANGED",
+      "before": "bc3b6a8dcf2762b63875eb164a19f9022e78fd829d6335f77f1ad8a4accb7494",
+      "after": "6587a45e8129607d8b9d605174d44ec1774bfa196b73e88c3e9fdb76015d9bf5"
+    }
+  ]
+}

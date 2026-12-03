@@ -1,0 +1,761 @@
+# argv=["<ATTEMPT_ROOT>/a3-runtime/runtime/venv/bin/python", "-E", "-s", "-S", "-B", "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3/a3_run.py", "--mode", "pytest", "--label", "s3-complete-21ae663f", "--", "tests/test_f02_b3_2_s3_r6.py", "tests/test_f02_b3_2_s3_r7.py", "tests/test_f02_b3_2_s3_r1.py", "tests/test_f02_b3_2_s3_r5.py", "tests/test_f02_b3_2_s3_r8.py", "tests/test_f02_b3_2_s3_r9.py", "tests/test_f02_b3_2_s3_r3.py", "tests/test_f02_b3_2_s3_r4.py", "tests/test_m3_d_water_source.py", "tests/test_m3_d_pump_simulation.py", "tests/test_f02_b3_2_s3_r10_policy.py", "tests/test_f02_b3_2_s3_r10_water.py", "tests/test_f02_b3_2_s3_r10_simulation.py", "tests/test_f02_b3_2_s3_r10_audit.py", "tests/test_f02_b3_2_s3_r11_scope.py", "tests/test_f02_b3_2_s3_r11_simulation.py", "tests/test_f02_b3_2_s3_r12_callers.py", "tests/test_f02_b3_2_s3_r12_simulation.py", "tests/test_f02_b3_2_s3_r13_policy.py", "tests/test_f02_b3_2_s3_r13_flags.py", "tests/test_f02_b3_2_s3_r13_simulation.py", "tests/test_f02_b3_2_s3_r14_representation.py", "tests/test_f02_b3_2_s3_r14_shared_carrier.py", "tests/test_f02_b3_2_s3_r14_downstream.py", "tests/test_f02_b3_2_s3_r14_audit.py", "tests/test_f02_b3_2_s3_r14_rounding_discovery.py", "tests/test_f02_b3_2_s3_r15_numerical.py", "tests/test_f02_b3_2_s3_r15_confirmation_discovery.py", "tests/test_f02_b3_2_s3_r15_audit.py", "tests/test_f02_b3_2_s3_r16_numerical.py", "tests/test_f02_b3_2_s3_r16_audit.py", "tests/test_f02_b3_2_s3_r17_accounting.py", "tests/test_f02_b3_2_s3_r17_flow_discovery.py", "tests/test_f02_b3_2_s3_r17_simulation.py", "tests/test_f02_b3_2_s3_r18_flow.py", "tests/test_f02_b3_2_s3_r18_accounting.py", "tests/test_f02_b3_2_s3_r18_a06.py", "tests/test_f02_b3_2_s3_r18_numeric_domain.py", "tests/test_f02_b3_2_s3_r18_numeric_audit.py", "tests/test_f02_b3_2_s3_r18_package_b.py", "tests/test_f02_b3_2_database_isolation.py", "tests/test_f02_b3_2_s3_r19_c01.py", "tests/test_f02_b3_2_s3_r20_d01.py", "tests/test_f02_b3_2_s3_r21_d02.py", "tests/test_f02_b3_2_s3_r22_d03.py", "tests/test_f02_b3_2_s3_r23_d04.py", "tests/test_f02_b3_2_s3_r24_d05.py", "tests/test_f02_b3_2_s1_r4.py", "tests/test_f02_b3_2_s3_r25_global_inventory.py"]
+# nonce=21ae663f3efc439c9f3174f14cf9366a
+{"A3_WRAPPER": "START", "a3_root": "<ATTEMPT_ROOT>/a3-runtime", "a3_root_components_checked": 4, "a3_root_mode": "0o700", "assigned_dir": "<ATTEMPT_ROOT>/a3-runtime/db-assignments/a3-c2f2f203-pqfp56ia", "assignment_root": "<ATTEMPT_ROOT>/a3-runtime/db-assignments", "assignment_root_created": false, "assignment_root_mode": "0o700", "assignment_root_uid": 1001, "backend_root": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2", "bounded_execution": null, "child_cmd": ["<ATTEMPT_ROOT>/a3-runtime/runtime/venv/bin/python", "-E", "-s", "-S", "-B", "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3/a3_launch.py", "--mode", "pytest", "--", "tests/test_f02_b3_2_s3_r6.py", "tests/test_f02_b3_2_s3_r7.py", "tests/test_f02_b3_2_s3_r1.py", "tests/test_f02_b3_2_s3_r5.py", "tests/test_f02_b3_2_s3_r8.py", "tests/test_f02_b3_2_s3_r9.py", "tests/test_f02_b3_2_s3_r3.py", "tests/test_f02_b3_2_s3_r4.py", "tests/test_m3_d_water_source.py", "tests/test_m3_d_pump_simulation.py", "tests/test_f02_b3_2_s3_r10_policy.py", "tests/test_f02_b3_2_s3_r10_water.py", "tests/test_f02_b3_2_s3_r10_simulation.py", "tests/test_f02_b3_2_s3_r10_audit.py", "tests/test_f02_b3_2_s3_r11_scope.py", "tests/test_f02_b3_2_s3_r11_simulation.py", "tests/test_f02_b3_2_s3_r12_callers.py", "tests/test_f02_b3_2_s3_r12_simulation.py", "tests/test_f02_b3_2_s3_r13_policy.py", "tests/test_f02_b3_2_s3_r13_flags.py", "tests/test_f02_b3_2_s3_r13_simulation.py", "tests/test_f02_b3_2_s3_r14_representation.py", "tests/test_f02_b3_2_s3_r14_shared_carrier.py", "tests/test_f02_b3_2_s3_r14_downstream.py", "tests/test_f02_b3_2_s3_r14_audit.py", "tests/test_f02_b3_2_s3_r14_rounding_discovery.py", "tests/test_f02_b3_2_s3_r15_numerical.py", "tests/test_f02_b3_2_s3_r15_confirmation_discovery.py", "tests/test_f02_b3_2_s3_r15_audit.py", "tests/test_f02_b3_2_s3_r16_numerical.py", "tests/test_f02_b3_2_s3_r16_audit.py", "tests/test_f02_b3_2_s3_r17_accounting.py", "tests/test_f02_b3_2_s3_r17_flow_discovery.py", "tests/test_f02_b3_2_s3_r17_simulation.py", "tests/test_f02_b3_2_s3_r18_flow.py", "tests/test_f02_b3_2_s3_r18_accounting.py", "tests/test_f02_b3_2_s3_r18_a06.py", "tests/test_f02_b3_2_s3_r18_numeric_domain.py", "tests/test_f02_b3_2_s3_r18_numeric_audit.py", "tests/test_f02_b3_2_s3_r18_package_b.py", "tests/test_f02_b3_2_database_isolation.py", "tests/test_f02_b3_2_s3_r19_c01.py", "tests/test_f02_b3_2_s3_r20_d01.py", "tests/test_f02_b3_2_s3_r21_d02.py", "tests/test_f02_b3_2_s3_r22_d03.py", "tests/test_f02_b3_2_s3_r23_d04.py", "tests/test_f02_b3_2_s3_r24_d05.py", "tests/test_f02_b3_2_s1_r4.py", "tests/test_f02_b3_2_s3_r25_global_inventory.py"], "db_path": "<ATTEMPT_ROOT>/a3-runtime/db-assignments/a3-c2f2f203-pqfp56ia/state.sqlite3", "interpreter": "<ATTEMPT_ROOT>/a3-runtime/runtime/venv/bin/python", "label": "s3-complete-21ae663f", "launch_suppression": {"flags": {"ignore_environment": true, "no_site": true, "no_user_site": true}, "suppressed": true}, "launcher": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3/a3_launch.py", "mode": "pytest", "post_state": "<ATTEMPT_ROOT>/a3-runtime/evidence/poststate/c2f2f203bba34e6c81141b875675058d.json", "pth_baseline": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3/a3_pth_baseline.json", "raw_mode_without_gate": false, "resolved": "<ATTEMPT_ROOT>/a3-runtime/runtime/python312/bin/python3.12", "run_id": "c2f2f203bba34e6c81141b875675058d", "runtime_root": "<ATTEMPT_ROOT>/a3-runtime/runtime", "tmpdir": {"components_checked": 2, "created": false, "mode": "0o700", "path": "/tmp/a3-tmp", "uid": 1001}, "tmpdir_roles": {"child_tmpdir": "<ATTEMPT_ROOT>/a3-runtime/tmp/pytest-c2f2f203bba34e6c81141b875675058d", "child_tmpdir_identity": {"mode": "0o700", "separate_from_assignment": true, "separate_from_post_state": true, "uid": 1001, "under_isolation_root": true}, "distinct_paths": true, "prerequisite_tmpdir": "/tmp/a3-tmp"}, "version": "3.12.12"}
+{"A3_LAUNCH": "READY", "duration_seconds": 0.012, "mode": "pytest", "pth_verified": ["distutils-precedence.pth"], "sys_path": ["/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2", "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3", "<ATTEMPT_ROOT>/a3-runtime/runtime/python312/lib/python312.zip", "<ATTEMPT_ROOT>/a3-runtime/runtime/python312/lib/python3.12", "<ATTEMPT_ROOT>/a3-runtime/runtime/python312/lib/python3.12/lib-dynload", "<ATTEMPT_ROOT>/a3-runtime/runtime/venv/lib/python3.12/site-packages"]}
+{"A3_POST_GATE_CREATION": "PASS", "assignment_entries_before_create": [], "created_after_guard": true, "created_at_utc": "2026-12-03T21:25:17Z", "created_before_application_import": true, "dev": 65024, "guard_reason_before_create": null, "guard_verdict_before_create": "PASS", "ino": 1061581, "mode": "0o600", "nlink": 1, "o_nofollow_supported": true, "owner": 1001, "owning_pid": 45265, "owning_uid": 1001, "path": "<ATTEMPT_ROOT>/a3-runtime/db-assignments/a3-c2f2f203-pqfp56ia/state.sqlite3", "size": 0, "target_absent_before_create": true}
+============================= test session starts ==============================
+platform linux -- Python 3.12.12, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2
+plugins: anyio-4.16.0
+collected 3795 items
+
+tests/test_f02_b3_2_s3_r6.py ........................................... [  1%]
+........................................................................ [  3%]
+........................................................................ [  4%]
+........................................................................ [  6%]
+........................................................................ [  8%]
+........................................................................ [ 10%]
+........................................................................ [ 12%]
+........................................................................ [ 14%]
+........................................................................ [ 16%]
+........................................................................ [ 18%]
+........................................................................ [ 20%]
+........................................................................ [ 22%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+........................................................................ [ 27%]
+........................................                                 [ 28%]
+tests/test_f02_b3_2_s3_r7.py ........................................... [ 29%]
+........................................................................ [ 31%]
+.............................                                            [ 32%]
+tests/test_f02_b3_2_s3_r1.py ........................................... [ 33%]
+.......................................                                  [ 34%]
+tests/test_f02_b3_2_s3_r5.py FFF........................................ [ 35%]
+.........................                                                [ 36%]
+tests/test_f02_b3_2_s3_r8.py ........................................... [ 37%]
+........................................................................ [ 39%]
+...............................                                          [ 40%]
+tests/test_f02_b3_2_s3_r9.py ........................................... [ 41%]
+........................................................................ [ 43%]
+........................................................................ [ 45%]
+........................................................................ [ 47%]
+........................................................................ [ 49%]
+.................................................                        [ 50%]
+tests/test_f02_b3_2_s3_r3.py ........................................... [ 51%]
+........................................................................ [ 53%]
+..............................                                           [ 54%]
+tests/test_f02_b3_2_s3_r4.py ...............FFFFFF.........              [ 54%]
+tests/test_m3_d_water_source.py .......................................  [ 55%]
+tests/test_m3_d_pump_simulation.py ..................................... [ 56%]
+.......................................                                  [ 57%]
+tests/test_f02_b3_2_s3_r10_policy.py ................................... [ 58%]
+........................................................................ [ 60%]
+..................................................................       [ 62%]
+tests/test_f02_b3_2_s3_r10_water.py .................................... [ 63%]
+........................................................................ [ 65%]
+........................................................................ [ 67%]
+.F.........                                                              [ 67%]
+tests/test_f02_b3_2_s3_r10_simulation.py ....................            [ 68%]
+tests/test_f02_b3_2_s3_r10_audit.py .........                            [ 68%]
+tests/test_f02_b3_2_s3_r11_scope.py .................................... [ 69%]
+..................                                                       [ 69%]
+tests/test_f02_b3_2_s3_r11_simulation.py ................                [ 70%]
+tests/test_f02_b3_2_s3_r12_callers.py .................................. [ 71%]
+.................................                                        [ 71%]
+tests/test_f02_b3_2_s3_r12_simulation.py ............................    [ 72%]
+tests/test_f02_b3_2_s3_r13_policy.py .........................           [ 73%]
+tests/test_f02_b3_2_s3_r13_flags.py .................................... [ 74%]
+.................                                                        [ 74%]
+tests/test_f02_b3_2_s3_r13_simulation.py ............................... [ 75%]
+........................................................................ [ 77%]
+........................................................................ [ 79%]
+................                                                         [ 79%]
+tests/test_f02_b3_2_s3_r14_representation.py ....................        [ 80%]
+tests/test_f02_b3_2_s3_r14_shared_carrier.py ........................... [ 81%]
+......                                                                   [ 81%]
+tests/test_f02_b3_2_s3_r14_downstream.py ........                        [ 81%]
+tests/test_f02_b3_2_s3_r14_audit.py .......                              [ 81%]
+tests/test_f02_b3_2_s3_r14_rounding_discovery.py ..                      [ 81%]
+tests/test_f02_b3_2_s3_r15_numerical.py ................................ [ 82%]
+.........................                                                [ 83%]
+tests/test_f02_b3_2_s3_r15_confirmation_discovery.py .                   [ 83%]
+tests/test_f02_b3_2_s3_r15_audit.py .....                                [ 83%]
+tests/test_f02_b3_2_s3_r16_numerical.py ...............                  [ 83%]
+tests/test_f02_b3_2_s3_r16_audit.py .....                                [ 83%]
+tests/test_f02_b3_2_s3_r17_accounting.py .......                         [ 84%]
+tests/test_f02_b3_2_s3_r17_flow_discovery.py .                           [ 84%]
+tests/test_f02_b3_2_s3_r17_simulation.py ............................... [ 84%]
+....................................................................     [ 86%]
+tests/test_f02_b3_2_s3_r18_flow.py ....................................  [ 87%]
+tests/test_f02_b3_2_s3_r18_accounting.py ............................... [ 88%]
+......................................                                   [ 89%]
+tests/test_f02_b3_2_s3_r18_a06.py ............                           [ 89%]
+tests/test_f02_b3_2_s3_r18_numeric_domain.py ...                         [ 89%]
+tests/test_f02_b3_2_s3_r18_numeric_audit.py ........                     [ 90%]
+tests/test_f02_b3_2_s3_r18_package_b.py ................................ [ 90%]
+.                                                                        [ 90%]
+tests/test_f02_b3_2_database_isolation.py ........                       [ 91%]
+tests/test_f02_b3_2_s3_r19_c01.py .............................          [ 91%]
+tests/test_f02_b3_2_s3_r20_d01.py ............................           [ 92%]
+tests/test_f02_b3_2_s3_r21_d02.py ...................................... [ 93%]
+.                                                                        [ 93%]
+tests/test_f02_b3_2_s3_r22_d03.py ...................................... [ 94%]
+.....                                                                    [ 94%]
+tests/test_f02_b3_2_s3_r23_d04.py ...................................... [ 95%]
+.................                                                        [ 96%]
+tests/test_f02_b3_2_s3_r24_d05.py ...................................... [ 97%]
+..................                                                       [ 97%]
+tests/test_f02_b3_2_s1_r4.py ........................................... [ 98%]
+...........................                                              [ 99%]
+tests/test_f02_b3_2_s3_r25_global_inventory.py ..........FF......        [100%]
+
+=================================== FAILURES ===================================
+_ test_rejected_managed_binding_never_becomes_irrigation_or_accounting[policy_pin] _
+
+tmp_path = PosixPath('<ATTEMPT_ROOT>/a3-runtime/tmp/pytest-c2f2f203bba34e6c81141b875675058d/pytest-of-user/pytest-0/test_rejected_managed_binding_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4a2b44b770>
+failure = 'policy_pin'
+
+    @pytest.mark.parametrize('failure', ['policy_pin', 'source_binding', 'farm_scope'])
+    def test_rejected_managed_binding_never_becomes_irrigation_or_accounting(tmp_path, monkeypatch, failure):
+        from iot import sensor_math_reference as math
+        from iot.f02_managed_database import ManagedSimulation
+        from iot.f02_measurement_context import SimulationMeasurementContext
+        from iot.sensor_profile_catalog import CurrentSourceBinding
+        from test_f02_b3_1_r2c_priority_b import provision_counter, auth, sessions, counter_context, counter_config, PRINCIPAL, T
+        from test_f02_b3_2_s3_r2 import dump
+        from test_confirmed_dose_trusted_adapter import _client, _payload, ADAPTER, _event_count
+        from preprocessing.feature_compatibility import EvidenceNotEligible, assess_candidate
+        from api.unified_workflow import WorkflowRequest, _independent_rule4
+        from services.pump_simulation import PumpSimulation, PumpSimulationError
+    
+        client, store = _client(monkeypatch, tmp_path)
+        # Existing trusted, independent accounting is established before the probe.
+        payload = _payload(event_id='trusted-existing', farm='farm', plot='plot')
+        first = client.post('/api/v1/irrigation/confirmed-dose', json=payload, headers=ADAPTER)
+        assert first.status_code == 200 and first.json()['state']['daily_used_ml'] == 120
+        before = dump(store)
+        assert _event_count(store) == 1
+        sim = PumpSimulation(store)
+>       (tmp_path/'managed').mkdir(); root = provision_counter(tmp_path/'managed')
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_f02_b3_2_s3_r5.py:30: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_f02_b3_1_r2c_priority_b.py:113: in provision_counter
+    root=provision_v4(tmp_path)
+         ^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_1_r2b_closure.py:95: in provision_v4
+    root,_=registry_fixture(tmp_path);doc=json.loads((ROOT/V4[0]).read_text());profiles={(p['id'],p['version']):p for p in doc['profiles']}
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_1_r2b_partial_dispatch.py:116: in registry_fixture
+    root=setup(tmp_path);v3=json.loads((Path('config/sensor_reference_profiles')/V3[0]).read_text())
+         ^^^^^^^^^^^^^^^
+tests/test_f02_b3_1_r2a_authority.py:40: in setup
+    root=root_at(tmp_path);create_new(root,environment='sim')
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/f02_database.py:293: in create_new
+    root=_private_sandbox(directory);environment=_environment(environment)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+directory = PosixPath('<ATTEMPT_ROOT>/a3-runtime/tmp/pytest-c2f2f203bba34e6c81141b875675058d/pytest-of-user/pytest-0/test_rejected_managed_binding_0/managed/private')
+
+    def _private_sandbox(directory: str | Path) -> Path:
+        root = _without_symlinks(Path(directory))
+        s = root.lstat()
+        # Narrow POSIX test-only boundary: not a configurable application path.
+        if (Path('/tmp') not in root.parents or not stat.S_ISDIR(s.st_mode) or
+            s.st_uid != os.geteuid() or s.st_mode & 0o077):
+>           raise SnapshotRejected('sandbox must be a private owned directory below /tmp')
+E           iot.f02_b1_preflight.SnapshotRejected: sandbox must be a private owned directory below /tmp
+
+iot/f02_b1_preflight.py:95: SnapshotRejected
+----------------------------- Captured stderr call -----------------------------
+INFO:httpx:HTTP Request: POST http://testserver/api/v1/irrigation/confirmed-dose "HTTP/1.1 200 OK"
+------------------------------ Captured log call -------------------------------
+INFO     httpx:_client.py:1025 HTTP Request: POST http://testserver/api/v1/irrigation/confirmed-dose "HTTP/1.1 200 OK"
+_ test_rejected_managed_binding_never_becomes_irrigation_or_accounting[source_binding] _
+
+tmp_path = PosixPath('<ATTEMPT_ROOT>/a3-runtime/tmp/pytest-c2f2f203bba34e6c81141b875675058d/pytest-of-user/pytest-0/test_rejected_managed_binding_1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4a2cab1130>
+failure = 'source_binding'
+
+    @pytest.mark.parametrize('failure', ['policy_pin', 'source_binding', 'farm_scope'])
+    def test_rejected_managed_binding_never_becomes_irrigation_or_accounting(tmp_path, monkeypatch, failure):
+        from iot import sensor_math_reference as math
+        from iot.f02_managed_database import ManagedSimulation
+        from iot.f02_measurement_context import SimulationMeasurementContext
+        from iot.sensor_profile_catalog import CurrentSourceBinding
+        from test_f02_b3_1_r2c_priority_b import provision_counter, auth, sessions, counter_context, counter_config, PRINCIPAL, T
+        from test_f02_b3_2_s3_r2 import dump
+        from test_confirmed_dose_trusted_adapter import _client, _payload, ADAPTER, _event_count
+        from preprocessing.feature_compatibility import EvidenceNotEligible, assess_candidate
+        from api.unified_workflow import WorkflowRequest, _independent_rule4
+        from services.pump_simulation import PumpSimulation, PumpSimulationError
+    
+        client, store = _client(monkeypatch, tmp_path)
+        # Existing trusted, independent accounting is established before the probe.
+        payload = _payload(event_id='trusted-existing', farm='farm', plot='plot')
+        first = client.post('/api/v1/irrigation/confirmed-dose', json=payload, headers=ADAPTER)
+        assert first.status_code == 200 and first.json()['state']['daily_used_ml'] == 120
+        before = dump(store)
+        assert _event_count(store) == 1
+        sim = PumpSimulation(store)
+>       (tmp_path/'managed').mkdir(); root = provision_counter(tmp_path/'managed')
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_f02_b3_2_s3_r5.py:30: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_f02_b3_1_r2c_priority_b.py:113: in provision_counter
+    root=provision_v4(tmp_path)
+         ^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_1_r2b_closure.py:95: in provision_v4
+    root,_=registry_fixture(tmp_path);doc=json.loads((ROOT/V4[0]).read_text());profiles={(p['id'],p['version']):p for p in doc['profiles']}
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_1_r2b_partial_dispatch.py:116: in registry_fixture
+    root=setup(tmp_path);v3=json.loads((Path('config/sensor_reference_profiles')/V3[0]).read_text())
+         ^^^^^^^^^^^^^^^
+tests/test_f02_b3_1_r2a_authority.py:40: in setup
+    root=root_at(tmp_path);create_new(root,environment='sim')
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/f02_database.py:293: in create_new
+    root=_private_sandbox(directory);environment=_environment(environment)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+directory = PosixPath('<ATTEMPT_ROOT>/a3-runtime/tmp/pytest-c2f2f203bba34e6c81141b875675058d/pytest-of-user/pytest-0/test_rejected_managed_binding_1/managed/private')
+
+    def _private_sandbox(directory: str | Path) -> Path:
+        root = _without_symlinks(Path(directory))
+        s = root.lstat()
+        # Narrow POSIX test-only boundary: not a configurable application path.
+        if (Path('/tmp') not in root.parents or not stat.S_ISDIR(s.st_mode) or
+            s.st_uid != os.geteuid() or s.st_mode & 0o077):
+>           raise SnapshotRejected('sandbox must be a private owned directory below /tmp')
+E           iot.f02_b1_preflight.SnapshotRejected: sandbox must be a private owned directory below /tmp
+
+iot/f02_b1_preflight.py:95: SnapshotRejected
+----------------------------- Captured stderr call -----------------------------
+INFO:httpx:HTTP Request: POST http://testserver/api/v1/irrigation/confirmed-dose "HTTP/1.1 200 OK"
+------------------------------ Captured log call -------------------------------
+INFO     httpx:_client.py:1025 HTTP Request: POST http://testserver/api/v1/irrigation/confirmed-dose "HTTP/1.1 200 OK"
+_ test_rejected_managed_binding_never_becomes_irrigation_or_accounting[farm_scope] _
+
+tmp_path = PosixPath('<ATTEMPT_ROOT>/a3-runtime/tmp/pytest-c2f2f203bba34e6c81141b875675058d/pytest-of-user/pytest-0/test_rejected_managed_binding_2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4a2b45d6a0>
+failure = 'farm_scope'
+
+    @pytest.mark.parametrize('failure', ['policy_pin', 'source_binding', 'farm_scope'])
+    def test_rejected_managed_binding_never_becomes_irrigation_or_accounting(tmp_path, monkeypatch, failure):
+        from iot import sensor_math_reference as math
+        from iot.f02_managed_database import ManagedSimulation
+        from iot.f02_measurement_context import SimulationMeasurementContext
+        from iot.sensor_profile_catalog import CurrentSourceBinding
+        from test_f02_b3_1_r2c_priority_b import provision_counter, auth, sessions, counter_context, counter_config, PRINCIPAL, T
+        from test_f02_b3_2_s3_r2 import dump
+        from test_confirmed_dose_trusted_adapter import _client, _payload, ADAPTER, _event_count
+        from preprocessing.feature_compatibility import EvidenceNotEligible, assess_candidate
+        from api.unified_workflow import WorkflowRequest, _independent_rule4
+        from services.pump_simulation import PumpSimulation, PumpSimulationError
+    
+        client, store = _client(monkeypatch, tmp_path)
+        # Existing trusted, independent accounting is established before the probe.
+        payload = _payload(event_id='trusted-existing', farm='farm', plot='plot')
+        first = client.post('/api/v1/irrigation/confirmed-dose', json=payload, headers=ADAPTER)
+        assert first.status_code == 200 and first.json()['state']['daily_used_ml'] == 120
+        before = dump(store)
+        assert _event_count(store) == 1
+        sim = PumpSimulation(store)
+>       (tmp_path/'managed').mkdir(); root = provision_counter(tmp_path/'managed')
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_f02_b3_2_s3_r5.py:30: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_f02_b3_1_r2c_priority_b.py:113: in provision_counter
+    root=provision_v4(tmp_path)
+         ^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_1_r2b_closure.py:95: in provision_v4
+    root,_=registry_fixture(tmp_path);doc=json.loads((ROOT/V4[0]).read_text());profiles={(p['id'],p['version']):p for p in doc['profiles']}
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_1_r2b_partial_dispatch.py:116: in registry_fixture
+    root=setup(tmp_path);v3=json.loads((Path('config/sensor_reference_profiles')/V3[0]).read_text())
+         ^^^^^^^^^^^^^^^
+tests/test_f02_b3_1_r2a_authority.py:40: in setup
+    root=root_at(tmp_path);create_new(root,environment='sim')
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/f02_database.py:293: in create_new
+    root=_private_sandbox(directory);environment=_environment(environment)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+directory = PosixPath('<ATTEMPT_ROOT>/a3-runtime/tmp/pytest-c2f2f203bba34e6c81141b875675058d/pytest-of-user/pytest-0/test_rejected_managed_binding_2/managed/private')
+
+    def _private_sandbox(directory: str | Path) -> Path:
+        root = _without_symlinks(Path(directory))
+        s = root.lstat()
+        # Narrow POSIX test-only boundary: not a configurable application path.
+        if (Path('/tmp') not in root.parents or not stat.S_ISDIR(s.st_mode) or
+            s.st_uid != os.geteuid() or s.st_mode & 0o077):
+>           raise SnapshotRejected('sandbox must be a private owned directory below /tmp')
+E           iot.f02_b1_preflight.SnapshotRejected: sandbox must be a private owned directory below /tmp
+
+iot/f02_b1_preflight.py:95: SnapshotRejected
+----------------------------- Captured stderr call -----------------------------
+INFO:httpx:HTTP Request: POST http://testserver/api/v1/irrigation/confirmed-dose "HTTP/1.1 200 OK"
+------------------------------ Captured log call -------------------------------
+INFO     httpx:_client.py:1025 HTTP Request: POST http://testserver/api/v1/irrigation/confirmed-dose "HTTP/1.1 200 OK"
+_______ test_managed_flow_to_actual_s3_boundaries_and_trusted_accounting _______
+
+tmp_path = PosixPath('<ATTEMPT_ROOT>/a3-runtime/tmp/pytest-c2f2f203bba34e6c81141b875675058d/pytest-of-user/pytest-0/test_managed_flow_to_actual_s30')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4a2b5f73b0>
+
+    def test_managed_flow_to_actual_s3_boundaries_and_trusted_accounting(tmp_path, monkeypatch):
+        """A synthetic reference is never a physical confirmation or a scalar."""
+        from datetime import timedelta
+        from iot.f02_managed_database import ManagedSimulation
+        from test_f02_b3_1_r2c_priority_b import provision_counter, auth, sessions, counter_context, T
+        from test_f02_b3_2_s3_r2 import dump
+        from test_confirmed_dose_trusted_adapter import _client, _payload, ADAPTER, _event_count
+        from preprocessing.feature_compatibility import EvidenceNotEligible
+        from rules.backend_adapter import greenhouse_irrigation_decision, evaluate_request
+        from services.rule4_simulation import simulation_irrigation_decision
+        from services.pump_simulation import PumpSimulation
+        from api.unified_workflow import WorkflowRequest, _independent_rule4
+    
+        client, store = _client(monkeypatch, tmp_path)
+        before = dump(store)
+>       (tmp_path / 'managed').mkdir(); root = provision_counter(tmp_path / 'managed')
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_f02_b3_2_s3_r4.py:89: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_f02_b3_1_r2c_priority_b.py:113: in provision_counter
+    root=provision_v4(tmp_path)
+         ^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_1_r2b_closure.py:95: in provision_v4
+    root,_=registry_fixture(tmp_path);doc=json.loads((ROOT/V4[0]).read_text());profiles={(p['id'],p['version']):p for p in doc['profiles']}
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_1_r2b_partial_dispatch.py:116: in registry_fixture
+    root=setup(tmp_path);v3=json.loads((Path('config/sensor_reference_profiles')/V3[0]).read_text())
+         ^^^^^^^^^^^^^^^
+tests/test_f02_b3_1_r2a_authority.py:40: in setup
+    root=root_at(tmp_path);create_new(root,environment='sim')
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/f02_database.py:293: in create_new
+    root=_private_sandbox(directory);environment=_environment(environment)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+directory = PosixPath('<ATTEMPT_ROOT>/a3-runtime/tmp/pytest-c2f2f203bba34e6c81141b875675058d/pytest-of-user/pytest-0/test_managed_flow_to_actual_s30/managed/private')
+
+    def _private_sandbox(directory: str | Path) -> Path:
+        root = _without_symlinks(Path(directory))
+        s = root.lstat()
+        # Narrow POSIX test-only boundary: not a configurable application path.
+        if (Path('/tmp') not in root.parents or not stat.S_ISDIR(s.st_mode) or
+            s.st_uid != os.geteuid() or s.st_mode & 0o077):
+>           raise SnapshotRejected('sandbox must be a private owned directory below /tmp')
+E           iot.f02_b1_preflight.SnapshotRejected: sandbox must be a private owned directory below /tmp
+
+iot/f02_b1_preflight.py:95: SnapshotRejected
+_____ test_managed_counter_rejections_leave_accounting_unchanged[quality] ______
+
+tmp_path = PosixPath('<ATTEMPT_ROOT>/a3-runtime/tmp/pytest-c2f2f203bba34e6c81141b875675058d/pytest-of-user/pytest-0/test_managed_counter_rejection0')
+failure = 'quality'
+
+    @pytest.mark.parametrize('failure', ['quality', 'unconfirmed_wrap', 'interval', 'boot'])
+    def test_managed_counter_rejections_leave_accounting_unchanged(tmp_path, failure):
+        from datetime import timedelta
+        from iot import sensor_math_reference as math
+        from iot.f02_database import ProvisioningError
+        from iot.f02_managed_database import ManagedSimulation
+        from iot.f02_registry import SyntheticAdministrator
+        from services.persistence import GreenhouseStore
+        from test_f02_b3_1_r2c_priority_b import provision_counter, auth, sessions, counter_context, PRINCIPAL, T
+        from test_f02_b3_2_s3_r2 import dump
+        store = GreenhouseStore(tmp_path/'accounting.sqlite'); before = dump(store)
+>       (tmp_path/'managed').mkdir(); root = provision_counter(tmp_path/'managed'); clock = [T]
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_f02_b3_2_s3_r4.py:145: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_f02_b3_1_r2c_priority_b.py:113: in provision_counter
+    root=provision_v4(tmp_path)
+         ^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_1_r2b_closure.py:95: in provision_v4
+    root,_=registry_fixture(tmp_path);doc=json.loads((ROOT/V4[0]).read_text());profiles={(p['id'],p['version']):p for p in doc['profiles']}
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_1_r2b_partial_dispatch.py:116: in registry_fixture
+    root=setup(tmp_path);v3=json.loads((Path('config/sensor_reference_profiles')/V3[0]).read_text())
+         ^^^^^^^^^^^^^^^
+tests/test_f02_b3_1_r2a_authority.py:40: in setup
+    root=root_at(tmp_path);create_new(root,environment='sim')
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/f02_database.py:293: in create_new
+    root=_private_sandbox(directory);environment=_environment(environment)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+directory = PosixPath('<ATTEMPT_ROOT>/a3-runtime/tmp/pytest-c2f2f203bba34e6c81141b875675058d/pytest-of-user/pytest-0/test_managed_counter_rejection0/managed/private')
+
+    def _private_sandbox(directory: str | Path) -> Path:
+        root = _without_symlinks(Path(directory))
+        s = root.lstat()
+        # Narrow POSIX test-only boundary: not a configurable application path.
+        if (Path('/tmp') not in root.parents or not stat.S_ISDIR(s.st_mode) or
+            s.st_uid != os.geteuid() or s.st_mode & 0o077):
+>           raise SnapshotRejected('sandbox must be a private owned directory below /tmp')
+E           iot.f02_b1_preflight.SnapshotRejected: sandbox must be a private owned directory below /tmp
+
+iot/f02_b1_preflight.py:95: SnapshotRejected
+_ test_managed_counter_rejections_leave_accounting_unchanged[unconfirmed_wrap] _
+
+tmp_path = PosixPath('<ATTEMPT_ROOT>/a3-runtime/tmp/pytest-c2f2f203bba34e6c81141b875675058d/pytest-of-user/pytest-0/test_managed_counter_rejection1')
+failure = 'unconfirmed_wrap'
+
+    @pytest.mark.parametrize('failure', ['quality', 'unconfirmed_wrap', 'interval', 'boot'])
+    def test_managed_counter_rejections_leave_accounting_unchanged(tmp_path, failure):
+        from datetime import timedelta
+        from iot import sensor_math_reference as math
+        from iot.f02_database import ProvisioningError
+        from iot.f02_managed_database import ManagedSimulation
+        from iot.f02_registry import SyntheticAdministrator
+        from services.persistence import GreenhouseStore
+        from test_f02_b3_1_r2c_priority_b import provision_counter, auth, sessions, counter_context, PRINCIPAL, T
+        from test_f02_b3_2_s3_r2 import dump
+        store = GreenhouseStore(tmp_path/'accounting.sqlite'); before = dump(store)
+>       (tmp_path/'managed').mkdir(); root = provision_counter(tmp_path/'managed'); clock = [T]
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_f02_b3_2_s3_r4.py:145: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_f02_b3_1_r2c_priority_b.py:113: in provision_counter
+    root=provision_v4(tmp_path)
+         ^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_1_r2b_closure.py:95: in provision_v4
+    root,_=registry_fixture(tmp_path);doc=json.loads((ROOT/V4[0]).read_text());profiles={(p['id'],p['version']):p for p in doc['profiles']}
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_1_r2b_partial_dispatch.py:116: in registry_fixture
+    root=setup(tmp_path);v3=json.loads((Path('config/sensor_reference_profiles')/V3[0]).read_text())
+         ^^^^^^^^^^^^^^^
+tests/test_f02_b3_1_r2a_authority.py:40: in setup
+    root=root_at(tmp_path);create_new(root,environment='sim')
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/f02_database.py:293: in create_new
+    root=_private_sandbox(directory);environment=_environment(environment)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+directory = PosixPath('<ATTEMPT_ROOT>/a3-runtime/tmp/pytest-c2f2f203bba34e6c81141b875675058d/pytest-of-user/pytest-0/test_managed_counter_rejection1/managed/private')
+
+    def _private_sandbox(directory: str | Path) -> Path:
+        root = _without_symlinks(Path(directory))
+        s = root.lstat()
+        # Narrow POSIX test-only boundary: not a configurable application path.
+        if (Path('/tmp') not in root.parents or not stat.S_ISDIR(s.st_mode) or
+            s.st_uid != os.geteuid() or s.st_mode & 0o077):
+>           raise SnapshotRejected('sandbox must be a private owned directory below /tmp')
+E           iot.f02_b1_preflight.SnapshotRejected: sandbox must be a private owned directory below /tmp
+
+iot/f02_b1_preflight.py:95: SnapshotRejected
+_____ test_managed_counter_rejections_leave_accounting_unchanged[interval] _____
+
+tmp_path = PosixPath('<ATTEMPT_ROOT>/a3-runtime/tmp/pytest-c2f2f203bba34e6c81141b875675058d/pytest-of-user/pytest-0/test_managed_counter_rejection2')
+failure = 'interval'
+
+    @pytest.mark.parametrize('failure', ['quality', 'unconfirmed_wrap', 'interval', 'boot'])
+    def test_managed_counter_rejections_leave_accounting_unchanged(tmp_path, failure):
+        from datetime import timedelta
+        from iot import sensor_math_reference as math
+        from iot.f02_database import ProvisioningError
+        from iot.f02_managed_database import ManagedSimulation
+        from iot.f02_registry import SyntheticAdministrator
+        from services.persistence import GreenhouseStore
+        from test_f02_b3_1_r2c_priority_b import provision_counter, auth, sessions, counter_context, PRINCIPAL, T
+        from test_f02_b3_2_s3_r2 import dump
+        store = GreenhouseStore(tmp_path/'accounting.sqlite'); before = dump(store)
+>       (tmp_path/'managed').mkdir(); root = provision_counter(tmp_path/'managed'); clock = [T]
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_f02_b3_2_s3_r4.py:145: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_f02_b3_1_r2c_priority_b.py:113: in provision_counter
+    root=provision_v4(tmp_path)
+         ^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_1_r2b_closure.py:95: in provision_v4
+    root,_=registry_fixture(tmp_path);doc=json.loads((ROOT/V4[0]).read_text());profiles={(p['id'],p['version']):p for p in doc['profiles']}
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_1_r2b_partial_dispatch.py:116: in registry_fixture
+    root=setup(tmp_path);v3=json.loads((Path('config/sensor_reference_profiles')/V3[0]).read_text())
+         ^^^^^^^^^^^^^^^
+tests/test_f02_b3_1_r2a_authority.py:40: in setup
+    root=root_at(tmp_path);create_new(root,environment='sim')
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/f02_database.py:293: in create_new
+    root=_private_sandbox(directory);environment=_environment(environment)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+directory = PosixPath('<ATTEMPT_ROOT>/a3-runtime/tmp/pytest-c2f2f203bba34e6c81141b875675058d/pytest-of-user/pytest-0/test_managed_counter_rejection2/managed/private')
+
+    def _private_sandbox(directory: str | Path) -> Path:
+        root = _without_symlinks(Path(directory))
+        s = root.lstat()
+        # Narrow POSIX test-only boundary: not a configurable application path.
+        if (Path('/tmp') not in root.parents or not stat.S_ISDIR(s.st_mode) or
+            s.st_uid != os.geteuid() or s.st_mode & 0o077):
+>           raise SnapshotRejected('sandbox must be a private owned directory below /tmp')
+E           iot.f02_b1_preflight.SnapshotRejected: sandbox must be a private owned directory below /tmp
+
+iot/f02_b1_preflight.py:95: SnapshotRejected
+_______ test_managed_counter_rejections_leave_accounting_unchanged[boot] _______
+
+tmp_path = PosixPath('<ATTEMPT_ROOT>/a3-runtime/tmp/pytest-c2f2f203bba34e6c81141b875675058d/pytest-of-user/pytest-0/test_managed_counter_rejection3')
+failure = 'boot'
+
+    @pytest.mark.parametrize('failure', ['quality', 'unconfirmed_wrap', 'interval', 'boot'])
+    def test_managed_counter_rejections_leave_accounting_unchanged(tmp_path, failure):
+        from datetime import timedelta
+        from iot import sensor_math_reference as math
+        from iot.f02_database import ProvisioningError
+        from iot.f02_managed_database import ManagedSimulation
+        from iot.f02_registry import SyntheticAdministrator
+        from services.persistence import GreenhouseStore
+        from test_f02_b3_1_r2c_priority_b import provision_counter, auth, sessions, counter_context, PRINCIPAL, T
+        from test_f02_b3_2_s3_r2 import dump
+        store = GreenhouseStore(tmp_path/'accounting.sqlite'); before = dump(store)
+>       (tmp_path/'managed').mkdir(); root = provision_counter(tmp_path/'managed'); clock = [T]
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_f02_b3_2_s3_r4.py:145: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_f02_b3_1_r2c_priority_b.py:113: in provision_counter
+    root=provision_v4(tmp_path)
+         ^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_1_r2b_closure.py:95: in provision_v4
+    root,_=registry_fixture(tmp_path);doc=json.loads((ROOT/V4[0]).read_text());profiles={(p['id'],p['version']):p for p in doc['profiles']}
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_1_r2b_partial_dispatch.py:116: in registry_fixture
+    root=setup(tmp_path);v3=json.loads((Path('config/sensor_reference_profiles')/V3[0]).read_text())
+         ^^^^^^^^^^^^^^^
+tests/test_f02_b3_1_r2a_authority.py:40: in setup
+    root=root_at(tmp_path);create_new(root,environment='sim')
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/f02_database.py:293: in create_new
+    root=_private_sandbox(directory);environment=_environment(environment)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+directory = PosixPath('<ATTEMPT_ROOT>/a3-runtime/tmp/pytest-c2f2f203bba34e6c81141b875675058d/pytest-of-user/pytest-0/test_managed_counter_rejection3/managed/private')
+
+    def _private_sandbox(directory: str | Path) -> Path:
+        root = _without_symlinks(Path(directory))
+        s = root.lstat()
+        # Narrow POSIX test-only boundary: not a configurable application path.
+        if (Path('/tmp') not in root.parents or not stat.S_ISDIR(s.st_mode) or
+            s.st_uid != os.geteuid() or s.st_mode & 0o077):
+>           raise SnapshotRejected('sandbox must be a private owned directory below /tmp')
+E           iot.f02_b1_preflight.SnapshotRejected: sandbox must be a private owned directory below /tmp
+
+iot/f02_b1_preflight.py:95: SnapshotRejected
+___________ test_managed_switch_diagnostic_cannot_become_tank_level ____________
+
+tmp_path = PosixPath('<ATTEMPT_ROOT>/a3-runtime/tmp/pytest-c2f2f203bba34e6c81141b875675058d/pytest-of-user/pytest-0/test_managed_switch_diagnostic0')
+
+    def test_managed_switch_diagnostic_cannot_become_tank_level(tmp_path):
+        from iot.f02_managed_database import ManagedSimulation
+        from test_f02_b3_1_r2c_priority_b import provision_v4, auth, sessions, switch_context, T
+        from test_f02_b3_2_s3_r2 import dump
+        from services.persistence import GreenhouseStore
+        from services.pump_simulation import PumpSimulation
+        from services.rule4_simulation import simulation_irrigation_decision
+        from preprocessing.feature_compatibility import EvidenceNotEligible
+        store = GreenhouseStore(tmp_path/'accounting.sqlite'); before = dump(store)
+>       (tmp_path/'managed').mkdir(); root = provision_v4(tmp_path/'managed'); clock = [T]
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_f02_b3_2_s3_r4.py:172: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_f02_b3_1_r2b_closure.py:95: in provision_v4
+    root,_=registry_fixture(tmp_path);doc=json.loads((ROOT/V4[0]).read_text());profiles={(p['id'],p['version']):p for p in doc['profiles']}
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_1_r2b_partial_dispatch.py:116: in registry_fixture
+    root=setup(tmp_path);v3=json.loads((Path('config/sensor_reference_profiles')/V3[0]).read_text())
+         ^^^^^^^^^^^^^^^
+tests/test_f02_b3_1_r2a_authority.py:40: in setup
+    root=root_at(tmp_path);create_new(root,environment='sim')
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/f02_database.py:293: in create_new
+    root=_private_sandbox(directory);environment=_environment(environment)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+directory = PosixPath('<ATTEMPT_ROOT>/a3-runtime/tmp/pytest-c2f2f203bba34e6c81141b875675058d/pytest-of-user/pytest-0/test_managed_switch_diagnostic0/managed/private')
+
+    def _private_sandbox(directory: str | Path) -> Path:
+        root = _without_symlinks(Path(directory))
+        s = root.lstat()
+        # Narrow POSIX test-only boundary: not a configurable application path.
+        if (Path('/tmp') not in root.parents or not stat.S_ISDIR(s.st_mode) or
+            s.st_uid != os.geteuid() or s.st_mode & 0o077):
+>           raise SnapshotRejected('sandbox must be a private owned directory below /tmp')
+E           iot.f02_b1_preflight.SnapshotRejected: sandbox must be a private owned directory below /tmp
+
+iot/f02_b1_preflight.py:95: SnapshotRejected
+_ test_water_two_float_reference_cannot_be_promoted_to_single_switch_or_percentage _
+
+tmp_path = PosixPath('<ATTEMPT_ROOT>/a3-runtime/tmp/pytest-c2f2f203bba34e6c81141b875675058d/pytest-of-user/pytest-0/test_water_two_float_reference0')
+
+    def test_water_two_float_reference_cannot_be_promoted_to_single_switch_or_percentage(tmp_path):
+        from services.water_source import resolve_water_source
+        from preprocessing.feature_compatibility import EvidenceNotEligible
+        from iot.f02_managed_database import ManagedSimulation
+        from test_f02_b3_1_r2c_priority_b import provision_v4,auth,sessions,switch_context,T
+>       root=provision_v4(tmp_path);clock=[T]
+             ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_f02_b3_2_s3_r10_water.py:222: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_f02_b3_1_r2b_closure.py:95: in provision_v4
+    root,_=registry_fixture(tmp_path);doc=json.loads((ROOT/V4[0]).read_text());profiles={(p['id'],p['version']):p for p in doc['profiles']}
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_1_r2b_partial_dispatch.py:116: in registry_fixture
+    root=setup(tmp_path);v3=json.loads((Path('config/sensor_reference_profiles')/V3[0]).read_text())
+         ^^^^^^^^^^^^^^^
+tests/test_f02_b3_1_r2a_authority.py:40: in setup
+    root=root_at(tmp_path);create_new(root,environment='sim')
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/f02_database.py:293: in create_new
+    root=_private_sandbox(directory);environment=_environment(environment)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+directory = PosixPath('<ATTEMPT_ROOT>/a3-runtime/tmp/pytest-c2f2f203bba34e6c81141b875675058d/pytest-of-user/pytest-0/test_water_two_float_reference0/private')
+
+    def _private_sandbox(directory: str | Path) -> Path:
+        root = _without_symlinks(Path(directory))
+        s = root.lstat()
+        # Narrow POSIX test-only boundary: not a configurable application path.
+        if (Path('/tmp') not in root.parents or not stat.S_ISDIR(s.st_mode) or
+            s.st_uid != os.geteuid() or s.st_mode & 0o077):
+>           raise SnapshotRejected('sandbox must be a private owned directory below /tmp')
+E           iot.f02_b1_preflight.SnapshotRejected: sandbox must be a private owned directory below /tmp
+
+iot/f02_b1_preflight.py:95: SnapshotRejected
+_____ test_g01_g02_global_gate_is_conditional_and_accepts_complete_inputs ______
+
+    def test_g01_g02_global_gate_is_conditional_and_accepts_complete_inputs():
+        import runpy
+        from pathlib import Path
+    
+        audit_path = Path(__file__).resolve().parents[1] / 'docs/M3/evidence/f02-b3-2-s3-r6/strict-completion-audit.py'
+        audit = runpy.run_path(str(audit_path))
+        manifest, inventory = _synthetic_complete_global_gate_inputs(audit)
+        assert not _candidate_state_issues(manifest, inventory)
+>       assert not _global_gate(audit, manifest, inventory)
+E       AssertionError: assert not ['tests/test_f02_b3_2_s3_r16_numerical.py: source identity digest mismatch', 'tests/test_f02_b3_2_s3_r17_accounting.py...y: source identity digest mismatch', 'tests/test_f02_b3_2_s3_r25_global_inventory.py: source identity digest mismatch']
+E        +  where ['tests/test_f02_b3_2_s3_r16_numerical.py: source identity digest mismatch', 'tests/test_f02_b3_2_s3_r17_accounting.py...y: source identity digest mismatch', 'tests/test_f02_b3_2_s3_r25_global_inventory.py: source identity digest mismatch'] = _global_gate({'__name__': '<run_path>', '__doc__': 'Fail-closed strict audit with conditional G01/G02 closure prerequisites.\n\nBou...\nand committed-executable identity all pass. R5 audit stays untouched.\n', '__package__': '', '__loader__': None, ...}, {'schema_version': 1, 'kind': 'finite-g01-g02-condition-manifest', 'scope': 'REVIEWED_COMPLETE_GLOBAL_CONDITION_MAP', 'review_status': 'INDEPENDENTLY_REVIEWED', ...}, {'schema_version': 1, 'kind': 'g01-g02-independent-source-inventory', 'inventory_status': 'COMPLETE_INDEPENDENT_SOURCE...3_2_s3_r8::test_simulation_nested_carrier_remains_unmapped_and_identity_retained'}}, 'approval': 'APPROVED', ...}, ...})
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py:1147: AssertionError
+___ test_g01_g02_global_gate_rejects_identity_and_source_inventory_mutations ___
+
+    def test_g01_g02_global_gate_rejects_identity_and_source_inventory_mutations():
+        import runpy
+        from pathlib import Path
+    
+        audit_path = Path(__file__).resolve().parents[1] / 'docs/M3/evidence/f02-b3-2-s3-r6/strict-completion-audit.py'
+        audit = runpy.run_path(str(audit_path))
+        manifest, inventory = _synthetic_complete_global_gate_inputs(audit)
+>       assert not _global_gate(audit, manifest, inventory)
+E       AssertionError: assert not ['tests/test_f02_b3_2_s3_r16_numerical.py: source identity digest mismatch', 'tests/test_f02_b3_2_s3_r17_accounting.py...y: source identity digest mismatch', 'tests/test_f02_b3_2_s3_r25_global_inventory.py: source identity digest mismatch']
+E        +  where ['tests/test_f02_b3_2_s3_r16_numerical.py: source identity digest mismatch', 'tests/test_f02_b3_2_s3_r17_accounting.py...y: source identity digest mismatch', 'tests/test_f02_b3_2_s3_r25_global_inventory.py: source identity digest mismatch'] = _global_gate({'__name__': '<run_path>', '__doc__': 'Fail-closed strict audit with conditional G01/G02 closure prerequisites.\n\nBou...\nand committed-executable identity all pass. R5 audit stays untouched.\n', '__package__': '', '__loader__': None, ...}, {'schema_version': 1, 'kind': 'finite-g01-g02-condition-manifest', 'scope': 'REVIEWED_COMPLETE_GLOBAL_CONDITION_MAP', 'review_status': 'INDEPENDENTLY_REVIEWED', ...}, {'schema_version': 1, 'kind': 'g01-g02-independent-source-inventory', 'inventory_status': 'COMPLETE_INDEPENDENT_SOURCE...3_2_s3_r8::test_simulation_nested_carrier_remains_unmapped_and_identity_retained'}}, 'approval': 'APPROVED', ...}, ...})
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py:1181: AssertionError
+=============================== warnings summary ===============================
+../../../../../../cp01b-r4r3-r4r2-attempt/a3-runtime/runtime/venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  <ATTEMPT_ROOT>/a3-runtime/runtime/venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:59: SyntaxWarning: invalid escape sequence '\['
+    for root in ('args\[0\]', 'payload', 'soil'):
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:92: SyntaxWarning: invalid escape sequence '\['
+    for root,consumer in [('args\[0\]', 'rule1'), ('soil','rule1'), ('payload','rule1'),
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:93: SyntaxWarning: invalid escape sequence '\['
+    ('args\[0\]\.context\.soil_analysis','greenhouse_request')]:
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:111: SyntaxWarning: invalid escape sequence '\['
+    for root,consumer in [('args\[0\]', 'rule1'), ('payload','rule1'), ('soil','rule1'),
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:112: SyntaxWarning: invalid escape sequence '\['
+    ('args\[0\]\.context\.soil_analysis','greenhouse_request')]:
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:150: SyntaxWarning: invalid escape sequence '\['
+    for root,consumer in [('args\[0\]','rule1'),('soil','rule1'),('payload','rule1'),
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:151: SyntaxWarning: invalid escape sequence '\['
+    ('args\[0\]\.context\.soil_analysis','greenhouse_request'),
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:200: SyntaxWarning: invalid escape sequence '\['
+    for root,consumer in [('args\[0\]','rule1'),('payload','rule1'),('soil','rule1'),
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:201: SyntaxWarning: invalid escape sequence '\['
+    ('args\[0\]\.context\.soil_analysis','greenhouse_request')]:
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:1661: SyntaxWarning: invalid escape sequence '\.'
+    for field in ('temp_10m','rh_10m'):s3alias('ventilation','forecast\.'+field,'rule3.forecast_'+field,'derived_prediction',vent)
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:1673: SyntaxWarning: invalid escape sequence '\['
+    for root in ('active_command','active_operations\[\d+\]'):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_f02_b3_2_s3_r5.py::test_rejected_managed_binding_never_becomes_irrigation_or_accounting[policy_pin]
+FAILED tests/test_f02_b3_2_s3_r5.py::test_rejected_managed_binding_never_becomes_irrigation_or_accounting[source_binding]
+FAILED tests/test_f02_b3_2_s3_r5.py::test_rejected_managed_binding_never_becomes_irrigation_or_accounting[farm_scope]
+FAILED tests/test_f02_b3_2_s3_r4.py::test_managed_flow_to_actual_s3_boundaries_and_trusted_accounting
+FAILED tests/test_f02_b3_2_s3_r4.py::test_managed_counter_rejections_leave_accounting_unchanged[quality]
+FAILED tests/test_f02_b3_2_s3_r4.py::test_managed_counter_rejections_leave_accounting_unchanged[unconfirmed_wrap]
+FAILED tests/test_f02_b3_2_s3_r4.py::test_managed_counter_rejections_leave_accounting_unchanged[interval]
+FAILED tests/test_f02_b3_2_s3_r4.py::test_managed_counter_rejections_leave_accounting_unchanged[boot]
+FAILED tests/test_f02_b3_2_s3_r4.py::test_managed_switch_diagnostic_cannot_become_tank_level
+FAILED tests/test_f02_b3_2_s3_r10_water.py::test_water_two_float_reference_cannot_be_promoted_to_single_switch_or_percentage
+FAILED tests/test_f02_b3_2_s3_r25_global_inventory.py::test_g01_g02_global_gate_is_conditional_and_accepts_complete_inputs
+FAILED tests/test_f02_b3_2_s3_r25_global_inventory.py::test_g01_g02_global_gate_rejects_identity_and_source_inventory_mutations
+=========== 12 failed, 3783 passed, 34 warnings in 95.54s (0:01:35) ============
+{"A3_WRAPPER_FINAL": "FAIL", "assigned_dir": "<ATTEMPT_ROOT>/a3-runtime/db-assignments/a3-c2f2f203-pqfp56ia", "child_status": 1, "db_path": "<ATTEMPT_ROOT>/a3-runtime/db-assignments/a3-c2f2f203-pqfp56ia/state.sqlite3", "duration_seconds": 97.069, "label": "s3-complete-21ae663f", "mode": "pytest", "overall_status": 1, "post_state_detail": {"assignment_entries": ["state.sqlite3"], "attestation": {"app_db_path": "<ATTEMPT_ROOT>/a3-runtime/db-assignments/a3-c2f2f203-pqfp56ia/state.sqlite3", "app_module": "api.app", "env_db_path": "<ATTEMPT_ROOT>/a3-runtime/db-assignments/a3-c2f2f203-pqfp56ia/state.sqlite3", "matches": true, "pragma_database_list": [[0, "main", "<ATTEMPT_ROOT>/a3-runtime/db-assignments/a3-c2f2f203-pqfp56ia/state.sqlite3"]], "pragma_main": "<ATTEMPT_ROOT>/a3-runtime/db-assignments/a3-c2f2f203-pqfp56ia/state.sqlite3", "store_db_path": "<ATTEMPT_ROOT>/a3-runtime/db-assignments/a3-c2f2f203-pqfp56ia/state.sqlite3"}, "db_path": "<ATTEMPT_ROOT>/a3-runtime/db-assignments/a3-c2f2f203-pqfp56ia/state.sqlite3", "gate_pass": true, "mandatory_safety": {"gate": "PASS", "launch": "SUPPRESSED_OK", "startup": "PASS", "tripwire": "EMPTY"}, "post_state": "PASS", "pytest_exitstatus": 1, "startup": {"app_modules_imported_before_gate": [], "interpreter": "<ATTEMPT_ROOT>/a3-runtime/runtime/venv/bin/python", "launch": {"backend_deferred_until_after_gate": false, "flags": {"dont_write_bytecode": true, "ignore_environment": true, "no_site": true, "no_user_site": true}, "present": true, "pythonhashseed_honoured": false, "verdict": "SUPPRESSED_OK"}, "pth_baseline": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3/a3_pth_baseline.json", "pth_files": ["<ATTEMPT_ROOT>/a3-runtime/runtime/venv/lib/python3.12/site-packages/distutils-precedence.pth"], "pth_verified": {"distutils-precedence.pth": "2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224"}, "pythonhome_set": false, "pythonnousersite": "1", "pythonpath": [], "pythonstartup_set": false, "sitecustomize_loaded": false, "sys_path_head": ["/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3", "<ATTEMPT_ROOT>/a3-runtime/runtime/python312/lib/python312.zip", "<ATTEMPT_ROOT>/a3-runtime/runtime/python312/lib/python3.12", "<ATTEMPT_ROOT>/a3-runtime/runtime/python312/lib/python3.12/lib-dynload"], "user_site_enabled": false, "usercustomize_loaded": false, "version": "3.12.12"}, "tripwire_hits": []}, "post_state_path": "<ATTEMPT_ROOT>/a3-runtime/evidence/poststate/c2f2f203bba34e6c81141b875675058d.json", "post_state_status": "PASS", "run_id": "c2f2f203bba34e6c81141b875675058d"}
