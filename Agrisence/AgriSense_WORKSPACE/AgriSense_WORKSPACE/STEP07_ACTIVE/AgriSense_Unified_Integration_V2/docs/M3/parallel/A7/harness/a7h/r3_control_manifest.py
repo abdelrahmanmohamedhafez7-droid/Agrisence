@@ -682,11 +682,9 @@ def _nodes_and_controls() -> list[dict[str, Any]]:
                 rows.append({
                     "control_id": cid,
                     "pytest_node_id": case_by_id.get(cid, node),
-                    # The collected case tuple, when this specific control is parameterized. A case
-                    # id alone does not resolve which collected node ran it; the full node does.
-                    "parameterized_case_identities": (
-                        [case_by_id[cid].rsplit("[", 1)[1].rstrip("]")]
-                        if cid in case_by_id else cases),
+                    # Empty for a case-bound node: the node id already names its case, and repeating
+                    # it here would have the verifier compose ``node[case][case]``.
+                    "parameterized_case_identities": [] if cid in case_by_id else cases,
                     "control_id_derivation": ("literal" if not derived
                                               else "expanded_from_collected_cases"),
                     "control_family": family,

@@ -2111,9 +2111,7 @@
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
-      "parameterized_case_identities": [
-        "INCORRECT_CANDIDATE-candidate_head-CANDIDATE_MISMATCH"
-      ],
+      "parameterized_case_identities": [],
       "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_20_r3_runner_engineering.py::test_r3a_candidate_identity_controls[INCORRECT_CANDIDATE-candidate_head-CANDIDATE_MISMATCH]",
@@ -2139,9 +2137,7 @@
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
-      "parameterized_case_identities": [
-        "MISSING_MANDATORY_SOURCE_RECORD-candidate_parent-CANDIDATE_PARENT_MISMATCH"
-      ],
+      "parameterized_case_identities": [],
       "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_20_r3_runner_engineering.py::test_r3a_candidate_identity_controls[MISSING_MANDATORY_SOURCE_RECORD-candidate_parent-CANDIDATE_PARENT_MISMATCH]",
@@ -2167,9 +2163,7 @@
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
-      "parameterized_case_identities": [
-        "WRONG_BRANCH-branch-BRANCH_UNEXPECTED"
-      ],
+      "parameterized_case_identities": [],
       "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_20_r3_runner_engineering.py::test_r3a_candidate_identity_controls[WRONG_BRANCH-branch-BRANCH_UNEXPECTED]",
@@ -2195,9 +2189,7 @@
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
-      "parameterized_case_identities": [
-        "WRONG_PARENT-candidate_parent-CANDIDATE_PARENT_MISMATCH"
-      ],
+      "parameterized_case_identities": [],
       "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_20_r3_runner_engineering.py::test_r3a_candidate_identity_controls[WRONG_PARENT-candidate_parent-CANDIDATE_PARENT_MISMATCH]",
@@ -2223,9 +2215,7 @@
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
-      "parameterized_case_identities": [
-        "WRONG_TARGET-publication_target-PUBLICATION_TARGET_UNEXPECTED"
-      ],
+      "parameterized_case_identities": [],
       "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_20_r3_runner_engineering.py::test_r3a_candidate_identity_controls[WRONG_TARGET-publication_target-PUBLICATION_TARGET_UNEXPECTED]",
@@ -2251,9 +2241,7 @@
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
-      "parameterized_case_identities": [
-        "WRONG_TREE-candidate_tree-CANDIDATE_TREE_MISMATCH"
-      ],
+      "parameterized_case_identities": [],
       "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_20_r3_runner_engineering.py::test_r3a_candidate_identity_controls[WRONG_TREE-candidate_tree-CANDIDATE_TREE_MISMATCH]",
@@ -2463,9 +2451,7 @@
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
-      "parameterized_case_identities": [
-        "DUPLICATE_CONTROL_RECORD-records4-None-DUPLICATE_CONTROL_RECORD"
-      ],
+      "parameterized_case_identities": [],
       "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_specific_defect[DUPLICATE_CONTROL_RECORD-records4-None-DUPLICATE_CONTROL_RECORD]",
@@ -2497,9 +2483,7 @@
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
-      "parameterized_case_identities": [
-        "FAILED_CONTROL-records1-None-FAILED_CONTROL"
-      ],
+      "parameterized_case_identities": [],
       "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_specific_defect[FAILED_CONTROL-records1-None-FAILED_CONTROL]",
@@ -2531,9 +2515,7 @@
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
-      "parameterized_case_identities": [
-        "MALFORMED_CONTROL_RECORD-records8-None-MALFORMED_CONTROL_RECORD"
-      ],
+      "parameterized_case_identities": [],
       "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_specific_defect[MALFORMED_CONTROL_RECORD-records8-None-MALFORMED_CONTROL_RECORD]",
@@ -2565,9 +2547,7 @@
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
-      "parameterized_case_identities": [
-        "MANDATORY_CONTROL_NOT_EXECUTED-records2-None-MANDATORY_CONTROL_NOT_EXECUTED"
-      ],
+      "parameterized_case_identities": [],
       "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_specific_defect[MANDATORY_CONTROL_NOT_EXECUTED-records2-None-MANDATORY_CONTROL_NOT_EXECUTED]",
@@ -2599,9 +2579,7 @@
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
-      "parameterized_case_identities": [
-        "MISSING_REQUIRED_CAUSAL_OBSERVATION-records9-manifest_extra9-MISSING_REQUIRED_CAUSAL_OBSERVATION"
-      ],
+      "parameterized_case_identities": [],
       "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_specific_defect[MISSING_REQUIRED_CAUSAL_OBSERVATION-records9-manifest_extra9-MISSING_REQUIRED_CAUSAL_OBSERVATION]",
@@ -2633,9 +2611,7 @@
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
-      "parameterized_case_identities": [
-        "MISSING_REQUIRED_CONTROL-records0-None-MISSING_REQUIRED_CONTROL"
-      ],
+      "parameterized_case_identities": [],
       "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_specific_defect[MISSING_REQUIRED_CONTROL-records0-None-MISSING_REQUIRED_CONTROL]",
@@ -2667,9 +2643,7 @@
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
-      "parameterized_case_identities": [
-        "MISSING_REQUIRED_EVIDENCE-records6-manifest_extra6-MISSING_REQUIRED_EVIDENCE"
-      ],
+      "parameterized_case_identities": [],
       "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_specific_defect[MISSING_REQUIRED_EVIDENCE-records6-manifest_extra6-MISSING_REQUIRED_EVIDENCE]",
@@ -2701,9 +2675,7 @@
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
-      "parameterized_case_identities": [
-        "UNAPPROVED_SKIP-records3-None-UNAPPROVED_SKIP"
-      ],
+      "parameterized_case_identities": [],
       "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_specific_defect[UNAPPROVED_SKIP-records3-None-UNAPPROVED_SKIP]",
@@ -2735,9 +2707,7 @@
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
-      "parameterized_case_identities": [
-        "UNEXPECTED_CONTROL_SUBSTITUTION-records5-None-UNEXPECTED_CONTROL_SUBSTITUTION"
-      ],
+      "parameterized_case_identities": [],
       "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_specific_defect[UNEXPECTED_CONTROL_SUBSTITUTION-records5-None-UNEXPECTED_CONTROL_SUBSTITUTION]",
@@ -2769,9 +2739,7 @@
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
-      "parameterized_case_identities": [
-        "WRONG_EXECUTION_IDENTITY-records7-None-WRONG_EXECUTION_IDENTITY"
-      ],
+      "parameterized_case_identities": [],
       "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_specific_defect[WRONG_EXECUTION_IDENTITY-records7-None-WRONG_EXECUTION_IDENTITY]",
@@ -2939,9 +2907,7 @@
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
-      "parameterized_case_identities": [
-        "CONTRADICTORY_CHILD_AND_WRAPPER_RESULTS"
-      ],
+      "parameterized_case_identities": [],
       "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[CONTRADICTORY_CHILD_AND_WRAPPER_RESULTS]",
@@ -2968,9 +2934,7 @@
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
-      "parameterized_case_identities": [
-        "FAILED_ADAPTER_BUILD"
-      ],
+      "parameterized_case_identities": [],
       "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_ADAPTER_BUILD]",
@@ -2997,9 +2961,7 @@
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
-      "parameterized_case_identities": [
-        "FAILED_CLEANUP"
-      ],
+      "parameterized_case_identities": [],
       "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_CLEANUP]",
@@ -3026,9 +2988,7 @@
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
-      "parameterized_case_identities": [
-        "FAILED_ENTRY_PREREQUISITE"
-      ],
+      "parameterized_case_identities": [],
       "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_ENTRY_PREREQUISITE]",
@@ -3055,9 +3015,7 @@
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
-      "parameterized_case_identities": [
-        "FAILED_EVIDENCE_COPY"
-      ],
+      "parameterized_case_identities": [],
       "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_EVIDENCE_COPY]",
@@ -3084,9 +3042,7 @@
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
-      "parameterized_case_identities": [
-        "FAILED_MANDATORY_POSTCONDITION"
-      ],
+      "parameterized_case_identities": [],
       "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_MANDATORY_POSTCONDITION]",
@@ -3113,9 +3069,7 @@
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
-      "parameterized_case_identities": [
-        "FAILED_NAMESPACE_SETUP"
-      ],
+      "parameterized_case_identities": [],
       "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_NAMESPACE_SETUP]",
@@ -3142,9 +3096,7 @@
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
-      "parameterized_case_identities": [
-        "FAILED_OR_MISSING_VERIFIER_RESULT"
-      ],
+      "parameterized_case_identities": [],
       "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_OR_MISSING_VERIFIER_RESULT]",
@@ -3171,9 +3123,7 @@
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
-      "parameterized_case_identities": [
-        "FAILED_POST_RUN_INTEGRITY_CHECK"
-      ],
+      "parameterized_case_identities": [],
       "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_POST_RUN_INTEGRITY_CHECK]",
@@ -3200,9 +3150,7 @@
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
-      "parameterized_case_identities": [
-        "FAILED_POST_RUN_RUNTIME_FREEZE"
-      ],
+      "parameterized_case_identities": [],
       "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_POST_RUN_RUNTIME_FREEZE]",
@@ -3229,9 +3177,7 @@
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
-      "parameterized_case_identities": [
-        "FAILED_SCREENING"
-      ],
+      "parameterized_case_identities": [],
       "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_SCREENING]",
@@ -3258,9 +3204,7 @@
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
-      "parameterized_case_identities": [
-        "FAILED_TEST_PRODUCER"
-      ],
+      "parameterized_case_identities": [],
       "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_TEST_PRODUCER]",
@@ -3287,9 +3231,7 @@
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
-      "parameterized_case_identities": [
-        "ISOLATION_PREREQUISITE_MISSING"
-      ],
+      "parameterized_case_identities": [],
       "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[ISOLATION_PREREQUISITE_MISSING]",
@@ -3316,9 +3258,7 @@
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
-      "parameterized_case_identities": [
-        "MISSING_COMMITTED_ARTIFACT"
-      ],
+      "parameterized_case_identities": [],
       "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[MISSING_COMMITTED_ARTIFACT]",
@@ -3345,9 +3285,7 @@
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
-      "parameterized_case_identities": [
-        "MISSING_MANIFEST_LISTED_ARTIFACT"
-      ],
+      "parameterized_case_identities": [],
       "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[MISSING_MANIFEST_LISTED_ARTIFACT]",
@@ -3374,9 +3312,7 @@
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
-      "parameterized_case_identities": [
-        "MISSING_PRODUCER_LOG"
-      ],
+      "parameterized_case_identities": [],
       "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[MISSING_PRODUCER_LOG]",
@@ -3403,9 +3339,7 @@
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
-      "parameterized_case_identities": [
-        "MISSING_REQUIRED_CONTROL"
-      ],
+      "parameterized_case_identities": [],
       "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[MISSING_REQUIRED_CONTROL]",
@@ -3432,9 +3366,7 @@
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
-      "parameterized_case_identities": [
-        "MISSING_REQUIRED_CONTROL_EVIDENCE"
-      ],
+      "parameterized_case_identities": [],
       "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[MISSING_REQUIRED_CONTROL_EVIDENCE]",
@@ -3461,9 +3393,7 @@
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
-      "parameterized_case_identities": [
-        "UNCONTROLLED_IMPORT_PATH"
-      ],
+      "parameterized_case_identities": [],
       "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[UNCONTROLLED_IMPORT_PATH]",

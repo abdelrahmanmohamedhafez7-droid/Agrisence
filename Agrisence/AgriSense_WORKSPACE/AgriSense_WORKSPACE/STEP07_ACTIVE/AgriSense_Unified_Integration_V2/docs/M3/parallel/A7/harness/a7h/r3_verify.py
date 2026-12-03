@@ -185,8 +185,20 @@ def reconcile_collection(
     """
     verdict = Verdict()
     declared_cases: dict[str, list[str]] = {}
+    required_identities: set[str] = set()
     for control in manifest["controls"]:
         node = control["pytest_node_id"]
+        # A manifest may bind a control to ``function[case]`` directly. The collected case ids then
+        # live in the node itself, and taking the case list as well would compose the case twice
+        # (``function[case][case]``) and report the real node as missing.
+        if "[" in node:
+            # The node *is* the case identity. Declaring it as a case of itself let the requirement
+            # degrade to "the bare function collected", so a different case of the same function
+            # satisfied it. The full identity is required instead.
+            declared_cases.setdefault(node, [])
+            if control.get("mandatory", True):
+                required_identities.add(node)
+            continue
         cases = control.get("parameterized_case_identities") or []
         if cases:
             declared_cases.setdefault(node, [])
@@ -206,6 +218,10 @@ def reconcile_collection(
     for node in sorted(required_nodes):
         cases = declared_cases[node]
         if not cases:
+            # A case-bound node is required by its exact identity, checked below. Testing it here as
+            # a bare function would report it missing even when precisely that case collected.
+            if node in required_identities:
+                continue
             if node not in actual_nodes:
                 verdict.fail(V_MISSING_REQUIRED_TEST, node, "required test node was not collected")
             continue
@@ -223,11 +239,17 @@ def reconcile_collection(
             verdict.fail(V_MISSING_REQUIRED_TEST, node,
                          "node collected without its declared parameter cases")
 
+    for wanted in sorted(required_identities):
+        if wanted not in actual_identities:
+            verdict.fail(V_MISSING_REQUIRED_TEST, wanted,
+                         "required parameter case was not collected")
+
     for ident in sorted(actual_identities):
         node = _CASE_RE.match(ident).group("node") if _CASE_RE.match(ident) else ident
-        if node not in required_nodes:
-            verdict.fail(V_UNEXPECTED_TEST, ident,
-                         "collected identity is not authorized by the manifest")
+        if node in required_nodes or ident in required_identities:
+            continue
+        verdict.fail(V_UNEXPECTED_TEST, ident,
+                     "collected identity is not authorized by the manifest")
 
     verdict.ok = not verdict.violations
     verdict.checked_controls = len(required_nodes)
