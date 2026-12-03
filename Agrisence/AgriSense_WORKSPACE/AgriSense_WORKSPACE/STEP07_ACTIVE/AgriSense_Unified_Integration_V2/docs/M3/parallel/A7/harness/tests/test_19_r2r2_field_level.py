@@ -263,11 +263,18 @@ def test_r2r2_g04_temporal_attribution(run_root, f01, registry, recorder):
         # ---- stream-specific authority ----------------------------------------------
         assert by["image_upload"]["CANONICAL_STREAM_IS_VALID_SELECTED_MQTT_ROUTE"] is False
         assert by["telemetry"]["CANONICAL_STREAM_IS_VALID_SELECTED_MQTT_ROUTE"] is True
+        # stream-specific authority is asserted over the canonical 54-row population, which is
+        # where downstream-only streams such as `command` legitimately appear; the matrix is the
+        # 51 selected-v3 population and must not be conflated with it.
+        assert len(rows) == 54
+        inventory_ids = set(by)
+        selected_ids = {v.vector_id for v in f01.v3_vectors()}
+        assert inventory_ids - selected_ids == {"command"}, inventory_ids - selected_ids
         for vid in ("command", "capture_request", "image_receipt"):
             assert "downstream" in (by[vid]["APPLICATION_FRESHNESS_OWNER"] or ""), vid
-        assert "downstream command authority" in (
-            by["command"]["COMMAND_DEADLINE_AUTHORITY"] or "")
+        assert "command authority" in (by["command"]["COMMAND_DEADLINE_AUTHORITY"] or "")
         assert by["heartbeat"]["COMMAND_DEADLINE_AUTHORITY"] == "NOT_APPLICABLE"
+        assert by["capture_request"]["COMMAND_DEADLINE_AUTHORITY"] != "NOT_APPLICABLE"
         for vid in STRUCTURAL:
             assert by[vid]["TIMESTAMP_VALIDATION_APPLICABLE"] is False, vid
             assert by[vid]["ACTUAL_F01_OUTCOME"] == "NOT_REACHED", vid

@@ -135,7 +135,7 @@ def _observed_retained(client, trusted_topic, digest, timeout=6.0):
 def test_r2r2_g03c_causal_expiry(brokers, boundaries, devices, passwords, pki, f01, registry,
                                  recorder):
     broker = _broker(brokers, registry)
-    boundary = _receiver(boundaries, broker, passwords, "r2r2-expiry")
+    boundary = _receiver(boundaries, broker, passwords, "r1-r2r2-expiry")
     node = registry.node(hs.NODE_VEC_MAIN)
     port = broker.spec.listeners[0].port
     trusted = registry.trusted_prefix
@@ -224,7 +224,7 @@ def test_r2r2_g03c_causal_expiry(brokers, boundaries, devices, passwords, pki, f
         t_late = time.monotonic()
 
         # ---- 7. late observer: fresh mandatory selected receiver, subscription ready ---
-        late_boundary = _receiver(boundaries, broker, passwords, "r2r2-expiry-late")
+        late_boundary = _receiver(boundaries, broker, passwords, "r1-r2r2-expiry-late")
         late_ready = _subscription_readiness(late_boundary)
         assert late_ready["all_subscriptions_granted"] is True, late_ready
         late_observer, lconn = connect_device(
@@ -290,13 +290,13 @@ def test_r2r2_g03c_causal_expiry(brokers, boundaries, devices, passwords, pki, f
                 "expiring_present_after_expiry": expired_now is not None,
                 "expiring_occurrences_in_bounded_window": len(expired_again),
                 "bounded_absence_window_seconds": BOUNDED_ABSENCE_SECONDS,
-                "late_receiver_assignment": "r2r2-expiry-late",
+                "late_receiver_assignment": "r1-r2r2-expiry-late",
                 "late_receiver_subscription_readiness": late_ready,
             },
             publication_history=publications,
             sentinel={
                 "raw_sha256": d_sen, "payload_len": len(sentinel),
-                "receiver": "r2r2-expiry-late",
+                "receiver": "r1-r2r2-expiry-late",
                 "stage": rec_sen["decision"]["stage"],
                 "admitted": rec_sen["decision"]["admitted"],
             },
@@ -319,7 +319,7 @@ def test_r2r2_g03c_causal_expiry(brokers, boundaries, devices, passwords, pki, f
 # ---------------------------------------------------------------------------
 def test_r2r2_g06_camera_acl(brokers, boundaries, devices, passwords, pki, f01, registry, recorder):
     broker = _broker(brokers, registry)
-    boundary = _receiver(boundaries, broker, passwords, "r2r2-camera")
+    boundary = _receiver(boundaries, broker, passwords, "r1-r2r2-camera")
     camera = registry.node(CAMERA_NODE)
     assert camera is not None, "accepted registry must define the camera node"
     assert camera.principal == CAMERA_PRINCIPAL

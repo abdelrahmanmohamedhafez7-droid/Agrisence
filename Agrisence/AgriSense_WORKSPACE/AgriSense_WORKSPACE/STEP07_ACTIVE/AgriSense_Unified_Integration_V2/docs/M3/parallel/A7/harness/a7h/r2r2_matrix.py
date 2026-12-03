@@ -110,6 +110,17 @@ def _transport_for(stream: str | None, directions: dict[str, str]) -> str:
     return MQTT_INBOUND_ROUTE if directions.get(stream) == "up" else DOWNSTREAM_ONLY
 
 
+def _principal_for_topic(topic: str | None) -> tuple[str | None, str]:
+    """Derive the publisher principal actually used, from the published topic's node segment."""
+    if not topic:
+        return (None, "unknown")
+    if CAMERA_NODE in topic:
+        return (CAMERA_PRINCIPAL, "camera principal")
+    if MAIN_NODE in topic:
+        return (MAIN_PRINCIPAL, "main node principal")
+    return (None, "unknown")
+
+
 def corrective_records(controls: dict[str, dict], candidate: str) -> dict[str, list[dict]]:
     """This candidate's own live observations (structural ingress, camera denials, ...)."""
     out: dict[str, list[dict]] = {}
@@ -117,10 +128,11 @@ def corrective_records(controls: dict[str, dict], candidate: str) -> dict[str, l
     for vid, case in (g01.get("cases") or {}).items():
         if not isinstance(case, dict) or "canonical_sha256" not in case:
             continue
+        principal, scope = _principal_for_topic(case.get("observed_topic"))
         out.setdefault(vid, []).append(_record(
             "A7-R2R1-G01", candidate,
-            principal=case.get("publisher_principal"),
-            principal_scope="main node principal",
+            principal=case.get("publisher_principal") or principal,
+            principal_scope=scope,
             topic=case.get("observed_topic"),
             wire_sha256=case.get("canonical_sha256"),
             wire_len=case.get("canonical_len"),

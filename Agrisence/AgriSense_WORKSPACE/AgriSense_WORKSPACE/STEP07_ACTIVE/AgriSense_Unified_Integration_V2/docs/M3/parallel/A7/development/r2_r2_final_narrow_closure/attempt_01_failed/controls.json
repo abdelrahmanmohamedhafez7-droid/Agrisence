@@ -1,0 +1,44 @@
+{
+  "generated_utc": "2026-12-03T17:33:29.381264Z",
+  "control_count": 2,
+  "status_counts": {
+    "FAIL": 1,
+    "ERROR": 1
+  },
+  "controls": [
+    {
+      "control_id": "A7-R2R2-G02",
+      "family": "reconciliation",
+      "title": "corrected 51-vector matrix: actual emitted fields, not just counts",
+      "expected": "the emitted artifacts describe camera upload as HTTPS with adverse MQTT probes, structurally invalid vectors as having no canonical transport, and keep expected canonical context separate from actual experimental context for every row",
+      "status": "FAIL",
+      "causal_stage": "matrix_reconciliation",
+      "observed": {},
+      "evidence": {},
+      "notes": [],
+      "error_type": "AssertionError",
+      "error": "duplicate_keys\nassert None",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/user/a7r2r2/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/test_19_r2r2_field_level.py\", line 105, in test_r2r2_g02_emitted_fields\n    assert row[\"ACTUAL_EXPERIMENTAL_TOPIC\"], vid\nAssertionError: duplicate_keys\nassert None\n",
+      "started_utc": "2026-12-03T17:33:29.364489Z",
+      "finished_utc": "2026-12-03T17:33:29.365716Z",
+      "duration_s": 0.0013
+    },
+    {
+      "control_id": "A7-R2R2-G04",
+      "family": "temporal_analysis",
+      "title": "attributable timestamp validation outcomes across all 54 canonical vectors",
+      "expected": "every vector separates timestamp presence from actual validation outcome; utc_overflow is attributed to the sent_at range rule; a rejection on another field is not read as a sent_at verdict; no freshness is adjudicated anywhere",
+      "status": "ERROR",
+      "causal_stage": "temporal_inventory",
+      "observed": {},
+      "evidence": {},
+      "notes": [],
+      "error_type": "KeyError",
+      "error": "'command'",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/user/a7r2r2/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/test_19_r2r2_field_level.py\", line 267, in test_r2r2_g04_temporal_attribution\n    assert \"downstream\" in (by[vid][\"APPLICATION_FRESHNESS_OWNER\"] or \"\"), vid\n                            ~~^^^^^\nKeyError: 'command'\n",
+      "started_utc": "2026-12-03T17:33:29.380674Z",
+      "finished_utc": "2026-12-03T17:33:29.381250Z",
+      "duration_s": 0.0006
+    }
+  ]
+}
