@@ -27,15 +27,31 @@ usage() {
 }
 
 MODE_ARG="${1:-}"
+# The assignment is an explicit *.json path. A bare flag must never be mistaken for it, which is
+# what happens with positional parsing: "--fault X" was read as the assignment path "--fault".
+ASSIGNMENT=""
 case "$MODE_ARG" in
-    --host-only)    MODE="host-only";    ASSIGNMENT="${2:-}" ;;
-    --readiness)    MODE="readiness";    ASSIGNMENT="${2:-}" ;;
-    --authoritative) MODE="authoritative"; ASSIGNMENT="${2:-}" ;;
+    --host-only)     MODE="host-only" ;;
+    --readiness)     MODE="readiness" ;;
+    --authoritative) MODE="authoritative" ;;
     --verify-committed)
         shift
         exec python3 -m a7h.r3_cli --verify-committed "${1:?run id required}" ;;
     *) usage ;;
 esac
+shift || true
+FAULT="${A7_R3_FAULT:-NONE}"
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        *.json) [ -z "$ASSIGNMENT" ] || { echo "REFUSED: more than one assignment given" >&2; exit 64; }
+                ASSIGNMENT="$1"; shift ;;
+        --fault)
+                [ -n "${2:-}" ] || { echo "REFUSED: --fault needs a finite fault name" >&2; exit 64; }
+                FAULT="$2"; shift 2 ;;
+        *)      echo "REFUSED: unexpected argument: $1" >&2; exit 64 ;;
+    esac
+done
+export A7_R3_FAULT="$FAULT"
 
 if [ "$MODE" = "authoritative" ] && [ -z "${ASSIGNMENT:-}" ]; then
     # An authoritative invocation must always name its assignment; the gate is not permitted to
