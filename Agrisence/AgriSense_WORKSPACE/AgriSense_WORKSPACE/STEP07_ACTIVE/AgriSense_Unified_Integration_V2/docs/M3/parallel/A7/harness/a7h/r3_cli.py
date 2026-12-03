@@ -554,10 +554,19 @@ def _wrapper_stage(execution: "ProducerExecution") -> r3_runner.Stage:
         (runner.run_dir / "wrapper_reconciliation.json").write_text(
             json.dumps(payload, indent=2) + "\n", encoding="utf-8")
         ok = not problems
+        # The reason must name the actual condition. Reporting every reconciliation problem as a
+        # child/wrapper contradiction mislabelled an unexecuted producer, which then looked like a
+        # failure of the wrong property.
+        if ok:
+            reason = "OK"
+        elif not getattr(execution, "attempted", True):
+            reason = "PRODUCER_NOT_EXECUTED"
+        else:
+            reason = "CONTRADICTORY_CHILD_AND_WRAPPER_RESULTS"
         return r3_runner.StageOutcome(
             stage=r3_runner.ST_PRODUCER_WRAPPER, attempted=True,
             exit_code=0 if ok else 1, ok=ok,
-            reason="OK" if ok else "CONTRADICTORY_CHILD_AND_WRAPPER_RESULTS",
+            reason=reason,
             detail="; ".join(problems),
             child_exit=execution.producer_exit, wrapper_exit=execution.wrapper_exit,
             observed=payload)
