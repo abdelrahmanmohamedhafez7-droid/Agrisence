@@ -227,13 +227,149 @@ SEMANTICS: dict[str, dict[str, Any]] = {
     "A7-R3-B04": {"required_observations": {"v135.ok": True, "v16.ok": False}},
     "A7-R3-B05": {"required_observations": {"good.ok": True, "bad.ok": False}},
     "A7-R3-B06": {"required_observations": {"clean.ok": True, "combined.ok": False}},
-    "A7-R3-B07": {"required_observations": {"control_count": 164, "test_node_count": 132}},
+    # Totals are checked against the rows the manifest actually lists rather than against literals.
+    "A7-R3-B07": {
+        "required_present": ["rows"],
+        "semantic_rules": [{"rule": "declared_totals_match_rows",
+                            "control_count_field": "control_count",
+                            "node_count_field": "test_node_count", "rows_field": "rows"}],
+    },
+
+    # ---- runner negative controls: a controlled fault must reach the enclosing exit --------
+    # Every one of these asserts the same three facts about a *different* fault: the run was actually
+    # entered, it was not certified, and the enclosing process exited nonzero naming the stage that
+    # failed. The point of the family is that no fault is swallowed and none is swapped for another,
+    # so the named stage is required per control rather than left to whichever stage happened to fail.
+    "A7-R3-D01-CONTRADICTORY_CHILD_AND_WRAPPER_RESULTS": {"required_observations": {"enclosing_exit": 1, "certified": False,
+                                "failed_stage": "TEST_PRODUCER"}},
+    "A7-R3-D01-FAILED_ADAPTER_BUILD": {"required_observations": {"enclosing_exit": 1, "certified": False,
+                                "failed_stage": "ADAPTER_BUILD"}},
+    "A7-R3-D01-FAILED_CLEANUP": {"required_observations": {"enclosing_exit": 1, "certified": False,
+                                "failed_stage": "PROCESS_CLEANUP"}},
+    "A7-R3-D01-FAILED_ENTRY_PREREQUISITE": {"required_observations": {"enclosing_exit": 1, "certified": False,
+                                "failed_stage": "ENTRY_GATE"}},
+    "A7-R3-D01-FAILED_EVIDENCE_COPY": {"required_observations": {"enclosing_exit": 1, "certified": False,
+                                "failed_stage": "EVIDENCE_COPY"}},
+    "A7-R3-D01-FAILED_MANDATORY_POSTCONDITION": {"required_observations": {"enclosing_exit": 1, "certified": False,
+                                "failed_stage": "MANDATORY_POSTCONDITION"}},
+    "A7-R3-D01-FAILED_NAMESPACE_SETUP": {"required_observations": {"enclosing_exit": 1, "certified": False,
+                                "failed_stage": "NAMESPACE_SETUP"}},
+    "A7-R3-D01-FAILED_OR_MISSING_VERIFIER_RESULT": {"required_observations": {"enclosing_exit": 1, "certified": False,
+                                "failed_stage": "SEMANTIC_VERIFIER"}},
+    "A7-R3-D01-FAILED_POST_RUN_INTEGRITY_CHECK": {"required_observations": {"enclosing_exit": 1, "certified": False,
+                                "failed_stage": "POST_RUN_INTEGRITY"}},
+    "A7-R3-D01-FAILED_POST_RUN_RUNTIME_FREEZE": {"required_observations": {"enclosing_exit": 1, "certified": False,
+                                "failed_stage": "POST_RUN_RUNTIME_FREEZE"}},
+    "A7-R3-D01-FAILED_SCREENING": {"required_observations": {"enclosing_exit": 1, "certified": False,
+                                "failed_stage": "SCREENING"}},
+    "A7-R3-D01-FAILED_TEST_PRODUCER": {"required_observations": {"enclosing_exit": 1, "certified": False,
+                                "failed_stage": "TEST_PRODUCER"}},
+    "A7-R3-D01-ISOLATION_PREREQUISITE_MISSING": {"required_observations": {"enclosing_exit": 1, "certified": False,
+                                "failed_stage": "ISOLATION"}},
+    "A7-R3-D01-MISSING_COMMITTED_ARTIFACT": {"required_observations": {"enclosing_exit": 1, "certified": False,
+                                "failed_stage": "EVIDENCE_COPY"}},
+    "A7-R3-D01-MISSING_MANIFEST_LISTED_ARTIFACT": {"required_observations": {"enclosing_exit": 1, "certified": False,
+                                "failed_stage": "EVIDENCE_COPY"}},
+    "A7-R3-D01-MISSING_PRODUCER_LOG": {"required_observations": {"enclosing_exit": 1, "certified": False,
+                                "failed_stage": "TEST_PRODUCER"}},
+    "A7-R3-D01-MISSING_REQUIRED_CONTROL": {"required_observations": {"enclosing_exit": 1, "certified": False,
+                                "failed_stage": "SEMANTIC_VERIFIER"}},
+    "A7-R3-D01-MISSING_REQUIRED_CONTROL_EVIDENCE": {"required_observations": {"enclosing_exit": 1, "certified": False,
+                                "failed_stage": "SEMANTIC_VERIFIER"}},
+    "A7-R3-D01-UNCONTROLLED_IMPORT_PATH": {"required_observations": {"enclosing_exit": 1, "certified": False,
+                                "failed_stage": "SCREENING"}},
 
     # ---- evidence gate ------------------------------------------------------
     "A7-R3-E01": {"required_observations": {"result.ok": False}},
     "A7-R3-E02": {"required_observations": {"result.ok": False}},
     "A7-R3-E03": {"required_observations": {"result.ok": False}},
     "A7-R3-E04": {"required_observations": {"result.ok": False}},
+
+    # ---- R1 residual controls: supported TLS envelope delivery and dispatch refusal --------
+    # A delivered envelope is evidence only if it arrived over the selected supported TLS transport
+    # and no plaintext path reached the same listener. The broker identity is checked by presence: the
+    # digests change per run, so pinning their values here would assert a fact about a run that has
+    # not happened yet.
+    "A7-R1-01": {
+        "required_present": ["broker.config_sha256", "broker.acl_sha256",
+                             "broker.password_file_sha256", "broker.registry_sha256",
+                             "broker.broker_sha256", "raw_sha256", "trusted_publish_reason"],
+        "required_observations": {"plaintext_connected": False, "broker_exit": 0,
+                                  "publisher_tls.verify_mode": "CERT_REQUIRED",
+                                  "publisher_tls.check_hostname": True,
+                                  "listeners[0].owned_by_this_broker": True},
+    },
+    # A refusal that never names what was refused cannot distinguish "the substitution was rejected"
+    # from "nothing was dispatched at all".
+    "A7-R1-02": {"required_present": ["rejected_before_dispatch"],
+                 "required_observations": {"selected_broker_dispatches": 0},
+                 "semantic_rules": [{"rule": "nonempty_collection",
+                                     "field": "rejected_before_dispatch"}]},
+    # A broker that "stopped" without a reapable exit status was never actually observed to stop.
+    "A7-R1-03": {"required_observations": {"changed_acl_refused": True, "broker_stopped": True,
+                                           "broker_exit": 0}},
+    "A7-R1-04": {"required_observations": {"receiver_trust_substitution_refused": True,
+                                           "broker_stopped": True, "receiver_stopped": True}},
+    "A7-R1-05": {"required_observations": {"assigned_clean_start_mutation_refused": True,
+                                           "broker_stopped": True, "receiver_stopped": True}},
+    "A7-R1-06": {"required_observations": {"reused_assignment_refused": True,
+                                           "broker_stopped": True,
+                                           "additional_receivers_dispatched": 0}},
+    "A7-R1-07": {"required_observations": {"additional_listener_observation_injected": True,
+                                           "broker_stopped": True}},
+    # Exactness is the point: a vector that is accepted *and* an argument that is refused means the
+    # control checked the boundary of the accepted input, not just that one input worked.
+    "A7-R1-08": {"required_observations": {"exact_vector_accepted": True,
+                                           "changed_module_refused": True,
+                                           "extra_argument_refused": True}},
+    "A7-R1-09": {"required_present": ["lifecycle_rejection"],
+                 "required_observations": {"actual_broker_started": False,
+                                           "selected_child_exit": True}},
+
+    # ---- verifier negative controls --------------------------------------------------------
+    # Each of these drives the semantic verifier with a deliberately broken record. The thing being
+    # asserted is that the verifier's own verdict refused it, for the named reason. A control that
+    # merely recorded "PASS" here would be asserting its own claim.
+    "A7-R3-B02-DUPLICATE_CONTROL_RECORD": {
+        "required_observations": {"verdict.ok": False},
+        "semantic_rules": [{"rule": "verdict_names_reason", "field": "verdict.reasons",
+                            "reason": "DUPLICATE_CONTROL_RECORD"}]},
+    "A7-R3-B02-FAILED_CONTROL": {
+        "required_observations": {"verdict.ok": False},
+        "semantic_rules": [{"rule": "verdict_names_reason", "field": "verdict.reasons",
+                            "reason": "FAILED_CONTROL"}]},
+    "A7-R3-B02-MALFORMED_CONTROL_RECORD": {
+        "required_observations": {"verdict.ok": False},
+        "semantic_rules": [{"rule": "verdict_names_reason", "field": "verdict.reasons",
+                            "reason": "MALFORMED_CONTROL_RECORD"}]},
+    "A7-R3-B02-MANDATORY_CONTROL_NOT_EXECUTED": {
+        "required_observations": {"verdict.ok": False},
+        "semantic_rules": [{"rule": "verdict_names_reason", "field": "verdict.reasons",
+                            "reason": "MANDATORY_CONTROL_NOT_EXECUTED"}]},
+    "A7-R3-B02-MISSING_REQUIRED_CAUSAL_OBSERVATION": {
+        "required_observations": {"verdict.ok": False},
+        "semantic_rules": [{"rule": "verdict_names_reason", "field": "verdict.reasons",
+                            "reason": "MISSING_REQUIRED_CAUSAL_OBSERVATION"}]},
+    "A7-R3-B02-MISSING_REQUIRED_CONTROL": {
+        "required_observations": {"verdict.ok": False},
+        "semantic_rules": [{"rule": "verdict_names_reason", "field": "verdict.reasons",
+                            "reason": "MISSING_REQUIRED_CONTROL"}]},
+    "A7-R3-B02-MISSING_REQUIRED_EVIDENCE": {
+        "required_observations": {"verdict.ok": False},
+        "semantic_rules": [{"rule": "verdict_names_reason", "field": "verdict.reasons",
+                            "reason": "MISSING_REQUIRED_EVIDENCE"}]},
+    "A7-R3-B02-UNAPPROVED_SKIP": {
+        "required_observations": {"verdict.ok": False},
+        "semantic_rules": [{"rule": "verdict_names_reason", "field": "verdict.reasons",
+                            "reason": "UNAPPROVED_SKIP"}]},
+    "A7-R3-B02-UNEXPECTED_CONTROL_SUBSTITUTION": {
+        "required_observations": {"verdict.ok": False},
+        "semantic_rules": [{"rule": "verdict_names_reason", "field": "verdict.reasons",
+                            "reason": "UNEXPECTED_CONTROL_SUBSTITUTION"}]},
+    "A7-R3-B02-WRONG_EXECUTION_IDENTITY": {
+        "required_observations": {"verdict.ok": False},
+        "semantic_rules": [{"rule": "verdict_names_reason", "field": "verdict.reasons",
+                            "reason": "WRONG_EXECUTION_IDENTITY"}]},
 
     "A7-R3-CAM01": {
         "semantic_rules": [

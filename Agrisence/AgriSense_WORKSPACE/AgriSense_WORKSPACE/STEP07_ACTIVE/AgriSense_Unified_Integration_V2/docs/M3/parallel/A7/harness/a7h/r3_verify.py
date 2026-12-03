@@ -443,6 +443,51 @@ def _apply_rule(rule: dict[str, Any], cid: str, observed: dict[str, Any],
                          "rejection has no attributable permitted stage", stage=stage,
                          allowed=sorted(allowed))
         return
+    if kind == "declared_totals_match_rows":
+        # The manifest's reported totals must describe the rows it actually contains. Pinning the
+        # expected totals as literals made the control assert a number that went stale the moment a
+        # test was added, which says nothing about whether the manifest is honest about its own
+        # contents. This recomputes them from the reported population instead.
+        control_count = _lookup(observed, rule.get("control_count_field", "control_count"))
+        node_count = _lookup(observed, rule.get("node_count_field", "test_node_count"))
+        rows = _lookup(observed, rule.get("rows_field", "rows"))
+        if not isinstance(rows, list) or not rows:
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         "manifest reported no rows to check its own totals against", actual=rows)
+            return
+        distinct_nodes = {(r or {}).get("pytest_node_id") for r in rows if isinstance(r, dict)}
+        ids = [(r or {}).get("control_id") for r in rows if isinstance(r, dict)]
+        if control_count != len(rows):
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         "declared control_count does not match the rows the manifest lists",
+                         declared=control_count, actual_rows=len(rows))
+        if node_count != len(distinct_nodes):
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         "declared test_node_count does not match the distinct nodes listed",
+                         declared=node_count, actual_nodes=len(distinct_nodes))
+        if len(set(ids)) != len(ids):
+            verdict.fail(V_CONTRADICTORY, cid,
+                         "the same control id is listed more than once across nodes")
+        return
+    if kind == "nonempty_collection":
+        # A list of refusals is only evidence if something is in it. An empty list would otherwise
+        # satisfy "every refused item was refused" vacuously.
+        if not isinstance(value, list) or not value:
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         "collection asserted as evidence is empty or not a collection",
+                         actual=value)
+        return
+    if kind == "verdict_names_reason":
+        # A negative control drives the verifier and asserts what the verifier said. Checking that
+        # the verdict merely "failed" would also pass when it failed for an unrelated reason, so the
+        # specific reason code is required to be among the reported reasons.
+        reasons = value if isinstance(value, list) else [value]
+        want = rule.get("reason")
+        if want not in reasons:
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         "verifier verdict does not report the reason the control induces",
+                         expected=want, actual=reasons)
+        return
     if kind == "absence_requires_positive_control":
         # absence may only be interpreted when a positive control succeeded in the same record
         if value is True or value == 0:

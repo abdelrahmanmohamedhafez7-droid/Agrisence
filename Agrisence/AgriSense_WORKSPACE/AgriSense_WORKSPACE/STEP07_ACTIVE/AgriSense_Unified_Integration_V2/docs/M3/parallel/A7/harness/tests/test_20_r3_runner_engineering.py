@@ -858,11 +858,15 @@ def test_r3b_manifest_is_derived_from_source(tmp_path, recorder):
     ) as ctl:
         manifest = r3_control_manifest.build()
         nodes = {c["pytest_node_id"] for c in manifest["controls"]}
+        # The rows are recorded so the manifest's own totals can be recomputed from them. Reporting
+        # a total without the rows it describes is a claim the verifier has no way to check.
         ctl.observe(control_count=manifest["control_count"],
                     test_node_count=manifest["test_node_count"],
                     families=manifest["families"],
                     duplicate_ids=manifest["duplicate_control_ids_across_nodes"],
-                    manifest_sha256=r3_control_manifest.digest(manifest))
+                    manifest_sha256=r3_control_manifest.digest(manifest),
+                    rows=[{"control_id": c["control_id"], "pytest_node_id": c["pytest_node_id"]}
+                          for c in manifest["controls"]])
         assert manifest["control_count"] > 0
         assert manifest["test_node_count"] > 0
         assert manifest["duplicate_control_ids_across_nodes"] == []

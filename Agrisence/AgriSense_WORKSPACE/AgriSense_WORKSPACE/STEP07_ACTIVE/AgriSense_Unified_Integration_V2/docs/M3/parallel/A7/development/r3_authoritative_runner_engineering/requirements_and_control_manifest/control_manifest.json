@@ -1304,7 +1304,24 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "broker_exit": 0,
+          "listeners[0].owned_by_this_broker": true,
+          "plaintext_connected": false,
+          "publisher_tls.check_hostname": true,
+          "publisher_tls.verify_mode": "CERT_REQUIRED"
+        },
+        "required_present": [
+          "broker.config_sha256",
+          "broker.acl_sha256",
+          "broker.password_file_sha256",
+          "broker.registry_sha256",
+          "broker.broker_sha256",
+          "raw_sha256",
+          "trusted_publish_reason"
+        ]
+      }
     },
     {
       "adverse_observation_only": false,
@@ -1325,7 +1342,20 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "selected_broker_dispatches": 0
+        },
+        "required_present": [
+          "rejected_before_dispatch"
+        ],
+        "semantic_rules": [
+          {
+            "field": "rejected_before_dispatch",
+            "rule": "nonempty_collection"
+          }
+        ]
+      }
     },
     {
       "adverse_observation_only": false,
@@ -1346,7 +1376,13 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "broker_exit": 0,
+          "broker_stopped": true,
+          "changed_acl_refused": true
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -1367,7 +1403,13 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "broker_stopped": true,
+          "receiver_stopped": true,
+          "receiver_trust_substitution_refused": true
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -1388,7 +1430,13 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "assigned_clean_start_mutation_refused": true,
+          "broker_stopped": true,
+          "receiver_stopped": true
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -1409,7 +1457,13 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "additional_receivers_dispatched": 0,
+          "broker_stopped": true,
+          "reused_assignment_refused": true
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -1430,7 +1484,12 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "additional_listener_observation_injected": true,
+          "broker_stopped": true
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -1451,7 +1510,13 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "changed_module_refused": true,
+          "exact_vector_accepted": true,
+          "extra_argument_refused": true
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -1472,7 +1537,15 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "actual_broker_started": false,
+          "selected_child_exit": true
+        },
+        "required_present": [
+          "lifecycle_rejection"
+        ]
+      }
     },
     {
       "adverse_observation_only": false,
@@ -2436,7 +2509,18 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "verdict.ok": false
+        },
+        "semantic_rules": [
+          {
+            "field": "verdict.reasons",
+            "reason": "DUPLICATE_CONTROL_RECORD",
+            "rule": "verdict_names_reason"
+          }
+        ]
+      }
     },
     {
       "adverse_observation_only": false,
@@ -2468,7 +2552,18 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "verdict.ok": false
+        },
+        "semantic_rules": [
+          {
+            "field": "verdict.reasons",
+            "reason": "FAILED_CONTROL",
+            "rule": "verdict_names_reason"
+          }
+        ]
+      }
     },
     {
       "adverse_observation_only": false,
@@ -2500,7 +2595,18 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "verdict.ok": false
+        },
+        "semantic_rules": [
+          {
+            "field": "verdict.reasons",
+            "reason": "MALFORMED_CONTROL_RECORD",
+            "rule": "verdict_names_reason"
+          }
+        ]
+      }
     },
     {
       "adverse_observation_only": false,
@@ -2532,7 +2638,18 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "verdict.ok": false
+        },
+        "semantic_rules": [
+          {
+            "field": "verdict.reasons",
+            "reason": "MANDATORY_CONTROL_NOT_EXECUTED",
+            "rule": "verdict_names_reason"
+          }
+        ]
+      }
     },
     {
       "adverse_observation_only": false,
@@ -2564,7 +2681,18 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "verdict.ok": false
+        },
+        "semantic_rules": [
+          {
+            "field": "verdict.reasons",
+            "reason": "MISSING_REQUIRED_CAUSAL_OBSERVATION",
+            "rule": "verdict_names_reason"
+          }
+        ]
+      }
     },
     {
       "adverse_observation_only": false,
@@ -2596,7 +2724,18 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "verdict.ok": false
+        },
+        "semantic_rules": [
+          {
+            "field": "verdict.reasons",
+            "reason": "MISSING_REQUIRED_CONTROL",
+            "rule": "verdict_names_reason"
+          }
+        ]
+      }
     },
     {
       "adverse_observation_only": false,
@@ -2628,7 +2767,18 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "verdict.ok": false
+        },
+        "semantic_rules": [
+          {
+            "field": "verdict.reasons",
+            "reason": "MISSING_REQUIRED_EVIDENCE",
+            "rule": "verdict_names_reason"
+          }
+        ]
+      }
     },
     {
       "adverse_observation_only": false,
@@ -2660,7 +2810,18 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "verdict.ok": false
+        },
+        "semantic_rules": [
+          {
+            "field": "verdict.reasons",
+            "reason": "UNAPPROVED_SKIP",
+            "rule": "verdict_names_reason"
+          }
+        ]
+      }
     },
     {
       "adverse_observation_only": false,
@@ -2692,7 +2853,18 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "verdict.ok": false
+        },
+        "semantic_rules": [
+          {
+            "field": "verdict.reasons",
+            "reason": "UNEXPECTED_CONTROL_SUBSTITUTION",
+            "rule": "verdict_names_reason"
+          }
+        ]
+      }
     },
     {
       "adverse_observation_only": false,
@@ -2724,7 +2896,18 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "verdict.ok": false
+        },
+        "semantic_rules": [
+          {
+            "field": "verdict.reasons",
+            "reason": "WRONG_EXECUTION_IDENTITY",
+            "rule": "verdict_names_reason"
+          }
+        ]
+      }
     },
     {
       "adverse_observation_only": false,
@@ -2849,10 +3032,17 @@
       "required_negative_observations": [],
       "required_positive_observations": [],
       "semantics": {
-        "required_observations": {
-          "control_count": 164,
-          "test_node_count": 132
-        }
+        "required_present": [
+          "rows"
+        ],
+        "semantic_rules": [
+          {
+            "control_count_field": "control_count",
+            "node_count_field": "test_node_count",
+            "rows_field": "rows",
+            "rule": "declared_totals_match_rows"
+          }
+        ]
       }
     },
     {
@@ -2894,7 +3084,13 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "certified": false,
+          "enclosing_exit": 1,
+          "failed_stage": "TEST_PRODUCER"
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -2935,7 +3131,13 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "certified": false,
+          "enclosing_exit": 1,
+          "failed_stage": "ADAPTER_BUILD"
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -2976,7 +3178,13 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "certified": false,
+          "enclosing_exit": 1,
+          "failed_stage": "PROCESS_CLEANUP"
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -3017,7 +3225,13 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "certified": false,
+          "enclosing_exit": 1,
+          "failed_stage": "ENTRY_GATE"
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -3058,7 +3272,13 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "certified": false,
+          "enclosing_exit": 1,
+          "failed_stage": "EVIDENCE_COPY"
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -3099,7 +3319,13 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "certified": false,
+          "enclosing_exit": 1,
+          "failed_stage": "MANDATORY_POSTCONDITION"
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -3140,7 +3366,13 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "certified": false,
+          "enclosing_exit": 1,
+          "failed_stage": "NAMESPACE_SETUP"
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -3181,7 +3413,13 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "certified": false,
+          "enclosing_exit": 1,
+          "failed_stage": "SEMANTIC_VERIFIER"
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -3222,7 +3460,13 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "certified": false,
+          "enclosing_exit": 1,
+          "failed_stage": "POST_RUN_INTEGRITY"
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -3263,7 +3507,13 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "certified": false,
+          "enclosing_exit": 1,
+          "failed_stage": "POST_RUN_RUNTIME_FREEZE"
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -3304,7 +3554,13 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "certified": false,
+          "enclosing_exit": 1,
+          "failed_stage": "SCREENING"
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -3345,7 +3601,13 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "certified": false,
+          "enclosing_exit": 1,
+          "failed_stage": "TEST_PRODUCER"
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -3386,7 +3648,13 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "certified": false,
+          "enclosing_exit": 1,
+          "failed_stage": "ISOLATION"
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -3427,7 +3695,13 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "certified": false,
+          "enclosing_exit": 1,
+          "failed_stage": "EVIDENCE_COPY"
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -3468,7 +3742,13 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "certified": false,
+          "enclosing_exit": 1,
+          "failed_stage": "EVIDENCE_COPY"
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -3509,7 +3789,13 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "certified": false,
+          "enclosing_exit": 1,
+          "failed_stage": "TEST_PRODUCER"
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -3550,7 +3836,13 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "certified": false,
+          "enclosing_exit": 1,
+          "failed_stage": "SEMANTIC_VERIFIER"
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -3591,7 +3883,13 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "certified": false,
+          "enclosing_exit": 1,
+          "failed_stage": "SEMANTIC_VERIFIER"
+        }
+      }
     },
     {
       "adverse_observation_only": false,
@@ -3632,7 +3930,13 @@
       "required_evidence_artifacts": [],
       "required_negative_observations": [],
       "required_positive_observations": [],
-      "semantics": {}
+      "semantics": {
+        "required_observations": {
+          "certified": false,
+          "enclosing_exit": 1,
+          "failed_stage": "SCREENING"
+        }
+      }
     },
     {
       "adverse_observation_only": false,
