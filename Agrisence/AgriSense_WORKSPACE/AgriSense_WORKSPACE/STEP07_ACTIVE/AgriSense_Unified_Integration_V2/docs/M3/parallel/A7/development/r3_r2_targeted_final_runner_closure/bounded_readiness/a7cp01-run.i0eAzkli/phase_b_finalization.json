@@ -1,0 +1,15 @@
+{
+  "phase": "B",
+  "finalized": false,
+  "reason_codes": [
+    "WORKING_TREE_DIRTY"
+  ],
+  "origin": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+  "publication_target": "refs/heads/arena/2992a1da-agrisense",
+  "expected_candidate": "1ab2f32a347b5fe8e44fb8a1cdf55bb6e2eaee52",
+  "recorded_utc": "2026-12-03T23:31:41Z",
+  "phase_a_outcome": "EXECUTED_NOT_CERTIFIED",
+  "dirty_paths": [
+    "?? Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.i0eAzkli.committed_verification.json"
+  ]
+}
