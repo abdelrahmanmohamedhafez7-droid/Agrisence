@@ -1,0 +1,39 @@
+{
+  "publication_target": "refs/heads/arena/2992a1da-agrisence",
+  "local_head": "15f10e8416c5f5e54a51675aed5e0f820037f9e3",
+  "authenticated_remote_head": "15f10e8416c5f5e54a51675aed5e0f820037f9e3",
+  "match": true,
+  "fast_forward": true,
+  "out_of_scope_paths_changed": 0,
+  "remote_artifact_bytes_verified": 63,
+  "remote_artifact_bytes_mismatched": 0,
+  "committed_evidence_run": "a7cp01-run.ignZGcnn",
+  "committed_verification": {
+    "ok": true,
+    "reason_codes": [],
+    "verified_artifacts": 186
+  },
+  "protected_refs": {
+    "parallel/a7-secure-transport": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+    "parallel/central-integration": "41db190a46bd",
+    "parallel/a6-storage-auth": "d57dfd05cee0",
+    "parallel/a5-offline-tooling": "40e6eb71f4ff",
+    "arena/2992a1da-agrisense (stray, untouched)": "1cabc3467dbad731953261027defbb72712413ab"
+  },
+  "pull_request": {
+    "number": 7,
+    "state": "OPEN",
+    "closed": false,
+    "merged": null,
+    "head": "15f10e8416c5f5e54a51675aed5e0f820037f9e3",
+    "base": "parallel/a7-secure-transport",
+    "closed_by_this_assignment": false,
+    "note": "This assignment is explicitly not authorised to close or merge PR #7."
+  },
+  "reconstruction_allowance": {
+    "authorized": 1,
+    "consumed": 1,
+    "remaining": 0,
+    "root": "/tmp/a7cp01-toolchain.AWY8pWM6"
+  }
+}

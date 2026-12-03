@@ -1,0 +1,429 @@
+{
+  "checkpoint": "A7_CP01_R3_R1_MANDATORY_CONNECTED_RUNNER_CORRECTION",
+  "branch": "arena/2992a1da-agrisence",
+  "head": "15f10e8416c5f5e54a51675aed5e0f820037f9e3",
+  "published_to": "refs/heads/arena/2992a1da-agrisence",
+  "acceptance": "EVIDENCE_BASED_NOT_PYTEST_COUNT_BASED",
+  "criteria": {
+    "G01_prerequisites_source_derived": {
+      "value": "NO_SOURCE_DERIVED_BLOCKER_EXISTS",
+      "measured": {
+        "bash": "5.2.15",
+        "cc": "12.2.0",
+        "make": "4.3",
+        "python3": "3.11.2",
+        "unshare": "2.38.1"
+      },
+      "cmake": "ABSENT and not required: the provisioner builds OpenSSL with make and Mosquitto without cmake"
+    },
+    "G02_measured_namespace": {
+      "host_netns": "net:[4026531840]",
+      "measured_netns": "net:[4026532087]",
+      "subject_netns": "net:[4026532087]",
+      "subject_equals_measured": true,
+      "subject_differs_from_host": true,
+      "isolation_predicates": 10,
+      "isolation_failures": []
+    },
+    "G03_runtime_reconstruction": {
+      "allowance_authorized": 1,
+      "allowance_consumed": 1,
+      "allowance_remaining": 0,
+      "provision_exit": 0,
+      "openssl": "OpenSSL 3.0.22 25 Aug 2026 (Library: OpenSSL 3.0.22 25 Aug 2026)",
+      "mosquitto": "mosquitto version 2.0.23\n\nmosquitto is a",
+      "python_packages": {
+        "paho-mqtt": "2.1.0",
+        "pytest": "8.3.4",
+        "jsonschema": "4.23.0",
+        "rfc8785": "0.1.4"
+      },
+      "qualification_ok": true,
+      "qualification_problems": [],
+      "pinned_archives": {
+        "openssl": {
+          "tag": "openssl-3.0.22",
+          "sha256_expected": "3ece7b957a36cdbbe4dde080d96efe099dc46287bdb586687f277e4f20444c52"
+        },
+        "mosquitto": {
+          "tag": "v2.0.23",
+          "sha256_expected": "8edc7c2a7e71637795bb697367de08e9d7d00e21f7550adb983859428dafdf42"
+        }
+      },
+      "archive_digests": {
+        "mosquitto-v2.0.23.tar.gz": "8edc7c2a7e71637795bb697367de08e9d7d00e21f7550adb983859428dafdf42",
+        "openssl-openssl-3.0.22.tar.gz": "3ece7b957a36cdbbe4dde080d96efe099dc46287bdb586687f277e4f20444c52"
+      }
+    },
+    "G04_single_producer": {
+      "producer_invocations": 1,
+      "observer_exit": 0,
+      "producer_exit": 0,
+      "child_written_exit": 0,
+      "reconciliation_problems": []
+    },
+    "G05_ACTUAL_SUCCESSFUL_PRODUCER_FAILED_POSTCONDITION": {
+      "fault": "FAILED_MANDATORY_POSTCONDITION",
+      "producer_stage_ok": true,
+      "producer_exit": 0,
+      "failed_stage": "POST_EXECUTION_REPOSITORY_INTEGRITY",
+      "reason_codes": [
+        "MANDATORY_POSTCONDITION_FAILED"
+      ],
+      "enclosing_exit": 1,
+      "certified": false,
+      "certification_reason": "MANDATORY_STAGE_FAILED:POST_EXECUTION_REPOSITORY_INTEGRITY"
+    },
+    "G05_ACTUAL_NONZERO_ENCLOSING_PROCESS_EXIT": {
+      "observed_enclosing_exit": 1,
+      "how_observed": "the return code of the real subprocess that launched the runner, recorded by the driver after that process exited",
+      "second_observation": {
+        "fault": "FAILED_POST_RUN_INTEGRITY_CHECK",
+        "enclosing_exit": 1,
+        "reason_codes": [
+          "POST_EXECUTION_REPOSITORY_CHANGED"
+        ],
+        "failed_stage": [
+          "POST_EXECUTION_REPOSITORY_INTEGRITY"
+        ]
+      },
+      "successful_run_also_nonzero": {
+        "run": "a7cp01-run.ignZGcnn",
+        "enclosing_exit": 1,
+        "cause": "COMMITTED_ARTIFACT_VERIFICATION correctly refused uncommitted evidence; the same package then verified ok:true over 186 artifacts once committed"
+      }
+    },
+    "G05_causal_failure_controls": {
+      "faults": 19,
+      "causal": 19,
+      "baseline_failed_stages": [
+        "COMMITTED_ARTIFACT_VERIFICATION"
+      ],
+      "rows": {
+        "CONTRADICTORY_CHILD_AND_WRAPPER_RESULTS": {
+          "failed_stages": [
+            "PRODUCER_WRAPPER"
+          ],
+          "reason_codes": [
+            "CONTRADICTORY_CHILD_AND_WRAPPER_RESULTS"
+          ],
+          "differs_from_baseline": true,
+          "on_declared_stage": true
+        },
+        "FAILED_ADAPTER_BUILD": {
+          "failed_stages": [
+            "ADAPTER_BUILD"
+          ],
+          "reason_codes": [
+            "INJECTED_FAILED_ADAPTER_BUILD"
+          ],
+          "differs_from_baseline": true,
+          "on_declared_stage": true
+        },
+        "FAILED_CLEANUP": {
+          "failed_stages": [
+            "PROCESS_CLEANUP"
+          ],
+          "reason_codes": [],
+          "differs_from_baseline": true,
+          "on_declared_stage": true
+        },
+        "FAILED_ENTRY_PREREQUISITE": {
+          "failed_stages": [
+            "ENTRY_GATE"
+          ],
+          "reason_codes": [
+            "PREREQUISITE_UNAVAILABLE"
+          ],
+          "differs_from_baseline": true,
+          "on_declared_stage": true
+        },
+        "FAILED_EVIDENCE_COPY": {
+          "failed_stages": [
+            "EVIDENCE_COPY"
+          ],
+          "reason_codes": [
+            "INJECTED_FAILED_EVIDENCE_COPY"
+          ],
+          "differs_from_baseline": true,
+          "on_declared_stage": true
+        },
+        "FAILED_MANDATORY_POSTCONDITION": {
+          "failed_stages": [
+            "POST_EXECUTION_REPOSITORY_INTEGRITY"
+          ],
+          "reason_codes": [
+            "MANDATORY_POSTCONDITION_FAILED"
+          ],
+          "differs_from_baseline": true,
+          "on_declared_stage": true
+        },
+        "FAILED_NAMESPACE_SETUP": {
+          "failed_stages": [
+            "NAMESPACE_SETUP"
+          ],
+          "reason_codes": [
+            "INJECTED_FAILED_NAMESPACE_SETUP"
+          ],
+          "differs_from_baseline": true,
+          "on_declared_stage": true
+        },
+        "FAILED_OR_MISSING_VERIFIER_RESULT": {
+          "failed_stages": [
+            "SEMANTIC_VERIFIER"
+          ],
+          "reason_codes": [
+            "MISSING_VERIFIER_RESULT"
+          ],
+          "differs_from_baseline": true,
+          "on_declared_stage": true
+        },
+        "FAILED_POST_RUN_INTEGRITY_CHECK": {
+          "failed_stages": [
+            "POST_EXECUTION_REPOSITORY_INTEGRITY"
+          ],
+          "reason_codes": [
+            "POST_EXECUTION_REPOSITORY_CHANGED"
+          ],
+          "differs_from_baseline": true,
+          "on_declared_stage": true
+        },
+        "FAILED_POST_RUN_RUNTIME_FREEZE": {
+          "failed_stages": [
+            "POST_EXECUTION_RUNTIME_INTEGRITY"
+          ],
+          "reason_codes": [
+            "RUNTIME_CHANGED_DURING_RUN"
+          ],
+          "differs_from_baseline": true,
+          "on_declared_stage": true
+        },
+        "FAILED_SCREENING": {
+          "failed_stages": [
+            "EVIDENCE_SCREENING"
+          ],
+          "reason_codes": [
+            "INJECTED_FAILED_SCREENING"
+          ],
+          "differs_from_baseline": true,
+          "on_declared_stage": true
+        },
+        "FAILED_TEST_PRODUCER": {
+          "failed_stages": [
+            "TEST_PRODUCER"
+          ],
+          "reason_codes": [
+            "INJECTED_FAILED_TEST_PRODUCER"
+          ],
+          "differs_from_baseline": true,
+          "on_declared_stage": true
+        },
+        "ISOLATION_PREREQUISITE_MISSING": {
+          "failed_stages": [
+            "NAMESPACE_SETUP"
+          ],
+          "reason_codes": [
+            "NAMESPACE_IDENTITY_UNAVAILABLE"
+          ],
+          "differs_from_baseline": true,
+          "on_declared_stage": true
+        },
+        "MISSING_COMMITTED_ARTIFACT": {
+          "failed_stages": [
+            "COMMITTED_ARTIFACT_VERIFICATION"
+          ],
+          "reason_codes": [
+            "ARTIFACT_ABSENT_FROM_COMMIT"
+          ],
+          "differs_from_baseline": true,
+          "on_declared_stage": true
+        },
+        "MISSING_MANIFEST_LISTED_ARTIFACT": {
+          "failed_stages": [
+            "MANIFEST_COMPLETENESS"
+          ],
+          "reason_codes": [
+            "MISSING_MANIFEST_LISTED_ARTIFACT"
+          ],
+          "differs_from_baseline": true,
+          "on_declared_stage": true
+        },
+        "MISSING_PRODUCER_LOG": {
+          "failed_stages": [
+            "LOGGER"
+          ],
+          "reason_codes": [
+            "MISSING_PRODUCER_LOG"
+          ],
+          "differs_from_baseline": true,
+          "on_declared_stage": true
+        },
+        "MISSING_REQUIRED_CONTROL": {
+          "failed_stages": [
+            "SEMANTIC_VERIFIER"
+          ],
+          "reason_codes": [
+            "MISSING_REQUIRED_CONTROL"
+          ],
+          "differs_from_baseline": true,
+          "on_declared_stage": true
+        },
+        "MISSING_REQUIRED_CONTROL_EVIDENCE": {
+          "failed_stages": [
+            "SEMANTIC_VERIFIER"
+          ],
+          "reason_codes": [
+            "MISSING_REQUIRED_EVIDENCE"
+          ],
+          "differs_from_baseline": true,
+          "on_declared_stage": true
+        },
+        "UNCONTROLLED_IMPORT_PATH": {
+          "failed_stages": [
+            "ENTRY_GATE"
+          ],
+          "reason_codes": [
+            "UNCONTROLLED_IMPORT_PATH"
+          ],
+          "differs_from_baseline": true,
+          "on_declared_stage": true
+        }
+      }
+    },
+    "G05_journal_integrity_root_cause": {
+      "symptom": "exactly one record's byte range is filled with NUL bytes",
+      "artifact": "boundaries/n24/journal.jsonl",
+      "root_cause": "a journal was read while an append was in flight, so the final record looked unterminated; separately, per-test boundaries were never finalised, so most journals never received their last record",
+      "correction": "readers wait for a terminating newline and refuse NUL or invalid records instead of relabelling them; the writer appends and fsyncs each encoded record; boundaries are finalised per test; a boundary is ready only once its subscription is granted",
+      "regression_controls": [
+        "A7-R3R1-G05-NULJOURNAL",
+        "A7-R3R1-G05-JOURNALDURABLE"
+      ]
+    },
+    "G06_semantic_verification": {
+      "collection": {
+        "ok": true,
+        "exit_code": 0,
+        "checked_controls": 66,
+        "checked_evidence": 0,
+        "reasons": [],
+        "violations": []
+      },
+      "controls": {
+        "ok": true,
+        "exit_code": 0,
+        "checked_controls": 98,
+        "checked_evidence": 0,
+        "reasons": [],
+        "violations": []
+      },
+      "evidence": {
+        "ok": true,
+        "exit_code": 0,
+        "checked_controls": 0,
+        "checked_evidence": 0,
+        "reasons": [],
+        "violations": []
+      },
+      "producer": {
+        "observer_exit": 0,
+        "child_written_exit": 0,
+        "invocation_id": "a7cp01-run.ignZGcnn-producer-1"
+      },
+      "final": {
+        "ok": true,
+        "exit_code": 0,
+        "checked_controls": 98,
+        "checked_evidence": 0,
+        "reasons": [],
+        "violations": []
+      }
+    },
+    "G07_authorization_binding": {
+      "observed": "a candidate-mismatched assignment is refused before dispatch",
+      "authoritative_without_record": {
+        "verdict": "FAIL_CLOSED",
+        "reason": "NO_AUTHORIZATION_RECORD",
+        "exit": 69
+      }
+    },
+    "G08_historical_attribution": {
+      "status": "PRESERVED_UNCHANGED_FROM_PRIOR_ACCEPTED_EVIDENCE",
+      "attempt08": "2dc0b614 (3P/1F)",
+      "attempt09": "19683842 (4P/0F)",
+      "camera_admission": "a5e26bba"
+    },
+    "CAMERA_CAPTURE_STATUS_REQUIRED_CONTROL": {
+      "control": "A7-N27",
+      "population": "runtime (test_03_negatives)",
+      "status": "PASS",
+      "vector": "capture_status",
+      "puback_reason_code": 0,
+      "admitted": true,
+      "decision_stage": "trusted_context.accepted",
+      "claimed_stream": "capture_status",
+      "significance": "Without this control every camera assertion was a denial, so a camera refused everything was indistinguishable from a correctly restricted camera.",
+      "paired_denial": {
+        "control": "A7-N23",
+        "admitted": false,
+        "stage": "trusted_context.stream_capability"
+      },
+      "declared_but_previously_unrun": [
+        "A7-N23",
+        "A7-R2R2-G06"
+      ]
+    },
+    "bounded_connected_readiness": {
+      "run": "a7cp01-run.ignZGcnn",
+      "controls_executed": 98,
+      "control_status": {
+        "PASS": 98
+      },
+      "pytest_in_namespace": "98 passed",
+      "verified_artifacts": 186,
+      "committed_verification": {
+        "ok": true,
+        "reason_codes": []
+      }
+    },
+    "EXACT_PROPOSED_R4_EXECUTION_SPECIFICATION": {
+      "mode": "authoritative",
+      "population": "READINESS_POPULATION + tests/test_19_r3_published_evidence.py (the authoritative population, which reads the preserved R2 published evidence)",
+      "preconditions": [
+        "A7_TOOLCHAIN_ROOT names a runtime qualified to the same pinned archive digests (openssl-3.0.22 3ece7b95, mosquitto v2.0.23 8edc7c2a) and the same four python pins",
+        "an authorization record binding the exact candidate head and tree exists and is validated before dispatch; without it the runner fails closed with NO_AUTHORIZATION_RECORD (69)",
+        "the worktree is clean at the candidate the record binds"
+      ],
+      "execution": [
+        "exactly one producer invocation of the authoritative population inside the measured namespace",
+        "runtime qualification, namespace setup, isolation evidence, adapter build, producer, wrapper reconciliation, logger, post-execution repository and runtime integrity, semantic verifier, cleanup, evidence copy, screening, manifest, committed-artifact verification",
+        "the reconstructed runtime may be reused only if it still matches the pinned digests; otherwise a fresh reconstruction needs a new authorization"
+      ],
+      "publication": [
+        "commit the screened package",
+        "re-run committed-artifact verification",
+        "push to the authorised target and verify the remote tree byte-for-byte"
+      ],
+      "acceptance_rule": "authoritative certification requires every mandatory stage ok, including committed-artifact verification over the published package; a nonzero enclosing exit is expected and required whenever any mandatory stage fails",
+      "explicitly_not_authorized_here": [
+        "executing R4 under this checkpoint",
+        "enabling unconditional authoritative execution",
+        "closing or merging PR #7",
+        "any production, deployment or actuation action"
+      ]
+    },
+    "completion": {
+      "stages_completed": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "remaining": "none for R3-R1; R4 is proposed above and not executed",
+      "blockers": []
+    }
+  },
+  "unpublished_work": 0,
+  "worktree_clean": false
+}
