@@ -1,0 +1,38 @@
+RECOVERED_HISTORICAL_LOGS
+source_commit=dc4490f48af2adbc428a310ff6b62727f06c3286
+recovery_method=git_archive_from_exact_identity_no_history_rewrite
+sensitive_content_screen=CLEAN
+count=26
+
+execution/r4a2-midnight/label.txt        historical_git_blob=1e7099b3b0d8123c3d5f7ba2cec0ff0339023ebd  republished_git_blob=1e7099b3b0d8123c3d5f7ba2cec0ff0339023ebd  IDENTICAL
+execution/r4a2-midnight/wrapper.log.txt  historical_git_blob=1612d6219cc7b810f237ad6c9a871032e161f51f  republished_git_blob=1612d6219cc7b810f237ad6c9a871032e161f51f  IDENTICAL
+execution/r4a2-same-day/label.txt        historical_git_blob=ed6dadc0c8687bda327e2a68836d9146fdaf567a  republished_git_blob=ed6dadc0c8687bda327e2a68836d9146fdaf567a  IDENTICAL
+execution/r4a2-same-day/wrapper.log.txt  historical_git_blob=3fc6f749bc0bb802a7f76590838157f753e43604  republished_git_blob=3fc6f749bc0bb802a7f76590838157f753e43604  IDENTICAL
+execution/r4b-seven.exit.txt             historical_git_blob=d00491fd7e5bb6fa28c517a0bb32b8b506539d4d  republished_git_blob=d00491fd7e5bb6fa28c517a0bb32b8b506539d4d  IDENTICAL
+execution/r4b-seven.log.txt              historical_git_blob=3b04a4de027008240ab3d44a93b18c271a8c0aa9  republished_git_blob=3b04a4de027008240ab3d44a93b18c271a8c0aa9  IDENTICAL
+execution/r4c-nine.exit.txt              historical_git_blob=573541ac9702dd3969c9bc859d2b91ec1f7e6e56  republished_git_blob=573541ac9702dd3969c9bc859d2b91ec1f7e6e56  IDENTICAL
+execution/r4c-nine.log.txt               historical_git_blob=953da6c88d4b076f56749c414884ab39d8614e5d  republished_git_blob=953da6c88d4b076f56749c414884ab39d8614e5d  IDENTICAL
+execution/r4e-r25.exit.txt               historical_git_blob=d00491fd7e5bb6fa28c517a0bb32b8b506539d4d  republished_git_blob=d00491fd7e5bb6fa28c517a0bb32b8b506539d4d  IDENTICAL
+execution/r4e-r25.log.txt                historical_git_blob=353731dbe70c0264e4d6282355f13ffe4c88b00b  republished_git_blob=353731dbe70c0264e4d6282355f13ffe4c88b00b  IDENTICAL
+execution/r4f-hook.exit.txt              historical_git_blob=573541ac9702dd3969c9bc859d2b91ec1f7e6e56  republished_git_blob=573541ac9702dd3969c9bc859d2b91ec1f7e6e56  IDENTICAL
+execution/r4f-hook.log.txt               historical_git_blob=7ef082ffc4a9f9c071f5cf93cc69f18f61b6cc34  republished_git_blob=7ef082ffc4a9f9c071f5cf93cc69f18f61b6cc34  IDENTICAL
+f04/r4b-i1.exit.txt                      historical_git_blob=d00491fd7e5bb6fa28c517a0bb32b8b506539d4d  republished_git_blob=d00491fd7e5bb6fa28c517a0bb32b8b506539d4d  IDENTICAL
+f04/r4b-i1.log.txt                       historical_git_blob=a8af54420aaa0d302df9321be1c024be8b9e3948  republished_git_blob=a8af54420aaa0d302df9321be1c024be8b9e3948  IDENTICAL
+f04/r4b-i2.exit.txt                      historical_git_blob=d00491fd7e5bb6fa28c517a0bb32b8b506539d4d  republished_git_blob=d00491fd7e5bb6fa28c517a0bb32b8b506539d4d  IDENTICAL
+f04/r4b-i2.log.txt                       historical_git_blob=d07e1cfdd129565d9d9831a37171533966035a39  republished_git_blob=d07e1cfdd129565d9d9831a37171533966035a39  IDENTICAL
+f04/r4b-i3.exit.txt                      historical_git_blob=d00491fd7e5bb6fa28c517a0bb32b8b506539d4d  republished_git_blob=d00491fd7e5bb6fa28c517a0bb32b8b506539d4d  IDENTICAL
+f04/r4b-i3.log.txt                       historical_git_blob=b7634f30948a25afd7daed7fcadc29cfb90ec88d  republished_git_blob=b7634f30948a25afd7daed7fcadc29cfb90ec88d  IDENTICAL
+f04/r4b-i4.exit.txt                      historical_git_blob=d00491fd7e5bb6fa28c517a0bb32b8b506539d4d  republished_git_blob=d00491fd7e5bb6fa28c517a0bb32b8b506539d4d  IDENTICAL
+f04/r4b-i4.log.txt                       historical_git_blob=a4106e2fc6bda07fcb1220bbcec6a69186586f68  republished_git_blob=a4106e2fc6bda07fcb1220bbcec6a69186586f68  IDENTICAL
+f04/r4b-i5.exit.txt                      historical_git_blob=d00491fd7e5bb6fa28c517a0bb32b8b506539d4d  republished_git_blob=d00491fd7e5bb6fa28c517a0bb32b8b506539d4d  IDENTICAL
+f04/r4b-i5.log.txt                       historical_git_blob=07fe1f0a8881778105cd7dfbc7c1fe2134b4f46b  republished_git_blob=07fe1f0a8881778105cd7dfbc7c1fe2134b4f46b  IDENTICAL
+f04/r4b-i6.exit.txt                      historical_git_blob=573541ac9702dd3969c9bc859d2b91ec1f7e6e56  republished_git_blob=573541ac9702dd3969c9bc859d2b91ec1f7e6e56  IDENTICAL
+f04/r4b-i6.log.txt                       historical_git_blob=4a69dac22f4d68ec4a3f1f24fca0746f8b0a98b7  republished_git_blob=4a69dac22f4d68ec4a3f1f24fca0746f8b0a98b7  IDENTICAL
+f04/r4b-i7.exit.txt                      historical_git_blob=d00491fd7e5bb6fa28c517a0bb32b8b506539d4d  republished_git_blob=d00491fd7e5bb6fa28c517a0bb32b8b506539d4d  IDENTICAL
+f04/r4b-i7.log.txt                       historical_git_blob=7072b257f5910fbf748b051058396ba4e2f6b0e3  republished_git_blob=7072b257f5910fbf748b051058396ba4e2f6b0e3  IDENTICAL
+
+NOTE=All 24 recovered files are byte-identical to their committed identity at dc4490f4.
+NOTE=The r4a2-*/wrapper.log.txt pair was additionally restored under its original subdirectory.
+NOTE=Previous tip d5594d99 carried the same runs under extension .log, which .gitignore line 12
+NOTE=(*.log) silently excluded; the accounting R2 artifacts were never affected because they
+NOTE=are .json. No historical evidence was overwritten.

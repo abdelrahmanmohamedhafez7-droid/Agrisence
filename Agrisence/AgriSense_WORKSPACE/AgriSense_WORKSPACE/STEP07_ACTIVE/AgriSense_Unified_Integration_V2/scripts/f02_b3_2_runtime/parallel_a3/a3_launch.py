@@ -519,6 +519,9 @@ def dispatch(mode: str, rest: list[str], port: int | None) -> int:
             isolation_config = database_isolation.install_a3_sqlite_guard()
         except Exception as exc:  # noqa: BLE001 - rejection is recorded before pytest/app import
             _fail('A3_SQLITE_GUARD_REJECTED', error=f'{type(exc).__name__}: {exc}')
+        # Publish the FULL measured gate report as its own key.  The plugin requires
+        # it verbatim to grant reuse; it must never be reconstructed from parts.
+        STATE['gate_report_full'] = GATE_REPORT
         STATE['central_sqlite_guard'] = {
             'installed_before_pytest': True,
             'helper': str(helper_file),
@@ -537,7 +540,11 @@ def dispatch(mode: str, rest: list[str], port: int | None) -> int:
         _held.update(STATE)          # STATE wins; nothing already published is dropped
         os.environ['A3_LAUNCH_STATE'] = json.dumps(_held, sort_keys=True, default=str)
         import pytest  # noqa: PLC0415
-        args = ['-p', 'a3_pytest_plugin', *rest]
+        # Load the legacy plug-in too.  Its module-level configuration is the
+        # required interface for the original isolation nodes (``_CONFIG``), and in
+        # composed A3 mode it adopts the launcher-validated configuration instead of
+        # re-running validation and colliding with the already written report.
+        args = ['-p', 'a3_pytest_plugin', '-p', 'pytest_db_isolation', *rest]
         return int(pytest.main(args))
     if mode == 'script':
         if not rest:

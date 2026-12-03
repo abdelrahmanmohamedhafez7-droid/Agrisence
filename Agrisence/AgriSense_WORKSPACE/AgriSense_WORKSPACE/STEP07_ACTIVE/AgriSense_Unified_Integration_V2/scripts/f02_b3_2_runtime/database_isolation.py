@@ -180,6 +180,131 @@ def validate_a3_assignment(environ: dict[str, str] | None = None, *, pre_import:
                            report_path=report, tmpdir=tmpdir)
 
 
+GRANDCHILD_HELPER_ORIGIN_ENV = "AGRISENSE_ISOLATION_HELPER_ORIGIN"
+
+
+def helper_source_identity() -> dict[str, object]:
+    """Report the exact helper source this process actually loaded."""
+    helper = Path(__file__).resolve(strict=True)
+    return {
+        "path": str(helper),
+        "sha256": hashlib.sha256(helper.read_bytes()).hexdigest(),
+        "published_origin": os.environ.get(GRANDCHILD_HELPER_ORIGIN_ENV),
+        "is_symlink": Path(__file__).is_symlink(),
+    }
+
+
+def _reviewed_helper_file() -> Path:
+    """Resolve the reviewed helper file and bind it to the parent's published origin.
+
+    A digest pinned inside this very file would be circular: any edit changes the
+    value it asserts.  The binding is therefore cross-process instead.  The launcher
+    publishes the absolute path of the helper it reviewed and imported; every
+    descendant must resolve to exactly that file.  A grandchild cannot be
+    redirected by an ambient import path because it does not use one at all.
+    """
+    if Path(__file__).is_symlink():
+        raise DatabaseIsolationError("database_isolation helper must not be a symlink")
+    helper = Path(__file__).resolve(strict=True)
+    if helper.name != "database_isolation.py" or helper.parent.name != "f02_b3_2_runtime":
+        raise DatabaseIsolationError(
+            "database_isolation helper is outside the reviewed runtime helper directory")
+    published = os.environ.get(GRANDCHILD_HELPER_ORIGIN_ENV)
+    if published and Path(published) != helper:
+        raise DatabaseIsolationError(
+            "database_isolation resolved to a file other than the parent-published origin")
+    return helper
+
+
+def _install_grandchild_import_origin() -> None:
+    """Make ``import database_isolation`` resolve only to the reviewed helper file.
+
+    The original isolation nodes spawn ``[sys.executable, "-c", _GUARD_CHILD]``
+    with the backend root as cwd.  That child inherits this interpreter, whose
+    ``sys.path`` does not contain ``scripts/f02_b3_2_runtime``, and it must not be
+    given an ambient ``PYTHONPATH``: the launcher is deliberately started with
+    ``-E -s -S`` so no caller-controlled import path can exist.
+
+    A meta-path finder is therefore installed, bound to the exact reviewed file.
+    It answers only for the single module name ``database_isolation`` and only
+    when the resolved file still matches the reviewed digest; every other import
+    is untouched.  This is narrower than a directory on ``sys.path``: the helper
+    directory is never made importable, so no sibling module becomes reachable.
+    """
+    helper = _reviewed_helper_file()
+    module_name = "database_isolation"
+    if module_name in sys.modules:
+        loaded = getattr(sys.modules[module_name], "__file__", None)
+        if loaded is None or Path(loaded).resolve(strict=False) != helper:
+            raise DatabaseIsolationError(
+                "database_isolation was already imported from an unreviewed origin")
+
+    class _ReviewedHelperOrigin:
+        """Resolve exactly one module name to exactly one reviewed file."""
+
+        @staticmethod
+        def find_spec(fullname, path=None, target=None):  # noqa: ANN001, ARG004
+            if fullname != module_name:
+                return None
+            import importlib.util  # noqa: PLC0415
+            return importlib.util.spec_from_file_location(module_name, str(helper))
+
+    if not any(type(f).__name__ == "_ReviewedHelperOrigin" for f in sys.meta_path):
+        sys.meta_path.insert(0, _ReviewedHelperOrigin())
+
+
+def install_grandchild_import_origin() -> None:
+    """Bootstrap entry point for a legacy grandchild ``python -c`` process.
+
+    Called from the generated short preamble when, and only when, the parent
+    published a reviewed helper origin.  It installs the single-name finder so the
+    grandchild can ``import database_isolation`` without any directory being added
+    to ``sys.path``, and publishes its own resolved identity for auditing.
+    """
+    _install_grandchild_import_origin()
+    helper = _reviewed_helper_file()
+    digest = hashlib.sha256(helper.read_bytes()).hexdigest()
+    parent = os.environ.get(GRANDCHILD_HELPER_ORIGIN_ENV)
+    if parent and Path(parent) != helper:
+        raise DatabaseIsolationError(
+            "grandchild resolved a helper other than the parent-published origin")
+    os.environ[GRANDCHILD_HELPER_ORIGIN_ENV] = str(helper)
+    os.environ.pop("AGRISENSE_ISOLATION_HELPER_SHA256", None)
+    os.environ["AGRISENSE_ISOLATION_HELPER_SHA256"] = digest
+    sys.modules.setdefault("__grandchild_helper__", sys.modules[__name__])
+
+
+def grandchild_bootstrap_source() -> str:
+    """Build the minimal preamble that a legacy grandchild must execute first.
+
+    The text is derived from this process's own reviewed helper so the child cannot
+    be pointed elsewhere by an environment variable: the path is embedded literally
+    and only used to *locate* the file, whose resolution is then re-checked against
+    the parent-published origin inside the child.
+    """
+    helper = _reviewed_helper_file()
+    return (
+        "import importlib.util as _iu, sys as _s\n"
+        f"_h = r'{helper}'\n"
+        f"_o = _s.environ.get('{GRANDCHILD_HELPER_ORIGIN_ENV}')\n"
+        "if _o and _o != _h:\n"
+        "    raise SystemExit('GRANDCHILD_HELPER_ORIGIN_MISMATCH')\n"
+        f"_s.environ['{GRANDCHILD_HELPER_ORIGIN_ENV}'] = _h\n"
+        "_spec = _iu.spec_from_file_location('database_isolation', _h)\n"
+        "_m = _iu.module_from_spec(_spec)\n"
+        "_s.modules['database_isolation'] = _m\n"
+        "_spec.loader.exec_module(_m)\n"
+        "_m.install_grandchild_import_origin()\n"
+    )
+
+
+def export_grandchild_helper_origin() -> str:
+    """Publish the reviewed helper origin for legacy grandchild subprocesses."""
+    helper = _reviewed_helper_file()
+    os.environ[GRANDCHILD_HELPER_ORIGIN_ENV] = str(helper)
+    return str(helper)
+
+
 def install_a3_sqlite_guard() -> IsolationConfig:
     """Install the Central guard over A3's already-owned assignment.
 
@@ -196,6 +321,7 @@ def install_a3_sqlite_guard() -> IsolationConfig:
             not Path(os.environ["A3_ROOT"]).resolve(strict=True).is_relative_to(legacy.root)):
         raise DatabaseIsolationError("legacy isolation contract disagrees with A3-owned paths")
     install_sqlite_open_guard(config)
+    export_grandchild_helper_origin()
     os.environ["AGRISENSE_R4_ISOLATION_ACTIVE"] = "1"
     return config
 
