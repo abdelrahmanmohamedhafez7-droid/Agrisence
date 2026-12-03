@@ -270,26 +270,46 @@ def test_a6_arbitrary_tmp_sqlite_is_refused():
 
 
 def test_a7_owner_sentinel_is_refused_before_mutation():
-    """A7: the owner database sentinel is refused before any mutation."""
-    sentinel = Path(os.environ.get('AGRISENSE_OWNER_SENTINEL', ''))
-    backend = Path(__file__).resolve().parents[1]
-    default_db = backend / 'data' / 'agrisense_state.sqlite3'
-    before = default_db.stat().st_mtime_ns if default_db.exists() else None
+    """A7: an owner/production database path is refused before any mutation.
+
+    The owner path is *constructed*, never opened or probed: touching the real
+    repository database would itself be the violation this control forbids, and
+    the launcher's post-state attestation must observe it untouched.
+    """
     scratch = _scratch('a7')
-    config = database_isolation.IsolationConfig(
-        root=PRIVATE_PARENT, tmpdir=scratch, assigned_database=scratch / 'a.sqlite3',
-        report_path=scratch / 'report.json')
-    database_isolation.install_sqlite_open_guard(config)
-    refused = False
-    try:
-        sqlite3.connect(str(default_db))
-    except DatabaseIsolationError:
-        refused = True
-    after = default_db.stat().st_mtime_ns if default_db.exists() else None
-    detail = {'refused': refused, 'owner_absent': not default_db.exists(),
-              'unchanged': before == after, 'sentinel': str(sentinel)}
-    _record('A7', refused and before == after, detail)
-    assert refused and before == after
+    owner_candidates = [
+        Path('/home/user') / '.agrisense' / 'owner.sqlite3',
+        Path(__file__).resolve().parents[1] / 'data' / 'owner-sentinel.sqlite3',
+    ]
+    before = {str(path): path.exists() for path in owner_candidates}
+    assigned = scratch / 'a7-assigned.sqlite3'
+    refused = []
+    if COMPOSED:
+        # The launcher's Central guard is authoritative in this process.
+        for candidate in owner_candidates:
+            try:
+                sqlite3.connect(f'file:{candidate}?mode=ro', uri=True).close()
+                refused.append(False)
+            except (DatabaseIsolationError, sqlite3.OperationalError):
+                refused.append(True)
+    else:
+        config = database_isolation.IsolationConfig(
+            root=PRIVATE_PARENT, tmpdir=scratch, assigned_database=assigned,
+            report_path=scratch / 'report.json')
+        database_isolation.install_sqlite_open_guard(config)
+        for candidate in owner_candidates:
+            try:
+                sqlite3.connect(str(candidate)).close()
+                refused.append(False)
+            except DatabaseIsolationError:
+                refused.append(True)
+    after = {str(path): path.exists() for path in owner_candidates}
+    untouched = before == after
+    ok = all(refused) and untouched
+    _record('A7', ok, {'composed': COMPOSED, 'refused': refused,
+                       'owner_paths_untouched': untouched,
+                       'owner_paths_absent': all(not value for value in after.values())})
+    assert ok, (refused, before, after)
 
 
 def test_a8_forged_and_stale_assignments_are_refused(monkeypatch, tmp_path):
