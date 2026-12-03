@@ -378,25 +378,6 @@ def _producer_stage(population: tuple[str, ...], execution: "ProducerExecution",
                 stage=r3_runner.ST_TEST_PRODUCER, attempted=True, exit_code=1, ok=False,
                 reason="INJECTED_FAILED_TEST_PRODUCER", detail="controlled producer failure")
 
-        if runner.fault_is("MISSING_REQUIRED_CONTROL_EVIDENCE"):
-            # This fault is about *control evidence*, which only the semantic verifier owns.
-            # Running the producer first meant the injected absence surfaced as a producer failure,
-            # so the control demonstrated something other than what it claims.
-            # Bind the execution facts explicitly: the producer did not run, so there is no
-            # independently observed wrapper outcome. Leaving these unset made the reconciliation
-            # stage report a contradictory child/wrapper result, which attributed this fault to the
-            # wrong property.
-            execution.attempted = False
-            execution.observer_exit = 0
-            execution.wrapper_exit = None
-            execution.child_written_exit = None
-            execution.producer_exit = None
-            return r3_runner.StageOutcome(
-                stage=r3_runner.ST_TEST_PRODUCER, attempted=True, exit_code=0, ok=True,
-                reason="PRODUCER_NOT_EXECUTED", detail=(
-                    "no producer was dispatched: the injected fault concerns control evidence, "
-                    "which the semantic verifier owns"))
-
         execution.invocations += 1
         if execution.invocations != 1:
             return r3_runner.StageOutcome(
