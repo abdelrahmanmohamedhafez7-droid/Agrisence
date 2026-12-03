@@ -524,7 +524,7 @@ def test_r3r1_g01_prerequisites_are_source_derived(recorder):
         ctl.finish("PASS")
 
 
-def test_r3r1_g05_journal_nul_corruption_is_refused(tmp_path):
+def test_r3r1_g05_journal_nul_corruption_is_refused(tmp_path, recorder):
     """A journal with a NUL-filled record must not be readable as a complete observation.
 
     This is the exact corruption observed once in 346 boundary journals during connected
@@ -541,21 +541,32 @@ def test_r3r1_g05_journal_nul_corruption_is_refused(tmp_path):
     hole = b"\x00" * 3334
     journal.write_bytes(good_a.encode() + hole + good_b.encode())
 
-    try:
-        entries = hs.read_journal(journal)
-    except hs.JournalCorrupt as exc:
-        assert "NUL" in str(exc)
-    else:
-        raise AssertionError(f"corrupt journal was accepted as {entries}")
+    with recorder.control(
+        "A7-R3R1-G05-NULJOURNAL", family="single_producer_execution",
+        title="a NUL-filled journal record is refused rather than read as malformed",
+        expected="a structurally damaged boundary journal raises JournalCorrupt, so a missing "
+                 "observation cannot be consumed as an ordinary malformed record",
+        causal_stage="boundary_journal_integrity",
+    ) as ctl:
+        try:
+            entries = hs.read_journal(journal)
+        except hs.JournalCorrupt as exc:
+            assert "NUL" in str(exc)
+            refused = True
+            detail = str(exc)
+        else:
+            raise AssertionError(f"corrupt journal was accepted as {entries}")
 
-    # A clean journal of the same shape still reads, so the fix is not a blanket refusal.
-    clean = tmp_path / "clean.jsonl"
-    clean.write_bytes((good_a + json.dumps({"record": "message", "seq": 2}) + "\n"
-                       + good_b).encode())
-    assert [e["seq"] for e in hs.read_journal(clean)] == [1, 2, 3]
+        # A clean journal of the same shape still reads, so the fix is not a blanket refusal.
+        clean = tmp_path / "clean.jsonl"
+        clean.write_bytes((good_a + json.dumps({"record": "message", "seq": 2}) + "\n"
+                           + good_b).encode())
+        seqs = [e["seq"] for e in hs.read_journal(clean)]
+        assert seqs == [1, 2, 3]
+        ctl.finish(corrupt_refused=refused, clean_sequences=seqs, detail=detail[:160])
 
 
-def test_r3r1_g05_journal_records_are_durable_and_complete(tmp_path):
+def test_r3r1_g05_journal_records_are_durable_and_complete(tmp_path, recorder):
     """Every emitted record must be on disk, in order, with no gap and no NUL bytes."""
     from a7h import boundary
 
@@ -569,20 +580,30 @@ def test_r3r1_g05_journal_records_are_durable_and_complete(tmp_path):
     b._seq = 0
     b._lock = threading.Lock()
 
-    emitted = [b.record("probe", index=i, payload="x" * (200 + i))["seq"] for i in range(25)]
-    assert emitted == list(range(1, 26))
-    assert b._journal_broken() == ""
+    with recorder.control(
+        "A7-R3R1-G05-JOURNALDURABLE", family="single_producer_execution",
+        title="every emitted journal record is on disk, in order, and gaps are detected",
+        expected="25 emitted records appear on disk with no NUL bytes and consecutive sequence "
+                 "numbers, and a count that disagrees with the writer is reported as damage",
+        causal_stage="boundary_journal_integrity",
+    ) as ctl:
+        emitted = [b.record("probe", index=i, payload="x" * (200 + i))["seq"] for i in range(25)]
+        assert emitted == list(range(1, 26))
+        assert b._journal_broken() == ""
 
-    raw = journal.read_bytes()
-    assert b"\x00" not in raw
-    lines = [ln for ln in raw.decode().splitlines() if ln]
-    assert len(lines) == 25
-    assert [json.loads(ln)["seq"] for ln in lines] == list(range(1, 26))
-    b._journal.close()
+        raw = journal.read_bytes()
+        assert b"\x00" not in raw
+        lines = [ln for ln in raw.decode().splitlines() if ln]
+        assert len(lines) == 25
+        seqs = [json.loads(ln)["seq"] for ln in lines]
+        assert seqs == list(range(1, 26))
+        b._journal.close()
 
-    # A journal that has been truncated behind the writer's back must be reported, not tolerated.
-    b._seq = 30
-    b._journal = journal.open("a", encoding="utf-8")
-    problem = b._journal_broken()
-    b._journal.close()
-    assert problem and "records" in problem
+        # A journal that has been truncated behind the writer's back must be reported, not tolerated.
+        b._seq = 30
+        b._journal = journal.open("a", encoding="utf-8")
+        problem = b._journal_broken()
+        b._journal.close()
+        assert problem and "records" in problem
+        ctl.finish(records_written=len(seqs), sequences=seqs[:3] + ["..."] + seqs[-1:],
+                   gap_detected=problem[:120])

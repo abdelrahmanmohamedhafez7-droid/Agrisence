@@ -1,1 +1,4 @@
-REFUSED: tests/test_21_r3r1_connected_corrections.py::test_r3r1_g05_journal_nul_corruption_is_refused records no control id the generator can derive exactly
+wrote /home/user/a7r3/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/requirements_and_control_manifest/control_manifest.json
+control_count=164
+test_node_count=132
+manifest_sha256=b1eab6db493e9e16a8f29d5826919bf99d081bec526de43e912134f7abcd5e76
