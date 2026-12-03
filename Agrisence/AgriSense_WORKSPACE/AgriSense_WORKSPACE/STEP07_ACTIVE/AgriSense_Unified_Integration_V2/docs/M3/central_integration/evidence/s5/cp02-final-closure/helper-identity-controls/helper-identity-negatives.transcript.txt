@@ -1,0 +1,8 @@
+C01-A helper identity substitution negatives:
+  correct origin+digest        exit=0  {"precheck": "VERIFIED", "verified_before_import": true}
+  wrong origin                 exit=41  {"precheck": "ORIGIN_MISMATCH"}
+  wrong digest                 exit=42  {"precheck": "DIGEST_MISMATCH"}
+  wrong origin AND digest      exit=41  {"precheck": "ORIGIN_MISMATCH"}
+
+  ALL NEGATIVES REJECTED: True
+harness_exit=0

@@ -1,0 +1,310 @@
+{
+  "record_type": "F02_B4_EXISTING_REUSABLE_SOURCE_INVENTORY",
+  "candidate_head": "3d1664b8fdf3551efd34481a918831ed132d10ef",
+  "derivation": "Measured directly from committed git blobs at this candidate. Nothing here is presumed absent merely because B4 has not started as an authorized checkpoint.",
+  "modules": [
+    {
+      "path": "iot/f01_contracts.py",
+      "lines": 671,
+      "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+      "defs": [
+        "_identifier",
+        "_text",
+        "_integer",
+        "_timestamp",
+        "_pairs",
+        "_parse_int",
+        "_parse_float",
+        "_constant",
+        "_check_unicode",
+        "parse_strict_json",
+        "_object",
+        "_body",
+        "_choice",
+        "_sha256",
+        "_resource",
+        "_image_fields",
+        "_extended_body",
+        "_finite_measure",
+        "_v2_result_evidence",
+        "_body_v2",
+        "_body_v3",
+        "validate_message",
+        "_matching_target",
+        "correlate_command_claims",
+        "correlate_operation_evidence_with_run",
+        "correlate_capture_claims",
+        "correlate_image_claims"
+      ],
+      "classes": [
+        "ContractRejected",
+        "Deployment",
+        "Measurement",
+        "Heartbeat",
+        "Resource",
+        "Command",
+        "PumpRunParameters",
+        "PumpStopParameters",
+        "WindowStateParameters",
+        "CommandV2",
+        "CommandAck",
+        "ResultEvidence",
+        "CommandResult",
+        "PumpResultEvidence",
+        "WindowResultEvidence",
+        "PumpStateEvidence",
+        "CommandResultV3",
+        "OperationDeliveryEvidence",
+        "CaptureRequest",
+        "CaptureStatus",
+        "ImageUpload",
+        "ImageReceipt",
+        "ValidatedMessage"
+      ]
+    },
+    {
+      "path": "iot/f02_b1_preflight.py",
+      "lines": 195,
+      "sha256": "9ff978ade5738cf09026bc5f32b977a312b2a3d88d7a04a00326791cdb0a65db",
+      "defs": [
+        "_without_symlinks",
+        "_file_identity",
+        "_reject_sidecars",
+        "_hash",
+        "_private_sandbox",
+        "inspect_quiescent_snapshot",
+        "sandbox_startup_lock"
+      ],
+      "classes": [
+        "SnapshotRejected",
+        "SnapshotInspection"
+      ]
+    },
+    {
+      "path": "iot/f02_b23_executor.py",
+      "lines": 192,
+      "sha256": "6d39e8b74af7bcd5fab2bc60546cdd9210d52f8dde8f428a2ba3f0aa416b0e38",
+      "defs": [
+        "_check_request_bounds"
+      ],
+      "classes": [
+        "ResultHandle",
+        "SimulationExecutor"
+      ]
+    },
+    {
+      "path": "iot/f02_b23_validation.py",
+      "lines": 181,
+      "sha256": "15590054ff5e4cf2af35bc785ac47659a940c6b377f97720e87f93eee36a7b7e",
+      "defs": [
+        "_objects",
+        "_ref",
+        "_parse",
+        "_audit_and_metadata",
+        "validate_boundary",
+        "_install_boundary",
+        "_install_from_verified_v1"
+      ],
+      "classes": []
+    },
+    {
+      "path": "iot/f02_database.py",
+      "lines": 409,
+      "sha256": "17f5556fa6464618e683d8e467a1caca8a234d9c2235ba3f811c6c4626ed8fc7",
+      "defs": [
+        "_environment",
+        "_now",
+        "_private_file",
+        "_create_exclusive",
+        "_record_read",
+        "_record_write",
+        "_readonly",
+        "_writer",
+        "_fingerprint",
+        "_is_digest",
+        "_verify_fingerprint",
+        "_backup",
+        "_readonly_f02",
+        "_fixture",
+        "_check_empty_destination",
+        "_fault",
+        "_initialize",
+        "create_new",
+        "create_synthetic_source",
+        "migrate_copy",
+        "_reopen_locked",
+        "reopen"
+      ],
+      "classes": [
+        "ProvisioningError",
+        "_ClosingConnection",
+        "_ClosingGreenhouseStore"
+      ]
+    },
+    {
+      "path": "iot/f02_managed_database.py",
+      "lines": 218,
+      "sha256": "fc2a639362a6f11c30588dbc0bb4cbdd5556aa1aaa8753252aa06ff5936f8d1f",
+      "defs": [
+        "_commit_connection",
+        "_rollback_connection"
+      ],
+      "classes": [
+        "ManagedSimulation"
+      ]
+    },
+    {
+      "path": "iot/f02_measurement_context.py",
+      "lines": 734,
+      "sha256": "adbf7cc3454db1cbf4d943a3172cb188baa4bd9da7df76ddef9d31118770234c",
+      "defs": [
+        "_calibration_assignment",
+        "_dli_estimation_assignment"
+      ],
+      "classes": [
+        "MQHarnessConfig",
+        "MQCircuitEvidence",
+        "CounterRunConfig",
+        "CounterRunEvidence",
+        "SwitchHarnessConfig",
+        "SwitchDiagnostic",
+        "ReferenceRunConfig",
+        "ReferenceRunEvidence",
+        "CalibrationAssignmentEvidence",
+        "DailyEstimationAssignmentEvidence",
+        "SourceContribution",
+        "SimulationEvidence",
+        "SimulationMeasurementContext"
+      ]
+    },
+    {
+      "path": "iot/f02_registry.py",
+      "lines": 403,
+      "sha256": "82b544fafa2cc1f11752a9fceba2a5a96ce53b5c1e604b96ca794b1062ae7021",
+      "defs": [
+        "_optional_text",
+        "_inventory_ref",
+        "_scope_key",
+        "_invalidate_sessions",
+        "_node",
+        "_extension",
+        "_register_binding",
+        "_node_transition",
+        "_credential_transition",
+        "_resolve_principal",
+        "_change_capability"
+      ],
+      "classes": [
+        "SyntheticAdministrator",
+        "Registry",
+        "ChannelBinding",
+        "ResourceBinding",
+        "Binding"
+      ]
+    },
+    {
+      "path": "iot/f02_registry_extension.py",
+      "lines": 84,
+      "sha256": "b3eb3751f375eb5fa55a022c5cf1e125d1890e79ce8668a6501ef8fd84d50ed4",
+      "defs": [
+        "_objects",
+        "_reference",
+        "validate_extension",
+        "_install_extension"
+      ],
+      "classes": []
+    },
+    {
+      "path": "iot/f02_schema.py",
+      "lines": 388,
+      "sha256": "527def199f1aa4b752b7955be7fe8842f213b80b3e322f847a70320047ef97c3",
+      "defs": [
+        "text",
+        "number",
+        "opt_number",
+        "enum",
+        "table",
+        "fk",
+        "pk",
+        "_valid_utc_timestamp",
+        "_require_connection",
+        "_iot_objects",
+        "_reference_objects",
+        "validate_schema",
+        "install_schema"
+      ],
+      "classes": [
+        "SchemaError"
+      ]
+    },
+    {
+      "path": "iot/f02_sessions.py",
+      "lines": 218,
+      "sha256": "34aece179adcabbc4a8e5179e12a605fb77fe5148d51d3beb85b3526af09c641",
+      "defs": [
+        "validate_replay"
+      ],
+      "classes": [
+        "SyntheticPrincipal",
+        "ReplayState",
+        "SessionAuthority",
+        "Sessions"
+      ]
+    },
+    {
+      "path": "iot/contracts.py",
+      "lines": 98,
+      "sha256": "dd14947de722fd00205d9e9a59c37575a668ad32a92cdd1d9d936201c3044f05",
+      "defs": [
+        "validate_telemetry"
+      ],
+      "classes": [
+        "TelemetryRejected",
+        "SensorSample",
+        "TelemetryEnvelope"
+      ]
+    },
+    {
+      "path": "iot/adapters.py",
+      "lines": 117,
+      "sha256": "dfefcaa51872c7611a5f003ceff82968686eb92895f2dfe346d042c6ea5943d3",
+      "defs": [],
+      "classes": [
+        "HardwareNotCommissioned",
+        "ESP32Adapter",
+        "DisabledESP32Adapter",
+        "SimulatedESP32Adapter"
+      ]
+    },
+    {
+      "path": "iot/sensor_profile_catalog.py",
+      "lines": 870,
+      "sha256": "173868a401c08b3676714b624d988c23ae4495d7eddbe0cc6fba8624cce45329",
+      "defs": [
+        "canonical_digest",
+        "_time",
+        "_freeze",
+        "_pairs",
+        "_profile",
+        "_offline_args",
+        "offline_single_source",
+        "offline_multi_source",
+        "offline_time_series",
+        "offline_reference_fit",
+        "_measure",
+        "_reference_policy",
+        "_execute_reference_policy"
+      ],
+      "classes": [
+        "Profile",
+        "ProfileCatalog",
+        "RegistryProfileSnapshot",
+        "CurrentSourceBinding",
+        "CurrentIntegrationResult",
+        "ProfileAuthority",
+        "ReferenceFitResult",
+        "ReferencePolicy"
+      ]
+    }
+  ]
+}

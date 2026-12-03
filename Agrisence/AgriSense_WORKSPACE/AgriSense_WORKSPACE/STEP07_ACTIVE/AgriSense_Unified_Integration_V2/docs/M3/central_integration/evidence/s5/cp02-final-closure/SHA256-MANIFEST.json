@@ -1,0 +1,329 @@
+{
+  "record_type": "S5_CP02_EVIDENCE_MANIFEST",
+  "checkpoint": "CENTRAL_S5_CP02_FINAL_COMPATIBILITY_AND_B4_READINESS",
+  "artifact_count_excluding_manifest": 64,
+  "total_files_including_manifest": 65,
+  "note": "The manifest does not hash itself.",
+  "artifacts": [
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/S5-CP02-CLOSURE-PACKET.md",
+      "sha256": "6c4fef05d369f545bd9f21c6bf76895e9400a0a2e50894c41b50685da0d84313",
+      "bytes": 13829
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/default-database-incident-record.json",
+      "sha256": "abc4417171d5f567b559a6972aa6e9929deb0e207d1b6f993e3f96148bf432dd",
+      "bytes": 2093
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/compatibility/FC01-FC05-FINAL-CROSSWALK.md",
+      "sha256": "b9ce7cec14b1d1a077e36df6596e82231e6d057b5c158d20ef278152fd4a7e8b",
+      "bytes": 5261
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/executions/execution-summary.json",
+      "sha256": "4f2d5034febbbd1160e7bcdbdd86b349025fc1c7ef5776686abbb67b845a7cdf",
+      "bytes": 3983
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/executions/junit/cp02-A-scratch-then-r17.xml",
+      "sha256": "6d71848c93444819a88871a09a46f304059ad2a4819a7c319f1227c7d5b316d9",
+      "bytes": 2846
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/executions/junit/cp02-B-r17-then-scratch.xml",
+      "sha256": "9ff7251a4ea2e68cd4e4fd8429ed199f65e9c14b172dc133b6f3925029d88af6",
+      "bytes": 2846
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/executions/junit/cp02-C04-journey.xml",
+      "sha256": "5861414ab26b4005b8c2b93c310f731a6e07d2038d671b9737af8ae17eb7e441",
+      "bytes": 77914
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/executions/junit/cp02-F-db-isolation.xml",
+      "sha256": "07fc37628db34d72f1251f0a059a45d83a9b0a6f3ddb1e96266ddec6b02845a7",
+      "bytes": 1453
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/executions/junit/cp02-G-startup.xml",
+      "sha256": "928319429820737d6deac94b1b892ee075e3ef53f91162dcc9a309a79d9319b8",
+      "bytes": 3194
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/executions/junit/cp02-H-validators.xml",
+      "sha256": "a12180d70da2df1b9ea3578dbe4097dd6f6556bb263b9345154f82f8a0b9ead9",
+      "bytes": 9961
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/executions/junit/cp02-aftermath-composed.xml",
+      "sha256": "d50fa09542adee6a9b90e8e97dafbdec496cdc45a4d9b9687cd9f57e5e2c1e56",
+      "bytes": 1873
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/executions/prior-failures/README.md",
+      "sha256": "20dd0703706cd891d57b3e65c88575a7cab2978d2f7753cd356e7309c5607ee7",
+      "bytes": 934
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/executions/prior-failures/cp02-aftermath.FAILED.xml",
+      "sha256": "9ea4afcad95bfa9444202a4dd675ec4e3e034ed7dc50bebba8df53352b581395",
+      "bytes": 2314
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/executions/prior-failures/cp02-junit-aftermath-case.txt",
+      "sha256": "f44b4c782eed175b56fae46d27d2c835dc7dbf1e55856a03b4988e0569001e8f",
+      "bytes": 8
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/executions/prior-failures/cp02-junit-aftermath-wrapper.exit",
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "bytes": 2
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/executions/prior-failures/cp02-junit-aftermath-wrapper.log.txt",
+      "sha256": "966334859fcbbaab25ca9b12f37a62c3ac3d48de93d5550c3f831da3e8d85135",
+      "bytes": 8909
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/helper-identity-controls/helper-identity-negatives.transcript.txt",
+      "sha256": "0b7b47ba96b279ed8d4f463d4a738c0506f4b4769d15b07f063612133d0aaa2f",
+      "bytes": 405
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/helper-identity-controls/helper_identity_negatives.py",
+      "sha256": "451c83afafa8c84594d1deceeb7bd8ad4f77d025fc3c905f2e9504703db52622",
+      "bytes": 1923
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/journeys/J1-J6-COMPONENT-DISPOSITIONS.md",
+      "sha256": "a2ee05849f18484966e3d38338110fa7bc4e7e5ee0ec597a9dfb6dfd177a4491",
+      "bytes": 4774
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/_authority-snapshot/bootstrap.json",
+      "sha256": "d96deec07ed5fd7a011e62508a6ac5654454b8a8800580b3577489fc4b73dc71",
+      "bytes": 987
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/_authority-snapshot/execution-authority.REDACTED.json",
+      "sha256": "3bb6fb8b866e58b8e89cc3b29626ff5ddc875951adc7a47f77ff9b39c00ad27b",
+      "bytes": 1243
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/_authority-snapshot/r2-runtime-identity.json",
+      "sha256": "d891f55121b93ca6cb2aac23f408684b58cb74ee2cb9f7d017aef262c5b918e9",
+      "bytes": 1756
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/_poststate-attestations/13d8cc869e864b96be6f4d254ff3e240.json",
+      "sha256": "3a499228814d79303903ea04be43c14b616be15c0eac1fbc1fb4a5b240b80d12",
+      "bytes": 3420
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/_poststate-attestations/22f41e7c4c874eafb95544976f18c832.json",
+      "sha256": "1dd75968a62f3c51600dd7a29424a555f3fa0155b2d8ed08471137e60894a06d",
+      "bytes": 3420
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/_poststate-attestations/2364bcb6b7ef40848b4223c1f0abb2ca.json",
+      "sha256": "c6901719b06ce59c07c7ce70f7c56501c99ec846356ac665a5a0455a5f8f6764",
+      "bytes": 3420
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/_poststate-attestations/406fb421d7fb44509aa5bd2b554dde60.json",
+      "sha256": "261b90aa888d537be06188284e15852e885b5b30f9fa0eadc1d9946164e8684c",
+      "bytes": 3420
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/_poststate-attestations/8c338e9ebcc04a18988cd1a777871565.json",
+      "sha256": "a261185af31a09b25f01ce93cacc95692268b91c7ce8b23226548e96ae8395ab",
+      "bytes": 3420
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/_poststate-attestations/cfbb4d2c3140465786197845dc12a318.json",
+      "sha256": "4e3b151450802aea9ad9e7e3fd1b388e3f97bb47e668d5104e3b812965dbe29c",
+      "bytes": 3420
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/_poststate-attestations/e542fe0deb164879a113a31ac9197237.json",
+      "sha256": "3712056ad473e824a9ade1ad657832c29af1213c7b0286a761b4b326b8e2fb8c",
+      "bytes": 3421
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/_poststate-attestations/e7ad67a2093b4b2a8d0952d30ae7a52a.json",
+      "sha256": "8630e0c1bcbc8af0fbb4b8806da9e4b297914d1259fd53812e5aa527613d3d53",
+      "bytes": 3421
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/_poststate-attestations/eefa33b1274b4931ba9e576fe7f7b7b4.json",
+      "sha256": "e9b19997a1460016719f978ab51d2f12d9fe1de98e1f0c2aa010dc2b12a00674",
+      "bytes": 3420
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/_poststate-attestations/f8b0bf72d4af474bb1aed8714182beab.json",
+      "sha256": "1c58d32e6aeb26f964ebda2f385bc49f140dd081f52b7759c7cda137cc9f359a",
+      "bytes": 3420
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/s5cp01-CF05-scope-identity/case.txt",
+      "sha256": "f44b4c782eed175b56fae46d27d2c835dc7dbf1e55856a03b4988e0569001e8f",
+      "bytes": 8
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/s5cp01-CF05-scope-identity/wrapper.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "bytes": 2
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/s5cp01-CF05-scope-identity/wrapper.log.txt",
+      "sha256": "c199f5dc16923b9feb07f975893939c1edc9b5daa02db4f2667945c5747f41e4",
+      "bytes": 11431
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/s5cp01-CF06-time-authority/case.txt",
+      "sha256": "f44b4c782eed175b56fae46d27d2c835dc7dbf1e55856a03b4988e0569001e8f",
+      "bytes": 8
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/s5cp01-CF06-time-authority/wrapper.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "bytes": 2
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/s5cp01-CF06-time-authority/wrapper.log.txt",
+      "sha256": "1684cf68f158d3fddafae25b5d549cde4f7dbfb9f8eab1ccb1c8a31ef8c9e57e",
+      "bytes": 10956
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/s5cp01-F-db-isolation/case.txt",
+      "sha256": "f44b4c782eed175b56fae46d27d2c835dc7dbf1e55856a03b4988e0569001e8f",
+      "bytes": 8
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/s5cp01-F-db-isolation/wrapper.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "bytes": 2
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/s5cp01-F-db-isolation/wrapper.log.txt",
+      "sha256": "87330222e19ec9fff8481d5c8ac530adec96f1330ab2d9ed2771a753709a90a6",
+      "bytes": 7781
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/s5cp01-G-startup-composed/case.txt",
+      "sha256": "f44b4c782eed175b56fae46d27d2c835dc7dbf1e55856a03b4988e0569001e8f",
+      "bytes": 8
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/s5cp01-G-startup-composed/wrapper.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "bytes": 2
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/s5cp01-G-startup-composed/wrapper.log.txt",
+      "sha256": "8113b70af6679d034463449927f952a64cdf71172b83ec7f8bc513187ea77ed5",
+      "bytes": 7833
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/s5cp01-H-validators/case.txt",
+      "sha256": "f44b4c782eed175b56fae46d27d2c835dc7dbf1e55856a03b4988e0569001e8f",
+      "bytes": 8
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/s5cp01-H-validators/wrapper.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "bytes": 2
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/s5cp01-H-validators/wrapper.log.txt",
+      "sha256": "ea0f57a7c9be1aa628affaa25857fbaae3df5f8be4954bd3727f270b8f2c0328",
+      "bytes": 8416
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/s5cp01-J1-J6-crosswalk/case.txt",
+      "sha256": "f44b4c782eed175b56fae46d27d2c835dc7dbf1e55856a03b4988e0569001e8f",
+      "bytes": 8
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/s5cp01-J1-J6-crosswalk/wrapper.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "bytes": 2
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/s5cp01-J1-J6-crosswalk/wrapper.log.txt",
+      "sha256": "fb6c6e487d09784b66df33718fd48afa348ffa75bf0b9d46d8b912b9439e4d9f",
+      "bytes": 8432
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/s5cp01-composed-r17-then-scratch/case.txt",
+      "sha256": "f44b4c782eed175b56fae46d27d2c835dc7dbf1e55856a03b4988e0569001e8f",
+      "bytes": 8
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/s5cp01-composed-r17-then-scratch/wrapper.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "bytes": 2
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/s5cp01-composed-r17-then-scratch/wrapper.log.txt",
+      "sha256": "dd8125f7f07011f3c6a5d3986127620afebcc27c2aba7990a4148f86aa12c571",
+      "bytes": 8494
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/s5cp01-composed-scratch-then-r17/case.txt",
+      "sha256": "f44b4c782eed175b56fae46d27d2c835dc7dbf1e55856a03b4988e0569001e8f",
+      "bytes": 8
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/s5cp01-composed-scratch-then-r17/wrapper.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "bytes": 2
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/s5cp01-composed-scratch-then-r17/wrapper.log.txt",
+      "sha256": "85a4ce179a4bf521b7a46ba543f057af5e7f26ecbe2203b0991efbf3c76afb17",
+      "bytes": 8494
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/s5cp01-rule2-consumer-boundary/case.txt",
+      "sha256": "f44b4c782eed175b56fae46d27d2c835dc7dbf1e55856a03b4988e0569001e8f",
+      "bytes": 8
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/s5cp01-rule2-consumer-boundary/wrapper.exit",
+      "sha256": "7de1555df0c2700329e815b93b32c571c3ea54dc967b89e81ab73b9972b72d1d",
+      "bytes": 2
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/s5cp01-rule2-consumer-boundary/wrapper.log.txt",
+      "sha256": "48aa67371117ad3e399407db964ef54b6dea6cb6de7859aab72482cfb14faa04",
+      "bytes": 8022
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/s5cp01-rule2-consumer-boundary-v2/case.txt",
+      "sha256": "f44b4c782eed175b56fae46d27d2c835dc7dbf1e55856a03b4988e0569001e8f",
+      "bytes": 8
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/s5cp01-rule2-consumer-boundary-v2/wrapper.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "bytes": 2
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/s5/cp02-final-closure/recovered-cp01-execution/s5cp01-rule2-consumer-boundary-v2/wrapper.log.txt",
+      "sha256": "7fd128e71203a9455822c4031a72bc15b575427f838df603b045031ca4f6fc6b",
+      "bytes": 8661
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/f02-b4/readiness/F02-B4-READINESS-RECORD.md",
+      "sha256": "6226cc006f73ccfae6ec541a0dcf40c929908f3260867b088ffa0610d2257c54",
+      "bytes": 9373
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/f02-b4/readiness/existing-reusable-source-inventory.json",
+      "sha256": "14f3fab9a52e86d15da6e25f9c6cb0b063570d46eb0eea80abf0eaa879d98655",
+      "bytes": 7983
+    }
+  ]
+}
