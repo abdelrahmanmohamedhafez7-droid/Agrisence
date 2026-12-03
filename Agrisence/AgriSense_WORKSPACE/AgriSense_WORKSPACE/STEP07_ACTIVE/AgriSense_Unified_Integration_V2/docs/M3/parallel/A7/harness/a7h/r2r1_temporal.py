@@ -48,7 +48,7 @@ def _content_of(f01: F01Authorities, vector_id: str) -> dict[str, Any] | None:
 def sent_at_inventory(f01: F01Authorities, registry: SyntheticRegistry) -> list[dict[str, Any]]:
     """Every canonical vector, classified by whether it carries ``content.sent_at``."""
     rows: list[dict[str, Any]] = []
-    for vector in f01.vectors():
+    for vector in tuple(f01.vectors):
         content = _content_of(f01, vector.vector_id)
         stream = content.get("stream") if content else None
         direction = registry.direction_of(stream) if stream else None

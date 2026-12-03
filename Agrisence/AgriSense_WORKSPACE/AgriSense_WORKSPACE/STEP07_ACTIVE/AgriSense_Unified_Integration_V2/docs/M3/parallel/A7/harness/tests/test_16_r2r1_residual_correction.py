@@ -278,20 +278,22 @@ def test_r2r1_g03a_publisher_reconnect(brokers, boundaries, devices, passwords, 
                                       principal=node.principal, passwords=passwords,
                                       tls={"cafile": str(pki["ca_crt"])})
         assert conn.connected
-        counter = {"n": 0}
+        # occurrence index is per payload digest: identical bytes are indexed, distinct bytes are not
+        seen = {}
 
         def send(label, raw, expect_stage, expect_admit):
             sent = client.publish(topic, raw, qos=1)
             assert sent.published and sent.reason_code in (0, 16), (label, sent.summary())
             digest = hashlib.sha256(raw).hexdigest()
-            rec = _wait_occurrence(boundary, digest, counter["n"])
-            counter["n"] += 1
+            index = seen.get(digest, 0)
+            rec = _wait_occurrence(boundary, digest, index)
+            seen[digest] = index + 1
             assert rec is not None, label
             d = rec["decision"]
             assert d["stage"] == expect_stage, (label, d["stage"], d["reason"])
             assert d["admitted"] is expect_admit
             return {"stage": d["stage"], "admitted": d["admitted"], "reason": d["reason"],
-                    "raw_sha256": rec["raw_sha256"], "occurrence": counter["n"] - 1}
+                    "raw_sha256": rec["raw_sha256"], "occurrence": index}
 
         before = send("current_context_before_reconnect",
                       f01.rebuild("telemetry", sequence=950, event_id="evt-950"),
