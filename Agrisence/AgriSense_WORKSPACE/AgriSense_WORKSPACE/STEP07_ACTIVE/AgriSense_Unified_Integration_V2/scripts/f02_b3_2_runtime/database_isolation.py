@@ -119,6 +119,36 @@ def validate_environment(environ: dict[str, str] | None = None) -> IsolationConf
     return IsolationConfig(root=root, assigned_database=database, report_path=report, tmpdir=tmpdir)
 
 
+def _adopt_existing_a3_report(report: Path, assignment: Path, database: Path) -> None:
+    """Accept an existing report only when it is this process's own attestation."""
+    if report.is_symlink():
+        raise DatabaseIsolationError("A3 isolation report must not be a symlink")
+    info = os.lstat(report)
+    if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid():
+        raise DatabaseIsolationError("A3 isolation report is not owner-controlled")
+    if stat.S_IMODE(info.st_mode) & 0o077:
+        raise DatabaseIsolationError("A3 isolation report permissions are not owner-only")
+    try:
+        payload = json.loads(report.read_text())
+    except (OSError, ValueError) as exc:
+        raise DatabaseIsolationError(
+            f"A3 isolation report is unreadable: {type(exc).__name__}") from exc
+    if not isinstance(payload, dict):
+        raise DatabaseIsolationError("A3 isolation report is not an object")
+    if payload.get("schema") != "cp01b-r4-a3-isolation-attestation-v1":
+        raise DatabaseIsolationError("A3 isolation report is not an A3 attestation")
+    if payload.get("allocator") != "A3_ONLY":
+        raise DatabaseIsolationError("A3 isolation report was not written by the A3 allocator")
+    if payload.get("pid") != os.getpid() or payload.get("ppid") != os.getppid():
+        raise DatabaseIsolationError("A3 isolation report belongs to a different process")
+    if payload.get("assigned_database_path") != str(database):
+        raise DatabaseIsolationError("A3 isolation report names a different assignment")
+    if Path(payload.get("assigned_dir", "")).name != assignment.name:
+        raise DatabaseIsolationError("A3 isolation report names a different assignment directory")
+    if payload.get("audit_hook_installed") is not True:
+        raise DatabaseIsolationError("A3 isolation report does not attest the audit hook")
+
+
 def validate_a3_assignment(environ: dict[str, str] | None = None, *, pre_import: bool = True) -> IsolationConfig:
     """Bind the isolation guard to A3's sole allocation, before app import.
 
@@ -171,7 +201,15 @@ def validate_a3_assignment(environ: dict[str, str] | None = None, *, pre_import:
         raise DatabaseIsolationError("A3 assignment has sidecars before guarded application import")
     report = post_state.with_suffix(".isolation.json")
     if report.exists() or report.is_symlink():
-        raise DatabaseIsolationError("A3 isolation report already exists")
+        # First-launch absence is absolute before the guarded import: nothing may
+        # have written this report yet.  AFTER the import the one authoritative
+        # report legitimately exists, and the post-import caller must adopt exactly
+        # that file rather than fail — but only when it is provably this process's
+        # own A3 attestation for this same assignment.  Anything else (a foreign
+        # report, a stale one from another process, a symlink) stays rejected.
+        if pre_import:
+            raise DatabaseIsolationError("A3 isolation report already exists")
+        _adopt_existing_a3_report(report, assignment, database)
     if pre_import and any((assignment / ("state.sqlite3" + suffix)).exists() or
                           (assignment / ("state.sqlite3" + suffix)).is_symlink()
                           for suffix in ("-wal", "-shm", "-journal")):
