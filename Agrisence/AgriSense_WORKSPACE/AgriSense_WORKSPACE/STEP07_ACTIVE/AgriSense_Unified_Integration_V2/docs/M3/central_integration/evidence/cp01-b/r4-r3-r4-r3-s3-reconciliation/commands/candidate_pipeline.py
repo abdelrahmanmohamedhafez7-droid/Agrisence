@@ -20,13 +20,19 @@ import sys
 from pathlib import Path
 
 D2 = Path(__file__).resolve().parents[1]
+# Mutable verification artifacts must never touch the immutable execution
+# checkout: writing them inside the repo would itself violate the clean-tree
+# postcondition the verifier checks.
+STAGE = Path(os.environ.get('A3_EVIDENCE_STAGE',
+                            '/home/user/cp01b-r4r3-r4r2-attempt/evidence-staging')).resolve()
 # docs/M3/central_integration/evidence/cp01-b/<this dir> -> repo backend root
 # docs/M3/central_integration/evidence/cp01-b/<dir> -> backend is 6 levels up
 BACKEND = Path(os.environ.get('A3_BACKEND_ROOT', D2.parents[5])).resolve()
 RUNTIME = Path(os.environ.get('A3_RUNTIME_ROOT', '/home/user/cp01b-r4r3-r4r2-attempt/a3-runtime'))
 PYTHON = RUNTIME / 'runtime/python312/bin/python3.12'
 VERIFIER = D2 / 'commands' / 'candidate_composed_verifier.py'
-JUNIT = D2 / 'junit'
+PUBLISHED_JUNIT = D2 / 'junit'
+JUNIT = STAGE / 'junit'
 
 
 def sha(path: Path) -> str:
@@ -106,7 +112,7 @@ def main(argv):
         stage('producer', False, {'reason': 'no wrapper transcript supplied'})
 
     # 4. JUnit parse
-    junit = JUNIT / 's3-complete.xml'
+    junit = PUBLISHED_JUNIT / 's3-complete.xml'
     measured = counts_from(junit) if junit.is_file() else {}
     stage('junit', bool(measured) and measured['failures'] == 0 and measured['errors'] == 0, measured)
 
@@ -119,6 +125,7 @@ def main(argv):
 
     # 8. candidate composed verifier actually runs
     proof = JUNIT / 'proof-wrapper-verdict.json'
+    JUNIT.mkdir(parents=True, exist_ok=True)
     payload = (facts.get('final') or {})
     if measured:
         proof.write_text(json.dumps({
@@ -138,7 +145,7 @@ def main(argv):
         str(PYTHON), '-E', '-s', '-B', str(VERIFIER),
         '--backend', str(BACKEND), '--junit', str(junit),
         '--proof-wrapper-verdict', str(proof),
-        '--generator-wrapper-verdict', str(JUNIT / 'generator-wrapper-verdict.json'),
+        '--generator-wrapper-verdict', str(PUBLISHED_JUNIT / 'generator-wrapper-verdict.json'),
         '--execution-issues-json', str(measured_exec),
         '--s3-handoff', str(BACKEND / 'docs/M3/central_integration/evidence/cp01-a/s3-proof-handoff.json'),
         '--output', str(out)], cwd=str(BACKEND), capture_output=True, text=True, check=False)
