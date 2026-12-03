@@ -1344,9 +1344,18 @@ def test_g01_g02_global_gate_requires_child_and_generator_prerequisites(tmp_path
             'TRITON_CACHE_DIR': str(runtime_root.parent / 'cache' / 'triton'),
             'AGRISENCE_BUILD_TOOLS': str(candidate_root / 'build-tools'),
             'AGRISENCE_RUNTIME_ROOT': str(runtime_root),
+            # pkgconf-pypi warns on stderr when no search path is configured, and
+            # the preflight compares the first combined-output line verbatim.
+            # Supplying the search path keeps the measured string clean.
+            'PKG_CONFIG_PATH': str(candidate_root / 'build-tools' / 'lib' / 'pkgconfig'),
         }
-        for _d in ('home', 'cache/xdg', 'cache/inductor', 'cache/triton'):
-            (runtime_root.parent / _d).mkdir(parents=True, exist_ok=True)
+        for _d in ('home', 'cache/xdg', 'cache/inductor', 'cache/triton',
+                   'cache', 'cache/..'):
+            _p = runtime_root.parent / _d
+            _p.mkdir(parents=True, exist_ok=True)
+            # The preflight requires every scratch/cache root to be owner-private;
+            # mkdir honours the ambient umask, so the mode is pinned explicitly.
+            _p.chmod(0o700)
         base.update(env_overrides)
         for key in drop:
             base.pop(key, None)
