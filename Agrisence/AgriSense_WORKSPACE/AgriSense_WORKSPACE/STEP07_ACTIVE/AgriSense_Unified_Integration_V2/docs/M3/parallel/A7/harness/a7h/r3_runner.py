@@ -133,7 +133,12 @@ DOWNSTREAM_OF: dict[str, tuple[str, ...]] = {
     "CONTRADICTORY_CHILD_AND_WRAPPER_RESULTS": (ST_PRODUCER_WRAPPER,),
     "FAILED_ENTRY_PREREQUISITE": (ST_ENTRY_GATE,),
     "MISSING_PRODUCER_LOG": (ST_LOGGER,),
-    "MISSING_REQUIRED_CONTROL_EVIDENCE": (ST_SEMANTIC_VERIFIER,),
+    # The verifier owns the *evidence* verdict, but this injection withholds a control artifact and
+    # therefore stops the producer from being dispatched at all. The first stage that must fail is
+    # therefore the producer-reconciliation stage, which reports PRODUCER_NOT_EXECUTED. The declared
+    # owner has to be the stage that actually detects the condition; declaring the verifier made a
+    # correct refusal look like a misattributed control.
+    "MISSING_REQUIRED_CONTROL_EVIDENCE": (ST_PRODUCER_WRAPPER,),
     "FAILED_MANDATORY_POSTCONDITION": (ST_POST_REPO_INTEGRITY,),
     "MISSING_COMMITTED_ARTIFACT": (ST_COMMITTED_ARTIFACT_VERIFICATION,),
     "ISOLATION_PREREQUISITE_MISSING": (ST_NAMESPACE_SETUP,),
