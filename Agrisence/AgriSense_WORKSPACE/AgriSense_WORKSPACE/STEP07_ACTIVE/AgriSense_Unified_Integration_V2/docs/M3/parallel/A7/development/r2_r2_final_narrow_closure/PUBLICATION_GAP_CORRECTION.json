@@ -1,0 +1,128 @@
+{
+  "reason": "A pre-existing repository ignore rule (*.log) in AgriSense_Unified_Integration_V2/.gitignore silently excluded every broker log and the runtime provision transcript from all commits in this checkpoint, so files that earlier records described as captured were in fact never published. Corrective disposition applied additively, without modifying the repository's ignore rules and without overwriting any published artifact.",
+  "ignore_rule": "AgriSense_Unified_Integration_V2/.gitignore line 12: *.log",
+  "files_published": 17,
+  "files": [
+    {
+      "ignored_original_relpath": "attempt_03_failed/brokers/broker.log",
+      "published_relpath": "attempt_03_failed/brokers/broker.log.txt",
+      "sha256": "b7392313a85af5d134aa1f798541b835787edef2bf2d5cfe2cf0bec75441a16c",
+      "bytes": 5181,
+      "transform": "byte-identical rename only; no content change; extension .log -> .log.txt"
+    },
+    {
+      "ignored_original_relpath": "attempt_04_failed/subjects/g03c-expiry/brokers/broker.log",
+      "published_relpath": "attempt_04_failed/subjects/g03c-expiry/brokers/broker.log.txt",
+      "sha256": "8f3ff3b6b52198eb3f2539fa30aa3f2725a82684c87fdb260ed07c019d67c67d",
+      "bytes": 3121,
+      "transform": "byte-identical rename only; no content change; extension .log -> .log.txt"
+    },
+    {
+      "ignored_original_relpath": "attempt_04_failed/subjects/g06-camera/brokers/broker.log",
+      "published_relpath": "attempt_04_failed/subjects/g06-camera/brokers/broker.log.txt",
+      "sha256": "bbed24bf8c466ee0d172a6d02290c63826c79112377c0ce32c114a8a555f3614",
+      "bytes": 4859,
+      "transform": "byte-identical rename only; no content change; extension .log -> .log.txt"
+    },
+    {
+      "ignored_original_relpath": "attempt_06_failed/subjects/g03c-expiry/brokers/broker.log",
+      "published_relpath": "attempt_06_failed/subjects/g03c-expiry/brokers/broker.log.txt",
+      "sha256": "bef4170d3c38b218a3540190a2d9d90f3a02590bf6f7489986ed20dff59f2530",
+      "bytes": 3240,
+      "transform": "byte-identical rename only; no content change; extension .log -> .log.txt"
+    },
+    {
+      "ignored_original_relpath": "attempt_06_failed/subjects/g06-camera/brokers/broker.log",
+      "published_relpath": "attempt_06_failed/subjects/g06-camera/brokers/broker.log.txt",
+      "sha256": "d94b3d3ae3b9161e19a2c277a5ef4b907417762ef7689a9a2df399227dbccbc5",
+      "bytes": 4859,
+      "transform": "byte-identical rename only; no content change; extension .log -> .log.txt"
+    },
+    {
+      "ignored_original_relpath": "attempt_07_failed/subjects/g03c-expiry/brokers/broker.log",
+      "published_relpath": "attempt_07_failed/subjects/g03c-expiry/brokers/broker.log.txt",
+      "sha256": "87840932fd05063011564d1e3b19136b2d23faf0f558e06e695dbc7bfe3b294c",
+      "bytes": 4209,
+      "transform": "byte-identical rename only; no content change; extension .log -> .log.txt"
+    },
+    {
+      "ignored_original_relpath": "attempt_07_failed/subjects/g06-camera/brokers/broker.log",
+      "published_relpath": "attempt_07_failed/subjects/g06-camera/brokers/broker.log.txt",
+      "sha256": "f6da6740f786dae5656ea354b9557fc24f706cc9c8f15cc7d5f192edac109e00",
+      "bytes": 4859,
+      "transform": "byte-identical rename only; no content change; extension .log -> .log.txt"
+    },
+    {
+      "ignored_original_relpath": "attempt_08_failed/subjects/g03c-expiry/brokers/broker.log",
+      "published_relpath": "attempt_08_failed/subjects/g03c-expiry/brokers/broker.log.txt",
+      "sha256": "9c327dcec03550a785b3677844e170e12d0a597cf8fdde2719c2accd6c2aec93",
+      "bytes": 4209,
+      "transform": "byte-identical rename only; no content change; extension .log -> .log.txt"
+    },
+    {
+      "ignored_original_relpath": "attempt_08_failed/subjects/g06-camera/brokers/broker.log",
+      "published_relpath": "attempt_08_failed/subjects/g06-camera/brokers/broker.log.txt",
+      "sha256": "85068a72c876023edf931ca2b7f99321b4f5c63c2b9895277aff82b7ca2888b7",
+      "bytes": 4859,
+      "transform": "byte-identical rename only; no content change; extension .log -> .log.txt"
+    },
+    {
+      "ignored_original_relpath": "focused_execution/subjects/g03c-expiry/brokers/envelope_supported_tls/broker.log",
+      "published_relpath": "focused_execution/subjects/g03c-expiry/brokers/envelope_supported_tls/broker.log.txt",
+      "sha256": "17a6b561b9215b9c97826c33cbb39d01604feab0230178186aaab153ad709b2c",
+      "bytes": 7523,
+      "transform": "byte-identical rename only; no content change; extension .log -> .log.txt"
+    },
+    {
+      "ignored_original_relpath": "focused_execution/subjects/g03c-expiry/journals/stderr_r1-r2r2-expiry-comparison.log",
+      "published_relpath": "focused_execution/subjects/g03c-expiry/journals/stderr_r1-r2r2-expiry-comparison.log.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "transform": "byte-identical rename only; no content change; extension .log -> .log.txt"
+    },
+    {
+      "ignored_original_relpath": "focused_execution/subjects/g03c-expiry/journals/stderr_r1-r2r2-expiry-early.log",
+      "published_relpath": "focused_execution/subjects/g03c-expiry/journals/stderr_r1-r2r2-expiry-early.log.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "transform": "byte-identical rename only; no content change; extension .log -> .log.txt"
+    },
+    {
+      "ignored_original_relpath": "focused_execution/subjects/g03c-expiry/journals/stderr_r1-r2r2-expiry-late.log",
+      "published_relpath": "focused_execution/subjects/g03c-expiry/journals/stderr_r1-r2r2-expiry-late.log.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "transform": "byte-identical rename only; no content change; extension .log -> .log.txt"
+    },
+    {
+      "ignored_original_relpath": "focused_execution/subjects/g03c-expiry/journals/stderr_r1-r2r2-expiry.log",
+      "published_relpath": "focused_execution/subjects/g03c-expiry/journals/stderr_r1-r2r2-expiry.log.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "transform": "byte-identical rename only; no content change; extension .log -> .log.txt"
+    },
+    {
+      "ignored_original_relpath": "focused_execution/subjects/g06-camera/brokers/envelope_supported_tls/broker.log",
+      "published_relpath": "focused_execution/subjects/g06-camera/brokers/envelope_supported_tls/broker.log.txt",
+      "sha256": "1adb470dcaa3695352bb725e8ec033f32d3017cb21336814fc8391cdc26b4ec9",
+      "bytes": 4859,
+      "transform": "byte-identical rename only; no content change; extension .log -> .log.txt"
+    },
+    {
+      "ignored_original_relpath": "focused_execution/subjects/g06-camera/journals/stderr_r1-r2r2-camera.log",
+      "published_relpath": "focused_execution/subjects/g06-camera/journals/stderr_r1-r2r2-camera.log.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "transform": "byte-identical rename only; no content change; extension .log -> .log.txt"
+    },
+    {
+      "ignored_original_relpath": "runtime_qualification/01_provision_transcript.log",
+      "published_relpath": "runtime_qualification/01_provision_transcript.log.txt",
+      "sha256": "8c922c5f646b216adfa7dbe900f2a423a250f2c957b07b733c1936c581cec55d",
+      "bytes": 967313,
+      "transform": "byte-identical rename only; no content change; extension .log -> .log.txt"
+    }
+  ],
+  "integrity": "each derivative is byte-identical to the ignored original at capture time; only the filename extension differs, so that the pre-existing rule is respected rather than bypassed",
+  "limitations": "derivatives were produced after run-root and runtime-root path sanitization had already been applied to the originals in place; the digests below therefore describe the sanitized originals as they existed at publication, not the unsanitized preimages"
+}

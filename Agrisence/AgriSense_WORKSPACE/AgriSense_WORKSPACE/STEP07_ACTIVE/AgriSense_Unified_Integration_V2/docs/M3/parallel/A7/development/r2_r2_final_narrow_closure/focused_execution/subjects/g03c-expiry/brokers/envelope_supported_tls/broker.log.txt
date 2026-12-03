@@ -1,0 +1,77 @@
+2026-12-03T17:42:01: mosquitto version 2.0.23 starting
+2026-12-03T17:42:01: Config loaded from <run_root>/subjects/g03c-expiry/brokers/envelope_supported_tls/mosquitto.conf.
+2026-12-03T17:42:01: Loading plugin: <runtime_root>/plugin/a7_identity_forward.so
+2026-12-03T17:42:01: A7-PLUGIN init mode=envelope trusted_prefix=a7/trusted/ source_patterns=1
+2026-12-03T17:42:01: Opening ipv4 listen socket on port 18840.
+2026-12-03T17:42:01: mosquitto version 2.0.23 running
+2026-12-03T17:42:01: Client connection from 127.0.0.1 failed: error:0A000126:SSL routines::unexpected eof while reading.
+2026-12-03T17:42:01: New connection from 127.0.0.1:59445 on port 18840.
+2026-12-03T17:42:01: New client connected from 127.0.0.1:59445 as a7-boundary-r1-r2r2-expiry (p5, c1, k30, u'synth-principal-boundary').
+2026-12-03T17:42:01: No will message specified.
+2026-12-03T17:42:01: Sending CONNACK to a7-boundary-r1-r2r2-expiry (0, 0)
+2026-12-03T17:42:01: Received SUBSCRIBE from a7-boundary-r1-r2r2-expiry
+2026-12-03T17:42:01: 	a7/trusted/# (QoS 1)
+2026-12-03T17:42:01: a7-boundary-r1-r2r2-expiry 1 a7/trusted/#
+2026-12-03T17:42:01: Sending SUBACK to a7-boundary-r1-r2r2-expiry
+2026-12-03T17:42:01: New connection from 127.0.0.1:59221 on port 18840.
+2026-12-03T17:42:01: New client connected from 127.0.0.1:59221 as a7-r2r2-expiry-pub (p5, c1, k30, u'synth-principal-vec-main').
+2026-12-03T17:42:01: No will message specified.
+2026-12-03T17:42:01: Sending CONNACK to a7-r2r2-expiry-pub (0, 0)
+2026-12-03T17:42:01: Received PUBLISH from a7-r2r2-expiry-pub (d0, q1, r1, m1, 'a7/v1/synth-tenant-vectors/sim-main-1/telemetry', ... (538 bytes))
+2026-12-03T17:42:01: A7-PLUGIN envelope user=synth-principal-vec-main client=a7-r2r2-expiry-pub src=a7/v1/synth-tenant-vectors/sim-main-1/telemetry dst=a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/telemetry qos=1 retain=1 rawlen=538 envlen=1011
+2026-12-03T17:42:01: Sending PUBLISH to a7-boundary-r1-r2r2-expiry (d0, q1, r0, m1, 'a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/telemetry', ... (1011 bytes))
+2026-12-03T17:42:01: Sending PUBACK to a7-r2r2-expiry-pub (m1, rc0)
+2026-12-03T17:42:01: Received PUBACK from a7-boundary-r1-r2r2-expiry (Mid: 1, RC:0)
+2026-12-03T17:42:02: New connection from 127.0.0.1:45175 on port 18840.
+2026-12-03T17:42:02: New client connected from 127.0.0.1:45175 as a7-boundary-r1-r2r2-expiry-early (p5, c1, k30, u'synth-principal-boundary').
+2026-12-03T17:42:02: No will message specified.
+2026-12-03T17:42:02: Sending CONNACK to a7-boundary-r1-r2r2-expiry-early (0, 0)
+2026-12-03T17:42:02: Received SUBSCRIBE from a7-boundary-r1-r2r2-expiry-early
+2026-12-03T17:42:02: 	a7/trusted/# (QoS 1)
+2026-12-03T17:42:02: a7-boundary-r1-r2r2-expiry-early 1 a7/trusted/#
+2026-12-03T17:42:02: Sending SUBACK to a7-boundary-r1-r2r2-expiry-early
+2026-12-03T17:42:02: Sending PUBLISH to a7-boundary-r1-r2r2-expiry-early (d0, q1, r1, m1, 'a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/telemetry', ... (1011 bytes))
+2026-12-03T17:42:02: Received PUBACK from a7-boundary-r1-r2r2-expiry-early (Mid: 1, RC:0)
+2026-12-03T17:42:02: Received PUBLISH from a7-r2r2-expiry-pub (d0, q1, r1, m2, 'a7/v1/synth-tenant-vectors/sim-main-1/heartbeat', ... (434 bytes))
+2026-12-03T17:42:02: A7-PLUGIN envelope user=synth-principal-vec-main client=a7-r2r2-expiry-pub src=a7/v1/synth-tenant-vectors/sim-main-1/heartbeat dst=a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/heartbeat qos=1 retain=1 rawlen=434 envlen=871
+2026-12-03T17:42:02: Sending PUBLISH to a7-boundary-r1-r2r2-expiry (d0, q1, r0, m2, 'a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/heartbeat', ... (871 bytes))
+2026-12-03T17:42:02: Sending PUBLISH to a7-boundary-r1-r2r2-expiry-early (d0, q1, r0, m2, 'a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/heartbeat', ... (871 bytes))
+2026-12-03T17:42:02: Sending PUBACK to a7-r2r2-expiry-pub (m2, rc0)
+2026-12-03T17:42:02: Received PUBACK from a7-boundary-r1-r2r2-expiry (Mid: 2, RC:0)
+2026-12-03T17:42:02: Received PUBACK from a7-boundary-r1-r2r2-expiry-early (Mid: 2, RC:0)
+2026-12-03T17:42:02: Received DISCONNECT from a7-boundary-r1-r2r2-expiry-early
+2026-12-03T17:42:02: Client a7-boundary-r1-r2r2-expiry-early disconnected.
+2026-12-03T17:42:02: New connection from 127.0.0.1:57483 on port 18840.
+2026-12-03T17:42:02: New client connected from 127.0.0.1:57483 as a7-boundary-r1-r2r2-expiry-comparison (p5, c1, k30, u'synth-principal-boundary').
+2026-12-03T17:42:02: No will message specified.
+2026-12-03T17:42:02: Sending CONNACK to a7-boundary-r1-r2r2-expiry-comparison (0, 0)
+2026-12-03T17:42:02: Received SUBSCRIBE from a7-boundary-r1-r2r2-expiry-comparison
+2026-12-03T17:42:02: 	a7/trusted/# (QoS 1)
+2026-12-03T17:42:02: a7-boundary-r1-r2r2-expiry-comparison 1 a7/trusted/#
+2026-12-03T17:42:02: Sending SUBACK to a7-boundary-r1-r2r2-expiry-comparison
+2026-12-03T17:42:02: Sending PUBLISH to a7-boundary-r1-r2r2-expiry-comparison (d0, q1, r1, m1, 'a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/telemetry', ... (1011 bytes))
+2026-12-03T17:42:02: Sending PUBLISH to a7-boundary-r1-r2r2-expiry-comparison (d0, q1, r1, m2, 'a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/heartbeat', ... (871 bytes))
+2026-12-03T17:42:02: Received PUBACK from a7-boundary-r1-r2r2-expiry-comparison (Mid: 1, RC:0)
+2026-12-03T17:42:02: Received PUBACK from a7-boundary-r1-r2r2-expiry-comparison (Mid: 2, RC:0)
+2026-12-03T17:42:02: Received DISCONNECT from a7-boundary-r1-r2r2-expiry-comparison
+2026-12-03T17:42:02: Client a7-boundary-r1-r2r2-expiry-comparison disconnected.
+2026-12-03T17:42:12: New connection from 127.0.0.1:46227 on port 18840.
+2026-12-03T17:42:12: New client connected from 127.0.0.1:46227 as a7-boundary-r1-r2r2-expiry-late (p5, c1, k30, u'synth-principal-boundary').
+2026-12-03T17:42:12: No will message specified.
+2026-12-03T17:42:12: Sending CONNACK to a7-boundary-r1-r2r2-expiry-late (0, 0)
+2026-12-03T17:42:12: Received SUBSCRIBE from a7-boundary-r1-r2r2-expiry-late
+2026-12-03T17:42:12: 	a7/trusted/# (QoS 1)
+2026-12-03T17:42:12: a7-boundary-r1-r2r2-expiry-late 1 a7/trusted/#
+2026-12-03T17:42:12: Sending SUBACK to a7-boundary-r1-r2r2-expiry-late
+2026-12-03T17:42:12: Sending PUBLISH to a7-boundary-r1-r2r2-expiry-late (d0, q1, r1, m1, 'a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/heartbeat', ... (871 bytes))
+2026-12-03T17:42:12: Received PUBACK from a7-boundary-r1-r2r2-expiry-late (Mid: 1, RC:0)
+2026-12-03T17:42:15: Received PUBLISH from a7-r2r2-expiry-pub (d0, q1, r0, m3, 'a7/v1/synth-tenant-vectors/sim-main-1/telemetry', ... (538 bytes))
+2026-12-03T17:42:15: A7-PLUGIN envelope user=synth-principal-vec-main client=a7-r2r2-expiry-pub src=a7/v1/synth-tenant-vectors/sim-main-1/telemetry dst=a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/telemetry qos=1 retain=0 rawlen=538 envlen=1012
+2026-12-03T17:42:15: Sending PUBLISH to a7-boundary-r1-r2r2-expiry (d0, q1, r0, m3, 'a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/telemetry', ... (1012 bytes))
+2026-12-03T17:42:15: Sending PUBLISH to a7-boundary-r1-r2r2-expiry-late (d0, q1, r0, m2, 'a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/telemetry', ... (1012 bytes))
+2026-12-03T17:42:15: Sending PUBACK to a7-r2r2-expiry-pub (m3, rc0)
+2026-12-03T17:42:15: Received PUBACK from a7-boundary-r1-r2r2-expiry (Mid: 3, RC:0)
+2026-12-03T17:42:15: Received PUBACK from a7-boundary-r1-r2r2-expiry-late (Mid: 2, RC:0)
+2026-12-03T17:42:15: Received DISCONNECT from a7-r2r2-expiry-pub
+2026-12-03T17:42:15: Client a7-r2r2-expiry-pub disconnected.
+2026-12-03T17:42:18: mosquitto version 2.0.23 terminating
