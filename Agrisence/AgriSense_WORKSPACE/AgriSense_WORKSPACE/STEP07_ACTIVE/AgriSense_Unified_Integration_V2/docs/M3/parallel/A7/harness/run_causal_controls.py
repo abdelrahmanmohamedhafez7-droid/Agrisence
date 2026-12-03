@@ -80,14 +80,23 @@ def main() -> int:
     # if the ledger it produces differs from the no-fault ledger.
     base_stages = baseline["failed_stages"]
     base_codes = baseline["observed_reason_codes"]
+    #: Unhandled exceptions are not controls. A fault that surfaces as a raw exception means the
+    #: injection point is broken, and reporting it as "causal" would launder a defect into evidence.
+    CRASH_MARKERS = {"TypeError", "KeyError", "AttributeError", "ValueError", "NameError",
+                     "UnboundLocalError", "IndexError", "RuntimeError", "ZeroDivisionError"}
     for rec in results:
         differs = (rec["failed_stages"] != base_stages
                    or rec["observed_reason_codes"] != base_codes)
         rec["differs_from_baseline"] = differs
-        rec["causal"] = bool(rec["refused"] and rec.get("certified") is False and differs)
+        crashes = [c for c in rec["observed_reason_codes"] if c in CRASH_MARKERS]
+        rec["unhandled_exception"] = crashes
+        rec["causal"] = bool(rec["refused"] and rec.get("certified") is False and differs
+                             and not crashes)
         if not differs:
             rec["defect"] = ("injected fault produced the same ledger as no fault: the injection "
                              "point does not exist or is not consulted")
+        elif crashes:
+            rec["defect"] = f"fault surfaced as an unhandled exception: {crashes}"
     (EVIDENCE / "causal_failure_controls.json").write_text(
         json.dumps({
             "mode": "readiness",

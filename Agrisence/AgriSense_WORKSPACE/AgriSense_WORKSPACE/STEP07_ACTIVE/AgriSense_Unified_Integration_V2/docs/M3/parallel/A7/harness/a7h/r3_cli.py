@@ -537,7 +537,10 @@ def _logger_stage() -> r3_runner.Stage:
     """
 
     def action(runner: r3_runner.Runner) -> r3_runner.StageOutcome:
-        if runner.fault_is("MISSING_PRODUCER_LOG") or runner.fault_is("MISSING_REQUIRED_CONTROL_EVIDENCE"):
+        # Two different missing things were collapsed onto one reason code, so a run whose *control
+        # evidence* was absent reported a missing producer log and its verifier stage was never
+        # reached. Distinct conditions get distinct reasons; the logger only owns the log.
+        if runner.fault_is("MISSING_PRODUCER_LOG"):
             return r3_runner.StageOutcome(
                 stage=r3_runner.ST_LOGGER, attempted=True, exit_code=1, ok=False,
                 reason="MISSING_PRODUCER_LOG", detail="controlled: producer log absent")
@@ -589,10 +592,9 @@ def _verifier_stage(manifest_path: Path, population: tuple[str, ...],
         if runner.fault_is("MISSING_REQUIRED_CONTROL"):
             # A control the manifest declares produced no record. This is the failure the verifier
             # exists to detect, so it is demonstrated through the verifier's own reason machinery.
-            verdict = r3_verify.Verdict(gate="semantic_verifier")
+            verdict = r3_verify.Verdict()
             verdict.fail(r3_verify.V_MISSING_REQUIRED_CONTROL, "injected-control",
-                         "required control produced no record",
-                         source="injected fault")
+                         "required control produced no record")
             payload = verdict.as_dict()
             (runner.run_dir / "semantic_verifier.json").write_text(
                 json.dumps(payload, indent=2) + "\n", encoding="utf-8")
@@ -1175,6 +1177,8 @@ def _isolation_evidence_stage(worker_holder: dict[str, Any]) -> r3_runner.Stage:
     """
 
     def action(runner: r3_runner.Runner) -> r3_runner.StageOutcome:
+        # The fault is injected before the no-worker short circuit: a cleanup fault must be
+        # observable in host-only mode as well, otherwise the control silently does nothing there.
         if runner.fault_is("FAILED_CLEANUP"):
             return r3_runner.StageOutcome(
                 stage=r3_runner.ST_PROCESS_CLEANUP, attempted=True, exit_code=1, ok=False,
