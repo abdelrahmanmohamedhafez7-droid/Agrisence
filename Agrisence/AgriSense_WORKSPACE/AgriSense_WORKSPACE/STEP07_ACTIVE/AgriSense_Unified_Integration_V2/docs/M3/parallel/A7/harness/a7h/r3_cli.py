@@ -1814,14 +1814,21 @@ def main(argv: list[str] | None = None) -> int:
         print(f"REFUSED: unknown finite fault {args.fault!r}", file=sys.stderr)
         return 64
 
-    manifest_path = (EVIDENCE_ROOT / "requirements_and_control_manifest"
-                     / "control_manifest.json")
-
     if args.assignment:
         raw = json.loads(Path(args.assignment).read_text(encoding="utf-8"))
     else:
         raw = _derive_assignment(mode=args.mode)
     raw["mode"] = args.mode
+
+    # The assignment names the evidence root it is bound to, and the manifest is read from there.
+    # Reading from a fixed default meant a readiness run looked for the authoritative tree's manifest
+    # and died with a bare FileNotFoundError, which says nothing about whose assignment was wrong.
+    evidence_root = Path(raw.get("evidence_root") or EVIDENCE_ROOT)
+    manifest_path = evidence_root / "requirements_and_control_manifest" / "control_manifest.json"
+    if not manifest_path.is_file():
+        print(f"REFUSED: control manifest absent under the assigned evidence root: {manifest_path}",
+              file=sys.stderr)
+        return 66
     try:
         assignment = r3_gate.Assignment.from_dict(raw)
     except ValueError as exc:
