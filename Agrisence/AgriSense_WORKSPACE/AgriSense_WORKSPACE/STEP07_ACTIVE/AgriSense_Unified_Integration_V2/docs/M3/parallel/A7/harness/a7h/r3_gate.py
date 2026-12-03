@@ -260,8 +260,11 @@ class Assignment:
                 raise ValueError(f"{R_ASSIGNMENT_CONTRADICTORY}: protected refs {sorted(wrong)}")
             if raw.get("stray_ref") and raw["stray_ref"] != STRAY_REF:
                 raise ValueError(f"{R_ASSIGNMENT_CONTRADICTORY}: stray_ref")
-            if raw.get("stray_ref_head") and not stray_ref_head_permitted(
-                    raw.get("candidate_head", ""), live=raw["stray_ref_head"]):
+            # The assigned head must be the head the ref is actually at, and that head must itself
+            # be permitted. Comparing the assignment against itself would validate nothing.
+            if raw.get("stray_ref_head") and (
+                    raw["stray_ref_head"] != STRAY_REF_CURRENT
+                    or not stray_ref_head_permitted(raw.get("candidate_head", ""))):
                 raise ValueError(f"{R_ASSIGNMENT_CONTRADICTORY}: stray_ref_head")
         return cls(
             repository=raw["repository"],
