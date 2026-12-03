@@ -30,6 +30,16 @@ import database_isolation  # noqa: E402
 # Installing a second synthetic config in that process would shadow the real
 # authority, so the controls assert the launcher's binding instead.
 COMPOSED = os.environ.get('AGRISENSE_R4_ISOLATION_ACTIVE') == '1'
+
+
+def _composed_scratch():
+    """The launcher's real per-run scratch, which its guard actually permits."""
+    from os import environ
+    for name in ('TMPDIR', 'A3_TMPDIR'):
+        value = environ.get(name)
+        if value and Path(value).name.startswith('a3-run-'):
+            return Path(value)
+    return None
 from database_isolation import (  # noqa: E402
     DatabaseIsolationError,
     _is_run_bound_scratch,
@@ -132,17 +142,22 @@ def test_a3_non_private_and_symlinked_scratch_are_refused():
 
 def test_a4_legitimate_scratch_sqlite_is_allowed():
     """A4: a disposable database inside the run-bound scratch is permitted."""
-    scratch = _scratch('a4')
     if COMPOSED:
-        probe = sqlite3.connect(str(scratch / 'disposable.sqlite3'))
+        # Legitimate scratch SQLite must be permitted inside the launcher's own
+        # run-bound domain -- the exact domain its guard was configured for.
+        live = _composed_scratch()
+        assert live is not None, 'composed run exposes no run-bound scratch'
+        target = live / f'a4-disposable-{os.getpid()}.sqlite3'
+        probe = sqlite3.connect(str(target))
         probe.execute('CREATE TABLE t (x INTEGER)')
         probe.close()
-        created = (scratch / 'disposable.sqlite3').is_file()
-        _record('A4', created, {'composed': True,
+        created = target.is_file()
+        _record('A4', created, {'composed': True, 'domain': str(live),
                                 'created_below_launcher_scratch': created})
+        target.unlink(missing_ok=True)
         assert created
-        (scratch / 'disposable.sqlite3').unlink()
         return
+    scratch = _scratch('a4')
     database = scratch / 'disposable.sqlite3'
     config = database_isolation.IsolationConfig(
         root=PRIVATE_PARENT, tmpdir=scratch, assigned_database=database,
@@ -203,14 +218,17 @@ def test_a6_arbitrary_tmp_sqlite_is_refused():
             sqlite3.connect(str(arbitrary))
         except DatabaseIsolationError:
             refused = True
+        live = _composed_scratch()
+        permitted = live / f'a6-permitted-{os.getpid()}.sqlite3'
         allowed = True
         try:
-            sqlite3.connect(str(assigned)).close()
+            sqlite3.connect(str(permitted)).close()
         except DatabaseIsolationError:
             allowed = False
         _record('A6', refused and allowed,
                 {'composed': True, 'arbitrary_refused': refused,
-                 'assigned_allowed': allowed})
+                 'permitted_domain_allowed': allowed,
+                 'domain': str(live)})
         arbitrary.unlink(missing_ok=True)
         assert refused and allowed
         return
