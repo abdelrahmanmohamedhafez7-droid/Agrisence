@@ -1,0 +1,7 @@
+{
+  "end_ns": 1796312897389849789,
+  "error": "UnboundLocalError: cannot access local variable 'child_record' where it is not associated with a value",
+  "schema": "cp01b-r4-r2-controls-v1",
+  "start_ns": 1796312896901007052,
+  "status": "FAIL"
+}

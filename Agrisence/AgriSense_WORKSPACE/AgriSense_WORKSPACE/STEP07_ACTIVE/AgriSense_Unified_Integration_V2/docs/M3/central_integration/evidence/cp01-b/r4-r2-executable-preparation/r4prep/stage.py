@@ -55,6 +55,8 @@ def run_control(spec:dict,stage_dir:Path)->dict:
   argv=[sys.executable,'-I','-c',"import json,os,sys; d={'part':sys.argv[1],'status':sys.argv[3],'pid':os.getpid(),'ppid':os.getppid()}; print('not-json' if sys.argv[4]=='MALFORMED' else json.dumps(d)); raise SystemExit(int(sys.argv[2]))",part,str(rc),verdict,emit]
   return subprocess.run(argv,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,check=False)
  p=child('producer'); evidence['producer_exit']=p.returncode
+ try:child_record=json.loads(p.stdout.decode().splitlines()[-1])
+ except Exception:child_record={}
  logger_script="import os,sys; p=sys.argv[1]; data=sys.stdin.buffer.read(); fd=os.open(p,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600); f=os.fdopen(fd,'wb'); f.write(data); f.flush(); os.fsync(f.fileno()); f.close(); raise SystemExit(21 if sys.argv[2]=='fail' else 0)"
  lp=subprocess.run([sys.executable,'-I','-c',logger_script,str(stage_dir/'producer.log'),'fail' if spec['action']=='logger-fail' else 'pass'],input=p.stdout,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,check=False)
  evidence['logger_exit']=lp.returncode if (stage_dir/'producer.log').read_bytes()==p.stdout else 22
@@ -66,8 +68,6 @@ def run_control(spec:dict,stage_dir:Path)->dict:
  if spec['action']=='missing-attestation': att=None
  elif spec['action']=='bad-attestation': att={'status':'PASS','pid':-1,'assigned_database':'/elsewhere'}
  else:
-  try: child_record=json.loads(p.stdout.decode().splitlines()[-1])
-  except Exception: child_record={}
   att={'status':'PASS','pid':child_record.get('pid'),'parent_pid':child_record.get('ppid'),'runtime_sha256':'synthetic-control-only','assignment_id':'synthetic-'+str(child_record.get('pid')),'report_sha256':digest(p.stdout),'measured_child_output':True}
   if spec['action']=='stale-child-report':att['pid']=att['pid']+100000
   if spec['action']=='wrong-runtime':att['runtime_sha256']='0'*64
