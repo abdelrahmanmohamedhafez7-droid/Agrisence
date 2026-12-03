@@ -296,6 +296,7 @@ def stage_bootstrap(args) -> int:
         "unauthorized_ref": UNAUTHORIZED_REF,
         "additional_reconstructions_authorized": 1,
     }
+    write_candidate_identity(root, ident)
     out = root / "orchestration" / "bootstrap.json"
     out.write_text(json.dumps(record, indent=2, sort_keys=True) + "\n")
     os.chmod(out, 0o600)
@@ -465,6 +466,50 @@ def stage_qualify(args) -> int:
         json.dumps(record, indent=2, sort_keys=True) + "\n")
     print(json.dumps(record, indent=2, sort_keys=True))
     return 0
+
+
+def write_candidate_identity(root: Path, ident: dict) -> dict:
+    """Write the candidate-bound runtime identity the A3 wrapper re-measures.
+
+    The wrapper requires an externally recorded identity file that binds the nine
+    required runtime paths to THIS candidate head/tree.  The hashes are measured
+    here, now, from the reconstructed runtime -- they are not copied from any
+    historical record.
+    """
+    rt = root / "a3-runtime"
+    relpaths = (
+        "runtime/python312/bin/python3.12",
+        "runtime/venv/bin/python",
+        "runtime/deps/lib64/libcrypto.so.3",
+        "runtime/deps/lib64/libssl.so.3",
+        "runtime/deps/lib/libsqlite3.so.0",
+        "runtime/deps/lib/libz.so.1",
+        "runtime/deps/lib/libGL.so.1",
+        "runtime/deps/lib/libGLX.so.0",
+        "runtime/venv/lib/python3.12/site-packages/distutils-precedence.pth",
+    )
+    hashes = {}
+    for rel in relpaths:
+        path = rt / rel
+        if not path.is_file():
+            raise Blocker(f"required runtime file missing: {path}")
+        hashes[rel] = sha256_file(path)
+    record = {
+        "R2_RUNTIME_IDENTITY": "PASS",
+        "finalized_for_application_execution": True,
+        "application_imported": False,
+        "application_executed": False,
+        "candidate_identity_is_measured_not_historical": True,
+        **ident,
+        "runtime_root": str(rt / "runtime"),
+        "hashes": hashes,
+        "hash_count": len(hashes),
+        "measured_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    }
+    out = root / "orchestration" / "r2-runtime-identity.json"
+    out.write_text(json.dumps(record, indent=2, sort_keys=True) + "\n")
+    os.chmod(out, 0o600)
+    return record
 
 
 def stage_authority(args) -> int:
