@@ -284,12 +284,12 @@ def grandchild_bootstrap_source() -> str:
     """
     helper = _reviewed_helper_file()
     return (
-        "import importlib.util as _iu, sys as _s\n"
+        "import importlib.util as _iu, os as _os, sys as _s\n"
         f"_h = r'{helper}'\n"
-        f"_o = _s.environ.get('{GRANDCHILD_HELPER_ORIGIN_ENV}')\n"
+        f"_o = _os.environ.get('{GRANDCHILD_HELPER_ORIGIN_ENV}')\n"
         "if _o and _o != _h:\n"
         "    raise SystemExit('GRANDCHILD_HELPER_ORIGIN_MISMATCH')\n"
-        f"_s.environ['{GRANDCHILD_HELPER_ORIGIN_ENV}'] = _h\n"
+        f"_os.environ['{GRANDCHILD_HELPER_ORIGIN_ENV}'] = _h\n"
         "_spec = _iu.spec_from_file_location('database_isolation', _h)\n"
         "_m = _iu.module_from_spec(_spec)\n"
         "_s.modules['database_isolation'] = _m\n"
