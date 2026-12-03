@@ -1649,7 +1649,7 @@ def test_n27_camera_capture_status_is_admitted(
         assert record["raw_sha256"] == sha256_hex(payload)
         assert record["raw_len"] == len(payload)
 
-        ctl.observe(
+        ctl.finish(
             vector="capture_status",
             payload_len=record["raw_len"],
             f01_outcome=decision["f01_outcome"],
