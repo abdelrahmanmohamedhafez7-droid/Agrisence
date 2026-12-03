@@ -32,7 +32,7 @@ import time
 
 from a7h import harness_support as hs
 from a7h import r2_policy
-from a7h.infra import Broker
+from a7h.infra import Broker, BrokerSpec, ListenerSpec
 from a7h.supported_receiver import start_supported_receiver
 from helpers import connect_device, publish_properties
 
@@ -61,13 +61,57 @@ BOUNDED_ABSENCE_SECONDS = 2.0
 # ---------------------------------------------------------------------------
 # helpers
 # ---------------------------------------------------------------------------
-def _broker(manager, registry):
-    broker = Broker(manager.toolchain, manager.run_root,
-                    manager._spec("envelope_supported_tls"), supported_registry=registry)
-    manager._all.append(broker)
+def _subject(brokers, boundaries, registry, passwords, subject):
+    """Build one fully isolated experiment subject.
+
+    The supported broker profile has a fixed name, and both the broker directory and the ACL/password
+    paths are derived from the run root, so two experiments in one session would otherwise share
+    ``brokers/envelope_supported_tls`` and overwrite each other's log, conf and ACL. Each experiment
+    therefore gets its own run-root subtree with its own PKI, password file, ACL, broker directory and
+    receiver journals. The finite supported profile itself is unchanged: same profile name, same
+    listener form, same plugin, same trusted prefix.
+    """
+    from a7h.infra import Broker, ListenerSpec, RunRoot, build_acl_text, build_pki
+    from a7h.infra import write_password_file
+    from conftest import BoundaryManager
+
+    root = RunRoot(base=brokers.run_root.base / "subjects" / subject)
+    root.dir()
+
+    # private PKI + password store for this subject, generated from the same accepted builders
+    pki = build_pki(brokers.toolchain, root)
+    pw_path = root.path("pw.txt")
+    write_password_file(brokers.toolchain, pw_path, passwords)
+    pw_path.chmod(0o600)
+
+    acl_text = build_acl_text(
+        registry,
+        boundary_principal=hs.BOUNDARY_PRINCIPAL,
+        observer_principal=hs.OBSERVER_PRINCIPAL,
+    )
+    acl_path = root.path("acls", "envelope_supported_tls.acl")
+    acl_path.write_text(acl_text, encoding="utf-8")
+    acl_path.chmod(0o600)
+
+    spec = BrokerSpec(
+        name="envelope_supported_tls",
+        listeners=(ListenerSpec(port=brokers.ports.next(), kind="tls",
+                                cert=pki["server_crt"], key=pki["server_key"],
+                                cafile=pki["ca_crt"]),),
+        password_file=pw_path,
+        acl_file=acl_path,
+        plugin_mode="envelope",
+        source_patterns=(hs.SOURCE_PATTERN,),
+        trusted_prefix=registry.trusted_prefix,
+    )
+    broker = Broker(brokers.toolchain, root, spec, supported_registry=registry)
+    brokers._all.append(broker)
     broker.start()
     assert broker.profile_attestation and broker.verify_supported_live()
-    return broker
+
+    manager = BoundaryManager(root, boundaries.pylib, boundaries.backend_root,
+                              boundaries.registry_path, boundaries.trusted_prefix)
+    return broker, manager, pki, root
 
 
 def _receiver(boundaries, broker, passwords, name):
@@ -149,7 +193,7 @@ def _observed_retained(client, trusted_topic, digest, timeout=6.0):
 # ---------------------------------------------------------------------------
 def test_r2r2_g03c_causal_expiry(brokers, boundaries, devices, passwords, pki, f01, registry,
                                  recorder):
-    broker = _broker(brokers, registry)
+    broker, boundaries, pki, subject_root = _subject(brokers, boundaries, registry, passwords, "g03c-expiry")
     boundary = _receiver(boundaries, broker, passwords, "r1-r2r2-expiry")
     node = registry.node(hs.NODE_VEC_MAIN)
     port = broker.spec.listeners[0].port
@@ -335,7 +379,7 @@ def test_r2r2_g03c_causal_expiry(brokers, boundaries, devices, passwords, pki, f
 # A7-R2R2-G06 — six exact camera-principal ACL denials + permitted positive
 # ---------------------------------------------------------------------------
 def test_r2r2_g06_camera_acl(brokers, boundaries, devices, passwords, pki, f01, registry, recorder):
-    broker = _broker(brokers, registry)
+    broker, boundaries, pki, subject_root = _subject(brokers, boundaries, registry, passwords, "g06-camera")
     boundary = _receiver(boundaries, broker, passwords, "r1-r2r2-camera")
     camera = registry.node(CAMERA_NODE)
     assert camera is not None, "accepted registry must define the camera node"

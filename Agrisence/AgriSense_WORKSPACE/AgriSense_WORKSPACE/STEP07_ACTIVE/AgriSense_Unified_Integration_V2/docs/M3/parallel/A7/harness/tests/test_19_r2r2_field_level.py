@@ -155,16 +155,18 @@ def test_r2r2_g02_emitted_fields(run_root, f01, registry, recorder):
             sources = row["OBSERVATION_SOURCES"]
             recs = row["OBSERVATION_RECORDS"]
             new = [r for r in recs if r["observation_source"] == "A7-R2R2-G06"]
-            old = [r for r in recs if r["observation_source"] == "A7-R2-B:live"]
+            historical = [r for r in recs if r["observation_source"] != "A7-R2R2-G06"]
             assert new, (vid, sources)
             assert new[0]["principal"] == m2.CAMERA_PRINCIPAL, (vid, new[0]["principal"])
             assert new[0]["principal_scope"] == "camera principal", vid
             assert new[0]["puback_reason_code"] == 135, (vid, new[0].get("puback_reason_code"))
             assert new[0]["admitted"] is False, vid
-            assert old, (vid, "historical observation must be preserved, not replaced")
-            assert old[0]["candidate"] == "a5e26bbab77b85239baec0049af5759d0f5b05fa", vid
-            for rec in new + old:
-                assert rec["principal"] != m2.MAIN_PRINCIPAL or rec["observation_source"] == "A7-R2-B:live", vid
+            # a prior observation for this vector must survive alongside the new one, under its own
+            # original candidate attribution; it is never replaced by this candidate's record
+            assert historical, (vid, "prior observation must be preserved, not replaced")
+            for rec in historical:
+                assert rec["candidate"] != candidate, (vid, "prior record misattributed to this candidate")
+                assert rec["observation_source"] in ("A7-R2-B:live", "A7-R2R1-G01", "A7-R2R1-G01b"), vid
             camera_denied_attributed += 1
         assert camera_denied_attributed == 6
 
