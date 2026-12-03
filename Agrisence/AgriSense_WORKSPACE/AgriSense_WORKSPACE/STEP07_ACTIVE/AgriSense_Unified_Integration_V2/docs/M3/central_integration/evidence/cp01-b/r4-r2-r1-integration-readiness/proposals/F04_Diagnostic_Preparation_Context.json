@@ -1,0 +1,109 @@
+{
+  "blocker": "config/farm_locations.json has farms={} and source has no trusted timezone for the target farm; do not infer one from location, host timezone, or a display label",
+  "case_design": {
+    "app_imports": 0,
+    "execution": "NOT_RUN",
+    "midnight_crossing": "two deterministic UTC-aware persisted-confirmation timestamps on opposite sides of midnight in that same trusted timezone; separately assert daily partition and exact Decimal lifetime sum",
+    "same_local_day": "two deterministic UTC-aware persisted-confirmation timestamps mapping to the same trusted local date; exact Decimal daily usage and lifetime semantics"
+  },
+  "configured_farms": {},
+  "historical_failed_node_ids": [
+    "tests.test_f02_b3_2_s3_r16_numerical::test_actual_sqlite_history_direct_and_http_workflow_authority",
+    "tests.test_f02_b3_2_s3_r16_numerical::test_sqlite_policy_and_usage_are_read_in_same_snapshot",
+    "tests.test_f02_b3_2_s3_r17_accounting::test_real_persisted_confirmations_exact_sum_independent_of_operation_order",
+    "tests.test_f02_b3_2_s3_r17_accounting::test_confirmation_replaces_only_own_reservation_preserving_prior_exact_usage",
+    "tests.test_f02_b3_2_s3_r17_accounting::test_successful_confirmation_replaces_own_reservation_once",
+    "tests.test_f02_b3_2_s3_r18_accounting::test_malformed_confirmed_delivery_direct_http_workflow_fails_closed_and_mutation_recreates",
+    "tests.test_f02_b3_2_s3_r18_accounting::test_stale_advisory_does_not_authorize_later_creation_after_policy_change",
+    "tests.test_f02_b3_2_s3_r18_a06::test_concurrent_policy_commit_between_advisory_and_create_is_recomputed_and_durable",
+    "tests.test_f02_b3_2_s3_r18_a06::test_workflow_policy_cycle_and_usage_share_one_snapshot_during_concurrent_commit"
+  ],
+  "production_source_signatures_and_schema": {
+    "persistence": {
+      "pump_tables": [
+        {
+          "source_line": 531,
+          "sql": "CREATE TABLE IF NOT EXISTS pump_simulation_cycles (\n            resource_key TEXT NOT NULL,\n            cycle_number INTEGER NOT NULL,\n            status TEXT NOT NULL DEFAULT 'active',\n            budget_ml REAL NOT NULL,\n            wait_s REAL NOT NULL DEFAULT 0,\n            opened_at TEXT NOT NULL,\n            closed_at TEXT,\n            completion_reason TEXT,\n            unresolved_uncertainty_ml REAL NOT NULL DEFAULT 0,\n            notes TEXT,\n            PRIMARY KEY (resource_key, cycle_number)\n        )",
+          "sql_sha256": "e9888a5e86709164126b8017421e8dbd1ffc198e5ac0a7a789d907126ea3bb9b",
+          "table": "pump_simulation_cycles"
+        },
+        {
+          "source_line": 495,
+          "sql": "CREATE TABLE IF NOT EXISTS pump_simulation_events (\n            event_id TEXT PRIMARY KEY,\n            operation_id TEXT NOT NULL,\n            resource_key TEXT NOT NULL,\n            event_type TEXT NOT NULL,\n            expected_version INTEGER NOT NULL,\n            timestamp_utc TEXT NOT NULL,\n            outcome TEXT NOT NULL,\n            cycle_number INTEGER NOT NULL DEFAULT 1,\n            payload TEXT NOT NULL,\n            FOREIGN KEY(operation_id) REFERENCES pump_simulation_operations(operation_id)\n        )",
+          "sql_sha256": "79f61aa01af350ab8f401912467ece374d455803e5a52dec62ad53ff07a1bba6",
+          "table": "pump_simulation_events"
+        },
+        {
+          "source_line": 472,
+          "sql": "CREATE TABLE IF NOT EXISTS pump_simulation_operations (\n            operation_id TEXT PRIMARY KEY,\n            resource_key TEXT NOT NULL,\n            farm TEXT,\n            plot TEXT,\n            crop TEXT NOT NULL,\n            medium TEXT NOT NULL,\n            method TEXT NOT NULL,\n            environment TEXT NOT NULL,\n            status TEXT NOT NULL,\n            version INTEGER NOT NULL DEFAULT 0,\n            proposed_dose_ml REAL NOT NULL,\n            estimated_run_s REAL NOT NULL,\n            nominal_flow_ml_per_min REAL NOT NULL,\n            reservation_ml REAL NOT NULL DEFAULT 0,\n            delivered_ml REAL NOT NULL DEFAULT 0,\n            uncertain_ml REAL NOT NULL DEFAULT 0,\n            created_by_event_id TEXT NOT NULL,\n            created_at TEXT NOT NULL,\n            updated_at TEXT NOT NULL,\n            cycle_number INTEGER NOT NULL DEFAULT 1,\n            payload TEXT NOT NULL\n        )",
+          "sql_sha256": "fdb4324f5ee412b840eedd2ce01665bff77579137f48232be570fab7dea8b49a",
+          "table": "pump_simulation_operations"
+        },
+        {
+          "source_line": 512,
+          "sql": "CREATE TABLE IF NOT EXISTS pump_simulation_policies (\n            resource_key TEXT PRIMARY KEY,\n            max_daily_ml REAL NOT NULL,\n            max_cycle_ml REAL NOT NULL,\n            max_run_s REAL NOT NULL,\n            nominal_flow_ml_per_min REAL NOT NULL,\n            tolerance_pct REAL NOT NULL DEFAULT 15.0,\n            configured_by_event_id TEXT NOT NULL,\n            configured_at TEXT NOT NULL,\n            changes_audit TEXT NOT NULL DEFAULT '[]'\n        )",
+          "sql_sha256": "baadfecc760758163a7166a34e0244f5a249902b8b4858f1c54adcd1df08bea5",
+          "table": "pump_simulation_policies"
+        }
+      ],
+      "source_sha256": "64401f418f57fc7ffb18e221e5592c8171e2b4e2ccfd0db880f53e853d95467f"
+    },
+    "pump": {
+      "functions": [
+        {
+          "line": 228,
+          "name": "_trusted_farm_timezone",
+          "signature": "farm"
+        },
+        {
+          "line": 559,
+          "name": "_local_day",
+          "signature": "self, ts, tz"
+        },
+        {
+          "line": 1039,
+          "name": "_usage_today_and_lifetime",
+          "signature": "self, conn, resource_key, now, tz, *, exact_authorization=False"
+        }
+      ],
+      "source_sha256": "024075cc0ef01686cfa5ac2259453bd9a85befa60b161573fefec4dcf0554af7"
+    },
+    "weather": {
+      "functions": [
+        {
+          "line": 428,
+          "name": "load_farm_locations",
+          "signature": "path: str | Path | None=None, *, strict: bool=False"
+        },
+        {
+          "line": 513,
+          "name": "trusted_farm_timezone",
+          "signature": "farm"
+        }
+      ],
+      "source_sha256": "5356639617d7357355b0a36a4c080277a49eab8290169ff50408bb2dfc568d56"
+    }
+  },
+  "required_actual_capture_fields": [
+    "trusted_farm_timezone",
+    "farm_locations_sha256",
+    "operation_timestamps",
+    "confirmation_timestamps",
+    "farm_local_dates",
+    "daily_usage_ml",
+    "lifetime_usage_ml",
+    "reservations_ml",
+    "policy",
+    "dose_decision",
+    "direct_result",
+    "http_result",
+    "workflow_result",
+    "sqlite_before_sha256",
+    "sqlite_after_sha256",
+    "a3_assignment_path"
+  ],
+  "schema": "cp01b-r1-diagnostic-preparation-context-v1",
+  "status": "BLOCKED_TRUSTED_FARM_TIMEZONE_ABSENT",
+  "timezone_source": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/config/farm_locations.json",
+  "timezone_source_sha256": "3bd8ead805342f06202cf5f567b420e37b2f08c71107fc13dae5d99d116bae25"
+}

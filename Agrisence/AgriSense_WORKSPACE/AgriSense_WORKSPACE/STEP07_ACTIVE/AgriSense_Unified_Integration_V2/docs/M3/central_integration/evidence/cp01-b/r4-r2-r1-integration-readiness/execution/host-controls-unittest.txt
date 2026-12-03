@@ -1,0 +1,18 @@
+test_all_archive_recipe_pins_remain_explicit (test_host_controls.NativeIdentityTests.test_all_archive_recipe_pins_remain_explicit) ... ok
+test_approved_versioned_soname_link_is_measured_not_treated_as_digest (test_host_controls.NativeIdentityTests.test_approved_versioned_soname_link_is_measured_not_treated_as_digest) ... ok
+test_diagnostic_source_contract_and_missing_trusted_timezone_fail_closed (test_host_controls.NativeIdentityTests.test_diagnostic_source_contract_and_missing_trusted_timezone_fail_closed) ... ok
+test_malformed_and_out_of_root_links_fail_closed (test_host_controls.NativeIdentityTests.test_malformed_and_out_of_root_links_fail_closed) ... ok
+test_missing_and_altered_files_fail_through_measurer_and_consumer (test_host_controls.NativeIdentityTests.test_missing_and_altered_files_fail_through_measurer_and_consumer) ... ok
+test_pinned_file_verification_is_separate_and_causal (test_host_controls.NativeIdentityTests.test_pinned_file_verification_is_separate_and_causal) ... ok
+test_real_files_measure_and_consumers_share_logical_digest_schema (test_host_controls.NativeIdentityTests.test_real_files_measure_and_consumers_share_logical_digest_schema) ... ok
+test_root_contract_rejects_wrong_attempt_and_marker_substitution (test_host_controls.NativeIdentityTests.test_root_contract_rejects_wrong_attempt_and_marker_substitution) ... ok
+test_symlink_loop_and_unapproved_soname_target_fail (test_host_controls.NativeIdentityTests.test_symlink_loop_and_unapproved_soname_target_fail) ... ok
+test_venv_interpreter_must_be_exact_copy_or_symlink_to_candidate (test_host_controls.NativeIdentityTests.test_venv_interpreter_must_be_exact_copy_or_symlink_to_candidate) ... ok
+test_application_authority_and_dispatch_remain_disabled (test_host_controls.OrchestrationTests.test_application_authority_and_dispatch_remain_disabled) ... ok
+test_connected_real_subprocess_host_only_path_and_all_causal_failures (test_host_controls.OrchestrationTests.test_connected_real_subprocess_host_only_path_and_all_causal_failures) ... ok
+test_real_audit_hook_allows_assigned_root_and_blocks_external_path (test_sqlite_guard_host.SQLiteGuardHostTests.test_real_audit_hook_allows_assigned_root_and_blocks_external_path) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.629s
+
+OK

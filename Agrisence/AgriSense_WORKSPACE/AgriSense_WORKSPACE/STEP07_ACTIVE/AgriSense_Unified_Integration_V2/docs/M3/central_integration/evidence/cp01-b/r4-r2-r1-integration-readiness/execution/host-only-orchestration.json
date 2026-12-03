@@ -1,0 +1,242 @@
+{
+  "application_authority": "NOT_ISSUED",
+  "application_imports": 0,
+  "application_runtime_or_build": 0,
+  "application_tests": 0,
+  "attempt_root_contract": "temporary owner-only attempt root with attempt_root/runtime and explicit marker",
+  "candidate_head": "2f6c8948eef23ff94b3186d0f4be9f5f5bd3024a",
+  "candidate_tree": "142d2cb9c67663937ee976546d1d506f2f411f1a",
+  "control_evidence_file": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/cp01-b/r4-r2-r1-integration-readiness/execution/host-controls-unittest.txt",
+  "control_evidence_sha256": "8db89bcfc44e72cb8494e18e949fdcc591b9c02f76614399137ae810ff073984",
+  "failure_injections": [
+    {
+      "failed_closed": true,
+      "injection": "candidate",
+      "observed_error": "candidate: trusted outer observation reports child exit 19"
+    },
+    {
+      "failed_closed": true,
+      "injection": "measurement",
+      "observed_error": "measurement: trusted outer observation reports child exit 19"
+    },
+    {
+      "failed_closed": true,
+      "injection": "control",
+      "observed_error": "control: trusted outer observation reports child exit 19"
+    },
+    {
+      "failed_closed": true,
+      "injection": "summary",
+      "observed_error": "summary: trusted outer observation reports child exit 19"
+    },
+    {
+      "failed_closed": true,
+      "injection": "malformed",
+      "observed_error": "control: child stdout is not one JSON object"
+    },
+    {
+      "failed_closed": true,
+      "injection": "timeout",
+      "observed_error": "candidate: trusted outer process timeout; downstream stages not dispatched"
+    },
+    {
+      "failed_closed": true,
+      "injection": "missing-observation",
+      "observed_error": "measurement: trusted outer observation missing; downstream stages not dispatched"
+    }
+  ],
+  "failure_injections_passed": 7,
+  "native_file_bytes": "synthetic fixture bytes in actual temporary regular files; not a native runtime build",
+  "native_identity": {
+    "libGL": "ae07583e4879878a93ba1f7301d3e538981e887b66b0ee4a8eda14af9ad612e9",
+    "libGLX": "bbb372e56febdea66ec52af90915cff7f49351bbe03409c20cde2134a738258d",
+    "libcrypto": "eb072ea59113fd861e6b61dd2c00db79552040aaf01a5fcff3d7c659ab6984ac",
+    "libssl": "4e58b6469c762db44206a37a00c0b0482fdbc8bc451612d85fb6dbc58130c010",
+    "python": "f928760e93254147bc62a6c1084ca299d9ba5cb260e93181dbe7b7746c83c4d7",
+    "sqlite": "4dfe31e554d84126c07f259293d759b998cef617257236908042cc38adb681bb",
+    "zlib": "5b395208b2b598538e6352b8ee6d03899f72a65690ee07e9cf4fcbdd3e767963"
+  },
+  "native_identity_sha256": "ed16514335f5e471d9cd0ae403148a0cb8f6037b8fd55ba8cddd8ae8f92850d0",
+  "schema": "cp01b-r1-host-only-execution-evidence-v1",
+  "scope": "CONTROL_ONLY_SYNTHETIC_DISPOSABLE_FILES",
+  "source_execution_attribution": {
+    "control_log_sha256": "8db89bcfc44e72cb8494e18e949fdcc591b9c02f76614399137ae810ff073984",
+    "execution_subject_commit_head": "2f6c8948eef23ff94b3186d0f4be9f5f5bd3024a",
+    "execution_subject_commit_tree": "142d2cb9c67663937ee976546d1d506f2f411f1a",
+    "hash_capture": "The source files below were hashed after the final host-only test invocation. No implementation or test source files changed between that invocation, these hashes, and publication; only coordination/reporting metadata was updated.",
+    "interpretation": "Candidate HEAD/tree identify only the committed repository base. Host-only tests and stage chain ran against the uncommitted R1 worktree. No claim is made that these controls ran from a committed R1 candidate.",
+    "new_r1_sources_were_untracked_when_executed": true,
+    "source_files": [
+      {
+        "repository_relative_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/cp01-b/r4-r2-r1-integration-readiness/r1prep/__init__.py",
+        "sha256": "dd0bc791fd27972456cea691d1d7194824dd0cace93fcf54cdaaf5bed2514f4d",
+        "status_at_execution": "UNTRACKED_WORKTREE_SOURCE_NOT_IN_CANDIDATE_COMMIT"
+      },
+      {
+        "repository_relative_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/cp01-b/r4-r2-r1-integration-readiness/r1prep/qualification.py",
+        "sha256": "7141d14a9b08fe070b3df4955763bd77f89416c5663a6bf2b4d859c66e87fa8c",
+        "status_at_execution": "UNTRACKED_WORKTREE_SOURCE_NOT_IN_CANDIDATE_COMMIT"
+      },
+      {
+        "repository_relative_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/cp01-b/r4-r2-r1-integration-readiness/r1prep/linkage.py",
+        "sha256": "2235f743df3f181e11376a88cbb6a3126c02cfd71e17f32cd18cf71b5d760903",
+        "status_at_execution": "UNTRACKED_WORKTREE_SOURCE_NOT_IN_CANDIDATE_COMMIT"
+      },
+      {
+        "repository_relative_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/cp01-b/r4-r2-r1-integration-readiness/r1prep/authority.py",
+        "sha256": "7b301f141deeee8be8cd137b8d072c1dd5e56a5aa002a92e9a9d03e7e911dc74",
+        "status_at_execution": "UNTRACKED_WORKTREE_SOURCE_NOT_IN_CANDIDATE_COMMIT"
+      },
+      {
+        "repository_relative_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/cp01-b/r4-r2-r1-integration-readiness/r1prep/diagnostics.py",
+        "sha256": "8876c14c3092bed20155f1cc08bd35b8f0beb7bcb873426087e7ee60fc7da9ff",
+        "status_at_execution": "UNTRACKED_WORKTREE_SOURCE_NOT_IN_CANDIDATE_COMMIT"
+      },
+      {
+        "repository_relative_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/cp01-b/r4-r2-r1-integration-readiness/r1prep/orchestration.py",
+        "sha256": "e7a16ff2cd9e22eaf538c4d71b6fdee0abecab97d3dd1e59a36266100c6e49be",
+        "status_at_execution": "UNTRACKED_WORKTREE_SOURCE_NOT_IN_CANDIDATE_COMMIT"
+      },
+      {
+        "repository_relative_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/cp01-b/r4-r2-r1-integration-readiness/tests/test_host_controls.py",
+        "sha256": "3a68ecd6e63d4cf8e42db051721d503b221651dc31d2d05835ff67694aa17b49",
+        "status_at_execution": "UNTRACKED_WORKTREE_SOURCE_NOT_IN_CANDIDATE_COMMIT"
+      },
+      {
+        "repository_relative_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/cp01-b/r4-r2-r1-integration-readiness/tests/test_sqlite_guard_host.py",
+        "sha256": "6c23036cbf406e5eb7a54f196bd69bcf826ef78e1bc5381b042a08fee7ce128c",
+        "status_at_execution": "UNTRACKED_WORKTREE_SOURCE_NOT_IN_CANDIDATE_COMMIT"
+      },
+      {
+        "repository_relative_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/database_isolation.py",
+        "sha256": "8a4f07714e3aa161ea34f8b657c64083c3560b1bcfcd626f8df95035ee1ad5c7",
+        "status_at_execution": "TRACKED_AT_CANDIDATE_HEAD"
+      }
+    ],
+    "test_command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.. python -m unittest -v test_host_controls test_sqlite_guard_host",
+    "whole_execution_candidate_was_committed": false
+  },
+  "status": "HOST_ONLY_SUBSTITUTES_PASS",
+  "successful_run": {
+    "application_dispatch": "DISABLED",
+    "application_imports": 0,
+    "attempt_id": "test-attempt",
+    "attempt_root": "/tmp/cp01b-r1-hostonly-10gbaoi3/attempt/attempt",
+    "candidate_head": "2f6c8948eef23ff94b3186d0f4be9f5f5bd3024a",
+    "candidate_tree": "142d2cb9c67663937ee976546d1d506f2f411f1a",
+    "control_file_sha256": "8db89bcfc44e72cb8494e18e949fdcc591b9c02f76614399137ae810ff073984",
+    "native_identity": {
+      "libGL": "ae07583e4879878a93ba1f7301d3e538981e887b66b0ee4a8eda14af9ad612e9",
+      "libGLX": "bbb372e56febdea66ec52af90915cff7f49351bbe03409c20cde2134a738258d",
+      "libcrypto": "eb072ea59113fd861e6b61dd2c00db79552040aaf01a5fcff3d7c659ab6984ac",
+      "libssl": "4e58b6469c762db44206a37a00c0b0482fdbc8bc451612d85fb6dbc58130c010",
+      "python": "f928760e93254147bc62a6c1084ca299d9ba5cb260e93181dbe7b7746c83c4d7",
+      "sqlite": "4dfe31e554d84126c07f259293d759b998cef617257236908042cc38adb681bb",
+      "zlib": "5b395208b2b598538e6352b8ee6d03899f72a65690ee07e9cf4fcbdd3e767963"
+    },
+    "native_identity_sha256": "ed16514335f5e471d9cd0ae403148a0cb8f6037b8fd55ba8cddd8ae8f92850d0",
+    "outer_observation": "parent measured subprocess returncode/stdout/stderr/duration; child independently rechecked repository HEAD/tree, runtime file bytes and control file digest",
+    "runtime_root": "/tmp/cp01b-r1-hostonly-10gbaoi3/attempt/attempt/runtime",
+    "schema": "cp01b-r1-host-only-orchestration-v1",
+    "stages": [
+      {
+        "argv": [
+          "/usr/bin/python",
+          "-I",
+          "-c",
+          "import json,subprocess,sys\nrepo,expected_head,expected_tree=sys.argv[1:]\nhead=subprocess.check_output(['git','-C',repo,'rev-parse','HEAD'],text=True).strip()\ntree=subprocess.check_output(['git','-C',repo,'rev-parse','HEAD^{tree}'],text=True).strip()\nif (head,tree)!=(expected_head,expected_tree): raise SystemExit(31)\nprint(json.dumps({'stage':'candidate','status':'PASS','head':head,'tree':tree},sort_keys=True))",
+          "/home/user/Agrisence",
+          "2f6c8948eef23ff94b3186d0f4be9f5f5bd3024a",
+          "142d2cb9c67663937ee976546d1d506f2f411f1a"
+        ],
+        "duration_ns": 29888152,
+        "returncode": 0,
+        "stage": "candidate",
+        "stderr": "",
+        "stdout": "{\"head\": \"2f6c8948eef23ff94b3186d0f4be9f5f5bd3024a\", \"stage\": \"candidate\", \"status\": \"PASS\", \"tree\": \"142d2cb9c67663937ee976546d1d506f2f411f1a\"}\n",
+        "stdout_sha256": "baf4c84f6d35849ad13692a4c0eacd00273701b09f60c55b8976df7b5876a8c4"
+      },
+      {
+        "argv": [
+          "/usr/bin/python",
+          "-I",
+          "-c",
+          "import hashlib,json,os,sys\nroot,expected_json,paths_json=sys.argv[1:]\nexpected=json.loads(expected_json);paths=json.loads(paths_json);runtime=os.path.realpath(os.path.join(root,'runtime'));measured={}\nif set(expected)!=set(paths): raise SystemExit(32)\nfor key,path in sorted(paths.items()):\n real=os.path.realpath(path)\n if not os.path.commonpath([runtime,real])==runtime: raise SystemExit(33)\n with open(real,'rb') as stream: measured[key]=hashlib.sha256(stream.read()).hexdigest()\nif measured!=expected: raise SystemExit(34)\nprint(json.dumps({'stage':'measurement','status':'PASS','identity':measured,'identity_sha256':hashlib.sha256(json.dumps({'schema':'cp01b-r1-native-logical-map-v1','artifacts':measured},sort_keys=True,separators=(',',':')).encode()).hexdigest()},sort_keys=True))",
+          "/tmp/cp01b-r1-hostonly-10gbaoi3/attempt/attempt",
+          "{\"libGL\":\"ae07583e4879878a93ba1f7301d3e538981e887b66b0ee4a8eda14af9ad612e9\",\"libGLX\":\"bbb372e56febdea66ec52af90915cff7f49351bbe03409c20cde2134a738258d\",\"libcrypto\":\"eb072ea59113fd861e6b61dd2c00db79552040aaf01a5fcff3d7c659ab6984ac\",\"libssl\":\"4e58b6469c762db44206a37a00c0b0482fdbc8bc451612d85fb6dbc58130c010\",\"python\":\"f928760e93254147bc62a6c1084ca299d9ba5cb260e93181dbe7b7746c83c4d7\",\"sqlite\":\"4dfe31e554d84126c07f259293d759b998cef617257236908042cc38adb681bb\",\"zlib\":\"5b395208b2b598538e6352b8ee6d03899f72a65690ee07e9cf4fcbdd3e767963\"}",
+          "{\"libGL\":\"/tmp/cp01b-r1-hostonly-10gbaoi3/attempt/attempt/runtime/deps/lib/libGL.so.1\",\"libGLX\":\"/tmp/cp01b-r1-hostonly-10gbaoi3/attempt/attempt/runtime/deps/lib/libGLX.so.0\",\"libcrypto\":\"/tmp/cp01b-r1-hostonly-10gbaoi3/attempt/attempt/runtime/deps/lib64/libcrypto.so.3\",\"libssl\":\"/tmp/cp01b-r1-hostonly-10gbaoi3/attempt/attempt/runtime/deps/lib64/libssl.so.3\",\"python\":\"/tmp/cp01b-r1-hostonly-10gbaoi3/attempt/attempt/runtime/python312/bin/python3.12\",\"sqlite\":\"/tmp/cp01b-r1-hostonly-10gbaoi3/attempt/attempt/runtime/deps/lib/libsqlite3.so.0\",\"zlib\":\"/tmp/cp01b-r1-hostonly-10gbaoi3/attempt/attempt/runtime/deps/lib/libz.so.1\"}"
+        ],
+        "duration_ns": 21261804,
+        "returncode": 0,
+        "stage": "measurement",
+        "stderr": "",
+        "stdout": "{\"identity\": {\"libGL\": \"ae07583e4879878a93ba1f7301d3e538981e887b66b0ee4a8eda14af9ad612e9\", \"libGLX\": \"bbb372e56febdea66ec52af90915cff7f49351bbe03409c20cde2134a738258d\", \"libcrypto\": \"eb072ea59113fd861e6b61dd2c00db79552040aaf01a5fcff3d7c659ab6984ac\", \"libssl\": \"4e58b6469c762db44206a37a00c0b0482fdbc8bc451612d85fb6dbc58130c010\", \"python\": \"f928760e93254147bc62a6c1084ca299d9ba5cb260e93181dbe7b7746c83c4d7\", \"sqlite\": \"4dfe31e554d84126c07f259293d759b998cef617257236908042cc38adb681bb\", \"zlib\": \"5b395208b2b598538e6352b8ee6d03899f72a65690ee07e9cf4fcbdd3e767963\"}, \"identity_sha256\": \"ed16514335f5e471d9cd0ae403148a0cb8f6037b8fd55ba8cddd8ae8f92850d0\", \"stage\": \"measurement\", \"status\": \"PASS\"}\n",
+        "stdout_sha256": "c683cb35105b3ca932bd2bad9cb4acbfc2051dce1f646654cde3cdc0ebd0620c"
+      },
+      {
+        "argv": [
+          "/usr/bin/python",
+          "-I",
+          "-c",
+          "import hashlib,json,os,sys\npath,want=sys.argv[1:]\nif os.path.islink(path) or not os.path.isfile(path): raise SystemExit(35)\nh=hashlib.sha256(open(path,'rb').read()).hexdigest()\nif h!=want: raise SystemExit(36)\nprint(json.dumps({'stage':'control','status':'PASS','control_digest':h},sort_keys=True))",
+          "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/cp01-b/r4-r2-r1-integration-readiness/execution/host-controls-unittest.txt",
+          "8db89bcfc44e72cb8494e18e949fdcc591b9c02f76614399137ae810ff073984"
+        ],
+        "duration_ns": 20363563,
+        "returncode": 0,
+        "stage": "control",
+        "stderr": "",
+        "stdout": "{\"control_digest\": \"8db89bcfc44e72cb8494e18e949fdcc591b9c02f76614399137ae810ff073984\", \"stage\": \"control\", \"status\": \"PASS\"}\n",
+        "stdout_sha256": "27d5cc32523c707360e9e66e608362e285049fb58ba06cad9adb5e2a7cbcbf19"
+      },
+      {
+        "argv": [
+          "/usr/bin/python",
+          "-I",
+          "-c",
+          "import hashlib,json,sys\nrecords=json.loads(sys.argv[1]);\nif [x.get('stage') for x in records]!=['candidate','measurement','control'] or any(x.get('status')!='PASS' for x in records): raise SystemExit(37)\nprint(json.dumps({'stage':'summary','status':'PASS','prior_sha256':hashlib.sha256(json.dumps(records,sort_keys=True,separators=(',',':')).encode()).hexdigest()},sort_keys=True))",
+          "[{\"head\":\"2f6c8948eef23ff94b3186d0f4be9f5f5bd3024a\",\"stage\":\"candidate\",\"status\":\"PASS\",\"tree\":\"142d2cb9c67663937ee976546d1d506f2f411f1a\"},{\"identity\":{\"libGL\":\"ae07583e4879878a93ba1f7301d3e538981e887b66b0ee4a8eda14af9ad612e9\",\"libGLX\":\"bbb372e56febdea66ec52af90915cff7f49351bbe03409c20cde2134a738258d\",\"libcrypto\":\"eb072ea59113fd861e6b61dd2c00db79552040aaf01a5fcff3d7c659ab6984ac\",\"libssl\":\"4e58b6469c762db44206a37a00c0b0482fdbc8bc451612d85fb6dbc58130c010\",\"python\":\"f928760e93254147bc62a6c1084ca299d9ba5cb260e93181dbe7b7746c83c4d7\",\"sqlite\":\"4dfe31e554d84126c07f259293d759b998cef617257236908042cc38adb681bb\",\"zlib\":\"5b395208b2b598538e6352b8ee6d03899f72a65690ee07e9cf4fcbdd3e767963\"},\"identity_sha256\":\"ed16514335f5e471d9cd0ae403148a0cb8f6037b8fd55ba8cddd8ae8f92850d0\",\"stage\":\"measurement\",\"status\":\"PASS\"},{\"control_digest\":\"8db89bcfc44e72cb8494e18e949fdcc591b9c02f76614399137ae810ff073984\",\"stage\":\"control\",\"status\":\"PASS\"}]"
+        ],
+        "duration_ns": 20823669,
+        "returncode": 0,
+        "stage": "summary",
+        "stderr": "",
+        "stdout": "{\"prior_sha256\": \"4114ad2026b824a111ce89374b5f75d0371275c9d3f3bfefa1bedbcf2e7bb046\", \"stage\": \"summary\", \"status\": \"PASS\"}\n",
+        "stdout_sha256": "1ac9875f6a16da9cebea4acee2217a4c8f73793319763b2bb17868e7bcf07686"
+      }
+    ],
+    "status": "HOST_ONLY_SUBSTITUTES_PASS",
+    "validated_outputs": [
+      {
+        "head": "2f6c8948eef23ff94b3186d0f4be9f5f5bd3024a",
+        "stage": "candidate",
+        "status": "PASS",
+        "tree": "142d2cb9c67663937ee976546d1d506f2f411f1a"
+      },
+      {
+        "identity": {
+          "libGL": "ae07583e4879878a93ba1f7301d3e538981e887b66b0ee4a8eda14af9ad612e9",
+          "libGLX": "bbb372e56febdea66ec52af90915cff7f49351bbe03409c20cde2134a738258d",
+          "libcrypto": "eb072ea59113fd861e6b61dd2c00db79552040aaf01a5fcff3d7c659ab6984ac",
+          "libssl": "4e58b6469c762db44206a37a00c0b0482fdbc8bc451612d85fb6dbc58130c010",
+          "python": "f928760e93254147bc62a6c1084ca299d9ba5cb260e93181dbe7b7746c83c4d7",
+          "sqlite": "4dfe31e554d84126c07f259293d759b998cef617257236908042cc38adb681bb",
+          "zlib": "5b395208b2b598538e6352b8ee6d03899f72a65690ee07e9cf4fcbdd3e767963"
+        },
+        "identity_sha256": "ed16514335f5e471d9cd0ae403148a0cb8f6037b8fd55ba8cddd8ae8f92850d0",
+        "stage": "measurement",
+        "status": "PASS"
+      },
+      {
+        "control_digest": "8db89bcfc44e72cb8494e18e949fdcc591b9c02f76614399137ae810ff073984",
+        "stage": "control",
+        "status": "PASS"
+      },
+      {
+        "prior_sha256": "4114ad2026b824a111ce89374b5f75d0371275c9d3f3bfefa1bedbcf2e7bb046",
+        "stage": "summary",
+        "status": "PASS"
+      }
+    ]
+  }
+}

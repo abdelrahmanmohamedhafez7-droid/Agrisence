@@ -1,0 +1,87 @@
+{
+  "candidate_head": "2f6c8948eef23ff94b3186d0f4be9f5f5bd3024a",
+  "candidate_tree": "142d2cb9c67663937ee976546d1d506f2f411f1a",
+  "frozen_source_edits": 0,
+  "schema": "cp01b-r1-a3-source-adoption-proposal-v1",
+  "source_identity_semantics": "proposed_delta_spec_sha256 hashes the review specification only, not future source file bytes",
+  "sources": [
+    {
+      "original_git_blob": "0bf7ef85b14719be1e84abc2af61c37e9d29cbc9",
+      "original_sha256": "c2ef82437c93118360384422635ec8fa2db83beada44d4cf8e0164a6d50c15fd",
+      "path": "scripts/f02_b3_2_runtime/parallel_a3/a3_bootstrap.py",
+      "proposed_delta_spec_sha256": "e2a7c551ff34b8f8e22de17ab38af1b679aae5eadbd4bb75ea1ceb2b6381aefe",
+      "proposed_delta_spec_utf8": [
+        "CP01-B R1 F05 proposal delta v1",
+        "scripts/f02_b3_2_runtime/parallel_a3/a3_bootstrap.py",
+        "Add only reviewed outer-approval correlation context hook before the existing tripwire/gate; do not change fail-closed import ordering."
+      ]
+    },
+    {
+      "original_git_blob": "12de0e0131c164354c3cb945f14add7907bc9cb0",
+      "original_sha256": "f9cce4d579fd84a441f0ecd2f3b2a89218ebeea3c34ae72269cb8a7c3f318c44",
+      "path": "scripts/f02_b3_2_runtime/parallel_a3/a3_db_guard.py",
+      "proposed_delta_spec_sha256": "52b8ec49bcc09758312f399b48ddbe7a3d469176ea3eb9ad7fd788fe749cfb0d",
+      "proposed_delta_spec_utf8": [
+        "CP01-B R1 F05 proposal delta v1",
+        "scripts/f02_b3_2_runtime/parallel_a3/a3_db_guard.py",
+        "No semantic change proposed: retain A3 assigned database, PTH, startup and post-state checks exactly; add schema version only if separately approved."
+      ]
+    },
+    {
+      "original_git_blob": "f364af22e89c764e2372c6dc99d960b49d1d7ce9",
+      "original_sha256": "da09e356b906adff3da43248ffef0f2bc10831e443393a1f2fa2e5816af8c394",
+      "path": "scripts/f02_b3_2_runtime/parallel_a3/a3_run.py",
+      "proposed_delta_spec_sha256": "924cdd2c1edf7aaaeb1b2a9afe4a26e86270e507efe633060bfe219afcea16f9",
+      "proposed_delta_spec_utf8": [
+        "CP01-B R1 F05 proposal delta v1",
+        "scripts/f02_b3_2_runtime/parallel_a3/a3_run.py",
+        "Add an explicit finite host-control mode that accepts only fixed stage identifiers and fixed interpreter argv; preserve allocator as sole assignment authority."
+      ]
+    },
+    {
+      "original_git_blob": "27a48b9b6d991fcedc1e746d4cf900a0b284499c",
+      "original_sha256": "2f465b758a2942e3486be89c11dda3c78cd77ffff38407b9e3f5b3803f68f15b",
+      "path": "scripts/f02_b3_2_runtime/parallel_a3/a3_launch.py",
+      "proposed_delta_spec_sha256": "5edd64ddfd42c8c1186044de528650f53281de885d99dbc51350d9b69150d7bf",
+      "proposed_delta_spec_utf8": [
+        "CP01-B R1 F05 proposal delta v1",
+        "scripts/f02_b3_2_runtime/parallel_a3/a3_launch.py",
+        "Gate existing application dispatch behind trusted outer approval; add no arbitrary command or rest-argv forwarding in control-only mode."
+      ]
+    },
+    {
+      "original_git_blob": "4001c41635b178e4b846ec5e790a42c26952ecdc",
+      "original_sha256": "a95d5058d25a4f3d5f25e0f56320bd6e568f1f34722b30a94ca4acf74a07fe52",
+      "path": "scripts/f02_b3_2_runtime/parallel_a3/a3_pytest_plugin.py",
+      "proposed_delta_spec_sha256": "afd91ca36674bbab0d0ce98466e0c3dcadd256c04bc7cdd98891ac4d57c34cef",
+      "proposed_delta_spec_utf8": [
+        "CP01-B R1 F05 proposal delta v1",
+        "scripts/f02_b3_2_runtime/parallel_a3/a3_pytest_plugin.py",
+        "Keep application store binding after guard; add no pytest selection or app import to host-only mode."
+      ]
+    },
+    {
+      "original_git_blob": "759e2c9d81f34a105a51198ff2f1d12d9ae7232f",
+      "original_sha256": "8a4f07714e3aa161ea34f8b657c64083c3560b1bcfcd626f8df95035ee1ad5c7",
+      "path": "scripts/f02_b3_2_runtime/database_isolation.py",
+      "proposed_delta_spec_sha256": "3c02d68b5b00acc26de5d3a23afc93763e9e5f14ec121b24e1c5decc4d9973e4",
+      "proposed_delta_spec_utf8": [
+        "CP01-B R1 F05 proposal delta v1",
+        "scripts/f02_b3_2_runtime/database_isolation.py",
+        "No weakening proposed: preserve assigned DB, private root, exact immutable fixture allowlist and store PRAGMA binding."
+      ]
+    },
+    {
+      "original_git_blob": "65a7afb12204a0106f168d902a160ac3c80bbef9",
+      "original_sha256": "ac7e2764b386b2768b76231cb06c2a2f66cb002f5b2fd859ad9582658c9508e7",
+      "path": "scripts/f02_b3_2_runtime/pytest_db_isolation.py",
+      "proposed_delta_spec_sha256": "98fdee7dc71a916c99517a51be5f4440a72effd1f734f27d34653e5c78da6b64",
+      "proposed_delta_spec_utf8": [
+        "CP01-B R1 F05 proposal delta v1",
+        "scripts/f02_b3_2_runtime/pytest_db_isolation.py",
+        "Ensure this app-coupled plugin is imported only after separately approved future A3 application dispatch; never import from host substitute."
+      ]
+    }
+  ],
+  "status": "PROPOSAL_ONLY_NOT_APPLIED"
+}
