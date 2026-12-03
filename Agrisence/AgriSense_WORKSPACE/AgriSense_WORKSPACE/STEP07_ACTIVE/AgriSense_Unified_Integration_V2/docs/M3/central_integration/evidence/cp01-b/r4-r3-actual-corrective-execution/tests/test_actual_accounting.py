@@ -76,7 +76,12 @@ def _persisted(store, sim, evaluation, zone, farm, plot):
             "SELECT payload FROM pump_simulation_operations WHERE resource_key=? ORDER BY created_at,operation_id", (key,))]
         events = [dict(operation_id=r[0], event_type=r[1], timestamp_utc=r[2], outcome=r[3])
                   for r in conn.execute("SELECT operation_id,event_type,timestamp_utc,outcome FROM pump_simulation_events WHERE resource_key=? ORDER BY timestamp_utc,rowid", (key,))]
-        policy = conn.execute("SELECT max_daily_ml,max_cycle_ml,max_run_s,updated_at FROM pump_simulation_policies WHERE resource_key=?", (key,)).fetchone()
+        # The accepted application schema timestamps a policy with `configured_at`
+        # (services/persistence.py CREATE TABLE pump_simulation_policies +
+        # services/pump_simulation.py set_policy).  `updated_at` belongs to other
+        # tables.  This value is diagnostic only - it is recorded, never asserted -
+        # so the fix is to read the column the application actually writes.
+        policy = conn.execute("SELECT max_daily_ml,max_cycle_ml,max_run_s,configured_at FROM pump_simulation_policies WHERE resource_key=?", (key,)).fetchone()
         pragma = [list(row) for row in conn.execute("PRAGMA database_list").fetchall()]
         usage = sim._usage_today_and_lifetime(conn, key, evaluation, zone, exact_authorization=True)
     return operations, events, list(policy) if policy else None, pragma, usage
