@@ -27,6 +27,10 @@ TESTS = HARNESS_ROOT / "tests"
 
 SCHEMA = "a7-r3-control-manifest/1"
 
+#: Optional recorded collection. When set, the manifest is derived from that exact population rather
+#: than from a fresh collection, so it can be regenerated against the tree a run actually executed.
+COLLECTION_FILE_INPUT = os.environ.get("A7_PYTEST_COLLECTION", "")
+
 # Families are assigned from the control-id prefix and the owning module, which is a fact about the
 # existing accepted suite rather than a design preference.
 FAMILY_BY_MODULE = {
@@ -236,12 +240,13 @@ SEMANTICS: dict[str, dict[str, Any]] = {
     },
 
     # ---- runner negative controls: a controlled fault must reach the enclosing exit --------
-    # Every one of these asserts the same three facts about a *different* fault: the run was actually
-    # entered, it was not certified, and the enclosing process exited nonzero naming the stage that
-    # failed. The point of the family is that no fault is swallowed and none is swapped for another,
-    # so the named stage is required per control rather than left to whichever stage happened to fail.
+    # Every one of these asserts the same three facts about a *different* fault: the enclosing process
+    # exited nonzero, the run was not certified, and it failed at the stage the runner's own causal
+    # table assigns to that fault. The point of the family is that no fault is swallowed and none is
+    # swapped for another, so the stage is pinned per control. Pinning a stage label the runner never
+    # emits would assert a vocabulary instead of the behaviour.
     "A7-R3-D01-CONTRADICTORY_CHILD_AND_WRAPPER_RESULTS": {"required_observations": {"enclosing_exit": 1, "certified": False,
-                                "failed_stage": "TEST_PRODUCER"}},
+                                "failed_stage": "PRODUCER_WRAPPER"}},
     "A7-R3-D01-FAILED_ADAPTER_BUILD": {"required_observations": {"enclosing_exit": 1, "certified": False,
                                 "failed_stage": "ADAPTER_BUILD"}},
     "A7-R3-D01-FAILED_CLEANUP": {"required_observations": {"enclosing_exit": 1, "certified": False,
@@ -251,33 +256,33 @@ SEMANTICS: dict[str, dict[str, Any]] = {
     "A7-R3-D01-FAILED_EVIDENCE_COPY": {"required_observations": {"enclosing_exit": 1, "certified": False,
                                 "failed_stage": "EVIDENCE_COPY"}},
     "A7-R3-D01-FAILED_MANDATORY_POSTCONDITION": {"required_observations": {"enclosing_exit": 1, "certified": False,
-                                "failed_stage": "MANDATORY_POSTCONDITION"}},
+                                "failed_stage": "POST_EXECUTION_REPOSITORY_INTEGRITY"}},
     "A7-R3-D01-FAILED_NAMESPACE_SETUP": {"required_observations": {"enclosing_exit": 1, "certified": False,
                                 "failed_stage": "NAMESPACE_SETUP"}},
     "A7-R3-D01-FAILED_OR_MISSING_VERIFIER_RESULT": {"required_observations": {"enclosing_exit": 1, "certified": False,
                                 "failed_stage": "SEMANTIC_VERIFIER"}},
     "A7-R3-D01-FAILED_POST_RUN_INTEGRITY_CHECK": {"required_observations": {"enclosing_exit": 1, "certified": False,
-                                "failed_stage": "POST_RUN_INTEGRITY"}},
+                                "failed_stage": "POST_EXECUTION_REPOSITORY_INTEGRITY"}},
     "A7-R3-D01-FAILED_POST_RUN_RUNTIME_FREEZE": {"required_observations": {"enclosing_exit": 1, "certified": False,
-                                "failed_stage": "POST_RUN_RUNTIME_FREEZE"}},
+                                "failed_stage": "POST_EXECUTION_RUNTIME_INTEGRITY"}},
     "A7-R3-D01-FAILED_SCREENING": {"required_observations": {"enclosing_exit": 1, "certified": False,
-                                "failed_stage": "SCREENING"}},
+                                "failed_stage": "EVIDENCE_SCREENING"}},
     "A7-R3-D01-FAILED_TEST_PRODUCER": {"required_observations": {"enclosing_exit": 1, "certified": False,
                                 "failed_stage": "TEST_PRODUCER"}},
     "A7-R3-D01-ISOLATION_PREREQUISITE_MISSING": {"required_observations": {"enclosing_exit": 1, "certified": False,
-                                "failed_stage": "ISOLATION"}},
+                                "failed_stage": "NAMESPACE_SETUP"}},
     "A7-R3-D01-MISSING_COMMITTED_ARTIFACT": {"required_observations": {"enclosing_exit": 1, "certified": False,
-                                "failed_stage": "EVIDENCE_COPY"}},
+                                "failed_stage": "COMMITTED_ARTIFACT_VERIFICATION"}},
     "A7-R3-D01-MISSING_MANIFEST_LISTED_ARTIFACT": {"required_observations": {"enclosing_exit": 1, "certified": False,
-                                "failed_stage": "EVIDENCE_COPY"}},
+                                "failed_stage": "MANIFEST_COMPLETENESS"}},
     "A7-R3-D01-MISSING_PRODUCER_LOG": {"required_observations": {"enclosing_exit": 1, "certified": False,
-                                "failed_stage": "TEST_PRODUCER"}},
+                                "failed_stage": "LOGGER"}},
     "A7-R3-D01-MISSING_REQUIRED_CONTROL": {"required_observations": {"enclosing_exit": 1, "certified": False,
                                 "failed_stage": "SEMANTIC_VERIFIER"}},
     "A7-R3-D01-MISSING_REQUIRED_CONTROL_EVIDENCE": {"required_observations": {"enclosing_exit": 1, "certified": False,
                                 "failed_stage": "SEMANTIC_VERIFIER"}},
     "A7-R3-D01-UNCONTROLLED_IMPORT_PATH": {"required_observations": {"enclosing_exit": 1, "certified": False,
-                                "failed_stage": "SCREENING"}},
+                                "failed_stage": "ENTRY_GATE"}},
 
     # ---- evidence gate ------------------------------------------------------
     "A7-R3-E01": {"required_observations": {"result.ok": False}},
@@ -322,9 +327,13 @@ SEMANTICS: dict[str, dict[str, Any]] = {
     "A7-R1-08": {"required_observations": {"exact_vector_accepted": True,
                                            "changed_module_refused": True,
                                            "extra_argument_refused": True}},
+    # The "actual" prefix marks the control's point: the lifecycle violation was detected by a real
+    # started broker, not a simulated one, and the bounded child exited nonzero (73). Requiring
+    # "not started" would contradict the control and require "an integer" instead of "failure", which
+    # would accept 0.
     "A7-R1-09": {"required_present": ["lifecycle_rejection"],
-                 "required_observations": {"actual_broker_started": False,
-                                           "selected_child_exit": True}},
+                 "required_observations": {"actual_broker_started": True},
+                 "required_minimum": {"selected_child_exit": 1}},
 
     # ---- verifier negative controls --------------------------------------------------------
     # Each of these drives the semantic verifier with a deliberately broken record. The thing being
@@ -406,6 +415,19 @@ def child_env() -> dict[str, str]:
     return env
 
 
+def _parse_collection(text: str) -> dict[str, list[str]]:
+    """Extract ``{node: [case tuple, ...]}`` from pytest's collected node ids."""
+    cases: dict[str, list[str]] = {}
+    for line in text.splitlines():
+        line = line.strip()
+        if "::" not in line or not line.startswith("tests/"):
+            continue
+        node, _, param = line.partition("[")
+        if param:
+            cases.setdefault(node, []).append(param.rstrip("]"))
+    return {k: sorted(set(v)) for k, v in cases.items()}
+
+
 def collected_parameter_cases() -> dict[str, list[str]]:
     """Discover the real per-parameter case identities from actual pytest collection.
 
@@ -416,6 +438,11 @@ def collected_parameter_cases() -> dict[str, list[str]]:
     """
     import subprocess  # noqa: PLC0415 - only needed for the collection probe
 
+    # A recorded collection may be supplied so the manifest is regenerated against the exact
+    # population a run executed, rather than whatever the tree happens to collect later.
+    if COLLECTION_FILE_INPUT:
+        return _parse_collection(Path(COLLECTION_FILE_INPUT).read_text(encoding="utf-8"))
+
     proc = subprocess.run(
         [sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider",
          *[f"tests/{p.name}" for p in sorted(TESTS.glob("test_*.py"))]],
@@ -424,15 +451,7 @@ def collected_parameter_cases() -> dict[str, list[str]]:
         raise SystemExit(
             "REFUSED: cannot derive the control manifest because the test tree does not collect:\n"
             + (proc.stdout + proc.stderr)[-4000:])
-    cases: dict[str, list[str]] = {}
-    for line in proc.stdout.splitlines():
-        line = line.strip()
-        if "::" not in line or not line.startswith("tests/"):
-            continue
-        node, _, param = line.partition("[")
-        if param:
-            cases.setdefault(node, []).append(param.rstrip("]"))
-    return {k: sorted(set(v)) for k, v in cases.items()}
+    return _parse_collection(proc.stdout)
 
 
 _ARGNAME_RE = re.compile(r"parametrize\(\s*['\"]([^'\"]+)['\"]")
@@ -605,6 +624,39 @@ def expand_control_ids(part: str, node: str, collected_cases: list[str],
     return [], sorted(set(expanded))
 
 
+def _case_by_control_id(part: str, node: str, cases: list[str], module_src: str | None = None,
+                        function_name: str | None = None) -> dict[str, str]:
+    """Map each parameterized control id to the exact collected case that records it.
+
+    Mirrors ``expand_control_ids`` because a collected case is the *tuple of parametrize field values*,
+    not the control id: ``INCORRECT_CANDIDATE-candidate_head-CANDIDATE_MISMATCH`` becomes
+    ``A7-R3-A02-INCORRECT_CANDIDATE``. Nothing is returned when the case cannot be determined, since
+    guessing would bind a control to a case that may not have produced the record.
+    """
+    if not cases:
+        return {}
+    templates = [(pre, f) for pre, f in _FSTRING_RE.findall(part)]
+    templates += [(pre, f) for pre, f in _CONCAT_RE.findall(part)]
+    if not templates:
+        return {}
+    argnames = _parametrize_argnames(part, module_src, function_name)
+    if not argnames:
+        return {}
+    mapping: dict[str, str] = {}
+    for prefix, field in templates:
+        if field not in argnames:
+            continue
+        index = argnames.index(field)
+        for case in cases:
+            fields = case.split("-")
+            if len(fields) != len(argnames):
+                continue
+            cid = prefix + fields[index]
+            # Ambiguity is disqualifying: two cases claiming one control means neither can be named.
+            mapping[cid] = f"{node}[{case}]" if cid not in mapping else ""
+    return {cid: where for cid, where in mapping.items() if where}
+
+
 def _nodes_and_controls() -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     cases_by_node = collected_parameter_cases()
@@ -622,11 +674,19 @@ def _nodes_and_controls() -> list[dict[str, Any]]:
             if not ids:
                 raise SystemExit(
                     f"REFUSED: {node} records no control id the generator can derive exactly")
+            # A parameterized control is bound to the *case* that produced it, not to its function.
+            # Binding it to the bare function let the manifest accept a record emitted by a sibling
+            # case, and refused the real one for naming the case it actually came from.
+            case_by_id = _case_by_control_id(part, node, cases, src, func)
             for cid in ids:
                 rows.append({
                     "control_id": cid,
-                    "pytest_node_id": node,
-                    "parameterized_case_identities": cases,
+                    "pytest_node_id": case_by_id.get(cid, node),
+                    # The collected case tuple, when this specific control is parameterized. A case
+                    # id alone does not resolve which collected node ran it; the full node does.
+                    "parameterized_case_identities": (
+                        [case_by_id[cid].rsplit("[", 1)[1].rstrip("]")]
+                        if cid in case_by_id else cases),
                     "control_id_derivation": ("literal" if not derived
                                               else "expanded_from_collected_cases"),
                     "control_family": family,
