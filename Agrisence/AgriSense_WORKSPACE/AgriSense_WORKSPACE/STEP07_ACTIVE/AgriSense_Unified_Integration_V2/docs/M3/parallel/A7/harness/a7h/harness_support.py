@@ -201,6 +201,12 @@ class JournalCorrupt(RuntimeError):
     """A journal is structurally damaged; its records cannot be trusted as a complete observation."""
 
 
+#: How long a reader waits for an in-flight append to be terminated by a newline, and how often it
+#: re-reads while waiting. These are observational only: nothing about the run's behaviour changes.
+read_settle_timeout = 2.0
+read_settle_poll = 0.005
+
+
 def read_journal(path: Path, *, strict: bool = True) -> list[dict[str, Any]]:
     """Read a boundary journal, refusing to hide structural damage.
 
@@ -212,7 +218,17 @@ def read_journal(path: Path, *, strict: bool = True) -> list[dict[str, Any]]:
     """
     if not path.exists():
         return []
+    # The writer emits one record per line and flushes, but a reader can still observe a file
+    # mid-append: the bytes land while the reader is copying them, so the final record looks
+    # unterminated even though it is perfectly valid a millisecond later. That produced both the
+    # "NUL hole" and "torn record" symptoms. A record is only an observation once it is terminated
+    # by a newline, so wait briefly for that to become true rather than reporting damage for an
+    # append that is still in flight.
     raw = path.read_bytes()
+    deadline = time.monotonic() + read_settle_timeout
+    while raw and not raw.endswith(b"\n") and time.monotonic() < deadline:
+        time.sleep(read_settle_poll)
+        raw = path.read_bytes()
     if b"\x00" in raw:
         raise JournalCorrupt(
             f"{path}: contains {raw.count(chr(0).encode())} NUL bytes "
