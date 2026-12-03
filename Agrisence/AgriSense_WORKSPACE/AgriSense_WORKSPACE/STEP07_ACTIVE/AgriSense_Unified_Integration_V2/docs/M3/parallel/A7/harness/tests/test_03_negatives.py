@@ -1587,3 +1587,59 @@ def test_n26_property_mode_uncovered_topic_without_forgery(
             boundary=boundary.describe(),
         )
         ctl.finish("PASS")
+
+
+def test_n24_camera_capture_status_is_admitted(
+    brokers, boundaries, devices, passwords, f01, registry, recorder, topic_of
+):
+    """The positive counterpart to A7-N23: the stream the camera IS permitted to send is admitted.
+
+    Without this control every camera assertion in the corpus is a denial, so "the camera is
+    restricted to capture_status" was only ever demonstrated in its negative direction. A run of
+    only denials cannot distinguish a correctly restricted camera from a camera that is refused
+    everything, which is the failure mode the interlock exists to prevent.
+    """
+    broker = brokers.get("envelope")
+    port = broker.spec.listeners[0].port
+    payload = f01.vector("capture_status").wire_bytes
+
+    with recorder.control(
+        "A7-N24",
+        family=FAMILY,
+        title="camera capture_status metadata is admitted on the MQTT transport",
+        expected=(
+            "the accepted capture_status vector is structurally accepted by F01 and admitted at "
+            "trusted_context.accepted for the camera principal, while the interlock continues to "
+            "refuse image_upload"
+        ),
+        causal_stage=f"{TRUSTED_CONTEXT}.accepted",
+    ) as ctl:
+        boundary = start_boundary(boundaries, "n24", port=port, mode="envelope",
+                                 passwords=passwords)
+        device, connect = connect_device(
+            devices, client_id="a7-vec-cam-1", port=port, principal=hs.VEC_CAM,
+            passwords=passwords,
+        )
+        assert connect.connected, connect.summary()
+        published = device.publish(topic_of(hs.NODE_VEC_CAM, "capture_status"), payload, qos=1)
+        assert published.published and published.reason_code == 0
+        messages = boundary.wait_messages(1, timeout=5.0)
+        assert len(messages) == 1, messages
+        record = messages[0]
+        decision = record["decision"]
+
+        assert decision["f01_outcome"] == "accepted", decision
+        assert decision["admitted"] is True, (
+            f"capture_status must be admitted for the camera principal; decision={decision}")
+        assert decision["stage"] == "trusted_context.accepted", decision["stage"]
+        assert record["raw_sha256"] == sha256_hex(payload)
+        assert record["raw_len"] == len(payload)
+
+        ctl.observe(
+            vector="capture_status",
+            payload_len=record["raw_len"],
+            f01_outcome=decision["f01_outcome"],
+            decision_stage=decision["stage"],
+            claimed_stream=(decision.get("claims") or {}).get("claimed_stream"),
+            admitted=True,
+        )
