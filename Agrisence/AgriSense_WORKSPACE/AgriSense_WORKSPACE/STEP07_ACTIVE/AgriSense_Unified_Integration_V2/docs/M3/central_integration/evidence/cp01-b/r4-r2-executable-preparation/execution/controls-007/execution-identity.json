@@ -1,0 +1,29 @@
+{
+  "command_sha256": "2596ac2b86e367059ab1cde8167bebeea62d32f99f94cb5269d31917ab7fbee5",
+  "control_exit": 0,
+  "control_exit_file_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+  "control_stdout_sha256": "a98ce53d060b53875b0e20edcfc5e384f571a12590c5667cdc8f277871a30e85",
+  "controls_json_sha256": "cd787833dc6508818ab577659762def21e9dba0a33d57bebf56ea2c46ca20b06",
+  "git_head": "7729d3090f7365466e4a96682118d1dae92e4380",
+  "git_head_tree": "f407f08af1f92bd95ff9e83ac2e1bb85897a0aa6",
+  "schema": "cp01b-r4-controls-execution-identity-v1",
+  "scope": "NON_APPLICATION_SYNTHETIC_CONTROLS_ONLY",
+  "untracked_source_included": true,
+  "working_tree_diff_sha256": "d2ceed008bc3df5ba7b47b8ab21a1d02b7d99c4e393989a11b0893c45967e5ba",
+  "working_tree_source_sha256": {
+    "r4prep/__init__.py": "3593d6b0d12cfe56dcd5a936633610f2e1261d1c9e433dfbf6721474211e69a9",
+    "r4prep/accounting.py": "f2e96099bcaf92125edb3167f5e017b379ad1a3ad93bd49f84307c7953451aaf",
+    "r4prep/accounting_probe.py": "2e0f9ece81b2b66fd37888b1bf0a084615fa63acc236e0529a71795019dca4b0",
+    "r4prep/authority.py": "6a3ce7ec0be5f61352857b6bbaeaf37708348a2f331d637c8bd1c390d1822a08",
+    "r4prep/bootstrap.py": "5b22f93e4bf964bb6e4d2100487573487e0f92caa3016f289f627f5e59b6e60d",
+    "r4prep/continuous.py": "daebe5b8597688f7e097e024cd8d9b934ce9e5e594802498a4341cd3ade71868",
+    "r4prep/controls.py": "92dababbd012da697687b0228ec31021375520485a9d17c778904c746e01bef1",
+    "r4prep/isolation.py": "a85c3ffc9f6aeed8e1057424fcb32318e69e61d5589e1e897f51b21a540a6911",
+    "r4prep/linkage.py": "233065a38a38481395d78f8938e482e207a54216af126ec481c97ee59320dd1a",
+    "r4prep/outer_observer.py": "cb55b57ecef4c954e9d73a0ef007fd035912415c68e6ebba6d5ce45050d70943",
+    "r4prep/preflight.py": "40963764d95523fafe78d2696f09840e51de1a35da2d3d3cf7c9b03a81d7784c",
+    "r4prep/qualification.py": "36e46cb863a0e2f7d59ece8517d879a3fea8810bc5e152a8f1799d04f7eb2b54",
+    "r4prep/runtime_probe.py": "b3daeb556e9d88ab4d668c1e90ee8b49f1fee0c8ca452b5ac60bae77baf0a7d9",
+    "r4prep/stage.py": "d42765d3ce5fa101ae06240ce678f8103b341871d0f193c3b07282268c7a6939"
+  }
+}

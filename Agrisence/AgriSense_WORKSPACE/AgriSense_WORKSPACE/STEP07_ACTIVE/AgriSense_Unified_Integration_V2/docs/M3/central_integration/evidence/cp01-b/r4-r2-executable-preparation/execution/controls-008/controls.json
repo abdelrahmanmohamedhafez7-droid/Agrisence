@@ -1,0 +1,625 @@
+{
+  "actual_process_exits": [
+    0,
+    0
+  ],
+  "application_imports": false,
+  "application_tests": false,
+  "end_ns": 1796314599916883930,
+  "failed": 1,
+  "passed": 33,
+  "results": [
+    {
+      "control": "P02_exact_manifest_and_malformed_controls",
+      "detail": {
+        "invalid_rejected": 4,
+        "valid_exact": 1
+      },
+      "result": "PASS"
+    },
+    {
+      "control": "P01_historical_binary_comparison_non_gate",
+      "detail": true,
+      "result": "PASS"
+    },
+    {
+      "control": "P01_required_pin_lengths",
+      "detail": true,
+      "result": "PASS"
+    },
+    {
+      "control": "P02_exact_repository_root_and_runtime_dispatch_command",
+      "detail": "ValueError: candidate path must be the exact authorized integration root containing scripts/",
+      "result": "FAIL"
+    },
+    {
+      "control": "P04_UTC_midnight_and_Africa_Cairo_reference_arithmetic",
+      "detail": {
+        "cairo_same_local_day": true,
+        "utc_forward_daily": "3602879701896397/36028797018963968",
+        "utc_lifetime": "5335864838508563661/36028797018963968",
+        "utc_reverse_daily": "148"
+      },
+      "result": "PASS"
+    },
+    {
+      "control": "P03_stage_success",
+      "detail": {
+        "passed": true,
+        "stage_result": {
+          "action": "success",
+          "created_ns": 1796314599167334910,
+          "derived": {
+            "failures": [],
+            "stage_exit": 0
+          },
+          "measured": {
+            "child_attestation": "PASS",
+            "logger_exit": 0,
+            "postcondition_dispatched": true,
+            "postcondition_exit": 0,
+            "postcondition_verdict": "PASS",
+            "producer_exit": 0,
+            "verifier_dispatched": true,
+            "verifier_exit": 0,
+            "verifier_verdict": "PASS",
+            "wrapper_exit": 0,
+            "wrapper_verdict": "PASS"
+          },
+          "schema": "cp01b-r4-stage-control-result-v1",
+          "scope": "NON_APPLICATION_CONTROL"
+        },
+        "synthetic_child_transcripts": {
+          "postcondition.log": "{\"part\": \"postcondition\", \"status\": \"PASS\", \"pid\": 3966, \"ppid\": 3960}\n",
+          "producer.log": "{\"part\": \"producer\", \"status\": \"PASS\", \"pid\": 3962, \"ppid\": 3960}\n",
+          "stage.exit": "0\n",
+          "verifier.log": "{\"part\": \"verifier\", \"status\": \"PASS\", \"pid\": 3965, \"ppid\": 3960}\n",
+          "wrapper.log": "{\"part\": \"wrapper\", \"status\": \"PASS\", \"pid\": 3964, \"ppid\": 3960}\n"
+        }
+      },
+      "result": "PASS"
+    },
+    {
+      "control": "P03_stage_producer-fail",
+      "detail": {
+        "passed": true,
+        "stage_result": {
+          "action": "producer-fail",
+          "created_ns": 1796314599194782062,
+          "derived": {
+            "failures": [
+              "producer_exit_not_zero",
+              "wrapper_exit_not_zero",
+              "wrapper_verdict_not_pass"
+            ],
+            "stage_exit": 1
+          },
+          "measured": {
+            "child_attestation": "PASS",
+            "logger_exit": 0,
+            "postcondition_dispatched": false,
+            "postcondition_exit": null,
+            "postcondition_verdict": null,
+            "producer_exit": 17,
+            "verifier_dispatched": false,
+            "verifier_exit": null,
+            "verifier_verdict": null,
+            "wrapper_exit": null,
+            "wrapper_verdict": null
+          },
+          "schema": "cp01b-r4-stage-control-result-v1",
+          "scope": "NON_APPLICATION_CONTROL"
+        },
+        "synthetic_child_transcripts": {
+          "producer.log": "{\"part\": \"producer\", \"status\": \"PASS\", \"pid\": 3967, \"ppid\": 3960}\n",
+          "stage.exit": "1\n"
+        }
+      },
+      "result": "PASS"
+    },
+    {
+      "control": "P03_downstream_blocked_producer-fail",
+      "detail": true,
+      "result": "PASS"
+    },
+    {
+      "control": "P03_stage_logger-fail",
+      "detail": {
+        "passed": true,
+        "stage_result": {
+          "action": "logger-fail",
+          "created_ns": 1796314599223234449,
+          "derived": {
+            "failures": [
+              "logger_exit_not_zero",
+              "wrapper_exit_not_zero",
+              "wrapper_verdict_not_pass"
+            ],
+            "stage_exit": 1
+          },
+          "measured": {
+            "child_attestation": "PASS",
+            "logger_exit": 21,
+            "postcondition_dispatched": false,
+            "postcondition_exit": null,
+            "postcondition_verdict": null,
+            "producer_exit": 0,
+            "verifier_dispatched": false,
+            "verifier_exit": null,
+            "verifier_verdict": null,
+            "wrapper_exit": null,
+            "wrapper_verdict": null
+          },
+          "schema": "cp01b-r4-stage-control-result-v1",
+          "scope": "NON_APPLICATION_CONTROL"
+        },
+        "synthetic_child_transcripts": {
+          "producer.log": "{\"part\": \"producer\", \"status\": \"PASS\", \"pid\": 3969, \"ppid\": 3960}\n",
+          "stage.exit": "1\n"
+        }
+      },
+      "result": "PASS"
+    },
+    {
+      "control": "P03_downstream_blocked_logger-fail",
+      "detail": true,
+      "result": "PASS"
+    },
+    {
+      "control": "P03_stage_wrapper-fail",
+      "detail": {
+        "passed": true,
+        "stage_result": {
+          "action": "wrapper-fail",
+          "created_ns": 1796314599268810855,
+          "derived": {
+            "failures": [
+              "wrapper_exit_not_zero"
+            ],
+            "stage_exit": 1
+          },
+          "measured": {
+            "child_attestation": "PASS",
+            "logger_exit": 0,
+            "postcondition_dispatched": false,
+            "postcondition_exit": null,
+            "postcondition_verdict": null,
+            "producer_exit": 0,
+            "verifier_dispatched": false,
+            "verifier_exit": null,
+            "verifier_verdict": null,
+            "wrapper_exit": 18,
+            "wrapper_verdict": "PASS"
+          },
+          "schema": "cp01b-r4-stage-control-result-v1",
+          "scope": "NON_APPLICATION_CONTROL"
+        },
+        "synthetic_child_transcripts": {
+          "producer.log": "{\"part\": \"producer\", \"status\": \"PASS\", \"pid\": 3971, \"ppid\": 3960}\n",
+          "stage.exit": "1\n",
+          "wrapper.log": "{\"part\": \"wrapper\", \"status\": \"PASS\", \"pid\": 3973, \"ppid\": 3960}\n"
+        }
+      },
+      "result": "PASS"
+    },
+    {
+      "control": "P03_downstream_blocked_wrapper-fail",
+      "detail": true,
+      "result": "PASS"
+    },
+    {
+      "control": "P03_stage_verifier-fail",
+      "detail": {
+        "passed": true,
+        "stage_result": {
+          "action": "verifier-fail",
+          "created_ns": 1796314599332988785,
+          "derived": {
+            "failures": [
+              "verifier_not_pass"
+            ],
+            "stage_exit": 1
+          },
+          "measured": {
+            "child_attestation": "PASS",
+            "logger_exit": 0,
+            "postcondition_dispatched": false,
+            "postcondition_exit": null,
+            "postcondition_verdict": null,
+            "producer_exit": 0,
+            "verifier_dispatched": true,
+            "verifier_exit": 19,
+            "verifier_verdict": "PASS",
+            "wrapper_exit": 0,
+            "wrapper_verdict": "PASS"
+          },
+          "schema": "cp01b-r4-stage-control-result-v1",
+          "scope": "NON_APPLICATION_CONTROL"
+        },
+        "synthetic_child_transcripts": {
+          "producer.log": "{\"part\": \"producer\", \"status\": \"PASS\", \"pid\": 3974, \"ppid\": 3960}\n",
+          "stage.exit": "1\n",
+          "verifier.log": "{\"part\": \"verifier\", \"status\": \"PASS\", \"pid\": 3977, \"ppid\": 3960}\n",
+          "wrapper.log": "{\"part\": \"wrapper\", \"status\": \"PASS\", \"pid\": 3976, \"ppid\": 3960}\n"
+        }
+      },
+      "result": "PASS"
+    },
+    {
+      "control": "P03_postcondition_blocked_after_verifier_failure",
+      "detail": true,
+      "result": "PASS"
+    },
+    {
+      "control": "P03_stage_postcondition-fail",
+      "detail": {
+        "passed": true,
+        "stage_result": {
+          "action": "postcondition-fail",
+          "created_ns": 1796314599412637308,
+          "derived": {
+            "failures": [
+              "postcondition_not_pass"
+            ],
+            "stage_exit": 1
+          },
+          "measured": {
+            "child_attestation": "PASS",
+            "logger_exit": 0,
+            "postcondition_dispatched": true,
+            "postcondition_exit": 20,
+            "postcondition_verdict": "PASS",
+            "producer_exit": 0,
+            "verifier_dispatched": true,
+            "verifier_exit": 0,
+            "verifier_verdict": "PASS",
+            "wrapper_exit": 0,
+            "wrapper_verdict": "PASS"
+          },
+          "schema": "cp01b-r4-stage-control-result-v1",
+          "scope": "NON_APPLICATION_CONTROL"
+        },
+        "synthetic_child_transcripts": {
+          "postcondition.log": "{\"part\": \"postcondition\", \"status\": \"PASS\", \"pid\": 3982, \"ppid\": 3960}\n",
+          "producer.log": "{\"part\": \"producer\", \"status\": \"PASS\", \"pid\": 3978, \"ppid\": 3960}\n",
+          "stage.exit": "1\n",
+          "verifier.log": "{\"part\": \"verifier\", \"status\": \"PASS\", \"pid\": 3981, \"ppid\": 3960}\n",
+          "wrapper.log": "{\"part\": \"wrapper\", \"status\": \"PASS\", \"pid\": 3980, \"ppid\": 3960}\n"
+        }
+      },
+      "result": "PASS"
+    },
+    {
+      "control": "P03_stage_missing-attestation",
+      "detail": {
+        "passed": true,
+        "stage_result": {
+          "action": "missing-attestation",
+          "created_ns": 1796314599457753586,
+          "derived": {
+            "failures": [
+              "child_attestation_not_pass"
+            ],
+            "stage_exit": 1
+          },
+          "measured": {
+            "child_attestation": "FAIL",
+            "logger_exit": 0,
+            "postcondition_dispatched": false,
+            "postcondition_exit": null,
+            "postcondition_verdict": null,
+            "producer_exit": 0,
+            "verifier_dispatched": false,
+            "verifier_exit": null,
+            "verifier_verdict": null,
+            "wrapper_exit": 0,
+            "wrapper_verdict": "PASS"
+          },
+          "schema": "cp01b-r4-stage-control-result-v1",
+          "scope": "NON_APPLICATION_CONTROL"
+        },
+        "synthetic_child_transcripts": {
+          "producer.log": "{\"part\": \"producer\", \"status\": \"PASS\", \"pid\": 3983, \"ppid\": 3960}\n",
+          "stage.exit": "1\n",
+          "wrapper.log": "{\"part\": \"wrapper\", \"status\": \"PASS\", \"pid\": 3985, \"ppid\": 3960}\n"
+        }
+      },
+      "result": "PASS"
+    },
+    {
+      "control": "P03_downstream_blocked_missing-attestation",
+      "detail": true,
+      "result": "PASS"
+    },
+    {
+      "control": "P03_stage_bad-attestation",
+      "detail": {
+        "passed": true,
+        "stage_result": {
+          "action": "bad-attestation",
+          "created_ns": 1796314599502674316,
+          "derived": {
+            "failures": [
+              "child_attestation_not_pass"
+            ],
+            "stage_exit": 1
+          },
+          "measured": {
+            "child_attestation": "FAIL",
+            "logger_exit": 0,
+            "postcondition_dispatched": false,
+            "postcondition_exit": null,
+            "postcondition_verdict": null,
+            "producer_exit": 0,
+            "verifier_dispatched": false,
+            "verifier_exit": null,
+            "verifier_verdict": null,
+            "wrapper_exit": 0,
+            "wrapper_verdict": "PASS"
+          },
+          "schema": "cp01b-r4-stage-control-result-v1",
+          "scope": "NON_APPLICATION_CONTROL"
+        },
+        "synthetic_child_transcripts": {
+          "producer.log": "{\"part\": \"producer\", \"status\": \"PASS\", \"pid\": 3986, \"ppid\": 3960}\n",
+          "stage.exit": "1\n",
+          "wrapper.log": "{\"part\": \"wrapper\", \"status\": \"PASS\", \"pid\": 3988, \"ppid\": 3960}\n"
+        }
+      },
+      "result": "PASS"
+    },
+    {
+      "control": "P03_downstream_blocked_bad-attestation",
+      "detail": true,
+      "result": "PASS"
+    },
+    {
+      "control": "P03_stage_stale-child-report",
+      "detail": {
+        "passed": true,
+        "stage_result": {
+          "action": "stale-child-report",
+          "created_ns": 1796314599548247521,
+          "derived": {
+            "failures": [
+              "child_attestation_not_pass"
+            ],
+            "stage_exit": 1
+          },
+          "measured": {
+            "child_attestation": "FAIL",
+            "logger_exit": 0,
+            "postcondition_dispatched": false,
+            "postcondition_exit": null,
+            "postcondition_verdict": null,
+            "producer_exit": 0,
+            "verifier_dispatched": false,
+            "verifier_exit": null,
+            "verifier_verdict": null,
+            "wrapper_exit": 0,
+            "wrapper_verdict": "PASS"
+          },
+          "schema": "cp01b-r4-stage-control-result-v1",
+          "scope": "NON_APPLICATION_CONTROL"
+        },
+        "synthetic_child_transcripts": {
+          "producer.log": "{\"part\": \"producer\", \"status\": \"PASS\", \"pid\": 3989, \"ppid\": 3960}\n",
+          "stage.exit": "1\n",
+          "wrapper.log": "{\"part\": \"wrapper\", \"status\": \"PASS\", \"pid\": 3991, \"ppid\": 3960}\n"
+        }
+      },
+      "result": "PASS"
+    },
+    {
+      "control": "P03_downstream_blocked_stale-child-report",
+      "detail": true,
+      "result": "PASS"
+    },
+    {
+      "control": "P03_stage_wrong-runtime",
+      "detail": {
+        "passed": true,
+        "stage_result": {
+          "action": "wrong-runtime",
+          "created_ns": 1796314599594705276,
+          "derived": {
+            "failures": [
+              "child_attestation_not_pass"
+            ],
+            "stage_exit": 1
+          },
+          "measured": {
+            "child_attestation": "FAIL",
+            "logger_exit": 0,
+            "postcondition_dispatched": false,
+            "postcondition_exit": null,
+            "postcondition_verdict": null,
+            "producer_exit": 0,
+            "verifier_dispatched": false,
+            "verifier_exit": null,
+            "verifier_verdict": null,
+            "wrapper_exit": 0,
+            "wrapper_verdict": "PASS"
+          },
+          "schema": "cp01b-r4-stage-control-result-v1",
+          "scope": "NON_APPLICATION_CONTROL"
+        },
+        "synthetic_child_transcripts": {
+          "producer.log": "{\"part\": \"producer\", \"status\": \"PASS\", \"pid\": 3992, \"ppid\": 3960}\n",
+          "stage.exit": "1\n",
+          "wrapper.log": "{\"part\": \"wrapper\", \"status\": \"PASS\", \"pid\": 3994, \"ppid\": 3960}\n"
+        }
+      },
+      "result": "PASS"
+    },
+    {
+      "control": "P03_downstream_blocked_wrong-runtime",
+      "detail": true,
+      "result": "PASS"
+    },
+    {
+      "control": "P03_stage_bad-verdict",
+      "detail": {
+        "passed": true,
+        "stage_result": {
+          "action": "bad-verdict",
+          "created_ns": 1796314599658663317,
+          "derived": {
+            "failures": [
+              "verifier_not_pass"
+            ],
+            "stage_exit": 1
+          },
+          "measured": {
+            "child_attestation": "PASS",
+            "logger_exit": 0,
+            "postcondition_dispatched": false,
+            "postcondition_exit": null,
+            "postcondition_verdict": null,
+            "producer_exit": 0,
+            "verifier_dispatched": true,
+            "verifier_exit": 0,
+            "verifier_verdict": "FAIL",
+            "wrapper_exit": 0,
+            "wrapper_verdict": "PASS"
+          },
+          "schema": "cp01b-r4-stage-control-result-v1",
+          "scope": "NON_APPLICATION_CONTROL"
+        },
+        "synthetic_child_transcripts": {
+          "producer.log": "{\"part\": \"producer\", \"status\": \"PASS\", \"pid\": 3995, \"ppid\": 3960}\n",
+          "stage.exit": "1\n",
+          "verifier.log": "{\"part\": \"verifier\", \"status\": \"FAIL\", \"pid\": 3998, \"ppid\": 3960}\n",
+          "wrapper.log": "{\"part\": \"wrapper\", \"status\": \"PASS\", \"pid\": 3997, \"ppid\": 3960}\n"
+        }
+      },
+      "result": "PASS"
+    },
+    {
+      "control": "P03_stage_missing-verdict",
+      "detail": {
+        "passed": true,
+        "stage_result": {
+          "action": "missing-verdict",
+          "created_ns": 1796314599722091875,
+          "derived": {
+            "failures": [
+              "verifier_not_pass"
+            ],
+            "stage_exit": 1
+          },
+          "measured": {
+            "child_attestation": "PASS",
+            "logger_exit": 0,
+            "postcondition_dispatched": false,
+            "postcondition_exit": null,
+            "postcondition_verdict": null,
+            "producer_exit": 0,
+            "verifier_dispatched": true,
+            "verifier_exit": 0,
+            "verifier_verdict": "MISSING_OR_MALFORMED",
+            "wrapper_exit": 0,
+            "wrapper_verdict": "PASS"
+          },
+          "schema": "cp01b-r4-stage-control-result-v1",
+          "scope": "NON_APPLICATION_CONTROL"
+        },
+        "synthetic_child_transcripts": {
+          "producer.log": "{\"part\": \"producer\", \"status\": \"PASS\", \"pid\": 3999, \"ppid\": 3960}\n",
+          "stage.exit": "1\n",
+          "verifier.log": "not-json\n",
+          "wrapper.log": "{\"part\": \"wrapper\", \"status\": \"PASS\", \"pid\": 4001, \"ppid\": 3960}\n"
+        }
+      },
+      "result": "PASS"
+    },
+    {
+      "control": "P03_control_scope_rejects_application_commands",
+      "detail": true,
+      "result": "PASS"
+    },
+    {
+      "control": "P03_malformed_and_contradictory_evidence_fail",
+      "detail": true,
+      "result": "PASS"
+    },
+    {
+      "control": "P03_trusted_outer_process_observer",
+      "detail": {
+        "actual_enclosing_exit": 0,
+        "internal_status_consistent": true,
+        "observer_stderr": "",
+        "observer_stdout": "",
+        "outer_record": {
+          "actual_enclosing_process_exit": 0,
+          "argv": [
+            "/usr/bin/python",
+            "-I",
+            "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/cp01-b/r4-r2-executable-preparation/r4prep/stage.py",
+            "--spec",
+            "/tmp/cp01b-r4r2-controls-ky2zt9ff/outer-spec.json",
+            "--stage-dir",
+            "/tmp/cp01b-r4r2-controls-ky2zt9ff/outer-stage"
+          ],
+          "end_ns": 1796314599870560045,
+          "internal_derived_exit": 0,
+          "internal_stage_exit": "0",
+          "schema": "cp01b-r4-outer-observation-v1",
+          "start_ns": 1796314599752611650,
+          "status_consistent": true,
+          "stdout": "{\"observed_stage_result\": 0, \"result_sha256\": \"8b10733f27f26d38d4b09be3b79082298fb69a7df91bb57520410125a8cb6a54\"}\n",
+          "stdout_sha256": "3f010c4535d046ab15144f9ccb2a397c1ed9f6efab2103accd6128d2f80ab8d6"
+        },
+        "passed": true
+      },
+      "result": "PASS"
+    },
+    {
+      "control": "P03_missing_actual_enclosing_result_fails",
+      "detail": true,
+      "result": "PASS"
+    },
+    {
+      "control": "P03_fresh_signed_measurement_replay_and_identity_controls",
+      "detail": {
+        "changed_measurement": "rejected",
+        "fabricated_file_digest": "rejected",
+        "replay": "rejected",
+        "signature": "verified",
+        "stale": "rejected"
+      },
+      "result": "PASS"
+    },
+    {
+      "control": "P03_application_authority_disabled",
+      "detail": true,
+      "result": "PASS"
+    },
+    {
+      "control": "P05_A3_assignment_guard_sqlite_synthetic",
+      "detail": {
+        "child_exit": 0,
+        "outside_open_blocked": true
+      },
+      "result": "PASS"
+    },
+    {
+      "control": "P06_path_boundary_rejects_escape",
+      "detail": true,
+      "result": "PASS"
+    },
+    {
+      "control": "P07_continuous_synthetic_dry_run_and_default_deny",
+      "detail": {
+        "application_execute": "denied",
+        "steps": 13
+      },
+      "result": "PASS"
+    }
+  ],
+  "runtime_reconstruction": false,
+  "schema": "cp01b-r4-r2-controls-v1",
+  "scope": "NON_APPLICATION_SYNTHETIC_CONTROLS_ONLY",
+  "start_ns": 1796314599082033394,
+  "status": "FAIL"
+}

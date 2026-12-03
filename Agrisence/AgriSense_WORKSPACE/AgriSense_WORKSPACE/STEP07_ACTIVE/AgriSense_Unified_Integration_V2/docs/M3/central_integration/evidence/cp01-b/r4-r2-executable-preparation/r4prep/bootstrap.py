@@ -2,7 +2,7 @@
 from __future__ import annotations
 import argparse, hashlib, hmac, json, os, re, shutil, stat, subprocess, tempfile, time
 from pathlib import Path
-from .qualification import ARCHIVES, RECIPE_SHA256, BUILD_TOOLS_FREEZE_SHA256, BUILD_TOOLS_REQUIREMENTS, strict_manifest, hash_tree, require_clean_candidate, sha
+from .qualification import ARCHIVES, RECIPE_SHA256, BUILD_TOOLS_FREEZE_SHA256, BUILD_TOOLS_REQUIREMENTS, strict_manifest, hash_tree, require_clean_candidate, runtime_build_command, verify_private_tree, sha
 
 HEX64=re.compile(r'^[0-9a-f]{64}$')
 
@@ -17,7 +17,7 @@ def private_dir(p:Path, *, must_not_exist=False)->None:
 
 def validate_build_tools(tools_root:Path,freeze:Path)->dict:
  tools_root=tools_root.resolve(strict=True); private_dir(tools_root)
- if freeze.is_symlink() or not freeze.is_file() or hashlib.sha256(freeze.read_bytes()).hexdigest()!=BUILD_TOOLS_FREEZE_SHA256:raise ValueError('pinned build-tools freeze identity mismatch')
+ if freeze.is_symlink() or not freeze.is_file() or freeze.stat().st_uid!=os.getuid() or hashlib.sha256(freeze.read_bytes()).hexdigest()!=BUILD_TOOLS_FREEZE_SHA256:raise ValueError('pinned build-tools freeze identity mismatch')
  rows={}
  for line in freeze.read_text().splitlines():
   if not line.strip():continue
@@ -30,18 +30,27 @@ def validate_build_tools(tools_root:Path,freeze:Path)->dict:
  return {'root':str(tools_root),'freeze_sha256':sha(freeze),'requirements':rows}
 def validate_inputs(repo:Path, head:str, tree:str, archive_root:Path, manifest:Path, tools_root:Path, tools_freeze:Path)->dict:
  require_clean_candidate(repo,head,tree)
+ branch=subprocess.check_output(['git','-C',str(repo),'branch','--show-current'],text=True).strip()
+ if branch!='arena/b7904c38-agrisence':raise ValueError('build candidate is not on the authorized Central branch')
  recipe=hash_tree(repo,RECIPE_SHA256)
  if archive_root.is_symlink() or archive_root.stat().st_uid!=os.getuid() or stat.S_IMODE(archive_root.stat().st_mode)!=0o700:raise ValueError('archive root must be private, owned and mode 0700')
- if manifest.is_symlink() or not manifest.is_file():raise ValueError('manifest must be a regular non-symlink file')
+ verify_private_tree(archive_root,archive_root)
+ if manifest.is_symlink() or not manifest.is_file(): raise ValueError('manifest must be a regular non-symlink file')
  rows=strict_manifest(manifest,ARCHIVES)
+ for rel in ARCHIVES:verify_private_tree(archive_root/rel,archive_root)
  archives=hash_tree(archive_root,ARCHIVES)
+ for rel in ARCHIVES:
+  p=archive_root/rel;st=p.stat()
+  if st.st_uid!=os.getuid() or stat.S_IMODE(st.st_mode)&0o077:raise ValueError('source archive must be owner-only: '+rel)
  tools=validate_build_tools(tools_root,tools_freeze)
  return {'candidate_head':head,'candidate_tree':tree,'recipe_sha256':recipe,'archives':archives,'manifest_sha256':hashlib.sha256(manifest.read_bytes()).hexdigest(),'build_tools':tools}
 
 def permit_valid(path:Path,key_path:Path,expected:dict,root:Path)->dict:
- if key_path.is_symlink() or path.is_symlink(): raise ValueError('permit/key symlink forbidden')
- ks=key_path.stat()
+ if key_path.is_symlink() or path.is_symlink() or path.resolve(strict=True)!=path: raise ValueError('permit/key symlink or noncanonical permit path forbidden')
+ ks=key_path.stat();ps=path.stat()
  if ks.st_uid!=os.getuid() or stat.S_IMODE(ks.st_mode)&0o077: raise ValueError('permit key must be private')
+ if ps.st_uid!=os.getuid() or stat.S_IMODE(ps.st_mode)&0o077 or not stat.S_ISREG(ps.st_mode):raise ValueError('Central build permit must be a private regular owner file')
+ if root.resolve(strict=False)!=root:raise ValueError('attempt root must be canonical absolute path')
  payload=json.loads(path.read_text()); signature=payload.pop('hmac_sha256',None)
  key=key_path.read_bytes()
  canonical=json.dumps(payload,sort_keys=True,separators=(',',':')).encode()
@@ -61,7 +70,19 @@ def append_event(path:Path, obj:dict)->None:
  fd=os.open(path,os.O_WRONLY|os.O_CREAT|os.O_APPEND,0o600)
  with os.fdopen(fd,'ab') as f: f.write(data); f.flush(); os.fsync(f.fileno())
 
+def consume_build_attempt_once(parent:Path,root:Path,permit:dict,permit_path:Path)->Path:
+ private_dir(parent)
+ if root.parent!=parent or root.exists() or root.is_symlink() or root.resolve(strict=False)!=root:raise ValueError('attempt root must be new/canonical under the private parent')
+ if not HEX64.fullmatch(str(permit.get('nonce',''))):raise ValueError('build attempt nonce malformed')
+ nonce_id=hashlib.sha256(permit['nonce'].encode()).hexdigest();consumed=parent/('.consumed-r4-build-'+nonce_id)
+ fd=os.open(consumed,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
+ with os.fdopen(fd,'wb') as f:
+  f.write((json.dumps({'attempt_id':permit['attempt_id'],'attempt_root':str(root),'permit_sha256':sha(permit_path),'consumed_ns':time.time_ns()},sort_keys=True)+'\n').encode());f.flush();os.fsync(f.fileno())
+ return consumed
+
 def execute(args)->int:
+ for label,path in (('repo',args.repo),('archives',args.archive_root),('manifest',args.manifest),('build-tools',args.build_tools_root),('build-tools-freeze',args.build_tools_freeze)):
+  if path.is_symlink() or path.resolve(strict=True)!=path:raise ValueError(label+' path must be canonical and non-symlink')
  repo=args.repo.resolve(strict=True); root=args.attempt_root
  if root.is_symlink() or root.exists(): raise ValueError('attempt root already exists or is symlink; no overwrite/retry')
  if root.resolve(strict=False)!=root: raise ValueError('attempt root must be canonical absolute path')
@@ -72,15 +93,13 @@ def execute(args)->int:
   print(json.dumps({'status':'VALIDATION_ONLY_BUILD_DEFAULT_DENY','measured':measured},sort_keys=True)); return 0
  if not args.permit or not args.key: raise ValueError('--execute requires Central-signed one-attempt permit and private key file')
  permit=permit_valid(args.permit,args.key,{'candidate_head':args.head,'candidate_tree':args.tree,'archive_manifest_sha256':measured['manifest_sha256'],'recipe_sha256':measured['recipe_sha256'],'build_tools_freeze_sha256':measured['build_tools']['freeze_sha256']},root)
- nonce_id=hashlib.sha256(permit['nonce'].encode()).hexdigest(); consumed=root.parent/('.consumed-r4-build-'+nonce_id)
- fd=os.open(consumed,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
- with os.fdopen(fd,'wb') as f:f.write((json.dumps({'attempt_id':permit['attempt_id'],'attempt_root':str(root),'permit_sha256':sha(args.permit),'consumed_ns':time.time_ns()})+'\n').encode());f.flush();os.fsync(f.fileno())
+ consume_build_attempt_once(root.parent,root,permit,args.permit)
  # Create exclusive root only after every static gate and authenticated permit passes.
  root.parent.mkdir(mode=0o700,parents=True,exist_ok=True)
  root.mkdir(mode=0o700)
  if root.stat().st_uid!=os.getuid() or stat.S_IMODE(root.stat().st_mode)!=0o700: raise ValueError('new attempt root failed private-mode check')
  evidence=root/'evidence'; evidence.mkdir(mode=0o700)
- marker={'attempt_id':permit.get('attempt_id'),'nonce_sha256':hashlib.sha256(permit['nonce'].encode()).hexdigest(),'candidate_head':args.head,'candidate_tree':args.tree,'archive_manifest_sha256':measured['manifest_sha256'],'recipe_sha256':measured['recipe_sha256'],'started_ns':time.time_ns(),'dispatch_count':1}
+ marker={'attempt_id':permit.get('attempt_id'),'attempt_root':str(root),'nonce_sha256':hashlib.sha256(permit['nonce'].encode()).hexdigest(),'candidate_head':args.head,'candidate_tree':args.tree,'archive_manifest_sha256':measured['manifest_sha256'],'recipe_sha256':measured['recipe_sha256'],'started_ns':time.time_ns(),'dispatch_count':1}
  # Durable intent and source identities are written before dispatch.
  marker_path=evidence/'attempt-marker.json'
  with marker_path.open('xb') as f:f.write((json.dumps(marker,sort_keys=True,indent=2)+'\n').encode());f.flush();os.fsync(f.fileno())
@@ -89,7 +108,6 @@ def execute(args)->int:
  shutil.copyfile(args.manifest,evidence/'source-archives.sha256');os.chmod(evidence/'source-archives.sha256',0o600)
  recipe_record={'candidate_head':args.head,'candidate_tree':args.tree,'recipe_sha256':measured['recipe_sha256'],'archive_manifest_sha256':measured['manifest_sha256'],'archive_sha256':measured['archives'],'build_tools':measured['build_tools']}
  with (evidence/'build-input-identities.json').open('xb') as f:f.write((json.dumps(recipe_record,sort_keys=True,indent=2)+'\n').encode());f.flush();os.fsync(f.fileno())
- append_event(evidence/'events.jsonl',{'event':'authorized-build-dispatch','time_ns':time.time_ns(),'command':'bash scripts/f02_b3_2_runtime/runtime.sh --build','candidate_head':args.head})
  # Refuse network fallback: missing archives must fail rather than download.
  block= root/'bin'; block.mkdir(mode=0o700)
  curl=block/'curl'; curl.write_text('#!/bin/sh\necho network-disabled-by-r4-r2-bootstrap >&2\nexit 97\n'); curl.chmod(0o700)
@@ -104,16 +122,17 @@ def execute(args)->int:
  compiler_report=evidence/'compiler-report.json'
  with compiler_report.open('xb') as f:f.write((json.dumps({'schema':'cp01b-r4-build-tool-identities-v1','tools':versions},sort_keys=True,indent=2)+'\n').encode());f.flush();os.fsync(f.fileno())
  # Copy the eleven exact archives to recipe-required names without modifying originals.
- dest=root/'runtime'; (dest/'src').mkdir(mode=0o700,parents=True)
+ dest=root/'runtime';dest.mkdir(mode=0o700);(dest/'src').mkdir(mode=0o700)
  for rel in ARCHIVES:
   src=args.archive_root/rel
   target=dest/('cpython-3.12.12.tar.gz' if rel=='runtime/cpython-3.12.12.tar.gz' else 'src/'+Path(rel).name)
   shutil.copyfile(src,target); os.chmod(target,0o600)
  log=evidence/'build-transcript.log'; exit_file=evidence/'build.exit'
- cmd=['bash',str(repo/'Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/runtime.sh'),'--build']
+ cmd=runtime_build_command(repo)
  with log.open('xb') as stream:
   stream.write((json.dumps({'argv':cmd,'cwd':str(repo),'start_ns':time.time_ns()})+'\n').encode()); stream.flush(); os.fsync(stream.fileno())
-  proc=subprocess.Popen(cmd,cwd=repo,env=env,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+  proc=subprocess.Popen(cmd,cwd=repo,env=env,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,umask=0o077)
+  append_event(evidence/'events.jsonl',{'event':'authorized-build-dispatch','time_ns':time.time_ns(),'command':cmd,'candidate_head':args.head,'attempt_id':permit['attempt_id'],'pid':proc.pid})
   assert proc.stdout is not None
   while True:
    chunk=proc.stdout.read(65536)

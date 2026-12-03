@@ -29,6 +29,20 @@ BUILD_TOOLS_FREEZE_SHA256="60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113b
 BUILD_TOOLS_REQUIREMENTS={'meson':'1.9.2','ninja':'1.13.0','pip':'23.0.1','pkgconf':'3.0.7.post0','pkgconfig':'1.5.5','setuptools':'66.1.1'}
 PTH_SHA256="2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224"
 HEX64=re.compile(r"^[0-9a-f]{64}$")
+INTEGRATION_REL=Path('Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2')
+
+def validate_repo_root(repo:Path)->Path:
+ raw=Path(repo)
+ if not raw.is_absolute() or raw.is_symlink() or raw.resolve(strict=True)!=raw:raise ValueError('candidate integration root must be canonical absolute non-symlink path')
+ repo=raw
+ top=Path(subprocess.check_output(['git','-C',str(repo),'rev-parse','--show-toplevel'],text=True).strip()).resolve(strict=True)
+ expected=(top/INTEGRATION_REL).resolve(strict=True)
+ if repo!=expected:raise ValueError('candidate path must be the exact authorized integration root containing scripts/')
+ return repo
+
+def runtime_build_command(repo:Path)->list[str]:
+ repo=validate_repo_root(repo)
+ return ['bash',str(repo/'scripts/f02_b3_2_runtime/runtime.sh'),'--build']
 
 def write_new(path:Path,data:bytes)->None:
  if path.exists() or path.is_symlink() or not path.parent.is_dir():raise ValueError('output must be new under existing evidence directory')
@@ -67,20 +81,29 @@ def git_id(repo:Path)->tuple[str,str]:
  t=subprocess.check_output(['git','-C',str(repo),'rev-parse','HEAD^{tree}'],text=True).strip()
  return h,t
 def require_clean_candidate(repo:Path,head:str,tree:str)->None:
+ repo=validate_repo_root(repo)
  if git_id(repo)!=(head,tree): raise ValueError('candidate HEAD/tree mismatch')
  if subprocess.check_output(['git','-C',str(repo),'status','--porcelain'],text=True): raise ValueError('candidate checkout is not clean')
-def recipe_check(repo:Path)->dict[str,str]: return hash_tree(repo,RECIPE_SHA256)
+def recipe_check(repo:Path)->dict[str,str]: return hash_tree(validate_repo_root(repo),RECIPE_SHA256)
 def native_measure(root:Path)->dict[str,str]: return hash_tree(root,NATIVE_PATHS)
 def verify_private_tree(path:Path, root:Path)->None:
- path=path.resolve(strict=True); root=root.resolve(strict=True)
- if not path.is_relative_to(root): raise ValueError('runtime/cache path escapes private runtime root')
- cur=path
- while cur!=root.parent:
-  st=cur.lstat()
-  if stat.S_ISLNK(st.st_mode) or st.st_uid!=os.getuid(): raise ValueError(f'unsafe ownership/symlink: {cur}')
-  if cur.is_dir() and stat.S_IMODE(st.st_mode)&0o077: raise ValueError(f'non-private directory: {cur}')
-  if cur==root: break
-  cur=cur.parent
+ raw_path=Path(path);raw_root=Path(root)
+ if '..' in raw_path.parts or '..' in raw_root.parts:raise ValueError('noncanonical parent traversal in private path')
+ path=Path(os.path.abspath(raw_path));root=Path(os.path.abspath(raw_root))
+ try:relative=path.relative_to(root)
+ except ValueError as exc:raise ValueError('runtime/cache path escapes private runtime root') from exc
+ # Inspect lexical components before resolving them so symlink parents cannot vanish.
+ for cur in reversed(root.parents):
+  try:st=cur.lstat()
+  except FileNotFoundError:raise ValueError(f'private root ancestor missing: {cur}')
+  if stat.S_ISLNK(st.st_mode):raise ValueError(f'symlink in private root ancestry: {cur}')
+ rst=root.lstat()
+ if stat.S_ISLNK(rst.st_mode) or not stat.S_ISDIR(rst.st_mode) or rst.st_uid!=os.getuid() or stat.S_IMODE(rst.st_mode)&0o077:raise ValueError(f'unsafe private root ownership/mode: {root}')
+ cur=root
+ for part in relative.parts:
+  cur=cur/part;st=cur.lstat()
+  if stat.S_ISLNK(st.st_mode) or st.st_uid!=os.getuid():raise ValueError(f'unsafe ownership/symlink: {cur}')
+  if stat.S_ISDIR(st.st_mode) and stat.S_IMODE(st.st_mode)&0o077:raise ValueError(f'non-private directory: {cur}')
 
 def historical_comparison(observed:dict[str,str])->dict[str,dict[str,str|bool]]:
  keys={'python':'runtime/python312/bin/python3.12','libcrypto':'runtime/deps/lib64/libcrypto.so.3','libGL':'runtime/deps/lib/libGL.so.1','libGLX':'runtime/deps/lib/libGLX.so.0'}
@@ -89,6 +112,9 @@ def validate_record(record:object, *, mode:str, repo:Path, candidate_head:str, c
  """Validate recorded evidence without executing the source-built interpreter."""
  if mode not in {'existing-integrity','source-built','historical-compare'}: raise ValueError('unknown mode')
  require_clean_candidate(repo,candidate_head,candidate_tree)
+ if mode in {'existing-integrity','source-built'}:
+  verify_private_tree(runtime_root,runtime_root)
+  for rel in NATIVE_PATHS.values():verify_private_tree(runtime_root/rel,runtime_root)
  recipes=recipe_check(repo)
  native=native_measure(runtime_root)
  if mode=='existing-integrity':
@@ -105,33 +131,57 @@ def validate_record(record:object, *, mode:str, repo:Path, candidate_head:str, c
   if payload.get('schema')!='cp01b-qualified-runtime-baseline-v1' or payload.get('runtime_native_sha256')!=native or payload.get('runtime_identity_sha256')!=identity:raise ValueError('signed existing-runtime baseline does not bind actual native identities')
  elif mode=='source-built':
   if not isinstance(record,dict): raise ValueError('source-build evidence object required')
-  required=('attempt_id','attempt_root','evidence_root','attempt_marker_path','build_permit_path','authority_key','archive_root','archive_manifest_path','build_log_path','build_exit_path','build_tools_freeze_path','runtime_freeze_path','startup_report_path','linkage_report_path','runtime_probe_path','compiler_report_path','source_head','source_tree','recipe_sha256','archive_manifest_sha256','build_log_sha256','build_exit','compiler_identity','build_tools_freeze_sha256','runtime_observations','linkage','startup','package_freeze_entries','package_freeze_sha256','pth_sha256')
+  required=('attempt_id','attempt_root','evidence_root','attempt_marker_path','build_permit_path','build_input_identities_path','events_path','authority_key','archive_root','archive_manifest_path','build_log_path','build_exit_path','build_tools_freeze_path','runtime_freeze_path','startup_report_path','linkage_report_path','runtime_probe_path','compiler_report_path','source_head','source_tree','recipe_sha256','archive_manifest_sha256','build_log_sha256','build_exit','compiler_identity','build_tools_freeze_sha256','runtime_observations','linkage','startup','package_freeze_entries','package_freeze_sha256','pth_sha256')
   missing=[k for k in required if k not in record]
   if missing: raise ValueError('missing source-build evidence: '+','.join(missing))
   if (record['source_head'],record['source_tree'])!=(candidate_head,candidate_tree): raise ValueError('build source identity mismatch')
   if record['recipe_sha256']!=recipes: raise ValueError('actual candidate recipe identities mismatch')
-  attempt=Path(record['attempt_root']).resolve(strict=True); ev=Path(record['evidence_root']).resolve(strict=True); archive_root=Path(record['archive_root']).resolve(strict=True)
-  verify_private_tree(ev,attempt); verify_private_tree(archive_root,attempt)
-  marker_path=Path(record['attempt_marker_path']).resolve(strict=True);verify_private_tree(marker_path,attempt)
-  marker=json.loads(marker_path.read_text())
-  if marker.get('attempt_id')!=record['attempt_id'] or marker.get('candidate_head')!=candidate_head or marker.get('candidate_tree')!=candidate_tree or marker.get('dispatch_count')!=1:raise ValueError('attempt marker/source identity/one-dispatch mismatch')
-  permit_path=Path(record['build_permit_path']).resolve(strict=True);verify_private_tree(permit_path,attempt)
-  permit=json.loads(permit_path.read_text());sig=permit.pop('hmac_sha256',None);key=Path(record['authority_key'])
+  attempt_raw=Path(record['attempt_root']);ev_raw=Path(record['evidence_root']);archive_raw=Path(record['archive_root'])
+  verify_private_tree(attempt_raw,attempt_raw)
+  attempt=attempt_raw.resolve(strict=True);ev=ev_raw.resolve(strict=True);archive_root=archive_raw.resolve(strict=True)
+  verify_private_tree(ev_raw,attempt_raw);verify_private_tree(archive_raw,archive_raw)
+  for rel in ARCHIVES:verify_private_tree(archive_raw/rel,archive_raw)
+  if runtime_root.resolve(strict=True)!=attempt/'runtime':raise ValueError('runtime qualification root differs from exact one-attempt runtime child')
+  verify_private_tree(attempt,attempt);verify_private_tree(attempt/'runtime',attempt)
+  for rel in NATIVE_PATHS.values():verify_private_tree(attempt/rel,attempt)
+  verify_private_tree(ev,attempt)
+  def private_evidence(path:Path)->Path:
+   verify_private_tree(path,attempt);st=path.stat()
+   if not stat.S_ISREG(st.st_mode) or st.st_uid!=os.getuid() or stat.S_IMODE(st.st_mode)&0o077:raise ValueError('evidence file must be regular, owned and owner-only: '+str(path))
+   return path.resolve(strict=True)
+  marker_path=private_evidence(Path(record['attempt_marker_path']));marker=json.loads(marker_path.read_text())
+  if marker.get('attempt_id')!=record['attempt_id'] or marker.get('attempt_root')!=str(attempt) or marker.get('candidate_head')!=candidate_head or marker.get('candidate_tree')!=candidate_tree or marker.get('dispatch_count')!=1:raise ValueError('attempt marker/source identity/one-dispatch mismatch')
+  permit_path=private_evidence(Path(record['build_permit_path']));permit=json.loads(permit_path.read_text());sig=permit.pop('hmac_sha256',None);key=Path(record['authority_key'])
   if key.is_symlink() or key.stat().st_uid!=os.getuid() or stat.S_IMODE(key.stat().st_mode)&0o077:raise ValueError('Central authority verification key unsafe')
   canonical=json.dumps(permit,sort_keys=True,separators=(',',':')).encode()
   import hmac
   if not isinstance(sig,str) or not hmac.compare_digest(sig,hmac.new(key.read_bytes(),canonical,hashlib.sha256).hexdigest()):raise ValueError('build permit signature invalid')
-  if permit.get('scope')!='RUNTIME_BUILD' or permit.get('attempt_id')!=record['attempt_id'] or permit.get('candidate_head')!=candidate_head or permit.get('candidate_tree')!=candidate_tree or permit.get('attempt_root')!=str(attempt) or permit.get('single_attempt') is not True:raise ValueError('build permit binding invalid')
-  manifest=Path(record['archive_manifest_path']).resolve(strict=True); strict_manifest(manifest,ARCHIVES); hash_tree(archive_root,ARCHIVES)
+  if permit.get('scope')!='RUNTIME_BUILD' or permit.get('attempt_id')!=record['attempt_id'] or permit.get('candidate_head')!=candidate_head or permit.get('candidate_tree')!=candidate_tree or permit.get('attempt_root')!=str(attempt) or permit.get('single_attempt') is not True or marker.get('nonce_sha256')!=hashlib.sha256(str(permit.get('nonce','')).encode()).hexdigest():raise ValueError('build permit binding invalid')
+  manifest=private_evidence(Path(record['archive_manifest_path']));strict_manifest(manifest,ARCHIVES);hash_tree(archive_root,ARCHIVES)
+  for rel in ARCHIVES:
+   verify_private_tree(archive_root/rel,archive_root);st=(archive_root/rel).stat()
+   if st.st_uid!=os.getuid() or stat.S_IMODE(st.st_mode)&0o077:raise ValueError('source archive must remain owner-only: '+rel)
   if permit.get('archive_manifest_sha256')!=sha(manifest) or permit.get('recipe_sha256')!=recipes:raise ValueError('build permit does not bind exact archive/recipe pins')
   if sha(manifest)!=record['archive_manifest_sha256']: raise ValueError('archive manifest digest differs from measured manifest bytes')
-  def evid_file(key):
-   q=Path(record[key]).resolve(strict=True); verify_private_tree(q,attempt); return q
+  inputs_path=private_evidence(Path(record['build_input_identities_path']))
+  events_path=private_evidence(Path(record['events_path']))
+  build_inputs=json.loads(inputs_path.read_text());events=[json.loads(line) for line in events_path.read_text().splitlines() if line.strip()]
+  if build_inputs.get('candidate_head')!=candidate_head or build_inputs.get('candidate_tree')!=candidate_tree or build_inputs.get('recipe_sha256')!=recipes or build_inputs.get('archive_manifest_sha256')!=sha(manifest):raise ValueError('durable build input identity record mismatch')
+  if build_inputs.get('archive_sha256')!={k:sha(archive_root/k) for k in ARCHIVES}:raise ValueError('build input archive hashes do not recompute')
+  dispatch=[e for e in events if e.get('event')=='authorized-build-dispatch'];exits=[e for e in events if e.get('event')=='build-exit-collected']
+  if len(dispatch)!=1 or len(exits)!=1:raise ValueError('build attempt event ledger does not prove exactly one dispatch/exit')
+  if dispatch[0].get('command')!=runtime_build_command(repo) or dispatch[0].get('attempt_id')!=record['attempt_id'] or type(dispatch[0].get('pid')) is not int or dispatch[0]['pid']<=0:raise ValueError('actual dispatched command/pid/attempt identity mismatch')
+  def evid_file(key):return private_evidence(Path(record[key]))
   log=evid_file('build_log_path'); exitp=evid_file('build_exit_path'); tools=evid_file('build_tools_freeze_path'); freeze=evid_file('runtime_freeze_path')
   startup_file=evid_file('startup_report_path'); linkage_file=evid_file('linkage_report_path'); probe_file=evid_file('runtime_probe_path'); compiler_file=evid_file('compiler_report_path')
   if exitp.read_text().strip()!='0' or record['build_exit']!=0: raise ValueError('actual build process exit missing/nonzero')
   if sha(log)!=record['build_log_sha256'] or not log.stat().st_size: raise ValueError('complete measured build transcript missing/hash mismatch')
-  if sha(tools)!=BUILD_TOOLS_FREEZE_SHA256 or sha(tools)!=record['build_tools_freeze_sha256'] or permit.get('build_tools_freeze_sha256')!=sha(tools): raise ValueError('actual build-tools freeze differs from required identity or Central permit')
+  if exits[0].get('exit')!=0 or exits[0].get('log_sha256')!=sha(log):raise ValueError('durable exit event differs from actual build log/exit file')
+  try:header=json.loads(log.open('r',encoding='utf-8').readline())
+  except Exception as exc:raise ValueError('build transcript command header malformed') from exc
+  expected_command=runtime_build_command(repo)
+  if header.get('argv')!=expected_command or header.get('cwd')!=str(repo) or type(header.get('start_ns')) is not int:raise ValueError('build transcript does not bind exact reviewed reconstruction command/cwd')
+  if sha(tools)!=BUILD_TOOLS_FREEZE_SHA256 or sha(tools)!=record['build_tools_freeze_sha256'] or permit.get('build_tools_freeze_sha256')!=sha(tools) or build_inputs.get('build_tools',{}).get('freeze_sha256')!=sha(tools): raise ValueError('actual build-tools freeze differs from required identity, build input record or Central permit')
   if sha(freeze)!=PACKAGE_FREEZE_SHA256 or len(freeze.read_text().splitlines())!=PACKAGE_FREEZE_ENTRIES: raise ValueError('actual live package freeze differs from required count/hash')
   if record['package_freeze_entries']!=PACKAGE_FREEZE_ENTRIES or record['package_freeze_sha256']!=sha(freeze): raise ValueError('package freeze evidence fields mismatch actual file')
   if record['pth_sha256']!=PTH_SHA256 or native.get(NATIVE_PATHS['pth'])!=PTH_SHA256: raise ValueError('.pth bytes/hash differ from immutable approved identity')

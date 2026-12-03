@@ -2,7 +2,9 @@
 
 Checkpoint: `CENTRAL_CP01_B_R4_R2_EXECUTABLE_PREPARATION`.
 
-This subtree contains standard-library-only Central-owned executable inputs and controls. It does not import application modules, invoke pytest, launch the source-built runtime, reconstruct a runtime, or issue application authority. The code was prepared against the immutable R2/R4 source procedures; all historical evidence remains unchanged.
+`PACKAGE-SHA256-MANIFEST.txt` is the complete recursive SHA-256 inventory for this preparation subtree, including executable sources, the proposal and all retained control evidence/manifests; it excludes itself and ignored `__pycache__` bytecode.
+
+This subtree contains standard-library-only Central-owned executable inputs and controls. It does not import application modules, invoke pytest, launch the source-built runtime, reconstruct a runtime, or issue application authority. The code was prepared against the immutable R2/R4 source procedures; all historical evidence remains unchanged. For bootstrap and qualification, `--repo` is the exact integration root containing `scripts/` (not the checkout root); Git identity and cleanliness are still measured on its enclosing checkout. The dispatched command, cwd, and measured recipe paths now share that single root contract.
 
 ## Executable inventory and current disposition
 
@@ -15,6 +17,7 @@ This subtree contains standard-library-only Central-owned executable inputs and 
 | `r4prep/authority.py` | Actual Git, protected-file, frozen-ref, runtime-native and command/protocol/driver measurements; signed freshness and replay ledger; application dispatch remains locked | `IMPLEMENTED_NOT_LIVE_VERIFIED`; no application authority issued |
 | `r4prep/stage.py`, `outer_observer.py` | Control-only subprocess stage sequence and independently observed enclosing process exit; gates and semantic verdicts fail closed | Synthetic subprocess controls only; no app dispatch path |
 | `r4prep/accounting.py` | Deterministic UTC/Cairo date partition, exact arithmetic and future actual-capture validator preserving all nine failed identities | Reference arithmetic only; actual application diagnostic unexecuted |
+| `r4prep/accounting_probe.py` | Future A3-bound real diagnostic using existing lifecycle/workflow/HTTP/store interfaces; verifies Central authority before application imports and records actual zone, SQL timestamps, policy, usage, reservation, dose and no-actuation outcomes | `BLOCKED_BY_RUNTIME_AND_FRESH_AUTHORITY`; intentionally never executed here |
 | `r4prep/isolation.py` | A3-assignment-bound standard-library SQLite audit guard, no competing allocator | Guard code implemented; pytest/plugin ordering awaits exact Central-approved source adoption |
 | `r4prep/preflight.py` | Candidate-relative strict safety/preflight using remeasured records rather than A1 path assumptions | `IMPLEMENTED_NOT_LIVE_VERIFIED`; requires future measured runtime/authority |
 | `r4prep/continuous.py` | Single future orchestration contract; current application/runtime path is disabled and rejects dispatch | Synthetic dry-run only; live stages blocked |
@@ -33,6 +36,10 @@ python -I -c "import sys; sys.path.insert(0, '<preparation-parent>'); from r4pre
 ```
 
 Because `-I` ignores the working-directory module path, use the explicit trusted preparation parent on `PYTHONPATH` only for the host Python command, or invoke the module file with its package parent on `sys.path`; production/source-built Python must never be used for controls. The evidence run in this checkpoint records the exact command, source head/tree, process exit, result counts and output hashes. Do not execute `runtime_probe.py --execute`, `bootstrap.py --execute`, or any application path under this checkpoint.
+
+## Retained synthetic control evidence
+
+Each `execution/controls-NNN/` directory has a `sha256.manifest` covering every file in that run directory (the manifest itself is excluded by design). Earlier failures remain intact. `controls-001` and `controls-002` failed before reporting control counts; `controls-003` through `controls-005` each recorded 32 passed / 1 failed; `controls-006` and `controls-007` each recorded 33 passed / 0 failed; `controls-008` and `controls-009` each recorded 33 passed / 1 failed while the new exact integration-root contract was being corrected. The latest `controls-010` validates the corrected root/dispatch contract and records 34 passed / 0 failed. The latest `controls-011` additionally exercises a synthetic Central-signed build permit, tamper and expiry rejection, single-attempt replay rejection, and confirms the bootstrap's validation-only default gate precedes subprocess dispatch; it records 35 passed / 0 failed. Subsequent `controls-012` added explicit private-runtime symlink-component rejection and recorded 36 passed / 0 failed. `controls-013` then covered the updated qualification/bootstrap implementation at 36 passed / 0 failed. `controls-014` adds the candidate-preflight symlink-boundary control (36/36); `controls-015` adds synthetic freshness, native-identity binding and one-use tests for the future runtime-probe permit (37/37). `controls-016` preserves a failed static source-order assertion (37 passed / 1 failed); its test assertion, not application behavior, was corrected. The latest `controls-017` verifies the Central-permit → A3 guard → application-import ordering statically, plus the current runtime/bootstrap/preflight controls, and records **38 passed / 0 failed, command exit 0, actual child-process exits [0, 0]**. Its `execution-identity.json` binds the exact executable source inputs by per-file SHA-256 and source inventory digest; this is synthetic non-application evidence only.
 
 ## Gates still requiring Central review
 

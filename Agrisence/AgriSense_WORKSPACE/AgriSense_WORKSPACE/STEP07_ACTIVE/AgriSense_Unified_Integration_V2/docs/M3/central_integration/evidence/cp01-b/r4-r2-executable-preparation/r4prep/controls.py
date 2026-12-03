@@ -2,7 +2,7 @@
 from __future__ import annotations
 import hashlib,json,os,subprocess,sys,tempfile,time
 from pathlib import Path
-from . import accounting,authority,bootstrap,continuous,qualification,stage
+from . import accounting,accounting_probe,authority,bootstrap,continuous,qualification,runtime_probe,stage
 
 def run()->dict:
  results=[]; exits=[]
@@ -26,7 +26,85 @@ def run()->dict:
    return {'valid_exact':1,'invalid_rejected':len(cases)}
   check('P02_exact_manifest_and_malformed_controls',manifest_controls)
   check('P01_historical_binary_comparison_non_gate',lambda: all(x['acceptance_gate'] is False for x in qualification.historical_comparison({k:'0'*64 for k in qualification.NATIVE_PATHS} ).values()))
+  def private_tree_boundary():
+   private=root/'runtime-private';private.mkdir(mode=0o700)
+   outside=root/'runtime-outside';outside.mkdir(mode=0o700)
+   (private/'linked').symlink_to(outside,target_is_directory=True)
+   try:qualification.verify_private_tree(private/'linked',private)
+   except ValueError:return {'symlink_parent':'rejected'}
+   raise AssertionError('runtime symlink parent accepted')
+  check('P01_private_runtime_tree_rejects_symlink_components',private_tree_boundary)
   check('P01_required_pin_lengths',lambda:all(len(v)==64 for v in list(qualification.ARCHIVES.values())+list(qualification.RECIPE_SHA256.values())))
+  def build_path_contract():
+   repo=next(p for p in Path(__file__).resolve().parents if (p/'scripts/f02_b3_2_runtime/runtime.sh').is_file())
+   cmd=qualification.runtime_build_command(repo)
+   assert cmd==['bash',str(repo/'scripts/f02_b3_2_runtime/runtime.sh'),'--build']
+   try:qualification.runtime_build_command(repo.parent)
+   except ValueError:return {'integration_root':str(repo),'command':cmd,'noncanonical_parent':'rejected'}
+   raise AssertionError('non-integration repository root accepted')
+  check('P02_exact_repository_root_and_runtime_dispatch_command',build_path_contract)
+  def bootstrap_authentication():
+   import inspect
+   parent=root/'build-attempt-parent';parent.mkdir(mode=0o700)
+   key=root/'build-test.key';key.write_bytes(b'synthetic-build-permit-key');key.chmod(0o600)
+   attempt=parent/'attempt-one';now=time.time_ns()
+   payload={'scope':'RUNTIME_BUILD','single_attempt':True,'attempt_id':'synthetic-attempt-1','attempt_root':str(attempt),'nonce':'a'*64,'created_ns':now,'expires_ns':now+60_000_000_000,'candidate_head':'b'*40,'candidate_tree':'c'*40,'archive_manifest_sha256':'d'*64,'recipe_sha256':'e'*64,'build_tools_freeze_sha256':'f'*64}
+   signed=authority.sign(payload,key);permit_path=parent/'permit.json';permit_path.write_text(json.dumps(signed));permit_path.chmod(0o600)
+   expected={k:payload[k] for k in ('candidate_head','candidate_tree','archive_manifest_sha256','recipe_sha256','build_tools_freeze_sha256')}
+   assert bootstrap.permit_valid(permit_path,key,expected,attempt)==payload
+   consumed=bootstrap.consume_build_attempt_once(parent,attempt,payload,permit_path)
+   try:bootstrap.consume_build_attempt_once(parent,attempt,payload,permit_path)
+   except FileExistsError:pass
+   else:raise AssertionError('build permit replay accepted')
+   altered=dict(signed);altered['candidate_tree']='0'*40;bad=parent/'altered.json';bad.write_text(json.dumps(altered));bad.chmod(0o600)
+   try:bootstrap.permit_valid(bad,key,expected,attempt)
+   except ValueError:pass
+   else:raise AssertionError('tampered build permit accepted')
+   expired=dict(payload,nonce='9'*64,created_ns=now-120_000_000_000,expires_ns=now-60_000_000_000);expired_signed=authority.sign(expired,key);expired_path=parent/'expired.json';expired_path.write_text(json.dumps(expired_signed));expired_path.chmod(0o600)
+   try:bootstrap.permit_valid(expired_path,key,expected,attempt)
+   except ValueError:pass
+   else:raise AssertionError('expired build permit accepted')
+   source=inspect.getsource(bootstrap.execute)
+   assert source.index('if not args.execute:')<source.index('subprocess.Popen(')
+   return {'permit_signature':'verified','tampering':'rejected','expiry':'rejected','one_attempt_replay':'rejected','default_deny_before_dispatch':True,'replay_marker':consumed.name}
+  check('P02_signed_single_attempt_replay_and_default_deny_controls',bootstrap_authentication)
+  def runtime_permit_controls():
+   import inspect
+   attempt=root/'runtime-attempt';attempt.mkdir(mode=0o700);runtime=attempt/'runtime';runtime.mkdir(mode=0o700);evidence=attempt/'evidence';evidence.mkdir(mode=0o700)
+   native={}
+   for name,rel in qualification.NATIVE_PATHS.items():
+    target=runtime/rel;cur=runtime
+    for part in Path(rel).parts[:-1]:
+     cur=cur/part
+     if not cur.exists():cur.mkdir(mode=0o700)
+    target.write_bytes(('synthetic-'+name).encode());target.chmod(0o600);native[name]=hashlib.sha256(target.read_bytes()).hexdigest()
+   identity=hashlib.sha256(json.dumps(native,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+   key=root/'runtime-test.key';key.write_bytes(b'synthetic-runtime-permit-key');key.chmod(0o600)
+   now=time.time_ns();payload={'scope':'RUNTIME_QUALIFICATION','single_attempt':True,'attempt_id':'synthetic-runtime-attempt','attempt_root':str(attempt),'runtime_root':str(runtime),'candidate_head':'a'*40,'candidate_tree':'b'*40,'nonce':'c'*64,'runtime_native_sha256':identity,'created_ns':now,'expires_ns':now+60_000_000_000}
+   signed=authority.sign(payload,key);permit_path=root/'runtime-permit.json';permit_path.write_text(json.dumps(signed));permit_path.chmod(0o600)
+   assert runtime_probe.runtime_permit_valid(permit_path,key,attempt,runtime)==payload
+   marker=runtime_probe.consume_runtime_permit_once(attempt,payload)
+   target=runtime/qualification.NATIVE_PATHS['python'];saved=target.read_bytes();target.write_bytes(b'changed')
+   try:runtime_probe.runtime_permit_valid(permit_path,key,attempt,runtime)
+   except ValueError:pass
+   else:raise AssertionError('changed candidate native identity accepted')
+   target.write_bytes(saved)
+   try:runtime_probe.consume_runtime_permit_once(attempt,payload)
+   except FileExistsError:pass
+   else:raise AssertionError('runtime qualification permit replay accepted')
+   source=inspect.getsource(runtime_probe.main)
+   assert source.index('if not a.execute:')<source.index('runtime_permit_valid(')<source.index('r=run(')
+   return {'synthetic_runtime_permit':'verified','changed_native_identity':'rejected','single_use':'replay rejected','runtime_probe_default_deny':True,'consumption_marker':marker.name}
+  check('P01_runtime_probe_fresh_native_bound_single_attempt_permit_controls',runtime_permit_controls)
+  def app_probe_order():
+   import inspect
+   authorization=inspect.getsource(accounting_probe.authorize_before_import)
+   runner=inspect.getsource(accounting_probe.run_authorized_probe)
+   assert authorization.index('verify(token')>=0
+   assert runner.index('authorize_before_import(bundle_path)')<runner.index('install_from_a3_environment()')<runner.index('from fastapi.testclient import TestClient')<runner.index('import api.app as app')
+   assert 'api.app' not in sys.modules
+   return {'central_measured_authority':'verified first','a3_guard':'installed before app imports','application_imported_by_control':False}
+  check('P04_static_order_central_permit_A3_guard_before_application_import',app_probe_order)
   def references():
    r=accounting.reference_partition('UTC','forward'); assert r['evaluation_local_date']=='2026-12-03'; assert r['daily_exact_ml']=='3602879701896397/36028797018963968'; assert r['lifetime_exact_ml']=='5335864838508563661/36028797018963968'
    rev=accounting.reference_partition('UTC','reverse');assert rev['daily_exact_ml']=='148' and rev['lifetime_exact_ml']=='5335864838508563661/36028797018963968'
@@ -132,6 +210,10 @@ def _preflight_boundary(root):
  private_path(inner,inner)
  outsider=root.parent
  try:private_path(outsider,inner)
+ except (ValueError,FileNotFoundError):pass
+ else:return False
+ alias=root/'private-alias';alias.symlink_to(inner,target_is_directory=True)
+ try:private_path(alias,root)
  except (ValueError,FileNotFoundError):return True
  return False
 def main(argv=None):
