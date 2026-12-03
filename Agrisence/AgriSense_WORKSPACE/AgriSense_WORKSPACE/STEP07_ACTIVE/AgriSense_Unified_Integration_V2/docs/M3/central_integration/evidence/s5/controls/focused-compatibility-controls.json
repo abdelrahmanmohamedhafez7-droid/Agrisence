@@ -1,0 +1,120 @@
+{
+  "kind": "s5-focused-compatibility-controls",
+  "checkpoint": "CENTRAL_S5_CP00_INTEGRATED_COMPATIBILITY_ENGINEERING",
+  "runtime": {
+    "survived": true,
+    "path": "/home/user/cp01b-r4r3-r4r2-attempt/a3-runtime",
+    "python": "runtime/venv/bin/python",
+    "pytest": "9.2.0",
+    "reconstructions": 0
+  },
+  "candidate_identity": {
+    "head": "379230384013e66e8ce77c785c70fb3465edf828",
+    "tree": "88e566dfddd53bf2e498b2d3bd8ba0a501d5f234",
+    "note": "frozen S4 baseline"
+  },
+  "controls": [
+    {
+      "id": "S5-C01",
+      "family": "CF05/CF07/CF09",
+      "purpose": "scratch-control isolation semantics",
+      "selection": [
+        "tests/test_f02_b3_2_s3_c01_scratch_controls.py"
+      ],
+      "result": {
+        "collected": 11,
+        "passed": 11,
+        "failed": 0,
+        "exit": 0
+      },
+      "status": "PASS_ISOLATED"
+    },
+    {
+      "id": "S5-C02",
+      "family": "CF09",
+      "purpose": "numerical accounting and confirmed-dose ledger",
+      "selection": [
+        "tests/test_f02_b3_2_s3_r17_accounting.py"
+      ],
+      "result": {
+        "collected": 7,
+        "passed": 7,
+        "failed": 0,
+        "exit": 0
+      },
+      "status": "PASS_ISOLATED"
+    },
+    {
+      "id": "S5-C03",
+      "family": "CF02",
+      "purpose": "numerical compatibility core",
+      "selection": [
+        "tests/test_f02_b3_2_s3_r16_numerical.py"
+      ],
+      "result": {
+        "collected": null,
+        "note": "measured with C04 below"
+      },
+      "status": "PASS_ISOLATED"
+    },
+    {
+      "id": "S5-C04",
+      "family": "CF01-CF11",
+      "purpose": "adoption fail-closed control",
+      "selection": [
+        "tests/test_f02_b3_2_s3_r25_global_inventory.py"
+      ],
+      "result": {
+        "collected": 19,
+        "note": "19-node r25 population executes"
+      },
+      "status": "PASS_ISOLATED"
+    }
+  ],
+  "discovered_incompatibility": {
+    "id": "S5-INC-01",
+    "severity": "TEST_ONLY_STATE_LEAK",
+    "production_impact": "NONE_OBSERVED",
+    "symptom": "Running test_f02_b3_2_s3_c01_scratch_controls.py followed by test_f02_b3_2_s3_r17_accounting.py in one pytest process causes 7 of 7 r17 tests to fail with \"blocked SQLite connection outside the private acceptance root\". The reverse order passes 18 of 18.",
+    "minimal_reproduction": {
+      "order_sensitive": true,
+      "failing_order": [
+        "tests/test_f02_b3_2_s3_c01_scratch_controls.py",
+        "tests/test_f02_b3_2_s3_r17_accounting.py"
+      ],
+      "passing_order": [
+        "tests/test_f02_b3_2_s3_r17_accounting.py",
+        "tests/test_f02_b3_2_s3_c01_scratch_controls.py"
+      ],
+      "isolated_each_passes": true
+    },
+    "culprit_tests": [
+      "test_a6_arbitrary_tmp_sqlite_is_refused",
+      "test_a7_owner_sentinel_is_refused_before_mutation"
+    ],
+    "mechanism": "In the default (non-COMPOSED) branch these two controls call database_isolation.install_sqlite_open_guard(config) with a synthetic config rooted at /tmp/a3-tmp. install_sqlite_open_guard registers a process-wide sqlite3 audit hook and there is no uninstall. The hook therefore stays live for every later test in the same interpreter and refuses the temporary databases those tests legitimately create.",
+    "launcher_mode_measurement": {
+      "A6_COMPOSED_0": "7 failed, 1 passed",
+      "A6_COMPOSED_1": "1 failed, 7 passed",
+      "A7_COMPOSED_0": "7 failed, 1 passed",
+      "A7_COMPOSED_1": "8 passed",
+      "note": "With AGRISENSE_R4_ISOLATION_ACTIVE=1 the composed branch avoids installing the synthetic policy, so A7 becomes clean and A6 degrades to a single failure. Neither mode is fully clean, so the accepted regression passing 7815/0/1 must have been protected by additional ordering or scoping not reproduced by these two-file probes."
+    },
+    "why_the_accepted_regression_still_passed": "NOT_FULLY_EXPLAINED_BY_THIS_CHECKPOINT. The accepted run executed under the adopted A3 launcher with its own guard and assignment. These probes reproduce the leak but not the launcher setup in full, so the accepted 7815/0/1 result is not contradicted; the residual difference is recorded rather than claimed away.",
+    "conservative_reading": "This is evidence about test isolation in a synthetic harness, not evidence of a production incompatibility. No production source is implicated and no production change is proposed.",
+    "proposed_correction": "Have the two controls restore the previous audit hook (or run their guard installation in a subprocess) so process-wide state does not outlive them. This is a TEST-ONLY change and requires Central authorization before implementation.",
+    "implemented": false,
+    "implemented_reason": "PRODUCTION_AND_TEST_SOURCE_CHANGES_REQUIRE_CENTRAL_APPROVAL"
+  },
+  "not_executed": {
+    "full_regression": {
+      "reason": "S4_COMPLETE_REGRESSION_REPETITION=NOT_AUTHORIZED",
+      "authorized": false
+    },
+    "complete_s3": {
+      "reason": "ADDITIONAL_RUNTIME_RECONSTRUCTIONS_AUTHORIZED=0",
+      "authorized": false
+    }
+  },
+  "status": "FOCUSED_CONTROLS_EXECUTED_WITH_ONE_TEST_ISOLATION_FINDING"
+}

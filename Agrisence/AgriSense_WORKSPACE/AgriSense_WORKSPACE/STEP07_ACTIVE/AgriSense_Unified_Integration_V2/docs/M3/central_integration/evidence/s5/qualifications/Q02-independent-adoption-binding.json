@@ -1,0 +1,97 @@
+{
+  "kind": "s5-q02-independent-adoption-binding-disposition",
+  "qualification": "Q02",
+  "central_identified_blobs": {
+    "reviewed_adoption_binding": "28e25d1d98734cb414e4b1556f7bd01ee1ab27bb",
+    "candidate_source_adoption_record": "02707fd6927d906d1334e7adf40f278856555198",
+    "historical_inventory_sha256": "812dfdac13a77f4276011ea1eb69d1c6a9df41742a64b811ce139ddb39c593e2"
+  },
+  "blob_verification": {
+    "reviewed_binding_matches_central": true,
+    "adoption_record_matches_central": true,
+    "note": "Central listed the second identity as CANDIDATE_SOURCE_ADOPTION_GIT_BLOB. It is the adoption record JSON at source-adoption/candidate-source-adoption.json, not the Python module, and it matches exactly."
+  },
+  "defect_found_and_corrected": {
+    "defect": "load_reviewed_binding compared \"git hash-object <working file>\" with \"git hash-object --stdin\" of the bytes just read. Both operands hash the same current bytes, so the comparison is a tautology that can never fail and never consults a commit.",
+    "demonstration": "Both operands were measured equal on the real file: True (vacuous).",
+    "correction": [
+      "binding must be present at blob 28e25d1d... and bytes are read from the object store",
+      "adoption record must be present at blob 02707fd6...",
+      "divergent working copy is refused",
+      "expected inventory rebuilt from the preserved historical document + pinned adoptions, never from the judged document"
+    ]
+  },
+  "authorized_population_verified": {
+    "historical_sources": 73,
+    "unchanged": 68,
+    "authorized_changed": 5,
+    "helper": "tests/_deterministic_clock.py",
+    "candidate_additions": 1,
+    "total_changed": 6,
+    "exact_set": [
+      "tests/test_f02_b3_2_s3_r16_numerical.py",
+      "tests/test_f02_b3_2_s3_r17_accounting.py",
+      "tests/test_f02_b3_2_s3_r18_a06.py",
+      "tests/test_f02_b3_2_s3_r18_accounting.py",
+      "tests/test_f02_b3_2_s3_r25_global_inventory.py"
+    ]
+  },
+  "targeted_controls": [
+    {
+      "id": "Q02-P1",
+      "control": "binding loads from immutable blob",
+      "result": "PASS"
+    },
+    {
+      "id": "Q02-P2",
+      "control": "adoption record at reviewed identity",
+      "result": "PASS"
+    },
+    {
+      "id": "Q02-P3",
+      "control": "expected inventory built from reviewed data (74 files, 6 moved)",
+      "result": "PASS"
+    },
+    {
+      "id": "Q02-N1",
+      "control": "working copy edited (helper swapped)",
+      "result": "REJECTED"
+    },
+    {
+      "id": "Q02-N2",
+      "control": "binding absent at requested revision",
+      "result": "REJECTED"
+    },
+    {
+      "id": "Q02-N3",
+      "control": "adoption record not at accepted identity (d15e036)",
+      "result": "REJECTED"
+    },
+    {
+      "id": "Q02-N4",
+      "control": "pinned digest outside reviewed set",
+      "result": "REJECTED"
+    },
+    {
+      "id": "Q02-N5",
+      "control": "historical inventory digest repinned",
+      "result": "REJECTED"
+    },
+    {
+      "id": "Q02-N6",
+      "control": "expected digest ignores the judged document",
+      "result": "PASS (digest identical for clean and tampered candidate)"
+    }
+  ],
+  "end_to_end": {
+    "verdict": "PASS",
+    "proof_case_count": 3796,
+    "execution_issues": [],
+    "global_gate_issues": [],
+    "source_inventory_issues": [],
+    "unresolved_obligations": [],
+    "completion_semantics_satisfied": true
+  },
+  "s3_or_regression_rerun": false,
+  "status": "CORRECTED_AND_VERIFIED"
+}

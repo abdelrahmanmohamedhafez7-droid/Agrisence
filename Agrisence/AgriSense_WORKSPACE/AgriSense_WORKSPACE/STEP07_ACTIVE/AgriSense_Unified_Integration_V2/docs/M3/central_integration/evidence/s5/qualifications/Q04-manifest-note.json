@@ -1,0 +1,4 @@
+{
+  "kind": "s5-q04-committed-artifact-manifest",
+  "note": "Relative paths with real SHA-256 of each file, plus the git blob id, so the manifest is verifiable two independent ways. The manifest excludes itself. File digests are of the exact bytes committed."
+}

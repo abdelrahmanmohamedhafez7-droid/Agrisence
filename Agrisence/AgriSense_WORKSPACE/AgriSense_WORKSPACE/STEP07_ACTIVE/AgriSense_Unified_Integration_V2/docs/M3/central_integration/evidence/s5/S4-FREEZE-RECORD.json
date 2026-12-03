@@ -1,0 +1,86 @@
+{
+  "kind": "central-bounded-s4-freeze-record",
+  "checkpoint": "CENTRAL_S5_CP00_INTEGRATED_COMPATIBILITY_ENGINEERING",
+  "accepted_immutable_baseline": {
+    "head": "379230384013e66e8ce77c785c70fb3465edf828",
+    "tree": "88e566dfddd53bf2e498b2d3bd8ba0a501d5f234",
+    "parent": "dd7e680bec587ab48e417fb617fab297061663fe"
+  },
+  "central_decisions": {
+    "INTEGRATED_S4_ENGINEERING_ACCEPTANCE": "APPROVED_WITH_DOCUMENTED_EVIDENCE_QUALIFICATIONS",
+    "INTEGRATED_S4_IMPLEMENTATION": "COMPLETE_WITHIN_ACCEPTED_SCOPE",
+    "INTEGRATED_S4_BASELINE": "FROZEN",
+    "GENERAL_S4_REIMPLEMENTATION": "NOT_AUTHORIZED",
+    "S3_ACTUAL_RESULT": "3796_PASS_0_FAIL_0_SKIP",
+    "FULL_REGRESSION_ACTUAL_RESULT": "7815_PASS_0_FAIL_1_SKIP",
+    "FINAL_PUBLISHED_COMPOSED_VERIFIER": "PASS_RECORDED",
+    "HISTORICAL_G01_G02_APPROVAL": "PRESERVED",
+    "FRESH_STRICT_GLOBAL_CLOSURE_MARKER": "NOT_EMITTED"
+  },
+  "accepted_results": {
+    "s3": {
+      "collected": 3796,
+      "passed": 3796,
+      "failed": 0,
+      "skipped": 0,
+      "junit_sha256": "8e79d496fe9624189887e052cc7e2b1dd9e80032ae547bd5ab90897b8d66d110"
+    },
+    "regression": {
+      "collected": 7816,
+      "passed": 7815,
+      "failed": 0,
+      "skipped": 1,
+      "warnings": 34,
+      "duration_seconds": 256.312,
+      "post_state": "PASS"
+    }
+  },
+  "published_final_verifier": {
+    "path": "junit/composed-verifier.r4-r3-closeout-9036be6.json",
+    "verdict": "PASS",
+    "proof_case_count": 3796
+  },
+  "runtime_and_isolation": {
+    "runtime_survived": true,
+    "reason": "RETIRED",
+    "s3_execution": "3796/3796/0/0 under the adopted A3 launcher",
+    "isolation": "post-state PASS, database assignment isolated per run",
+    "reconstruction_required": false
+  },
+  "evidence_limitations_preserved": [
+    "No wrapper transcript records a producing commit; historical producer attribution is inferred, not observed.",
+    "S3 attempt-1 JUnit is unavailable; counts survive only as recorded text.",
+    "Neither regression run emitted a JUnit; the skip identity was recovered prospectively, not historically.",
+    "The r25 name digest proves population identity, not test-body equivalence.",
+    "The connected-failure control is outside the regression collection scope.",
+    "The committed 40-blob manifest covers its original scope and excludes itself and the later packet."
+  ],
+  "frozen_references": {
+    "A1": "arena/39adb68d-agrisence@41db190a46bd7427c0077035df8d13c0ceb34a22",
+    "A2": "arena/33eb9825-agrisence@73075c2952d1fc4d42a82735e09a883f5443d150",
+    "A3": "arena/eb780cb6-agrisence@2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+    "A4": "arena/ab4efc72-agrisence@40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+    "A5": "parallel/a5-offline-tooling@40e6eb71f4ffa1e720a82bcff31dd6ed13ae07dd",
+    "A6": "arena/797cdd6a-agrisence@0b811b56c9562f3ae88758ce0630d3b4ad4f0a7c",
+    "PREVIOUS_CENTRAL": "arena/d047b5b9-agrisence@bca1ad5a580492f15c9b2f5df672aeb0fb3bbe0d",
+    "CANONICAL_CENTRAL": "parallel/central-integration@41db190a46bd7427c0077035df8d13c0ceb34a22",
+    "A7_IMMUTABLE_SOURCE": "parallel/a7-secure-transport@d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+    "UNAUTHORIZED_CENTRAL_DUPLICATE": "arena/b7904c38-agrisense@91ff1cf386e38d273f0c7384ac6c4472c480eabb"
+  },
+  "all_frozen_refs_verified_unchanged": true,
+  "historical_failures_preserved": [
+    "junit/composed-verifier.json (FAIL era)",
+    "junit/proof-wrapper-verdict.json (reduced 3-key form)",
+    "s3-attempt-1/ (byte-preserved)"
+  ],
+  "new_strict_markers_emitted": false,
+  "boundary_statement": "Successful backend regression and compatibility are NOT production deployment, NOT physical actuation, and NOT complete project acceptance.",
+  "remaining_downstream_obligations": [
+    "Q02 verifier correction accepted (this checkpoint) and available for S5 reuse.",
+    "Test-only isolation correction for S5-INC-01 requires Central authorization.",
+    "F02-B4 telemetry/heartbeat ingress: NOT_YET_AUTHORIZED.",
+    "F02-C, F03, F04, F05 and later milestones: NOT_STARTED.",
+    "A7 production transport unavailable until independent acceptance and Central authorization.",
+    "RT02 clean-host verification remains open."
+  ]
+}

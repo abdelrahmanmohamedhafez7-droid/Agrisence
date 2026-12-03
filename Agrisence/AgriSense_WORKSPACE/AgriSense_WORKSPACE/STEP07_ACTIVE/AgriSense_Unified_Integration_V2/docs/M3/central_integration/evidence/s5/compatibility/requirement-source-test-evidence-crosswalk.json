@@ -1,0 +1,248 @@
+{
+  "kind": "s5-requirement-source-test-evidence-crosswalk",
+  "checkpoint": "CENTRAL_S5_CP00_INTEGRATED_COMPATIBILITY_ENGINEERING",
+  "authority": {
+    "plan": "docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md section 6.1 row S5 + S5 ledger line",
+    "journeys": "docs/M3/M3_A_SIX_JOURNEY_MATRIX.md",
+    "scope_ledger": "docs/M3/M3_F_F02_B3_2_S1_R1_CLOSURE_EVIDENCE.md rows 1-17"
+  },
+  "derivation_note": "The eleven families are recovered from the acceptance criteria text of the authoritative S5 row (\"all wrappers, scope/time/quality/profile and missing/degraded cases\") plus the section-8 engineering list. They are enumerated here explicitly; this is a recovery, not an invention.",
+  "rule2_version_contract": {
+    "active": "rule2_comprehensive_v3",
+    "previous_active": "rule2_comprehensive_v2",
+    "rollback_present": true,
+    "source": "config/core_component_registry.json"
+  },
+  "compatibility_families": [
+    {
+      "id": "CF01",
+      "name": "Scientific model input compatibility",
+      "sources": [
+        "agrisense/images.py",
+        "agrisense/adapters.py",
+        "agrisense/registry.py"
+      ],
+      "tests": [
+        "tests/test_crop_model_router.py",
+        "tests/test_m3_b_real_models.py",
+        "tests/test_model_adapter_registry.py",
+        "tests/test_model_input_validation.py",
+        "tests/test_unified_disease_phase4.py"
+      ],
+      "disposition": "DEMONSTRATED_IN_ACCEPTED_S4",
+      "sources_present": true,
+      "test_count": 5
+    },
+    {
+      "id": "CF02",
+      "name": "Rule and feature compatibility",
+      "sources": [
+        "rules/rule1_soil_analysis.py",
+        "rules/rule2_comprehensive.py",
+        "rules/rule3_dynamic.py",
+        "rules/rule4_dynamic.py",
+        "preprocessing/feature_compatibility.py"
+      ],
+      "tests": [
+        "tests/test_f02_b3_2_feature_compatibility.py",
+        "tests/test_f02_b3_2_s3_rule4.py",
+        "tests/test_m3_b_feature_unit_validation.py",
+        "tests/test_m3_b_rule3_end_to_end.py",
+        "tests/test_p0_rule2_explicit_missing_air_criteria.py",
+        "tests/test_p1_2_rule2_paths.py"
+      ],
+      "disposition": "DEMONSTRATED_IN_ACCEPTED_S3_S4",
+      "sources_present": true,
+      "test_count": 9
+    },
+    {
+      "id": "CF03",
+      "name": "Typed measurements and unit preservation",
+      "sources": [
+        "rules/common.py",
+        "preprocessing/feature_compatibility.py"
+      ],
+      "tests": [
+        "tests/test_m2_weather_units.py",
+        "tests/test_m3_b_feature_unit_validation.py"
+      ],
+      "disposition": "STATIC_CONTRACT_VERIFIED",
+      "sources_present": true,
+      "test_count": 2
+    },
+    {
+      "id": "CF04",
+      "name": "Typed-to-legacy boundaries and bypass prevention",
+      "sources": [
+        "rules/backend_adapter.py",
+        "preprocessing/feature_compatibility.py"
+      ],
+      "tests": [
+        "tests/test_confirmed_dose_trusted_adapter.py",
+        "tests/test_f02_b3_2_consumer_adapters.py",
+        "tests/test_legacy_rule_scenarios.py",
+        "tests/test_m3_e_vent_boundary_corrections.py",
+        "tests/test_m3_e_vent_boundary_hardening_cp03c_a.py",
+        "tests/test_model_adapter_registry.py"
+      ],
+      "disposition": "STATIC_CONTRACT_VERIFIED",
+      "sources_present": true,
+      "test_count": 7
+    },
+    {
+      "id": "CF05",
+      "name": "Farm, crop, cycle, session and device scope",
+      "sources": [
+        "api/app.py",
+        "api/unified_workflow.py"
+      ],
+      "tests": [
+        "tests/test_api_crop_routing.py",
+        "tests/test_core_lifecycle_unified.py",
+        "tests/test_crop_model_router.py",
+        "tests/test_f02_b2_3_sessions.py",
+        "tests/test_f02_b3_2_s3_r11_scope.py",
+        "tests/test_m1_scope_contract.py"
+      ],
+      "disposition": "REQUIRES_FRESH_FOCUSED_EXECUTION",
+      "sources_present": true,
+      "test_count": 11
+    },
+    {
+      "id": "CF06",
+      "name": "Timezone and observation-time semantics",
+      "sources": [
+        "rules/common.py"
+      ],
+      "tests": [
+        "tests/test_moisture_timestamp_cases.py",
+        "tests/test_p0_1_trusted_timezone.py"
+      ],
+      "disposition": "REQUIRES_FRESH_FOCUSED_EXECUTION",
+      "sources_present": true,
+      "test_count": 2
+    },
+    {
+      "id": "CF07",
+      "name": "Open-field and greenhouse profile applicability",
+      "sources": [
+        "rules/profile_validator.py",
+        "rules/greenhouse_observations.py",
+        "services/vent_controller.py",
+        "rules/rule4_dynamic.py"
+      ],
+      "tests": [
+        "tests/test_dynamic_profile_reload.py",
+        "tests/test_f02_b3_2_s3_r25_global_inventory.py",
+        "tests/test_m3_e_climate_cycle_vent.py",
+        "tests/test_m3_e_vent_api_integration.py",
+        "tests/test_m3_e_vent_boundary_corrections.py",
+        "tests/test_m3_e_vent_boundary_hardening_cp03c_a.py"
+      ],
+      "disposition": "DEMONSTRATED_IN_ACCEPTED_S3",
+      "sources_present": true,
+      "test_count": 24
+    },
+    {
+      "id": "CF08",
+      "name": "Trusted identity and authorization boundaries",
+      "sources": [
+        "api/app.py",
+        "services/core_component_registry.py"
+      ],
+      "tests": [
+        "tests/test_confirmed_dose_trusted_adapter.py",
+        "tests/test_f02_b3_1_r2a_authority.py",
+        "tests/test_m3_e_vent_override_authority.py",
+        "tests/test_p0_1_trusted_timezone.py",
+        "tests/test_p0_2_trusted_adapter.py",
+        "tests/test_p0_c_scope_identity.py"
+      ],
+      "disposition": "STATIC_CONTRACT_VERIFIED",
+      "sources_present": true,
+      "test_count": 6
+    },
+    {
+      "id": "CF09",
+      "name": "Persistence and numerical accounting compatibility",
+      "sources": [
+        "services/rule4_simulation.py",
+        "services/vent_controller.py"
+      ],
+      "tests": [
+        "tests/test_api_persistence.py",
+        "tests/test_f02_b3_2_s3_r15_numerical.py",
+        "tests/test_f02_b3_2_s3_r16_numerical.py",
+        "tests/test_f02_b3_2_s3_r17_accounting.py",
+        "tests/test_f02_b3_2_s3_r18_accounting.py",
+        "tests/test_m3_e_vent_persistence.py"
+      ],
+      "disposition": "DEMONSTRATED_IN_ACCEPTED_S3",
+      "sources_present": true,
+      "test_count": 7
+    },
+    {
+      "id": "CF10",
+      "name": "Disease adapter compatibility",
+      "sources": [
+        "agrisense/rules_bridge.py",
+        "agrisense/api.py",
+        "agrisense/rule5_guidance.py"
+      ],
+      "tests": [
+        "tests/test_guidance_audit_phase5.py",
+        "tests/test_m3_b_multipart_rule5.py",
+        "tests/test_unified_disease_phase4.py"
+      ],
+      "disposition": "DEMONSTRATED_IN_ACCEPTED_S4",
+      "sources_present": true,
+      "test_count": 3
+    },
+    {
+      "id": "CF11",
+      "name": "API and external-client contract consistency",
+      "sources": [
+        "api/app.py"
+      ],
+      "tests": [
+        "tests/test_api_controller_routing.py",
+        "tests/test_api_crop_routing.py",
+        "tests/test_api_persistence.py",
+        "tests/test_api_smoke.py",
+        "tests/test_artifact_contract.py",
+        "tests/test_f01_d1_contracts.py"
+      ],
+      "disposition": "STATIC_CONTRACT_VERIFIED",
+      "sources_present": true,
+      "test_count": 20
+    }
+  ],
+  "fc_dispositions": {
+    "FC01": {
+      "definition": "actual field/model/rule inventory, versions, shapes and semantics",
+      "evidence": "conditions G01/G02 inventories; f02_b3_2_feature_contracts.json; model_config.json",
+      "disposition": "PRESENT_STATIC_LEDGER_COMPLETE"
+    },
+    "FC02": {
+      "definition": "independent compatibility axes and explicit outcomes",
+      "evidence": "preprocessing/feature_compatibility.py; the CF01-CF11 axes above",
+      "disposition": "PARTIAL_AXES_PRESENT_OUTCOMES_NOT_ALL_EXECUTED"
+    },
+    "FC03": {
+      "definition": "common boundary prevents typed-to-legacy numeric bypass",
+      "evidence": "rules/backend_adapter.py binds verified signatures and calls guard_consumer_evidence before invocation",
+      "disposition": "ENFORCED_IN_SOURCE_REQUIRES_FOCUSED_NEGATIVE_CONTROL"
+    },
+    "FC04": {
+      "definition": "source/scope/time/profile consistency",
+      "evidence": "rules/common.py Reading/Result; profile_validator.py",
+      "disposition": "PARTIAL_REQUIRES_FRESH_FOCUSED_EXECUTION"
+    },
+    "FC05": {
+      "definition": "actual six journeys and independent degradation",
+      "evidence": "docs/M3/M3_A_SIX_JOURNEY_MATRIX.md",
+      "disposition": "DEFINED_REQUIRES_FOCUSED_JOURNEY_CONTROL"
+    }
+  },
+  "status": "SOURCE_DERIVED_INVENTORY_COMPLETE"
+}

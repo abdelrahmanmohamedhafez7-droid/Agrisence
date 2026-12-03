@@ -1,0 +1,54 @@
+{
+  "kind": "cp01-b-s5-q03-regression-population-reconciliation",
+  "qualification": "Q03",
+  "preserved": {
+    "collected": 7816,
+    "passed": 7815,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 1,
+    "status": "UNCHANGED_BY_THIS_CORRECTION"
+  },
+  "actual_collection_scope": {
+    "command": "pytest tests tests_disease",
+    "source": "commands/cp01b-application-stages.sh line 174: run_pytest central-cp01-full 7804 7803 1 yes tests tests_disease",
+    "consequence": "Only tests/ and tests_disease/ are collected."
+  },
+  "static_collection_measurement": {
+    "method": "pytest --collect-only over tests tests_disease at the frozen baseline",
+    "collected_static": 7808,
+    "collection_errors": 1,
+    "error_file": "tests/test_f02_b3_2_database_isolation.py",
+    "error_reason": "Requires the live database assignment environment, so it cannot be enumerated without the durable runtime; this is an execution-environment dependency, not a defect.",
+    "consequence": "Static enumeration undercounts by exactly the nodes in that file, which collect and run only under the live sandbox."
+  },
+  "arithmetic": {
+    "static_collected": 7808,
+    "database_isolation_nodes_collected_live": 8,
+    "total": 7816,
+    "matches_accepted_run": true
+  },
+  "correction_of_the_previous_explanation": {
+    "previous_claim": "12 added nodes = 11 scratch controls + 1 connected-failure control",
+    "actual_finding": "11 added nodes, all in the collected scope.",
+    "detail": "The connected-failure control lives under docs/.../connected-failure/test_producer_passes_postcondition_fails.py. It is OUTSIDE tests/ and tests_disease/, was separately dispatched, and is therefore NOT part of the full-regression collection. Including it in the explanation was wrong.",
+    "r25_adoption_node": "test_g01_g02_candidate_source_adoption_is_separate_and_fail_closed already existed at d15e036 with the same 19-node r25 set. It is not a net addition to the population; it was one of the nodes an earlier gate was not collecting.",
+    "baseline_comparison": "d15e036 (7804-era gate) -> HEAD adds exactly 11 collected nodes and removes none."
+  },
+  "skip_qualification": {
+    "node": "test_missing_ultralytics_never_silent_classifier_fallback",
+    "reason": "Ultralytics installed; test the full cucumber model separately",
+    "prospective_only": true,
+    "note": "This was recovered by targeted execution at the same source state. It is NOT a historical per-node record from the accepted run, which produced no JUnit."
+  },
+  "disposition": "POPULATION_RECONCILED_EXPLANATION_CORRECTED",
+  "static_collection": {
+    "command": "pytest tests tests_disease --collect-only --continue-on-collection-errors",
+    "collected": 7808,
+    "errors": 1,
+    "error_file": "tests/test_f02_b3_2_database_isolation.py",
+    "per_file_sums_to_collected": true,
+    "scratch_controls_collected": 11,
+    "r25_collected": 19
+  }
+}

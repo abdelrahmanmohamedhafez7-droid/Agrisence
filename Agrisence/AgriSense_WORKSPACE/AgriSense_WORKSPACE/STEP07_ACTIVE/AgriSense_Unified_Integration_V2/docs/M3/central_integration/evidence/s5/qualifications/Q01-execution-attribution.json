@@ -1,0 +1,40 @@
+{
+  "kind": "cp01-b-s5-q01-execution-attribution-correction",
+  "qualification": "Q01",
+  "supersedes": "execution-ledger/execution-ledger.json s3_producer.identity labelling",
+  "preserved_result": {
+    "s3_collected": 3796,
+    "s3_passed": 3796,
+    "s3_failed": 0,
+    "s3_skipped": 0,
+    "status": "UNCHANGED_BY_THIS_CORRECTION"
+  },
+  "correction": "The ledger assigned 1412f5e as the S3 *producer* identity. That commit post-dates both S3 executions (committed 22:30:09; runs finished 22:05:59 and 22:13:41), so it cannot have produced them. The 3796-case result is preserved exactly; only the attribution labelling is corrected here.",
+  "three_distinct_concepts": {
+    "actual_producer_identity": {
+      "value": "NOT_RECORDED_BY_THE_WRAPPER",
+      "detail": "The adopted launcher records run_id, label, assigned directory, counts and exits, but not the commit. No transcript contains a commit hash, so the actual producer commit was never recorded and cannot be recovered after the fact."
+    },
+    "inferred_source_state": {
+      "value": "r25 test file content at 29e4c9d / 228b0f1",
+      "basis": "Bracketed by wall-clock time against first-parent commit timestamps. This is an inference from measured timing plus file content, not a recorded identity.",
+      "confidence": "INFERRED_NOT_OBSERVED"
+    },
+    "later_verification_subject": {
+      "value": "1412f5e (declared) verified at HEAD",
+      "detail": "1412f5e is correctly described as the first commit that RECORDED the S3 evidence and the first to contain the corrected r25 source. It is a verification subject, not the producer."
+    }
+  },
+  "digest_evidence_and_its_limit": {
+    "r25_test_name_digest": "8771c561fbc5b6096d556450608321499628ed9fc0b35062f715af1324712bb8",
+    "node_count_at": {
+      "29e4c9d": 19,
+      "1412f5e": 19,
+      "HEAD": 19
+    },
+    "proves": "The executed test POPULATION is the same: identical node names and count, so collection would have been 3796 in either state.",
+    "does_not_prove": "Executable test-BODY equivalence between the 228b0f1 and 1412f5e r25 files. The file changed by 240 lines. A name digest is insensitive to body edits, so this correction does NOT claim the bodies were identical."
+  },
+  "additional_later_evidence": "The accepted full regression was executed at the later source state (896... see Q03) and passed 7815/0/1, which is independent evidence about the later state, not about the historical S3 bodies.",
+  "disposition": "ATTRIBUTION_CORRECTED_RESULT_PRESERVED"
+}
