@@ -1,0 +1,127 @@
+{
+  "F04_F06_CONTROLS": "PASS",
+  "checks": [
+    {
+      "check": "plugin reads gate_report_full",
+      "detail": {
+        "occurrences": 1
+      },
+      "negative_control": null,
+      "ok": true
+    },
+    {
+      "check": "genuine full-report handoff is accepted",
+      "detail": {
+        "full_report_present": true
+      },
+      "negative_control": null,
+      "ok": true
+    },
+    {
+      "check": "negative control rejected: pass_without_creation_record",
+      "detail": null,
+      "negative_control": "fabricated/stale handoff",
+      "ok": true
+    },
+    {
+      "check": "negative control rejected: creation_without_pass",
+      "detail": null,
+      "negative_control": "fabricated/stale handoff",
+      "ok": true
+    },
+    {
+      "check": "negative control rejected: created_after_guard_false",
+      "detail": null,
+      "negative_control": "fabricated/stale handoff",
+      "ok": true
+    },
+    {
+      "check": "negative control rejected: owner_mismatch",
+      "detail": null,
+      "negative_control": "fabricated/stale handoff",
+      "ok": true
+    },
+    {
+      "check": "negative control rejected: stale_path",
+      "detail": null,
+      "negative_control": "fabricated/stale handoff",
+      "ok": true
+    },
+    {
+      "check": "negative control rejected: empty_state",
+      "detail": null,
+      "negative_control": "fabricated/stale handoff",
+      "ok": true
+    },
+    {
+      "check": "negative control rejected: unparseable_shape",
+      "detail": null,
+      "negative_control": "fabricated/stale handoff",
+      "ok": true
+    },
+    {
+      "check": "negative control rejected: reduced stub without creation record",
+      "detail": null,
+      "negative_control": null,
+      "ok": true
+    },
+    {
+      "check": "audit hook verified behaviourally under the real launcher",
+      "detail": {
+        "exit": "0",
+        "hook_marker": false,
+        "probe_passed": true
+      },
+      "negative_control": "probe asserts allow/deny behaviour, not an env marker",
+      "ok": true
+    },
+    {
+      "check": "hook probe exercised a real denial, not just an allow",
+      "detail": {
+        "note": "the probe requires DatabaseIsolationError for an outside path"
+      },
+      "negative_control": null,
+      "ok": true
+    },
+    {
+      "check": "F06: a missing target is refused with a nonzero exit and an identified stage",
+      "detail": {
+        "argv": [
+          "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/venv/bin/python",
+          "-E",
+          "-s",
+          "-S",
+          "-B",
+          "/home/user/cp01b-r4r3-attempt-25224b0/checkout-parent/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3/a3_launch.py",
+          "--mode",
+          "script",
+          "--",
+          "/nonexistent-bounded-control.py"
+        ],
+        "exit": 3,
+        "stage": "MISSING_REQUIRED_ENV",
+        "stderr_tail": "",
+        "stdout_tail": "{\"A3_DB_GUARD\": \"FAIL\", \"APPLICATION_IMPORT_REACHED\": \"NO\", \"ASSIGNMENT_ENV_NAME\": \"A3_LANE_PROCESS_DIR\", \"ASSIGNMENT_ROOT\": \"/home/user/agrisence-a3/db-assignments\", \"CORRECT_ENV_PRESENT\": \"NO\", \"CORRECT_VAR_VALUE\": null, \"DATABASE_MUTATION\": \"NONE_BY_GUARD\", \"FORBIDDEN_ENV_NAME\": \"AGRISENCE_DB_PATH\", \"FORBIDDEN_ENV_PRESENT\": \"NO\", \"FORBIDDEN_VAR_VALUE\": null, \"REASON\": \"MISSING_REQUIRED_ENV\", \"REQUIRED_ENV_NAME\": \"AGRISENSE_DB_PATH\", \"UNSAFE_CONFIGURATION_REJECTED\": \"YES\", \"backend_root\": \"/home/user/cp01b-r4r3-attempt-25224b0/checkout-parent/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2\", \"exit_code\": 3, \"interpreter\": \"/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/venv/bin/python\", \"run_id\": null, \"timestamp\": \"2026-12-03T19:08:23Z\"}\n"
+      },
+      "negative_control": "one bounded failure at a time",
+      "ok": true
+    },
+    {
+      "check": "F06: the refusal is attributed to the gate, not to startup suppression",
+      "detail": {
+        "stage": "MISSING_REQUIRED_ENV"
+      },
+      "negative_control": "the probe intentionally omits AGRISENSE_DB_PATH",
+      "ok": true
+    },
+    {
+      "check": "F06: a script that exits nonzero propagates a nonzero enclosing status",
+      "detail": {
+        "exit": 3
+      },
+      "negative_control": null,
+      "ok": true
+    }
+  ],
+  "negative_controls": 10
+}

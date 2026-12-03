@@ -1,0 +1,89 @@
+{
+  "F01_clock_control": {
+    "decision_clock_observed": [
+      "2026-12-03T12:19:54+00:00",
+      "2026-12-03T12:19:54+00:00"
+    ],
+    "freshness_thresholds_widened": false,
+    "mechanism": "test-local monkeypatch of api.unified_workflow.datetime.now",
+    "production_clock_modified": false,
+    "restored_after_each_case": true,
+    "system_clock_modified": false
+  },
+  "F02_midnight": {
+    "cycle_used_ml": 148.1,
+    "daily_used_ml": 0.1,
+    "expected_recommended_dose_ml": 0.9,
+    "lifetime_used_ml": 148.1,
+    "note": "0.9 is the full request: only 0.1 mL counts against the new local day, so no truncation",
+    "oracle_agrees_all_paths": true,
+    "oracle_nonempty": true,
+    "paths": {
+      "direct": 0.9,
+      "http": 0.9,
+      "workflow": 0.9
+    }
+  },
+  "F02_same_day": {
+    "cycle_used_ml": 148.1,
+    "daily_used_ml": 148.1,
+    "expected_recommended_dose_ml": 0.8,
+    "lifetime_used_ml": 148.1,
+    "max_daily_ml": 149.0,
+    "oracle_agrees_all_paths": true,
+    "oracle_nonempty": true,
+    "paths": {
+      "direct": 0.8,
+      "http": 0.8,
+      "workflow": 0.8
+    },
+    "permissibility": {
+      "dose_0_8_permissible": true,
+      "dose_0_9_exceeds_same_day_exact_cap": true
+    }
+  },
+  "F03_nine_original_nodes": {
+    "executed": 9,
+    "failed": 0,
+    "passed": 9,
+    "summary": "9 passed, 1 warning in 1.65s"
+  },
+  "F04_hook": {
+    "exit": 0,
+    "method": "probe under real launcher, allow+deny asserted",
+    "passed": true
+  },
+  "F04_seven_isolation_nodes": {
+    "executed": 7,
+    "failed": 6,
+    "failure_classes": {
+      "grandchild_cannot_import_helper": 3,
+      "report_already_exists_from_plugin": 3
+    },
+    "passed": 1,
+    "passed_node": "test_hash_pinned_fixture_raw_writable_connection_is_blocked"
+  },
+  "F05_preflight": {
+    "behavioural": true,
+    "checks": 17,
+    "negative_controls_included": true,
+    "result": "PASS"
+  },
+  "F05_r25": {
+    "blocked_issues": [
+      "runtime root differs from the authorized A1 root",
+      "HOME is outside the A1 runtime root",
+      "XDG_CACHE_HOME is outside the A1 runtime root",
+      "TRITON_CACHE_DIR is required",
+      "AGRISENCE_BUILD_TOOLS is outside the A1 runtime root"
+    ],
+    "disposition": "candidate-specific proof-source adoption required; proposal only, not applied",
+    "executed": 1,
+    "exit": 1
+  },
+  "F06_controls": {
+    "checks": 15,
+    "negative_controls": 10,
+    "result": "PASS"
+  }
+}

@@ -1,0 +1,245 @@
+{
+  "R4_C2_CANDIDATE_PREFLIGHT": "PASS",
+  "candidate": {
+    "head": "baedcfb267b60acc8071f94d3f68fc02a9a1cd7f",
+    "tree": "e9169eb32031be57b861e9a88536ed31e372eeab"
+  },
+  "checks": [
+    {
+      "check": "source inventory clean and committed",
+      "detail": {
+        "head": "baedcfb267b60acc8071f94d3f68fc02a9a1cd7f",
+        "tree": "e9169eb32031be57b861e9a88536ed31e372eeab"
+      },
+      "negative_control": null,
+      "ok": true
+    },
+    {
+      "check": "published remote head equals local head",
+      "detail": {
+        "local": "baedcfb267b60acc8071f94d3f68fc02a9a1cd7f",
+        "remote": "baedcfb267b60acc8071f94d3f68fc02a9a1cd7f"
+      },
+      "negative_control": null,
+      "ok": true
+    },
+    {
+      "check": "protected default database absent (incl. dangling symlinks)",
+      "detail": {
+        "-journal": {
+          "exists": false,
+          "is_symlink": false,
+          "lexists": false
+        },
+        "-shm": {
+          "exists": false,
+          "is_symlink": false,
+          "lexists": false
+        },
+        "-wal": {
+          "exists": false,
+          "is_symlink": false,
+          "lexists": false
+        },
+        "main": {
+          "exists": false,
+          "is_symlink": false,
+          "lexists": false
+        }
+      },
+      "negative_control": "covered by the dangling-symlink control below",
+      "ok": true
+    },
+    {
+      "check": "negative control: dangling symlink at the protected path is detected",
+      "detail": {
+        "-journal": {
+          "exists": false,
+          "is_symlink": false,
+          "lexists": false
+        },
+        "-shm": {
+          "exists": false,
+          "is_symlink": false,
+          "lexists": false
+        },
+        "-wal": {
+          "exists": false,
+          "is_symlink": false,
+          "lexists": false
+        },
+        "main": {
+          "exists": false,
+          "is_symlink": true,
+          "lexists": true
+        }
+      },
+      "negative_control": null,
+      "ok": true
+    },
+    {
+      "check": "interpreter version is the pinned CPython",
+      "detail": "3.12.12",
+      "negative_control": null,
+      "ok": true
+    },
+    {
+      "check": "linked OpenSSL version is the pinned one",
+      "detail": "OpenSSL 3.0.20 7 Apr 2026",
+      "negative_control": null,
+      "ok": true
+    },
+    {
+      "check": "SQLite library version is the pinned one",
+      "detail": "3.50.4",
+      "negative_control": null,
+      "ok": true
+    },
+    {
+      "check": "zlib version is the pinned one",
+      "detail": "1.3.1",
+      "negative_control": null,
+      "ok": true
+    },
+    {
+      "check": "interpreter resolves into the qualified runtime",
+      "detail": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/venv/bin/python",
+      "negative_control": null,
+      "ok": true
+    },
+    {
+      "check": "build tools actually execute and report a version",
+      "detail": {
+        "meson": {
+          "first_line": "1.9.2",
+          "present": true,
+          "sha256": "d8a551f2b9da9a7dbccf121cb63d871fa9eea2878d369c468da54966a34dc256"
+        },
+        "ninja": {
+          "first_line": "1.13.0.git.kitware.jobserver-pipe-1",
+          "present": true,
+          "sha256": "696f9628a79d9ce50314cf9556d7cd1a1d1ec52b8fd52828f6f9db1719565b67"
+        },
+        "pkg-config": {
+          "first_line": "3.0.7",
+          "present": true,
+          "sha256": "594af67b0ff646725bfe31a04cdfc9a9359d51d134c10e4de096e9055ef81f90"
+        }
+      },
+      "negative_control": null,
+      "ok": true
+    },
+    {
+      "check": "every private-root component is owner-only, real and canonical",
+      "detail": {
+        "": {
+          "canonical": true,
+          "is_dir": true,
+          "is_symlink": false,
+          "mode": "0o700",
+          "path": "/home/user/cp01b-r4r3-attempt-25224b0",
+          "uid": 1001
+        },
+        "a3-runtime": {
+          "canonical": true,
+          "is_dir": true,
+          "is_symlink": false,
+          "mode": "0o700",
+          "path": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime",
+          "uid": 1001
+        },
+        "a3-runtime/db-assignments": {
+          "canonical": true,
+          "is_dir": true,
+          "is_symlink": false,
+          "mode": "0o700",
+          "path": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments",
+          "uid": 1001
+        },
+        "a3-runtime/evidence": {
+          "canonical": true,
+          "is_dir": true,
+          "is_symlink": false,
+          "mode": "0o700",
+          "path": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/evidence",
+          "uid": 1001
+        },
+        "a3-runtime/tmp": {
+          "canonical": true,
+          "is_dir": true,
+          "is_symlink": false,
+          "mode": "0o700",
+          "path": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/tmp",
+          "uid": 1001
+        }
+      },
+      "negative_control": null,
+      "ok": true
+    },
+    {
+      "check": "negative control: a group-readable root is rejected",
+      "detail": {
+        "canonical": true,
+        "is_dir": true,
+        "is_symlink": false,
+        "mode": "0o750",
+        "path": "/home/user/cp01b-r4r3-attempt-25224b0/controls/r4c/r4c-mode-rnve3sh2",
+        "uid": 1001
+      },
+      "negative_control": null,
+      "ok": true
+    },
+    {
+      "check": "frozen A3 guard content is unchanged",
+      "detail": "12de0e0131c164354c3cb945f14add7907bc9cb0",
+      "negative_control": null,
+      "ok": true
+    },
+    {
+      "check": "assignment creation primitive exists once, in the run wrapper",
+      "detail": {
+        "a3_bootstrap.py": 0,
+        "a3_db_guard.py": 0,
+        "a3_launch.py": 0,
+        "a3_pytest_plugin.py": 0,
+        "a3_run.py": 1,
+        "a3_serve.py": 0
+      },
+      "negative_control": null,
+      "ok": true
+    },
+    {
+      "check": "consumption markers exist for every dispatched nonce",
+      "detail": {
+        "assignments": 26,
+        "consumption_markers": 26
+      },
+      "negative_control": null,
+      "ok": true
+    },
+    {
+      "check": "negative control: exclusive creation is single-use (replay refused)",
+      "detail": {
+        "target": "/home/user/cp01b-r4r3-attempt-25224b0/controls/r4c/r4c-replay-owpesq7l/state.sqlite3"
+      },
+      "negative_control": null,
+      "ok": true
+    },
+    {
+      "check": "an empty directory is distinguishable from a consumed one",
+      "detail": {
+        "note": "emptiness alone is NOT accepted as proof of consumption"
+      },
+      "negative_control": null,
+      "ok": true
+    }
+  ],
+  "interpreter_facts": {
+    "executable": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/venv/bin/python",
+    "openssl": "OpenSSL 3.0.20 7 Apr 2026",
+    "python": "3.12.12",
+    "sqlite": "3.50.4",
+    "zlib": "1.3.1"
+  },
+  "negative_controls": 1
+}
