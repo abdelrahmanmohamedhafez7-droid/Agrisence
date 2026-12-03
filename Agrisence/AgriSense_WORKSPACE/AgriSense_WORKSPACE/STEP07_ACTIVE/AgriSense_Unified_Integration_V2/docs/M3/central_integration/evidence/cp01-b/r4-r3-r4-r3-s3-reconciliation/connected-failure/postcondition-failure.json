@@ -1,0 +1,21 @@
+{
+  "control": "CONNECTED_FAILURE_PROPAGATION",
+  "evidence_kind": "REAL_OS_PROCESS_EXIT",
+  "producer_pytest": "1 passed",
+  "producer_child_status": 0,
+  "enclosing_overall_status": 5,
+  "enclosing_wrapper_exit": "5",
+  "post_state_status": "FAIL",
+  "post_state_detail": {
+    "missing": [
+      "env_db_path",
+      "app_db_path",
+      "store_db_path",
+      "pragma_main"
+    ],
+    "post_state": "FAIL",
+    "reason": "POST_STATE_ATTESTATION_INCOMPLETE"
+  },
+  "conclusion": "producer success was NOT laundered into enclosing success: child_status=0 with a genuinely failing postcondition yielded nonzero enclosing exit",
+  "label": "r4-r3-postfail-r4-3c891988747f40eea6b3b415b97b9be8"
+}
