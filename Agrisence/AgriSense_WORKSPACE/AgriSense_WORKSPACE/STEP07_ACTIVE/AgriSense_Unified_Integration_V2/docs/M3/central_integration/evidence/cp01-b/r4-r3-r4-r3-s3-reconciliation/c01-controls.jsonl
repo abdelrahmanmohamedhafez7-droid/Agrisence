@@ -1,0 +1,11 @@
+{"control": "A1", "detail": {"exit": 0, "scratch": "/tmp/a3-tmp/a3-run-control-run-0123456789abcdef", "stderr": ""}, "ok": true}
+{"control": "A2", "detail": {"error": "SnapshotRejected"}, "ok": true}
+{"control": "A3", "detail": {"loose_refused": true, "symlink_refused": true, "target": "/tmp/a3-tmp/a3-run-control-run-0123456789abcdef"}, "ok": true}
+{"control": "A4", "detail": {"audited_opens": 0, "created": true, "hook_installed": true, "within_scratch": true}, "ok": true}
+{"control": "A5", "detail": {"refused_for_foreign_run": true, "sibling": "/tmp/a3-tmp/a3-run-sibling-run-fedcba9876543210"}, "ok": true}
+{"control": "A6", "detail": {"arbitrary_refused": true, "assigned_allowed": true}, "ok": true}
+{"control": "A7", "detail": {"owner_absent": true, "refused": true, "sentinel": ".", "unchanged": true}, "ok": true}
+{"control": "A8", "detail": {"forged_assignment_refused": true}, "ok": true}
+{"control": "A9", "detail": {"db_path_setting": "/tmp/a3-tmp/a3-run-control-run-0123456789abcdef/assigned.sqlite3", "exit": 0, "stderr": "", "store_db_path": "/tmp/a3-tmp/a3-run-control-run-0123456789abcdef/assigned.sqlite3", "store_present": true}, "ok": true}
+{"control": "A10", "detail": {"exit": 0, "report_written": true, "state": {"bound_at": "import", "mode": "standalone", "report_written_here": true}, "stderr": ""}, "ok": true}
+{"control": "A11", "detail": {"own_removed": true, "sibling_survived": true}, "ok": true}
