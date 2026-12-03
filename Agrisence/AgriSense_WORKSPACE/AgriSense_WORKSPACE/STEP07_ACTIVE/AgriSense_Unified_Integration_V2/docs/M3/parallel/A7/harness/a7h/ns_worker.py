@@ -736,10 +736,11 @@ OUTSIDE_PROBES: tuple[tuple[str, int], ...] = (
     ("203.0.113.1", 9),    # TEST-NET-3
     ("198.18.0.1", 9),     # benchmarking range (RFC 2544), never a real destination
 )
-#: 1.1.1.1 was removed deliberately. It is a live public resolver, so "unreachable" would have been a
-#: claim about a real third-party service rather than about executor-owned synthetic resources, and
-#: probing a public endpoint is outside the authorized scope of this work. The three TEST-NET
-#: documentation ranges plus the benchmarking range are unroutable by definition.
+#: A public resolver address was removed deliberately. It is a live third-party service, so
+#: "unreachable" would have been a claim about someone else's availability rather than about
+#: executor-owned synthetic resources, and probing a public endpoint is outside the authorized scope
+#: of this work. The three TEST-NET documentation ranges plus the benchmarking range are unroutable
+#: by definition, so they carry the whole claim.
 
 
 def evaluate_isolation(obs: NamespaceObservation, *, host_netns: str | None,
