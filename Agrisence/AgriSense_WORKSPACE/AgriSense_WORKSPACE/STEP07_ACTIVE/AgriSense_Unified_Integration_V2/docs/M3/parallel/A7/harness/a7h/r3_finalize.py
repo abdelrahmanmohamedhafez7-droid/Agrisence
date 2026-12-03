@@ -276,7 +276,11 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         return result
 
     # --- 4. ask the authenticated remote what it holds --------------------------------
-    ref = f"refs/heads/{publication_target}"
+    # The assignment may give either a short branch name or a fully qualified ref. Prefixing
+    # unconditionally produced refs/heads/refs/heads/<branch>, which no remote holds, so the finalizer
+    # reported the remote as unauthenticated while the ref was in fact published and reachable.
+    ref = (publication_target if publication_target.startswith("refs/")
+           else f"refs/heads/{publication_target}")
     remote_sha, why = _ls_remote(origin, ref)
     result["remote_head"] = remote_sha
     if remote_sha is None:
