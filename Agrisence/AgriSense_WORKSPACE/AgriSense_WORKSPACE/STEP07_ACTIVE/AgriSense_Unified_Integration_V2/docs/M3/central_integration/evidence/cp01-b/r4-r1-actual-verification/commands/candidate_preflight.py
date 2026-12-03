@@ -54,7 +54,7 @@ def main() -> int:
     lines = attempt_meta.read_text().splitlines()
     meta = dict(line.split("=", 1) for line in lines if "=" in line)
     head, tree = meta.get("SOURCE_HEAD"), meta.get("SOURCE_TREE")
-    check(meta.get("ONE_RECONSTRUCTION_STARTED") == "ONE_RECONSTRUCTION_STARTED", "attempt marker missing")
+    check(bool(lines) and lines[0] == "ONE_RECONSTRUCTION_STARTED", "attempt marker missing")
     check(bool(head and tree), "candidate identity missing from attempt marker")
     check(git(backend, "rev-parse", "HEAD") == head, "candidate worktree HEAD differs from attempt identity")
     check(git(backend, "rev-parse", "HEAD^{tree}") == tree, "candidate worktree tree differs from attempt identity")
