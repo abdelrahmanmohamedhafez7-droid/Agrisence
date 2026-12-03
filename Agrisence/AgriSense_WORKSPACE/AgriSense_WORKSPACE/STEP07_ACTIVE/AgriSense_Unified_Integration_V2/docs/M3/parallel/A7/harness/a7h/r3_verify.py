@@ -124,40 +124,107 @@ _COLLECTED_RE = re.compile(r"^(?P<node>tests/[^:\s]+::[^\s]+?)::(?P<param>.*)$")
 
 
 def parse_collection_line(line: str) -> str | None:
-    """Extract the module::function node id from a pytest ``--collect-only -q`` line."""
+    """Extract the exact collected identity from a pytest ``--collect-only -q`` line.
+
+    The parameter case is **kept**. It used to be truncated at the first ``[``, which made a case
+    substitution indistinguishable from a legitimate run and hid a required case that never
+    executed. Callers that want the bare node ask :func:`node_of`.
+    """
     line = line.strip()
     if not line or line.startswith("=") or line.startswith("no tests ran"):
         return None
     if "::" not in line:
         return None
-    node = line.split("[")[0]
     if line.count("::") >= 2:
-        module, func = node.split("::")[0], node.split("::")[1]
-        return f"{module}::{func}"
-    return node
+        module, func = line.split("::")[0], line.split("::")[1]
+        func = func.split("[")[0]
+        case = line[len(f"{module}::{func}"):]
+        return f"{module}::{func}{case}"
+    return line
+
+
+def node_of(identity: str) -> str:
+    """The bare ``module::function`` node of an identity, without its parameter case."""
+    return identity.split("[")[0]
+
+
+_CASE_RE = re.compile(r"^(?P<node>[^\[]+)\[(?P<case>.*)\]$")
+
+
+def parse_collection_identities(collected_stdout: str) -> list[str]:
+    """Return every collected identity **including** its parameter case, exactly as pytest emits it.
+
+    Parameter suffixes used to be discarded here. Two consequences, both defects: a substituted
+    case with an unchanged count was invisible, and a required case that never ran looked present
+    because its node function had run under a different case.
+    """
+    identities: list[str] = []
+    for line in collected_stdout.splitlines():
+        ident = parse_collection_line(line)
+        if ident:
+            identities.append(ident)
+    return identities
 
 
 def reconcile_collection(
     collected_stdout: str, manifest: dict[str, Any]
 ) -> tuple[Verdict, set[str]]:
-    """Exact node-identity reconciliation; totals are not accepted as proof."""
+    """Exact case-identity reconciliation; totals are not accepted as proof.
+
+    Both directions are checked per case: a manifest-declared case that did not collect, and a
+    collected case the manifest does not declare. A node with declared cases is required to yield
+    *exactly* those cases, with the same count — a substitution is a failure even when the total is
+    unchanged.
+    """
     verdict = Verdict()
-    required = {c["pytest_node_id"] for c in manifest["controls"] if c.get("mandatory", True)}
-    declared_optional = {
-        c["pytest_node_id"] for c in manifest["controls"] if not c.get("mandatory", True)
-    }
-    actual = {
-        node
-        for node in (parse_collection_line(l) for l in collected_stdout.splitlines())
-        if node
-    }
-    for node in sorted(required - actual):
-        verdict.fail(V_MISSING_REQUIRED_TEST, node, "required test node was not collected")
-    for node in sorted(actual - required - declared_optional):
-        verdict.fail(V_UNEXPECTED_TEST, node, "collected node is not authorized by the manifest")
+    declared_cases: dict[str, list[str]] = {}
+    for control in manifest["controls"]:
+        node = control["pytest_node_id"]
+        cases = control.get("parameterized_case_identities") or []
+        if cases:
+            declared_cases.setdefault(node, [])
+            for case in cases:
+                if case not in declared_cases[node]:
+                    declared_cases[node].append(case)
+        else:
+            declared_cases.setdefault(node, [])
+        if not control.get("mandatory", True):
+            continue
+
+    actual_identities = set(parse_collection_identities(collected_stdout))
+    actual_nodes = {_CASE_RE.match(i).group("node") if _CASE_RE.match(i) else i
+                    for i in actual_identities}
+    required_nodes = set(declared_cases)
+
+    for node in sorted(required_nodes):
+        cases = declared_cases[node]
+        if not cases:
+            if node not in actual_nodes:
+                verdict.fail(V_MISSING_REQUIRED_TEST, node, "required test node was not collected")
+            continue
+        expected = {f"{node}[{c}]" for c in cases}
+        present = {i for i in actual_identities if i.startswith(node + "[")}
+        for missing in sorted(expected - present):
+            verdict.fail(V_MISSING_REQUIRED_TEST, missing,
+                         "required parameter case was not collected")
+        for extra in sorted(present - expected):
+            verdict.fail(V_UNEXPECTED_TEST, extra,
+                         "collected parameter case is not authorized by the manifest")
+            continue
+        if node in actual_nodes and not present:
+            # the function collected with no case where cases are declared
+            verdict.fail(V_MISSING_REQUIRED_TEST, node,
+                         "node collected without its declared parameter cases")
+
+    for ident in sorted(actual_identities):
+        node = _CASE_RE.match(ident).group("node") if _CASE_RE.match(ident) else ident
+        if node not in required_nodes:
+            verdict.fail(V_UNEXPECTED_TEST, ident,
+                         "collected identity is not authorized by the manifest")
+
     verdict.ok = not verdict.violations
-    verdict.checked_controls = len(required)
-    return verdict, actual
+    verdict.checked_controls = len(required_nodes)
+    return verdict, actual_identities
 
 
 # ---------------------------------------------------------------------------

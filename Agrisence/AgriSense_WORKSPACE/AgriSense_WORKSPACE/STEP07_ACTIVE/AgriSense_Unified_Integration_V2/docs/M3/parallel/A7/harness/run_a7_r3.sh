@@ -37,8 +37,14 @@ case "$MODE_ARG" in
     *) usage ;;
 esac
 
-if [ "$MODE" != "host-only" ] && [ -z "${ASSIGNMENT:-}" ]; then
-    echo "REFUSED: $MODE requires an explicit assignment file" >&2; exit 64
+if [ "$MODE" = "authoritative" ] && [ -z "${ASSIGNMENT:-}" ]; then
+    # An authoritative invocation must always name its assignment; the gate is not permitted to
+    # derive expected identities from the checkout it is supposed to be verifying.
+    echo "REFUSED: authoritative execution requires an explicit candidate-bound assignment" >&2
+    exit 64
+fi
+if [ -n "${ASSIGNMENT:-}" ] && [ ! -f "$ASSIGNMENT" ]; then
+    echo "REFUSED: assignment file not found: $ASSIGNMENT" >&2; exit 64
 fi
 
 # ---------------------------------------------------------------------------
