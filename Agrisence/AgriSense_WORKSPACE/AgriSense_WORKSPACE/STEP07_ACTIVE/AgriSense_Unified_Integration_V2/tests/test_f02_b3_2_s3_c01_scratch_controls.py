@@ -205,12 +205,12 @@ def test_a6_arbitrary_tmp_sqlite_is_refused():
     """A6: an arbitrary /tmp database outside the scratch domain is refused."""
     scratch = _scratch('a6')
     assigned = scratch / 'assigned.sqlite3'
-    config = database_isolation.IsolationConfig(
-        root=PRIVATE_PARENT, tmpdir=scratch, assigned_database=assigned,
-        report_path=scratch / 'report.json')
     arbitrary = Path('/tmp') / f'agrisense-arbitrary-{os.getpid()}.sqlite3'
     arbitrary.touch()
     if COMPOSED:
+        # Never touch the launcher's assigned database here: its post-state
+        # attestation must observe an untouched application store, and a
+        # deliberate connect to it would be a real (if harmless) violation.
         # The launcher's guard is already live; probe it directly rather than
         # layering a second synthetic policy over the authoritative one.
         refused = False
@@ -232,6 +232,9 @@ def test_a6_arbitrary_tmp_sqlite_is_refused():
         arbitrary.unlink(missing_ok=True)
         assert refused and allowed
         return
+    config = database_isolation.IsolationConfig(
+        root=PRIVATE_PARENT, tmpdir=scratch, assigned_database=assigned,
+        report_path=scratch / 'report.json')
     try:
         database_isolation.install_sqlite_open_guard(config)
         refused = False
