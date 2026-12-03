@@ -53,10 +53,17 @@ HOST_ONLY_POPULATION: tuple[str, ...] = (
 
 #: Population additionally executed when a qualified runtime is assigned. These controls start real
 #: brokers and receivers inside a distinct network namespace, so they cannot run host-only.
+#:
+#: ``test_03`` and ``test_18`` are included because the manifest *declares* camera controls that
+#: live in them (``A7-N23`` camera upload interlock, ``A7-R2R2-G06`` camera ACL). Leaving them out
+#: meant two declared controls were never executed in any mode, so their declared status could not
+#: be observed at all. Both require a live broker, which is exactly what this population provides.
 RUNTIME_POPULATION: tuple[str, ...] = HOST_ONLY_POPULATION + (
+    "tests/test_03_negatives.py",
     "tests/test_06_private_root.py",
     "tests/test_12_supported_profile.py",
     "tests/test_13_supported_tls.py",
+    "tests/test_18_r2r2_final_narrow_closure.py",
 )
 
 #: Default readiness population. ``test_19`` is deliberately excluded: its assertions read the
