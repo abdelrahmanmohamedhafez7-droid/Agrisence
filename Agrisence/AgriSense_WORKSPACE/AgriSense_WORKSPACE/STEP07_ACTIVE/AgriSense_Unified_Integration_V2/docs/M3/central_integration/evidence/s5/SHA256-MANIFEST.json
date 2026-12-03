@@ -1,0 +1,69 @@
+{
+  "kind": "s5-committed-artifact-manifest",
+  "algorithm": "sha256 of exact committed bytes",
+  "verified": {
+    "method": "git cat-file blob of each committed entry",
+    "all_present": true
+  },
+  "file_count": 8,
+  "scope": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/s5",
+  "excludes_self": true,
+  "entries": [
+    {
+      "path": "S4-FREEZE-RECORD.json",
+      "sha256": "8e52e6a7b7b667050d365af92adabac40bf086c9c222c96e833e2fb277fc1c1c",
+      "bytes": 4189,
+      "git_blob": "cf133b65d276c967cb25fd4c9c21a46ef0a3562e",
+      "mode": "100644"
+    },
+    {
+      "path": "S5-COORDINATION-PACKET.md",
+      "sha256": "11d45e49ae43d40938f6e9467215df361d10fc667cd1b13df78a941fc666f0f1",
+      "bytes": 7720,
+      "git_blob": "d8833e58c00dd82c720f97e8d346cfe5ac3e27e8",
+      "mode": "100644"
+    },
+    {
+      "path": "compatibility/requirement-source-test-evidence-crosswalk.json",
+      "sha256": "b11ebeda99829e1644ee3f9b62746cbc6b20c95beb079f3321aef992fe784fa1",
+      "bytes": 8619,
+      "git_blob": "861a009bc96dbd36366bd995e9240f7f333712e0",
+      "mode": "100644"
+    },
+    {
+      "path": "controls/focused-compatibility-controls.json",
+      "sha256": "2fb8cddd213a7d9ac18136277ea00730a5b8ccc46e0315acb92ac370b7d0f023",
+      "bytes": 5088,
+      "git_blob": "a581f3e7ac2671e3de092fe7b51b18be4308a997",
+      "mode": "100644"
+    },
+    {
+      "path": "qualifications/Q01-execution-attribution.json",
+      "sha256": "94ac2042c6f0d7eae87d6abc93760bb24338704ede2665546a71c24c0b9e2fe2",
+      "bytes": 2521,
+      "git_blob": "a1bc3c1832f907ba20e81c4e35afa02a0eac7122",
+      "mode": "100644"
+    },
+    {
+      "path": "qualifications/Q02-independent-adoption-binding.json",
+      "sha256": "342671b12de17a62909ba7e94f68144d63e792941a29c6227403b50c21e4efb3",
+      "bytes": 3467,
+      "git_blob": "c5dddbf71b06c149b86e67fae0d52e06be93b72e",
+      "mode": "100644"
+    },
+    {
+      "path": "qualifications/Q03-regression-population.json",
+      "sha256": "8d7f302c3f9cf4df9402b182fb65e6215445b5811746138e9b7816f138e7cb0d",
+      "bytes": 2920,
+      "git_blob": "7a5ef11d90dece7e57d507f8a12272463d6b8e36",
+      "mode": "100644"
+    },
+    {
+      "path": "qualifications/Q04-manifest-note.json",
+      "sha256": "a7f823382b7028fb0a85f4b0e116695dab221d7e6b13d5c108032c92f33f4de6",
+      "bytes": 262,
+      "git_blob": "9be2e10186a177c8f10fd8f919615d1572f2e31f",
+      "mode": "100644"
+    }
+  ]
+}
