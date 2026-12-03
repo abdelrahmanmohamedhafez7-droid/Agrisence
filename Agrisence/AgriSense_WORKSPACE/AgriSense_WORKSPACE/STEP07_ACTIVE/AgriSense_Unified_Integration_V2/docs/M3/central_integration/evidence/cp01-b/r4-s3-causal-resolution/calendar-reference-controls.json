@@ -1,0 +1,33 @@
+{
+  "application_code_imported": false,
+  "dose_arithmetic": {
+    "boundary_day_0_9_dose_fits_after_0_1_usage": true,
+    "result": "PASS",
+    "same_day_149_cap_0_9_dose_rejected": true
+  },
+  "limitation": "These controls establish the date-partition arithmetic only. They do not reproduce application persistence, trusted-farm configuration, SQL membership, or the historical S3 run.",
+  "same_day": {
+    "daily_exact_ml": "5335864838508563661/36028797018963968",
+    "evaluation_utc": "2026-06-02T12:00:00+00:00",
+    "expected_ml": "5335864838508563661/36028797018963968",
+    "result": "PASS"
+  },
+  "schema": "central-cp01-b-r4-calendar-reference-controls-v1",
+  "scope": "STANDARD_LIBRARY_REFERENCE_ONLY_NOT_APPLICATION_OR_DATABASE_REPRODUCTION",
+  "synthetic_database_used": false,
+  "timezone_control": {
+    "both_confirmations_same_local_day": true,
+    "daily_exact_ml": "5335864838508563661/36028797018963968",
+    "evaluation_local_day": "2026-12-03",
+    "result": "PASS",
+    "zone": "Africa/Cairo"
+  },
+  "utc_midnight_crossing": {
+    "daily_exact_ml": "3602879701896397/36028797018963968",
+    "evaluation_utc": "2026-12-03T00:19:54+00:00",
+    "first_confirmation_utc": "2026-12-02T23:54:41+00:00",
+    "previous_day_confirmation_excluded": true,
+    "result": "PASS",
+    "second_confirmation_utc": "2026-12-03T00:01:43+00:00"
+  }
+}

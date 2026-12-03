@@ -1,0 +1,45 @@
+{
+  "assertions_modified": false,
+  "changes": 9,
+  "files": {
+    "tests/test_f02_b3_2_s3_r16_numerical.py": {
+      "original_sha256": "d5b12bdd7682f6ef24aa9542835491d86b54c16f4df1af4936db3de82ba20ea6",
+      "proposed_sha256": "625cff4d777cd03136a22f10c03e1bb6529822c75a7264208cc2a23466c28024"
+    },
+    "tests/test_f02_b3_2_s3_r17_accounting.py": {
+      "original_sha256": "080c81f30748c378b7ed38cb55aaa392a7e7eee9e28dc5663e30ccffadbcb1f3",
+      "proposed_sha256": "1bfe8fb7dcca048d0f057d3cf72cadbb1ee07593d9d3afc9e1193015382a0b17"
+    },
+    "tests/test_f02_b3_2_s3_r18_a06.py": {
+      "original_sha256": "b600cc5298308798567eaf004e4b9a198b5f78f5ab6a7f974670f5b0b5b5dbc2",
+      "proposed_sha256": "f58666971046849ffbdda8b77f987a276c0311dc39c2c9151afecf78f81f0862"
+    },
+    "tests/test_f02_b3_2_s3_r18_accounting.py": {
+      "original_sha256": "7f86afee3568f93d0d8c85bc1a7da148d3dae0febeb3b2b4d8662a3e7ad9d75f",
+      "proposed_sha256": "37aea941ecbfeca26a73c49762204f4ee67d928fdaf4b39b46680db58cd8998e"
+    }
+  },
+  "fixture_time_utc": "2026-06-02T12:00:00Z",
+  "midnight_timezone_control_preserved": "tests/test_f02_b3_2_s3_r17_accounting.py::test_actual_configured_trusted_timezone_reservation_and_confirmation_day",
+  "proposal_only": true,
+  "requires_central_proof_source_adoption_approval": true,
+  "test_nodes_modified": {
+    "tests/test_f02_b3_2_s3_r16_numerical.py": [
+      "test_actual_sqlite_history_direct_and_http_workflow_authority",
+      "test_sqlite_policy_and_usage_are_read_in_same_snapshot"
+    ],
+    "tests/test_f02_b3_2_s3_r17_accounting.py": [
+      "test_real_persisted_confirmations_exact_sum_independent_of_operation_order",
+      "test_confirmation_replaces_only_own_reservation_preserving_prior_exact_usage",
+      "test_successful_confirmation_replaces_own_reservation_once"
+    ],
+    "tests/test_f02_b3_2_s3_r18_a06.py": [
+      "test_concurrent_policy_commit_between_advisory_and_create_is_recomputed_and_durable",
+      "test_workflow_policy_cycle_and_usage_share_one_snapshot_during_concurrent_commit"
+    ],
+    "tests/test_f02_b3_2_s3_r18_accounting.py": [
+      "test_malformed_confirmed_delivery_direct_http_workflow_fails_closed_and_mutation_recreates",
+      "test_stale_advisory_does_not_authorize_later_creation_after_policy_change"
+    ]
+  }
+}

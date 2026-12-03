@@ -1,0 +1,606 @@
+{
+  "a1_handoff": {
+    "historical_a1_execution_status": "NOT_RUN in handoff; no historical proof represented as fresh",
+    "path": "docs/M3/central_integration/evidence/cp01-a/s3-proof-handoff.json",
+    "proof_files_count": 49,
+    "sha256": "007ce8b4c3b41317f7a5ae8dae146fb10b38ae8de90122438374123853c91b38",
+    "source_candidate": "7652f0c27e9624880f5c7b53d196f9df7a8a876c"
+  },
+  "calendar_mechanism": {
+    "estimated_failed_test_evaluations_utc": "approx 00:19:54\u201300:19:59Z from child duration plus JUnit cumulative durations; not direct timestamps",
+    "farm": "al_zahra",
+    "fixture_times_forward": {
+      "first_confirmation": "evaluation_now - 1513 seconds",
+      "first_start": "evaluation_now - 1600 seconds",
+      "second_confirmation": "evaluation_now - 1091 seconds",
+      "second_create_and_policy": "evaluation_now - 1100 seconds"
+    },
+    "fixture_times_reverse": {
+      "first_confirmation": "evaluation_now - 1591 seconds",
+      "second_confirmation": "evaluation_now - 1013 seconds"
+    },
+    "if_trusted_zone_is_utc_forward_confirmation_dates": "first previous UTC date, second evaluation UTC date; exact daily confirmed use becomes 0.1 mL, not 148.1 mL",
+    "if_trusted_zone_is_utc_reverse_confirmation_dates": "first previous UTC date, second evaluation UTC date; daily confirmed use becomes 148.0 mL, not 148.1 mL",
+    "limits": "SQLite files and per-operation confirmation rows were intentionally excluded from publication; test helper timestamps are relative to unrecorded datetime.now; timezone environment state is not captured. Timing/value correspondence supports but does not independently prove each operation/date.",
+    "observed_match": [
+      "R16 0.9 instead of 0.8",
+      "R18/A06 daily_used_ml 0.1 instead of 148.1",
+      "R17 exact result 0.1 rather than 148.1",
+      "R17 third operation 5.1 rather than 153.1",
+      "R17 replacement total 0.2 rather than 148.2"
+    ],
+    "status": "PARTIALLY_CONFIRMED",
+    "trusted_farm_timezone_actual": "NOT_ESTABLISHED: child environment did not attest AGRISENCE_FARM_LOCATIONS contents/hash or selected timezone",
+    "trusted_timezone_resolution": "services.pump_simulation._timezone -> trusted_farm_timezone(farm) or GreenhouseStore.trusted_tz; store default is UTC unless trusted farm location config sets another zone"
+  },
+  "controls": {
+    "calendar_reference": {
+      "application_code_imported": false,
+      "dose_arithmetic": {
+        "boundary_day_0_9_dose_fits_after_0_1_usage": true,
+        "result": "PASS",
+        "same_day_149_cap_0_9_dose_rejected": true
+      },
+      "limitation": "These controls establish the date-partition arithmetic only. They do not reproduce application persistence, trusted-farm configuration, SQL membership, or the historical S3 run.",
+      "same_day": {
+        "daily_exact_ml": "5335864838508563661/36028797018963968",
+        "evaluation_utc": "2026-06-02T12:00:00+00:00",
+        "expected_ml": "5335864838508563661/36028797018963968",
+        "result": "PASS"
+      },
+      "schema": "central-cp01-b-r4-calendar-reference-controls-v1",
+      "scope": "STANDARD_LIBRARY_REFERENCE_ONLY_NOT_APPLICATION_OR_DATABASE_REPRODUCTION",
+      "synthetic_database_used": false,
+      "timezone_control": {
+        "both_confirmations_same_local_day": true,
+        "daily_exact_ml": "5335864838508563661/36028797018963968",
+        "evaluation_local_day": "2026-12-03",
+        "result": "PASS",
+        "zone": "Africa/Cairo"
+      },
+      "utc_midnight_crossing": {
+        "daily_exact_ml": "3602879701896397/36028797018963968",
+        "evaluation_utc": "2026-12-03T00:19:54+00:00",
+        "first_confirmation_utc": "2026-12-02T23:54:41+00:00",
+        "previous_day_confirmation_excluded": true,
+        "result": "PASS",
+        "second_confirmation_utc": "2026-12-03T00:01:43+00:00"
+      }
+    },
+    "stage_driver": {
+      "application_code_imported": false,
+      "authority": "synthetic control-only authority; never valid for application dispatch",
+      "controls_failed": 0,
+      "controls_passed": 8,
+      "results": [
+        {
+          "control": "successful_producer_and_verifier",
+          "detail": "actual subprocess exits and PASS semantics propagated",
+          "result": "PASS"
+        },
+        {
+          "control": "failed_producer",
+          "detail": "exit 9 preserved; verifier not dispatched",
+          "result": "PASS"
+        },
+        {
+          "control": "failed_verifier",
+          "detail": "verifier process and semantic failures both retained",
+          "result": "PASS"
+        },
+        {
+          "control": "wrapper_failure_blocks_verifier",
+          "detail": "wrapper FAIL blocks composed verifier",
+          "result": "PASS"
+        },
+        {
+          "control": "missing_child_attestation",
+          "detail": "missing child report fails closed",
+          "result": "PASS"
+        },
+        {
+          "control": "postcondition_failure",
+          "detail": "postcondition exit preserved",
+          "result": "PASS"
+        },
+        {
+          "control": "invalid_authority_prevents_dispatch",
+          "detail": "no producer subprocess launched",
+          "result": "PASS"
+        },
+        {
+          "control": "later_success_does_not_overwrite_failure",
+          "detail": "later independent success leaves stage exit failed",
+          "result": "PASS"
+        }
+      ],
+      "runtime_used": false,
+      "schema": "central-cp01-b-r4-stage-driver-controls-v1",
+      "scope": "NON_APPLICATION_STAGE_DRIVER_SUBPROCESS_CONTROLS"
+    },
+    "stage_protocol": {
+      "application_code_imported": false,
+      "authority": "synthetic negative/positive control envelope; NOT dispatch authority",
+      "controls_failed": 0,
+      "controls_passed": 11,
+      "protocol_sha256": "ebd62a6cfb0c06388c5723c96b0a50b51bc8cc24c396b93b77672b31828a55bf",
+      "results": [
+        {
+          "control": "success_producer_and_verifier",
+          "details": {
+            "components": [
+              "producer_exit",
+              "logging_exit",
+              "wrapper_exit",
+              "wrapper_verdict",
+              "child_attestation",
+              "verifier_exit",
+              "verifier_semantic_result",
+              "postcondition_exit",
+              "postcondition_result"
+            ],
+            "failures": [],
+            "stage_exit": 0,
+            "verifier_may_run": true
+          },
+          "result": "PASS"
+        },
+        {
+          "control": "failed_producer",
+          "details": {
+            "components": [
+              "producer_exit",
+              "logging_exit",
+              "wrapper_exit",
+              "wrapper_verdict",
+              "child_attestation",
+              "verifier_exit",
+              "verifier_semantic_result",
+              "postcondition_exit",
+              "postcondition_result"
+            ],
+            "failures": [
+              "producer_exit is nonzero (1)"
+            ],
+            "stage_exit": 1,
+            "verifier_may_run": false
+          },
+          "result": "PASS"
+        },
+        {
+          "control": "failed_verifier_after_successful_producer",
+          "details": {
+            "components": [
+              "producer_exit",
+              "logging_exit",
+              "wrapper_exit",
+              "wrapper_verdict",
+              "child_attestation",
+              "verifier_exit",
+              "verifier_semantic_result",
+              "postcondition_exit",
+              "postcondition_result"
+            ],
+            "failures": [
+              "verifier exit is nonzero (7)",
+              "verifier semantic result is not PASS"
+            ],
+            "stage_exit": 1,
+            "verifier_may_run": true
+          },
+          "result": "PASS"
+        },
+        {
+          "control": "failed_wrapper",
+          "details": {
+            "components": [
+              "producer_exit",
+              "logging_exit",
+              "wrapper_exit",
+              "wrapper_verdict",
+              "child_attestation",
+              "verifier_exit",
+              "verifier_semantic_result",
+              "postcondition_exit",
+              "postcondition_result"
+            ],
+            "failures": [
+              "wrapper_exit is nonzero (3)",
+              "wrapper verdict is not PASS"
+            ],
+            "stage_exit": 1,
+            "verifier_may_run": false
+          },
+          "result": "PASS"
+        },
+        {
+          "control": "missing_child_attestation",
+          "details": {
+            "components": [
+              "producer_exit",
+              "logging_exit",
+              "wrapper_exit",
+              "wrapper_verdict",
+              "child_attestation",
+              "verifier_exit",
+              "verifier_semantic_result",
+              "postcondition_exit",
+              "postcondition_result"
+            ],
+            "failures": [
+              "child attestation is missing or not an object"
+            ],
+            "stage_exit": 1,
+            "verifier_may_run": false
+          },
+          "result": "PASS"
+        },
+        {
+          "control": "logging_failure",
+          "details": {
+            "components": [
+              "producer_exit",
+              "logging_exit",
+              "wrapper_exit",
+              "wrapper_verdict",
+              "child_attestation",
+              "verifier_exit",
+              "verifier_semantic_result",
+              "postcondition_exit",
+              "postcondition_result"
+            ],
+            "failures": [
+              "logging_exit is nonzero (1)"
+            ],
+            "stage_exit": 1,
+            "verifier_may_run": false
+          },
+          "result": "PASS"
+        },
+        {
+          "control": "postcondition_failure",
+          "details": {
+            "components": [
+              "producer_exit",
+              "logging_exit",
+              "wrapper_exit",
+              "wrapper_verdict",
+              "child_attestation",
+              "verifier_exit",
+              "verifier_semantic_result",
+              "postcondition_exit",
+              "postcondition_result"
+            ],
+            "failures": [
+              "postcondition_exit is nonzero (5)",
+              "postcondition semantic result is not PASS"
+            ],
+            "stage_exit": 1,
+            "verifier_may_run": true
+          },
+          "result": "PASS"
+        },
+        {
+          "control": "missing_status_evidence",
+          "details": {
+            "components": [
+              "producer_exit",
+              "logging_exit",
+              "wrapper_exit",
+              "wrapper_verdict",
+              "child_attestation",
+              "verifier_exit",
+              "verifier_semantic_result",
+              "postcondition_exit",
+              "postcondition_result"
+            ],
+            "failures": [
+              "logging_exit is missing or malformed",
+              "verifier run state contradicts prerequisite gate",
+              "verifier evidence exists although prerequisite failure must block it",
+              "enclosing exit contradicts derived stage result"
+            ],
+            "stage_exit": 1,
+            "verifier_may_run": false
+          },
+          "result": "PASS"
+        },
+        {
+          "control": "contradictory_status_evidence",
+          "details": {
+            "components": [
+              "producer_exit",
+              "logging_exit",
+              "wrapper_exit",
+              "wrapper_verdict",
+              "child_attestation",
+              "verifier_exit",
+              "verifier_semantic_result",
+              "postcondition_exit",
+              "postcondition_result"
+            ],
+            "failures": [
+              "enclosing exit contradicts derived stage result"
+            ],
+            "stage_exit": 1,
+            "verifier_may_run": true
+          },
+          "result": "PASS"
+        },
+        {
+          "control": "invalid_candidate_authority",
+          "details": {
+            "components": [
+              "producer_exit",
+              "logging_exit",
+              "wrapper_exit",
+              "wrapper_verdict",
+              "child_attestation",
+              "verifier_exit",
+              "verifier_semantic_result",
+              "postcondition_exit",
+              "postcondition_result"
+            ],
+            "failures": [
+              "authority candidate tree does not match the executing candidate",
+              "verifier run state contradicts prerequisite gate",
+              "verifier evidence exists although prerequisite failure must block it",
+              "enclosing exit contradicts derived stage result"
+            ],
+            "stage_exit": 1,
+            "verifier_may_run": false
+          },
+          "result": "PASS"
+        },
+        {
+          "control": "failed_prerequisite_blocks_downstream_verifier",
+          "details": {
+            "components": [
+              "producer_exit",
+              "logging_exit",
+              "wrapper_exit",
+              "wrapper_verdict",
+              "child_attestation",
+              "verifier_exit",
+              "verifier_semantic_result",
+              "postcondition_exit",
+              "postcondition_result"
+            ],
+            "failures": [
+              "producer_exit is nonzero (1)",
+              "wrapper_exit is nonzero (3)",
+              "wrapper verdict is not PASS"
+            ],
+            "stage_exit": 1,
+            "verifier_may_run": false
+          },
+          "result": "PASS"
+        }
+      ],
+      "runtime_used": false,
+      "schema": "central-cp01-b-r4-stage-protocol-controls-v1",
+      "scope": "NON_APPLICATION_PROTOCOL_CONTROLS_ONLY"
+    }
+  },
+  "current_sandbox_blocker": {
+    "active_application_process_found": false,
+    "application_code_executed": false,
+    "attempt_root_exists": false,
+    "execution_checkout_exists": false,
+    "fresh_application_authority_created": false,
+    "runtime_reconstruction_performed": false,
+    "runtime_root_exists": false
+  },
+  "entry_candidate": {
+    "head": "74957c013772bc4dea732102a1b170b5f7937ced",
+    "tree": "da318499f1b55e09d9402af74cd02ac2d3dd6a53"
+  },
+  "historical_execution_subject": {
+    "collected": 3795,
+    "failed": 17,
+    "head": "9055dcc85cfc237aa731f6503ed47337d3965b81",
+    "junit_sha256": "05c790a5ebc40a740c0ab8e4cc94403f46698fb4955c5c8588004a239c67988e",
+    "passed": 3778,
+    "pytest_exit": 1,
+    "transcript_sha256": "6255ad42f6cb65c83d446053946efbcc03eb52d3f349855b1552c406260e57b9",
+    "tree": "0c1d851b5517dcd974e79872b1def0e6c497fcc6"
+  },
+  "nine_behavioral_dispositions": [
+    {
+      "cause_established": false,
+      "disposition": "calendar-boundary mechanism is consistent with observed missing 148 mL, conditional on UTC/default-zone and estimated run time; exact row dates not directly recorded",
+      "expected": "dose_ml 0.8",
+      "node_id": "tests.test_f02_b3_2_s3_r16_numerical::test_actual_sqlite_history_direct_and_http_workflow_authority",
+      "observed": "0.9 vs 0.8",
+      "source_location": "tests/test_f02_b3_2_s3_r16_numerical.py:75"
+    },
+    {
+      "cause_established": false,
+      "disposition": "calendar-boundary mechanism is consistent with observed missing 148 mL, conditional on UTC/default-zone and estimated run time; exact row dates not directly recorded",
+      "expected": "dose_ml 0.8; max_daily_ml 149.0",
+      "node_id": "tests.test_f02_b3_2_s3_r16_numerical::test_sqlite_policy_and_usage_are_read_in_same_snapshot",
+      "observed": "max_daily_ml 149.0 matched; dose 0.9 vs 0.8",
+      "source_location": "tests/test_f02_b3_2_s3_r16_numerical.py:109"
+    },
+    {
+      "cause_established": false,
+      "disposition": "calendar-boundary mechanism is consistent with observed missing 148 mL, conditional on UTC/default-zone and estimated run time; exact row dates not directly recorded",
+      "expected": "Fraction(148)+Fraction(0.1), order invariant",
+      "node_id": "tests.test_f02_b3_2_s3_r17_accounting::test_real_persisted_confirmations_exact_sum_independent_of_operation_order",
+      "observed": "Fraction(3602879701896397,36028797018963968), differing from expected expression",
+      "source_location": "tests/test_f02_b3_2_s3_r17_accounting.py:29"
+    },
+    {
+      "cause_established": false,
+      "disposition": "calendar-boundary mechanism is consistent with observed missing 148 mL, conditional on UTC/default-zone and estimated run time; exact row dates not directly recorded",
+      "expected": "Fraction(148)+Fraction(0.1)+Fraction(uncertain_ml)",
+      "node_id": "tests.test_f02_b3_2_s3_r17_accounting::test_confirmation_replaces_only_own_reservation_preserving_prior_exact_usage",
+      "observed": "Fraction(183746864796716237,36028797018963968), differing from expected exact sum",
+      "source_location": "tests/test_f02_b3_2_s3_r17_accounting.py:58"
+    },
+    {
+      "cause_established": false,
+      "disposition": "calendar-boundary mechanism is consistent with observed missing 148 mL, conditional on UTC/default-zone and estimated run time; exact row dates not directly recorded",
+      "expected": "Fraction(148)+Fraction(0.1)+Fraction(reservation_ml)",
+      "node_id": "tests.test_f02_b3_2_s3_r17_accounting::test_successful_confirmation_replaces_own_reservation_once",
+      "observed": "Fraction(3602879701896397,18014398509481984), differing from expected exact sum",
+      "source_location": "tests/test_f02_b3_2_s3_r17_accounting.py:66"
+    },
+    {
+      "cause_established": false,
+      "disposition": "calendar-boundary mechanism is consistent with observed missing 148 mL, conditional on UTC/default-zone and estimated run time; exact row dates not directly recorded",
+      "expected": "dose_ml 0.8",
+      "node_id": "tests.test_f02_b3_2_s3_r18_accounting::test_malformed_confirmed_delivery_direct_http_workflow_fails_closed_and_mutation_recreates",
+      "observed": "0.9 vs 0.8",
+      "source_location": "tests/test_f02_b3_2_s3_r18_accounting.py:107"
+    },
+    {
+      "cause_established": false,
+      "disposition": "calendar-boundary mechanism is consistent with observed missing 148 mL, conditional on UTC/default-zone and estimated run time; exact row dates not directly recorded",
+      "expected": "reservation_ml 0.8 and no physical pump command",
+      "node_id": "tests.test_f02_b3_2_s3_r18_accounting::test_stale_advisory_does_not_authorize_later_creation_after_policy_change",
+      "observed": "reservation_ml 0.9 vs expected 0.8",
+      "source_location": "tests/test_f02_b3_2_s3_r18_accounting.py:149"
+    },
+    {
+      "cause_established": false,
+      "disposition": "calendar-boundary mechanism is consistent with observed missing 148 mL, conditional on UTC/default-zone and estimated run time; exact row dates not directly recorded",
+      "expected": "reservation_ml 0.8",
+      "node_id": "tests.test_f02_b3_2_s3_r18_a06::test_concurrent_policy_commit_between_advisory_and_create_is_recomputed_and_durable",
+      "observed": "reservation_ml 0.9 vs expected 0.8",
+      "source_location": "tests/test_f02_b3_2_s3_r18_a06.py:262"
+    },
+    {
+      "cause_established": false,
+      "disposition": "calendar-boundary mechanism is consistent with observed missing 148 mL, conditional on UTC/default-zone and estimated run time; exact row dates not directly recorded",
+      "expected": "daily_used_ml 148.1",
+      "node_id": "tests.test_f02_b3_2_s3_r18_a06::test_workflow_policy_cycle_and_usage_share_one_snapshot_during_concurrent_commit",
+      "observed": "daily_used_ml 0.1 vs 148.1",
+      "source_location": "tests/test_f02_b3_2_s3_r18_a06.py:324"
+    }
+  ],
+  "proposal_validation": {
+    "assertions_modified": false,
+    "git_apply_check_unidiff_zero": "PASS",
+    "patch_applied": false,
+    "patch_dry_run": "PASS",
+    "proof_source_adoption": "awaiting Central approval"
+  },
+  "r4_additive_source_hashes": {
+    "COORDINATION-PACKET.md": "f945a741bb7b6c4325d308a3998b81f95612db8b6bd30c20824767d6c7ffdbc6",
+    "R4_B_COMPOSITION_REVIEW.md": "152397b26e61aa8e1640533c5b22dbd58b66d177f4b6f393ebfa091e029f41e9",
+    "calendar_reference_controls.py": "dc1eae1f47bd1e104b11f3c806010da88f33be70e515edffb35875736b54f70f",
+    "proposals/deterministic-fixture-time-identities.json": "e5034614bb5421931afff1387f9aaf07174cbb843a6ce009dd6cb4fad9218569",
+    "proposals/deterministic-fixture-time.patch": "2c8294433b1bb21f37988c9b693619e0472d6caee28bee4dedccfe3caf0c7249",
+    "stage_driver.py": "560bdb153f05afc239ded64bae5c9d6b9077dab15e3a60801505560a91576f61",
+    "stage_driver_controls.py": "0d70697f289273063e0412e0047dc4b88dbd2bebd04e1e13f84ac5937aeab302",
+    "stage_protocol.py": "ebd62a6cfb0c06388c5723c96b0a50b51bc8cc24c396b93b77672b31828a55bf",
+    "stage_protocol_controls.py": "2ba8dab443fd6065884adc990d79369e2e7b982403cc08610fd5f4d11e8a708f"
+  },
+  "r4b_composition_review": "R4_B_COMPOSITION_REVIEW.md; proposal only; plugin composition and subprocess helper import unresolved and not executed",
+  "r4c_candidate_preflight": "not implemented or executed: no actual runtime and private assignment identity available; historical audit main not invoked",
+  "run_timing": {
+    "child_duration_seconds": 103.013,
+    "child_poststate_timestamp_utc": "2026-12-03T00:20:51Z",
+    "estimated_child_start_utc": "2026-12-03T00:19:07.987000+00:00",
+    "junit_total_case_time_seconds": 94.382,
+    "testcase_absolute_times_available": false,
+    "timezone_setting_recorded": false
+  },
+  "runtime_path_disposition": {
+    "cause_established": true,
+    "details": "strict_safety_preflight compares AGRISENCE_RUNTIME_ROOT, HOME, XDG_CACHE_HOME and AGRISENCE_BUILD_TOOLS to hard-coded EXPECTED_RUNTIME_ROOT (A1 layout), while TORCHINDUCTOR_CACHE_DIR/TRITON_CACHE_DIR are required. These are genuine privacy/identity/existence invariants where applicable but the equality-to-A1-root and cache-presence assumptions are historical-layout-coupled. No candidate-specific main was run; no paths were spoofed.",
+    "node_id": "tests.test_f02_b3_2_s3_r25_global_inventory::test_g01_g02_global_gate_requires_child_and_generator_prerequisites"
+  },
+  "schema": "central-cp01-b-r4-causal-analysis-v1",
+  "seven_isolation_dispositions": [
+    {
+      "cause_established": true,
+      "disposition": "child cannot import database_isolation because A3 launch constrains sys.path and no safe explicit helper path is provided",
+      "node_id": "tests.test_f02_b3_2_database_isolation::test_missing_correct_database_configuration_fails_before_import",
+      "observed": "ModuleNotFoundError database_isolation; child exit 1 vs expected 23",
+      "scope": "harness configuration / activation; no production defect claimed"
+    },
+    {
+      "cause_established": true,
+      "disposition": "child cannot import database_isolation because A3 launch constrains sys.path and no safe explicit helper path is provided",
+      "node_id": "tests.test_f02_b3_2_database_isolation::test_misspelled_only_configuration_fails_without_opening_owner_sentinel",
+      "observed": "ModuleNotFoundError database_isolation; child exit 1 vs expected 23",
+      "scope": "harness configuration / activation; no production defect claimed"
+    },
+    {
+      "cause_established": true,
+      "disposition": "child cannot import database_isolation because A3 launch constrains sys.path and no safe explicit helper path is provided",
+      "node_id": "tests.test_f02_b3_2_database_isolation::test_correct_but_ineffective_assignment_mismatch_fails_before_import",
+      "observed": "ModuleNotFoundError database_isolation; child exit 1 vs expected 23",
+      "scope": "harness configuration / activation; no production defect claimed"
+    },
+    {
+      "cause_established": true,
+      "disposition": "pytest_db_isolation not activated with A3; direct import either fails on unassigned isolation variables or its SQLite audit hook is absent",
+      "node_id": "tests.test_f02_b3_2_database_isolation::test_real_store_with_ineffective_path_is_rejected_without_identity_patching",
+      "observed": "DatabaseIsolationError: assigned DB/isolation/report/TMPDIR configuration absent",
+      "scope": "harness configuration / activation; no production defect claimed"
+    },
+    {
+      "cause_established": true,
+      "disposition": "pytest_db_isolation not activated with A3; direct import either fails on unassigned isolation variables or its SQLite audit hook is absent",
+      "node_id": "tests.test_f02_b3_2_database_isolation::test_child_attestation_rejects_parent_or_runtime_identity_mismatch",
+      "observed": "DatabaseIsolationError: assigned DB/isolation/report/TMPDIR configuration absent",
+      "scope": "harness configuration / activation; no production defect claimed"
+    },
+    {
+      "cause_established": true,
+      "disposition": "pytest_db_isolation not activated with A3; direct import either fails on unassigned isolation variables or its SQLite audit hook is absent",
+      "node_id": "tests.test_f02_b3_2_database_isolation::test_hash_pinned_fixture_raw_writable_connection_is_blocked",
+      "observed": "no exception raised",
+      "scope": "harness configuration / activation; no production defect claimed"
+    },
+    {
+      "cause_established": true,
+      "disposition": "pytest_db_isolation not activated with A3; direct import either fails on unassigned isolation variables or its SQLite audit hook is absent",
+      "node_id": "tests.test_f02_b3_2_database_isolation::test_sqlite_open_outside_private_root_is_blocked_before_file_mutation",
+      "observed": "DatabaseIsolationError: assigned DB/isolation/report/TMPDIR configuration absent",
+      "scope": "harness configuration / activation; no production defect claimed"
+    }
+  ],
+  "source_identity_check": {
+    "all_match_evidence_inventory": true,
+    "records_checked": 16,
+    "source_hashes": {
+      "api/app.py": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be",
+      "api/unified_workflow.py": "21f036b97bb7352347fb691256506f1586dffb750c8446b3cea9d4a5923118ad",
+      "docs/M3/evidence/f02-b3-2-s3-r6/strict-completion-audit.py": "22cffbbb9656731504b047cef5447aba4d7272bd536864e65c063fb5dd240261",
+      "scripts/f02_b3_2_runtime/database_isolation.py": "8a4f07714e3aa161ea34f8b657c64083c3560b1bcfcd626f8df95035ee1ad5c7",
+      "scripts/f02_b3_2_runtime/parallel_a3/a3_launch.py": "2f465b758a2942e3486be89c11dda3c78cd77ffff38407b9e3f5b3803f68f15b",
+      "scripts/f02_b3_2_runtime/parallel_a3/a3_pytest_plugin.py": "a95d5058d25a4f3d5f25e0f56320bd6e568f1f34722b30a94ca4acf74a07fe52",
+      "scripts/f02_b3_2_runtime/parallel_a3/a3_run.py": "da09e356b906adff3da43248ffef0f2bc10831e443393a1f2fa2e5816af8c394",
+      "scripts/f02_b3_2_runtime/pytest_db_isolation.py": "ac7e2764b386b2768b76231cb06c2a2f66cb002f5b2fd859ad9582658c9508e7",
+      "services/persistence.py": "64401f418f57fc7ffb18e221e5592c8171e2b4e2ccfd0db880f53e853d95467f",
+      "services/pump_simulation.py": "024075cc0ef01686cfa5ac2259453bd9a85befa60b161573fefec4dcf0554af7",
+      "tests/test_f02_b3_2_database_isolation.py": "607e6346c556d6bd7dc2ae1698c6fc900bc76920329f5e5e6865882fd63fa3da",
+      "tests/test_f02_b3_2_s3_r16_numerical.py": "d5b12bdd7682f6ef24aa9542835491d86b54c16f4df1af4936db3de82ba20ea6",
+      "tests/test_f02_b3_2_s3_r17_accounting.py": "080c81f30748c378b7ed38cb55aaa392a7e7eee9e28dc5663e30ccffadbcb1f3",
+      "tests/test_f02_b3_2_s3_r18_a06.py": "b600cc5298308798567eaf004e4b9a198b5f78f5ab6a7f974670f5b0b5b5dbc2",
+      "tests/test_f02_b3_2_s3_r18_accounting.py": "7f86afee3568f93d0d8c85bc1a7da148d3dae0febeb3b2b4d8662a3e7ad9d75f",
+      "tests/test_f02_b3_2_s3_r25_global_inventory.py": "bc3b6a8dcf2762b63875eb164a19f9022e78fd829d6335f77f1ad8a4accb7494"
+    }
+  },
+  "stage_exit_root_cause": {
+    "actual_records": {
+      "enclosing_exit": "1",
+      "misleading_stage_exit": "0",
+      "producer_exit": "1",
+      "verifier_exit": "1",
+      "wrapper_verdict": "FAIL"
+    },
+    "application_execution": "NOT_RUN; driver was exercised only with synthetic child processes",
+    "defect": "under set -e, test \"$producer_rc\" = 0 && test \"$verdict_rc\" = 0 is an AND-list exempt from errexit for its failing left-hand element; after producer failure it continues to write stage-exit 0. Same pattern repeats generator stage lines 136-151 and composed stage line 152-155 lacks independent exit/status records. Outer authorized-stages wrapper captures actual exit 1 separately.",
+    "non_application_driver_controls": 8,
+    "original_procedure": "execution/procedure/r2_application-stages.sh:104-123",
+    "r4_code_added": [
+      "stage_protocol.py",
+      "stage_driver.py"
+    ]
+  }
+}

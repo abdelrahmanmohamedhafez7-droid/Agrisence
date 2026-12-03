@@ -1,0 +1,263 @@
+{
+  "application_code_imported": false,
+  "authority": "synthetic negative/positive control envelope; NOT dispatch authority",
+  "controls_failed": 0,
+  "controls_passed": 11,
+  "protocol_sha256": "ebd62a6cfb0c06388c5723c96b0a50b51bc8cc24c396b93b77672b31828a55bf",
+  "results": [
+    {
+      "control": "success_producer_and_verifier",
+      "details": {
+        "components": [
+          "producer_exit",
+          "logging_exit",
+          "wrapper_exit",
+          "wrapper_verdict",
+          "child_attestation",
+          "verifier_exit",
+          "verifier_semantic_result",
+          "postcondition_exit",
+          "postcondition_result"
+        ],
+        "failures": [],
+        "stage_exit": 0,
+        "verifier_may_run": true
+      },
+      "result": "PASS"
+    },
+    {
+      "control": "failed_producer",
+      "details": {
+        "components": [
+          "producer_exit",
+          "logging_exit",
+          "wrapper_exit",
+          "wrapper_verdict",
+          "child_attestation",
+          "verifier_exit",
+          "verifier_semantic_result",
+          "postcondition_exit",
+          "postcondition_result"
+        ],
+        "failures": [
+          "producer_exit is nonzero (1)"
+        ],
+        "stage_exit": 1,
+        "verifier_may_run": false
+      },
+      "result": "PASS"
+    },
+    {
+      "control": "failed_verifier_after_successful_producer",
+      "details": {
+        "components": [
+          "producer_exit",
+          "logging_exit",
+          "wrapper_exit",
+          "wrapper_verdict",
+          "child_attestation",
+          "verifier_exit",
+          "verifier_semantic_result",
+          "postcondition_exit",
+          "postcondition_result"
+        ],
+        "failures": [
+          "verifier exit is nonzero (7)",
+          "verifier semantic result is not PASS"
+        ],
+        "stage_exit": 1,
+        "verifier_may_run": true
+      },
+      "result": "PASS"
+    },
+    {
+      "control": "failed_wrapper",
+      "details": {
+        "components": [
+          "producer_exit",
+          "logging_exit",
+          "wrapper_exit",
+          "wrapper_verdict",
+          "child_attestation",
+          "verifier_exit",
+          "verifier_semantic_result",
+          "postcondition_exit",
+          "postcondition_result"
+        ],
+        "failures": [
+          "wrapper_exit is nonzero (3)",
+          "wrapper verdict is not PASS"
+        ],
+        "stage_exit": 1,
+        "verifier_may_run": false
+      },
+      "result": "PASS"
+    },
+    {
+      "control": "missing_child_attestation",
+      "details": {
+        "components": [
+          "producer_exit",
+          "logging_exit",
+          "wrapper_exit",
+          "wrapper_verdict",
+          "child_attestation",
+          "verifier_exit",
+          "verifier_semantic_result",
+          "postcondition_exit",
+          "postcondition_result"
+        ],
+        "failures": [
+          "child attestation is missing or not an object"
+        ],
+        "stage_exit": 1,
+        "verifier_may_run": false
+      },
+      "result": "PASS"
+    },
+    {
+      "control": "logging_failure",
+      "details": {
+        "components": [
+          "producer_exit",
+          "logging_exit",
+          "wrapper_exit",
+          "wrapper_verdict",
+          "child_attestation",
+          "verifier_exit",
+          "verifier_semantic_result",
+          "postcondition_exit",
+          "postcondition_result"
+        ],
+        "failures": [
+          "logging_exit is nonzero (1)"
+        ],
+        "stage_exit": 1,
+        "verifier_may_run": false
+      },
+      "result": "PASS"
+    },
+    {
+      "control": "postcondition_failure",
+      "details": {
+        "components": [
+          "producer_exit",
+          "logging_exit",
+          "wrapper_exit",
+          "wrapper_verdict",
+          "child_attestation",
+          "verifier_exit",
+          "verifier_semantic_result",
+          "postcondition_exit",
+          "postcondition_result"
+        ],
+        "failures": [
+          "postcondition_exit is nonzero (5)",
+          "postcondition semantic result is not PASS"
+        ],
+        "stage_exit": 1,
+        "verifier_may_run": true
+      },
+      "result": "PASS"
+    },
+    {
+      "control": "missing_status_evidence",
+      "details": {
+        "components": [
+          "producer_exit",
+          "logging_exit",
+          "wrapper_exit",
+          "wrapper_verdict",
+          "child_attestation",
+          "verifier_exit",
+          "verifier_semantic_result",
+          "postcondition_exit",
+          "postcondition_result"
+        ],
+        "failures": [
+          "logging_exit is missing or malformed",
+          "verifier run state contradicts prerequisite gate",
+          "verifier evidence exists although prerequisite failure must block it",
+          "enclosing exit contradicts derived stage result"
+        ],
+        "stage_exit": 1,
+        "verifier_may_run": false
+      },
+      "result": "PASS"
+    },
+    {
+      "control": "contradictory_status_evidence",
+      "details": {
+        "components": [
+          "producer_exit",
+          "logging_exit",
+          "wrapper_exit",
+          "wrapper_verdict",
+          "child_attestation",
+          "verifier_exit",
+          "verifier_semantic_result",
+          "postcondition_exit",
+          "postcondition_result"
+        ],
+        "failures": [
+          "enclosing exit contradicts derived stage result"
+        ],
+        "stage_exit": 1,
+        "verifier_may_run": true
+      },
+      "result": "PASS"
+    },
+    {
+      "control": "invalid_candidate_authority",
+      "details": {
+        "components": [
+          "producer_exit",
+          "logging_exit",
+          "wrapper_exit",
+          "wrapper_verdict",
+          "child_attestation",
+          "verifier_exit",
+          "verifier_semantic_result",
+          "postcondition_exit",
+          "postcondition_result"
+        ],
+        "failures": [
+          "authority candidate tree does not match the executing candidate",
+          "verifier run state contradicts prerequisite gate",
+          "verifier evidence exists although prerequisite failure must block it",
+          "enclosing exit contradicts derived stage result"
+        ],
+        "stage_exit": 1,
+        "verifier_may_run": false
+      },
+      "result": "PASS"
+    },
+    {
+      "control": "failed_prerequisite_blocks_downstream_verifier",
+      "details": {
+        "components": [
+          "producer_exit",
+          "logging_exit",
+          "wrapper_exit",
+          "wrapper_verdict",
+          "child_attestation",
+          "verifier_exit",
+          "verifier_semantic_result",
+          "postcondition_exit",
+          "postcondition_result"
+        ],
+        "failures": [
+          "producer_exit is nonzero (1)",
+          "wrapper_exit is nonzero (3)",
+          "wrapper verdict is not PASS"
+        ],
+        "stage_exit": 1,
+        "verifier_may_run": false
+      },
+      "result": "PASS"
+    }
+  ],
+  "runtime_used": false,
+  "schema": "central-cp01-b-r4-stage-protocol-controls-v1",
+  "scope": "NON_APPLICATION_PROTOCOL_CONTROLS_ONLY"
+}

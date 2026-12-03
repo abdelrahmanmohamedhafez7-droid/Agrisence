@@ -1,0 +1,35 @@
+--- a/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f02_b3_2_s3_r16_numerical.py
++++ b/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f02_b3_2_s3_r16_numerical.py
+@@ -65 +65 @@
+-    now=datetime.now(timezone.utc);store=GreenhouseStore(tmp_path/'db');sim,one,two=history(store,now)
++    now=datetime(2026, 6, 2, 12, 0, tzinfo=timezone.utc);store=GreenhouseStore(tmp_path/'db');sim,one,two=history(store,now)
+@@ -101 +101 @@
+-    now=datetime.now(timezone.utc);store=GreenhouseStore(tmp_path/'db');sim,one,two=history(store,now);set_limit(sim,one,now-timedelta(seconds=10),149.0)
++    now=datetime(2026, 6, 2, 12, 0, tzinfo=timezone.utc);store=GreenhouseStore(tmp_path/'db');sim,one,two=history(store,now);set_limit(sim,one,now-timedelta(seconds=10),149.0)
+--- a/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f02_b3_2_s3_r17_accounting.py
++++ b/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f02_b3_2_s3_r17_accounting.py
+@@ -26 +26 @@
+-    now=datetime.now(timezone.utc);forward,one,two=history(GreenhouseStore(tmp_path/'forward'),now);backward,small,large=reverse_history(GreenhouseStore(tmp_path/'backward'),now)
++    now=datetime(2026, 6, 2, 12, 0, tzinfo=timezone.utc);forward,one,two=history(GreenhouseStore(tmp_path/'forward'),now);backward,small,large=reverse_history(GreenhouseStore(tmp_path/'backward'),now)
+@@ -48 +48 @@
+-    now=datetime.now(timezone.utc);store=GreenhouseStore(tmp_path/'db');sim,one,two=history(store,now)
++    now=datetime(2026, 6, 2, 12, 0, tzinfo=timezone.utc);store=GreenhouseStore(tmp_path/'db');sim,one,two=history(store,now)
+@@ -62 +62 @@
+-    now=datetime.now(timezone.utc);store=GreenhouseStore(tmp_path/'db');sim,one,two=history(store,now);t=now+timedelta(seconds=10)
++    now=datetime(2026, 6, 2, 12, 0, tzinfo=timezone.utc);store=GreenhouseStore(tmp_path/'db');sim,one,two=history(store,now);t=now+timedelta(seconds=10)
+--- a/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f02_b3_2_s3_r18_accounting.py
++++ b/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f02_b3_2_s3_r18_accounting.py
+@@ -106 +106 @@
+-    now=datetime.now(timezone.utc);store=GreenhouseStore(tmp_path/'db');sim,one,two=history(store,now);set_limit(sim,one,now-timedelta(seconds=5),149);monkeypatch.setattr(app,'store',store)
++    now=datetime(2026, 6, 2, 12, 0, tzinfo=timezone.utc);store=GreenhouseStore(tmp_path/'db');sim,one,two=history(store,now);set_limit(sim,one,now-timedelta(seconds=5),149);monkeypatch.setattr(app,'store',store)
+@@ -143 +143 @@
+-    now=datetime.now(timezone.utc);store=GreenhouseStore(tmp_path/'db');sim,one,two=history(store,now);monkeypatch.setattr(app,'store',store)
++    now=datetime(2026, 6, 2, 12, 0, tzinfo=timezone.utc);store=GreenhouseStore(tmp_path/'db');sim,one,two=history(store,now);monkeypatch.setattr(app,'store',store)
+--- a/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f02_b3_2_s3_r18_a06.py
++++ b/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f02_b3_2_s3_r18_a06.py
+@@ -200 +200 @@
+-    now = datetime.now(timezone.utc)
++    now = datetime(2026, 6, 2, 12, 0, tzinfo=timezone.utc)
+@@ -280 +280 @@
+-    now = datetime.now(timezone.utc)
++    now = datetime(2026, 6, 2, 12, 0, tzinfo=timezone.utc)

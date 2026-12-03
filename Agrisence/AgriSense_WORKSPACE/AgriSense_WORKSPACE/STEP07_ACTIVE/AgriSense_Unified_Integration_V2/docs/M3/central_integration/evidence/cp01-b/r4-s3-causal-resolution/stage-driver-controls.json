@@ -1,0 +1,51 @@
+{
+  "application_code_imported": false,
+  "authority": "synthetic control-only authority; never valid for application dispatch",
+  "controls_failed": 0,
+  "controls_passed": 8,
+  "results": [
+    {
+      "control": "successful_producer_and_verifier",
+      "detail": "actual subprocess exits and PASS semantics propagated",
+      "result": "PASS"
+    },
+    {
+      "control": "failed_producer",
+      "detail": "exit 9 preserved; verifier not dispatched",
+      "result": "PASS"
+    },
+    {
+      "control": "failed_verifier",
+      "detail": "verifier process and semantic failures both retained",
+      "result": "PASS"
+    },
+    {
+      "control": "wrapper_failure_blocks_verifier",
+      "detail": "wrapper FAIL blocks composed verifier",
+      "result": "PASS"
+    },
+    {
+      "control": "missing_child_attestation",
+      "detail": "missing child report fails closed",
+      "result": "PASS"
+    },
+    {
+      "control": "postcondition_failure",
+      "detail": "postcondition exit preserved",
+      "result": "PASS"
+    },
+    {
+      "control": "invalid_authority_prevents_dispatch",
+      "detail": "no producer subprocess launched",
+      "result": "PASS"
+    },
+    {
+      "control": "later_success_does_not_overwrite_failure",
+      "detail": "later independent success leaves stage exit failed",
+      "result": "PASS"
+    }
+  ],
+  "runtime_used": false,
+  "schema": "central-cp01-b-r4-stage-driver-controls-v1",
+  "scope": "NON_APPLICATION_STAGE_DRIVER_SUBPROCESS_CONTROLS"
+}
