@@ -436,8 +436,15 @@ def _run(case: str, evaluation: datetime, expected_timezone: str):
         assert entry["dose_actual_ml"] == expected_dose_ml, (
             f"{name}: expected {expected_dose_ml} mL, got {entry['dose_actual_ml']!r}")
 
-    assert exact["_dose_permissibility"]["dose_0_8_permissible"] is True
-    assert exact["_dose_permissibility"]["dose_0_9_exceeds_same_day_exact_cap"] is True
+    if case == "same-day":
+        # 148.1 mL already used against a 149.0 mL cap: 0.8 mL is the largest
+        # recommendable tenth and a 0.9 mL dose would breach the exact cap.
+        assert exact["_dose_permissibility"]["dose_0_8_permissible"] is True
+        assert exact["_dose_permissibility"]["dose_0_9_exceeds_same_day_exact_cap"] is True
+    else:
+        # Midnight: only 0.1 mL counts against today's cap, so a 0.9 mL dose is
+        # itself permissible and must NOT be reported as breaching the cap.
+        assert exact["_dose_permissibility"]["dose_0_9_exceeds_same_day_exact_cap"] is False
 
     expected_sum = Fraction.from_float(148.0) + Fraction.from_float(0.1)
     if case == "same-day":
