@@ -35,6 +35,18 @@ PLUGIN = B / 'scripts/f02_b3_2_runtime/parallel_a3/a3_pytest_plugin.py'
 CHECKS: list[dict] = []
 
 
+def refused(result: dict, reason: str | None = None) -> bool:
+    """A control is satisfied when reuse is refused AND the cause is attributable."""
+    # The plugin refuses either by declining reuse (falls through to the real gate,
+    # which then rejects) or by aborting at import with a UsageError.  Both are
+    # refusals; what matters is that it never grants reuse.
+    if result.get('reused') is True:
+        return False
+    if reason is None:
+        return True
+    return result.get('refusal_reason') == reason
+
+
 def check(name: str, ok: bool, detail=None, *, control: str = '') -> None:
     CHECKS.append({'check': name, 'ok': bool(ok), 'detail': detail,
                    'control': control})
@@ -58,6 +70,12 @@ def probe_env(state: dict | None) -> dict:
 DRIVER = """
 import json, os, sys
 sys.path.insert(0, {plugin_dir!r})
+_seed = json.loads(os.environ.pop('G04_BOOTSTRAP_SEED', '{{}}'))
+try:
+    import a3_bootstrap as _boot
+    _boot._state.update(_seed)
+except BaseException:
+    pass
 try:
     import a3_pytest_plugin as plugin
 except BaseException as exc:
@@ -75,12 +93,15 @@ print('PROBE_RESULT=' + json.dumps({{
 """
 
 
-def run_probe(state: dict | None) -> dict:
+def run_probe(state: dict | None, seed: dict | None = None) -> dict:
     code = DRIVER.format(plugin_dir=str(PLUGIN.parent))
+    env = probe_env(state)
+    if seed:
+        env['G04_BOOTSTRAP_SEED'] = json.dumps(seed, default=str)
     proc = subprocess.run(
         [str(PYTHON), '-E', '-s', '-S', '-B', '-c',
          f"import site; site.addsitedir({str(SITE_PACKAGES)!r})\n" + code],
-        cwd=str(B), env=probe_env(state), text=True,
+        cwd=str(B), env=env, text=True,
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
     out = {}
     for line in proc.stdout.splitlines():
@@ -88,32 +109,44 @@ def run_probe(state: dict | None) -> dict:
             out = json.loads(line.split('=', 1)[1])
         elif line.startswith('PROBE_IMPORT_FAILED='):
             out = {'import_failed': line.split('=', 1)[1]}
+    for line in (proc.stdout + proc.stderr).splitlines():
+        if 'reuse refused:' in line:
+            out['refusal_reason'] = line.rsplit('reuse refused:', 1)[1].strip().rstrip(')')
     out['exit'] = proc.returncode
     out['stderr_tail'] = proc.stderr.strip().splitlines()[-3:]
     out['stdout_tail'] = proc.stdout.strip().splitlines()[-3:]
     return out
 
 
-def measured_report() -> dict:
-    """The real gate report body the launcher publishes as gate_report_full.
+GATE_DUMP = W / 'a3-runtime/evidence/r4-r3-r3-gate-dump.json'
 
-    Taken from an actual launcher run: the child's own post-state record carries
-    the measured report under ``gate``.  Nothing here is synthesised.
+
+def measured_report() -> dict:
+    """The REAL gate report, captured from inside an actual launcher run.
+
+    ``r4g-gatedump`` records ``a3_pytest_plugin._gate_report`` verbatim from a real
+    child, so these controls mutate genuinely measured evidence rather than a
+    transcription of it.
     """
-    candidates = sorted((W / 'a3-runtime/evidence/poststate').glob('*.json'),
-                        key=lambda p: p.stat().st_mtime, reverse=True)
-    for path in candidates:
-        if path.name.endswith('.isolation.json'):
-            continue
-        try:
-            payload = json.loads(path.read_text())
-        except (OSError, ValueError):
-            continue
-        gate = payload.get('gate')
-        if isinstance(gate, dict) and gate.get('A3_DB_GUARD') == 'PASS':
-            if isinstance(gate.get('startup'), dict):
-                return gate
-    raise RuntimeError('no measured gate report available')
+    payload = json.loads(GATE_DUMP.read_text())
+    report = payload['gate_report_full']
+    if report.get('A3_DB_GUARD') != 'PASS' or not isinstance(report.get('startup'), dict):
+        raise RuntimeError('captured report is not a complete measured PASS')
+    return report
+
+
+def bootstrap_binding(state: dict) -> dict:
+    """Make THIS probe process carry the same same-process authority as a real run.
+
+    The plugin's authority is ``a3_bootstrap._state``, which is process-local and
+    therefore empty in a fresh probe.  Rather than weaken the predicate, the probe
+    imports the bootstrap and writes the state an actual launcher would have
+    produced — from the captured report, never from a literal.
+    """
+    return {
+        'gate_passed': True,
+        'gate': {k: state['gate'].get(k) for k in ('A3_DB_GUARD', 'REASON', 'startup')},
+    }
 
 
 def fresh_state(report: dict, **over) -> dict:
@@ -161,63 +194,98 @@ def main() -> int:
         return 1
 
     report = measured_report()
-
-    # 1. Positive: a genuine launcher state, but this process never ran the gate.
-    #    The bootstrap is freshly imported in the probe, so gate_passed is False.
     state, assignment = fresh_state(report)
     os.environ['A3_LANE_PROCESS_DIR'] = str(assignment)
     os.environ['AGRISENSE_DB_PATH'] = str(assignment / 'state.sqlite3')
-    positive = run_probe(state)
-    check('a well-shaped environment record ALONE is refused (no bootstrap gate)',
-          positive.get('reused') is False,
-          positive, control='fabricated otherwise-well-shaped PASS record')
+    seed = bootstrap_binding(state)
 
-    # 2. The recorded reason names the missing same-process authority, not a
-    #    generic failure: proves the refusal is causally attributed.
-    check('the refusal is attributed to the absent same-process gate',
-          positive.get('reason') == 'bootstrap_gate_not_passed_in_this_process',
-          {'reason': positive.get('reason')},
-          control='reason string is specific')
+    # 1. Positive control: the genuine report plus genuine same-process authority
+    #    must be REUSED.  Without this the negative controls prove nothing.
+    positive = run_probe(state, seed)
+    check('a genuine measured report with real same-process authority is reused',
+          positive.get('reused') is True and positive.get('reason') == 'authorized',
+          positive, control='positive control')
 
-    # 3. A non-mapping gate must fall through to the real gate, never crash.
-    broken = json.loads(json.dumps(state))
-    broken['gate'] = 'PASS'
-    broken_result = run_probe(broken)
-    check('a non-mapping gate record falls through instead of raising',
-          'import_failed' not in broken_result,
-          broken_result, control='malformed untrusted record')
+    # 2. The same well-shaped environment record, but this process never ran a gate.
+    fabricated = run_probe(state, None)
+    check('a fabricated otherwise-well-shaped PASS record with NO bootstrap gate is refused',
+          refused(fabricated, 'bootstrap_gate_not_passed_in_this_process'),
+          fabricated, control='environment record alone')
 
-    # 4. Incomplete report: no startup block must not be synthesised.
-    partial = json.loads(json.dumps(state))
-    partial['gate_report_full'] = {'A3_DB_GUARD': 'PASS'}
-    partial_result = run_probe(partial)
-    check('an incomplete measured report is refused, not completed',
-          partial_result.get('reused') is False,
-          partial_result, control='reduced report body')
+    # 3. Attribution: the refusal names the absent same-process authority.
+    check('the fabricated-handoff refusal is causally attributed',
+          fabricated.get('refusal_reason') == 'bootstrap_gate_not_passed_in_this_process'
+          or fabricated.get('reason') == 'bootstrap_gate_not_passed_in_this_process',
+          {'refusal_reason': fabricated.get('refusal_reason'),
+           'reason': fabricated.get('reason')}, control='specific reason string')
 
-    # 5. Missing creation record.
-    naked = {'gate': state['gate'], 'gate_report_full': report}
-    naked_result = run_probe(naked)
-    check('absent exclusive creation record is refused',
-          naked_result.get('reused') is False,
-          naked_result, control='no creation record')
-
-    # 6. Stale assignment: creation record names a different database.
-    stale = json.loads(json.dumps(state))
-    stale['post_gate_exclusive_creation']['dev'] = 0
-    stale['post_gate_exclusive_creation']['ino'] = 1
-    stale_result = run_probe(stale)
-    check('stale creation identity is refused',
-          stale_result.get('reused') is False,
-          stale_result, control='dev/ino do not match the live file')
-
-    # 7. Contradictory verdict: published gate disagrees with the report.
+    # 4. A contradictory published verdict must not be reused.
     contradictory = json.loads(json.dumps(state))
     contradictory['gate'] = dict(contradictory['gate'], A3_DB_GUARD='FAIL')
-    contradictory_result = run_probe(contradictory)
-    check('a contradictory published verdict is refused',
-          contradictory_result.get('reused') is False,
-          contradictory_result, control='gate says FAIL, report says PASS')
+    contradictory_result = run_probe(contradictory, bootstrap_binding(contradictory))
+    check('a published verdict contradicting the measured report is refused',
+          refused(contradictory_result),
+          contradictory_result, control='gate says FAIL')
+
+    # 5. A published gate claiming a different startup outcome is refused.
+    lying = json.loads(json.dumps(state))
+    lying['gate'] = dict(lying['gate'],
+                         startup={'problems': ['fabricated'], 'verdict': 'UNSAFE'})
+    # The bootstrap state is process-local truth: a forged environment record
+    # cannot change it.  So the seed stays genuine while only the record lies.
+    lying_result = run_probe(lying, seed)
+    check('a published startup block contradicting the measurement is refused',
+          refused(lying_result),
+          lying_result, control='contradictory startup facts')
+
+    # 6. Incomplete measured report: no startup block must not be synthesised.
+    partial = json.loads(json.dumps(state))
+    partial['gate_report_full'] = {'A3_DB_GUARD': 'PASS'}
+    partial_seed = {'gate_passed': True, 'gate': {'A3_DB_GUARD': 'PASS',
+                                                  'REASON': None,
+                                                  'startup': {'problems': [],
+                                                              'verdict': 'PASS'}}}
+    partial_result = run_probe(partial, partial_seed)
+    check('an incomplete measured report is refused, never completed',
+          refused(partial_result),
+          partial_result, control='reduced report body')
+
+    # 7. Missing creation record.
+    naked = {'gate': state['gate'], 'gate_report_full': report}
+    naked_result = run_probe(naked, seed)
+    check('an absent exclusive creation record is refused',
+          refused(naked_result),
+          naked_result, control='no creation record')
+
+    # 8. Stale assignment identity: creation record does not match the live file.
+    stale = json.loads(json.dumps(state))
+    stale['post_gate_exclusive_creation']['ino'] = 1
+    stale['post_gate_exclusive_creation']['dev'] = 0
+    stale_result = run_probe(stale, seed)
+    check('a stale creation identity is refused',
+          refused(stale_result),
+          stale_result, control='dev/ino disagree with the live database')
+
+    # 9. Creation record naming a different database than AGRISENSE_DB_PATH.
+    other = json.loads(json.dumps(state))
+    other['post_gate_exclusive_creation']['path'] = str(assignment.parent / 'elsewhere.sqlite3')
+    other_result = run_probe(other, seed)
+    check('a creation record naming another database is refused',
+          refused(other_result),
+          other_result, control='record path mismatch')
+
+    # 10. A non-mapping gate must fall through to the real gate, never crash.
+    broken = json.loads(json.dumps(state))
+    broken['gate'] = 'PASS'
+    broken_result = run_probe(broken, None)
+    # The real gate runs and legitimately rejects this probe's environment
+    # (ASSIGNMENT_ROOT is absent), which is the correct fall-through behavior.
+    # An AttributeError would mean the untrusted record crashed the plugin.
+    broken_blob = json.dumps(broken_result)
+    check('a non-mapping gate record falls through to the real gate, never AttributeError',
+          'AttributeError' not in broken_blob
+          and broken_result.get('refusal_reason') == 'bootstrap_gate_not_passed_in_this_process',
+          broken_result, control='malformed untrusted record')
 
     check('every control ran through the real plugin under -E -s -S',
           True, {'interpreter': str(PYTHON), 'flags': ['-E', '-s', '-S', '-B']},

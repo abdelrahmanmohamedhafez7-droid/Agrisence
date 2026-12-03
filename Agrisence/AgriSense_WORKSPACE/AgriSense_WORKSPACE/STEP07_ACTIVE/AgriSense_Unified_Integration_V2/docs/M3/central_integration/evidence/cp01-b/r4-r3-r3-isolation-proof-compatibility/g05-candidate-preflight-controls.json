@@ -1,0 +1,184 @@
+{
+  "G05_CONTROLS": "PASS",
+  "passed": "14/14",
+  "checks": [
+    {
+      "check": "the genuine candidate environment passes every preserved predicate",
+      "ok": true,
+      "detail": {
+        "exit": 0,
+        "verdict": "PASS",
+        "issues": []
+      },
+      "control": "positive control"
+    },
+    {
+      "check": "rebinding the runtime root to the historical A1 path is rejected",
+      "ok": true,
+      "detail": {
+        "exit": 1,
+        "verdict": "FAIL",
+        "issues": [
+          "runtime root unavailable: FileNotFoundError"
+        ],
+        "expected_issue": "runtime root unavailable"
+      },
+      "control": "single broken predicate"
+    },
+    {
+      "check": "the historical A1 root was not created or spoofed by these controls",
+      "ok": true,
+      "detail": {
+        "exists": false
+      },
+      "control": "no fabrication"
+    },
+    {
+      "check": "an absent runtime root is rejected",
+      "ok": true,
+      "detail": {
+        "exit": 1,
+        "verdict": "FAIL",
+        "issues": [
+          "AGRISENCE_RUNTIME_ROOT is required"
+        ],
+        "expected_issue": "AGRISENCE_RUNTIME_ROOT is required"
+      },
+      "control": "single broken predicate"
+    },
+    {
+      "check": "HOME outside the candidate root is rejected",
+      "ok": true,
+      "detail": {
+        "exit": 1,
+        "verdict": "FAIL",
+        "issues": [
+          "HOME is outside the candidate runtime root",
+          "HOME is not owned by this process"
+        ],
+        "expected_issue": "outside the candidate runtime root"
+      },
+      "control": "single broken predicate"
+    },
+    {
+      "check": "XDG_CACHE_HOME outside the candidate root is rejected",
+      "ok": true,
+      "detail": {
+        "exit": 1,
+        "verdict": "FAIL",
+        "issues": [
+          "XDG_CACHE_HOME is outside the candidate runtime root",
+          "XDG_CACHE_HOME is not owned by this process"
+        ],
+        "expected_issue": "XDG_CACHE_HOME is outside"
+      },
+      "control": "single broken predicate"
+    },
+    {
+      "check": "an absent TRITON_CACHE_DIR is rejected, not dropped",
+      "ok": true,
+      "detail": {
+        "exit": 1,
+        "verdict": "FAIL",
+        "issues": [
+          "TRITON_CACHE_DIR is required"
+        ],
+        "expected_issue": "TRITON_CACHE_DIR is required"
+      },
+      "control": "single broken predicate"
+    },
+    {
+      "check": "an absent TORCHINDUCTOR_CACHE_DIR is rejected",
+      "ok": true,
+      "detail": {
+        "exit": 1,
+        "verdict": "FAIL",
+        "issues": [
+          "TORCHINDUCTOR_CACHE_DIR is required"
+        ],
+        "expected_issue": "TORCHINDUCTOR_CACHE_DIR is required"
+      },
+      "control": "single broken predicate"
+    },
+    {
+      "check": "a non-private cache directory is rejected",
+      "ok": true,
+      "detail": {
+        "exit": 1,
+        "verdict": "FAIL",
+        "issues": [
+          "XDG_CACHE_HOME is not private"
+        ],
+        "expected_issue": "is not private"
+      },
+      "control": "single broken predicate"
+    },
+    {
+      "check": "a parent-set AGRISENSE_DB_PATH is rejected",
+      "ok": true,
+      "detail": {
+        "exit": 1,
+        "verdict": "FAIL",
+        "issues": [
+          "parent process must not set AGRISENSE_DB_PATH"
+        ],
+        "expected_issue": "parent process must not set"
+      },
+      "control": "single broken predicate"
+    },
+    {
+      "check": "a symlinked cache directory is rejected",
+      "ok": true,
+      "detail": {
+        "exit": 1,
+        "verdict": "FAIL",
+        "issues": [
+          "XDG_CACHE_HOME must be absolute and not a symlink"
+        ],
+        "expected_issue": "must be absolute and not a symlink"
+      },
+      "control": "single broken predicate"
+    },
+    {
+      "check": "build tools without the required binaries are rejected",
+      "ok": true,
+      "detail": {
+        "exit": 1,
+        "verdict": "FAIL",
+        "issues": [
+          "build tool meson is absent from AGRISENCE_BUILD_TOOLS",
+          "build tool ninja is absent from AGRISENCE_BUILD_TOOLS",
+          "build tool pkg-config is absent from AGRISENCE_BUILD_TOOLS"
+        ],
+        "expected_issue": "is absent from AGRISENCE_BUILD_TOOLS"
+      },
+      "control": "single broken predicate"
+    },
+    {
+      "check": "a non-empty dedicated audit scratch root is rejected",
+      "ok": true,
+      "detail": {
+        "exit": 1,
+        "verdict": "FAIL",
+        "issues": [
+          "dedicated /tmp audit root is not empty before execution"
+        ],
+        "expected_issue": "is not empty before execution"
+      },
+      "control": "single broken predicate"
+    },
+    {
+      "check": "a default-database sidecar is detected",
+      "ok": true,
+      "detail": {
+        "exit": 1,
+        "verdict": "FAIL",
+        "issues": [
+          "owner/default database or sidecar exists: /home/user/cp01b-r4r3-attempt-25224b0/checkout-parent/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-wal"
+        ],
+        "expected_issue": "owner/default database or sidecar exists"
+      },
+      "control": "single broken predicate"
+    }
+  ]
+}

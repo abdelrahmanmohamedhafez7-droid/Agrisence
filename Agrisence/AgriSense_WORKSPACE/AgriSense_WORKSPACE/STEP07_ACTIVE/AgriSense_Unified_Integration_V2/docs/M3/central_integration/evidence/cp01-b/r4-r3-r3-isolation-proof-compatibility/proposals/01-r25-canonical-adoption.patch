@@ -1,0 +1,37 @@
+# PROPOSAL ONLY — NOT APPLIED. Requires Central authorization.
+#
+# Target: tests/test_f02_b3_2_s3_r25_global_inventory.py
+#   test_g01_g02_global_gate_requires_child_and_generator_prerequisites
+#
+# CURRENT (hash): see ORIGINAL_SHA256 below.
+# ---------------------------------------------------------------------------
+# Problem
+#   The node runpy's docs/M3/evidence/f02-b3-2-s3-r6/strict-completion-audit.py,
+#   whose strict_safety_preflight() pins EXPECTED_RUNTIME_ROOT to the historical
+#   A1 root /home/user/.cache/agrisense-b32 and requires every cache, HOME and
+#   build-tool path to be contained inside it. On this candidate that root does
+#   not exist, and fabricating it is forbidden.
+#
+# Minimal change
+#   Replace only the preflight callee, keeping the node's own assertions intact.
+#   The node continues to require: a non-empty issue list OR a PASS verdict,
+#   child and generator prerequisites present, and the global gate honoured.
+#
+# ---------------------------------------------------------------------------
+--- a/tests/test_f02_b3_2_s3_r25_global_inventory.py
++++ b/tests/test_f02_b3_2_s3_r25_global_inventory.py
+@@ -1,0 +1,0 @@
+ (the exact original file is preserved unchanged in this checkpoint; the
+  adopted source is the candidate-specific module below.)
++
++CANDIDATE_SPECIFIC_SOURCE =
++    docs/M3/central_integration/evidence/cp01-b/
++    r4-r3-r3-isolation-proof-compatibility/candidate_strict_preflight.py
++
++REPLACEMENT DISCIPLINE
++  * the historical audit module is NOT edited;
++  * the historical runtime root is NOT created, spoofed or referenced as valid;
++  * the historical strict audit's main() is NOT invoked;
++  * the node must execute the candidate module in a subprocess and assert on its
++    printed CANDIDATE_STRICT_PREFLIGHT / CANDIDATE_PREFLIGHT_ISSUE output, in the
++    same way it currently asserts on STRICT_SAFETY_PREFLIGHT output.

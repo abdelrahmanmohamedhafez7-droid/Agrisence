@@ -1,0 +1,64 @@
+# PROPOSAL ONLY — NOT APPLIED. Requires Central authorization.
+#
+# Concern (Central, §4): the nine original accounting passes do NOT establish that
+# the canonical wall-clock fixtures are deterministic across midnight.  A run that
+# starts at 23:59:59 and evaluates at 00:00:01 changes which local day the 148.0 mL
+# confirmation belongs to, which changes daily usage and therefore the dose.
+#
+# Minimal patch: make the FIXTURE instant explicit and make every consumer of
+# "now" agree with it.  No production clock is changed.
+#
+# ---------------------------------------------------------------------------
+--- a/tests/test_f02_b3_2_s3_r17_accounting.py
++++ b/tests/test_f02_b3_2_s3_r17_accounting.py
+@@
+-import pytest
++import datetime as _dt
++import pytest
++
++
++FIXTURE_NOW_UTC = _dt.datetime(2026, 1, 15, 10, 0, 0, tzinfo=_dt.timezone.utc)
++# 10:00 UTC is far from any local midnight for the trusted farm timezones used
++# here, so no fixture can straddle a day boundary by construction.
++
++
++@pytest.fixture(autouse=True)
++def _deterministic_decision_clock(monkeypatch):
++    """Pin the decision clock for this module only, and restore it afterwards.
++
++    Scope: api.unified_workflow.datetime, which is the single source of "now" for
++    the decision path.  Production code is not modified; the patch lives in the
++    fixture and pytest restores it at teardown.
++    """
++    real = _dt.datetime
++
++    class _Pinned(real):
++        @classmethod
++        def now(cls, tz=None):
++            return FIXTURE_NOW_UTC.astimezone(tz) if tz else FIXTURE_NOW_UTC.replace(tzinfo=None)
++
++        @classmethod
++        def utcnow(cls):
++            return FIXTURE_NOW_UTC.replace(tzinfo=None)
++
++    import api.unified_workflow
++    monkeypatch.setattr(api.unified_workflow, 'datetime', _Pinned, raising=True)
++    yield FIXTURE_NOW_UTC
+# ---------------------------------------------------------------------------
+# REQUIRED COMPANION CHANGE (same proposal, different file):
+#
+#   tests/test_f02_b3_2_s3_r18_accounting.py
+#     ::test_malformed_confirmed_delivery_direct_http_workflow_fails_closed_and_mutation_recreates
+#
+#   That mutation neighbour drives the same decision path and constructs its own
+#   confirmations, so it must consume the SAME pinned instant.  Applying the
+#   fixture to r17 alone would make the two files disagree about "today" and the
+#   neighbour would then pass for the wrong reason.
+#
+#   The fixture is therefore defined once (above) and imported:
+#       from test_f02_b3_2_s3_r17_accounting import _deterministic_decision_clock
+#
+# WHY THIS IS NOT APPLIED HERE
+#   Canonical proof-source modification is proposal-only in this checkpoint.
+#   The current nine passes stand on their recorded execution scope; this patch
+#   would strengthen them to be midnight-independent and is returned for review.

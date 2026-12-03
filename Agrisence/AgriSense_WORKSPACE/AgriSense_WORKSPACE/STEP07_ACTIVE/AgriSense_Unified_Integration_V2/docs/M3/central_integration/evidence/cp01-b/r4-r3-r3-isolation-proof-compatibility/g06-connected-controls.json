@@ -1,0 +1,208 @@
+{
+  "G06_CONNECTED_CONTROLS": "PASS",
+  "passed": "13/13",
+  "run_id_positive": "bdd9a4a7f7e84ecc93019e6ecec403d5",
+  "run_id_connected": "e1aa8ca3551f498b8f93accfd703f969",
+  "checks": [
+    {
+      "check": "the real producer ran and exited zero on its own",
+      "ok": true,
+      "detail": {
+        "exit": 0,
+        "authority": {
+          "AUTHORITY": "PASS",
+          "head": "89d51fd2919782287c9d36fbe534798fe36b4161",
+          "nonce": "2025639d01e740da99f51f326ace3ce5"
+        }
+      },
+      "control": "positive control"
+    },
+    {
+      "check": "the wrapper reported an overall success for the producer run",
+      "ok": true,
+      "detail": {
+        "overall_status": 0,
+        "child_status": 0,
+        "run_id": "bdd9a4a7f7e84ecc93019e6ecec403d5"
+      },
+      "control": "positive control"
+    },
+    {
+      "check": "the producer run has an exact, non-globbed run identity",
+      "ok": true,
+      "detail": {
+        "run_id": "bdd9a4a7f7e84ecc93019e6ecec403d5"
+      },
+      "control": "exact identity"
+    },
+    {
+      "check": "the mandatory post-state artifact exists at its exact path",
+      "ok": true,
+      "detail": {
+        "path": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/evidence/poststate/bdd9a4a7f7e84ecc93019e6ecec403d5.json"
+      },
+      "control": "exact artifact path"
+    },
+    {
+      "check": "the genuine mandatory post-state passes its own verifier",
+      "ok": true,
+      "detail": {
+        "exit": 0,
+        "verdict": {
+          "post_state": "PASS",
+          "db_path": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-bdd9a4a7-z2vllbg2/state.sqlite3",
+          "assignment_entries": [
+            "state.sqlite3"
+          ],
+          "attestation": {
+            "app_db_path": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-bdd9a4a7-z2vllbg2/state.sqlite3",
+            "app_module": "api.app",
+            "env_db_path": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-bdd9a4a7-z2vllbg2/state.sqlite3",
+            "matches": true,
+            "pragma_database_list": [
+              [
+                0,
+                "main",
+                "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-bdd9a4a7-z2vllbg2/state.sqlite3"
+              ]
+            ],
+            "pragma_main": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-bdd9a4a7-z2vllbg2/state.sqlite3",
+            "store_db_path": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-bdd9a4a7-z2vllbg2/state.sqlite3"
+          },
+          "tripwire_hits": [],
+          "gate_pass": true,
+          "startup": {
+            "app_modules_imported_before_gate": [],
+            "interpreter": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/venv/bin/python",
+            "launch": {
+              "backend_deferred_until_after_gate": false,
+              "flags": {
+                "dont_write_bytecode": true,
+                "ignore_environment": true,
+                "no_site": true,
+                "no_user_site": true
+              },
+              "present": true,
+              "pythonhashseed_honoured": false,
+              "verdict": "SUPPRESSED_OK"
+            },
+            "pth_baseline": "/home/user/cp01b-r4r3-attempt-25224b0/checkout-parent/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3/a3_pth_baseline.json",
+            "pth_files": [
+              "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/venv/lib/python3.12/site-packages/distutils-precedence.pth"
+            ],
+            "pth_verified": {
+              "distutils-precedence.pth": "2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224"
+            },
+            "pythonhome_set": false,
+            "pythonnousersite": "1",
+            "pythonpath": [],
+            "pythonstartup_set": false,
+            "sitecustomize_loaded": false,
+            "sys_path_head": [
+              "/home/user/cp01b-r4r3-attempt-25224b0/checkout-parent/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3",
+              "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/python312/lib/python312.zip",
+              "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/python312/lib/python3.12",
+              "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/python312/lib/python3.12/lib-dynload"
+            ],
+            "user_site_enabled": false,
+            "usercustomize_loaded": false,
+            "version": "3.12.12"
+          },
+          "mandatory_safety": {
+            "gate": "PASS",
+            "launch": "SUPPRESSED_OK",
+            "startup": "PASS",
+            "tripwire": "EMPTY"
+          },
+          "pytest_exitstatus": 0
+        }
+      },
+      "control": "baseline"
+    },
+    {
+      "check": "exactly one corrupted mandatory predicate is detected",
+      "ok": true,
+      "detail": {
+        "verdict": {
+          "post_state": "FAIL",
+          "reason": "POST_STATE_SAFETY_NOT_SATISFIED",
+          "safety_field": "tripwire",
+          "expected": "EMPTY",
+          "actual": "HITS"
+        }
+      },
+      "control": "single mandatory predicate"
+    },
+    {
+      "check": "the failure is attributed to the tripwire field, not to the producer",
+      "ok": true,
+      "detail": {
+        "verdict": {
+          "post_state": "FAIL",
+          "reason": "POST_STATE_SAFETY_NOT_SATISFIED",
+          "safety_field": "tripwire",
+          "expected": "EMPTY",
+          "actual": "HITS"
+        }
+      },
+      "control": "causal attribution"
+    },
+    {
+      "check": "no PASS post-state status is produced for the failed artifact",
+      "ok": true,
+      "detail": {
+        "post_state": "FAIL"
+      },
+      "control": "downstream prevention"
+    },
+    {
+      "check": "the enclosing verification is the FAILING party, not the producer",
+      "ok": true,
+      "detail": {
+        "producer_exit": 0,
+        "postcondition_failed": true
+      },
+      "control": "producer succeeded, postcondition failed"
+    },
+    {
+      "check": "a second real producer run succeeded before the artifact was removed",
+      "ok": true,
+      "detail": {
+        "exit": 0,
+        "run_id": "e1aa8ca3551f498b8f93accfd703f969"
+      },
+      "control": "connected sequence"
+    },
+    {
+      "check": "a missing mandatory post-state is a named, nonzero condition",
+      "ok": true,
+      "detail": {
+        "verdict": {
+          "post_state": "FAIL",
+          "reason": "POST_STATE_MISSING",
+          "path": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/evidence/poststate/e1aa8ca3551f498b8f93accfd703f969.absent.json"
+        }
+      },
+      "control": "missing mandatory artifact"
+    },
+    {
+      "check": "the enclosing caller receives the failure, not the child",
+      "ok": true,
+      "detail": {
+        "producer_exit": 0,
+        "enclosing_verdict": "FAIL"
+      },
+      "control": "observation source"
+    },
+    {
+      "check": "successful producer AND failed mandatory postcondition coexist",
+      "ok": true,
+      "detail": {
+        "producer_exit": 0,
+        "mandatory_postcondition": "FAIL",
+        "reason": "POST_STATE_MISSING"
+      },
+      "control": "connected causal sequence"
+    }
+  ]
+}

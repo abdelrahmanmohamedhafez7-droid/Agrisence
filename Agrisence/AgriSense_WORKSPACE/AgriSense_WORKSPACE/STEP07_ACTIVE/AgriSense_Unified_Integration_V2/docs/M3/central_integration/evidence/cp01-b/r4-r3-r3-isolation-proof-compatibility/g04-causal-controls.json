@@ -1,0 +1,194 @@
+{
+  "G04_CONTROLS": "PASS",
+  "passed": "11/11",
+  "checks": [
+    {
+      "check": "a genuine measured report with real same-process authority is reused",
+      "ok": true,
+      "detail": {
+        "reused": true,
+        "reason": "authorized",
+        "gate_verdict": "PASS",
+        "bootstrap_gate_passed": true,
+        "gate_report_keys": [
+          "A3_DB_GUARD",
+          "APPLICATION_IMPORT_REACHED",
+          "ASSIGNED_PROCESS_DIR",
+          "ASSIGNMENT_ENV_NAME",
+          "ASSIGNMENT_ROOT",
+          "CORRECT_ENV_PRESENT",
+          "CORRECT_VAR_VALUE",
+          "DATABASE_MUTATION",
+          "DB_PATH",
+          "FORBIDDEN_ENV_NAME",
+          "FORBIDDEN_ENV_PRESENT",
+          "FORBIDDEN_VAR_VALUE",
+          "REQUIRED_ENV_NAME",
+          "REUSED_LAUNCHER_GATE_RESULT",
+          "assigned_dir",
+          "assignment_check",
+          "backend_root",
+          "creation",
+          "db_path",
+          "gate_measured_by",
+          "gate_measured_while_target_absent",
+          "interpreter",
+          "post_gate_creation",
+          "root_check",
+          "run_id",
+          "same_process_authority",
+          "startup"
+        ],
+        "exit": 0,
+        "stderr_tail": [],
+        "stdout_tail": [
+          "PROBE_RESULT={\"reused\": true, \"reason\": \"authorized\", \"gate_verdict\": \"PASS\", \"bootstrap_gate_passed\": true, \"gate_report_keys\": [\"A3_DB_GUARD\", \"APPLICATION_IMPORT_REACHED\", \"ASSIGNED_PROCESS_DIR\", \"ASSIGNMENT_ENV_NAME\", \"ASSIGNMENT_ROOT\", \"CORRECT_ENV_PRESENT\", \"CORRECT_VAR_VALUE\", \"DATABASE_MUTATION\", \"DB_PATH\", \"FORBIDDEN_ENV_NAME\", \"FORBIDDEN_ENV_PRESENT\", \"FORBIDDEN_VAR_VALUE\", \"REQUIRED_ENV_NAME\", \"REUSED_LAUNCHER_GATE_RESULT\", \"assigned_dir\", \"assignment_check\", \"backend_root\", \"creation\", \"db_path\", \"gate_measured_by\", \"gate_measured_while_target_absent\", \"interpreter\", \"post_gate_creation\", \"root_check\", \"run_id\", \"same_process_authority\", \"startup\"]}"
+        ]
+      },
+      "control": "positive control"
+    },
+    {
+      "check": "a fabricated otherwise-well-shaped PASS record with NO bootstrap gate is refused",
+      "ok": true,
+      "detail": {
+        "import_failed": "UsageError: A3_DB_GUARD_REJECTED: see the JSON verdict above (reuse refused: bootstrap_gate_not_passed_in_this_process)",
+        "refusal_reason": "bootstrap_gate_not_passed_in_this_process",
+        "exit": 9,
+        "stderr_tail": [],
+        "stdout_tail": [
+          "{\"A3_DB_GUARD\": \"FAIL\", \"APPLICATION_IMPORT_REACHED\": \"NO\", \"ASSIGNMENT_ENV_NAME\": \"A3_LANE_PROCESS_DIR\", \"ASSIGNMENT_ROOT\": \"/home/user/agrisence-a3/db-assignments\", \"CORRECT_ENV_PRESENT\": \"YES\", \"CORRECT_VAR_VALUE\": \"/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/g04-probe-assignment/state.sqlite3\", \"DATABASE_MUTATION\": \"NONE_BY_GUARD\", \"DB_PATH\": \"/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/g04-probe-assignment/state.sqlite3\", \"FORBIDDEN_ENV_NAME\": \"AGRISENCE_DB_PATH\", \"FORBIDDEN_ENV_PRESENT\": \"NO\", \"FORBIDDEN_VAR_VALUE\": null, \"REASON\": \"ASSIGNMENT_ROOT_UNSAFE: missing (FileNotFoundError)\", \"REQUIRED_ENV_NAME\": \"AGRISENSE_DB_PATH\", \"UNSAFE_CONFIGURATION_REJECTED\": \"YES\", \"backend_root\": \"/home/user/cp01b-r4r3-attempt-25224b0/checkout-parent/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2\", \"exit_code\": 4, \"interpreter\": \"/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/venv/bin/python\", \"run_id\": \"g04-probe\", \"timestamp\": \"2026-12-03T19:35:59Z\"}",
+          "PROBE_IMPORT_FAILED=UsageError: A3_DB_GUARD_REJECTED: see the JSON verdict above (reuse refused: bootstrap_gate_not_passed_in_this_process)"
+        ]
+      },
+      "control": "environment record alone"
+    },
+    {
+      "check": "the fabricated-handoff refusal is causally attributed",
+      "ok": true,
+      "detail": {
+        "refusal_reason": "bootstrap_gate_not_passed_in_this_process",
+        "reason": null
+      },
+      "control": "specific reason string"
+    },
+    {
+      "check": "a published verdict contradicting the measured report is refused",
+      "ok": true,
+      "detail": {
+        "import_failed": "UsageError: A3_DB_GUARD_REJECTED: see the JSON verdict above (reuse refused: bootstrap_gate_report_absent_or_not_pass)",
+        "refusal_reason": "bootstrap_gate_report_absent_or_not_pass",
+        "exit": 9,
+        "stderr_tail": [],
+        "stdout_tail": [
+          "{\"A3_DB_GUARD\": \"FAIL\", \"APPLICATION_IMPORT_REACHED\": \"NO\", \"ASSIGNMENT_ENV_NAME\": \"A3_LANE_PROCESS_DIR\", \"ASSIGNMENT_ROOT\": \"/home/user/agrisence-a3/db-assignments\", \"CORRECT_ENV_PRESENT\": \"YES\", \"CORRECT_VAR_VALUE\": \"/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/g04-probe-assignment/state.sqlite3\", \"DATABASE_MUTATION\": \"NONE_BY_GUARD\", \"DB_PATH\": \"/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/g04-probe-assignment/state.sqlite3\", \"FORBIDDEN_ENV_NAME\": \"AGRISENCE_DB_PATH\", \"FORBIDDEN_ENV_PRESENT\": \"NO\", \"FORBIDDEN_VAR_VALUE\": null, \"REASON\": \"ASSIGNMENT_ROOT_UNSAFE: missing (FileNotFoundError)\", \"REQUIRED_ENV_NAME\": \"AGRISENSE_DB_PATH\", \"UNSAFE_CONFIGURATION_REJECTED\": \"YES\", \"backend_root\": \"/home/user/cp01b-r4r3-attempt-25224b0/checkout-parent/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2\", \"exit_code\": 4, \"interpreter\": \"/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/venv/bin/python\", \"run_id\": \"g04-probe\", \"timestamp\": \"2026-12-03T19:35:59Z\"}",
+          "PROBE_IMPORT_FAILED=UsageError: A3_DB_GUARD_REJECTED: see the JSON verdict above (reuse refused: bootstrap_gate_report_absent_or_not_pass)"
+        ]
+      },
+      "control": "gate says FAIL"
+    },
+    {
+      "check": "a published startup block contradicting the measurement is refused",
+      "ok": true,
+      "detail": {
+        "import_failed": "UsageError: A3_DB_GUARD_REJECTED: see the JSON verdict above (reuse refused: launcher_published_startup_contradicts_bootstrap_state)",
+        "refusal_reason": "launcher_published_startup_contradicts_bootstrap_state",
+        "exit": 9,
+        "stderr_tail": [],
+        "stdout_tail": [
+          "{\"A3_DB_GUARD\": \"FAIL\", \"APPLICATION_IMPORT_REACHED\": \"NO\", \"ASSIGNMENT_ENV_NAME\": \"A3_LANE_PROCESS_DIR\", \"ASSIGNMENT_ROOT\": \"/home/user/agrisence-a3/db-assignments\", \"CORRECT_ENV_PRESENT\": \"YES\", \"CORRECT_VAR_VALUE\": \"/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/g04-probe-assignment/state.sqlite3\", \"DATABASE_MUTATION\": \"NONE_BY_GUARD\", \"DB_PATH\": \"/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/g04-probe-assignment/state.sqlite3\", \"FORBIDDEN_ENV_NAME\": \"AGRISENCE_DB_PATH\", \"FORBIDDEN_ENV_PRESENT\": \"NO\", \"FORBIDDEN_VAR_VALUE\": null, \"REASON\": \"ASSIGNMENT_ROOT_UNSAFE: missing (FileNotFoundError)\", \"REQUIRED_ENV_NAME\": \"AGRISENSE_DB_PATH\", \"UNSAFE_CONFIGURATION_REJECTED\": \"YES\", \"backend_root\": \"/home/user/cp01b-r4r3-attempt-25224b0/checkout-parent/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2\", \"exit_code\": 4, \"interpreter\": \"/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/venv/bin/python\", \"run_id\": \"g04-probe\", \"timestamp\": \"2026-12-03T19:35:59Z\"}",
+          "PROBE_IMPORT_FAILED=UsageError: A3_DB_GUARD_REJECTED: see the JSON verdict above (reuse refused: launcher_published_startup_contradicts_bootstrap_state)"
+        ]
+      },
+      "control": "contradictory startup facts"
+    },
+    {
+      "check": "an incomplete measured report is refused, never completed",
+      "ok": true,
+      "detail": {
+        "import_failed": "UsageError: A3_DB_GUARD_REJECTED: see the JSON verdict above (reuse refused: launcher_published_startup_contradicts_bootstrap_state)",
+        "refusal_reason": "launcher_published_startup_contradicts_bootstrap_state",
+        "exit": 9,
+        "stderr_tail": [],
+        "stdout_tail": [
+          "{\"A3_DB_GUARD\": \"FAIL\", \"APPLICATION_IMPORT_REACHED\": \"NO\", \"ASSIGNMENT_ENV_NAME\": \"A3_LANE_PROCESS_DIR\", \"ASSIGNMENT_ROOT\": \"/home/user/agrisence-a3/db-assignments\", \"CORRECT_ENV_PRESENT\": \"YES\", \"CORRECT_VAR_VALUE\": \"/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/g04-probe-assignment/state.sqlite3\", \"DATABASE_MUTATION\": \"NONE_BY_GUARD\", \"DB_PATH\": \"/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/g04-probe-assignment/state.sqlite3\", \"FORBIDDEN_ENV_NAME\": \"AGRISENCE_DB_PATH\", \"FORBIDDEN_ENV_PRESENT\": \"NO\", \"FORBIDDEN_VAR_VALUE\": null, \"REASON\": \"ASSIGNMENT_ROOT_UNSAFE: missing (FileNotFoundError)\", \"REQUIRED_ENV_NAME\": \"AGRISENSE_DB_PATH\", \"UNSAFE_CONFIGURATION_REJECTED\": \"YES\", \"backend_root\": \"/home/user/cp01b-r4r3-attempt-25224b0/checkout-parent/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2\", \"exit_code\": 4, \"interpreter\": \"/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/venv/bin/python\", \"run_id\": \"g04-probe\", \"timestamp\": \"2026-12-03T19:35:59Z\"}",
+          "PROBE_IMPORT_FAILED=UsageError: A3_DB_GUARD_REJECTED: see the JSON verdict above (reuse refused: launcher_published_startup_contradicts_bootstrap_state)"
+        ]
+      },
+      "control": "reduced report body"
+    },
+    {
+      "check": "an absent exclusive creation record is refused",
+      "ok": true,
+      "detail": {
+        "import_failed": "UsageError: A3_DB_GUARD_REJECTED: see the JSON verdict above (reuse refused: exclusive_creation_record_absent)",
+        "refusal_reason": "exclusive_creation_record_absent",
+        "exit": 9,
+        "stderr_tail": [],
+        "stdout_tail": [
+          "{\"A3_DB_GUARD\": \"FAIL\", \"APPLICATION_IMPORT_REACHED\": \"NO\", \"ASSIGNMENT_ENV_NAME\": \"A3_LANE_PROCESS_DIR\", \"ASSIGNMENT_ROOT\": \"/home/user/agrisence-a3/db-assignments\", \"CORRECT_ENV_PRESENT\": \"YES\", \"CORRECT_VAR_VALUE\": \"/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/g04-probe-assignment/state.sqlite3\", \"DATABASE_MUTATION\": \"NONE_BY_GUARD\", \"DB_PATH\": \"/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/g04-probe-assignment/state.sqlite3\", \"FORBIDDEN_ENV_NAME\": \"AGRISENCE_DB_PATH\", \"FORBIDDEN_ENV_PRESENT\": \"NO\", \"FORBIDDEN_VAR_VALUE\": null, \"REASON\": \"ASSIGNMENT_ROOT_UNSAFE: missing (FileNotFoundError)\", \"REQUIRED_ENV_NAME\": \"AGRISENSE_DB_PATH\", \"UNSAFE_CONFIGURATION_REJECTED\": \"YES\", \"backend_root\": \"/home/user/cp01b-r4r3-attempt-25224b0/checkout-parent/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2\", \"exit_code\": 4, \"interpreter\": \"/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/venv/bin/python\", \"run_id\": \"g04-probe\", \"timestamp\": \"2026-12-03T19:36:00Z\"}",
+          "PROBE_IMPORT_FAILED=UsageError: A3_DB_GUARD_REJECTED: see the JSON verdict above (reuse refused: exclusive_creation_record_absent)"
+        ]
+      },
+      "control": "no creation record"
+    },
+    {
+      "check": "a stale creation identity is refused",
+      "ok": true,
+      "detail": {
+        "import_failed": "UsageError: A3_DB_GUARD_REJECTED: see the JSON verdict above (reuse refused: database_identity_differs_from_creation_record)",
+        "refusal_reason": "database_identity_differs_from_creation_record",
+        "exit": 9,
+        "stderr_tail": [],
+        "stdout_tail": [
+          "{\"A3_DB_GUARD\": \"FAIL\", \"APPLICATION_IMPORT_REACHED\": \"NO\", \"ASSIGNMENT_ENV_NAME\": \"A3_LANE_PROCESS_DIR\", \"ASSIGNMENT_ROOT\": \"/home/user/agrisence-a3/db-assignments\", \"CORRECT_ENV_PRESENT\": \"YES\", \"CORRECT_VAR_VALUE\": \"/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/g04-probe-assignment/state.sqlite3\", \"DATABASE_MUTATION\": \"NONE_BY_GUARD\", \"DB_PATH\": \"/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/g04-probe-assignment/state.sqlite3\", \"FORBIDDEN_ENV_NAME\": \"AGRISENCE_DB_PATH\", \"FORBIDDEN_ENV_PRESENT\": \"NO\", \"FORBIDDEN_VAR_VALUE\": null, \"REASON\": \"ASSIGNMENT_ROOT_UNSAFE: missing (FileNotFoundError)\", \"REQUIRED_ENV_NAME\": \"AGRISENSE_DB_PATH\", \"UNSAFE_CONFIGURATION_REJECTED\": \"YES\", \"backend_root\": \"/home/user/cp01b-r4r3-attempt-25224b0/checkout-parent/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2\", \"exit_code\": 4, \"interpreter\": \"/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/venv/bin/python\", \"run_id\": \"g04-probe\", \"timestamp\": \"2026-12-03T19:36:00Z\"}",
+          "PROBE_IMPORT_FAILED=UsageError: A3_DB_GUARD_REJECTED: see the JSON verdict above (reuse refused: database_identity_differs_from_creation_record)"
+        ]
+      },
+      "control": "dev/ino disagree with the live database"
+    },
+    {
+      "check": "a creation record naming another database is refused",
+      "ok": true,
+      "detail": {
+        "import_failed": "UsageError: A3_DB_GUARD_REJECTED: see the JSON verdict above (reuse refused: creation_record_path_mismatch)",
+        "refusal_reason": "creation_record_path_mismatch",
+        "exit": 9,
+        "stderr_tail": [],
+        "stdout_tail": [
+          "{\"A3_DB_GUARD\": \"FAIL\", \"APPLICATION_IMPORT_REACHED\": \"NO\", \"ASSIGNMENT_ENV_NAME\": \"A3_LANE_PROCESS_DIR\", \"ASSIGNMENT_ROOT\": \"/home/user/agrisence-a3/db-assignments\", \"CORRECT_ENV_PRESENT\": \"YES\", \"CORRECT_VAR_VALUE\": \"/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/g04-probe-assignment/state.sqlite3\", \"DATABASE_MUTATION\": \"NONE_BY_GUARD\", \"DB_PATH\": \"/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/g04-probe-assignment/state.sqlite3\", \"FORBIDDEN_ENV_NAME\": \"AGRISENCE_DB_PATH\", \"FORBIDDEN_ENV_PRESENT\": \"NO\", \"FORBIDDEN_VAR_VALUE\": null, \"REASON\": \"ASSIGNMENT_ROOT_UNSAFE: missing (FileNotFoundError)\", \"REQUIRED_ENV_NAME\": \"AGRISENSE_DB_PATH\", \"UNSAFE_CONFIGURATION_REJECTED\": \"YES\", \"backend_root\": \"/home/user/cp01b-r4r3-attempt-25224b0/checkout-parent/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2\", \"exit_code\": 4, \"interpreter\": \"/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/venv/bin/python\", \"run_id\": \"g04-probe\", \"timestamp\": \"2026-12-03T19:36:00Z\"}",
+          "PROBE_IMPORT_FAILED=UsageError: A3_DB_GUARD_REJECTED: see the JSON verdict above (reuse refused: creation_record_path_mismatch)"
+        ]
+      },
+      "control": "record path mismatch"
+    },
+    {
+      "check": "a non-mapping gate record falls through to the real gate, never AttributeError",
+      "ok": true,
+      "detail": {
+        "import_failed": "UsageError: A3_DB_GUARD_REJECTED: see the JSON verdict above (reuse refused: bootstrap_gate_not_passed_in_this_process)",
+        "refusal_reason": "bootstrap_gate_not_passed_in_this_process",
+        "exit": 9,
+        "stderr_tail": [],
+        "stdout_tail": [
+          "{\"A3_DB_GUARD\": \"FAIL\", \"APPLICATION_IMPORT_REACHED\": \"NO\", \"ASSIGNMENT_ENV_NAME\": \"A3_LANE_PROCESS_DIR\", \"ASSIGNMENT_ROOT\": \"/home/user/agrisence-a3/db-assignments\", \"CORRECT_ENV_PRESENT\": \"YES\", \"CORRECT_VAR_VALUE\": \"/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/g04-probe-assignment/state.sqlite3\", \"DATABASE_MUTATION\": \"NONE_BY_GUARD\", \"DB_PATH\": \"/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/g04-probe-assignment/state.sqlite3\", \"FORBIDDEN_ENV_NAME\": \"AGRISENCE_DB_PATH\", \"FORBIDDEN_ENV_PRESENT\": \"NO\", \"FORBIDDEN_VAR_VALUE\": null, \"REASON\": \"ASSIGNMENT_ROOT_UNSAFE: missing (FileNotFoundError)\", \"REQUIRED_ENV_NAME\": \"AGRISENSE_DB_PATH\", \"UNSAFE_CONFIGURATION_REJECTED\": \"YES\", \"backend_root\": \"/home/user/cp01b-r4r3-attempt-25224b0/checkout-parent/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2\", \"exit_code\": 4, \"interpreter\": \"/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/venv/bin/python\", \"run_id\": \"g04-probe\", \"timestamp\": \"2026-12-03T19:36:00Z\"}",
+          "PROBE_IMPORT_FAILED=UsageError: A3_DB_GUARD_REJECTED: see the JSON verdict above (reuse refused: bootstrap_gate_not_passed_in_this_process)"
+        ]
+      },
+      "control": "malformed untrusted record"
+    },
+    {
+      "check": "every control ran through the real plugin under -E -s -S",
+      "ok": true,
+      "detail": {
+        "interpreter": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/venv/bin/python",
+        "flags": [
+          "-E",
+          "-s",
+          "-S",
+          "-B"
+        ]
+      },
+      "control": "actual adopted integration, not a transcription"
+    }
+  ]
+}

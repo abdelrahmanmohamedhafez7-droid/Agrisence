@@ -1,0 +1,98 @@
+{
+  "gate_report_full": {
+    "A3_DB_GUARD": "PASS",
+    "APPLICATION_IMPORT_REACHED": "NO",
+    "ASSIGNED_PROCESS_DIR": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-5ae1851f-cqxflnnn",
+    "ASSIGNMENT_ENV_NAME": "A3_LANE_PROCESS_DIR",
+    "ASSIGNMENT_ROOT": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments",
+    "CORRECT_ENV_PRESENT": "YES",
+    "CORRECT_VAR_VALUE": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-5ae1851f-cqxflnnn/state.sqlite3",
+    "DATABASE_MUTATION": "NONE_BY_GUARD",
+    "DB_PATH": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-5ae1851f-cqxflnnn/state.sqlite3",
+    "FORBIDDEN_ENV_NAME": "AGRISENCE_DB_PATH",
+    "FORBIDDEN_ENV_PRESENT": "NO",
+    "FORBIDDEN_VAR_VALUE": null,
+    "REQUIRED_ENV_NAME": "AGRISENSE_DB_PATH",
+    "assignment_check": {
+      "assigned_dir": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-5ae1851f-cqxflnnn",
+      "mode": "0o700",
+      "uid": 1001
+    },
+    "backend_root": "/home/user/cp01b-r4r3-attempt-25224b0/checkout-parent/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+    "interpreter": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/venv/bin/python",
+    "root_check": {
+      "assignment_root": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments",
+      "mode": "0o700",
+      "realpath": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments",
+      "uid": 1001
+    },
+    "run_id": "5ae1851fc8554f4eb94f237bd9a8504f",
+    "startup": {
+      "app_modules_imported_before_gate": [],
+      "interpreter": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/venv/bin/python",
+      "launch": {
+        "backend_deferred_until_after_gate": false,
+        "flags": {
+          "dont_write_bytecode": true,
+          "ignore_environment": true,
+          "no_site": true,
+          "no_user_site": true
+        },
+        "present": true,
+        "pythonhashseed_honoured": false,
+        "verdict": "SUPPRESSED_OK"
+      },
+      "pth_baseline": "/home/user/cp01b-r4r3-attempt-25224b0/checkout-parent/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3/a3_pth_baseline.json",
+      "pth_files": [
+        "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/venv/lib/python3.12/site-packages/distutils-precedence.pth"
+      ],
+      "pth_verified": {
+        "distutils-precedence.pth": "2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224"
+      },
+      "pythonhome_set": false,
+      "pythonnousersite": "1",
+      "pythonpath": [],
+      "pythonstartup_set": false,
+      "sitecustomize_loaded": false,
+      "sys_path_head": [
+        "/home/user/cp01b-r4r3-attempt-25224b0/checkout-parent/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3",
+        "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/python312/lib/python312.zip",
+        "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/python312/lib/python3.12",
+        "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/python312/lib/python3.12/lib-dynload"
+      ],
+      "user_site_enabled": false,
+      "usercustomize_loaded": false,
+      "version": "3.12.12"
+    },
+    "REUSED_LAUNCHER_GATE_RESULT": true,
+    "gate_measured_by": "a3_launch.main -> a3_bootstrap.enter_guarded_context",
+    "gate_measured_while_target_absent": true,
+    "same_process_authority": true,
+    "post_gate_creation": "PASS",
+    "assigned_dir": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-5ae1851f-cqxflnnn",
+    "db_path": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-5ae1851f-cqxflnnn/state.sqlite3",
+    "creation": {
+      "assignment_entries_before_create": [],
+      "created_after_guard": true,
+      "created_at_utc": "2026-12-03T19:35:17Z",
+      "created_before_application_import": true,
+      "dev": 65024,
+      "guard_reason_before_create": null,
+      "guard_verdict_before_create": "PASS",
+      "ino": 1580052,
+      "mode": "0o600",
+      "nlink": 1,
+      "o_nofollow_supported": true,
+      "owner": 1001,
+      "owning_pid": 62871,
+      "owning_uid": 1001,
+      "path": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-5ae1851f-cqxflnnn/state.sqlite3",
+      "size": 0,
+      "target_absent_before_create": true
+    }
+  },
+  "bootstrap_gate_passed": true,
+  "reuse_reason": "authorized",
+  "reused": true,
+  "run_id": "5ae1851fc8554f4eb94f237bd9a8504f"
+}
