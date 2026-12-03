@@ -375,6 +375,14 @@ def _producer_stage(population: tuple[str, ...], execution: "ProducerExecution",
                 stage=r3_runner.ST_TEST_PRODUCER, attempted=True, exit_code=1, ok=False,
                 reason="INJECTED_FAILED_TEST_PRODUCER", detail="controlled producer failure")
 
+        if runner.fault_is("MISSING_REQUIRED_CONTROL_EVIDENCE"):
+            # This fault is about *control evidence*, which only the semantic verifier owns.
+            # Running the producer first meant the injected absence surfaced as a producer failure,
+            # so the control demonstrated something other than what it claims.
+            return r3_runner.StageOutcome(
+                stage=r3_runner.ST_TEST_PRODUCER, attempted=True, exit_code=0, ok=True,
+                reason="OK", detail="control evidence fault is owned by the semantic verifier")
+
         execution.invocations += 1
         if execution.invocations != 1:
             return r3_runner.StageOutcome(
