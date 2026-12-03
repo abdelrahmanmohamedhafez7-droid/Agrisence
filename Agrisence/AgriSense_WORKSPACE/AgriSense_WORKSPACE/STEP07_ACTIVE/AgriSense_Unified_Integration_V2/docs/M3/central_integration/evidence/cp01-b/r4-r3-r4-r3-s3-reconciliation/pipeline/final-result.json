@@ -1,13 +1,26 @@
 {
   "pipeline": "CP01-B candidate connected pipeline",
+  "g01_g02_disposition": {
+    "closure_claimed": false,
+    "basis": "NOT_ESTABLISHED_BY_THIS_CHECKPOINT",
+    "conditional_gate_satisfied": true,
+    "conditional_global_obligations_satisfied": [
+      "independent_all_nine_consumers_bidirectional_semantics_and_carriers",
+      "independent_all_supported_paths_and_ambiguities"
+    ],
+    "strict_completion_marker_emitted": false,
+    "audit_main_executed": false,
+    "integrated_s4_acceptance": "PENDING_INDEPENDENT_CENTRAL_REVIEW",
+    "note": "The audit's conditional global gate is satisfied against the reviewed inventory. That is NOT global proof closure: no strict completion marker is emitted and the audit main is not executed. Independent re-review of the adopted sources remains outstanding and is asserted by no artifact."
+  },
   "label": "r4-r3-s3junit-r4-f88c0265c082493895f6b4dc1772a89b",
   "stages": [
     {
       "stage": "candidate_identity",
       "ok": true,
       "detail": {
-        "head": "1412f5e020ae8e2ee0d241cc9589f512e92c4718",
-        "tree": "b634e5d2264c7972ce492f735929498db1fe4e8a",
+        "head": "68383e439504d6baa8a1fa1bfc3c005bf122aa26",
+        "tree": "a61d1276bfbc8a87651308ab3b6fb4ebb8265ef0",
         "clean": true
       }
     },
@@ -129,17 +142,17 @@
     },
     {
       "stage": "composed_verifier",
-      "ok": false,
+      "ok": true,
       "detail": {
-        "exit": 1,
+        "exit": 0,
         "stderr_tail": ""
       }
     }
   ],
-  "all_stages_ok": false,
+  "all_stages_ok": true,
   "artifact_manifest": {
     "docs/M3/central_integration/evidence/cp01-b/r4-r3-r4-r3-s3-reconciliation/junit/s3-complete.xml": "8e79d496fe9624189887e052cc7e2b1dd9e80032ae547bd5ab90897b8d66d110",
-    "docs/M3/central_integration/evidence/cp01-b/r4-r3-r4-r3-s3-reconciliation/pipeline/final-result.json": "fa6195360b8bd616dbde8c176e548984c4059a1ce5c46fffafa2c587c650d6d1",
+    "/home/user/cp01b-r4r3-r4r2-attempt/evidence-staging/final-result.json": "11091b0dd0868a23983fb2212ce1311b9e5653fe5e6f33d63fb76bd6393cabe1",
     "/home/user/cp01b-r4r3-r4r2-attempt/evidence/r4-r3-s3junit-r4-f88c0265c082493895f6b4dc1772a89b/wrapper.log.txt": "19dc26ea3301db5a0cda2367a00f405d05215a3f69baa03ed0db0f0e3b5bfebe",
     "/home/user/cp01b-r4r3-r4r2-attempt/evidence/r4-r3-s3junit-r4-f88c0265c082493895f6b4dc1772a89b/wrapper.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
   },
@@ -231,24 +244,25 @@
     "run_id": "b855106f035f40f4933a57fe29c05911"
   },
   "verifier_output": {
-    "CP01B_ORIGINAL_S3_COMPOSED_SEMANTICS": "FAIL",
+    "CP01B_ORIGINAL_S3_COMPOSED_SEMANTICS": "PASS",
     "audit_main_executed": false,
     "audit_startup_executed": false,
     "bounded_proven": [
       "rule4_simulation_non_string_profile_key_disposition",
       "ventilation_modern_and_legacy_dynamic_profile_grammar"
     ],
-    "completion_semantics_satisfied": false,
+    "completion_semantics_satisfied": true,
     "condition_manifest_issues": [],
     "condition_source_binding_issues": [],
-    "conditional_global_proven": [],
+    "conditional_global_proven": [
+      "independent_all_nine_consumers_bidirectional_semantics_and_carriers",
+      "independent_all_supported_paths_and_ambiguities"
+    ],
     "consumer_group_issues": [],
     "database_isolation_group_issues": [],
-    "execution_head": "1412f5e020ae8e2ee0d241cc9589f512e92c4718",
-    "execution_issues": [
-      "checkout not clean"
-    ],
-    "execution_tree": "b634e5d2264c7972ce492f735929498db1fe4e8a",
+    "execution_head": "68383e439504d6baa8a1fa1bfc3c005bf122aa26",
+    "execution_issues": [],
+    "execution_tree": "a61d1276bfbc8a87651308ab3b6fb4ebb8265ef0",
     "extracted_pure_functions": [
       {
         "name": "_nonempty_string_list",
@@ -312,9 +326,7 @@
     "g02_group_issues": [],
     "generator_issues": [],
     "generator_wrapper_verdict_sha256": "8c75b9d86c075ee69de79cc1a97b8ad632cfbcaf724f62514a2f8d2a6e2ef441",
-    "global_gate_issues": [
-      "committed executable identity: checkout not clean"
-    ],
+    "global_gate_issues": [],
     "historical_results_reused_as_execution": false,
     "integrated_s4_acceptance": "PENDING_INDEPENDENT_CENTRAL_REVIEW",
     "isolation_issues": [],
@@ -333,9 +345,6 @@
     "r9_group_issues": [],
     "source_inventory_issues": [],
     "strict_completion_marker_emitted": false,
-    "unresolved_obligations": [
-      "independent_all_nine_consumers_bidirectional_semantics_and_carriers",
-      "independent_all_supported_paths_and_ambiguities"
-    ]
+    "unresolved_obligations": []
   }
 }

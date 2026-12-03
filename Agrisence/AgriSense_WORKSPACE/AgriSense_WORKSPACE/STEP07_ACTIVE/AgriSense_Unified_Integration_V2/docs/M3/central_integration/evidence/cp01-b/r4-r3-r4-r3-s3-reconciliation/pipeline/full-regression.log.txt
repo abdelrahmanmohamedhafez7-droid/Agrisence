@@ -1,0 +1,370 @@
+# argv=["/home/user/cp01b-r4r3-r4r2-attempt/a3-runtime/runtime/venv/bin/python", "-E", "-s", "-S", "-B", "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3/a3_run.py", "--mode", "pytest", "--label", "r4-r3-regress-r4-9d2b329905794497aba517678c09366a", "--", "tests", "tests_disease"]
+# nonce=9d2b329905794497aba517678c09366a
+{"A3_WRAPPER": "START", "a3_root": "/home/user/cp01b-r4r3-r4r2-attempt/a3-runtime", "a3_root_components_checked": 4, "a3_root_mode": "0o700", "assigned_dir": "/home/user/cp01b-r4r3-r4r2-attempt/a3-runtime/db-assignments/a3-05e2b3bc-ayy3qva3", "assignment_root": "/home/user/cp01b-r4r3-r4r2-attempt/a3-runtime/db-assignments", "assignment_root_created": false, "assignment_root_mode": "0o700", "assignment_root_uid": 1001, "backend_root": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2", "bounded_execution": null, "child_cmd": ["/home/user/cp01b-r4r3-r4r2-attempt/a3-runtime/runtime/venv/bin/python", "-E", "-s", "-S", "-B", "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3/a3_launch.py", "--mode", "pytest", "--", "tests", "tests_disease"], "db_path": "/home/user/cp01b-r4r3-r4r2-attempt/a3-runtime/db-assignments/a3-05e2b3bc-ayy3qva3/state.sqlite3", "interpreter": "/home/user/cp01b-r4r3-r4r2-attempt/a3-runtime/runtime/venv/bin/python", "label": "r4-r3-regress-r4-9d2b329905794497aba517678c09366a", "launch_suppression": {"flags": {"ignore_environment": true, "no_site": true, "no_user_site": true}, "suppressed": true}, "launcher": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3/a3_launch.py", "mode": "pytest", "post_state": "/home/user/cp01b-r4r3-r4r2-attempt/a3-runtime/evidence/poststate/05e2b3bcb1b24a32a00229453eb89447.json", "pth_baseline": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3/a3_pth_baseline.json", "raw_mode_without_gate": false, "resolved": "/home/user/cp01b-r4r3-r4r2-attempt/a3-runtime/runtime/python312/bin/python3.12", "run_id": "05e2b3bcb1b24a32a00229453eb89447", "runtime_root": "/home/user/cp01b-r4r3-r4r2-attempt/a3-runtime/runtime", "tmpdir": {"components_checked": 2, "created": false, "mode": "0o700", "path": "/tmp/a3-tmp", "uid": 1001}, "tmpdir_roles": {"child_tmpdir": "/tmp/a3-tmp/a3-run-05e2b3bcb1b24a32a00229453eb89447", "child_tmpdir_identity": {"checks": {"below_tmp": true, "canonical": true, "dev_ino_recorded": true, "parent_is_prerequisite": true, "run_bound_name": true, "separate_from_assignment": true, "separate_from_database": true, "separate_from_post_state": true}, "dev": 65024, "ino": 1065529, "mode": "0o700", "run_id": "05e2b3bcb1b24a32a00229453eb89447", "separate_from_assignment": true, "separate_from_post_state": true, "uid": 1001, "under_isolation_root": false}, "distinct_paths": true, "prerequisite_tmpdir": "/tmp/a3-tmp"}, "version": "3.12.12"}
+{"A3_LAUNCH": "READY", "duration_seconds": 0.01, "mode": "pytest", "pth_verified": ["distutils-precedence.pth"], "sys_path": ["/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2", "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3", "/home/user/cp01b-r4r3-r4r2-attempt/a3-runtime/runtime/python312/lib/python312.zip", "/home/user/cp01b-r4r3-r4r2-attempt/a3-runtime/runtime/python312/lib/python3.12", "/home/user/cp01b-r4r3-r4r2-attempt/a3-runtime/runtime/python312/lib/python3.12/lib-dynload", "/home/user/cp01b-r4r3-r4r2-attempt/a3-runtime/runtime/venv/lib/python3.12/site-packages"]}
+{"A3_POST_GATE_CREATION": "PASS", "assignment_entries_before_create": [], "created_after_guard": true, "created_at_utc": "2026-12-03T22:33:13Z", "created_before_application_import": true, "dev": 65024, "guard_reason_before_create": null, "guard_verdict_before_create": "PASS", "ino": 1065531, "mode": "0o600", "nlink": 1, "o_nofollow_supported": true, "owner": 1001, "owning_pid": 63063, "owning_uid": 1001, "path": "/home/user/cp01b-r4r3-r4r2-attempt/a3-runtime/db-assignments/a3-05e2b3bc-ayy3qva3/state.sqlite3", "size": 0, "target_absent_before_create": true}
+============================= test session starts ==============================
+platform linux -- Python 3.12.12, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2
+plugins: anyio-4.16.0
+collected 7816 items
+
+tests/test_api_controller_routing.py .                                   [  0%]
+tests/test_api_crop_routing.py ...                                       [  0%]
+tests/test_api_persistence.py ...                                        [  0%]
+tests/test_api_smoke.py ........                                         [  0%]
+tests/test_artifact_contract.py ........                                 [  0%]
+tests/test_b6_reference_registry.py ..............                       [  0%]
+tests/test_confirmed_dose_trusted_adapter.py ............                [  0%]
+tests/test_core_lifecycle_unified.py ........                            [  0%]
+tests/test_crop_model_router.py ..                                       [  0%]
+tests/test_cucumber_prediction_pipeline.py .....                         [  0%]
+tests/test_dynamic_profile_reload.py ...                                 [  0%]
+tests/test_dynamic_registry_crud.py ..                                   [  0%]
+tests/test_f01_d1_contracts.py ......................................... [  1%]
+..............................                                           [  1%]
+tests/test_f01_d2_contracts.py ......................................... [  2%]
+.......................................                                  [  2%]
+tests/test_f01_e2a_contracts.py ........................................ [  3%]
+........................................................................ [  4%]
+........................................................................ [  5%]
+...............................................                          [  5%]
+tests/test_f01_e2b_artifacts.py ........................................ [  6%]
+...........................................                              [  6%]
+tests/test_f01_e2r1_contracts.py ....................................... [  7%]
+........................................................................ [  8%]
+.........................                                                [  8%]
+tests/test_f02_b1_3_database.py .......................................  [  9%]
+tests/test_f02_b1_preflight.py .....................                     [  9%]
+tests/test_f02_b1_schema.py ............................................ [  9%]
+......................................................                   [ 10%]
+tests/test_f02_b2_2_registry.py ..........................               [ 10%]
+tests/test_f02_b2_3_r1.py ............................                   [ 11%]
+tests/test_f02_b2_3_sessions.py ........................................ [ 11%]
+....................                                                     [ 12%]
+tests/test_f02_b2_managed_database.py ...........                        [ 12%]
+tests/test_f02_b2_registry_partial.py .....                              [ 12%]
+tests/test_f02_b3_1_r1_math.py ......................................... [ 12%]
+..............................................................           [ 13%]
+tests/test_f02_b3_1_r2_partial_guards.py .........                       [ 13%]
+tests/test_f02_b3_1_r2a_authority.py ................................... [ 14%]
+.............                                                            [ 14%]
+tests/test_f02_b3_1_r2b_closure.py ..................................... [ 14%]
+........................................................................ [ 15%]
+........................................................................ [ 16%]
+.............                                                            [ 16%]
+tests/test_f02_b3_1_r2b_partial_dispatch.py ............................ [ 17%]
+...............                                                          [ 17%]
+tests/test_f02_b3_1_r2c_partial_integration.py .................         [ 17%]
+tests/test_f02_b3_1_r2c_priority_b.py .................................. [ 17%]
+...............                                                          [ 18%]
+tests/test_f02_b3_1_r2c_shared_context.py .................              [ 18%]
+tests/test_f02_b3_1_sensor_math.py .................                     [ 18%]
+tests/test_f02_b3_2_consumer_adapters.py ............................... [ 19%]
+.                                                                        [ 19%]
+tests/test_f02_b3_2_continuation.py .................                    [ 19%]
+tests/test_f02_b3_2_database_isolation.py ........                       [ 19%]
+tests/test_f02_b3_2_feature_compatibility.py ........................... [ 19%]
+                                                                         [ 19%]
+tests/test_f02_b3_2_matrix.py .........                                  [ 19%]
+tests/test_f02_b3_2_s1.py .............................................. [ 20%]
+.......................                                                  [ 20%]
+tests/test_f02_b3_2_s1_r1.py ........................................... [ 21%]
+                                                                         [ 21%]
+tests/test_f02_b3_2_s1_r2.py ...........................                 [ 21%]
+tests/test_f02_b3_2_s1_r3.py ........................................    [ 22%]
+tests/test_f02_b3_2_s1_r4.py ........................................... [ 22%]
+...........................                                              [ 22%]
+tests/test_f02_b3_2_s1_r5.py ................                            [ 23%]
+tests/test_f02_b3_2_s2.py ...................................            [ 23%]
+tests/test_f02_b3_2_s2_r1.py ........................................... [ 24%]
+..............................................................           [ 24%]
+tests/test_f02_b3_2_s3_c01_scratch_controls.py ...........               [ 25%]
+tests/test_f02_b3_2_s3_r1.py ........................................... [ 25%]
+.......................................                                  [ 26%]
+tests/test_f02_b3_2_s3_r10_audit.py .........                            [ 26%]
+tests/test_f02_b3_2_s3_r10_policy.py ................................... [ 26%]
+........................................................................ [ 27%]
+..................................................................       [ 28%]
+tests/test_f02_b3_2_s3_r10_simulation.py ....................            [ 28%]
+tests/test_f02_b3_2_s3_r10_water.py .................................... [ 29%]
+........................................................................ [ 30%]
+........................................................................ [ 31%]
+...........                                                              [ 31%]
+tests/test_f02_b3_2_s3_r11_scope.py .................................... [ 31%]
+..................                                                       [ 31%]
+tests/test_f02_b3_2_s3_r11_simulation.py ................                [ 32%]
+tests/test_f02_b3_2_s3_r12_callers.py .................................. [ 32%]
+.................................                                        [ 32%]
+tests/test_f02_b3_2_s3_r12_simulation.py ............................    [ 33%]
+tests/test_f02_b3_2_s3_r13_flags.py .................................... [ 33%]
+.................                                                        [ 33%]
+tests/test_f02_b3_2_s3_r13_policy.py .........................           [ 34%]
+tests/test_f02_b3_2_s3_r13_simulation.py ............................... [ 34%]
+........................................................................ [ 35%]
+........................................................................ [ 36%]
+................                                                         [ 36%]
+tests/test_f02_b3_2_s3_r14_audit.py .......                              [ 36%]
+tests/test_f02_b3_2_s3_r14_downstream.py ........                        [ 36%]
+tests/test_f02_b3_2_s3_r14_representation.py ....................        [ 37%]
+tests/test_f02_b3_2_s3_r14_rounding_discovery.py ..                      [ 37%]
+tests/test_f02_b3_2_s3_r14_shared_carrier.py ........................... [ 37%]
+......                                                                   [ 37%]
+tests/test_f02_b3_2_s3_r15_audit.py .....                                [ 37%]
+tests/test_f02_b3_2_s3_r15_confirmation_discovery.py .                   [ 37%]
+tests/test_f02_b3_2_s3_r15_numerical.py ................................ [ 38%]
+.........................                                                [ 38%]
+tests/test_f02_b3_2_s3_r16_audit.py .....                                [ 38%]
+tests/test_f02_b3_2_s3_r16_numerical.py ...............                  [ 38%]
+tests/test_f02_b3_2_s3_r17_accounting.py .......                         [ 38%]
+tests/test_f02_b3_2_s3_r17_flow_discovery.py .                           [ 38%]
+tests/test_f02_b3_2_s3_r17_simulation.py ............................... [ 39%]
+....................................................................     [ 40%]
+tests/test_f02_b3_2_s3_r18_a06.py ............                           [ 40%]
+tests/test_f02_b3_2_s3_r18_accounting.py ............................... [ 40%]
+......................................                                   [ 41%]
+tests/test_f02_b3_2_s3_r18_flow.py ....................................  [ 41%]
+tests/test_f02_b3_2_s3_r18_numeric_audit.py ........                     [ 41%]
+tests/test_f02_b3_2_s3_r18_numeric_domain.py ...                         [ 41%]
+tests/test_f02_b3_2_s3_r18_package_b.py ................................ [ 42%]
+.                                                                        [ 42%]
+tests/test_f02_b3_2_s3_r19_c01.py .............................          [ 42%]
+tests/test_f02_b3_2_s3_r2.py ........................................... [ 43%]
+........................................................................ [ 43%]
+........................................................................ [ 44%]
+........................................................................ [ 45%]
+........................................................................ [ 46%]
+.......................................                                  [ 47%]
+tests/test_f02_b3_2_s3_r20_d01.py ............................           [ 47%]
+tests/test_f02_b3_2_s3_r21_d02.py ...................................... [ 48%]
+.                                                                        [ 48%]
+tests/test_f02_b3_2_s3_r22_d03.py ...................................... [ 48%]
+.....                                                                    [ 48%]
+tests/test_f02_b3_2_s3_r23_d04.py ...................................... [ 49%]
+.................                                                        [ 49%]
+tests/test_f02_b3_2_s3_r24_d05.py ...................................... [ 49%]
+..................                                                       [ 50%]
+tests/test_f02_b3_2_s3_r25_global_inventory.py ...................       [ 50%]
+tests/test_f02_b3_2_s3_r3.py ........................................... [ 50%]
+........................................................................ [ 51%]
+..............................                                           [ 52%]
+tests/test_f02_b3_2_s3_r4.py ..............................              [ 52%]
+tests/test_f02_b3_2_s3_r5.py ........................................... [ 53%]
+.........................                                                [ 53%]
+tests/test_f02_b3_2_s3_r6.py ........................................... [ 53%]
+........................................................................ [ 54%]
+........................................................................ [ 55%]
+........................................................................ [ 56%]
+........................................................................ [ 57%]
+........................................................................ [ 58%]
+........................................................................ [ 59%]
+........................................................................ [ 60%]
+........................................................................ [ 61%]
+........................................................................ [ 62%]
+........................................................................ [ 63%]
+........................................................................ [ 64%]
+........................................................................ [ 65%]
+........................................................................ [ 65%]
+........................................................................ [ 66%]
+........................................                                 [ 67%]
+tests/test_f02_b3_2_s3_r7.py ........................................... [ 67%]
+........................................................................ [ 68%]
+.............................                                            [ 69%]
+tests/test_f02_b3_2_s3_r8.py ........................................... [ 69%]
+........................................................................ [ 70%]
+...............................                                          [ 71%]
+tests/test_f02_b3_2_s3_r9.py ........................................... [ 71%]
+........................................................................ [ 72%]
+........................................................................ [ 73%]
+........................................................................ [ 74%]
+........................................................................ [ 75%]
+.................................................                        [ 75%]
+tests/test_f02_b3_2_s3_rule4.py .......................................  [ 76%]
+tests/test_f02_b_sensor_math_reference.py ............                   [ 76%]
+tests/test_guidance_audit_phase5.py ..                                   [ 76%]
+tests/test_irrigation_limits.py .....                                    [ 76%]
+tests/test_legacy_rule_scenarios.py .........                            [ 76%]
+tests/test_light_conversion.py ........                                  [ 76%]
+tests/test_m1_irrigation_ordering.py .................                   [ 77%]
+tests/test_m1_scope_contract.py ..............                           [ 77%]
+tests/test_m1_six_journey_config.py .........                            [ 77%]
+tests/test_m1_weather_eligibility.py ...................                 [ 77%]
+tests/test_m2_b2_b4.py ...........                                       [ 77%]
+tests/test_m2_final_corrections.py .................                     [ 78%]
+tests/test_m2_scientific_decision_coverage.py ...............            [ 78%]
+tests/test_m2_weather_units.py .........................                 [ 78%]
+tests/test_m3_b_feature_unit_validation.py ............                  [ 78%]
+tests/test_m3_b_hardware_limited_inputs.py .............                 [ 78%]
+tests/test_m3_b_multipart_rule5.py ................                      [ 79%]
+tests/test_m3_b_real_models.py ..................                        [ 79%]
+tests/test_m3_b_rule3_end_to_end.py ..............                       [ 79%]
+tests/test_m3_b_startup.py ...                                           [ 79%]
+tests/test_m3_c_api_integration.py .....................                 [ 79%]
+tests/test_m3_c_nutrition_texture.py ................................... [ 80%]
+...............                                                          [ 80%]
+tests/test_m3_c_reference_and_criteria.py .............................. [ 80%]
+..........................................                               [ 81%]
+tests/test_m3_c_workflow.py ..............                               [ 81%]
+tests/test_m3_d_api_integration.py ......................                [ 81%]
+tests/test_m3_d_e2e.py ....                                              [ 81%]
+tests/test_m3_d_final_corrections.py ............                        [ 82%]
+tests/test_m3_d_pump_simulation.py ..................................... [ 82%]
+.......................................                                  [ 82%]
+tests/test_m3_d_safety_contracts.py ..............                       [ 83%]
+tests/test_m3_d_water_source.py .......................................  [ 83%]
+tests/test_m3_e_climate_cycle_vent.py .......................            [ 83%]
+tests/test_m3_e_contracts.py ........................................... [ 84%]
+........                                                                 [ 84%]
+tests/test_m3_e_real_workflow_lifecycle.py .....                         [ 84%]
+tests/test_m3_e_vent_api_integration.py ........................         [ 84%]
+tests/test_m3_e_vent_boundary_corrections.py .............               [ 85%]
+tests/test_m3_e_vent_boundary_hardening_cp03c_a.py ..................... [ 85%]
+...............                                                          [ 85%]
+tests/test_m3_e_vent_controller.py ..................................... [ 86%]
+................................................                         [ 86%]
+tests/test_m3_e_vent_cp03cb_review.py ......................             [ 86%]
+tests/test_m3_e_vent_defect_regressions.py ..................            [ 87%]
+tests/test_m3_e_vent_dual_window.py ...................                  [ 87%]
+tests/test_m3_e_vent_dual_window_migration.py .........                  [ 87%]
+tests/test_m3_e_vent_fault_assessment.py ............................... [ 87%]
+                                                                         [ 87%]
+tests/test_m3_e_vent_hazard_matrix.py .................................. [ 88%]
+.......................                                                  [ 88%]
+tests/test_m3_e_vent_override_api.py ................................... [ 89%]
+..........                                                               [ 89%]
+tests/test_m3_e_vent_override_authority.py ...........................   [ 89%]
+tests/test_m3_e_vent_override_lifecycle.py .........................     [ 89%]
+tests/test_m3_e_vent_persistence.py .............                        [ 90%]
+tests/test_m3_e_vent_safety_api.py .......................               [ 90%]
+tests/test_m3_e_vent_simulation.py ...............................       [ 90%]
+tests/test_m3_e_workflow_vent.py ....................................... [ 91%]
+.............                                                            [ 91%]
+tests/test_model_adapter_registry.py ...                                 [ 91%]
+tests/test_model_input_validation.py ...                                 [ 91%]
+tests/test_outdoor_weather_screening_unified.py ..........               [ 91%]
+tests/test_p0_1_trusted_timezone.py ...............                      [ 91%]
+tests/test_p0_2_location_precedence.py ..........                        [ 91%]
+tests/test_p0_2_trusted_adapter.py ......                                [ 92%]
+tests/test_p0_c_scope_identity.py ......                                 [ 92%]
+tests/test_p0_cross_endpoint_integration.py ............................ [ 92%]
+.....                                                                    [ 92%]
+tests/test_p0_rule2_explicit_missing_air_criteria.py .....               [ 92%]
+tests/test_p0_weather_provider.py .............                          [ 92%]
+tests/test_p1_1_provisional_weather.py ...............                   [ 92%]
+tests/test_p1_1_weather.py ..........                                    [ 93%]
+tests/test_p1_2_rule2_paths.py ........                                  [ 93%]
+tests/test_p1_regression_weather_rule4_simulation.py ................... [ 93%]
+................................                                         [ 93%]
+tests/test_p2_profile_data_and_engine.py .............                   [ 94%]
+tests/test_patch_buffer_response.py ....                                 [ 94%]
+tests/test_patch_greenhouse_validation.py .......................        [ 94%]
+tests/test_patch_iot_base.py ...........                                 [ 94%]
+tests/test_patch_rule3_device_safety.py ........                         [ 94%]
+tests/test_persistence.py ......                                         [ 94%]
+tests/test_physical_boundaries.py ......................                 [ 94%]
+tests/test_profile_production_gate.py ...                                [ 95%]
+tests/test_regression_v123_fixes.py .........................            [ 95%]
+tests/test_rule1_rule2_preplanting.py ........                           [ 95%]
+tests/test_sensor_modularity.py ...............                          [ 95%]
+tests/test_six_journey_contracts.py ........                             [ 95%]
+tests/test_system_orchestrator.py ...                                    [ 95%]
+tests/test_unified_api_phase2.py .....                                   [ 95%]
+tests/test_unified_dependency_guard.py ....                              [ 95%]
+tests/test_unified_disease_phase4.py ........................            [ 96%]
+tests/test_unified_profile_gate_phase5.py ...                            [ 96%]
+tests/test_unified_release_phase5.py ...........                         [ 96%]
+tests/test_unified_workflow_phase3.py ................................   [ 96%]
+tests/test_unified_workflow_v2.py ....................                   [ 97%]
+tests_disease/test_component_lifecycle_v1_5.py .............             [ 97%]
+tests_disease/test_guidance_overlay_v1_2.py ......                       [ 97%]
+tests_disease/test_integration_contracts.py .......................s...  [ 97%]
+tests_disease/test_model_lifecycle_v1_3.py ..........                    [ 97%]
+tests_disease/test_parallel_s4_cucumber_hybrid.py ................       [ 97%]
+tests_disease/test_parallel_s4_f03_inconclusive_partitions.py .......... [ 98%]
+...................                                                      [ 98%]
+tests_disease/test_parallel_s4_f03_sentinel_identity.py ........         [ 98%]
+tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py .............  [ 98%]
+tests_disease/test_parallel_s4_image_validation.py ..................... [ 98%]
+.....                                                                    [ 98%]
+tests_disease/test_parallel_s4_integration_seams.py ......               [ 99%]
+tests_disease/test_parallel_s4_lifecycle_cache.py ........               [ 99%]
+tests_disease/test_parallel_s4_rule5_guidance.py ....................... [ 99%]
+.                                                                        [ 99%]
+tests_disease/test_parallel_s4_tomato_model.py ................          [ 99%]
+tests_disease/test_rule5_evidence_v1_4.py ........................       [ 99%]
+tests_disease/test_validation_tools.py ......                            [100%]
+
+=============================== warnings summary ===============================
+../../../../../../cp01b-r4r3-r4r2-attempt/a3-runtime/runtime/venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /home/user/cp01b-r4r3-r4r2-attempt/a3-runtime/runtime/venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:59: SyntaxWarning: invalid escape sequence '\['
+    for root in ('args\[0\]', 'payload', 'soil'):
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:92: SyntaxWarning: invalid escape sequence '\['
+    for root,consumer in [('args\[0\]', 'rule1'), ('soil','rule1'), ('payload','rule1'),
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:93: SyntaxWarning: invalid escape sequence '\['
+    ('args\[0\]\.context\.soil_analysis','greenhouse_request')]:
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:111: SyntaxWarning: invalid escape sequence '\['
+    for root,consumer in [('args\[0\]', 'rule1'), ('payload','rule1'), ('soil','rule1'),
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:112: SyntaxWarning: invalid escape sequence '\['
+    ('args\[0\]\.context\.soil_analysis','greenhouse_request')]:
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:150: SyntaxWarning: invalid escape sequence '\['
+    for root,consumer in [('args\[0\]','rule1'),('soil','rule1'),('payload','rule1'),
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:151: SyntaxWarning: invalid escape sequence '\['
+    ('args\[0\]\.context\.soil_analysis','greenhouse_request'),
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:200: SyntaxWarning: invalid escape sequence '\['
+    for root,consumer in [('args\[0\]','rule1'),('payload','rule1'),('soil','rule1'),
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:201: SyntaxWarning: invalid escape sequence '\['
+    ('args\[0\]\.context\.soil_analysis','greenhouse_request')]:
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:1661: SyntaxWarning: invalid escape sequence '\.'
+    for field in ('temp_10m','rh_10m'):s3alias('ventilation','forecast\.'+field,'rule3.forecast_'+field,'derived_prediction',vent)
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:1673: SyntaxWarning: invalid escape sequence '\['
+    for root in ('active_command','active_operations\[\d+\]'):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========== 7815 passed, 1 skipped, 34 warnings in 252.74s (0:04:12) ===========
+{"A3_WRAPPER_FINAL": "PASS", "assigned_dir": "/home/user/cp01b-r4r3-r4r2-attempt/a3-runtime/db-assignments/a3-05e2b3bc-ayy3qva3", "child_status": 0, "db_path": "/home/user/cp01b-r4r3-r4r2-attempt/a3-runtime/db-assignments/a3-05e2b3bc-ayy3qva3/state.sqlite3", "duration_seconds": 256.312, "label": "r4-r3-regress-r4-9d2b329905794497aba517678c09366a", "mode": "pytest", "overall_status": 0, "post_state_detail": {"assignment_entries": ["state.sqlite3"], "attestation": {"app_db_path": "/home/user/cp01b-r4r3-r4r2-attempt/a3-runtime/db-assignments/a3-05e2b3bc-ayy3qva3/state.sqlite3", "app_module": "api.app", "env_db_path": "/home/user/cp01b-r4r3-r4r2-attempt/a3-runtime/db-assignments/a3-05e2b3bc-ayy3qva3/state.sqlite3", "matches": true, "pragma_database_list": [[0, "main", "/home/user/cp01b-r4r3-r4r2-attempt/a3-runtime/db-assignments/a3-05e2b3bc-ayy3qva3/state.sqlite3"]], "pragma_main": "/home/user/cp01b-r4r3-r4r2-attempt/a3-runtime/db-assignments/a3-05e2b3bc-ayy3qva3/state.sqlite3", "store_db_path": "/home/user/cp01b-r4r3-r4r2-attempt/a3-runtime/db-assignments/a3-05e2b3bc-ayy3qva3/state.sqlite3"}, "db_path": "/home/user/cp01b-r4r3-r4r2-attempt/a3-runtime/db-assignments/a3-05e2b3bc-ayy3qva3/state.sqlite3", "gate_pass": true, "mandatory_safety": {"gate": "PASS", "launch": "SUPPRESSED_OK", "startup": "PASS", "tripwire": "EMPTY"}, "post_state": "PASS", "pytest_exitstatus": 0, "startup": {"app_modules_imported_before_gate": [], "interpreter": "/home/user/cp01b-r4r3-r4r2-attempt/a3-runtime/runtime/venv/bin/python", "launch": {"backend_deferred_until_after_gate": false, "flags": {"dont_write_bytecode": true, "ignore_environment": true, "no_site": true, "no_user_site": true}, "present": true, "pythonhashseed_honoured": false, "verdict": "SUPPRESSED_OK"}, "pth_baseline": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3/a3_pth_baseline.json", "pth_files": ["/home/user/cp01b-r4r3-r4r2-attempt/a3-runtime/runtime/venv/lib/python3.12/site-packages/distutils-precedence.pth"], "pth_verified": {"distutils-precedence.pth": "2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224"}, "pythonhome_set": false, "pythonnousersite": "1", "pythonpath": [], "pythonstartup_set": false, "sitecustomize_loaded": false, "sys_path_head": ["/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3", "/home/user/cp01b-r4r3-r4r2-attempt/a3-runtime/runtime/python312/lib/python312.zip", "/home/user/cp01b-r4r3-r4r2-attempt/a3-runtime/runtime/python312/lib/python3.12", "/home/user/cp01b-r4r3-r4r2-attempt/a3-runtime/runtime/python312/lib/python3.12/lib-dynload"], "user_site_enabled": false, "usercustomize_loaded": false, "version": "3.12.12"}, "tripwire_hits": []}, "post_state_path": "/home/user/cp01b-r4r3-r4r2-attempt/a3-runtime/evidence/poststate/05e2b3bcb1b24a32a00229453eb89447.json", "post_state_status": "PASS", "run_id": "05e2b3bcb1b24a32a00229453eb89447"}
