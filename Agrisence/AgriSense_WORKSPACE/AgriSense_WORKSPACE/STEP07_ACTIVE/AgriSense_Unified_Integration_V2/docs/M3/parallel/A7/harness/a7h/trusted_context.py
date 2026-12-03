@@ -45,6 +45,7 @@ ST_STREAM_CAPABILITY = "trusted_context.stream_capability"
 ST_CHANNEL_CAPABILITY = "trusted_context.channel_capability"
 ST_RESOURCE_CAPABILITY = "trusted_context.resource_capability"
 ST_TRANSPORT_POLICY = "trusted_context.transport_policy"
+ST_TRANSPORT_RETAIN = "trusted_context.transport_policy_retain"
 ST_ACCEPTED = "trusted_context.accepted"
 
 ALL_STAGES = (
@@ -63,6 +64,7 @@ ALL_STAGES = (
     ST_CHANNEL_CAPABILITY,
     ST_RESOURCE_CAPABILITY,
     ST_TRANSPORT_POLICY,
+    ST_TRANSPORT_RETAIN,
     ST_ACCEPTED,
 )
 
@@ -556,6 +558,18 @@ class TrustedContextEvaluator:
                     claims=claims,
                     **accepted_f01,
                 )
+
+        if transport.get("broker_retain") is True:
+            return Decision(
+                False,
+                ST_TRANSPORT_RETAIN,
+                "retained inbound delivery is refused: no accepted F01 or registry authority "
+                "defines a retained upstream class, so retention is never treated as freshness",
+                transport=transport,
+                trusted=trusted,
+                claims=claims,
+                **accepted_f01,
+            )
 
         if stream == "image_upload" and not self.allow_image_upload_over_mqtt:
             return Decision(
