@@ -308,12 +308,28 @@ class BoundaryManager:
         self._all.append(boundary)
         return boundary
 
-    def stop_all(self) -> list[dict[str, Any]]:
+    def finalise_test(self) -> list[dict[str, Any]]:
+        """Stop (and therefore flush and close) every boundary started during this test.
+
+        Boundaries used to live for the whole session and were only stopped in ``stop_all`` at the
+        very end. That left every per-test journal open with partially buffered records: 20 of 27
+        boundary journals on disk had no final record at all, and two tests carried the same
+        boundary name, so one silently took over the other's process and file. Finalising per test
+        makes each test's observation record complete before the next test begins.
+        """
         described = []
         for boundary in self._all:
-            boundary.stop()
+            try:
+                boundary.stop()
+            except Exception as exc:  # recorded, never hidden
+                described.append({"name": boundary.name, "stop_error": f"{type(exc).__name__}: {exc}"})
+                continue
             described.append(boundary.describe())
+        self._all = []
         return described
+
+    def stop_all(self) -> list[dict[str, Any]]:
+        return self.finalise_test()
 
 
 class TapManager:
@@ -451,6 +467,20 @@ def brokers(run_root, toolchain, registry, password_file, ports, pki) -> BrokerM
     (run_root.path("brokers.json")).write_text(
         json.dumps(described, indent=2) + "\n", encoding="utf-8"
     )
+
+
+@pytest.fixture(autouse=True)
+def _finalise_boundaries_per_test(request, boundaries):
+    """Guarantee each test's boundary journals are closed before the next test runs."""
+    yield
+    manager = boundaries
+    described = manager.finalise_test()
+    if described:
+        log = getattr(request.config, "_a7_boundary_finalisation", None)
+        if log is None:
+            log = []
+            request.config._a7_boundary_finalisation = log
+        log.append({"test": request.node.nodeid, "boundaries": described})
 
 
 @pytest.fixture(scope="session")
