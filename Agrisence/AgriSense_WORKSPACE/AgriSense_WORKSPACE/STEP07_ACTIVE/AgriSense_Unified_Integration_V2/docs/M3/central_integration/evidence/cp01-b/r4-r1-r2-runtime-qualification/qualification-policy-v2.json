@@ -1,0 +1,59 @@
+{
+  "schema": "central-cp01-b-r4-r1-r2-native-qualification-policy-v2",
+  "policy_revision": "prospective-source-attributable-candidate; no historical-binary-equality gate",
+  "authorization": {
+    "existing_runtime_only": true,
+    "additional_runtime_reconstructions": 0,
+    "runtime_only_execution_requires_static_provenance_and_native_attribution": true,
+    "application_execution_requires_all_runtime_gates_plus_fresh_measured_authority": true
+  },
+  "source_identities": {
+    "historical_runtime_build_head": "85b6b11d64d56d188874e53611535b3c0f3f8594",
+    "historical_runtime_build_tree": "883e149939b452d4dd2dbead3a7a164edcb1c597",
+    "corrective_execution_candidate_at_entry": "20e76739b36616350463bbd4f98f4d6acaf1a1fa",
+    "build_python_sha256_corrected": "5bbbff615e948bc33c2f0136c1c5000cc873cb49f60277faa1724aea9b5d0543",
+    "original_malformed_pin": "5bbbff615e948bc33c2f013c1c5000cc873cb49f60277faa1724aea9b5d0543",
+    "original_pin_disposition": "Preserved as failed historical evidence; 63 hex characters and sha256sum warning do not establish that the pre-build check passed."
+  },
+  "historical_native_comparison_only": {
+    "interpreter_expected_sha256": "a3f18ede5c06a53eaee9386a5a921bd2e49efefeb5b55a79f3ba2f6396030a75",
+    "libcrypto_expected_sha256": "4731c326145bf6dec2a050e56c606f890c9648d0de4939db8aa16253c410bbc8",
+    "libGL_expected_sha256": "14b3bcd0640a8a4f87f8380736244b968e5127430a58496ab71437bb49c36d54",
+    "libGLX_expected_sha256": "365ab24470015167a3d5e94cc67d44171f8e8078b1ecbf837ac37f265aee935f",
+    "policy": "Measure and publish comparison differences; those differences alone are not a rejection condition for these four explicitly identified source-built candidate outputs."
+  },
+  "conditional_candidate_identity_anchors_not_acceptance": {
+    "runtime/python312/bin/python3.12": "f0acc0acc02a3a32e5e6b4cb6e9895fa3ef4df49269f9bf268771a104a59aece",
+    "runtime/deps/lib64/libcrypto.so.3": "1f15cc723c70c11910f78d1dae28c7ae32e7287576ab8c0a6a40de0aac5e026b",
+    "runtime/deps/lib/libGL.so.1": "5a49064893536cc3ba57b09d93ddb51f4a1adb3acf21396bb64e1652bc8b624a",
+    "runtime/deps/lib/libGLX.so.0": "f89f2547449b683f155e022cf80a4a6a1054dac04e9c9efd6055ddbf38a05a52"
+  },
+  "required_matching_identities": {
+    "runtime/deps/lib64/libssl.so.3": "d5ec6e5e8e8bf4f5c21145ed673af42e9c3873c288f2edbe50abd15ce99eef0e",
+    "runtime/deps/lib/libsqlite3.so.0": "6d6b691c138bd431f748fcfc76fc40a22ccd57c463aa24978d0dcb9833f56d86",
+    "runtime/deps/lib/libz.so.1": "bc19eb69a6c27e3c1f8cdbbaf5d006e407f5953f5520c81c09bff548a0781eb4",
+    "runtime/venv/lib/python3.12/site-packages/distutils-precedence.pth": "2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224"
+  },
+  "runtime_qualification_conditions": [
+    "private attempt root exists with recorded owner/mode; exact existing runtime only; no fallback search",
+    "attempt marker, detached clean build-source worktree, exact source HEAD/tree, build recipe files, complete build log and exit all reconcile",
+    "exact eleven reviewed source archives and strict well-formed complete digest manifest",
+    "actual compiler/build-tool identities and build configuration attributable to the execution",
+    "candidate identities remeasured from exact paths and equal the candidate anchors; no replacement binaries",
+    "ELF64 x86-64 headers, required SONAMEs, actual resolved private library dependencies, loader paths",
+    "base/venv interpreter resolved path and measured bytes agree",
+    "private A3 runtime, HOME, XDG, cache and TMP roots pass ownership/mode/real-path checks",
+    "LD_LIBRARY_PATH is set and verified before any reconstructed interpreter process",
+    "suppressed startup probe before site activation; exact .pth content/hash validated before controlled activation",
+    "live Python/OpenSSL/SQLite+source ID/zlib/GLVND identities and native compatibility",
+    "live pip check and live pip freeze --all; exactly 123 approved entries and byte equality to candidate baseline",
+    "required runtime dependency imports, actual CPU-only/CUDA-unavailable result, OpenCV/GL compatibility",
+    "reviewed runtime.sh --preflight independently rerun without application imports",
+    "no app module/process, A3 DB assignment, authority or protected DB access during runtime-only gate",
+    "complete measured qualified-native identity frozen and reverified before and after each later authorized stage"
+  ],
+  "qualification_state_at_publication": "BLOCKED_EXISTING_RUNTIME_AND_PRIVATE_BUILD_EVIDENCE_ABSENT; policy correction is prospective and conditional, no qualification PASS",
+  "historical_binary_equivalence": "NOT_ESTABLISHED",
+  "application_tests_executed": false,
+  "fresh_execution_authority_created": false
+}
