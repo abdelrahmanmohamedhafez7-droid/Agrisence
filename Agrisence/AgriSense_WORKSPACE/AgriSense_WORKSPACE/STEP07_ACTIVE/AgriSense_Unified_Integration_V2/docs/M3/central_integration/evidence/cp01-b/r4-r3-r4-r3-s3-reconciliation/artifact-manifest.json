@@ -2,8 +2,6 @@
   "schema_version": 1,
   "kind": "cp01-b-closeout-artifact-manifest",
   "derived_from": "the committed git tree, not the working directory or live output",
-  "commit": "5c116cb2719d62b35ecf1f56c5f74df22b8fc877",
-  "tree": "c4d98e4d335bec6c6f653577501f3847e246f8c0",
   "directory": "cp01-b/r4-r3-r4-r3-s3-reconciliation",
   "artifact_count": 40,
   "artifacts": [
@@ -215,5 +213,8 @@
     "credentials",
     "virtual environments"
   ],
-  "note": "Digests are git blob identities, which are content hashes. This manifest is excluded from its own list, so it is not self-referential."
+  "note": "Digests are git blob identities, which are content hashes. This manifest is excluded from its own list, so it is not self-referential.",
+  "derived_from_commit": "5c116cb2719d62b35ecf1f56c5f74df22b8fc877",
+  "derived_from_tree": "c4d98e4d335bec6c6f653577501f3847e246f8c0",
+  "scope_note": "This manifest describes the artifact set present at derived_from_commit. The packet commit that follows it adds the packet and this manifest, so those two files are intentionally not listed."
 }
