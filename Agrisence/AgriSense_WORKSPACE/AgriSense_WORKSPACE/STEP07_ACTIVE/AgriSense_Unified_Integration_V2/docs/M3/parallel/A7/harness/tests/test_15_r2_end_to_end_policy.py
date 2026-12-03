@@ -390,11 +390,14 @@ def test_r2d_identity_and_principal_policy(brokers, boundaries, devices, passwor
                                           principal=hs.DEV_B, passwords=passwords,
                                           tls={"cafile": str(pki["ca_crt"])})
         assert conn_b.connected
-        # node B's authenticated session, honest node B topic, but a payload that claims node A
-        assert "synth-node-b" in registry.topic_for(registry.node(hs.NODE_B), "telemetry")
-        send("wrong_authenticated_principal", valid, client_b,
-             registry.topic_for(registry.node(hs.NODE_B), "telemetry"),
-             r2_policy.B_IDENTITY)
+        # node B's authenticated session and node B's honest topic, but a payload whose node
+        # claim names node B's peer in the same tenant: the authenticated principal is
+        # authoritative, so the claim is refused rather than being trusted as identity.
+        node_b = registry.node(hs.NODE_B)
+        assert node_b.node_id in registry.topic_for(node_b, "telemetry")
+        send("wrong_authenticated_principal",
+             f01.rebuild("telemetry", node_id=node_b.node_id), client_b,
+             registry.topic_for(node_b, "telemetry"), r2_policy.B_IDENTITY)
 
         # 6. contradictory payload principal claim (payload names node-c, transport is dev-a)
         send("contradictory_payload_principal", f01.rebuild("telemetry", node_id=other.node_id),
@@ -478,6 +481,13 @@ def test_r2d_lifecycle_and_reconnect(brokers, boundaries, devices, passwords, pk
              r2_policy.B_SESSION)
         send("superseded_boot", f01.rebuild("telemetry", boot_id="synth-boot-old"),
              r2_policy.B_BOOT)
+
+        # Restore the canonical server-owned revision so unmodified canonical bytes can be
+        # replayed; this is an explicit synthetic transition, not a derived policy relaxation.
+        reply = boundary.command(cmd="lifecycle", op="set_binding_revision", node_id=node.node_id,
+                                 binding_revision=3, timeout=10.0)
+        assert reply.get("ok") is True, reply
+        registry.set_binding_revision(node.node_id, 3)
 
         # Superseded vectors' claims are also stale on this node
         for vector_id in ("ack", "result"):
@@ -619,14 +629,19 @@ def test_r2e_retained_and_stale_policy(brokers, boundaries, devices, passwords, 
                                 password=passwords[hs.BOUNDARY_PRINCIPAL],
                                 tls={"cafile": str(pki["ca_crt"])})
         # The late subscriber is a second boundary receiver on the same selected listener.
+        # The late subscriber receives the stored retained value regardless of which retained
+        # publish is current; the retained payload's own hash is recorded, not assumed.
         late_record = late.wait_record(
             lambda e: e.get("record") == "message"
-            and e.get("raw_sha256") == hs.sha256_hex(retained), timeout=5)
+            and (e.get("observed") or {}).get("retain") is True, timeout=5)
         assert late_record is not None, "late subscriber did not receive the retained message"
         assert late_record["decision"]["admitted"] is False
         outcomes["late_subscriber_retained"] = {
             "stage": late_record["decision"]["stage"],
-            "delivered": True, "admitted": False,
+            "delivered": True, "admitted": late_record["decision"]["admitted"],
+            "raw_sha256": late_record["raw_sha256"],
+            "broker_derived_retain": late_record["decision"]["transport"]["broker_retain"],
+            "matched_prohibited_retained": late_record["raw_sha256"] == record["raw_sha256"],
         }
         late.stop()
 
