@@ -42,12 +42,12 @@
       "actual_sha256": "f89f2547449b683f155e022cf80a4a6a1054dac04e9c9efd6055ddbf38a05a52"
     }
   ],
-  "other_measured_native_hashes_matching": [
-    "runtime/deps/lib64/libssl.so.3",
-    "runtime/deps/lib/libsqlite3.so.0",
-    "runtime/deps/lib/libz.so.1",
-    "runtime/venv/lib/python3.12/site-packages/distutils-precedence.pth"
-  ],
+  "other_measured_native_hashes_matching": {
+    "runtime/deps/lib64/libssl.so.3": "d5ec6e5e8e8bf4f5c21145ed673af42e9c3873c288f2edbe50abd15ce99eef0e",
+    "runtime/deps/lib/libsqlite3.so.0": "6d6b691c138bd431f748fcfc76fc40a22ccd57c463aa24978d0dcb9833f56d86",
+    "runtime/deps/lib/libz.so.1": "bc19eb69a6c27e3c1f8cdbbaf5d006e407f5953f5520c81c09bff548a0781eb4",
+    "runtime/venv/lib/python3.12/site-packages/distutils-precedence.pth": "2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224"
+  },
   "gate_effects": {
     "reconstructed_python_or_pip_executed": false,
     "application_modules_imported": false,
@@ -56,5 +56,28 @@
     "application_dispatch": false,
     "ldd_linkage_inspection": "completed read-only; all examined links resolved, but exact native hash gate failed"
   },
-  "repair": "Correct the build-python recipe identity to the 64-character value confirmed by the current detached clean candidate file and the prior protected/runtime evidence; retain the first report; publish the control repair before a single read-only gate rerun. Native hash mismatches remain hard blockers and do not authorize application execution."
+  "repair": "Correct the build-python recipe identity to the 64-character value confirmed by the current detached clean candidate file and the prior protected/runtime evidence; retain the first report; publish the control repair before a single read-only gate rerun. Native hash mismatches remain hard blockers and do not authorize application execution.",
+  "corrected_rerun": {
+    "actual_exit": 1,
+    "private_report": "/home/user/central-integration-cp01-b-r4-r1-arena-b7904c38-attempt-001/a3-runtime/evidence/candidate-runtime-preflight-002.json",
+    "private_report_sha256": "9fb2519db3a5f4984e66b7c2b8ae32944a2f23548f69e04ec12152bb29c66771",
+    "private_combined_log_sha256": "0f0a161d3b6cfe9519fcbfcf2c63d64bf11267375ebbad472c9bd7856b84fcf9",
+    "private_native_linkage_sha256": "eca9032e4f0990268a8fcfdc922a47c453f47cff4467894f03d18df4200b4e07",
+    "corrected_recipe_hash_gate": "PASS; no recipe identity mismatch",
+    "candidate_source_preflight": "PASS; 24 payload files, 126 protected paths, clean detached source identity, no repository DB/sidecars",
+    "build_exit": 0,
+    "source_archives": "11/11 local archives match reviewed pins",
+    "runtime_freeze_file": {"entry_count": 123, "sha256": "75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597", "matches_candidate_baseline": true},
+    "build_tools_freeze_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
+    "private_home_cache_tmp_paths": "PASS; candidate-specific owner-only paths",
+    "mandatory_native_mismatches_remaining": ["interpreter", "libcrypto", "libGL", "libGLX"],
+    "native_linkage": "All five ldd checks exited 0, with private linkage verified; binary hashes remain mandatory and failed",
+    "pip_check_and_live_pip_freeze": "SKIPPED because mandatory native identity check failed; no reconstructed Python or pip was started",
+    "runtime_preflight_disposition": "FAIL; reconstructed runtime is not qualified for candidate application execution",
+    "reconstruction_retry": false,
+    "application_modules_imported": false,
+    "application_process_started": false,
+    "fresh_authority_issued": false,
+    "application_dispatch": false
+  }
 }

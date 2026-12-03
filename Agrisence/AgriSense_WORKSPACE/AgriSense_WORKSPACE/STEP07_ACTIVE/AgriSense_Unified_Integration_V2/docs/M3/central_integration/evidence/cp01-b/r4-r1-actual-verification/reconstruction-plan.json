@@ -1,6 +1,6 @@
 {
   "schema": "central-cp01-b-r4-r1-single-runtime-reconstruction-plan-v1",
-  "status": "IN_PROGRESS; ONE_ATTEMPT_STARTED",
+  "status": "RUNTIME_BUILD_COMPLETE; CANDIDATE_RUNTIME_REJECTED; ONE_ATTEMPT_USED",
   "authorization": {
     "maximum_attempts": 1,
     "attempts_started": 1,
@@ -19,7 +19,7 @@
     "runtime_build_command": "COMPLETED; observed exit 0; full log at private a3-runtime/evidence/runtime-build.log",
     "runtime_build_log_sha256": "212441460757cdc6977402a92bf203e3d1bf9e1f8d07a04ae074d6a5779b1bb3",
     "candidate_source_preflight": "PASS after four fail-closed control repairs; private evidence/candidate-preflight.json",
-    "candidate_runtime_preflight": "PENDING; no application dispatch allowed before PASS and fresh authority",
+    "candidate_runtime_preflight": "FAIL; corrected read-only gate confirmed mandatory interpreter/libcrypto/libGL/libGLX digest mismatches; no application dispatch",
     "application_dispatch": false
   },
   "root_must_be_absent_and_non_symlink": true,
@@ -42,7 +42,8 @@
       "prior R2/R3 published source and runtime recipe evidence"
     ],
     "reconstruction_retry": false,
-    "candidate_runtime_preflight_first_report": "private a3-runtime/evidence/candidate-runtime-preflight.json; failed closed before running reconstructed Python/pip due control hash typo and native identity mismatches"
+    "candidate_runtime_preflight_first_report": "private a3-runtime/evidence/candidate-runtime-preflight.json; failed closed before running reconstructed Python/pip due control hash typo and native identity mismatches",
+    "corrected_candidate_runtime_preflight": "private a3-runtime/evidence/candidate-runtime-preflight-002.json; failed closed on exact interpreter/libcrypto/libGL/libGLX hash mismatches; reconstructed Python/pip remained unexecuted"
   },
   "reviewed_build_inputs": {
     "source_procedure": "R2 published runtime.sh/build-native.sh/build-python.sh/build-gl.sh; only private root and candidate worktree are adapted, no historical source is modified",
