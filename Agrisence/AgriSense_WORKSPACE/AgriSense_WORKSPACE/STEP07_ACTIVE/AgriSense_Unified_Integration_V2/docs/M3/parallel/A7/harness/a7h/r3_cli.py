@@ -1187,7 +1187,7 @@ def _isolation_evidence_stage(worker_holder: dict[str, Any]) -> r3_runner.Stage:
         worker = worker_holder.get("worker")
         if worker is None:
             return r3_runner.StageOutcome(
-                stage=r3_runner.ST_NAMESPACE_SETUP, attempted=True, exit_code=1, ok=False,
+                stage=r3_runner.ST_ISOLATION_EVIDENCE, attempted=True, exit_code=1, ok=False,
                 reason="NO_MEASURED_NAMESPACE", detail="no namespace established")
         denial = ns_worker.evaluate_reachability(worker)
         listener = _find_owned_listener(worker, runner)
@@ -1199,11 +1199,11 @@ def _isolation_evidence_stage(worker_holder: dict[str, Any]) -> r3_runner.Stage:
             json.dumps(payload, indent=2) + "\n", encoding="utf-8")
         ok = denial["ok"]
         return r3_runner.StageOutcome(
-            stage=r3_runner.ST_NAMESPACE_SETUP, attempted=True, exit_code=0 if ok else 1, ok=ok,
+            stage=r3_runner.ST_ISOLATION_EVIDENCE, attempted=True, exit_code=0 if ok else 1, ok=ok,
             reason="OK" if ok else "OUTSIDE_REACHABILITY_NOT_DENIED",
             observed={"denied": denial["denied"], "total": denial["total"],
                       "probes": denial["probes"]})
-    return r3_runner.Stage(r3_runner.ST_NAMESPACE_SETUP, action)
+    return r3_runner.Stage(r3_runner.ST_ISOLATION_EVIDENCE, action)
 
 
 def _find_owned_listener(worker: Any, runner: r3_runner.Runner) -> dict[str, Any]:

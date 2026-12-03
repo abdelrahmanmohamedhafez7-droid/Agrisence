@@ -37,6 +37,10 @@ ST_ENTRY_GATE = "ENTRY_GATE"
 ST_RUNTIME_QUALIFICATION = "RUNTIME_QUALIFICATION"
 ST_ADAPTER_BUILD = "ADAPTER_BUILD"
 ST_NAMESPACE_SETUP = "NAMESPACE_SETUP"
+#: Isolation evidence is a distinct property from namespace creation, so it gets a distinct stage
+#: name. Sharing ``NAMESPACE_SETUP`` made the ledger show the same stage twice and hid the isolation
+#: verdict entirely from the recorded outcome.
+ST_ISOLATION_EVIDENCE = "ISOLATION_EVIDENCE"
 ST_TEST_COLLECTION = "TEST_COLLECTION"
 ST_TEST_PRODUCER = "TEST_PRODUCER"
 ST_PRODUCER_WRAPPER = "PRODUCER_WRAPPER"

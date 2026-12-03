@@ -90,8 +90,16 @@ def main() -> int:
         rec["differs_from_baseline"] = differs
         crashes = [c for c in rec["observed_reason_codes"] if c in CRASH_MARKERS]
         rec["unhandled_exception"] = crashes
+        # The failure must land on the stage that declares ownership of the property, otherwise the
+        # control is exercising something other than what it claims to control.
+        declared = r3_runner.DOWNSTREAM_OF.get(rec["fault"], ())
+        rec["declared_stage"] = list(declared)
+        rec["failed_on_declared_stage"] = bool(declared) and set(declared) & set(rec["failed_stages"]) != set()
+        if declared and not rec["failed_on_declared_stage"]:
+            rec["defect"] = (f"failed on {rec['failed_stages']}, but the fault declares ownership of "
+                             f"{list(declared)}")
         rec["causal"] = bool(rec["refused"] and rec.get("certified") is False and differs
-                             and not crashes)
+                             and not crashes and rec["failed_on_declared_stage"])
         if not differs:
             rec["defect"] = ("injected fault produced the same ledger as no fault: the injection "
                              "point does not exist or is not consulted")
