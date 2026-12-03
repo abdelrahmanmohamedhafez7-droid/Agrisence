@@ -121,6 +121,59 @@ def _principal_for_topic(topic: str | None) -> tuple[str | None, str]:
     return (None, "unknown")
 
 
+PREVIOUS_EXECUTED_CANDIDATE = "96c705efe98dcbc111cdc2c3e58fa1834c48361e"
+
+
+def preserved_records(evidence_dir: Path | None) -> dict[str, list[dict]]:
+    """Records reused from the previous checkpoint's *published* live evidence.
+
+    Central accepted the structural ingress and main-principal observer denials and explicitly
+    forbids repeating them. Their published evidence is therefore read and attributed to the
+    candidate that actually produced it, rather than re-executed or silently dropped.
+    """
+    out: dict[str, list[dict]] = {}
+    if evidence_dir is None or not evidence_dir.exists():
+        return out
+    g01_path = evidence_dir / "g01_structural_ingress.json"
+    if g01_path.exists():
+        doc = json.loads(g01_path.read_text(encoding="utf-8"))
+        for vid, case in ((doc.get("observed") or {}).get("cases") or {}).items():
+            if not isinstance(case, dict) or "canonical_sha256" not in case:
+                continue
+            principal, scope = _principal_for_topic(case.get("observed_topic"))
+            out.setdefault(vid, []).append(_record(
+                "A7-R2R1-G01", PREVIOUS_EXECUTED_CANDIDATE,
+                principal=principal, principal_scope=scope,
+                topic=case.get("observed_topic"),
+                wire_sha256=case.get("canonical_sha256"), wire_len=case.get("canonical_len"),
+                stage=case.get("boundary_stage"), admitted=case.get("admitted"),
+                reason=case.get("boundary_reason"), delivered=case.get("delivered"),
+                puback_reason_code=(case.get("puback") or {}).get("reason_code"),
+                transport="structural ingress probe on the device's own telemetry topic",
+                limitation="reused accepted observation; the experiment is not repeated here",
+            ))
+    g01b_path = evidence_dir / "g01b_active_observer.json"
+    if g01b_path.exists():
+        doc = json.loads(g01b_path.read_text(encoding="utf-8"))
+        for vid, case in ((doc.get("observed") or {}).get("cases") or {}).items():
+            if not isinstance(case, dict):
+                continue
+            principal, scope = _principal_for_topic(case.get("topic"))
+            out.setdefault(vid, []).append(_record(
+                "A7-R2R1-G01b", PREVIOUS_EXECUTED_CANDIDATE,
+                principal=principal, principal_scope=scope,
+                topic=case.get("topic"),
+                wire_sha256=case.get("wire_sha256"), wire_len=None,
+                stage="BROKER_AUTHORIZATION", admitted=False,
+                reason="server-owned ACL grants no write on this down-stream topic",
+                delivered=case.get("delivered"),
+                puback_reason_code=case.get("puback_reason_code"),
+                transport="main-principal negative probe against an active observer",
+                limitation="reused accepted observation; the experiment is not repeated here",
+            ))
+    return out
+
+
 def corrective_records(controls: dict[str, dict], candidate: str) -> dict[str, list[dict]]:
     """This candidate's own live observations (structural ingress, camera denials, ...)."""
     out: dict[str, list[dict]] = {}
@@ -177,7 +230,8 @@ def camera_records(controls: dict[str, dict], candidate: str) -> dict[str, list[
 # ---------------------------------------------------------------------------
 def build_rows(f01, registry, *, candidate: str,
                previous_controls_path: Path | None = None,
-               controls: dict[str, dict] | None = None) -> list[dict[str, Any]]:
+               controls: dict[str, dict] | None = None,
+               previous_evidence_dir: Path | None = None) -> list[dict[str, Any]]:
     controls = controls or {}
     base = rc.reconciled_matrix(
         f01, registry, corrective_candidate=candidate,
@@ -187,6 +241,7 @@ def build_rows(f01, registry, *, candidate: str,
     hist = historical_camera_records(previous_controls_path)
     corr = corrective_records(controls, candidate)
     cam = camera_records(controls, candidate)
+    preserved = preserved_records(previous_evidence_dir)
 
     for row in base:
         vid = row["VECTOR_ID"]
@@ -196,7 +251,8 @@ def build_rows(f01, registry, *, candidate: str,
         row["EXPECTED_CANONICAL_PRINCIPAL"] = predicted[vid].get("EXPECTED_SYNTHETIC_PRINCIPAL")
         row["EXPECTED_CANONICAL_TOPIC"] = predicted[vid].get("EXPECTED_TOPIC")
 
-        records = list(hist.get(vid, [])) + list(cam.get(vid, [])) + list(corr.get(vid, []))
+        records = (list(preserved.get(vid, [])) + list(hist.get(vid, []))
+                   + list(cam.get(vid, [])) + list(corr.get(vid, [])))
         row["OBSERVATION_RECORDS"] = records
 
         if vid in STRUCTURAL_VECTOR_IDS:
@@ -250,6 +306,10 @@ def _evidence_ref(rec: dict | None) -> str | None:
                          "corrective_execution/evidence/g01b_active_observer.json"),
         "A7-R2R2-G06": ("development/r2_r2_final_narrow_closure/focused_execution/"
                         "evidence/g06_camera_acl.json"),
+        "A7-R2R1-G01": ("development/r2_r1_bounded_residual_correction/corrective_execution/"
+                        "g01_structural_ingress.json"),
+        "A7-R2R1-G01b": ("development/r2_r1_bounded_residual_correction/corrective_execution/"
+                         "g01b_active_observer.json"),
     }
     return table.get(rec["observation_source"])
 
@@ -312,10 +372,12 @@ def summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
 
 def emit(out: Path, f01, registry, *, candidate: str,
          previous_controls_path: Path | None = None,
-         controls: dict[str, dict] | None = None) -> dict[str, Any]:
+         controls: dict[str, dict] | None = None,
+         previous_evidence_dir: Path | None = None) -> dict[str, Any]:
     out.mkdir(parents=True, exist_ok=True)
     rows = build_rows(f01, registry, candidate=candidate,
-                      previous_controls_path=previous_controls_path, controls=controls)
+                      previous_controls_path=previous_controls_path, controls=controls,
+                      previous_evidence_dir=previous_evidence_dir)
     completeness = rc.check_complete(rows, f01)
     summ = summary(rows)
     payload = {

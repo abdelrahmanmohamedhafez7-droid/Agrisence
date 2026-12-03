@@ -1,0 +1,42 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.2, pytest-8.3.4, pluggy-1.7.0 -- /usr/bin/python3
+rootdir: /home/user/a7r2r2/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness
+collecting ... collected 4 items
+
+tests/test_18_r2r2_final_narrow_closure.py::test_r2r2_g03c_causal_expiry FAILED [ 25%]
+tests/test_18_r2r2_final_narrow_closure.py::test_r2r2_g06_camera_acl PASSED [ 50%]
+tests/test_19_r2r2_field_level.py::test_r2r2_g02_emitted_fields FAILED   [ 75%]
+tests/test_19_r2r2_field_level.py::test_r2r2_g04_temporal_attribution FAILED [100%]
+
+=================================== FAILURES ===================================
+_________________________ test_r2r2_g03c_causal_expiry _________________________
+tests/test_18_r2r2_final_narrow_closure.py:192: in test_r2r2_g03c_causal_expiry
+    assert early_retained is not None, "expiring value must be present in the retained store early"
+E   AssertionError: expiring value must be present in the retained store early
+E   assert None is not None
+_________________________ test_r2r2_g02_emitted_fields _________________________
+tests/test_19_r2r2_field_level.py:105: in test_r2r2_g02_emitted_fields
+    assert row["ACTUAL_EXPERIMENTAL_TOPIC"], vid
+E   AssertionError: duplicate_keys
+E   assert None
+______________________ test_r2r2_g04_temporal_attribution ______________________
+tests/test_19_r2r2_field_level.py:272: in test_r2r2_g04_temporal_attribution
+    assert inventory_ids - selected_ids == {"command"}, inventory_ids - selected_ids
+E   AssertionError: {'legacy_v2_compatible', 'legacy_v2_pump_result', 'v3_requires_explicit_selection'}
+E   assert {'legacy_v2_c...it_selection'} == {'command'}
+E     
+E     Extra items in the left set:
+E     'v3_requires_explicit_selection'
+E     'legacy_v2_pump_result'
+E     'legacy_v2_compatible'
+E     Extra items in the right set:
+E     'command'...
+E     
+E     ...Full output truncated (8 lines hidden), use '-vv' to show
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/test_18_r2r2_final_narrow_closure.py::test_r2r2_g06_camera_acl
+FAILED tests/test_18_r2r2_final_narrow_closure.py::test_r2r2_g03c_causal_expiry
+FAILED tests/test_19_r2r2_field_level.py::test_r2r2_g02_emitted_fields - Asse...
+FAILED tests/test_19_r2r2_field_level.py::test_r2r2_g04_temporal_attribution
+========================= 3 failed, 1 passed in 10.71s =========================

@@ -116,6 +116,21 @@ def _subscription_readiness(boundary):
     }
 
 
+def _retained_probe(devices, port, passwords, pki, client_id):
+    """A fresh raw observer on the trusted prefix, used to read the retained store directly.
+
+    The mandatory selected receiver deliberately receives only *live* deliveries, because the broker
+    suppresses retained flag propagation to an established subscription. Reading the retained store
+    therefore requires a separate observer that connects and subscribes *after* publication, which is
+    exactly how a late subscriber's view is formed.
+    """
+    client, conn = connect_device(devices, client_id=client_id, port=port,
+                                  principal=hs.OBSERVER_PRINCIPAL, passwords=passwords,
+                                  tls={"cafile": str(pki["ca_crt"])})
+    assert conn.connected, conn.summary()
+    return client
+
+
 def _observed_retained(client, trusted_topic, digest, timeout=6.0):
     """Read the broker's actual stored retained value on ``trusted_topic``.
 
@@ -183,10 +198,7 @@ def test_r2r2_g03c_causal_expiry(brokers, boundaries, devices, passwords, pki, f
         assert _delivered_payload(rec_exp) == expiring
 
         # ---- 3. early retained availability, read from the retained store --------------
-        early_observer, econn = connect_device(
-            devices, client_id="a7-r2r2-early-obs", port=port, principal=node.principal,
-            passwords=passwords, tls={"cafile": str(pki["ca_crt"])})
-        assert econn.connected, econn.summary()
+        early_observer = _retained_probe(devices, port, passwords, pki, "a7-r2r2-early-obs")
         t_early = time.monotonic()
         early_retained = _observed_retained(early_observer, trusted + topic_expiring, d_exp)
         assert early_retained is not None, "expiring value must be present in the retained store early"
@@ -227,10 +239,7 @@ def test_r2r2_g03c_causal_expiry(brokers, boundaries, devices, passwords, pki, f
         late_boundary = _receiver(boundaries, broker, passwords, "r1-r2r2-expiry-late")
         late_ready = _subscription_readiness(late_boundary)
         assert late_ready["all_subscriptions_granted"] is True, late_ready
-        late_observer, lconn = connect_device(
-            devices, client_id="a7-r2r2-late-obs", port=port, principal=node.principal,
-            passwords=passwords, tls={"cafile": str(pki["ca_crt"])})
-        assert lconn.connected, lconn.summary()
+        late_observer = _retained_probe(devices, port, passwords, pki, "a7-r2r2-late-obs")
 
         expired_now = late_observer.wait_message(
             lambda m: m.retain and m.payload_sha256 == d_exp, timeout=2.0)
@@ -283,6 +292,14 @@ def test_r2r2_g03c_causal_expiry(brokers, boundaries, devices, passwords, pki, f
                 "early_retained_read_monotonic": t_cmp,
                 "early_retained_observed": cmp_retained.summary(),
                 "late_retained_observed": cmp_now.summary() if cmp_now else None,
+            },
+            observers={
+                "early_observer_principal": hs.OBSERVER_PRINCIPAL,
+                "early_observer_acl_basis": "synth-principal-observer holds topic read on a7/#",
+                "late_observer_principal": hs.OBSERVER_PRINCIPAL,
+                "late_observer_assignment": "r1-r2r2-expiry-late",
+                "note": ("the raw observer is used only to read retained store state; application "
+                         "decisions come exclusively from the mandatory selected receiver journals"),
             },
             late_observation={
                 "monotonic": t_late,

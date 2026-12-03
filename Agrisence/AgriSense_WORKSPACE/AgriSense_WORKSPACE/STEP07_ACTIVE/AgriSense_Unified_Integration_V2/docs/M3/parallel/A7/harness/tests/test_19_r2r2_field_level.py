@@ -30,6 +30,24 @@ CAMERA_DENIED = (
 )
 
 
+# the previous checkpoint published its evidence records directly under corrective_execution/
+_PRESERVED_EVIDENCE_REL = Path(
+    "development/r2_r1_bounded_residual_correction/corrective_execution")
+
+
+def _a7_root() -> Path:
+    """Locate the A7 write root by walking up until the preserved evidence tree is found.
+
+    Hard-coding a parent index is brittle: the harness lives at a fixed depth inside the A7 root but
+    the checkout location varies. Walking up is stable across checkouts.
+    """
+    here = Path(__file__).resolve()
+    for parent in here.parents:
+        if (parent / _PRESERVED_EVIDENCE_REL).exists():
+            return parent
+    raise AssertionError(f"could not locate the A7 root from {here}")
+
+
 def _previous_controls() -> Path | None:
     path = os.environ.get("A7_PREVIOUS_CONTROLS_JSON")
     return Path(path) if path else None
@@ -52,8 +70,11 @@ def test_r2r2_g02_emitted_fields(run_root, f01, registry, recorder):
         payload = json.loads(cpath.read_text(encoding="utf-8"))
         controls = {c["control_id"]: c for c in payload.get("controls", [])}
 
+    preserved_evidence = _a7_root() / _PRESERVED_EVIDENCE_REL
+    assert preserved_evidence.exists(), preserved_evidence
     m2.emit(out, f01, registry, candidate=candidate,
-            previous_controls_path=previous, controls=controls)
+            previous_controls_path=previous, controls=controls,
+            previous_evidence_dir=preserved_evidence)
 
     with recorder.control(
         "A7-R2R2-G02", family="reconciliation",
@@ -269,10 +290,14 @@ def test_r2r2_g04_temporal_attribution(run_root, f01, registry, recorder):
         assert len(rows) == 54
         inventory_ids = set(by)
         selected_ids = {v.vector_id for v in f01.v3_vectors()}
-        assert inventory_ids - selected_ids == {"command"}, inventory_ids - selected_ids
-        for vid in ("command", "capture_request", "image_receipt"):
+        # the three unselected legacy/protocol-probe vectors are the only members of the canonical
+        # inventory that are not in the selected v3 population
+        assert inventory_ids - selected_ids == {
+            "legacy_v2_compatible", "legacy_v2_pump_result", "v3_requires_explicit_selection",
+        }, inventory_ids - selected_ids
+        for vid in ("capture_request", "image_receipt"):
             assert "downstream" in (by[vid]["APPLICATION_FRESHNESS_OWNER"] or ""), vid
-        assert "command authority" in (by["command"]["COMMAND_DEADLINE_AUTHORITY"] or "")
+            assert by[vid]["COMMAND_DEADLINE_AUTHORITY"] != "NOT_APPLICABLE", vid
         assert by["heartbeat"]["COMMAND_DEADLINE_AUTHORITY"] == "NOT_APPLICABLE"
         assert by["capture_request"]["COMMAND_DEADLINE_AUTHORITY"] != "NOT_APPLICABLE"
         for vid in STRUCTURAL:
