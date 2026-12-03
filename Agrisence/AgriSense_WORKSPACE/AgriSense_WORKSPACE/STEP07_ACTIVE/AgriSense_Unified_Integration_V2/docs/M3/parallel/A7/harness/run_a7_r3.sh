@@ -1,0 +1,98 @@
+#!/bin/bash
+# A7-CP01-R3: connected authoritative-capable runner entry point.
+#
+# NON-PRODUCTION. This is the single reviewed entry point for all three execution modes. The
+# authoritative mode remains fail closed pending explicit Central R4 authorization; it is no longer
+# a bare guard, because the real connected machinery now exists behind it.
+#
+# Usage:
+#   run_a7_r3.sh --host-only                     # host-only stage-1 controls, no runtime dispatch
+#   run_a7_r3.sh --readiness  <assignment.json>  # bounded R3 readiness against a qualified runtime
+#   run_a7_r3.sh --authoritative <assignment.json>  # refused until Central R4 authorization
+#
+# Every mode runs the same mandatory entry gate first. A refusal is fatal; there is no flag that
+# skips it.
+set -uo pipefail
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+A7_ROOT="$(cd "$HERE/.." && pwd)"
+REPO_ROOT="$(git -C "$A7_ROOT" rev-parse --show-toplevel 2>/dev/null)" || {
+    echo "REFUSED: cannot resolve repository root" >&2; exit 65; }
+
+usage() {
+    echo "usage: $0 --host-only | --readiness <assignment.json> | --authoritative <assignment.json>" >&2
+    exit 64
+}
+
+MODE_ARG="${1:-}"
+case "$MODE_ARG" in
+    --host-only)    MODE="host-only";    ASSIGNMENT="${2:-}" ;;
+    --readiness)    MODE="readiness";    ASSIGNMENT="${2:-}" ;;
+    --authoritative) MODE="authoritative"; ASSIGNMENT="${2:-}" ;;
+    *) usage ;;
+esac
+
+if [ "$MODE" != "host-only" ] && [ -z "${ASSIGNMENT:-}" ]; then
+    echo "REFUSED: $MODE requires an explicit assignment file" >&2; exit 64
+fi
+
+# ---------------------------------------------------------------------------
+# The authoritative gate. This is deliberately NOT merely an environmental guard: the connected
+# machinery is complete, and the only thing standing between R3 and R4 is Central's explicit
+# authorization record. A caller-set boolean is not accepted, because a boolean is not evidence of
+# authorization. The finite trust assumption is documented in R3_AUTHORIZATION.md.
+# ---------------------------------------------------------------------------
+if [ "$MODE" = "authoritative" ]; then
+    if [ -z "${A7_CENTRAL_R4_AUTHORIZATION:-}" ]; then
+        cat >&2 <<'MSG'
+Authoritative execution is FAIL CLOSED.
+
+The connected runner, verifier, evidence gates and publication gates are implemented and are
+exercised by the bounded readiness path. Final authoritative acceptance execution requires an
+explicit Central R4 authorization record naming the exact candidate, the exact control manifest
+digest and the exact required population.
+
+Required at minimum:
+  A7_CENTRAL_R4_AUTHORIZATION=<path to the Central authorization record>
+and the record must bind this candidate HEAD/tree and the manifest SHA-256. Without it this entry
+point refuses, and no caller-supplied flag substitutes for that record.
+MSG
+        exit 69
+    fi
+    AUTH_RECORD="$A7_CENTRAL_R4_AUTHORIZATION"
+    if [ ! -f "$AUTH_RECORD" ]; then
+        echo "REFUSED: authorization record not found: $AUTH_RECORD" >&2; exit 69
+    fi
+    # The record must name the candidate actually checked out and the manifest actually present.
+    python3 - "$AUTH_RECORD" "$REPO_ROOT" "$HERE" <<'PY'
+import json, subprocess, sys, hashlib
+from pathlib import Path
+record = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+repo, harness = sys.argv[2], Path(sys.argv[3])
+head = subprocess.run(["git","-C",repo,"rev-parse","HEAD"],capture_output=True,text=True).stdout.strip()
+tree = subprocess.run(["git","-C",repo,"rev-parse","HEAD^{tree}"],capture_output=True,text=True).stdout.strip()
+manifest = harness.parent / "development/r3_authoritative_runner_engineering" / "requirements_and_control_manifest" / "control_manifest.json"
+mdig = hashlib.sha256(manifest.read_bytes()).hexdigest() if manifest.is_file() else None
+problems = []
+if record.get("candidate_head") != head: problems.append(f"candidate_head {record.get('candidate_head')} != {head}")
+if record.get("candidate_tree") != tree: problems.append(f"candidate_tree {record.get('candidate_tree')} != {tree}")
+if record.get("control_manifest_sha256") != mdig: problems.append("control manifest digest mismatch")
+if record.get("authority") != "CENTRAL_ENGINEERING_R4_AUTHORIZATION":
+    problems.append("record is not a Central R4 authorization")
+if problems:
+    print("REFUSED: authorization record does not bind this candidate:", file=sys.stderr)
+    for p in problems: print("  " + p, file=sys.stderr)
+    raise SystemExit(69)
+print("authorization record accepted")
+PY
+    AUTH_EXIT=$?
+    [ "$AUTH_EXIT" -eq 0 ] || exit 69
+fi
+
+export PYTHONPATH="$HERE:${A7_PYLIB:-}"
+export PYTHONDONTWRITEBYTECODE=1
+export PYTHONUNBUFFERED=1
+export A7_REPO_ROOT="$REPO_ROOT"
+export A7_HARNESS_ROOT="$HERE"
+
+exec python3 -m a7h.r3_cli --mode "$MODE" ${ASSIGNMENT:+--assignment "$ASSIGNMENT"}
