@@ -1,0 +1,20 @@
+{
+  "record_type": "S5_CP01_EVIDENCE_MANIFEST",
+  "artifact_count_excluding_manifest": 2,
+  "total_files_including_manifest": 3,
+  "executed_candidate_head": "9735d2233608b47b5a383dae92a16a25f2f61d8e",
+  "executed_candidate_tree": "f00e419867ed37bacef1728f9b776e4ecf560b64",
+  "note": "The manifest does not hash itself.",
+  "artifacts": [
+    {
+      "path": "S5-CP01-CLOSURE-PACKET.md",
+      "sha256": "fc15aeb03a094bf923d6a5dd7a3a6dbd9df40d2d623dcdaf8134a79378da9a70",
+      "bytes": 18212
+    },
+    {
+      "path": "controls/executed-controls.json",
+      "sha256": "eece3ed8a4a3dcd99bb3d09132dc4ad25d402c50d079d3d5e1f9750e9a091ab0",
+      "bytes": 5497
+    }
+  ]
+}
