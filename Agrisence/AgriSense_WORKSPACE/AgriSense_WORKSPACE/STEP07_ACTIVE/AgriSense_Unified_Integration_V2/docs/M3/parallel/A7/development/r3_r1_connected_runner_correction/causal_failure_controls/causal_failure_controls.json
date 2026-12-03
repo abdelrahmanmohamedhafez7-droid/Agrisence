@@ -1,21 +1,56 @@
 {
   "mode": "readiness",
   "fault_count": 19,
-  "causal_count": 2,
+  "causal_count": 19,
   "faults": [
     {
       "fault": "CONTRADICTORY_CHILD_AND_WRAPPER_RESULTS",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.ozr1fdkf",
+      "run_root": "a7cp01-run._xje0hm4",
       "stderr": "",
       "certified": false,
-      "certification_reason": "MANDATORY_STAGE_FAILED:ENTRY_GATE",
+      "certification_reason": "MANDATORY_STAGE_FAILED:PRODUCER_WRAPPER",
       "stages": {
         "ENTRY_GATE": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "RUNTIME_QUALIFICATION": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "NAMESPACE_SETUP": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "ISOLATION_EVIDENCE": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "ADAPTER_BUILD": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "TEST_COLLECTION": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "TEST_PRODUCER": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "PRODUCER_WRAPPER": {
           "exit": 1,
           "ok": false,
-          "reason": "STRAY_REFERENCE_MISMATCH"
+          "reason": "CONTRADICTORY_CHILD_AND_WRAPPER_RESULTS"
         },
         "PROCESS_CLEANUP": {
           "exit": 0,
@@ -24,35 +59,54 @@
         }
       },
       "failed_stages": [
-        "ENTRY_GATE"
+        "PRODUCER_WRAPPER"
       ],
       "producer_invocations": null,
       "observed_reason_codes": [
-        "STRAY_REFERENCE_MISMATCH"
+        "CONTRADICTORY_CHILD_AND_WRAPPER_RESULTS"
       ],
       "refused": true,
-      "differs_from_baseline": false,
+      "differs_from_baseline": true,
       "unhandled_exception": [],
       "declared_stage": [
         "PRODUCER_WRAPPER"
       ],
-      "failed_on_declared_stage": false,
-      "defect": "injected fault produced the same ledger as no fault: the injection point does not exist or is not consulted",
-      "causal": false
+      "failed_on_declared_stage": true,
+      "causal": true
     },
     {
       "fault": "FAILED_ADAPTER_BUILD",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.yx7374m_",
+      "run_root": "a7cp01-run.29pc_v9y",
       "stderr": "",
       "certified": false,
-      "certification_reason": "MANDATORY_STAGE_FAILED:ENTRY_GATE",
+      "certification_reason": "MANDATORY_STAGE_FAILED:ADAPTER_BUILD",
       "stages": {
         "ENTRY_GATE": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "RUNTIME_QUALIFICATION": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "NAMESPACE_SETUP": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "ISOLATION_EVIDENCE": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "ADAPTER_BUILD": {
           "exit": 1,
           "ok": false,
-          "reason": "STRAY_REFERENCE_MISMATCH"
+          "reason": "INJECTED_FAILED_ADAPTER_BUILD"
         },
         "PROCESS_CLEANUP": {
           "exit": 0,
@@ -61,35 +115,44 @@
         }
       },
       "failed_stages": [
-        "ENTRY_GATE"
+        "ADAPTER_BUILD"
       ],
       "producer_invocations": null,
       "observed_reason_codes": [
-        "STRAY_REFERENCE_MISMATCH"
+        "INJECTED_FAILED_ADAPTER_BUILD"
       ],
       "refused": true,
-      "differs_from_baseline": false,
+      "differs_from_baseline": true,
       "unhandled_exception": [],
       "declared_stage": [
         "ADAPTER_BUILD"
       ],
-      "failed_on_declared_stage": false,
-      "defect": "injected fault produced the same ledger as no fault: the injection point does not exist or is not consulted",
-      "causal": false
+      "failed_on_declared_stage": true,
+      "causal": true
     },
     {
       "fault": "FAILED_CLEANUP",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.tk1gxnbl",
+      "run_root": "a7cp01-run.4vltabii",
       "stderr": "",
       "certified": false,
-      "certification_reason": "MANDATORY_STAGE_FAILED:ENTRY_GATE",
+      "certification_reason": "MANDATORY_STAGE_FAILED:PROCESS_CLEANUP",
       "stages": {
         "ENTRY_GATE": {
-          "exit": 1,
-          "ok": false,
-          "reason": "STRAY_REFERENCE_MISMATCH"
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "RUNTIME_QUALIFICATION": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "NAMESPACE_SETUP": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
         },
         "PROCESS_CLEANUP": {
           "exit": 0,
@@ -98,27 +161,24 @@
         }
       },
       "failed_stages": [
-        "ENTRY_GATE"
+        "PROCESS_CLEANUP"
       ],
       "producer_invocations": null,
-      "observed_reason_codes": [
-        "STRAY_REFERENCE_MISMATCH"
-      ],
+      "observed_reason_codes": [],
       "refused": true,
-      "differs_from_baseline": false,
+      "differs_from_baseline": true,
       "unhandled_exception": [],
       "declared_stage": [
         "PROCESS_CLEANUP"
       ],
-      "failed_on_declared_stage": false,
-      "defect": "injected fault produced the same ledger as no fault: the injection point does not exist or is not consulted",
-      "causal": false
+      "failed_on_declared_stage": true,
+      "causal": true
     },
     {
       "fault": "FAILED_ENTRY_PREREQUISITE",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.ven4mbmq",
+      "run_root": "a7cp01-run.mbc9lbvm",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:ENTRY_GATE",
@@ -154,52 +214,166 @@
       "fault": "FAILED_EVIDENCE_COPY",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.ojil9jop",
+      "run_root": "a7cp01-run.3wb0xzxu",
       "stderr": "",
       "certified": false,
-      "certification_reason": "MANDATORY_STAGE_FAILED:ENTRY_GATE",
+      "certification_reason": "MANDATORY_STAGE_FAILED:EVIDENCE_COPY",
       "stages": {
         "ENTRY_GATE": {
-          "exit": 1,
-          "ok": false,
-          "reason": "STRAY_REFERENCE_MISMATCH"
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "RUNTIME_QUALIFICATION": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "NAMESPACE_SETUP": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "ISOLATION_EVIDENCE": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "ADAPTER_BUILD": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "TEST_COLLECTION": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "TEST_PRODUCER": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "PRODUCER_WRAPPER": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "LOGGER": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "LOADED_ADAPTER_BINDING": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "POST_EXECUTION_REPOSITORY_INTEGRITY": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "POST_EXECUTION_RUNTIME_INTEGRITY": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "SEMANTIC_VERIFIER": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
         },
         "PROCESS_CLEANUP": {
           "exit": 0,
           "ok": true,
           "reason": "OK"
+        },
+        "EVIDENCE_COPY": {
+          "exit": 1,
+          "ok": false,
+          "reason": "INJECTED_FAILED_EVIDENCE_COPY"
         }
       },
       "failed_stages": [
-        "ENTRY_GATE"
+        "EVIDENCE_COPY"
       ],
       "producer_invocations": null,
       "observed_reason_codes": [
-        "STRAY_REFERENCE_MISMATCH"
+        "INJECTED_FAILED_EVIDENCE_COPY"
       ],
       "refused": true,
-      "differs_from_baseline": false,
+      "differs_from_baseline": true,
       "unhandled_exception": [],
       "declared_stage": [
         "EVIDENCE_COPY"
       ],
-      "failed_on_declared_stage": false,
-      "defect": "injected fault produced the same ledger as no fault: the injection point does not exist or is not consulted",
-      "causal": false
+      "failed_on_declared_stage": true,
+      "causal": true
     },
     {
       "fault": "FAILED_MANDATORY_POSTCONDITION",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.2hzgom5z",
+      "run_root": "a7cp01-run.tb9ehsn8",
       "stderr": "",
       "certified": false,
-      "certification_reason": "MANDATORY_STAGE_FAILED:ENTRY_GATE",
+      "certification_reason": "MANDATORY_STAGE_FAILED:POST_EXECUTION_REPOSITORY_INTEGRITY",
       "stages": {
         "ENTRY_GATE": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "RUNTIME_QUALIFICATION": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "NAMESPACE_SETUP": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "ISOLATION_EVIDENCE": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "ADAPTER_BUILD": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "TEST_COLLECTION": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "TEST_PRODUCER": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "PRODUCER_WRAPPER": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "LOGGER": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "LOADED_ADAPTER_BINDING": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "POST_EXECUTION_REPOSITORY_INTEGRITY": {
           "exit": 1,
           "ok": false,
-          "reason": "STRAY_REFERENCE_MISMATCH"
+          "reason": "MANDATORY_POSTCONDITION_FAILED"
         },
         "PROCESS_CLEANUP": {
           "exit": 0,
@@ -208,35 +382,44 @@
         }
       },
       "failed_stages": [
-        "ENTRY_GATE"
+        "POST_EXECUTION_REPOSITORY_INTEGRITY"
       ],
       "producer_invocations": null,
       "observed_reason_codes": [
-        "STRAY_REFERENCE_MISMATCH"
+        "MANDATORY_POSTCONDITION_FAILED"
       ],
       "refused": true,
-      "differs_from_baseline": false,
+      "differs_from_baseline": true,
       "unhandled_exception": [],
       "declared_stage": [
         "POST_EXECUTION_REPOSITORY_INTEGRITY"
       ],
-      "failed_on_declared_stage": false,
-      "defect": "injected fault produced the same ledger as no fault: the injection point does not exist or is not consulted",
-      "causal": false
+      "failed_on_declared_stage": true,
+      "causal": true
     },
     {
       "fault": "FAILED_NAMESPACE_SETUP",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.3u9k3va9",
+      "run_root": "a7cp01-run.f661uf6h",
       "stderr": "",
       "certified": false,
-      "certification_reason": "MANDATORY_STAGE_FAILED:ENTRY_GATE",
+      "certification_reason": "MANDATORY_STAGE_FAILED:NAMESPACE_SETUP",
       "stages": {
         "ENTRY_GATE": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "RUNTIME_QUALIFICATION": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "NAMESPACE_SETUP": {
           "exit": 1,
           "ok": false,
-          "reason": "STRAY_REFERENCE_MISMATCH"
+          "reason": "INJECTED_FAILED_NAMESPACE_SETUP"
         },
         "PROCESS_CLEANUP": {
           "exit": 0,
@@ -245,35 +428,94 @@
         }
       },
       "failed_stages": [
-        "ENTRY_GATE"
+        "NAMESPACE_SETUP"
       ],
       "producer_invocations": null,
       "observed_reason_codes": [
-        "STRAY_REFERENCE_MISMATCH"
+        "INJECTED_FAILED_NAMESPACE_SETUP"
       ],
       "refused": true,
-      "differs_from_baseline": false,
+      "differs_from_baseline": true,
       "unhandled_exception": [],
       "declared_stage": [
         "NAMESPACE_SETUP"
       ],
-      "failed_on_declared_stage": false,
-      "defect": "injected fault produced the same ledger as no fault: the injection point does not exist or is not consulted",
-      "causal": false
+      "failed_on_declared_stage": true,
+      "causal": true
     },
     {
       "fault": "FAILED_OR_MISSING_VERIFIER_RESULT",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.jymmsm2j",
+      "run_root": "a7cp01-run.7fg8m7gs",
       "stderr": "",
       "certified": false,
-      "certification_reason": "MANDATORY_STAGE_FAILED:ENTRY_GATE",
+      "certification_reason": "MANDATORY_STAGE_FAILED:SEMANTIC_VERIFIER",
       "stages": {
         "ENTRY_GATE": {
-          "exit": 1,
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "RUNTIME_QUALIFICATION": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "NAMESPACE_SETUP": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "ISOLATION_EVIDENCE": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "ADAPTER_BUILD": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "TEST_COLLECTION": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "TEST_PRODUCER": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "PRODUCER_WRAPPER": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "LOGGER": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "LOADED_ADAPTER_BINDING": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "POST_EXECUTION_REPOSITORY_INTEGRITY": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "POST_EXECUTION_RUNTIME_INTEGRITY": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "SEMANTIC_VERIFIER": {
+          "exit": 3,
           "ok": false,
-          "reason": "STRAY_REFERENCE_MISMATCH"
+          "reason": "MISSING_VERIFIER_RESULT"
         },
         "PROCESS_CLEANUP": {
           "exit": 0,
@@ -282,35 +524,84 @@
         }
       },
       "failed_stages": [
-        "ENTRY_GATE"
+        "SEMANTIC_VERIFIER"
       ],
       "producer_invocations": null,
       "observed_reason_codes": [
-        "STRAY_REFERENCE_MISMATCH"
+        "MISSING_VERIFIER_RESULT"
       ],
       "refused": true,
-      "differs_from_baseline": false,
+      "differs_from_baseline": true,
       "unhandled_exception": [],
       "declared_stage": [
         "SEMANTIC_VERIFIER"
       ],
-      "failed_on_declared_stage": false,
-      "defect": "injected fault produced the same ledger as no fault: the injection point does not exist or is not consulted",
-      "causal": false
+      "failed_on_declared_stage": true,
+      "causal": true
     },
     {
       "fault": "FAILED_POST_RUN_INTEGRITY_CHECK",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.i3fvleb0",
+      "run_root": "a7cp01-run.yc7fuyob",
       "stderr": "",
       "certified": false,
-      "certification_reason": "MANDATORY_STAGE_FAILED:ENTRY_GATE",
+      "certification_reason": "MANDATORY_STAGE_FAILED:POST_EXECUTION_REPOSITORY_INTEGRITY",
       "stages": {
         "ENTRY_GATE": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "RUNTIME_QUALIFICATION": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "NAMESPACE_SETUP": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "ISOLATION_EVIDENCE": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "ADAPTER_BUILD": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "TEST_COLLECTION": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "TEST_PRODUCER": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "PRODUCER_WRAPPER": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "LOGGER": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "LOADED_ADAPTER_BINDING": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "POST_EXECUTION_REPOSITORY_INTEGRITY": {
           "exit": 1,
           "ok": false,
-          "reason": "STRAY_REFERENCE_MISMATCH"
+          "reason": "POST_EXECUTION_REPOSITORY_CHANGED"
         },
         "PROCESS_CLEANUP": {
           "exit": 0,
@@ -319,35 +610,89 @@
         }
       },
       "failed_stages": [
-        "ENTRY_GATE"
+        "POST_EXECUTION_REPOSITORY_INTEGRITY"
       ],
       "producer_invocations": null,
       "observed_reason_codes": [
-        "STRAY_REFERENCE_MISMATCH"
+        "POST_EXECUTION_REPOSITORY_CHANGED"
       ],
       "refused": true,
-      "differs_from_baseline": false,
+      "differs_from_baseline": true,
       "unhandled_exception": [],
       "declared_stage": [
         "POST_EXECUTION_REPOSITORY_INTEGRITY"
       ],
-      "failed_on_declared_stage": false,
-      "defect": "injected fault produced the same ledger as no fault: the injection point does not exist or is not consulted",
-      "causal": false
+      "failed_on_declared_stage": true,
+      "causal": true
     },
     {
       "fault": "FAILED_POST_RUN_RUNTIME_FREEZE",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.3u5uk5r5",
+      "run_root": "a7cp01-run.9jg3telg",
       "stderr": "",
       "certified": false,
-      "certification_reason": "MANDATORY_STAGE_FAILED:ENTRY_GATE",
+      "certification_reason": "MANDATORY_STAGE_FAILED:POST_EXECUTION_RUNTIME_INTEGRITY",
       "stages": {
         "ENTRY_GATE": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "RUNTIME_QUALIFICATION": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "NAMESPACE_SETUP": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "ISOLATION_EVIDENCE": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "ADAPTER_BUILD": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "TEST_COLLECTION": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "TEST_PRODUCER": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "PRODUCER_WRAPPER": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "LOGGER": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "LOADED_ADAPTER_BINDING": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "POST_EXECUTION_REPOSITORY_INTEGRITY": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "POST_EXECUTION_RUNTIME_INTEGRITY": {
           "exit": 1,
           "ok": false,
-          "reason": "STRAY_REFERENCE_MISMATCH"
+          "reason": "RUNTIME_CHANGED_DURING_RUN"
         },
         "PROCESS_CLEANUP": {
           "exit": 0,
@@ -356,72 +701,170 @@
         }
       },
       "failed_stages": [
-        "ENTRY_GATE"
+        "POST_EXECUTION_RUNTIME_INTEGRITY"
       ],
       "producer_invocations": null,
       "observed_reason_codes": [
-        "STRAY_REFERENCE_MISMATCH"
+        "RUNTIME_CHANGED_DURING_RUN"
       ],
       "refused": true,
-      "differs_from_baseline": false,
+      "differs_from_baseline": true,
       "unhandled_exception": [],
       "declared_stage": [
         "POST_EXECUTION_RUNTIME_INTEGRITY"
       ],
-      "failed_on_declared_stage": false,
-      "defect": "injected fault produced the same ledger as no fault: the injection point does not exist or is not consulted",
-      "causal": false
+      "failed_on_declared_stage": true,
+      "causal": true
     },
     {
       "fault": "FAILED_SCREENING",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.enflj7_a",
+      "run_root": "a7cp01-run.j2h81cbu",
       "stderr": "",
       "certified": false,
-      "certification_reason": "MANDATORY_STAGE_FAILED:ENTRY_GATE",
+      "certification_reason": "MANDATORY_STAGE_FAILED:EVIDENCE_SCREENING",
       "stages": {
         "ENTRY_GATE": {
-          "exit": 1,
-          "ok": false,
-          "reason": "STRAY_REFERENCE_MISMATCH"
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "RUNTIME_QUALIFICATION": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "NAMESPACE_SETUP": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "ISOLATION_EVIDENCE": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "ADAPTER_BUILD": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "TEST_COLLECTION": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "TEST_PRODUCER": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "PRODUCER_WRAPPER": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "LOGGER": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "LOADED_ADAPTER_BINDING": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "POST_EXECUTION_REPOSITORY_INTEGRITY": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "POST_EXECUTION_RUNTIME_INTEGRITY": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "SEMANTIC_VERIFIER": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
         },
         "PROCESS_CLEANUP": {
           "exit": 0,
           "ok": true,
           "reason": "OK"
+        },
+        "EVIDENCE_COPY": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "EVIDENCE_SCREENING": {
+          "exit": 1,
+          "ok": false,
+          "reason": "INJECTED_FAILED_SCREENING"
         }
       },
       "failed_stages": [
-        "ENTRY_GATE"
+        "EVIDENCE_SCREENING"
       ],
       "producer_invocations": null,
       "observed_reason_codes": [
-        "STRAY_REFERENCE_MISMATCH"
+        "INJECTED_FAILED_SCREENING"
       ],
       "refused": true,
-      "differs_from_baseline": false,
+      "differs_from_baseline": true,
       "unhandled_exception": [],
       "declared_stage": [
         "EVIDENCE_SCREENING"
       ],
-      "failed_on_declared_stage": false,
-      "defect": "injected fault produced the same ledger as no fault: the injection point does not exist or is not consulted",
-      "causal": false
+      "failed_on_declared_stage": true,
+      "causal": true
     },
     {
       "fault": "FAILED_TEST_PRODUCER",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.am2tedqs",
+      "run_root": "a7cp01-run.1vs9tvju",
       "stderr": "",
       "certified": false,
-      "certification_reason": "MANDATORY_STAGE_FAILED:ENTRY_GATE",
+      "certification_reason": "MANDATORY_STAGE_FAILED:TEST_PRODUCER",
       "stages": {
         "ENTRY_GATE": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "RUNTIME_QUALIFICATION": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "NAMESPACE_SETUP": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "ISOLATION_EVIDENCE": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "ADAPTER_BUILD": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "TEST_COLLECTION": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "TEST_PRODUCER": {
           "exit": 1,
           "ok": false,
-          "reason": "STRAY_REFERENCE_MISMATCH"
+          "reason": "INJECTED_FAILED_TEST_PRODUCER"
         },
         "PROCESS_CLEANUP": {
           "exit": 0,
@@ -430,35 +873,44 @@
         }
       },
       "failed_stages": [
-        "ENTRY_GATE"
+        "TEST_PRODUCER"
       ],
       "producer_invocations": null,
       "observed_reason_codes": [
-        "STRAY_REFERENCE_MISMATCH"
+        "INJECTED_FAILED_TEST_PRODUCER"
       ],
       "refused": true,
-      "differs_from_baseline": false,
+      "differs_from_baseline": true,
       "unhandled_exception": [],
       "declared_stage": [
         "TEST_PRODUCER"
       ],
-      "failed_on_declared_stage": false,
-      "defect": "injected fault produced the same ledger as no fault: the injection point does not exist or is not consulted",
-      "causal": false
+      "failed_on_declared_stage": true,
+      "causal": true
     },
     {
       "fault": "ISOLATION_PREREQUISITE_MISSING",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.530fpxfb",
+      "run_root": "a7cp01-run.1rgcaq5h",
       "stderr": "",
       "certified": false,
-      "certification_reason": "MANDATORY_STAGE_FAILED:ENTRY_GATE",
+      "certification_reason": "MANDATORY_STAGE_FAILED:NAMESPACE_SETUP",
       "stages": {
         "ENTRY_GATE": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "RUNTIME_QUALIFICATION": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "NAMESPACE_SETUP": {
           "exit": 1,
           "ok": false,
-          "reason": "STRAY_REFERENCE_MISMATCH"
+          "reason": "NAMESPACE_IDENTITY_UNAVAILABLE"
         },
         "PROCESS_CLEANUP": {
           "exit": 0,
@@ -467,109 +919,296 @@
         }
       },
       "failed_stages": [
-        "ENTRY_GATE"
+        "NAMESPACE_SETUP"
       ],
       "producer_invocations": null,
       "observed_reason_codes": [
-        "STRAY_REFERENCE_MISMATCH"
+        "NAMESPACE_IDENTITY_UNAVAILABLE"
       ],
       "refused": true,
-      "differs_from_baseline": false,
+      "differs_from_baseline": true,
       "unhandled_exception": [],
       "declared_stage": [
         "NAMESPACE_SETUP"
       ],
-      "failed_on_declared_stage": false,
-      "defect": "injected fault produced the same ledger as no fault: the injection point does not exist or is not consulted",
-      "causal": false
+      "failed_on_declared_stage": true,
+      "causal": true
     },
     {
       "fault": "MISSING_COMMITTED_ARTIFACT",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.cs1o9vsq",
-      "stderr": "",
+      "run_root": "a7cp01-run.o2c04xnm",
+      "stderr": "Evidence for run a7cp01-run.o2c04xnm is complete and screened but is NOT yet verified as\ncommitted. That is the intended end state of an uncommitted run.\n\nTo establish committed evidence, run these and then re-verify. The force add is required\nbecause in-flight evidence lives behind the reviewed ignore rule; only committed evidence\ncan pass the staged/committed/remote gates:\n  git add -f Agrisence",
       "certified": false,
-      "certification_reason": "MANDATORY_STAGE_FAILED:ENTRY_GATE",
+      "certification_reason": "MANDATORY_STAGE_FAILED:COMMITTED_ARTIFACT_VERIFICATION",
       "stages": {
         "ENTRY_GATE": {
-          "exit": 1,
-          "ok": false,
-          "reason": "STRAY_REFERENCE_MISMATCH"
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "RUNTIME_QUALIFICATION": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "NAMESPACE_SETUP": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "ISOLATION_EVIDENCE": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "ADAPTER_BUILD": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "TEST_COLLECTION": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "TEST_PRODUCER": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "PRODUCER_WRAPPER": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "LOGGER": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "LOADED_ADAPTER_BINDING": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "POST_EXECUTION_REPOSITORY_INTEGRITY": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "POST_EXECUTION_RUNTIME_INTEGRITY": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "SEMANTIC_VERIFIER": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
         },
         "PROCESS_CLEANUP": {
           "exit": 0,
           "ok": true,
           "reason": "OK"
+        },
+        "EVIDENCE_COPY": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "EVIDENCE_SCREENING": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "COMMITTED_ARTIFACT_VERIFICATION": {
+          "exit": 1,
+          "ok": false,
+          "reason": "ARTIFACT_ABSENT_FROM_COMMIT"
         }
       },
       "failed_stages": [
-        "ENTRY_GATE"
+        "COMMITTED_ARTIFACT_VERIFICATION"
       ],
       "producer_invocations": null,
       "observed_reason_codes": [
-        "STRAY_REFERENCE_MISMATCH"
+        "ARTIFACT_ABSENT_FROM_COMMIT"
       ],
       "refused": true,
-      "differs_from_baseline": false,
+      "differs_from_baseline": true,
       "unhandled_exception": [],
       "declared_stage": [
         "COMMITTED_ARTIFACT_VERIFICATION"
       ],
-      "failed_on_declared_stage": false,
-      "defect": "injected fault produced the same ledger as no fault: the injection point does not exist or is not consulted",
-      "causal": false
+      "failed_on_declared_stage": true,
+      "causal": true
     },
     {
       "fault": "MISSING_MANIFEST_LISTED_ARTIFACT",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.u6u1oon4",
+      "run_root": "a7cp01-run.yfcc962p",
       "stderr": "",
       "certified": false,
-      "certification_reason": "MANDATORY_STAGE_FAILED:ENTRY_GATE",
+      "certification_reason": "MANDATORY_STAGE_FAILED:MANIFEST_COMPLETENESS",
       "stages": {
         "ENTRY_GATE": {
-          "exit": 1,
-          "ok": false,
-          "reason": "STRAY_REFERENCE_MISMATCH"
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "RUNTIME_QUALIFICATION": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "NAMESPACE_SETUP": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "ISOLATION_EVIDENCE": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "ADAPTER_BUILD": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "TEST_COLLECTION": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "TEST_PRODUCER": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "PRODUCER_WRAPPER": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "LOGGER": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "LOADED_ADAPTER_BINDING": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "POST_EXECUTION_REPOSITORY_INTEGRITY": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "POST_EXECUTION_RUNTIME_INTEGRITY": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "SEMANTIC_VERIFIER": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
         },
         "PROCESS_CLEANUP": {
           "exit": 0,
           "ok": true,
           "reason": "OK"
+        },
+        "EVIDENCE_COPY": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "EVIDENCE_SCREENING": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "MANIFEST_COMPLETENESS": {
+          "exit": 1,
+          "ok": false,
+          "reason": "MISSING_MANIFEST_LISTED_ARTIFACT"
         }
       },
       "failed_stages": [
-        "ENTRY_GATE"
+        "MANIFEST_COMPLETENESS"
       ],
       "producer_invocations": null,
       "observed_reason_codes": [
-        "STRAY_REFERENCE_MISMATCH"
+        "MISSING_MANIFEST_LISTED_ARTIFACT"
       ],
       "refused": true,
-      "differs_from_baseline": false,
+      "differs_from_baseline": true,
       "unhandled_exception": [],
       "declared_stage": [
         "MANIFEST_COMPLETENESS"
       ],
-      "failed_on_declared_stage": false,
-      "defect": "injected fault produced the same ledger as no fault: the injection point does not exist or is not consulted",
-      "causal": false
+      "failed_on_declared_stage": true,
+      "causal": true
     },
     {
       "fault": "MISSING_PRODUCER_LOG",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.o46_z5pb",
+      "run_root": "a7cp01-run.b31y4ah3",
       "stderr": "",
       "certified": false,
-      "certification_reason": "MANDATORY_STAGE_FAILED:ENTRY_GATE",
+      "certification_reason": "MANDATORY_STAGE_FAILED:LOGGER",
       "stages": {
         "ENTRY_GATE": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "RUNTIME_QUALIFICATION": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "NAMESPACE_SETUP": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "ISOLATION_EVIDENCE": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "ADAPTER_BUILD": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "TEST_COLLECTION": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "TEST_PRODUCER": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "PRODUCER_WRAPPER": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "LOGGER": {
           "exit": 1,
           "ok": false,
-          "reason": "STRAY_REFERENCE_MISMATCH"
+          "reason": "MISSING_PRODUCER_LOG"
         },
         "PROCESS_CLEANUP": {
           "exit": 0,
@@ -578,35 +1217,94 @@
         }
       },
       "failed_stages": [
-        "ENTRY_GATE"
+        "LOGGER"
       ],
       "producer_invocations": null,
       "observed_reason_codes": [
-        "STRAY_REFERENCE_MISMATCH"
+        "MISSING_PRODUCER_LOG"
       ],
       "refused": true,
-      "differs_from_baseline": false,
+      "differs_from_baseline": true,
       "unhandled_exception": [],
       "declared_stage": [
         "LOGGER"
       ],
-      "failed_on_declared_stage": false,
-      "defect": "injected fault produced the same ledger as no fault: the injection point does not exist or is not consulted",
-      "causal": false
+      "failed_on_declared_stage": true,
+      "causal": true
     },
     {
       "fault": "MISSING_REQUIRED_CONTROL",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.vjwrrppq",
+      "run_root": "a7cp01-run.hepf7jd5",
       "stderr": "",
       "certified": false,
-      "certification_reason": "MANDATORY_STAGE_FAILED:ENTRY_GATE",
+      "certification_reason": "MANDATORY_STAGE_FAILED:SEMANTIC_VERIFIER",
       "stages": {
         "ENTRY_GATE": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "RUNTIME_QUALIFICATION": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "NAMESPACE_SETUP": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "ISOLATION_EVIDENCE": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "ADAPTER_BUILD": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "TEST_COLLECTION": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "TEST_PRODUCER": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "PRODUCER_WRAPPER": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "LOGGER": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "LOADED_ADAPTER_BINDING": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "POST_EXECUTION_REPOSITORY_INTEGRITY": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "POST_EXECUTION_RUNTIME_INTEGRITY": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "SEMANTIC_VERIFIER": {
           "exit": 1,
           "ok": false,
-          "reason": "STRAY_REFERENCE_MISMATCH"
+          "reason": "MISSING_REQUIRED_CONTROL"
         },
         "PROCESS_CLEANUP": {
           "exit": 0,
@@ -615,35 +1313,94 @@
         }
       },
       "failed_stages": [
-        "ENTRY_GATE"
+        "SEMANTIC_VERIFIER"
       ],
       "producer_invocations": null,
       "observed_reason_codes": [
-        "STRAY_REFERENCE_MISMATCH"
+        "MISSING_REQUIRED_CONTROL"
       ],
       "refused": true,
-      "differs_from_baseline": false,
+      "differs_from_baseline": true,
       "unhandled_exception": [],
       "declared_stage": [
         "SEMANTIC_VERIFIER"
       ],
-      "failed_on_declared_stage": false,
-      "defect": "injected fault produced the same ledger as no fault: the injection point does not exist or is not consulted",
-      "causal": false
+      "failed_on_declared_stage": true,
+      "causal": true
     },
     {
       "fault": "MISSING_REQUIRED_CONTROL_EVIDENCE",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.f54hgk9h",
+      "run_root": "a7cp01-run.po1oweif",
       "stderr": "",
       "certified": false,
-      "certification_reason": "MANDATORY_STAGE_FAILED:ENTRY_GATE",
+      "certification_reason": "MANDATORY_STAGE_FAILED:SEMANTIC_VERIFIER",
       "stages": {
         "ENTRY_GATE": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "RUNTIME_QUALIFICATION": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "NAMESPACE_SETUP": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "ISOLATION_EVIDENCE": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "ADAPTER_BUILD": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "TEST_COLLECTION": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "TEST_PRODUCER": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "PRODUCER_WRAPPER": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "LOGGER": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "LOADED_ADAPTER_BINDING": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "POST_EXECUTION_REPOSITORY_INTEGRITY": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "POST_EXECUTION_RUNTIME_INTEGRITY": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "SEMANTIC_VERIFIER": {
           "exit": 1,
           "ok": false,
-          "reason": "STRAY_REFERENCE_MISMATCH"
+          "reason": "MISSING_REQUIRED_EVIDENCE"
         },
         "PROCESS_CLEANUP": {
           "exit": 0,
@@ -652,27 +1409,26 @@
         }
       },
       "failed_stages": [
-        "ENTRY_GATE"
+        "SEMANTIC_VERIFIER"
       ],
       "producer_invocations": null,
       "observed_reason_codes": [
-        "STRAY_REFERENCE_MISMATCH"
+        "MISSING_REQUIRED_EVIDENCE"
       ],
       "refused": true,
-      "differs_from_baseline": false,
+      "differs_from_baseline": true,
       "unhandled_exception": [],
       "declared_stage": [
         "SEMANTIC_VERIFIER"
       ],
-      "failed_on_declared_stage": false,
-      "defect": "injected fault produced the same ledger as no fault: the injection point does not exist or is not consulted",
-      "causal": false
+      "failed_on_declared_stage": true,
+      "causal": true
     },
     {
       "fault": "UNCONTROLLED_IMPORT_PATH",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.qugqjvlp",
+      "run_root": "a7cp01-run.v6ifuygv",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:ENTRY_GATE",
@@ -709,28 +1465,108 @@
     "fault": "NONE",
     "mode": "readiness",
     "enclosing_exit": 1,
-    "run_root": "a7cp01-run.5qqt1g1d",
-    "stderr": "",
+    "run_root": "a7cp01-run._uudxz4j",
+    "stderr": "Evidence for run a7cp01-run._uudxz4j is complete and screened but is NOT yet verified as\ncommitted. That is the intended end state of an uncommitted run.\n\nTo establish committed evidence, run these and then re-verify. The force add is required\nbecause in-flight evidence lives behind the reviewed ignore rule; only committed evidence\ncan pass the staged/committed/remote gates:\n  git add -f Agrisence",
     "certified": false,
-    "certification_reason": "MANDATORY_STAGE_FAILED:ENTRY_GATE",
+    "certification_reason": "MANDATORY_STAGE_FAILED:COMMITTED_ARTIFACT_VERIFICATION",
     "stages": {
       "ENTRY_GATE": {
-        "exit": 1,
-        "ok": false,
-        "reason": "STRAY_REFERENCE_MISMATCH"
+        "exit": 0,
+        "ok": true,
+        "reason": "OK"
+      },
+      "RUNTIME_QUALIFICATION": {
+        "exit": 0,
+        "ok": true,
+        "reason": "OK"
+      },
+      "NAMESPACE_SETUP": {
+        "exit": 0,
+        "ok": true,
+        "reason": "OK"
+      },
+      "ISOLATION_EVIDENCE": {
+        "exit": 0,
+        "ok": true,
+        "reason": "OK"
+      },
+      "ADAPTER_BUILD": {
+        "exit": 0,
+        "ok": true,
+        "reason": "OK"
+      },
+      "TEST_COLLECTION": {
+        "exit": 0,
+        "ok": true,
+        "reason": "OK"
+      },
+      "TEST_PRODUCER": {
+        "exit": 0,
+        "ok": true,
+        "reason": "OK"
+      },
+      "PRODUCER_WRAPPER": {
+        "exit": 0,
+        "ok": true,
+        "reason": "OK"
+      },
+      "LOGGER": {
+        "exit": 0,
+        "ok": true,
+        "reason": "OK"
+      },
+      "LOADED_ADAPTER_BINDING": {
+        "exit": 0,
+        "ok": true,
+        "reason": "OK"
+      },
+      "POST_EXECUTION_REPOSITORY_INTEGRITY": {
+        "exit": 0,
+        "ok": true,
+        "reason": "OK"
+      },
+      "POST_EXECUTION_RUNTIME_INTEGRITY": {
+        "exit": 0,
+        "ok": true,
+        "reason": "OK"
+      },
+      "SEMANTIC_VERIFIER": {
+        "exit": 0,
+        "ok": true,
+        "reason": "OK"
       },
       "PROCESS_CLEANUP": {
         "exit": 0,
         "ok": true,
         "reason": "OK"
+      },
+      "EVIDENCE_COPY": {
+        "exit": 0,
+        "ok": true,
+        "reason": "OK"
+      },
+      "EVIDENCE_SCREENING": {
+        "exit": 0,
+        "ok": true,
+        "reason": "OK"
+      },
+      "MANIFEST_COMPLETENESS": {
+        "exit": 0,
+        "ok": true,
+        "reason": "OK"
+      },
+      "COMMITTED_ARTIFACT_VERIFICATION": {
+        "exit": 1,
+        "ok": false,
+        "reason": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE,ARTIFACT_STAGED_BUT_NOT_COMMITTED"
       }
     },
     "failed_stages": [
-      "ENTRY_GATE"
+      "COMMITTED_ARTIFACT_VERIFICATION"
     ],
     "producer_invocations": null,
     "observed_reason_codes": [
-      "STRAY_REFERENCE_MISMATCH"
+      "ARTIFACT_EXCLUDED_BY_IGNORE_RULE,ARTIFACT_STAGED_BUT_NOT_COMMITTED"
     ],
     "refused": true
   },
