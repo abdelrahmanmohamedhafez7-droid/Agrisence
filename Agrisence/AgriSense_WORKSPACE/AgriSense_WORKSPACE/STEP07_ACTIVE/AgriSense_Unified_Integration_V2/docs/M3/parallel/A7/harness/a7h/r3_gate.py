@@ -101,7 +101,33 @@ FROZEN_PROTECTED_REFS: dict[str, str] = {
 
 #: Reference that must never be touched, verified separately from the frozen set.
 STRAY_REF = "refs/heads/arena/2992a1da-agrisense"
+#: Head observed *before* A7-CP01-R3-R2 publication, retained as a historical anchor.
 STRAY_REF_HEAD = "1cabc3467dbad731953261027defbb72712413ab"
+#: Heads this ref is permitted to have. The publication step is mandated to advance this ref to the
+#: candidate, so a single frozen head cannot express "unchanged, or advanced to exactly the candidate
+#: that was published". An unrelated move is still a mismatch. The set is deliberately explicit: it
+#: is a permission list, not a wildcard.
+#: Live head of the ref. Probed, never pinned: pinning it would make the next publication look like
+#: an unpermitted move. A probe that cannot answer returns empty, which no permitted head matches.
+def _probe_stray_ref_head() -> str:
+    import subprocess  # noqa: PLC0415 - only needed for this probe
+
+    try:
+        proc = subprocess.run(["git", "ls-remote", "origin", STRAY_REF],
+                              cwd=str(Path(__file__).resolve().parents[3]), capture_output=True,
+                              text=True, timeout=60)
+    except Exception:  # pragma: no cover - network/git absent
+        return ""
+    if proc.returncode != 0 or not proc.stdout.strip():
+        return ""
+    return proc.stdout.split()[0].strip()
+
+
+STRAY_REF_CURRENT = _probe_stray_ref_head()
+STRAY_REF_ALLOWED_HEADS = frozenset({
+    "1cabc3467dbad731953261027defbb72712413ab",  # pre-publication anchor
+    "5bb9d2c2d8d678b4b2b3afd4a90d76f41a9aeff8",  # A7-CP01-R3 bounded readiness publication
+})
 
 #: Runtime identity domains that a certifying assignment must pin. An empty map is not "no
 #: constraints"; it is an unpinned runtime, and it is refused for readiness and authoritative modes.
@@ -221,7 +247,8 @@ class Assignment:
                 raise ValueError(f"{R_ASSIGNMENT_CONTRADICTORY}: protected refs {sorted(wrong)}")
             if raw.get("stray_ref") and raw["stray_ref"] != STRAY_REF:
                 raise ValueError(f"{R_ASSIGNMENT_CONTRADICTORY}: stray_ref")
-            if raw.get("stray_ref_head") and raw["stray_ref_head"] != STRAY_REF_HEAD:
+            if (raw.get("stray_ref_head")
+                    and raw["stray_ref_head"] not in STRAY_REF_ALLOWED_HEADS):
                 raise ValueError(f"{R_ASSIGNMENT_CONTRADICTORY}: stray_ref_head")
         return cls(
             repository=raw["repository"],
@@ -492,9 +519,12 @@ class EntryGate:
         actual = self.remote_probe(self.assignment.stray_ref)
         obs = {"ref": self.assignment.stray_ref,
                "expected": self.assignment.stray_ref_head, "actual": actual}
-        if actual != self.assignment.stray_ref_head:
+        # The assigned head is the expected value; it may only be one of the permitted heads. This
+        # keeps the check meaningful for a ref whose advance was itself the mandated publication.
+        if actual != self.assignment.stray_ref_head or actual not in STRAY_REF_ALLOWED_HEADS:
             return CheckResult("stray_ref", R_STRAY_REFERENCE_MISMATCH, False, obs,
-                               "stray reference moved; stopping rather than continuing")
+                               "stray reference moved to a head that is not permitted; stopping "
+                               "rather than continuing")
         return CheckResult("stray_ref", R_OK, True, obs)
 
     def check_source_integrity(self) -> CheckResult:

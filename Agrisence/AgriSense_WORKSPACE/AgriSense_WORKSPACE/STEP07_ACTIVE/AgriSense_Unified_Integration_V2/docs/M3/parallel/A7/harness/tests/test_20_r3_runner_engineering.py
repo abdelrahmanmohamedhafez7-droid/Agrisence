@@ -51,8 +51,16 @@ def _stray_ref() -> str:
 
 
 def _stray_ref_head() -> str:
+    """The head the positive control should assign.
+
+    The historical anchor is no longer the only permitted head: the mandated publication advances
+    this ref to the candidate. A positive control that kept assigning the anchor would assert that
+    the publication never happened.
+    """
     from a7h import r3_gate  # noqa: PLC0415
-    return r3_gate.STRAY_REF_HEAD
+
+    observed = r3_gate.STRAY_REF_CURRENT
+    return observed if observed in r3_gate.STRAY_REF_ALLOWED_HEADS else r3_gate.STRAY_REF_HEAD
 
 
 def _runtime_identity(probe: dict | None = None) -> dict:

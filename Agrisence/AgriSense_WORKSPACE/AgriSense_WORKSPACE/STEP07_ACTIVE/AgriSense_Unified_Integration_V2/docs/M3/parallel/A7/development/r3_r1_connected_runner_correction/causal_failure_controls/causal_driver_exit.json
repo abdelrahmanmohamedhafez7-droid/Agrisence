@@ -1,0 +1,46 @@
+{
+  "causal_count": 2,
+  "fault_count": 19,
+  "non_causal_faults": [
+    "CONTRADICTORY_CHILD_AND_WRAPPER_RESULTS",
+    "FAILED_ADAPTER_BUILD",
+    "FAILED_CLEANUP",
+    "FAILED_EVIDENCE_COPY",
+    "FAILED_MANDATORY_POSTCONDITION",
+    "FAILED_NAMESPACE_SETUP",
+    "FAILED_OR_MISSING_VERIFIER_RESULT",
+    "FAILED_POST_RUN_INTEGRITY_CHECK",
+    "FAILED_POST_RUN_RUNTIME_FREEZE",
+    "FAILED_SCREENING",
+    "FAILED_TEST_PRODUCER",
+    "ISOLATION_PREREQUISITE_MISSING",
+    "MISSING_COMMITTED_ARTIFACT",
+    "MISSING_MANIFEST_LISTED_ARTIFACT",
+    "MISSING_PRODUCER_LOG",
+    "MISSING_REQUIRED_CONTROL",
+    "MISSING_REQUIRED_CONTROL_EVIDENCE"
+  ],
+  "defects": {
+    "CONTRADICTORY_CHILD_AND_WRAPPER_RESULTS": "injected fault produced the same ledger as no fault: the injection point does not exist or is not consulted",
+    "FAILED_ADAPTER_BUILD": "injected fault produced the same ledger as no fault: the injection point does not exist or is not consulted",
+    "FAILED_CLEANUP": "injected fault produced the same ledger as no fault: the injection point does not exist or is not consulted",
+    "FAILED_EVIDENCE_COPY": "injected fault produced the same ledger as no fault: the injection point does not exist or is not consulted",
+    "FAILED_MANDATORY_POSTCONDITION": "injected fault produced the same ledger as no fault: the injection point does not exist or is not consulted",
+    "FAILED_NAMESPACE_SETUP": "injected fault produced the same ledger as no fault: the injection point does not exist or is not consulted",
+    "FAILED_OR_MISSING_VERIFIER_RESULT": "injected fault produced the same ledger as no fault: the injection point does not exist or is not consulted",
+    "FAILED_POST_RUN_INTEGRITY_CHECK": "injected fault produced the same ledger as no fault: the injection point does not exist or is not consulted",
+    "FAILED_POST_RUN_RUNTIME_FREEZE": "injected fault produced the same ledger as no fault: the injection point does not exist or is not consulted",
+    "FAILED_SCREENING": "injected fault produced the same ledger as no fault: the injection point does not exist or is not consulted",
+    "FAILED_TEST_PRODUCER": "injected fault produced the same ledger as no fault: the injection point does not exist or is not consulted",
+    "ISOLATION_PREREQUISITE_MISSING": "injected fault produced the same ledger as no fault: the injection point does not exist or is not consulted",
+    "MISSING_COMMITTED_ARTIFACT": "injected fault produced the same ledger as no fault: the injection point does not exist or is not consulted",
+    "MISSING_MANIFEST_LISTED_ARTIFACT": "injected fault produced the same ledger as no fault: the injection point does not exist or is not consulted",
+    "MISSING_PRODUCER_LOG": "injected fault produced the same ledger as no fault: the injection point does not exist or is not consulted",
+    "MISSING_REQUIRED_CONTROL": "injected fault produced the same ledger as no fault: the injection point does not exist or is not consulted",
+    "MISSING_REQUIRED_CONTROL_EVIDENCE": "injected fault produced the same ledger as no fault: the injection point does not exist or is not consulted"
+  },
+  "baseline_failed_stages": [
+    "ENTRY_GATE"
+  ],
+  "enclosing_exit": 1
+}

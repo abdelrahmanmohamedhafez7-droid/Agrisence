@@ -95,6 +95,13 @@ def main() -> int:
     # run ends nonzero at the committed-artifact gate simply because its evidence is not committed
     # yet, so "nonzero exit" alone would mark an ineffective fault as causal. A fault counts only
     # if the ledger it produces differs from the no-fault ledger.
+    # A row that never produced a ledger cannot be judged. Reporting "causal" from a missing ledger
+    # would be inventing the observation, so it is recorded as a defect in its own right.
+    unproduced = [r["fault"] for r in results if "failed_stages" not in r]
+    for rec in results:
+        if "failed_stages" not in rec:
+            rec["defect"] = ("no ledger was produced, so this fault was never judged: "
+                             f"{rec.get('note') or rec.get('stderr') or 'no summary'}")
     if "failed_stages" not in baseline:
         # A baseline that produced no ledger cannot judge causality at all. Crashing with a KeyError
         # would report the driver's own defect instead of refusing the matrix.
@@ -156,13 +163,14 @@ def main() -> int:
         "causal_count": causal_count,
         "fault_count": len(faults),
         "non_causal_faults": missing,
+        "unjudged_faults": unproduced,
         "defects": defects,
         "baseline_failed_stages": baseline["failed_stages"],
         "enclosing_exit": 0 if (causal_count == len(faults) and not defects) else 1,
     }
     (EVIDENCE / "causal_driver_exit.json").write_text(
         json.dumps(summary, indent=2) + "\n", encoding="utf-8")
-    if causal_count != len(faults) or defects:
+    if causal_count != len(faults) or defects or unproduced:
         print(json.dumps(summary, indent=2))
         print("CAUSAL_CONTROL_MATRIX_INCOMPLETE: a mandatory causal control did not behave "
               "causally", file=sys.stderr)
