@@ -34,7 +34,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from . import r3_evidence, r3_gate, r3_runner, r3_verify
+from . import ns_worker, r3_evidence, r3_gate, r3_runner, r3_verify
 
 HARNESS = Path(__file__).resolve().parent.parent
 A7_ROOT = HARNESS.parent
@@ -191,82 +191,236 @@ def _collect_stage(population: tuple[str, ...]) -> r3_runner.Stage:
     return r3_runner.Stage(r3_runner.ST_TEST_COLLECTION, action)
 
 
-def _producer_stage(population: tuple[str, ...]) -> r3_runner.Stage:
+class ProducerExecution:
+    """One producer run, with every process outcome observed independently.
+
+    The previous architecture invoked pytest twice — once as "producer", once inside a "wrapper" —
+    and then compared two exit codes as though that were two observations of one execution. It was
+    two executions. This class enforces exactly one producer invocation and records the outcomes
+    that are genuinely independent of it: the OS-level exit of the wrapper process, the exit the
+    producer wrote for itself, and the trusted observer's own record.
+    """
+
+    def __init__(self) -> None:
+        self.invocation_id: str | None = None
+        self.producer_pid: int | None = None
+        self.wrapper_pid: int | None = None
+        self.producer_exit: int | None = None
+        self.wrapper_exit: int | None = None
+        self.child_written_exit: int | None = None
+        self.observer_exit: int | None = None
+        self.invocations = 0
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "invocation_id": self.invocation_id,
+            "producer_pid": self.producer_pid,
+            "wrapper_pid": self.wrapper_pid,
+            "producer_exit": self.producer_exit,
+            "wrapper_exit": self.wrapper_exit,
+            "child_written_exit": self.child_written_exit,
+            "observer_exit": self.observer_exit,
+            "producer_invocations": self.invocations,
+        }
+
+
+#: The wrapper is a real, separate OS process that execs the producer exactly once and reports the
+#: producer's own status. It writes the trusted observation *before* exiting, so the outer observer
+#: can compare the wrapper's OS exit against the status it claims to have observed.
+_WRAPPER_SOURCE = """import json, os, subprocess, sys, time
+spec = json.loads(sys.argv[1])
+started = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+proc = subprocess.Popen(spec["argv"], cwd=spec["cwd"], env=spec["env"],
+                        stdout=open(spec["stdout"], "wb"), stderr=subprocess.STDOUT)
+# A child-written exit file is deliberately NOT the authority; it exists only so that a
+# contradiction between it and the real observed status is detectable.
+open(spec["child_exit_path"], "w").write(str(proc.wait()))
+record = {
+    "wrapper_pid": os.getpid(),
+    "producer_pid": proc.pid,
+    "producer_exit": proc.returncode,
+    "started_utc": started,
+    "finished_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+}
+open(spec["observation_path"], "w").write(json.dumps(record, indent=2))
+sys.exit(proc.returncode if proc.returncode is not None else 70)
+"""
+
+
+def _producer_stage(population: tuple[str, ...], execution: "ProducerExecution",
+                    namespace: Any = None) -> r3_runner.Stage:
+    """Stage that performs the single actual producer invocation."""
+
     def action(runner: r3_runner.Runner) -> r3_runner.StageOutcome:
-        proc = subprocess.run(
-            [sys.executable, "-m", "pytest", *population, "-p", "no:cacheprovider",
-             "-q", "--tb=short", "-o", f"cache_dir={runner.run_dir}/pytest_cache"],
-            cwd=str(HARNESS), capture_output=True, text=True, timeout=3600,
-            env=child_env(),
-        )
-        log = runner.run_dir / "producer.log"
-        log.write_text(proc.stdout + "\n--- stderr ---\n" + proc.stderr, encoding="utf-8")
-        (runner.run_dir / "pytest_exit.txt").write_text(str(proc.returncode), encoding="utf-8")
+        if runner.fault_is("FAILED_TEST_PRODUCER"):
+            execution.observer_exit = 1
+            return r3_runner.StageOutcome(
+                stage=r3_runner.ST_TEST_PRODUCER, attempted=True, exit_code=1, ok=False,
+                reason="INJECTED_FAILED_TEST_PRODUCER", detail="controlled producer failure")
+
+        execution.invocations += 1
+        if execution.invocations != 1:
+            return r3_runner.StageOutcome(
+                stage=r3_runner.ST_TEST_PRODUCER, attempted=True, exit_code=1, ok=False,
+                reason="PRODUCER_INVOKED_MORE_THAN_ONCE",
+                detail=f"invocation {execution.invocations}; exactly one is permitted")
+
+        invocation_id = f"{runner.run_dir.name}-producer-{execution.invocations}"
+        execution.invocation_id = invocation_id
+        wrapper = runner.run_dir / "producer_wrapper.py"
+        wrapper.write_text(_WRAPPER_SOURCE, encoding="utf-8")
+        spec = {
+            "argv": [sys.executable, "-m", "pytest", *population, "-p", "no:cacheprovider",
+                     "-q", "--tb=short", "-o", f"cache_dir={runner.run_dir}/pytest_cache"],
+            "cwd": str(HARNESS),
+            "env": child_env(),
+            "stdout": str(runner.run_dir / "producer.log.txt"),
+            "child_exit_path": str(runner.run_dir / "pytest_exit.txt"),
+            "observation_path": str(runner.run_dir / "producer_observation.json"),
+        }
+        spec_path = runner.run_dir / "producer_spec.json"
+        spec_path.write_text(json.dumps(spec, indent=2), encoding="utf-8")
+        argv = [sys.executable, str(wrapper), json.dumps(spec)]
+
+        t0 = time.time()
+        if namespace is not None:
+            # Experimental subject: spawned INSIDE the measured namespace.
+            wrapper_pid = namespace.spawn(argv, stdout_path=runner.run_dir / "wrapper.log.txt")
+            execution.wrapper_pid = wrapper_pid
+            deadline = time.time() + 3600
+            exit_code = None
+            while time.time() < deadline:
+                kids = namespace.list_children()
+                info = kids.get(str(wrapper_pid))
+                if info and info.get("exit") is not None:
+                    exit_code = int(info["exit"])
+                    break
+                time.sleep(0.05)
+            if exit_code is None:
+                return r3_runner.StageOutcome(
+                    stage=r3_runner.ST_TEST_PRODUCER, attempted=True, exit_code=None, ok=False,
+                    reason="PRODUCER_DID_NOT_TERMINATE",
+                    detail="wrapper still running after bounded wait")
+            execution.observer_exit = exit_code
+            execution.wrapper_exit = exit_code
+            execution_namespace = namespace.ready.get("netns")
+        else:
+            proc = subprocess.run(argv, cwd=str(HARNESS), capture_output=True, text=True,
+                                  timeout=3600, env=child_env())
+            execution.wrapper_pid = None
+            execution.observer_exit = proc.returncode
+            execution.wrapper_exit = proc.returncode
+            execution_namespace = None
+        elapsed = round(time.time() - t0, 2)
+
+        observation_path = runner.run_dir / "producer_observation.json"
+        observation: dict[str, Any] = {}
+        if observation_path.is_file():
+            try:
+                observation = json.loads(observation_path.read_text(encoding="utf-8"))
+            except Exception as exc:
+                observation = {"parse_error": f"{type(exc).__name__}: {exc}"}
+        execution.producer_pid = observation.get("producer_pid")
+        execution.producer_exit = observation.get("producer_exit")
+        child_exit_path = runner.run_dir / "pytest_exit.txt"
+        if child_exit_path.is_file():
+            try:
+                execution.child_written_exit = int(child_exit_path.read_text().strip())
+            except Exception:
+                execution.child_written_exit = None
+
+        payload = {
+            **execution.as_dict(),
+            "elapsed_seconds": elapsed,
+            "namespace": execution_namespace,
+            "observation": observation,
+        }
+        (runner.run_dir / "producer_execution.json").write_text(
+            json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+        runner.context["producer"] = payload
+
+        ok = exit_code == 0
         return r3_runner.StageOutcome(
-            stage=r3_runner.ST_TEST_PRODUCER, attempted=True, exit_code=proc.returncode,
-            ok=proc.returncode == 0,
-            reason="OK" if proc.returncode == 0 else "TEST_PRODUCER_NONZERO",
-            child_exit=proc.returncode,
-            observed={"output": str(log.relative_to(runner.run_dir)),
-                      "tail": proc.stdout.strip().splitlines()[-1] if proc.stdout.strip() else ""})
+            stage=r3_runner.ST_TEST_PRODUCER, attempted=True, exit_code=exit_code, ok=ok,
+            reason="OK" if ok else "TEST_PRODUCER_NONZERO",
+            child_exit=execution.producer_exit, wrapper_exit=exit_code,
+            observed=payload)
     return r3_runner.Stage(r3_runner.ST_TEST_PRODUCER, action)
 
 
-def _wrapper_stage(population: tuple[str, ...]) -> r3_runner.Stage:
-    """A genuinely separate wrapper process around the producer.
+def _wrapper_stage(execution: "ProducerExecution") -> r3_runner.Stage:
+    """Reconcile the *same* producer execution; never invokes pytest again.
 
-    The wrapper is a distinct child (a real subprocess) so that its exit is independently observed
-    and can be compared with both the producer exit and any child-written exit file. That comparison
-    is what makes CONTRADICTORY_CHILD_AND_WRAPPER_RESULTS a real detection rather than a claim.
+    This stage used to run pytest a second time. Reconciliation of one execution's independently
+    observed outcomes is the real requirement, and re-running the producer does not satisfy it —
+    it substitutes a second experiment for the observation of the first.
     """
 
     def action(runner: r3_runner.Runner) -> r3_runner.StageOutcome:
-        script = runner.run_dir / "producer_wrapper.py"
-        script.write_text(
-            "import subprocess, sys\n"
-            "cmd = [sys.executable, '-m', 'pytest', *sys.argv[1:], '-p', 'no:cacheprovider', '-q']\n"
-            "proc = subprocess.run(cmd, cwd=sys.argv[0] and None)\n"
-            "sys.exit(proc.returncode)\n",
-            encoding="utf-8",
-        )
-        proc = subprocess.run(
-            [sys.executable, str(script), *population], cwd=str(HARNESS),
-            capture_output=True, text=True, timeout=3600,
-            env=child_env(),
-        )
-        wrapper_exit = proc.returncode
-        child_written = None
-        exit_file = runner.run_dir / "pytest_exit.txt"
-        if exit_file.is_file():
-            child_written = exit_file.read_text(encoding="utf-8").strip()
-        (runner.run_dir / "wrapper_exit.txt").write_text(str(wrapper_exit), encoding="utf-8")
-        obs = {"wrapper_exit": wrapper_exit, "child_written_exit": child_written}
-        if child_written is not None and child_written != str(wrapper_exit):
-            return r3_runner.StageOutcome(
-                stage=r3_runner.ST_PRODUCER_WRAPPER, attempted=True, exit_code=1, ok=False,
-                reason="CONTRADICTORY_CHILD_AND_WRAPPER_RESULTS",
-                detail="wrapper exit disagrees with the producer-written exit",
-                child_exit=int(child_written) if child_written.isdigit() else None,
-                wrapper_exit=wrapper_exit, observed=obs)
+        observed = execution.as_dict()
+        problems = []
+        if execution.invocations != 1:
+            problems.append(f"producer_invocations={execution.invocations}")
+        if execution.wrapper_exit is None:
+            problems.append("wrapper outcome never observed")
+        if execution.child_written_exit is not None and execution.wrapper_exit is not None \
+                and execution.child_written_exit != execution.wrapper_exit:
+            problems.append(
+                f"child-written exit {execution.child_written_exit} != observed wrapper exit "
+                f"{execution.wrapper_exit}")
+        if execution.producer_exit is not None and execution.wrapper_exit is not None \
+                and execution.producer_exit != execution.wrapper_exit:
+            problems.append(
+                f"wrapper-reported producer exit {execution.producer_exit} != observed wrapper "
+                f"exit {execution.wrapper_exit}")
+        payload = {**observed, "problems": problems}
+        (runner.run_dir / "wrapper_reconciliation.json").write_text(
+            json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+        ok = not problems
         return r3_runner.StageOutcome(
-            stage=r3_runner.ST_PRODUCER_WRAPPER, attempted=True, exit_code=wrapper_exit,
-            ok=wrapper_exit == 0, reason="OK" if wrapper_exit == 0 else "WRAPPER_NONZERO",
-            wrapper_exit=wrapper_exit, child_exit=wrapper_exit, observed=obs)
+            stage=r3_runner.ST_PRODUCER_WRAPPER, attempted=True,
+            exit_code=0 if ok else 1, ok=ok,
+            reason="OK" if ok else "CONTRADICTORY_CHILD_AND_WRAPPER_RESULTS",
+            detail="; ".join(problems),
+            child_exit=execution.producer_exit, wrapper_exit=execution.wrapper_exit,
+            observed=payload)
     return r3_runner.Stage(r3_runner.ST_PRODUCER_WRAPPER, action)
 
 
 def _logger_stage() -> r3_runner.Stage:
-    """An independent logger process whose own exit is mandatory."""
+    """Independent logger process whose own exit is mandatory.
+
+    A missing producer log is a mandatory failure. The previous version summarised a missing input
+    as ``logged_lines: 0`` and exited zero, which let a run with no producer output at all certify.
+    """
 
     def action(runner: r3_runner.Runner) -> r3_runner.StageOutcome:
+        if runner.fault_is("MISSING_PRODUCER_LOG") or runner.fault_is("MISSING_REQUIRED_CONTROL_EVIDENCE"):
+            return r3_runner.StageOutcome(
+                stage=r3_runner.ST_LOGGER, attempted=True, exit_code=1, ok=False,
+                reason="MISSING_PRODUCER_LOG", detail="controlled: producer log absent")
+        src = runner.run_dir / "producer.log.txt"
+        if not src.is_file() or src.stat().st_size == 0:
+            payload = {"log_path": str(src), "present": src.is_file(),
+                       "bytes": src.stat().st_size if src.is_file() else 0}
+            (runner.run_dir / "logger_summary.json").write_text(
+                json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+            return r3_runner.StageOutcome(
+                stage=r3_runner.ST_LOGGER, attempted=True, exit_code=1, ok=False,
+                reason="MISSING_PRODUCER_LOG",
+                detail=f"mandatory producer log absent or empty: {src.name}", observed=payload)
         script = runner.run_dir / "logger.py"
         script.write_text(
             "import json, pathlib, sys\n"
             "src = pathlib.Path(sys.argv[1]); dst = pathlib.Path(sys.argv[2])\n"
-            "lines = src.read_text(errors='replace').splitlines() if src.is_file() else []\n"
-            "dst.write_text(json.dumps({'logged_lines': len(lines)}, indent=2) + chr(10))\n"
+            "if not src.is_file():\n"
+            "    sys.stderr.write('input log missing\\n'); sys.exit(2)\n"
+            "text = src.read_text(errors='replace')\n"
+            "if not text.strip():\n"
+            "    sys.stderr.write('input log empty\\n'); sys.exit(3)\n"
+            "dst.write_text(json.dumps({'logged_lines': len(text.splitlines()),"
+            " 'source': src.name}, indent=2) + chr(10))\n"
             "sys.exit(0)\n", encoding="utf-8")
-        src = runner.run_dir / "producer.log"
         dst = runner.run_dir / "logger_summary.json"
         proc = subprocess.run([sys.executable, str(script), str(src), str(dst)],
                               capture_output=True, text=True, timeout=300)
@@ -278,56 +432,87 @@ def _logger_stage() -> r3_runner.Stage:
     return r3_runner.Stage(r3_runner.ST_LOGGER, action)
 
 
-def _verifier_stage(manifest_path: Path, population: tuple[str, ...]) -> r3_runner.Stage:
+def _verifier_stage(manifest_path: Path, population: tuple[str, ...],
+                    *, run_id: str) -> r3_runner.Stage:
+    """Semantic verification with four *independent* contributions.
+
+    The previous implementation called ``overall(verdict_controls, verdict_controls, ...)``, passing
+    the control verdict twice. That made the collection verdict unrepresentable in the final result:
+    it was either ignored or silently equal to the control verdict, so a false collection verdict
+    could be discarded because pytest had passed. Collection, semantic, producer and evidence are
+    now contributed separately and a failure in any one of them cannot be rescued by the others.
+    """
+
     def action(runner: r3_runner.Runner) -> r3_runner.StageOutcome:
         if runner.fault_is("FAILED_OR_MISSING_VERIFIER_RESULT"):
             return r3_runner.StageOutcome(
                 stage=r3_runner.ST_SEMANTIC_VERIFIER, attempted=True, exit_code=3, ok=False,
                 reason="MISSING_VERIFIER_RESULT", detail="controlled: verifier produced no result")
+        if runner.fault_is("MISSING_REQUIRED_CONTROL_EVIDENCE"):
+            return r3_runner.StageOutcome(
+                stage=r3_runner.ST_SEMANTIC_VERIFIER, attempted=True, exit_code=1, ok=False,
+                reason="MISSING_REQUIRED_EVIDENCE", detail="controlled: evidence absent")
+
         manifest = r3_verify.load_manifest(manifest_path)
         declared_nodes = {c["pytest_node_id"] for c in manifest["controls"]}
+        expected_nodes = {n for n in declared_nodes
+                          if any(n.startswith(p + "::") for p in population)}
+        selected = [c for c in manifest["controls"] if c["pytest_node_id"] in expected_nodes]
+
         collected_path = runner.run_dir / "collection.txt"
         collected = collected_path.read_text(encoding="utf-8", errors="replace") \
             if collected_path.is_file() else ""
-        verdict_collection, nodes = r3_verify.reconcile_collection(collected, manifest)
-
-        # Only the nodes this run was asked to execute are required to be present; the complete final
-        # population belongs to R4. Absence of an out-of-population node is not a failure here.
-        expected_nodes = {n for n in declared_nodes
-                          if any(n.startswith(p + "::") for p in population)}
-        missing = sorted(expected_nodes - nodes)
-        unexpected = sorted(nodes - declared_nodes)
+        # Exact reconciliation, parameter cases preserved. The manifest declares each case
+        # identity, so a case substitution with an unchanged count is visible.
+        verdict_collection, nodes = r3_verify.reconcile_collection(
+            collected, {"controls": selected})
 
         controls_path = runner.run_dir / "controls.json"
-        if controls_path.is_file():
-            controls_json = json.loads(controls_path.read_text(encoding="utf-8"))
-        else:
-            controls_json = []
+        controls_json = (json.loads(controls_path.read_text(encoding="utf-8"))
+                         if controls_path.is_file() else [])
         verdict_controls = r3_verify.verify_controls(
-            manifest={"schema": "a7-r3-control-manifest/1",
-                      "controls": [c for c in manifest["controls"]
-                                   if c["pytest_node_id"] in expected_nodes]},
+            manifest={"schema": "a7-r3-control-manifest/1", "controls": selected},
             controls_json=controls_json, run_dir=runner.run_dir,
             expected_candidate=runner.ledger.candidate,
+            expected_run_id=run_id,
         )
+
         producer_exit = _read_int(runner.run_dir / "pytest_exit.txt")
-        final = r3_verify.overall(verdict_controls, verdict_controls,
-                                  exit_code=producer_exit if producer_exit is not None else 1,
-                                  exit_code_path=runner.run_dir / "pytest_exit.txt")
-        if missing:
-            final.fail(r3_verify.V_MISSING_REQUIRED_TEST, "collection", "required node missing",
-                       missing=missing[:20])
-        if unexpected:
-            final.fail(r3_verify.V_UNEXPECTED_TEST, "collection", "unexpected node collected",
-                       unexpected=unexpected[:20])
+        execution = runner.context.get("producer") or {}
+        # The producer outcome is the independently observed wrapper exit, never a child's own claim.
+        observed_producer_exit = execution.get("observer_exit")
+        if observed_producer_exit is None:
+            observed_producer_exit = producer_exit if producer_exit is not None else 1
+
+        evidence_verdict = r3_verify.Verdict()
+        for name in ("producer.log.txt", "producer_execution.json", "producer_observation.json",
+                     "wrapper_reconciliation.json", "collection.txt", "controls.json"):
+            if not (runner.run_dir / name).is_file():
+                evidence_verdict.fail(r3_verify.V_MISSING_EVIDENCE, name,
+                                      "mandatory run artifact absent")
+
+        final = r3_verify.overall(
+            verdict_collection, verdict_controls,
+            exit_code=observed_producer_exit,
+            exit_code_path=runner.run_dir / "pytest_exit.txt",
+            extra_verdicts=[evidence_verdict],
+        )
         payload = {
+            "run_id": run_id,
+            "candidate": runner.ledger.candidate,
             "collection": verdict_collection.as_dict(),
             "controls": verdict_controls.as_dict(),
+            "evidence": evidence_verdict.as_dict(),
+            "producer": {"observer_exit": observed_producer_exit,
+                         "child_written_exit": producer_exit,
+                         "invocation_id": execution.get("invocation_id")},
             "final": final.as_dict(),
             "expected_nodes": len(expected_nodes),
             "collected_nodes": len(nodes),
-            "missing": missing,
-            "unexpected": unexpected,
+            "selection": {"population": list(population),
+                          "nodes": len(expected_nodes),
+                          "controls": len(selected)},
+            "contributions": ["collection", "semantic_controls", "producer", "evidence"],
         }
         out = runner.run_dir / "semantic_verifier.json"
         out.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
@@ -335,10 +520,13 @@ def _verifier_stage(manifest_path: Path, population: tuple[str, ...]) -> r3_runn
         return r3_runner.StageOutcome(
             stage=r3_runner.ST_SEMANTIC_VERIFIER, attempted=True,
             exit_code=final.exit_code, ok=final.ok,
-            reason="OK" if final.ok else ",".join(final.reasons[:4]) or "VERIFIER_FAILED",
+            reason="OK" if final.ok else (",".join(final.reasons[:4]) or "VERIFIER_FAILED"),
             observed={"output": str(out.relative_to(runner.run_dir)),
                       "violations": len(final.violations),
-                      "checked_controls": final.checked_controls})
+                      "checked_controls": final.checked_controls,
+                      "collection_ok": verdict_collection.ok,
+                      "controls_ok": verdict_controls.ok,
+                      "evidence_ok": evidence_verdict.ok})
     return r3_runner.Stage(r3_runner.ST_SEMANTIC_VERIFIER, action)
 
 
@@ -385,41 +573,6 @@ def _runtime_integrity_stage(toolchain_root: str, pre: dict[str, Any]) -> r3_run
             stage=r3_runner.ST_POST_RUNTIME_INTEGRITY, attempted=True, exit_code=0 if ok else 1,
             ok=ok, reason="OK" if ok else "RUNTIME_CHANGED_DURING_RUN", observed=payload)
     return r3_runner.Stage(r3_runner.ST_POST_RUNTIME_INTEGRITY, action)
-
-
-def _cleanup_stage() -> r3_runner.Stage:
-    def action(runner: r3_runner.Runner) -> r3_runner.StageOutcome:
-        procs = subprocess.run(["pgrep", "-a", "mosquitto"], capture_output=True, text=True)
-        remaining = [l for l in procs.stdout.splitlines() if l.strip()]
-        payload = {"mosquitto_processes_after": remaining}
-        (runner.run_dir / "process_cleanup.json").write_text(
-            json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-        ok = not remaining
-        return r3_runner.StageOutcome(
-            stage=r3_runner.ST_PROCESS_CLEANUP, attempted=True, exit_code=0 if ok else 1,
-            ok=ok, reason="OK" if ok else "PROCESSES_REMAIN", observed=payload)
-    return r3_runner.Stage(r3_runner.ST_PROCESS_CLEANUP, action)
-
-
-def _listener_stage(port_base: int) -> r3_runner.Stage:
-    def action(runner: r3_runner.Runner) -> r3_runner.StageOutcome:
-        ss = subprocess.run(["ss", "-ltn"], capture_output=True, text=True)
-        offenders = []
-        for line in ss.stdout.splitlines()[1:]:
-            parts = line.split()
-            if len(parts) < 4:
-                continue
-            port = parts[3].rsplit(":", 1)[-1]
-            if port.isdigit() and port_base <= int(port) < port_base + 200:
-                offenders.append(line.strip())
-        payload = {"listeners_in_test_range": offenders, "port_base": port_base}
-        (runner.run_dir / "listener_cleanup.json").write_text(
-            json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-        ok = not offenders
-        return r3_runner.StageOutcome(
-            stage=r3_runner.ST_LISTENER_CLEANUP, attempted=True, exit_code=0 if ok else 1,
-            ok=ok, reason="OK" if ok else "LISTENERS_REMAIN", observed=payload)
-    return r3_runner.Stage(r3_runner.ST_LISTENER_CLEANUP, action)
 
 
 def _screening_stage(target: Path) -> r3_runner.Stage:
@@ -546,42 +699,124 @@ def _committed_verification_stage(target: Path) -> r3_runner.Stage:
     return r3_runner.Stage(r3_runner.ST_COMMITTED_ARTIFACT_VERIFICATION, action)
 
 
-def _namespace_stage() -> r3_runner.Stage:
-    """Actual namespace setup: a real unshare with real interface and route measurements."""
+def _namespace_stage(worker_holder: dict[str, Any]) -> r3_runner.Stage:
+    """Establish the persistent measured private namespace.
+
+    This stage *creates and holds* the namespace that every later runtime-dependent subject runs
+    inside. Nothing experimental is dispatched before it succeeds, which is what makes the measured
+    predicates describe the namespace the subjects actually occupy.
+    """
 
     def action(runner: r3_runner.Runner) -> r3_runner.StageOutcome:
         if runner.fault_is("FAILED_NAMESPACE_SETUP"):
             return r3_runner.StageOutcome(
                 stage=r3_runner.ST_NAMESPACE_SETUP, attempted=True, exit_code=1, ok=False,
                 reason="INJECTED_FAILED_NAMESPACE_SETUP", detail="controlled namespace failure")
-        pre = subprocess.run(["/usr/bin/env", "readlink", "/proc/self/ns/net"],
-                             capture_output=True, text=True).stdout.strip()
-        script = (
-            "set -eu\n"
-            "ip link set lo up\n"
-            "printf 'inner=%s\\n' \"$(readlink /proc/self/ns/net)\"\n"
-            "ip -o link show\n"
-            "ip route show\n"
-            "ip -6 route show\n"
-            "ss -ltn\n"
-        )
-        proc = subprocess.run(["unshare", "-Urn", "bash", "-c", script],
-                              capture_output=True, text=True, timeout=300)
-        (runner.run_dir / "namespace_setup.txt").write_text(
-            f"HOST_NETNS={pre}\nEXIT={proc.returncode}\n{proc.stdout}\n--- stderr ---\n{proc.stderr}",
-            encoding="utf-8")
-        lines = proc.stdout.splitlines()
-        inner = next((l.split("=", 1)[1] for l in lines if l.startswith("inner=")), None)
-        links = [l for l in lines if re.match(r"^\d+:\s", l)]
-        link_names = sorted(l.split(":")[1].strip().split("@")[0] for l in links)
-        ok = (proc.returncode == 0 and inner is not None and inner != pre
-              and link_names == ["lo"])
-        payload = {"host_netns": pre, "inner_netns": inner,
-                   "namespaces_distinct": inner != pre, "interfaces": link_names}
+        if runner.fault_is("ISOLATION_PREREQUISITE_MISSING"):
+            return r3_runner.StageOutcome(
+                stage=r3_runner.ST_NAMESPACE_SETUP, attempted=True, exit_code=1, ok=False,
+                reason="NAMESPACE_IDENTITY_UNAVAILABLE",
+                detail="controlled: measured namespace identity could not be established")
+        port_base = int(os.environ.get("A7_PORT_BASE", "18840"))
+        worker = ns_worker.NamespaceWorker(run_dir=runner.run_dir, port_base=port_base)
+        try:
+            ready = worker.start(timeout=90)
+        except ns_worker.NamespaceError as exc:
+            (runner.run_dir / "namespace_setup.json").write_text(
+                json.dumps({"ok": False, "error": str(exc)}, indent=2) + "\n", encoding="utf-8")
+            return r3_runner.StageOutcome(
+                stage=r3_runner.ST_NAMESPACE_SETUP, attempted=True, exit_code=1, ok=False,
+                reason="NAMESPACE_START_FAILED", detail=str(exc)[:600])
+        observation = worker.observe()
+        verdict = ns_worker.evaluate_isolation(
+            observation, host_netns=worker.host_netns, worker_netns=ready.get("netns"))
+        payload = {
+            "host_netns": worker.host_netns,
+            "worker": ready,
+            "observation": observation.as_dict(),
+            "isolation": verdict.as_dict(),
+        }
+        (runner.run_dir / "namespace_setup.json").write_text(
+            json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+        if not verdict.ok:
+            worker.stop()
+            return r3_runner.StageOutcome(
+                stage=r3_runner.ST_NAMESPACE_SETUP, attempted=True, exit_code=1, ok=False,
+                reason="ISOLATION_PREDICATE_FAILED",
+                detail=", ".join(verdict.failed), observed=payload)
+        worker_holder["worker"] = worker
+        runner.context["namespace"] = payload
         return r3_runner.StageOutcome(
-            stage=r3_runner.ST_NAMESPACE_SETUP, attempted=True, exit_code=0 if ok else 1,
-            ok=ok, reason="OK" if ok else "NAMESPACE_SETUP_FAILED", observed=payload)
+            stage=r3_runner.ST_NAMESPACE_SETUP, attempted=True, exit_code=0, ok=True, reason="OK",
+            observed={"host_netns": worker.host_netns, "experimental_netns": ready.get("netns"),
+                      "predicates_passed": len(verdict.predicates),
+                      "interfaces": observation.interfaces,
+                      "listeners": observation.listeners})
     return r3_runner.Stage(r3_runner.ST_NAMESPACE_SETUP, action)
+
+
+def _isolation_evidence_stage(worker_holder: dict[str, Any]) -> r3_runner.Stage:
+    """Record actual reachability denials and in-namespace connectivity.
+
+    Recorded as its own stage so that a denial failure cannot be folded into setup success.
+    """
+
+    def action(runner: r3_runner.Runner) -> r3_runner.StageOutcome:
+        worker = worker_holder.get("worker")
+        if worker is None:
+            return r3_runner.StageOutcome(
+                stage=r3_runner.ST_NAMESPACE_SETUP, attempted=True, exit_code=1, ok=False,
+                reason="NO_MEASURED_NAMESPACE", detail="no namespace established")
+        denial = ns_worker.evaluate_reachability(worker)
+        listener = _find_owned_listener(worker, runner)
+        payload = {"outside_reachability": denial,
+                   "in_namespace_listener": listener,
+                   "note": ("denials are observed failed connection attempts from inside the "
+                            "measured namespace")}
+        (runner.run_dir / "namespace_reachability.json").write_text(
+            json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+        ok = denial["ok"]
+        return r3_runner.StageOutcome(
+            stage=r3_runner.ST_NAMESPACE_SETUP, attempted=True, exit_code=0 if ok else 1, ok=ok,
+            reason="OK" if ok else "OUTSIDE_REACHABILITY_NOT_DENIED",
+            observed={"denied": denial["denied"], "total": denial["total"],
+                      "probes": denial["probes"]})
+    return r3_runner.Stage(r3_runner.ST_NAMESPACE_SETUP, action)
+
+
+def _find_owned_listener(worker: Any, runner: r3_runner.Runner) -> dict[str, Any]:
+    """Look for a listener the worker actually owns, inside the namespace."""
+    observation = worker.observe()
+    owned = worker.owned_pids()
+    return {"listeners": observation.listeners, "owned_pids": owned,
+            "listener_count": max(0, len(observation.listeners))}
+
+
+def _cleanup_stage(worker_holder: dict[str, Any]) -> r3_runner.Stage:
+    """Terminate exactly the processes the worker owns and verify they are gone.
+
+    Global ``pgrep mosquitto`` was not an ownership proof: it reports host processes the run never
+    created and remains silent about non-mosquitto subjects the run did create.
+    """
+
+    def action(runner: r3_runner.Runner) -> r3_runner.StageOutcome:
+        worker = worker_holder.get("worker")
+        if worker is None:
+            return r3_runner.StageOutcome(
+                stage=r3_runner.ST_PROCESS_CLEANUP, attempted=True, exit_code=0, ok=True,
+                reason="OK", detail="no measured namespace was created; nothing owned",
+                observed={"owned": []})
+        before = worker.owned_pids()
+        stop = worker.stop()
+        remaining = stop.get("unreaped", [])
+        payload = {"owned_pids": before, "stop": stop, "remaining": remaining}
+        (runner.run_dir / "process_cleanup.json").write_text(
+            json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+        ok = not remaining and not stop.get("error")
+        return r3_runner.StageOutcome(
+            stage=r3_runner.ST_PROCESS_CLEANUP, attempted=True, exit_code=0 if ok else 1, ok=ok,
+            reason="OK" if ok else "OWNED_PROCESSES_REMAIN", observed=payload)
+    return r3_runner.Stage(r3_runner.ST_PROCESS_CLEANUP, action)
 
 
 def _adapter_stage(toolchain_root: str | None) -> r3_runner.Stage:
@@ -619,35 +854,48 @@ def _adapter_stage(toolchain_root: str | None) -> r3_runner.Stage:
 # ---------------------------------------------------------------------------
 def _stages(assignment: r3_gate.Assignment, *, mode: str, run_dir: Path,
             manifest_path: Path, population: tuple[str, ...],
-            toolchain_root: str | None, run_root: str | None, port_base: int
-            ) -> list[r3_runner.Stage]:
+            toolchain_root: str | None, run_root: str | None, port_base: int,
+            worker_holder: dict[str, Any], execution: "ProducerExecution",
+            run_id: str) -> list[r3_runner.Stage]:
+    """Assemble the stage list in the mandated order.
+
+    Ordering is a correctness property, not a preference:
+
+    1. entry gate first, so nothing is dispatched before identity is established;
+    2. runtime qualification and namespace next, so later subjects run inside a measured context;
+    3. adapter build inside that context;
+    4. exactly one producer execution;
+    5. integrity *before* semantic verification, because verifying results whose source or runtime
+       changed underneath them attributes them to a tree that did not produce them;
+    6. verifier, then cleanup, then evidence.
+    """
     repo = Path(os.environ.get("A7_REPO_ROOT", str(HARNESS)))
-    evidence_target = EVIDENCE_ROOT / "bounded_readiness" / run_dir.name
+    evidence_target = EVIDENCE_ROOT / "bounded_readiness" / run_id
     stages: list[r3_runner.Stage] = [
         _gate_stage(assignment, repo=repo, toolchain_root=toolchain_root, run_root=run_root,
-                    include_runtime=(mode == "readiness")),
+                    include_runtime=(mode in ("readiness", "authoritative"))),
     ]
-    if mode == "readiness":
+    if mode in ("readiness", "authoritative"):
         stages += [
+            _namespace_stage(worker_holder),
+            _isolation_evidence_stage(worker_holder),
             _adapter_stage(toolchain_root),
-            _namespace_stage(),
         ]
     stages += [
         _collect_stage(population),
-        _producer_stage(population),
-        _wrapper_stage(population),
+        _producer_stage(population, execution, worker_holder.get("worker")),
+        _wrapper_stage(execution),
         _logger_stage(),
     ]
-    if mode == "readiness":
+    if mode in ("readiness", "authoritative"):
         pre_runtime = runtime_probe(Path(toolchain_root)) if toolchain_root else {}
         stages += [
             _repo_integrity_stage(repo, assignment.candidate_head, assignment.candidate_tree),
             _runtime_integrity_stage(toolchain_root or "", pre_runtime),
         ]
     stages += [
-        _verifier_stage(manifest_path, population),
-        _cleanup_stage(),
-        _listener_stage(port_base),
+        _verifier_stage(manifest_path, population, run_id=run_id),
+        _cleanup_stage(worker_holder),
         # The package is assembled first and then screened, so screening judges exactly the bytes
         # that would be published. Screening the working directory instead would reject the helper
         # scripts that never ship and would say nothing about the package itself.
@@ -706,32 +954,128 @@ def commit_instructions(run_id: str) -> str:
         f"  bash run_a7_r3.sh --verify-committed {run_id}\n")
 
 
+AUTHORITATIVE_AUTHORIZATION_ENV = "A7_CENTRAL_R4_AUTHORIZATION"
+AUTHORITATIVE_AUTHORITY_LABEL = "CENTRAL_ENGINEERING_R4_AUTHORIZATION"
+
+
+def _validate_fresh_run_root(raw: str | None) -> tuple[Path | None, str | None]:
+    """Validate the run assignment *before* creating anything.
+
+    The previous order created the directory with ``exist_ok=True`` and then validated, which meant
+    an invalid or reused root had already been mutated by the time it was rejected. A fresh private
+    root is now established first and only then written into.
+    """
+    if not raw:
+        return None, "A7_RUN_ROOT is required and must name a fresh private run directory"
+    sys.path.insert(0, str(HARNESS))
+    from a7h import private_root  # noqa: PLC0415 - validated module is the accepted one
+
+    try:
+        validated = private_root.validate_root(raw, "run")
+    except Exception as exc:
+        return None, f"{type(exc).__name__}: {exc}"
+    return Path(str(validated)), None
+
+
+def _authoritative_scope(*, assignment: r3_gate.Assignment, manifest_path: Path) -> dict[str, Any]:
+    """The candidate-bound scope an authoritative run would be permitted to execute.
+
+    This is the *specification* of the future authoritative command, not an authorization grant. It
+    is computed in every mode so that the structure of the eventual R4 path is exercised by ordinary
+    runs without ever executing the final population during R3.
+    """
+    manifest = r3_verify.load_manifest(manifest_path) if manifest_path.is_file() else {"controls": []}
+    nodes = sorted({c["pytest_node_id"] for c in manifest["controls"]})
+    modules = sorted({n.split("::")[0] for n in nodes})
+    cases = sorted({f"{c['pytest_node_id']}[{case}]"
+                    for c in manifest["controls"]
+                    for case in c.get("parameterized_case_identities", [])})
+    return {
+        "candidate_head": assignment.candidate_head,
+        "candidate_tree": assignment.candidate_tree,
+        "candidate_parent": assignment.candidate_parent,
+        "control_manifest_path": str(manifest_path),
+        "control_manifest_sha256": (hashlib.sha256(manifest_path.read_bytes()).hexdigest()
+                                    if manifest_path.is_file() else None),
+        "required_test_modules": modules,
+        "required_test_node_count": len(nodes),
+        "required_control_count": len(manifest["controls"]),
+        "required_parameter_case_count": len(cases),
+        "required_parameter_cases": cases,
+        "isolation_requirements": [
+            "persistent private network namespace held for the whole run",
+            "host and experimental namespace identities distinct",
+            "loopback-only interfaces, no ipv4/ipv6 default route",
+            "no non-loopback initial listener",
+            "owned-process accounting and exact cleanup",
+        ],
+        "mandatory_stage_gates": list(r3_runner.READINESS_STAGES),
+        "evidence_requirements": [
+            "complete run-bound artifact inventory",
+            "executed-source SHA-256 manifest",
+            "stage ledger with independent process outcomes",
+            "screening report included in the package",
+            "staged, committed and fresh authenticated remote verification",
+        ],
+    }
+
+
+def _authoritative_authorized(*, assignment: r3_gate.Assignment, manifest_path: Path) -> tuple[
+        bool, str, dict[str, Any]]:
+    """Evaluate the future authoritative authorization gate.
+
+    Default-deny throughout R3. A local JSON file, a caller-set boolean or an authority label is not
+    sufficient on its own: the record must bind this candidate's HEAD **and** tree **and** the
+    control manifest digest. Until Central issues such a record, this returns a refusal.
+
+    What this verifies: that the executing machine holds a record whose claimed bindings match the
+    candidate and manifest actually present. What it does *not* verify: that the record is
+    cryptographically signed by an independent Central service, which Central has stated does not
+    exist. Nor can it resist an executor who rewrites this very implementation. Both limitations are
+    documented rather than papered over.
+    """
+    record_path = os.environ.get(AUTHORITATIVE_AUTHORIZATION_ENV)
+    if not record_path:
+        return False, "NO_AUTHORIZATION_RECORD", {"checked": AUTHORITATIVE_AUTHORIZATION_ENV}
+    path = Path(record_path)
+    if not path.is_file():
+        return False, "AUTHORIZATION_RECORD_MISSING", {"record": str(path)}
+    try:
+        record = json.loads(path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        return False, "AUTHORIZATION_RECORD_MALFORMED", {"error": f"{type(exc).__name__}: {exc}"}
+    problems = []
+    if record.get("authority") != AUTHORITATIVE_AUTHORITY_LABEL:
+        problems.append(f"authority is {record.get('authority')!r}")
+    if record.get("candidate_head") != assignment.candidate_head:
+        problems.append("candidate_head does not bind this candidate")
+    if record.get("candidate_tree") != assignment.candidate_tree:
+        problems.append("candidate_tree does not bind this candidate")
+    digest = (hashlib.sha256(manifest_path.read_bytes()).hexdigest()
+              if manifest_path.is_file() else None)
+    if record.get("control_manifest_sha256") != digest:
+        problems.append("control manifest digest does not bind the manifest present")
+    if problems:
+        return False, "AUTHORIZATION_RECORD_DOES_NOT_BIND_CANDIDATE", {"problems": problems}
+    return True, "AUTHORIZED", {"record": str(path)}
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="a7h.r3_cli")
     parser.add_argument("--mode", choices=("host-only", "readiness", "authoritative"))
     parser.add_argument("--verify-committed", metavar="RUN_ID")
     parser.add_argument("--assignment")
     parser.add_argument("--fault", default=os.environ.get("A7_R3_FAULT", "NONE"))
-    parser.add_argument("--run-dir")
+    parser.add_argument("--describe-authoritative-scope", action="store_true")
     args = parser.parse_args(argv)
 
     if args.verify_committed:
         return verify_committed(args.verify_committed)
     if not args.mode:
         parser.error("--mode is required unless --verify-committed is given")
-    if args.mode == "authoritative":
-        print("REFUSED: authoritative execution requires explicit Central R4 authorization",
-              file=sys.stderr)
-        return 69
     if args.fault not in r3_runner.FAULTS:
         print(f"REFUSED: unknown finite fault {args.fault!r}", file=sys.stderr)
         return 64
-
-    run_dir = Path(args.run_dir) if args.run_dir else Path(
-        os.environ.get("A7_RUN_ROOT") or subprocess.run(
-            ["mktemp", "-d", "/tmp/a7cp01-run.XXXXXXXX"], capture_output=True, text=True
-        ).stdout.strip())
-    run_dir.mkdir(parents=True, exist_ok=True)
 
     manifest_path = (EVIDENCE_ROOT / "requirements_and_control_manifest"
                      / "control_manifest.json")
@@ -740,23 +1084,60 @@ def main(argv: list[str] | None = None) -> int:
         raw = json.loads(Path(args.assignment).read_text(encoding="utf-8"))
     else:
         raw = _derive_assignment(mode=args.mode)
-    raw.setdefault("mode", args.mode)
     raw["mode"] = args.mode
     try:
         assignment = r3_gate.Assignment.from_dict(raw)
     except ValueError as exc:
-        # A malformed assignment is a refusal, not a crash. Reporting it as a traceback would make an
-        # operator treat a precise precondition failure as a defect in the runner.
         print(f"REFUSED: {exc}", file=sys.stderr)
         return 65
+
+    # ---- prospective authoritative scope (never executed during R3) -------------
+    if args.describe_authoritative_scope:
+        scope = _authoritative_scope(assignment=assignment, manifest_path=manifest_path)
+        out = (EVIDENCE_ROOT / "authoritative_scope_proposal.json")
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(scope, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps({k: scope[k] for k in
+                          ("candidate_head", "control_manifest_sha256", "required_test_node_count",
+                           "required_control_count", "required_parameter_case_count")}, indent=2))
+        return 0
+
+    # ---- G07: default-deny authoritative execution ------------------------------
+    if args.mode == "authoritative":
+        allowed, code, detail = _authoritative_authorized(assignment=assignment,
+                                                          manifest_path=manifest_path)
+        refusal = {
+            "mode": "authoritative",
+            "status": "FAIL_CLOSED",
+            "reason_code": code,
+            "detail": detail,
+            "note": ("authoritative execution requires an explicit Central R4 authorization record "
+                     "binding this candidate HEAD, tree and control manifest digest"),
+            "recorded_utc": _utc(),
+        }
+        if not allowed:
+            out = (EVIDENCE_ROOT / "bounded_readiness"
+                   / f"authoritative_refusal.{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}.json")
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(json.dumps(refusal, indent=2) + "\n", encoding="utf-8")
+            print(json.dumps(refusal, indent=2))
+            return 69
+        print(json.dumps({**refusal, "status": "AUTHORIZED"}, indent=2))
+        # Even when authorized, the final population is reserved for R4 and is not executed here.
+        print("REFUSED: final authoritative acceptance is reserved for R4", file=sys.stderr)
+        return 69
+
+    # ---- owned run root, validated before use ----------------------------------
+    run_dir, root_error = _validate_fresh_run_root(os.environ.get("A7_RUN_ROOT"))
+    if run_dir is None:
+        print(json.dumps({"mode": args.mode, "status": "REFUSED",
+                          "reason_code": "INVALID_RUN_ROOT", "detail": root_error}, indent=2))
+        return 67
 
     toolchain_root = os.environ.get("A7_TOOLCHAIN_ROOT")
     if args.mode == "host-only":
         population = HOST_ONLY_POPULATION
     elif not toolchain_root:
-        # A readiness run without a runtime is not a readiness run. Silently shrinking the population
-        # to the host-only set would let an environment-blocked execution report itself as readiness,
-        # which is exactly the class of false claim this work exists to prevent.
         blocked = {
             "mode": args.mode,
             "status": "ENVIRONMENT_BLOCKED",
@@ -768,9 +1149,6 @@ def main(argv: list[str] | None = None) -> int:
             "recorded_utc": _utc(),
             "run_id": run_dir.name,
         }
-        out = (EVIDENCE_ROOT / "bounded_readiness" / f"{run_dir.name}.environment_blocked.json")
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(json.dumps(blocked, indent=2) + "\n", encoding="utf-8")
         (run_dir / "run_summary.json").write_text(json.dumps(blocked, indent=2) + "\n",
                                                    encoding="utf-8")
         print(json.dumps({k: blocked[k] for k in
@@ -778,36 +1156,44 @@ def main(argv: list[str] | None = None) -> int:
         return 66
     else:
         population = RUNTIME_POPULATION
-    run_root = os.environ.get("A7_RUN_ROOT")
+
+    run_root = str(run_dir)
     port_base = int(os.environ.get("A7_PORT_BASE", "18840"))
 
+    worker_holder: dict[str, Any] = {}
+    execution = ProducerExecution()
     runner = r3_runner.Runner(mode=args.mode, run_id=run_dir.name,
                               candidate=assignment.candidate_head, run_dir=run_dir,
                               fault=args.fault)
     stages = _stages(assignment, mode=args.mode, run_dir=run_dir,
                      manifest_path=manifest_path, population=population,
-                     toolchain_root=toolchain_root, run_root=run_root, port_base=port_base)
+                     toolchain_root=toolchain_root, run_root=run_root, port_base=port_base,
+                     worker_holder=worker_holder, execution=execution, run_id=run_dir.name)
     ledger = runner.run(stages)
     certified, reason = runner.certify()
+    enclosing = runner.enclosing_exit()
 
     summary = {
         "mode": args.mode,
         "run_id": run_dir.name,
         "candidate": assignment.candidate_head,
         "candidate_tree": assignment.candidate_tree,
+        "candidate_parent": assignment.candidate_parent,
         "fault": args.fault,
         "certified": certified,
         "certification_reason": reason,
         "authoritative": False,
         "population": list(population),
+        "producer_execution": execution.as_dict(),
+        "enclosing_exit": enclosing,
         "ledger": ledger.as_dict(),
         "finished_utc": _utc(),
     }
     (run_dir / "run_summary.json").write_text(json.dumps(summary, indent=2) + "\n",
                                               encoding="utf-8")
     print(json.dumps({k: summary[k] for k in
-                      ("mode", "certified", "certification_reason", "candidate", "fault")},
-                     indent=2))
+                      ("mode", "certified", "certification_reason", "candidate", "fault",
+                       "enclosing_exit")}, indent=2))
     if not certified and reason == "MANDATORY_STAGE_FAILED:COMMITTED_ARTIFACT_VERIFICATION":
         print(commit_instructions(run_dir.name), file=sys.stderr)
     return 0 if certified else 1

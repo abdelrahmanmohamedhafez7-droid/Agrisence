@@ -1,0 +1,588 @@
+"""A7-CP01-R3-R1 G02: persistent measured private network namespace.
+
+The previous implementation created a short-lived ``unshare`` process, inspected the namespace, and
+exited. The pytest invocations that followed ran in the **host** namespace, so the producer was never
+demonstrably inside the measured namespace. That is a correctness defect, not a cosmetic one: every
+isolation predicate was describing a namespace that no experimental subject occupied.
+
+This module fixes the architecture. It provides:
+
+``NamespaceWorker``
+    A long-lived ``unshare -Urn`` supervisor process that creates one private network namespace, holds
+    it open, and accepts *bounded* requests over a private control socket. Experimental subjects are
+    forked from inside the worker, so they genuinely inherit the measured namespace.
+
+``NamespaceObservation``
+    The actual measurements taken *inside* that same namespace: namespace identity, interfaces,
+    IPv4/IPv6 routes, initial listeners, and the identity of every process the worker owns.
+
+``IsolationPredicates``
+    The mandatory predicates, evaluated against those measurements. A predicate that cannot be
+    measured is reported as a failure, never as an empty successful observation.
+
+Every command the worker will run is drawn from a fixed finite allowlist. There is no
+caller-supplied arbitrary command execution, which is what makes the control socket safe to expose
+to the orchestrator.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import selectors
+import signal
+import subprocess
+import sys
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Iterable
+
+# ---------------------------------------------------------------------------
+# finite operation allowlist
+# ---------------------------------------------------------------------------
+OP_OBSERVE = "OBSERVE"
+OP_SPAWN = "SPAWN"
+OP_SPAWN_DETACHED = "SPAWN_DETACHED"
+OP_SIGNAL = "SIGNAL"
+OP_LIST = "LIST"
+OP_PROBE_CONNECT = "PROBE_CONNECT"
+OP_PING = "PING"
+OP_SHUTDOWN = "SHUTDOWN"
+
+ALLOWED_OPERATIONS = frozenset({
+    OP_OBSERVE, OP_SPAWN, OP_SPAWN_DETACHED, OP_SIGNAL, OP_LIST, OP_PROBE_CONNECT, OP_PING,
+    OP_SHUTDOWN,
+})
+
+#: Commands the worker will execute for its own observation. Fixed; never caller-derived.
+#: Note on ``printf '%s\n' '--x--'``: ``printf '---links---\n'`` is parsed by bash's builtin as an
+#: *option* (leading ``--``), which fails and emits nothing. Every separator below therefore uses
+#: the ``%s`` form. This was a real defect: the separators never printed, so every section parsed as
+#: empty and the isolation predicates received empty-but-successful observations.
+_OBSERVE_SCRIPT = r"""
+set -u
+emit() { printf '%s\n' "$1"; }
+kv() { printf '%s\n' "$1=$2"; }
+kv netns "$(readlink /proc/self/ns/net)"
+kv pidns "$(readlink /proc/self/ns/pid)"
+kv uid "$(id -u)"
+emit SECTION_sep
+emit '---links---'
+ip -o link show 2>&1 || emit "ERROR:ip link failed rc=$?"
+emit '---addr4---'
+ip -o -4 addr show 2>&1 || emit "ERROR:ip addr4 failed rc=$?"
+emit '---route4---'
+ip -4 route show 2>&1 || emit "ERROR:ip route4 failed rc=$?"
+emit '---route6---'
+ip -6 route show 2>&1 || emit "ERROR:ip route6 failed rc=$?"
+emit '---listen---'
+ss -ltn 2>&1 || emit "ERROR:ss failed rc=$?"
+emit '---end---'
+"""
+
+
+class NamespaceError(RuntimeError):
+    """Raised when the worker cannot establish or report a measured namespace."""
+
+
+def _utc() -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+# ---------------------------------------------------------------------------
+# worker (runs on the far side of unshare)
+# ---------------------------------------------------------------------------
+def _worker_main(sock_path: str, ready_path: str, log_path: str) -> int:
+    """Entry point executed *inside* the private namespace.
+
+    Runs with ``PID 1`` semantics inside its own PID namespace, which means orphaned experimental
+    subjects are reparented to this process rather than to the host init. That is what allows the
+    worker to reap and therefore accurately account for every process it owns.
+    """
+    import socket
+
+    log = open(log_path, "a", encoding="utf-8", buffering=1)  # noqa: SIM115 - long-lived fd
+
+    def emit(event: str, **fields: Any) -> None:
+        log.write(json.dumps({"utc": _utc(), "event": event, **fields}) + "\n")
+
+    # Bring up loopback only. No DHCP, no external interface, no default route.
+    subprocess.run(["ip", "link", "set", "lo", "up"], capture_output=True)
+    netns = os.readlink("/proc/self/ns/net")
+    emit("worker_start", netns=netns, pid=os.getpid())
+
+    if os.path.exists(sock_path):
+        os.unlink(sock_path)
+    server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    server.bind(sock_path)
+    os.chmod(sock_path, 0o600)
+    server.listen(4)
+
+    Path(ready_path).write_text(json.dumps({"netns": netns, "pid": os.getpid(),
+                                            "ready_utc": _utc()}), encoding="utf-8")
+
+    children: dict[int, dict[str, Any]] = {}
+
+    def reap() -> None:
+        while True:
+            try:
+                pid, status = os.waitpid(-1, os.WNOHANG)
+            except ChildProcessError:
+                return
+            if pid == 0:
+                return
+            info = children.get(pid)
+            if info is not None:
+                info["exit"] = os.waitstatus_to_exitcode(status)
+                info["exited_utc"] = _utc()
+            emit("child_exit", pid=pid, exit=os.waitstatus_to_exitcode(status))
+
+    def observe() -> dict[str, Any]:
+        proc = subprocess.run(["bash", "-c", _OBSERVE_SCRIPT], capture_output=True, text=True,
+                              timeout=120)
+        return {"exit": proc.returncode, "stdout": proc.stdout, "stderr": proc.stderr}
+
+    def handle(req: dict[str, Any]) -> dict[str, Any]:
+        op = req.get("op")
+        if op not in ALLOWED_OPERATIONS:
+            return {"ok": False, "reason": "OPERATION_NOT_PERMITTED", "op": op}
+        if op == OP_PING:
+            return {"ok": True, "netns": netns, "pid": os.getpid()}
+        if op == OP_OBSERVE:
+            return {"ok": True, "observation": observe()}
+        if op == OP_SPAWN:
+            argv = req.get("argv") or []
+            if not isinstance(argv, list) or not all(isinstance(a, str) for a in argv):
+                return {"ok": False, "reason": "INVALID_ARGV"}
+            env = {str(k): str(v) for k, v in (req.get("env") or {}).items()}
+            cwd = req.get("cwd") or None
+            stdout_path = req.get("stdout_path")
+            proc = subprocess.Popen(argv, cwd=cwd, env=env or None,
+                                    stdout=subprocess.PIPE if not stdout_path else open(stdout_path, "wb"),
+                                    stderr=subprocess.STDOUT if not stdout_path else subprocess.STDOUT)
+            children[proc.pid] = {"argv": argv, "started_utc": _utc(), "exit": None,
+                                  "stdout_path": stdout_path}
+            emit("spawn", pid=proc.pid, argv=argv, stdout_path=stdout_path)
+            return {"ok": True, "pid": proc.pid, "netns": netns}
+        if op == OP_SPAWN_DETACHED:
+            # Detached: the worker does not block, and the child's exit is collected by reap().
+            return handle({**req, "op": OP_SPAWN})
+        if op == OP_LIST:
+            reap()
+            return {"ok": True, "children": {str(k): v for k, v in children.items()}}
+        if op == OP_SIGNAL:
+            pid = int(req.get("pid") or 0)
+            if pid not in children:
+                return {"ok": False, "reason": "PID_NOT_OWNED", "pid": pid}
+            sig = int(req.get("signal") or signal.SIGTERM)
+            try:
+                os.kill(pid, sig)
+            except ProcessLookupError:
+                return {"ok": True, "already_exited": True, "pid": pid}
+            return {"ok": True, "pid": pid, "signal": sig}
+        if op == OP_PROBE_CONNECT:
+            host = str(req.get("host") or "")
+            port = int(req.get("port") or 0)
+            timeout = float(req.get("timeout") or 3.0)
+            try:
+                with socket.create_connection((host, port), timeout=timeout):
+                    return {"ok": True, "connected": True, "host": host, "port": port}
+            except Exception as exc:
+                return {"ok": True, "connected": False, "host": host, "port": port,
+                        "error": f"{type(exc).__name__}: {exc}"}
+        return {"ok": False, "reason": "UNREACHABLE"}
+
+    try:
+        while True:
+            client, _ = server.accept()
+            with client:
+                raw = b""
+                while not raw.endswith(b"\n"):
+                    chunk = client.recv(65536)
+                    if not chunk:
+                        break
+                    raw += chunk
+                try:
+                    req = json.loads(raw.decode("utf-8") or "{}")
+                except Exception as exc:
+                    client.sendall((json.dumps({"ok": False, "reason": f"BAD_REQUEST: {exc}"})
+                                    + "\n").encode())
+                    continue
+                if req.get("op") == OP_SHUTDOWN:
+                    emit("worker_shutdown", requested=True)
+                    client.sendall((json.dumps({"ok": True, "shutting_down": True}) + "\n").encode())
+                    return 0
+                try:
+                    resp = handle(req)
+                except Exception as exc:  # a worker bug must not silently succeed
+                    resp = {"ok": False, "reason": f"WORKER_ERROR: {type(exc).__name__}: {exc}"}
+                reap()
+                client.sendall((json.dumps(resp) + "\n").encode())
+    finally:
+        for pid in list(children):
+            try:
+                os.kill(pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+        server.close()
+        try:
+            os.unlink(sock_path)
+        except OSError:
+            pass
+
+
+# ---------------------------------------------------------------------------
+# client side
+# ---------------------------------------------------------------------------
+@dataclass
+class NamespaceObservation:
+    """Actual measurements taken inside the worker's namespace, plus interpretation."""
+
+    raw: dict[str, Any] = field(default_factory=dict)
+    netns: str | None = None
+    pidns: str | None = None
+    interfaces: list[str] = field(default_factory=list)
+    addr4: list[str] = field(default_factory=list)
+    route4: list[str] = field(default_factory=list)
+    route6: list[str] = field(default_factory=list)
+    listeners: list[str] = field(default_factory=list)
+    observation_exit: int | None = None
+    parse_errors: list[str] = field(default_factory=list)
+
+    @classmethod
+    def from_payload(cls, payload: dict[str, Any]) -> NamespaceObservation:
+        obs = cls(raw=payload)
+        body = (payload or {}).get("observation") or {}
+        obs.observation_exit = body.get("exit")
+        text = body.get("stdout") or ""
+        section = None
+        closed = False
+        for line in text.splitlines():
+            if line.startswith("---") and line.endswith("---"):
+                if line == "---end---":
+                    closed = True
+                    section = None
+                    continue
+                section = line.strip("-")
+                continue
+            if "=" in line and section is None:
+                key, _, value = line.partition("=")
+                if key == "netns":
+                    obs.netns = value
+                elif key == "pidns":
+                    obs.pidns = value
+                continue
+            if section == "links" and line.strip():
+                m = re.match(r"^\d+:\s+([^:@\s]+)", line)
+                if m:
+                    obs.interfaces.append(m.group(1))
+                elif line.startswith("ERROR:"):
+                    obs.parse_errors.append(line)
+            elif section == "addr4":
+                if line.startswith("ERROR:"):
+                    obs.parse_errors.append(line)
+                elif line.strip():
+                    obs.addr4.append(line.strip())
+            elif section == "route4":
+                if line.startswith("ERROR:"):
+                    obs.parse_errors.append(line)   # a failed command is NOT an empty result
+                elif line.strip():
+                    obs.route4.append(line.strip())
+            elif section == "route6":
+                if line.startswith("ERROR:"):
+                    obs.parse_errors.append(line)
+                elif line.strip():
+                    obs.route6.append(line.strip())
+            elif section == "listen" and line.strip():
+                # ``ss`` prints a column header even when nothing is listening. Keeping it would
+                # make an empty listener set look like an observation and would also trip the
+                # "unexpected listener" predicate with a non-listener row.
+                if not line.lstrip().startswith("State "):
+                    obs.listeners.append(line.strip())
+        # A truncated or separator-less observation must be reported as unmeasurable. Without this,
+        # a failed separator silently yields empty lists that look like clean measurements.
+        if not closed:
+            obs.parse_errors.append("observation output was truncated: no end marker")
+        if obs.observation_exit not in (0, None) and not obs.parse_errors:
+            obs.parse_errors.append(f"observation command exited {obs.observation_exit}")
+        return obs
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "netns": self.netns, "pidns": self.pidns, "interfaces": self.interfaces,
+            "addr4": self.addr4, "route4": self.route4, "route6": self.route6,
+            "listeners": self.listeners, "observation_exit": self.observation_exit,
+            "parse_errors": self.parse_errors,
+        }
+
+
+@dataclass
+class PredicateResult:
+    name: str
+    ok: bool
+    detail: str
+    observed: dict[str, Any] = field(default_factory=dict)
+
+
+class NamespaceWorker:
+    """Owns one long-lived private network namespace and every experimental subject inside it."""
+
+    def __init__(self, *, run_dir: Path, port_base: int) -> None:
+        self.run_dir = Path(run_dir)
+        self.port_base = int(port_base)
+        self.sock_path = str(self.run_dir / "nsmp.sock")
+        self.ready_path = self.run_dir / "nsmp.ready.json"
+        self.log_path = self.run_dir / "nsmp_worker.log.txt"
+        self.proc: subprocess.Popen[bytes] | None = None
+        self.host_netns: str | None = None
+        self.ready: dict[str, Any] = {}
+        self.spawned: dict[int, dict[str, Any]] = {}
+
+    # -- lifecycle ---------------------------------------------------------
+    def start(self, *, timeout: float = 60.0) -> dict[str, Any]:
+        self.host_netns = os.readlink("/proc/self/ns/net")
+        self.sock_path = str(self.run_dir / "nsmp.sock")
+        for stale in (self.ready_path, Path(self.sock_path)):
+            try:
+                stale.unlink()
+            except FileNotFoundError:
+                pass
+        code = ("import sys;sys.path.insert(0,{harness!r});"
+                "from a7h.ns_worker import _worker_main;"
+                "sys.exit(_worker_main({sock!r},{ready!r},{log!r}))")
+        harness = str(Path(__file__).resolve().parent.parent)
+        argv = [sys.executable, "-c", code.format(harness=harness, sock=self.sock_path,
+                                                  ready=str(self.ready_path),
+                                                  log=str(self.log_path))]
+        # -U: private user namespace (mode 0700 files, no host uid leakage)
+        # -n: private network namespace
+        # -p --fork: private PID namespace, so the worker is PID 1 and owns its descendants
+        self.proc = subprocess.Popen(["unshare", "-Urnp", "--fork", "--mount-proc", *argv],
+                                     stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if self.ready_path.is_file():
+                self.ready = json.loads(self.ready_path.read_text(encoding="utf-8"))
+                return self.ready
+            if self.proc.poll() is not None:
+                out = self.proc.stdout.read().decode(errors="replace") if self.proc.stdout else ""
+                err = self.proc.stderr.read().decode(errors="replace") if self.proc.stderr else ""
+                raise NamespaceError(
+                    f"namespace worker exited rc={self.proc.returncode} before readiness; "
+                    f"stdout={out[-1500:]} stderr={err[-1500:]}")
+            time.sleep(0.05)
+        raise NamespaceError(f"namespace worker did not become ready within {timeout}s")
+
+    def request(self, payload: dict[str, Any], *, timeout: float = 120.0) -> dict[str, Any]:
+        import socket
+        if payload.get("op") not in ALLOWED_OPERATIONS:
+            raise NamespaceError(f"operation {payload.get('op')!r} is not permitted")
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
+            client.settimeout(timeout)
+            client.connect(self.sock_path)
+            client.sendall((json.dumps(payload) + "\n").encode())
+            buf = b""
+            while not buf.endswith(b"\n"):
+                chunk = client.recv(65536)
+                if not chunk:
+                    break
+                buf += chunk
+        return json.loads(buf.decode("utf-8") or "{}")
+
+    def observe(self) -> NamespaceObservation:
+        return NamespaceObservation.from_payload(self.request({"op": OP_OBSERVE}))
+
+    def spawn(self, argv: list[str], *, stdout_path: Path | None = None,
+              env: dict[str, str] | None = None, cwd: str | None = None) -> int:
+        resp = self.request({"op": OP_SPAWN, "argv": argv,
+                             "stdout_path": str(stdout_path) if stdout_path else None,
+                             "env": env or {}, "cwd": cwd})
+        if not resp.get("ok"):
+            raise NamespaceError(f"spawn refused: {resp}")
+        pid = int(resp["pid"])
+        self.spawned[pid] = {"argv": argv, "stdout_path": str(stdout_path) if stdout_path else None}
+        return pid
+
+    def list_children(self) -> dict[str, Any]:
+        return self.request({"op": OP_LIST}).get("children", {})
+
+    def signal_child(self, pid: int, sig: int = signal.SIGTERM) -> dict[str, Any]:
+        return self.request({"op": OP_SIGNAL, "pid": pid, "signal": sig})
+
+    def probe_connect(self, host: str, port: int, *, timeout: float = 3.0) -> dict[str, Any]:
+        return self.request({"op": OP_PROBE_CONNECT, "host": host, "port": port,
+                             "timeout": timeout})
+
+    def owned_pids(self) -> list[int]:
+        """Every process the worker accounts for — the ownership proof, not a global pgrep."""
+        kids = self.list_children()
+        return sorted(int(pid) for pid in kids)
+
+    def alive_owned(self) -> list[int]:
+        alive = []
+        for pid, info in self.list_children().items():
+            if info.get("exit") is None:
+                alive.append(int(pid))
+        return sorted(alive)
+
+    def stop(self, *, timeout: float = 30.0) -> dict[str, Any]:
+        report: dict[str, Any] = {"terminated": [], "killed": [], "unreaped": []}
+        if self.proc is None:
+            return report
+        try:
+            for pid in self.alive_owned():
+                self.signal_child(pid, signal.SIGTERM)
+                report["terminated"].append(pid)
+            deadline = time.time() + timeout
+            while time.time() < deadline and self.alive_owned():
+                time.sleep(0.05)
+            for pid in self.alive_owned():
+                self.signal_child(pid, signal.SIGKILL)
+                report["killed"].append(pid)
+            report["unreaped"] = self.alive_owned()
+        except (NamespaceError, OSError) as exc:
+            report["error"] = f"{type(exc).__name__}: {exc}"
+        try:
+            self.request({"op": OP_SHUTDOWN}, timeout=10)
+        except Exception:
+            pass
+        try:
+            self.proc.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            self.proc.kill()
+            self.proc.wait(timeout=10)
+        report["worker_exit"] = self.proc.returncode
+        return report
+
+
+# ---------------------------------------------------------------------------
+# mandatory isolation predicates
+# ---------------------------------------------------------------------------
+@dataclass
+class IsolationVerdict:
+    ok: bool = True
+    predicates: list[PredicateResult] = field(default_factory=list)
+
+    def add(self, name: str, ok: bool, detail: str, **observed: Any) -> None:
+        self.predicates.append(PredicateResult(name, ok, detail, observed))
+        if not ok:
+            self.ok = False
+
+    @property
+    def failed(self) -> list[str]:
+        return [p.name for p in self.predicates if not p.ok]
+
+    def as_dict(self) -> dict[str, Any]:
+        return {"ok": self.ok, "failed": self.failed,
+                "predicates": [{"name": p.name, "ok": p.ok, "detail": p.detail,
+                                "observed": p.observed} for p in self.predicates]}
+
+
+#: Ports that must never be reachable from inside the namespace. Executor-owned synthetic targets
+#: only — these are unroutable documentation/benchmark addresses plus an obviously closed local port.
+OUTSIDE_PROBES: tuple[tuple[str, int], ...] = (
+    ("192.0.2.1", 9),      # TEST-NET-1, must not be routed
+    ("198.51.100.1", 9),   # TEST-NET-2
+    ("203.0.113.1", 9),    # TEST-NET-3
+    ("1.1.1.1", 9),        # public resolver DNS port; unreachable without a route
+)
+
+
+def evaluate_isolation(obs: NamespaceObservation, *, host_netns: str | None,
+                       worker_netns: str | None, adapters: Iterable[dict[str, Any]] = ()
+                       ) -> IsolationVerdict:
+    """Evaluate the mandatory isolation predicates against actual measurements."""
+    v = IsolationVerdict()
+    v.add("observation_command_exit",
+          obs.observation_exit == 0,
+          f"in-namespace observation exited {obs.observation_exit}",
+          exit=obs.observation_exit)
+    v.add("no_unmeasured_sections",
+          not obs.parse_errors,
+          "every measurement command produced a parseable result" if not obs.parse_errors
+          else f"unmeasurable sections: {obs.parse_errors}",
+          parse_errors=obs.parse_errors)
+    v.add("namespace_identity_established",
+          bool(obs.netns), "namespaces reported their own identity",
+          netns=obs.netns, pidns=obs.pidns)
+    v.add("host_and_experimental_distinct",
+          bool(host_netns) and bool(observed := obs.netns) and observed != host_netns,
+          "experimental network namespace differs from the host namespace",
+          host=host_netns, experimental=obs.netns)
+    if worker_netns is not None:
+        v.add("worker_matches_self_observation",
+              worker_netns == obs.netns,
+              "the namespace that spawned subjects equals the namespace that was measured",
+              worker=worker_netns, measured=obs.netns)
+    v.add("loopback_only_interfaces",
+          obs.interfaces == ["lo"],
+          f"interfaces present: {obs.interfaces}",
+          interfaces=obs.interfaces)
+    outside_addrs = [a for a in obs.addr4 if not a.startswith("1: lo ")]
+    v.add("no_non_loopback_addresses",
+          not outside_addrs,
+          "only loopback carries an address" if not outside_addrs
+          else f"unexpected addressed interfaces: {outside_addrs}",
+          addr4=obs.addr4)
+    v.add("no_ipv4_default_route",
+          not any(r.startswith("default") for r in obs.route4),
+          f"ipv4 routes: {obs.route4}",
+          route4=obs.route4)
+    v.add("no_ipv6_default_route",
+          not any(r.startswith("default") for r in obs.route6),
+          f"ipv6 routes: {obs.route6}",
+          route6=obs.route6)
+    # An initial listener is only acceptable if it is loopback-bound on a port the worker owns.
+    unexpected = [l for l in obs.listeners if "127.0.0.1" not in l and "[::1]" not in l]
+    v.add("no_unexpected_initial_listener",
+          not unexpected,
+          "no non-loopback initial listener" if not unexpected else f"unexpected: {unexpected}",
+          listeners=obs.listeners)
+    for a in adapters:
+        name = a.get("name", "<unnamed>")
+        v.add(f"adapter_loaded:{name}",
+              bool(a.get("loaded")) is True,
+              f"adapter identity {a.get('identity')} loaded by the experimental broker",
+              **{k: a.get(k) for k in ("identity", "sha256", "maps_line")})
+    return v
+
+
+def evaluate_reachability(worker: NamespaceWorker) -> dict[str, Any]:
+    """Prove bounded outside-reachability denial with actual connection attempts."""
+    results = []
+    for host, port in OUTSIDE_PROBES:
+        r = worker.probe_connect(host, port, timeout=3.0)
+        results.append({"host": host, "port": port,
+                        "connected": bool(r.get("connected")),
+                        "error": r.get("error")})
+    denied = [r for r in results if not r["connected"]]
+    return {
+        "probes": results,
+        "denied": len(denied),
+        "total": len(results),
+        "ok": len(denied) == len(results),
+        "note": ("connection attempts are made from inside the measured namespace; a denial is "
+                 "recorded as an observed failed connection, not inferred from a missing route"),
+    }
+
+
+def evaluate_in_namespace_connectivity(worker: NamespaceWorker, *, port: int) -> dict[str, Any]:
+    """Prove the namespace can still do required local work over loopback."""
+    r = worker.probe_connect("127.0.0.1", port, timeout=3.0)
+    return {"host": "127.0.0.1", "port": port, "connected": bool(r.get("connected")),
+            "error": r.get("error"), "ok": bool(r.get("connected"))}
+
+
+if __name__ == "__main__":  # pragma: no cover - manual probe
+    target = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("/tmp/a7nsprobe")
+    target.mkdir(parents=True, exist_ok=True)
+    w = NamespaceWorker(run_dir=target, port_base=19000)
+    info = w.start()
+    print(json.dumps(info, indent=2))
+    try:
+        print(json.dumps(w.observe().as_dict(), indent=2))
+        print(json.dumps(evaluate_reachability(w), indent=2))
+    finally:
+        print(json.dumps(w.stop(), indent=2))

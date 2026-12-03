@@ -384,15 +384,24 @@ def _lookup(observed: dict[str, Any], dotted: str) -> Any:
 
 
 def overall(
-    collection: Verdict, controls: Verdict, *, exit_code: int, exit_code_path: Path | None
+    collection: Verdict, controls: Verdict, *, exit_code: int,
+    exit_code_path: Path | None, extra_verdicts: Iterable[Verdict] = (),
 ) -> Verdict:
     """Combine stage verdicts with the producer's own exit status.
 
     A zero producer exit does not rescue a failed semantic check, and a nonzero producer exit is
     never overridden by a hopeful verifier result.
+
+    ``extra_verdicts`` carries *independent* contributions such as the evidence verdict. Callers
+    previously passed the control verdict in both positional slots, which made the collection
+    verdict unable to affect the outcome at all. Contributions are now additive and none of them can
+    be absorbed into another.
     """
+    extras = list(extra_verdicts)
     combined = Verdict()
     combined.violations = collection.violations + controls.violations
+    for extra in extras:
+        combined.violations = combined.violations + extra.violations
     combined.checked_controls = controls.checked_controls
     combined.checked_evidence = controls.checked_evidence
     if exit_code != 0:
