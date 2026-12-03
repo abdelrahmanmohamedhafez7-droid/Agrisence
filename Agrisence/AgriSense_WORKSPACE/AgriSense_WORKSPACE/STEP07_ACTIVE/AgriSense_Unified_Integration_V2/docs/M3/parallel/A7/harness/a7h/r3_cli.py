@@ -910,12 +910,14 @@ def _stages(assignment: r3_gate.Assignment, *, mode: str, run_dir: Path,
         _wrapper_stage(execution),
         _logger_stage(),
     ]
+    # Post-execution integrity is mandatory in every mode. Omitting it in host-only would mean the
+    # narrowest mode had the weakest postconditions, which is backwards: a host-only run still makes
+    # claims about a specific tree and must still prove the tree did not move underneath it.
+    pre_runtime = runtime_probe(Path(toolchain_root)) if toolchain_root else {}
+    stages.append(
+        _repo_integrity_stage(repo, assignment.candidate_head, assignment.candidate_tree))
     if mode in ("readiness", "authoritative"):
-        pre_runtime = runtime_probe(Path(toolchain_root)) if toolchain_root else {}
-        stages += [
-            _repo_integrity_stage(repo, assignment.candidate_head, assignment.candidate_tree),
-            _runtime_integrity_stage(toolchain_root or "", pre_runtime),
-        ]
+        stages.append(_runtime_integrity_stage(toolchain_root or "", pre_runtime))
     stages += [
         _verifier_stage(manifest_path, population, run_id=run_id),
         _cleanup_stage(worker_holder),
