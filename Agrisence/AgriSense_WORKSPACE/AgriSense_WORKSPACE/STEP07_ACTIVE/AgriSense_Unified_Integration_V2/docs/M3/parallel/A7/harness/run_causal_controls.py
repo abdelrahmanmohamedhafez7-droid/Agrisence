@@ -56,13 +56,10 @@ def run_fault(fault: str, *, mode: str = "readiness") -> dict:
     else:
         record["certified"] = None
         record["note"] = "run produced no summary"
-    # A fault is causally correct when it is refused (nonzero enclosing exit), it is not certified,
-    # and it names the injected reason rather than some unrelated failure.
     codes = sorted({s["reason"] for s in record.get("stages", {}).values()
                     if not s["ok"]})
     record["observed_reason_codes"] = codes
     record["refused"] = proc.returncode != 0
-    record["causal"] = bool(record["refused"] and record.get("certified") is False and codes)
     return record
 
 
@@ -78,6 +75,20 @@ def main() -> int:
               f"{rec['observed_reason_codes']}", flush=True)
     # The baseline: no fault, must certify-clean apart from the uncommitted-artifact end state.
     baseline = run_fault("NONE")
+    # Causality is judged *against the baseline*, not against "did it exit nonzero". Every bounded
+    # run ends nonzero at the committed-artifact gate simply because its evidence is not committed
+    # yet, so "nonzero exit" alone would mark an ineffective fault as causal. A fault counts only
+    # if the ledger it produces differs from the no-fault ledger.
+    base_stages = baseline["failed_stages"]
+    base_codes = baseline["observed_reason_codes"]
+    for rec in results:
+        differs = (rec["failed_stages"] != base_stages
+                   or rec["observed_reason_codes"] != base_codes)
+        rec["differs_from_baseline"] = differs
+        rec["causal"] = bool(rec["refused"] and rec.get("certified") is False and differs)
+        if not differs:
+            rec["defect"] = ("injected fault produced the same ledger as no fault: the injection "
+                             "point does not exist or is not consulted")
     (EVIDENCE / "causal_failure_controls.json").write_text(
         json.dumps({
             "mode": "readiness",

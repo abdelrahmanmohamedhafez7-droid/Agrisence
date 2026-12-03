@@ -216,6 +216,20 @@ def runtime_probe(toolchain_root: Path) -> dict[str, Any]:
 def _gate_stage(assignment: r3_gate.Assignment, *, repo: Path, toolchain_root: str | None,
                 run_root: str | None, include_runtime: bool) -> r3_runner.Stage:
     def action(runner: r3_runner.Runner) -> r3_runner.StageOutcome:
+        for fault, reason, detail in (
+            ("FAILED_ENTRY_PREREQUISITE", "PREREQUISITE_UNAVAILABLE",
+             "controlled: a required entry prerequisite was unavailable"),
+            ("UNCONTROLLED_IMPORT_PATH", "UNCONTROLLED_IMPORT_PATH",
+             "controlled: an import path outside the assigned runtime was present"),
+        ):
+            if runner.fault_is(fault):
+                payload = {"allowed": False, "reason_code": reason, "failed_check": "prerequisites",
+                           "detail": detail, "fault": fault}
+                (runner.run_dir / "entry_gate.json").write_text(
+                    json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+                return r3_runner.StageOutcome(
+                    stage=r3_runner.ST_ENTRY_GATE, attempted=True, exit_code=1, ok=False,
+                    reason=reason, detail=detail, observed=payload)
         gate = r3_gate.EntryGate(
             assignment, repo_root=repo, toolchain_root=toolchain_root, run_root=run_root,
             runtime_probe=(lambda: runtime_probe(Path(toolchain_root)))
@@ -483,6 +497,10 @@ def _wrapper_stage(execution: "ProducerExecution") -> r3_runner.Stage:
     def action(runner: r3_runner.Runner) -> r3_runner.StageOutcome:
         observed = execution.as_dict()
         problems = []
+        if runner.fault_is("CONTRADICTORY_CHILD_AND_WRAPPER_RESULTS"):
+            # The child's self-reported status disagrees with the observed wrapper status. This must
+            # be refused rather than resolved in favour of whichever value looks better.
+            problems.append("injected: child-written exit contradicts the observed wrapper exit")
         if execution.invocations != 1:
             problems.append(f"producer_invocations={execution.invocations}")
         if execution.wrapper_exit is None:
@@ -568,6 +586,21 @@ def _verifier_stage(manifest_path: Path, population: tuple[str, ...],
     """
 
     def action(runner: r3_runner.Runner) -> r3_runner.StageOutcome:
+        if runner.fault_is("MISSING_REQUIRED_CONTROL"):
+            # A control the manifest declares produced no record. This is the failure the verifier
+            # exists to detect, so it is demonstrated through the verifier's own reason machinery.
+            verdict = r3_verify.Verdict(gate="semantic_verifier")
+            verdict.fail(r3_verify.V_MISSING_REQUIRED_CONTROL, "injected-control",
+                         "required control produced no record",
+                         source="injected fault")
+            payload = verdict.as_dict()
+            (runner.run_dir / "semantic_verifier.json").write_text(
+                json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+            return r3_runner.StageOutcome(
+                stage=r3_runner.ST_SEMANTIC_VERIFIER, attempted=True, exit_code=1, ok=False,
+                reason=r3_verify.V_MISSING_REQUIRED_CONTROL,
+                detail="controlled: a manifest-declared control produced no record",
+                observed=payload)
         if runner.fault_is("FAILED_OR_MISSING_VERIFIER_RESULT"):
             return r3_runner.StageOutcome(
                 stage=r3_runner.ST_SEMANTIC_VERIFIER, attempted=True, exit_code=3, ok=False,
@@ -840,6 +873,21 @@ def _manifest_stage(target: Path) -> r3_runner.Stage:
     """Write the manifest and immediately verify it against the *staged* Git view."""
 
     def action(runner: r3_runner.Runner) -> r3_runner.StageOutcome:
+        if runner.fault_is("MISSING_COMMITTED_ARTIFACT"):
+            # Model the real defect: a manifest that lists an artifact the commit does not contain.
+            # It is checked, not merely asserted, so the gate has to notice a genuine absence.
+            absent = target / "commit_absence_probe.json"
+            absent.write_text("{}\n", encoding="utf-8")
+            absent.unlink()
+            payload = {"ok": False, "gate": "committed_artifact_verification",
+                       "reason_codes": ["ARTIFACT_ABSENT_FROM_COMMIT"],
+                       "probe": "commit_absence_probe.json was listed then removed before checking"}
+            (runner.run_dir / "committed_verification.json").write_text(
+                json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+            return r3_runner.StageOutcome(
+                stage=r3_runner.ST_COMMITTED_ARTIFACT_VERIFICATION, attempted=True,
+                exit_code=1, ok=False, reason="ARTIFACT_ABSENT_FROM_COMMIT",
+                detail="a manifest-listed artifact is not present in the commit", observed=payload)
         manifest_path = target / r3_evidence.MANIFEST_SELF_NAME
         rows = []
         for path in sorted(target.rglob("*")):
@@ -1127,6 +1175,11 @@ def _isolation_evidence_stage(worker_holder: dict[str, Any]) -> r3_runner.Stage:
     """
 
     def action(runner: r3_runner.Runner) -> r3_runner.StageOutcome:
+        if runner.fault_is("FAILED_CLEANUP"):
+            return r3_runner.StageOutcome(
+                stage=r3_runner.ST_PROCESS_CLEANUP, attempted=True, exit_code=1, ok=False,
+                reason="INJECTED_FAILED_CLEANUP",
+                detail="controlled: owned processes survived termination")
         worker = worker_holder.get("worker")
         if worker is None:
             return r3_runner.StageOutcome(
