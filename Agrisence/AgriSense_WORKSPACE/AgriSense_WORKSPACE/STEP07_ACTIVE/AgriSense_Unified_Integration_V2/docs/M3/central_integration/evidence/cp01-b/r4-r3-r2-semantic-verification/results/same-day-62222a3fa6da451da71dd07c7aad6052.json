@@ -1,12 +1,12 @@
 {
-  "a3_run_id": "d2dc67d71bb848dcb83fe7c5d2fd73f6",
-  "application_store_database": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-d2dc67d7-xvc3rn9w/state.sqlite3",
-  "assigned_database": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-d2dc67d7-xvc3rn9w/state.sqlite3",
-  "assignment_id": "a3-d2dc67d7-xvc3rn9w",
-  "attempt_id": "03161a37bba84dcf87a6483143ae0f44",
+  "a3_run_id": "62222a3fa6da451da71dd07c7aad6052",
+  "application_store_database": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-62222a3f-33_g39r9/state.sqlite3",
+  "assigned_database": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-62222a3f-33_g39r9/state.sqlite3",
+  "assignment_id": "a3-62222a3f-33_g39r9",
+  "attempt_id": "054797ab536a4cbfab52c699b0a95be6",
   "candidate": {
-    "head": "e9f622ce752cfa9c6e5ab8986d0a2a62f4083133",
-    "tree": "60812b9167bf41735cfd8246d4d79e3ef148641f"
+    "head": "dc4490f48af2adbc428a310ff6b62727f06c3286",
+    "tree": "ff5e7e9225248076bbb81be483d927700f94438e"
   },
   "case": "same-day",
   "clock_control": {
@@ -565,7 +565,7 @@
   },
   "lifetime_exact_fraction": "5335864838508563661/36028797018963968",
   "no_physical_actuation": true,
-  "nonce_id": "de4d881146ebf76b3a3797f660d9e90695dfc53729fe74fed53a61438d99c88d",
+  "nonce_id": "f3d186e81e9244c0c34af341af097545b97bcedaeaf01ceeb9d77aa1993d228e",
   "persisted_events": [
     {
       "event_type": "create",
@@ -808,7 +808,7 @@
     [
       0,
       "main",
-      "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-d2dc67d7-xvc3rn9w/state.sqlite3"
+      "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-62222a3f-33_g39r9/state.sqlite3"
     ]
   ],
   "schema": "cp01b-r4r3-r2-actual-accounting-diagnostic-v1",
