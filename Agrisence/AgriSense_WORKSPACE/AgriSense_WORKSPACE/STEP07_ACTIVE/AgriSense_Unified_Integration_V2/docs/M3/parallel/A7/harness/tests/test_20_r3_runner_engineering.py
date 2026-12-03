@@ -55,10 +55,18 @@ def _stray_ref_head() -> str:
     return r3_gate.STRAY_REF_HEAD
 
 
-def _runtime_identity() -> dict:
-    """A syntactically complete runtime identity: one key per declared domain."""
+def _runtime_identity(probe: dict | None = None) -> dict:
+    """The runtime identity the gate will actually compare against.
+
+    One key per declared domain, valued from the probe the test supplies. This keeps the identity
+    complete (which the gate requires) without inventing values the probe will not return, which
+    would make the positive path fail a version comparison for a reason unrelated to what the test
+    is about.
+    """
     from a7h import r3_gate  # noqa: PLC0415
-    return {domain: f"fixture-{domain}" for domain in r3_gate.RUNTIME_IDENTITY_DOMAINS}
+    observed = probe if probe is not None else {"qualified": True}
+    return {domain: observed.get(domain, f"fixture-{domain}")
+            for domain in r3_gate.RUNTIME_IDENTITY_DOMAINS}
 
 
 def _manifest_sha() -> str:
@@ -162,8 +170,10 @@ def test_r3a_valid_entry_gate_path(tmp_path, recorder):
         expected="the connected entry gate permits dispatch only after every mandatory "
                  "precondition passes",
     ) as ctl:
-        gate = _gate(_assignment(), toolchain_root=toolchain, run_root=runroot,
-                     runtime_probe=lambda: {"qualified": True})
+        probe = {"qualified": True}
+        gate = _gate(_assignment(expected_runtime=_runtime_identity(probe)),
+                     toolchain_root=toolchain, run_root=runroot,
+                     runtime_probe=lambda: probe)
         result = gate.require(include_runtime=True)
         observed = result.as_dict()
         ctl.observe(**observed)
