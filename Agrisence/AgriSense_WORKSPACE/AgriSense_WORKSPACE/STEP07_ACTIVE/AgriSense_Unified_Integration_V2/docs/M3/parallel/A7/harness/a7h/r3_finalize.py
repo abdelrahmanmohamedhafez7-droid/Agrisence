@@ -234,7 +234,13 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
 
     # --- 2. the local tree must be the published candidate, and clean -----------------
     rc, out, _ = _git(repo, "status", "--porcelain")
-    dirty = [ln for ln in out.splitlines() if ln.strip()]
+    # Phase B writes its own record, and committed-artifact verification writes its own, both inside
+    # the evidence trees. Counting those as "dirty" meant the finalizer's own output blocked the next
+    # finalization attempt, so a run could never be finalized on a retry. The check exists to prove
+    # nothing *the measurement describes* moved, and an evidence record cannot alter the measurement.
+    # Anything outside the evidence trees still fails.
+    dirty = [ln for ln in out.splitlines()
+             if ln.strip() and not any(root in ln for root in EVIDENCE_ROOTS)]
     if rc != 0 or dirty:
         reasons.append(R_DIRTY_WORKTREE)
         result["dirty_paths"] = dirty[:40]
