@@ -232,8 +232,17 @@ def runtime_probe(toolchain_root: Path) -> dict[str, Any]:
     for mod in ("paho.mqtt.client", "jsonschema", "rfc8785", "pytest"):
         try:
             module = importlib.import_module(mod)
-            packages[mod] = getattr(module, "__version__", "unknown")
-            origins[mod] = str(getattr(module, "__file__", "") or "")
+            # ``__version__`` is deprecated for jsonschema; metadata is the stable source.
+            from importlib import metadata as _metadata
+            try:
+                packages[mod] = _metadata.version(mod.split(".")[0])
+            except Exception:
+                packages[mod] = getattr(module, "__version__", "unknown")
+            location = str(getattr(module, "__file__", "") or "")
+            try:
+                origins[mod] = str(Path(location).relative_to(toolchain_root))
+            except (ValueError, TypeError):
+                origins[mod] = location
         except Exception as exc:  # recorded, never hidden
             packages[mod] = f"UNIMPORTABLE:{type(exc).__name__}"
             origins[mod] = ""
@@ -246,12 +255,21 @@ def runtime_probe(toolchain_root: Path) -> dict[str, Any]:
     if archive_dir.is_dir():
         for archive in sorted(archive_dir.glob("*.tar.gz")):
             obs["archive_sha256"][archive.name] = _sha256(archive)
+    # Resolved *paths* only. Raw ``ldd`` output carries per-process load addresses under ASLR, so
+    # pinning it would produce a value that differs on every invocation and could never match. The
+    # property that matters is which library file each soname resolves to.
+    linkage = (qualify_runtime(toolchain_root).get("measurements") or {}).get("plugin_linkage") or ""
+    resolved: dict[str, str] = {}
+    for line in str(linkage).splitlines():
+        m = re.match(r"\s*(\S+)\s+=>\s+(\S+)\s+\(", line)
+        if m:
+            resolved[m.group(1)] = m.group(2)
+        elif line.strip() and "=>" not in line and "/" in line:
+            name = line.strip().split(" ")[0]
+            resolved[name.split("/")[-1]] = name
     obs["library_resolution"] = {
-        "plugin_linkage": (qualify_runtime(toolchain_root).get("measurements") or {}).get(
-            "plugin_linkage"),
+        "resolved": dict(sorted(resolved.items())),
         "ld_library_path": str(toolchain_root / "toolchain" / "mosquitto" / "lib"),
-        "resolved_mosquitto": str(toolchain_root / "toolchain" / "mosquitto" / "lib"
-                                 / "libmosquitto.so.1"),
     }
     if pylib.is_dir():
         obs["pylib_entries"] = sorted(p.name for p in pylib.iterdir() if p.is_dir())[:40]
