@@ -1,8 +1,10 @@
 """Pytest startup plug-in enforcing real application SQLite isolation.
 
-The environment is checked at module import before ``api.app`` is imported.
-The SQLite audit guard is installed next so an ignored/ineffective database
-setting is blocked before any unexpected file-backed connection can open.
+The environment is checked at plugin import before ``api.app`` is imported, and the
+SQLite audit guard is installed next so an ignored/ineffective database setting is
+blocked before any unexpected file-backed connection can open.  In composed A3 mode
+the configuration object is *bound by measurement* during ``pytest_configure`` (see
+``_resolve``), so no attribute of this module is ever lazily faked.
 """
 from __future__ import annotations
 
@@ -83,11 +85,23 @@ def _adopt_composed_configuration():
     return config, facts, payload
 
 
-_COMPOSED_STATE = None          # resolved lazily; see __getattr__ below
+_COMPOSED_STATE = None          # resolved during pytest_configure, never lazily
+_CONFIG = None
+_STORE_FACTS = None
+_REPORT = None
+COMPOSED_MODE = None
 
 
 def _resolve():
-    """Materialise the module-level configuration exactly once."""
+    """Materialise the module-level configuration exactly once.
+
+    Called from ``pytest_configure``, which is the earliest moment at which the
+    composed A3 attestation can legitimately exist (the ``-p`` import happens
+    first; ``a3_pytest_plugin.pytest_configure`` -- registered ahead of this one
+    -- writes the report).  Resolution is therefore *real work at a defined hook*,
+    not a deferred attribute lookup: after ``pytest_configure`` returns, every
+    name below holds a value that was actually measured.
+    """
     global _CONFIG, _STORE_FACTS, _REPORT, COMPOSED_MODE, _COMPOSED_STATE
     if _COMPOSED_STATE is not None:
         return _COMPOSED_STATE
@@ -101,11 +115,14 @@ def _resolve():
     install_sqlite_open_guard(_CONFIG)
     COMPOSED_MODE = False
     try:
-        import api.app as _application
-        _STORE_FACTS = verify_store_binding(_application.store, _application._db_path, _CONFIG)
+        import api.app as _application  # noqa: PLC0415
+
+        _STORE_FACTS = verify_store_binding(
+            _application.store, _application._db_path, _CONFIG
+        )
         _REPORT = write_isolation_report(_CONFIG, _STORE_FACTS)
     except Exception as exc:
-        # Raising during -p plug-in loading aborts collection before tests execute.
+        # Rejecting here aborts the session before any test executes.
         raise RuntimeError(
             "fail-closed SQLite isolation guard rejected application startup: "
             f"{type(exc).__name__}: {exc}"
@@ -114,16 +131,12 @@ def _resolve():
     return _COMPOSED_STATE
 
 
-def __getattr__(name):
-    """Expose the legacy names without forcing work at import time.
+def pytest_configure(config):  # noqa: ANN001
+    """Bind the isolation configuration for real, before collection.
 
-    In composed A3 mode the authoritative report is written by the a3 plug-in's
-    ``pytest_configure``, which runs *after* ``-p`` module import.  Resolving at
-    import time would therefore always miss it and fall back to a standalone run
-    that collides with the report the launcher is about to write.  Resolution is
-    deferred until a test actually asks for ``_CONFIG``.
+    Ordering is guaranteed by the launcher: ``a3_pytest_plugin`` is registered
+    ahead of this module, so its ``pytest_configure`` has already written the A3
+    attestation by the time this runs.  That makes composed adoption verifiable
+    here at full strength rather than being postponed to an attribute access.
     """
-    if name in {"_CONFIG", "_STORE_FACTS", "_REPORT"}:
-        _resolve()
-        return globals()[name]
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    _resolve()

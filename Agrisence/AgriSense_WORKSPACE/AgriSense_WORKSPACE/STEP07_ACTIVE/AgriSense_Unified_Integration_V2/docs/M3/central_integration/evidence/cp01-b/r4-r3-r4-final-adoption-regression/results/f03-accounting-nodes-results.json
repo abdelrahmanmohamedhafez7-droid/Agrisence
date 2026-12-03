@@ -1,0 +1,82 @@
+[
+  {
+    "case": "r4h-r16",
+    "exit": "0",
+    "summary": "{\"A3_WRAPPER_FINAL\": \"PASS\", \"assigned_dir\": \"/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-ca6014c",
+    "counts": {
+      "15": "passed"
+    }
+  },
+  {
+    "case": "r4h-r17",
+    "exit": "0",
+    "summary": "{\"A3_WRAPPER_FINAL\": \"PASS\", \"assigned_dir\": \"/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-6b7a44f",
+    "counts": {
+      "7": "passed"
+    }
+  },
+  {
+    "case": "r4h-r18",
+    "exit": "0",
+    "summary": "{\"A3_WRAPPER_FINAL\": \"PASS\", \"assigned_dir\": \"/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-568c1cb",
+    "counts": {
+      "69": "passed"
+    }
+  },
+  {
+    "case": "r4h-a06",
+    "exit": "0",
+    "summary": "{\"A3_WRAPPER_FINAL\": \"PASS\", \"assigned_dir\": \"/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-d705187",
+    "counts": {
+      "12": "passed"
+    }
+  },
+  {
+    "case": "r4c-nine",
+    "exit": "0",
+    "summary": "{\"A3_WRAPPER_FINAL\": \"PASS\", \"assigned_dir\": \"/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-3ceb93d",
+    "counts": {
+      "9": "passed"
+    }
+  },
+  {
+    "case": "r4a-same-day",
+    "exit": "0",
+    "summary": "{\"A3_WRAPPER_FINAL\": \"PASS\", \"assigned_dir\": \"/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-a44ec67",
+    "counts": {
+      "1": "passed"
+    }
+  },
+  {
+    "case": "r4a-midnight",
+    "exit": "0",
+    "summary": "{\"A3_WRAPPER_FINAL\": \"PASS\", \"assigned_dir\": \"/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-e85b48a",
+    "counts": {
+      "1": "passed"
+    }
+  },
+  {
+    "case": "r4a2-same-day",
+    "exit": "0",
+    "summary": "{\"A3_WRAPPER_FINAL\": \"PASS\", \"assigned_dir\": \"/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-9b31353",
+    "counts": {
+      "1": "passed"
+    }
+  },
+  {
+    "case": "r4a2-midnight",
+    "exit": "0",
+    "summary": "{\"A3_WRAPPER_FINAL\": \"PASS\", \"assigned_dir\": \"/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-abe4437",
+    "counts": {
+      "1": "passed"
+    }
+  },
+  {
+    "case": "r4e-r25",
+    "exit": "0",
+    "summary": "{\"A3_WRAPPER_FINAL\": \"PASS\", \"assigned_dir\": \"/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-4869caf",
+    "counts": {
+      "1": "passed"
+    }
+  }
+]
