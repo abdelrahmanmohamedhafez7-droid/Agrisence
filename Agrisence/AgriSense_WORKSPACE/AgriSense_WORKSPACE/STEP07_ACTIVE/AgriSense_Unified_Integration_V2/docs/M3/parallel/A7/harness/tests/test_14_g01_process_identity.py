@@ -68,7 +68,10 @@ def _run(run_root, pki, password_file, passwords, ports, recorder, mode):
             assert result["replacement"]["netns"] == result["broker_netns"]
             assert result["replacement"]["exe"] != result["receiver"]["exe"]
             assert result["receiver_netns_initial"] == result["broker_netns"]
-            assert result["replacement"]["argv"][0].endswith("/sleep")
+            at_call = result["replacement_at_validator_call"]
+            assert result["replacement"]["exe"] == os.path.realpath("/usr/bin/sleep")
+            assert at_call["alive"] is True and at_call["exe"] == result["replacement"]["exe"]
+            assert at_call["netns"] == result["broker_netns"]
             assert result["rejection_type"] == "UnsupportedProfile"
             assert result["rejection_message"] == "receiver process identity or namespace mismatch"
             assert result["replacement_exit"] is not None

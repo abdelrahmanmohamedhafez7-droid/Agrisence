@@ -51,7 +51,8 @@ def main(mode):
     devices = DeviceManager()
     broker = Broker(tc, root, managers._spec("envelope_supported_tls"), supported_registry=registry)
     boundary = original = replacement = None
-    record = {"mode": mode, "executor_pid": os.getpid(),
+    record = {"mode": mode, "replacement": None, "replacement_exit": None,
+              "executor_pid": os.getpid(),
               "executor_netns": os.readlink("/proc/self/ns/net"),
               "validator": "a7h.supported_receiver.verify_supported_receiver",
               "host_netns_exported": os.environ.get("A7_HOST_NETNS")}
@@ -98,7 +99,11 @@ def main(mode):
                       broker_netns=broker.netns, receiver_netns_initial=record["receiver"]["netns"])
         boundary.proc = replacement  # real owned handle; /proc is never fabricated
         assert replacement.poll() is None
-        record["replacement_alive_at_validator_call"] = True
+        at_call = identity(replacement, str(REPLACEMENT))  # re-read at the validator call
+        record["replacement_alive_at_validator_call"] = at_call["alive"]
+        record["replacement_at_validator_call"] = at_call
+        assert at_call["alive"] and at_call["netns"] == broker.netns
+        assert at_call["exe"] == os.path.realpath(REPLACEMENT)
         try:
             verify_supported_receiver(broker, boundary)
         except UnsupportedProfile as exc:
