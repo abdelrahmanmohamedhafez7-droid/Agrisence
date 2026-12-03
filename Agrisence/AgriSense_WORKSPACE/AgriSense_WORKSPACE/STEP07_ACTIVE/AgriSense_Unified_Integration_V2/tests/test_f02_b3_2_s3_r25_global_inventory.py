@@ -1330,15 +1330,23 @@ def test_g01_g02_global_gate_requires_child_and_generator_prerequisites(tmp_path
 
     def _run_preflight(env_overrides, *, extra_args=(), drop=()):
         """Execute the adopted preflight as its own process and read its verdict."""
+        # Every scratch/cache/tool path must sit inside the candidate runtime root:
+        # the preflight rejects anything outside it, which is the containment
+        # invariant the original control was written to preserve.
+        candidate_root = attempt_root / 'a3-runtime'
         base = {
             'PATH': '/usr/bin:/bin',
-            'HOME': str(attempt_root / 'a3-runtime/home'),
-            'XDG_CACHE_HOME': str(attempt_root / 'a3-runtime/cache/xdg'),
-            'TORCHINDUCTOR_CACHE_DIR': str(attempt_root / 'a3-runtime/cache/inductor'),
-            'TRITON_CACHE_DIR': str(attempt_root / 'a3-runtime/cache/triton'),
-            'AGRISENCE_BUILD_TOOLS': str(attempt_root / 'a3-runtime/build-tools'),
+            'A3_ATTEMPT_ROOT': str(attempt_root),
+            'A3_BACKEND_ROOT': str(backend_root),
+            'HOME': str(runtime_root.parent / 'home'),
+            'XDG_CACHE_HOME': str(runtime_root.parent / 'cache' / 'xdg'),
+            'TORCHINDUCTOR_CACHE_DIR': str(runtime_root.parent / 'cache' / 'inductor'),
+            'TRITON_CACHE_DIR': str(runtime_root.parent / 'cache' / 'triton'),
+            'AGRISENCE_BUILD_TOOLS': str(candidate_root / 'build-tools'),
             'AGRISENCE_RUNTIME_ROOT': str(runtime_root),
         }
+        for _d in ('home', 'cache/xdg', 'cache/inductor', 'cache/triton'):
+            (runtime_root.parent / _d).mkdir(parents=True, exist_ok=True)
         base.update(env_overrides)
         for key in drop:
             base.pop(key, None)
