@@ -8,7 +8,7 @@ def observe(spec:Path,directory:Path,out:Path)->int:
  if not directory.parent.is_dir() or directory.parent.resolve(strict=True)!=directory.parent:raise ValueError('output parent must be a canonical existing directory')
  ps=directory.parent.stat()
  if ps.st_uid!=os.getuid() or ps.st_mode&0o077:raise ValueError('output parent must be private')
- directory.mkdir(mode=0o700,parents=False)
+ # The child driver exclusively creates its own fresh stage directory.
  cmd=[sys.executable,'-I',str(Path(__file__).resolve().parent/'stage.py'),'--spec',str(spec.resolve(strict=True)),'--stage-dir',str(directory.resolve())]
  start=time.time_ns();p=subprocess.run(cmd,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,check=False);end=time.time_ns()
  record={'schema':'cp01b-r4-outer-observation-v1','argv':cmd,'start_ns':start,'end_ns':end,'actual_enclosing_process_exit':p.returncode,'stdout_sha256':hashlib.sha256(p.stdout).hexdigest(),'stdout':p.stdout.decode(errors='replace')}
