@@ -1,0 +1,28 @@
+{
+  "R2_RUNTIME_IDENTITY": "PASS",
+  "application_executed": false,
+  "application_imported": false,
+  "branch": "arena/b7904c38-agrisence",
+  "candidate_identity_is_measured_not_historical": true,
+  "execution_head": "9735d2233608b47b5a383dae92a16a25f2f61d8e",
+  "execution_tree": "f00e419867ed37bacef1728f9b776e4ecf560b64",
+  "finalized_for_application_execution": true,
+  "hash_count": 9,
+  "hashes": {
+    "runtime/deps/lib/libGL.so.1": "39a851ee5f9e5465ca5c1cad7e4794075929d128a0ab452499f70b9994921726",
+    "runtime/deps/lib/libGLX.so.0": "98dfc19f5cb80bfc6dbb1e9806e4f175b3e514e6850f2ab734512c64b408f489",
+    "runtime/deps/lib/libsqlite3.so.0": "6d6b691c138bd431f748fcfc76fc40a22ccd57c463aa24978d0dcb9833f56d86",
+    "runtime/deps/lib/libz.so.1": "bc19eb69a6c27e3c1f8cdbbaf5d006e407f5953f5520c81c09bff548a0781eb4",
+    "runtime/deps/lib64/libcrypto.so.3": "78d0a1617507ec1be503b2316d95e38ffd5727d9d95778770f78395f5393c102",
+    "runtime/deps/lib64/libssl.so.3": "d5ec6e5e8e8bf4f5c21145ed673af42e9c3873c288f2edbe50abd15ce99eef0e",
+    "runtime/python312/bin/python3.12": "2fbe83b4377251640d150ecba193695e21a3e0b55d88ed9c97a615e1243c7d52",
+    "runtime/venv/bin/python": "2fbe83b4377251640d150ecba193695e21a3e0b55d88ed9c97a615e1243c7d52",
+    "runtime/venv/lib/python3.12/site-packages/distutils-precedence.pth": "2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224"
+  },
+  "head": "9735d2233608b47b5a383dae92a16a25f2f61d8e",
+  "measured_utc": "2026-12-03T23:29:59Z",
+  "origin": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+  "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
+  "runtime_root": "/home/user/cp01b-r4r3-r4r2-attempt/a3-runtime/runtime",
+  "tree": "f00e419867ed37bacef1728f9b776e4ecf560b64"
+}

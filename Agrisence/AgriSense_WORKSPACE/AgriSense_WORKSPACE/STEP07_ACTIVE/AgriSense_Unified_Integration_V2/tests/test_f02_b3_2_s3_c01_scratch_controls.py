@@ -14,6 +14,7 @@ import itertools
 import json
 import os
 import sqlite3
+import stat
 import subprocess
 import sys
 from pathlib import Path
@@ -26,11 +27,44 @@ if str(SCRIPTS) not in sys.path:
 
 import database_isolation  # noqa: E402
 
-# Composed runs are launched by the adopted A3 launcher, which has already
-# validated the environment and installed the one authoritative Central guard.
-# Installing a second synthetic config in that process would shadow the real
-# authority, so the controls assert the launcher's binding instead.
-COMPOSED = os.environ.get('AGRISENSE_R4_ISOLATION_ACTIVE') == '1'
+# C01-D: the environment marker is NOT authority. Composed is claimed only when
+# same-process bootstrap state was actually measured. When the suite runs under
+# the real A3 launcher, its plug-in has already performed pytest_configure and
+# left observable startup state; when the marker is present but no bootstrap was
+# measured, the marker is treated as untrusted and standalone mode is used.
+_ISOLATION_MARKER = os.environ.get('AGRISENSE_R4_ISOLATION_ACTIVE') == '1'
+
+
+def _measured_bootstrap_state():
+    """Read the actual same-process isolation bootstrap state, or None.
+
+    Returns the plug-in's measured startup state only if the plug-in is the real
+    reviewed module and it reports composed mode bound at pytest_configure.
+    """
+    module = sys.modules.get('pytest_db_isolation')
+    if module is None:
+        return None
+    marker = Path(getattr(module, '__file__', '') or '').resolve()
+    expected = (SCRIPTS / 'pytest_db_isolation.py').resolve()
+    if marker != expected:
+        return None
+    state = getattr(module, '_STARTUP_STATE', None)
+    if not isinstance(state, dict):
+        return None
+    if state.get('mode') != 'composed' or state.get('bound_at') != 'pytest_configure':
+        return None
+    return {'plugin_module': str(marker),
+            'mode': state.get('mode'),
+            'bound_at': state.get('bound_at'),
+            'composed_mode_attr': getattr(module, 'COMPOSED_MODE', None),
+            'marker_present': _ISOLATION_MARKER}
+
+
+BOOTSTRAP_STATE = _measured_bootstrap_state()
+# Composed branch is used only when actual bootstrap state proves it.
+COMPOSED = BOOTSTRAP_STATE is not None
+# A marker with no measured bootstrap is a contradiction worth recording.
+MARKER_WITHOUT_BOOTSTRAP = _ISOLATION_MARKER and not COMPOSED
 
 
 def _composed_scratch():
@@ -53,6 +87,7 @@ RUN_ID = 'control-run-0123456789abcdef'
 # Directories this suite created, so cleanup can never touch the launcher's
 # live run-bound scratch (which the composed guard is actively scoped to).
 _OWNED = set()
+_LINKS = set()
 _SENTINELS = set()
 _COUNTER = itertools.count()
 
@@ -72,6 +107,77 @@ def _record(name, ok, detail):
         handle.write(json.dumps(payload, sort_keys=True) + '\n')
 
 
+BACKEND_ROOT = Path(__file__).resolve().parents[1]
+# C01-E: the default database the application falls back to when no explicit
+# AGRISENSE_DB_PATH is assigned. A run must never silently create or mutate it.
+DEFAULT_DB = BACKEND_ROOT / 'data' / 'agrisense_state.sqlite3'
+
+
+def _db_identity(path):
+    """Identity of a database-like path, or ABSENT. Never opens the file."""
+    p = Path(path)
+    try:
+        if not p.exists():
+            return {'state': 'ABSENT', 'path': str(p)}
+        if p.is_symlink():
+            return {'state': 'SYMLINK', 'path': str(p),
+                    'target': str(p.resolve())}
+        info = p.lstat()
+        return {'state': 'PRESENT', 'path': str(p),
+                'dev': info.st_dev, 'ino': info.st_ino,
+                'size': info.st_size, 'mtime_ns': info.st_mtime_ns,
+                'sha256': _sha(p)}
+    except OSError as exc:
+        return {'state': 'UNREADABLE', 'path': str(p), 'error': type(exc).__name__}
+
+
+def _assert_db_integrity(before, after, label):
+    """C01-E: default/protected databases must be absent or byte-identical.
+
+    If an unexpected database appears, this STOPS and reports it. It never
+    deletes it: a gitignored database is not automatically disposable, and its
+    provenance may be the only record of an incident.
+    """
+    problems = []
+    for path_str, pre in before.items():
+        post = after.get(path_str, {})
+        if pre.get('state') == 'ABSENT' and post.get('state') != 'ABSENT':
+            problems.append({'path': path_str, 'issue': 'APPEARED',
+                             'before': pre, 'after': post})
+        elif pre.get('state') == 'PRESENT':
+            if post.get('state') != 'PRESENT':
+                problems.append({'path': path_str, 'issue': 'DISAPPEARED',
+                                 'before': pre, 'after': post})
+            elif pre.get('sha256') != post.get('sha256'):
+                problems.append({'path': path_str, 'issue': 'MUTATED',
+                                 'before': pre, 'after': post})
+    ok = not problems
+    _record(f'{label}_DB_INTEGRITY', ok,
+            {'checked': sorted(before), 'problems': problems,
+             'deleted_anything': False})
+    assert ok, (f'{label}: default/protected database integrity violated; '
+                f'reported, not deleted: {problems}')
+    return ok
+
+
+def _verify_canonical_parent():
+    """C01-C: confirm the canonical scratch parent really is /tmp/a3-tmp.
+
+    The parent is shared infrastructure, so it may already exist. What must not
+    happen is silently accepting a substitute: verify device, ownership and that
+    it is not a symlink before anything is created inside it.
+    """
+    PRIVATE_PARENT.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if PRIVATE_PARENT.is_symlink():
+        raise AssertionError(f'{PRIVATE_PARENT} is a symlink; refusing to use it')
+    info = PRIVATE_PARENT.lstat()
+    if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid():
+        raise AssertionError(f'{PRIVATE_PARENT} is not an owner-owned directory')
+    if stat.S_IMODE(info.st_mode) & 0o077:
+        raise AssertionError(f'{PRIVATE_PARENT} is not owner-private')
+    return {'path': str(PRIVATE_PARENT), 'dev': info.st_dev, 'ino': info.st_ino}
+
+
 def _scratch(name, run_id=RUN_ID, mode=0o700):
     """Allocate a fresh, exclusive scratch directory owned by this process.
 
@@ -81,7 +187,7 @@ def _scratch(name, run_id=RUN_ID, mode=0o700):
     """
     token = f'{run_id}-{name}-{os.getpid()}-{next(_COUNTER)}'
     path = PRIVATE_PARENT / f'a3-run-{token}'
-    PRIVATE_PARENT.mkdir(mode=0o700, parents=True, exist_ok=True)
+    _verify_canonical_parent()
     path.mkdir(mode=mode, parents=False, exist_ok=False)   # exclusive by contract
     _OWNED.add(path)
     return path
@@ -96,7 +202,7 @@ def _run_bound_scratch():
     path = PRIVATE_PARENT / f'a3-run-{RUN_ID}'
     if path in _OWNED:
         return path
-    PRIVATE_PARENT.mkdir(mode=0o700, parents=True, exist_ok=True)
+    _verify_canonical_parent()
     path.mkdir(mode=0o700, parents=False, exist_ok=False)
     _OWNED.add(path)
     return path
@@ -124,12 +230,32 @@ import hashlib, json, os, sqlite3, sys
 from pathlib import Path
 
 backend, mode, payload = sys.argv[1], sys.argv[2], json.loads(sys.argv[3])
+
+# C01-A: resolve and verify the reviewed helper's exact origin AND bytes BEFORE
+# importing or executing it. A wrong path or wrong bytes is rejected here, in the
+# child, so a substituted helper never runs -- the parent's post-hoc hash
+# comparison alone would be too late.
+_expected_origin = payload['expected_origin']
+_expected_sha = payload['expected_sha256']
 sys.path.insert(0, str(Path(backend) / 'scripts' / 'f02_b3_2_runtime'))
+_candidate = Path(backend) / 'scripts' / 'f02_b3_2_runtime' / 'database_isolation.py'
+if _candidate.resolve() != Path(_expected_origin).resolve():
+    print(json.dumps({'precheck': 'ORIGIN_MISMATCH',
+                      'candidate': str(_candidate.resolve()),
+                      'expected': _expected_origin}))
+    raise SystemExit(41)
+_actual = hashlib.sha256(_candidate.read_bytes()).hexdigest()
+if _actual != _expected_sha:
+    print(json.dumps({'precheck': 'DIGEST_MISMATCH', 'actual': _actual,
+                      'expected': _expected_sha}))
+    raise SystemExit(42)
+out = {'precheck': 'VERIFIED', 'verified_before_import': True}
 import database_isolation
 
-out = {'mode': mode, 'child_pid': os.getpid()}
-out['helper_module'] = str(Path(database_isolation.__file__).resolve())
-out['helper_sha256'] = hashlib.sha256(Path(database_isolation.__file__).read_bytes()).hexdigest()
+out.update({'mode': mode, 'child_pid': os.getpid(), 'parent_pid': os.getppid()})
+helper = Path(database_isolation.__file__).resolve()
+out['helper_module'] = str(helper)
+out['helper_sha256'] = hashlib.sha256(helper.read_bytes()).hexdigest()
 
 if mode == 'a4_observed':
     from pathlib import Path as P
@@ -164,35 +290,69 @@ def attempt(path):
     except Exception as exc:
         return {'permitted': False, 'error': type(exc).__name__, 'message': str(exc)[:200]}
 
-out['prohibited'] = attempt(payload['prohibited'])
+_prohibited = payload['prohibited']
+if isinstance(_prohibited, list):
+    out['prohibited'] = [attempt(p) for p in _prohibited]
+else:
+    out['prohibited'] = attempt(_prohibited)
 out['permitted'] = attempt(payload['assigned'])
 print(json.dumps(out))
 """
 
 
-def _run_probe(mode, payload, expected_helper_sha):
-    """Execute the bounded child and return its structured, verified evidence."""
+def _run_probe(mode, payload, expected_helper_sha, expected_origin, timeout=120):
+    """Execute the bounded child and return its structured, verified evidence.
+
+    C01-A: the expected helper origin and digest are bound to the reviewed
+    committed candidate and passed into the child, which verifies them BEFORE
+    importing the helper. The parent re-verifies both afterwards, and also
+    confirms the observed child PID differs from its own.
+    """
     backend = str(Path(__file__).resolve().parents[1])
-    result = subprocess.run(
-        [sys.executable, '-E', '-s', '-B', '-c', _probe_script(),
-         backend, mode, json.dumps(payload)],
-        capture_output=True, text=True, check=False, cwd='/tmp')
-    evidence = {'child_exit': result.returncode, 'mode': mode,
-                'stderr_tail': result.stderr[-400:]}
-    if result.returncode != 0:
-        evidence['parsed'] = None
+    payload = dict(payload)
+    payload['expected_sha256'] = expected_helper_sha
+    payload['expected_origin'] = expected_origin
+    evidence = {'mode': mode, 'expected_origin': expected_origin,
+                'expected_sha256': expected_helper_sha}
+    try:
+        result = subprocess.run(
+            [sys.executable, '-E', '-s', '-B', '-c', _probe_script(),
+             backend, mode, json.dumps(payload)],
+            capture_output=True, text=True, check=False, cwd='/tmp',
+            timeout=timeout)
+    except subprocess.TimeoutExpired:
+        evidence.update({'child_exit': None, 'timeout': True, 'parsed': None})
         return evidence
+    evidence.update({'child_exit': result.returncode,
+                     'stderr_tail': result.stderr[-400:]})
     try:
         parsed = json.loads(result.stdout.strip().splitlines()[-1])
     except (ValueError, IndexError):
         parsed = None
     evidence['parsed'] = parsed
     if parsed is not None:
-        # Verify the child imported exactly the intended isolation helper.
+        # Both must match: a correct digest from the wrong file is not identity,
+        # and the right file with wrong bytes is not the reviewed candidate.
         evidence['helper_origin_match'] = (
-            parsed.get('helper_sha256') == expected_helper_sha)
+            str(parsed.get('helper_module')) == str(Path(expected_origin).resolve()))
+        evidence['helper_digest_match'] = parsed.get('helper_sha256') == expected_helper_sha
+        evidence['helper_verified_before_import'] = parsed.get('precheck') == 'VERIFIED'
         evidence['child_pid_differs'] = parsed.get('child_pid') != os.getpid()
     return evidence
+
+
+@pytest.fixture(autouse=True)
+def _guard_default_database():
+    """C01-E: no control may create, mutate or delete the default database.
+
+    The check is observational only. If an unexpected database appears it is
+    reported and the test fails; it is never removed here.
+    """
+    watched = {str(DEFAULT_DB): _db_identity(DEFAULT_DB)}
+    before = {k: dict(v) for k, v in watched.items()}
+    yield
+    after = {k: _db_identity(k) for k in before}
+    _assert_db_integrity(before, after, 'AUTO')
 
 
 @pytest.fixture(autouse=True)
@@ -212,6 +372,13 @@ def _clean_scratch():
             child.rmdir()
         except OSError:
             pass
+    for link in sorted(_LINKS, key=lambda p: len(p.parts), reverse=True):
+        try:
+            if link.is_symlink():
+                link.unlink()
+        except OSError:
+            pass
+    _LINKS.clear()
     for parent in sorted(_SENTINELS, key=lambda p: len(p.parts), reverse=True):
         for entry in sorted(parent.rglob('*'), key=lambda p: len(p.parts), reverse=True):
             if entry.is_dir() and not entry.is_symlink():
@@ -253,8 +420,10 @@ def test_a1_managed_simulation_succeeds_inside_run_bound_scratch(tmp_path):
 def test_a2_guard_still_refuses_scratch_outside_tmp(tmp_path):
     """A2: the adopted guard still refuses a non-/tmp sandbox."""
     from iot.f02_b1_preflight import _private_sandbox
-    outside = Path('/home/user') / f'a3-control-{os.getpid()}'
-    outside.mkdir(mode=0o700, exist_ok=True)
+    # C01-C: fresh unique identifier and EXCLUSIVE creation. A pre-existing
+    # directory is never adopted or later removed.
+    outside = Path('/home/user') / f'a3-control-{os.getpid()}-{next(_COUNTER)}'
+    outside.mkdir(mode=0o700, parents=False, exist_ok=False)
     try:
         refused = False
         detail = {}
@@ -275,9 +444,10 @@ def test_a3_non_private_and_symlinked_scratch_are_refused():
     assert not _is_run_bound_scratch(loose, {'A3_RUN_ID': RUN_ID})
     loose.chmod(0o700)
 
-    link = PRIVATE_PARENT / f'a3-run-sym-{os.getpid()}'
-    if link.exists() or link.is_symlink():
-        link.unlink()
+    # C01-C: the synthetic link path is freshly and exclusively allocated. A
+    # pre-existing path of unknown ownership is never unlinked to make room.
+    link = PRIVATE_PARENT / f'a3-run-sym-{os.getpid()}-{next(_COUNTER)}'
+    _LINKS.add(link)
     real = _scratch('a3real')
     link.symlink_to(real, target_is_directory=True)
     try:
@@ -312,7 +482,7 @@ def test_a4_legitimate_scratch_sqlite_is_allowed():
     database = scratch / 'disposable.sqlite3'
     evidence = _run_probe('a4_observed',
                           {'target': str(database), 'scratch': str(scratch)},
-                          HELPER_IDENTITY['sha256'])
+                          HELPER_IDENTITY['sha256'], HELPER_IDENTITY['module'])
     parsed = evidence.get('parsed') or {}
     ok = bool(parsed.get('created')) and evidence['child_exit'] == 0
     _record('A4', ok, {
@@ -333,9 +503,12 @@ def test_a4_legitimate_scratch_sqlite_is_allowed():
 
 def test_a5_sibling_run_scratch_is_refused():
     """A5: another run's scratch directory is never adopted."""
-    sibling_id = 'sibling-run-fedcba9876543210'
+    # C01-C: unique sibling id so a foreign run's real scratch can never be
+    # collided with, and exclusive creation so nothing pre-existing is adopted.
+    sibling_id = f'sibling-run-{os.getpid()}-{next(_COUNTER)}'
     sibling = PRIVATE_PARENT / f'a3-run-{sibling_id}'
-    sibling.mkdir(mode=0o700, exist_ok=True)
+    sibling.mkdir(mode=0o700, parents=False, exist_ok=False)
+    _OWNED.add(sibling)
     try:
         ok = (not _is_run_bound_scratch(sibling, {'A3_RUN_ID': RUN_ID})
               and _is_run_bound_scratch(sibling, {'A3_RUN_ID': sibling_id}))
@@ -394,7 +567,8 @@ def test_a6_arbitrary_tmp_sqlite_is_refused():
     evidence = _run_probe('a6_synthetic', {
         'root': str(PRIVATE_PARENT), 'tmpdir': str(scratch),
         'assigned': str(planned), 'report_path': str(scratch / 'report.json'),
-        'prohibited': str(arbitrary)}, HELPER_IDENTITY['sha256'])
+        'prohibited': str(arbitrary)}, HELPER_IDENTITY['sha256'],
+        HELPER_IDENTITY['module'])
     parsed = evidence.get('parsed') or {}
     prohibited = parsed.get('prohibited') or {}
     permitted = parsed.get('permitted') or {}
@@ -445,7 +619,7 @@ def test_a7_owner_sentinel_is_refused_before_mutation():
     if COMPOSED:
         # Under the real launcher the authoritative Central guard is already
         # live in process; probing a non-run-bound disposable must be refused by
-        # that guard with the causal error type.
+        # that guard with the causal error type. EVERY sentinel must be refused.
         results = []
         for path in sentinels:
             try:
@@ -459,26 +633,54 @@ def test_a7_owner_sentinel_is_refused_before_mutation():
                                 'message': str(exc)[:160]})
         refused = all(r['permitted'] is False
                       and r['error'] == 'DatabaseIsolationError' for r in results)
-        detail = {'composed': True, 'results': results}
+        detail = {'composed': True, 'results': results,
+                  'sentinels_refused': len(results),
+                  'sentinels_total': len(sentinels)}
     else:
+        # C01-B: every sentinel is probed, and a permitted disposable database is
+        # required in the same child so a blanket refusal cannot pass as success.
         evidence = _run_probe('a7_synthetic', {
             'root': str(PRIVATE_PARENT), 'tmpdir': str(scratch),
             'assigned': str(assigned), 'report_path': str(scratch / 'report.json'),
-            'prohibited': str(sentinels[0])}, HELPER_IDENTITY['sha256'])
+            'prohibited': [str(p) for p in sentinels]},
+            HELPER_IDENTITY['sha256'], HELPER_IDENTITY['module'])
         parsed = evidence.get('parsed') or {}
-        prohibited = parsed.get('prohibited') or {}
-        refused = (prohibited.get('permitted') is False
-                   and prohibited.get('error') == 'DatabaseIsolationError'
-                   and evidence['child_exit'] == 0
-                   and evidence.get('helper_origin_match') is True)
+        prohibited = parsed.get('prohibited') or []
+        if isinstance(prohibited, dict):
+            prohibited = [prohibited]
+        permitted = parsed.get('permitted') or {}
+        # Each of the two sentinels must be refused with the causal error.
+        refused = (len(prohibited) == len(sentinels)
+                   and all(p.get('permitted') is False
+                           and p.get('error') == 'DatabaseIsolationError'
+                           for p in prohibited))
+        # And the permitted direction must genuinely succeed.
+        allowed = permitted.get('permitted') is True
         detail = {'composed': False, 'isolated_subprocess': True,
                   'child_exit': evidence['child_exit'],
-                  'prohibited_error': prohibited.get('error'),
-                  'prohibited_message': prohibited.get('message')}
+                  'prohibited_errors': [p.get('error') for p in prohibited],
+                  'sentinels_refused': sum(1 for p in prohibited
+                                           if p.get('error') == 'DatabaseIsolationError'),
+                  'sentinels_total': len(sentinels),
+                  'permitted_ok': allowed,
+                  'helper_origin_match': evidence.get('helper_origin_match'),
+                  'helper_digest_match': evidence.get('helper_digest_match'),
+                  'helper_verified_before_import': evidence.get('helper_verified_before_import'),
+                  'child_pid_differs': evidence.get('child_pid_differs')}
 
     after = {str(p): _sha(p) for p in sentinels}
     untouched = before == after
-    ok = bool(refused) and untouched
+    # C01-B: the final assertion requires refusal of EVERY sentinel, causal
+    # error, successful permitted access, verified helper identity and a
+    # distinct child process -- not merely "refused".
+    if COMPOSED:
+        ok = bool(refused) and untouched
+    else:
+        ok = (bool(refused) and untouched and detail.get('permitted_ok') is True
+              and detail.get('helper_origin_match') is True
+              and detail.get('helper_digest_match') is True
+              and detail.get('helper_verified_before_import') is True
+              and detail.get('child_pid_differs') is True)
     detail.update({'owner_paths_untouched': untouched,
                    'sentinel_bytes_recorded': True,
                    'sentinel_count': len(sentinels)})
@@ -546,23 +748,39 @@ def test_a9_application_stays_bound_to_the_original_a3_database():
 def test_a10_standalone_semantics_remain_intact(tmp_path):
     """A10: standalone startup still validates, guards and reports at import."""
     if COMPOSED:
-        # Composed is precisely the mode where standalone startup must NOT be
-        # performed; the launcher performs all of it. Record that contract.
-        _record('A10', True, {'composed': True,
-                             'standalone_startup_suppressed': True,
-                             'authority': 'A3_LAUNCHER'})
+        # C01-D: the composed disposition must be backed by the ACTUAL measured
+        # launcher state. Composed mode is precisely where standalone startup
+        # must not run, because the launcher already performed it.
+        state = BOOTSTRAP_STATE or {}
+        # The plug-in's measured contract: it bound at pytest_configure (not at
+        # import) and this process did not write the isolation report itself.
+        module = sys.modules.get('pytest_db_isolation')
+        measured = getattr(module, '_STARTUP_STATE', {}) if module else {}
+        bound_at_configure = measured.get('bound_at') == 'pytest_configure'
+        report_not_written_here = measured.get('report_written_here') is False
+        composed_attr_true = state.get('composed_mode_attr') is True
+        ok = bool(bound_at_configure and report_not_written_here and composed_attr_true)
+        _record('A10', ok, {'composed': True,
+                            'measured_bootstrap_state': measured,
+                            'bound_at_configure': bound_at_configure,
+                            'report_not_written_here': report_not_written_here,
+                            'composed_mode_attr': state.get('composed_mode_attr'),
+                            'standalone_startup_suppressed': bound_at_configure,
+                            'authority': 'MEASURED_A3_BOOTSTRAP_STATE',
+                            'marker_alone_accepted': False})
+        assert ok, {'measured': measured, 'state': state}
         return
     scratch = _scratch('a10')
     # The assigned database must live below the private isolation root too.
     root = scratch / 'root'
-    root.mkdir(mode=0o700, exist_ok=True)
+    root.mkdir(mode=0o700, parents=False, exist_ok=False)
     assigned = root / 'a10.sqlite3'
     # The contract requires the assigned database to be pre-created exclusively,
     # owner-only; the launcher does this before the plug-in ever loads.
     assigned.touch(mode=0o600)
     # Report and assigned database are separate files, both below the root.
     report = root / 'report.json'
-    (root / 'pytest-tmp').mkdir(mode=0o700, exist_ok=True)
+    (root / 'pytest-tmp').mkdir(mode=0o700, parents=False, exist_ok=False)
     env = {
         'PATH': '/usr/bin:/bin',
         'AGRISENSE_DB_PATH': str(assigned),
@@ -603,8 +821,11 @@ def test_a10_standalone_semantics_remain_intact(tmp_path):
 def test_a11_cleanup_touches_only_owned_resources():
     """A11: cleanup removes only this run's own scratch, never siblings."""
     mine = _scratch('a11')
-    sibling = PRIVATE_PARENT / 'a3-run-a11-sibling'
-    sibling.mkdir(mode=0o700, exist_ok=True)
+    # C01-C: unique sibling identifier, exclusive creation, registered as a
+    # current-test resource so teardown removes it only if it is still ours.
+    sibling = PRIVATE_PARENT / f'a3-run-a11-sibling-{os.getpid()}-{next(_COUNTER)}'
+    sibling.mkdir(mode=0o700, parents=False, exist_ok=False)
+    _OWNED.add(sibling)
     (mine / 'junk.txt').write_text('x', encoding='utf-8')
     (sibling / 'keep.txt').write_text('y', encoding='utf-8')
     for child in sorted(mine.rglob('*'), key=lambda item: len(item.parts), reverse=True):
@@ -619,5 +840,16 @@ def test_a11_cleanup_touches_only_owned_resources():
     try:
         assert survived and not mine.exists()
     finally:
-        (sibling / 'keep.txt').unlink()
-        sibling.rmdir()
+        # Only remove this test's own resource, and only if it is still a real
+        # directory we created (never follow a symlink into foreign content).
+        if sibling.is_dir() and not sibling.is_symlink():
+            for entry in sorted(sibling.rglob('*'), key=lambda p: len(p.parts), reverse=True):
+                if entry.is_dir() and not entry.is_symlink():
+                    entry.rmdir()
+                else:
+                    entry.unlink(missing_ok=True)
+            try:
+                sibling.rmdir()
+            except OSError:
+                pass
+        _OWNED.discard(sibling)

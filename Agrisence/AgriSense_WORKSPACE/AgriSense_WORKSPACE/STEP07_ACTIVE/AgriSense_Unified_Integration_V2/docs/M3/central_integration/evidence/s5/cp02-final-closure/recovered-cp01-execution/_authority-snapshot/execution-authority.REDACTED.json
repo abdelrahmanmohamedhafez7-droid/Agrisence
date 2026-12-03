@@ -1,0 +1,22 @@
+{
+  "AUTHORITY": "PASS",
+  "FROZEN_REFERENCE_INTEGRITY": "PASS",
+  "attempt_nonce": "<REDACTED_CONSUMED_SINGLE_USE_NONCE>",
+  "branch": "arena/b7904c38-agrisence",
+  "checked": 9,
+  "executable_sha256": "2fbe83b4377251640d150ecba193695e21a3e0b55d88ed9c97a615e1243c7d52",
+  "head": "9735d2233608b47b5a383dae92a16a25f2f61d8e",
+  "issued_utc": "2026-12-03T23:32:36Z",
+  "native_manifest_sha256": "819c634ab9b7fbc98e5811c993f2014d4962bd1ba19efdc049434b7dbf5e42b9",
+  "origin": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+  "package_freeze_entries": 123,
+  "package_freeze_sha256": "75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597",
+  "previous_nonce_reuse": "NONE",
+  "publication_ref": "refs/heads/arena/b7904c38-agrisence",
+  "reconstruction_allowance": "1",
+  "redaction_note": "The original attempt_nonce is a consumed single-use value and is not published. Every integrity-bearing field is preserved verbatim.",
+  "remote_head_at_authority": "9735d2233608b47b5a383dae92a16a25f2f61d8e",
+  "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
+  "runtime_qualification_sha256": "e60311e06e5339e6905f19fdf823c54fc2ba4f2a1310e8462aa8c45f3f53306c",
+  "tree": "f00e419867ed37bacef1728f9b776e4ecf560b64"
+}

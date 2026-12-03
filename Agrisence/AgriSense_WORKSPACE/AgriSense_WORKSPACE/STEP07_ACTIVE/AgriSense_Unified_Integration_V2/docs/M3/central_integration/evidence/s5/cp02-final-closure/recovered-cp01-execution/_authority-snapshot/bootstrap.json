@@ -1,0 +1,22 @@
+{
+  "BOOTSTRAP": "PASS",
+  "FROZEN_REFERENCE_INTEGRITY": "PASS",
+  "additional_reconstructions_authorized": 1,
+  "attempt_root": "/home/user/cp01b-r4r3-r4r2-attempt",
+  "branch": "arena/b7904c38-agrisence",
+  "checked": 9,
+  "head": "9735d2233608b47b5a383dae92a16a25f2f61d8e",
+  "layout": {
+    "checkout_parent": "/home/user/cp01b-r4r3-r4r2-attempt/checkout-parent",
+    "evidence": "/home/user/cp01b-r4r3-r4r2-attempt/evidence",
+    "gates": "/home/user/cp01b-r4r3-r4r2-attempt/gates",
+    "orchestration": "/home/user/cp01b-r4r3-r4r2-attempt/orchestration",
+    "runtime": "/home/user/cp01b-r4r3-r4r2-attempt/a3-runtime"
+  },
+  "origin": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+  "publication_ref": "refs/heads/arena/b7904c38-agrisence",
+  "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
+  "timestamp_utc": "2026-12-03T23:29:59Z",
+  "tree": "f00e419867ed37bacef1728f9b776e4ecf560b64",
+  "unauthorized_ref": "refs/heads/arena/b7904c38-agrisense"
+}

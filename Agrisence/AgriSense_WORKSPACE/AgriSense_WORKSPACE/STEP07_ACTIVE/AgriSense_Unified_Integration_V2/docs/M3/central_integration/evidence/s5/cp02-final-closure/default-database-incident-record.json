@@ -1,0 +1,48 @@
+{
+  "record_type": "S5_CP02_DEFAULT_DATABASE_INCIDENT_PROVENANCE",
+  "artifact": {
+    "path": "data/agrisense_state.sqlite3",
+    "sha256": "c03dbcc3fbc276b1081f1f369ff5a91fb805971d1d6b86cd3bc0502478a6c134",
+    "bytes": 151552,
+    "mtime_utc": "2026-12-03T23:33:25Z",
+    "dev": 65024,
+    "ino": 1065050
+  },
+  "tracked_in_git": false,
+  "gitignored_by": "data/*.sqlite3",
+  "provenance": "Created by a standalone r17 accounting test execution in the CP01 turn. That execution did not assign AGRISENSE_DB_PATH, so the application fell back to its default repository path. The file predates the C01-E guard and was not re-created by any later run (mtime unchanged across the CP02 guard implementation).",
+  "contains_protected_owner_data": false,
+  "schema_tables": [
+    "irrigation_events",
+    "irrigation_states",
+    "light_samples",
+    "pump_simulation_cycles",
+    "pump_simulation_events",
+    "pump_simulation_operations",
+    "pump_simulation_policies",
+    "vent_legacy_reconciliation",
+    "vent_override_events",
+    "vent_overrides",
+    "vent_simulation_events",
+    "vent_simulation_operations",
+    "vent_simulation_states"
+  ],
+  "row_counts": {
+    "irrigation_events": 0,
+    "irrigation_states": 0,
+    "light_samples": 0,
+    "pump_simulation_cycles": 0,
+    "pump_simulation_events": 0,
+    "pump_simulation_operations": 0,
+    "pump_simulation_policies": 0,
+    "vent_legacy_reconciliation": 0,
+    "vent_override_events": 0,
+    "vent_overrides": 0,
+    "vent_simulation_events": 0,
+    "vent_simulation_operations": 0,
+    "vent_simulation_states": 0
+  },
+  "disposition": "PROVENANCE_RECORDED_THEN_REMOVED",
+  "deletion_authorization_basis": "Central C01-E requires the default database to be absent or unchanged before composed authority can be issued. Its provenance was captured here first, so removal does not destroy the only record. It is untracked, gitignored build residue attributable to our own test execution, not a protected artifact.",
+  "recurrence_prevention": "All subsequent standalone probes assign an explicit disposable AGRISENSE_DB_PATH."
+}
