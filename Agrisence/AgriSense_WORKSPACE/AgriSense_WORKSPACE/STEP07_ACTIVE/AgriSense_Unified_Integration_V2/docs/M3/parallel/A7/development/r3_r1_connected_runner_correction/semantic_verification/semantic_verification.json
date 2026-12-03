@@ -1,0 +1,47 @@
+{
+  "run_id": "a7cp01-run.ignZGcnn",
+  "collection": {
+    "ok": true,
+    "exit_code": 0,
+    "checked_controls": 66,
+    "checked_evidence": 0,
+    "reasons": [],
+    "violations": []
+  },
+  "controls": {
+    "ok": true,
+    "exit_code": 0,
+    "checked_controls": 98,
+    "checked_evidence": 0,
+    "reasons": [],
+    "violations": []
+  },
+  "evidence": {
+    "ok": true,
+    "exit_code": 0,
+    "checked_controls": 0,
+    "checked_evidence": 0,
+    "reasons": [],
+    "violations": []
+  },
+  "producer": {
+    "observer_exit": 0,
+    "child_written_exit": 0,
+    "invocation_id": "a7cp01-run.ignZGcnn-producer-1"
+  },
+  "final": {
+    "ok": true,
+    "exit_code": 0,
+    "checked_controls": 98,
+    "checked_evidence": 0,
+    "reasons": [],
+    "violations": []
+  },
+  "contributions": [
+    "collection",
+    "semantic_controls",
+    "producer",
+    "evidence"
+  ],
+  "note": "Four independent verdicts contribute to the final result; a failure in any one cannot be rescued by the others."
+}
