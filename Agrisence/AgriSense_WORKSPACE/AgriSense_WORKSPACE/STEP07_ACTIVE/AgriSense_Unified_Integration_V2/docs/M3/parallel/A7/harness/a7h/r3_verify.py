@@ -65,7 +65,11 @@ class Violation:
 
 @dataclass
 class Verdict:
-    ok: bool = False
+    #: A verdict starts clean. It was previously defaulted to ``False``, which meant a freshly
+    #: constructed verdict already reported failure — so an empty evidence verdict with no
+    #: violations serialised as ``ok: false, reasons: []``, a self-contradictory record. Failure is
+    #: now something that must be *recorded* via :meth:`fail`, never inherited from construction.
+    ok: bool = True
     violations: list[Violation] = field(default_factory=list)
     checked_controls: int = 0
     checked_evidence: int = 0
