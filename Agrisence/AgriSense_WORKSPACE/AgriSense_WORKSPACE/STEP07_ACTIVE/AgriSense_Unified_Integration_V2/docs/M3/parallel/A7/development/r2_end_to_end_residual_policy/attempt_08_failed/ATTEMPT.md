@@ -1,7 +1,7 @@
 # R2 focused attempt 08 — failed, preserved
 
 Candidate `323b1fa4a43ae75840d432174a9eb750cfcd56b8`, tree `fbf4ba409291180cba2cc7ffc46ca77ac839f4ff`,
-parent `6fdcd876278578862c2d768b50245b1c12164a81`; clean worktree. Run root `/tmp/a7cp01-run.DNLOWLne`.
+parent `6fdcd876278578862c2d768b50245b1c12164a81`; clean worktree. Run root `<run_root>`.
 19 passed / 1 failed (19 PASS, 1 FAIL controls).
 
 Nine of the ten identity cases now behave exactly as derived. The last one exposed a real

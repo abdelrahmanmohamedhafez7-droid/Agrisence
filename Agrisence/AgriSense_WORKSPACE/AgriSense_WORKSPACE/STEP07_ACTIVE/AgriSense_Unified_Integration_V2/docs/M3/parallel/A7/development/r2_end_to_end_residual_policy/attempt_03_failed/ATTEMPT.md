@@ -1,7 +1,7 @@
 # R2 focused attempt 03 — failed, preserved
 
 Candidate `800644d3d2bfb1da37afc3796f827dfc76d0265d`, tree `84a654f0ced87fb6f7ab90dc9e47c596fba578f1`,
-parent `82de24f7e30f694889449b564fb91301d0294625`; clean worktree. Run root `/tmp/a7cp01-run.xNseBYlT`.
+parent `82de24f7e30f694889449b564fb91301d0294625`; clean worktree. Run root `<run_root>`.
 
 Result: pytest exit 1, 17 passed / 3 failed (17 PASS, 3 FAIL controls).
 

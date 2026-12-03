@@ -1,0 +1,13 @@
+{
+  "boundary": "r1-trust-change",
+  "original_sha256": "b2fb45882c1f675c5aa9acd9f367ea585fa121eb2c396b10240607945e35b743",
+  "published_sha256": "1891cfdd6abbf654a7d002d679f149d67b53e22f5abe172ea34b55b20a4658d8",
+  "messages": 0,
+  "config_subset": {
+    "name": "r1-trust-change",
+    "mode": "envelope",
+    "registry_path": "/tmp/a7-r2.e7GpSyBJ/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/fixtures/synthetic_registry.json",
+    "backend_root": "/tmp/a7-r2.e7GpSyBJ/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+    "allow_image_upload_over_mqtt": "False"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "boundary": "r1-r2d-identity",
+  "original_sha256": "c86a611d24212b2ca9e8c670a63a3abb0a3e9c12c45daf23a0314bbdb6d49620",
+  "published_sha256": "580e21489cde0bd5232219b7b9be2dda1ee8fdd9ca23c919982154ff370aea72",
+  "messages": 6,
+  "config_subset": {
+    "name": "r1-r2d-identity",
+    "mode": "envelope",
+    "registry_path": "/tmp/a7-r2.e7GpSyBJ/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/fixtures/synthetic_registry.json",
+    "backend_root": "/tmp/a7-r2.e7GpSyBJ/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+    "allow_image_upload_over_mqtt": "False"
+  }
+}

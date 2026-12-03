@@ -1,0 +1,112 @@
+{
+  "control_id": "A7-R2-C",
+  "reported_control": {
+    "cases": {
+      "downgrade_attempt": {
+        "admitted": false,
+        "f01_outcome": "rejected",
+        "raw_len": 436,
+        "raw_sha256": "0a90c5526b6ce03713fcdb1939e2132ab8f18137309d19e28c7f7e8e12e601e6",
+        "reason": "unsupported expected protocol_version for message",
+        "stage": "trusted_context.f01_validation"
+      },
+      "missing_version": {
+        "admitted": false,
+        "f01_outcome": "rejected",
+        "raw_len": 403,
+        "raw_sha256": "cc1464dc9fe599ebca594bd4f4e530048bddff6450428434267bc3b616791373",
+        "reason": "content: missing or unknown fields",
+        "stage": "trusted_context.f01_validation"
+      },
+      "unsupported_version": {
+        "admitted": false,
+        "f01_outcome": "rejected",
+        "raw_len": 436,
+        "raw_sha256": "793ed2c7ac061c60df2989591e8252c13853e4c87658cfa9935bbdc94aedc049",
+        "reason": "unsupported expected protocol_version for message",
+        "stage": "trusted_context.f01_validation"
+      },
+      "valid_later_message": {
+        "admitted": true,
+        "raw_sha256": "637b16f6231850ac3d68c8d175dbacc1bd3fc76144d0e860bbf1da4619d8ab66",
+        "stage": "trusted_context.accepted"
+      },
+      "valid_selected_version": {
+        "admitted": true,
+        "f01_outcome": "accepted",
+        "raw_len": 436,
+        "raw_sha256": "54d16cbf22a3a4126ed04098679b7364ee5cebfb36a6a9c80c2826db28c3cf1c",
+        "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied",
+        "stage": "trusted_context.accepted"
+      },
+      "version_manipulation": {
+        "admitted": false,
+        "f01_outcome": "rejected",
+        "raw_len": 437,
+        "raw_sha256": "4dfd1919c8e4a54b7df6ab5c0c8c9e232b0d7ae6be1755688e0f982e86faffb8",
+        "reason": "unsupported expected protocol_version for message",
+        "stage": "trusted_context.f01_validation"
+      }
+    },
+    "server_selected_version": "f01-msg/3.0"
+  },
+  "independent_journal_records": [
+    {
+      "raw_sha256": "54d16cbf22a3a4126ed04098679b7364ee5cebfb36a6a9c80c2826db28c3cf1c",
+      "raw_len": 436,
+      "stage": "trusted_context.accepted",
+      "admitted": true,
+      "f01_outcome": "accepted",
+      "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied"
+    },
+    {
+      "raw_sha256": "cc1464dc9fe599ebca594bd4f4e530048bddff6450428434267bc3b616791373",
+      "raw_len": 403,
+      "stage": "trusted_context.f01_validation",
+      "admitted": false,
+      "f01_outcome": "rejected",
+      "reason": "accepted F01 validation rejected: content: missing or unknown fields"
+    },
+    {
+      "raw_sha256": "793ed2c7ac061c60df2989591e8252c13853e4c87658cfa9935bbdc94aedc049",
+      "raw_len": 436,
+      "stage": "trusted_context.f01_validation",
+      "admitted": false,
+      "f01_outcome": "rejected",
+      "reason": "accepted F01 validation rejected: unsupported expected protocol_version for message"
+    },
+    {
+      "raw_sha256": "0a90c5526b6ce03713fcdb1939e2132ab8f18137309d19e28c7f7e8e12e601e6",
+      "raw_len": 436,
+      "stage": "trusted_context.f01_validation",
+      "admitted": false,
+      "f01_outcome": "rejected",
+      "reason": "accepted F01 validation rejected: unsupported expected protocol_version for message"
+    },
+    {
+      "raw_sha256": "4dfd1919c8e4a54b7df6ab5c0c8c9e232b0d7ae6be1755688e0f982e86faffb8",
+      "raw_len": 437,
+      "stage": "trusted_context.f01_validation",
+      "admitted": false,
+      "f01_outcome": "rejected",
+      "reason": "accepted F01 validation rejected: unsupported expected protocol_version for message"
+    },
+    {
+      "raw_sha256": "637b16f6231850ac3d68c8d175dbacc1bd3fc76144d0e860bbf1da4619d8ab66",
+      "raw_len": 534,
+      "stage": "trusted_context.accepted",
+      "admitted": true,
+      "f01_outcome": "accepted",
+      "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied"
+    }
+  ],
+  "derived_policy": {
+    "valid_selected_version": "accepted at trusted_context.accepted",
+    "missing_version": "refused at trusted_context.f01_validation (content: missing or unknown fields)",
+    "unsupported_version": "refused at trusted_context.f01_validation (unsupported expected protocol_version for message)",
+    "downgrade_v2_wire": "refused at trusted_context.f01_validation (unsupported expected protocol_version for message)",
+    "contradictory_whitespace_manipulation": "refused at trusted_context.f01_validation (unsupported expected protocol_version for message)",
+    "valid_later_message_under_selected_version": "accepted at trusted_context.accepted (a later *message* of the selected version, not a later protocol version)",
+    "later_protocol_version": "NOT IMPLEMENTED \u2014 there is no accepted forward-version authority; recorded as UNRESOLVED_POLICY_REQUIREMENT for Central rather than invented"
+  }
+}

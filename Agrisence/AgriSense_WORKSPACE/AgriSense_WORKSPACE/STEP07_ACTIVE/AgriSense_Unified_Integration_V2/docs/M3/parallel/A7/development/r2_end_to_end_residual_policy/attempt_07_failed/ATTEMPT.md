@@ -1,7 +1,7 @@
 # R2 focused attempt 07 — failed, preserved
 
 Candidate `6fdcd876278578862c2d768b50245b1c12164a81`, tree `63db7d8a1ff16a8681451b2d4494c308c116c2ac`,
-parent `7e4240abd40fb73bc4aa3f91a8a9866cc1356e66`; clean worktree. Run root `/tmp/a7cp01-run.610SQ18Y`.
+parent `7e4240abd40fb73bc4aa3f91a8a9866cc1356e66`; clean worktree. Run root `<run_root>`.
 19 passed / 1 failed (19 PASS, 1 FAIL controls).
 
 Single finding — assertion-scoping error only, and an instructive one:

@@ -2,8 +2,8 @@
 
 Execution identity: candidate `52d6d63eabf0afadb083038cda0816fe3d08bf9b`, tree
 `c9b7b18b366442921448e567c3b996b4f82c2d6c`, parent `27b8ab869c1c140bf8cf781e9de92a98149fa199`,
-clean worktree (`repo_pre.txt`). Runtime `/tmp/a7cp01-r2rt.e8J3eTqZ`, private run root
-`/tmp/a7cp01-run.tt3efbkF`, isolated `unshare -Urn` namespace.
+clean worktree (`repo_pre.txt`). Runtime `<runtime_root>`, private run root
+`<run_root>`, isolated `unshare -Urn` namespace.
 
 Result: pytest exit 1, wrapper exit 1, 16 passed / 4 failed / 20 controls collected
 (16 PASS, 3 FAIL, 1 ERROR in `controls.json`). Nothing was rerun to produce this record.

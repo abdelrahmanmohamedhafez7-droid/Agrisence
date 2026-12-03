@@ -1,7 +1,7 @@
 # R2 focused attempt 02 — failed, preserved
 
 Candidate `82de24f7e30f694889449b564fb91301d0294625`, tree `5a234f5b967a12e4549e1e14bc4a02c121d03ca4`,
-parent `52d6d63eabf0afadb083038cda0816fe3d08bf9b`; clean worktree. Run root `/tmp/a7cp01-run.vIaFtAH4`,
+parent `52d6d63eabf0afadb083038cda0816fe3d08bf9b`; clean worktree. Run root `<run_root>`,
 unshare -Urn namespace, same qualified runtime.
 
 Result: pytest exit 1, 17 passed / 3 failed; 17 PASS, 3 FAIL controls.

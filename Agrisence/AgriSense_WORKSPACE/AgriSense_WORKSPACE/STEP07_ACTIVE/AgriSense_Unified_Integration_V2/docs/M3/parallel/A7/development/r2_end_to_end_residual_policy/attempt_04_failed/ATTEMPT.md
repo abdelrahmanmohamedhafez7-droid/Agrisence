@@ -1,7 +1,7 @@
 # R2 focused attempt 04 — failed, preserved
 
 Candidate `165607cd0b715e4fe966a027c57ff7404f5a2b27`, tree `093c474c49dade3aa306c8c498d2c189f8b96729`,
-parent `800644d3d2bfb1da37afc3796f827dfc76d0265d`; clean worktree. Run root `/tmp/a7cp01-run.uHJtA7hC`.
+parent `800644d3d2bfb1da37afc3796f827dfc76d0265d`; clean worktree. Run root `<run_root>`.
 17 passed / 3 failed (17 PASS, 3 FAIL controls).
 
 Three findings:

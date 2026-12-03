@@ -1,0 +1,158 @@
+{
+  "c02": {
+    "boundary": "c02",
+    "original_sha256": "f96d3603f000d467827ae3a1bd2c4c34a670b176562a5775ffe699fb374e031c",
+    "published_sha256": "3f16f0b2294fb87e316760b859c3446bb46dc882b94e0b2ebc42e9b825b8a94b",
+    "messages": 1,
+    "config_subset": {
+      "name": "c02",
+      "mode": "envelope",
+      "registry_path": "/tmp/a7-r2.e7GpSyBJ/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/fixtures/synthetic_registry.json",
+      "backend_root": "/tmp/a7-r2.e7GpSyBJ/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+      "allow_image_upload_over_mqtt": "False"
+    }
+  },
+  "r1-extra-field": {
+    "boundary": "r1-extra-field",
+    "original_sha256": "f0f2e3884080fe6ace3377f0deaddcde4c1efeef8d1fb290795e49a46be46bcb",
+    "published_sha256": "3f2494a334b643f618b199ccab4f3dbfaa8d791b1665ebcd5f2246725b25b1be",
+    "messages": 0,
+    "config_subset": {
+      "name": "r1-extra-field",
+      "mode": "envelope",
+      "registry_path": "/tmp/a7-r2.e7GpSyBJ/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/fixtures/synthetic_registry.json",
+      "backend_root": "/tmp/a7-r2.e7GpSyBJ/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+      "allow_image_upload_over_mqtt": "False"
+    }
+  },
+  "r1-positive": {
+    "boundary": "r1-positive",
+    "original_sha256": "f8145a9135a0243106c70a8a77947328168ba393fa60ae91a6e9f0973db36624",
+    "published_sha256": "5515824e6d6f76b007346112b222eec7e93a320a6bc04ab1d31f3c37653e25c7",
+    "messages": 1,
+    "config_subset": {
+      "name": "r1-positive",
+      "mode": "envelope",
+      "registry_path": "/tmp/a7-r2.e7GpSyBJ/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/fixtures/synthetic_registry.json",
+      "backend_root": "/tmp/a7-r2.e7GpSyBJ/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+      "allow_image_upload_over_mqtt": "False"
+    }
+  },
+  "r1-r2b-vectors": {
+    "boundary": "r1-r2b-vectors",
+    "original_sha256": "47441b30693383f9120ab8d13a5e92580e0e3b7b5f2a9cae33a239db3850237f",
+    "published_sha256": "cfa3d3759338682706809d0ee453ecb1976fa6ee65f262c834a7a40123c2db19",
+    "messages": 36,
+    "config_subset": {
+      "name": "r1-r2b-vectors",
+      "mode": "envelope",
+      "registry_path": "/tmp/a7-r2.e7GpSyBJ/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/fixtures/synthetic_registry.json",
+      "backend_root": "/tmp/a7-r2.e7GpSyBJ/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+      "allow_image_upload_over_mqtt": "False"
+    }
+  },
+  "r1-r2c-version": {
+    "boundary": "r1-r2c-version",
+    "original_sha256": "5067d6bb8b757547d9b3708d2974f07229fada309c0a783abcf1cb926b54a39a",
+    "published_sha256": "b8f1e3e07b336aee760a1379685484ea2295d441da47725ba8c1f6ff878fda95",
+    "messages": 6,
+    "config_subset": {
+      "name": "r1-r2c-version",
+      "mode": "envelope",
+      "registry_path": "/tmp/a7-r2.e7GpSyBJ/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/fixtures/synthetic_registry.json",
+      "backend_root": "/tmp/a7-r2.e7GpSyBJ/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+      "allow_image_upload_over_mqtt": "False"
+    }
+  },
+  "r1-r2d-identity": {
+    "boundary": "r1-r2d-identity",
+    "original_sha256": "c86a611d24212b2ca9e8c670a63a3abb0a3e9c12c45daf23a0314bbdb6d49620",
+    "published_sha256": "580e21489cde0bd5232219b7b9be2dda1ee8fdd9ca23c919982154ff370aea72",
+    "messages": 6,
+    "config_subset": {
+      "name": "r1-r2d-identity",
+      "mode": "envelope",
+      "registry_path": "/tmp/a7-r2.e7GpSyBJ/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/fixtures/synthetic_registry.json",
+      "backend_root": "/tmp/a7-r2.e7GpSyBJ/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+      "allow_image_upload_over_mqtt": "False"
+    }
+  },
+  "r1-r2d-lifecycle": {
+    "boundary": "r1-r2d-lifecycle",
+    "original_sha256": "0d3a5b83b427f27e3a13417f60e50478ed5354891b767f942f9ea8106b2d4b33",
+    "published_sha256": "ccccafbd463d1eb1b372bcf92c3e5701fe934d8bc280362a85f1f83df30c5c4c",
+    "messages": 14,
+    "config_subset": {
+      "name": "r1-r2d-lifecycle",
+      "mode": "envelope",
+      "registry_path": "/tmp/a7-r2.e7GpSyBJ/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/fixtures/synthetic_registry.json",
+      "backend_root": "/tmp/a7-r2.e7GpSyBJ/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+      "allow_image_upload_over_mqtt": "False"
+    }
+  },
+  "r1-r2e-late": {
+    "boundary": "r1-r2e-late",
+    "original_sha256": "16168edc18d23babc4d868129399569f2bb301d7ce81c8e815726f7193e09c8b",
+    "published_sha256": "0f8b774d3240fc2bf7e099e947625ec6840b3a5d5ee2854680dbfefba289d30e",
+    "messages": 1,
+    "config_subset": {
+      "name": "r1-r2e-late",
+      "mode": "envelope",
+      "registry_path": "/tmp/a7-r2.e7GpSyBJ/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/fixtures/synthetic_registry.json",
+      "backend_root": "/tmp/a7-r2.e7GpSyBJ/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+      "allow_image_upload_over_mqtt": "False"
+    }
+  },
+  "r1-r2e-retained": {
+    "boundary": "r1-r2e-retained",
+    "original_sha256": "b4fb8450e7709f1201684c42247ad9a092c968c752609249bcd464465a27d25e",
+    "published_sha256": "4d1eed05aa0e237fb77bafa6efce73ee4c7995454ff099a36e3a80f80fe05431",
+    "messages": 5,
+    "config_subset": {
+      "name": "r1-r2e-retained",
+      "mode": "envelope",
+      "registry_path": "/tmp/a7-r2.e7GpSyBJ/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/fixtures/synthetic_registry.json",
+      "backend_root": "/tmp/a7-r2.e7GpSyBJ/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+      "allow_image_upload_over_mqtt": "False"
+    }
+  },
+  "r1-r2f-neighbours": {
+    "boundary": "r1-r2f-neighbours",
+    "original_sha256": "bbc70e8bf7f687759930d2dea3d5a8336d849d228692ad301f3c3af64e1cf003",
+    "published_sha256": "61d1c001ce78cf3adbd1f8cebd9defc4f657c165891ea1f24963ee578a31d72b",
+    "messages": 0,
+    "config_subset": {
+      "name": "r1-r2f-neighbours",
+      "mode": "envelope",
+      "registry_path": "/tmp/a7-r2.e7GpSyBJ/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/fixtures/synthetic_registry.json",
+      "backend_root": "/tmp/a7-r2.e7GpSyBJ/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+      "allow_image_upload_over_mqtt": "False"
+    }
+  },
+  "r1-trust-change": {
+    "boundary": "r1-trust-change",
+    "original_sha256": "b2fb45882c1f675c5aa9acd9f367ea585fa121eb2c396b10240607945e35b743",
+    "published_sha256": "1891cfdd6abbf654a7d002d679f149d67b53e22f5abe172ea34b55b20a4658d8",
+    "messages": 0,
+    "config_subset": {
+      "name": "r1-trust-change",
+      "mode": "envelope",
+      "registry_path": "/tmp/a7-r2.e7GpSyBJ/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/fixtures/synthetic_registry.json",
+      "backend_root": "/tmp/a7-r2.e7GpSyBJ/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+      "allow_image_upload_over_mqtt": "False"
+    }
+  },
+  "r1-unique": {
+    "boundary": "r1-unique",
+    "original_sha256": "80cffd4a14eb5048c65ddc0e493623c249797126b49485057f3afa9fb782b7ed",
+    "published_sha256": "bffdb7ce09e8d15140b1e209c7d33165dca67f20c33e2fc66061445034dc0b8c",
+    "messages": 0,
+    "config_subset": {
+      "name": "r1-unique",
+      "mode": "envelope",
+      "registry_path": "/tmp/a7-r2.e7GpSyBJ/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/fixtures/synthetic_registry.json",
+      "backend_root": "/tmp/a7-r2.e7GpSyBJ/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+      "allow_image_upload_over_mqtt": "False"
+    }
+  }
+}
