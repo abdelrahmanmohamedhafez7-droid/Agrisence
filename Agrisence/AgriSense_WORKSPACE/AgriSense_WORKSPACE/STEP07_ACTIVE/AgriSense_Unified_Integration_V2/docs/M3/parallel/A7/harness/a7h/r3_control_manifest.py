@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -98,28 +99,249 @@ SEMANTICS: dict[str, dict[str, Any]] = {
 ADVERSE_ONLY = {"A7-N24", "A7-N25", "A7-R03"}
 
 
+def child_env() -> dict[str, str]:
+    """Environment for a child pytest process.
+
+    The ambient ``PYTHONPATH`` is preserved rather than replaced. Dropping it made a child process
+    unable to import the installed toolchain packages while the parent could, which produced a
+    failure that looked like a defect in the code under test.
+    """
+    parts = [str(HARNESS_ROOT)]
+    for extra in (os.environ.get("PYTHONPATH"), os.environ.get("A7_PYLIB")):
+        if extra:
+            parts.extend(p for p in extra.split(os.pathsep) if p)
+    unique: list[str] = []
+    for p in parts:
+        if p not in unique:
+            unique.append(p)
+    env = dict(os.environ)
+    env["PYTHONPATH"] = os.pathsep.join(unique)
+    return env
+
+
+def collected_parameter_cases() -> dict[str, list[str]]:
+    """Discover the real per-parameter case identities from actual pytest collection.
+
+    Reading the decorator text is not enough: a ``@pytest.mark.parametrize`` argument is an
+    expression, so the concrete case ids exist only once pytest has evaluated it. Collecting is
+    therefore the measurement, and re-deriving from source text would silently miss every dynamic
+    case.
+    """
+    import subprocess  # noqa: PLC0415 - only needed for the collection probe
+
+    proc = subprocess.run(
+        [sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider",
+         *[f"tests/{p.name}" for p in sorted(TESTS.glob("test_*.py"))]],
+        cwd=str(HARNESS_ROOT), capture_output=True, text=True, timeout=1800, env=child_env())
+    if proc.returncode != 0:
+        raise SystemExit(
+            "REFUSED: cannot derive the control manifest because the test tree does not collect:\n"
+            + (proc.stdout + proc.stderr)[-4000:])
+    cases: dict[str, list[str]] = {}
+    for line in proc.stdout.splitlines():
+        line = line.strip()
+        if "::" not in line or not line.startswith("tests/"):
+            continue
+        node, _, param = line.partition("[")
+        if param:
+            cases.setdefault(node, []).append(param.rstrip("]"))
+    return {k: sorted(set(v)) for k, v in cases.items()}
+
+
+_ARGNAME_RE = re.compile(r"parametrize\(\s*['\"]([^'\"]+)['\"]")
+
+
+def _parametrize_argnames(part: str, module_src: str | None = None,
+                          function_name: str | None = None) -> list[str]:
+    """Declared parametrize argument names for one test function.
+
+    The parsed decorator is authoritative; the regex is only a fallback for a block that was handed
+    in without its module context.
+    """
+    if module_src and function_name:
+        names = decorator_argnames(module_src, function_name)
+        if names:
+            return names
+    names = []
+    for match in _ARGNAME_RE.finditer(part):
+        names.extend(n.strip() for n in match.group(1).split(","))
+    return names
+
+
+_ID_CHARS = r"A-Za-z0-9_:.\\-"
+_LITERAL_RE = re.compile(
+    r"(?:control|record_not_executed)\(\s*['\"]([" + _ID_CHARS + r"]+)['\"]\s*[,)]")
+_FSTRING_RE = re.compile(
+    r"(?:control|record_not_executed)\(\s*f['\"]([" + _ID_CHARS + r"]*)\{([A-Za-z_]\w*)\}")
+_CONCAT_RE = re.compile(
+    r"(?:control|record_not_executed)\(\s*['\"]([" + _ID_CHARS + r"]*?)['\"]\s*\+\s*"
+    r"([A-Za-z_]\w*)")
+
+
+def test_blocks(src: str) -> list[tuple[str, str]]:
+    """Yield ``(function_name, source_block)`` for every test function, decorators included.
+
+    Splitting the module text on ``def test_`` silently assigns each ``@pytest.mark.parametrize``
+    decorator to the *previous* function, because the decorator sits above the ``def``. That made
+    every parametrized control look as though it declared no parametrize arguments. The block is
+    therefore delimited by line numbers taken from the parsed tree, starting at the first decorator.
+    """
+    import ast  # noqa: PLC0415 - only needed for this extraction pass
+
+    tree = ast.parse(src)
+    lines = src.splitlines()
+    blocks: list[tuple[str, str]] = []
+    for node in tree.body:
+        if not isinstance(node, ast.FunctionDef) or not node.name.startswith("test_"):
+            continue
+        start = min([d.lineno for d in node.decorator_list] + [node.lineno])
+        end = node.end_lineno or node.lineno
+        blocks.append((node.name, "\n".join(lines[start - 1:end])))
+    return blocks
+
+
+def decorator_argnames(src: str, function_name: str) -> list[str]:
+    """Parametrize argument names read from the parsed decorator, not from text."""
+    import ast  # noqa: PLC0415
+
+    tree = ast.parse(src)
+    names: list[str] = []
+    for node in tree.body:
+        if not isinstance(node, ast.FunctionDef) or node.name != function_name:
+            continue
+        for dec in node.decorator_list:
+            if not (isinstance(dec, ast.Call) and isinstance(dec.func, ast.Attribute)
+                    and dec.func.attr == "parametrize" and dec.args):
+                continue
+            first = dec.args[0]
+            if isinstance(first, ast.Constant) and isinstance(first.value, str):
+                names.extend(n.strip() for n in first.value.split(","))
+            elif isinstance(first, (ast.List, ast.Tuple)):
+                names.extend(e.value for e in first.elts
+                             if isinstance(e, ast.Constant) and isinstance(e.value, str))
+    return names
+
+
+def helper_control_ids(module_src: str, test_name: str) -> list[str]:
+    """Resolve control ids that a test builds inside a module-local helper function.
+
+    Some accepted controls record their id in a shared helper (``_run(..., mode)``) rather than in the
+    test body, so the id is a function of the helper's argument. The id is resolved by reading the
+    call site and binding the helper's parameter to the literal actually passed. This is a static
+    trace, not an assumption: if the argument is not a literal, resolution fails and the caller
+    refuses, because an id that cannot be read exactly cannot be authorized.
+    """
+    import ast  # noqa: PLC0415 - only needed for this resolution pass
+
+    tree = ast.parse(module_src)
+    helpers: dict[str, ast.FunctionDef] = {}
+    for node in tree.body:
+        if isinstance(node, ast.FunctionDef):
+            helpers[node.name] = node
+
+    test_node = next((n for n in ast.walk(tree)
+                      if isinstance(n, ast.FunctionDef) and n.name == test_name), None)
+    if test_node is None:
+        raise SystemExit(f"REFUSED: cannot find {test_name} in its own module")
+    segment = ast.get_source_segment(module_src, test_node) or ""
+
+    ids: list[str] = []
+    for name, helper in helpers.items():
+        if name == test_name:
+            continue
+        helper_segment = ast.get_source_segment(module_src, helper) or ""
+        templates = [(p, f) for p, f in _FSTRING_RE.findall(helper_segment)]
+        templates += [(p, f) for p, f in _CONCAT_RE.findall(helper_segment)]
+        if not templates:
+            continue
+        argnames = [a.arg for a in helper.args.args]
+        for call in [n for n in ast.walk(test_node)
+                     if isinstance(n, ast.Call)
+                     and isinstance(n.func, ast.Name) and n.func.id == name]:
+            bound: dict[str, str] = {}
+            for position, value in enumerate(call.args):
+                if isinstance(value, ast.Constant) and isinstance(value.value, str):
+                    if position < len(argnames):
+                        bound[argnames[position]] = value.value
+            for keyword in call.keywords:
+                if isinstance(keyword.value, ast.Constant) and isinstance(keyword.value.value, str):
+                    bound[keyword.arg or ""] = keyword.value.value
+            for prefix, field in templates:
+                if field not in bound:
+                    raise SystemExit(
+                        f"REFUSED: {test_name} calls {name}() but {field!r} is not bound to a "
+                        "literal, so its control id cannot be derived exactly")
+                ids.append(prefix + bound[field])
+    if not segment:
+        raise SystemExit(f"REFUSED: cannot read the source of {test_name}")
+    return sorted(set(ids))
+
+
+def expand_control_ids(part: str, node: str, collected_cases: list[str],
+                       module_src: str | None = None,
+                       function_name: str | None = None) -> tuple[list[str], list[str]]:
+    """Expand a runtime-built control id into the exact ids the producer will record.
+
+    Two source forms are supported because those are the two forms actually present in the accepted
+    suite: an f-string with one interpolated case field, and a literal prefix concatenated with a
+    case variable. Anything else is refused rather than guessed — an id the generator cannot derive
+    exactly must not be invented, because inventing one would authorize a control that never runs
+    and hide a control that does.
+    """
+    templates = [(p, f) for p, f in _FSTRING_RE.findall(part)]
+    templates += [(p, f) for p, f in _CONCAT_RE.findall(part)]
+    if not templates:
+        literals = sorted(set(_LITERAL_RE.findall(part)))
+        if literals:
+            return literals, []
+        raise SystemExit(f"REFUSED: {node} records no control id the generator can derive exactly")
+    if not collected_cases:
+        raise SystemExit(f"REFUSED: {node} builds its control id at runtime but collects no cases")
+    argnames = _parametrize_argnames(part, module_src, function_name)
+    if not argnames:
+        raise SystemExit(f"REFUSED: {node} builds its control id at runtime without @parametrize")
+
+    expanded: list[str] = []
+    for prefix, field in templates:
+        if field not in argnames:
+            raise SystemExit(
+                f"REFUSED: {node} interpolates {field!r}, which is not a parametrize argument of "
+                f"that function ({argnames})")
+        index = argnames.index(field)
+        for case in collected_cases:
+            fields = case.split("-")
+            if len(fields) != len(argnames):
+                raise SystemExit(
+                    f"REFUSED: cannot attribute collected case {case!r} of {node} to its "
+                    f"{len(argnames)} parametrize arguments without ambiguity")
+            expanded.append(prefix + fields[index])
+    return [], sorted(set(expanded))
+
+
 def _nodes_and_controls() -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
+    cases_by_node = collected_parameter_cases()
     for module in sorted(TESTS.glob("test_*.py")):
         src = module.read_text(encoding="utf-8")
         family = FAMILY_BY_MODULE.get(module.name, "unclassified")
-        for part in re.split(r"^(?=def test_)", src, flags=re.M):
-            m = re.match(r"def (test_\w+)", part)
-            if not m:
-                continue
-            func = m.group(1)
+        for func, part in test_blocks(src):
             node = f"tests/{module.name}::{func}"
-            ids = re.findall(r"(?:control|record_not_executed)\(\s*['\"]([A-Za-z0-9-]+)['\"]", part)
-            ids = sorted(set(ids))
+            cases = cases_by_node.get(node, [])
+            try:
+                ids, derived = expand_control_ids(part, node, cases, src, func)
+            except SystemExit:
+                ids, derived = helper_control_ids(src, func), []
+            ids = ids or derived
             if not ids:
-                # A test node without an explicit recorder call still executes real assertions; it is
-                # inventoried under a derived node-scoped identifier instead of being dropped.
-                ids = [f"NODE-{module.stem.upper()}-{func.upper()}"]
+                raise SystemExit(
+                    f"REFUSED: {node} records no control id the generator can derive exactly")
             for cid in ids:
                 rows.append({
                     "control_id": cid,
                     "pytest_node_id": node,
-                    "parameterized_case_identities": [],
+                    "parameterized_case_identities": cases,
+                    "control_id_derivation": ("literal" if not derived
+                                              else "expanded_from_collected_cases"),
                     "control_family": family,
                     "applicable_transport_profile": ("selected_supported_tls"
                                                      if module.name.startswith(("test_12", "test_13",

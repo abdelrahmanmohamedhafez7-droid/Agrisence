@@ -69,6 +69,25 @@ def _utc() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
 
+def child_env() -> dict[str, str]:
+    """Environment for child pytest/logger processes.
+
+    The ambient ``PYTHONPATH`` is preserved rather than replaced, so a child sees exactly the same
+    importable toolchain the parent does.
+    """
+    parts = [str(HARNESS)]
+    for extra in (os.environ.get("PYTHONPATH"), os.environ.get("A7_PYLIB")):
+        if extra:
+            parts.extend(p for p in extra.split(os.pathsep) if p)
+    deduped: list[str] = []
+    for p in parts:
+        if p not in deduped:
+            deduped.append(p)
+    env = dict(os.environ)
+    env["PYTHONPATH"] = os.pathsep.join(deduped)
+    return env
+
+
 def _sha256(path: Path) -> str:
     h = hashlib.sha256()
     with path.open("rb") as fh:
@@ -159,7 +178,7 @@ def _collect_stage(population: tuple[str, ...]) -> r3_runner.Stage:
             [sys.executable, "-m", "pytest", *population, "--collect-only", "-q",
              "-p", "no:cacheprovider"],
             cwd=str(HARNESS), capture_output=True, text=True, timeout=600,
-            env={**os.environ, "PYTHONPATH": f"{HARNESS}:{os.environ.get('A7_PYLIB','')}"},
+            env=child_env(),
         )
         out.write_text(proc.stdout + proc.stderr, encoding="utf-8")
         node_count = sum(1 for l in proc.stdout.splitlines()
@@ -178,7 +197,7 @@ def _producer_stage(population: tuple[str, ...]) -> r3_runner.Stage:
             [sys.executable, "-m", "pytest", *population, "-p", "no:cacheprovider",
              "-q", "--tb=short", "-o", f"cache_dir={runner.run_dir}/pytest_cache"],
             cwd=str(HARNESS), capture_output=True, text=True, timeout=3600,
-            env={**os.environ, "PYTHONPATH": f"{HARNESS}:{os.environ.get('A7_PYLIB','')}"},
+            env=child_env(),
         )
         log = runner.run_dir / "producer.log"
         log.write_text(proc.stdout + "\n--- stderr ---\n" + proc.stderr, encoding="utf-8")
@@ -213,7 +232,7 @@ def _wrapper_stage(population: tuple[str, ...]) -> r3_runner.Stage:
         proc = subprocess.run(
             [sys.executable, str(script), *population], cwd=str(HARNESS),
             capture_output=True, text=True, timeout=3600,
-            env={**os.environ, "PYTHONPATH": f"{HARNESS}:{os.environ.get('A7_PYLIB','')}"},
+            env=child_env(),
         )
         wrapper_exit = proc.returncode
         child_written = None
