@@ -283,6 +283,7 @@ def _producer_stage(population: tuple[str, ...], execution: "ProducerExecution",
         argv = [sys.executable, str(wrapper), json.dumps(spec)]
 
         t0 = time.time()
+        exit_code: int | None = None
         if namespace is not None:
             # Experimental subject: spawned INSIDE the measured namespace.
             wrapper_pid = namespace.spawn(argv, stdout_path=runner.run_dir / "wrapper.log.txt")
