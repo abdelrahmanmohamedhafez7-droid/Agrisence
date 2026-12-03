@@ -465,6 +465,23 @@ def recorder(run_root: RunRoot) -> hs.ControlRecorder:
     return rec
 
 
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_protocol(item, nextitem):
+    """Publish the node owning each test so a control record can name its own producer.
+
+    A control record that cannot name the test that emitted it is unattributable, and the verifier
+    refuses it. This is the only mechanism that covers records written from a helper, a fixture
+    finaliser, or a nested call. ``hookwrapper`` matters: ``pytest_runtest_protocol`` is a
+    firstresult hook, so a bare generator would be handed back as its result and the test would
+    never run.
+    """
+    hs.set_current_test_node(getattr(item, "nodeid", None))
+    try:
+        yield
+    finally:
+        hs.set_current_test_node(getattr(nextitem, "nodeid", None))
+
+
 def write_loaded_adapter_observation(run_root) -> dict:
     """Record which namespace process maps the assigned adapter while the brokers are alive.
 

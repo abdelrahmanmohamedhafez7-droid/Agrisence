@@ -117,22 +117,22 @@ class ControlContext:
         return False
 
 
+#: The node owning the currently executing test. Set by ``conftest.pytest_runtest_protocol``.
+#:
+#: ``pytest.current_node`` does not exist (checked against pytest 8.3.4), so the previous read returned
+#: ``None`` for every record and no control was attributable to the test the manifest names for it.
+#: The value is maintained by the test lifecycle hook rather than a fixture argument so a helper, a
+#: fixture finaliser and a nested call all report the same node as the test that owns them.
+_CURRENT_NODE: list[str | None] = [None]
+
+
+def set_current_test_node(nodeid: str | None) -> None:
+    _CURRENT_NODE[0] = nodeid.replace("\\", "/") if isinstance(nodeid, str) and nodeid else None
+
+
 def current_test_node() -> str | None:
-    """The pytest node currently executing, or ``None`` outside a test.
-
-    Read from pytest's own item stack rather than a fixture argument so that a helper, a fixture
-    finaliser and a nested call all report the same node as the test that owns them.
-    """
-    try:
-        import pytest  # noqa: PLC0415 - optional dependency at record time
-
-        item = getattr(pytest, "current_node", None)
-        nodeid = getattr(item, "nodeid", None)
-        if isinstance(nodeid, str) and nodeid:
-            return nodeid.replace("\\", "/")
-    except Exception:  # pragma: no cover - pytest always present in the producer
-        return None
-    return None
+    """The pytest node currently executing, or ``None`` outside a test."""
+    return _CURRENT_NODE[0]
 
 
 class ControlRecorder:
