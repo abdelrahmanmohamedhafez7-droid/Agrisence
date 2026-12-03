@@ -486,8 +486,17 @@
     "patch_dry_run": "PASS",
     "proof_source_adoption": "awaiting Central approval"
   },
+  "publication": {
+    "frozen_refs_reverified": true,
+    "head": "f4f6d60d0f4374e9bae661b39affd1a82cb58ce4",
+    "parent": "74957c013772bc4dea732102a1b170b5f7937ced",
+    "prior_173_paths_preserved": true,
+    "remote_head_verified": true,
+    "scope": "14 additive R4 files only",
+    "tree": "575b4cc95fb7ceda9fb1b61cb75593ee72031bbd"
+  },
   "r4_additive_source_hashes": {
-    "COORDINATION-PACKET.md": "f945a741bb7b6c4325d308a3998b81f95612db8b6bd30c20824767d6c7ffdbc6",
+    "COORDINATION-PACKET.md": "b629a2d163ac8e8f05f997509d28879b10cf26ea864453aca54efecf4cc13e11",
     "R4_B_COMPOSITION_REVIEW.md": "152397b26e61aa8e1640533c5b22dbd58b66d177f4b6f393ebfa091e029f41e9",
     "calendar_reference_controls.py": "dc1eae1f47bd1e104b11f3c806010da88f33be70e515edffb35875736b54f70f",
     "proposals/deterministic-fixture-time-identities.json": "e5034614bb5421931afff1387f9aaf07174cbb843a6ce009dd6cb4fad9218569",

@@ -75,9 +75,17 @@ SCIENTIFIC_ARTIFACT_INTEGRITY=`No scientific artifacts modified`
 
 The source proposal changes only the four R16/R17/R18 test files if separately approved. No tracked existing source file was changed here. The new implementation, controls, analysis, and proposal are confined to the authorized `evidence/cp01-b/r4-s3-causal-resolution/` subtree.
 
-## Publication gate
+## Publication verification
 
-This checkpoint must be published as an additive child of entry head `74957c013772bc4dea732102a1b170b5f7937ced`. Before that commit, the R4 subtree must pass content screening, and its committed `SHA256SUMS` must cover every R4 payload file except itself. Push only to `refs/heads/arena/b7904c38-agrisence`, normally and non-force. Frozen refs and the 173 prior evidence paths must remain unchanged.
+PUBLISHED_HEAD=`f4f6d60d0f4374e9bae661b39affd1a82cb58ce4`
+PUBLISHED_TREE=`575b4cc95fb7ceda9fb1b61cb75593ee72031bbd`
+PUBLISHED_PARENT=`74957c013772bc4dea732102a1b170b5f7937ced`
+ACTUAL_REMOTE_HEAD=`f4f6d60d0f4374e9bae661b39affd1a82cb58ce4`
+COMMITTED_PATH_SCOPE=`PASS; 14 new files, all under this R4 evidence subtree`
+COMMITTED_MANIFEST_VERIFICATION=`PASS; 13 R4 payload entries; all hashes rechecked after commit`
+PRIOR_EVIDENCE_PATHS=`PASS; all 173 paths remain in the unchanged first publication commit and the historical branch remains frozen`
+
+The additive commit was pushed normally (non-force) only to `refs/heads/arena/b7904c38-agrisence`. The branch is clean. The previous Central branch remains at `bca1ad5a580492f15c9b2f5df672aeb0fb3bbe0d`; canonical Central remains at `41db190a46bd7427c0077035df8d13c0ceb34a22`. Frozen A1-A6 and immutable A7 refs were rechecked and unchanged. The R4 subtree passed text-only credential/private-key screening before publication.
 
 REMAINING_BLOCKERS=`Prior qualified runtime and private attempt root are absent; no new private assignment or fresh measured application authority exists. Therefore application/database boundary reproductions, R4-B integrated activation, candidate preflight, and actual stage execution are blocked.`
 
