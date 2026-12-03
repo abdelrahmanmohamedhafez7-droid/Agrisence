@@ -285,8 +285,20 @@ def test_r2r2_g03c_causal_expiry(brokers, boundaries, devices, passwords, pki, f
         rec_cmp = _wait_occurrence(boundary, d_cmp, 0, timeout=EARLY_DEADLINE_SECONDS + 3)
         assert rec_cmp is not None, "comparison message must reach the selected receiver"
         t_cmp = time.monotonic()
-        cmp_retained = _retained_from_receiver(early_store, d_cmp, len(comparison))
+        # The comparison value reached the already-subscribed receiver as a *live* delivery (retain
+        # flag clear), which says nothing about the retained store. Both arms are therefore measured
+        # the same way: by a fresh receiver started after that arm's publication, for which the broker
+        # can only serve the retained copy. Using the same instrument for both arms is what makes the
+        # comparison valid.
+        early_store.close()
+        comparison_store = _receiver(boundaries, broker, passwords, "r1-r2r2-expiry-comparison")
+        comparison_ready = _subscription_readiness(comparison_store)
+        assert comparison_ready["all_subscriptions_granted"] is True, comparison_ready
+        cmp_retained = _retained_from_receiver(comparison_store, d_cmp, len(comparison))
         assert cmp_retained is not None, "comparison value must be present in the retained store early"
+        assert cmp_retained["decision"]["admitted"] is False
+        assert cmp_retained["decision"]["stage"] == r2_policy.B_TRANSPORT_RETAIN
+        comparison_store.close()
 
         # ---- 5. no overwrite: nothing else is published to the expiring topic ---------
         # Publication history is recorded explicitly so the absence cannot be attributed to
@@ -297,7 +309,6 @@ def test_r2r2_g03c_causal_expiry(brokers, boundaries, devices, passwords, pki, f
                         {"topic": topic_comparison, "monotonic": t_pub_cmp,
                          "sha256": d_cmp, "retain": True,
                          "message_expiry_interval": None}]
-        early_store.stop()
 
         # ---- 6. wait past the expiry interval plus a bounded margin -------------------
         deadline = t_pub_exp + EXPIRY_INTERVAL_SECONDS + 2.0
@@ -368,11 +379,13 @@ def test_r2r2_g03c_causal_expiry(brokers, boundaries, devices, passwords, pki, f
                 "early_retained_read_monotonic": t_cmp,
                 "early_retained_observed": _store_summary(cmp_retained),
                 "late_retained_observed": _store_summary(cmp_now),
+                "comparison_subscription_readiness": comparison_ready,
             },
             retained_store_instruments={
                 "method": ("fresh mandatory selected receivers started after publication; a retained "
                            "value is delivered immediately with the wire retain flag set"),
                 "early_reader_assignment": "r1-r2r2-expiry-early",
+                "comparison_reader_assignment": "r1-r2r2-expiry-comparison",
                 "late_reader_assignment": "r1-r2r2-expiry-late",
                 "reader_principal": hs.BOUNDARY_PRINCIPAL,
                 "acl_basis": ("the accepted ACL grants topic read a7/trusted/# to the boundary "
