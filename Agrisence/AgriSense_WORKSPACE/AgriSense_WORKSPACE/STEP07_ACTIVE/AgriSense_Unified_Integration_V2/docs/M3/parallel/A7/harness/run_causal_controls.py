@@ -70,8 +70,7 @@ def main() -> int:
     for fault in faults:
         rec = run_fault(fault)
         results.append(rec)
-        status = "CAUSAL" if rec["causal"] else "NOT-CAUSAL"
-        print(f"{status:11s} {fault:44s} exit={rec['enclosing_exit']} "
+        print(f"ran {fault:44s} exit={rec['enclosing_exit']} "
               f"{rec['observed_reason_codes']}", flush=True)
     # The baseline: no fault, must certify-clean apart from the uncommitted-artifact end state.
     baseline = run_fault("NONE")
