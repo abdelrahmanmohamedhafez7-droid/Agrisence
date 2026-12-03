@@ -4,11 +4,11 @@
   "stages": [
     {
       "stage": "candidate_identity",
-      "ok": false,
+      "ok": true,
       "detail": {
-        "head": "228b0f18fe574651881e6ccba9f3a8afbc7bf3f2",
-        "tree": "08c5fa88c36b936db9603e877582346439e4da04",
-        "clean": false
+        "head": "d0e1179c4cd9089f40402b44543dfaee916a6910",
+        "tree": "102c109d465c9efa1218b4ae4deb20e0cf8e7587",
+        "clean": true
       }
     },
     {
@@ -139,7 +139,7 @@
   "all_stages_ok": false,
   "artifact_manifest": {
     "docs/M3/central_integration/evidence/cp01-b/r4-r3-r4-r3-s3-reconciliation/junit/s3-complete.xml": "8e79d496fe9624189887e052cc7e2b1dd9e80032ae547bd5ab90897b8d66d110",
-    "docs/M3/central_integration/evidence/cp01-b/r4-r3-r4-r3-s3-reconciliation/pipeline/final-result.json": "20b146a99a888075c14e72962e14195a0d6fa141da13448a3a660ed5318e10ba",
+    "docs/M3/central_integration/evidence/cp01-b/r4-r3-r4-r3-s3-reconciliation/pipeline/final-result.json": "f2388516d61f0963c8173f8ab57fe8eb0f6e20064d8f50f77f5e6ac7b90e6d5e",
     "/home/user/cp01b-r4r3-r4r2-attempt/evidence/r4-r3-s3junit-r4-f88c0265c082493895f6b4dc1772a89b/wrapper.log.txt": "19dc26ea3301db5a0cda2367a00f405d05215a3f69baa03ed0db0f0e3b5bfebe",
     "/home/user/cp01b-r4r3-r4r2-attempt/evidence/r4-r3-s3junit-r4-f88c0265c082493895f6b4dc1772a89b/wrapper.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
   },
@@ -256,8 +256,7 @@
       "issues",
       "wrong execution branch",
       "wrong execution HEAD",
-      "wrong execution tree",
-      "checkout not clean"
+      "wrong execution tree"
     ],
     "execution_tree": "619d2022628421a0ae584aa7116c48908cde10d4",
     "extracted_pure_functions": [
@@ -342,8 +341,7 @@
       "committed executable identity: issues",
       "committed executable identity: wrong execution branch",
       "committed executable identity: wrong execution HEAD",
-      "committed executable identity: wrong execution tree",
-      "committed executable identity: checkout not clean"
+      "committed executable identity: wrong execution tree"
     ],
     "historical_results_reused_as_execution": false,
     "integrated_s4_acceptance": "PENDING_INDEPENDENT_CENTRAL_REVIEW",

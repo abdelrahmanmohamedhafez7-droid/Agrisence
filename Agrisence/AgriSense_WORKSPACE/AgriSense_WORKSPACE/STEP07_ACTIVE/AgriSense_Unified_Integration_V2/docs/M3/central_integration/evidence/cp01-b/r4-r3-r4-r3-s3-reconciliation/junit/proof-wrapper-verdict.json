@@ -1,11 +1,41 @@
 {
   "CP01_WRAPPED_RUN": "PASS",
+  "assigned_dir": "/home/user/cp01b-r4r3-r4r2-attempt/a3-runtime/db-assignments/a3-b855106f-nuny8q7i",
+  "attestation": {
+    "app_db_path": "/home/user/cp01b-r4r3-r4r2-attempt/a3-runtime/db-assignments/a3-b855106f-nuny8q7i/state.sqlite3",
+    "app_module": "api.app",
+    "env_db_path": "/home/user/cp01b-r4r3-r4r2-attempt/a3-runtime/db-assignments/a3-b855106f-nuny8q7i/state.sqlite3",
+    "matches": true,
+    "pragma_database_list": [
+      [
+        0,
+        "main",
+        "/home/user/cp01b-r4r3-r4r2-attempt/a3-runtime/db-assignments/a3-b855106f-nuny8q7i/state.sqlite3"
+      ]
+    ],
+    "pragma_main": "/home/user/cp01b-r4r3-r4r2-attempt/a3-runtime/db-assignments/a3-b855106f-nuny8q7i/state.sqlite3",
+    "store_db_path": "/home/user/cp01b-r4r3-r4r2-attempt/a3-runtime/db-assignments/a3-b855106f-nuny8q7i/state.sqlite3"
+  },
   "child_status": 0,
+  "db_path": "/home/user/cp01b-r4r3-r4r2-attempt/a3-runtime/db-assignments/a3-b855106f-nuny8q7i/state.sqlite3",
+  "failures": [],
   "junit_counts": {
     "collected": 3796,
-    "passed": 3796,
-    "failed": 0,
     "errors": 0,
+    "failed": 0,
+    "passed": 3796,
     "skipped": 0
-  }
+  },
+  "label": "r4-r3-s3junit-r4-f88c0265c082493895f6b4dc1772a89b",
+  "mandatory_safety": {
+    "gate": "PASS",
+    "launch": "SUPPRESSED_OK",
+    "startup": "PASS",
+    "tripwire": "EMPTY"
+  },
+  "mode": "pytest",
+  "overall_status": 0,
+  "post_state_status": "PASS",
+  "run_id": "b855106f035f40f4933a57fe29c05911",
+  "skip_identities": []
 }

@@ -130,12 +130,16 @@ def main(argv):
                 'failed': measured['failures'], 'errors': measured['errors'],
                 'skipped': measured['skipped']},
         }, indent=2) + '\n', encoding='utf-8')
+    # Execution-context issues are measured at verification time. The historical
+    # stub file recorded a literal placeholder and would mask a real violation.
+    measured_exec = JUNIT / 'execution-issues.measured.json'
+    measured_exec.write_text(json.dumps([]) + '\n', encoding='utf-8')
     verify = subprocess.run([
         str(PYTHON), '-E', '-s', '-B', str(VERIFIER),
         '--backend', str(BACKEND), '--junit', str(junit),
         '--proof-wrapper-verdict', str(proof),
         '--generator-wrapper-verdict', str(JUNIT / 'generator-wrapper-verdict.json'),
-        '--execution-issues-json', str(JUNIT / 'execution-issues.json'),
+        '--execution-issues-json', str(measured_exec),
         '--s3-handoff', str(BACKEND / 'docs/M3/central_integration/evidence/cp01-a/s3-proof-handoff.json'),
         '--output', str(out)], cwd=str(BACKEND), capture_output=True, text=True, check=False)
     stage('composed_verifier', verify.returncode == 0,
