@@ -312,7 +312,25 @@ def _check_index_presence(result: GateResult, repo: Path, evidence_root: Path, l
             result.fail(G_UNSAFE_PATH, rel, "artifact is outside the repository")
             continue
         if repo_rel not in present:
-            result.fail(code, rel, detail)
+            _fail_absent_or_ignored(result, repo, repo_rel, code, detail)
+
+
+def _fail_absent_or_ignored(result: GateResult, repo: Path, repo_rel: str, code: str,
+                            detail: str) -> None:
+    """Report exclusion by an ignore rule separately from simple absence.
+
+    These are different failures with different remedies: an ignored artifact can never be published
+    as it stands and needs a screened derivative, while an unstaged one only needs adding. Reporting
+    both as "not staged" is what allowed R2 to describe artifacts as present while they were in fact
+    excluded.
+    """
+    irc, _ = _git(repo, "check-ignore", "-q", repo_rel)
+    if irc == 0:
+        result.fail(G_IGNORED, repo_rel,
+                    "artifact is excluded by a repository ignore rule and cannot be published; "
+                    "publish a screened derivative instead")
+    else:
+        result.fail(code, repo_rel, detail)
 
 
 def _check_committed_presence(result: GateResult, repo: Path, evidence_root: Path,
@@ -330,7 +348,7 @@ def _check_committed_presence(result: GateResult, repo: Path, evidence_root: Pat
             result.fail(G_UNSAFE_PATH, rel, "artifact is outside the repository")
             continue
         if repo_rel not in present:
-            result.fail(code, rel, detail)
+            _fail_absent_or_ignored(result, repo, repo_rel, code, detail)
 
 
 def _check_remote(result: GateResult, repo: Path, evidence_root: Path, listed: set[str],
