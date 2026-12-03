@@ -722,6 +722,29 @@ def _committed_verification_stage(target: Path) -> r3_runner.Stage:
     return r3_runner.Stage(r3_runner.ST_COMMITTED_ARTIFACT_VERIFICATION, action)
 
 
+def _qualification_stage(toolchain_root: str | None) -> r3_runner.Stage:
+    """Mandatory runtime qualification, measured rather than assumed."""
+
+    def action(runner: r3_runner.Runner) -> r3_runner.StageOutcome:
+        if not toolchain_root:
+            return r3_runner.StageOutcome(
+                stage=r3_runner.ST_RUNTIME_QUALIFICATION, attempted=True, exit_code=1, ok=False,
+                reason="NO_TOOLCHAIN", detail="no qualified runtime assigned")
+        result = qualify_runtime(Path(toolchain_root))
+        (runner.run_dir / "runtime_qualification.json").write_text(
+            json.dumps(result, indent=2) + "\n", encoding="utf-8")
+        runner.context["runtime"] = result
+        return r3_runner.StageOutcome(
+            stage=r3_runner.ST_RUNTIME_QUALIFICATION, attempted=True,
+            exit_code=0 if result["ok"] else 1, ok=result["ok"],
+            reason="OK" if result["ok"] else "RUNTIME_QUALIFICATION_FAILED",
+            detail="; ".join(result["problems"][:4]),
+            observed={"versions": result["measurements"].get("versions"),
+                      "problems": result["problems"],
+                      "packages": result["measurements"].get("python_packages")})
+    return r3_runner.Stage(r3_runner.ST_RUNTIME_QUALIFICATION, action)
+
+
 def _namespace_stage(worker_holder: dict[str, Any]) -> r3_runner.Stage:
     """Establish the persistent measured private namespace.
 
@@ -776,6 +799,157 @@ def _namespace_stage(worker_holder: dict[str, Any]) -> r3_runner.Stage:
                       "interfaces": observation.interfaces,
                       "listeners": observation.listeners})
     return r3_runner.Stage(r3_runner.ST_NAMESPACE_SETUP, action)
+
+
+#: The pinned identities the accepted provisioner fetches. Qualification is measured against these,
+#: so a substituted archive cannot present itself as qualified.
+PINNED_SOURCES = {
+    "openssl": {"tag": "openssl-3.0.22",
+                "sha256": "3ece7b957a36cdbbe4dde080d96efe099dc46287bdb586687f277e4f20444c52"},
+    "mosquitto": {"tag": "v2.0.23",
+                  "sha256": "8edc7c2a7e71637795bb697367de08e9d7d00e21f7550adb983859428dafdf42"},
+}
+PINNED_PACKAGES = {"paho-mqtt": "2.1.0", "pytest": "8.3.4", "jsonschema": "4.23.0",
+                   "rfc8785": "0.1.4"}
+REQUIRED_NATIVE = (
+    "toolchain/openssl/bin/openssl", "toolchain/mosquitto/sbin/mosquitto",
+    "toolchain/mosquitto/bin/mosquitto_passwd", "toolchain/mosquitto/bin/mosquitto_pub",
+    "toolchain/mosquitto/bin/mosquitto_sub", "toolchain/mosquitto/lib/libmosquitto.so.1",
+    "plugin/a7_identity_forward.so",
+)
+
+
+def qualify_runtime(toolchain_root: Path) -> dict[str, Any]:
+    """Measure the runtime rather than trusting it.
+
+    Executable existence and importability are explicitly *not* sufficient: Central requires pinned
+    archive identities, native versions, artifact digests, ELF/SONAME observations, real linkage and
+    actual import origins. Every field below comes from a command that was executed.
+    """
+    root = Path(toolchain_root)
+    result: dict[str, Any] = {"toolchain_root": str(root), "problems": [], "measurements": {}}
+    env = dict(os.environ)
+    env["LD_LIBRARY_PATH"] = str(root / "toolchain" / "mosquitto" / "lib")
+
+    def run(cmd: list[str], e: dict[str, str] | None = None) -> dict[str, Any]:
+        try:
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=120, env=e)
+            return {"exit": r.returncode, "out": (r.stdout or "").strip(),
+                    "err": (r.stderr or "").strip()}
+        except Exception as exc:
+            return {"exit": None, "out": "", "err": f"{type(exc).__name__}: {exc}"}
+
+    # 1. pinned archive bytes
+    archives = {}
+    for path in sorted((root / "src").glob("*.tar.gz")):
+        digest = _sha256(path)
+        archives[path.name] = {"sha256": digest, "bytes": path.stat().st_size}
+    result["measurements"]["archives"] = archives
+    for name, pin in PINNED_SOURCES.items():
+        if not any(v["sha256"] == pin["sha256"] for v in archives.values()):
+            result["problems"].append(f"{name} archive digest {pin['sha256'][:12]} not present")
+
+    # 2. native artifacts + ELF
+    native = {}
+    for rel in REQUIRED_NATIVE:
+        path = root / rel
+        if not path.is_file():
+            result["problems"].append(f"missing native artifact {rel}")
+            native[rel] = {"exists": False}
+            continue
+        elf = run(["readelf", "-h", str(path)])
+        native[rel] = {"exists": True, "sha256": _sha256(path), "bytes": path.stat().st_size,
+                       "elf_exit": elf["exit"],
+                       "elf_class": next((l.strip() for l in elf["out"].splitlines()
+                                          if "Class:" in l), None),
+                       "machine": next((l.strip() for l in elf["out"].splitlines()
+                                        if "Machine:" in l), None)}
+    result["measurements"]["native"] = native
+
+    # 3. native versions actually executed
+    result["measurements"]["versions"] = {
+        "openssl": run([str(root / "toolchain/openssl/bin/openssl"), "version"])["out"],
+        "mosquitto": run([str(root / "toolchain/mosquitto/sbin/mosquitto"), "-h"], env)["out"][:80],
+    }
+
+    # 4. private library resolution and SONAME
+    soname = run(["readelf", "-d", str(root / "toolchain/mosquitto/lib/libmosquitto.so.1")])
+    result["measurements"]["soname"] = [l.strip() for l in soname["out"].splitlines()
+                                        if "SONAME" in l]
+    ldd = run(["ldd", str(root / "plugin/a7_identity_forward.so")], env)
+    result["measurements"]["plugin_linkage"] = ldd["out"]
+    # every non-system dependency must resolve inside the private root
+    outside = [l.strip() for l in ldd["out"].splitlines()
+               if "=>" in l and str(root) not in l and "libc.so" not in l
+               and "vdso" not in l and "/lib64/" not in l]
+    if outside:
+        result["problems"].append(f"plugin resolves libraries outside the private root: {outside}")
+
+    # 5. complete installed python inventory with real import origins
+    pyenv = dict(os.environ)
+    pyenv["PYTHONPATH"] = f"{root / 'pylib'}{os.pathsep}{os.environ.get('PYTHONPATH', '')}"
+    probe = (
+        "import json, importlib.metadata as md\n"
+        "out = {}\n"
+        "for name in ('paho-mqtt','pytest','jsonschema','rfc8785'):\n"
+        "    try:\n"
+        "        d = md.distribution(name)\n"
+        "        out[name] = {'version': d.version, 'origin': str(d.locate_file(''))}\n"
+        "    except Exception as exc:\n"
+        "        out[name] = {'version': None, 'error': f'{type(exc).__name__}: {exc}'}\n"
+        "print(json.dumps(out))\n"
+    )
+    pr = subprocess.run([sys.executable, "-c", probe], capture_output=True, text=True,
+                        env=pyenv, timeout=120)
+    try:
+        packages = json.loads(pr.stdout.strip() or "{}")
+    except Exception:
+        packages = {}
+        result["problems"].append("python package inventory could not be read")
+    result["measurements"]["python_packages"] = packages
+    for name, want in PINNED_PACKAGES.items():
+        got = (packages.get(name) or {}).get("version")
+        if got != want:
+            result["problems"].append(f"{name} is {got!r}, required {want!r}")
+        origin = (packages.get(name) or {}).get("origin") or ""
+        if origin and str(root) not in origin:
+            result["problems"].append(
+                f"{name} resolves outside the private runtime: {origin}")
+
+    result["ok"] = not result["problems"]
+    return result
+
+
+def _adapter_identity(worker: Any, plugin_path: Path) -> dict[str, Any]:
+    """Identify the adapter actually loaded by the experimental broker.
+
+    Building a plugin into a run directory proves nothing about what the broker loaded. This reads
+    the broker process's own memory mappings for the experimental subject and requires the mapped
+    file to be the exact binary that was built.
+    """
+    kids = worker.list_children()
+    want = _sha256(plugin_path) if plugin_path.is_file() else None
+    probes = []
+    for pid_text, info in kids.items():
+        maps_path = Path(f"/proc/{pid_text}/maps")
+        if not maps_path.is_file():
+            continue
+        try:
+            maps = maps_path.read_text(errors="replace")
+        except Exception:
+            continue
+        for line in maps.splitlines():
+            if "a7_identity_forward" in line:
+                probes.append({"pid": int(pid_text), "maps_line": line.strip()})
+    loaded = bool(probes)
+    identity = {"loaded": loaded, "probes": probes, "expected_sha256": want,
+                "binary_present": plugin_path.is_file()}
+    if probes:
+        mapped = probes[0]["maps_line"].split()[-1]
+        identity["mapped_path"] = mapped
+        identity["mapped_matches_built"] = Path(mapped).resolve() == plugin_path.resolve()
+        identity["loaded"] = loaded and identity["mapped_matches_built"]
+    return identity
 
 
 def _isolation_evidence_stage(worker_holder: dict[str, Any]) -> r3_runner.Stage:
@@ -900,6 +1074,7 @@ def _stages(assignment: r3_gate.Assignment, *, mode: str, run_dir: Path,
     ]
     if mode in ("readiness", "authoritative"):
         stages += [
+            _qualification_stage(toolchain_root),
             _namespace_stage(worker_holder),
             _isolation_evidence_stage(worker_holder),
             _adapter_stage(toolchain_root),
