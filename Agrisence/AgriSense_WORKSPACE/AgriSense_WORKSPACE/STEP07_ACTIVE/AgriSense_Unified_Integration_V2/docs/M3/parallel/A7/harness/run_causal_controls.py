@@ -20,6 +20,8 @@ HARNESS = A7.parent
 A7_ROOT = HARNESS.parent
 EVIDENCE = A7_ROOT / "development" / "r3_r1_connected_runner_correction" / "causal_failure_controls"
 TOOLCHAIN = Path(os.environ["A7_TOOLCHAIN_ROOT"])
+#: Explicit, candidate-bound assignment. Required: a readiness run may not authorize itself.
+ASSIGNMENT = Path(os.environ.get("A7_R3_ASSIGNMENT", ""))
 
 sys.path.insert(0, str(HARNESS))
 from a7h import r3_runner  # noqa: E402
@@ -29,6 +31,21 @@ def run_fault(fault: str, *, mode: str = "readiness") -> dict:
     """Run one injected fault and return the observed outcome."""
     run_root = Path(tempfile.mkdtemp(prefix="a7cp01-run.", dir="/tmp"))
     run_root.chmod(0o700)
+    # Readiness may not be driven by an assignment derived from the checkout under evaluation, so
+    # the driver passes the explicit candidate-bound assignment it is itself running under. The
+    # candidate fields stay pinned to that candidate; only the run root and the injected fault move.
+    #
+    # The copy lives in its own directory outside the run root: the runner requires the run root to
+    # be empty and never overwrites existing data.
+    if not ASSIGNMENT.is_file():
+        raise SystemExit(
+            "REFUSED: A7_R3_ASSIGNMENT must name the explicit candidate-bound assignment; a "
+            "readiness run may not authorize itself")
+    spec_dir = Path(tempfile.mkdtemp(prefix="a7cp01-assignment.", dir="/tmp"))
+    spec = spec_dir / "assignment.json"
+    assignment = json.loads(ASSIGNMENT.read_text(encoding="utf-8"))
+    assignment["mode"] = mode
+    spec.write_text(json.dumps(assignment, indent=2) + "\n", encoding="utf-8")
     env = dict(os.environ)
     env.update({
         "A7_RUN_ROOT": str(run_root),
@@ -38,7 +55,7 @@ def run_fault(fault: str, *, mode: str = "readiness") -> dict:
         "PYTHONPATH": f"{HARNESS}{os.pathsep}{TOOLCHAIN / 'pylib'}",
         "A7_R3_FAULT": fault,
     })
-    proc = subprocess.run(["bash", str(HARNESS / "run_a7_r3.sh"), f"--{mode}"],
+    proc = subprocess.run(["bash", str(HARNESS / "run_a7_r3.sh"), f"--{mode}", str(spec)],
                           capture_output=True, text=True, env=env, timeout=1800)
     record = {"fault": fault, "mode": mode, "enclosing_exit": proc.returncode,
               "run_root": run_root.name, "stderr": (proc.stderr or "").strip()[:400]}
@@ -78,6 +95,13 @@ def main() -> int:
     # run ends nonzero at the committed-artifact gate simply because its evidence is not committed
     # yet, so "nonzero exit" alone would mark an ineffective fault as causal. A fault counts only
     # if the ledger it produces differs from the no-fault ledger.
+    if "failed_stages" not in baseline:
+        # A baseline that produced no ledger cannot judge causality at all. Crashing with a KeyError
+        # would report the driver's own defect instead of refusing the matrix.
+        print(json.dumps({"baseline": baseline}, indent=2)[:4000], file=sys.stderr)
+        print("CAUSAL_CONTROL_BASELINE_MISSING: the no-fault baseline produced no ledger, so no "
+              "fault can be judged causal against it", file=sys.stderr)
+        return 1
     base_stages = baseline["failed_stages"]
     base_codes = baseline["observed_reason_codes"]
     #: Unhandled exceptions are not controls. A fault that surfaces as a raw exception means the
