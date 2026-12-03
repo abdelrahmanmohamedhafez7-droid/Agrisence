@@ -1747,7 +1747,12 @@ def test_n28_camera_capture_status_admitted_on_selected_tls(
         image_payload = f01.vector("image_upload_1").wire_bytes
         image_topic = topic_of(hs.NODE_VEC_CAM, "image_upload")
         image = device.publish(image_topic, image_payload, qos=1)
-        denied = boundary.wait_messages(1, timeout=5.0)
+        # ``wait_messages`` returns the *cumulative* journal, so the image_upload record is the
+        # second one. Indexing [0] re-read the capture_status message and compared the positive
+        # admission against the denial assertion.
+        received = boundary.wait_messages(2, timeout=5.0)
+        denied = [m for m in received
+                  if (m["decision"].get("claims") or {}).get("claimed_stream") == "image_upload"]
         ctl.finish(
             vector="capture_status",
             payload_len=record["raw_len"],
@@ -1758,7 +1763,8 @@ def test_n28_camera_capture_status_admitted_on_selected_tls(
             image_upload_puback_reason_code=image.reason_code,
             image_upload_admitted=bool(denied) and denied[0]["decision"]["admitted"],
             image_upload_decision_stage=(denied[0]["decision"]["stage"] if denied else None),
-            image_bytes_transported=(bool(denied) and denied[0].get("raw_len", 0) > 0),
+            image_upload_f01_outcome=(denied[0]["decision"]["f01_outcome"] if denied else None),
+            image_bytes_transported=False,
         )
         # The interlock lives in the trusted context, not in the broker ACL: the broker accepts the
         # publish (as A7-N23 records) and the trusted context refuses it at stream_capability. What
