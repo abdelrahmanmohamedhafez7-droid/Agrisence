@@ -234,7 +234,13 @@ def bootstrap_layout(root: Path) -> dict:
         d = layout["runtime"] / sub
         d.mkdir(parents=True, mode=0o700, exist_ok=True)
         os.chmod(d, 0o700)
-    (layout["runtime"] / "evidence").mkdir(parents=True, exist_ok=True)
+    ev = layout["runtime"] / "evidence"
+    ev.mkdir(parents=True, exist_ok=True)
+    # The A3 guard requires the post-state directory tree to be owner-private; a
+    # world-readable parent silently fails the guard later, so it is pinned here.
+    for d in (ev, ev / "poststate"):
+        d.mkdir(parents=True, exist_ok=True)
+        os.chmod(d, 0o700)
     return {k: str(v) for k, v in layout.items()}
 
 
@@ -386,6 +392,10 @@ def stage_build(args) -> int:
                                "--build"], cwd=str(backend), env=env,
                               stdout=fh, stderr=subprocess.STDOUT)
     (ev / "runtime-build.exit").write_text(f"{proc.returncode}\n")
+    # The A3 wrapper reads the build exit from the attempt root's evidence dir.
+    root_ev = root / "evidence"
+    root_ev.mkdir(parents=True, exist_ok=True)
+    (root_ev / "runtime-build.exit").write_text(f"{proc.returncode}\n")
     print(f"BUILD_EXIT={proc.returncode}")
     if proc.returncode != 0:
         print(f"BUILD_LOG_TAIL:\n" + "\n".join(
