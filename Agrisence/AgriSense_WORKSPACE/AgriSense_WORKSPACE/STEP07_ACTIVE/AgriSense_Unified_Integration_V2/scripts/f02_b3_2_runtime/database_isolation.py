@@ -33,6 +33,13 @@ class DatabaseIsolationError(RuntimeError):
 
 
 @dataclass(frozen=True)
+class IsolationConfig:
+    root: Path
+    assigned_database: Path
+    report_path: Path
+    tmpdir: Path
+
+
 def _is_run_bound_scratch(tmpdir: Path, env: dict[str, str]) -> bool:
     """True only for the exact composed per-run test scratch domain.
 
@@ -57,13 +64,6 @@ def _is_run_bound_scratch(tmpdir: Path, env: dict[str, str]) -> bool:
         return False
     return (stat.S_ISDIR(info.st_mode) and info.st_uid == os.getuid()
             and not stat.S_IMODE(info.st_mode) & 0o077)
-
-
-class IsolationConfig:
-    root: Path
-    assigned_database: Path
-    report_path: Path
-    tmpdir: Path
 
 
 def _absolute_path(value: object, label: str) -> Path:
