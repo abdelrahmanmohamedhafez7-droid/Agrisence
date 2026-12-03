@@ -1,0 +1,23 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.2, pytest-8.3.4, pluggy-1.7.0 -- /usr/bin/python3
+rootdir: /home/user/a7r2r2/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness
+collecting ... collected 4 items
+
+tests/test_18_r2r2_final_narrow_closure.py::test_r2r2_g03c_causal_expiry FAILED [ 25%]
+tests/test_18_r2r2_final_narrow_closure.py::test_r2r2_g06_camera_acl PASSED [ 50%]
+tests/test_19_r2r2_field_level.py::test_r2r2_g02_emitted_fields PASSED   [ 75%]
+tests/test_19_r2r2_field_level.py::test_r2r2_g04_temporal_attribution PASSED [100%]
+
+=================================== FAILURES ===================================
+_________________________ test_r2r2_g03c_causal_expiry _________________________
+tests/test_18_r2r2_final_narrow_closure.py:248: in test_r2r2_g03c_causal_expiry
+    assert early_retained is not None, "expiring value must be present in the retained store early"
+E   AssertionError: expiring value must be present in the retained store early
+E   assert None is not None
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/test_18_r2r2_final_narrow_closure.py::test_r2r2_g06_camera_acl
+PASSED tests/test_19_r2r2_field_level.py::test_r2r2_g02_emitted_fields
+PASSED tests/test_19_r2r2_field_level.py::test_r2r2_g04_temporal_attribution
+FAILED tests/test_18_r2r2_final_narrow_closure.py::test_r2r2_g03c_causal_expiry
+========================= 1 failed, 3 passed in 14.24s =========================
