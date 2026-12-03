@@ -41,8 +41,15 @@ if _launch_state_raw:
         _launch_state = json.loads(_launch_state_raw)
     except ValueError:
         _launch_state = {}
-    _gate = _launch_state.get('gate') or {}
-    _created = _launch_state.get('post_gate_exclusive_creation') or {}
+    # F04: an environment record is untrusted input.  A non-mapping value must fall
+    # through to the real gate, never raise AttributeError and never be coerced into
+    # a passing shape.
+    _gate = _launch_state.get('gate') if isinstance(_launch_state, dict) else None
+    if not isinstance(_gate, dict):
+        _gate = {}
+    _created = _launch_state.get('post_gate_exclusive_creation') if isinstance(_launch_state, dict) else None
+    if not isinstance(_created, dict):
+        _created = {}
     _assigned = os.environ.get('A3_LANE_PROCESS_DIR') or ''
     _target = os.environ.get('AGRISENSE_DB_PATH') or ''
     if (_gate.get('A3_DB_GUARD') == 'PASS'
@@ -60,7 +67,14 @@ if _launch_state_raw:
         if isinstance(_measured, dict) and _measured.get('A3_DB_GUARD') == 'PASS':
             _gate_report = dict(_measured)
         else:
-            _gate_report = {'A3_DB_GUARD': 'PASS', 'startup': _launch_state.get('gate', {}).get('startup')}
+            # No full report: keep only the measured verdict and whatever startup
+            # block was actually recorded.  A missing block is left absent rather
+            # than synthesised, so the parent's mandatory post-state check refuses
+            # it instead of accepting fabricated evidence.
+            _gate_report = {'A3_DB_GUARD': 'PASS'}
+            _recorded_startup = _gate.get('startup')
+            if isinstance(_recorded_startup, dict):
+                _gate_report['startup'] = _recorded_startup
         _gate_report.update({
             'REUSED_LAUNCHER_GATE_RESULT': True,
             'gate_measured_by': 'a3_launch.main -> a3_bootstrap.enter_guarded_context',
