@@ -1,0 +1,58 @@
+{
+  "schema": "central-cp01-b-r4-r1-environment-assessment-v1",
+  "observed_utc_date": "2026-12-02",
+  "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
+  "origin": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+  "branch": "arena/b7904c38-agrisence",
+  "required_entry": {
+    "head": "022484cf39c0723ed9be0fdae4ca264a55fb58d7",
+    "tree": "e1031bb7a8495422cb764511a2b7a144308b02a7",
+    "parent": "f4f6d60d0f4374e9bae661b39affd1a82cb58ce4"
+  },
+  "prior_evidence": {
+    "r4_payloads": 13,
+    "r4_manifest_sha256": "fc305eb85444e5e89b02607987ab924bf54b218698dee6b0a17764edb4841041",
+    "failed_execution_manifest_entries": 172,
+    "failed_execution_manifest_sha256": "14bfd5d2e188869e8d8a3d559f0dff280dbde0a9352cdff67ea70e3784189072",
+    "disposition": "preserved; no prior evidence edited"
+  },
+  "runtime_recovery": {
+    "authorized_reconstruction_limit": 1,
+    "prior_named_attempt_root": "/home/user/agrisence-cp01b-arena-b7904c38-attempt-002",
+    "prior_named_attempt_root_exists": false,
+    "prior_named_runtime_exists": false,
+    "reuse_candidate_qualified": false,
+    "new_reconstruction_started": false,
+    "required_runtime": {
+      "cpython": "3.12.12",
+      "sqlite": "3.50.4; source id 2025-07-30 19:33:53 4d8adfb30e03f9cf27f800a2c1ba3c48fb4ca1b08b0f5ed59a4d5ecbf45e20a3",
+      "openssl": "3.0.20",
+      "zlib": "1.3.1",
+      "glvnd": "1.6.0",
+      "archive_count": 11,
+      "package_freeze_entries": 123,
+      "package_freeze_sha256": "75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597",
+      "pth_sha256": "2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224"
+    },
+    "prior_r2_failure": "one historical reconstruction completed build but rejected measured libGL/libGLX digests; it is not a current runtime and does not count as this task's authorized attempt",
+    "durable_private_artifact_storage": "NO_OFFICIALLY_DOCUMENTED_OR_MOUNTED_STORE_FOUND_IN_READ_ONLY_INSPECTION; /, /home/user and workspace use ext4; /mnt and /media empty; no artifact/storage policy file was found. No durability guarantee inferred.",
+    "local_private_root_plan": "if reconstruction proceeds, create one owner-only root at /home/user/central-integration-cp01-b-r4-r1-arena-b7904c38-attempt-001; no binaries, archives, venvs, caches, models, or databases will be committed or uploaded",
+    "host": {
+      "architecture": "x86_64",
+      "python_build_tool": "Python 3.11.2 available",
+      "cpu_count": 2,
+      "memory_limit_bytes": 3997061120,
+      "root_filesystem": "ext4",
+      "root_available_bytes_at_inspection": 20038082560,
+      "compiler": "gcc available",
+      "verified_source_hosts_allowed_by_task": ["github.com", "codeload.github.com", "pypi.org", "files.pythonhosted.org"]
+    }
+  },
+  "application_execution": {
+    "authority_issued": false,
+    "pytest_collection": false,
+    "application_process_started": false,
+    "actual_accounting_or_isolation_verification": false
+  },
+  "scope": "Evidence and hardening only below the authorized r4-r1-actual-verification subtree. Earlier R4 and failed-execution evidence remain immutable. No source/test, protected state, scientific artifact, frozen lane, or repository-wide ignore change."
+}
