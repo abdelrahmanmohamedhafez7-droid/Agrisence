@@ -1,0 +1,7 @@
+{
+  "end_ns": 1796312855108015043,
+  "error": "AssertionError: P03_stage_stale-child-report: False",
+  "schema": "cp01b-r4-r2-controls-v1",
+  "start_ns": 1796312854542438218,
+  "status": "FAIL"
+}

@@ -7,10 +7,10 @@ from . import accounting,authority,bootstrap,continuous,qualification,stage
 def run()->dict:
  results=[]; exits=[]
  def check(name,fn):
-  try: detail=fn(); ok=detail is not False
+  try:
+   detail=fn();ok=bool(detail.get('passed')) if isinstance(detail,dict) and 'passed' in detail else detail is not False
   except Exception as e:ok=False;detail=f'{type(e).__name__}: {e}'
   results.append({'control':name,'result':'PASS' if ok else 'FAIL','detail':detail})
-  if not ok:raise AssertionError(name+': '+str(detail))
   return detail
  with tempfile.TemporaryDirectory(prefix='cp01b-r4r2-controls-') as td:
   root=Path(td); os.chmod(root,0o700)
@@ -39,7 +39,8 @@ def run()->dict:
    spec={'schema':'cp01b-r4-stage-control-v1','scope':'NON_APPLICATION_CONTROL','action':action}
    d=root/('stage-'+action)
    rec=stage.run_control(spec,d); expect=0 if action=='success' else 1
-   check('P03_stage_'+action,lambda rec=rec,expect=expect:rec['derived']['stage_exit']==expect)
+   artifacts={name:(d/name).read_text(errors='replace') for name in ('producer.log','wrapper.log','verifier.log','postcondition.log','stage.exit') if (d/name).is_file()}
+   check('P03_stage_'+action,lambda rec=rec,expect=expect,artifacts=artifacts:{'passed':rec['derived']['stage_exit']==expect,'stage_result':rec,'synthetic_child_transcripts':artifacts})
    if action in ('producer-fail','logger-fail','wrapper-fail','missing-attestation','bad-attestation','stale-child-report','wrong-runtime'):
     check('P03_downstream_blocked_'+action,lambda rec=rec:not rec['measured']['verifier_dispatched'])
    if action=='verifier-fail':check('P03_postcondition_blocked_after_verifier_failure',lambda rec=rec:not rec['measured']['postcondition_dispatched'])
@@ -111,7 +112,8 @@ except IsolationRejected: print('GUARD_REJECTED')
    except PermissionError:return {'steps':len(d['steps']),'application_execute':'denied'}
    raise AssertionError('application entrypoint unexpectedly enabled')
   check('P07_continuous_synthetic_dry_run_and_default_deny',p07)
- return {'schema':'cp01b-r4-r2-controls-v1','scope':'NON_APPLICATION_SYNTHETIC_CONTROLS_ONLY','application_imports':False,'runtime_reconstruction':False,'application_tests':False,'results':results,'passed':len(results),'failed':0,'actual_process_exits':exits}
+ failed=sum(1 for r in results if r['result']=='FAIL')
+ return {'schema':'cp01b-r4-r2-controls-v1','scope':'NON_APPLICATION_SYNTHETIC_CONTROLS_ONLY','application_imports':False,'runtime_reconstruction':False,'application_tests':False,'results':results,'passed':len(results)-failed,'failed':failed,'actual_process_exits':exits,'status':'PASS' if failed==0 else 'FAIL'}
 def _reject_scope():
  try:stage.run_control({'schema':'cp01b-r4-stage-control-v1','scope':'APPLICATION_STAGE','action':'success'},Path(tempfile.mkdtemp())/'new')
  except ValueError:return True
@@ -135,10 +137,10 @@ def main(argv=None):
  p=argparse.ArgumentParser();p.add_argument('--output',type=Path,required=True);a=p.parse_args(argv)
  start=time.time_ns()
  try:
-  record=run();record['start_ns']=start;record['end_ns']=time.time_ns();record['status']='PASS'
+  record=run();record['start_ns']=start;record['end_ns']=time.time_ns()
   b=(json.dumps(record,sort_keys=True,indent=2)+'\n').encode();fd=os.open(a.output,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
   with os.fdopen(fd,'wb') as f:f.write(b);f.flush();os.fsync(f.fileno())
-  print(json.dumps({'status':'PASS','passed':record['passed'],'failed':0,'evidence':str(a.output)}));return 0
+  print(json.dumps({'status':record['status'],'passed':record['passed'],'failed':record['failed'],'evidence':str(a.output)}));return 0 if record['failed']==0 else 1
  except Exception as e:
   record={'schema':'cp01b-r4-r2-controls-v1','status':'FAIL','error':f'{type(e).__name__}: {e}','start_ns':start,'end_ns':time.time_ns()}
   try:a.output.write_text(json.dumps(record,sort_keys=True,indent=2)+'\n')

@@ -71,7 +71,8 @@ def run_control(spec:dict,stage_dir:Path)->dict:
   att={'status':'PASS','pid':child_record.get('pid'),'parent_pid':child_record.get('ppid'),'runtime_sha256':'synthetic-control-only','assignment_id':'synthetic-'+str(child_record.get('pid')),'report_sha256':digest(p.stdout),'measured_child_output':True}
   if spec['action']=='stale-child-report':att['pid']=att['pid']+100000
   if spec['action']=='wrong-runtime':att['runtime_sha256']='0'*64
- evidence['child_attestation']='PASS' if isinstance(att,dict) and att.get('status')=='PASS' and type(att.get('pid')) is int and att['pid']>0 and att.get('parent_pid')==os.getpid() and att['pid']!=os.getpid() and att.get('runtime_sha256')=='synthetic-control-only' and isinstance(att.get('assignment_id'),str) and valid_hex(att.get('report_sha256')) and att.get('measured_child_output') is True else 'FAIL'
+ expected_pid=child_record.get('pid') if isinstance(att,dict) and att is not None else None
+ evidence['child_attestation']='PASS' if isinstance(att,dict) and att.get('status')=='PASS' and type(expected_pid) is int and att.get('pid')==expected_pid and type(att.get('pid')) is int and att['pid']>0 and att.get('parent_pid')==child_record.get('ppid')==os.getpid() and att['pid']!=os.getpid() and att.get('runtime_sha256')=='synthetic-control-only' and att.get('assignment_id')=='synthetic-'+str(expected_pid) and att.get('report_sha256')==digest(p.stdout) and att.get('measured_child_output') is True else 'FAIL'
  gate=evidence['producer_exit']==0 and evidence['logger_exit']==0 and evidence['wrapper_exit']==0 and evidence['wrapper_verdict']=='PASS' and evidence['child_attestation']=='PASS' and spec['action'] not in ('wrapper-fail','missing-attestation','bad-attestation')
  if gate:
   evidence['verifier_dispatched']=True; v=child('verifier'); atomic(stage_dir/'verifier.log',v.stdout); evidence['verifier_exit']=v.returncode
