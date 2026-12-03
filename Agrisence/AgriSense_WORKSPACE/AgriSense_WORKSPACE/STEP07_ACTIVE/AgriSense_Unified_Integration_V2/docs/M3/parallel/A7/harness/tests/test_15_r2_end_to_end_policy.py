@@ -395,10 +395,12 @@ def test_r2d_identity_and_principal_policy(brokers, boundaries, devices, passwor
         # authoritative, so the claim is refused rather than being trusted as identity.
         node_b = registry.node(hs.NODE_B)
         assert node_b.node_id in registry.topic_for(node_b, "telemetry")
-        send("wrong_authenticated_principal",
-             f01.rebuild("telemetry", node_id=node_b.node_id,
-                         deployment={"mode": "simulation", "environment": "a7-synth-env"}),
-             client_b, registry.topic_for(node_b, "telemetry"), r2_policy.B_IDENTITY)
+        # Node A's claim is carried on node B's authenticated transport with node B's accepted
+        # deployment context, so the identity claim itself is the first unsatisfied stage.
+        peer = f01.rebuild("telemetry", node_id=node.node_id, boot_id=node_b.boot_id,
+                           session_id=node_b.session_id)
+        send("wrong_authenticated_principal", peer, client_b,
+             registry.topic_for(node_b, "telemetry"), r2_policy.B_IDENTITY)
 
         # 6. contradictory payload principal claim (payload names node-c, transport is dev-a)
         send("contradictory_payload_principal", f01.rebuild("telemetry", node_id=other.node_id),
@@ -505,7 +507,7 @@ def test_r2d_lifecycle_and_reconnect(brokers, boundaries, devices, passwords, pk
             assert record["decision"]["stage"] == r2_policy.B_ACCEPTED, (
                 vector_id, record["decision"]["stage"], record["decision"]["reason"])
             assert record["decision"]["admitted"] is True
-            observed["replayed_" + vector_id] = {
+            outcomes["replayed_" + vector_id] = {
                 "stream": stream, "topic": registry.topic_for(node, stream),
                 "stage": record["decision"]["stage"], "admitted": True}
 
@@ -666,6 +668,12 @@ def test_r2e_retained_and_stale_policy(brokers, boundaries, devices, passwords, 
                               properties=publish_properties(message_expiry_interval=2))
         assert sent.published and sent.reason_code in (0, 16)
         time.sleep(3.0)  # explicit MQTT expiry plus bounded margin
+        # The explicit MQTT reconnect above re-established the session without restoring the
+        # subscription, so re-subscribe (a permitted control-channel action) before the sentinel.
+        reply = boundary.command(cmd="subscribe", topic="a7/trusted/#", qos=1, timeout=10.0)
+        assert reply.get("ok") is True, reply
+        outcomes["resubscribed_after_reconnect"] = {
+            "topic": "a7/trusted/#", "granted": reply["subscription"]["observation"]["granted"]}
         sentinel = f01.rebuild("heartbeat", sequence=904)
         sent = client.publish(registry.topic_for(node, "heartbeat"), sentinel, qos=1)
         # Reason 16 ("no matching subscribers") is the broker's honest answer for the original

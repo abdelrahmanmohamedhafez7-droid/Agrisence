@@ -1,0 +1,133 @@
+{
+  "candidate": "165607cd0b715e4fe966a027c57ff7404f5a2b27",
+  "pytest_exit": 1,
+  "wrapper_exit": 1,
+  "status_counts": {
+    "PASS": 17,
+    "FAIL": 2,
+    "ERROR": 1
+  },
+  "collected_controls": 20,
+  "controls": [
+    {
+      "control_id": "A7-R2-B:matrix",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R2-B:live",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R2-A",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R2-C",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R2-D:identity",
+      "status": "FAIL",
+      "error_type": "AssertionError",
+      "error": "('wrong_authenticated_principal', 'trusted_context.f01_validation', 'trusted_context.identity_claim', 'accepted F01 validation rejected: content: missing or unknown fields')\nassert 'trusted_cont...01_validation' == 'trusted_cont...dentity_claim'\n  \n  - trusted_context.identity_claim\n  + trusted_context.f01_validation"
+    },
+    {
+      "control_id": "A7-R2-D:lifecycle",
+      "status": "ERROR",
+      "error_type": "NameError",
+      "error": "name 'observed' is not defined"
+    },
+    {
+      "control_id": "A7-R2-E",
+      "status": "FAIL",
+      "error_type": "AssertionError",
+      "error": "assert (None is not None)"
+    },
+    {
+      "control_id": "A7-R2-F",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-01",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-02",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-03",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-04",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-05",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-06",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-07",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-08",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-09",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-C02",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-C03",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-C04",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    }
+  ]
+}
