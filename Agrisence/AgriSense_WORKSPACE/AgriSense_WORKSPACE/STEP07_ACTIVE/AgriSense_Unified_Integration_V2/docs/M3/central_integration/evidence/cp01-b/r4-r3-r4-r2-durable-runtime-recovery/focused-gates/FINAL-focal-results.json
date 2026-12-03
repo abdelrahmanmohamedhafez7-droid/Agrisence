@@ -1,0 +1,254 @@
+[
+  {
+    "case_dir": "final-r4b-seven-8837dbf0706d4f37aa6724d67fca2220",
+    "exit": "3",
+    "verdict": "NONE",
+    "passed": null,
+    "head": null
+  },
+  {
+    "case_dir": "final-r4c-nine-5389049e0e774ddbb4c9555948af80c4",
+    "exit": "3",
+    "verdict": "NONE",
+    "passed": null,
+    "head": null
+  },
+  {
+    "case_dir": "final-r4h-a06-c38960a982e8416d874f3d58e407e3fa",
+    "exit": "3",
+    "verdict": "NONE",
+    "passed": null,
+    "head": null
+  },
+  {
+    "case_dir": "final-r4h-r16-9f4431c460a54b4681441deab9eeab9d",
+    "exit": "3",
+    "verdict": "NONE",
+    "passed": null,
+    "head": null
+  },
+  {
+    "case_dir": "final-r4h-r17-d58a51d93a75455986474c3cf88fc8ce",
+    "exit": "3",
+    "verdict": "NONE",
+    "passed": null,
+    "head": null
+  },
+  {
+    "case_dir": "final-r4h-r18-182380f0e6d7410a8eb68c318ab5cffa",
+    "exit": "3",
+    "verdict": "NONE",
+    "passed": null,
+    "head": null
+  },
+  {
+    "case_dir": "r4-r3-r4b-seven-0b36bf1a6b6541a79680edfa1e58b5ba",
+    "exit": "0",
+    "verdict": "PASS",
+    "passed": "7",
+    "head": null
+  },
+  {
+    "case_dir": "r4-r3-r4b-seven-dbe9701a3a9040cc80ef28c10a1a5fbd",
+    "exit": "0",
+    "verdict": "PASS",
+    "passed": "7",
+    "head": null
+  },
+  {
+    "case_dir": "r4-r3-r4c-nine-04c30de032e44181bcb6cc6358b679f4",
+    "exit": "0",
+    "verdict": "PASS",
+    "passed": "9",
+    "head": null
+  },
+  {
+    "case_dir": "r4-r3-r4c-nine-a4a058ebd8bb426fa34e6365ebe50b70",
+    "exit": "0",
+    "verdict": "PASS",
+    "passed": "9",
+    "head": null
+  },
+  {
+    "case_dir": "r4-r3-r4e-r25-11b7c9117b034d10884f52a70974c4ec",
+    "exit": "1",
+    "verdict": "FAIL",
+    "passed": null,
+    "head": null
+  },
+  {
+    "case_dir": "r4-r3-r4e-r25-32919f3291a14ab6bf0a6a6229e38369",
+    "exit": "1",
+    "verdict": "FAIL",
+    "passed": null,
+    "head": null
+  },
+  {
+    "case_dir": "r4-r3-r4e-r25-4365a24fca724cb69001cb58acb5bf7b",
+    "exit": "1",
+    "verdict": "FAIL",
+    "passed": null,
+    "head": null
+  },
+  {
+    "case_dir": "r4-r3-r4e-r25-56c04330fdfc4597a4dc203bc225a20c",
+    "exit": "0",
+    "verdict": "PASS",
+    "passed": "1",
+    "head": null
+  },
+  {
+    "case_dir": "r4-r3-r4e-r25-5cc831b491cb43b7afaaf66f7503f4b0",
+    "exit": "0",
+    "verdict": "PASS",
+    "passed": "1",
+    "head": null
+  },
+  {
+    "case_dir": "r4-r3-r4e-r25-67e8353916f445caa085023645f81d81",
+    "exit": "1",
+    "verdict": "FAIL",
+    "passed": null,
+    "head": null
+  },
+  {
+    "case_dir": "r4-r3-r4e-r25-8bc0c03907e845b387cb1e5be3ef9bb6",
+    "exit": "1",
+    "verdict": "FAIL",
+    "passed": null,
+    "head": null
+  },
+  {
+    "case_dir": "r4-r3-r4e-r25-a0b128ef1ac947b99d64c95f5785f4cc",
+    "exit": "3",
+    "verdict": "NONE",
+    "passed": null,
+    "head": null
+  },
+  {
+    "case_dir": "r4-r3-r4e-r25-c7fc683136724320ab982af2b3c39e96",
+    "exit": "1",
+    "verdict": "FAIL",
+    "passed": null,
+    "head": null
+  },
+  {
+    "case_dir": "r4-r3-r4h-a06-622c38c361f54b6e9daefb549fb287ae",
+    "exit": "0",
+    "verdict": "PASS",
+    "passed": "12",
+    "head": null
+  },
+  {
+    "case_dir": "r4-r3-r4h-a06-87b4a6018cde4321bf03ef2cf363a5c5",
+    "exit": "0",
+    "verdict": "PASS",
+    "passed": "12",
+    "head": null
+  },
+  {
+    "case_dir": "r4-r3-r4h-a06-c6877380b8e94d21be8fa5f292d156fd",
+    "exit": "3",
+    "verdict": "NONE",
+    "passed": null,
+    "head": null
+  },
+  {
+    "case_dir": "r4-r3-r4h-r16-06de7c5f11414163a6069d823a3b56b2",
+    "exit": "3",
+    "verdict": "FAIL",
+    "passed": null,
+    "head": null
+  },
+  {
+    "case_dir": "r4-r3-r4h-r16-24cad5d7103f4248b72a4185e70c444a",
+    "exit": "3",
+    "verdict": "FAIL",
+    "passed": null,
+    "head": null
+  },
+  {
+    "case_dir": "r4-r3-r4h-r16-5ee67abd7ee743999fcdfc0036f5121f",
+    "exit": "3",
+    "verdict": "FAIL",
+    "passed": null,
+    "head": null
+  },
+  {
+    "case_dir": "r4-r3-r4h-r16-65d3d1ee3e81459fb033db69b41dbd02",
+    "exit": "3",
+    "verdict": "NONE",
+    "passed": null,
+    "head": null
+  },
+  {
+    "case_dir": "r4-r3-r4h-r16-c6877380b8e94d21be8fa5f292d156fd",
+    "exit": "0",
+    "verdict": "PASS",
+    "passed": "15",
+    "head": null
+  },
+  {
+    "case_dir": "r4-r3-r4h-r16-cffc8d2aab8949eea9bf71a465088816",
+    "exit": "3",
+    "verdict": "NONE",
+    "passed": null,
+    "head": null
+  },
+  {
+    "case_dir": "r4-r3-r4h-r16-e7de944debdd469c926fa30636cc9d33",
+    "exit": "0",
+    "verdict": "PASS",
+    "passed": "15",
+    "head": null
+  },
+  {
+    "case_dir": "r4-r3-r4h-r17-20117fc48d5e4b449fb0b20ebcc79c18",
+    "exit": "0",
+    "verdict": "PASS",
+    "passed": "7",
+    "head": null
+  },
+  {
+    "case_dir": "r4-r3-r4h-r17-c3e2ac550b2b4cb08ca581654f4cf72e",
+    "exit": "0",
+    "verdict": "PASS",
+    "passed": "7",
+    "head": null
+  },
+  {
+    "case_dir": "r4-r3-r4h-r17-c6877380b8e94d21be8fa5f292d156fd",
+    "exit": "3",
+    "verdict": "NONE",
+    "passed": null,
+    "head": null
+  },
+  {
+    "case_dir": "r4-r3-r4h-r18-95e0c3e907e44525ac82306a7f9dbfd2",
+    "exit": "0",
+    "verdict": "PASS",
+    "passed": "69",
+    "head": null
+  },
+  {
+    "case_dir": "r4-r3-r4h-r18-b79bb039d60b4452ac31606ba19325d1",
+    "exit": "0",
+    "verdict": "PASS",
+    "passed": "69",
+    "head": null
+  },
+  {
+    "case_dir": "r4-r3-r4h-r18-c6877380b8e94d21be8fa5f292d156fd",
+    "exit": "3",
+    "verdict": "NONE",
+    "passed": null,
+    "head": null
+  },
+  {
+    "case_dir": "r4h-r16",
+    "exit": "3",
+    "verdict": "NONE",
+    "passed": null,
+    "head": null
+  }
+]

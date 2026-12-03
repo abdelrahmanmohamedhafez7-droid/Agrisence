@@ -1,0 +1,253 @@
+{
+  "proof_suite_count": 49,
+  "historical_expected_cases": 3795,
+  "proof_files": [
+    "tests/test_f02_b3_2_s3_r6.py",
+    "tests/test_f02_b3_2_s3_r7.py",
+    "tests/test_f02_b3_2_s3_r1.py",
+    "tests/test_f02_b3_2_s3_r5.py",
+    "tests/test_f02_b3_2_s3_r8.py",
+    "tests/test_f02_b3_2_s3_r9.py",
+    "tests/test_f02_b3_2_s3_r3.py",
+    "tests/test_f02_b3_2_s3_r4.py",
+    "tests/test_m3_d_water_source.py",
+    "tests/test_m3_d_pump_simulation.py",
+    "tests/test_f02_b3_2_s3_r10_policy.py",
+    "tests/test_f02_b3_2_s3_r10_water.py",
+    "tests/test_f02_b3_2_s3_r10_simulation.py",
+    "tests/test_f02_b3_2_s3_r10_audit.py",
+    "tests/test_f02_b3_2_s3_r11_scope.py",
+    "tests/test_f02_b3_2_s3_r11_simulation.py",
+    "tests/test_f02_b3_2_s3_r12_callers.py",
+    "tests/test_f02_b3_2_s3_r12_simulation.py",
+    "tests/test_f02_b3_2_s3_r13_policy.py",
+    "tests/test_f02_b3_2_s3_r13_flags.py",
+    "tests/test_f02_b3_2_s3_r13_simulation.py",
+    "tests/test_f02_b3_2_s3_r14_representation.py",
+    "tests/test_f02_b3_2_s3_r14_shared_carrier.py",
+    "tests/test_f02_b3_2_s3_r14_downstream.py",
+    "tests/test_f02_b3_2_s3_r14_audit.py",
+    "tests/test_f02_b3_2_s3_r14_rounding_discovery.py",
+    "tests/test_f02_b3_2_s3_r15_numerical.py",
+    "tests/test_f02_b3_2_s3_r15_confirmation_discovery.py",
+    "tests/test_f02_b3_2_s3_r15_audit.py",
+    "tests/test_f02_b3_2_s3_r16_numerical.py",
+    "tests/test_f02_b3_2_s3_r16_audit.py",
+    "tests/test_f02_b3_2_s3_r17_accounting.py",
+    "tests/test_f02_b3_2_s3_r17_flow_discovery.py",
+    "tests/test_f02_b3_2_s3_r17_simulation.py",
+    "tests/test_f02_b3_2_s3_r18_flow.py",
+    "tests/test_f02_b3_2_s3_r18_accounting.py",
+    "tests/test_f02_b3_2_s3_r18_a06.py",
+    "tests/test_f02_b3_2_s3_r18_numeric_domain.py",
+    "tests/test_f02_b3_2_s3_r18_numeric_audit.py",
+    "tests/test_f02_b3_2_s3_r18_package_b.py",
+    "tests/test_f02_b3_2_database_isolation.py",
+    "tests/test_f02_b3_2_s3_r19_c01.py",
+    "tests/test_f02_b3_2_s3_r20_d01.py",
+    "tests/test_f02_b3_2_s3_r21_d02.py",
+    "tests/test_f02_b3_2_s3_r22_d03.py",
+    "tests/test_f02_b3_2_s3_r23_d04.py",
+    "tests/test_f02_b3_2_s3_r24_d05.py",
+    "tests/test_f02_b3_2_s1_r4.py",
+    "tests/test_f02_b3_2_s3_r25_global_inventory.py"
+  ],
+  "proof_manifest": {
+    "test_f02_b3_2_database_isolation": [
+      8,
+      "d41422013f8150ebbc76cd53df6b6fe6396fc60a32f655e8cd8d2eeddb997e4d"
+    ],
+    "test_f02_b3_2_s1_r4": [
+      70,
+      "8f27b759ca5aa95c1ada8a6156cf26503f7bad60a7dcd984934207917a438f6b"
+    ],
+    "test_f02_b3_2_s3_r1": [
+      82,
+      "f00829c51a175bd850a863eab7ce68f2c22f9bdb30324fc251b6a06b1f1d4bd4"
+    ],
+    "test_f02_b3_2_s3_r10_audit": [
+      9,
+      "bb9af71c5cfb5bf19a8d7391d317c0a22851a97749e6fa83dd894eb9b29168a7"
+    ],
+    "test_f02_b3_2_s3_r10_policy": [
+      173,
+      "e2e07355ef9c227a4dbfd94d8814dc02c4ae5f5b14a896bc6566643cbcc68606"
+    ],
+    "test_f02_b3_2_s3_r10_simulation": [
+      20,
+      "0e903a763980e262887bc771d01370b6e3c486de9a7f27dd712ac09cd20b2797"
+    ],
+    "test_f02_b3_2_s3_r10_water": [
+      191,
+      "6f57c740be6991961888cd674f96e02f705a90f0aa2d049e26cc367934169a6a"
+    ],
+    "test_f02_b3_2_s3_r11_scope": [
+      54,
+      "fa3ebf9ba3e5e476c6215dfe9eb7da3aa3e65d13c9da4057ea0c24c84e16fc55"
+    ],
+    "test_f02_b3_2_s3_r11_simulation": [
+      16,
+      "2cf332d76909fcd129fe56d109442f296fe42c2de09b29daeb93ae20dfc48769"
+    ],
+    "test_f02_b3_2_s3_r12_callers": [
+      67,
+      "06884b77c8d79618674912e7e989f6abe6131a6d93732e97a9101dbb2fcb9358"
+    ],
+    "test_f02_b3_2_s3_r12_simulation": [
+      28,
+      "b105a8feeb457686d74c0f9075636a07616552eb5d693345b0febfac1192b327"
+    ],
+    "test_f02_b3_2_s3_r13_flags": [
+      53,
+      "51ef0b5698ceaf963b409085f44d40a21dbf6680b6bef468b2881ae00a3a35d3"
+    ],
+    "test_f02_b3_2_s3_r13_policy": [
+      25,
+      "549161d5bbdfa6ca485dd91fbb858059dfa4dd3da9a706024259de2abf8af071"
+    ],
+    "test_f02_b3_2_s3_r13_simulation": [
+      191,
+      "2f0c8dd90e9cd2a250ebcde8e6d1738c152d83834a6896dd5c079a86e3256f08"
+    ],
+    "test_f02_b3_2_s3_r14_audit": [
+      7,
+      "0fcc5679b28935e8d579efdbe4066bacacb1c788aa63dcf25cb00165dcd803c5"
+    ],
+    "test_f02_b3_2_s3_r14_downstream": [
+      8,
+      "418408934e85a626e337035e4652166ebdd3e4965574191e69d1ea969bc954b3"
+    ],
+    "test_f02_b3_2_s3_r14_representation": [
+      20,
+      "746ab17c2c1b204f69e79c84a0de7ef4662c901f7059bd1b182e32938aa246f3"
+    ],
+    "test_f02_b3_2_s3_r14_rounding_discovery": [
+      2,
+      "35bd9647722b92ae95c70d6818cc9b40a03c1d524a1f3e4d9227e36af89d6f32"
+    ],
+    "test_f02_b3_2_s3_r14_shared_carrier": [
+      33,
+      "305513b8eb63e463005ea17c2d2a10fdd90df000149c02aa766153a188a31849"
+    ],
+    "test_f02_b3_2_s3_r15_audit": [
+      5,
+      "425eb12a379728e492f65e4ae069a3fe0e1011c9acfb0a81083390c83d5015c4"
+    ],
+    "test_f02_b3_2_s3_r15_confirmation_discovery": [
+      1,
+      "c9843c077adef80a22e8d89d0369c09f3853ec5d01af94294ae14d126d5d241b"
+    ],
+    "test_f02_b3_2_s3_r15_numerical": [
+      57,
+      "ab8253ce70bac41cc342cbc8d50b274c8b411e73b906dd886d912bb50f46a87e"
+    ],
+    "test_f02_b3_2_s3_r16_audit": [
+      5,
+      "7a96094a4f991637e5d5670957576e9f102c4991699f26ce2da644661b90d9cd"
+    ],
+    "test_f02_b3_2_s3_r16_numerical": [
+      15,
+      "4c2b4e0bde08917cbf9d5de63b40c8b4f7c5748f0156ae4d93aa5993b04efe88"
+    ],
+    "test_f02_b3_2_s3_r17_accounting": [
+      7,
+      "50fac5498f88e5d4828bd7e03f5e9e90b2b2204aece7971264629a9a0eb317a7"
+    ],
+    "test_f02_b3_2_s3_r17_flow_discovery": [
+      1,
+      "e4e4eba79fc1c920434e6a1550a82ce53d196138cf038ff7854cded4b2ffb6af"
+    ],
+    "test_f02_b3_2_s3_r17_simulation": [
+      99,
+      "feeab099ff180e234b16263488f9fde49060234e66f8132924e7a7310964b40b"
+    ],
+    "test_f02_b3_2_s3_r18_a06": [
+      12,
+      "e8f62fcca832970958bb3d25a86f3ab6b4f122b6aebfe79c6dc2944f04dd4766"
+    ],
+    "test_f02_b3_2_s3_r18_accounting": [
+      69,
+      "9b521b7764fa3cdae644070f2ed635a22d3d5244693cf9777c199745f9e62546"
+    ],
+    "test_f02_b3_2_s3_r18_flow": [
+      36,
+      "8183a7238b1bbb41d90d52f749159be7923bf48e031bcd53d29fddcfc9f3a8ca"
+    ],
+    "test_f02_b3_2_s3_r18_numeric_audit": [
+      8,
+      "256c1f6b83c6e79a5acdcb9aa54418098e4dc97089e3735b706102afb13a4097"
+    ],
+    "test_f02_b3_2_s3_r18_numeric_domain": [
+      3,
+      "265571a142b8f90460f95506cac18bdd1dad6348959b96093b5723b0ee3edcdc"
+    ],
+    "test_f02_b3_2_s3_r18_package_b": [
+      33,
+      "031b3674f208d77485a47c4cd372b611d35cc951217c9992b112068f44f54061"
+    ],
+    "test_f02_b3_2_s3_r19_c01": [
+      29,
+      "1a790a4058d0ee5585944ea2de55143033621fd54dd2b342fd1656644e9183b9"
+    ],
+    "test_f02_b3_2_s3_r20_d01": [
+      28,
+      "0c1afb707bc3171bd8646beaa400f5e9e6ff96af32d1b1dead40ddaa7410a3dd"
+    ],
+    "test_f02_b3_2_s3_r21_d02": [
+      39,
+      "80eedb7957c026f42965fece43b0da0eec6784314a454818906fdb6eb564099b"
+    ],
+    "test_f02_b3_2_s3_r22_d03": [
+      43,
+      "3ac345d69875a67c91cd2c1dcc7c354c18e7fc9e952a86a59fb3108e6d07f390"
+    ],
+    "test_f02_b3_2_s3_r23_d04": [
+      55,
+      "9c4b81dd906944ff14f923492af6b1511a88ebfd1c1b063d091cc461c12cf572"
+    ],
+    "test_f02_b3_2_s3_r24_d05": [
+      56,
+      "11420294fe525e8674fa78ce67cb2cb45c81281b6ecf2f3d5fef54c6c80100e9"
+    ],
+    "test_f02_b3_2_s3_r25_global_inventory": [
+      18,
+      "b5abc04b8c3d25e0d21dea9d3b4988313655201328cae0bd6a63456ecb75146a"
+    ],
+    "test_f02_b3_2_s3_r3": [
+      145,
+      "67aba270e98bb7543d062e2eaa850f9905e1172e6bd60154bbbd256c92f47eb9"
+    ],
+    "test_f02_b3_2_s3_r4": [
+      30,
+      "dcf3769dcfe4d163933274a54debeda0bbbeff4366473a6eb811cabdaf094887"
+    ],
+    "test_f02_b3_2_s3_r5": [
+      68,
+      "d29d5e33ed52ec7814e35dda5e72198d6f35b517f716337bc73adafded6493d8"
+    ],
+    "test_f02_b3_2_s3_r6": [
+      1091,
+      "1740116af19a0b726a92030a85a8d7d278c69456c139c5ea20d60a1ba155823f"
+    ],
+    "test_f02_b3_2_s3_r7": [
+      144,
+      "5e64057040f7eff19ad5f64acd4ed77537595b49b477cef1c11f45178f6eec1b"
+    ],
+    "test_f02_b3_2_s3_r8": [
+      146,
+      "0555a42c96f462d73c8a15426213acb1bca142d4c2069b3393d578d634d1e7d1"
+    ],
+    "test_f02_b3_2_s3_r9": [
+      380,
+      "953840dcec2664c37634d771d0541d8dd3339b1f401e84c95e37774913cee4a7"
+    ],
+    "test_m3_d_pump_simulation": [
+      76,
+      "9cd7c202883b1c7b64670a7c667225d488d630ac1bbea7ae30865bbd0e6d086a"
+    ],
+    "test_m3_d_water_source": [
+      39,
+      "5eda58da957a329da41204bfd17bacee82512ddb18794392a95db156d04b24a1"
+    ]
+  }
+}
