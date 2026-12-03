@@ -1,0 +1,219 @@
+{
+  "schema_version": 1,
+  "kind": "cp01-b-closeout-artifact-manifest",
+  "derived_from": "the committed git tree, not the working directory or live output",
+  "commit": "5c116cb2719d62b35ecf1f56c5f74df22b8fc877",
+  "tree": "c4d98e4d335bec6c6f653577501f3847e246f8c0",
+  "directory": "cp01-b/r4-r3-r4-r3-s3-reconciliation",
+  "artifact_count": 40,
+  "artifacts": [
+    {
+      "path": "COORDINATION-PACKET.md",
+      "git_blob_id": "3f4304e677c1481240aa870bdd9fd468320b054a",
+      "mode": "100644"
+    },
+    {
+      "path": "c01-c02-results/c01-ten-node.wrapper.exit",
+      "git_blob_id": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+      "mode": "100644"
+    },
+    {
+      "path": "c01-c02-results/c01-ten-node.wrapper.log.txt",
+      "git_blob_id": "13cd6fb11cfa1ddc9836c86397f31a6420369b5f",
+      "mode": "100644"
+    },
+    {
+      "path": "c01-c02-results/c02-four-node.wrapper.exit",
+      "git_blob_id": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+      "mode": "100644"
+    },
+    {
+      "path": "c01-c02-results/c02-four-node.wrapper.log.txt",
+      "git_blob_id": "d26bc57ff13fe83143728e962ff650421e8e46e8",
+      "mode": "100644"
+    },
+    {
+      "path": "c01-c02-results/isolation-nineteen-node.wrapper.exit",
+      "git_blob_id": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+      "mode": "100644"
+    },
+    {
+      "path": "c01-c02-results/isolation-nineteen-node.wrapper.log.txt",
+      "git_blob_id": "0d17fc700819bccf2c228674b32a78f8508cd769",
+      "mode": "100644"
+    },
+    {
+      "path": "c01-controls.jsonl",
+      "git_blob_id": "48cda6cc16b4e31cd4cd43e70c837befec146e00",
+      "mode": "100644"
+    },
+    {
+      "path": "c02-diagnostics/default-database-leak.txt",
+      "git_blob_id": "a1418cf3688bebf46f703f212e50390572a57b2c",
+      "mode": "100644"
+    },
+    {
+      "path": "commands/CANDIDATE-VERIFIER-PROVENANCE.json",
+      "git_blob_id": "0ee1fd89204e44ac31527ec8ec7d5c6b837ee763",
+      "mode": "100644"
+    },
+    {
+      "path": "commands/_probe3.py",
+      "git_blob_id": "d4a6398c4f46d977efcbfb089111c319c52317e8",
+      "mode": "100644"
+    },
+    {
+      "path": "commands/build_candidate_source_adoption.py",
+      "git_blob_id": "ef718582cd14fa7652cce896a5d6a38a2a02401c",
+      "mode": "100644"
+    },
+    {
+      "path": "commands/build_reviewed_adoption_binding.py",
+      "git_blob_id": "2ca7d799eb055b703ff06057e80ea20d38c0b225",
+      "mode": "100644"
+    },
+    {
+      "path": "commands/candidate_composed_verifier.py",
+      "git_blob_id": "1540c0077672fa031fcfc721a540ff78d4a50fdd",
+      "mode": "100644"
+    },
+    {
+      "path": "commands/candidate_pipeline.py",
+      "git_blob_id": "7e74953c75a3bcc4e99cef666b1a3b3915132df7",
+      "mode": "100644"
+    },
+    {
+      "path": "commands/candidate_source_adoption.py",
+      "git_blob_id": "17bfa90c0c903380abf47e735389b4bde90b8b6b",
+      "mode": "100644"
+    },
+    {
+      "path": "connected-failure/postcondition-failure.json",
+      "git_blob_id": "25149d75ad95a41920c7614e7e5d5f1d18b0c57e",
+      "mode": "100644"
+    },
+    {
+      "path": "connected-failure/postcondition-failure.wrapper.exit",
+      "git_blob_id": "7ed6ff82de6bcc2a78243fc9c54d3ef5ac14da69",
+      "mode": "100644"
+    },
+    {
+      "path": "connected-failure/postcondition-failure.wrapper.log.txt",
+      "git_blob_id": "e9301992768c7716068fd59f36038cef614bc96e",
+      "mode": "100644"
+    },
+    {
+      "path": "connected-failure/test_producer_passes_postcondition_fails.py",
+      "git_blob_id": "2e6a1546e332ba2ccd0cd77766d3847fc66ccbe4",
+      "mode": "100644"
+    },
+    {
+      "path": "execution-ledger/execution-ledger.json",
+      "git_blob_id": "b2db892dc4dbc7dc0c4fe111096cae9a447d18eb",
+      "mode": "100644"
+    },
+    {
+      "path": "junit/composed-verifier.json",
+      "git_blob_id": "0752f78a7c5e0b47cf9395ae20dbf31dc383347f",
+      "mode": "100644"
+    },
+    {
+      "path": "junit/composed-verifier.r4-r3-closeout-9036be6.json",
+      "git_blob_id": "49392eaa3deb25ef755a348fb34658756b437545",
+      "mode": "100644"
+    },
+    {
+      "path": "junit/execution-issues.json",
+      "git_blob_id": "78a8d1b43b27e82b3cc40b744ee435f16e149a9f",
+      "mode": "100644"
+    },
+    {
+      "path": "junit/execution-issues.measured.json",
+      "git_blob_id": "fe51488c7066f6687ef680d6bfaa4f7768ef205c",
+      "mode": "100644"
+    },
+    {
+      "path": "junit/generator-wrapper-verdict.json",
+      "git_blob_id": "79199495becb26f1b706c0f3e6ba6e3c5913236e",
+      "mode": "100644"
+    },
+    {
+      "path": "junit/proof-wrapper-verdict.json",
+      "git_blob_id": "4c5e89b1bf17852011b55dba606bb3606e8446b5",
+      "mode": "100644"
+    },
+    {
+      "path": "junit/proof-wrapper-verdict.r4-r3-s3junit-b855106f.json",
+      "git_blob_id": "39de40ffe8d757d03b5ee9567e6cdeada6c2e1dc",
+      "mode": "100644"
+    },
+    {
+      "path": "junit/s3-complete.xml",
+      "git_blob_id": "8656bf9e9a0d05f70bfc3da7d6c9046f99c7c8c3",
+      "mode": "100644"
+    },
+    {
+      "path": "junit/s3-r25.xml",
+      "git_blob_id": "ab426a22698bcd8e08a2403faa0a9b8b555d1051",
+      "mode": "100644"
+    },
+    {
+      "path": "negative-controls.json",
+      "git_blob_id": "cc316aa9dc50f52530ec251b2098648db41d415b",
+      "mode": "100644"
+    },
+    {
+      "path": "pipeline/final-result.json",
+      "git_blob_id": "22eecd07ba62e37da3478e206542087b911263ae",
+      "mode": "100644"
+    },
+    {
+      "path": "pipeline/full-regression.exit",
+      "git_blob_id": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+      "mode": "100644"
+    },
+    {
+      "path": "pipeline/full-regression.log.txt",
+      "git_blob_id": "18bb4099372480760a8c4e5db3d82c158eca3bc7",
+      "mode": "100644"
+    },
+    {
+      "path": "regression-inventory.json",
+      "git_blob_id": "4cb18716d6df325555ed97589214d27d885b7c9e",
+      "mode": "100644"
+    },
+    {
+      "path": "s3-attempt-2/S3-RESULT.md",
+      "git_blob_id": "212d1b7a5e90d1dadce8a71ad0b36d1205e6eee6",
+      "mode": "100644"
+    },
+    {
+      "path": "s3-attempt-2/pytest.exit",
+      "git_blob_id": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+      "mode": "100644"
+    },
+    {
+      "path": "s3-attempt-2/transcript.log.txt",
+      "git_blob_id": "d83b4b889200d91a9917cd1e68d8c90e09d62732",
+      "mode": "100644"
+    },
+    {
+      "path": "source-adoption/candidate-source-adoption.json",
+      "git_blob_id": "02707fd6927d906d1334e7adf40f278856555198",
+      "mode": "100644"
+    },
+    {
+      "path": "source-adoption/reviewed-adoption-binding.json",
+      "git_blob_id": "28e25d1d98734cb414e4b1556f7bd01ee1ab27bb",
+      "mode": "100644"
+    }
+  ],
+  "excluded_by_policy": [
+    "runtime binaries",
+    "databases",
+    "archives",
+    "credentials",
+    "virtual environments"
+  ],
+  "note": "Digests are git blob identities, which are content hashes. This manifest is excluded from its own list, so it is not self-referential."
+}
