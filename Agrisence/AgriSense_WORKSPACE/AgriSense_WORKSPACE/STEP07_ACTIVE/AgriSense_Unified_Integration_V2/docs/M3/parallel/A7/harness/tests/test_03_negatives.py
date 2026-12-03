@@ -1660,7 +1660,7 @@ def test_n27_camera_capture_status_is_admitted(
 
 
 def test_n28_camera_capture_status_admitted_on_selected_tls(
-    brokers, boundaries, devices, pki, f01, registry, recorder, topic_of
+    brokers, boundaries, devices, passwords, pki, f01, registry, recorder, topic_of
 ):
     """A7-N28. Camera admission on the *selected supported TLS* profile.
 
