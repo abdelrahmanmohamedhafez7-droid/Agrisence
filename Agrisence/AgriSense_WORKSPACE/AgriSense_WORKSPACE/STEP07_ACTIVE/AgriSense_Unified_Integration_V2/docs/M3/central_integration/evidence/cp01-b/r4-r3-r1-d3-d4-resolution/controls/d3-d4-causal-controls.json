@@ -56,9 +56,9 @@
     },
     {
       "control": "7-child-tmpdir-isolation-root-correlation",
-      "isolation_root": "/home/user/cp01b-r4r3-attempt-25224b0/controls/ctl-c7-36x9munm/a3/db-assignments",
+      "isolation_root": "/home/user/cp01b-r4r3-attempt-25224b0/controls/ctl-c7-c8pj5pq4/a3/db-assignments",
       "result": "PASS",
-      "tmpdir": "/home/user/cp01b-r4r3-attempt-25224b0/controls/ctl-c7-36x9munm/a3/tmp/pytest-run",
+      "tmpdir": "/home/user/cp01b-r4r3-attempt-25224b0/controls/ctl-c7-c8pj5pq4/a3/tmp/pytest-run",
       "under_isolation_root": true
     },
     {
@@ -111,7 +111,7 @@
     }
   ],
   "source_hashes": {
-    "a3_launch.py": "e1d43ac4b92a7434582c5ae778b86368c40739b8ea5dce7871576206c5a4592b",
+    "a3_launch.py": "12c5c7532ff90e79602c62c4f9e19252eaba48682d2be680c2f1765c7754c90f",
     "a3_pytest_plugin.py": "0579938271ba0c14db5d9a99a38e0d0c3b4718d5b89c488e374b4787167d14da",
     "a3_run.py": "b4f920163648a5a23b7a1adf38ed60abf579c3cf24e06b62d1211955988bf48a",
     "database_isolation.py": "583e6e49030e380ed929225c1779361aa61127dd83f0fe1124a4320bb9604d17"

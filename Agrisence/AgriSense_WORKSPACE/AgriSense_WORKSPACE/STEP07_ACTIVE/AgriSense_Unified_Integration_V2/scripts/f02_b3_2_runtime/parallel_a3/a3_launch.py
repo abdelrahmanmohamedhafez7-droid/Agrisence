@@ -484,7 +484,16 @@ def create_assigned_database_after_gate(gate_report: dict) -> dict:
                     'owning_pid': os.getpid(), 'owning_uid': os.getuid(),
                     'created_at_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())})
     STATE['post_gate_exclusive_creation'] = created
-    os.environ['A3_LAUNCH_STATE'] = json.dumps(STATE, sort_keys=True, default=str)
+    # Merge into the environment record rather than replacing it: STATE here is the
+    # module-level dictionary and does not yet carry `gate`.  Writing it wholesale
+    # would erase the already measured verdict and make reuse impossible.
+    try:
+        _merged = json.loads(os.environ.get('A3_LAUNCH_STATE') or '{}')
+    except ValueError:
+        _merged = {}
+    _merged.update(STATE)
+    _merged['post_gate_exclusive_creation'] = created
+    os.environ['A3_LAUNCH_STATE'] = json.dumps(_merged, sort_keys=True, default=str)
     print(json.dumps({'A3_POST_GATE_CREATION': 'PASS', **created}, sort_keys=True, default=str), flush=True)
     return created
 
@@ -595,7 +604,16 @@ def main(argv: list[str]) -> int:
     state['gate'] = {'A3_DB_GUARD': report.get('A3_DB_GUARD'),
                      'REASON': report.get('REASON'),
                      'startup': report.get('startup')}
-    state['post_gate_exclusive_creation'] = STATE.get('post_gate_exclusive_creation')
+    # `dispatch` republishes A3_LAUNCH_STATE; keep the measured verdict reachable so
+    # the plugin can reuse it (it falls back to the real gate when absent).
+    _prior = os.environ.get('A3_LAUNCH_STATE')
+    if _prior:
+        try:
+            _carried = json.loads(_prior)
+        except ValueError:
+            _carried = {}
+        if isinstance(_carried.get('post_gate_exclusive_creation'), dict):
+            state['post_gate_exclusive_creation'] = _carried['post_gate_exclusive_creation']
     os.environ['A3_LAUNCH_STATE'] = json.dumps(state, sort_keys=True, default=str)
     print(json.dumps({'A3_LAUNCH': 'READY', 'mode': mode, 'duration_seconds':
                       round(time.time() - started, 3),

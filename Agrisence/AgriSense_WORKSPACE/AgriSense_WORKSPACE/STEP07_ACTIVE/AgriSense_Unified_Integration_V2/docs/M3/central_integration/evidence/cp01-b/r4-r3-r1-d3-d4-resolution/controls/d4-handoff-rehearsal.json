@@ -1,0 +1,65 @@
+{
+  "REHEARSAL": "PASS",
+  "checks": [
+    {
+      "check": "launcher writes A3_LAUNCH_STATE in dispatch/creation and in main",
+      "detail": [
+        496,
+        585,
+        617,
+        532
+      ],
+      "ok": true
+    },
+    {
+      "check": "after creation write, gate verdict is retained",
+      "detail": null,
+      "ok": true
+    },
+    {
+      "check": "reuse predicate MATCHES a genuine launcher record",
+      "detail": [
+        "A3_LAUNCH",
+        "gate",
+        "mode",
+        "post_gate_exclusive_creation"
+      ],
+      "ok": true
+    },
+    {
+      "check": "near-miss rejected: gate_not_pass",
+      "detail": null,
+      "ok": true
+    },
+    {
+      "check": "near-miss rejected: no_creation_record",
+      "detail": null,
+      "ok": true
+    },
+    {
+      "check": "near-miss rejected: created_after_guard_false",
+      "detail": null,
+      "ok": true
+    },
+    {
+      "check": "near-miss rejected: wrong_path",
+      "detail": null,
+      "ok": true
+    },
+    {
+      "check": "near-miss rejected: wrong_owner",
+      "detail": null,
+      "ok": true
+    },
+    {
+      "check": "near-miss rejected: target outside assigned dir",
+      "detail": null,
+      "ok": true
+    },
+    {
+      "check": "unparseable env falls back (empty state)",
+      "detail": null,
+      "ok": true
+    }
+  ]
+}
