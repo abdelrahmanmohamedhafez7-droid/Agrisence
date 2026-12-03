@@ -313,6 +313,10 @@ def _producer_stage(population: tuple[str, ...], execution: "ProducerExecution",
                 reason="PRODUCER_INVOKED_MORE_THAN_ONCE",
                 detail=f"invocation {execution.invocations}; exactly one is permitted")
 
+        # Record the real import environment before the producer runs, so a later claim about
+        # which modules were importable is checkable rather than asserted.
+        env = child_env()
+        record_import_environment(runner.run_dir, env)
         invocation_id = f"{runner.run_dir.name}-producer-{execution.invocations}"
         execution.invocation_id = invocation_id
         wrapper = runner.run_dir / "producer_wrapper.py"
@@ -321,7 +325,7 @@ def _producer_stage(population: tuple[str, ...], execution: "ProducerExecution",
             "argv": [sys.executable, "-m", "pytest", *population, "-p", "no:cacheprovider",
                      "-q", "--tb=short", "-o", f"cache_dir={runner.run_dir}/pytest_cache"],
             "cwd": str(HARNESS),
-            "env": child_env(),
+            "env": env,
             "stdout": str(runner.run_dir / "producer.log.txt"),
             "child_exit_path": str(runner.run_dir / "pytest_exit.txt"),
             "observation_path": str(runner.run_dir / "producer_observation.json"),
