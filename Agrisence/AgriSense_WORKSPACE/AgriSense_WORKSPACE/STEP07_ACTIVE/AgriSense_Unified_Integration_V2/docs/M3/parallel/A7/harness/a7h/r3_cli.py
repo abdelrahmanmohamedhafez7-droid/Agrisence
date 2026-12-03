@@ -92,6 +92,13 @@ def child_env() -> dict[str, str]:
     env = {k: v for k, v in os.environ.items() if k not in {
         "PYTHONPATH", "PYTHONHOME", "PYTHONSTARTUP", "PYTHONUSERBASE"}}
     env["PYTHONPATH"] = os.pathsep.join(deduped)
+    # The broker's own startup guard refuses to run on an indistinguishable network. Satisfy it
+    # with a measurement of *this* (pre-namespace) process rather than a constant or a caller
+    # supplied value: the guard then proves the child is somewhere else, which is the whole point.
+    try:
+        env["A7_HOST_NETNS"] = os.readlink("/proc/self/ns/net")
+    except OSError:
+        env.pop("A7_HOST_NETNS", None)
     if toolchain:
         root = Path(toolchain)
         env["A7_TOOLCHAIN_ROOT"] = str(root)
