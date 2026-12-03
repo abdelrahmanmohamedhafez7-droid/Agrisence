@@ -91,15 +91,16 @@ def install(monkeypatch) -> _dt.datetime:
     restoration happens even when a test fails.  Production source is not edited
     and the system clock is never touched.
     """
+    import api.app as app_module
     import api.unified_workflow as unified_workflow
     import services.pump_simulation as pump_simulation
 
-    monkeypatch.setattr(unified_workflow, 'datetime', _PinnedClock, raising=True)
-    monkeypatch.setattr(pump_simulation, 'datetime', _PinnedClock, raising=True)
+    for module in (unified_workflow, pump_simulation, app_module):
+        monkeypatch.setattr(module, 'datetime', _PinnedClock, raising=True)
 
     # The pin is really in effect...
-    assert unified_workflow.datetime.now(_dt.timezone.utc) == FIXTURE_NOW_UTC
-    assert pump_simulation.datetime.now(_dt.timezone.utc) == FIXTURE_NOW_UTC
+    for module in (unified_workflow, pump_simulation, app_module):
+        assert module.datetime.now(_dt.timezone.utc) == FIXTURE_NOW_UTC
     # ...and a genuine datetime still satisfies the consumers' isinstance checks
     # in both directions.
     assert isinstance(FIXTURE_NOW_UTC, pump_simulation.datetime)
