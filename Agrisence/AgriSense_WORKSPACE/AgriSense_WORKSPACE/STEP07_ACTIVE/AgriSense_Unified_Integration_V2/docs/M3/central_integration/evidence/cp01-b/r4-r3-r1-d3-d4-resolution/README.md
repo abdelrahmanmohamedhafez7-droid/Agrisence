@@ -114,6 +114,50 @@ tables), so the run failed on the *diagnostic* query before reaching any account
 recorded, never asserted, so the fix is to read the column the application actually writes — no assertion or
 acceptance threshold was weakened, and no application code was changed.
 
+## R4-B — isolation composition (measured, not argued)
+
+Both runs produced an A3 isolation attestation (`r4-b/*-isolation-attestation.json`, schema
+`cp01b-r4-a3-isolation-attestation-v1`, `status: PASS`) that answers R4-B's questions directly:
+
+| R4-B requirement | Measured value (both runs) |
+|---|---|
+| A3 is the sole allocator | `allocator: A3_ONLY` |
+| helper actually imported and activated in the child | `audit_hook_installed: true` |
+| app, env, store and PRAGMA agree on one database | `application_db_path == assigned_database_path == environment_database_path == store_db_path == pragma_main_path` |
+| `PRAGMA database_list` has one `main` entry, the assigned DB | single entry, matching path |
+| no second allocator / misspelled variable | `misspelled_variable_present: false` |
+| assignment vs runtime vs report correlation | `assignment_id`, `run_id`, `pid`, `ppid`, `uid`, `executable_sha256` all recorded |
+| child TMPDIR distinct, private, under the isolation root | `pytest_tmpdir: <a3_root>/tmp/pytest-<run_id>` |
+| report written before A3 post-state | isolation report written at session finish, post-state references the same run |
+
+The immutable fixture handling is also enforced end-to-end: the test re-hashes the private timezone
+fixture and aborts if it no longer matches the A3 preflight pin (`AGRISENSE_FARM_LOCATIONS_SHA256`).
+
+## R4-C — candidate strict preflight: PASS 17/17
+
+`r4-c/r4c-candidate-preflight.json`. A **candidate-specific** preflight was written rather than
+reusing the historical A1 audit entrypoint, which assumes A1's exact runtime-root/cache layout.
+It measures the current private root and binds every fact to the candidate: clean source inventory,
+candidate head/tree, owner-only canonical root plus `a3-runtime`, `db-assignments`, `tmp` and
+`evidence` (0700, real directory, not a symlink, realpath == literal), required cache/home present,
+protected default DB **absent**, interpreter `3.12.12 / OpenSSL 3.0.20 / SQLite 3.50.4 / zlib 1.3.1`,
+9/9 native pins matching, build tools present, frozen guard blob unchanged, exactly one
+assignment-creation primitive in exactly one runtime module, and every existing assignment consumed
+exactly once. No A1 path, cache marker or audit internal was fabricated.
+
+## R4-D — execution authority and exit chain: PASS 22/22
+
+`r4-d/r4d-exit-authority.json`. For both runs, the **observed enclosing exit** equals the parent's
+`overall_status` (0/0), child status 0, mandatory post-state PASS, artifacts bound to the execution
+commit `0a16199`/tree `1cbe954d`, attempt id and nonce recorded and distinct from the assignment,
+no physical actuation, advisory paths left the DB unchanged, and store/assignment/report paths agree.
+The two runs used **distinct** assignments.
+
+The fail-closed property was then verified against the **real launcher executable**: a missing target
+script must exit nonzero, and it does. Late commits were confirmed to be evidence-only — the audit
+asserts that the execution commit is an ancestor of the published head and that **no non-evidence
+file changed after execution**, so the published code is byte-identical to what actually ran.
+
 ## Boundary
 
 Scope is `ACTUAL_APPLICATION_DIAGNOSTIC_NOT_ACCEPTANCE`. These are focused R4-A measurements, not integrated S4

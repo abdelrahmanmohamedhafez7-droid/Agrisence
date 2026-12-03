@@ -1,0 +1,180 @@
+{
+  "R4_C_CANDIDATE_PREFLIGHT": "PASS",
+  "candidate": {
+    "head": "5852cb6749e022a527d7d902bb70116e6c96ea39",
+    "tree": "68c280d6cfbb4d6a408fc433845e02edce57fbe6"
+  },
+  "checks": [
+    {
+      "check": "source inventory clean",
+      "detail": [],
+      "ok": true
+    },
+    {
+      "check": "candidate bound to source",
+      "detail": {
+        "head": "5852cb6749e022a527d7d902bb70116e6c96ea39",
+        "tree": "68c280d6cfbb4d6a408fc433845e02edce57fbe6"
+      },
+      "ok": true
+    },
+    {
+      "check": "attempt root is a real owner-only directory",
+      "detail": {
+        "exists": true,
+        "gid": 1001,
+        "is_dir": true,
+        "is_symlink": false,
+        "mode": "0o700",
+        "path": "/home/user/cp01b-r4r3-attempt-25224b0",
+        "realpath": "/home/user/cp01b-r4r3-attempt-25224b0",
+        "realpath_matches_literal": true,
+        "uid": 1001
+      },
+      "ok": true
+    },
+    {
+      "check": "a3-runtime is a real owner-only directory and canonical",
+      "detail": {
+        "exists": true,
+        "gid": 1001,
+        "is_dir": true,
+        "is_symlink": false,
+        "mode": "0o700",
+        "path": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime",
+        "realpath": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime",
+        "realpath_matches_literal": true,
+        "uid": 1001
+      },
+      "ok": true
+    },
+    {
+      "check": "a3-runtime/db-assignments is a real owner-only directory and canonical",
+      "detail": {
+        "exists": true,
+        "gid": 1001,
+        "is_dir": true,
+        "is_symlink": false,
+        "mode": "0o700",
+        "path": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments",
+        "realpath": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments",
+        "realpath_matches_literal": true,
+        "uid": 1001
+      },
+      "ok": true
+    },
+    {
+      "check": "a3-runtime/tmp is a real owner-only directory and canonical",
+      "detail": {
+        "exists": true,
+        "gid": 1001,
+        "is_dir": true,
+        "is_symlink": false,
+        "mode": "0o700",
+        "path": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/tmp",
+        "realpath": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/tmp",
+        "realpath_matches_literal": true,
+        "uid": 1001
+      },
+      "ok": true
+    },
+    {
+      "check": "a3-runtime/evidence is a real owner-only directory and canonical",
+      "detail": {
+        "exists": true,
+        "gid": 1001,
+        "is_dir": true,
+        "is_symlink": false,
+        "mode": "0o700",
+        "path": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/evidence",
+        "realpath": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/evidence",
+        "realpath_matches_literal": true,
+        "uid": 1001
+      },
+      "ok": true
+    },
+    {
+      "check": "required cache/home present: cache",
+      "detail": {
+        "exists": true,
+        "path": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/cache"
+      },
+      "ok": true
+    },
+    {
+      "check": "required cache/home present: home",
+      "detail": {
+        "exists": true,
+        "path": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/home"
+      },
+      "ok": true
+    },
+    {
+      "check": "protected default database absent",
+      "detail": [],
+      "ok": true
+    },
+    {
+      "check": "runtime interpreter version is the pinned one",
+      "detail": "3.12.12 7 3.50.4 1.3.1",
+      "ok": true
+    },
+    {
+      "check": "all native/binary pins match",
+      "detail": {
+        "mismatched": [],
+        "pinned": 9
+      },
+      "ok": true
+    },
+    {
+      "check": "build tools present",
+      "detail": {
+        "path": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/build-tools/bin"
+      },
+      "ok": true
+    },
+    {
+      "check": "frozen A3 guard unmodified",
+      "detail": {
+        "blob": "12de0e0131c164354c3cb945f14add7907bc9cb0",
+        "expected": "12de0e0131c164354c3cb945f14add7907bc9cb0"
+      },
+      "ok": true
+    },
+    {
+      "check": "A3 run wrapper is the sole assignment allocator",
+      "detail": {
+        "allocators": [
+          "a3_run.py"
+        ],
+        "expected": [
+          "a3_run.py"
+        ]
+      },
+      "ok": true
+    },
+    {
+      "check": "assignment-directory creation happens in exactly one runtime module",
+      "detail": {
+        "a3_bootstrap.py": 0,
+        "a3_db_guard.py": 0,
+        "a3_launch.py": 0,
+        "a3_pytest_plugin.py": 0,
+        "a3_run.py": 1,
+        "a3_serve.py": 0
+      },
+      "ok": true
+    },
+    {
+      "check": "all existing assignments were consumed exactly once",
+      "detail": {
+        "populated": 8,
+        "total": 8
+      },
+      "ok": true
+    }
+  ],
+  "interpreter": "3.12.12 7 3.50.4 1.3.1",
+  "runtime_root": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime"
+}

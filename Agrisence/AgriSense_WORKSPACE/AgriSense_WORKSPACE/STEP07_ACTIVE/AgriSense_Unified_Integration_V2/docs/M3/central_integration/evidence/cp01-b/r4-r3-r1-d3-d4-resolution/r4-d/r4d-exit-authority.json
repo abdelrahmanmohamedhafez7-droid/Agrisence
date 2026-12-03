@@ -1,0 +1,173 @@
+{
+  "R4_D_EXECUTION_AUTHORITY": "PASS",
+  "candidate": {
+    "head": "5852cb6749e022a527d7d902bb70116e6c96ea39",
+    "tree": "68c280d6cfbb4d6a408fc433845e02edce57fbe6"
+  },
+  "checks": [
+    {
+      "check": "execution commit is an ancestor of the published head",
+      "detail": {
+        "exec_head": "0a161995df6fff300486c3d9f9f20c824a1d5887",
+        "head": "5852cb6749e022a527d7d902bb70116e6c96ea39"
+      },
+      "ok": true
+    },
+    {
+      "check": "no non-evidence file changed after execution",
+      "detail": [],
+      "ok": true
+    },
+    {
+      "check": "r4a-same-day: observed enclosing exit equals parent overall status",
+      "detail": {
+        "child_status": 0,
+        "enclosing_exit_observed": 0,
+        "parent_overall_status": 0,
+        "post_state_status": "PASS"
+      },
+      "ok": true
+    },
+    {
+      "check": "r4a-same-day: child status zero",
+      "detail": null,
+      "ok": true
+    },
+    {
+      "check": "r4a-same-day: mandatory post-state PASS",
+      "detail": null,
+      "ok": true
+    },
+    {
+      "check": "r4a-same-day: artifact bound to the execution commit",
+      "detail": {
+        "artifact": "0a161995df6fff300486c3d9f9f20c824a1d5887",
+        "exec_head": "0a161995df6fff300486c3d9f9f20c824a1d5887"
+      },
+      "ok": true
+    },
+    {
+      "check": "r4a-same-day: artifact bound to the execution tree",
+      "detail": {
+        "artifact": "1cbe954daf88cc53feecaa989b8019a3aef684f6",
+        "exec_tree": "1cbe954daf88cc53feecaa989b8019a3aef684f6"
+      },
+      "ok": true
+    },
+    {
+      "check": "r4a-same-day: attempt + nonce recorded and distinct from assignment",
+      "detail": {
+        "attempt": "475ed6a476354608a19a4287655a57a9",
+        "nonce": "f824a439a817f982702b345f989d4c059ab996dd99670e18a7db3eb9dfbe805e"
+      },
+      "ok": true
+    },
+    {
+      "check": "r4a-same-day: no physical actuation",
+      "detail": null,
+      "ok": true
+    },
+    {
+      "check": "r4a-same-day: advisory paths left the DB unchanged",
+      "detail": null,
+      "ok": true
+    },
+    {
+      "check": "r4a-same-day: store/assignment/report paths agree",
+      "detail": null,
+      "ok": true
+    },
+    {
+      "check": "r4a-midnight: observed enclosing exit equals parent overall status",
+      "detail": {
+        "child_status": 0,
+        "enclosing_exit_observed": 0,
+        "parent_overall_status": 0,
+        "post_state_status": "PASS"
+      },
+      "ok": true
+    },
+    {
+      "check": "r4a-midnight: child status zero",
+      "detail": null,
+      "ok": true
+    },
+    {
+      "check": "r4a-midnight: mandatory post-state PASS",
+      "detail": null,
+      "ok": true
+    },
+    {
+      "check": "r4a-midnight: artifact bound to the execution commit",
+      "detail": {
+        "artifact": "0a161995df6fff300486c3d9f9f20c824a1d5887",
+        "exec_head": "0a161995df6fff300486c3d9f9f20c824a1d5887"
+      },
+      "ok": true
+    },
+    {
+      "check": "r4a-midnight: artifact bound to the execution tree",
+      "detail": {
+        "artifact": "1cbe954daf88cc53feecaa989b8019a3aef684f6",
+        "exec_tree": "1cbe954daf88cc53feecaa989b8019a3aef684f6"
+      },
+      "ok": true
+    },
+    {
+      "check": "r4a-midnight: attempt + nonce recorded and distinct from assignment",
+      "detail": {
+        "attempt": "7550c906222740829f940bec760845c4",
+        "nonce": "79c5b28cb3ca8f899f0ef5882d66d1114cd17bf94344764279da9750379ad83e"
+      },
+      "ok": true
+    },
+    {
+      "check": "r4a-midnight: no physical actuation",
+      "detail": null,
+      "ok": true
+    },
+    {
+      "check": "r4a-midnight: advisory paths left the DB unchanged",
+      "detail": null,
+      "ok": true
+    },
+    {
+      "check": "r4a-midnight: store/assignment/report paths agree",
+      "detail": null,
+      "ok": true
+    },
+    {
+      "check": "the two runs used distinct assignments",
+      "detail": {
+        "r4a-midnight": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-148d7754-zqcslgg1/state.sqlite3",
+        "r4a-same-day": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-934ed557-_sxv_wxb/state.sqlite3"
+      },
+      "ok": true
+    },
+    {
+      "check": "launcher refuses a missing script with a nonzero exit",
+      "detail": {
+        "exit": 3
+      },
+      "ok": true
+    }
+  ],
+  "execution_commit": {
+    "head": "0a161995df6fff300486c3d9f9f20c824a1d5887",
+    "tree": "1cbe954daf88cc53feecaa989b8019a3aef684f6"
+  },
+  "runs": {
+    "r4a-midnight": {
+      "child_status": 0,
+      "enclosing_exit_observed": 0,
+      "parent_overall_status": 0,
+      "post_state_status": "PASS"
+    },
+    "r4a-same-day": {
+      "child_status": 0,
+      "enclosing_exit_observed": 0,
+      "parent_overall_status": 0,
+      "post_state_status": "PASS"
+    }
+  }
+}

@@ -3,11 +3,15 @@
   "entry_head": "423a7c2d8a33be5e72f2d0e7db10634804ca53e4",
   "execution_head": "0a161995df6fff300486c3d9f9f20c824a1d5887",
   "execution_tree": "1cbe954daf88cc53feecaa989b8019a3aef684f6",
-  "file_count": 28,
+  "file_count": 37,
   "files": {
+    "CENTRAL-INTEGRATION-CP01-B-R4-R3-R1-coordination-packet.md": {
+      "bytes": 6216,
+      "sha256": "846241411bf43cd44129801c4431c42a85b28b6703fa85aee2f3283ef33f125f"
+    },
     "README.md": {
-      "bytes": 8560,
-      "sha256": "52a4bcc130bd294fb43064adae12ec085f607f3c16a34b522aa60c16d9c6b315"
+      "bytes": 11723,
+      "sha256": "a5917a4af83af66b3f90f66afe36d3d805e46cae618b80cd1f3ccc4ad77fe326"
     },
     "controls/d3-d4-causal-controls.json": {
       "bytes": 4094,
@@ -97,6 +101,38 @@
       "bytes": 22272,
       "sha256": "99be6ffa0fbf2045a6544ee8578524d7cc4ebae170ecfb3519d3b557d80ef959"
     },
+    "r4-b/midnight-isolation-attestation.json": {
+      "bytes": 1832,
+      "sha256": "2f01fbe2513f66438156785e7017997762aed5416624d8ad35c219162f01de86"
+    },
+    "r4-b/midnight-poststate.json": {
+      "bytes": 3520,
+      "sha256": "a023a6752d398c6e411794b4065c9a033761ef46dad7d4aa914c3f0d7421a432"
+    },
+    "r4-b/same-day-isolation-attestation.json": {
+      "bytes": 1832,
+      "sha256": "d8367dec2aea2539cf10228c228e013b776faab2693f2aeed8fb02ba9141d10c"
+    },
+    "r4-b/same-day-poststate.json": {
+      "bytes": 3520,
+      "sha256": "3db1924b46fbc8959aed7749cdb9fd477a8fdab6d4ca327e5d5ab8669a3ddfc9"
+    },
+    "r4-c/r4c-candidate-preflight.json": {
+      "bytes": 4873,
+      "sha256": "5c3e61836ed4ba10304309c0fb287194f539a58a0c6d4c3c637ec624c6ce7863"
+    },
+    "r4-c/r4c_candidate_preflight.py": {
+      "bytes": 6410,
+      "sha256": "9d130c29ff011b99b27266b751dea3b8acfd95d4d46a011fa6d0f0e68ce4127e"
+    },
+    "r4-d/r4d-exit-authority.json": {
+      "bytes": 4802,
+      "sha256": "706fdbb6673f5d6e836d095402fd2322f06274aba2e5b0e65cd9739ca9590a3b"
+    },
+    "r4-d/r4d_exit_authority.py": {
+      "bytes": 6742,
+      "sha256": "46f965796d1a6e31a01a3a70c1cedc5044cf044e719ca86b11068eed56318916"
+    },
     "results/midnight-crossing-148d7754011b4f5988bf63df2cda0167.json": {
       "bytes": 25802,
       "sha256": "e3bcd8d33a012bf68967079994b37ef446f87bf8e295e04ef869393ae8934266"
@@ -118,11 +154,25 @@
       "sha256": "e41c5becbaef19de1fac92ab61312f65452558ed67f28d2132bcc5a5c07b246c"
     }
   },
-  "final_verification": {
-    "default_database_absent": true,
-    "frozen_refs": "PASS 8/8",
+  "frozen": {
+    "frozen_refs": "8/8 unchanged",
     "guard_blob": "12de0e0131c164354c3cb945f14add7907bc9cb0",
-    "native_hashes": "9/9",
-    "protected": "PASS 126/126"
+    "native": "9/9",
+    "package_freeze": "75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597",
+    "protected": "126/126 PASS"
+  },
+  "status": {
+    "D3_CHILD_TMPDIR": "PASS",
+    "D4_POST_GATE_CREATION": "PASS",
+    "FRESH_S3": "NOT_RUN",
+    "FULL_REGRESSION": "NOT_RUN",
+    "INTEGRATED_S4_ACCEPTANCE": "NOT_SELF_AUTHORIZED",
+    "MANDATORY_CAUSAL_CONTROLS": "12/12",
+    "R4_B": "MEASURED PASS",
+    "R4_C": "PASS 17/17",
+    "R4_D": "PASS 22/22",
+    "S5": "NOT_STARTED",
+    "r4a_midnight": "PASS",
+    "r4a_same_day": "PASS"
   }
 }
