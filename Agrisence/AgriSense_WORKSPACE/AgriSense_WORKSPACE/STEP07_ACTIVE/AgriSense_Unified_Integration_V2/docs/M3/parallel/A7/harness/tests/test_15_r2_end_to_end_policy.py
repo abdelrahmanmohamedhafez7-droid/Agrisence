@@ -51,11 +51,22 @@ def _publish(client, topic, raw, *, qos=1, retain=False, props=None):
     return client.publish(topic, raw, qos=qos, retain=retain, properties=props)
 
 
-def _wait_for(boundary, raw, *, timeout=5.0, count=1):
-    return boundary.wait_record(
-        lambda e: e.get("record") == "message" and e.get("raw_sha256") == hs.sha256_hex(raw),
-        timeout=timeout,
-    )
+def _wait_for(boundary, raw, *, timeout=5.0, skip=0):
+    """Wait for the ``skip``-th (0-based) delivery of exactly these bytes.
+
+    ``skip`` is required whenever the same bytes may legitimately have been delivered
+    earlier in the same run; matching only on the digest would otherwise report a
+    stale record as the outcome of a new attempt.
+    """
+    digest = hs.sha256_hex(raw)
+    deadline = time.monotonic() + timeout
+    while True:
+        matches = [e for e in boundary.messages() if e.get("raw_sha256") == digest]
+        if len(matches) > skip:
+            return matches[skip]
+        if time.monotonic() >= deadline:
+            return None
+        time.sleep(0.03)
 
 
 def _observe(raw, record, expected_stage, expected_admitted):
@@ -343,10 +354,14 @@ def test_r2d_identity_and_principal_policy(brokers, boundaries, devices, passwor
         topic = registry.topic_for(node, "telemetry")
         observed = {}
 
+        sent_counts = {}
+
         def send(label, raw, transport_client, transport_topic, expect_stage, expect_admit=False):
             sent = transport_client.publish(transport_topic, raw, qos=1)
             assert sent.published and sent.reason_code == 0, (label, sent.summary())
-            record = _wait_for(boundary, raw)
+            digest = hs.sha256_hex(raw)
+            record = _wait_for(boundary, raw, skip=sent_counts.get(digest, 0))
+            sent_counts[digest] = sent_counts.get(digest, 0) + 1
             assert record is not None, label
             decision = record["decision"]
             assert decision["stage"] == expect_stage, (label, decision["stage"], expect_stage,
@@ -468,10 +483,14 @@ def test_r2d_lifecycle_and_reconnect(brokers, boundaries, devices, passwords, pk
         assert conn.connected
         outcomes = {}
 
+        sent_counts = {}
+
         def send(label, raw, expect_stage, expect_admit=False):
             sent = client.publish(topic, raw, qos=1)
             assert sent.published and sent.reason_code == 0, (label, sent.summary())
-            record = _wait_for(boundary, raw)
+            digest = hs.sha256_hex(raw)
+            record = _wait_for(boundary, raw, skip=sent_counts.get(digest, 0))
+            sent_counts[digest] = sent_counts.get(digest, 0) + 1
             assert record is not None, label
             decision = record["decision"]
             assert decision["stage"] == expect_stage, (label, decision["stage"], decision["reason"])
@@ -518,7 +537,9 @@ def test_r2d_lifecycle_and_reconnect(brokers, boundaries, devices, passwords, pk
             assert stream in ("ack", "result"), stream
             sent = client.publish(registry.topic_for(node, stream), raw, qos=1)
             assert sent.published and sent.reason_code in (0, 16), sent.summary()
-            record = _wait_for(boundary, raw)
+            digest = hs.sha256_hex(raw)
+            record = _wait_for(boundary, raw, skip=sent_counts.get(digest, 0))
+            sent_counts[digest] = sent_counts.get(digest, 0) + 1
             assert record is not None, vector_id
             assert record["decision"]["stage"] == r2_policy.B_ACCEPTED, (
                 vector_id, record["decision"]["stage"], record["decision"]["reason"])

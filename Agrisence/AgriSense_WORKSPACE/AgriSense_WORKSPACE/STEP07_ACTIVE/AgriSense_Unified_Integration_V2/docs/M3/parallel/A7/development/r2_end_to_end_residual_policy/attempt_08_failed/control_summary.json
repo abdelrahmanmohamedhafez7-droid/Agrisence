@@ -1,0 +1,132 @@
+{
+  "candidate": "323b1fa4a43ae75840d432174a9eb750cfcd56b8",
+  "pytest_exit": 1,
+  "wrapper_exit": 1,
+  "status_counts": {
+    "PASS": 19,
+    "FAIL": 1
+  },
+  "collected_controls": 20,
+  "controls": [
+    {
+      "control_id": "A7-R2-B:matrix",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R2-B:live",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R2-A",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R2-C",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R2-D:identity",
+      "status": "FAIL",
+      "error_type": "AssertionError",
+      "error": "('revoked_principal', 'trusted_context.accepted', 'trusted_context.credential_lifecycle', 'broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied')\nassert 'trusted_context.accepted' == 'trusted_cont...ial_lifecycle'\n  \n  - trusted_context.credential_lifecycle\n  + trusted_context.accepted"
+    },
+    {
+      "control_id": "A7-R2-D:lifecycle",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R2-E",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R2-F",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-01",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-02",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-03",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-04",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-05",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-06",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-07",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-08",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-09",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-C02",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-C03",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-C04",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    }
+  ]
+}
