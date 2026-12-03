@@ -1,0 +1,652 @@
+{
+  "a3_run_id": "148d7754011b4f5988bf63df2cda0167",
+  "application_store_database": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-148d7754-zqcslgg1/state.sqlite3",
+  "assigned_database": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-148d7754-zqcslgg1/state.sqlite3",
+  "assignment_id": "a3-148d7754-zqcslgg1",
+  "attempt_id": "7550c906222740829f940bec760845c4",
+  "candidate": {
+    "head": "0a161995df6fff300486c3d9f9f20c824a1d5887",
+    "tree": "1cbe954daf88cc53feecaa989b8019a3aef684f6"
+  },
+  "case": "midnight-crossing",
+  "confirmation_dates": {
+    "0_1_ml": "2026-12-03T22:01:43+00:00",
+    "0_1_ml_local_day": "2026-12-04",
+    "148_ml": "2026-12-03T21:54:41+00:00",
+    "148_ml_local_day": "2026-12-03",
+    "evaluation_local_day": "2026-12-04",
+    "first_confirmation_crosses_local_day": true
+  },
+  "cycle_exact_used_fraction": "5335864838508563661/36028797018963968",
+  "daily_exact_used_fraction": "3602879701896397/36028797018963968",
+  "database_snapshot_unchanged_by_advisory_paths": true,
+  "direct_workflow_http": {
+    "direct": {
+      "client_state_claim": {
+        "authoritative_state_used": "simulation_ledger",
+        "ignored_conflicts": [
+          "caller-supplied max_daily_ml=400 is server-governed (149.0); ignored"
+        ],
+        "provided": false
+      },
+      "data_sources": [],
+      "details": {
+        "alert": true,
+        "approval_note": "Provisional simulation thresholds are research placeholders and are never production irrigation thresholds. Keep physical actuation disabled.",
+        "approval_status": "provisional_unverified_not_for_production",
+        "automatic_actuation": false,
+        "common_irrigation_architecture": "common_simulation_decision_v1",
+        "decision": "state_invalid",
+        "environment": "open_field",
+        "irrigating_next": false,
+        "pump_on": false,
+        "requires_external_safety_interlocks": true,
+        "simulated": true,
+        "simulation": "software_only_simulation",
+        "simulation_note": "Software-only simulation mode; decisions are advisory and simulated, never physical actions",
+        "simulation_source": "Research placeholder for software simulation; NOT agronomist-verified. Provisional, documented only.",
+        "simulation_threshold_profile_id": "mineral_soil_capacitive_calibrated",
+        "stage_validation": "stage_declared",
+        "threshold_profile_id": "mineral_soil_capacitive_calibrated",
+        "threshold_status": "provisional_simulation"
+      },
+      "effective_policy": {
+        "active_cycle_budget_ml": 300.0,
+        "carried_unresolved_uncertainty_ml": 0.0,
+        "low_tank_pct": 5.0,
+        "max_cycle_ml": 300.0,
+        "max_daily_ml": 149.0,
+        "max_run_s": 300.0,
+        "min_response_pct": 0.5,
+        "nominal_flow_ml_per_min": 6.0,
+        "source": "persisted",
+        "tank_max_age_s": 600.0,
+        "tolerance_pct": 15.0,
+        "wait_s": 300.0
+      },
+      "environment": "open_field",
+      "evaluated": true,
+      "farm": "al_zahra",
+      "idempotent_repeated_calls": true,
+      "independent_of_climate_model": true,
+      "irrigation_architecture": "common_simulation_decision_v1",
+      "lifecycle_authorization": {
+        "endpoint": "/api/v1/pump-simulation/operations",
+        "flags_must_be_true": true,
+        "method": "POST",
+        "note": "Decision-only evaluation. The lifecycle operation is NOT created by this response; the caller must explicitly authorize it via POST /api/v1/pump-simulation/operations with the double opt-in (simulation=true and simulation_confirmed=true). The recommendation is advisory; it is never a physical actuation or an execution receipt.",
+        "recommended_dose_ml": null,
+        "required_flags": [
+          "simulation",
+          "simulation_confirmed"
+        ],
+        "wait_s": null
+      },
+      "missing": [
+        "state"
+      ],
+      "plot": "A-7",
+      "pump_command_sent": false,
+      "reasons": [
+        "last_dose_time is in the future",
+        "Software-only simulation: provisional thresholds; decision is advisory and must never be treated as production or physical actuation."
+      ],
+      "references": [],
+      "replay_note": "Evaluate-only; no delivery confirmation is recorded here and no simulation lifecycle operation is created here. To authorize a lifecycle operation, POST to /api/v1/pump-simulation/operations with the software-only simulation double opt-in (simulation=true and simulation_confirmed=true).",
+      "rule": "4_irrigation_greenhouse",
+      "simulated": true,
+      "simulation_projection": {
+        "active_count": 0,
+        "active_operation": null,
+        "active_operation_id": null,
+        "active_operation_status": null,
+        "carried_unresolved_uncertainty_ml": 0,
+        "closed_cycle_count": 0,
+        "current_cycle_budget_ml": 300.0,
+        "current_cycle_delivered_ml": 148.1,
+        "current_cycle_number": 1,
+        "current_cycle_remaining_ml": 151.9,
+        "current_cycle_reserved_ml": 0.0,
+        "current_cycle_status": "active",
+        "current_cycle_uncertain_ml": 0.0,
+        "current_cycle_usage_ml": 148.1,
+        "cycle_active": true,
+        "cycle_used_ml": 148.1,
+        "daily_used_ml": 148.0,
+        "delivered_lifetime_ml": 148.1,
+        "delivered_today_ml": 148.0,
+        "irrigating": false,
+        "irrigation_day": "2026-12-03",
+        "last_dose_ml": 0.1,
+        "last_dose_time": "2026-12-03T22:01:43+00:00",
+        "lifetime_delivered_ml": 148.1,
+        "lifetime_reserved_ml": 0.0,
+        "lifetime_uncertain_ml": 0.0,
+        "lifetime_used_ml": 148.1,
+        "prev_moisture_vwc_pct": 21.0,
+        "reserved_lifetime_ml": 0.0,
+        "reserved_today_ml": 0.0,
+        "resource_key": "v1:[\"al_zahra\",\"a-7\"]",
+        "resource_scope": {
+          "farm": "al_zahra",
+          "plot": "a-7"
+        },
+        "state_basis": "simulation_ledger",
+        "timezone_name": "Africa/Cairo",
+        "total_operations": 2,
+        "uncertain_lifetime_ml": 0.0,
+        "uncertain_today_ml": 0.0
+      },
+      "simulation_projection_note": "Simulated-history projection (active operation, reservation, delivered, uncertain, last dose, previous moisture, cooldown, cycle state). Never written to the production irrigation ledger.",
+      "simulation_requested": true,
+      "state_source": "simulation_ledger",
+      "status": "insufficient_data"
+    },
+    "http": {
+      "client_state_claim": {
+        "authoritative_state_used": "simulation_ledger",
+        "ignored_conflicts": [
+          "caller-supplied max_daily_ml=400 is server-governed (149.0); ignored"
+        ],
+        "provided": false
+      },
+      "data_sources": [],
+      "details": {
+        "alert": true,
+        "approval_note": "Provisional simulation thresholds are research placeholders and are never production irrigation thresholds. Keep physical actuation disabled.",
+        "approval_status": "provisional_unverified_not_for_production",
+        "automatic_actuation": false,
+        "common_irrigation_architecture": "common_simulation_decision_v1",
+        "decision": "state_invalid",
+        "environment": "open_field",
+        "irrigating_next": false,
+        "pump_on": false,
+        "requires_external_safety_interlocks": true,
+        "simulated": true,
+        "simulation": "software_only_simulation",
+        "simulation_note": "Software-only simulation mode; decisions are advisory and simulated, never physical actions",
+        "simulation_source": "Research placeholder for software simulation; NOT agronomist-verified. Provisional, documented only.",
+        "simulation_threshold_profile_id": "mineral_soil_capacitive_calibrated",
+        "stage_validation": "stage_declared",
+        "threshold_profile_id": "mineral_soil_capacitive_calibrated",
+        "threshold_status": "provisional_simulation"
+      },
+      "effective_policy": {
+        "active_cycle_budget_ml": 300.0,
+        "carried_unresolved_uncertainty_ml": 0.0,
+        "low_tank_pct": 5.0,
+        "max_cycle_ml": 300.0,
+        "max_daily_ml": 149.0,
+        "max_run_s": 300.0,
+        "min_response_pct": 0.5,
+        "nominal_flow_ml_per_min": 6.0,
+        "source": "persisted",
+        "tank_max_age_s": 600.0,
+        "tolerance_pct": 15.0,
+        "wait_s": 300.0
+      },
+      "environment": "open_field",
+      "evaluated": true,
+      "farm": "al_zahra",
+      "idempotent_repeated_calls": true,
+      "independent_of_climate_model": true,
+      "irrigation_architecture": "common_simulation_decision_v1",
+      "lifecycle_authorization": {
+        "endpoint": "/api/v1/pump-simulation/operations",
+        "flags_must_be_true": true,
+        "method": "POST",
+        "note": "Decision-only evaluation. The lifecycle operation is NOT created by this response; the caller must explicitly authorize it via POST /api/v1/pump-simulation/operations with the double opt-in (simulation=true and simulation_confirmed=true). The recommendation is advisory; it is never a physical actuation or an execution receipt.",
+        "recommended_dose_ml": null,
+        "required_flags": [
+          "simulation",
+          "simulation_confirmed"
+        ],
+        "wait_s": null
+      },
+      "missing": [
+        "state"
+      ],
+      "plot": "A-7",
+      "pump_command_sent": false,
+      "reasons": [
+        "last_dose_time is in the future",
+        "Software-only simulation: provisional thresholds; decision is advisory and must never be treated as production or physical actuation."
+      ],
+      "references": [],
+      "replay_note": "Evaluate-only; no delivery confirmation is recorded here and no simulation lifecycle operation is created here. To authorize a lifecycle operation, POST to /api/v1/pump-simulation/operations with the software-only simulation double opt-in (simulation=true and simulation_confirmed=true).",
+      "rule": "4_irrigation_greenhouse",
+      "simulated": true,
+      "simulation_projection": {
+        "active_count": 0,
+        "active_operation": null,
+        "active_operation_id": null,
+        "active_operation_status": null,
+        "carried_unresolved_uncertainty_ml": 0,
+        "closed_cycle_count": 0,
+        "current_cycle_budget_ml": 300.0,
+        "current_cycle_delivered_ml": 148.1,
+        "current_cycle_number": 1,
+        "current_cycle_remaining_ml": 151.9,
+        "current_cycle_reserved_ml": 0.0,
+        "current_cycle_status": "active",
+        "current_cycle_uncertain_ml": 0.0,
+        "current_cycle_usage_ml": 148.1,
+        "cycle_active": true,
+        "cycle_used_ml": 148.1,
+        "daily_used_ml": 148.0,
+        "delivered_lifetime_ml": 148.1,
+        "delivered_today_ml": 148.0,
+        "irrigating": false,
+        "irrigation_day": "2026-12-03",
+        "last_dose_ml": 0.1,
+        "last_dose_time": "2026-12-03T22:01:43+00:00",
+        "lifetime_delivered_ml": 148.1,
+        "lifetime_reserved_ml": 0.0,
+        "lifetime_uncertain_ml": 0.0,
+        "lifetime_used_ml": 148.1,
+        "prev_moisture_vwc_pct": 21.0,
+        "reserved_lifetime_ml": 0.0,
+        "reserved_today_ml": 0.0,
+        "resource_key": "v1:[\"al_zahra\",\"a-7\"]",
+        "resource_scope": {
+          "farm": "al_zahra",
+          "plot": "a-7"
+        },
+        "state_basis": "simulation_ledger",
+        "timezone_name": "Africa/Cairo",
+        "total_operations": 2,
+        "uncertain_lifetime_ml": 0.0,
+        "uncertain_today_ml": 0.0
+      },
+      "simulation_projection_note": "Simulated-history projection (active operation, reservation, delivered, uncertain, last dose, previous moisture, cooldown, cycle state). Never written to the production irrigation ledger.",
+      "simulation_requested": true,
+      "state_source": "simulation_ledger",
+      "status": "insufficient_data"
+    },
+    "workflow": {
+      "client_state_claim": {
+        "authoritative_state_used": "simulation_ledger",
+        "ignored_conflicts": [
+          "caller-supplied max_daily_ml=400 is server-governed (149.0); ignored"
+        ],
+        "provided": false
+      },
+      "data_sources": [],
+      "details": {
+        "alert": true,
+        "approval_note": "Provisional simulation thresholds are research placeholders and are never production irrigation thresholds. Keep physical actuation disabled.",
+        "approval_status": "provisional_unverified_not_for_production",
+        "automatic_actuation": false,
+        "common_irrigation_architecture": "common_simulation_decision_v1",
+        "decision": "state_invalid",
+        "environment": "open_field",
+        "irrigating_next": false,
+        "pump_on": false,
+        "requires_external_safety_interlocks": true,
+        "simulated": true,
+        "simulation": "software_only_simulation",
+        "simulation_note": "Software-only simulation mode; decisions are advisory and simulated, never physical actions",
+        "simulation_source": "Research placeholder for software simulation; NOT agronomist-verified. Provisional, documented only.",
+        "simulation_threshold_profile_id": "mineral_soil_capacitive_calibrated",
+        "stage_validation": "stage_declared",
+        "threshold_profile_id": "mineral_soil_capacitive_calibrated",
+        "threshold_status": "provisional_simulation"
+      },
+      "effective_policy": {
+        "active_cycle_budget_ml": 300.0,
+        "carried_unresolved_uncertainty_ml": 0.0,
+        "low_tank_pct": 5.0,
+        "max_cycle_ml": 300.0,
+        "max_daily_ml": 149.0,
+        "max_run_s": 300.0,
+        "min_response_pct": 0.5,
+        "nominal_flow_ml_per_min": 6.0,
+        "source": "persisted",
+        "tank_max_age_s": 600.0,
+        "tolerance_pct": 15.0,
+        "wait_s": 300.0
+      },
+      "environment": "open_field",
+      "evaluated": true,
+      "farm": "al_zahra",
+      "idempotent_repeated_calls": true,
+      "independent_of_climate_model": true,
+      "irrigation_architecture": "common_simulation_decision_v1",
+      "lifecycle_authorization": {
+        "endpoint": "/api/v1/pump-simulation/operations",
+        "flags_must_be_true": true,
+        "method": "POST",
+        "note": "Decision-only evaluation. The lifecycle operation is NOT created by this response; the caller must explicitly authorize it via POST /api/v1/pump-simulation/operations with the double opt-in (simulation=true and simulation_confirmed=true). The recommendation is advisory; it is never a physical actuation or an execution receipt.",
+        "recommended_dose_ml": null,
+        "required_flags": [
+          "simulation",
+          "simulation_confirmed"
+        ],
+        "wait_s": null
+      },
+      "missing": [
+        "state"
+      ],
+      "plot": "A-7",
+      "pump_command_sent": false,
+      "reasons": [
+        "last_dose_time is in the future",
+        "Software-only simulation: provisional thresholds; decision is advisory and must never be treated as production or physical actuation."
+      ],
+      "references": [],
+      "replay_note": "Evaluate-only; no delivery confirmation is recorded here and no simulation lifecycle operation is created here. To authorize a lifecycle operation, POST to /api/v1/pump-simulation/operations with the software-only simulation double opt-in (simulation=true and simulation_confirmed=true).",
+      "rule": "4_irrigation_greenhouse",
+      "simulated": true,
+      "simulation_projection": {
+        "active_count": 0,
+        "active_operation": null,
+        "active_operation_id": null,
+        "active_operation_status": null,
+        "carried_unresolved_uncertainty_ml": 0,
+        "closed_cycle_count": 0,
+        "current_cycle_budget_ml": 300.0,
+        "current_cycle_delivered_ml": 148.1,
+        "current_cycle_number": 1,
+        "current_cycle_remaining_ml": 151.9,
+        "current_cycle_reserved_ml": 0.0,
+        "current_cycle_status": "active",
+        "current_cycle_uncertain_ml": 0.0,
+        "current_cycle_usage_ml": 148.1,
+        "cycle_active": true,
+        "cycle_used_ml": 148.1,
+        "daily_used_ml": 148.0,
+        "delivered_lifetime_ml": 148.1,
+        "delivered_today_ml": 148.0,
+        "irrigating": false,
+        "irrigation_day": "2026-12-03",
+        "last_dose_ml": 0.1,
+        "last_dose_time": "2026-12-03T22:01:43+00:00",
+        "lifetime_delivered_ml": 148.1,
+        "lifetime_reserved_ml": 0.0,
+        "lifetime_uncertain_ml": 0.0,
+        "lifetime_used_ml": 148.1,
+        "prev_moisture_vwc_pct": 21.0,
+        "reserved_lifetime_ml": 0.0,
+        "reserved_today_ml": 0.0,
+        "resource_key": "v1:[\"al_zahra\",\"a-7\"]",
+        "resource_scope": {
+          "farm": "al_zahra",
+          "plot": "a-7"
+        },
+        "state_basis": "simulation_ledger",
+        "timezone_name": "Africa/Cairo",
+        "total_operations": 2,
+        "uncertain_lifetime_ml": 0.0,
+        "uncertain_today_ml": 0.0
+      },
+      "simulation_projection_note": "Simulated-history projection (active operation, reservation, delivered, uncertain, last dose, previous moisture, cooldown, cycle state). Never written to the production irrigation ledger.",
+      "simulation_requested": true,
+      "state_source": "simulation_ledger",
+      "status": "insufficient_data"
+    }
+  },
+  "effective_timezone": "Africa/Cairo",
+  "evaluation_utc": "2026-12-03T22:19:54+00:00",
+  "farm_locations_path": "/home/user/cp01b-r4r3-attempt-25224b0/fixtures/farm_locations_cairo.json",
+  "farm_locations_sha256": "9aba6127fdc7d4cd7f8d3e1830e61014c0adbf8ab1297b9aee82fa1b1988a02a",
+  "http_status_code": 200,
+  "independent_binary64_oracle": {},
+  "interpretation": {
+    "historical_failure_consistency": "TO_BE_RECONCILED_PER_NODE",
+    "historical_individual_cause": "NOT_ESTABLISHED_BY_SYNTHETIC_REPRODUCTION",
+    "prospective_mechanism": "MEASURED_FOR_THIS_SYNTHETIC_CASE"
+  },
+  "lifetime_exact_fraction": "5335864838508563661/36028797018963968",
+  "no_physical_actuation": true,
+  "nonce_id": "79c5b28cb3ca8f899f0ef5882d66d1114cd17bf94344764279da9750379ad83e",
+  "persisted_events": [
+    {
+      "event_type": "create",
+      "operation_id": "sim-evt-create-1",
+      "outcome": "created",
+      "timestamp_utc": "2026-12-03T21:53:14+00:00"
+    },
+    {
+      "event_type": "acknowledge",
+      "operation_id": "sim-evt-create-1",
+      "outcome": "applied",
+      "timestamp_utc": "2026-12-03T21:53:15+00:00"
+    },
+    {
+      "event_type": "start",
+      "operation_id": "sim-evt-create-1",
+      "outcome": "applied",
+      "timestamp_utc": "2026-12-03T21:53:16+00:00"
+    },
+    {
+      "event_type": "stop",
+      "operation_id": "sim-evt-create-1",
+      "outcome": "applied",
+      "timestamp_utc": "2026-12-03T21:54:40+00:00"
+    },
+    {
+      "event_type": "confirm",
+      "operation_id": "sim-evt-create-1",
+      "outcome": "confirmed",
+      "timestamp_utc": "2026-12-03T21:54:41+00:00"
+    },
+    {
+      "event_type": "create",
+      "operation_id": "sim-r4r3-midnight-crossing-second-create",
+      "outcome": "created",
+      "timestamp_utc": "2026-12-03T22:01:34+00:00"
+    },
+    {
+      "event_type": "acknowledge",
+      "operation_id": "sim-r4r3-midnight-crossing-second-create",
+      "outcome": "applied",
+      "timestamp_utc": "2026-12-03T22:01:35+00:00"
+    },
+    {
+      "event_type": "start",
+      "operation_id": "sim-r4r3-midnight-crossing-second-create",
+      "outcome": "applied",
+      "timestamp_utc": "2026-12-03T22:01:36+00:00"
+    },
+    {
+      "event_type": "stop",
+      "operation_id": "sim-r4r3-midnight-crossing-second-create",
+      "outcome": "applied",
+      "timestamp_utc": "2026-12-03T22:01:42+00:00"
+    },
+    {
+      "event_type": "confirm",
+      "operation_id": "sim-r4r3-midnight-crossing-second-create",
+      "outcome": "confirmed",
+      "timestamp_utc": "2026-12-03T22:01:43+00:00"
+    }
+  ],
+  "persisted_operations": [
+    {
+      "authorization": {
+        "authorized_at": "2026-12-03T21:53:14+00:00",
+        "authorized_by": "server_recomputed_rule4",
+        "crop": "tomato",
+        "decision": "irrigate_recommended",
+        "decision_snapshot": {
+          "authorized_dose_ml": 150.0,
+          "decision": "irrigate_recommended",
+          "estimated_run_s": 85.7,
+          "irrigating_next": true,
+          "moisture_vwc_pct": 20.0,
+          "remaining_cycle_ml": 300.0,
+          "remaining_daily_ml": 400.0,
+          "thresholds_pct_vwc": {
+            "start": 30.0,
+            "stop": 50.0,
+            "target": 40.0
+          },
+          "wait_s": 300.0,
+          "water_source_identity": {
+            "mode": "continuous_pct",
+            "name": null,
+            "polarity": null,
+            "type": "tank"
+          },
+          "water_source_mode": "continuous_pct",
+          "water_source_status": "available",
+          "water_source_type": "tank"
+        },
+        "environment": "open_field",
+        "farm": "al_zahra",
+        "medium": "mineral_soil",
+        "method": "capacitive_calibrated",
+        "plot": "a-7",
+        "policy": {
+          "low_tank_pct": 5.0,
+          "max_cycle_ml": 300.0,
+          "max_daily_ml": 400.0,
+          "max_run_s": 300.0,
+          "min_response_pct": 0.5,
+          "nominal_flow_ml_per_min": 105.0,
+          "tank_max_age_s": 600.0,
+          "tolerance_pct": 15.0,
+          "wait_s": 300.0
+        },
+        "resource_key": "v1:[\"al_zahra\",\"a-7\"]",
+        "schema_version": "1.0",
+        "simulation": true,
+        "simulation_confirmed": true,
+        "source_mode": "continuous_pct",
+        "source_type": "tank",
+        "stage": "vegetative"
+      },
+      "authorized_runtime_s": 85.7,
+      "created_at": "2026-12-03T21:53:14+00:00",
+      "created_by_event_id": "evt-create-1",
+      "crop": "tomato",
+      "cycle_number": 1,
+      "delivered_ml": 148.0,
+      "environment": "open_field",
+      "estimated_run_s": 85.7,
+      "farm": "al_zahra",
+      "max_cycle_ml": 300.0,
+      "max_daily_ml": 400.0,
+      "max_run_s": 300.0,
+      "medium": "mineral_soil",
+      "method": "capacitive_calibrated",
+      "nominal_flow_ml_per_min": 105.0,
+      "operation_id": "sim-evt-create-1",
+      "payload": {},
+      "plot": "a-7",
+      "proposed_dose_ml": 150.0,
+      "reservation_ml": 0.0,
+      "reserved_dose_ml": 150.0,
+      "resource_key": "v1:[\"al_zahra\",\"a-7\"]",
+      "simulated_started_at": "2026-12-03T21:53:16+00:00",
+      "stage": "vegetative",
+      "status": "confirmed",
+      "tolerance_pct": 15.0,
+      "uncertain_ml": 0.0,
+      "updated_at": "2026-12-03T21:54:41+00:00",
+      "version": 5
+    },
+    {
+      "authorization": {
+        "authorized_at": "2026-12-03T22:01:34+00:00",
+        "authorized_by": "server_recomputed_rule4",
+        "crop": "tomato",
+        "decision": "irrigate_recommended",
+        "decision_snapshot": {
+          "authorized_dose_ml": 0.1,
+          "decision": "irrigate_recommended",
+          "estimated_run_s": 6.0,
+          "irrigating_next": true,
+          "moisture_vwc_pct": 21.0,
+          "remaining_cycle_ml": 152.0,
+          "remaining_daily_ml": 400.0,
+          "thresholds_pct_vwc": {
+            "start": 30.0,
+            "stop": 50.0,
+            "target": 40.0
+          },
+          "wait_s": 300.0,
+          "water_source_identity": {
+            "mode": "continuous_pct",
+            "name": null,
+            "polarity": null,
+            "type": "tank"
+          },
+          "water_source_mode": "continuous_pct",
+          "water_source_status": "available",
+          "water_source_type": "tank"
+        },
+        "environment": "open_field",
+        "farm": "al_zahra",
+        "medium": "mineral_soil",
+        "method": "capacitive_calibrated",
+        "plot": "a-7",
+        "policy": {
+          "low_tank_pct": 5.0,
+          "max_cycle_ml": 300.0,
+          "max_daily_ml": 400.0,
+          "max_run_s": 300.0,
+          "min_response_pct": 0.5,
+          "nominal_flow_ml_per_min": 1.0,
+          "tank_max_age_s": 600.0,
+          "tolerance_pct": 15.0,
+          "wait_s": 300.0
+        },
+        "resource_key": "v1:[\"al_zahra\",\"a-7\"]",
+        "schema_version": "1.0",
+        "simulation": true,
+        "simulation_confirmed": true,
+        "source_mode": "continuous_pct",
+        "source_type": "tank",
+        "stage": "vegetative"
+      },
+      "authorized_runtime_s": 6.0,
+      "created_at": "2026-12-03T22:01:34+00:00",
+      "created_by_event_id": "r4r3-midnight-crossing-second-create",
+      "crop": "tomato",
+      "cycle_number": 1,
+      "delivered_ml": 0.1,
+      "environment": "open_field",
+      "estimated_run_s": 6.0,
+      "farm": "al_zahra",
+      "max_cycle_ml": 300.0,
+      "max_daily_ml": 400.0,
+      "max_run_s": 300.0,
+      "medium": "mineral_soil",
+      "method": "capacitive_calibrated",
+      "nominal_flow_ml_per_min": 1.0,
+      "operation_id": "sim-r4r3-midnight-crossing-second-create",
+      "payload": {},
+      "plot": "a-7",
+      "proposed_dose_ml": 0.1,
+      "reservation_ml": 0.0,
+      "reserved_dose_ml": 0.1,
+      "resource_key": "v1:[\"al_zahra\",\"a-7\"]",
+      "simulated_started_at": "2026-12-03T22:01:36+00:00",
+      "stage": "vegetative",
+      "status": "confirmed",
+      "tolerance_pct": 15.0,
+      "uncertain_ml": 0.0,
+      "updated_at": "2026-12-03T22:01:43+00:00",
+      "version": 5
+    }
+  ],
+  "policy_row": [
+    149.0,
+    300.0,
+    300.0,
+    "2026-12-03T22:19:49+00:00"
+  ],
+  "pragma_database_list": [
+    [
+      0,
+      "main",
+      "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-148d7754-zqcslgg1/state.sqlite3"
+    ]
+  ],
+  "schema": "cp01b-r4r3-actual-accounting-diagnostic-v1",
+  "scope": "ACTUAL_APPLICATION_DIAGNOSTIC_NOT_ACCEPTANCE",
+  "store_constructor_timezone": "UTC",
+  "synthetic_farm_identity": "al_zahra",
+  "trusted_farm_timezone": "Africa/Cairo"
+}

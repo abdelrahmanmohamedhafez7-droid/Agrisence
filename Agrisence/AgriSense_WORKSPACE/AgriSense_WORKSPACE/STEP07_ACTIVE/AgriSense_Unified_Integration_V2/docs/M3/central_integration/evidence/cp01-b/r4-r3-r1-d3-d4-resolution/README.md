@@ -1,59 +1,68 @@
-# CP01-B R4-R3-R1 — D3/D4 resolution
+# CP01-B R4-R3-R1 — D3/D4 resolution and bounded R4-A execution
 
 CHECKPOINT=`CENTRAL_CP01_B_R4_R3_R1_D3_D4_RESOLUTION`
-ENTRY_HEAD=`423a7c2d8a33be5e72f2d0e7db10634804ca53e4` (verified: tree `04dc1d5ddba84d1117290700b0c41a2755218437`, parent `609e014e5cc0ab3384c0459c3b099741930d480d`, ahead 4, 59 changed paths)
+ENTRY_HEAD=`423a7c2d8a33be5e72f2d0e7db10634804ca53e4`
+EXECUTION_HEAD=`0a161995df6fff300486c3d9f9f20c824a1d5887` (tree `1cbe954daf88cc53feecaa989b8019a3aef684f6`)
 
 ## Correction of my own prior report — D3 was misdiagnosed
 
-The previous packet reported a "TMPDIR contradiction" (D3) claiming that `<A3>/tmp/a3-tmp` was created while
-`/tmp/a3-tmp` was not, and that the child could not satisfy `database_isolation`. **That diagnosis was wrong**,
-and this checkpoint corrects it rather than building on it:
+The previous packet reported a "TMPDIR contradiction". **That diagnosis was wrong**, and this checkpoint
+corrects it rather than building on it:
 
 | Claim in the previous packet | Actual measured behaviour |
 |---|---|
-| "`tempfile` created `<A3>/tmp/a3-tmp`" | False. `ensure_tmpdir` uses `validate_literal_dir`, which calls `os.mkdir` on the literal path. `/tmp/a3-tmp` **was** created (mode 0700, uid 1001, mtime 18:05:52, one second before the guard ran). `<A3>/tmp/a3-tmp` never existed. |
-| "child TMPDIR is `<A3>/tmp/a3-tmp`, not below the isolation root" | False. `build_environment` sets `TMPDIR` to `child_tmpdir = <A3>/tmp/pytest-<run_id>`; `isolation_root` is `<attempt_root>`, so the child TMPDIR is below it. The per-run directory exists on disk. |
+| "`tempfile` created `<A3>/tmp/a3-tmp`" | False. `ensure_tmpdir` calls `validate_literal_dir`, i.e. `os.mkdir` on the literal path. `/tmp/a3-tmp` **was** created (0700, uid 1001), one second before the guard ran. `<A3>/tmp/a3-tmp` never existed. |
+| "child TMPDIR is `<A3>/tmp/a3-tmp`, not below the isolation root" | False. `build_environment` sets `TMPDIR` to `<A3>/tmp/pytest-<run_id>`; `isolation_root` is `<attempt_root>`, so the child TMPDIR **is** below it. The directory existed. |
 
-The real defect was narrower: `A3_TMPDIR` (the historical runtime-prerequisite path, fixed at `/tmp/a3-tmp`) was
-not exported into the child environment, and the wrapper logged only the prerequisite path under the key
-`tmpdir`, which made two genuinely different paths look like one contradictory path. No directory was ever
-created in the wrong place.
+The real defect was narrower: `A3_TMPDIR` (the runtime-prerequisite path, fixed at `/tmp/a3-tmp`) was not
+exported to the child, and the wrapper logged only the prerequisite path under the key `tmpdir`, making two
+genuinely different paths look like one contradictory path. **No directory was ever created in the wrong place.**
 
-**D3 correction applied** (`a3_run.py`): both roles are now recorded and exported separately —
-`A3_TMPDIR`/`A3_PREREQUISITE_TMPDIR` = `/tmp/a3-tmp`, `TMPDIR`/`A3_CHILD_TMPDIR` = the per-run child directory —
-and the wrapper logs a `tmpdir_roles` block with the child's mode, owner, isolation-root containment, and
-separateness from the assignment and post-state. **No path any process uses was changed.** A pre-existing unsafe
-`/tmp/a3-tmp` is still rejected rather than repaired, and nothing is chmod-ed, emptied or taken over.
+**Correction applied** (`a3_run.py`): both roles are exported and logged separately — `A3_TMPDIR` /
+`A3_PREREQUISITE_TMPDIR` = `/tmp/a3-tmp`, `TMPDIR` / `A3_CHILD_TMPDIR` = the per-run child directory — plus a
+`tmpdir_roles` block recording the child's mode, owner, isolation-root containment and separateness from the
+assignment and post-state. **No path any process uses changed.** A pre-existing unsafe `/tmp/a3-tmp` is still
+rejected, never repaired; nothing is chmod-ed, emptied or taken over.
 
-## D4 — refined Option B
-
-Central's decision is implemented exactly: keep the frozen first-launch absence contract, and move exclusive
-database creation to the correct post-gate, pre-application phase.
+## D4 — refined Option B, as implemented
 
 | Phase | Where | What happens |
 |---|---|---|
-| 1 | `a3_run.allocate_assignment` | Allocates only the private assignment directory. Explicitly asserts the directory is empty and the target plus all sidecars are absent. **Pre-creation removed.** |
-| 2 | `a3_launch.main` → `a3_bootstrap` | Unmodified suppressed startup, controlled site activation, tripwire, and the **original unmodified guard**. Its real verdict is required. |
-| 3 | `a3_launch.create_assigned_database_after_gate` | Runs **only** on a real `A3_DB_GUARD=PASS`, re-validates the assignment and canonical target, requires emptiness, refuses to remove anything, and creates with `O_CREAT\|O_EXCL\|O_NOFOLLOW` at 0600. Verifies regular file, owner, strict 0600, zero length, single hard link, and that the inode afterwards is the one it created. |
+| 1 | `a3_run.allocate_assignment` | Allocates only the private assignment directory; asserts it is empty and that target + sidecars are absent. **Pre-creation removed.** |
+| 2 | `a3_launch.main` → `a3_bootstrap` | Unmodified suppressed startup, controlled site activation, tripwire, and the **original unmodified guard**, whose real verdict is required. |
+| 3 | `a3_launch.create_assigned_database_after_gate` | Runs **only** on a real `A3_DB_GUARD=PASS`; re-validates assignment + canonical target; requires emptiness; refuses to remove anything; creates with `O_CREAT\|O_EXCL\|O_NOFOLLOW` at 0600; verifies regular file, owner, strict mode, zero length, nlink 1, and inode identity afterwards. |
 | 4 | `a3_launch.dispatch` | Installs the existing SQLite audit hook **after** creation and **before** `import pytest`. |
-| 5 | plugin → application | The plugin proves the hook is active before importing `api.app`; A3 post-state and isolation reporting are unchanged. |
+| 5 | plugin → application | Plugin proves the hook is active before importing `api.app`; A3 post-state and isolation reporting unchanged. |
 
-`a3_db_guard.py` blob is `12de0e0131c164354c3cb945f14add7907bc9cb0` **before and after** — verified in the control
-suite and by `git hash-object`. No controlled-restart token was created or used.
+`a3_db_guard.py` blob is `12de0e0131c164354c3cb945f14add7907bc9cb0` **before and after** (verified by the control
+suite and `git hash-object`). No controlled-restart token was created or used.
 
-### Why the plugin needed a change, and how it stays fail-closed
+### The plugin reuse, and why it is fail-closed
 
-`a3_pytest_plugin` runs the gate again at module import. After a legitimate post-gate creation the target is
-present, so re-running the absence gate would convert a real PASS into a false failure. The plugin now reuses the
-launcher's already-measured result **only** when all of these hold: `A3_LAUNCH_STATE` parses, it carries
-`gate.A3_DB_GUARD == "PASS"`, `post_gate_exclusive_creation.created_after_guard is True`, the created path equals
-`AGRISENSE_DB_PATH`, the owner equals the current uid, and the target's parent equals `A3_LANE_PROCESS_DIR`.
-Otherwise it falls back to executing the real gate. A caller cannot fabricate the record, because the record is
-written by the launcher itself after the guard returned PASS.
+`a3_pytest_plugin` also runs the gate at import. After a legitimate post-gate creation the target is present, so
+re-running the absence gate would convert a real PASS into a false failure. The plugin reuses the launcher's
+already-measured result **only** when: `A3_LAUNCH_STATE` parses; `gate.A3_DB_GUARD == "PASS"`;
+`post_gate_exclusive_creation.created_after_guard is True`; the created path equals `AGRISENSE_DB_PATH`; the owner
+equals the current uid; and the target's parent equals `A3_LANE_PROCESS_DIR`. Otherwise it executes the real gate.
+The record cannot be fabricated by a caller — the launcher writes it itself after the guard returned PASS.
+
+**Three defects in my own first implementation were found by execution, not by inspection**, and each is fixed:
+
+1. `main()` overwrote `A3_LAUNCH_STATE` with a reduced dict that omitted the verdict → reuse never fired, the
+   plugin re-ran the absence gate against the new file and reported a false `TARGET_OR_SIDECAR_ALREADY_EXISTS`.
+2. The verdict lived on the local `state` dict while `dispatch()` republished the module `STATE` → that write
+   erased the only evidence the plugin is allowed to rely on.
+3. Reuse synthesised a 3-key stub report, so `post_state_extras` derived an empty `startup` block and the parent
+   correctly rejected the run with `POST_STATE_STARTUP_INCOMPLETE`. Fixed by carrying the **full measured report**
+   (`gate_report_full`) verbatim.
+
+All four `A3_LAUNCH_STATE` writes are now merge-preserving; the single exception is `main()`'s first publication,
+which legitimately *establishes* the record. `controls/d4-handoff-rehearsal.json` proves this structurally and
+proves the near-misses (fail verdict, missing record, wrong path/owner/parent) all fall through to the real gate.
 
 ## Mandatory causal controls — 12/12 PASS
 
-Run on the qualified runtime interpreter (`3.12.12`) with `-E -s -S -B`, against the committed sources, with the
+Run on the qualified runtime interpreter (3.12.12) with `-E -s -S -B`, against the committed sources, with the
 frozen guard imported read-only. No application module imported; no owner database touched.
 
 | # | Control | Result |
@@ -71,10 +80,42 @@ frozen guard imported read-only. No application module imported; no owner databa
 | 11 | Failure prevents downstream dispatch (no target created after rejection) | PASS |
 | 12 | No fabricated gate reuse without a launcher creation record | PASS |
 
-Raw output: `controls/d3-d4-causal-controls.json`. Harness: `controls/d3_d4_causal_controls.py`,
-`controls/guard_probe.py` (site-activating wrapper that runs the real guard under real suppression).
+Plus the 11-check handoff rehearsal (`controls/d4-handoff-rehearsal.json`): PASS.
+
+## Bounded R4-A execution — both authorized cases PASS
+
+Both cases ran through the full chain: fresh assignment → real guard PASS with target absent → exclusive
+post-gate creation (0600, 0 bytes, nlink 1, inode verified) → SQLite audit hook → plugin gate reuse → `api.app`
+import → pytest → application-served HTTP 200 → mandatory post-state PASS. Distinct nonces, distinct assignments.
+
+| | `r4a-same-day` | `r4a-midnight` |
+|---|---|---|
+| wrapper exit | **0** | **0** |
+| pytest | 1 passed | 1 passed |
+| post-state | PASS | PASS |
+| mandatory safety | gate PASS / launch SUPPRESSED_OK / startup PASS / tripwire EMPTY | identical |
+| app DB binding | `matches: true`, single `main` entry = assigned DB | identical |
+| HTTP workflow | 200 | 200 |
+| physical actuation | **false** | **false** |
+| advisory paths mutated DB | **false** | **false** |
+| trusted local day crosses midnight | false | **true** (`148 ml` on the 3rd, evaluation on the 4th) |
+| daily / cycle / lifetime usage | all equal (no crossing) | **0.1 vs 0.148 vs 0.148** |
+| persisted operations / events | 2 / 10 | 2 / 10 |
+
+The midnight case is the discriminating one: it separates daily-exact (0.1) from cycle and lifetime (0.148) usage
+exactly where a naive local-vs-UTC day boundary would collapse them, which is precisely the R4-A accounting
+question this case exists to ask.
+
+## One correction to previously published test tooling
+
+The R4-A test's `_persisted` diagnostic read `updated_at` from `pump_simulation_policies`. That column does not
+exist in the accepted schema (`services/persistence.py` declares `configured_at`; `updated_at` belongs to other
+tables), so the run failed on the *diagnostic* query before reaching any accounting assertion. The value is
+recorded, never asserted, so the fix is to read the column the application actually writes — no assertion or
+acceptance threshold was weakened, and no application code was changed.
 
 ## Boundary
 
-Nothing here is an R4-A/R4-B/R4-C/R4-D result. No application code has been imported in this checkpoint. The
-single authorized runtime reconstruction remains spent and was not repeated.
+Scope is `ACTUAL_APPLICATION_DIAGNOSTIC_NOT_ACCEPTANCE`. These are focused R4-A measurements, not integrated S4
+acceptance. No merge, no deployment, no protected DB migration, no scientific artifact modification, no physical
+actuation. Fresh S3 rerun and full regression were **not** run (not authorized). S5 `NOT_STARTED`.

@@ -1,0 +1,31 @@
+{
+  "allocator": "A3_ONLY",
+  "application_db_path": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-934ed557-_sxv_wxb/state.sqlite3",
+  "assigned_database_path": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-934ed557-_sxv_wxb/state.sqlite3",
+  "assigned_dir": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-934ed557-_sxv_wxb",
+  "assignment_id": "a3-934ed557-_sxv_wxb",
+  "audit_hook_installed": true,
+  "environment_database_path": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-934ed557-_sxv_wxb/state.sqlite3",
+  "executable": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/runtime/python312/bin/python3.12",
+  "executable_sha256": "6769a219d7f3b8dabea667955660a6108d42a82c579d734f48e2134e95f6c88c",
+  "isolation_root": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments",
+  "misspelled_variable_present": false,
+  "pid": 54933,
+  "post_state_path": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/evidence/poststate/934ed5573e50403eb04ad746a7d17203.json",
+  "ppid": 54917,
+  "pragma_database_list": [
+    {
+      "file": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-934ed557-_sxv_wxb/state.sqlite3",
+      "name": "main",
+      "seq": 0
+    }
+  ],
+  "pragma_main_path": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-934ed557-_sxv_wxb/state.sqlite3",
+  "pytest_tmpdir": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/tmp/pytest-934ed5573e50403eb04ad746a7d17203",
+  "run_id": "934ed5573e50403eb04ad746a7d17203",
+  "schema": "cp01b-r4-a3-isolation-attestation-v1",
+  "status": "PASS",
+  "store_db_path": "/home/user/cp01b-r4r3-attempt-25224b0/a3-runtime/db-assignments/a3-934ed557-_sxv_wxb/state.sqlite3",
+  "uid": 1001,
+  "verified_at_utc": "2026-12-03T18:48:35.864238+00:00"
+}
