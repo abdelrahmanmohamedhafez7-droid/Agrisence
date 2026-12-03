@@ -221,6 +221,38 @@ def runtime_probe(toolchain_root: Path) -> dict[str, Any]:
         except Exception as exc:  # recorded, never hidden
             imports[mod] = f"{type(exc).__name__}"
     obs["imports"] = imports
+
+    # The declared runtime identity domains must be *measurable*. A domain the assignment can pin
+    # but the probe never reports is unenforceable: the gate would compare against a key that never
+    # exists, so every pin would look like a mismatch (or, worse, be skipped).
+    import importlib
+    import platform
+    packages: dict[str, str] = {}
+    origins: dict[str, str] = {}
+    for mod in ("paho.mqtt.client", "jsonschema", "rfc8785", "pytest"):
+        try:
+            module = importlib.import_module(mod)
+            packages[mod] = getattr(module, "__version__", "unknown")
+            origins[mod] = str(getattr(module, "__file__", "") or "")
+        except Exception as exc:  # recorded, never hidden
+            packages[mod] = f"UNIMPORTABLE:{type(exc).__name__}"
+            origins[mod] = ""
+    obs["python_packages"] = packages
+    obs["import_origins"] = origins
+    obs["elf_machine"] = platform.machine()
+    obs["executable_sha256"] = obs.get("mosquitto_sha256")
+    obs["archive_sha256"] = {}
+    archive_dir = toolchain_root / "src"
+    if archive_dir.is_dir():
+        for archive in sorted(archive_dir.glob("*.tar.gz")):
+            obs["archive_sha256"][archive.name] = _sha256(archive)
+    obs["library_resolution"] = {
+        "plugin_linkage": (qualify_runtime(toolchain_root).get("measurements") or {}).get(
+            "plugin_linkage"),
+        "ld_library_path": str(toolchain_root / "toolchain" / "mosquitto" / "lib"),
+        "resolved_mosquitto": str(toolchain_root / "toolchain" / "mosquitto" / "lib"
+                                 / "libmosquitto.so.1"),
+    }
     if pylib.is_dir():
         obs["pylib_entries"] = sorted(p.name for p in pylib.iterdir() if p.is_dir())[:40]
     obs["qualified"] = bool(
