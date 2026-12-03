@@ -1,0 +1,24 @@
+{
+  "run_id": "a7cp01-run.IPymMInY",
+  "evidence_root": "/home/user/a7r3/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.IPymMInY",
+  "gate": "committed_artifact_verification",
+  "ok": true,
+  "exit_code": 0,
+  "checks": 33,
+  "reason_codes": [],
+  "findings": [],
+  "observed": {
+    "manifest_parse": {
+      "ok": true,
+      "checks": 11
+    },
+    "manifest_completeness": {
+      "ok": true,
+      "checks": 11
+    },
+    "committed_artifact_verification": {
+      "ok": true,
+      "checks": 11
+    }
+  }
+}
