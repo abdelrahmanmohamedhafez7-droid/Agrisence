@@ -398,7 +398,8 @@ def test_r2d_identity_and_principal_policy(brokers, boundaries, devices, passwor
         # Node A's claim is carried on node B's authenticated transport with node B's accepted
         # deployment context, so the identity claim itself is the first unsatisfied stage.
         peer = f01.rebuild("telemetry", node_id=node.node_id, boot_id=node_b.boot_id,
-                           session_id=node_b.session_id)
+                           session_id=node_b.session_id,
+                           mode=node_b.deployment_mode, environment=node_b.deployment_environment)
         send("wrong_authenticated_principal", peer, client_b,
              registry.topic_for(node_b, "telemetry"), r2_policy.B_IDENTITY)
 
@@ -511,10 +512,15 @@ def test_r2d_lifecycle_and_reconnect(brokers, boundaries, devices, passwords, pk
                 "stream": stream, "topic": registry.topic_for(node, stream),
                 "stage": record["decision"]["stage"], "admitted": True}
 
-        # MQTT reconnect with an invalid application session must not authorize
+        # MQTT reconnect with an invalid application session must not authorize. The explicit
+        # control-channel reconnect does not restore the subscription, so re-subscribe as a
+        # permitted control action before asserting that the application session is still refused.
         reply = boundary.command(cmd="reconnect", timeout=10.0)
         assert reply.get("ok") is True, reply
-        assert reply.get("observation", {}).get("connected") is True or reply.get("connected") is True
+        assert reply.get("observation", {}).get("connected") is True
+        reply = boundary.command(cmd="subscribe", topic="a7/trusted/#", qos=1, timeout=10.0)
+        assert reply.get("ok") is True, reply
+        outcomes["subscription_restored_after_reconnect"] = reply["subscription"]["observation"]
         send("superseded_session_after_mqtt_reconnect",
              f01.rebuild("telemetry", session_id="synth-session-old"), r2_policy.B_SESSION)
 

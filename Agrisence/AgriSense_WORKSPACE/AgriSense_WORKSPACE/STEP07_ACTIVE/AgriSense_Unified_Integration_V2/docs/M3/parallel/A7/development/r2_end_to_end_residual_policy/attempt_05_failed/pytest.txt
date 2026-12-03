@@ -1,0 +1,44 @@
+....FF..............                                                     [100%]
+=================================== FAILURES ===================================
+____________________ test_r2d_identity_and_principal_policy ____________________
+tests/test_15_r2_end_to_end_policy.py:402: in test_r2d_identity_and_principal_policy
+    send("wrong_authenticated_principal", peer, client_b,
+tests/test_15_r2_end_to_end_policy.py:352: in send
+    assert decision["stage"] == expect_stage, (label, decision["stage"], expect_stage,
+E   AssertionError: ('wrong_authenticated_principal', 'trusted_context.f01_validation', 'trusted_context.identity_claim', 'accepted F01 validation rejected: deployment mismatch')
+E   assert 'trusted_cont...01_validation' == 'trusted_cont...dentity_claim'
+E     
+E     - trusted_context.identity_claim
+E     + trusted_context.f01_validation
+_______________________ test_r2d_lifecycle_and_reconnect _______________________
+tests/test_15_r2_end_to_end_policy.py:518: in test_r2d_lifecycle_and_reconnect
+    send("superseded_session_after_mqtt_reconnect",
+tests/test_15_r2_end_to_end_policy.py:457: in send
+    assert sent.published and sent.reason_code == 0, (label, sent.summary())
+E   AssertionError: ('superseded_session_after_mqtt_reconnect', {'exception_text': None, 'exception_type': None, 'mid': 8, 'published': True, ...})
+E   assert (True and 16 == 0)
+E    +  where True = PubObservation(published=True, mid=8, reason_code=16, timed_out=False, exception_type=None, exception_text=None).published
+E    +  and   16 = PubObservation(published=True, mid=8, reason_code=16, timed_out=False, exception_type=None, exception_text=None).reason_code
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/test_15_r2_end_to_end_policy.py::test_r2b_applicability_matrix
+PASSED tests/test_15_r2_end_to_end_policy.py::test_r2b_selected_route_executes_applicable_vectors
+PASSED tests/test_15_r2_end_to_end_policy.py::test_r2a_nonapplicable_transport_classes
+PASSED tests/test_15_r2_end_to_end_policy.py::test_r2c_version_policy
+PASSED tests/test_15_r2_end_to_end_policy.py::test_r2e_retained_and_stale_policy
+PASSED tests/test_15_r2_end_to_end_policy.py::test_r2f_selected_route_neighbours
+PASSED tests/test_13_supported_tls.py::test_selected_tls_envelope_and_denials
+PASSED tests/test_13_supported_tls.py::test_selected_prelaunch_refusal
+PASSED tests/test_13_supported_tls.py::test_selected_lifecycle_failure_stops_broker
+PASSED tests/test_13_supported_tls.py::test_selected_receiver_mutation_stops_processes
+PASSED tests/test_13_supported_tls.py::test_selected_receiver_unlisted_field_change_is_refused
+PASSED tests/test_13_supported_tls.py::test_selected_receiver_reuse_is_refused_before_dispatch
+PASSED tests/test_13_supported_tls.py::test_selected_unexpected_owned_listener_observation_stops_broker
+PASSED tests/test_13_supported_tls.py::test_receiver_argv_requires_exact_module
+PASSED tests/test_13_supported_tls.py::test_selected_lifecycle_failure_has_nonzero_bounded_exit
+PASSED tests/test_12_supported_profile.py::test_supported_profile_actual_broker_and_namespace_deny
+PASSED tests/test_12_supported_profile.py::test_profile_rejects_configuration_mutations_before_launch
+PASSED tests/test_12_supported_profile.py::test_profile_post_start_substitution_stops_broker
+FAILED tests/test_15_r2_end_to_end_policy.py::test_r2d_identity_and_principal_policy
+FAILED tests/test_15_r2_end_to_end_policy.py::test_r2d_lifecycle_and_reconnect
+2 failed, 18 passed in 22.40s
