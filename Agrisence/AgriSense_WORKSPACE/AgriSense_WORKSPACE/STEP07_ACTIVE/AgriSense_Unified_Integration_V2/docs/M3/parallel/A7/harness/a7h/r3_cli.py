@@ -335,10 +335,19 @@ sys.exit(proc.returncode if proc.returncode is not None else 70)
 
 
 def _producer_stage(population: tuple[str, ...], execution: "ProducerExecution",
-                    namespace: Any = None) -> r3_runner.Stage:
-    """Stage that performs the single actual producer invocation."""
+                    worker_holder: dict[str, Any] | None = None) -> r3_runner.Stage:
+    """Stage that performs the single actual producer invocation.
+
+    The worker is resolved from ``worker_holder`` *inside* the action. Resolving it while assembling
+    the stage list captured ``None`` (the holder is empty until the namespace stage runs), which
+    silently dispatched the producer onto the host network while the run still reported a measured
+    private namespace. A captured-at-assembly value can never describe a later stage's effect.
+    """
 
     def action(runner: r3_runner.Runner) -> r3_runner.StageOutcome:
+        namespace = (worker_holder or {}).get("worker")
+        if namespace is not None and getattr(namespace, "alive_owned", None) is None:
+            namespace = None
         if runner.fault_is("FAILED_TEST_PRODUCER"):
             execution.observer_exit = 1
             return r3_runner.StageOutcome(
@@ -395,7 +404,27 @@ def _producer_stage(population: tuple[str, ...], execution: "ProducerExecution",
             execution.observer_exit = exit_code
             execution.wrapper_exit = exit_code
             execution_namespace = namespace.ready.get("netns")
+            # Verify the subject really occupied the measured namespace instead of trusting the
+            # dispatch path. Without this the run can claim isolation it never had.
+            observation_path = runner.run_dir / "producer_observation.json"
+            try:
+                where = json.loads(observation_path.read_text(encoding="utf-8"))
+            except Exception:
+                where = {}
+            subject_ns = where.get("wrapper_netns") or where.get("producer_netns")
+            host_ns = namespace.host_netns
+            if subject_ns is None or subject_ns == host_ns or subject_ns != execution_namespace:
+                return r3_runner.StageOutcome(
+                    stage=r3_runner.ST_TEST_PRODUCER, attempted=True, exit_code=exit_code,
+                    ok=False, reason="PRODUCER_NOT_IN_MEASURED_NAMESPACE",
+                    detail=(f"subject ran in {subject_ns}, measured namespace is "
+                            f"{execution_namespace}, host is {host_ns}"),
+                    observed={"subject_netns": subject_ns, "measured_netns": execution_namespace,
+                              "host_netns": host_ns})
         else:
+            # Host-only mode deliberately has no measured namespace. The record states that plainly
+            # rather than implying isolation.
+            execution_namespace = None
             proc = subprocess.run(argv, cwd=str(HARNESS), capture_output=True, text=True,
                                   timeout=3600, env=child_env())
             # The wrapper's own OS exit is the observation. It must be bound here as well as in the
@@ -1172,7 +1201,7 @@ def _stages(assignment: r3_gate.Assignment, *, mode: str, run_dir: Path,
         ]
     stages += [
         _collect_stage(population),
-        _producer_stage(population, execution, worker_holder.get("worker")),
+        _producer_stage(population, execution, worker_holder),
         _wrapper_stage(execution),
         _logger_stage(),
     ]
