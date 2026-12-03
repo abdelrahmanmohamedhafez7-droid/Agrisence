@@ -1,0 +1,2484 @@
+{
+  "generated_utc": "2026-12-03T16:49:26.551983Z",
+  "control_count": 9,
+  "status_counts": {
+    "PASS": 9
+  },
+  "controls": [
+    {
+      "control_id": "A7-R2R1-G01",
+      "family": "structural_ingress",
+      "title": "unparsable canonical vectors are delivered intact and rejected by the boundary",
+      "expected": "each of duplicate_keys/underflow/malformed crosses the selected TLS route byte-for-byte inside the adapter envelope, is delivered to the actual receiver, and is rejected by the accepted strict parser with no admission and no downstream synthetic effect; a valid message and a later sentinel are still admitted",
+      "status": "PASS",
+      "causal_stage": "structural_ingress",
+      "observed": {
+        "publisher_tls": {
+          "tls_version": "TLSv1.3",
+          "cipher": "TLS_AES_256_GCM_SHA384",
+          "cipher_protocol": "TLSv1.3",
+          "verify_mode": "CERT_REQUIRED",
+          "check_hostname": true
+        },
+        "publisher_principal": "synth-principal-vec-main",
+        "publisher_authenticated": true,
+        "cases": {
+          "duplicate_keys": {
+            "canonical_len": 13,
+            "canonical_sha256": "d38245cfdb5d2239d67fe2a719312768b668a6928d8d97d04fbce83215e50b44",
+            "derived_stage": "trusted_context.raw_json_parse",
+            "derived_reason": "duplicate JSON object key",
+            "puback": {
+              "published": true,
+              "reason_code": 0
+            },
+            "delivered": true,
+            "envelope_payload_sha256": "d38245cfdb5d2239d67fe2a719312768b668a6928d8d97d04fbce83215e50b44",
+            "delivered_len": 13,
+            "payload_preserved_byte_for_byte": true,
+            "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/telemetry",
+            "boundary_stage": "trusted_context.raw_json_parse",
+            "boundary_reason": "accepted strict JSON parse rejected: duplicate JSON object key",
+            "admitted": false,
+            "downstream_synthetic_effect": false
+          },
+          "underflow": {
+            "canonical_len": 13,
+            "canonical_sha256": "380f95274444a34dbfe926a07d442c28460543bced3786173bce5e7b485c2979",
+            "derived_stage": "trusted_context.raw_json_parse",
+            "derived_reason": "JSON number outside finite binary64 range",
+            "puback": {
+              "published": true,
+              "reason_code": 0
+            },
+            "delivered": true,
+            "envelope_payload_sha256": "380f95274444a34dbfe926a07d442c28460543bced3786173bce5e7b485c2979",
+            "delivered_len": 13,
+            "payload_preserved_byte_for_byte": true,
+            "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/telemetry",
+            "boundary_stage": "trusted_context.raw_json_parse",
+            "boundary_reason": "accepted strict JSON parse rejected: JSON number outside finite binary64 range",
+            "admitted": false,
+            "downstream_synthetic_effect": false
+          },
+          "malformed": {
+            "canonical_len": 5,
+            "canonical_sha256": "aced72cfd547c2dd97712b69b63ce653b7f867ca39c8f5d41723047bebb6a901",
+            "derived_stage": "trusted_context.raw_json_parse",
+            "derived_reason": "invalid JSON or Unicode",
+            "puback": {
+              "published": true,
+              "reason_code": 0
+            },
+            "delivered": true,
+            "envelope_payload_sha256": "aced72cfd547c2dd97712b69b63ce653b7f867ca39c8f5d41723047bebb6a901",
+            "delivered_len": 5,
+            "payload_preserved_byte_for_byte": true,
+            "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/telemetry",
+            "boundary_stage": "trusted_context.raw_json_parse",
+            "boundary_reason": "accepted strict JSON parse rejected: invalid JSON or Unicode",
+            "admitted": false,
+            "downstream_synthetic_effect": false
+          },
+          "valid_control": {
+            "stage": "trusted_context.accepted",
+            "admitted": true,
+            "raw_sha256": "637b16f6231850ac3d68c8d175dbacc1bd3fc76144d0e860bbf1da4619d8ab66"
+          },
+          "liveness_sentinel": {
+            "stage": "trusted_context.accepted",
+            "admitted": true,
+            "raw_sha256": "944c7c8726ff867fbd5691f0c0e980250cad675767c59a66232284eab3bc76ed"
+          }
+        },
+        "receiver_validated": true,
+        "acknowledgement_semantics": {
+          "PUBACK_REASON_0": "SUCCESS",
+          "PUBACK_REASON_16": "NO_MATCHING_SUBSCRIBERS",
+          "PUBACK_REASON_135": "NOT_AUTHORIZED"
+        }
+      },
+      "evidence": {},
+      "notes": [
+        "A PUBACK establishes broker acknowledgement only. Delivery is established by the receiver journal record; admission by the decision. The inner payload is byte-for-byte the canonical vector, so the rejection is caused by the payload content and not by transport mutation."
+      ],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T16:49:17.870242Z",
+      "finished_utc": "2026-12-03T16:49:18.087048Z",
+      "duration_s": 0.2168
+    },
+    {
+      "control_id": "A7-R2R1-G01b",
+      "family": "broker_authorization",
+      "title": "ACL-denied down-stream classes are denied and never delivered to an active receiver",
+      "expected": "a device principal publishing each down-stream canonical class is refused with PUBACK 0x87 while an active selected receiver is subscribed to the trusted namespace; the uniquely attributable payload never appears; a valid message is then admitted, proving the observer was live throughout",
+      "status": "PASS",
+      "causal_stage": "broker_authorization",
+      "observed": {
+        "cases": {
+          "command_window_a": {
+            "puback_reason_code": 135,
+            "topic": "a7/v1/synth-tenant-vectors/sim-main-1/command",
+            "wire_sha256": "9100a4505e156c0d154cad40ec8e625ec4c819f03f7ad238c4a925f1e8696cc7",
+            "delivered": false
+          },
+          "command_window_b": {
+            "puback_reason_code": 135,
+            "topic": "a7/v1/synth-tenant-vectors/sim-main-1/command",
+            "wire_sha256": "433bb7dfa9758ffe6a5a12550ccf240ac3aa9bd8571541b36f1b400eaeb7d969",
+            "delivered": false
+          },
+          "command_pump": {
+            "puback_reason_code": 135,
+            "topic": "a7/v1/synth-tenant-vectors/sim-main-1/command",
+            "wire_sha256": "0f0e504e1b4021473787a9ef7fd2b79097b2103630eac37a6502b49617d78a6f",
+            "delivered": false
+          },
+          "capture_request": {
+            "puback_reason_code": 135,
+            "topic": "a7/v1/synth-tenant-vectors/sim-main-1/capture_request",
+            "wire_sha256": "a7f639d3d17deb0eb42a38ecf4f94f020219fef9a7122bf9494892374f462e7f",
+            "delivered": false
+          },
+          "image_receipt": {
+            "puback_reason_code": 135,
+            "topic": "a7/v1/synth-tenant-vectors/sim-main-1/image_receipt",
+            "wire_sha256": "7aff012bc115a107a0065d5828237c33bb183e70bb959409d486508946142b01",
+            "delivered": false
+          },
+          "command_pump_stop": {
+            "puback_reason_code": 135,
+            "topic": "a7/v1/synth-tenant-vectors/sim-main-1/command",
+            "wire_sha256": "5aab5bcf48b1d2b8b919bec7843cc048cb594d5dd40fc1037e44401cd708805c",
+            "delivered": false
+          },
+          "image_receipt_0": {
+            "puback_reason_code": 135,
+            "topic": "a7/v1/synth-tenant-vectors/sim-main-1/image_receipt",
+            "wire_sha256": "7ee1dbe45d8756da65b369ff433e0595a3971760f12dec053471945d64f8b064",
+            "delivered": false
+          },
+          "image_receipt_1": {
+            "puback_reason_code": 135,
+            "topic": "a7/v1/synth-tenant-vectors/sim-main-1/image_receipt",
+            "wire_sha256": "4078d5046917efbf44aef5738d9ff8a2d07d8d238683009389f08c68fe6aee97",
+            "delivered": false
+          },
+          "image_receipt_15728640": {
+            "puback_reason_code": 135,
+            "topic": "a7/v1/synth-tenant-vectors/sim-main-1/image_receipt",
+            "wire_sha256": "30459fe666b8215736fe82ee4c8a71e47f3a2e3c11466da08215422737f65c48",
+            "delivered": false
+          },
+          "image_receipt_15728641": {
+            "puback_reason_code": 135,
+            "topic": "a7/v1/synth-tenant-vectors/sim-main-1/image_receipt",
+            "wire_sha256": "0c43043477898e509a09f24fdd6a53e5343f2fe8b88697907057346f373c331e",
+            "delivered": false
+          },
+          "null_scope": {
+            "puback_reason_code": 135,
+            "topic": "a7/v1/synth-tenant-vectors/sim-main-1/command",
+            "wire_sha256": "7b2f3a60a60dd19fc8b94aa083c6c57befc3a8314d4878f8d0fe70dfe8376fdc",
+            "delivered": false
+          },
+          "noncanonical_scope": {
+            "puback_reason_code": 135,
+            "topic": "a7/v1/synth-tenant-vectors/sim-main-1/command",
+            "wire_sha256": "cfc05b5f19b1a978399e44224e28d33c90158790f2b833806190d43fde2d1885",
+            "delivered": false
+          }
+        },
+        "denied_count": 12,
+        "observer_live_positive": {
+          "raw_sha256": "637b16f6231850ac3d68c8d175dbacc1bd3fc76144d0e860bbf1da4619d8ab66",
+          "admitted": true
+        },
+        "absence_window_s": 1.5
+      },
+      "evidence": {},
+      "notes": [
+        "Absence is established against an active, validated receiver that demonstrably delivers during the same window. This is bounded absence, not proof of absence for all time."
+      ],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T16:49:18.424168Z",
+      "finished_utc": "2026-12-03T16:49:20.036297Z",
+      "duration_s": 1.6121
+    },
+    {
+      "control_id": "A7-R2R1-G03A",
+      "family": "lifecycle_policy",
+      "title": "originating-device reconnect: transport state is not application authority",
+      "expected": "the publisher's TLS/principal is re-established on reconnect; the current application context is admitted both before and after; a superseded application session stays refused across the reconnect; an authorized synthetic session transition is admitted and the previous one is not",
+      "status": "PASS",
+      "causal_stage": "publisher_reconnect",
+      "observed": {
+        "mqtt_connection_state": {
+          "before": {
+            "connected": true
+          },
+          "after": {
+            "connected": true,
+            "username": "synth-principal-vec-main",
+            "tls": {
+              "tls_version": "TLSv1.3",
+              "cipher": "TLS_AES_256_GCM_SHA384",
+              "cipher_protocol": "TLSv1.3",
+              "verify_mode": "CERT_REQUIRED",
+              "check_hostname": true
+            }
+          }
+        },
+        "application_authority": {
+          "current_context_before": {
+            "stage": "trusted_context.accepted",
+            "admitted": true,
+            "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied",
+            "raw_sha256": "1ba4018a789afba0c35c1544f741486416a7a4b1643b9883cf7c615511136bcc",
+            "occurrence": 0
+          },
+          "current_context_after": {
+            "stage": "trusted_context.accepted",
+            "admitted": true,
+            "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied",
+            "raw_sha256": "37198047820ebf482f7f91edd11a9df3fcedc796c734c523b2426734aabf966c",
+            "occurrence": 0
+          },
+          "superseded_session_before": {
+            "stage": "trusted_context.session_binding",
+            "admitted": false,
+            "reason": "payload session_id 'synth-session-old' is not the active server-owned session 'session-1'",
+            "raw_sha256": "af4554adb1b5a37d812ec00f186f9d0255e37217f39e52ff11589ba163b0d5e2",
+            "occurrence": 0
+          },
+          "superseded_session_after": {
+            "stage": "trusted_context.session_binding",
+            "admitted": false,
+            "reason": "payload session_id 'synth-session-old' is not the active server-owned session 'session-1'",
+            "raw_sha256": "5a4bfe8bddbba93efbcad6f2ae03894e0edb45055b5f7008718c1ee70b32a4e6",
+            "occurrence": 0
+          },
+          "authorized_new_session": {
+            "stage": "trusted_context.accepted",
+            "admitted": true,
+            "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied",
+            "raw_sha256": "ca36f139afb50682ac3c7fc332896d905b0e20c7d5547123709c22ecc8137c76",
+            "occurrence": 0
+          },
+          "previous_session_refusal": {
+            "stage": "trusted_context.session_binding",
+            "admitted": false,
+            "reason": "payload session_id 'session-1' is not the active server-owned session 'synth-session-a2'",
+            "raw_sha256": "26bf0c609b7a4f2e3c1c1cc7c3aa67c4075e6dcda51b931ff2f7e59c960634b1",
+            "occurrence": 0
+          }
+        },
+        "distinction": {
+          "MQTT_CONNECTION_STATE": "re-established by reconnect",
+          "MQTT_SESSION_STATE": "broker-side session continuation only",
+          "APPLICATION_SESSION_AUTHORITY": "server-owned; unchanged by reconnect"
+        }
+      },
+      "evidence": {},
+      "notes": [
+        "The publisher is the originating device here; the earlier R2 receiver-reconnect observation stays attributed to the receiver and is not relabelled."
+      ],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T16:49:20.369673Z",
+      "finished_utc": "2026-12-03T16:49:20.669038Z",
+      "duration_s": 0.2994
+    },
+    {
+      "control_id": "A7-R2R1-G03B",
+      "family": "retention_policy",
+      "title": "selected retention lifecycle: refusal, session/boot authority, late receiver",
+      "expected": "live non-retained admission; current-context retained refusal at the retention policy; superseded session and superseded boot retained payloads refused by their own authority; a freshly initialized selected late receiver observes the exact retained payload and does not admit it; a later live sentinel is admitted",
+      "status": "PASS",
+      "causal_stage": "retention_lifecycle",
+      "observed": {
+        "cases": {
+          "current_live_non_retained": {
+            "puback_reason_code": 0,
+            "raw_sha256": "c2b263f5d751424b5d5e64d3f0ab2d840f45cd7b3f9d92b7249ebad460743ab9",
+            "payload_len": 538,
+            "delivered": true,
+            "stage": "trusted_context.accepted",
+            "admitted": true,
+            "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied",
+            "subscriber_visible_retain": false,
+            "broker_derived_retain": false
+          },
+          "current_context_retained": {
+            "puback_reason_code": 0,
+            "raw_sha256": "1da6a01f605b79c19125210d84983ecc964ed63942d6a85ec9cd3a06101c2b03",
+            "payload_len": 538,
+            "delivered": true,
+            "stage": "trusted_context.transport_policy_retain",
+            "admitted": false,
+            "reason": "retained inbound delivery is refused: no accepted F01 or registry authority defines a retained upstream class, so retention is never treated as freshness",
+            "subscriber_visible_retain": false,
+            "broker_derived_retain": true
+          },
+          "superseded_session_retained": {
+            "puback_reason_code": 0,
+            "raw_sha256": "daa167fa2376c64868cc4e8dbaa92cf763cc651d31444f6cd54c22996152e397",
+            "payload_len": 546,
+            "delivered": true,
+            "stage": "trusted_context.session_binding",
+            "admitted": false,
+            "reason": "payload session_id 'synth-session-old' is not the active server-owned session 'session-1'",
+            "subscriber_visible_retain": false,
+            "broker_derived_retain": true
+          },
+          "superseded_boot_retained": {
+            "puback_reason_code": 0,
+            "raw_sha256": "6d140aa6305f5e8104a9c68f4b193df3feffd5720518b87af5bc39757f7f242f",
+            "payload_len": 546,
+            "delivered": true,
+            "stage": "trusted_context.boot_binding",
+            "admitted": false,
+            "reason": "payload boot_id 'synth-boot-old' is not the active server-owned boot 'boot-1'",
+            "subscriber_visible_retain": false,
+            "broker_derived_retain": true
+          },
+          "valid_later_sentinel": {
+            "puback_reason_code": 0,
+            "raw_sha256": "e872d9ffd98644bae220db55de7dd064a7da8d1471106cb4821bb92439b40190",
+            "payload_len": 538,
+            "delivered": true,
+            "stage": "trusted_context.accepted",
+            "admitted": true,
+            "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied",
+            "subscriber_visible_retain": false,
+            "broker_derived_retain": false
+          }
+        },
+        "late_receiver": {
+          "assignment": "r1-r2r1-late",
+          "validated": true,
+          "retained_payload_sha256": "6d140aa6305f5e8104a9c68f4b193df3feffd5720518b87af5bc39757f7f242f",
+          "envelope_payload_sha256": "6d140aa6305f5e8104a9c68f4b193df3feffd5720518b87af5bc39757f7f242f",
+          "matched_retained_case": [
+            "superseded_boot"
+          ],
+          "stage": "trusted_context.boot_binding",
+          "admitted": false,
+          "subscriber_visible_retain": true
+        },
+        "payload_attribution": {
+          "current_context_retained_sha256": "1da6a01f605b79c19125210d84983ecc964ed63942d6a85ec9cd3a06101c2b03",
+          "superseded_session_retained_sha256": "daa167fa2376c64868cc4e8dbaa92cf763cc651d31444f6cd54c22996152e397",
+          "superseded_boot_retained_sha256": "6d140aa6305f5e8104a9c68f4b193df3feffd5720518b87af5bc39757f7f242f",
+          "note": "the late receiver's retained value is attributed to the retained case it actually carried; the earlier R2 field named matched_prohibited_retained compared the superseded-session payload, which is corrected here"
+        }
+      },
+      "evidence": {},
+      "notes": [
+        "Each retained case has a distinct payload identity, so attribution cannot be confused. Rejection stage follows the existing admission ordering: boot/session authority precedes the retention-policy stage."
+      ],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T16:49:20.994803Z",
+      "finished_utc": "2026-12-03T16:49:21.433763Z",
+      "duration_s": 0.439
+    },
+    {
+      "control_id": "A7-R2R1-G03C",
+      "family": "retention_policy",
+      "title": "expiry causal isolation attempt with source-derived disposition",
+      "expected": "an expiring retained class is delivered live before expiry; a later equivalent receiver observes absence after expiry while a non-expired class is still delivered; if the selected adapter makes causal isolation impossible, record the exact source-derived non-applicability instead of inferring expiry",
+      "status": "PASS",
+      "causal_stage": "expiry_causality",
+      "observed": {
+        "expiring_payload": {
+          "raw_sha256": "5877d0e33b2282724ad83e1339532636b53919d68a62f58e75d2c44f9a7bfd69",
+          "len": 434,
+          "message_expiry_interval": 3
+        },
+        "early_delivery": {
+          "stage": "trusted_context.transport_policy_retain",
+          "admitted": false,
+          "subscriber_visible_retain": false,
+          "broker_derived_retain": true
+        },
+        "late_observer": {
+          "retained_shas": [
+            "21853213fd296c38e358588ac16316e8d9507f6dfed563aebf3bd35fbe1894ce"
+          ],
+          "matched": [
+            "trusted_context.transport_policy_retain"
+          ]
+        },
+        "control_payload_sha256": "21853213fd296c38e358588ac16316e8d9507f6dfed563aebf3bd35fbe1894ce",
+        "disposition": {
+          "expiring_class_delivered_live": true,
+          "expiring_class_present_for_late_receiver": false,
+          "non_expired_class_present_for_late_receiver": true,
+          "causal_isolation_achieved": true,
+          "source_basis": {
+            "adapter": "harness/plugin/a7_identity_forward.c",
+            "behaviour": "a7_wrap_envelope rewrites topic to trusted_prefix+source and preserves MQTT_PROP_MESSAGE_EXPIRY_INTERVAL; the retained value the broker stores is therefore the rewritten envelope on the rewritten topic",
+            "consequence": "only the most recent retained publish per rewritten topic is stored, so a later publish to the same topic supersedes the earlier expiring one before expiry can be observed as absence"
+          },
+          "classification": "EXPIRY_CAUSAL_VERIFICATION_ESTABLISHED"
+        }
+      },
+      "evidence": {},
+      "notes": [
+        "The earlier historical broker-expiry development observation stays under its original identity. No staleness threshold is invented and importation of a freshness policy is out of scope; production freshness remains F02-C."
+      ],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T16:49:21.724031Z",
+      "finished_utc": "2026-12-03T16:49:26.103698Z",
+      "duration_s": 4.3797
+    },
+    {
+      "control_id": "A7-R2R1-G04",
+      "family": "policy_disposition",
+      "title": "retention, version and temporal dispositions match the accepted source",
+      "expected": "retained inbound refusal is the adopted synthetic policy; the admission ordering observed is identity/boot/session/binding/capability before retention; version policy refuses non-selected versions with no forward authority; the temporal inventory establishes no freshness authority on this route",
+      "status": "PASS",
+      "causal_stage": "policy_disposition",
+      "observed": {
+        "retention_policy": {
+          "A7_SELECTED_UPSTREAM_RETAIN_POLICY": "REFUSE_UNLESS_EXPLICIT_ACCEPTED_CLASS_AUTHORITY_EXISTS",
+          "stage": "trusted_context.transport_policy_retain",
+          "scope": "synthetic A7 selected inbound transport only"
+        },
+        "admission_ordering": {
+          "code_ladder": [
+            "principal_present",
+            "principal_mapping",
+            "credential_lifecycle",
+            "source_topic_binding",
+            "raw_json_parse",
+            "f01_validation",
+            "identity_claim",
+            "session_binding",
+            "boot_binding",
+            "binding_revision",
+            "stream_capability",
+            "channel_capability",
+            "resource_capability",
+            "transport_policy_retain",
+            "accepted"
+          ],
+          "observed_retained_superseded_session_stage": "trusted_context.session_binding",
+          "retention_stage": "trusted_context.transport_policy_retain",
+          "conclusion": "session/boot/binding/capability authority precede the retention policy stage; the earlier documentation claim that retention always precedes freshness/identity/session is incorrect and is corrected"
+        },
+        "version_policy": {
+          "SELECTED_PROTOCOL_VERSION": "f01-msg/3.0",
+          "UNAUTHORIZED_PROTOCOL_VERSIONS": "REFUSED",
+          "SILENT_VERSION_DOWNGRADE": "PROHIBITED",
+          "FORWARD_VERSION_AUTHORITY": "NOT_ESTABLISHED"
+        },
+        "wrapper_version_applicability": {
+          "wrapper_keys": [
+            "content",
+            "session_id",
+            "sha256"
+          ],
+          "wrapper_version_field_present": false,
+          "content_version_field": "f01-msg/3.0",
+          "classification": "WRAPPER_CONTENT_VERSION_CONTRADICTION_NOT_APPLICABLE",
+          "reason": "the accepted wrapper carries only session_id/content/sha256; no wrapper version field exists, so a wrapper-versus-content version contradiction cannot be constructed without inventing a field"
+        },
+        "temporal_summary": {
+          "total_rows": 54,
+          "rows_carrying_sent_at": 51,
+          "rows_without_parsable_content": 3,
+          "rows_without_sent_at": 3,
+          "streams_carrying_sent_at": [
+            "ack",
+            "capture_request",
+            "capture_status",
+            "command",
+            "heartbeat",
+            "image_receipt",
+            "image_upload",
+            "operation_evidence",
+            "result",
+            "telemetry"
+          ],
+          "stream_classes": [
+            "CADENCE_STREAM",
+            "DOWNSTREAM_COMMAND_STREAM",
+            "NO_CANONICAL_STREAM",
+            "UP_TELEMETRY_OR_RESULT"
+          ],
+          "freshness_adjudicated_rows": 0,
+          "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+          "F02_C_PRODUCTION_FRESHNESS_CLOSURE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+          "note": "Presence of content.sent_at is a canonical timestamp, not a freshness policy. The selected route validates syntax/range only; it holds no clock authority and applies no maximum age, replay window or staleness rejection."
+        }
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T16:49:26.439756Z",
+      "finished_utc": "2026-12-03T16:49:26.517003Z",
+      "duration_s": 0.0773
+    },
+    {
+      "control_id": "A7-R2R1-G04b",
+      "family": "temporal_analysis",
+      "title": "complete source-derived temporal-policy applicability inventory",
+      "expected": "every canonical vector is classified by timestamp presence and stream class; no vector is attributed a freshness adjudication the route does not perform",
+      "status": "PASS",
+      "causal_stage": "temporal_inventory",
+      "observed": {
+        "summary": {
+          "total_rows": 54,
+          "rows_carrying_sent_at": 51,
+          "rows_without_parsable_content": 3,
+          "rows_without_sent_at": 3,
+          "streams_carrying_sent_at": [
+            "ack",
+            "capture_request",
+            "capture_status",
+            "command",
+            "heartbeat",
+            "image_receipt",
+            "image_upload",
+            "operation_evidence",
+            "result",
+            "telemetry"
+          ],
+          "stream_classes": [
+            "CADENCE_STREAM",
+            "DOWNSTREAM_COMMAND_STREAM",
+            "NO_CANONICAL_STREAM",
+            "UP_TELEMETRY_OR_RESULT"
+          ],
+          "freshness_adjudicated_rows": 0,
+          "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+          "F02_C_PRODUCTION_FRESHNESS_CLOSURE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+          "note": "Presence of content.sent_at is a canonical timestamp, not a freshness policy. The selected route validates syntax/range only; it holds no clock authority and applies no maximum age, replay window or staleness rejection."
+        },
+        "reconciliation": {
+          "source_vectors_carrying_sent_at": 51,
+          "source_vectors_carrying_sent_at_up": 39,
+          "source_carrying_ids": [
+            "command_window_a",
+            "command_window_b",
+            "command_pump",
+            "ack",
+            "result",
+            "capture_request",
+            "capture_status",
+            "image_upload",
+            "image_receipt",
+            "command_pump_stop",
+            "result_pump",
+            "telemetry",
+            "heartbeat",
+            "ack_window_b",
+            "result_window_b",
+            "result_pump_stop",
+            "operation_evidence",
+            "result_pump_failed",
+            "result_pump_unknown",
+            "result_pump_wrong_state",
+            "result_pump_stop_failed",
+            "result_pump_stop_unknown",
+            "result_pump_stop_wrong_state",
+            "operation_bad_delivered_ml",
+            "operation_bad_flow_ml_per_min",
+            "operation_bad_quality",
+            "operation_bad_calibration_provenance",
+            "operation_bad_synthetic",
+            "operation_bad_evidence_timestamp",
+            "image_upload_0",
+            "image_upload_1",
+            "image_upload_15728640",
+            "image_upload_15728641",
+            "image_receipt_0",
+            "image_receipt_1",
+            "image_receipt_15728640",
+            "image_receipt_15728641",
+            "utc_min",
+            "utc_max",
+            "utc_overflow",
+            "null_scope",
+            "noncanonical_scope",
+            "negative_zero",
+            "unicode_exponent_safe_integer",
+            "new_session_same_content",
+            "v3_requires_explicit_selection",
+            "v2_not_v3",
+            "legacy_v2_compatible",
+            "legacy_v2_pump_result",
+            "run_result_for_stop",
+            "stop_result_for_run"
+          ],
+          "earlier_r2_annotated_count": 6,
+          "earlier_r2_annotation_scope": "the six ids named in the R2 record were a subset of admitted messages, not the complete timestamp-bearing population",
+          "correction": "all admitted canonical messages carry content.sent_at; the earlier annotation is superseded by this complete source-derived inventory"
+        },
+        "rows": [
+          {
+            "VECTOR_ID": "command_window_a",
+            "CANONICAL_STREAM": "command",
+            "CANONICAL_DIRECTION": "down",
+            "STREAM_TEMPORAL_CLASS": "DOWNSTREAM_COMMAND_STREAM",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:00Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "down-stream command deadlines/expiry are evaluated by the command contract owner; a device principal cannot publish this stream on the selected route",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "NOT_APPLICABLE_DIRECTION"
+          },
+          {
+            "VECTOR_ID": "command_window_b",
+            "CANONICAL_STREAM": "command",
+            "CANONICAL_DIRECTION": "down",
+            "STREAM_TEMPORAL_CLASS": "DOWNSTREAM_COMMAND_STREAM",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:00Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "down-stream command deadlines/expiry are evaluated by the command contract owner; a device principal cannot publish this stream on the selected route",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "NOT_APPLICABLE_DIRECTION"
+          },
+          {
+            "VECTOR_ID": "command_pump",
+            "CANONICAL_STREAM": "command",
+            "CANONICAL_DIRECTION": "down",
+            "STREAM_TEMPORAL_CLASS": "DOWNSTREAM_COMMAND_STREAM",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:00Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "down-stream command deadlines/expiry are evaluated by the command contract owner; a device principal cannot publish this stream on the selected route",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "NOT_APPLICABLE_DIRECTION"
+          },
+          {
+            "VECTOR_ID": "ack",
+            "CANONICAL_STREAM": "ack",
+            "CANONICAL_DIRECTION": "up",
+            "STREAM_TEMPORAL_CLASS": "UP_TELEMETRY_OR_RESULT",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:00Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "measurement time is carried per reading (observed_at) and per message (sent_at); neither is adjudicated for age on this route",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "APPLICABLE_BUT_FRESHNESS_UNRESOLVED"
+          },
+          {
+            "VECTOR_ID": "result",
+            "CANONICAL_STREAM": "result",
+            "CANONICAL_DIRECTION": "up",
+            "STREAM_TEMPORAL_CLASS": "UP_TELEMETRY_OR_RESULT",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:00Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "measurement time is carried per reading (observed_at) and per message (sent_at); neither is adjudicated for age on this route",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "APPLICABLE_BUT_FRESHNESS_UNRESOLVED"
+          },
+          {
+            "VECTOR_ID": "capture_request",
+            "CANONICAL_STREAM": "capture_request",
+            "CANONICAL_DIRECTION": "down",
+            "STREAM_TEMPORAL_CLASS": "DOWNSTREAM_COMMAND_STREAM",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:00Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "down-stream command deadlines/expiry are evaluated by the command contract owner; a device principal cannot publish this stream on the selected route",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "NOT_APPLICABLE_DIRECTION"
+          },
+          {
+            "VECTOR_ID": "capture_status",
+            "CANONICAL_STREAM": "capture_status",
+            "CANONICAL_DIRECTION": "up",
+            "STREAM_TEMPORAL_CLASS": "CADENCE_STREAM",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:00Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "cadence/liveness expectations are operational monitoring semantics; the selected route performs no cadence arithmetic and holds no clock authority",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "APPLICABLE_BUT_FRESHNESS_UNRESOLVED"
+          },
+          {
+            "VECTOR_ID": "image_upload",
+            "CANONICAL_STREAM": "image_upload",
+            "CANONICAL_DIRECTION": "up",
+            "STREAM_TEMPORAL_CLASS": "UP_TELEMETRY_OR_RESULT",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:00Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "measurement time is carried per reading (observed_at) and per message (sent_at); neither is adjudicated for age on this route",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "APPLICABLE_BUT_FRESHNESS_UNRESOLVED"
+          },
+          {
+            "VECTOR_ID": "image_receipt",
+            "CANONICAL_STREAM": "image_receipt",
+            "CANONICAL_DIRECTION": "down",
+            "STREAM_TEMPORAL_CLASS": "DOWNSTREAM_COMMAND_STREAM",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:00Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "down-stream command deadlines/expiry are evaluated by the command contract owner; a device principal cannot publish this stream on the selected route",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "NOT_APPLICABLE_DIRECTION"
+          },
+          {
+            "VECTOR_ID": "command_pump_stop",
+            "CANONICAL_STREAM": "command",
+            "CANONICAL_DIRECTION": "down",
+            "STREAM_TEMPORAL_CLASS": "DOWNSTREAM_COMMAND_STREAM",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:25Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "down-stream command deadlines/expiry are evaluated by the command contract owner; a device principal cannot publish this stream on the selected route",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "NOT_APPLICABLE_DIRECTION"
+          },
+          {
+            "VECTOR_ID": "result_pump",
+            "CANONICAL_STREAM": "result",
+            "CANONICAL_DIRECTION": "up",
+            "STREAM_TEMPORAL_CLASS": "UP_TELEMETRY_OR_RESULT",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:30Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "measurement time is carried per reading (observed_at) and per message (sent_at); neither is adjudicated for age on this route",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "APPLICABLE_BUT_FRESHNESS_UNRESOLVED"
+          },
+          {
+            "VECTOR_ID": "telemetry",
+            "CANONICAL_STREAM": "telemetry",
+            "CANONICAL_DIRECTION": "up",
+            "STREAM_TEMPORAL_CLASS": "UP_TELEMETRY_OR_RESULT",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:00Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "measurement time is carried per reading (observed_at) and per message (sent_at); neither is adjudicated for age on this route",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "APPLICABLE_BUT_FRESHNESS_UNRESOLVED"
+          },
+          {
+            "VECTOR_ID": "heartbeat",
+            "CANONICAL_STREAM": "heartbeat",
+            "CANONICAL_DIRECTION": "up",
+            "STREAM_TEMPORAL_CLASS": "CADENCE_STREAM",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:00Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "cadence/liveness expectations are operational monitoring semantics; the selected route performs no cadence arithmetic and holds no clock authority",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "APPLICABLE_BUT_FRESHNESS_UNRESOLVED"
+          },
+          {
+            "VECTOR_ID": "ack_window_b",
+            "CANONICAL_STREAM": "ack",
+            "CANONICAL_DIRECTION": "up",
+            "STREAM_TEMPORAL_CLASS": "UP_TELEMETRY_OR_RESULT",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:00Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "measurement time is carried per reading (observed_at) and per message (sent_at); neither is adjudicated for age on this route",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "APPLICABLE_BUT_FRESHNESS_UNRESOLVED"
+          },
+          {
+            "VECTOR_ID": "result_window_b",
+            "CANONICAL_STREAM": "result",
+            "CANONICAL_DIRECTION": "up",
+            "STREAM_TEMPORAL_CLASS": "UP_TELEMETRY_OR_RESULT",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:00Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "measurement time is carried per reading (observed_at) and per message (sent_at); neither is adjudicated for age on this route",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "APPLICABLE_BUT_FRESHNESS_UNRESOLVED"
+          },
+          {
+            "VECTOR_ID": "result_pump_stop",
+            "CANONICAL_STREAM": "result",
+            "CANONICAL_DIRECTION": "up",
+            "STREAM_TEMPORAL_CLASS": "UP_TELEMETRY_OR_RESULT",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:30Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "measurement time is carried per reading (observed_at) and per message (sent_at); neither is adjudicated for age on this route",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "APPLICABLE_BUT_FRESHNESS_UNRESOLVED"
+          },
+          {
+            "VECTOR_ID": "operation_evidence",
+            "CANONICAL_STREAM": "operation_evidence",
+            "CANONICAL_DIRECTION": "up",
+            "STREAM_TEMPORAL_CLASS": "UP_TELEMETRY_OR_RESULT",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:30Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "measurement time is carried per reading (observed_at) and per message (sent_at); neither is adjudicated for age on this route",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "APPLICABLE_BUT_FRESHNESS_UNRESOLVED"
+          },
+          {
+            "VECTOR_ID": "result_pump_failed",
+            "CANONICAL_STREAM": "result",
+            "CANONICAL_DIRECTION": "up",
+            "STREAM_TEMPORAL_CLASS": "UP_TELEMETRY_OR_RESULT",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:30Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "measurement time is carried per reading (observed_at) and per message (sent_at); neither is adjudicated for age on this route",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "APPLICABLE_BUT_FRESHNESS_UNRESOLVED"
+          },
+          {
+            "VECTOR_ID": "result_pump_unknown",
+            "CANONICAL_STREAM": "result",
+            "CANONICAL_DIRECTION": "up",
+            "STREAM_TEMPORAL_CLASS": "UP_TELEMETRY_OR_RESULT",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:30Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "measurement time is carried per reading (observed_at) and per message (sent_at); neither is adjudicated for age on this route",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "APPLICABLE_BUT_FRESHNESS_UNRESOLVED"
+          },
+          {
+            "VECTOR_ID": "result_pump_wrong_state",
+            "CANONICAL_STREAM": "result",
+            "CANONICAL_DIRECTION": "up",
+            "STREAM_TEMPORAL_CLASS": "UP_TELEMETRY_OR_RESULT",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:30Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "measurement time is carried per reading (observed_at) and per message (sent_at); neither is adjudicated for age on this route",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "APPLICABLE_BUT_FRESHNESS_UNRESOLVED"
+          },
+          {
+            "VECTOR_ID": "result_pump_stop_failed",
+            "CANONICAL_STREAM": "result",
+            "CANONICAL_DIRECTION": "up",
+            "STREAM_TEMPORAL_CLASS": "UP_TELEMETRY_OR_RESULT",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:30Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "measurement time is carried per reading (observed_at) and per message (sent_at); neither is adjudicated for age on this route",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "APPLICABLE_BUT_FRESHNESS_UNRESOLVED"
+          },
+          {
+            "VECTOR_ID": "result_pump_stop_unknown",
+            "CANONICAL_STREAM": "result",
+            "CANONICAL_DIRECTION": "up",
+            "STREAM_TEMPORAL_CLASS": "UP_TELEMETRY_OR_RESULT",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:30Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "measurement time is carried per reading (observed_at) and per message (sent_at); neither is adjudicated for age on this route",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "APPLICABLE_BUT_FRESHNESS_UNRESOLVED"
+          },
+          {
+            "VECTOR_ID": "result_pump_stop_wrong_state",
+            "CANONICAL_STREAM": "result",
+            "CANONICAL_DIRECTION": "up",
+            "STREAM_TEMPORAL_CLASS": "UP_TELEMETRY_OR_RESULT",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:30Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "measurement time is carried per reading (observed_at) and per message (sent_at); neither is adjudicated for age on this route",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "APPLICABLE_BUT_FRESHNESS_UNRESOLVED"
+          },
+          {
+            "VECTOR_ID": "operation_bad_delivered_ml",
+            "CANONICAL_STREAM": "operation_evidence",
+            "CANONICAL_DIRECTION": "up",
+            "STREAM_TEMPORAL_CLASS": "UP_TELEMETRY_OR_RESULT",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:30Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "measurement time is carried per reading (observed_at) and per message (sent_at); neither is adjudicated for age on this route",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "APPLICABLE_BUT_FRESHNESS_UNRESOLVED"
+          },
+          {
+            "VECTOR_ID": "operation_bad_flow_ml_per_min",
+            "CANONICAL_STREAM": "operation_evidence",
+            "CANONICAL_DIRECTION": "up",
+            "STREAM_TEMPORAL_CLASS": "UP_TELEMETRY_OR_RESULT",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:30Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "measurement time is carried per reading (observed_at) and per message (sent_at); neither is adjudicated for age on this route",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "APPLICABLE_BUT_FRESHNESS_UNRESOLVED"
+          },
+          {
+            "VECTOR_ID": "operation_bad_quality",
+            "CANONICAL_STREAM": "operation_evidence",
+            "CANONICAL_DIRECTION": "up",
+            "STREAM_TEMPORAL_CLASS": "UP_TELEMETRY_OR_RESULT",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:30Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "measurement time is carried per reading (observed_at) and per message (sent_at); neither is adjudicated for age on this route",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "APPLICABLE_BUT_FRESHNESS_UNRESOLVED"
+          },
+          {
+            "VECTOR_ID": "operation_bad_calibration_provenance",
+            "CANONICAL_STREAM": "operation_evidence",
+            "CANONICAL_DIRECTION": "up",
+            "STREAM_TEMPORAL_CLASS": "UP_TELEMETRY_OR_RESULT",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:30Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "measurement time is carried per reading (observed_at) and per message (sent_at); neither is adjudicated for age on this route",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "APPLICABLE_BUT_FRESHNESS_UNRESOLVED"
+          },
+          {
+            "VECTOR_ID": "operation_bad_synthetic",
+            "CANONICAL_STREAM": "operation_evidence",
+            "CANONICAL_DIRECTION": "up",
+            "STREAM_TEMPORAL_CLASS": "UP_TELEMETRY_OR_RESULT",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:30Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "measurement time is carried per reading (observed_at) and per message (sent_at); neither is adjudicated for age on this route",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "APPLICABLE_BUT_FRESHNESS_UNRESOLVED"
+          },
+          {
+            "VECTOR_ID": "operation_bad_evidence_timestamp",
+            "CANONICAL_STREAM": "operation_evidence",
+            "CANONICAL_DIRECTION": "up",
+            "STREAM_TEMPORAL_CLASS": "UP_TELEMETRY_OR_RESULT",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:30Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "measurement time is carried per reading (observed_at) and per message (sent_at); neither is adjudicated for age on this route",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "APPLICABLE_BUT_FRESHNESS_UNRESOLVED"
+          },
+          {
+            "VECTOR_ID": "image_upload_0",
+            "CANONICAL_STREAM": "image_upload",
+            "CANONICAL_DIRECTION": "up",
+            "STREAM_TEMPORAL_CLASS": "UP_TELEMETRY_OR_RESULT",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:00Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "measurement time is carried per reading (observed_at) and per message (sent_at); neither is adjudicated for age on this route",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "APPLICABLE_BUT_FRESHNESS_UNRESOLVED"
+          },
+          {
+            "VECTOR_ID": "image_upload_1",
+            "CANONICAL_STREAM": "image_upload",
+            "CANONICAL_DIRECTION": "up",
+            "STREAM_TEMPORAL_CLASS": "UP_TELEMETRY_OR_RESULT",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:00Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "measurement time is carried per reading (observed_at) and per message (sent_at); neither is adjudicated for age on this route",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "APPLICABLE_BUT_FRESHNESS_UNRESOLVED"
+          },
+          {
+            "VECTOR_ID": "image_upload_15728640",
+            "CANONICAL_STREAM": "image_upload",
+            "CANONICAL_DIRECTION": "up",
+            "STREAM_TEMPORAL_CLASS": "UP_TELEMETRY_OR_RESULT",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:00Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "measurement time is carried per reading (observed_at) and per message (sent_at); neither is adjudicated for age on this route",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "APPLICABLE_BUT_FRESHNESS_UNRESOLVED"
+          },
+          {
+            "VECTOR_ID": "image_upload_15728641",
+            "CANONICAL_STREAM": "image_upload",
+            "CANONICAL_DIRECTION": "up",
+            "STREAM_TEMPORAL_CLASS": "UP_TELEMETRY_OR_RESULT",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:00Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "measurement time is carried per reading (observed_at) and per message (sent_at); neither is adjudicated for age on this route",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "APPLICABLE_BUT_FRESHNESS_UNRESOLVED"
+          },
+          {
+            "VECTOR_ID": "image_receipt_0",
+            "CANONICAL_STREAM": "image_receipt",
+            "CANONICAL_DIRECTION": "down",
+            "STREAM_TEMPORAL_CLASS": "DOWNSTREAM_COMMAND_STREAM",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:00Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "down-stream command deadlines/expiry are evaluated by the command contract owner; a device principal cannot publish this stream on the selected route",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "NOT_APPLICABLE_DIRECTION"
+          },
+          {
+            "VECTOR_ID": "image_receipt_1",
+            "CANONICAL_STREAM": "image_receipt",
+            "CANONICAL_DIRECTION": "down",
+            "STREAM_TEMPORAL_CLASS": "DOWNSTREAM_COMMAND_STREAM",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:00Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "down-stream command deadlines/expiry are evaluated by the command contract owner; a device principal cannot publish this stream on the selected route",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "NOT_APPLICABLE_DIRECTION"
+          },
+          {
+            "VECTOR_ID": "image_receipt_15728640",
+            "CANONICAL_STREAM": "image_receipt",
+            "CANONICAL_DIRECTION": "down",
+            "STREAM_TEMPORAL_CLASS": "DOWNSTREAM_COMMAND_STREAM",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:00Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "down-stream command deadlines/expiry are evaluated by the command contract owner; a device principal cannot publish this stream on the selected route",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "NOT_APPLICABLE_DIRECTION"
+          },
+          {
+            "VECTOR_ID": "image_receipt_15728641",
+            "CANONICAL_STREAM": "image_receipt",
+            "CANONICAL_DIRECTION": "down",
+            "STREAM_TEMPORAL_CLASS": "DOWNSTREAM_COMMAND_STREAM",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:00Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "down-stream command deadlines/expiry are evaluated by the command contract owner; a device principal cannot publish this stream on the selected route",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "NOT_APPLICABLE_DIRECTION"
+          },
+          {
+            "VECTOR_ID": "utc_min",
+            "CANONICAL_STREAM": "heartbeat",
+            "CANONICAL_DIRECTION": "up",
+            "STREAM_TEMPORAL_CLASS": "CADENCE_STREAM",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "0001-01-01T00:00:00Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "cadence/liveness expectations are operational monitoring semantics; the selected route performs no cadence arithmetic and holds no clock authority",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "APPLICABLE_BUT_FRESHNESS_UNRESOLVED"
+          },
+          {
+            "VECTOR_ID": "utc_max",
+            "CANONICAL_STREAM": "heartbeat",
+            "CANONICAL_DIRECTION": "up",
+            "STREAM_TEMPORAL_CLASS": "CADENCE_STREAM",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "9999-12-31T23:59:59Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "cadence/liveness expectations are operational monitoring semantics; the selected route performs no cadence arithmetic and holds no clock authority",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "APPLICABLE_BUT_FRESHNESS_UNRESOLVED"
+          },
+          {
+            "VECTOR_ID": "utc_overflow",
+            "CANONICAL_STREAM": "heartbeat",
+            "CANONICAL_DIRECTION": "up",
+            "STREAM_TEMPORAL_CLASS": "CADENCE_STREAM",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "9999-12-31T23:59:59-00:01",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "cadence/liveness expectations are operational monitoring semantics; the selected route performs no cadence arithmetic and holds no clock authority",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "APPLICABLE_BUT_FRESHNESS_UNRESOLVED"
+          },
+          {
+            "VECTOR_ID": "null_scope",
+            "CANONICAL_STREAM": "command",
+            "CANONICAL_DIRECTION": "down",
+            "STREAM_TEMPORAL_CLASS": "DOWNSTREAM_COMMAND_STREAM",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:00Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "down-stream command deadlines/expiry are evaluated by the command contract owner; a device principal cannot publish this stream on the selected route",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "NOT_APPLICABLE_DIRECTION"
+          },
+          {
+            "VECTOR_ID": "noncanonical_scope",
+            "CANONICAL_STREAM": "command",
+            "CANONICAL_DIRECTION": "down",
+            "STREAM_TEMPORAL_CLASS": "DOWNSTREAM_COMMAND_STREAM",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:00Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "down-stream command deadlines/expiry are evaluated by the command contract owner; a device principal cannot publish this stream on the selected route",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "NOT_APPLICABLE_DIRECTION"
+          },
+          {
+            "VECTOR_ID": "negative_zero",
+            "CANONICAL_STREAM": "telemetry",
+            "CANONICAL_DIRECTION": "up",
+            "STREAM_TEMPORAL_CLASS": "UP_TELEMETRY_OR_RESULT",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:00Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "measurement time is carried per reading (observed_at) and per message (sent_at); neither is adjudicated for age on this route",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "APPLICABLE_BUT_FRESHNESS_UNRESOLVED"
+          },
+          {
+            "VECTOR_ID": "unicode_exponent_safe_integer",
+            "CANONICAL_STREAM": "telemetry",
+            "CANONICAL_DIRECTION": "up",
+            "STREAM_TEMPORAL_CLASS": "UP_TELEMETRY_OR_RESULT",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:00Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "measurement time is carried per reading (observed_at) and per message (sent_at); neither is adjudicated for age on this route",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "APPLICABLE_BUT_FRESHNESS_UNRESOLVED"
+          },
+          {
+            "VECTOR_ID": "new_session_same_content",
+            "CANONICAL_STREAM": "heartbeat",
+            "CANONICAL_DIRECTION": "up",
+            "STREAM_TEMPORAL_CLASS": "CADENCE_STREAM",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:00Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "cadence/liveness expectations are operational monitoring semantics; the selected route performs no cadence arithmetic and holds no clock authority",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "APPLICABLE_BUT_FRESHNESS_UNRESOLVED"
+          },
+          {
+            "VECTOR_ID": "v3_requires_explicit_selection",
+            "CANONICAL_STREAM": "heartbeat",
+            "CANONICAL_DIRECTION": "up",
+            "STREAM_TEMPORAL_CLASS": "CADENCE_STREAM",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:00Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "cadence/liveness expectations are operational monitoring semantics; the selected route performs no cadence arithmetic and holds no clock authority",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "APPLICABLE_BUT_FRESHNESS_UNRESOLVED"
+          },
+          {
+            "VECTOR_ID": "v2_not_v3",
+            "CANONICAL_STREAM": "heartbeat",
+            "CANONICAL_DIRECTION": "up",
+            "STREAM_TEMPORAL_CLASS": "CADENCE_STREAM",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:00Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "cadence/liveness expectations are operational monitoring semantics; the selected route performs no cadence arithmetic and holds no clock authority",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "APPLICABLE_BUT_FRESHNESS_UNRESOLVED"
+          },
+          {
+            "VECTOR_ID": "legacy_v2_compatible",
+            "CANONICAL_STREAM": "heartbeat",
+            "CANONICAL_DIRECTION": "up",
+            "STREAM_TEMPORAL_CLASS": "CADENCE_STREAM",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:00Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "cadence/liveness expectations are operational monitoring semantics; the selected route performs no cadence arithmetic and holds no clock authority",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "APPLICABLE_BUT_FRESHNESS_UNRESOLVED"
+          },
+          {
+            "VECTOR_ID": "legacy_v2_pump_result",
+            "CANONICAL_STREAM": "result",
+            "CANONICAL_DIRECTION": "up",
+            "STREAM_TEMPORAL_CLASS": "UP_TELEMETRY_OR_RESULT",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:30Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "measurement time is carried per reading (observed_at) and per message (sent_at); neither is adjudicated for age on this route",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "APPLICABLE_BUT_FRESHNESS_UNRESOLVED"
+          },
+          {
+            "VECTOR_ID": "duplicate_keys",
+            "CANONICAL_STREAM": null,
+            "CANONICAL_DIRECTION": null,
+            "STREAM_TEMPORAL_CLASS": "NO_CANONICAL_STREAM",
+            "CARRIES_SENT_AT": false,
+            "SENT_AT_VALUE": null,
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": false,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": false,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "no timestamp; transport lifetime is unrelated to content age",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "no parsable canonical content",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "NOT_APPLICABLE_UNPARSABLE"
+          },
+          {
+            "VECTOR_ID": "underflow",
+            "CANONICAL_STREAM": null,
+            "CANONICAL_DIRECTION": null,
+            "STREAM_TEMPORAL_CLASS": "NO_CANONICAL_STREAM",
+            "CARRIES_SENT_AT": false,
+            "SENT_AT_VALUE": null,
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": false,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": false,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "no timestamp; transport lifetime is unrelated to content age",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "no parsable canonical content",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "NOT_APPLICABLE_UNPARSABLE"
+          },
+          {
+            "VECTOR_ID": "malformed",
+            "CANONICAL_STREAM": null,
+            "CANONICAL_DIRECTION": null,
+            "STREAM_TEMPORAL_CLASS": "NO_CANONICAL_STREAM",
+            "CARRIES_SENT_AT": false,
+            "SENT_AT_VALUE": null,
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": false,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": false,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "no timestamp; transport lifetime is unrelated to content age",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "no parsable canonical content",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "NOT_APPLICABLE_UNPARSABLE"
+          },
+          {
+            "VECTOR_ID": "run_result_for_stop",
+            "CANONICAL_STREAM": "result",
+            "CANONICAL_DIRECTION": "up",
+            "STREAM_TEMPORAL_CLASS": "UP_TELEMETRY_OR_RESULT",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:30Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "measurement time is carried per reading (observed_at) and per message (sent_at); neither is adjudicated for age on this route",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "APPLICABLE_BUT_FRESHNESS_UNRESOLVED"
+          },
+          {
+            "VECTOR_ID": "stop_result_for_run",
+            "CANONICAL_STREAM": "result",
+            "CANONICAL_DIRECTION": "up",
+            "STREAM_TEMPORAL_CLASS": "UP_TELEMETRY_OR_RESULT",
+            "CARRIES_SENT_AT": true,
+            "SENT_AT_VALUE": "2026-01-02T10:00:30Z",
+            "TIMESTAMP_SYNTAX_VALIDATED_BY_F01": true,
+            "TIMESTAMP_RANGE_VALIDATED_BY_F01": true,
+            "FRESHNESS_ADJUDICATED_ON_SELECTED_ROUTE": false,
+            "BROKER_MESSAGE_EXPIRY_APPLICABILITY": "publisher_may_set_Message_Expiry_Interval; the adapter preserves that property and the broker enforces it as a transport lifetime",
+            "APPLICATION_BOOT_SESSION_AUTHORITY": "boot/session/binding are server-owned and authoritative; they reject a superseded *identity context*, which is not a freshness judgement",
+            "STALE_TIMESTAMP_REJECTION": "NOT_APPLICABLE_NO_AUTHORITY",
+            "REPLAY_WINDOW": "NOT_APPLICABLE_NO_AUTHORITY",
+            "EXISTING_SOURCE_AUTHORITY": [
+              "contracts/f01/v3/message.schema.json (sent_at format/range)",
+              "iot/f01_contracts.py (accepts canonical validation authority)",
+              "synthetic_registry.json (boot/session/binding authority)",
+              "a7_identity_forward.c (Message Expiry Interval preservation)"
+            ],
+            "MISSING_AUTHORITY": [
+              "maximum message age",
+              "trusted clock source",
+              "monotonic sequence window"
+            ],
+            "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+            "DOWNSTREAM_OWNER": "F02-C",
+            "DOWNSTREAM_PREREQUISITE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+            "STREAM_SPECIFIC_TEMPORAL_SEMANTICS": "measurement time is carried per reading (observed_at) and per message (sent_at); neither is adjudicated for age on this route",
+            "APPLICABILITY_TO_SELECTED_INBOUND_ROUTE": "APPLICABLE_BUT_FRESHNESS_UNRESOLVED"
+          }
+        ]
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T16:49:26.519592Z",
+      "finished_utc": "2026-12-03T16:49:26.521656Z",
+      "duration_s": 0.0021
+    },
+    {
+      "control_id": "A7-R2R1-G02",
+      "family": "reconciliation",
+      "title": "complete machine-readable reconciliation of all 51 selected vectors",
+      "expected": "every selected vector appears exactly once with its canonical source identity, its applicability classification and either this candidate's corrective observation or an explicitly attributed reused observation",
+      "status": "PASS",
+      "causal_stage": "matrix_reconciliation",
+      "observed": {
+        "completeness": {
+          "expected_rows": 51,
+          "actual_rows": 51,
+          "duplicate_ids": [],
+          "missing_ids": [],
+          "unexpected_ids": [],
+          "complete_distinct_inventory": true
+        },
+        "summary": {
+          "rows": 51,
+          "classification": {
+            "POSITIVE_SELECTED_ROUTE_APPLICABLE": 31,
+            "NEGATIVE_MQTT_CAPABILITY_PROBE": 5,
+            "STRUCTURAL_INGRESS_EXPERIMENT": 3,
+            "BROKER_AUTHORIZATION_DENIAL": 12,
+            "GENUINELY_NONAPPLICABLE_ROUTE": 0
+          },
+          "reconciliation_status": {
+            "CORRECTIVE_CANDIDATE_OBSERVATION": 15,
+            "REUSED_PRIOR_OBSERVATION": 36,
+            "NOT_RUN": 0
+          },
+          "unverified_applicable_cases": [],
+          "temporal": {
+            "carries_timestamp": 48
+          },
+          "camera_https_caveat": "image_upload canonical transport is camera HTTPS. Its presence in this matrix is an adverse MQTT capability probe and does not establish valid MQTT camera upload."
+        },
+        "corpus": {
+          "immutable_source_path": "contracts/f01/vectors/v2/vectors.json",
+          "immutable_source_sha256": "2574c4c2128c9a9427952db2538d91d8b5d438e3acfd7f95547439284e215848",
+          "expected_corpus_sha256": "2574c4c2128c9a9427952db2538d91d8b5d438e3acfd7f95547439284e215848",
+          "matches_expected": true
+        },
+        "population": {
+          "total_canonical_vectors": 54,
+          "selected_v3_vectors": 51,
+          "source_accept_expected": 32,
+          "source_reject_expected": 19
+        },
+        "controls_path": "<run_root>/controls.json",
+        "emitted_files": [
+          "g01_structural_ingress.json",
+          "g01b_active_observer.json",
+          "g03_publisher_reconnect.json",
+          "g03_retention_lifecycle.json",
+          "g03_expiry.json",
+          "g04_policy_disposition.json"
+        ],
+        "candidate": "96c705efe98dcbc111cdc2c3e58fa1834c48361e"
+      },
+      "evidence": {},
+      "notes": [
+        "The previous PREDICTED matrix is preserved unchanged and remains attributed to candidate a5e26bba. Rows here never present a reused observation as evidence for the corrective candidate."
+      ],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T16:49:26.546674Z",
+      "finished_utc": "2026-12-03T16:49:26.546806Z",
+      "duration_s": 0.0001
+    },
+    {
+      "control_id": "A7-R2R1-G04c",
+      "family": "temporal_analysis",
+      "title": "complete temporal-policy inventory and reconciliation of the earlier annotation",
+      "expected": "all 54 vectors classified; every timestamp-bearing vector is recorded as validated-but-not-adjudicated; the earlier six-vector annotation is shown to be a subset of the admitted timestamp-bearing population; no freshness authority is invented",
+      "status": "PASS",
+      "causal_stage": "temporal_inventory",
+      "observed": {
+        "rows": 54,
+        "summary": {
+          "total_rows": 54,
+          "rows_carrying_sent_at": 51,
+          "rows_without_parsable_content": 3,
+          "rows_without_sent_at": 3,
+          "streams_carrying_sent_at": [
+            "ack",
+            "capture_request",
+            "capture_status",
+            "command",
+            "heartbeat",
+            "image_receipt",
+            "image_upload",
+            "operation_evidence",
+            "result",
+            "telemetry"
+          ],
+          "stream_classes": [
+            "CADENCE_STREAM",
+            "DOWNSTREAM_COMMAND_STREAM",
+            "NO_CANONICAL_STREAM",
+            "UP_TELEMETRY_OR_RESULT"
+          ],
+          "freshness_adjudicated_rows": 0,
+          "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+          "F02_C_PRODUCTION_FRESHNESS_CLOSURE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+          "note": "Presence of content.sent_at is a canonical timestamp, not a freshness policy. The selected route validates syntax/range only; it holds no clock authority and applies no maximum age, replay window or staleness rejection."
+        },
+        "reconciliation": {
+          "source_vectors_carrying_sent_at": 51,
+          "source_vectors_carrying_sent_at_up": 39,
+          "source_carrying_ids": [
+            "command_window_a",
+            "command_window_b",
+            "command_pump",
+            "ack",
+            "result",
+            "capture_request",
+            "capture_status",
+            "image_upload",
+            "image_receipt",
+            "command_pump_stop",
+            "result_pump",
+            "telemetry",
+            "heartbeat",
+            "ack_window_b",
+            "result_window_b",
+            "result_pump_stop",
+            "operation_evidence",
+            "result_pump_failed",
+            "result_pump_unknown",
+            "result_pump_wrong_state",
+            "result_pump_stop_failed",
+            "result_pump_stop_unknown",
+            "result_pump_stop_wrong_state",
+            "operation_bad_delivered_ml",
+            "operation_bad_flow_ml_per_min",
+            "operation_bad_quality",
+            "operation_bad_calibration_provenance",
+            "operation_bad_synthetic",
+            "operation_bad_evidence_timestamp",
+            "image_upload_0",
+            "image_upload_1",
+            "image_upload_15728640",
+            "image_upload_15728641",
+            "image_receipt_0",
+            "image_receipt_1",
+            "image_receipt_15728640",
+            "image_receipt_15728641",
+            "utc_min",
+            "utc_max",
+            "utc_overflow",
+            "null_scope",
+            "noncanonical_scope",
+            "negative_zero",
+            "unicode_exponent_safe_integer",
+            "new_session_same_content",
+            "v3_requires_explicit_selection",
+            "v2_not_v3",
+            "legacy_v2_compatible",
+            "legacy_v2_pump_result",
+            "run_result_for_stop",
+            "stop_result_for_run"
+          ],
+          "earlier_r2_annotated_count": 6,
+          "earlier_r2_annotation_scope": "the six ids named in the R2 record were a subset of admitted messages, not the complete timestamp-bearing population",
+          "correction": "all admitted canonical messages carry content.sent_at; the earlier annotation is superseded by this complete source-derived inventory"
+        }
+      },
+      "evidence": {},
+      "notes": [
+        "Production freshness remains a mandatory downstream requirement owned by F02-C; A7 implements no freshness, replay window or clock authority."
+      ],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T16:49:26.551964Z",
+      "finished_utc": "2026-12-03T16:49:26.551975Z",
+      "duration_s": 0.0
+    }
+  ]
+}

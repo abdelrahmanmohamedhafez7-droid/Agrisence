@@ -1,0 +1,67 @@
+=== identity
+root_mode=700 owner=user
+=== versions
+OpenSSL 3.0.22 25 Aug 2026 (Library: OpenSSL 3.0.22 25 Aug 2026)
+mosquitto version 2.0.23
+Python 3.11.2
+=== build flags (from transcript)
+2026-12-03T16:44:29Z CMD: ./Configure linux-x86_64 --prefix=<runtime_root>/toolchain/openssl --openssldir=<runtime_root>/toolchain/openssl/ssl --libdir=lib no-shared no-tests -O2
+2026-12-03T16:45:47Z CMD: make -C lib WITH_TLS=yes WITH_DOCS=no WITH_CJSON=no WITH_WEBSOCKETS=no WITH_SYSTEMD=no WITH_SRV=no CFLAGS=-Wall -O2 -I<runtime_root>/toolchain/openssl/include LDFLAGS=-L<runtime_root>/toolchain/openssl/lib prefix=<runtime_root>/toolchain/mosquitto -j2
+=== per-step exits (derived from restartable log structure)
+18
+=== ELF / SONAME / linkage
+ Class: ELF64
+ Machine: Advanced Micro Devices X86-64
+ 0x000000000000000e (SONAME) Library soname: [libmosquitto.so.1]
+plugin_soname: 0 (0 = loadable module, expected)
+plugin_runpath: /Value
+<runtime_root>/src/mosquitto-2.0.23/lib
+plugin_needed:  0x0000000000000001 (NEEDED) Shared library: [libmosquitto.so.1]; 0x0000000000000001 (NEEDED) Shared library: [libc.so.6];
+=== private library resolution
+	linux-vdso.so.1 (0x00007ffe43ad1000)
+	libmosquitto.so.1 => <runtime_root>/src/mosquitto-2.0.23/lib/libmosquitto.so.1 (0x00007f0852e00000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f0852c1e000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f0853272000)
+=== package inventory (complete)
+Traceback (most recent call last):
+  File "<stdin>", line 12, in <module>
+  File "<frozen os>", line 679, in __getitem__
+KeyError: 'RT_PYLIB'
+=== declared direct distributions
+  paho-mqtt ('2.1.0', '<pylib>')
+  pytest ('8.3.4', '<pylib>')
+  jsonschema ('4.23.0', '<pylib>')
+  rfc8785 ('0.1.4', '<pylib>')
+=== all installed distribution records: 12
+   attrs-26.1.0.dist-info
+   iniconfig-2.3.1.dist-info
+   jsonschema-4.23.0.dist-info
+   jsonschema_specifications-2025.9.1.dist-info
+   packaging-26.4.dist-info
+   paho_mqtt-2.1.0.dist-info
+   pluggy-1.7.0.dist-info
+   pytest-8.3.4.dist-info
+   referencing-0.37.0.dist-info
+   rfc8785-0.1.4.dist-info
+   rpds_py-2026.9.1.dist-info
+   typing_extensions-4.16.0.dist-info
+=== import locations
+  paho.mqtt <pylib>/paho/mqtt
+  pytest <pylib>/pytest
+  jsonschema <pylib>/jsonschema
+  rfc8785 <pylib>/rfc8785
+=== version lines (recap)
+OpenSSL 3.0.22 25 Aug 2026 (Library: OpenSSL 3.0.22 25 Aug 2026)
+mosquitto version 2.0.23
+Python 3.11.2
+=== broker TLS/adapter capabilities
+0
+0
+mosquitto version %s starting
+mosquitto version %s running
+=== plugin loads against private lib?
+	libmosquitto.so.1 => <runtime_root>/src/mosquitto-2.0.23/lib/libmosquitto.so.1 (0x00007ff477e00000)
+=== namespace capability
+inner_netns=net:[4026532085]
+host_netns=net:[4026531840]
+lo

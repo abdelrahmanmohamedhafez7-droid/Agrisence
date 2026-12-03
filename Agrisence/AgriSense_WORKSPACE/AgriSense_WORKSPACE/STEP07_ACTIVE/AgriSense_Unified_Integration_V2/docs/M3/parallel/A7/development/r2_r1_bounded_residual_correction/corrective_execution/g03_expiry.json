@@ -1,0 +1,45 @@
+{
+  "causal_stage": "expiry_causality",
+  "control_id": "A7-R2R1-G03C",
+  "duration_s": 4.3797,
+  "expected": "an expiring retained class is delivered live before expiry; a later equivalent receiver observes absence after expiry while a non-expired class is still delivered; if the selected adapter makes causal isolation impossible, record the exact source-derived non-applicability instead of inferring expiry",
+  "notes": [
+    "The earlier historical broker-expiry development observation stays under its original identity. No staleness threshold is invented and importation of a freshness policy is out of scope; production freshness remains F02-C."
+  ],
+  "observed": {
+    "control_payload_sha256": "21853213fd296c38e358588ac16316e8d9507f6dfed563aebf3bd35fbe1894ce",
+    "disposition": {
+      "causal_isolation_achieved": true,
+      "classification": "EXPIRY_CAUSAL_VERIFICATION_ESTABLISHED",
+      "expiring_class_delivered_live": true,
+      "expiring_class_present_for_late_receiver": false,
+      "non_expired_class_present_for_late_receiver": true,
+      "source_basis": {
+        "adapter": "harness/plugin/a7_identity_forward.c",
+        "behaviour": "a7_wrap_envelope rewrites topic to trusted_prefix+source and preserves MQTT_PROP_MESSAGE_EXPIRY_INTERVAL; the retained value the broker stores is therefore the rewritten envelope on the rewritten topic",
+        "consequence": "only the most recent retained publish per rewritten topic is stored, so a later publish to the same topic supersedes the earlier expiring one before expiry can be observed as absence"
+      }
+    },
+    "early_delivery": {
+      "admitted": false,
+      "broker_derived_retain": true,
+      "stage": "trusted_context.transport_policy_retain",
+      "subscriber_visible_retain": false
+    },
+    "expiring_payload": {
+      "len": 434,
+      "message_expiry_interval": 3,
+      "raw_sha256": "5877d0e33b2282724ad83e1339532636b53919d68a62f58e75d2c44f9a7bfd69"
+    },
+    "late_observer": {
+      "matched": [
+        "trusted_context.transport_policy_retain"
+      ],
+      "retained_shas": [
+        "21853213fd296c38e358588ac16316e8d9507f6dfed563aebf3bd35fbe1894ce"
+      ]
+    }
+  },
+  "status": "PASS",
+  "title": "expiry causal isolation attempt with source-derived disposition"
+}

@@ -1,0 +1,13 @@
+.........                                                                [100%]
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/test_16_r2r1_residual_correction.py::test_r2r1_g01_structural_ingress
+PASSED tests/test_16_r2r1_residual_correction.py::test_r2r1_g01b_active_observer_absence
+PASSED tests/test_16_r2r1_residual_correction.py::test_r2r1_g03a_publisher_reconnect
+PASSED tests/test_16_r2r1_residual_correction.py::test_r2r1_g03b_retention_lifecycle
+PASSED tests/test_16_r2r1_residual_correction.py::test_r2r1_g03c_expiry
+PASSED tests/test_16_r2r1_residual_correction.py::test_r2r1_g04_policy_dispositions
+PASSED tests/test_16_r2r1_residual_correction.py::test_r2r1_g04b_temporal_inventory
+PASSED tests/test_17_r2r1_evidence_emission.py::test_r2r1_g02_emit_reconciled_matrix
+PASSED tests/test_17_r2r1_evidence_emission.py::test_r2r1_g04c_temporal_inventory_complete
+9 passed in 11.97s
