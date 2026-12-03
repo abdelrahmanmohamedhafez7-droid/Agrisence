@@ -558,11 +558,15 @@ def dispatch(args, *, mode: str, case: str | None, rest: list[str],
     env["A3_ATTEMPT_ROOT"] = str(root)
     env["A3_EXECUTION_NONCE"] = nonce
     env["A3_TMPDIR"] = "/tmp/a3-tmp"
-    env["AGRISENSE_R4_ISOLATION_ACTIVE"] = "1"
+    # The wrapper is the only allocator of database/assignment state.  Presetting
+    # any of these is rejected by it (WRAPPER_PRESET_ENV_UNSAFE), so they are
+    # removed rather than passed through.
     for key in ("AGRISENSE_DB_PATH", "AGRISENCE_DB_PATH", "A3_LANE_PROCESS_DIR",
-                "A3_POST_STATE_PATH", "AGRISENSE_R4_CANDIDATE_HEAD",
+                "A3_POST_STATE_PATH", "A3_DB_ASSIGNMENT_ROOT",
+                "AGRISENSE_R4_ISOLATION_ACTIVE", "AGRISENSE_R4_CANDIDATE_HEAD",
                 "AGRISENSE_R4_CANDIDATE_TREE", "AGRISENSE_R4_ATTEMPT_ID",
-                "AGRISENSE_R4_NONCE_ID"):
+                "AGRISENSE_R4_NONCE_ID", "AGRISENSE_ISOLATION_ROOT",
+                "AGRISENSE_ISOLATION_REPORT", "AGRISENSE_ISOLATION_ASSIGNED_DB"):
         env.pop(key, None)
 
     out = root / "evidence" / label
