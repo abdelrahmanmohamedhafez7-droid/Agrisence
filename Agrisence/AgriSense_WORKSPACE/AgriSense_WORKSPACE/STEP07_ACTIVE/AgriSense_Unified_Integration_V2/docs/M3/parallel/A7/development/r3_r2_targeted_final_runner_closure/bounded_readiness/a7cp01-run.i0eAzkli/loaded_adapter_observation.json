@@ -1,0 +1,380 @@
+{
+  "observed": true,
+  "processes": [
+    {
+      "pid": 1,
+      "comm": "python3",
+      "cmdline": "/usr/bin/python3 -c import sys;sys.path.insert(0,'/home/user/a7r3/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness');from a7h.ns_worker import _worker_main;sys.exit(_worker_main('/tmp/a7cp01-run.i0eAzkli/nsmp.sock','/tmp/a7cp01-run.i0eAzkli/nsmp.ready.json','/tmp/a7cp01-run.i0eAzkli/nsmp_worker.log.txt'))",
+      "plugin_maps": []
+    },
+    {
+      "pid": 21,
+      "comm": "python3.11",
+      "cmdline": "/usr/bin/python3.11 /tmp/a7cp01-run.i0eAzkli/producer_wrapper.py /tmp/a7cp01-run.i0eAzkli/producer_spec.json",
+      "plugin_maps": []
+    },
+    {
+      "pid": 22,
+      "comm": "python3",
+      "cmdline": "/usr/bin/python3 -m pytest tests/test_20_r3_runner_engineering.py tests/test_07_acl_preflight.py tests/test_03_negatives.py tests/test_06_private_root.py tests/test_12_supported_profile.py tests/test_13_supported_tls.py tests/test_18_r2r2_final_narrow_closure.py -p no:cacheprovider -q --tb=short -o cache_dir=/tmp/a7cp01-run.i0eAzkli/pytest_cache",
+      "plugin_maps": []
+    },
+    {
+      "pid": 5227,
+      "comm": "mosquitto",
+      "cmdline": "/tmp/a7cp01-toolchain.AWY8pWM6/toolchain/mosquitto/sbin/mosquitto -c /tmp/a7cp01-run.i0eAzkli/brokers/envelope/mosquitto.conf",
+      "plugin_maps": [
+        "7f2f25c47000-7f2f25c48000 r--p 00000000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so",
+        "7f2f25c48000-7f2f25c4a000 r-xp 00001000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so",
+        "7f2f25c4a000-7f2f25c4b000 r--p 00003000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so",
+        "7f2f25c4b000-7f2f25c4c000 r--p 00003000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so",
+        "7f2f25c4c000-7f2f25c4d000 rw-p 00004000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+      ]
+    },
+    {
+      "pid": 5232,
+      "comm": "mosquitto",
+      "cmdline": "/tmp/a7cp01-toolchain.AWY8pWM6/toolchain/mosquitto/sbin/mosquitto -c /tmp/a7cp01-run.i0eAzkli/brokers/property_read_probe/mosquitto.conf",
+      "plugin_maps": [
+        "7f8f6ee17000-7f8f6ee18000 r--p 00000000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so",
+        "7f8f6ee18000-7f8f6ee1a000 r-xp 00001000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so",
+        "7f8f6ee1a000-7f8f6ee1b000 r--p 00003000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so",
+        "7f8f6ee1b000-7f8f6ee1c000 r--p 00003000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so",
+        "7f8f6ee1c000-7f8f6ee1d000 rw-p 00004000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+      ]
+    },
+    {
+      "pid": 5253,
+      "comm": "mosquitto",
+      "cmdline": "/tmp/a7cp01-toolchain.AWY8pWM6/toolchain/mosquitto/sbin/mosquitto -c /tmp/a7cp01-run.i0eAzkli/brokers/envelope_anon/mosquitto.conf",
+      "plugin_maps": [
+        "7f409fbb8000-7f409fbb9000 r--p 00000000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so",
+        "7f409fbb9000-7f409fbbb000 r-xp 00001000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so",
+        "7f409fbbb000-7f409fbbc000 r--p 00003000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so",
+        "7f409fbbc000-7f409fbbd000 r--p 00003000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so",
+        "7f409fbbd000-7f409fbbe000 rw-p 00004000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+      ]
+    },
+    {
+      "pid": 5256,
+      "comm": "mosquitto",
+      "cmdline": "/tmp/a7cp01-toolchain.AWY8pWM6/toolchain/mosquitto/sbin/mosquitto -c /tmp/a7cp01-run.i0eAzkli/brokers/envelope_broad/mosquitto.conf",
+      "plugin_maps": [
+        "7f3794acd000-7f3794ace000 r--p 00000000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so",
+        "7f3794ace000-7f3794ad0000 r-xp 00001000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so",
+        "7f3794ad0000-7f3794ad1000 r--p 00003000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so",
+        "7f3794ad1000-7f3794ad2000 r--p 00003000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so",
+        "7f3794ad2000-7f3794ad3000 rw-p 00004000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+      ]
+    },
+    {
+      "pid": 5275,
+      "comm": "mosquitto",
+      "cmdline": "/tmp/a7cp01-toolchain.AWY8pWM6/toolchain/mosquitto/sbin/mosquitto -c /tmp/a7cp01-run.i0eAzkli/brokers/envelope_trustedwrite/mosquitto.conf",
+      "plugin_maps": [
+        "7fec106d6000-7fec106d7000 r--p 00000000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so",
+        "7fec106d7000-7fec106d9000 r-xp 00001000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so",
+        "7fec106d9000-7fec106da000 r--p 00003000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so",
+        "7fec106da000-7fec106db000 r--p 00003000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so",
+        "7fec106db000-7fec106dc000 rw-p 00004000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+      ]
+    },
+    {
+      "pid": 5278,
+      "comm": "mosquitto",
+      "cmdline": "/tmp/a7cp01-toolchain.AWY8pWM6/toolchain/mosquitto/sbin/mosquitto -c /tmp/a7cp01-run.i0eAzkli/brokers/property_narrow/mosquitto.conf",
+      "plugin_maps": [
+        "7f907ce39000-7f907ce3a000 r--p 00000000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so",
+        "7f907ce3a000-7f907ce3c000 r-xp 00001000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so",
+        "7f907ce3c000-7f907ce3d000 r--p 00003000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so",
+        "7f907ce3d000-7f907ce3e000 r--p 00003000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so",
+        "7f907ce3e000-7f907ce3f000 rw-p 00004000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+      ]
+    },
+    {
+      "pid": 5288,
+      "comm": "mosquitto",
+      "cmdline": "/tmp/a7cp01-toolchain.AWY8pWM6/toolchain/mosquitto/sbin/mosquitto -c /tmp/a7cp01-run.i0eAzkli/brokers/envelope_supported_tls/mosquitto.conf",
+      "plugin_maps": [
+        "7f95a81fe000-7f95a81ff000 r--p 00000000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so",
+        "7f95a81ff000-7f95a8201000 r-xp 00001000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so",
+        "7f95a8201000-7f95a8202000 r--p 00003000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so",
+        "7f95a8202000-7f95a8203000 r--p 00003000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so",
+        "7f95a8203000-7f95a8204000 rw-p 00004000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+      ]
+    },
+    {
+      "pid": 5439,
+      "comm": "mosquitto",
+      "cmdline": "/tmp/a7cp01-toolchain.AWY8pWM6/toolchain/mosquitto/sbin/mosquitto -c /tmp/a7cp01-run.i0eAzkli/subjects/g03c-expiry/brokers/envelope_supported_tls/mosquitto.conf",
+      "plugin_maps": [
+        "7f9b83dc7000-7f9b83dc8000 r--p 00000000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so",
+        "7f9b83dc8000-7f9b83dca000 r-xp 00001000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so",
+        "7f9b83dca000-7f9b83dcb000 r--p 00003000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so",
+        "7f9b83dcb000-7f9b83dcc000 r--p 00003000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so",
+        "7f9b83dcc000-7f9b83dcd000 rw-p 00004000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+      ]
+    },
+    {
+      "pid": 5449,
+      "comm": "python3",
+      "cmdline": "/usr/bin/python3 -m a7h.boundary --config /tmp/a7cp01-run.i0eAzkli/subjects/g03c-expiry/boundaries/r1-r2r2-expiry/config.json",
+      "plugin_maps": []
+    },
+    {
+      "pid": 5473,
+      "comm": "python3",
+      "cmdline": "/usr/bin/python3 -m a7h.boundary --config /tmp/a7cp01-run.i0eAzkli/subjects/g03c-expiry/boundaries/r1-r2r2-expiry-late/config.json",
+      "plugin_maps": []
+    },
+    {
+      "pid": 5502,
+      "comm": "mosquitto",
+      "cmdline": "/tmp/a7cp01-toolchain.AWY8pWM6/toolchain/mosquitto/sbin/mosquitto -c /tmp/a7cp01-run.i0eAzkli/subjects/g06-camera/brokers/envelope_supported_tls/mosquitto.conf",
+      "plugin_maps": [
+        "7f0fd96b5000-7f0fd96b6000 r--p 00000000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so",
+        "7f0fd96b6000-7f0fd96b8000 r-xp 00001000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so",
+        "7f0fd96b8000-7f0fd96b9000 r--p 00003000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so",
+        "7f0fd96b9000-7f0fd96ba000 r--p 00003000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so",
+        "7f0fd96ba000-7f0fd96bb000 rw-p 00004000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+      ]
+    },
+    {
+      "pid": 5512,
+      "comm": "python3",
+      "cmdline": "/usr/bin/python3 -m a7h.boundary --config /tmp/a7cp01-run.i0eAzkli/subjects/g06-camera/boundaries/r1-r2r2-camera/config.json",
+      "plugin_maps": []
+    }
+  ],
+  "plugin_maps": [
+    {
+      "pid": 5227,
+      "comm": "mosquitto",
+      "maps_line": "7f2f25c47000-7f2f25c48000 r--p 00000000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5227,
+      "comm": "mosquitto",
+      "maps_line": "7f2f25c48000-7f2f25c4a000 r-xp 00001000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5227,
+      "comm": "mosquitto",
+      "maps_line": "7f2f25c4a000-7f2f25c4b000 r--p 00003000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5227,
+      "comm": "mosquitto",
+      "maps_line": "7f2f25c4b000-7f2f25c4c000 r--p 00003000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5227,
+      "comm": "mosquitto",
+      "maps_line": "7f2f25c4c000-7f2f25c4d000 rw-p 00004000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5232,
+      "comm": "mosquitto",
+      "maps_line": "7f8f6ee17000-7f8f6ee18000 r--p 00000000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5232,
+      "comm": "mosquitto",
+      "maps_line": "7f8f6ee18000-7f8f6ee1a000 r-xp 00001000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5232,
+      "comm": "mosquitto",
+      "maps_line": "7f8f6ee1a000-7f8f6ee1b000 r--p 00003000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5232,
+      "comm": "mosquitto",
+      "maps_line": "7f8f6ee1b000-7f8f6ee1c000 r--p 00003000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5232,
+      "comm": "mosquitto",
+      "maps_line": "7f8f6ee1c000-7f8f6ee1d000 rw-p 00004000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5253,
+      "comm": "mosquitto",
+      "maps_line": "7f409fbb8000-7f409fbb9000 r--p 00000000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5253,
+      "comm": "mosquitto",
+      "maps_line": "7f409fbb9000-7f409fbbb000 r-xp 00001000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5253,
+      "comm": "mosquitto",
+      "maps_line": "7f409fbbb000-7f409fbbc000 r--p 00003000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5253,
+      "comm": "mosquitto",
+      "maps_line": "7f409fbbc000-7f409fbbd000 r--p 00003000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5253,
+      "comm": "mosquitto",
+      "maps_line": "7f409fbbd000-7f409fbbe000 rw-p 00004000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5256,
+      "comm": "mosquitto",
+      "maps_line": "7f3794acd000-7f3794ace000 r--p 00000000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5256,
+      "comm": "mosquitto",
+      "maps_line": "7f3794ace000-7f3794ad0000 r-xp 00001000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5256,
+      "comm": "mosquitto",
+      "maps_line": "7f3794ad0000-7f3794ad1000 r--p 00003000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5256,
+      "comm": "mosquitto",
+      "maps_line": "7f3794ad1000-7f3794ad2000 r--p 00003000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5256,
+      "comm": "mosquitto",
+      "maps_line": "7f3794ad2000-7f3794ad3000 rw-p 00004000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5275,
+      "comm": "mosquitto",
+      "maps_line": "7fec106d6000-7fec106d7000 r--p 00000000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5275,
+      "comm": "mosquitto",
+      "maps_line": "7fec106d7000-7fec106d9000 r-xp 00001000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5275,
+      "comm": "mosquitto",
+      "maps_line": "7fec106d9000-7fec106da000 r--p 00003000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5275,
+      "comm": "mosquitto",
+      "maps_line": "7fec106da000-7fec106db000 r--p 00003000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5275,
+      "comm": "mosquitto",
+      "maps_line": "7fec106db000-7fec106dc000 rw-p 00004000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5278,
+      "comm": "mosquitto",
+      "maps_line": "7f907ce39000-7f907ce3a000 r--p 00000000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5278,
+      "comm": "mosquitto",
+      "maps_line": "7f907ce3a000-7f907ce3c000 r-xp 00001000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5278,
+      "comm": "mosquitto",
+      "maps_line": "7f907ce3c000-7f907ce3d000 r--p 00003000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5278,
+      "comm": "mosquitto",
+      "maps_line": "7f907ce3d000-7f907ce3e000 r--p 00003000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5278,
+      "comm": "mosquitto",
+      "maps_line": "7f907ce3e000-7f907ce3f000 rw-p 00004000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5288,
+      "comm": "mosquitto",
+      "maps_line": "7f95a81fe000-7f95a81ff000 r--p 00000000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5288,
+      "comm": "mosquitto",
+      "maps_line": "7f95a81ff000-7f95a8201000 r-xp 00001000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5288,
+      "comm": "mosquitto",
+      "maps_line": "7f95a8201000-7f95a8202000 r--p 00003000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5288,
+      "comm": "mosquitto",
+      "maps_line": "7f95a8202000-7f95a8203000 r--p 00003000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5288,
+      "comm": "mosquitto",
+      "maps_line": "7f95a8203000-7f95a8204000 rw-p 00004000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5439,
+      "comm": "mosquitto",
+      "maps_line": "7f9b83dc7000-7f9b83dc8000 r--p 00000000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5439,
+      "comm": "mosquitto",
+      "maps_line": "7f9b83dc8000-7f9b83dca000 r-xp 00001000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5439,
+      "comm": "mosquitto",
+      "maps_line": "7f9b83dca000-7f9b83dcb000 r--p 00003000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5439,
+      "comm": "mosquitto",
+      "maps_line": "7f9b83dcb000-7f9b83dcc000 r--p 00003000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5439,
+      "comm": "mosquitto",
+      "maps_line": "7f9b83dcc000-7f9b83dcd000 rw-p 00004000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5502,
+      "comm": "mosquitto",
+      "maps_line": "7f0fd96b5000-7f0fd96b6000 r--p 00000000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5502,
+      "comm": "mosquitto",
+      "maps_line": "7f0fd96b6000-7f0fd96b8000 r-xp 00001000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5502,
+      "comm": "mosquitto",
+      "maps_line": "7f0fd96b8000-7f0fd96b9000 r--p 00003000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5502,
+      "comm": "mosquitto",
+      "maps_line": "7f0fd96b9000-7f0fd96ba000 r--p 00003000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    },
+    {
+      "pid": 5502,
+      "comm": "mosquitto",
+      "maps_line": "7f0fd96ba000-7f0fd96bb000 rw-p 00004000 fe:00 535463                     /tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so"
+    }
+  ],
+  "assigned_plugin": "/tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so",
+  "loaded": true,
+  "mapped_path": "/tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so",
+  "mapped_matches_assigned": true
+}
