@@ -1,0 +1,107 @@
+{
+  "checkpoint": "A7_CP01_R1_G01_EVIDENCE_RECONCILIATION",
+  "observed_utc": "2026-12-03T14:22:51Z",
+  "workspace_checkout": {
+    "root": "/home/user/Agrisence",
+    "branch": "arena/2992a1da-agrisence",
+    "head": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+    "tree": "cf71d1ce232ab7dec89c947be0c9bf8dddb3f1d6",
+    "untracked_entries": 87,
+    "ignored_entries": 0,
+    "origin": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+    "note": "Anomalous pre-existing checkout; not reset, cleaned or modified. Left as found."
+  },
+  "private_reconciliation_checkout": {
+    "root": "/tmp/a7-recon.V3phpjFc/repo",
+    "parent_mode": "0700",
+    "clone_command": "git clone --no-hardlinks --quiet --branch arena/2992a1da-agrisence https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git <private>/repo",
+    "clone_exit": 0,
+    "branch": "arena/2992a1da-agrisence",
+    "head": "9e9bab68993451aaa09f754048a5ea2ba8116492",
+    "tree": "cfed168937fb89b01a19d8e16c08ed2e7c30cfc1",
+    "parent": "1937222e0a02c1e356be558e373df91ab9ed3f49",
+    "status_porcelain_lines": 0,
+    "origin": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git"
+  },
+  "ancestry": {
+    "b3541b2626bf2d3b2e4034bcb0f006f7fe24cf9d": {
+      "ancestor_of_head": true,
+      "tree": "14b6d4ec8c913e8962b31c99be72afdc4feb5803"
+    },
+    "4c5398939da5289c4ea621ca0f7b6a4d9618e901": {
+      "ancestor_of_head": true,
+      "tree": "a45cbe08feaf78cebff4849fb5dbb790aa09732e"
+    },
+    "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d": {
+      "ancestor_of_head": true,
+      "tree": "cf71d1ce232ab7dec89c947be0c9bf8dddb3f1d6"
+    },
+    "e2f7f220bf1e018bc5a26d01bd0c00ac6df62db0": {
+      "ancestor_of_head": true,
+      "tree": "c6b65ad445b2325a80e939ed4826f814dfbc412f"
+    },
+    "a5e6d5df031b22ec9c87e343076f6edd564973d2": {
+      "ancestor_of_head": true,
+      "tree": "efb5c8e286c79b77c284bd2efea8c1c9b50f8adc"
+    }
+  },
+  "cumulative": {
+    "baseline_to_current_ahead": 40,
+    "cumulative_changed_paths": 224,
+    "out_of_scope_paths": 0,
+    "entry_to_current_ahead": 7,
+    "entry_to_current_added_paths": 12
+  },
+  "previously_assigned_paths": {
+    "/tmp/a7-g01-r1-checkout.9OryvDFI": {
+      "exists": false,
+      "provenance": "reported executed checkout"
+    },
+    "/tmp/a7cp01-recovery.ecGenMVn": {
+      "exists": false,
+      "provenance": "reported reconstructed runtime"
+    },
+    "/tmp/a7cp01-run.pYs5bCoy": {
+      "exists": false,
+      "provenance": "reported successful focused run root"
+    },
+    "/tmp/a7cp01-run.ypjqpc7U": {
+      "exists": false,
+      "provenance": "reported qualification probe root"
+    },
+    "/tmp/a7cp01-run.3vwDVZIH": {
+      "exists": false,
+      "provenance": "reported failed-candidate run root"
+    },
+    "/tmp/a7cp01-run.QhVRbZEn": {
+      "exists": false,
+      "provenance": "reported run-root refusal attempt"
+    },
+    "/tmp/a7-g01-checkout.wLzTvFTZ": {
+      "exists": false,
+      "provenance": "earlier absent checkout"
+    },
+    "/tmp/a7cp01-completion.kBbiUkrf": {
+      "exists": false,
+      "provenance": "earlier absent runtime"
+    },
+    "/tmp/a7cp01_root_path": {
+      "exists": false,
+      "provenance": "provisioner root pointer written at completion"
+    }
+  },
+  "inspection_method": "direct stat of the nine previously reported paths plus one bounded /tmp top-level listing filtered for a7|cp01 (no recursion, no unrelated locations)",
+  "inspection_utc": "2026-12-03T14:22:51Z",
+  "frozen_refs": {
+    "observed_via": "git ls-remote --exit-code origin <ref>",
+    "exit": 0,
+    "arena/2992a1da-agrisence": "9e9bab68993451aaa09f754048a5ea2ba8116492",
+    "parallel/a7-secure-transport": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+    "arena/39adb68d-agrisence": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+    "arena/33eb9825-agrisence": "73075c2952d1fc4d42a82735e09a883f5443d150",
+    "arena/eb780cb6-agrisence": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+    "arena/ab4efc72-agrisence": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+    "parallel/a5-offline-tooling": "40e6eb71f4ffa1e720a82bcff31dd6ed13ae07dd",
+    "arena/797cdd6a-agrisence": "0b811b56c9562f3ae88758ce0630d3b4ad4f0a7c"
+  }
+}
