@@ -750,17 +750,60 @@ EVIDENCE_NAME_REWRITES = {
 }
 
 
-def evidence_inventory(source: Path) -> list[tuple[Path, str]]:
-    """Return ``(source_path, relative_destination_name)`` for every publishable artifact."""
+def _publishable(rel: str) -> tuple[bool, str]:
+    """Decide publication eligibility from the evidence policy itself.
+
+    Non-publishable artifacts are recognised *here*, before copying, so that the package is
+    publishable by construction rather than by luck. Copying binaries, TLS material, logs or
+    credential files and then relying on the screener to reject them would mean the honest end state
+    is an rejected package.
+    """
+    suffix = Path(rel).suffix.lower()
+    if suffix in r3_evidence.FORBIDDEN_SUFFIXES:
+        return False, f"forbidden artifact type {suffix!r}"
+    if suffix and suffix not in r3_evidence.ALLOWED_SUFFIXES:
+        return False, f"unsupported artifact type {suffix!r}"
+    return True, ""
+
+
+def _secret_shaped(data: bytes) -> str:
+    """Return the secret finding name for an artifact, or an empty string.
+
+    Reuses the screener's own compiled detectors so the copy decision and the screening decision can
+    never disagree about what counts as secret-shaped.
+    """
+    for name, pattern in r3_evidence.SECRET_PATTERNS.items():
+        if pattern.search(data):
+            return name
+    return ""
+
+
+def evidence_inventory(source: Path) -> tuple[list[tuple[Path, str]], list[dict[str, Any]]]:
+    """Return ``(publishable_inventory, exclusions)``.
+
+    Exclusions are returned, not discarded: the package records exactly what it withheld, with a
+    digest, so an auditor can tell deliberate withholding from silent loss.
+    """
     inventory: list[tuple[Path, str]] = []
+    exclusions: list[dict[str, Any]] = []
     for path in sorted(source.rglob("*")):
         if not path.is_file():
             continue
         rel = path.relative_to(source).as_posix()
         if rel in WORKING_ARTIFACTS:
             continue
-        inventory.append((path, EVIDENCE_NAME_REWRITES.get(rel, rel)))
-    return inventory
+        name = EVIDENCE_NAME_REWRITES.get(rel, rel)
+        ok, why = _publishable(name)
+        if ok:
+            secret = _secret_shaped(path.read_bytes())
+            if secret:
+                ok, why = False, f"secret-shaped content ({secret})"
+        if not ok:
+            exclusions.append({"artifact": name, "reason": why,
+                               "sha256": _sha256(path), "bytes": path.stat().st_size})
+            continue
+        inventory.append((path, name))
+    return inventory, exclusions
 
 
 def _copy_stage(source: Path, target: Path) -> r3_runner.Stage:
@@ -770,16 +813,21 @@ def _copy_stage(source: Path, target: Path) -> r3_runner.Stage:
                 stage=r3_runner.ST_EVIDENCE_COPY, attempted=True, exit_code=1, ok=False,
                 reason="INJECTED_FAILED_EVIDENCE_COPY", detail="controlled copy failure")
         target.mkdir(parents=True, exist_ok=True)
-        inventory = evidence_inventory(source)
+        inventory, exclusions = evidence_inventory(source)
         copied: list[str] = []
         for path, name in inventory:
             dest = target / name
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_bytes(path.read_bytes())
             copied.append(name)
+        # The withholding ledger is itself evidence: publishable, secret-free, and complete.
+        (target / "evidence_exclusions.json").write_text(
+            json.dumps({"run_id": runner.run_dir.name, "excluded_count": len(exclusions),
+                        "excluded": exclusions}, indent=2) + "\n", encoding="utf-8")
         return r3_runner.StageOutcome(
             stage=r3_runner.ST_EVIDENCE_COPY, attempted=True, exit_code=0, ok=True, reason="OK",
             observed={"files_copied": len(copied),
+                      "excluded_count": len(exclusions),
                       "inventory": copied,
                       "excluded_working_artifacts": sorted(
                           p.name for p in source.rglob("*")
