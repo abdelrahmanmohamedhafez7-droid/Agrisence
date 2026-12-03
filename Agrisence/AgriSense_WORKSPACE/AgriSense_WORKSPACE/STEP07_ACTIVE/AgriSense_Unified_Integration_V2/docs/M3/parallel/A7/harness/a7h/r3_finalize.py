@@ -29,6 +29,14 @@ import time
 from pathlib import Path
 from typing import Any
 
+#: The only trees that may change between the candidate and the head being finalized. Evidence is
+#: produced *after* the candidate it describes; anything else changing would mean the measurement no
+#: longer describes the code that is being published.
+EVIDENCE_ROOTS = (
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/"
+    "AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/",
+)
+
 PHASE_A_NAME = "phase_a_outcome.json"
 PHASE_B_NAME = "phase_b_finalization.json"
 
@@ -48,6 +56,33 @@ R_REMOTE_HEAD_MISMATCH = "REMOTE_HEAD_IS_NOT_THE_CANDIDATE"
 R_REMOTE_ARTIFACT_MISSING = "ARTIFACT_ABSENT_FROM_FETCHED_REMOTE"
 R_REMOTE_ARTIFACT_DIGEST = "FETCHED_REMOTE_ARTIFACT_DIGEST_MISMATCH"
 R_LOCAL_ARTIFACT_DIGEST = "LOCAL_ARTIFACT_DIGEST_MISMATCH"
+
+
+def _evidence_only_since(repo: Path, candidate: str, head: str) -> tuple[bool, list[str]]:
+    """Whether everything committed after the candidate is evidence, not code under test.
+
+    Finalization cannot require ``head == candidate``. The evidence has to be committed in order to
+    be published, and publishing has to happen before the published artifacts can be verified, so a
+    run that measured candidate C is always finalized at a descendant of C. Requiring equality made
+    finalization unreachable by construction rather than by finding anything wrong.
+
+    The invariant that actually matters is that nothing which produced the measurement changed:
+    the candidate must be an ancestor of the head, and every path committed since must be inside the
+    evidence trees. A source, harness, runtime, manifest or test change after the candidate would
+    invalidate the measurement and is refused.
+    """
+    ancestor = subprocess.run(["git", "-C", str(repo), "merge-base", "--is-ancestor", candidate, head],
+                              capture_output=True, text=True)
+    if ancestor.returncode != 0:
+        return False, ["candidate is not an ancestor of the head"]
+    diff = subprocess.run(["git", "-C", str(repo), "diff", "--name-only", f"{candidate}..{head}"],
+                          capture_output=True, text=True)
+    if diff.returncode != 0:
+        return False, ["committed changes since the candidate could not be enumerated"]
+    changed = [line.strip() for line in diff.stdout.splitlines() if line.strip()]
+    offenders = [path for path in changed
+                 if not path.startswith(EVIDENCE_ROOTS) or path.endswith((".py", ".c", ".h"))]
+    return (not offenders), offenders
 
 
 def _utc() -> str:
@@ -207,8 +242,11 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
     rc, out, _ = _git(repo, "rev-parse", "HEAD")
     head = out.strip()
     result["local_head"] = head
-    if head != expected_candidate:
+    evidence_only, offenders = _evidence_only_since(repo, expected_candidate, head)
+    result["post_candidate_evidence_only"] = evidence_only
+    if not evidence_only:
         reasons.append(R_HEAD_MISMATCH)
+        result["post_candidate_offenders"] = offenders[:40]
         return result
     if phase_a.get("candidate") not in (None, expected_candidate):
         reasons.append(R_HEAD_MISMATCH)
@@ -239,8 +277,12 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         reasons.append(R_REMOTE_UNREACHABLE)
         result["remote_error"] = why
         return result
-    if remote_sha != expected_candidate:
+    remote_ok, remote_offenders = _evidence_only_since(repo, expected_candidate, remote_sha) \
+        if remote_sha else (False, ["remote head unknown"])
+    result["remote_post_candidate_evidence_only"] = remote_ok
+    if not remote_ok:
         reasons.append(R_REMOTE_HEAD_MISMATCH)
+        result["remote_post_candidate_offenders"] = remote_offenders[:40]
         return result
 
     # --- 5. fetch the published tree and hash the artifacts out of it ------------------
