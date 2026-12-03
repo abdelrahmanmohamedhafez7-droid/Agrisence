@@ -1,0 +1,88 @@
+{
+  "kind": "cp01-b-regression-inventory",
+  "purpose": "Record what the accepted full regression actually collected and dispose of the single skip by identity.",
+  "accepted_run": {
+    "label": "r4-r3-regress-r4-9d2b329905794497aba517678c09366a",
+    "run_id": "05e2b3bcb1b24a32a00229453eb89447",
+    "collected": 7816,
+    "passed": 7815,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 1,
+    "warnings": 34,
+    "duration_seconds": 256.312,
+    "wrapper_exit": 0,
+    "post_state": "PASS",
+    "scope": "tests and tests_disease",
+    "evidence": "pipeline/full-regression.log.txt"
+  },
+  "baseline": {
+    "collected": 7804,
+    "source": "Declared by the pre-existing gate: \"run_pytest central-cp01-full 7804 7803 1 yes tests tests_disease\" in commands/cp01b-application-stages.sh line 174. A recorded expectation, not re-derived.",
+    "delta": 12
+  },
+  "added_nodes": {
+    "count": 12,
+    "derivation": "git object comparison of test functions between d15e036 and HEAD",
+    "nodes": [
+      {
+        "suite": "tests/test_f02_b3_2_s3_c01_scratch_controls.py",
+        "node": "test_a1_managed_simulation_succeeds_inside_run_bound_scratch"
+      },
+      {
+        "suite": "tests/test_f02_b3_2_s3_c01_scratch_controls.py",
+        "node": "test_a2_guard_still_refuses_scratch_outside_tmp"
+      },
+      {
+        "suite": "tests/test_f02_b3_2_s3_c01_scratch_controls.py",
+        "node": "test_a3_non_private_and_symlinked_scratch_are_refused"
+      },
+      {
+        "suite": "tests/test_f02_b3_2_s3_c01_scratch_controls.py",
+        "node": "test_a4_legitimate_scratch_sqlite_is_allowed"
+      },
+      {
+        "suite": "tests/test_f02_b3_2_s3_c01_scratch_controls.py",
+        "node": "test_a5_sibling_run_scratch_is_refused"
+      },
+      {
+        "suite": "tests/test_f02_b3_2_s3_c01_scratch_controls.py",
+        "node": "test_a6_arbitrary_tmp_sqlite_is_refused"
+      },
+      {
+        "suite": "tests/test_f02_b3_2_s3_c01_scratch_controls.py",
+        "node": "test_a7_owner_sentinel_is_refused_before_mutation"
+      },
+      {
+        "suite": "tests/test_f02_b3_2_s3_c01_scratch_controls.py",
+        "node": "test_a8_forged_and_stale_assignments_are_refused"
+      },
+      {
+        "suite": "tests/test_f02_b3_2_s3_c01_scratch_controls.py",
+        "node": "test_a9_application_stays_bound_to_the_original_a3_database"
+      },
+      {
+        "suite": "tests/test_f02_b3_2_s3_c01_scratch_controls.py",
+        "node": "test_a10_standalone_semantics_remain_intact"
+      },
+      {
+        "suite": "tests/test_f02_b3_2_s3_c01_scratch_controls.py",
+        "node": "test_a11_cleanup_touches_only_owned_resources"
+      },
+      {
+        "suite": "docs/.../connected-failure/test_producer_passes_postcondition_fails.py",
+        "node": "test_producer_passes_but_breaks_the_postcondition"
+      }
+    ]
+  },
+  "skip_disposition": {
+    "node": "test_missing_ultralytics_never_silent_classifier_fallback",
+    "suite": "tests_disease.test_integration_contracts",
+    "reason": "Ultralytics installed; test the full cucumber model separately",
+    "method": "targeted single-node execution with --junitxml, not a full rerun",
+    "probe_evidence": "evidence-staging/skipprobe.xml (retained outside the repository)",
+    "probe_result": "exit 0, 1 skipped",
+    "historical_attribution": "The accepted regression ran without --junitxml, so it produced no per-node skip record. The identity is recovered by re-executing the single candidate node at the same source state: a direct observation, but NOT the historical run own JUnit.",
+    "known_limitation": "A full-regression JUnit does not exist and additional runtime reconstructions are not authorized; the skip is attributed by targeted verification."
+  }
+}
