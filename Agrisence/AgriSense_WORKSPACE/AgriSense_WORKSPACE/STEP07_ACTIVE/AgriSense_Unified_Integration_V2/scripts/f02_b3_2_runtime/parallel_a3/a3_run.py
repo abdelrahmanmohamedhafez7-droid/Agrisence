@@ -113,6 +113,17 @@ R4_R3_BOUNDED_CASES = {
     'r4a-midnight': ('docs/M3/central_integration/evidence/cp01-b/r4-r3-actual-corrective-execution/tests/test_actual_accounting.py::test_midnight_crossing',),
     'r4a2-same-day': ('docs/M3/central_integration/evidence/cp01-b/r4-r3-r2-semantic-verification/tests/test_actual_accounting_r2.py::test_same_day',),
     'r4a2-midnight': ('docs/M3/central_integration/evidence/cp01-b/r4-r3-r2-semantic-verification/tests/test_actual_accounting_r2.py::test_midnight_crossing',),
+    'r4c-nine': (
+        'tests/test_f02_b3_2_s3_r16_numerical.py::test_actual_sqlite_history_direct_and_http_workflow_authority',
+        'tests/test_f02_b3_2_s3_r16_numerical.py::test_sqlite_policy_and_usage_are_read_in_same_snapshot',
+        'tests/test_f02_b3_2_s3_r17_accounting.py::test_real_persisted_confirmations_exact_sum_independent_of_operation_order',
+        'tests/test_f02_b3_2_s3_r17_accounting.py::test_confirmation_replaces_only_own_reservation_preserving_prior_exact_usage',
+        'tests/test_f02_b3_2_s3_r17_accounting.py::test_successful_confirmation_replaces_own_reservation_once',
+        'tests/test_f02_b3_2_s3_r18_accounting.py::test_malformed_confirmed_delivery_direct_http_workflow_fails_closed_and_mutation_recreates',
+        'tests/test_f02_b3_2_s3_r18_accounting.py::test_stale_advisory_does_not_authorize_later_creation_after_policy_change',
+        'tests/test_f02_b3_2_s3_r18_a06.py::test_concurrent_policy_commit_between_advisory_and_create_is_recomputed_and_durable',
+        'tests/test_f02_b3_2_s3_r18_a06.py::test_workflow_policy_cycle_and_usage_share_one_snapshot_during_concurrent_commit',
+    ),
     'r4b-seven': (
         'tests/test_f02_b3_2_database_isolation.py::test_missing_correct_database_configuration_fails_before_import',
         'tests/test_f02_b3_2_database_isolation.py::test_misspelled_only_configuration_fails_without_opening_owner_sentinel',
