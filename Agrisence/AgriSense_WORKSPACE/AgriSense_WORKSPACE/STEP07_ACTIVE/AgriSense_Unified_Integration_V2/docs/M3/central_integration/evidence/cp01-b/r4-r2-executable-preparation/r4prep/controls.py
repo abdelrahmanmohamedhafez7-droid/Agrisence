@@ -50,10 +50,12 @@ def run()->dict:
   def outer():
    spec=root/'outer-spec.json';spec.write_text(json.dumps({'schema':'cp01b-r4-stage-control-v1','scope':'NON_APPLICATION_CONTROL','action':'success'}))
    od=root/'outer-stage';out=root/'outer-observed.json'
-   rc=subprocess.run([sys.executable,'-I',str(Path(stage.__file__).with_name('outer_observer.py')),'--spec',str(spec),'--out-dir',str(od)],capture_output=True,text=True,check=False).returncode
-   exits.append(rc);record=json.loads((root/'outer-stage.outer.json').read_text())
-   assert rc==0 and record['actual_enclosing_process_exit']==0 and record['status_consistent']
-   return {'actual_enclosing_exit':rc,'internal_status_consistent':record['status_consistent']}
+   proc=subprocess.run([sys.executable,'-I',str(Path(stage.__file__).with_name('outer_observer.py')),'--spec',str(spec),'--out-dir',str(od)],capture_output=True,text=True,check=False)
+   rc=proc.returncode;exits.append(rc)
+   try:record=json.loads((root/'outer-stage.outer.json').read_text())
+   except Exception as exc:record={'parse_error':f'{type(exc).__name__}: {exc}'}
+   ok=rc==0 and record.get('actual_enclosing_process_exit')==0 and record.get('status_consistent') is True
+   return {'passed':ok,'actual_enclosing_exit':rc,'internal_status_consistent':record.get('status_consistent'),'observer_stdout':proc.stdout,'observer_stderr':proc.stderr,'outer_record':record}
   check('P03_trusted_outer_process_observer',outer)
   check('P03_missing_actual_enclosing_result_fails',lambda: _missing_outer_rejected())
   # HMAC, actual measurement recomputation, freshness and one-use replay ledger.
