@@ -160,7 +160,7 @@ def _subscription_readiness(boundary):
     }
 
 
-def _retained_from_receiver(boundary, digest, timeout=6.0):
+def _retained_from_receiver(boundary, digest, raw_len, timeout=6.0):
     """Read the retained *store* through a mandatory selected receiver.
 
     The accepted registry grants no principal read access to ``a7/trusted/#`` except the receiver
@@ -173,10 +173,17 @@ def _retained_from_receiver(boundary, digest, timeout=6.0):
     ``retain=True``; a receiver started after the value has expired does not. That difference is a
     statement about the broker's retained store, not about an earlier publish having been delivered.
     """
+    # The accepted envelope is what travels on the trusted prefix, so ``observed.payload_sha256`` is
+    # the digest of the 1011-byte envelope -- not of the 538-byte F01 payload. The receiver journals
+    # the recovered raw payload separately as ``raw_sha256``; that is the field the experiment's own
+    # payload digest can legitimately be compared against. (Matching the raw digest against the
+    # envelope field is a digest-domain error: it silently finds nothing even when the broker did
+    # deliver the retained value, which is what happened in the previous attempt.)
     return boundary.wait_record(
         lambda e: (e.get("record") == "message"
                    and e["observed"].get("retain") is True
-                   and e["observed"].get("payload_sha256") == digest),
+                   and e.get("raw_sha256") == digest
+                   and e.get("raw_len") == raw_len),
         timeout=timeout,
     )
 
@@ -190,8 +197,10 @@ def _store_summary(record):
     return {
         "boundary": record.get("boundary"),
         "topic": observed.get("topic"),
-        "payload_sha256": observed.get("payload_sha256"),
-        "payload_len": observed.get("payload_len"),
+        "envelope_sha256": observed.get("payload_sha256"),
+        "envelope_len": observed.get("payload_len"),
+        "raw_sha256": record.get("raw_sha256"),
+        "raw_len": record.get("raw_len"),
         "retain": observed.get("retain"),
         "qos": observed.get("qos"),
         "other_properties": observed.get("other_properties"),
@@ -262,9 +271,9 @@ def test_r2r2_g03c_causal_expiry(brokers, boundaries, devices, passwords, pki, f
         early_ready = _subscription_readiness(early_store)
         assert early_ready["all_subscriptions_granted"] is True, early_ready
         t_early = time.monotonic()
-        early_retained = _retained_from_receiver(early_store, d_exp)
+        early_retained = _retained_from_receiver(early_store, d_exp, len(expiring))
         assert early_retained is not None, "expiring value must be present in the retained store early"
-        assert early_retained["observed"]["payload_len"] == len(expiring)
+        assert early_retained["raw_len"] == len(expiring)
         # the retained copy delivered to a fresh receiver is still refused by the same unchanged policy
         assert early_retained["decision"]["admitted"] is False
         assert early_retained["decision"]["stage"] == r2_policy.B_TRANSPORT_RETAIN
@@ -276,7 +285,7 @@ def test_r2r2_g03c_causal_expiry(brokers, boundaries, devices, passwords, pki, f
         rec_cmp = _wait_occurrence(boundary, d_cmp, 0, timeout=EARLY_DEADLINE_SECONDS + 3)
         assert rec_cmp is not None, "comparison message must reach the selected receiver"
         t_cmp = time.monotonic()
-        cmp_retained = _retained_from_receiver(early_store, d_cmp)
+        cmp_retained = _retained_from_receiver(early_store, d_cmp, len(comparison))
         assert cmp_retained is not None, "comparison value must be present in the retained store early"
 
         # ---- 5. no overwrite: nothing else is published to the expiring topic ---------
@@ -305,7 +314,7 @@ def test_r2r2_g03c_causal_expiry(brokers, boundaries, devices, passwords, pki, f
         # subsequent absence on the expiring topic interpretable: the same receiver, on the same
         # broker, in the same session, demonstrably receives the retained comparison value. A receiver
         # that observed nothing at all would prove nothing about expiry.
-        cmp_now = _retained_from_receiver(late_boundary, d_cmp, timeout=5.0)
+        cmp_now = _retained_from_receiver(late_boundary, d_cmp, len(comparison), timeout=5.0)
         assert cmp_now is not None, (
             "late receiver received no retained comparison value; its silence on the expiring "
             "topic is uninterpretable and cannot be reported as expiry")
@@ -313,9 +322,8 @@ def test_r2r2_g03c_causal_expiry(brokers, boundaries, devices, passwords, pki, f
 
         # ---- 8. bounded absence on the expiring class --------------------------------
         time.sleep(BOUNDED_ABSENCE_SECONDS)
-        expired_now = _retained_from_receiver(late_boundary, d_exp, timeout=1.0)
-        expired_again = [m for m in late_boundary.messages()
-                         if m["observed"]["payload_sha256"] == d_exp]
+        expired_now = _retained_from_receiver(late_boundary, d_exp, len(expiring), timeout=1.0)
+        expired_again = [m for m in late_boundary.messages() if m.get("raw_sha256") == d_exp]
 
         # ---- 9. sentinel admitted by the *same* late receiver ------------------------
         pub_sen = publisher.publish(topic_expiring, sentinel, qos=1)

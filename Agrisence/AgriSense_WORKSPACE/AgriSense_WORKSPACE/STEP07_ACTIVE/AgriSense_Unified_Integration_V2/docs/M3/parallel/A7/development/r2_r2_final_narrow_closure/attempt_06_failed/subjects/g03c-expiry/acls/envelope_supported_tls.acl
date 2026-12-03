@@ -1,0 +1,36 @@
+# A7-CP01 synthetic ACL (non-production)
+user synth-principal-dev-a
+topic write a7/v1/synth-tenant-alpha/synth-node-a/telemetry
+topic write a7/v1/synth-tenant-alpha/synth-node-a/heartbeat
+topic write a7/v1/synth-tenant-alpha/synth-node-a/ack
+
+user synth-principal-dev-b
+topic write a7/v1/synth-tenant-alpha/synth-node-b/telemetry
+topic write a7/v1/synth-tenant-alpha/synth-node-b/heartbeat
+
+user synth-principal-dev-c
+topic write a7/v1/synth-tenant-beta/synth-node-c/telemetry
+topic write a7/v1/synth-tenant-beta/synth-node-c/heartbeat
+topic write a7/v1/synth-tenant-beta/synth-node-c/ack
+
+user synth-principal-vec-main
+topic write a7/v1/synth-tenant-vectors/sim-main-1/telemetry
+topic write a7/v1/synth-tenant-vectors/sim-main-1/heartbeat
+topic write a7/v1/synth-tenant-vectors/sim-main-1/ack
+topic write a7/v1/synth-tenant-vectors/sim-main-1/result
+topic write a7/v1/synth-tenant-vectors/sim-main-1/operation_evidence
+topic read a7/v1/synth-tenant-vectors/sim-main-1/command
+
+user synth-principal-vec-cam
+topic write a7/v1/synth-tenant-vectors/sim-camera-1/capture_status
+topic write a7/v1/synth-tenant-vectors/sim-camera-1/image_upload
+
+user synth-principal-boundary
+topic read a7/trusted/#
+topic write a7/v1/+/+/capture_request
+topic write a7/v1/+/+/command
+topic write a7/v1/+/+/image_receipt
+
+user synth-principal-observer
+topic read a7/v1/#
+
