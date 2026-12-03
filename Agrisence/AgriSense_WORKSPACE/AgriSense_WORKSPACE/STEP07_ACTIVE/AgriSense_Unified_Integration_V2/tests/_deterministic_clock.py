@@ -44,50 +44,65 @@ _MINUTES_FROM_MIDNIGHT = min(
 assert _MINUTES_FROM_MIDNIGHT >= 60, 'fixture instant is too close to a local midnight'
 
 
+class _PinnedClockMeta(type):
+    """Make the pinned clock a drop-in for ``datetime`` in isinstance checks.
+
+    Consumers do ``isinstance(value, datetime)``.  A plain subclass would reject
+    ordinary ``datetime`` values (a base instance is not an instance of its
+    subclass), so the metaclass widens the check to accept real datetimes.  No
+    consumer uses ``type(x) is datetime``, and nothing else about the type changes.
+    """
+
+    def __instancecheck__(cls, instance):  # noqa: N805
+        return isinstance(instance, _dt.datetime)
+
+    def __subclasscheck__(cls, subclass):  # noqa: N805
+        return issubclass(subclass, _dt.datetime)
+
+
+class _PinnedClock(_dt.datetime, metaclass=_PinnedClockMeta):
+    """Subclass whose only difference is that it never reads the wall clock."""
+
+    @classmethod
+    def now(cls, tz=None):
+        if tz is None:
+            return FIXTURE_NOW_UTC.replace(tzinfo=None)
+        return FIXTURE_NOW_UTC.astimezone(tz)
+
+    @classmethod
+    def utcnow(cls):
+        return FIXTURE_NOW_UTC.replace(tzinfo=None)
+
+    @classmethod
+    def today(cls):
+        return cls.now()
+
+
 def install(monkeypatch) -> _dt.datetime:
     """Pin the production decision clocks to the fixture instant.
 
-    Two consumers read the clock: ``api.unified_workflow`` and
-    ``services.pump_simulation``.  Both do ``from datetime import datetime`` and
-    both also use that same name in ``isinstance(value, datetime)`` checks, so
-    rebinding it to a subclass would make every legitimate timestamp look foreign
-    and break the paths under test.
+    Both consumers do ``from datetime import datetime`` and both reuse that same
+    local name in ``isinstance(value, datetime)`` checks, so the name must stay
+    usable as a type.  Rebinding it to a subclass that rejects real datetimes
+    would break those checks and mask the very behaviour under test, which is why
+    the subclass carries ``_PinnedClockMeta``.
 
-    The ``datetime`` C type does not accept attribute assignment, so the clock is
-    pinned the only safe way available: each consumer module gets a thin subclass
-    that is *only* used to answer ``now()``/``utcnow()``, while the timestamps it
-    returns are constructed by the real class.  ``isinstance`` in a consumer then
-    sees its own local subclass, and every timestamp it is given is a real
-    ``datetime`` (the subclass is a subclass of it), so both directions hold.
-
-    Restoration is delegated to ``monkeypatch`` and therefore happens even on
-    failure.
+    Only two module-level names are rebound, both through ``monkeypatch`` so the
+    restoration happens even when a test fails.  Production source is not edited
+    and the system clock is never touched.
     """
     import api.unified_workflow as unified_workflow
     import services.pump_simulation as pump_simulation
 
-    class _PinnedClock(_dt.datetime):
-        """Subclass whose only difference is that it never reads the wall clock."""
-
-        @classmethod
-        def now(cls, tz=None):
-            return _dt.datetime.fromtimestamp(FIXTURE_NOW_UTC.timestamp(), tz or _dt.timezone.utc)
-
-        @classmethod
-        def utcnow(cls):
-            return _dt.datetime.fromtimestamp(FIXTURE_NOW_UTC.timestamp(), _dt.timezone.utc).replace(tzinfo=None)
-
-        @classmethod
-        def today(cls):
-            return cls.now()
-
     monkeypatch.setattr(unified_workflow, 'datetime', _PinnedClock, raising=True)
     monkeypatch.setattr(pump_simulation, 'datetime', _PinnedClock, raising=True)
 
-    # The pinned clock must actually be in effect for both consumers.
+    # The pin is really in effect...
     assert unified_workflow.datetime.now(_dt.timezone.utc) == FIXTURE_NOW_UTC
     assert pump_simulation.datetime.now(_dt.timezone.utc) == FIXTURE_NOW_UTC
-    # ...and every value it produces must still be a genuine datetime for the
-    # strict isinstance checks in _parse_time.
+    # ...and a genuine datetime still satisfies the consumers' isinstance checks
+    # in both directions.
     assert isinstance(FIXTURE_NOW_UTC, pump_simulation.datetime)
+    assert isinstance(_PinnedClock.now(_dt.timezone.utc), _dt.datetime)
+    assert issubclass(_PinnedClock, _dt.datetime)
     return FIXTURE_NOW_UTC
