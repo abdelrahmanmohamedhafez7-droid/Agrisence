@@ -1,0 +1,517 @@
+{
+  "checkpoint": "A7_CP01_R1_G01_R1_RUNTIME_RECOVERY",
+  "generated_utc": "2026-12-03T13:38:00.635077Z",
+  "entry": {
+    "continuation_head": "b3541b2626bf2d3b2e4034bcb0f006f7fe24cf9d",
+    "continuation_tree": "14b6d4ec8c913e8962b31c99be72afdc4feb5803",
+    "previous_manifest_sha256": "27c3f83d4fe2a90413099e6d2c54319169d34a8b575c7059e9dda415c14dda64",
+    "previous_manifest_files": 6,
+    "previous_manifest_mismatches": 0,
+    "previous_checkout_survived": false,
+    "previous_runtime_survived": false
+  },
+  "candidate": {
+    "head": "4c5398939da5289c4ea621ca0f7b6a4d9618e901",
+    "tree": "a45cbe08feaf78cebff4849fb5dbb790aa09732e",
+    "parent": "d3f5fd2270ec14a76d995f78d11b06e65e311c78"
+  },
+  "reconstruction": {
+    "attempts": 1,
+    "provisioner_blob": "4ded466c5cef88063d41249855a0c221c5ee16d7",
+    "provisioner_sha256": "e6e7bf5d52846022e70c985e3246c16c918c3f3c84d555ed964d04727f529505",
+    "archive_sha256": {
+      "openssl": "3ece7b957a36cdbbe4dde080d96efe099dc46287bdb586687f277e4f20444c52",
+      "mosquitto": "8edc7c2a7e71637795bb697367de08e9d7d00e21f7550adb983859428dafdf42"
+    },
+    "compiler": "cc (Debian 12.2.0-14+deb12u1) 12.2.0",
+    "make": "GNU Make 4.3",
+    "python": "3.11.2 (main, Apr  8 2026, 01:58:00) [GCC 12.2.0]",
+    "host": "Linux 6.1.158+ x86_64",
+    "adapter_source_sha256": "3c3801359ee97121c33c3bfd524cb1b97b9d08c682c0803d2f9a2a5a793c3502",
+    "artifacts": {
+      "toolchain/openssl/bin/openssl": "972070f7ce6bfc38f58f72b2165d62235e8f2cba8db128b46bfc83b4fc0f0de3",
+      "toolchain/mosquitto/sbin/mosquitto": "54e0d0eeeb8a924de2a0093af7c03cf81aef3ed2f94f9a3258da19d2c3b67120",
+      "toolchain/mosquitto/bin/mosquitto_passwd": "b969b5b4ded6fe0aa69230f7c9f1a8c508a96ca23b0281666cf7e4f7d781845d",
+      "toolchain/mosquitto/bin/mosquitto_pub": "4ec0b8e18ffa9aff678b02fdc93c4c03903c5e389d619e1f35ab504cd0b47bd7",
+      "toolchain/mosquitto/bin/mosquitto_sub": "f3c5c026fd3ba79f1a8a92f05b7a9103dfe03eb1e6fbec67e86708606c893602",
+      "toolchain/mosquitto/lib/libmosquitto.so.1": "783ec7c565ca1051e6afb04fd226916c128da4f132fdb3d30790f1637b73bc5b",
+      "plugin/a7_identity_forward.so": "8d5ec6e41dc2be3a8faa1b288b95e280f60117f359dac753f051c23094fd0317"
+    },
+    "direct_packages": {
+      "paho-mqtt": "2.1.0",
+      "pytest": "8.3.4",
+      "jsonschema": "4.23.0",
+      "rfc8785": "0.1.4"
+    },
+    "distributions": [
+      {
+        "name": "attrs",
+        "version": "26.1.0",
+        "record_sha256": "bd56b0a44556594a01dc2fae804b1cefe21d37943ba7e2f622dde22c0709def2",
+        "direct_url": null,
+        "requires": []
+      },
+      {
+        "name": "iniconfig",
+        "version": "2.3.1",
+        "record_sha256": "a0d284b060e810c6e4f68f04865689580e435a8f2d6d1bf77ce7658114132804",
+        "direct_url": null,
+        "requires": []
+      },
+      {
+        "name": "jsonschema",
+        "version": "4.23.0",
+        "record_sha256": "8e13999fc2f04879c9e6567b0a035342245131a30359ae034111a4e67bf4bf10",
+        "direct_url": null,
+        "requires": [
+          "attrs>=22.2.0",
+          "importlib-resources>=1.4.0; python_version < '3.9'",
+          "jsonschema-specifications>=2023.03.6",
+          "pkgutil-resolve-name>=1.3.10; python_version < '3.9'",
+          "referencing>=0.28.4",
+          "rpds-py>=0.7.1",
+          "fqdn; extra == 'format'",
+          "idna; extra == 'format'",
+          "isoduration; extra == 'format'",
+          "jsonpointer>1.13; extra == 'format'",
+          "rfc3339-validator; extra == 'format'",
+          "rfc3987; extra == 'format'",
+          "uri-template; extra == 'format'",
+          "webcolors>=1.11; extra == 'format'",
+          "fqdn; extra == 'format-nongpl'",
+          "idna; extra == 'format-nongpl'",
+          "isoduration; extra == 'format-nongpl'",
+          "jsonpointer>1.13; extra == 'format-nongpl'",
+          "rfc3339-validator; extra == 'format-nongpl'",
+          "rfc3986-validator>0.1.0; extra == 'format-nongpl'",
+          "uri-template; extra == 'format-nongpl'",
+          "webcolors>=24.6.0; extra == 'format-nongpl'"
+        ]
+      },
+      {
+        "name": "jsonschema-specifications",
+        "version": "2025.9.1",
+        "record_sha256": "a9628ff8294efc8a627c0ca5d4d38500d8609ef893a73a554c164e12bd0c1243",
+        "direct_url": null,
+        "requires": [
+          "referencing>=0.31.0"
+        ]
+      },
+      {
+        "name": "packaging",
+        "version": "26.4",
+        "record_sha256": "7cf66363c1cf49aa6337e949d90047fc964dc42f2fc2c5c78370edc8622f372a",
+        "direct_url": null,
+        "requires": []
+      },
+      {
+        "name": "paho-mqtt",
+        "version": "2.1.0",
+        "record_sha256": "e225e9fb80856eb809ae65f1203780f21212c845afb5d832ed90a1bf85e35ccd",
+        "direct_url": null,
+        "requires": [
+          "pysocks; extra == 'proxy'"
+        ]
+      },
+      {
+        "name": "pluggy",
+        "version": "1.7.0",
+        "record_sha256": "6fa99462fc03bd91c87be073e808fec816f4d3c1fcbb979c8e260a35ef708ac4",
+        "direct_url": null,
+        "requires": []
+      },
+      {
+        "name": "pytest",
+        "version": "8.3.4",
+        "record_sha256": "55ba7b3aa3fbf201a0e210a513ea6212eb8e1088d047892908f16893ecc657f0",
+        "direct_url": null,
+        "requires": [
+          "colorama; sys_platform == \"win32\"",
+          "exceptiongroup>=1.0.0rc8; python_version < \"3.11\"",
+          "iniconfig",
+          "packaging",
+          "pluggy<2,>=1.5",
+          "tomli>=1; python_version < \"3.11\"",
+          "argcomplete; extra == \"dev\"",
+          "attrs>=19.2; extra == \"dev\"",
+          "hypothesis>=3.56; extra == \"dev\"",
+          "mock; extra == \"dev\"",
+          "pygments>=2.7.2; extra == \"dev\"",
+          "requests; extra == \"dev\"",
+          "setuptools; extra == \"dev\"",
+          "xmlschema; extra == \"dev\""
+        ]
+      },
+      {
+        "name": "referencing",
+        "version": "0.37.0",
+        "record_sha256": "dec74300561a47a0d28ec39371da5c952d4b0bb713aa6529694b6a6b52ec4060",
+        "direct_url": null,
+        "requires": [
+          "attrs>=22.2.0",
+          "rpds-py>=0.7.0",
+          "typing-extensions>=4.4.0; python_version < '3.13'"
+        ]
+      },
+      {
+        "name": "rfc8785",
+        "version": "0.1.4",
+        "record_sha256": "3473c2a4b7d5d043cf2a7d259466a8a396ff37ad4a096a297383ff467f4f6994",
+        "direct_url": null,
+        "requires": [
+          "rfc8785[doc,test,lint] ; extra == \"dev\"",
+          "build ; extra == \"dev\"",
+          "pdoc ; extra == \"doc\"",
+          "ruff ~= 0.3 ; extra == \"lint\"",
+          "mypy >= 1.0 ; extra == \"lint\"",
+          "interrogate ; extra == \"lint\"",
+          "pytest ; extra == \"test\"",
+          "pytest-cov ; extra == \"test\"",
+          "coverage ; extra == \"test\""
+        ]
+      },
+      {
+        "name": "rpds-py",
+        "version": "2026.9.1",
+        "record_sha256": "bd1a1404540fdb4256c32dffa313187875d31e759d5873ee4d80600b8591f76a",
+        "direct_url": null,
+        "requires": []
+      },
+      {
+        "name": "typing_extensions",
+        "version": "4.16.0",
+        "record_sha256": "bef8a87e9866f1a161c8eb7a1b1c1af3a2d81b6cecf39368228972c0078d1988",
+        "direct_url": null,
+        "requires": []
+      }
+    ],
+    "imports": {
+      "paho.mqtt.client": "/tmp/a7cp01-recovery.ecGenMVn/pylib/paho/mqtt/client.py",
+      "pytest": "/tmp/a7cp01-recovery.ecGenMVn/pylib/pytest/__init__.py",
+      "jsonschema": "/tmp/a7cp01-recovery.ecGenMVn/pylib/jsonschema/__init__.py",
+      "rfc8785": "/tmp/a7cp01-recovery.ecGenMVn/pylib/rfc8785/__init__.py"
+    },
+    "diagnostic_failure": "First native observation collector exited 1: optional file executable absent (FileNotFoundError); no runtime artifact was rejected or rebuilt. ELF architecture was then observed using installed readelf.",
+    "caveat": "Pip download artifacts not retained; RECORD hashes identify installed metadata, not downloaded artifact identities. No fully locked transitive environment or historical binary equivalence established. Broker/TLS/adapter capabilities still require actual isolated live probe.",
+    "openssl_version": "OpenSSL 3.0.22 25 Aug 2026 (Library: OpenSSL 3.0.22 25 Aug 2026)",
+    "broker_version": "mosquitto version 2.0.23",
+    "tls13_ciphers": "TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256"
+  },
+  "qualification_probe": {
+    "command": "pytest tests/test_13_supported_tls.py::test_selected_tls_envelope_and_denials in unshare -Urn",
+    "result": "1 passed",
+    "exit": 0,
+    "run_root": "/tmp/a7cp01-run.ypjqpc7U",
+    "listeners_after": 0
+  },
+  "g01": {
+    "positive": {
+      "child_exit": 0,
+      "enclosing_exit": 0,
+      "expected_negative_child_failure": false,
+      "worker": {
+        "mode": "positive",
+        "replacement": null,
+        "replacement_exit": null,
+        "executor_pid": 13413,
+        "executor_netns": "net:[4026532085]",
+        "validator": "a7h.supported_receiver.verify_supported_receiver",
+        "host_netns_exported": "net:[4026531840]",
+        "initial_validation": {
+          "receiver_pid": 13424,
+          "receiver_netns": "net:[4026532085]",
+          "receiver_username": "synth-principal-boundary",
+          "receiver_subscription": "a7/trusted/#",
+          "tls": {
+            "tls_version": "TLSv1.3",
+            "cipher": "TLS_AES_256_GCM_SHA384",
+            "cipher_protocol": "TLSv1.3",
+            "verify_mode": "CERT_REQUIRED",
+            "check_hostname": true
+          }
+        },
+        "broker": {
+          "pid": 13417,
+          "alive": true,
+          "executable": "/tmp/a7cp01-recovery.ecGenMVn/toolchain/mosquitto/sbin/mosquitto",
+          "exe": "/tmp/a7cp01-recovery.ecGenMVn/toolchain/mosquitto/sbin/mosquitto",
+          "argv": [
+            "/tmp/a7cp01-recovery.ecGenMVn/toolchain/mosquitto/sbin/mosquitto",
+            "-c",
+            "/tmp/a7cp01-run.pYs5bCoy/brokers/envelope_supported_tls/mosquitto.conf"
+          ],
+          "netns": "net:[4026532085]"
+        },
+        "receiver": {
+          "pid": 13424,
+          "alive": true,
+          "executable": "/usr/bin/python3",
+          "exe": "/usr/bin/python3.11",
+          "argv": [
+            "/usr/bin/python3",
+            "-m",
+            "a7h.boundary",
+            "--config",
+            "/tmp/a7cp01-run.pYs5bCoy/boundaries/r1-g01-positive/config.json"
+          ],
+          "netns": "net:[4026532085]"
+        },
+        "listeners": [
+          {
+            "port": 18840,
+            "address": "127.0.0.1",
+            "inode": "17273",
+            "owned_by_this_broker": true,
+            "family": "ipv4"
+          }
+        ],
+        "delivery_exact": true,
+        "delivery_raw_sha256": "f2c7d648f512cda7c1017e9d6f7bd1a69b187888a6106b69bae47750af311730",
+        "publisher_tls": {
+          "tls_version": "TLSv1.3",
+          "cipher": "TLS_AES_256_GCM_SHA384",
+          "cipher_protocol": "TLSv1.3",
+          "verify_mode": "CERT_REQUIRED",
+          "check_hostname": true
+        },
+        "delivery_principal": "synth-principal-dev-a",
+        "final_validation": {
+          "receiver_pid": 13424,
+          "receiver_netns": "net:[4026532085]",
+          "receiver_username": "synth-principal-boundary",
+          "receiver_subscription": "a7/trusted/#",
+          "tls": {
+            "tls_version": "TLSv1.3",
+            "cipher": "TLS_AES_256_GCM_SHA384",
+            "cipher_protocol": "TLSv1.3",
+            "verify_mode": "CERT_REQUIRED",
+            "check_hostname": true
+          }
+        },
+        "original_exit": 0,
+        "broker_exit": 0,
+        "listener_connect_ex_after": 111
+      }
+    },
+    "negative": {
+      "child_exit": 1,
+      "enclosing_exit": 1,
+      "expected_negative_child_failure": true,
+      "worker": {
+        "mode": "negative",
+        "replacement": {
+          "pid": 13462,
+          "alive": true,
+          "executable": "/usr/bin/sleep",
+          "exe": "/usr/bin/sleep",
+          "argv": [
+            "/usr/bin/sleep",
+            "60"
+          ],
+          "netns": "net:[4026532085]"
+        },
+        "replacement_exit": -15,
+        "executor_pid": 13443,
+        "executor_netns": "net:[4026532085]",
+        "validator": "a7h.supported_receiver.verify_supported_receiver",
+        "host_netns_exported": "net:[4026531840]",
+        "initial_validation": {
+          "receiver_pid": 13454,
+          "receiver_netns": "net:[4026532085]",
+          "receiver_username": "synth-principal-boundary",
+          "receiver_subscription": "a7/trusted/#",
+          "tls": {
+            "tls_version": "TLSv1.3",
+            "cipher": "TLS_AES_256_GCM_SHA384",
+            "cipher_protocol": "TLSv1.3",
+            "verify_mode": "CERT_REQUIRED",
+            "check_hostname": true
+          }
+        },
+        "broker": {
+          "pid": 13447,
+          "alive": true,
+          "executable": "/tmp/a7cp01-recovery.ecGenMVn/toolchain/mosquitto/sbin/mosquitto",
+          "exe": "/tmp/a7cp01-recovery.ecGenMVn/toolchain/mosquitto/sbin/mosquitto",
+          "argv": [
+            "/tmp/a7cp01-recovery.ecGenMVn/toolchain/mosquitto/sbin/mosquitto",
+            "-c",
+            "/tmp/a7cp01-run.pYs5bCoy/brokers/envelope_supported_tls/mosquitto.conf"
+          ],
+          "netns": "net:[4026532085]"
+        },
+        "receiver": {
+          "pid": 13454,
+          "alive": true,
+          "executable": "/usr/bin/python3",
+          "exe": "/usr/bin/python3.11",
+          "argv": [
+            "/usr/bin/python3",
+            "-m",
+            "a7h.boundary",
+            "--config",
+            "/tmp/a7cp01-run.pYs5bCoy/boundaries/r1-g01-negative/config.json"
+          ],
+          "netns": "net:[4026532085]"
+        },
+        "listeners": [
+          {
+            "port": 18841,
+            "address": "127.0.0.1",
+            "inode": "17315",
+            "owned_by_this_broker": true,
+            "family": "ipv4"
+          }
+        ],
+        "delivery_exact": true,
+        "delivery_raw_sha256": "f2c7d648f512cda7c1017e9d6f7bd1a69b187888a6106b69bae47750af311730",
+        "publisher_tls": {
+          "tls_version": "TLSv1.3",
+          "cipher": "TLS_AES_256_GCM_SHA384",
+          "cipher_protocol": "TLSv1.3",
+          "verify_mode": "CERT_REQUIRED",
+          "check_hostname": true
+        },
+        "delivery_principal": "synth-principal-dev-a",
+        "original_receiver_exit": 0,
+        "original_reaped": true,
+        "replacement_same_namespace": true,
+        "replacement_executable_differs": true,
+        "broker_netns": "net:[4026532085]",
+        "receiver_netns_initial": "net:[4026532085]",
+        "replacement_alive_at_validator_call": true,
+        "replacement_at_validator_call": {
+          "pid": 13462,
+          "alive": true,
+          "executable": "/usr/bin/sleep",
+          "exe": "/usr/bin/sleep",
+          "argv": [
+            "/usr/bin/sleep",
+            "60"
+          ],
+          "netns": "net:[4026532085]"
+        },
+        "rejection_type": "UnsupportedProfile",
+        "rejection_message": "receiver process identity or namespace mismatch",
+        "original_exit": 0,
+        "broker_exit": 0,
+        "listener_connect_ex_after": 111
+      }
+    }
+  },
+  "focused": {
+    "collected": 14,
+    "passed": 14,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "not_run": 0,
+    "pytest_exit": 0,
+    "wrapper_exit": 0,
+    "duration_s": 19.656,
+    "controls": [
+      {
+        "control_id": "A7-R1-G01-positive",
+        "status": "PASS",
+        "duration_s": 0.7091
+      },
+      {
+        "control_id": "A7-R1-G01-negative",
+        "status": "PASS",
+        "duration_s": 10.6444
+      },
+      {
+        "control_id": "A7-R1-01",
+        "status": "PASS",
+        "duration_s": 3.5814
+      },
+      {
+        "control_id": "A7-R1-02",
+        "status": "PASS",
+        "duration_s": 0.0022
+      },
+      {
+        "control_id": "A7-R1-03",
+        "status": "PASS",
+        "duration_s": 0.1891
+      },
+      {
+        "control_id": "A7-R1-04",
+        "status": "PASS",
+        "duration_s": 0.3887
+      },
+      {
+        "control_id": "A7-R1-05",
+        "status": "PASS",
+        "duration_s": 0.4179
+      },
+      {
+        "control_id": "A7-R1-06",
+        "status": "PASS",
+        "duration_s": 0.3853
+      },
+      {
+        "control_id": "A7-R1-07",
+        "status": "PASS",
+        "duration_s": 0.1976
+      },
+      {
+        "control_id": "A7-R1-08",
+        "status": "PASS",
+        "duration_s": 0.0001
+      },
+      {
+        "control_id": "A7-R1-09",
+        "status": "PASS",
+        "duration_s": 0.2928
+      },
+      {
+        "control_id": "A7-C02",
+        "status": "PASS",
+        "duration_s": 0.3371
+      },
+      {
+        "control_id": "A7-C03",
+        "status": "PASS",
+        "duration_s": 0.0126
+      },
+      {
+        "control_id": "A7-C04",
+        "status": "PASS",
+        "duration_s": 0.1708
+      }
+    ]
+  },
+  "exits": {
+    "negative_child": 1,
+    "negative_enclosing": 1,
+    "positive_child": 0,
+    "positive_enclosing": 0,
+    "original_receiver": 0,
+    "replacement": -15,
+    "brokers": 0
+  },
+  "isolation": [
+    "inner_netns=net:[4026532085]",
+    "host_netns=net:[4026531840]",
+    "1: lo    inet 127.0.0.1/8 scope host lo\\       valid_lft forever preferred_lft forever",
+    "1: lo    inet6 ::1/128 scope host \\       valid_lft forever preferred_lft forever",
+    "listeners_before",
+    "State Recv-Q Send-Q Local Address:Port Peer Address:PortProcess",
+    "listeners_after",
+    "State Recv-Q Send-Q Local Address:Port Peer Address:PortProcess",
+    "owned_processes_after"
+  ],
+  "integrity": {
+    "repo_pre": [
+      "4c5398939da5289c4ea621ca0f7b6a4d9618e901",
+      "a45cbe08feaf78cebff4849fb5dbb790aa09732e",
+      "d3f5fd2270ec14a76d995f78d11b06e65e311c78",
+      "clean"
+    ],
+    "runtime_pre": [
+      "0e9627622085dd0322aeeb3720fc9c39b0358c4235d4d58e18a9680f6573b784  /tmp/a7cp01-recovery.ecGenMVn/identity_freeze.json",
+      "455d47511388c4156e7c83c541133a3995e8939a33ce5cc823e8b2760c0862e8  -"
+    ]
+  }
+}
