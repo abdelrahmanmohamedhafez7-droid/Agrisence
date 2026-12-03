@@ -47,6 +47,7 @@ _STORE_FACTS = None
 _REPORT = None
 COMPOSED_MODE = None
 _STARTUP_STATE = None
+_ADOPT_REASON = "unset"
 
 
 def _adopt_composed_configuration():
@@ -59,6 +60,8 @@ def _adopt_composed_configuration():
     """
     if not _COMPOSED_REQUESTED:
         return None
+    global _ADOPT_REASON
+    _ADOPT_REASON = "start"
     import json  # noqa: PLC0415
 
     import a3_bootstrap  # noqa: PLC0415 - sibling module, loaded by the launcher
@@ -66,12 +69,15 @@ def _adopt_composed_configuration():
     # 1. THIS process measured a passing gate.  An environment marker is caller
     #    writable text and is never sufficient authority on its own.
     if a3_bootstrap._state.get("gate_passed") is not True:
+        _ADOPT_REASON = "bootstrap_gate_not_passed"
         return None
     measured = a3_bootstrap._state.get("gate")
     if not isinstance(measured, dict) or measured.get("A3_DB_GUARD") != "PASS":
+        _ADOPT_REASON = "gate_report_not_pass"
         return None
     # A complete measured report, not a reduced stub.
     if not isinstance(measured.get("startup"), dict):
+        _ADOPT_REASON = "gate_report_no_startup"
         return None
     # 2. The configuration the launcher validated, re-measured now.
     config = validate_a3_assignment(pre_import=False)
@@ -80,22 +86,29 @@ def _adopt_composed_configuration():
     #    report, already written by THIS process for THIS assignment.  Adopting a
     #    missing or foreign report would fabricate evidence.
     if not config.report_path.is_file() or config.report_path.is_symlink():
+        _ADOPT_REASON = f"report_absent:{config.report_path}"
         return None
     try:
         payload = json.loads(config.report_path.read_text())
     except (OSError, ValueError):
         return None
     if not isinstance(payload, dict):
+        _ADOPT_REASON = "report_not_dict"
         return None
     if payload.get("allocator") != "A3_ONLY":
+        _ADOPT_REASON = f"allocator:{payload.get(chr(97)+chr(108)+chr(108)+chr(111)+chr(99)+chr(97)+chr(116)+chr(111)+chr(114))}"
         return None
     if payload.get("pid") != os.getpid() or payload.get("ppid") != os.getppid():
+        _ADOPT_REASON = "pid_ppid"
         return None
     if payload.get("run_id") != os.environ.get("A3_RUN_ID"):
+        _ADOPT_REASON = "run_id"
         return None
     if payload.get("assigned_database_path") != str(config.assigned_database):
+        _ADOPT_REASON = "assigned_db"
         return None
     if payload.get("audit_hook_installed") is not True:
+        _ADOPT_REASON = "audit_hook"
         return None
 
     # 4. The live store still agrees with the assigned database, in this process.
@@ -103,6 +116,7 @@ def _adopt_composed_configuration():
 
     facts = verify_store_binding(_application.store, _application._db_path, config)
     if facts.get("store_db_path") != str(config.assigned_database):
+        _ADOPT_REASON = "store_binding"
         return None
     return config, facts, payload
 
@@ -193,6 +207,7 @@ def pytest_configure(config):  # noqa: ANN001
         # Reject: never fall back into an unguarded standalone application import.
         raise RuntimeError(
             "AGRISENSE composed isolation authority could not be established in this "
-            "process; refusing to import the application outside the launcher guard"
+            "process; refusing to import the application outside the launcher guard "
+            f"(rejected at: {_ADOPT_REASON})"
         )
     _start_composed(*adopted)
