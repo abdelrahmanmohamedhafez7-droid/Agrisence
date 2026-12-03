@@ -301,6 +301,16 @@ class BoundaryProcess:
             lambda e: e.get("record") in ("ready", "startup_failed"),
             timeout=timeout,
         )
+        if ready is not None and ready.get("record") == "ready":
+            # Confirm the broker actually granted the subscription before the caller publishes.
+            subscribed = wait_journal(
+                self.journal_path,
+                lambda e: e.get("record") == "subscribe" and e.get("observation"),
+                timeout=timeout,
+            )
+            if subscribed is None:
+                self.stop()
+                raise RuntimeError(f"boundary {self.name} never confirmed its subscription")
         if ready is None:
             tail = self.stderr_path.read_text(errors="replace")[-800:] if self.stderr_path.exists() else ""
             self.stop()

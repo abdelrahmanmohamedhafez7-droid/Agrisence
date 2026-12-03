@@ -144,8 +144,18 @@ class Boundary:
             raise SystemExit(3)
         self.connected = True
         self.client.start_background()
+        granted = []
         for sub in self.config.get("subscriptions", []):
-            self._subscribe(sub["topic"], int(sub.get("qos", 1)))
+            entry = self._subscribe(sub["topic"], int(sub.get("qos", 1)))
+            codes = (entry.get("observation") or {}).get("reason_codes") or []
+            if codes and any(int(c) >= 0x80 for c in codes):
+                self.record("startup_failed", stage="subscribe", subscription=entry)
+                raise SystemExit(4)
+            granted.append(codes)
+        # A receiver that is "ready" but not actually subscribed observes nothing, and a publisher
+        # then gets "no matching subscribers" long after the boundary looked healthy. Readiness is
+        # therefore conditional on the subscriptions having been granted.
+        self.subscribe_grants = granted
         self.record(
             "ready",
             client_id=self.client.client_id,

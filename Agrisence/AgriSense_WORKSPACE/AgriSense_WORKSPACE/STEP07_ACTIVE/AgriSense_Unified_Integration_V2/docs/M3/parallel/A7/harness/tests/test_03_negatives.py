@@ -1614,7 +1614,7 @@ def test_n27_camera_capture_status_is_admitted(
         ),
         causal_stage=f"{TRUSTED_CONTEXT}.accepted",
     ) as ctl:
-        boundary = start_boundary(boundaries, "n24", port=port, mode="envelope",
+        boundary = start_boundary(boundaries, "n27", port=port, mode="envelope",
                                  passwords=passwords)
         device, connect = connect_device(
             devices, client_id="a7-vec-cam-1", port=port, principal=hs.VEC_CAM,
