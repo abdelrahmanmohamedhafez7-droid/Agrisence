@@ -1,0 +1,37 @@
+utc=2026-12-03T17:25:17Z
+ABSENT /home/user/a7r2r1
+PRESENT /home/user/a7r2r2
+ABSENT /home/user/a7r2r1/repo
+ABSENT /home/user/a7r2r1/repo
+ABSENT /tmp/a7cp01_root_path
+ABSENT /tmp/a7r2r1-rt.*
+ABSENT /tmp/a7r2r1-run.*
+ABSENT /tmp/a7cp01.*
+ABSENT /tmp/a7-r2.*
+--- prior session scratch files
+ABSENT /home/user/a7r2r1/runtime_root_path.txt
+ABSENT /home/user/a7r2r1/preconditions.txt
+ABSENT /home/user/a7r2r1/qualification.txt
+ABSENT /home/user/a7r2r1/candidate.txt
+ABSENT /home/user/a7r2r1/new_candidate.txt
+ABSENT /home/user/a7r2r1/previous_controls.json
+ABSENT /home/user/a7r2r1/run_focused.sh
+ABSENT /home/user/a7r2r1/a7_publish_gate.sh
+ABSENT /home/user/a7r2r1/gate_stage1_pre.txt
+ABSENT /home/user/a7r2r1/gate_final_pre.txt
+ABSENT /home/user/a7r2r1/domain_a.txt
+ABSENT /home/user/a7r2r1/domain_b.txt
+ABSENT /home/user/a7r2r1/domain_c.txt
+ABSENT /home/user/a7r2r1/domain_b_listing.txt
+ABSENT /home/user/a7r2r1/domain_b_posix.txt
+ABSENT /home/user/a7r2r1/domain_b_complete.txt
+--- /tmp listing
+.
+..
+.ICE-unix
+.X11-unix
+.XIM-unix
+.font-unix
+arena-workspace
+systemd-private-7b0855bcf0a84d24b70a1151226e8045-chrony-wait.service-qhGtgg
+systemd-private-7b0855bcf0a84d24b70a1151226e8045-chrony.service-X4DlrN

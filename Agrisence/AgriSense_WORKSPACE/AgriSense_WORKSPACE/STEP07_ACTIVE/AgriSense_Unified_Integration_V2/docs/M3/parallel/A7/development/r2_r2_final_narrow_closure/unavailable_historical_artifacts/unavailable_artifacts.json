@@ -1,0 +1,121 @@
+{
+  "artifacts": [
+    {
+      "ACTUAL_INSPECTION_EXIT": "1 (absent)",
+      "ACTUAL_INSPECTION_RESULT": "test -e on the literal path and on every /tmp/a7r2r1-rt.* glob",
+      "ARTIFACT_DESCRIPTION": "Original provisioning/acquisition transcript",
+      "LOCATION_PROVENANCE": "recorded in the previous session's runtime-root assignment (runtime_root_path.txt in the prior scratch root)",
+      "ORIGINAL_LOCATION": "/tmp/a7r2r1-rt.rpSfR3Oa/logs/01_provision.log",
+      "PUBLISHED_CORROBORATION": "corrective_execution/pytest.txt, corrective_execution/qualification.txt (derived summaries of this transcript)",
+      "REMAINING_LIMITATION": "Per-step build commands, flags and exits are recoverable only through the summarized qualification record; the raw transcript is gone.",
+      "SURVIVAL_STATUS": "ABSENT"
+    },
+    {
+      "ACTUAL_INSPECTION_EXIT": "1 (absent)",
+      "ACTUAL_INSPECTION_RESULT": "test -e on the archive and its parent directory",
+      "ARTIFACT_DESCRIPTION": "Original archive verification output (openssl)",
+      "LOCATION_PROVENANCE": "provisioner fetch target under the assigned runtime root",
+      "ORIGINAL_LOCATION": "/tmp/a7r2r1-rt.rpSfR3Oa/src/openssl-openssl-3.0.22.tar.gz",
+      "PUBLISHED_CORROBORATION": "corrective_execution/qualification.txt 'checksum ok' lines; domain C values in runtime_pre.txt/runtime_post.txt",
+      "REMAINING_LIMITATION": "The archive bytes themselves are gone; only the recorded SHA-256 survives, and it matches the provisioner's pinned constant.",
+      "SURVIVAL_STATUS": "ABSENT"
+    },
+    {
+      "ACTUAL_INSPECTION_EXIT": "1 (absent)",
+      "ACTUAL_INSPECTION_RESULT": "test -e on the archive and its parent directory",
+      "ARTIFACT_DESCRIPTION": "Original archive verification output (mosquitto)",
+      "LOCATION_PROVENANCE": "provisioner fetch target under the assigned runtime root",
+      "ORIGINAL_LOCATION": "/tmp/a7r2r1-rt.rpSfR3Oa/src/mosquitto-v2.0.23.tar.gz",
+      "PUBLISHED_CORROBORATION": "corrective_execution/qualification.txt 'checksum ok' lines; domain C values in runtime_pre.txt/runtime_post.txt",
+      "REMAINING_LIMITATION": "Same limitation: recorded digest only; the pinned constant matches, which is strong but not byte-level independent verification.",
+      "SURVIVAL_STATUS": "ABSENT"
+    },
+    {
+      "ACTUAL_INSPECTION_EXIT": "1 (absent)",
+      "ACTUAL_INSPECTION_RESULT": "test -e",
+      "ARTIFACT_DESCRIPTION": "Original per-step build transcript (raw)",
+      "LOCATION_PROVENANCE": "same transcript as the provisioning record",
+      "ORIGINAL_LOCATION": "/tmp/a7r2r1-rt.rpSfR3Oa/logs/01_provision.log",
+      "PUBLISHED_CORROBORATION": "corrective_execution/qualification.txt lines '=== build flags (from transcript)' and '=== per-step exits'",
+      "REMAINING_LIMITATION": "Only the two summarized excerpts survive; 18 CMD lines were counted, but the full log is unavailable.",
+      "SURVIVAL_STATUS": "ABSENT"
+    },
+    {
+      "ACTUAL_INSPECTION_EXIT": "1 (absent)",
+      "ACTUAL_INSPECTION_RESULT": "test -e on /home/user/a7r2r1/qualification.txt",
+      "ARTIFACT_DESCRIPTION": "Original qualification output (raw shell capture)",
+      "LOCATION_PROVENANCE": "the previous session wrote this file beside the checkout",
+      "ORIGINAL_LOCATION": "prior scratch root /home/user/a7r2r1/qualification.txt",
+      "PUBLISHED_CORROBORATION": "corrective_execution/qualification.txt (the sanitized published derivative of the same capture)",
+      "REMAINING_LIMITATION": "The published derivative is the surviving record. It preserves the KeyError traceback verbatim, so the failure is not erased.",
+      "SURVIVAL_STATUS": "ABSENT"
+    },
+    {
+      "ACTUAL_INSPECTION_EXIT": "1 (absent)",
+      "ACTUAL_INSPECTION_RESULT": "test -e",
+      "ARTIFACT_DESCRIPTION": "Original runtime identity preimage (unsanitized)",
+      "LOCATION_PROVENANCE": "written by the previous session's identity-freeze step under the runtime root",
+      "ORIGINAL_LOCATION": "/tmp/a7r2r1-rt.rpSfR3Oa/runtime_identity.json",
+      "PUBLISHED_CORROBORATION": "corrective_execution/runtime_identity.json (sanitized derivative, sha256 9f21dd52\u2026)",
+      "REMAINING_LIMITATION": "The unsanitized preimage which produced Domain A be5ad9be\u2026 is unrecoverable; see DIGEST_DOMAIN_RECONCILIATION.md.",
+      "SURVIVAL_STATUS": "ABSENT"
+    },
+    {
+      "ACTUAL_INSPECTION_EXIT": "1 (absent)",
+      "ACTUAL_INSPECTION_RESULT": "test -e",
+      "ARTIFACT_DESCRIPTION": "Original Domain A measurement inputs",
+      "LOCATION_PROVENANCE": "same file as the identity preimage",
+      "ORIGINAL_LOCATION": "runtime_identity.json bytes at measurement time",
+      "PUBLISHED_CORROBORATION": "recorded value be5ad9be426c932bfb83de4f7403489532833788d51f84054211fc9ddb4eecdc in runtime_pre.txt and runtime_post.txt",
+      "REMAINING_LIMITATION": "Domain A cannot be independently recomputed. The published derivative hashes to 9f21dd52\u2026, a different domain.",
+      "SURVIVAL_STATUS": "ABSENT"
+    },
+    {
+      "ACTUAL_INSPECTION_EXIT": "0 (analysis completed)",
+      "ACTUAL_INSPECTION_RESULT": "re-executed the documented pipeline against the published inventory to test consistency",
+      "ARTIFACT_DESCRIPTION": "Original Domain B measurement inputs (pre/post)",
+      "LOCATION_PROVENANCE": "previous session's inline pre/post measurement block",
+      "ORIGINAL_LOCATION": "the POSIX `find ... | sort | sha256sum` pipeline over toolchain/+pylib/+plugin/",
+      "PUBLISHED_CORROBORATION": "recorded values 6129aa76\u2026 (pre and post) in runtime_pre.txt/runtime_post.txt; published inventory 10ea039a\u2026",
+      "REMAINING_LIMITATION": "The raw preimages are gone. The published inventory hashes to 10ea039a\u2026, which is a different measurement domain (symlink-explicit).",
+      "SURVIVAL_STATUS": "ABSENT_AS_ORIGINAL"
+    },
+    {
+      "ACTUAL_INSPECTION_EXIT": "1 (absent)",
+      "ACTUAL_INSPECTION_RESULT": "ls of /tmp/a7r2r1-run.* glob",
+      "ARTIFACT_DESCRIPTION": "Raw successful-run boundary journals (candidate 96c705ef)",
+      "LOCATION_PROVENANCE": "the frozen run root of the accepted 9-test execution",
+      "ORIGINAL_LOCATION": "/tmp/a7r2r1-run.FnvF2SJb/boundaries/*/journal.jsonl",
+      "PUBLISHED_CORROBORATION": "corrective_execution/evidence/*.json (screened structured observations derived from those journals)",
+      "REMAINING_LIMITATION": "Structured observations survive; the raw journals do not. Per-record duplicate tracing is therefore impossible.",
+      "SURVIVAL_STATUS": "ABSENT"
+    },
+    {
+      "ACTUAL_INSPECTION_EXIT": "1 (absent)",
+      "ACTUAL_INSPECTION_RESULT": "test -e on the run root",
+      "ARTIFACT_DESCRIPTION": "Actual broker/receiver process attribution and exits (candidate 96c705ef)",
+      "LOCATION_PROVENANCE": "same frozen run root",
+      "ORIGINAL_LOCATION": "run root process records",
+      "PUBLISHED_CORROBORATION": "corrective_execution/isolation_pre.txt and isolation_post.txt (listener and process snapshots taken inside that run)",
+      "REMAINING_LIMITATION": "Pre/post snapshots survive; continuous process accounting does not.",
+      "SURVIVAL_STATUS": "ABSENT"
+    },
+    {
+      "ACTUAL_INSPECTION_EXIT": "1 (absent)",
+      "ACTUAL_INSPECTION_RESULT": "test -e on each gate file",
+      "ARTIFACT_DESCRIPTION": "Previous push-gate transcripts (stages 1-3, candidate 96c705ef)",
+      "LOCATION_PROVENANCE": "previous session's scratch root",
+      "ORIGINAL_LOCATION": "/home/user/a7r2r1/gate_stage*_pre.txt",
+      "PUBLISHED_CORROBORATION": "corrective_execution/publication_gate/gate_stage1_pre.txt .. gate_final_pre.txt (copied into the evidence package before the root was lost)",
+      "REMAINING_LIMITATION": "Four of the seven gate records survive as published artifacts; the earliest three stages were never copied and are unrecoverable.",
+      "SURVIVAL_STATUS": "ABSENT"
+    }
+  ],
+  "count": 11,
+  "generated_utc": "2026-12-03T17:26:53Z",
+  "historical_measurements_reconstructed": false,
+  "inspection_method": "literal test -e probes and glob listing of the previously assigned roots; no searching of unrelated owner locations",
+  "probe_performed_at_entry": true,
+  "reconstruction_performed_to_recover_history": false,
+  "schema": "a7-r2r2-unavailable-artifacts/1"
+}
