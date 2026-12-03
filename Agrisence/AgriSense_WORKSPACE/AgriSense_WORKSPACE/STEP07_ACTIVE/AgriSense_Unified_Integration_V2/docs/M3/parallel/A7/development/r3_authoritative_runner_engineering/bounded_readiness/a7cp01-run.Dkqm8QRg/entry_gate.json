@@ -1,0 +1,248 @@
+{
+  "allowed": true,
+  "exit_code": 0,
+  "failed_check": null,
+  "reason_code": "OK",
+  "dispatch_attempted": true,
+  "dispatch_permitted": true,
+  "checks": [
+    {
+      "check_id": "repository",
+      "ok": true,
+      "reason_code": "OK",
+      "detail": "",
+      "observed": {
+        "expected_root": "/home/user/a7r3/repo",
+        "actual_root": "/home/user/a7r3/repo"
+      }
+    },
+    {
+      "check_id": "origin",
+      "ok": true,
+      "reason_code": "OK",
+      "detail": "",
+      "observed": {
+        "expected": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+        "actual": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git"
+      }
+    },
+    {
+      "check_id": "branch",
+      "ok": true,
+      "reason_code": "OK",
+      "detail": "",
+      "observed": {
+        "expected": "arena/2992a1da-agrisence",
+        "actual": "arena/2992a1da-agrisence"
+      }
+    },
+    {
+      "check_id": "publication_target",
+      "ok": true,
+      "reason_code": "OK",
+      "detail": "",
+      "observed": {
+        "target": "refs/heads/arena/2992a1da-agrisence",
+        "allowed": [
+          "refs/heads/arena/2992a1da-agrisence"
+        ]
+      }
+    },
+    {
+      "check_id": "candidate",
+      "ok": true,
+      "reason_code": "OK",
+      "detail": "",
+      "observed": {
+        "expected_head": "299aefbd36991ef3efd8e52d1d318a3cad5037ef",
+        "actual_head": "299aefbd36991ef3efd8e52d1d318a3cad5037ef",
+        "expected_tree": "792bcee8ed351028b50eaef03a2031bba47a2c83",
+        "actual_tree": "792bcee8ed351028b50eaef03a2031bba47a2c83",
+        "expected_parent": "74852dc6c2449d8c554ab8fbda89bb2656cb86bb",
+        "actual_parent": "74852dc6c2449d8c554ab8fbda89bb2656cb86bb"
+      }
+    },
+    {
+      "check_id": "ancestry",
+      "ok": true,
+      "reason_code": "OK",
+      "detail": "",
+      "observed": {
+        "ancestor": "74852dc6c2449d8c554ab8fbda89bb2656cb86bb",
+        "exit": 0
+      }
+    },
+    {
+      "check_id": "write_scope",
+      "ok": true,
+      "reason_code": "OK",
+      "detail": "",
+      "observed": {
+        "scope": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7",
+        "absolute": "/home/user/a7r3/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7",
+        "inside_repository": true
+      }
+    },
+    {
+      "check_id": "protected_refs",
+      "ok": true,
+      "reason_code": "OK",
+      "detail": "",
+      "observed": {
+        "observed": {
+          "parallel/a7-secure-transport": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+        },
+        "mismatches": {}
+      }
+    },
+    {
+      "check_id": "stray_ref",
+      "ok": true,
+      "reason_code": "OK",
+      "detail": "",
+      "observed": {
+        "ref": "refs/heads/arena/2992a1da-agrisense",
+        "expected": "1cabc3467dbad731953261027defbb72712413ab",
+        "actual": "1cabc3467dbad731953261027defbb72712413ab"
+      }
+    },
+    {
+      "check_id": "source_integrity",
+      "ok": true,
+      "reason_code": "OK",
+      "detail": "",
+      "observed": {
+        "dirty_tracked": [],
+        "dirty_staged": [],
+        "untracked": [],
+        "ignored": [
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/__init__.cpython-311.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/acl_preflight.cpython-311.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/client.cpython-311.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/f01reuse.cpython-311.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/harness_support.cpython-311.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/infra.cpython-311.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/ns_worker.cpython-311.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/private_root.cpython-311.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r2_policy.cpython-311.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r2r1_reconcile.cpython-311.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r2r1_structural.cpython-311.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r2r1_temporal.cpython-311.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r2r2_matrix.cpython-311.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r3_cli.cpython-311.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r3_control_manifest.cpython-311.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r3_evidence.cpython-311.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r3_gate.cpython-311.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r3_runner.cpython-311.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r3_verify.cpython-311.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/supported_profile.cpython-311.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/supported_receiver.cpython-311.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/synthetic.cpython-311.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/wiretap.cpython-311.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/conftest.cpython-311-pytest-8.3.4.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/helpers.cpython-311.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/r2r1_emit_evidence.cpython-311.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_01_baseline.cpython-311-pytest-8.3.4.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_02_propagation.cpython-311-pytest-8.3.4.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_03_negatives.cpython-311-pytest-8.3.4.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_04_tls.cpython-311-pytest-8.3.4.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_05_property_faults.cpython-311-pytest-8.3.4.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_06_private_root.cpython-311-pytest-8.3.4.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_07_acl_preflight.cpython-311-pytest-8.3.4.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_08_f01_vectors.cpython-311-pytest-8.3.4.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_09_qos.cpython-311-pytest-8.3.4.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_10_retention.cpython-311-pytest-8.3.4.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_11_vector_transport.cpython-311-pytest-8.3.4.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_12_supported_profile.cpython-311-pytest-8.3.4.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_13_supported_tls.cpython-311-pytest-8.3.4.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_14_g01_process_identity.cpython-311-pytest-8.3.4.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_15_r2_end_to_end_policy.cpython-311-pytest-8.3.4.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_16_r2r1_residual_correction.cpython-311-pytest-8.3.4.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_17_r2r1_evidence_emission.cpython-311-pytest-8.3.4.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_18_r2r2_final_narrow_closure.cpython-311-pytest-8.3.4.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_19_r2r2_field_level.cpython-311-pytest-8.3.4.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_20_r3_runner_engineering.cpython-311-pytest-8.3.4.pyc",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_21_r3r1_connected_corrections.cpython-311-pytest-8.3.4.pyc"
+        ]
+      }
+    },
+    {
+      "check_id": "source_inventory",
+      "ok": true,
+      "reason_code": "OK",
+      "detail": "",
+      "observed": {
+        "file_count": 810,
+        "inventory_sha256": "81def104cfb8313a908e147a11ab29c22669f7465d1f79c354ddeb1cafb6c09c",
+        "expected": null
+      }
+    },
+    {
+      "check_id": "private_assignment",
+      "ok": true,
+      "reason_code": "OK",
+      "detail": "",
+      "observed": {
+        "toolchain": "/tmp/a7cp01-toolchain.AWY8pWM6",
+        "run": "/tmp/a7cp01-run.Dkqm8QRg"
+      }
+    },
+    {
+      "check_id": "runtime_identity",
+      "ok": true,
+      "reason_code": "OK",
+      "detail": "",
+      "observed": {
+        "toolchain_root": "/tmp/a7cp01-toolchain.AWY8pWM6",
+        "qualified": true,
+        "mosquitto_path": "/tmp/a7cp01-toolchain.AWY8pWM6/toolchain/mosquitto/sbin/mosquitto",
+        "mosquitto_present": true,
+        "mosquitto_sha256": "be410dcfdd2d37f94a187c44869a7113ecbc95fd79d027b3302e17f5f745de11",
+        "openssl_path": "/tmp/a7cp01-toolchain.AWY8pWM6/toolchain/openssl/bin/openssl",
+        "openssl_present": true,
+        "openssl_sha256": "210c1554a6d6227e1f517ab55a2b16fa517f55723395bba68a586aa2b4d4cecd",
+        "plugin_path": "/tmp/a7cp01-toolchain.AWY8pWM6/plugin/a7_identity_forward.so",
+        "plugin_present": true,
+        "plugin_sha256": "b8db46186c23eb8346cd6afa7cd6c61d3863215ecc8e469e5916179fa52efb3d",
+        "mosquitto": "2.0.23",
+        "openssl": "3.0.22",
+        "python": "3.11.2",
+        "imports": {
+          "paho.mqtt.client": "importable",
+          "jsonschema": "importable",
+          "rfc8785": "importable",
+          "pytest": "importable"
+        },
+        "pylib_entries": [
+          "__pycache__",
+          "_pytest",
+          "attr",
+          "attrs",
+          "attrs-26.1.0.dist-info",
+          "bin",
+          "iniconfig",
+          "iniconfig-2.3.1.dist-info",
+          "jsonschema",
+          "jsonschema-4.23.0.dist-info",
+          "jsonschema_specifications",
+          "jsonschema_specifications-2025.9.1.dist-info",
+          "packaging",
+          "packaging-26.4.dist-info",
+          "paho",
+          "paho_mqtt-2.1.0.dist-info",
+          "pluggy",
+          "pluggy-1.7.0.dist-info",
+          "pytest",
+          "pytest-8.3.4.dist-info",
+          "referencing",
+          "referencing-0.37.0.dist-info",
+          "rfc8785",
+          "rfc8785-0.1.4.dist-info",
+          "rpds",
+          "rpds_py-2026.9.1.dist-info",
+          "typing_extensions-4.16.0.dist-info"
+        ]
+      }
+    }
+  ]
+}
