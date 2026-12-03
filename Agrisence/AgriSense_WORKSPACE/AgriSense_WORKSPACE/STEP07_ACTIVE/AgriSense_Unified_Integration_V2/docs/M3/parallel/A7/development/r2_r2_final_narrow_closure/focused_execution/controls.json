@@ -1,0 +1,413 @@
+{
+  "generated_utc": "2026-12-03T17:42:18.536253Z",
+  "control_count": 4,
+  "status_counts": {
+    "PASS": 4
+  },
+  "controls": [
+    {
+      "control_id": "A7-R2R2-G03C",
+      "family": "lifecycle_policy",
+      "title": "causal selected-route expiry without retained replacement",
+      "expected": "the expiring retained value is demonstrably present in the retained store before expiry and absent after it, while an equivalent independent non-expiring retained value stays present, with no intervening publish to the expiring topic and a live sentinel admitted by the same late receiver",
+      "status": "PASS",
+      "causal_stage": "broker_expiry_causality",
+      "observed": {
+        "experiment_design": "independent authorized topics on the same selected broker, publisher, TLS route and payload class; expiring arm on the node's telemetry topic, comparison arm on the same node's heartbeat topic; the expiring topic is never published to again",
+        "expiry_interval_seconds": 8,
+        "expiring": {
+          "payload_sha256": "05874609ad3ca183303ae4a2720c06cfc96cb2c03b5763f71431e14d75ed04b2",
+          "payload_len": 538,
+          "source_topic": "a7/v1/synth-tenant-vectors/sim-main-1/telemetry",
+          "rewritten_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/telemetry",
+          "publication_monotonic": 1083.892611837,
+          "early_retained_read_monotonic": 1084.149188672,
+          "early_retained_observed": {
+            "boundary": "r1-r2r2-expiry-early",
+            "topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/telemetry",
+            "envelope_sha256": "50f4b58d1bd4197f8fb4e92580878a2c99fadce34d869c6ad22b1456ee964971",
+            "envelope_len": 1011,
+            "raw_sha256": "05874609ad3ca183303ae4a2720c06cfc96cb2c03b5763f71431e14d75ed04b2",
+            "raw_len": 538,
+            "retain": true,
+            "qos": 1,
+            "other_properties": {
+              "MessageExpiryInterval": 7
+            },
+            "received_utc": "2026-12-03T17:42:02.135390Z",
+            "admitted": false,
+            "stage": "trusted_context.transport_policy_retain"
+          },
+          "early_selected_receiver_decision": {
+            "stage": "trusted_context.transport_policy_retain",
+            "admitted": false
+          }
+        },
+        "comparison": {
+          "payload_sha256": "320ce486a3501de7f38a25d39b5be2852320e0976a9e9a6d4e329ffce8f9c605",
+          "payload_len": 434,
+          "source_topic": "a7/v1/synth-tenant-vectors/sim-main-1/heartbeat",
+          "rewritten_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/heartbeat",
+          "publication_monotonic": 1084.14926162,
+          "early_retained_read_monotonic": 1084.150673133,
+          "early_retained_observed": {
+            "boundary": "r1-r2r2-expiry-comparison",
+            "topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/heartbeat",
+            "envelope_sha256": "470c6be90e701b4489aeb1a92661fbbe14998a734ec00b5092df6108033cd482",
+            "envelope_len": 871,
+            "raw_sha256": "320ce486a3501de7f38a25d39b5be2852320e0976a9e9a6d4e329ffce8f9c605",
+            "raw_len": 434,
+            "retain": true,
+            "qos": 1,
+            "other_properties": {},
+            "received_utc": "2026-12-03T17:42:02.388449Z",
+            "admitted": false,
+            "stage": "trusted_context.transport_policy_retain"
+          },
+          "late_retained_observed": {
+            "boundary": "r1-r2r2-expiry-late",
+            "topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/heartbeat",
+            "envelope_sha256": "470c6be90e701b4489aeb1a92661fbbe14998a734ec00b5092df6108033cd482",
+            "envelope_len": 871,
+            "raw_sha256": "320ce486a3501de7f38a25d39b5be2852320e0976a9e9a6d4e329ffce8f9c605",
+            "raw_len": 434,
+            "retain": true,
+            "qos": 1,
+            "other_properties": {},
+            "received_utc": "2026-12-03T17:42:12.171317Z",
+            "admitted": false,
+            "stage": "trusted_context.transport_policy_retain"
+          },
+          "comparison_subscription_readiness": {
+            "ready_record_present": true,
+            "client_id": "a7-boundary-r1-r2r2-expiry-comparison",
+            "mode": "envelope",
+            "subscriptions": [
+              {
+                "topic": "a7/trusted/#",
+                "granted": true,
+                "reason_codes": [
+                  1
+                ]
+              }
+            ],
+            "all_subscriptions_granted": true
+          }
+        },
+        "retained_store_instruments": {
+          "method": "fresh mandatory selected receivers started after publication; a retained value is delivered immediately with the wire retain flag set",
+          "early_reader_assignment": "r1-r2r2-expiry-early",
+          "comparison_reader_assignment": "r1-r2r2-expiry-comparison",
+          "late_reader_assignment": "r1-r2r2-expiry-late",
+          "reader_principal": "synth-principal-boundary",
+          "acl_basis": "the accepted ACL grants topic read a7/trusted/# to the boundary principal only; the observer principal holds a7/v1/# and cannot read the trusted prefix, so no raw observer is used and the finite ACL baseline is left unmodified",
+          "note": "retained store state and application decisions both come from the mandatory selected receiver journals; every retained delivery observed here was still refused at trusted_context.transport_policy_retain"
+        },
+        "late_observation": {
+          "monotonic": 1093.955086157,
+          "elapsed_since_expiring_publish": 10.062474320000092,
+          "expiring_present_after_expiry": false,
+          "expiring_occurrences_in_bounded_window": 0,
+          "early_store_read_retain_flag": true,
+          "late_comparison_read_retain_flag": true,
+          "late_expiring_read_present": false,
+          "bounded_absence_window_seconds": 2.0,
+          "late_receiver_assignment": "r1-r2r2-expiry-late",
+          "late_receiver_subscription_readiness": {
+            "ready_record_present": true,
+            "client_id": "a7-boundary-r1-r2r2-expiry-late",
+            "mode": "envelope",
+            "subscriptions": [
+              {
+                "topic": "a7/trusted/#",
+                "granted": true,
+                "reason_codes": [
+                  1
+                ]
+              }
+            ],
+            "all_subscriptions_granted": true
+          }
+        },
+        "publication_history": [
+          {
+            "topic": "a7/v1/synth-tenant-vectors/sim-main-1/telemetry",
+            "monotonic": 1083.892611837,
+            "sha256": "05874609ad3ca183303ae4a2720c06cfc96cb2c03b5763f71431e14d75ed04b2",
+            "retain": true,
+            "message_expiry_interval": 8
+          },
+          {
+            "topic": "a7/v1/synth-tenant-vectors/sim-main-1/heartbeat",
+            "monotonic": 1084.14926162,
+            "sha256": "320ce486a3501de7f38a25d39b5be2852320e0976a9e9a6d4e329ffce8f9c605",
+            "retain": true,
+            "message_expiry_interval": null
+          }
+        ],
+        "sentinel": {
+          "raw_sha256": "6a10bd4d4ad9c3145f4f7fbf354c57d8906e3f358270f04be0752dfeb20e8ccb",
+          "payload_len": 538,
+          "receiver": "r1-r2r2-expiry-late",
+          "stage": "trusted_context.accepted",
+          "admitted": true
+        },
+        "causal_requirements": {
+          "expiring_value_present_early": true,
+          "expiring_value_absent_late": true,
+          "comparison_value_present_late": true,
+          "late_reader_positive_control": true,
+          "no_intervening_publish": true,
+          "late_receiver_admitted_sentinel": true
+        },
+        "causal_disposition": "EXPIRY_CAUSAL_VERIFICATION_ESTABLISHED"
+      },
+      "evidence": {},
+      "notes": [
+        "MQTT Message Expiry Interval is a transport lifetime. It is not application freshness, not a replay window and not an F03 command lifecycle authority.",
+        "The retained-inbound refusal policy is unchanged: the selected boundary refuses retained inbound delivery at trusted_context.transport_policy_retain."
+      ],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T17:42:01.841884Z",
+      "finished_utc": "2026-12-03T17:42:15.184891Z",
+      "duration_s": 13.343
+    },
+    {
+      "control_id": "A7-R2R2-G06",
+      "family": "broker_authorization",
+      "title": "six camera-principal down-stream denials with an active observer and a permitted positive",
+      "expected": "each of the six camera vectors is published by the actual camera principal and denied by the broker ACL, the boundary is never reached, the exact denied payload is absent at an active observer, and a camera-principal image_upload positive is admitted",
+      "status": "PASS",
+      "causal_stage": "broker_authorization",
+      "observed": {
+        "actual_authenticated_principal": "synth-principal-vec-cam",
+        "camera_node": "sim-camera-1",
+        "acl_extra_write_streams": [
+          "image_upload"
+        ],
+        "cases": {
+          "capture_request": {
+            "wire_sha256": "a7f639d3d17deb0eb42a38ecf4f94f020219fef9a7122bf9494892374f462e7f",
+            "wire_len": 491,
+            "canonical_stream": "capture_request",
+            "canonical_topic": "a7/v1/synth-tenant-vectors/sim-camera-1/capture_request",
+            "actual_published_topic": "a7/v1/synth-tenant-vectors/sim-camera-1/capture_request",
+            "actual_publisher_principal": "synth-principal-vec-cam",
+            "puback_reason_code": 135,
+            "authorization_reason": "server-owned ACL grants the camera principal write permission on image_upload only, not on this down stream",
+            "delivered": false,
+            "boundary_records": 0
+          },
+          "image_receipt": {
+            "wire_sha256": "7aff012bc115a107a0065d5828237c33bb183e70bb959409d486508946142b01",
+            "wire_len": 622,
+            "canonical_stream": "image_receipt",
+            "canonical_topic": "a7/v1/synth-tenant-vectors/sim-camera-1/image_receipt",
+            "actual_published_topic": "a7/v1/synth-tenant-vectors/sim-camera-1/image_receipt",
+            "actual_publisher_principal": "synth-principal-vec-cam",
+            "puback_reason_code": 135,
+            "authorization_reason": "server-owned ACL grants the camera principal write permission on image_upload only, not on this down stream",
+            "delivered": false,
+            "boundary_records": 0
+          },
+          "image_receipt_0": {
+            "wire_sha256": "7ee1dbe45d8756da65b369ff433e0595a3971760f12dec053471945d64f8b064",
+            "wire_len": 621,
+            "canonical_stream": "image_receipt",
+            "canonical_topic": "a7/v1/synth-tenant-vectors/sim-camera-1/image_receipt",
+            "actual_published_topic": "a7/v1/synth-tenant-vectors/sim-camera-1/image_receipt",
+            "actual_publisher_principal": "synth-principal-vec-cam",
+            "puback_reason_code": 135,
+            "authorization_reason": "server-owned ACL grants the camera principal write permission on image_upload only, not on this down stream",
+            "delivered": false,
+            "boundary_records": 0
+          },
+          "image_receipt_1": {
+            "wire_sha256": "4078d5046917efbf44aef5738d9ff8a2d07d8d238683009389f08c68fe6aee97",
+            "wire_len": 621,
+            "canonical_stream": "image_receipt",
+            "canonical_topic": "a7/v1/synth-tenant-vectors/sim-camera-1/image_receipt",
+            "actual_published_topic": "a7/v1/synth-tenant-vectors/sim-camera-1/image_receipt",
+            "actual_publisher_principal": "synth-principal-vec-cam",
+            "puback_reason_code": 135,
+            "authorization_reason": "server-owned ACL grants the camera principal write permission on image_upload only, not on this down stream",
+            "delivered": false,
+            "boundary_records": 0
+          },
+          "image_receipt_15728640": {
+            "wire_sha256": "30459fe666b8215736fe82ee4c8a71e47f3a2e3c11466da08215422737f65c48",
+            "wire_len": 628,
+            "canonical_stream": "image_receipt",
+            "canonical_topic": "a7/v1/synth-tenant-vectors/sim-camera-1/image_receipt",
+            "actual_published_topic": "a7/v1/synth-tenant-vectors/sim-camera-1/image_receipt",
+            "actual_publisher_principal": "synth-principal-vec-cam",
+            "puback_reason_code": 135,
+            "authorization_reason": "server-owned ACL grants the camera principal write permission on image_upload only, not on this down stream",
+            "delivered": false,
+            "boundary_records": 0
+          },
+          "image_receipt_15728641": {
+            "wire_sha256": "0c43043477898e509a09f24fdd6a53e5343f2fe8b88697907057346f373c331e",
+            "wire_len": 628,
+            "canonical_stream": "image_receipt",
+            "canonical_topic": "a7/v1/synth-tenant-vectors/sim-camera-1/image_receipt",
+            "actual_published_topic": "a7/v1/synth-tenant-vectors/sim-camera-1/image_receipt",
+            "actual_publisher_principal": "synth-principal-vec-cam",
+            "puback_reason_code": 135,
+            "authorization_reason": "server-owned ACL grants the camera principal write permission on image_upload only, not on this down stream",
+            "delivered": false,
+            "boundary_records": 0
+          }
+        },
+        "denied_count": 6,
+        "puback_codes": [
+          135
+        ],
+        "permitted_positive": {
+          "wire_sha256": "613b8c5347c3ee7a5d62f097bfcab1092a0d2d39bc836b697ebaf1397f7c990f",
+          "wire_len": 569,
+          "topic": "a7/v1/synth-tenant-vectors/sim-camera-1/image_upload",
+          "principal": "synth-principal-vec-cam",
+          "puback_reason_code": 0,
+          "boundary_stage": "trusted_context.stream_capability",
+          "admitted": false,
+          "interpretation": "camera-principal route liveness established: the broker accepted the write the registry authorizes, and the selected boundary then refused MQTT image_upload at stream capability because camera upload is HTTPS"
+        },
+        "observer_liveness_after": {
+          "raw_sha256": "c87dc471b89836631d85be8bd65653f05d9040c22134d9f6ac8783410f50c552",
+          "stage": "trusted_context.accepted",
+          "admitted": true
+        }
+      },
+      "evidence": {},
+      "notes": [
+        "These are camera-principal observations. The previous main-principal active-observer denials are separate and are not relabelled by this control."
+      ],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T17:42:16.808287Z",
+      "finished_utc": "2026-12-03T17:42:18.487344Z",
+      "duration_s": 1.6791
+    },
+    {
+      "control_id": "A7-R2R2-G02",
+      "family": "reconciliation",
+      "title": "corrected 51-vector matrix: actual emitted fields, not just counts",
+      "expected": "the emitted artifacts describe camera upload as HTTPS with adverse MQTT probes, structurally invalid vectors as having no canonical transport, and keep expected canonical context separate from actual experimental context for every row",
+      "status": "PASS",
+      "causal_stage": "matrix_reconciliation",
+      "observed": {
+        "rows": 51,
+        "camera_rows_checked": [
+          "image_upload",
+          "image_upload_0",
+          "image_upload_1",
+          "image_upload_15728640",
+          "image_upload_15728641"
+        ],
+        "structural_rows_checked": [
+          "duplicate_keys",
+          "underflow",
+          "malformed"
+        ],
+        "camera_denied_attributed": 6,
+        "expected_actual_separated": 48,
+        "wire_identities_preserved": 51,
+        "csv_rows": 51,
+        "summary": {
+          "camera_https_caveat": "image_upload canonical transport is camera HTTPS. Every MQTT observation of an image_upload vector in this matrix is an adverse transport/capability probe and does not establish valid MQTT camera upload.",
+          "classification": {
+            "BROKER_AUTHORIZATION_DENIAL": 12,
+            "GENUINELY_NONAPPLICABLE_ROUTE": 0,
+            "NEGATIVE_MQTT_CAPABILITY_PROBE": 5,
+            "POSITIVE_SELECTED_ROUTE_APPLICABLE": 31,
+            "STRUCTURAL_INGRESS_EXPERIMENT": 3
+          },
+          "observation_sources": [
+            "A7-R2-B:live",
+            "A7-R2R1-G01",
+            "A7-R2R1-G01b",
+            "A7-R2R2-G06"
+          ],
+          "reconciliation_status": {
+            "CORRECTIVE_CANDIDATE_OBSERVATION": 6,
+            "NOT_RUN": 0,
+            "REUSED_PRIOR_OBSERVATION": 45
+          },
+          "rows": 51
+        },
+        "files": [
+          "g02_corrected_matrix.json",
+          "g02_corrected_matrix.csv",
+          "g02_corrected_summary.json"
+        ]
+      },
+      "evidence": {},
+      "notes": [
+        "The earlier PREDICTED and RECONCILED matrices are preserved unchanged; this is a new corrected artifact, not an edit of theirs."
+      ],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T17:42:18.520266Z",
+      "finished_utc": "2026-12-03T17:42:18.522066Z",
+      "duration_s": 0.0018
+    },
+    {
+      "control_id": "A7-R2R2-G04",
+      "family": "temporal_analysis",
+      "title": "attributable timestamp validation outcomes across all 54 canonical vectors",
+      "expected": "every vector separates timestamp presence from actual validation outcome; utc_overflow is attributed to the sent_at range rule; a rejection on another field is not read as a sent_at verdict; no freshness is adjudicated anywhere",
+      "status": "PASS",
+      "causal_stage": "temporal_inventory",
+      "observed": {
+        "summary": {
+          "total_rows": 54,
+          "timestamp_present": 51,
+          "timestamp_absent": 3,
+          "timestamp_up_direction": 39,
+          "timestamp_down_direction": 12,
+          "unparseable_rows": 3,
+          "actual_validation_invoked": 51,
+          "actual_f01_accept": 33,
+          "actual_f01_reject": 18,
+          "timestamp_syntax_valid": 33,
+          "timestamp_syntax_invalid": 1,
+          "timestamp_syntax_not_established": 17,
+          "timestamp_range_valid": 33,
+          "timestamp_range_invalid": 1,
+          "timestamp_range_not_established": 17,
+          "freshness_adjudicated_rows": 0,
+          "camera_https_rows": 5,
+          "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+          "F02_C_PRODUCTION_FRESHNESS_CLOSURE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+          "note": "Timestamp presence is not timestamp validity, and timestamp validity is not freshness. The selected route validates sent_at syntax and range and holds no clock, age or replay authority."
+        },
+        "reconciliation_counts": {
+          "admitted": 20,
+          "earlier_annotation": 6
+        },
+        "utc_overflow": {
+          "syntax": "INVALID",
+          "range": "INVALID",
+          "basis": "rejection attributed to the sent_at range rule: sent_at: invalid or UTC-unrepresentable timestamp"
+        },
+        "evidence_timestamp_case": {
+          "syntax": "NOT_ESTABLISHED",
+          "rejected_field": "evidence_timestamp"
+        }
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T17:42:18.536152Z",
+      "finished_utc": "2026-12-03T17:42:18.536239Z",
+      "duration_s": 0.0001
+    }
+  ]
+}
