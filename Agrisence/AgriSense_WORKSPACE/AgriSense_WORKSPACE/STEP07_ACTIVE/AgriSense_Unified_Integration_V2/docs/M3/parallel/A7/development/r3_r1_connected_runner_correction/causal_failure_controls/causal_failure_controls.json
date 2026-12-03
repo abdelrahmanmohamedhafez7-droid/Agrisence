@@ -7,7 +7,7 @@
       "fault": "CONTRADICTORY_CHILD_AND_WRAPPER_RESULTS",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.l5qu4yrk",
+      "run_root": "a7cp01-run.wodpcp8f",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:PRODUCER_WRAPPER",
@@ -23,6 +23,11 @@
           "reason": "OK"
         },
         "NAMESPACE_SETUP": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "ISOLATION_EVIDENCE": {
           "exit": 0,
           "ok": true,
           "reason": "OK"
@@ -63,13 +68,17 @@
       "refused": true,
       "differs_from_baseline": true,
       "unhandled_exception": [],
+      "declared_stage": [
+        "PRODUCER_WRAPPER"
+      ],
+      "failed_on_declared_stage": true,
       "causal": true
     },
     {
       "fault": "FAILED_ADAPTER_BUILD",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.aomim8t8",
+      "run_root": "a7cp01-run.5gpr2f3m",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:ADAPTER_BUILD",
@@ -85,6 +94,11 @@
           "reason": "OK"
         },
         "NAMESPACE_SETUP": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "ISOLATION_EVIDENCE": {
           "exit": 0,
           "ok": true,
           "reason": "OK"
@@ -110,13 +124,17 @@
       "refused": true,
       "differs_from_baseline": true,
       "unhandled_exception": [],
+      "declared_stage": [
+        "ADAPTER_BUILD"
+      ],
+      "failed_on_declared_stage": true,
       "causal": true
     },
     {
       "fault": "FAILED_CLEANUP",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.qvmlhvaa",
+      "run_root": "a7cp01-run.uekez8hw",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:PROCESS_CLEANUP",
@@ -150,13 +168,17 @@
       "refused": true,
       "differs_from_baseline": true,
       "unhandled_exception": [],
+      "declared_stage": [
+        "PROCESS_CLEANUP"
+      ],
+      "failed_on_declared_stage": true,
       "causal": true
     },
     {
       "fault": "FAILED_ENTRY_PREREQUISITE",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.of_nqf9q",
+      "run_root": "a7cp01-run.evlqtv_f",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:ENTRY_GATE",
@@ -182,13 +204,17 @@
       "refused": true,
       "differs_from_baseline": true,
       "unhandled_exception": [],
+      "declared_stage": [
+        "ENTRY_GATE"
+      ],
+      "failed_on_declared_stage": true,
       "causal": true
     },
     {
       "fault": "FAILED_EVIDENCE_COPY",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.vuvokloy",
+      "run_root": "a7cp01-run.e2ecsnof",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:EVIDENCE_COPY",
@@ -204,6 +230,11 @@
           "reason": "OK"
         },
         "NAMESPACE_SETUP": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "ISOLATION_EVIDENCE": {
           "exit": 0,
           "ok": true,
           "reason": "OK"
@@ -269,13 +300,17 @@
       "refused": true,
       "differs_from_baseline": true,
       "unhandled_exception": [],
+      "declared_stage": [
+        "EVIDENCE_COPY"
+      ],
+      "failed_on_declared_stage": true,
       "causal": true
     },
     {
       "fault": "FAILED_MANDATORY_POSTCONDITION",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.v85vodrv",
+      "run_root": "a7cp01-run.9g54pgon",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:POST_EXECUTION_REPOSITORY_INTEGRITY",
@@ -291,6 +326,11 @@
           "reason": "OK"
         },
         "NAMESPACE_SETUP": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "ISOLATION_EVIDENCE": {
           "exit": 0,
           "ok": true,
           "reason": "OK"
@@ -341,13 +381,17 @@
       "refused": true,
       "differs_from_baseline": true,
       "unhandled_exception": [],
+      "declared_stage": [
+        "POST_EXECUTION_REPOSITORY_INTEGRITY"
+      ],
+      "failed_on_declared_stage": true,
       "causal": true
     },
     {
       "fault": "FAILED_NAMESPACE_SETUP",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.8243x6py",
+      "run_root": "a7cp01-run.8tkvbu46",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:NAMESPACE_SETUP",
@@ -383,13 +427,17 @@
       "refused": true,
       "differs_from_baseline": true,
       "unhandled_exception": [],
+      "declared_stage": [
+        "NAMESPACE_SETUP"
+      ],
+      "failed_on_declared_stage": true,
       "causal": true
     },
     {
       "fault": "FAILED_OR_MISSING_VERIFIER_RESULT",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.s4b4r_a6",
+      "run_root": "a7cp01-run.fhxx54ii",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:SEMANTIC_VERIFIER",
@@ -405,6 +453,11 @@
           "reason": "OK"
         },
         "NAMESPACE_SETUP": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "ISOLATION_EVIDENCE": {
           "exit": 0,
           "ok": true,
           "reason": "OK"
@@ -465,13 +518,17 @@
       "refused": true,
       "differs_from_baseline": true,
       "unhandled_exception": [],
+      "declared_stage": [
+        "SEMANTIC_VERIFIER"
+      ],
+      "failed_on_declared_stage": true,
       "causal": true
     },
     {
       "fault": "FAILED_POST_RUN_INTEGRITY_CHECK",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.qgawzdnm",
+      "run_root": "a7cp01-run.z7wm4pj7",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:POST_EXECUTION_REPOSITORY_INTEGRITY",
@@ -487,6 +544,11 @@
           "reason": "OK"
         },
         "NAMESPACE_SETUP": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "ISOLATION_EVIDENCE": {
           "exit": 0,
           "ok": true,
           "reason": "OK"
@@ -537,13 +599,17 @@
       "refused": true,
       "differs_from_baseline": true,
       "unhandled_exception": [],
+      "declared_stage": [
+        "POST_EXECUTION_REPOSITORY_INTEGRITY"
+      ],
+      "failed_on_declared_stage": true,
       "causal": true
     },
     {
       "fault": "FAILED_POST_RUN_RUNTIME_FREEZE",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.l9ugq0eg",
+      "run_root": "a7cp01-run.nmz1bzfm",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:POST_EXECUTION_RUNTIME_INTEGRITY",
@@ -559,6 +625,11 @@
           "reason": "OK"
         },
         "NAMESPACE_SETUP": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "ISOLATION_EVIDENCE": {
           "exit": 0,
           "ok": true,
           "reason": "OK"
@@ -614,13 +685,17 @@
       "refused": true,
       "differs_from_baseline": true,
       "unhandled_exception": [],
+      "declared_stage": [
+        "POST_EXECUTION_RUNTIME_INTEGRITY"
+      ],
+      "failed_on_declared_stage": true,
       "causal": true
     },
     {
       "fault": "FAILED_SCREENING",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.oem2sji2",
+      "run_root": "a7cp01-run.p4k6k7es",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:EVIDENCE_SCREENING",
@@ -636,6 +711,11 @@
           "reason": "OK"
         },
         "NAMESPACE_SETUP": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "ISOLATION_EVIDENCE": {
           "exit": 0,
           "ok": true,
           "reason": "OK"
@@ -706,13 +786,17 @@
       "refused": true,
       "differs_from_baseline": true,
       "unhandled_exception": [],
+      "declared_stage": [
+        "EVIDENCE_SCREENING"
+      ],
+      "failed_on_declared_stage": true,
       "causal": true
     },
     {
       "fault": "FAILED_TEST_PRODUCER",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.cix8vtq2",
+      "run_root": "a7cp01-run.rflqfste",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:TEST_PRODUCER",
@@ -728,6 +812,11 @@
           "reason": "OK"
         },
         "NAMESPACE_SETUP": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "ISOLATION_EVIDENCE": {
           "exit": 0,
           "ok": true,
           "reason": "OK"
@@ -763,13 +852,17 @@
       "refused": true,
       "differs_from_baseline": true,
       "unhandled_exception": [],
+      "declared_stage": [
+        "TEST_PRODUCER"
+      ],
+      "failed_on_declared_stage": true,
       "causal": true
     },
     {
       "fault": "ISOLATION_PREREQUISITE_MISSING",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.9ghiq_e3",
+      "run_root": "a7cp01-run.7odb6_3e",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:NAMESPACE_SETUP",
@@ -805,14 +898,18 @@
       "refused": true,
       "differs_from_baseline": true,
       "unhandled_exception": [],
+      "declared_stage": [
+        "NAMESPACE_SETUP"
+      ],
+      "failed_on_declared_stage": true,
       "causal": true
     },
     {
       "fault": "MISSING_COMMITTED_ARTIFACT",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.e59h3pp6",
-      "stderr": "Evidence for run a7cp01-run.e59h3pp6 is complete and screened but is NOT yet verified as\ncommitted. That is the intended end state of an uncommitted run.\n\nTo establish committed evidence, run these and then re-verify. The force add is required\nbecause in-flight evidence lives behind the reviewed ignore rule; only committed evidence\ncan pass the staged/committed/remote gates:\n  git add -f Agrisence",
+      "run_root": "a7cp01-run.29nwazqv",
+      "stderr": "Evidence for run a7cp01-run.29nwazqv is complete and screened but is NOT yet verified as\ncommitted. That is the intended end state of an uncommitted run.\n\nTo establish committed evidence, run these and then re-verify. The force add is required\nbecause in-flight evidence lives behind the reviewed ignore rule; only committed evidence\ncan pass the staged/committed/remote gates:\n  git add -f Agrisence",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:COMMITTED_ARTIFACT_VERIFICATION",
       "stages": {
@@ -827,6 +924,11 @@
           "reason": "OK"
         },
         "NAMESPACE_SETUP": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "ISOLATION_EVIDENCE": {
           "exit": 0,
           "ok": true,
           "reason": "OK"
@@ -902,13 +1004,17 @@
       "refused": true,
       "differs_from_baseline": true,
       "unhandled_exception": [],
+      "declared_stage": [
+        "COMMITTED_ARTIFACT_VERIFICATION"
+      ],
+      "failed_on_declared_stage": true,
       "causal": true
     },
     {
       "fault": "MISSING_MANIFEST_LISTED_ARTIFACT",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.ed9h2iws",
+      "run_root": "a7cp01-run.4wxivavq",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:MANIFEST_COMPLETENESS",
@@ -924,6 +1030,11 @@
           "reason": "OK"
         },
         "NAMESPACE_SETUP": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "ISOLATION_EVIDENCE": {
           "exit": 0,
           "ok": true,
           "reason": "OK"
@@ -999,13 +1110,17 @@
       "refused": true,
       "differs_from_baseline": true,
       "unhandled_exception": [],
+      "declared_stage": [
+        "MANIFEST_COMPLETENESS"
+      ],
+      "failed_on_declared_stage": true,
       "causal": true
     },
     {
       "fault": "MISSING_PRODUCER_LOG",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.iludq0r8",
+      "run_root": "a7cp01-run.ke1ve8d9",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:LOGGER",
@@ -1021,6 +1136,11 @@
           "reason": "OK"
         },
         "NAMESPACE_SETUP": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "ISOLATION_EVIDENCE": {
           "exit": 0,
           "ok": true,
           "reason": "OK"
@@ -1066,13 +1186,17 @@
       "refused": true,
       "differs_from_baseline": true,
       "unhandled_exception": [],
+      "declared_stage": [
+        "LOGGER"
+      ],
+      "failed_on_declared_stage": true,
       "causal": true
     },
     {
       "fault": "MISSING_REQUIRED_CONTROL",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.9jrpfcrj",
+      "run_root": "a7cp01-run.k0vmsf6v",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:SEMANTIC_VERIFIER",
@@ -1088,6 +1212,11 @@
           "reason": "OK"
         },
         "NAMESPACE_SETUP": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "ISOLATION_EVIDENCE": {
           "exit": 0,
           "ok": true,
           "reason": "OK"
@@ -1148,13 +1277,17 @@
       "refused": true,
       "differs_from_baseline": true,
       "unhandled_exception": [],
+      "declared_stage": [
+        "SEMANTIC_VERIFIER"
+      ],
+      "failed_on_declared_stage": true,
       "causal": true
     },
     {
       "fault": "MISSING_REQUIRED_CONTROL_EVIDENCE",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.oc25qsmg",
+      "run_root": "a7cp01-run.rir6lj61",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:SEMANTIC_VERIFIER",
@@ -1170,6 +1303,11 @@
           "reason": "OK"
         },
         "NAMESPACE_SETUP": {
+          "exit": 0,
+          "ok": true,
+          "reason": "OK"
+        },
+        "ISOLATION_EVIDENCE": {
           "exit": 0,
           "ok": true,
           "reason": "OK"
@@ -1230,13 +1368,17 @@
       "refused": true,
       "differs_from_baseline": true,
       "unhandled_exception": [],
+      "declared_stage": [
+        "SEMANTIC_VERIFIER"
+      ],
+      "failed_on_declared_stage": true,
       "causal": true
     },
     {
       "fault": "UNCONTROLLED_IMPORT_PATH",
       "mode": "readiness",
       "enclosing_exit": 1,
-      "run_root": "a7cp01-run.9w5fcbig",
+      "run_root": "a7cp01-run.r8bz3yb3",
       "stderr": "",
       "certified": false,
       "certification_reason": "MANDATORY_STAGE_FAILED:ENTRY_GATE",
@@ -1262,6 +1404,10 @@
       "refused": true,
       "differs_from_baseline": true,
       "unhandled_exception": [],
+      "declared_stage": [
+        "ENTRY_GATE"
+      ],
+      "failed_on_declared_stage": true,
       "causal": true
     }
   ],
@@ -1269,8 +1415,8 @@
     "fault": "NONE",
     "mode": "readiness",
     "enclosing_exit": 1,
-    "run_root": "a7cp01-run.b9cnbgjt",
-    "stderr": "Evidence for run a7cp01-run.b9cnbgjt is complete and screened but is NOT yet verified as\ncommitted. That is the intended end state of an uncommitted run.\n\nTo establish committed evidence, run these and then re-verify. The force add is required\nbecause in-flight evidence lives behind the reviewed ignore rule; only committed evidence\ncan pass the staged/committed/remote gates:\n  git add -f Agrisence",
+    "run_root": "a7cp01-run.6559zgln",
+    "stderr": "Evidence for run a7cp01-run.6559zgln is complete and screened but is NOT yet verified as\ncommitted. That is the intended end state of an uncommitted run.\n\nTo establish committed evidence, run these and then re-verify. The force add is required\nbecause in-flight evidence lives behind the reviewed ignore rule; only committed evidence\ncan pass the staged/committed/remote gates:\n  git add -f Agrisence",
     "certified": false,
     "certification_reason": "MANDATORY_STAGE_FAILED:COMMITTED_ARTIFACT_VERIFICATION",
     "stages": {
@@ -1285,6 +1431,11 @@
         "reason": "OK"
       },
       "NAMESPACE_SETUP": {
+        "exit": 0,
+        "ok": true,
+        "reason": "OK"
+      },
+      "ISOLATION_EVIDENCE": {
         "exit": 0,
         "ok": true,
         "reason": "OK"
