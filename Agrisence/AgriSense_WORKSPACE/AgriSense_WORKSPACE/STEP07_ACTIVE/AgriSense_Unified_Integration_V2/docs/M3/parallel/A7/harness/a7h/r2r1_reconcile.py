@@ -37,6 +37,8 @@ STRUCTURAL_INGRESS = "STRUCTURAL_INGRESS_EXPERIMENT"
 BROKER_AUTHORIZATION_DENIED = "BROKER_AUTHORIZATION_DENIAL"
 GENUINELY_NONAPPLICABLE = "GENUINELY_NONAPPLICABLE_ROUTE"
 
+STRUCTURAL_VECTOR_IDS = ("duplicate_keys", "underflow", "malformed")
+
 EXEC_NOT_RUN = "NOT_RUN"
 EXEC_REUSED = "REUSED_PRIOR_OBSERVATION"
 EXEC_CORRECTIVE = "CORRECTIVE_CANDIDATE_OBSERVATION"
@@ -75,6 +77,33 @@ def _previous_matrix(f01: F01Authorities, registry: SyntheticRegistry) -> dict[s
     return {r["VECTOR_ID"]: r for r in r2_policy.applicability_matrix(f01, registry)}
 
 
+#: Canonical transport per canonical stream. ``image_upload`` is camera HTTPS: its appearance in
+#: this MQTT harness is an adverse capability probe, never a valid selected inbound MQTT route.
+CAMERA_HTTPS_UPLOAD = "CAMERA_HTTPS_UPLOAD"
+MQTT_INBOUND_ROUTE = "MQTT_INBOUND_SELECTED_ROUTE"
+DOWNSTREAM_ONLY = "DOWNSTREAM_ONLY_NOT_A_DEVICE_PUBLISH_ROUTE"
+NO_CANONICAL_STREAM = "NO_CANONICAL_STREAM_NO_CANONICAL_TRANSPORT"
+
+NEGATIVE_MQTT_PROBE = "NEGATIVE_MQTT_CAPABILITY_PROBE"
+POSITIVE_MQTT_PROBE = "POSITIVE_SELECTED_ROUTE_PUBLISH"
+STRUCTURAL_PROBE = "NEGATIVE_STRUCTURAL_INGRESS_PROBE"
+
+
+def _first_not_none(*values: Any) -> Any:
+    for value in values:
+        if value is not None:
+            return value
+    return None
+
+
+def _canonical_required_transport(stream: str | None, direction: str | None) -> str:
+    if stream == "image_upload":
+        return CAMERA_HTTPS_UPLOAD
+    if stream is None or direction is None:
+        return NO_CANONICAL_STREAM
+    return MQTT_INBOUND_ROUTE if direction == "up" else DOWNSTREAM_ONLY
+
+
 def reconciled_matrix(
     f01: F01Authorities,
     registry: SyntheticRegistry,
@@ -98,11 +127,10 @@ def reconciled_matrix(
         pred = predicted[vid]
         raw = vector.wire_bytes
         stream = _stream_of(f01, vid)
+        # A structural vector has no parsable content, hence no canonical stream, hence no
+        # canonical direction. Do not default it to a downstream command/capture route.
         direction = registry.direction_of(stream) if stream else None
-        canonical_required_transport = (
-            "inbound device publish over MQTT -> trusted-namespace envelope" if direction == "up"
-            else ("camera HTTPS upload boundary" if stream == "image_upload"
-                  else "down-stream command/capture authority (not a device-publish route)"))
+        canonical_required_transport = _canonical_required_transport(stream, direction)
 
         row: dict[str, Any] = {
             "VECTOR_ID": vid,
@@ -117,8 +145,8 @@ def reconciled_matrix(
             "SOURCE_EXPECTED_F01_OUTCOME": vector.expected_outcome,
             "SOURCE_DERIVED_F01_OUTCOME": pred.get("DERIVED_F01_OUTCOME"),
             "SOURCE_PREDICTED_BOUNDARY_OUTCOME": pred.get("EXPECTED_TRUSTED_BOUNDARY_OUTCOME"),
-            "EXPECTED_TOPIC": pred.get("EXPECTED_TOPIC"),
-            "EXPECTED_SYNTHETIC_PRINCIPAL": pred.get("EXPECTED_SYNTHETIC_PRINCIPAL"),
+            "EXPECTED_CANONICAL_TOPIC": pred.get("EXPECTED_TOPIC"),
+            "EXPECTED_CANONICAL_PRINCIPAL": pred.get("EXPECTED_SYNTHETIC_PRINCIPAL"),
             "REQUIRED_TENANT_CONTEXT": pred.get("REQUIRED_TENANT_OR_FARM_CONTEXT"),
             "REQUIRED_NODE_CONTEXT": pred.get("REQUIRED_NODE_OR_DEVICE_CONTEXT"),
             "REQUIRED_BOOT_CONTEXT": pred.get("REQUIRED_BOOT_CONTEXT"),
@@ -129,20 +157,22 @@ def reconciled_matrix(
         # --- classification: keep the five categories genuinely distinct -------------
         applicability = pred["SELECTED_MQTT_APPLICABILITY"]
         predicted_stage = pred.get("EXPECTED_TRUSTED_BOUNDARY_OUTCOME")
-        if vid in ("duplicate_keys", "underflow", "malformed"):
+        if vid in STRUCTURAL_VECTOR_IDS:
             classification = STRUCTURAL_INGRESS
-            experimental = ("negative structural ingress probe: canonical bytes published to the "
-                            "device's own telemetry topic because the corpus has no parsable stream")
+            experimental = STRUCTURAL_PROBE
+        elif stream == "image_upload":
+            # camera upload is canonical HTTPS; any MQTT observation of it is adverse
+            classification = NEGATIVE_CAPABILITY_PROBE
+            experimental = NEGATIVE_MQTT_PROBE
         elif applicability == "APPLICABLE_SELECTED_ROUTE":
-            classification = POSITIVE_APPLICABLE if stream != "image_upload" \
-                else NEGATIVE_CAPABILITY_PROBE
-            experimental = "positive selected-route publish"
+            classification = POSITIVE_APPLICABLE
+            experimental = POSITIVE_MQTT_PROBE
         elif applicability == "NOT_APPLICABLE":
             classification = GENUINELY_NONAPPLICABLE
-            experimental = "no MQTT publish possible; transport non-applicable"
+            experimental = "NO_MQTT_PUBLISH_POSSIBLE"
         else:
             classification = BROKER_AUTHORIZATION_DENIED
-            experimental = "negative probe: device principal attempts a down-stream write"
+            experimental = NEGATIVE_MQTT_PROBE
 
         # image_upload is canonical camera HTTPS: its MQTT presence is an adverse probe only,
         # never a positive selected-route applicability, even when the vector is MQTT-shaped.
@@ -173,9 +203,22 @@ def reconciled_matrix(
         row["TEMPORAL_POLICY_AUTHORITY"] = (
             "F02-C (not established on A7)" if carries else "NOT_APPLICABLE")
 
-        # --- actual observation -------------------------------------------------------
+        # --- expected vs actual experimental context (never copied from each other) ----
         corr = corrective_control_map.get(vid)
         reused = reused_observation_map.get(vid)
+        row["ACTUAL_EXPERIMENTAL_PRINCIPAL"] = _first_not_none(
+            (corr or {}).get("actual_experimental_principal"),
+            (reused or {}).get("actual_experimental_principal"))
+        row["ACTUAL_EXPERIMENTAL_TOPIC"] = _first_not_none(
+            (corr or {}).get("actual_experimental_topic"),
+            (reused or {}).get("actual_experimental_topic"))
+        row["ACTUAL_OBSERVED_OUTCOME"] = _first_not_none(
+            (corr or {}).get("actual_observed_outcome"),
+            (reused or {}).get("actual_observed_outcome"))
+        row["OBSERVATION_RECORDS"] = list((corr or {}).get("observation_records") or
+                                          (reused or {}).get("observation_records") or [])
+
+        # --- actual observation -------------------------------------------------------
         if corr is not None:
             row.update({
                 "ACTUAL_BROKER_OUTCOME": corr.get("actual_broker_outcome"),
