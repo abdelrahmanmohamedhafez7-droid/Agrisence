@@ -51,9 +51,12 @@ OP_PROBE_CONNECT = "PROBE_CONNECT"
 OP_PING = "PING"
 OP_SHUTDOWN = "SHUTDOWN"
 
+#: Process listing is read-only and reports only what runs inside this namespace.
+OP_PROCESSES = "processes"
+
 ALLOWED_OPERATIONS = frozenset({
     OP_OBSERVE, OP_SPAWN, OP_SPAWN_DETACHED, OP_SIGNAL, OP_LIST, OP_PROBE_CONNECT, OP_PING,
-    OP_SHUTDOWN,
+    OP_PROCESSES, OP_SHUTDOWN,
 })
 
 #: Commands the worker will execute for its own observation. Fixed; never caller-derived.
@@ -370,6 +373,23 @@ def _worker_main(sock_path: str, ready_path: str, log_path: str) -> int:
             except ProcessLookupError:
                 return {"ok": True, "already_exited": True, "pid": pid}
             return {"ok": True, "pid": pid, "signal": sig}
+        if op == OP_PROCESSES:
+            # Processes running *inside* this namespace, observed from inside it. The worker's direct
+            # children are only the ones it spawned itself; subjects started by a test session are
+            # siblings in the namespace and are invisible to waitpid-based accounting.
+            listing = []
+            for entry in sorted(os.listdir("/proc")):
+                if not entry.isdigit():
+                    continue
+                try:
+                    with open(f"/proc/{entry}/comm", encoding="utf-8", errors="replace") as fh:
+                        comm = fh.read().strip()
+                    cmdline = open(f"/proc/{entry}/cmdline", "rb").read().replace(
+                        b"\0", b" ").decode("utf-8", "replace").strip()
+                except OSError:
+                    continue
+                listing.append({"pid": int(entry), "comm": comm, "cmdline": cmdline[:400]})
+            return {"ok": True, "processes": listing, "netns": netns}
         if op == OP_PROBE_CONNECT:
             host = str(req.get("host") or "")
             port = int(req.get("port") or 0)

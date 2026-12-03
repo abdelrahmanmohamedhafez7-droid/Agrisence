@@ -1240,11 +1240,25 @@ def _adapter_identity(worker: Any, plugin_path: Path) -> dict[str, Any]:
     Building a plugin into a run directory proves nothing about what the broker loaded. This reads
     the broker process's own memory mappings for the experimental subject and requires the mapped
     file to be the exact binary that was built.
+
+    The brokers are started by the test sessions *inside* the worker's namespace, so they are not
+    the worker's direct children and never appear in ``list_children``. The process set is therefore
+    observed from inside the namespace rather than assumed from the worker's own bookkeeping.
     """
-    kids = worker.list_children()
+    kids = dict(worker.list_children())
+    try:
+        observed = worker.request({"op": ns_worker.OP_PROCESSES}, timeout=120)
+        for entry in observed.get("processes") or []:
+            kids.setdefault(str(entry["pid"]),
+                            {"pid": entry["pid"], "observed_in_namespace": True,
+                             "comm": entry.get("comm"), "cmdline": entry.get("cmdline")})
+    except Exception as exc:  # recorded, never hidden
+        kids.setdefault("_observe_error", {"error": f"{type(exc).__name__}: {exc}"})
     want = _sha256(plugin_path) if plugin_path.is_file() else None
     probes = []
     for pid_text, info in kids.items():
+        if not str(pid_text).isdigit():
+            continue
         maps_path = Path(f"/proc/{pid_text}/maps")
         if not maps_path.is_file():
             continue
