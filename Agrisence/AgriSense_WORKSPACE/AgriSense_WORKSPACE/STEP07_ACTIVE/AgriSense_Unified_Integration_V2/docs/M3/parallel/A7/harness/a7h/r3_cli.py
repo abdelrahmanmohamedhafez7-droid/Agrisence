@@ -742,15 +742,42 @@ def main(argv: list[str] | None = None) -> int:
         raw = _derive_assignment(mode=args.mode)
     raw.setdefault("mode", args.mode)
     raw["mode"] = args.mode
-    assignment = r3_gate.Assignment.from_dict(raw)
+    try:
+        assignment = r3_gate.Assignment.from_dict(raw)
+    except ValueError as exc:
+        # A malformed assignment is a refusal, not a crash. Reporting it as a traceback would make an
+        # operator treat a precise precondition failure as a defect in the runner.
+        print(f"REFUSED: {exc}", file=sys.stderr)
+        return 65
 
     toolchain_root = os.environ.get("A7_TOOLCHAIN_ROOT")
     if args.mode == "host-only":
         population = HOST_ONLY_POPULATION
-    elif toolchain_root:
-        population = RUNTIME_POPULATION
+    elif not toolchain_root:
+        # A readiness run without a runtime is not a readiness run. Silently shrinking the population
+        # to the host-only set would let an environment-blocked execution report itself as readiness,
+        # which is exactly the class of false claim this work exists to prevent.
+        blocked = {
+            "mode": args.mode,
+            "status": "ENVIRONMENT_BLOCKED",
+            "reason_code": "NO_QUALIFIED_RUNTIME_ASSIGNED",
+            "detail": ("readiness requires A7_TOOLCHAIN_ROOT naming a qualified toolchain; "
+                       "no runtime was assigned, so no runtime-dependent control was executed "
+                       "and no readiness result is claimed"),
+            "executed_controls": [],
+            "recorded_utc": _utc(),
+            "run_id": run_dir.name,
+        }
+        out = (EVIDENCE_ROOT / "bounded_readiness" / f"{run_dir.name}.environment_blocked.json")
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(blocked, indent=2) + "\n", encoding="utf-8")
+        (run_dir / "run_summary.json").write_text(json.dumps(blocked, indent=2) + "\n",
+                                                   encoding="utf-8")
+        print(json.dumps({k: blocked[k] for k in
+                          ("mode", "status", "reason_code", "detail")}, indent=2))
+        return 66
     else:
-        population = HOST_ONLY_POPULATION
+        population = RUNTIME_POPULATION
     run_root = os.environ.get("A7_RUN_ROOT")
     port_base = int(os.environ.get("A7_PORT_BASE", "18840"))
 

@@ -1,0 +1,9 @@
+{
+  "mode": "readiness",
+  "status": "ENVIRONMENT_BLOCKED",
+  "reason_code": "NO_QUALIFIED_RUNTIME_ASSIGNED",
+  "detail": "readiness requires A7_TOOLCHAIN_ROOT naming a qualified toolchain; no runtime was assigned, so no runtime-dependent control was executed and no readiness result is claimed",
+  "executed_controls": [],
+  "recorded_utc": "2026-12-03T18:55:41Z",
+  "run_id": "a7cp01-run.F8kButns"
+}
