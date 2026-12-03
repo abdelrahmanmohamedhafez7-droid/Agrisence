@@ -15,6 +15,13 @@
       "result": "FAIL_CLOSED_BEFORE_PAYLOAD_OR_APPLICATION_CHECKS",
       "failure": "The control received the candidate backend path already rooted at AgriSense_Unified_Integration_V2, then appended that workspace path a second time while locating CP01-A manifests.",
       "repair": "candidate_preflight.py now treats the validated candidate backend argument as source_base directly."
+    },
+    {
+      "ordinal": 3,
+      "actual_exit": 1,
+      "result": "FAIL_CLOSED_DURING_READ_ONLY_PAYLOAD_MANIFEST_CHECK",
+      "failure": "The 24-file CP01-A committed payload manifest records blob/mode/path/SHA-256 but no byte-count field; the preflight incorrectly assumed bytes was present.",
+      "repair": "candidate_preflight.py now verifies regular-file status, executable mode, and SHA-256 against each payload record; the separate 126-path protected inventory verifies byte counts and SHA-256."
     }
   ],
   "shared_effects": {
@@ -24,5 +31,5 @@
     "authority_issued": false,
     "database_or_model_written": false
   },
-  "rerun_policy": "Only the read-only candidate preflight control may be rerun after these path/parser repairs. The one authorized runtime reconstruction is not repeated."
+  "rerun_policy": "Only the read-only candidate preflight control may be rerun after these parser/path/schema repairs. The one authorized runtime reconstruction is not repeated."
 }

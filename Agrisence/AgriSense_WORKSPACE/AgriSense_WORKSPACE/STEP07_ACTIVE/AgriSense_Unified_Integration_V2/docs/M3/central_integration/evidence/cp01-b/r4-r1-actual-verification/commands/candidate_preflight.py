@@ -71,7 +71,9 @@ def main() -> int:
     payload_failures = []
     for record in payload["records"]:
         path = source_base / record["path"]
-        if not path.is_file() or path.stat().st_size != record["bytes"] or sha(path) != record["sha256"]:
+        mode = "100755" if path.is_file() and os.access(path, os.X_OK) else "100644"
+        if (not path.is_file() or path.is_symlink() or mode != record["mode"]
+                or sha(path) != record["sha256"]):
             payload_failures.append(record["path"])
     check(not payload_failures, f"integrated payload identity mismatch: {payload_failures}")
 
