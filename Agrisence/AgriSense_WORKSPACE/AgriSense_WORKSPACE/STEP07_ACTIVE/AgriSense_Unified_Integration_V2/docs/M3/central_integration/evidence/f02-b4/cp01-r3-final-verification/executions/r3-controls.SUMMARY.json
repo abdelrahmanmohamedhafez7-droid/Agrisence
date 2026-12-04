@@ -1,0 +1,36 @@
+{
+  "label": "r3-controls",
+  "modules": [
+    "tests/test_f02_b4_r1_concurrency.py::test_concurrent_conflicting_submissions_accept_exactly_one",
+    "tests/test_f02_b4_r1_concurrency.py::test_concurrent_exact_duplicates_accept_once_with_identical_receipts",
+    "tests/test_f02_b4_r1_concurrency.py::test_request_carrier_typing_is_exact",
+    "tests/test_f02_b4_r3_verification.py::test_sealed_queued_payload_conservation",
+    "tests/test_f02_b4_r3_verification.py::test_actual_sqlite_commit_refusal_conserves_rows",
+    "tests/test_f02_b4_r3_verification.py::test_full_row_conservation_on_refusal_is_exact",
+    "tests/test_f02_b4_r1_restart.py::test_distinct_process_restart_conserves_history",
+    "tests/test_f02_b4_r1_restart.py::test_lost_response_is_recovered_from_persisted_history",
+    "tests/test_f02_b4_ingest.py::test_repository_database_is_never_created_by_ingress"
+  ],
+  "collected": 9,
+  "junit_present": true,
+  "junit_bytes": 1382,
+  "producer_exit": 0,
+  "wrapper_exit": 0,
+  "logger_exit": 1,
+  "isolation": {
+    "status": "EXECUTED",
+    "assigned_database": "/tmp/r3-run-v219p4pu/state.sqlite3",
+    "distinct_from_default": true,
+    "default_db_absent_before": true,
+    "default_db_absent_after": true,
+    "assigned_db_created_by_child": true
+  },
+  "child_identity": {
+    "pid": 80576,
+    "cwd": "/home/user/r2-worktree/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+    "application_db_path": "/tmp/r3-run-v219p4pu/state.sqlite3",
+    "store_bound_to_assignment": true,
+    "db_equals_assignment": true
+  },
+  "enclosing_exit": 0
+}
