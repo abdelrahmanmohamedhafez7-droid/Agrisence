@@ -2,7 +2,7 @@
   "checkpoint": "F02_C_CP02_R1_FINITE_CLOSEOUT",
   "entry_head": "52c6f818260f8d87f91ed4045b1cee478a1947d0",
   "entry_tree": "9feae64ddf7eeda6ab11fe20ee9b78895b164c9a",
-  "file_count": 12,
+  "file_count": 13,
   "files": [
     {
       "bytes": 8876,
@@ -23,6 +23,11 @@
       "bytes": 12529,
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r1-finite-closeout/04-SECTION-16-CLOSURE-PACKET.md",
       "sha256": "2d1788ba7965126b54a9d915ee1cf7dd4d2e64859a9cfe5d16283ac402bf76ad"
+    },
+    {
+      "bytes": 881,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r1-finite-closeout/executions/FINAL-VERIFICATION.txt",
+      "sha256": "7d52309d1446e2f2acce4d14264f7247d080feed5345d0534c974d52d7c693ca"
     },
     {
       "bytes": 13926,

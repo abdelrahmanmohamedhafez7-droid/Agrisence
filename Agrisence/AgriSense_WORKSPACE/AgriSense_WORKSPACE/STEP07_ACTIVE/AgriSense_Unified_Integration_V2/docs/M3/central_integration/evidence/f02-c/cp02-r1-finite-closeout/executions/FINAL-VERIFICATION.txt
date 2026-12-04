@@ -1,0 +1,15 @@
+# Attributed final verification — candidate c695f7ece823e49b93fb44dcfa7139b659415516
+# Executed inside a fresh clone of the published ref, not the working tree.
+
+clone origin      https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git
+clone branch      arena/b7904c38-agrisence
+clone HEAD        c695f7ece823e49b93fb44dcfa7139b659415516
+clone tree        1c7a43b6a51c98f53cf5c707549833e899447a8d
+runtime           CPython 3.12.12 / SQLite 3.50.4
+executed at (UTC) 2026-12-04T23:20:32Z
+
+f02-c                    104 passed (49 projection + 55 closeout), 0 failed
+b4-exact                 110 passed; executed node set identical to accepted (0 missing, 0 extra)
+regression               933 passed, 0 failed
+mutation battery         23 defined, 23 applied, 23 caught by assertion failures
+autonomy probe           9 processes, 12 attempts, 7 durable cycles, 1 subject row
