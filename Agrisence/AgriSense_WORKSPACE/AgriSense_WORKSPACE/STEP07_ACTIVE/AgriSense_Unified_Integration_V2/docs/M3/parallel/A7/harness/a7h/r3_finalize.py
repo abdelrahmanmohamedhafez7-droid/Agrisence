@@ -177,7 +177,13 @@ def phase_a_problems(record: dict[str, Any],
     # ``why_not_certified`` may legitimately be empty; a verification outcome is absent when no
     # verifier stage ran, which the record states in ``semantic_verification`` instead. Requiring a
     # non-empty outcome there would make "not reached" indistinguishable from "reached and failed".
-    tolerant = {"why_not_certified", "verification_outcome"}
+    # ``executed_controls``/``executed_population`` are legitimately empty on a run that never
+    # reached verification. Their emptiness is not a gap in the record: it is the recorded result of
+    # a refused run, and ``why_not_certified`` names the stage that refused it. Requiring a
+    # non-empty population would mean only successful runs could be documented, which would make
+    # the negative controls - the ones that prove refusal works - impossible to evidence.
+    tolerant = {"why_not_certified", "verification_outcome",
+                "executed_controls", "executed_population"}
     empty = [f for f in PHASE_A_FIELDS
              if f in record and record[f] in (None, "", [], {}) and f not in tolerant]
     problems: list[str] = []
@@ -310,6 +316,14 @@ def write_phase_a(run_dir: Path, *, summary: dict[str, Any], verification: dict[
     population = [str(x) for x in (summary.get("population") or ())]
     executed = [str(x) for x in (summary.get("executed_controls") or ())]
     verification = dict(verification or {})
+    # ``semantic_verification`` says what the verifier established. A run that failed a mandatory
+    # stage before the verifier could judge anything did not establish "nothing" - it established
+    # that verification never happened, which is a finding and must be recorded as one. Leaving the
+    # field empty made Phase A refuse such a run outright, so a refused run could not be packaged at
+    # all: the record is most needed exactly when the run did not succeed.
+    if not verification:
+        verification = {"skipped": "VERIFIER_DID_NOT_RUN",
+                        "reason": "a mandatory stage failed before semantic verification"}
     record = {
         "phase": "A",
         "outcome": OUTCOME_EXECUTED_NOT_CERTIFIED,
@@ -323,6 +337,10 @@ def write_phase_a(run_dir: Path, *, summary: dict[str, Any], verification: dict[
         "population_count": len(population),
         "candidate_population": population,
         "executed_population": executed,
+        # Empty here means "the verifier adjudicated no controls because verification did not run",
+        # which is not the same as "a population is unknown". The key is present and empty so a
+        # reader cannot mistake its absence for an omission, and ``why_not_certified`` names the
+        # blocking stage.
         "executed_controls": executed,
         "mandatory_stage_outcomes": mandatory,
         "verification_outcome": (verification.get("final", {}).get("reason")

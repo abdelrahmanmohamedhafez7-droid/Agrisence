@@ -2383,7 +2383,12 @@ def main(argv: list[str] | None = None) -> int:
             "observed": "NO_GATE_OBSERVATION",
             "note": "the entry gate did not record a stray-reference observation"}
     summary["semantic_verification"] = (
-        runner.context.get("verifier") or {"skipped": "no verifier payload recorded"})
+        runner.context.get("verifier") or {
+            "skipped": "VERIFIER_DID_NOT_RUN",
+            "blocking_stage": (ledger.first_failed.stage if ledger.first_failed else None),
+            "blocking_reason": (ledger.first_failed.reason if ledger.first_failed else None),
+            "note": "semantic verification is a finding about this run only if it ran; when a "
+                    "mandatory predecessor failed, that failure is what is recorded here"})
     # The two populations are distinguished, not conflated: what was selected for dispatch, and what
     # the verifier actually observed records for.
     # ``executed`` is what the semantic verifier judged. When the verifier never ran (a mandatory
