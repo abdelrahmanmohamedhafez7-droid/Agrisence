@@ -1,0 +1,26 @@
+{
+  "CONTROLS_DECLARED": 1,
+  "ARTIFACT_CHECKS_DECLARED": 5,
+  "RESULTS": [
+    {
+      "CONTROL_ID": "A7-N28",
+      "ARTIFACT": "boundaries/n28/journal.jsonl",
+      "CHECK_COUNT": 5,
+      "UNKNOWN": [],
+      "PROBLEMS": [],
+      "SATISFIED": true
+    }
+  ],
+  "COVERAGE_NOTE": "Only controls whose evidence artifact is produced under a per-control path are declared here. Central's measurement was zero required artifacts and zero content checks; this is a real subset, not full coverage of all 165 declared controls, and it is reported as such rather than padded.",
+  "CHECK_SCOPE": {
+    "payload_identity": "inner payload bytes recomputed from raw_b64 and matched against raw_sha256/raw_len; the wire bytes and their observed.payload_sha256/len are not retained by the artifact and are NOT recomputed",
+    "topic_identity": "originating and rewritten receiver topics read from the record and required to be present and distinct; the broker's rewrite itself is not re-executed",
+    "principal": "principal read from the accepted trusted context in the record",
+    "boundary_decision": "admission and stage read from the record's own decision",
+    "journal_occurrence": "occurrences counted in the artifact; absence is only meaningful where the journal was readable",
+    "puback": "reason code read from the record, not captured from the wire by this check",
+    "profile": "profile read from the record",
+    "retention": "elapsed/limit relation read from the record",
+    "reconnect": "session identities compared within the record"
+  }
+}

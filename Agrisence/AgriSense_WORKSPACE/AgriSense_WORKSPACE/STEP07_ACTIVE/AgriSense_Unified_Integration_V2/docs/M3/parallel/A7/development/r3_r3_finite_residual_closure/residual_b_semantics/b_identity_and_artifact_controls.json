@@ -1,0 +1,211 @@
+{
+  "artifact_checks_applied": 6,
+  "candidate_head": "717fe74918e6f324470cbfc9bd7b45587073ae08",
+  "candidate_tree": "502f04d614b78528dfcf4a092193e6657c635c46",
+  "control_count": 17,
+  "controls": [
+    {
+      "CHECKED_ARTIFACT_CHECKS": 6,
+      "CHECKED_EVIDENCE": 1,
+      "CONTROL_ID": "B1-VALID_RECORD_AND_ARTIFACT",
+      "EXPECTED_REASON": "OK",
+      "ISOLATED_FIXTURE": "/tmp/a7r3b/ok",
+      "OBSERVED_REASONS": [],
+      "REFUSED": true,
+      "STAGE": "normal-path-verification"
+    },
+    {
+      "CHECKED_ARTIFACT_CHECKS": 6,
+      "CHECKED_EVIDENCE": 1,
+      "CONTROL_ID": "B2-MISSING_CANDIDATE_HEAD",
+      "EXPECTED_REASON": "WRONG_EXECUTION_IDENTITY",
+      "ISOLATED_FIXTURE": "/tmp/a7r3b/m_head",
+      "OBSERVED_REASONS": [
+        "WRONG_EXECUTION_IDENTITY"
+      ],
+      "REFUSED": true,
+      "STAGE": "normal-path-verification"
+    },
+    {
+      "CHECKED_ARTIFACT_CHECKS": 6,
+      "CHECKED_EVIDENCE": 1,
+      "CONTROL_ID": "B2-MISSING_CANDIDATE_TREE",
+      "EXPECTED_REASON": "WRONG_EXECUTION_IDENTITY",
+      "ISOLATED_FIXTURE": "/tmp/a7r3b/m_tree",
+      "OBSERVED_REASONS": [
+        "WRONG_EXECUTION_IDENTITY"
+      ],
+      "REFUSED": true,
+      "STAGE": "normal-path-verification"
+    },
+    {
+      "CHECKED_ARTIFACT_CHECKS": 6,
+      "CHECKED_EVIDENCE": 1,
+      "CONTROL_ID": "B2-MISSING_RUN_ID",
+      "EXPECTED_REASON": "WRONG_EXECUTION_IDENTITY",
+      "ISOLATED_FIXTURE": "/tmp/a7r3b/m_run",
+      "OBSERVED_REASONS": [
+        "WRONG_EXECUTION_IDENTITY"
+      ],
+      "REFUSED": true,
+      "STAGE": "normal-path-verification"
+    },
+    {
+      "CHECKED_ARTIFACT_CHECKS": 6,
+      "CHECKED_EVIDENCE": 1,
+      "CONTROL_ID": "B2-MISSING_INVOCATION_ID",
+      "EXPECTED_REASON": "WRONG_EXECUTION_IDENTITY",
+      "ISOLATED_FIXTURE": "/tmp/a7r3b/m_inv",
+      "OBSERVED_REASONS": [
+        "WRONG_EXECUTION_IDENTITY"
+      ],
+      "REFUSED": true,
+      "STAGE": "normal-path-verification"
+    },
+    {
+      "CHECKED_ARTIFACT_CHECKS": 6,
+      "CHECKED_EVIDENCE": 1,
+      "CONTROL_ID": "B2-MISSING_PARAMETER_CASE",
+      "EXPECTED_REASON": "CONTROL_RECORD_CASE_UNBOUND",
+      "ISOLATED_FIXTURE": "/tmp/a7r3b/m_case",
+      "OBSERVED_REASONS": [
+        "CONTROL_RECORD_CASE_UNBOUND"
+      ],
+      "REFUSED": true,
+      "STAGE": "normal-path-verification"
+    },
+    {
+      "CHECKED_ARTIFACT_CHECKS": 6,
+      "CHECKED_EVIDENCE": 1,
+      "CONTROL_ID": "B2-WRONG_CANDIDATE_TREE",
+      "EXPECTED_REASON": "WRONG_EXECUTION_IDENTITY",
+      "ISOLATED_FIXTURE": "/tmp/a7r3b/w_tree",
+      "OBSERVED_REASONS": [
+        "WRONG_EXECUTION_IDENTITY"
+      ],
+      "REFUSED": true,
+      "STAGE": "normal-path-verification"
+    },
+    {
+      "CHECKED_ARTIFACT_CHECKS": 6,
+      "CHECKED_EVIDENCE": 1,
+      "CONTROL_ID": "B2-WRONG_NODE",
+      "EXPECTED_REASON": "CONTROL_RECORD_NODE_MISMATCH",
+      "ISOLATED_FIXTURE": "/tmp/a7r3b/w_node",
+      "OBSERVED_REASONS": [
+        "CONTROL_RECORD_NODE_MISMATCH"
+      ],
+      "REFUSED": true,
+      "STAGE": "normal-path-verification"
+    },
+    {
+      "CHECKED_ARTIFACT_CHECKS": 6,
+      "CHECKED_EVIDENCE": 1,
+      "CONTROL_ID": "B4-CORRUPTED_PAYLOAD_BYTES",
+      "EXPECTED_REASON": "EVIDENCE_CONTENT_UNSATISFIED",
+      "ISOLATED_FIXTURE": "/tmp/a7r3b/corrupt",
+      "OBSERVED_REASONS": [
+        "EVIDENCE_CONTENT_UNSATISFIED"
+      ],
+      "REFUSED": true,
+      "STAGE": "normal-path-verification"
+    },
+    {
+      "CHECKED_ARTIFACT_CHECKS": 6,
+      "CHECKED_EVIDENCE": 1,
+      "CONTROL_ID": "B4-SINGLE_TOPIC_NO_REWRITE",
+      "EXPECTED_REASON": "EVIDENCE_CONTENT_UNSATISFIED",
+      "ISOLATED_FIXTURE": "/tmp/a7r3b/one_topic",
+      "OBSERVED_REASONS": [
+        "EVIDENCE_CONTENT_UNSATISFIED"
+      ],
+      "REFUSED": true,
+      "STAGE": "normal-path-verification"
+    },
+    {
+      "CHECKED_ARTIFACT_CHECKS": 6,
+      "CHECKED_EVIDENCE": 1,
+      "CONTROL_ID": "B4-WRONG_PRINCIPAL",
+      "EXPECTED_REASON": "EVIDENCE_CONTENT_UNSATISFIED",
+      "ISOLATED_FIXTURE": "/tmp/a7r3b/principal",
+      "OBSERVED_REASONS": [
+        "EVIDENCE_CONTENT_UNSATISFIED"
+      ],
+      "REFUSED": true,
+      "STAGE": "normal-path-verification"
+    },
+    {
+      "CHECKED_ARTIFACT_CHECKS": 1,
+      "CHECKED_EVIDENCE": 1,
+      "CONTROL_ID": "B4-UNATTRIBUTED_REFUSAL",
+      "EXPECTED_REASON": "EVIDENCE_CONTENT_UNSATISFIED",
+      "ISOLATED_FIXTURE": "/tmp/a7r3b/nostage",
+      "OBSERVED_REASONS": [
+        "EVIDENCE_CONTENT_UNSATISFIED"
+      ],
+      "REFUSED": true,
+      "STAGE": "normal-path-verification"
+    },
+    {
+      "CHECKED_ARTIFACT_CHECKS": 0,
+      "CHECKED_EVIDENCE": 1,
+      "CONTROL_ID": "B4-ARTIFACT_WITHOUT_CONTENT_CHECK",
+      "EXPECTED_REASON": "EVIDENCE_ARTIFACT_UNCHECKED",
+      "ISOLATED_FIXTURE": "/tmp/a7r3b/unchecked",
+      "OBSERVED_REASONS": [
+        "EVIDENCE_ARTIFACT_UNCHECKED"
+      ],
+      "REFUSED": true,
+      "STAGE": "normal-path-verification"
+    },
+    {
+      "CHECKED_ARTIFACT_CHECKS": 0,
+      "CHECKED_EVIDENCE": 1,
+      "CONTROL_ID": "B4-UNKNOWN_CHECK_NAME",
+      "EXPECTED_REASON": "EVIDENCE_ARTIFACT_UNCHECKED",
+      "ISOLATED_FIXTURE": "/tmp/a7r3b/unknown",
+      "OBSERVED_REASONS": [
+        "EVIDENCE_ARTIFACT_UNCHECKED"
+      ],
+      "REFUSED": true,
+      "STAGE": "normal-path-verification"
+    },
+    {
+      "CHECKED_ARTIFACT_CHECKS": 0,
+      "CHECKED_EVIDENCE": 0,
+      "CONTROL_ID": "B4-ABSENT_ARTIFACT",
+      "EXPECTED_REASON": "MISSING_REQUIRED_EVIDENCE",
+      "ISOLATED_FIXTURE": "/tmp/a7r3b/absent",
+      "OBSERVED_REASONS": [
+        "MISSING_REQUIRED_EVIDENCE"
+      ],
+      "REFUSED": true,
+      "STAGE": "normal-path-verification"
+    },
+    {
+      "CHECKED_ARTIFACT_CHECKS": 0,
+      "CHECKED_EVIDENCE": 0,
+      "CONTROL_ID": "B4-ARTIFACT_OUTSIDE_RUN",
+      "EXPECTED_REASON": "EVIDENCE_ARTIFACT_OUTSIDE_RUN_DIRECTORY",
+      "ISOLATED_FIXTURE": "/tmp/a7r3b/escape",
+      "OBSERVED_REASONS": [
+        "EVIDENCE_ARTIFACT_OUTSIDE_RUN_DIRECTORY"
+      ],
+      "REFUSED": true,
+      "STAGE": "normal-path-verification"
+    },
+    {
+      "CHECKED_ARTIFACT_CHECKS": 6,
+      "CHECKED_EVIDENCE": 1,
+      "CONTROL_ID": "B4-WIRE_LENGTH_NOT_INVENTED",
+      "EXPECTED_REASON": "OK",
+      "ISOLATED_FIXTURE": "/tmp/a7r3b/wire",
+      "OBSERVED_REASONS": [],
+      "REFUSED": true,
+      "STAGE": "normal-path-verification"
+    }
+  ],
+  "positive_accepted": true,
+  "refusal_count": 15,
+  "refused_count": 15
+}

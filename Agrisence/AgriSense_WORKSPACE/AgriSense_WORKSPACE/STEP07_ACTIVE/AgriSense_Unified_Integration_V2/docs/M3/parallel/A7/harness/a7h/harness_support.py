@@ -33,6 +33,15 @@ class ControlResult:
     #: The pytest node that produced this record. Bound by the recorder from the live test context,
     #: not passed by the caller, so a test cannot attribute its result to another test's control.
     node: str | None = None
+    #: The execution identity this record belongs to. Copied onto every record by the recorder from
+    #: the run context it was created in, so a record is never separable from the run that produced
+    #: it. The verifier refuses a record whose identity is absent, which is why these are written for
+    #: every record rather than only for controls that choose to.
+    candidate_head: str | None = None
+    candidate_tree: str | None = None
+    run_id: str | None = None
+    invocation_id: str | None = None
+    parameter_case: str | None = None
     status: str = "INCOMPLETE"
     causal_stage: str | None = None
     observed: dict[str, Any] = field(default_factory=dict)
@@ -49,6 +58,11 @@ class ControlResult:
         return {
             "control_id": self.control_id,
             "node": self.node,
+            "candidate_head": self.candidate_head,
+            "candidate_tree": self.candidate_tree,
+            "run_id": self.run_id,
+            "invocation_id": self.invocation_id,
+            "parameter_case": self.parameter_case,
             "family": self.family,
             "title": self.title,
             "expected": self.expected,
@@ -135,6 +149,20 @@ def current_test_node() -> str | None:
     return _CURRENT_NODE[0]
 
 
+#: The exact parameter case of the running test, e.g. ``[A7-N04]``. A node id can cover many cases,
+#: so the node alone cannot say which one ran. It is published by the same hook that publishes the
+#: node, from pytest's own ``callspec``, rather than by the test, so a test cannot claim another case.
+_CURRENT_CASE: list[str | None] = [None]
+
+
+def set_current_parameter_case(case: str | None) -> None:
+    _CURRENT_CASE[0] = case or None
+
+
+def current_parameter_case() -> str | None:
+    return _CURRENT_CASE[0]
+
+
 class ControlRecorder:
     def __init__(self, path: Path):
         self.path = path
@@ -142,6 +170,11 @@ class ControlRecorder:
         #: Set by the run so every record can be attributed to the run that produced it.
         self.candidate: str | None = None
         self.run_id: str | None = None
+        #: The tree and invocation are part of the identity too: a head without its tree cannot
+        #: distinguish two commits with the same content, and a run id without the invocation cannot
+        #: say which producer execution the record came from.
+        self.candidate_tree: str | None = None
+        self.invocation_id: str | None = None
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._persist()
 
@@ -183,11 +216,29 @@ class ControlRecorder:
         self.results.append(result)
         self._persist()
 
+    def _bind_identity(self, result: ControlResult) -> None:
+        """Copy the run identity onto a record.
+
+        Recorded as-is, including ``None``: a missing identity must stay visibly missing so the
+        verifier can refuse it. Defaulting to a plausible value here would manufacture the binding
+        that the verifier is supposed to check.
+        """
+        result.candidate_head = self.candidate
+        result.candidate_tree = self.candidate_tree
+        result.run_id = self.run_id
+        result.invocation_id = self.invocation_id
+        if result.parameter_case is None:
+            result.parameter_case = current_parameter_case()
+
     def _persist(self) -> None:
+        for result in self.results:
+            self._bind_identity(result)
         payload = {
             "generated_utc": _utc(),
             "candidate": self.candidate,
+            "candidate_tree": self.candidate_tree,
             "run_id": self.run_id,
+            "invocation_id": self.invocation_id,
             "control_count": len(self.results),
             "status_counts": self.status_counts(),
             "controls": [r.as_dict() for r in self.results],

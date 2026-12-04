@@ -24,6 +24,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Iterable
 
+from . import r3_evidence as evidence
+
 # ---------------------------------------------------------------------------
 # reason codes (equivalent-precise set permitted by the assignment)
 # ---------------------------------------------------------------------------
@@ -42,6 +44,12 @@ V_MISSING_EVIDENCE = "MISSING_REQUIRED_EVIDENCE"
 V_EVIDENCE_DIGEST = "EVIDENCE_DIGEST_MISMATCH"
 V_CONTRADICTORY = "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
 V_WRONG_IDENTITY = "WRONG_EXECUTION_IDENTITY"
+V_IDENTITY_UNBOUND = "EXECUTION_IDENTITY_UNBOUND"
+V_CONTROL_CASE_UNBOUND = "CONTROL_RECORD_CASE_UNBOUND"
+V_CONTROL_CASE_MISMATCH = "CONTROL_RECORD_CASE_MISMATCH"
+V_ARTIFACT_CONTENT = "EVIDENCE_CONTENT_UNSATISFIED"
+V_ARTIFACT_UNCHECKED = "EVIDENCE_ARTIFACT_UNCHECKED"
+V_ARTIFACT_OUTSIDE_RUN = "EVIDENCE_ARTIFACT_OUTSIDE_RUN_DIRECTORY"
 V_MISSING_CAUSAL = "MISSING_REQUIRED_CAUSAL_OBSERVATION"
 #: A control record must be attributable to the test the manifest names for that control. Matching on
 #: a self-declared control id alone lets any test in the population emit any id it likes.
@@ -80,6 +88,13 @@ class Verdict:
     violations: list[Violation] = field(default_factory=list)
     checked_controls: int = 0
     checked_evidence: int = 0
+    #: How many control-specific artifact content checks actually ran and were satisfied. Central's
+    #: measurement of the accepted run was zero; this counter makes a regression visible instead of
+    #: leaving "no artifact checks" indistinguishable from "all artifact checks passed".
+    checked_artifact_checks: int = 0
+    #: What the satisfied content checks established, per artifact, so the scope travels with the
+    #: verdict instead of living only in a comment nobody re-reads.
+    content_scope: dict[str, list[str]] = field(default_factory=dict)
     reasons: list[str] = field(default_factory=list)
 
     @property
@@ -98,6 +113,8 @@ class Verdict:
             "exit_code": self.exit_code,
             "checked_controls": self.checked_controls,
             "checked_evidence": self.checked_evidence,
+            "checked_artifact_checks": self.checked_artifact_checks,
+            "content_scope": self.content_scope,
             "reasons": sorted({v.code for v in self.violations}),
             "violations": [v.as_dict() for v in self.violations],
         }
@@ -278,7 +295,9 @@ def verify_controls(
     controls_json: Any,
     run_dir: Path,
     expected_candidate: str,
+    expected_tree: str | None = None,
     expected_run_id: str | None = None,
+    expected_invocation_id: str | None = None,
 ) -> Verdict:
     verdict = Verdict()
     try:
@@ -298,18 +317,41 @@ def verify_controls(
             continue
         by_id[cid] = rec
 
-    # execution identity binding: records must belong to the candidate under test
+    # Execution identity binding. Every record must *carry* the identity of the run that produced it
+    # and it must be the expected one. Accepting an absent identity (``cand is None``) meant a record
+    # with no attribution at all passed this check: absence was read as consent. A missing field is a
+    # failure here, exactly like a wrong value.
     for cid, rec in by_id.items():
-        cand = rec.get("candidate")
-        if cand not in (None, expected_candidate):
+        for field, expected, label in (
+            ("candidate_head", expected_candidate, "candidate head"),
+            ("candidate_tree", expected_tree, "candidate tree"),
+            ("run_id", expected_run_id, "run"),
+            ("invocation_id", expected_invocation_id, "producer invocation"),
+        ):
+            actual = rec.get(field)
+            if expected is None:
+                # No expectation was supplied, so there is nothing this check can establish. Say so
+                # rather than silently accepting whatever the record contains.
+                verdict.fail(V_IDENTITY_UNBOUND, cid,
+                             f"no expected {label} was supplied to the verifier; the record's "
+                             f"{field} cannot be checked",
+                             expected=None, actual=actual)
+                continue
+            if actual in (None, ""):
+                verdict.fail(V_WRONG_IDENTITY, cid,
+                             f"control record carries no {field}; an absent identity is not a match",
+                             expected=expected, actual=actual)
+            elif actual != expected:
+                verdict.fail(V_WRONG_IDENTITY, cid,
+                             f"control record is attributed to a different {label}",
+                             expected=expected, actual=actual)
+        # The legacy ``candidate`` alias must agree when present, so an older record cannot pass by
+        # carrying the new field while contradicting it in the old one.
+        alias = rec.get("candidate")
+        if alias not in (None, "") and alias != expected_candidate:
             verdict.fail(V_WRONG_IDENTITY, cid,
-                         "control record is attributed to a different candidate",
-                         expected=expected_candidate, actual=cand)
-        if expected_run_id is not None:
-            rid = rec.get("run_id")
-            if rid is not None and rid != expected_run_id:
-                verdict.fail(V_WRONG_IDENTITY, cid, "control record belongs to another run",
-                             expected=expected_run_id, actual=rid)
+                         "control record's candidate alias disagrees with its bound head",
+                         expected=expected_candidate, actual=alias)
 
     # Identity binding: the record must say which test produced it, and that test must be the one the
     # manifest assigns to this control. A record with no node cannot be attributed at all.
@@ -328,6 +370,20 @@ def verify_controls(
                          "control record was produced by a test the manifest does not assign "
                          "to this control",
                          expected=spec.get("pytest_node_id"), actual=node)
+        # The exact parameter case is part of the attribution: a node can be parameterised over many
+        # controls, so the node alone does not establish which case produced this record.
+        case = rec.get("parameter_case")
+        declared_case = spec.get("parameter_case")
+        if declared_case is not None:
+            if case in (None, ""):
+                verdict.fail(V_CONTROL_CASE_UNBOUND, cid,
+                             "control record does not carry the parameter case that produced it",
+                             expected=declared_case, actual=case)
+            elif case != declared_case:
+                verdict.fail(V_CONTROL_CASE_MISMATCH, cid,
+                             "control record was produced by a different parameter case than the "
+                             "manifest assigns to this control",
+                             expected=declared_case, actual=case)
 
     declared = {c["control_id"] for c in manifest["controls"]}
     for cid in sorted(declared - set(by_id)):
@@ -369,15 +425,45 @@ def _verify_one(spec: dict[str, Any], rec: dict[str, Any], *, run_dir: Path,
 
     # --- artifacts ------------------------------------------------------
     for rel in spec.get("required_evidence_artifacts", []):
-        path = run_dir / rel
-        if not path.is_file():
+        # A required artifact is only ever read from inside this run's directory. A relative path
+        # that escapes it would let a control borrow another run's evidence, which is exactly the
+        # substitution this check exists to prevent.
+        resolved = evidence.resolve_artifact(run_dir, rel)
+        if resolved is None:
+            verdict.fail(V_ARTIFACT_OUTSIDE_RUN, cid, f"artifact path escapes the run directory: {rel}")
+            continue
+        if not resolved.is_file():
             verdict.fail(V_MISSING_EVIDENCE, cid, f"required artifact absent: {rel}")
             continue
         verdict.checked_evidence += 1
         want = (spec.get("required_evidence_digests") or {}).get(rel)
-        if want and _digest(path) != want:
+        if want and _digest(resolved) != want:
             verdict.fail(V_EVIDENCE_DIGEST, cid, f"artifact digest mismatch: {rel}",
-                         expected=want, actual=_digest(path))
+                         expected=want, actual=_digest(resolved))
+
+        # Content, not presence. A required artifact with no content checks is a file whose meaning
+        # nobody has stated, so declaring one without a check is itself a refusal.
+        declared_checks = (spec.get("required_evidence_checks") or {}).get(rel)
+        if not declared_checks:
+            verdict.fail(V_ARTIFACT_UNCHECKED, cid,
+                         f"artifact is required but no content check is declared for it: {rel}")
+            continue
+        problems, unknown = evidence.run_artifact_checks(run_dir, rel, declared_checks)
+        verdict.checked_artifact_checks += len(declared_checks) - len(unknown)
+        if unknown:
+            verdict.fail(V_ARTIFACT_UNCHECKED, cid,
+                         f"artifact declares content checks that do not exist: {sorted(unknown)}",
+                         artifact=rel)
+        if problems:
+            verdict.fail(V_ARTIFACT_CONTENT, cid,
+                         f"artifact content does not support the claim: {rel}",
+                         problems=problems)
+        # What each satisfied check actually established. A clean content check must not be readable
+        # as a stronger claim than it is - in particular, wire-byte digests recorded by the boundary
+        # are attested, not recomputed, because the wire bytes are not retained in the artifact.
+        verdict.content_scope.setdefault(rel, []).extend(
+            f"{c.get('check')}: {evidence.CHECK_SCOPE.get(str(c.get('check')), 'unspecified')}"
+            for c in declared_checks if str(c.get("check")) in evidence.CHECKS)
 
     # --- semantics ------------------------------------------------------
     sem = spec.get("semantics") or {}
@@ -393,6 +479,14 @@ def _verify_one(spec: dict[str, Any], rec: dict[str, Any], *, run_dir: Path,
         verdict.fail(V_UNCHECKED_CLAIM, cid,
                      "control declares neither a semantic contract nor a required evidence "
                      "artifact; its PASS cannot be verified")
+        return
+    # Semantic rules read the *record*; they cannot detect a producer that wrote plausible
+    # observations. A control whose evidence-bearing claims are not backed by a content-checked
+    # artifact is only as strong as the producer's own word, so the gap is named here.
+    if spec.get("requires_artifact_content_check") and not any(
+            (spec.get("required_evidence_checks") or {}).values()):
+        verdict.fail(V_ARTIFACT_UNCHECKED, cid,
+                     "control requires artifact-level evidence but declares no content check")
         return
 
     for key, want in (sem.get("required_observations") or {}).items():
@@ -626,7 +720,9 @@ def main(argv: list[str] | None = None) -> int:
     verdicts.append(verify_controls(
         manifest=manifest, controls_json=controls_json, run_dir=run_dir,
         expected_candidate=spec["expected_candidate"],
+        expected_tree=spec.get("expected_candidate_tree"),
         expected_run_id=spec.get("expected_run_id"),
+        expected_invocation_id=spec.get("expected_invocation_id"),
     ))
     final = overall(
         verdicts[0] if len(verdicts) > 1 else Verdict(ok=True),

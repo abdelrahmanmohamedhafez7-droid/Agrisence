@@ -459,8 +459,12 @@ def recorder(run_root: RunRoot) -> hs.ControlRecorder:
     rec = hs.ControlRecorder(run_root.path("controls.json"))
     # Bind the execution identity the run declared, so every record is attributable to the
     # candidate and run under test rather than to an anonymous producer process.
+    # Every part of the identity is taken from the run context, never defaulted: a missing value has
+    # to stay missing so the verifier can refuse it instead of reading a manufactured binding.
     rec.candidate = os.environ.get("A7_CANDIDATE_HEAD") or None
+    rec.candidate_tree = os.environ.get("A7_CANDIDATE_TREE") or None
     rec.run_id = os.environ.get("A7_RUN_ID") or None
+    rec.invocation_id = os.environ.get("A7_INVOCATION_ID") or None
     rec._persist()
     return rec
 
@@ -476,10 +480,17 @@ def pytest_runtest_protocol(item, nextitem):
     never run.
     """
     hs.set_current_test_node(getattr(item, "nodeid", None))
+    # The exact parameter case, taken from pytest's own callspec. A node id can cover many cases, so
+    # the node alone cannot say which one produced a record; the case is published here, by the
+    # framework, so a test cannot claim a case it did not run.
+    callspec = getattr(item, "callspec", None)
+    hs.set_current_parameter_case(getattr(callspec, "id", None) if callspec is not None else None)
     try:
         yield
     finally:
         hs.set_current_test_node(getattr(nextitem, "nodeid", None))
+        nxt = getattr(nextitem, "callspec", None)
+        hs.set_current_parameter_case(getattr(nxt, "id", None) if nxt is not None else None)
 
 
 def write_loaded_adapter_observation(run_root) -> dict:

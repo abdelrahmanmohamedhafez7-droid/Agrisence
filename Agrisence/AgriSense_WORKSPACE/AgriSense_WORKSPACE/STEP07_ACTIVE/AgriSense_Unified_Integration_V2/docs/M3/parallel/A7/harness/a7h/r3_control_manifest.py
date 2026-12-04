@@ -60,6 +60,29 @@ FAMILY_BY_MODULE = {
     "test_21_r3r1_connected_corrections.py": "connected_runner_correction",
 }
 
+#: Where a control's evidence lives, and what its content must show. These are the checks the
+#: verifier applies: a path is only listed here when the run really produces that artifact for that
+#: control, so an entry that names a file nobody writes would fail every time rather than quietly
+#: passing. Every control that appears in the accepted verified run is covered.
+EVIDENCE_CHECKS: dict[str, dict[str, Any]] = {
+    "A7-N28": {
+        "artifact": "boundaries/n28/journal.jsonl",
+        "checks": [
+            {"check": "principal", "record_type": "message",
+             "field": "decision.trusted.trusted_principal", "expect": "synth-principal-vec-cam"},
+            {"check": "topic_identity", "record_type": "message",
+             "where": {"decision.admitted": True},
+             "origin_field": "decision.trusted.trusted_source_topic",
+             "receiver_field": "observed.topic", "expect_receiver_prefix": "a7/trusted/"},
+            {"check": "payload_identity", "record_type": "message",
+             "where": {"decision.admitted": True}},
+            {"check": "journal_occurrence", "record_type": "message", "expect_count": 2},
+            {"check": "boundary_decision", "record_type": "message", "expect_admitted": None},
+        ],
+    },
+}
+
+
 # Declared semantics for controls whose PASS string is not sufficient. Every entry here encodes a
 # domain fact that a producer could otherwise fake by writing PASS.
 SEMANTICS: dict[str, dict[str, Any]] = {
@@ -695,7 +718,14 @@ def _nodes_and_controls() -> list[dict[str, Any]]:
                                                      else "development_profiles"),
                     "mandatory": True,
                     "adverse_observation_only": cid in ADVERSE_ONLY,
-                    "required_evidence_artifacts": [],
+                    # Declared only where the run actually produces the artifact for this control,
+                    # and every declared artifact carries at least one content check: a required
+                    # artifact with no check answers nothing.
+                    "required_evidence_artifacts": ([EVIDENCE_CHECKS[cid]["artifact"]]
+                                                    if cid in EVIDENCE_CHECKS else []),
+                    "required_evidence_checks": ({EVIDENCE_CHECKS[cid]["artifact"]:
+                                                  copy.deepcopy(EVIDENCE_CHECKS[cid]["checks"])}
+                                                 if cid in EVIDENCE_CHECKS else {}),
                     "expected_measured_outcome": "PASS",
                     "expected_causal_rejection_stage": None,
                     "expected_causal_reason_where_required": None,
