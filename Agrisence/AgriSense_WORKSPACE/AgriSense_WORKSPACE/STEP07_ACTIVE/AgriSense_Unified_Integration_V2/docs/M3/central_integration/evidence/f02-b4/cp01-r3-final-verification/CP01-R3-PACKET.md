@@ -162,7 +162,7 @@ launcher, and the four later runs created nothing.
 ## 10. Integrity
 
 ```text
-COMMITTED_SHA256_MANIFEST_VERIFICATION=(see manifest verification record)
+COMMITTED_SHA256_MANIFEST_VERIFICATION=74/74 (verified from freshly fetched remote objects)
 SCIENTIFIC_ARTIFACT_INTEGRITY=UNCHANGED (no equation, calibration, schema or model altered)
 PROTECTED_DATABASE_INTEGRITY=PRESERVED (incident bytes retained at c03dbcc3…)
 FROZEN_REFERENCE_INTEGRITY=10_OF_10_IDENTICAL
@@ -202,3 +202,32 @@ every required pin, the mandatory guard runs and passes, and the previously fail
 nodes pass. Two R2 assertions were wrong and are corrected rather than defended; one
 new incident was caused by my tooling and is disclosed. Central holds final
 authority.
+
+---
+
+## 14. Publication
+
+```text
+PUBLISHED_HEAD=33c02f2d35e7265cfc735d56a6cb7fd72c620deb
+PUBLISHED_TREE=39abc95baac9db904c942ceac503b531c9285482
+ACTUAL_REMOTE_HEAD=33c02f2d35e7265cfc735d56a6cb7fd72c620deb
+FINAL_WORKTREE_STATUS=clean; 6 commits on the entry; entry ancestry preserved
+```
+
+Pushed non-force to the literal target `refs/heads/arena/b7904c38-agrisence`
+(`8e4f855..33c02f2`), only after the literal ref guard reported the approved ref
+reachable, the forbidden ref unchanged at `91ff1cf`, and 10/10 frozen refs identical.
+
+Verified from a **fresh clone of origin**: remote HEAD matches `33c02f2`, remote tree
+`39abc95b`, entry ancestry preserved, and the manifest re-verified **74/74** from
+remote objects.
+
+Protected refs after publication: A1 `41db190a`, A2 `73075c29`, A3 `2c3c4775`,
+A4 `40ed0c3f`, A5 `40e6eb71`, A6 `0b811b56`, previous Central `bca1ad5a`, canonical
+Central `41db190a`, A7 `d57dfd05` — all unchanged. The unauthorized duplicate
+`arena/b7904c38-agrisense` remains at `91ff1cf`. PR #7 remains **OPEN**.
+
+```text
+B4_FINAL_ACCEPTANCE_RECOMMENDATION=RECOMMEND_ACCEPT
+STATUS=READY_FOR_CENTRAL_B4_R3_REVIEW
+```
