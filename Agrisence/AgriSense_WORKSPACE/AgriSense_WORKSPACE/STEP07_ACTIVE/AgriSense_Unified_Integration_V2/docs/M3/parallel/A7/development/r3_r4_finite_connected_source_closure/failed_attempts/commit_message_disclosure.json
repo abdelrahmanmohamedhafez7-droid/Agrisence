@@ -1,0 +1,20 @@
+{
+  "kind": "commit message disclosure",
+  "commit": "1c71f75",
+  "commit_subject": "A7 R4 S01: bind the ownership comparison to the immutable common baseline",
+  "false_claim": "the commit message asserts: \"this commit also drops an unused placeholder import group I had to remove\"",
+  "finding": "no such change exists in the commit. The commit touches three paths: r3_gate.py, r3_r4_s01_controls.py and entry_verification/entry_identity.json. Every line it removes from r3_gate.py is part of the common-baseline substitution being corrected; no import line and no import group was removed.",
+  "removed_lines_count": 7,
+  "removed_lines": [
+    "-            common_baseline=raw.get(\"common_baseline\", \"\"),",
+    "-        base = self.assignment.common_baseline or \"\"",
+    "-        if not base:",
+    "-            return CheckResult(\"write_scope\", R_INCOMPLETE_CHANGED_PATH_INVENTORY, False, obs,",
+    "-                               \"no common baseline is assigned; changed paths cannot be enumerated \"",
+    "-                               \"and therefore cannot be shown to be in scope\")",
+    "-        base = self.assignment.common_baseline or \"\""
+  ],
+  "why_it_happened": "the sentence described an intended cleanup that was not performed, and was written after the fact without checking the diff. It is stated here rather than corrected by rewriting history: the commit is published and its identity must remain stable.",
+  "consequence": "none for the code or the controls. The S01 controls exercise the substitution refusal and pass 6/6. The consequence is to the commit message only, and a reader of that message would look for a change that is not there.",
+  "collected_utc": "2026-12-04T20:18:25Z"
+}
