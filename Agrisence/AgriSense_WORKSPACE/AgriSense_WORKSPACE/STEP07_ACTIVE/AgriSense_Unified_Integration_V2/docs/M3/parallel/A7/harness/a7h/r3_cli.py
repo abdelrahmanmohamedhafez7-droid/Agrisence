@@ -1934,17 +1934,28 @@ def proposed_authoritative_invocation(assignment: r3_gate.Assignment, *,
     """
     population = population_for("authoritative", manifest_path=manifest_path,
                                host_only=HOST_ONLY_POPULATION)
-    repo = Path(os.environ.get("A7_REPO_ROOT") or HARNESS)
+    # The run root comes from the assignment when it names one. It used to fall back to
+    # ``$A7_REPO_ROOT`` or this module's own directory, so a proposal produced on a host with neither
+    # named a working directory under ``.../A7/harness/harness`` - a path with a duplicated component
+    # that has never existed here, and one that pointed at the harness rather than at a repository.
+    # Derived from the checkout this module lives in, by the same rule the rest of the module uses:
+    # $A7_REPO_ROOT when assigned, otherwise the enclosing work tree.
+    repo = Path(os.environ.get("A7_REPO_ROOT") or subprocess.run(
+        ["git", "rev-parse", "--show-toplevel"],
+        capture_output=True, text=True).stdout.strip() or HARNESS)
     return {
         "PROPOSED_INVOCATION": {
             "argv": [sys.executable, "-m", "a7h.r3_cli", "--mode", "authoritative"],
-            "cwd": str(repo / "harness"),
+            "cwd": str(HARNESS),
             "env": {
                 "A7_REPO_ROOT": str(repo),
                 "A7_TOOLCHAIN_ROOT": "<qualified toolchain root, assigned by Central>",
                 "A7_RUN_ROOT": "<fresh owned run root, assigned by Central>",
-                "A7_R4_AUTHORIZED": "<never set until Central issues the R4 grant>",
-                "A7_AUTHORITATIVE_AUTHORIZATION": "<path to the R4 authorization record>",
+                # The variable the code reads. The previous name, A7_AUTHORITATIVE_AUTHORIZATION,
+                # was never read by anything: an operator following this proposal would have exported
+                # a variable with no effect and concluded the grant had been supplied.
+                "A7_CENTRAL_R4_AUTHORIZATION": "<path to the Central record binding HEAD, tree and "
+                                               "control manifest digest>",
             },
         },
         "candidate_head": assignment.candidate_head,

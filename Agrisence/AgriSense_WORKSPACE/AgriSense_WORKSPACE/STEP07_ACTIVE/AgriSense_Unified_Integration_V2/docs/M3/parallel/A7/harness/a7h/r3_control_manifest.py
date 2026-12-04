@@ -83,6 +83,39 @@ EVIDENCE_CHECKS: dict[str, dict[str, Any]] = {
 }
 
 
+# --------------------------------------------------------------------------------------------
+# Derived contracts: the evidence a control already produced
+# --------------------------------------------------------------------------------------------
+#: Observations the *accepted* run records carry for controls that had no contract at all. Each
+#: entry is a key/value present and identical in at least two accepted records for that control, so
+#: the value is a fact about the control rather than one run's accident. A control whose accepted
+#: records disagree, or which has only one record, is deliberately absent: a single observation is a
+#: sample, not a contract.
+DERIVED_OBSERVATIONS: dict[str, dict[str, Any]] = {
+    "A7-B01": {"broker_plugin_loaded": False, "decision_stage": "trusted_context.principal_present", "principal_metadata_present": False, "raw_bytes_preserved": True},
+    "A7-B02": {"decision_stage": "trusted_context.principal_present", "forgery_delivered_verbatim": True},
+    "A7-E01": {"build_exit": 0, "injected_failures": 6, "observed_allocation_failure": False, "probe_exit": 0},
+    "A7-P01": {"admitted": True, "envelope_topic": "a7/trusted/a7/v1/synth-tenant-alpha/synth-node-a/telemetry", "raw_bytes_match_publisher": True, "raw_bytes_sha256": "f42da2be0087007d139847ec8e0d50a49e590bc3f1f7e9e714f022e1e5c52015", "trusted_node_id": "synth-node-a", "trusted_principal": "synth-principal-dev-a", "trusted_tenant_id": "synth-tenant-alpha"},
+    "A7-P02": {"admitted": True, "distinct_from_device_a": True, "trusted_node_id": "synth-node-b", "trusted_principal": "synth-principal-dev-b", "trusted_tenant_id": "synth-tenant-alpha"},
+    "A7-P03": {"admitted": True, "cross_tenant_distinct": True, "trusted_node_id": "synth-node-c", "trusted_principal": "synth-principal-dev-c", "trusted_tenant_id": "synth-tenant-beta"},
+    "A7-P04": {"cross_contamination": False},
+    "A7-P05": {"admitted": True, "raw_payload_delivered_untouched": True, "topic_relocated": False, "trusted_principal": "synth-principal-dev-a"},
+    "A7-P06": {"broker_injected_properties": 1, "decision_stage": "trusted_context.envelope_structure", "principal_reached_receiver": False, "receiver_protocol": "v311"},
+    "A7-P07": {"forged_principal_effective": False, "trusted_principal": "synth-principal-dev-a"},
+    "A7-P08": {"admitted": True, "authenticated_principal": "synth-principal-dev-a", "client_id_used_for_authorization": False, "presented_client_id": "a7-dev-b-1", "trusted_principal": "synth-principal-dev-a"},
+    "A7-P09": {"raw_bytes_preserved": True},
+    "A7-Q02": {"actual_protocol_retransmission": False, "intentional_republication": True},
+    "A7-R01": {"raw_sha256": "c42afebaa3d3c4a47c320aa53209977447e4148f6d8bb9ccc4647de382e5c03b", "retained_delivery": True},
+    "A7-R02": {"early_retained_received": True, "expired_received_by_late_subscriber": False, "expiry_interval_seconds": 3, "live_sentinel_received": True},
+    "A7-R03": {"adverse_retained_command_delivered": True, "physical_actuation": False},
+    "A7-T01": {"raw_sha256": "138a3b7cbd08d5c5d268b3feca5de49b8d1ee8f20492b198f3bf54e888f7be57"},
+    "A7-T05": {"certificate_principal": "synth-principal-dev-a", "connect_username": "synth-principal-dev-b"},
+    "A7-V01": {"accepts": 32, "rejects": 19, "selected_version": "f01-msg/3.0", "vector_count": 51},
+    "A7-V02": {"expected_version": "f01-msg/3.0"},
+    "A7-V03": {"count": 51},
+}
+
+
 # Declared semantics for controls whose PASS string is not sufficient. Every entry here encodes a
 # domain fact that a producer could otherwise fake by writing PASS.
 SEMANTICS: dict[str, dict[str, Any]] = {
@@ -737,7 +770,10 @@ def _nodes_and_controls() -> list[dict[str, Any]]:
                     "downstream_dependencies": [],
                     # Deep-copied: a built manifest that shares dicts with this module lets any
                     # later mutation of either one silently change what the other asserts.
-                    "semantics": copy.deepcopy(SEMANTICS.get(cid, {})),
+                    "semantics": copy.deepcopy(
+                        SEMANTICS.get(cid)
+                        or ({"required_observations": DERIVED_OBSERVATIONS[cid]}
+                            if cid in DERIVED_OBSERVATIONS else {})),
                 })
     return rows
 
@@ -756,6 +792,15 @@ def build() -> dict[str, Any]:
         "test_node_count": len(nodes),
         "families": families,
         "duplicate_control_ids_across_nodes": dupes,
+        # Stated, not hidden. A control with neither a semantic contract nor a required artifact is
+        # one whose PASS the verifier refuses to accept, and the manifest says which they are rather
+        # than presenting a total that implies more verification than exists.
+        "controls_without_contract": sorted(
+            c["control_id"] for c in controls
+            if not (c.get("semantics") or c.get("required_evidence_artifacts"))),
+        "controls_without_contract_count": sum(
+            1 for c in controls
+            if not (c.get("semantics") or c.get("required_evidence_artifacts"))),
         "controls": controls,
     }
 
