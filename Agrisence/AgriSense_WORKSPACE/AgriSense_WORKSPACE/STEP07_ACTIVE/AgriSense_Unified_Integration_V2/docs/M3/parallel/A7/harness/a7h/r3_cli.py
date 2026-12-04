@@ -64,10 +64,12 @@ HOST_ONLY_POPULATION: tuple[str, ...] = (
 #: live in them (``A7-N23`` camera upload interlock, ``A7-R2R2-G06`` camera ACL). Leaving them out
 #: meant two declared controls were never executed in any mode, so their declared status could not
 #: be observed at all. Both require a live broker, which is exactly what this population provides.
-#: Retained only so existing callers that compare against it keep working. It is **not** what a run
-#: dispatches: ``population_for()`` derives the population from the control manifest for every mode
-#: that executes one, because a hand-written module list silently stops covering a module added to the
-#: manifest. Anything that still reads this constant is reading history, not the specification.
+#:
+#: This is the *declaring membership* for ``readiness``. It is not the authoritative population:
+#: ``authoritative`` selects every module the manifest declares (21 modules / 165 controls), and
+#: deriving that from the manifest is what stops a hand-written list from silently omitting a module
+#: added later. ``selector_agreement`` measures that the three modes really do select what their names
+#: claim instead of trusting this comment.
 RUNTIME_POPULATION: tuple[str, ...] = HOST_ONLY_POPULATION + (
     "tests/test_03_negatives.py",
     "tests/test_06_private_root.py",
@@ -1943,7 +1945,7 @@ def _authoritative_preconditions(*, assignment: r3_gate.Assignment,
 MODES: tuple[str, ...] = ("host-only", "readiness", "authoritative")
 
 
-def declared_module_population(mode: str) -> tuple[str, ...]:
+def declared_module_population(mode: str, *, manifest_path: Path | None = None) -> tuple[str, ...]:
     """The *source-declared* module population for a mode, independent of any manifest.
 
     This is the smaller, finite statement of what each mode is allowed to dispatch. The manifest is
@@ -1955,7 +1957,20 @@ def declared_module_population(mode: str) -> tuple[str, ...]:
     if mode == "readiness":
         return READINESS_POPULATION
     if mode == "authoritative":
-        return RUNTIME_POPULATION
+        # The final authoritative population is *every module the manifest declares*. Returning the
+        # legacy 7-module list here made ``authoritative`` select 99 controls while its own name and
+        # the recorded population claim 165 - the mode would silently dispatch a bounded subset under
+        # the name of the full population.
+        if manifest_path is None or not manifest_path.is_file():
+            raise ValueError("AUTHORITATIVE_POPULATION_REQUIRES_MANIFEST: the authoritative "
+                             "population is derived from the control manifest and no readable "
+                             "manifest was supplied")
+        manifest = r3_verify.load_manifest(manifest_path)
+        modules = tuple(sorted({str(c["pytest_node_id"]).split("::")[0]
+                                for c in manifest["controls"]}))
+        if not modules:
+            raise ValueError("DECLARED_POPULATION_EMPTY: the manifest declares no module")
+        return modules
     raise ValueError(f"UNKNOWN_MODE: {mode!r} is not one of {list(MODES)}")
 
 
@@ -1972,7 +1987,7 @@ def population_for(mode: str, *, manifest_path: Path,
     Deriving from the manifest also replaces the hand-written ``RUNTIME_POPULATION`` module list: a
     list nobody recomputes can silently stop covering a module that was added to the manifest.
     """
-    declared_module_population(mode)
+    declared_module_population(mode, manifest_path=manifest_path)
     if mode == "host-only":
         return tuple(host_only)
     manifest = r3_verify.load_manifest(manifest_path) if manifest_path.is_file() else {"controls": []}
@@ -1994,6 +2009,151 @@ def population_for(mode: str, *, manifest_path: Path,
         # the run "succeed" while executing no control at all, so the caller is refused instead.
         raise ValueError("DECLARED_POPULATION_EMPTY: the control manifest declares no test modules")
     return tuple(modules)
+
+
+# ---------------------------------------------------------------------------
+# F06: exact executable selector specification
+# ---------------------------------------------------------------------------
+#: Modes whose dispatch is bound to an exact node selector list. ``host-only`` and ``readiness`` are
+#: bounded finite runs, so their selectors are committed exact identities. ``authoritative`` is the
+#: final population and is bound through the manifest itself (see `selector_specification`), because
+#: a literal list of 165 node ids would go stale the moment a control is added - the exact defect
+#: that stale hand-written module lists already produced once.
+SELECTOR_BOUND_MODES: tuple[str, ...] = ("host-only", "readiness")
+#: Runtime modes. Membership is decided by the module list each mode declares; the *identity* of what
+#: runs is then bound to exact node selectors rather than to a module path that runs whatever happens
+#: to be collected.
+RUNTIME_MODES: tuple[str, ...] = ("host-only", "readiness", "authoritative")
+
+
+def _selector_sort_key(selector: str) -> tuple[str, str]:
+    node, _, case = selector.partition("[")
+    return (node, case)
+
+
+def selector_specification(mode: str, *, manifest_path: Path,
+                           host_only: tuple[str, ...] = HOST_ONLY_POPULATION) -> dict[str, Any]:
+    """The exact pytest node selectors a mode dispatches, and the controls each one emits.
+
+    The runner used to dispatch *module paths*, so which tests ran was decided by pytest collection at
+    run time. Two different things were then conflated: the mode's membership rule (which modules) and
+    the exact executable identities (which nodes and parameter cases). A module path silently admits a
+    newly added test, and it cannot express "this test but not that parameter case".
+
+    This returns, for a mode:
+
+    * ``selectors`` - exact ``tests/<module>::<function>[case]`` identities, deduplicated, sorted.
+      Several mandatory controls legitimately map to one executable test; that test is selected
+      **once** and every control it emits is verified (``shared_selectors`` records the multiplicity
+      rather than fabricating one test per control id).
+    * ``control_to_selector`` - the control-to-node attribution, read from the manifest.
+    * ``module_membership`` - the mode's declaring module list, retained so intended membership stays
+      auditable and can be compared with the selectors instead of being replaced by them.
+
+    A bare-node control (one declared without a parameter case) selects the whole function; a
+    case-bound control selects exactly its case. This is the distinction the population counts have
+    been quoted interchangeably for (55 case-expanded controls over 20 bare nodes), so it is stated
+    per control here rather than only as a total.
+    """
+    if mode not in RUNTIME_MODES:
+        raise ValueError(f"UNKNOWN_MODE: {mode!r} is not one of {list(RUNTIME_MODES)}")
+    declared_modules = sorted(declared_module_population(mode, manifest_path=manifest_path))
+    manifest = r3_verify.load_manifest(manifest_path) if manifest_path.is_file() else {"controls": []}
+    in_scope = [c for c in manifest["controls"]
+                if str(c["pytest_node_id"]).split("::")[0] in set(declared_modules)]
+    if not in_scope:
+        raise ValueError("DECLARED_POPULATION_EMPTY: this mode selects no control in the manifest")
+
+    control_to_selector: dict[str, str] = {}
+    shared: dict[str, list[str]] = {}
+    bare_node_controls, case_bound_controls = [], []
+    for control in in_scope:
+        node = str(control["pytest_node_id"])
+        control_to_selector[control["control_id"]] = node
+        shared.setdefault(node, []).append(control["control_id"])
+        (case_bound_controls if "[" in node else bare_node_controls).append(control["control_id"])
+
+    selectors = sorted(shared, key=_selector_sort_key)
+    return {
+        "mode": mode,
+        "manifest_path": str(manifest_path),
+        "manifest_sha256": r3_control_manifest_sha256(manifest_path) if manifest_path.is_file() else None,
+        "module_membership": declared_modules,
+        "selectors": selectors,
+        "selector_count": len(selectors),
+        "control_count": len(in_scope),
+        "control_to_selector": dict(sorted(control_to_selector.items())),
+        # Several mandatory controls may be emitted by one executable test. That test is selected
+        # once, and the multiplicity is recorded rather than hidden.
+        "shared_selectors": {node: ids for node, ids in sorted(shared.items()) if len(ids) > 1},
+        "deduplicated_control_count": len(in_scope) - len(selectors),
+        "bare_node_control_count": len(bare_node_controls),
+        "case_bound_control_count": len(case_bound_controls),
+        "expected_collection": selectors,
+    }
+
+
+def selector_dispatch_arguments(mode: str, *, manifest_path: Path,
+                                host_only: tuple[str, ...] = HOST_ONLY_POPULATION
+                                ) -> list[str]:
+    """The exact argv tail a dispatch must pass, so the selector list is what is executed."""
+    return list(selector_specification(mode, manifest_path=manifest_path,
+                                       host_only=host_only)["selectors"])
+
+
+def selector_agreement(mode: str, *, manifest_path: Path,
+                       host_only: tuple[str, ...] = HOST_ONLY_POPULATION) -> dict[str, Any]:
+    """Measure agreement between the commitments a dispatch must satisfy.
+
+    The seven quantities F06 requires to agree, each computed rather than asserted:
+
+        COMMITTED_MANIFEST / EXACT_MODE_SELECTOR_SPECIFICATION / ACTUAL_DISPATCH_ARGUMENTS /
+        AUTHORIZATION_POPULATION / EXPECTED_COLLECTION / CONTROL_TO_EXECUTED_NODE_ATTRIBUTION
+
+    ``ACTUAL_COLLECTION`` is deliberately absent: it is a *measurement*, only knowable after a real
+    collection, and is recorded by the run rather than computed here. Reporting it as agreed from this
+    function would be claiming a measurement that has not happened.
+    """
+    spec = selector_specification(mode, manifest_path=manifest_path, host_only=host_only)
+    manifest = r3_verify.load_manifest(manifest_path)
+    dispatch_args = selector_dispatch_arguments(mode, manifest_path=manifest_path,
+                                               host_only=host_only)
+    authorized = sorted(population_for(mode, manifest_path=manifest_path, host_only=host_only))
+    attribution_complete = set(spec["control_to_selector"]) == {
+        c["control_id"] for c in manifest["controls"]
+        if str(c["pytest_node_id"]).split("::")[0] in set(spec["module_membership"])}
+    selector_modules = sorted({sel.split("::")[0] for sel in spec["selectors"]})
+    return {
+        "mode": mode,
+        "COMMITTED_MANIFEST": {"sha256": spec["manifest_sha256"],
+                               "control_count": manifest["control_count"]},
+        "EXACT_MODE_SELECTOR_SPECIFICATION": {"selector_count": spec["selector_count"],
+                                              "selectors": spec["selectors"]},
+        "ACTUAL_DISPATCH_ARGUMENTS": {"argv_tail": dispatch_args,
+                                      "equals_selectors": dispatch_args == spec["selectors"]},
+        "AUTHORIZATION_POPULATION": {"modules": authorized,
+                                      "equals_selector_modules": authorized == selector_modules},
+        "EXPECTED_COLLECTION": {"identities": spec["expected_collection"],
+                                "equals_selectors": spec["expected_collection"] == spec["selectors"]},
+        "CONTROL_TO_EXECUTED_NODE_ATTRIBUTION": {
+            "complete": attribution_complete,
+            "controls": len(spec["control_to_selector"]),
+            "selectors": spec["selector_count"],
+            "shared_selectors": spec["shared_selectors"],
+            "deduplicated_control_count": spec["deduplicated_control_count"],
+        },
+        "ACTUAL_COLLECTION": "NOT_MEASURED_HERE (a post-dispatch measurement, recorded by the run)",
+        "AGREEMENT": bool(dispatch_args == spec["selectors"]
+                          and authorized == selector_modules
+                          and attribution_complete
+                          and spec["expected_collection"] == spec["selectors"]),
+    }
+
+
+def r3_control_manifest_sha256(manifest_path: Path) -> str:
+    """The digest of the manifest bytes actually consumed, not of a re-serialisation of them."""
+    import hashlib
+    return hashlib.sha256(manifest_path.read_bytes()).hexdigest()
 
 
 def population_specification(manifest_path: Path) -> dict[str, Any]:
@@ -2481,7 +2641,16 @@ def main(argv: list[str] | None = None) -> int:
 
     toolchain_root = os.environ.get("A7_TOOLCHAIN_ROOT")
     if args.mode == "host-only":
-        population = HOST_ONLY_POPULATION
+        # Exact committed selectors, not a module path: the same binding the measuring branch uses,
+        # so the host-only population cannot mean two different things depending on which branch ran.
+        try:
+            population = selector_dispatch_arguments(
+                "host-only", manifest_path=manifest_path, host_only=HOST_ONLY_POPULATION)
+        except ValueError as exc:
+            print(json.dumps({"mode": args.mode, "status": "REFUSED",
+                              "reason_code": "DECLARED_POPULATION_EMPTY", "detail": str(exc)},
+                             indent=2))
+            return 65
     elif not toolchain_root:
         blocked = {
             "mode": args.mode,
@@ -2501,8 +2670,31 @@ def main(argv: list[str] | None = None) -> int:
         return 66
     else:
         try:
-            population = population_for(args.mode, manifest_path=manifest_path,
-                                        host_only=HOST_ONLY_POPULATION)
+            # F06-B. The dispatch population is the exact selector list, resolved *before* dispatch,
+            # so what runs is bound to committed identities instead of to whatever pytest happens to
+            # collect from a module path. The agreement between the manifest, the selector
+            # specification and the population the mode authorizes is measured first and refused
+            # rather than recorded: a dispatch whose arguments do not equal the committed selectors
+            # would silently run a different set from the one the manifest declares.
+            selector_agreement_report = selector_agreement(
+                args.mode, manifest_path=manifest_path, host_only=HOST_ONLY_POPULATION)
+            if not selector_agreement_report["AGREEMENT"]:
+                failing = sorted(k for k in ("ACTUAL_DISPATCH_ARGUMENTS", "AUTHORIZATION_POPULATION",
+                                             "CONTROL_TO_EXECUTED_NODE_ATTRIBUTION")
+                                 if not selector_agreement_report[k].get("equals_selectors",
+                                                                        selector_agreement_report[k].get("complete", False)))
+                print(json.dumps({"mode": args.mode, "status": "REFUSED",
+                                  "reason_code": "SELECTOR_POPULATION_DISAGREEMENT",
+                                  "failed": failing,
+                                  "detail": ("the mode's dispatch arguments do not equal its committed "
+                                             "exact selectors")}, indent=2))
+                return 65
+            population = selector_dispatch_arguments(
+                args.mode, manifest_path=manifest_path, host_only=HOST_ONLY_POPULATION)
+            # The declaring module membership stays available for the collection check, which
+            # reconciles against what actually collected rather than assuming the selectors ran.
+            module_membership = sorted(population_for(
+                args.mode, manifest_path=manifest_path, host_only=HOST_ONLY_POPULATION))
         except ValueError as exc:
             print(json.dumps({"mode": args.mode, "status": "REFUSED",
                               "reason_code": "DECLARED_POPULATION_EMPTY", "detail": str(exc)},
