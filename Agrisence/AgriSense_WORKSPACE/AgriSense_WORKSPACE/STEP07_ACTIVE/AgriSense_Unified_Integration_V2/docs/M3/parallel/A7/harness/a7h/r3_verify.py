@@ -432,6 +432,32 @@ def _verify_one(spec: dict[str, Any], rec: dict[str, Any], *, run_dir: Path,
         verdict.fail(V_FAILED_CONTROL, cid, f"control status is {status!r}", status=status)
         return
 
+    # --- declared causal stage is enforced, not merely published -------------------------
+    # F02-E. The manifest declares ``expected_causal_rejection_stage`` on every control, but nothing
+    # in this verifier ever read it: a record could attribute its outcome to any stage at all and the
+    # declaration was decoration. Where a stage is declared, the record must carry it.
+    #
+    # ``permitted_nonapplicability`` is how the generator states, per field and with its source
+    # authority, that a control genuinely claims no rejection stage (a positive or structural
+    # control). In that case a record that *invents* a stage is the contradiction, and it is refused:
+    # attributing a refusal stage to a control whose purpose is to establish a positive fact would be
+    # relabelling the control.
+    declared_stage = spec.get("expected_causal_rejection_stage")
+    recorded_stage = rec.get("causal_stage")
+    nonapp = spec.get("permitted_nonapplicability") or {}
+    stage_waived = isinstance(nonapp, dict) and "causal_rejection_stage" in nonapp
+    if declared_stage:
+        if recorded_stage != declared_stage:
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         "record does not carry the causal stage its control declares",
+                         expected=declared_stage, actual=recorded_stage)
+            return
+    elif stage_waived and recorded_stage not in (None, ""):
+        verdict.fail(V_CONTRADICTORY, cid,
+                     "control declares that it claims no rejection stage, but the record attributed "
+                     "its outcome to one", actual=recorded_stage)
+        return
+
     # --- artifacts ------------------------------------------------------
     for rel in spec.get("required_evidence_artifacts", []):
         # A required artifact is only ever read from inside this run's directory. A relative path
@@ -565,18 +591,57 @@ def _apply_rule(rule: dict[str, Any], cid: str, observed: dict[str, Any],
                          actual=value)
         return
     if kind == "admitted_requires_stage":
-        admitted = _lookup(observed, rule.get("admission_field", "admitted"))
+        # F02-A. This rule used to check the stage *only when* admission was already True. So a record
+        # that omitted the admission, or recorded it False, satisfied "admission requires stage" by
+        # never admitting anything - the requirement vanished exactly when the claim failed. Where the
+        # admission is mandatory the rule must require it:
+        #     admission IS True and stage == required_stage
+        # Conditional consistency is preserved only where the source requirement is genuinely
+        # conditional, which the rule must ask for explicitly with `admission_required=False`.
+        admission_field = rule.get("admission_field", "admitted")
+        admitted = _lookup(observed, admission_field)
         stage = _lookup(observed, rule.get("stage_field", "stage"))
-        if admitted is True and stage != rule.get("required_stage"):
+        required_stage = rule.get("required_stage")
+        if rule.get("admission_required", True):
+            if admitted is not True:
+                # Covers absent (None), Boolean false, and every non-Boolean value: "admitted": 1 or
+                # "true" is not a measured admission.
+                verdict.fail(V_MISSING_CAUSAL, cid,
+                             "mandatory admission is not a measured Boolean true",
+                             field=admission_field, actual=admitted,
+                             actual_type=type(admitted).__name__)
+            elif stage != required_stage:
+                verdict.fail(V_MISSING_CAUSAL, cid,
+                             "admission recorded without the required attributable stage",
+                             admitted=admitted, stage=stage, required=required_stage)
+        elif admitted is True and stage != required_stage:
             verdict.fail(V_MISSING_CAUSAL, cid,
                          "admission recorded without the required attributable stage",
-                         admitted=admitted, stage=stage, required=rule.get("required_stage"))
+                         admitted=admitted, stage=stage, required=required_stage)
         return
     if kind == "rejection_requires_stage":
-        rejected = value is False or value in (False, "false")
+        # F02-B. Three defects in one line. ``value in (False, "false")`` accepted the *string*
+        # "false" as a measured rejection, and ``value is False`` excluded numeric 0, so the same
+        # field was both too loose and too strict depending on how a producer typed it. The stage was
+        # then checked only when the value happened to look rejected, so an absent value or a
+        # successful admission skipped the check entirely and the control passed having verified
+        # nothing. Where rejection is mandatory:
+        #     admission IS False (a real Boolean) and stage in permitted_stages
+        admission_field = rule.get("admission_field") or field_path
+        admitted = _lookup(observed, admission_field)
         stage = _lookup(observed, rule.get("stage_field", "stage"))
         allowed = set(rule.get("allowed_stages", []))
-        if rejected and stage not in allowed:
+        if rule.get("rejection_required", True):
+            if admitted is not False:
+                verdict.fail(V_MISSING_CAUSAL, cid,
+                             "mandatory rejection is not a measured Boolean false",
+                             field=admission_field, actual=admitted,
+                             actual_type=type(admitted).__name__)
+            elif stage not in allowed:
+                verdict.fail(V_MISSING_CAUSAL, cid,
+                             "rejection has no attributable permitted stage", stage=stage,
+                             allowed=sorted(allowed))
+        elif admitted is False and stage not in allowed:
             verdict.fail(V_MISSING_CAUSAL, cid,
                          "rejection has no attributable permitted stage", stage=stage,
                          allowed=sorted(allowed))
@@ -647,13 +712,58 @@ def _apply_rule(rule: dict[str, Any], cid: str, observed: dict[str, Any],
                          expected=want, actual=reasons)
         return
     if kind == "absence_requires_positive_control":
-        # absence may only be interpreted when a positive control succeeded in the same record
-        if value is True or value == 0:
-            pc = _lookup(observed, rule.get("positive_control_field", "positive_control"))
-            if pc is not True:
-                verdict.fail(V_MISSING_CAUSAL, cid,
-                             "absence was asserted without a successful positive control",
-                             actual=value, positive_control=pc)
+        # F02-D. ``value is True or value == 0`` conflated three different field semantics and, worse,
+        # ``value == 0`` is also true for ``False``, so a Boolean false and a zero count were treated
+        # as the same claim. Absence also has to be *claimed* for the rule to apply at all: an absent
+        # field silently skipped the positive-control requirement, which is the failure mode the rule
+        # exists to prevent.
+        #
+        # The representation is now declared by the contract, not guessed:
+        #   representation="boolean_absence"  - the field is False meaning "the thing was absent"
+        #   representation="presence_boolean" - the field is a *presence* flag reporting False
+        #   representation="zero_count"       - the field is an integer count reporting 0
+        # In every case the field must be present and correctly typed, the observed value must
+        # actually claim absence, and the positive comparison must have succeeded in the same record.
+        representation = rule.get("representation", "boolean_absence")
+        if representation == "zero_count":
+            claims_absence = isinstance(value, int) and not isinstance(value, bool) and value == 0
+            wrong_type = not isinstance(value, int) or isinstance(value, bool)
+            claim_text = "an integer occurrence count of zero"
+        elif representation in ("boolean_absence", "presence_boolean"):
+            claims_absence = value is False
+            wrong_type = value is not None and not isinstance(value, bool)
+            claim_text = ("a Boolean false absence claim" if representation == "boolean_absence"
+                          else "a Boolean presence flag reporting false")
+        else:
+            verdict.fail(V_MANIFEST_MALFORMED, cid,
+                         f"unknown absence representation {representation!r}")
+            return
+
+        if value is None:
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         "absence is claimed by a field that was never recorded",
+                         field=field_path, representation=representation)
+            return
+        if wrong_type:
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         "absence field has the wrong type for its declared representation",
+                         field=field_path, actual=value, actual_type=type(value).__name__,
+                         representation=representation)
+            return
+        if not claims_absence:
+            # A positive presence observation alongside an absence claim is a contradiction, not an
+            # absence. The rule does not interpret it as one.
+            verdict.fail(V_CONTRADICTORY, cid,
+                         "field does not make the absence claim its contract declares; a positive "
+                         "presence observation cannot be read as absence",
+                         field=field_path, actual=value, expected=claim_text)
+            return
+        pc_field = rule.get("positive_control_field", "positive_control")
+        pc = _lookup(observed, pc_field)
+        if pc is not True:
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         "absence was asserted without a successful positive comparison",
+                         actual=value, positive_control=pc, positive_control_field=pc_field)
         return
     # ---- negative-observation integrity -------------------------------------------------
     # A record that reports "the bad thing did not happen" is only evidence if the bad thing was
@@ -691,14 +801,20 @@ def _apply_rule(rule: dict[str, Any], cid: str, observed: dict[str, Any],
                          actual=cause, forbidden=sorted(forbidden))
         return
     if kind == "non_admission":
-        # The peer was not admitted. Distinct from observed_false because here the claim is about a
-        # session, and an established session in a negative control is a contradiction, not a miss.
+        # F02-B. The peer was not admitted. The claim is about a session, so only a measured Boolean
+        # false establishes it:
+        #   absent          -> nothing was measured (not a refusal)
+        #   True            -> contradiction: a session was established in a negative control
+        #   0 / "" / "false" -> an incorrectly typed value; reading 0 as "false" is how a numeric
+        #                       field that happens to be zero becomes a measured refusal
         admitted = _lookup(observed, _rule_field(rule))
         if admitted is True:
             verdict.fail(V_CONTRADICTORY, cid,
                          "negative control recorded a successful admission", actual=admitted)
-        if admitted is None:
-            verdict.fail(V_MISSING_CAUSAL, cid, "admission outcome was not recorded")
+        elif admitted is not False:
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         "admission outcome is not a measured Boolean false",
+                         actual=admitted, actual_type=type(admitted).__name__)
         return
     if kind == "reconciliation_names_both_sides":
         # A reconciliation must report both populations. A single count is satisfied by an empty
@@ -741,6 +857,21 @@ def _apply_rule(rule: dict[str, Any], cid: str, observed: dict[str, Any],
                          "synthetic non-admission was reported as a production-side-effect claim")
         return
     # ---- presence, collection and comparison rules --------------------------------------
+    if kind == "observed_minimum":
+        # A numeric field asserted to be at least some value. Distinct from required_minimum because
+        # it is expressed as a rule, so it can be attached where the threshold is a predicate rather
+        # than a declared expectation.
+        actual = _lookup(observed, _rule_field(rule))
+        floor = rule.get("minimum")
+        if isinstance(actual, bool) or not isinstance(actual, (int, float)):
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         f"{_rule_field(rule)} is not a number", actual=actual,
+                         actual_type=type(actual).__name__)
+        elif floor is not None and actual < floor:
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         f"{_rule_field(rule)} is below the declared minimum",
+                         actual=actual, minimum=floor)
+        return
     if kind == "observed_true":
         if value is not True:
             verdict.fail(V_MISSING_CAUSAL, cid,
@@ -764,6 +895,121 @@ def _apply_rule(rule: dict[str, Any], cid: str, observed: dict[str, Any],
             verdict.fail(V_CONTRADICTORY, cid,
                          f"{field_path} was expected to be empty for the accepted case",
                          actual=value)
+        return
+    if kind == "expiry_qualification_preserved":
+        # F05. A retained-value experiment that publishes a comparison message to the same topic
+        # cannot attribute late absence to message expiry: the newer retained value supersedes the
+        # earlier one in the broker's per-topic retained store. The record must say so, and must not
+        # be presented as affirmative causal expiry proof.
+        #
+        # Required, in the record itself:
+        #   - the expiring class was really delivered live (a transport positive control)
+        #   - the disposition names the confounder
+        #   - the disposition does NOT claim causal isolation was achieved
+        #   - the classification is the non-established one, or an explicitly separate corrected
+        #     experiment is named as the authority for any expiry claim
+        disp = _lookup(observed, rule.get("disposition_field", "disposition"))
+        early = _lookup(observed, rule.get("early_delivery_field", "early_delivery"))
+        if not isinstance(disp, dict) or not disp:
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         "the experiment recorded no qualification disposition", actual=disp)
+            return
+        if not isinstance(early, dict) or early.get("admitted") is None:
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         "the expiring class's live delivery was not recorded", actual=early)
+            return
+        basis = disp.get("source_basis") or {}
+        text = " ".join(str(v) for v in basis.values()).lower()
+        if "supersed" not in text and "latest" not in text and "most recent" not in text:
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         "the disposition does not name the same-topic overwrite confounder",
+                         actual=dict(basis))
+            return
+        if disp.get("causal_isolation_achieved") is True:
+            # The only way this is legitimate is if a *separately named* corrected experiment, not
+            # this one, is the authority. This experiment publishes twice to one topic.
+            corrected = _lookup(observed, rule.get("corrected_authority_field", ""))
+            if not corrected:
+                verdict.fail(V_CONTRADICTORY, cid,
+                             "this experiment claims causal isolation, but it published a comparison "
+                             "message to the expiring topic, so late absence cannot be attributed to "
+                             "expiry; a separately named corrected experiment is required",
+                             causal_isolation_achieved=True,
+                             classification=disp.get("classification"))
+            return
+        classification = disp.get("classification")
+        unestablished = rule.get("unestablished")
+        label = rule.get("not_established_label")
+        if classification == unestablished:
+            # the qualified historical observation: correct, and explicitly not causal proof
+            if not disp.get("reason"):
+                verdict.fail(V_MISSING_CAUSAL, cid,
+                             "a not-established classification must state its reason",
+                             classification=classification)
+            return
+        if label and classification == label:
+            return
+        verdict.fail(V_MISSING_CAUSAL, cid,
+                     "the expiry disposition is neither the qualified non-established "
+                     "classification nor an explicit corrected-experiment authority",
+                     classification=classification, expected=[unestablished, label])
+        return
+    if kind == "case_substitution_detected":
+        # F01. The contract for A7-R3R1-G04-CASES used ``fields_equal`` over the two collected
+        # identity sets. That is the opposite of what the emitting test establishes: the test collects
+        # ``test_case[A-1]``+``test_case[B-2]`` and then ``test_case[A-1]``+``test_case[C-3]``, and its
+        # whole point is that the identities DIFFER while the cardinality stays equal, so only exact
+        # identity reconciliation can refuse the substitution. Equality of the sets would have
+        # demanded that no substitution occurred.
+        #
+        # The corrected predicates, all of which must hold:
+        #   1. both collections are non-empty
+        #   2. cardinalities are equal (so a count check cannot be what detects the swap)
+        #   3. the exact identity sets differ (the substitution is real)
+        #   4. the correct collection is accepted
+        #   5. the substituted collection is refused
+        left_field = rule.get("left_field", "good_nodes")
+        right_field = rule.get("right_field", "swapped_nodes")
+        accepted_field = rule.get("accepted_verdict_field", "good")
+        refused_field = rule.get("refused_verdict_field", "swapped")
+        refused_reason = rule.get("refused_reason", "MISSING_REQUIRED_TEST")
+        left = _lookup(observed, left_field)
+        right = _lookup(observed, right_field)
+        problems: list[str] = []
+        if not isinstance(left, list) or not left:
+            problems.append(f"{left_field} is not a populated collection")
+        if not isinstance(right, list) or not right:
+            problems.append(f"{right_field} is not a populated collection")
+        if problems:
+            verdict.fail(V_MISSING_CAUSAL, cid, "; ".join(problems), left=left, right=right)
+            return
+        if len(left) != len(right):
+            verdict.fail(V_CONTRADICTORY, cid,
+                         "the two collections must have equal cardinality, otherwise the count "
+                         "itself would detect the substitution and identity reconciliation is "
+                         "untested",
+                         left_count=len(left), right_count=len(right))
+        if set(left) == set(right):
+            verdict.fail(V_CONTRADICTORY, cid,
+                         "the two collections carry identical case identities, so no substitution "
+                         "occurred and the control establishes nothing",
+                         identities=sorted(set(left)))
+        accepted = _lookup(observed, accepted_field)
+        refused = _lookup(observed, refused_field)
+        if not isinstance(accepted, dict) or accepted.get("ok") is not True:
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         "the exact collection was not accepted", actual=accepted)
+        if not isinstance(refused, dict) or refused.get("ok") is not False:
+            verdict.fail(V_CONTRADICTORY, cid,
+                         "the substituted collection was not refused", actual=refused)
+        elif refused_reason:
+            reasons = [v.get("code") for v in (refused.get("violations") or [])
+                       if isinstance(v, dict)]
+            if refused_reason not in reasons:
+                verdict.fail(V_MISSING_CAUSAL, cid,
+                             "the substituted collection was refused for a reason other than the "
+                             "substituted case identity",
+                             expected=refused_reason, actual=reasons)
         return
     if kind == "collection_is_sorted":
         if not isinstance(value, list) or not value:
@@ -846,6 +1092,42 @@ def _apply_rule(rule: dict[str, Any], cid: str, observed: dict[str, Any],
             verdict.fail(V_CONTRADICTORY, cid,
                          "declared parts do not account for the declared total",
                          total=total, parts=parts, sum=sum(parts))
+        return
+    if kind == "exit_is_strictly_nonzero_integer":
+        # F02-C. The affected contract applied ``non_admission`` to a process exit code with a
+        # ``forbid`` list that no rule read, so nothing was enforced at all. A process exit is not an
+        # admission, and "nonzero" must mean an actual integer: ``True`` is an int in Python and
+        # ``"1"`` is a string, and neither is a measured exit status.
+        #
+        #   absent / None  -> the enclosing process exit was never observed
+        #   True / False   -> a Boolean, not an exit status
+        #   0              -> the process succeeded, which is the opposite of the intended refusal
+        #   "1"            -> a string representation, not a measured exit
+        exit_value = _lookup(observed, _rule_field(rule))
+        if exit_value is None:
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         f"{_rule_field(rule)} was not observed", actual=exit_value)
+            return
+        if isinstance(exit_value, bool):
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         f"{_rule_field(rule)} is a Boolean, not an exit status",
+                         actual=exit_value, actual_type="bool")
+            return
+        if not isinstance(exit_value, int):
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         f"{_rule_field(rule)} is not an integer exit status",
+                         actual=exit_value, actual_type=type(exit_value).__name__)
+            return
+        if exit_value == 0:
+            verdict.fail(V_CONTRADICTORY, cid,
+                         "control expects a causal failure but the process exited zero",
+                         actual=exit_value)
+            return
+        forbidden = [v for v in (rule.get("forbid_exit_codes") or []) if v == exit_value]
+        if forbidden:
+            verdict.fail(V_CONTRADICTORY, cid,
+                         "exit status is one the contract forbids as an unattributable failure",
+                         actual=exit_value, forbidden=forbidden)
         return
     if kind == "exit_is_nonzero":
         if value in (None, 0):

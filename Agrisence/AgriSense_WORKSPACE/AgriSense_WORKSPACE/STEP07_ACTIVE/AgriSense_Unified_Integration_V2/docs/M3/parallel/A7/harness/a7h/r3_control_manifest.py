@@ -130,7 +130,11 @@ SEMANTICS: dict[str, dict[str, Any]] = {
             {"rule": "puback_is_authorization_denial", "field": "puback_codes"},
             {"rule": "puback_zero_is_not_admission", "field": "permitted_positive.puback_reason_code",
              "admission_field": "permitted_positive.admitted"},
+            # ``permitted_positive`` is the positive-comparison arm: its admission is *recorded*
+            # rather than required to be True, so the stage check stays conditional on an observed
+            # rejection, which the test asserts separately.
             {"rule": "rejection_requires_stage", "field": "permitted_positive.admitted",
+             "admission_field": "permitted_positive.admitted", "rejection_required": False,
              "stage_field": "permitted_positive.boundary_stage",
              "allowed_stages": ["trusted_context.stream_capability"]},
         ],
@@ -182,7 +186,10 @@ SEMANTICS: dict[str, dict[str, Any]] = {
                "semantic_rules": [
                    {"rule": "puback_is_authorization_denial", "field": "puback_reason_code"}]},
     "A7-N08": {"required_observations": {"device_envelopes_received": 0},
+               # The emitted field is the integer 0 (an occurrence count), not a Boolean: declared so
+               # the corrected absence rule judges it by its real type instead of by truthiness.
                "semantic_rules": [{"rule": "absence_requires_positive_control",
+                                   "representation": "zero_count",
                                    "field": "device_envelopes_received",
                                    "positive_control_field": "boundary_received"}]},
     "A7-N09": {"required_observations": {"admitted": False}},
@@ -472,9 +479,14 @@ CONTRACTS: dict[str, dict[str, Any]] = {
             "worker.replacement.alive", "worker.replacement_same_namespace",
             "worker.replacement_executable_differs", "worker.replacement_alive_at_validator_call",
             "worker.replacement.exe"],
-        "required_negative_observations": [
-            "worker.replacement is None (positive mode only)",
-            "worker.rejection_type is None (positive mode only)"],
+        # Negative-mode declarations as exact paths. The replacement must be a live process (its
+        # presence is the precondition of the refusal) and the rejection type must be the specific
+        # profile refusal, not any exception.
+        # Exact paths only. The replacement must be *live* (its presence is the precondition of the
+        # refusal - an absent replacement proves nothing) and the rejection type must be the specific
+        # profile refusal; both are enforced by the rules below.
+        "required_negative_observations": ["worker.replacement.alive",
+                                           "worker.rejection_type"],
         "expected_causal_rejection_stage": "selected_receiver_process_identity",
         "semantics": {
             "required_observations": {
@@ -487,7 +499,16 @@ CONTRACTS: dict[str, dict[str, Any]] = {
             },
             "semantic_rules": [
                 {"rule": "observed_present", "field": "worker.replacement"},
-                {"rule": "non_admission", "field": "child_exit", "forbid": [0]},
+                # the replacement must be alive: a refusal of an already-dead process is not the
+                # controlled reassignment refusal this control claims
+                {"rule": "observed_true", "field": "worker.replacement.alive"},
+                # F02-C. This was ``non_admission`` applied to a process exit code with a ``forbid``
+                # list no rule read, so nothing was enforced. An exit status is not an admission; it
+                # must be an actual nonzero integer. The enclosing wrapper exit is checked too, so a
+                # child that failed while its wrapper reported success is refused rather than read as
+                # one causal failure.
+                {"rule": "exit_is_strictly_nonzero_integer", "field": "child_exit"},
+                {"rule": "exit_is_strictly_nonzero_integer", "field": "enclosing_exit"},
             ],
         },
     },
@@ -498,8 +519,9 @@ CONTRACTS: dict[str, dict[str, Any]] = {
         "required_positive_observations": [
             "worker.delivery_exact", "worker.delivery_principal", "worker.initial_validation",
             "worker.final_validation", "child_exit"],
-        "required_negative_observations": ["worker.replacement is None",
-                                          "worker.replacement_exit is None"],
+        # Exact paths, enforced by ``required_absent`` below: in positive mode the reassignment
+        # fields must be *absent*, because recording one would mean the negative-mode action happened.
+        "required_negative_observations": ["worker.replacement", "worker.replacement_exit"],
         "expected_causal_rejection_stage": None,
         "semantics": {
             "required_observations": {
@@ -517,6 +539,11 @@ CONTRACTS: dict[str, dict[str, Any]] = {
                 # the delivered bytes must equal the original through the selected route
                 {"rule": "observed_true", "field": "worker.delivery_exact"},
                 {"rule": "observed_true", "field": "worker.final_validation"},
+                # F02-E: these two were declared as observations but nothing read them, so a record
+                # could omit them and still pass. Delivery of the *right principal* and a successful
+                # initial validation are part of what the positive mode establishes.
+                {"rule": "observed_true", "field": "worker.delivery_principal"},
+                {"rule": "observed_true", "field": "worker.initial_validation"},
                 {"rule": "fields_equal", "left_field": "child_exit",
                  "right_field": "enclosing_exit"},
             ],
@@ -600,6 +627,7 @@ CONTRACTS: dict[str, dict[str, Any]] = {
                 {"rule": "admitted_requires_stage", "admission_field": "cases.valid_selected_version.admitted",
                  "stage_field": "cases.valid_selected_version.stage", "required_stage": "trusted_context.accepted"},
                 {"rule": "rejection_requires_stage", "field": "cases.missing_version.admitted",
+                 "admission_field": "cases.missing_version.admitted",
                  "stage_field": "cases.missing_version.stage",
                  "allowed_stages": ["trusted_context.f01_validation"]},
                 {"rule": "rejection_requires_stage", "field": "cases.unsupported_version.admitted",
@@ -634,6 +662,8 @@ CONTRACTS: dict[str, dict[str, Any]] = {
                 {"rule": "rejection_requires_stage", "field": "cases.incorrect_tenant_route.admitted",
                  "stage_field": "cases.incorrect_tenant_route.stage",
                  "allowed_stages": ["broker_authentication", "trusted_context.source_topic_binding"]},
+                # F02-E: declared as a negative observation with nothing enforcing it.
+                {"rule": "observed_false", "field": "cases.missing_node_id.admitted"},
                 {"rule": "rejection_requires_stage", "field": "cases.revoked_principal.admitted",
                  "stage_field": "cases.revoked_principal.stage",
                  "allowed_stages": ["trusted_context.credential_lifecycle",
@@ -808,16 +838,33 @@ CONTRACTS: dict[str, dict[str, Any]] = {
                            "delivered live before expiry, a fresh late receiver does not observe it "
                            "afterwards while a non-expired comparison class is still delivered"),
         "required_positive_observations": ["early_delivery.stage", "expiring_payload.raw_sha256"],
-        "required_negative_observations": ["late_observer.expiring_present_after_expiry"],
+        # The negative claim this experiment can actually support is that the late observer did not
+        # see the expiring payload - NOT that expiry caused its absence. The overwrite confounder is
+        # recorded in `disposition`, and F05's rule requires it to be preserved there.
+        "required_negative_observations": ["late_observer.retained_shas",
+                                           "disposition.causal_isolation_achieved"],
         "expected_causal_rejection_stage": None,
         "semantics": {
             "required_observations": {"expiring_payload.message_expiry_interval": 3},
-            "required_present": ["early_delivery", "late_observer", "disposition"],
+            "required_present": ["early_delivery", "late_observer", "disposition",
+                                 "control_payload_sha256", "expiring_payload.raw_sha256",
+                                 "late_observer.retained_shas"],
             "semantic_rules": [
-                # an observed absence may only be read as expiry with a live positive control
-                {"rule": "absence_requires_positive_control",
-                 "field": "late_observer.expiring_present_after_expiry",
-                 "positive_control_field": "late_observer.control_present_after_expiry"},
+                # F05. This rule previously required a field the test never emits
+                # (``late_observer.expiring_present_after_expiry``), so the control could not be
+                # satisfied by its own genuine record - and it demanded the very conflation the
+                # experiment cannot support. The historical experiment publishes an expiring retained
+                # heartbeat and then a later comparison message to the SAME topic; the broker keeps
+                # only the newest retained value per rewritten topic, so late absence of the first
+                # payload does not establish that expiry caused it. The publishing test records that
+                # in ``disposition.source_basis`` and classifies itself accordingly.
+                {"rule": "expiry_qualification_preserved",
+                 "disposition_field": "disposition",
+                 "early_delivery_field": "early_delivery",
+                 "confounder": "SAME_TOPIC_OVERWRITE_CONFOUNDING",
+                 "unestablished": "EXPIRY_CAUSAL_VERIFICATION_NOT_ESTABLISHED",
+                 "not_established_label": "CAUSAL_BROKER_EXPIRY_NOT_ESTABLISHED_BY_THIS_EXPERIMENT",
+                 "corrected_authority_field": "corrected_expiry_experiment"},
             ],
         },
     },
@@ -895,6 +942,9 @@ CONTRACTS: dict[str, dict[str, Any]] = {
                                  "structural_rows_checked"],
             "semantic_rules": [
                 {"rule": "nonempty_collection", "field": "camera_rows_checked"},
+                # F02-E: the emitted CSV row count was declared but unread; a matrix whose CSV has no
+                # rows is not a matrix.
+                {"rule": "observed_minimum", "field": "csv_rows", "minimum": 1},
                 {"rule": "observed_true", "field": "expected_actual_separated"},
                 {"rule": "observed_true", "field": "camera_denied_attributed"},
             ],
@@ -1039,9 +1089,16 @@ CONTRACTS: dict[str, dict[str, Any]] = {
         "semantics": {
             "required_observations": {"good.ok": True, "swapped.ok": False},
             "semantic_rules": [
-                # the counts must be equal, otherwise the detection could be a count difference
-                {"rule": "fields_equal", "left_field": "good_nodes", "right_field": "swapped_nodes"},
+                # F01. This contract previously applied ``fields_equal`` to the two collected identity
+                # sets, which is the opposite of what the test establishes: ``good`` collects
+                # A-1+B-2 and ``swapped`` collects A-1+C-3, so the identities must DIFFER while their
+                # cardinality stays equal. Equality would have rejected the genuine record.
+                {"rule": "case_substitution_detected",
+                 "left_field": "good_nodes", "right_field": "swapped_nodes",
+                 "accepted_verdict_field": "good", "refused_verdict_field": "swapped",
+                 "refused_reason": "MISSING_REQUIRED_TEST"},
                 {"rule": "nonempty_collection", "field": "good_nodes"},
+                {"rule": "nonempty_collection", "field": "swapped_nodes"},
             ],
         },
     },
@@ -1098,6 +1155,7 @@ CONTRACTS: dict[str, dict[str, Any]] = {
         "semantics": {
             "required_observations": {"records_written": 25},
             "semantic_rules": [
+                {"rule": "observed_present", "field": "sequences"},
                 {"rule": "observed_present", "field": "gap_detected"},
                 {"rule": "text_names_field", "field": "gap_detected", "names": "records"},
             ],
@@ -1241,6 +1299,10 @@ CONTRACTS: dict[str, dict[str, Any]] = {
                 "failure_cause": "SSLCertVerificationError",
                 "expected_failure_cause": "SSLCertVerificationError"},
             "semantic_rules": [
+                # F02-E: ``attempted_connection`` was declared and never read. A refusal is only
+                # evidence about certificate verification if the connection was actually attempted;
+                # without this, a record that attempted nothing satisfied the contract.
+                {"rule": "observed_present", "field": "attempted_connection"},
                 {"rule": "failure_is_the_expected_refusal", "field": "failure_cause",
                  "expect_type": "SSLCertVerificationError",
                  "forbid_types": ["TIMED_OUT", "UNATTRIBUTED_FAILURE", "ADMITTED",
@@ -1262,6 +1324,7 @@ CONTRACTS: dict[str, dict[str, Any]] = {
                 "hostname_mismatch_reported": True,
                 "failure_cause": "SSLCertVerificationError"},
             "semantic_rules": [
+                {"rule": "observed_present", "field": "attempted_connection"},
                 {"rule": "failure_is_the_expected_refusal", "field": "failure_cause",
                  "expect_type": "SSLCertVerificationError",
                  "forbid_types": ["TIMED_OUT", "UNATTRIBUTED_FAILURE", "ADMITTED"]},
