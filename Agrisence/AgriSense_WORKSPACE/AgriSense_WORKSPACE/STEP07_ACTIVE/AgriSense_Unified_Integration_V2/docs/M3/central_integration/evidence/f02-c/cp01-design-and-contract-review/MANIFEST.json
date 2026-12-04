@@ -1,0 +1,45 @@
+{
+  "files": [
+    {
+      "path": "01-AUTHORITY-AND-SOURCE-INVENTORY.md",
+      "bytes": 12646,
+      "sha256": "5c41e9f0a232b67f9d5e0b1b875be474e3da04ede22d1af327c16c107949ab9b"
+    },
+    {
+      "path": "02-LIVENESS-AND-FRESHNESS-CONTRACT.md",
+      "bytes": 8204,
+      "sha256": "662fdecfca702d503558a1a8414dad14b791ef861fa2735c4839725481044ed1"
+    },
+    {
+      "path": "03-TIME-AND-ORDERING-POLICY.md",
+      "bytes": 6747,
+      "sha256": "5b8efa20308fa6b77ec988c5788616d593f8bd3c1264003e938baa9c9754e318"
+    },
+    {
+      "path": "04-DURABLE-PROJECTION-AND-RECOVERY.md",
+      "bytes": 9120,
+      "sha256": "a58c8d72a8efc9b7f8f403c9fb259e3175aee36c6d7268f9e3221741a76e7f64"
+    },
+    {
+      "path": "05-WORKER-LIFECYCLE-AND-READ-CONTRACT.md",
+      "bytes": 8292,
+      "sha256": "3b6c8320d21964a3a0c98113d6f743bf7b2e8d878117b2fa3c38ca68b141ee33"
+    },
+    {
+      "path": "06-IMPLEMENTATION-AND-ACCEPTANCE-MATRIX.md",
+      "bytes": 8039,
+      "sha256": "3ff994c86c18c31ddfc0d3e3465597bfa276ffd9feedb407a121673dd9ba917a"
+    },
+    {
+      "path": "07-CENTRAL-DECISION-TABLE.md",
+      "bytes": 14946,
+      "sha256": "0f639293fb411adc3e093075355159b0aad98acff18002f1123a10c93f1a8c61"
+    },
+    {
+      "path": "08-COORDINATION-PACKET.md",
+      "bytes": 7321,
+      "sha256": "ff17b2d19b5e243c4ee1dbc0984a647b8284c692ecd54515e4062770316cdcdd"
+    }
+  ],
+  "count": 8
+}
