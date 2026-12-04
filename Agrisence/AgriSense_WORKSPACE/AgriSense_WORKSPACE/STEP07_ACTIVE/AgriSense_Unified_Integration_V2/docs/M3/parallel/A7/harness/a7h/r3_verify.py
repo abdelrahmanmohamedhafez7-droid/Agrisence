@@ -95,6 +95,10 @@ class Verdict:
     #: What the satisfied content checks established, per artifact, so the scope travels with the
     #: verdict instead of living only in a comment nobody re-reads.
     content_scope: dict[str, list[str]] = field(default_factory=dict)
+    #: The exact control ids this verdict actually adjudicated, in order. ``checked_controls`` is a
+    #: count, and a count cannot be handed to a Phase A record that must name the population it
+    #: claims executed. Populated where the count is set, so the two can never disagree.
+    checked_control_ids: list[str] = field(default_factory=list)
     reasons: list[str] = field(default_factory=list)
 
     @property
@@ -112,6 +116,7 @@ class Verdict:
             "ok": self.ok,
             "exit_code": self.exit_code,
             "checked_controls": self.checked_controls,
+            "checked_control_ids": list(self.checked_control_ids),
             "checked_evidence": self.checked_evidence,
             "checked_artifact_checks": self.checked_artifact_checks,
             "content_scope": self.content_scope,
@@ -400,6 +405,10 @@ def verify_controls(
 
     verdict.ok = not verdict.violations
     verdict.checked_controls = len(declared)
+    # The ids of the controls the manifest required *and* a record supplied. A required control with
+    # no record is refused above, so this is the population the loop actually judged.
+    verdict.checked_control_ids = [c["control_id"] for c in manifest["controls"]
+                                   if c["control_id"] in by_id]
     return verdict
 
 
@@ -685,6 +694,9 @@ def overall(
     for extra in extras:
         combined.violations = combined.violations + extra.violations
     combined.checked_controls = controls.checked_controls
+    # Identity of the population is carried through the combination, so a combined verdict can
+    # still name what was judged rather than only how many.
+    combined.checked_control_ids = list(controls.checked_control_ids)
     combined.checked_evidence = controls.checked_evidence
     if exit_code != 0:
         combined.fail(V_FAILED_CONTROL, "producer",

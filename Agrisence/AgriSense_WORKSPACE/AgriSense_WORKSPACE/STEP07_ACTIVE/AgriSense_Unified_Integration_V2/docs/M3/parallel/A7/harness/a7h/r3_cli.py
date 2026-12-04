@@ -834,7 +834,7 @@ def _verifier_stage(manifest_path: Path, population: tuple[str, ...],
         # control records would be self-reporting: the records would certify themselves. This is
         # the verifier's own answer, derived from records it accepted, and it is the only source
         # that key is ever filled from.
-        runner.context["verified_controls"] = sorted(by_id)
+        runner.context["verified_controls"] = list(final.checked_control_ids)
         return r3_runner.StageOutcome(
             stage=r3_runner.ST_SEMANTIC_VERIFIER, attempted=True,
             exit_code=final.exit_code, ok=final.ok,
