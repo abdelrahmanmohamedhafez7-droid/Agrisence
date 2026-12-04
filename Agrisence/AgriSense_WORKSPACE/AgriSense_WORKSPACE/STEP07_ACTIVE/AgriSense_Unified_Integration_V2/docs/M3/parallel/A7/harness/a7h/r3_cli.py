@@ -2391,10 +2391,8 @@ def main(argv: list[str] | None = None) -> int:
     # control records' own claim about themselves. ``verifier_controls`` is read from the payload
     # the verifier wrote, not from ``runner.context``, so the value cannot be supplied by a caller
     # that skipped the stage.
-    judged = (runner.context.get("verifier") or {}).get("controls") or {}
-    executed = sorted({c.get("control_id") for c in ((runner.context.get("control_records") or []))
-                       if isinstance(c, dict) and c.get("control_id")}) \
-        if judged.get("checked_controls") else []
+    judged = (runner.context.get("verifier") or {}).get("final") or {}
+    executed = sorted(judged.get("checked_control_ids") or [])
     summary["selected_population"] = list(population)
     summary["executed_controls"] = executed
     summary["executed_population"] = list(executed)
