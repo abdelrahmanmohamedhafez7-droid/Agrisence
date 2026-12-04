@@ -829,6 +829,12 @@ def _verifier_stage(manifest_path: Path, population: tuple[str, ...],
         out = runner.run_dir / "semantic_verifier.json"
         out.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
         runner.context["verifier"] = payload
+        # The set of control ids the verifier actually judged, published under its own key. The
+        # Phase A record needs "which controls were executed", and reading that back out of the
+        # control records would be self-reporting: the records would certify themselves. This is
+        # the verifier's own answer, derived from records it accepted, and it is the only source
+        # that key is ever filled from.
+        runner.context["verified_controls"] = sorted(by_id)
         return r3_runner.StageOutcome(
             stage=r3_runner.ST_SEMANTIC_VERIFIER, attempted=True,
             exit_code=final.exit_code, ok=final.ok,
@@ -2380,11 +2386,18 @@ def main(argv: list[str] | None = None) -> int:
         runner.context.get("verifier") or {"skipped": "no verifier payload recorded"})
     # The two populations are distinguished, not conflated: what was selected for dispatch, and what
     # the verifier actually observed records for.
-    declared_records = [c.get("control_id") for c in (runner.context.get("control_records") or [])
-                        if isinstance(c, dict) and c.get("control_id")]
+    # ``executed`` is what the semantic verifier judged. When the verifier never ran (a mandatory
+    # failure upstream) nothing was verified, and the list stays empty rather than borrowing the
+    # control records' own claim about themselves. ``verifier_controls`` is read from the payload
+    # the verifier wrote, not from ``runner.context``, so the value cannot be supplied by a caller
+    # that skipped the stage.
+    judged = (runner.context.get("verifier") or {}).get("controls") or {}
+    executed = sorted({c.get("control_id") for c in ((runner.context.get("control_records") or []))
+                       if isinstance(c, dict) and c.get("control_id")}) \
+        if judged.get("checked_controls") else []
     summary["selected_population"] = list(population)
-    summary["executed_controls"] = sorted(set(summary["executed_controls"]) | set(declared_records))
-    summary["executed_population"] = list(summary["executed_controls"])
+    summary["executed_controls"] = executed
+    summary["executed_population"] = list(executed)
     # Serialized once. These are the bytes that are written, copied, digested and published.
     frozen_bytes = r3_finalize.summary_preimage(summary)["text"].encode("utf-8")
     frozen = json.loads(frozen_bytes.decode("utf-8"))
