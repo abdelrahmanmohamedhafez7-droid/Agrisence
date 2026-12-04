@@ -1,0 +1,82 @@
+{
+  "checkpoint": "F02_B4_CP01_R2_QUALIFIED_VERIFICATION",
+  "hash": "sha256",
+  "files": [
+    {
+      "path": "C02-EXECUTION-IDENTITY-RECONCILIATION.md",
+      "bytes": 4435,
+      "sha256": "cfd41dd4cd1fbd0d12e3383bfc84fb56547cfbf68eabaafa39b0f0e90b414910"
+    },
+    {
+      "path": "C04-DEFAULT-DATABASE-ISOLATION.md",
+      "bytes": 5449,
+      "sha256": "f1bb160baa55b5a3093769350a8c25fa1e4ff3d8cd3839b8d8c6638cef2401e6"
+    },
+    {
+      "path": "C05-RESIDUAL-F04-F05-VERIFICATION.md",
+      "bytes": 4252,
+      "sha256": "2ee023b659fc9673657bbeb7dc5a448f89439bec1ef15dd9beb50f542902cd85"
+    },
+    {
+      "path": "CP01-R2-PACKET.md",
+      "bytes": 10913,
+      "sha256": "d2d74c5af6ff99e13d3bcd1e2a542b6ff8bafefd598cb15f41fd3b05e1c59a94"
+    },
+    {
+      "path": "RUNTIME-QUALIFICATION.md",
+      "bytes": 4023,
+      "sha256": "66bba44cccb0eebbaa04e07c5015dae5bcefd330bcefe067a12a0037f5e671f5"
+    },
+    {
+      "path": "execution/assignment.json",
+      "bytes": 621,
+      "sha256": "eef7305619a58c3c553204fc978539236c2ea9aaf5d91c001b52814e5c93b0db"
+    },
+    {
+      "path": "execution/r2_env_guard.py",
+      "bytes": 3062,
+      "sha256": "7b57ebb3397421c0f0e06a4c97d5d7d4a4b81d542ef333dc0e1debf1d84f8fbd"
+    },
+    {
+      "path": "executions/b3-neighbours.log.txt",
+      "bytes": 1046,
+      "sha256": "af6a06a4ea3c5eff9d17cfe97edb476abc23967ba5dae3a73d34f2864fdf536c"
+    },
+    {
+      "path": "executions/b4-guard-only.log.txt",
+      "bytes": 337,
+      "sha256": "6387171d744506d32ee6bb1812b4268317a83ec9eaa9eb0bd9f527ff2375c0d1"
+    },
+    {
+      "path": "executions/b4-population.log.txt",
+      "bytes": 419,
+      "sha256": "13bb10bb5877dd39ac9f06cb90eb0b0165ec3d2cd9ada52aef237348bca47788"
+    },
+    {
+      "path": "executions/b4-population.node-ids.txt",
+      "bytes": 8053,
+      "sha256": "9a0b7a15e5c79f9e04c1974aae54ba060f94c6eb143b6bd90f9b17d32f223c15"
+    },
+    {
+      "path": "reconstruction/RECONSTRUCTION-RECIPE.md",
+      "bytes": 3346,
+      "sha256": "3519861824c7a0abc290c09e7502fee1e34a784cb004c5cf86080e594a291abc"
+    },
+    {
+      "path": "reconstruction/RUNTIME-IDENTITY.json",
+      "bytes": 799,
+      "sha256": "85d9f4df60d0c3090928e6dce7c22317de147ba486f5aa4620f7e7b83e95f754"
+    },
+    {
+      "path": "reconstruction/build.sh",
+      "bytes": 1971,
+      "sha256": "aad2ff27f3c96839ab78b962eb66cfe037dc76d00395b0eec692905ce4af5dcb"
+    },
+    {
+      "path": "reconstruction/reconstructed-freeze.txt",
+      "bytes": 368,
+      "sha256": "442be2447eef752fadab2cfcb30351e10a20a371de11d7fc696d93ac3d27815f"
+    }
+  ],
+  "file_count": 15
+}
