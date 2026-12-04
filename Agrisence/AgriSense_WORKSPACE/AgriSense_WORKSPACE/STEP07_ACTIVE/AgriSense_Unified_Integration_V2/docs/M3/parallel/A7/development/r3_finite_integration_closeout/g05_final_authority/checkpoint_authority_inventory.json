@@ -3,9 +3,9 @@
   "gate": "G05",
   "subject": "final candidate authority inventory, bound to the executable candidate",
   "binding": {
-    "candidate_head": "b806540ba71f96d3021c321393dad5aa7263fdf4",
-    "candidate_tree": "f18dd6601187e2b919767396eaabc88838962a84",
-    "remote_advertised_head": "b806540ba71f96d3021c321393dad5aa7263fdf4",
+    "candidate_head": "3ed764b22a74ef0050bac1f901d9db5772377227",
+    "candidate_tree": "e59897c564c0099e87c7a1c94c10f38e615cf195",
+    "remote_advertised_head": "3ed764b22a74ef0050bac1f901d9db5772377227",
     "local_head_equals_remote_advertised": true,
     "origin": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
     "ref": "refs/heads/arena/2992a1da-agrisence",
@@ -13,16 +13,16 @@
     "not_bound_to": "a working directory, an entry commit, or a branch name"
   },
   "authority_inventory": {
-    "CANDIDATE_HEAD": "b806540ba71f96d3021c321393dad5aa7263fdf4",
-    "CANDIDATE_TREE": "f18dd6601187e2b919767396eaabc88838962a84",
+    "CANDIDATE_HEAD": "3ed764b22a74ef0050bac1f901d9db5772377227",
+    "CANDIDATE_TREE": "e59897c564c0099e87c7a1c94c10f38e615cf195",
     "IMMUTABLE_COMMON_BASELINE": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
     "ROLE_WRITABLE": "WRITABLE_A7_SOURCE",
     "ROLE_READ_ONLY": "READ_ONLY_EXTERNAL_AUTHORITY",
-    "WRITABLE_COUNT": 1782,
+    "WRITABLE_COUNT": 1785,
     "READ_ONLY_COUNT": 3,
-    "FILE_COUNT": 1785,
-    "INVENTORY_SHA256": "b65fa9df8c72a472836f0dd4bfd35b41d148d6cdc5b8b74d82dd854ac7ad0b53",
-    "BINDING_SHA256": "863ccad2e19d06af60f4641396ac4236d869e49f08f26aa1cbfd7c7cda22915e",
+    "FILE_COUNT": 1788,
+    "INVENTORY_SHA256": "63aaa2890f2725451c67c2d220528c34273271e15ede955df5226c780d90e189",
+    "BINDING_SHA256": "9603fce6859e860a9d28a9c441c81011e16db77b5645e51a44c7e267f289de50",
     "REQUIRED_AUTHORITY_PATHS": [
       "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/contracts/f01/v3/message.schema.json",
       "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/contracts/f01/vectors/v2/vectors.json",
@@ -48,7 +48,7 @@
         "bytes": "32912"
       }
     ],
-    "WRITABLE_ENTRIES_SHA256": "280199c15dbf3072471b04e7fd4a661b9b4b0d6c0d05abc8b2f5b03861ff49a3",
+    "WRITABLE_ENTRIES_SHA256": "b599e2e03f78e85afadf5aadc38c4ffd66806c322909726c60b32e84f193e770",
     "ABSENT": [],
     "PIN_MISMATCH": [],
     "SELF_REFERENTIAL": false
@@ -59,13 +59,13 @@
   },
   "freshly_fetched_verification": {
     "method": "bare object store created empty, the candidate commit fetched into it by identity from the authenticated remote, each file's blob read out of that store and re-hashed",
-    "files_checked": 16,
-    "verified": 16,
+    "files_checked": 18,
+    "verified": 18,
     "mismatched": [],
     "missing_from_candidate": [
       {
-        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_finite_integration_closeout/g05_final_authority/checkpoint_authority_inventory.json",
-        "reason": "SELF_REFERENCE - this file is written by this run and cannot be present in the commit it is describing"
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_finite_integration_closeout/A7_R3_FINITE_INTEGRATION_COORDINATION_PACKET.md",
+        "reason": "ABSENT_FROM_CANDIDATE"
       }
     ],
     "entries": [
@@ -195,6 +195,22 @@
         "bytes": 1558,
         "fetched_sha256": "90dda9559ba9d706284efb87f61e11c817b8a7fef74d69ac7af2f91b70ae03a0",
         "local_sha256": "90dda9559ba9d706284efb87f61e11c817b8a7fef74d69ac7af2f91b70ae03a0",
+        "agrees": true
+      },
+      {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_finite_integration_closeout/g05_final_authority/checkpoint_authority_inventory.json",
+        "blob": "d80cbe0463fc96b203c950f44f2146c57087e1fe",
+        "bytes": 12496,
+        "fetched_sha256": "8f407e790ea0f808bde0a0d378baab2042ba656865306b1ec052e87dec499c56",
+        "local_sha256": "8f407e790ea0f808bde0a0d378baab2042ba656865306b1ec052e87dec499c56",
+        "agrees": true
+      },
+      {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_finite_integration_closeout/g05_final_authority/durable_recovery_reference.json",
+        "blob": "0a7cd0b1d7143b752bcd06896cf2f691fe4980fd",
+        "bytes": 2743,
+        "fetched_sha256": "8a2dc43b748fe171505ff2478e15070b24bd13550af45f7f491123d0145355f6",
+        "local_sha256": "8a2dc43b748fe171505ff2478e15070b24bd13550af45f7f491123d0145355f6",
         "agrees": true
       }
     ]
