@@ -120,7 +120,12 @@ _STREAM_TEMPORAL_AUTHORITY: dict[str, dict[str, str]] = {
         "MEASUREMENT_TIME": NOT_APPLICABLE,
         "OPERATIONAL_SEMANTICS": "downstream receipt correlation",
         "APPLICATION_FRESHNESS_OWNER": "camera upload authority (downstream)",
-        "COMMAND_DEADLINE": "owned by the downstream upload authority, not by the A7 inbound route",
+        # A receipt is the outcome of an upload, not a command with a lifetime. An earlier revision
+        # said "owned by the downstream upload authority", which asserted that this record carries
+        # command-deadline semantics at all. A receipt has no deadline to delegate: the deadline
+        # belongs to the command or capture request that started the work, and a receipt arriving
+        # late is a correlation fact, not an expired instruction.
+        "COMMAND_DEADLINE": NOT_APPLICABLE,
     },
     "image_upload": {
         "CANONICAL_TIMESTAMP": "content.sent_at (syntax and range validated by F01)",
@@ -130,6 +135,24 @@ _STREAM_TEMPORAL_AUTHORITY: dict[str, dict[str, str]] = {
         "APPLICATION_FRESHNESS_OWNER": "camera upload authority over HTTPS (downstream)",
         "COMMAND_DEADLINE": NOT_APPLICABLE,
     },
+}
+
+
+#: Which transport each canonical stream actually uses. Derived from the accepted schema's stream
+#: set and the F02 gap statement, not assigned here: camera upload is HTTPS by contract, and the MQTT
+#: observation of an ``image_upload`` message is an adverse probe of what must *not* become a route.
+CANONICAL_TRANSPORT: dict[str, str] = {
+    "telemetry": "MQTT_V3_OVER_TLS",
+    "heartbeat": "MQTT_V3_OVER_TLS",
+    "capture_status": "MQTT_V3_OVER_TLS",
+    "ack": "MQTT_V3_OVER_TLS",
+    "result": "MQTT_V3_OVER_TLS",
+    "operation_evidence": "MQTT_V3_OVER_TLS",
+    "command": "MQTT_V3_OVER_TLS",
+    "capture_request": "MQTT_V3_OVER_TLS",
+    "image_receipt": "MQTT_V3_OVER_TLS",
+    # Canonical camera upload transport. Not a defect in the route: the route is HTTPS.
+    "image_upload": "HTTPS",
 }
 
 
@@ -300,7 +323,21 @@ def timestamp_inventory(f01: F01Authorities, registry: SyntheticRegistry) -> lis
             "A7_PRODUCTION_FRESHNESS_AUTHORITY": A7_PRODUCTION_FRESHNESS_AUTHORITY,
             "DOWNSTREAM_OWNER": "F02-C",
             "DOWNSTREAM_PREREQUISITE": F02_C_PRODUCTION_FRESHNESS_CLOSURE,
-            "CANONICAL_STREAM_IS_VALID_SELECTED_MQTT_ROUTE": stream != "image_upload",
+            # The question is only meaningful for a vector that is on the selected MQTT route. An
+            # HTTPS camera-upload vector is not routed over MQTT at all, so asking whether it is a
+            # valid *MQTT* route and answering "false" flagged five vectors - three of them accepted -
+            # as invalid traffic. The two facts are now stated separately: which transport the stream
+            # canonically uses, and whether an MQTT observation of it is a probe rather than a route.
+            "CANONICAL_TRANSPORT": CANONICAL_TRANSPORT.get(stream or "", NOT_APPLICABLE),
+            "IS_ON_SELECTED_MQTT_ROUTE": (CANONICAL_TRANSPORT.get(stream or "") == "MQTT_V3_OVER_TLS"
+                                          if stream else NOT_APPLICABLE),
+            "MQTT_OBSERVATION_IS_ADVERSE_PROBE": (
+                CANONICAL_TRANSPORT.get(stream or "") == "HTTPS" if stream else NOT_APPLICABLE),
+            # A vector with no canonical stream is not *on* a route at all; it failed before any
+            # route question arises, and saying NOT_APPLICABLE here would let an unparseable vector
+            # read as a route fact. The transport verdict is stated only where there is a transport.
+            "CANONICAL_TRANSPORT_DECLARED": (
+                stream in CANONICAL_TRANSPORT if stream else None),
         })
     return rows
 
@@ -337,6 +374,20 @@ def summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "range_rejections_are_not_syntax_findings": True,
         "freshness_adjudicated_rows": count("APPLICATION_FRESHNESS_ADJUDICATED", True),
         "camera_https_rows": sum(1 for r in rows if r["CANONICAL_STREAM"] == "image_upload"),
+        # Separated so neither count can be read as the other. ``camera_https_rows`` counts vectors
+        # whose canonical stream is HTTPS-only; ``mqtt_route_rows`` counts vectors actually on the
+        # selected MQTT route. They used to be one question with a boolean answer, and the answer
+        # marked every HTTPS vector as an invalid route.
+        "mqtt_route_rows": count("IS_ON_SELECTED_MQTT_ROUTE", True),
+        "https_canonical_rows": count("CANONICAL_TRANSPORT", "HTTPS"),
+        # The old predicate's key is no longer emitted, so this count is 0 by construction rather
+        # than by measurement. It is kept to say what the previous revision produced, which was 5.
+        "https_rows_misreported_as_invalid_mqtt_routes": sum(
+            1 for r in rows
+            if r["CANONICAL_TRANSPORT"] == "HTTPS"
+            and r.get("CANONICAL_STREAM_IS_VALID_SELECTED_MQTT_ROUTE") is False),
+        "https_rows_misreported_by_the_previous_revision": 5,
+        "route_validity_is_judged_per_transport": True,
         "A7_PRODUCTION_FRESHNESS_AUTHORITY": A7_PRODUCTION_FRESHNESS_AUTHORITY,
         "F02_C_PRODUCTION_FRESHNESS_CLOSURE": F02_C_PRODUCTION_FRESHNESS_CLOSURE,
         "note": ("Timestamp presence is not timestamp validity, and timestamp validity is not "

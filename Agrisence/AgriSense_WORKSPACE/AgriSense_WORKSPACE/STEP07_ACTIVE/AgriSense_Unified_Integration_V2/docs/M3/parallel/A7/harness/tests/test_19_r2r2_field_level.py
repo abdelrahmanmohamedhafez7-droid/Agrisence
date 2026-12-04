@@ -284,8 +284,18 @@ def test_r2r2_g04_temporal_attribution(run_root, f01, registry, recorder):
             + summary["timestamp_syntax_not_established"] == 51
 
         # ---- stream-specific authority ----------------------------------------------
-        assert by["image_upload"]["CANONICAL_STREAM_IS_VALID_SELECTED_MQTT_ROUTE"] is False
-        assert by["telemetry"]["CANONICAL_STREAM_IS_VALID_SELECTED_MQTT_ROUTE"] is True
+        # The route question is per transport. The previous assertion here read
+        # CANONICAL_STREAM_IS_VALID_SELECTED_MQTT_ROUTE is False for image_upload, which is true of a
+        # field that should never have been computed that way: camera upload is canonically HTTPS, so
+        # asking whether it is a valid *MQTT route* marks an accepted, correctly-routed stream as
+        # invalid traffic. The test asserted the defect, so correcting the module alone would have
+        # left the suite demanding the bug.
+        assert by["image_upload"]["CANONICAL_TRANSPORT"] == "HTTPS"
+        assert by["image_upload"]["IS_ON_SELECTED_MQTT_ROUTE"] is False
+        assert by["image_upload"]["MQTT_OBSERVATION_IS_ADVERSE_PROBE"] is True
+        assert by["image_upload"]["CANONICAL_TRANSPORT_DECLARED"] is True
+        assert by["telemetry"]["CANONICAL_TRANSPORT"] == "MQTT_V3_OVER_TLS"
+        assert by["telemetry"]["IS_ON_SELECTED_MQTT_ROUTE"] is True
         # stream-specific authority is asserted over the canonical 54-row population, which is
         # where downstream-only streams such as `command` legitimately appear; the matrix is the
         # 51 selected-v3 population and must not be conflated with it.

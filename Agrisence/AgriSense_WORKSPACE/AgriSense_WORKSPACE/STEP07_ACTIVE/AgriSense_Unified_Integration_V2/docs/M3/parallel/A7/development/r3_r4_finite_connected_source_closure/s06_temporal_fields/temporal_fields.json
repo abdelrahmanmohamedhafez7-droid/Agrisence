@@ -1,0 +1,153 @@
+{
+  "correction": "S06",
+  "subject": "temporal field values: the canonical camera route and image-receipt deadline authority",
+  "defects_corrected": [
+    "CANONICAL_STREAM_IS_VALID_SELECTED_MQTT_ROUTE was computed as stream != 'image_upload', so all five camera-upload vectors - three of them accepted by the F01 validator - were reported as invalid MQTT routes, although their canonical transport is HTTPS",
+    "image_receipt declared COMMAND_DEADLINE 'owned by the downstream upload authority', asserting that a receipt carries command-deadline semantics; a receipt is the outcome of a command and has no deadline to delegate",
+    "tests/test_19_r2r2_field_level.py::test_r2r2_g04_temporal_attribution asserted the defective predicate, so the suite demanded the bug and correcting the module alone would have failed it"
+  ],
+  "preserved": [
+    "the HTTPS canonical camera route",
+    "the adverse MQTT observation probe for image_upload",
+    "command and capture_request downstream deadline ownership",
+    "51-vector matrix inside a 54-row canonical inventory",
+    "syntax validity never inferred from a range rejection"
+  ],
+  "candidate_head": "8cd22e5a23c2834c7b7ed99add64ada472fd38fb",
+  "classification": "HOST_ONLY_CONNECTED_CALLSITE_EXECUTION",
+  "controls_summary": {
+    "total": 7,
+    "passed": 7,
+    "failed": []
+  },
+  "controls": [
+    {
+      "control": "S06-1-CAMERA_UPLOAD_IS_HTTPS",
+      "ok": true,
+      "observed": {
+        "camera_upload_vectors": [
+          "image_upload",
+          "image_upload_0",
+          "image_upload_1",
+          "image_upload_15728640",
+          "image_upload_15728641"
+        ],
+        "transport": "HTTPS",
+        "on_mqtt_route": false,
+        "mqtt_observation": "adverse probe",
+        "accepted_by_validator": [
+          "image_upload",
+          "image_upload_1",
+          "image_upload_15728640"
+        ]
+      }
+    },
+    {
+      "control": "S06-2-NO_CANONICAL_ROUTE_CALLED_INVALID",
+      "ok": true,
+      "observed": {
+        "rows": 54,
+        "rows_with_invalid_canonical_route": 0,
+        "previously_flagged_by_the_old_predicate": 0,
+        "note": "the previous predicate was stream != 'image_upload'; it flagged the five HTTPS vectors and nothing else, so its only effect was this error"
+      }
+    },
+    {
+      "control": "S06-3-IMAGE_RECEIPT_HAS_NO_DEADLINE",
+      "ok": true,
+      "observed": {
+        "receipt_vectors": [
+          "image_receipt",
+          "image_receipt_0",
+          "image_receipt_1",
+          "image_receipt_15728640",
+          "image_receipt_15728641"
+        ],
+        "command_deadline_authority": [
+          "NOT_APPLICABLE"
+        ],
+        "previously_asserted": "owned by the downstream upload authority",
+        "why_that_was_wrong": "a receipt is the outcome of an upload, not an instruction with a lifetime; a late receipt is a correlation fact"
+      }
+    },
+    {
+      "control": "S06-4-COMMANDS_KEEP_THEIR_DEADLINE",
+      "ok": true,
+      "observed": {
+        "command_deadline_owners": {
+          "command": [
+            "owned by the downstream command authority, not by the A7 inbound route"
+          ],
+          "capture_request": [
+            "owned by the downstream capture authority, not by the A7 inbound route"
+          ]
+        },
+        "note": "a deadline belongs to the instruction that started the work"
+      }
+    },
+    {
+      "control": "S06-5-MATRIX_SHAPE_PRESERVED",
+      "ok": true,
+      "observed": {
+        "total_rows": 54,
+        "unique_vector_ids": 54,
+        "admitted_observations": 0,
+        "admitted_source": "no controls record supplied to this invocation; the count is not evidence either way",
+        "freshness_adjudicated_rows": 0,
+        "production_freshness_authority": "NOT_ESTABLISHED"
+      }
+    },
+    {
+      "control": "S06-6-RANGE_IS_NOT_SYNTAX",
+      "ok": true,
+      "observed": {
+        "range_rejected_vectors": [
+          "operation_bad_evidence_timestamp",
+          "utc_overflow"
+        ],
+        "syntax_verdict_for_them": [
+          "NOT_ESTABLISHED"
+        ],
+        "syntax_invalidity_qualification": "NOT_ESTABLISHED_BY_RANGE_REJECTION_ALONE"
+      }
+    },
+    {
+      "control": "S06-7-EVERY_STREAM_HAS_A_TRANSPORT",
+      "ok": true,
+      "observed": {
+        "streams": [
+          "ack",
+          "capture_request",
+          "capture_status",
+          "command",
+          "heartbeat",
+          "image_receipt",
+          "image_upload",
+          "operation_evidence",
+          "result",
+          "telemetry"
+        ],
+        "undeclared": [],
+        "vectors_per_transport": {
+          "MQTT_V3_OVER_TLS": 46,
+          "HTTPS": 5
+        },
+        "rows_without_a_stream": 3
+      }
+    }
+  ],
+  "matrix_after_correction": {
+    "rows": 54,
+    "mqtt_route_rows": 46,
+    "https_canonical_rows": 5,
+    "https_rows_misreported": 0,
+    "receipts_without_deadline": true
+  },
+  "runtime_dependent_verification": {
+    "status": "PENDING_NOT_RUN",
+    "reason": "tests/test_19_r2r2_field_level.py::test_r2r2_g02_emitted_fields and test_r2r2_g04_temporal_attribution require A7_RUN_ROOT and a live broker (a7h.infra.EnvironmentBlocked). ADDITIONAL_RUNTIME_RECONSTRUCTIONS_AUTHORIZED=0, so the runtime was not reconstructed and the tests were not executed.",
+    "affect": "these two nodes are part of the declared 165-control population; their status is unverified at this candidate",
+    "not_substituted": "the S06 controls above call the same module and assert the same field values host-only; they do not establish that the broker-backed run emits those values"
+  },
+  "collected_utc": "2026-12-04T20:15:20Z"
+}
