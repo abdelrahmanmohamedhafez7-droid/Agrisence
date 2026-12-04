@@ -116,7 +116,8 @@ def main() -> int:
 
         saved_env = {k: os.environ.get(k) for k in
                      (AUTHORITY_ENV, "A7_PUBLICATION_ORIGIN", "A7_REMOTE_HEAD",
-                      "A7_R4_AUTHORIZED", "A7_RUN_ROOT", "A7_REPO_ROOT")}
+                      "A7_R4_AUTHORIZED", "A7_RUN_ROOT", "A7_REPO_ROOT",
+                      "A7_REFUSAL_RECORD_ROOT")}
         saved_boundary = r3_cli._authoritative_dispatch_boundary
 
         def _instrumented_boundary(request: dict[str, Any]) -> dict[str, Any]:
@@ -133,6 +134,9 @@ def main() -> int:
             os.environ["A7_PUBLICATION_ORIGIN"] = (
                 "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git")
             os.environ["A7_REMOTE_HEAD"] = candidate
+            # Records of the attempt go to the scratch tree. A control that writes into the committed
+            # evidence tree dirties the worktree it then requires to be clean.
+            os.environ["A7_REFUSAL_RECORD_ROOT"] = str(manifest.parent / "records")
             if record is not None:
                 os.environ[AUTHORITY_ENV] = str(record)
             os.environ.update(env_extra or {})

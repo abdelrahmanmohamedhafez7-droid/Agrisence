@@ -2178,10 +2178,18 @@ def main(argv: list[str] | None = None) -> int:
                 "dispatched_stages": [],
                 "recorded_utc": _utc(),
             }
-            out = (EVIDENCE_ROOT / "bounded_readiness"
-                   / f"authoritative_refusal.{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}.json")
-            out.parent.mkdir(parents=True, exist_ok=True)
-            out.write_text(json.dumps(refusal, indent=2) + "\n", encoding="utf-8")
+            # The record goes to the directory this invocation was given, if it was given one.
+            # Writing into the committed evidence tree unconditionally meant every refusal - including
+            # one produced by a bounded control - deposited a file that made the worktree dirty and
+            # then failed the very next refusal's clean-worktree precondition. A refusal record is
+            # evidence of the attempt, not a permanent fixture of the repository.
+            record_root = os.environ.get("A7_REFUSAL_RECORD_ROOT")
+            if record_root:
+                out = Path(record_root) / (
+                    f"authoritative_refusal.{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}.json")
+                out.parent.mkdir(parents=True, exist_ok=True)
+                out.write_text(json.dumps(refusal, indent=2) + "\n", encoding="utf-8")
+                refusal["record_path"] = str(out)
             print(json.dumps(refusal, indent=2))
             return 69
         # Authorized: cross the dispatch boundary, then continue into the shared machinery. The
@@ -2209,10 +2217,14 @@ def main(argv: list[str] | None = None) -> int:
                 "dispatched_stages": [],
                 "recorded_utc": _utc(),
             }
-            out = (EVIDENCE_ROOT / "bounded_readiness"
-                   / f"authoritative_dispatch_boundary.{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}.json")
-            out.parent.mkdir(parents=True, exist_ok=True)
-            out.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+            boundary_root = os.environ.get("A7_REFUSAL_RECORD_ROOT")
+            if boundary_root:
+                out = Path(boundary_root) / (
+                    f"authoritative_dispatch_boundary."
+                    f"{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}.json")
+                out.parent.mkdir(parents=True, exist_ok=True)
+                out.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+                record["record_path"] = str(out)
             print(json.dumps(record, indent=2))
             return 0
 
