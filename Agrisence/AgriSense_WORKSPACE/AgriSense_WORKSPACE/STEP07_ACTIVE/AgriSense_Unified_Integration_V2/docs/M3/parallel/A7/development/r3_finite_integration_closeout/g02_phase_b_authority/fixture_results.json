@@ -1,0 +1,94 @@
+{
+  "controls": 10,
+  "passed": 10,
+  "results": [
+    {
+      "scenario": "valid_package_and_publication",
+      "expected": "finalized",
+      "observed": "finalized",
+      "reason_codes": [],
+      "pass": true
+    },
+    {
+      "scenario": "origin_not_the_assigned_origin",
+      "expected": "PUBLICATION_ORIGIN_IS_NOT_THE_ASSIGNED_ORIGIN",
+      "observed": "PUBLICATION_ORIGIN_IS_NOT_THE_ASSIGNED_ORIGIN",
+      "reason_codes": [
+        "PUBLICATION_ORIGIN_IS_NOT_THE_ASSIGNED_ORIGIN"
+      ],
+      "pass": true
+    },
+    {
+      "scenario": "target_not_the_assigned_ref",
+      "expected": "PUBLICATION_TARGET_IS_NOT_THE_ASSIGNED_REF",
+      "observed": "PUBLICATION_TARGET_IS_NOT_THE_ASSIGNED_REF",
+      "reason_codes": [
+        "PUBLICATION_TARGET_IS_NOT_THE_ASSIGNED_REF"
+      ],
+      "pass": true
+    },
+    {
+      "scenario": "protected_refs_narrowed",
+      "expected": "PROTECTED_REFERENCE_UNVERIFIED",
+      "observed": "PROTECTED_REFERENCE_UNVERIFIED",
+      "reason_codes": [
+        "PROTECTED_REFERENCE_UNVERIFIED"
+      ],
+      "pass": true
+    },
+    {
+      "scenario": "protected_ref_value_changed",
+      "expected": "PROTECTED_REFERENCE_UNVERIFIED",
+      "observed": "PROTECTED_REFERENCE_UNVERIFIED",
+      "reason_codes": [
+        "PROTECTED_REFERENCE_UNVERIFIED"
+      ],
+      "pass": true
+    },
+    {
+      "scenario": "stray_head_readopted",
+      "expected": "STRAY_CONTAINMENT_UNVERIFIED",
+      "observed": "STRAY_CONTAINMENT_UNVERIFIED",
+      "reason_codes": [
+        "STRAY_CONTAINMENT_UNVERIFIED"
+      ],
+      "pass": true
+    },
+    {
+      "scenario": "candidate_tree_is_not_the_commit",
+      "expected": "EXPECTED_IDENTITY_MISMATCH",
+      "observed": "EXPECTED_IDENTITY_MISMATCH",
+      "reason_codes": [
+        "EXPECTED_IDENTITY_MISMATCH"
+      ],
+      "pass": true
+    },
+    {
+      "scenario": "mode_is_not_defined",
+      "expected": "MODE_HAS_NO_MANDATORY_POPULATION",
+      "observed": "MODE_HAS_NO_MANDATORY_POPULATION",
+      "reason_codes": [
+        "MODE_HAS_NO_MANDATORY_POPULATION"
+      ],
+      "pass": true
+    },
+    {
+      "scenario": "enclosing_exit_not_bound",
+      "expected": "ENCLOSING_EXIT_NOT_BOUND_TO_PHASE_A",
+      "observed": "ENCLOSING_EXIT_NOT_BOUND_TO_PHASE_A",
+      "reason_codes": [
+        "ENCLOSING_EXIT_NOT_BOUND_TO_PHASE_A"
+      ],
+      "pass": true
+    },
+    {
+      "scenario": "mandatory_artifact_absent_digests_valid",
+      "expected": "MANDATORY_ARTIFACT_ABSENT_FROM_PACKAGE",
+      "observed": "MANDATORY_ARTIFACT_ABSENT_FROM_PACKAGE",
+      "reason_codes": [
+        "MANDATORY_ARTIFACT_ABSENT_FROM_PACKAGE"
+      ],
+      "pass": true
+    }
+  ]
+}
