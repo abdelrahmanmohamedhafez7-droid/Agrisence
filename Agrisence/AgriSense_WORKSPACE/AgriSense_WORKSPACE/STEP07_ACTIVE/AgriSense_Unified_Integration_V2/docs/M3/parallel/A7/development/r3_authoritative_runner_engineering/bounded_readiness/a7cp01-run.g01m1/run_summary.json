@@ -1,0 +1,167 @@
+{
+  "actual_run_id": "a7cp01-run.g01m1",
+  "authoritative": false,
+  "candidate": "a403773db6a8b60b90d21df95565dc1121f189c7",
+  "candidate_parent": "a9a1e57165280636938567f1b70bc0e1f9816cbe",
+  "candidate_tree": "d9ffe82453bbd92e624f4ea60f08df96764233c5",
+  "certification_reason": "MANDATORY_STAGE_FAILED:TEST_PRODUCER",
+  "certified": false,
+  "enclosing_exit": 1,
+  "executed_controls": [],
+  "executed_population": [],
+  "fault": "FAILED_TEST_PRODUCER",
+  "finished_utc": "2026-12-04T21:26:52Z",
+  "invocation_id": "a7cp01-run.g01m1-no-producer-invocation",
+  "ledger": {
+    "candidate": "a403773db6a8b60b90d21df95565dc1121f189c7",
+    "fault": "FAILED_TEST_PRODUCER",
+    "fault_injected": true,
+    "invoked_stages": [
+      "ENTRY_GATE",
+      "TEST_COLLECTION",
+      "TEST_PRODUCER",
+      "PROCESS_CLEANUP"
+    ],
+    "mandatory_ok": false,
+    "mode": "host-only",
+    "outcomes": [
+      {
+        "attempted": true,
+        "child_exit": null,
+        "detail": "",
+        "exit_code": 0,
+        "invoked_utc": "2026-12-04T21:26:52Z",
+        "observed": {
+          "checks_passed": 14,
+          "source_inventory": {
+            "expected": null,
+            "file_count": 1692,
+            "inventory_sha256": "ad8fe9193b3b63d6b79b36a0372201de12fde536be7baee3ee3d69e9227fd113"
+          }
+        },
+        "ok": true,
+        "reason": "OK",
+        "stage": "ENTRY_GATE",
+        "wrapper_exit": null
+      },
+      {
+        "attempted": true,
+        "child_exit": null,
+        "detail": "",
+        "exit_code": 0,
+        "invoked_utc": "2026-12-04T21:26:52Z",
+        "observed": {
+          "collected_lines": 56,
+          "output": "collection.txt"
+        },
+        "ok": true,
+        "reason": "OK",
+        "stage": "TEST_COLLECTION",
+        "wrapper_exit": null
+      },
+      {
+        "attempted": true,
+        "child_exit": null,
+        "detail": "controlled producer failure",
+        "exit_code": 1,
+        "invoked_utc": "2026-12-04T21:26:52Z",
+        "observed": {},
+        "ok": false,
+        "reason": "INJECTED_FAILED_TEST_PRODUCER",
+        "stage": "TEST_PRODUCER",
+        "wrapper_exit": null
+      },
+      {
+        "attempted": true,
+        "child_exit": null,
+        "detail": "no measured namespace was created; nothing owned",
+        "exit_code": 0,
+        "invoked_utc": "2026-12-04T21:26:52Z",
+        "observed": {
+          "owned": []
+        },
+        "ok": true,
+        "reason": "OK",
+        "stage": "PROCESS_CLEANUP",
+        "wrapper_exit": null
+      }
+    ],
+    "prevented_stages": [
+      "PRODUCER_WRAPPER",
+      "LOGGER",
+      "POST_EXECUTION_REPOSITORY_INTEGRITY",
+      "SEMANTIC_VERIFIER",
+      "EVIDENCE_COPY",
+      "EVIDENCE_SCREENING",
+      "MANIFEST_COMPLETENESS",
+      "COMMITTED_ARTIFACT_VERIFICATION"
+    ],
+    "run_id": "a7cp01-run.g01m1"
+  },
+  "mandatory_stage_outcomes": {
+    "ENTRY_GATE": {
+      "attempted": true,
+      "exit_code": 0,
+      "ok": true,
+      "reason": "OK"
+    },
+    "PROCESS_CLEANUP": {
+      "attempted": true,
+      "exit_code": 0,
+      "ok": true,
+      "reason": "OK"
+    },
+    "TEST_COLLECTION": {
+      "attempted": true,
+      "exit_code": 0,
+      "ok": true,
+      "reason": "OK"
+    },
+    "TEST_PRODUCER": {
+      "attempted": true,
+      "exit_code": 1,
+      "ok": false,
+      "reason": "INJECTED_FAILED_TEST_PRODUCER"
+    }
+  },
+  "mode": "host-only",
+  "phase_a_constructed_after": [
+    "ENTRY_GATE",
+    "TEST_COLLECTION",
+    "TEST_PRODUCER",
+    "PROCESS_CLEANUP"
+  ],
+  "population": [
+    "tests/test_20_r3_runner_engineering.py",
+    "tests/test_07_acl_preflight.py"
+  ],
+  "producer_execution": {
+    "child_written_exit": null,
+    "invocation_id": null,
+    "observer_exit": 1,
+    "producer_exit": null,
+    "producer_invocations": 0,
+    "producer_pid": null,
+    "wrapper_exit": null,
+    "wrapper_pid": null
+  },
+  "protected_reference_disposition": {
+    "note": "the entry gate did not record protected-reference observations",
+    "observed": "NO_GATE_OBSERVATION"
+  },
+  "run_id": "a7cp01-run.g01m1",
+  "selected_population": [
+    "tests/test_20_r3_runner_engineering.py",
+    "tests/test_07_acl_preflight.py"
+  ],
+  "semantic_verification": {
+    "blocking_reason": "INJECTED_FAILED_TEST_PRODUCER",
+    "blocking_stage": "TEST_PRODUCER",
+    "note": "semantic verification is a finding about this run only if it ran; when a mandatory predecessor failed, that failure is what is recorded here",
+    "skipped": "VERIFIER_DID_NOT_RUN"
+  },
+  "stray_containment_disposition": {
+    "note": "the entry gate did not record a stray-reference observation",
+    "observed": "NO_GATE_OBSERVATION"
+  }
+}

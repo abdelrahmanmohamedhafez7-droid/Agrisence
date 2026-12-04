@@ -1,0 +1,24 @@
+{
+  "gate": "manifest_completeness",
+  "ok": false,
+  "exit_code": 1,
+  "checks": 16,
+  "reason_codes": [
+    "MISSING_MANIFEST_LISTED_ARTIFACT"
+  ],
+  "findings": [
+    {
+      "code": "MISSING_MANIFEST_LISTED_ARTIFACT",
+      "subject": "_controlled_absent_artifact.json",
+      "detail": "listed artifact does not exist locally",
+      "evidence": {}
+    }
+  ],
+  "observed": {
+    "listed": 17,
+    "require_staged": false,
+    "require_committed": false,
+    "require_remote": false,
+    "remote_ref": null
+  }
+}

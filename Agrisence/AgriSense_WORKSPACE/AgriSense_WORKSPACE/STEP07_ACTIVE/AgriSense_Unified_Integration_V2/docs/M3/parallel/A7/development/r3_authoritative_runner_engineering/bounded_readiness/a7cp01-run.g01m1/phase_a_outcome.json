@@ -1,0 +1,101 @@
+{
+  "phase": "A",
+  "outcome": "EXECUTED_NOT_CERTIFIED",
+  "certified": false,
+  "run_id": "a7cp01-run.g01m1",
+  "invocation_id": "a7cp01-run.g01m1-no-producer-invocation",
+  "candidate": "a403773db6a8b60b90d21df95565dc1121f189c7",
+  "candidate_tree": "d9ffe82453bbd92e624f4ea60f08df96764233c5",
+  "candidate_parent": "a9a1e57165280636938567f1b70bc0e1f9816cbe",
+  "mode": "host-only",
+  "population_count": 2,
+  "candidate_population": [
+    "tests/test_20_r3_runner_engineering.py",
+    "tests/test_07_acl_preflight.py"
+  ],
+  "executed_population": [],
+  "executed_controls": [],
+  "mandatory_stage_outcomes": {
+    "ENTRY_GATE": {
+      "attempted": true,
+      "exit_code": 0,
+      "ok": true,
+      "reason": "OK"
+    },
+    "PROCESS_CLEANUP": {
+      "attempted": true,
+      "exit_code": 0,
+      "ok": true,
+      "reason": "OK"
+    },
+    "TEST_COLLECTION": {
+      "attempted": true,
+      "exit_code": 0,
+      "ok": true,
+      "reason": "OK"
+    },
+    "TEST_PRODUCER": {
+      "attempted": true,
+      "exit_code": 1,
+      "ok": false,
+      "reason": "INJECTED_FAILED_TEST_PRODUCER"
+    }
+  },
+  "verification_outcome": null,
+  "protected_reference_disposition": {
+    "note": "the entry gate did not record protected-reference observations",
+    "observed": "NO_GATE_OBSERVATION"
+  },
+  "stray_containment_disposition": {
+    "note": "the entry gate did not record a stray-reference observation",
+    "observed": "NO_GATE_OBSERVATION"
+  },
+  "why_not_certified": "mandatory stage failed: MANDATORY_STAGE_FAILED:TEST_PRODUCER",
+  "requires_finalization": true,
+  "phase_b_authorized": false,
+  "phase_b_eligibility": {
+    "eligible": false,
+    "basis": "not eligible: missing=['SEMANTIC_VERIFIER', 'EVIDENCE_SCREENING', 'EVIDENCE_COPY', 'MANIFEST_COMPLETENESS', 'ENCLOSING_PROCESS']",
+    "mode": "host-only",
+    "required_stages": [
+      "ENTRY_GATE",
+      "TEST_COLLECTION",
+      "TEST_PRODUCER",
+      "SEMANTIC_VERIFIER",
+      "EVIDENCE_SCREENING",
+      "EVIDENCE_COPY",
+      "MANIFEST_COMPLETENESS",
+      "ENCLOSING_PROCESS"
+    ],
+    "stage_source": "a7h.r3_runner stage definitions for this mode",
+    "missing_stages": [
+      "SEMANTIC_VERIFIER",
+      "EVIDENCE_SCREENING",
+      "EVIDENCE_COPY",
+      "MANIFEST_COMPLETENESS",
+      "ENCLOSING_PROCESS"
+    ],
+    "unsuccessful_stages": [
+      "TEST_PRODUCER"
+    ],
+    "derived_from": "actual recorded mandatory stage outcomes",
+    "unconditional_literal": false
+  },
+  "phase_a_disposition": "EXECUTED_MANDATORY_STAGE_FAILED",
+  "run_summary_digest": "ab8125ebc7fd2ff380bc38b0d4c7e5aa9c41ebef31a833fd8958c378a807db2d",
+  "run_summary_sha256_preimage_algorithm": "sha256(raw file bytes of run_summary.json)",
+  "summary_preimage": {
+    "algorithm": "sha256(raw file bytes of run_summary.json)",
+    "text": "{\n  \"actual_run_id\": \"a7cp01-run.g01m1\",\n  \"authoritative\": false,\n  \"candidate\": \"a403773db6a8b60b90d21df95565dc1121f189c7\",\n  \"candidate_parent\": \"a9a1e57165280636938567f1b70bc0e1f9816cbe\",\n  \"candidate_tree\": \"d9ffe82453bbd92e624f4ea60f08df96764233c5\",\n  \"certification_reason\": \"MANDATORY_STAGE_FAILED:TEST_PRODUCER\",\n  \"certified\": false,\n  \"enclosing_exit\": 1,\n  \"executed_controls\": [],\n  \"executed_population\": [],\n  \"fault\": \"FAILED_TEST_PRODUCER\",\n  \"finished_utc\": \"2026-12-04T21:26:52Z\",\n  \"invocation_id\": \"a7cp01-run.g01m1-no-producer-invocation\",\n  \"ledger\": {\n    \"candidate\": \"a403773db6a8b60b90d21df95565dc1121f189c7\",\n    \"fault\": \"FAILED_TEST_PRODUCER\",\n    \"fault_injected\": true,\n    \"invoked_stages\": [\n      \"ENTRY_GATE\",\n      \"TEST_COLLECTION\",\n      \"TEST_PRODUCER\",\n      \"PROCESS_CLEANUP\"\n    ],\n    \"mandatory_ok\": false,\n    \"mode\": \"host-only\",\n    \"outcomes\": [\n      {\n        \"attempted\": true,\n        \"child_exit\": null,\n        \"detail\": \"\",\n        \"exit_code\": 0,\n        \"invoked_utc\": \"2026-12-04T21:26:52Z\",\n        \"observed\": {\n          \"checks_passed\": 14,\n          \"source_inventory\": {\n            \"expected\": null,\n            \"file_count\": 1692,\n            \"inventory_sha256\": \"ad8fe9193b3b63d6b79b36a0372201de12fde536be7baee3ee3d69e9227fd113\"\n          }\n        },\n        \"ok\": true,\n        \"reason\": \"OK\",\n        \"stage\": \"ENTRY_GATE\",\n        \"wrapper_exit\": null\n      },\n      {\n        \"attempted\": true,\n        \"child_exit\": null,\n        \"detail\": \"\",\n        \"exit_code\": 0,\n        \"invoked_utc\": \"2026-12-04T21:26:52Z\",\n        \"observed\": {\n          \"collected_lines\": 56,\n          \"output\": \"collection.txt\"\n        },\n        \"ok\": true,\n        \"reason\": \"OK\",\n        \"stage\": \"TEST_COLLECTION\",\n        \"wrapper_exit\": null\n      },\n      {\n        \"attempted\": true,\n        \"child_exit\": null,\n        \"detail\": \"controlled producer failure\",\n        \"exit_code\": 1,\n        \"invoked_utc\": \"2026-12-04T21:26:52Z\",\n        \"observed\": {},\n        \"ok\": false,\n        \"reason\": \"INJECTED_FAILED_TEST_PRODUCER\",\n        \"stage\": \"TEST_PRODUCER\",\n        \"wrapper_exit\": null\n      },\n      {\n        \"attempted\": true,\n        \"child_exit\": null,\n        \"detail\": \"no measured namespace was created; nothing owned\",\n        \"exit_code\": 0,\n        \"invoked_utc\": \"2026-12-04T21:26:52Z\",\n        \"observed\": {\n          \"owned\": []\n        },\n        \"ok\": true,\n        \"reason\": \"OK\",\n        \"stage\": \"PROCESS_CLEANUP\",\n        \"wrapper_exit\": null\n      }\n    ],\n    \"prevented_stages\": [\n      \"PRODUCER_WRAPPER\",\n      \"LOGGER\",\n      \"POST_EXECUTION_REPOSITORY_INTEGRITY\",\n      \"SEMANTIC_VERIFIER\",\n      \"EVIDENCE_COPY\",\n      \"EVIDENCE_SCREENING\",\n      \"MANIFEST_COMPLETENESS\",\n      \"COMMITTED_ARTIFACT_VERIFICATION\"\n    ],\n    \"run_id\": \"a7cp01-run.g01m1\"\n  },\n  \"mandatory_stage_outcomes\": {\n    \"ENTRY_GATE\": {\n      \"attempted\": true,\n      \"exit_code\": 0,\n      \"ok\": true,\n      \"reason\": \"OK\"\n    },\n    \"PROCESS_CLEANUP\": {\n      \"attempted\": true,\n      \"exit_code\": 0,\n      \"ok\": true,\n      \"reason\": \"OK\"\n    },\n    \"TEST_COLLECTION\": {\n      \"attempted\": true,\n      \"exit_code\": 0,\n      \"ok\": true,\n      \"reason\": \"OK\"\n    },\n    \"TEST_PRODUCER\": {\n      \"attempted\": true,\n      \"exit_code\": 1,\n      \"ok\": false,\n      \"reason\": \"INJECTED_FAILED_TEST_PRODUCER\"\n    }\n  },\n  \"mode\": \"host-only\",\n  \"phase_a_constructed_after\": [\n    \"ENTRY_GATE\",\n    \"TEST_COLLECTION\",\n    \"TEST_PRODUCER\",\n    \"PROCESS_CLEANUP\"\n  ],\n  \"population\": [\n    \"tests/test_20_r3_runner_engineering.py\",\n    \"tests/test_07_acl_preflight.py\"\n  ],\n  \"producer_execution\": {\n    \"child_written_exit\": null,\n    \"invocation_id\": null,\n    \"observer_exit\": 1,\n    \"producer_exit\": null,\n    \"producer_invocations\": 0,\n    \"producer_pid\": null,\n    \"wrapper_exit\": null,\n    \"wrapper_pid\": null\n  },\n  \"protected_reference_disposition\": {\n    \"note\": \"the entry gate did not record protected-reference observations\",\n    \"observed\": \"NO_GATE_OBSERVATION\"\n  },\n  \"run_id\": \"a7cp01-run.g01m1\",\n  \"selected_population\": [\n    \"tests/test_20_r3_runner_engineering.py\",\n    \"tests/test_07_acl_preflight.py\"\n  ],\n  \"semantic_verification\": {\n    \"blocking_reason\": \"INJECTED_FAILED_TEST_PRODUCER\",\n    \"blocking_stage\": \"TEST_PRODUCER\",\n    \"note\": \"semantic verification is a finding about this run only if it ran; when a mandatory predecessor failed, that failure is what is recorded here\",\n    \"skipped\": \"VERIFIER_DID_NOT_RUN\"\n  },\n  \"stray_containment_disposition\": {\n    \"note\": \"the entry gate did not record a stray-reference observation\",\n    \"observed\": \"NO_GATE_OBSERVATION\"\n  }\n}\n",
+    "sha256": "ab8125ebc7fd2ff380bc38b0d4c7e5aa9c41ebef31a833fd8958c378a807db2d",
+    "bytes": 4665
+  },
+  "semantic_verification": {
+    "skipped": "VERIFIER_DID_NOT_RUN",
+    "reason": "a mandatory stage failed before semantic verification"
+  },
+  "post_stage_dispositions": {},
+  "post_stage_dispositions_in_summary": false,
+  "recorded_utc": "2026-12-04T21:26:52Z",
+  "outcome_digest": "a9f6dcff0e7ac1768917e1b67ec990794753d679082bc8235fb033282df963e0"
+}
