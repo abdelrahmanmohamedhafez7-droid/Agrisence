@@ -198,6 +198,44 @@ def _install_legacy_grandchild_import_contract() -> str:
     return 'INSTALLED'
 
 
+_STARTUP_DB_IDENTITY: dict | None = None
+
+
+def a3_db_guard_db_identity_field() -> str:
+    """The guard's post-state field name, read from the guard itself."""
+    return a3_bootstrap._guard_module().DB_IDENTITY_FIELD
+
+
+def _compare_identity(startup: dict | None, final: dict | None) -> dict:
+    """Continuity between the identity the workload started from and certified.
+
+    ``inode_changed`` is a refusal signal on its own: an inode that differs from
+    the startup one means the path now holds a different file, whether or not the
+    number happens to have been reused after an unlink. Size growth is expected for
+    a writing workload and is reported, never refused.
+    """
+    startup = startup or {}
+    final = final or {}
+    before = (startup.get('dev'), startup.get('ino'))
+    after = (final.get('dev'), final.get('ino'))
+    return {
+        'startup_present': bool(startup.get('present')),
+        'final_present': bool(final.get('present')),
+        'dev': after[0],
+        'ino': after[1],
+        'startup_ino': before[1],
+        'inode_changed': bool(before[1] and after[1] and before != after),
+        'size_startup': startup.get('size'),
+        'size_final': final.get('size'),
+        'page_count_startup': startup.get('page_count'),
+        'page_count_final': final.get('page_count'),
+        'pages_shrank': bool(
+            (startup.get('page_count') or 0) > 0
+            and (final.get('page_count') or 0) > 0
+            and final.get('page_count') < startup.get('page_count')),
+    }
+
+
 def pytest_configure(config):  # noqa: ANN001
     hits = list(a3_bootstrap._state['hits'])
     if hits:
@@ -216,6 +254,11 @@ def pytest_configure(config):  # noqa: ANN001
             raise RuntimeError('database_isolation was not imported from the reviewed A3 runtime helper path')
         import api.app as _application  # noqa: PLC0415
         _config = _database_isolation.validate_a3_assignment(pre_import=False)
+        # R5: the identity the workload actually starts from, recorded before any
+        # test body can touch the assignment.
+        global _STARTUP_DB_IDENTITY
+        _STARTUP_DB_IDENTITY = a3_bootstrap._guard_module().certify_assigned_database(
+            require_initialized=False)
         _database_isolation.write_a3_isolation_report(
             _config, _application.store, _application._db_path,
             run_id=os.environ.get('A3_RUN_ID', ''))
@@ -231,18 +274,45 @@ def pytest_sessionfinish(session, exitstatus):  # noqa: ANN001
     attestation: dict
     if require:
         try:
+            # R5: refuse an absent/replaced/truncated database BEFORE importing the
+            # application. Importing it here would initialize a missing file and
+            # conceal the failure this certification exists to catch.
             attestation = guard.attest_application('api.app')
         except BaseException as exc:  # noqa: BLE001 - recorded, then enforced by the wrapper
             attestation = {'app_module': 'api.app', 'matches': False,
                            'error': f'{exc.__class__.__name__}: {exc}'}
     else:
         attestation = {'app_module': '(not required)', 'matches': True, 'skipped': True}
+
+    # R5: non-creating, non-repairing certification of the assigned database, and
+    # continuity against the identity the workload started from. A violation is
+    # recorded here and refused by the wrapper, so a failing workload yields a real
+    # nonzero exit even when pytest itself exited 0.
+    identity = guard.final_post_state_extra(require_initialized=True)
+    record = identity.get(a3_db_guard_db_identity_field(), {})
+    continuity = _compare_identity(_STARTUP_DB_IDENTITY, record)
+    identity[a3_db_guard_db_identity_field()]['startup_identity'] = _STARTUP_DB_IDENTITY
+    identity[a3_db_guard_db_identity_field()]['continuity'] = continuity
+    refusals = []
+    if continuity.get('inode_changed'):
+        refusals.append('ASSIGNED_DB_INODE_CHANGED')
+    # R5 measured inode reuse: a delete-and-recreate can land on the SAME inode, so
+    # inode equality alone does not prove continuity. The page count is the stronger
+    # signal — successfully committed pages are only ever appended to the end of the
+    # file, so a certified database can never be smaller than the one the workload
+    # started from. Shrinking pages on an unchanged inode means the path was
+    # recreated over the workload's file. Growth is the expected write case.
+    if continuity.get('pages_shrank'):
+        refusals.append('ASSIGNED_DB_PAGES_SHRANK')
+    if refusals:
+        identity[a3_db_guard_db_identity_field()]['violations'] = list(
+            identity[a3_db_guard_db_identity_field()].get('violations') or []) + refusals
     try:
         guard.write_post_state(
             run_id=os.environ.get('A3_RUN_ID'),
             attestation=attestation,
-            extra=a3_bootstrap.post_state_extras(
+            extra={**a3_bootstrap.post_state_extras(
                 _gate_report, extra={'pytest_exitstatus': int(exitstatus),
-                                     'driver': 'pytest'}))
+                                     'driver': 'pytest'}), **identity})
     except BaseException as exc:  # noqa: BLE001
         print(f'A3_POST_STATE_WRITE_FAILED: {exc.__class__.__name__}: {exc}', file=sys.stderr)

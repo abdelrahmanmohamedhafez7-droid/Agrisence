@@ -546,6 +546,88 @@ def _check_startup(startup) -> dict | None:
     return None
 
 
+def _parent_identify(target: Path) -> dict:
+    """Independently identify the assigned file, without creating or repairing it.
+
+    The parent never trusts the child's verdict: it re-derives the identity of the
+    file the path holds *now* and compares it against the identity the child
+    certified. ``O_RDONLY | O_NOFOLLOW`` cannot create an absent target.
+    """
+    entry = _lstat_present(target)
+    if not entry:
+        return {'present': False, 'reason': 'ASSIGNED_DB_ABSENT'}
+    st = os.lstat(target)
+    if stat.S_ISLNK(st.st_mode):
+        return {'present': True, 'reason': 'ASSIGNED_DB_SYMLINK'}
+    if not stat.S_ISREG(st.st_mode):
+        return {'present': True, 'reason': 'ASSIGNED_DB_NOT_REGULAR'}
+    flags = os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0)
+    try:
+        fd = os.open(str(target), flags)
+    except FileNotFoundError:
+        return {'present': False, 'reason': 'ASSIGNED_DB_ABSENT'}
+    except OSError as exc:
+        return {'present': True,
+                'reason': f'ASSIGNED_DB_UNREADABLE: {exc.__class__.__name__}'}
+    try:
+        opened = os.fstat(fd)
+        header = os.pread(fd, 16, 0) if hasattr(os, 'pread') else b''
+    finally:
+        os.close(fd)
+    return {'present': True, 'dev': opened.st_dev, 'ino': opened.st_ino,
+            'size': opened.st_size, 'nlink': opened.st_nlink,
+            'has_sqlite_header': header == b'SQLite format 3\x00',
+            'reason': None}
+
+
+def _validate_db_identity(payload: dict, *, expected_db: Path,
+                          assigned: Path) -> dict | None:
+    """Mandatory post-state rule: certification must be bound to a real database.
+
+    Refuses a missing record, a missing/replaced/truncated database, an identity
+    that changed under the workload, and any sidecar left by the inspection.
+    """
+    identity = payload.get('db_identity')
+    if not isinstance(identity, dict):
+        return _requirement_failure('POST_STATE_DB_IDENTITY_MISSING')
+    if identity.get('path') != str(expected_db):
+        return _requirement_failure('DB_IDENTITY_PATH_MISMATCH',
+                                    certified=identity.get('path'),
+                                    expected=str(expected_db))
+    violations = identity.get('violations')
+    if not isinstance(violations, list):
+        return _requirement_failure('DB_IDENTITY_MALFORMED',
+                                    detail='violations not a list')
+    if identity.get('sidecars_persisted'):
+        return _requirement_failure('DB_IDENTITY_SIDECAR_ABANDONED',
+                                    sidecars=identity.get('sidecars_persisted'))
+
+    parent = _parent_identify(expected_db)
+    if not parent.get('present'):
+        return _requirement_failure('ASSIGNED_DATABASE_REFUSED',
+                                    violations=['ASSIGNED_DB_ABSENT_PARENT'],
+                                    parent=parent)
+    if parent.get('reason'):
+        return _requirement_failure('ASSIGNED_DATABASE_REFUSED',
+                                    violations=[parent['reason']], parent=parent)
+    if (parent.get('dev'), parent.get('ino')) != (identity.get('dev'), identity.get('ino')):
+        return _requirement_failure('ASSIGNED_DATABASE_REFUSED',
+                                    violations=['ASSIGNED_DB_REPLACED_AFTER_CERTIFICATION'],
+                                    parent=parent, certified=identity)
+    continuity = identity.get('continuity') or {}
+    if continuity.get('pages_shrank'):
+        return _requirement_failure('ASSIGNED_DATABASE_REFUSED',
+                                    violations=['ASSIGNED_DB_PAGES_SHRANK'],
+                                    continuity=continuity)
+    # Attributed last: a database refusal is the real cause, and reporting a merely
+    # malformed attestation instead would misattribute it.
+    if violations:
+        return _requirement_failure('ASSIGNED_DATABASE_REFUSED',
+                                    violations=violations,
+                                    db_identity=identity)
+    return None
+
+
 def validate_post_state(*, post_state: Path, db_path: Path, assigned: Path,
                         run_id: str, interpreter: str) -> dict:
     if not _lstat_present(post_state):
@@ -623,6 +705,11 @@ def validate_post_state(*, post_state: Path, db_path: Path, assigned: Path,
         return _requirement_failure('POST_STATE_TYPE_INVALID', bad_field='child_status',
                                     actual=type(payload['child_status']).__name__)
 
+    identity_failure = _validate_db_identity(payload, expected_db=expected_db,
+                                             assigned=assigned)
+    if identity_failure is not None:
+        return identity_failure
+
     att = payload['attestation']
     if not isinstance(att, dict):
         return _requirement_failure('POST_STATE_INCOMPLETE', detail='attestation not an object')
@@ -666,6 +753,7 @@ def validate_post_state(*, post_state: Path, db_path: Path, assigned: Path,
     return {'post_state': 'PASS', 'db_path': expected_db,
             'assignment_entries': entries,
             'attestation': att,
+            'db_identity': payload.get('db_identity'),
             'tripwire_hits': hits,
             'gate_pass': payload['gate_pass'],
             'startup': payload['startup'],

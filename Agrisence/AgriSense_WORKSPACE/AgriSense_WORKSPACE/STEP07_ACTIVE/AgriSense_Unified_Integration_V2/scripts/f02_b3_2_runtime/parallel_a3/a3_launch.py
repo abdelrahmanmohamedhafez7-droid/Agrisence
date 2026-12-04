@@ -287,8 +287,9 @@ def record_post_state_if_absent(status: int) -> None:
                        'error': f'{exc.__class__.__name__}: {exc}'}
     guard.write_post_state(
         run_id=os.environ.get('A3_RUN_ID'), attestation=attestation,
-        extra=a3_bootstrap.post_state_extras(GATE_REPORT, status=status,
-                                             extra={'driver': 'launcher-script'}))
+        extra={**a3_bootstrap.post_state_extras(GATE_REPORT, status=status,
+                                                extra={'driver': 'launcher-script'}),
+               **guard.final_post_state_extra(require_initialized=True)})
 
 
 def write_server_attestation(port: int) -> dict:
@@ -360,8 +361,16 @@ def write_server_attestation(port: int) -> dict:
                                    and safety['launch'] == 'SUPPRESSED_OK'
                                    and agreement and forbidden_absent) else 'FAIL'
 
+    # R5: the serving process certifies the assigned database non-creatingly too;
+    # a server workload is required to have an initialized database.
+    guard = a3_bootstrap._guard_module()
+    db_identity = guard.final_post_state_extra(require_initialized=True)
+    if db_identity.get(guard.DB_IDENTITY_FIELD, {}).get('violations'):
+        safety['verdict'] = 'FAIL'
+
     record = {
         'schema': 'a3-server-db-attestation-v1',
+        guard.DB_IDENTITY_FIELD: db_identity.get(guard.DB_IDENTITY_FIELD),
         'SERVER_PHASE': phase,
         'SERVER_PID': os.getpid(),
         'RUN_ID': os.environ.get('A3_RUN_ID'),

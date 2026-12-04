@@ -1,0 +1,257 @@
+{"A3_WRAPPER": "START", "a3_root": "/home/user/agrisence-a3", "a3_root_components_checked": 3, "a3_root_mode": "0o700", "assigned_dir": "/home/user/agrisence-a3/db-assignments/a3-2f896cc7-ev0mv4rl", "assignment_root": "/home/user/agrisence-a3/db-assignments", "assignment_root_created": false, "assignment_root_mode": "0o700", "assignment_root_uid": 1001, "backend_root": "/home/user/r2-worktree/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2", "bounded_execution": null, "child_cmd": ["/home/user/agrisence-a3/runtime/venv/bin/python", "-E", "-s", "-S", "-B", "/home/user/r2-worktree/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3/a3_launch.py", "--mode", "script", "--", "/home/user/r2-worktree/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3/a3_controls_r2.py"], "db_path": "/home/user/agrisence-a3/db-assignments/a3-2f896cc7-ev0mv4rl/state.sqlite3", "interpreter": "/home/user/agrisence-a3/runtime/venv/bin/python", "label": "r5-a3_controls_r2", "launch_suppression": {"flags": {"ignore_environment": true, "no_site": true, "no_user_site": true}, "suppressed": true}, "launcher": "/home/user/r2-worktree/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3/a3_launch.py", "mode": "script", "post_state": "/home/user/agrisence-a3/evidence/poststate/2f896cc7b9934e64a2eb3c7309b952ff.json", "pth_baseline": "/home/user/r2-worktree/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3/a3_pth_baseline.json", "raw_mode_without_gate": false, "resolved": "/home/user/.cache/agrisence-r3/runtime/python312/bin/python3.12", "run_id": "2f896cc7b9934e64a2eb3c7309b952ff", "runtime_root": "/home/user/agrisence-a3/runtime", "tmpdir": {"components_checked": 2, "created": false, "mode": "0o700", "path": "/tmp/a3-tmp", "uid": 1001}, "tmpdir_roles": {"child_tmpdir": "/tmp/a3-tmp/a3-run-2f896cc7b9934e64a2eb3c7309b952ff", "child_tmpdir_identity": {"checks": {"below_tmp": true, "canonical": true, "dev_ino_recorded": true, "parent_is_prerequisite": true, "run_bound_name": true, "separate_from_assignment": true, "separate_from_database": true, "separate_from_post_state": true}, "dev": 65024, "ino": 26797, "mode": "0o700", "run_id": "2f896cc7b9934e64a2eb3c7309b952ff", "separate_from_assignment": true, "separate_from_post_state": true, "uid": 1001, "under_isolation_root": false}, "distinct_paths": true, "prerequisite_tmpdir": "/tmp/a3-tmp"}, "version": "3.12.12"}
+{"A3_LAUNCH": "READY", "duration_seconds": 0.015, "mode": "script", "pth_verified": ["distutils-precedence.pth"], "sys_path": ["/home/user/r2-worktree/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2", "/home/user/r2-worktree/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3", "/home/user/agrisence-a3/runtime/python312/lib/python312.zip", "/home/user/agrisence-a3/runtime/python312/lib/python3.12", "/home/user/agrisence-a3/runtime/python312/lib/python3.12/lib-dynload", "/home/user/agrisence-a3/runtime/venv/lib/python3.12/site-packages"]}
+{
+  "suite": "A3-CP01-R2 server attestation controls",
+  "controls": 49,
+  "passed": 49,
+  "failed": 0,
+  "failures": [],
+  "results": [
+    {
+      "control": "R2-01 mandatory server attestation missing (no file)",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_MISSING"
+    },
+    {
+      "control": "R2-02 malformed mandatory record (truncated JSON)",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_MALFORMED"
+    },
+    {
+      "control": "R2-03 incomplete mandatory record (STARTUP_GATE removed)",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_INCOMPLETE"
+    },
+    {
+      "control": "R2-03b incomplete startup block",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_STARTUP_INCOMPLETE"
+    },
+    {
+      "control": "R2-04 incorrect server PID",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_PID_MISMATCH"
+    },
+    {
+      "control": "R2-04b incorrect run identity",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_RUN_MISMATCH"
+    },
+    {
+      "control": "R2-04c incorrect assignment identity",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_ASSIGNMENT_MISMATCH"
+    },
+    {
+      "control": "R2-04d incorrect phase",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_PHASE_MISMATCH"
+    },
+    {
+      "control": "R2-05 app/store/PRAGMA disagreement (app path)",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_DB_DISAGREEMENT"
+    },
+    {
+      "control": "R2-05b app/store/PRAGMA disagreement (store path)",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_DB_DISAGREEMENT"
+    },
+    {
+      "control": "R2-05c app/store/PRAGMA disagreement (PRAGMA main)",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_PRAGMA_DISAGREEMENT"
+    },
+    {
+      "control": "R2-05d forbidden AGRISENCE_DB_PATH reported present",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_FORBIDDEN_VARIABLE_PRESENT"
+    },
+    {
+      "control": "R2-06 explicit failed safety outcome",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_WRONG"
+    },
+    {
+      "control": "R2-06b gate not passed",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_GATE_NOT_PASSED"
+    },
+    {
+      "control": "R2-06c tripwire nonempty",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_TRIPWIRE_NONEMPTY"
+    },
+    {
+      "control": "R2-06d database file identity mismatch",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_DB_IDENTITY_MISMATCH"
+    },
+    {
+      "control": "R2-07 valid complete serving-process record accepted",
+      "passed": true,
+      "detail": "ok=True reason=None"
+    },
+    {
+      "control": "R2-08 mandatory safety is not an object",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MALFORMED"
+    },
+    {
+      "control": "R2-08b safety block carries only the aggregate verdict",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_MISSING"
+    },
+    {
+      "control": "R2-08c safety contradiction (verdict PASS, member FAIL)",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_WRONG"
+    },
+    {
+      "control": "R2-09 mandatory safety member 'gate' missing",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_MISSING"
+    },
+    {
+      "control": "R2-09 mandatory safety member 'gate' wrong",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_WRONG"
+    },
+    {
+      "control": "R2-09 mandatory safety member 'gate' malformed",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_MALFORMED"
+    },
+    {
+      "control": "R2-09 mandatory safety member 'tripwire' missing",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_MISSING"
+    },
+    {
+      "control": "R2-09 mandatory safety member 'tripwire' wrong",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_WRONG"
+    },
+    {
+      "control": "R2-09 mandatory safety member 'tripwire' malformed",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_MALFORMED"
+    },
+    {
+      "control": "R2-09 mandatory safety member 'startup' missing",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_MISSING"
+    },
+    {
+      "control": "R2-09 mandatory safety member 'startup' wrong",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_WRONG"
+    },
+    {
+      "control": "R2-09 mandatory safety member 'startup' malformed",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_MALFORMED"
+    },
+    {
+      "control": "R2-09 mandatory safety member 'launch' missing",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_MISSING"
+    },
+    {
+      "control": "R2-09 mandatory safety member 'launch' wrong",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_WRONG"
+    },
+    {
+      "control": "R2-09 mandatory safety member 'launch' malformed",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_MALFORMED"
+    },
+    {
+      "control": "R2-09 mandatory safety member 'db_agreement' missing",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_MISSING"
+    },
+    {
+      "control": "R2-09 mandatory safety member 'db_agreement' wrong",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_WRONG"
+    },
+    {
+      "control": "R2-09 mandatory safety member 'db_agreement' malformed",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_MALFORMED"
+    },
+    {
+      "control": "R2-09 mandatory safety member 'forbidden_variable' missing",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_MISSING"
+    },
+    {
+      "control": "R2-09 mandatory safety member 'forbidden_variable' wrong",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_WRONG"
+    },
+    {
+      "control": "R2-09 mandatory safety member 'forbidden_variable' malformed",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_MALFORMED"
+    },
+    {
+      "control": "R2-09 mandatory safety member 'verdict' missing",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_MISSING"
+    },
+    {
+      "control": "R2-09 mandatory safety member 'verdict' wrong",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_WRONG"
+    },
+    {
+      "control": "R2-09 mandatory safety member 'verdict' malformed",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_MALFORMED"
+    },
+    {
+      "control": "R2-10 PRAGMA main row missing",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_PRAGMA_MAIN_ROW_MISSING"
+    },
+    {
+      "control": "R2-10b PRAGMA main row duplicated",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_PRAGMA_MAIN_ROW_DUPLICATE"
+    },
+    {
+      "control": "R2-10c PRAGMA main row malformed (short row)",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_PRAGMA_MAIN_ROW_MALFORMED"
+    },
+    {
+      "control": "R2-10d PRAGMA list has no row named main",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_PRAGMA_MAIN_ROW_MISSING"
+    },
+    {
+      "control": "R2-10e PRAGMA main-row identity disagrees with SQLITE_PRAGMA_MAIN",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_PRAGMA_MAIN_ROW_IDENTITY_MISMATCH"
+    },
+    {
+      "control": "R2-10f PRAGMA main-row path disagrees with SQLITE_PRAGMA_MAIN",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_PRAGMA_MAIN_ROW_DISAGREEMENT"
+    },
+    {
+      "control": "R2-10g main row and pragma_main agree but target a foreign database",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_PRAGMA_DISAGREEMENT"
+    },
+    {
+      "control": "R2-10h PRAGMA database_list is not a list of rows",
+      "passed": true,
+      "detail": "ok=False reason=SERVER_ATTESTATION_PRAGMA_ROW_MALFORMED"
+    }
+  ]
+}
+{"A3_WRAPPER_FINAL": "FAIL", "assigned_dir": "/home/user/agrisence-a3/db-assignments/a3-2f896cc7-ev0mv4rl", "child_status": 0, "db_path": "/home/user/agrisence-a3/db-assignments/a3-2f896cc7-ev0mv4rl/state.sqlite3", "duration_seconds": 0.118, "label": "r5-a3_controls_r2", "mode": "script", "overall_status": 5, "post_state_detail": {"parent": {"present": false, "reason": "ASSIGNED_DB_ABSENT"}, "post_state": "FAIL", "reason": "ASSIGNED_DATABASE_REFUSED", "violations": ["ASSIGNED_DB_ABSENT_PARENT"]}, "post_state_path": "/home/user/agrisence-a3/evidence/poststate/2f896cc7b9934e64a2eb3c7309b952ff.json", "post_state_status": "FAIL", "run_id": "2f896cc7b9934e64a2eb3c7309b952ff"}

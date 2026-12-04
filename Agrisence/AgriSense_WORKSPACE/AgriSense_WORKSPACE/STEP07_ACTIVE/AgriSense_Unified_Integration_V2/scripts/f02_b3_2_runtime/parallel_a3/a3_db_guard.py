@@ -547,8 +547,18 @@ def attest_application(app_module: str = 'api.app') -> dict:
     import importlib
     import sqlite3
 
-    module = importlib.import_module(app_module)
+    # R5: prove the assigned database still exists BEFORE anything can create it.
+    # Importing the application here, or opening the store, would silently make an
+    # absent file reappear and certify a run whose database the workload destroyed.
     env_db = os.environ[REQUIRED_ENV_NAME]
+    precheck = _inspect_assigned_database(Path(env_db))
+    if not precheck.get('present'):
+        raise DatabaseIdentityError(
+            f'assigned database is absent before attestation: {precheck.get("reason")}')
+    if precheck.get('nlink') == 0:
+        raise DatabaseIdentityError('assigned database was unlinked while still open')
+
+    module = importlib.import_module(app_module)
     app_db = getattr(module, '_db_path', None)
     store = getattr(module, 'store', None)
     store_db = getattr(store, 'db_path', None)
@@ -567,6 +577,9 @@ def attest_application(app_module: str = 'api.app') -> dict:
     result = {
         'app_module': app_module,
         'env_db_path': env_db,
+        'retained_identity': {k: precheck.get(k) for k in
+                              ('dev', 'ino', 'size', 'nlink', 'has_sqlite_header',
+                               'page_count', 'schema_objects', 'quick_check')},
         'app_db_path': str(app_db),
         'store_db_path': str(store_db),
         'pragma_database_list': [list(row) for row in database_list],
@@ -576,6 +589,204 @@ def attest_application(app_module: str = 'api.app') -> dict:
     if not result['matches']:
         raise AssertionError(f'app/store/PRAGMA mismatch: {json.dumps(result, default=str)}')
     return result
+
+
+#: Post-state field carrying the retained, non-creating database identity.
+#: R5 established that a path match alone cannot distinguish "the workload's
+#: database is still there" from "the path was recreated after deletion", because
+#: opening a SQLite file creates it. This field carries the evidence that the
+#: file inspected at certification is the same file the assignment created.
+DB_IDENTITY_FIELD = 'db_identity'
+
+SQLITE_HEADER = b'SQLite format 3\x00'
+
+
+class DatabaseIdentityError(AssertionError):
+    """The assigned database is missing, replaced, truncated or uninitialized."""
+
+
+def _assignment_target() -> Path:
+    """The exact database path this process was assigned, or a hard failure."""
+    raw = os.environ.get(REQUIRED_ENV_NAME)
+    if not raw:
+        raise DatabaseIdentityError(f'{REQUIRED_ENV_NAME} is unset; no assignment to verify')
+    return Path(raw)
+
+
+def _lstat_or_none(path: Path):
+    try:
+        return os.lstat(path)
+    except FileNotFoundError:
+        return None
+
+
+def _inspect_assigned_database(target: Path) -> dict:
+    """Inspect the assigned target without ever creating, repairing or replacing it.
+
+    Opened ``O_RDONLY | O_NOFOLLOW`` with no create flag, so a missing target stays
+    missing and a symlink is rejected rather than followed. The probe never opens a
+    SQLite connection: connecting through the store (or through ``sqlite3``) creates
+    an absent file, which is precisely the defect this replaces.
+    """
+    entry = _lstat_or_none(target)
+    if entry is None:
+        return {'present': False, 'reason': 'ASSIGNED_DB_ABSENT'}
+
+    if stat.S_ISLNK(entry.st_mode):
+        return {'present': True, 'reason': 'ASSIGNED_DB_SYMLINK'}
+    if not stat.S_ISREG(entry.st_mode):
+        return {'present': True, 'reason': 'ASSIGNED_DB_NOT_REGULAR'}
+    if entry.st_uid != os.getuid():
+        return {'present': True, 'reason': 'ASSIGNED_DB_OWNERSHIP_UNSAFE'}
+
+    flags = os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_CLOEXEC', 0)
+    try:
+        fd = os.open(str(target), flags)
+    except FileNotFoundError:
+        return {'present': False, 'reason': 'ASSIGNED_DB_ABSENT'}
+    except OSError as exc:
+        return {'present': True, 'reason': f'ASSIGNED_DB_UNREADABLE: {exc.__class__.__name__}'}
+
+    try:
+        # fstat on the retained descriptor: identity of the file actually opened,
+        # not of whatever the path may point at a moment later.
+        opened = os.fstat(fd)
+        if (opened.st_dev, opened.st_ino) != (entry.st_dev, entry.st_ino):
+            return {'present': True, 'reason': 'ASSIGNED_DB_REPLACED_DURING_INSPECTION'}
+        header = os.pread(fd, 16, 0) if hasattr(os, 'pread') else b''
+        size = opened.st_size
+    finally:
+        os.close(fd)
+
+    base = {
+        'present': True,
+        'dev': opened.st_dev,
+        'ino': opened.st_ino,
+        'size': size,
+        'nlink': opened.st_nlink,
+        'mode': stat.S_IMODE(opened.st_mode),
+        'uid': opened.st_uid,
+        'has_sqlite_header': header == SQLITE_HEADER,
+    }
+
+    if size == 0:
+        base['reason'] = 'ASSIGNED_DB_EMPTY'
+        return base
+    if not base['has_sqlite_header']:
+        base['reason'] = 'ASSIGNED_DB_INVALID_HEADER'
+        return base
+
+    # Read-only, immutable: no journal recovery, no locking, no write-back.
+    try:
+        import sqlite3
+        from urllib.parse import quote
+        uri = f'file:{quote(str(target))}?mode=ro&immutable=1'
+        conn = sqlite3.connect(uri, uri=True)
+        try:
+            quick = conn.execute('PRAGMA quick_check').fetchone()
+            quick = quick[0] if quick else None
+            pages = conn.execute('PRAGMA page_count').fetchone()
+            pages = int(pages[0]) if pages else 0
+            schema_rows = conn.execute(
+                "SELECT count(*) FROM sqlite_master").fetchone()
+            schema_rows = int(schema_rows[0]) if schema_rows else 0
+        finally:
+            conn.close()
+    except Exception as exc:  # noqa: BLE001 - an unreadable DB is a refusal
+        base['reason'] = f'ASSIGNED_DB_UNREADABLE: {exc.__class__.__name__}'
+        return base
+
+    base.update({'quick_check': quick, 'page_count': pages,
+                 'schema_objects': schema_rows})
+    if quick != 'ok':
+        base['reason'] = 'ASSIGNED_DB_CORRUPT'
+    elif pages <= 0 or schema_rows <= 0:
+        base['reason'] = 'ASSIGNED_DB_UNINITIALIZED'
+    else:
+        base['reason'] = None
+    return base
+
+
+def certify_assigned_database(*, require_initialized: bool = True) -> dict:
+    """Non-creating certification of the assigned database.
+
+    Returns the evidence record; raises only when the environment itself is
+    unusable. Whether an uninitialized file is acceptable is the caller's policy
+    (``require_initialized``), because an authorized non-application control may
+    legitimately leave a gate-created empty file behind.
+    """
+    target = _assignment_target()
+    record = _inspect_assigned_database(target)
+    record['path'] = str(target)
+    record['require_initialized'] = require_initialized
+    record['assignment_dir'] = os.environ.get(ASSIGNMENT_ENV_NAME)
+    violations = []
+    reason = record.get('reason')
+    if not record.get('present'):
+        violations.append('ASSIGNED_DB_ABSENT')
+    elif reason is None:
+        pass
+    elif reason in ('ASSIGNED_DB_EMPTY', 'ASSIGNED_DB_UNINITIALIZED'):
+        # Policy-gated: an authorized non-application control may legitimately
+        # leave a gate-created file untouched.
+        if require_initialized:
+            violations.append(reason)
+    else:
+        # Symlink, wrong type, unsafe owner, bad header, corrupt, unreadable or
+        # replaced mid-inspection: refused unconditionally.
+        violations.append(reason)
+    record['violations'] = violations
+    # A live workload may legitimately hold a journal or WAL. What the inspection
+    # must not do is *leave* one behind: a sidecar that persists (no process alive,
+    # journal flag clear) was created and abandoned by the inspection itself.
+    present = [Path(str(target) + sfx) for sfx in SIDECAR_SUFFIXES
+               if _lstat_or_none(Path(str(target) + sfx))]
+    record['sidecars'] = [s.name for s in present]
+    record['sidecars_persisted'] = [s.name for s in _persisted_sidecars(target, present)]
+    return record
+
+
+def _persisted_sidecars(target: Path, present: list) -> list:
+    """Sidecars left behind rather than in legitimate concurrent use.
+
+    A hot journal is not our doing and is left for SQLite to recover. A WAL that
+    is still in use has a live writer; one sitting next to a database nobody holds
+    open was abandoned. The check is deliberately conservative: it reports, and
+    the caller decides.
+    """
+    persisted = []
+    journal = Path(str(target) + '-journal')
+    try:
+        jfd = os.open(str(journal), os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0))
+    except FileNotFoundError:
+        jfd = None
+    except OSError:
+        jfd = None
+    if jfd is not None:
+        try:
+            first = os.pread(jfd, 1, 0) if hasattr(os, 'pread') else b''
+        finally:
+            os.close(jfd)
+        # A byte-zero journal is hot; an all-zero page is a dead journal.
+        if first == b'\x00':
+            persisted.append(journal.name)
+    return persisted
+
+
+def final_post_state_extra(*, require_initialized: bool = True) -> dict:
+    """The post-state fragment that binds certification to a real database.
+
+    Never raises for a bad database: the refusal is *recorded*, so the wrapper can
+    apply its mandatory-post-state rule and produce a real nonzero exit even when
+    the child process exited 0.
+    """
+    try:
+        record = certify_assigned_database(require_initialized=require_initialized)
+        return {DB_IDENTITY_FIELD: record}
+    except BaseException as exc:  # noqa: BLE001 - recorded, then enforced by wrapper
+        return {DB_IDENTITY_FIELD: {'present': False,
+                                    'violations': ['IDENTITY_INSPECTION_FAILED'],
+                                    'error': f'{exc.__class__.__name__}: {exc}'}}
 
 
 def write_post_state(*, run_id: str | None, attestation: dict | None,
