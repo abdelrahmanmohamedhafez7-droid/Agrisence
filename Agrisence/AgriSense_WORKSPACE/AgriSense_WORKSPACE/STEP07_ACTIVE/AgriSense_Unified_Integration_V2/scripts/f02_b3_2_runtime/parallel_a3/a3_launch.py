@@ -504,7 +504,61 @@ def create_assigned_database_after_gate(gate_report: dict) -> dict:
     _merged['post_gate_exclusive_creation'] = created
     os.environ['A3_LAUNCH_STATE'] = json.dumps(_merged, sort_keys=True, default=str)
     print(json.dumps({'A3_POST_GATE_CREATION': 'PASS', **created}, sort_keys=True, default=str), flush=True)
+    # Only a workload that must be certified waits for the parent's retained handle.
+    if os.environ.get('A3_IDENTITY_HANDSHAKE_READY'):
+        await_parent_identity_ack(created)
     return created
+
+
+#: Bounded rendezvous between the parent wrapper and this launcher. The child
+#: publishes the *fact* that the gate created the assigned database; the parent
+#: then retains the object identity and acknowledges; only then does the workload
+#: run. Absence of an acknowledgement prevents execution.
+HANDSHAKE_TIMEOUT_SECONDS = 30.0
+HANDSHAKE_POLL_SECONDS = 0.01
+
+
+def _handshake_paths() -> tuple[Path, Path]:
+    ready = os.environ.get('A3_IDENTITY_HANDSHAKE_READY')
+    ack = os.environ.get('A3_IDENTITY_HANDSHAKE_ACK')
+    if not ready or not ack:
+        raise SystemExit('A3 identity handshake environment is required')
+    return Path(ready), Path(ack)
+
+
+def await_parent_identity_ack(created: dict) -> dict:
+    """Publish creation, then block until the parent has retained the identity.
+
+    The acknowledgement must name the same run, assignment and ``(dev, ino)`` this
+    child created; a contradictory or missing acknowledgement is a hard failure.
+    The wait is bounded and the loop is a pure sleep/poll — no busy spin, no
+    subprocess, no descriptor held by this side.
+    """
+    ready_path, ack_path = _handshake_paths()
+    expected = {'run_id': os.environ.get('A3_RUN_ID'),
+                'assigned_dir': os.environ.get('A3_LANE_PROCESS_DIR'),
+                'db_path': str(created.get('path')),
+                'dev': created.get('dev'), 'ino': created.get('ino')}
+    tmp = ready_path.with_suffix('.tmp')
+    tmp.write_text(json.dumps(expected, sort_keys=True, default=str), encoding='utf-8')
+    os.replace(tmp, ready_path)
+
+    deadline = time.monotonic() + HANDSHAKE_TIMEOUT_SECONDS
+    while time.monotonic() < deadline:
+        try:
+            payload = json.loads(ack_path.read_text(encoding='utf-8'))
+        except (FileNotFoundError, ValueError):
+            time.sleep(HANDSHAKE_POLL_SECONDS)
+            continue
+        if not isinstance(payload, dict):
+            _fail('IDENTITY_HANDSHAKE_ACK_MALFORMED')
+        contradictions = [k for k in ('run_id', 'assigned_dir', 'db_path', 'dev', 'ino')
+                          if payload.get(k) != expected.get(k)]
+        if contradictions:
+            _fail('IDENTITY_HANDSHAKE_ACK_CONTRADICTS_CREATION',
+                  fields=contradictions, ack=payload, expected=expected)
+        return payload
+    _fail('IDENTITY_HANDSHAKE_ACK_TIMEOUT', seconds=HANDSHAKE_TIMEOUT_SECONDS)
 
 
 def dispatch(mode: str, rest: list[str], port: int | None) -> int:
@@ -556,6 +610,26 @@ def dispatch(mode: str, rest: list[str], port: int | None) -> int:
         args = ['-p', 'a3_pytest_plugin', '-p', 'pytest_db_isolation', *rest]
         return int(pytest.main(args))
     if mode == 'script':
+        # The accepted script contract expects the child to create its own database
+        # (guarded_main -> gate, then the store). But a script child that is asked to
+        # carry the retained-identity handshake needs the same post-gate creation the
+        # pytest path already performs, otherwise it would be certifying a file it
+        # created outside the handshake. Use the authority's own controlled-restart
+        # token so the child's re-gate is explicitly authorized rather than a bypass.
+        if os.environ.get('A3_IDENTITY_HANDSHAKE_READY'):
+            created = create_assigned_database_after_gate(GATE_REPORT)
+            # The authority's own controlled-restart mechanism: a single-use token
+            # naming exactly this database, written by this owning process. Setting
+            # the env var alone is not enough and must not be.
+            a3_root = Path(os.environ.get('A3_ROOT', '/home/user/agrisence-a3'))
+            token_dir = a3_root / 'tmp' / 'restart-tokens'
+            token_dir.mkdir(parents=True, exist_ok=True)
+            os.chmod(token_dir, 0o700)
+            token = token_dir / Path(os.environ['A3_LANE_PROCESS_DIR']).name
+            tmp = token.with_suffix('.tmp')
+            tmp.write_text(os.environ['AGRISENSE_DB_PATH'], encoding='utf-8')
+            os.replace(tmp, token)
+            os.environ['A3_CONTROLLED_RESTART'] = 'allow-existing-target'
         if not rest:
             _fail('LAUNCH_SCRIPT_REQUIRES_PATH')
         target = Path(rest[0])

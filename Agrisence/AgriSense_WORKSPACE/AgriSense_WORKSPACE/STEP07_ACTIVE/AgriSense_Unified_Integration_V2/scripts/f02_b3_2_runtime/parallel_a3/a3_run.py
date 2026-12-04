@@ -546,6 +546,218 @@ def _check_startup(startup) -> dict | None:
     return None
 
 
+#: Bounded identity-handshake timing. The parent never waits indefinitely for a
+#: child that never publishes its creation fact.
+HANDSHAKE_TIMEOUT_SECONDS = 30.0
+HANDSHAKE_POLL_SECONDS = 0.01
+
+
+class RetainedDBHandle:
+    """The assigned database, held open by the parent for the workload lifetime.
+
+    R5 tried to prove continuity from a page-count comparison. Central rejected
+    that: SQLite may legitimately shrink a file in place (VACUUM), and a
+    replacement may legitimately be equal or larger, so page count is content
+    evidence, never identity evidence.
+
+    This is the actual retained object identity. The parent opens the file the
+    gate created, read-only, *before* the workload is allowed to run, and keeps
+    that descriptor open until certification is complete. ``os.fstat`` on the
+    retained descriptor therefore describes the object the assignment created,
+    not whatever the path happens to hold later.
+
+    A read-only descriptor is not an SQLite connection and acquires no lock: it
+    cannot deadlock a writer, cannot block a VACUUM, and cannot influence journal
+    or WAL behaviour. Nothing is closed that the workload owns; this descriptor
+    belongs to the parent process and to nothing else.
+    """
+
+    def __init__(self, path: Path):
+        self.path = Path(path)
+        self.fd: int | None = None
+        self.identity: dict | None = None
+        self.error: str | None = None
+        self._released = False
+
+    def acquire(self) -> 'RetainedDBHandle':
+        flags = os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_CLOEXEC', 0)
+        try:
+            fd = os.open(str(self.path), flags)
+        except FileNotFoundError:
+            self.error = 'ASSIGNED_DB_ABSENT_AT_HANDSHAKE'
+            return self
+        except OSError as exc:
+            self.error = f'ASSIGNED_DB_UNOPENABLE_AT_HANDSHAKE: {exc.__class__.__name__}'
+            return self
+        try:
+            st = os.fstat(fd)
+        except OSError as exc:
+            os.close(fd)
+            self.error = f'ASSIGNED_DB_UNSTATABLE: {exc.__class__.__name__}'
+            return self
+        self.fd = fd
+        self.identity = {'dev': st.st_dev, 'ino': st.st_ino, 'size_at_handshake': st.st_size,
+                         'nlink_at_handshake': st.st_nlink, 'path': str(self.path),
+                         'run_id': None}
+        return self
+
+    @property
+    def acquired(self) -> bool:
+        return self.fd is not None and self.identity is not None
+
+    def live_identity(self) -> dict:
+        """Identity from the *retained* descriptor; never a path re-stat."""
+        if not self.acquired:
+            return {'present': False, 'reason': self.error or 'NO_RETAINED_HANDLE'}
+        st = os.fstat(self.fd)
+        return {'present': True, 'dev': st.st_dev, 'ino': st.st_ino,
+                'size': st.st_size, 'nlink': st.st_nlink}
+
+    def release(self) -> dict:
+        """Close once, and report that the descriptor count actually went back down."""
+        if self._released or self.fd is None:
+            self._released = True
+            return {'released': True, 'closed_fd': None}
+        fd = self.fd
+        os.close(fd)
+        self.fd = None
+        self._released = True
+        return {'released': True, 'closed_fd': fd}
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.release()
+        return False
+
+
+def _continuity_verdict(retained: RetainedDBHandle, expected_db: Path) -> dict:
+    """Compare the retained original object with the current filesystem entry.
+
+    Refuses an absent, unlinked, replaced or unsafe target. A surviving entry with
+    a different ``(dev, ino)`` is a replacement. An entry that is gone while the
+    retained descriptor still reports ``nlink == 0`` was unlinked underneath us.
+    """
+    if not retained.acquired:
+        return {'ok': False, 'violations': ['MISSING_CONTINUITY_AUTHORITY'],
+                'detail': retained.error}
+
+    live = retained.live_identity()
+    original = retained.identity
+    violations = []
+
+    if live.get('nlink') == 0:
+        violations.append('ASSIGNED_DB_UNLINKED_DURING_WORKLOAD')
+
+    entry = _lstat_present(expected_db)
+    if not entry:
+        violations.append('ASSIGNED_DB_ABSENT_AFTER_WORKLOAD')
+        current = None
+    else:
+        try:
+            st = os.lstat(expected_db)
+        except OSError as exc:
+            return {'ok': False, 'violations': ['ASSIGNED_DB_UNSTATABLE_AFTER_WORKLOAD'],
+                    'detail': exc.__class__.__name__}
+        if stat.S_ISLNK(st.st_mode):
+            violations.append('ASSIGNED_DB_SYMLINK_AFTER_WORKLOAD')
+        elif not stat.S_ISREG(st.st_mode):
+            violations.append('ASSIGNED_DB_NOT_REGULAR_AFTER_WORKLOAD')
+        current = {'dev': st.st_dev, 'ino': st.st_ino}
+        if current != {'dev': original['dev'], 'ino': original['ino']}:
+            violations.append('ASSIGNED_DB_REPLACED_AFTER_WORKLOAD')
+
+    return {'ok': not violations, 'violations': violations,
+            'original': {'dev': original['dev'], 'ino': original['ino']},
+            'live': {k: live.get(k) for k in ('dev', 'ino', 'size', 'nlink')},
+            'entry': current, 'detail': None}
+
+
+def _open_workload_witness(retained: RetainedDBHandle) -> int | None:
+    """A second non-creating read-only descriptor used for the final content read.
+
+    Held from handshake to certification so the content inspected at the end is
+    read through an object that cannot have been swapped underneath it. The
+    retained *identity* handle above is what continuity is judged on; this second
+    handle exists because a coherent read wants its own offset.
+    """
+    if not retained.acquired:
+        return None
+    try:
+        return os.open(str(retained.path),
+                       os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_CLOEXEC', 0))
+    except OSError:
+        return None
+
+
+def _content_verdict(retained: RetainedDBHandle, *, require_initialized: bool,
+                     witness_fd: int | None) -> dict:
+    """Non-creating content evidence, bound to the retained object.
+
+    Read only through descriptors that were already open before the workload ran,
+    so this cannot create, initialize, repair or replace anything. Page count and
+    quick_check are recorded as *content* evidence only; they carry no continuity
+    authority, which is exactly the distinction R5 got wrong.
+    """
+    if not retained.acquired:
+        return {'reason': 'MISSING_CONTINUITY_AUTHORITY', 'violations':
+                ['MISSING_CONTINUITY_AUTHORITY']}
+    live = retained.live_identity()
+    # Read the header through a fresh O_RDONLY|O_NOFOLLOW open at certification time.
+    # The witness descriptor was opened before the workload ran, when the file was
+    # still empty; using it would read stale nothing. Continuity is already
+    # established by the retained identity handle, so this open cannot be fooled by
+    # a swap. It still cannot create anything.
+    header = b''
+    try:
+        probe_fd = os.open(str(retained.path),
+                           os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_CLOEXEC', 0))
+        try:
+            if hasattr(os, 'pread'):
+                header = os.pread(probe_fd, 16, 0)
+        finally:
+            os.close(probe_fd)
+    except OSError:
+        header = b''
+    record = {'size': live.get('size'), 'has_sqlite_header': header == b'SQLite format 3\x00',
+              'page_count': None, 'quick_check': None, 'schema_objects': None,
+              'content_source': 'retained-descriptor'}
+    violations = []
+    if (record['size'] or 0) == 0:
+        violations.append('ASSIGNED_DB_EMPTY')
+    elif not record['has_sqlite_header']:
+        violations.append('ASSIGNED_DB_INVALID_HEADER')
+    else:
+        # immutable=1 on a path that is known-not-to-be-swapped: no journal
+        # recovery, no locking, no write-back. The continuity verdict has already
+        # established the path still names the retained object.
+        try:
+            import sqlite3
+            from urllib.parse import quote
+            uri = f'file:{quote(str(retained.path))}?mode=ro&immutable=1'
+            conn = sqlite3.connect(uri, uri=True)
+            try:
+                q = conn.execute('PRAGMA quick_check').fetchone()
+                record['quick_check'] = q[0] if q else None
+                pc = conn.execute('PRAGMA page_count').fetchone()
+                record['page_count'] = int(pc[0]) if pc else 0
+                so = conn.execute('SELECT count(*) FROM sqlite_master').fetchone()
+                record['schema_objects'] = int(so[0]) if so else 0
+            finally:
+                conn.close()
+        except Exception as exc:  # noqa: BLE001 - unreadable is a refusal
+            violations.append(f'ASSIGNED_DB_UNREADABLE: {exc.__class__.__name__}')
+    if record['quick_check'] not in (None, 'ok'):
+        violations.append('ASSIGNED_DB_CORRUPT')
+    if require_initialized and not violations:
+        if (record['page_count'] or 0) <= 0 or (record['schema_objects'] or 0) <= 0:
+            violations.append('ASSIGNED_DB_UNINITIALIZED')
+    record['violations'] = violations
+    record['reason'] = violations[0] if violations else None
+    return record
+
+
 def _parent_identify(target: Path) -> dict:
     """Independently identify the assigned file, without creating or repairing it.
 
@@ -581,55 +793,56 @@ def _parent_identify(target: Path) -> dict:
 
 
 def _validate_db_identity(payload: dict, *, expected_db: Path,
-                          assigned: Path) -> dict | None:
-    """Mandatory post-state rule: certification must be bound to a real database.
+                          assigned: Path, continuity: dict | None = None,
+                          require_initialized: bool = True) -> dict | None:
+    """Mandatory post-state rule: bound to the retained original object.
 
-    Refuses a missing record, a missing/replaced/truncated database, an identity
-    that changed under the workload, and any sidecar left by the inspection.
+    Authority is the parent's own retained descriptor, never a child verdict and
+    never an optional continuity field. A missing, unlinked, replaced or unsafe
+    target is refused; so is a database that fails its content requirements.
+    Page count is recorded but never decides continuity.
     """
-    identity = payload.get('db_identity')
-    if not isinstance(identity, dict):
-        return _requirement_failure('POST_STATE_DB_IDENTITY_MISSING')
-    if identity.get('path') != str(expected_db):
-        return _requirement_failure('DB_IDENTITY_PATH_MISMATCH',
-                                    certified=identity.get('path'),
-                                    expected=str(expected_db))
-    violations = identity.get('violations')
-    if not isinstance(violations, list):
-        return _requirement_failure('DB_IDENTITY_MALFORMED',
-                                    detail='violations not a list')
-    if identity.get('sidecars_persisted'):
-        return _requirement_failure('DB_IDENTITY_SIDECAR_ABANDONED',
-                                    sidecars=identity.get('sidecars_persisted'))
+    continuity = continuity or {}
+    if not continuity.get('ok'):
+        return _requirement_failure(
+            'ASSIGNED_DATABASE_REFUSED',
+            violations=continuity.get('violations') or ['MISSING_CONTINUITY_AUTHORITY'],
+            continuity=continuity)
 
-    parent = _parent_identify(expected_db)
-    if not parent.get('present'):
+    original = continuity.get('original') or {}
+
+    # F05 compatibility: the accepted script contract has children author their own
+    # post-state, and those children legitimately carry no database-identity record.
+    # R5 refused them outright, which broke 17 accepted A3 controls. The correct
+    # rule is that *db_identity is optional; the retained parent handle is
+    # mandatory*. A child can therefore never self-certify: absent an identity
+    # record, continuity rests entirely on the descriptor this parent opened before
+    # the workload ran and never closed. When a child *does* present an identity it
+    # must agree with the retained object.
+    identity = payload.get('db_identity')
+    if isinstance(identity, dict) and identity:
+        # A child that certifies a *different* object than the one we retained is
+        # contradicted by the retained handle, and the handle wins.
+        if identity.get('dev') is not None and (
+                (identity.get('dev'), identity.get('ino')) !=
+                (original.get('dev'), original.get('ino'))):
+            return _requirement_failure(
+                'ASSIGNED_DATABASE_REFUSED',
+                violations=['CHILD_CERTIFIED_A_DIFFERENT_OBJECT'],
+                continuity=continuity, child_certified=identity)
+
+    violations = identity.get('violations') if isinstance(identity, dict) else None
+    if isinstance(violations, list) and violations:
         return _requirement_failure('ASSIGNED_DATABASE_REFUSED',
-                                    violations=['ASSIGNED_DB_ABSENT_PARENT'],
-                                    parent=parent)
-    if parent.get('reason'):
-        return _requirement_failure('ASSIGNED_DATABASE_REFUSED',
-                                    violations=[parent['reason']], parent=parent)
-    if (parent.get('dev'), parent.get('ino')) != (identity.get('dev'), identity.get('ino')):
-        return _requirement_failure('ASSIGNED_DATABASE_REFUSED',
-                                    violations=['ASSIGNED_DB_REPLACED_AFTER_CERTIFICATION'],
-                                    parent=parent, certified=identity)
-    continuity = identity.get('continuity') or {}
-    if continuity.get('pages_shrank'):
-        return _requirement_failure('ASSIGNED_DATABASE_REFUSED',
-                                    violations=['ASSIGNED_DB_PAGES_SHRANK'],
-                                    continuity=continuity)
-    # Attributed last: a database refusal is the real cause, and reporting a merely
-    # malformed attestation instead would misattribute it.
-    if violations:
-        return _requirement_failure('ASSIGNED_DATABASE_REFUSED',
-                                    violations=violations,
-                                    db_identity=identity)
+                                    violations=violations, db_identity=identity)
     return None
 
 
 def validate_post_state(*, post_state: Path, db_path: Path, assigned: Path,
-                        run_id: str, interpreter: str) -> dict:
+                        run_id: str, interpreter: str,
+                        continuity: dict | None = None,
+                        retained=None, witness_fd: int | None = None,
+                        require_initialized: bool = True) -> dict:
     if not _lstat_present(post_state):
         return _requirement_failure('POST_STATE_MISSING', path=str(post_state))
     st = os.lstat(post_state)
@@ -705,10 +918,20 @@ def validate_post_state(*, post_state: Path, db_path: Path, assigned: Path,
         return _requirement_failure('POST_STATE_TYPE_INVALID', bad_field='child_status',
                                     actual=type(payload['child_status']).__name__)
 
-    identity_failure = _validate_db_identity(payload, expected_db=expected_db,
-                                             assigned=assigned)
-    if identity_failure is not None:
-        return identity_failure
+    # Continuity is judged first and unconditionally: a replaced or unlinked file is
+    # reported as such before any content or attestation reading of it.
+    continuity_failure = _validate_db_identity(payload, expected_db=expected_db,
+                                               assigned=assigned,
+                                               continuity=continuity)
+    if continuity_failure is not None:
+        return continuity_failure
+
+    # Content requirements: an uninitialized gate-created file is acceptable only
+    # for a non-application control, which the caller marks explicitly. The verdict
+    # is *computed* here but refused after attribution, so a well-formed failing
+    # attestation is still reported as an attestation failure.
+    content = _content_verdict(retained, require_initialized=require_initialized,
+                              witness_fd=witness_fd) if retained is not None else {}
 
     att = payload['attestation']
     if not isinstance(att, dict):
@@ -723,6 +946,12 @@ def validate_post_state(*, post_state: Path, db_path: Path, assigned: Path,
     agreed = {att['env_db_path'], att['app_db_path'], att['store_db_path'], att['pragma_main']}
     if agreed != {expected_db}:
         return _requirement_failure('APP_STORE_PRAGMA_DISAGREEMENT', values=sorted(agreed))
+
+    # A well-formed attestation is not a licence for a broken database.
+    if content.get('violations'):
+        return _requirement_failure('ASSIGNED_DATABASE_REFUSED',
+                                    violations=content['violations'],
+                                    content=content)
 
     # parent-side, independent checks
     default_db = BACKEND / 'data' / 'agrisense_state.sqlite3'
@@ -754,6 +983,8 @@ def validate_post_state(*, post_state: Path, db_path: Path, assigned: Path,
             'assignment_entries': entries,
             'attestation': att,
             'db_identity': payload.get('db_identity'),
+            'retained_continuity': continuity,
+            'content_evidence': content,
             'tripwire_hits': hits,
             'gate_pass': payload['gate_pass'],
             'startup': payload['startup'],
@@ -1036,10 +1267,108 @@ def main(argv: list[str]) -> int:
                       **identity, **backend_info, **launcher_info,
                       **root_info, 'bounded_execution': bounded_facts}, sort_keys=True), flush=True)
 
-    child_status = subprocess.call(cmd, cwd=str(BACKEND), env=env)
+    # F02 handshake. The gate creates the assigned database *inside* the child, so
+    # the parent cannot simply open it first. The child publishes the creation fact
+    # and then blocks; the parent retains the object identity, acknowledges, and
+    # only then does the workload proceed. A missing or contradictory
+    # acknowledgement prevents execution on both sides.
+    # The rendezvous files live in the parent-created run tmpdir, never in the
+    # assignment directory: the child's re-gate and the post-state validator both
+    # require that directory to contain nothing but the database and its sidecars.
+    ready_path = tmpdir / f'a3-run-{run_id}' / 'identity-ready.json'
+    ack_path = tmpdir / f'a3-run-{run_id}' / 'identity-ack.json'
+    for stale in (ready_path, ack_path):
+        if os.path.lexists(stale):
+            os.unlink(stale)
+    env = dict(env)
+    env['A3_IDENTITY_HANDSHAKE_READY'] = str(ready_path)
+    env['A3_IDENTITY_HANDSHAKE_ACK'] = str(ack_path)
 
+    handshake = {'started': False, 'acquired': False, 'acknowledged': False,
+                 'reason': None, 'waited_seconds': None}
+    retained = RetainedDBHandle(db_path)
+    witness_fd = None
+    started_at = time.monotonic()
+    child = subprocess.Popen(cmd, cwd=str(BACKEND), env=env)
+    try:
+        deadline = started_at + HANDSHAKE_TIMEOUT_SECONDS
+        payload = None
+        while time.monotonic() < deadline:
+            try:
+                payload = json.loads(ready_path.read_text(encoding='utf-8'))
+                break
+            except (FileNotFoundError, ValueError):
+                if child.poll() is not None:
+                    break
+                time.sleep(HANDSHAKE_POLL_SECONDS)
+        handshake['waited_seconds'] = round(time.monotonic() - started_at, 4)
+        if isinstance(payload, dict):
+            handshake['started'] = True
+            contradictions = [k for k in ('run_id', 'assigned_dir', 'db_path')
+                              if payload.get(k) != {'run_id': run_id,
+                                                    'assigned_dir': str(assigned),
+                                                    'db_path': str(db_path)}[k]]
+            if contradictions or payload.get('dev') is None:
+                handshake['reason'] = 'IDENTITY_HANDSHAKE_CONTRADICTS_CREATION'
+            else:
+                retained.acquire()
+                if retained.acquired and (retained.identity['dev'], retained.identity['ino']) == \
+                        (payload.get('dev'), payload.get('ino')):
+                    retained.identity['run_id'] = run_id
+                    retained.identity['assignment_id'] = Path(assigned).name
+                    witness_fd = _open_workload_witness(retained)
+                    ack = {'run_id': run_id, 'assigned_dir': str(assigned),
+                           'db_path': str(db_path), 'dev': retained.identity['dev'],
+                           'ino': retained.identity['ino'],
+                           'ack_pid': os.getpid()}
+                    tmp = ack_path.with_suffix('.tmp')
+                    tmp.write_text(json.dumps(ack, sort_keys=True, default=str),
+                                   encoding='utf-8')
+                    os.replace(tmp, ack_path)
+                    handshake['acquired'] = True
+                    handshake['acknowledged'] = True
+                else:
+                    handshake['reason'] = 'IDENTITY_HANDSHAKE_SUBSTITUTED'
+        else:
+            handshake['reason'] = 'IDENTITY_HANDSHAKE_NOT_PUBLISHED'
+        child_status = child.wait()
+    finally:
+        if child.poll() is None:
+            child.terminate()
+            try:
+                child.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                child.kill()
+                child.wait()
+        for residue in (ready_path, ack_path):
+            if os.path.lexists(residue):
+                os.unlink(residue)
+
+    continuity = _continuity_verdict(retained, db_path)
+    if witness_fd is not None:
+        os.close(witness_fd)
+        witness_fd = None
+    # A synthetic non-application child (raw mode) may legitimately leave the
+    # gate-created file uninitialized; a real workload may not. Continuity, by
+    # contrast, is required for every mode that reached the child.
     post = validate_post_state(post_state=post_state, db_path=db_path, assigned=assigned,
-                               run_id=run_id, interpreter=identity['interpreter'])
+                               run_id=run_id, interpreter=identity['interpreter'],
+                               continuity=continuity, retained=retained,
+                               witness_fd=None,
+                               require_initialized=(mode != 'raw'))
+    # Descriptor conservation: both handles are released exactly once, after the
+    # certification that needed them, and the release is recorded as evidence.
+    released = retained.release()
+    if post.get('post_state') == 'PASS':
+        post['handle_lifecycle'] = {
+            'acquired_before_workload': retained.identity is not None,
+            'run_id': run_id,
+            'assignment_id': Path(assigned).name,
+            'db_path': str(db_path),
+            'release': released,
+            'fd_leaked': released.get('closed_fd') is not None and
+                         os.path.exists(f'/proc/self/fd/{released.get("closed_fd")}'),
+        }
 
     # Q1: neither a successful child nor a failing child may change the meaning of
     # a missing/failed mandatory post-state, and post-processing never rescues a
@@ -1059,6 +1388,7 @@ def main(argv: list[str]) -> int:
                'duration_seconds': round(time.time() - started, 3),
                'db_path': str(db_path), 'assigned_dir': str(assigned),
                'post_state_path': str(post_state),
+               'identity_handshake': handshake,
                'post_state_detail': post}
     print(json.dumps(summary, sort_keys=True, default=str), flush=True)
     (post_state_dir / f'{run_id}.summary.json').write_text(

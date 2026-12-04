@@ -229,10 +229,6 @@ def _compare_identity(startup: dict | None, final: dict | None) -> dict:
         'size_final': final.get('size'),
         'page_count_startup': startup.get('page_count'),
         'page_count_final': final.get('page_count'),
-        'pages_shrank': bool(
-            (startup.get('page_count') or 0) > 0
-            and (final.get('page_count') or 0) > 0
-            and final.get('page_count') < startup.get('page_count')),
     }
 
 
@@ -293,20 +289,10 @@ def pytest_sessionfinish(session, exitstatus):  # noqa: ANN001
     continuity = _compare_identity(_STARTUP_DB_IDENTITY, record)
     identity[a3_db_guard_db_identity_field()]['startup_identity'] = _STARTUP_DB_IDENTITY
     identity[a3_db_guard_db_identity_field()]['continuity'] = continuity
-    refusals = []
-    if continuity.get('inode_changed'):
-        refusals.append('ASSIGNED_DB_INODE_CHANGED')
-    # R5 measured inode reuse: a delete-and-recreate can land on the SAME inode, so
-    # inode equality alone does not prove continuity. The page count is the stronger
-    # signal — successfully committed pages are only ever appended to the end of the
-    # file, so a certified database can never be smaller than the one the workload
-    # started from. Shrinking pages on an unchanged inode means the path was
-    # recreated over the workload's file. Growth is the expected write case.
-    if continuity.get('pages_shrank'):
-        refusals.append('ASSIGNED_DB_PAGES_SHRANK')
-    if refusals:
-        identity[a3_db_guard_db_identity_field()]['violations'] = list(
-            identity[a3_db_guard_db_identity_field()].get('violations') or []) + refusals
+    # R6: page count carries NO continuity authority. SQLite may legitimately
+    # shrink a file in place (VACUUM) and a replacement may legitimately be equal
+    # or larger, so neither a shrink nor a match proves anything about identity.
+    # Continuity is decided by the parent's retained descriptor, not here.
     try:
         guard.write_post_state(
             run_id=os.environ.get('A3_RUN_ID'),
