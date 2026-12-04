@@ -1138,6 +1138,19 @@ def _manifest_stage(target: Path) -> r3_runner.Stage:
 def _committed_verification_stage(target: Path) -> r3_runner.Stage:
     def action(runner: r3_runner.Runner) -> r3_runner.StageOutcome:
         manifest_path = target / r3_evidence.MANIFEST_SELF_NAME
+        # Same reasoning as the manifest stage: a run whose package was never produced has nothing
+        # to verify as committed, and that is a refusal to report, not an exception to raise from
+        # inside a stage. Raising here would abort the run before it could record why.
+        if not manifest_path.is_file():
+            payload = {"reason": "NO_MANIFEST_TO_VERIFY", "target": str(target),
+                       "note": "the package manifest does not exist, so no committed artifact "
+                               "verification is possible; recorded as a failed stage"}
+            (runner.run_dir / "committed_verification.json").write_text(
+                json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+            return r3_runner.StageOutcome(
+                stage=r3_runner.ST_COMMITTED_ARTIFACT_VERIFICATION, attempted=True,
+                exit_code=1, ok=False, reason="NO_MANIFEST_TO_VERIFY",
+                detail=str(target), observed=payload)
         entries, parsed = r3_evidence.parse_manifest(
             manifest_path.read_text(encoding="utf-8"))
         repo = Path(os.environ.get("A7_REPO_ROOT", str(HARNESS)))
