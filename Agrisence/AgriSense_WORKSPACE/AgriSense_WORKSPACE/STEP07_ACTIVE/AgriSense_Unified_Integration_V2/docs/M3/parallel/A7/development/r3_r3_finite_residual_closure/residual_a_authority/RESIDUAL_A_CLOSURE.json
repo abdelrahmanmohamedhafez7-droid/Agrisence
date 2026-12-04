@@ -158,12 +158,37 @@
     ]
   },
   "STILL_OPEN": [
-    "MISSING_REQUIRED_REFERENCE has no dedicated control: the frozen protected-ref population is enforced in a certifying mode only, so its refusal is exercised by Residual B/C controls rather than a host-only one.",
-    "The complete positive gate evaluation (all 13 mandatory checks) has not yet been run on a clean candidate; it is scheduled after the source is committed."
+    "MISSING_REQUIRED_REFERENCE has no dedicated host-only control: the frozen protected-ref population is enforced in a certifying mode, so its refusal belongs to Residual B/C controls.",
+    "private_assignment cannot pass without a run root, and none may be fabricated. Residual A therefore stops short of a fully allowed host-only gate, by design and by the no-runtime constraint.",
+    "No runtime-dependent control was run: no runtime exists (1/1 consumed, 0 additional authorised)."
   ],
   "VERIFICATION": {
     "AST_PARSE": "ok for r3_gate.py, r3_cli.py, r3_r3_a_controls.py, test_20, test_21",
     "RUNTIME_PRESENT": false,
     "RUNTIME_DEPENDENT_CONTROLS": "NOT_RUN: no runtime exists in this session; Central 15 source-only fallback applies"
+  },
+  "FULL_GATE_EVALUATION": {
+    "CANDIDATE_HEAD": "72d1da7dff3280252c5745b4126a1046645f9628",
+    "EVALUATED_WITH_RUNTIME": false,
+    "ALLOWED": false,
+    "REASON_CODE": "INVALID_PRIVATE_ROOT",
+    "FAILED_CHECK": "private_assignment",
+    "CHECKS_PASSED_BEFORE_REFUSAL": [
+      "repository",
+      "origin",
+      "branch",
+      "publication_target",
+      "candidate",
+      "ancestry",
+      "write_scope",
+      "protected_refs",
+      "stray_ref",
+      "source_integrity",
+      "authority_inventory",
+      "source_inventory"
+    ],
+    "REFUSAL_IS_CORRECT": true,
+    "REFUSAL_EXPLANATION": "private_assignment refuses because no run root was supplied. That is the honest outcome: no runtime exists in this session, nothing was provisioned to satisfy the check, and a fabricated root would be a false claim of execution authority. Every Residual A check - write_scope, authority_inventory, stray_ref, protected_refs, source_integrity - passed on the clean committed candidate before this point.",
+    "RUNTIME_ABSENT_QUALIFICATION": "no runtime exists in this session (1/1 consumed, 0 additional authorised); runtime_identity is excluded rather than passed"
   }
 }
