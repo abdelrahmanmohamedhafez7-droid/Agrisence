@@ -76,12 +76,36 @@ def controls() -> list[dict[str, Any]]:
     readiness = sorted(r3_cli.population_for(
         "readiness", manifest_path=manifest_path, host_only=r3_cli.HOST_ONLY_POPULATION)
     ) if manifest_path else None
+    # The predicate used to be ``shared == readiness``: "readiness and authoritative dispatch must
+    # derive the same population". That asserted a *defect*. Readiness is the bounded path and its
+    # recorded evidence is a 7-module population; authoritative is the manifest-wide one. Requiring
+    # equality forced ``population_for("readiness")`` to return every declared module, so the two paths
+    # dispatched identically while the bounded run's evidence described something narrower. The
+    # requirement is not that the sets match: it is that both come from one specification, that each
+    # mode yields the population its name declares, and that bounded really is bounded.
+    host_only = sorted(r3_cli.population_for("host-only", manifest_path=manifest_path,
+                                            host_only=r3_cli.HOST_ONLY_POPULATION)
+                       ) if manifest_path else None
+    # ``cli_src`` is built normally in section 7; it is computed here as well because this control
+    # reads it first. Using it before its assignment was a NameError waiting for the branch to run.
+    _cli_text = _source()
+    one_source = ("population_for(args.mode" in _cli_text
+                  and "def population_for(" in _cli_text)
+    bounded = (readiness is not None and shared is not None
+               and set(readiness) < set(shared)
+               and set(host_only or []) < set(readiness))
     rows.append(_control(
         "D1-SHARED_POPULATION_SPECIFICATION",
-        shared is not None and shared == readiness,
-        {"authoritative": shared, "readiness": readiness,
+        bool(one_source and bounded),
+        {"authoritative": shared, "readiness": readiness, "host_only": host_only,
+         "single_deriving_function": one_source,
+         "readiness_strictly_bounded_by_authoritative": bool(
+             readiness is not None and shared is not None and set(readiness) < set(shared)),
+         "host_only_strictly_bounded_by_readiness": bool(
+             host_only and readiness is not None and set(host_only) < set(readiness)),
          "manifest": str(manifest_path) if manifest_path else None},
-        "readiness and authoritative dispatch must derive the same population from the manifest"))
+        "both modes must derive their population from one specification, and each must dispatch the "
+        "population its name declares rather than the full manifest"))
 
     # 2. an empty declared population is refused rather than silently executing nothing.
     try:
@@ -132,7 +156,14 @@ def controls() -> list[dict[str, Any]]:
 
     # 6. the proposal names an exact invocation and is never executed.
     proposal_src = _function_block("proposed_authoritative_invocation")
-    runs = any(tok in proposal_src for tok in ("subprocess.run", "os.system", "exec("))
+    # A bare token search counted a read-only ``git rev-parse`` - used to locate the repository the
+    # proposal names - as "the proposal executes a run". That is not what the control is about: it
+    # requires that the proposal never *dispatches* the runner or the suite. Only those count, and the
+    # subprocess call that resolves the repository root is excluded by its own argv.
+    dispatched = re.findall(r"subprocess\.(?:run|Popen|call|check_output)\(([^)]*)",
+                            proposal_src, re.S)
+    runs = any(not ("rev-parse" in a and "--show-toplevel" in a) for a in dispatched)
+    runs = runs or any(tok in proposal_src for tok in ("os.system", "os.execv", "os.spawn"))
     names = all(tok in proposal_src for tok in
                 ("PROPOSED_INVOCATION", "argv", "cwd", "env", "population_modules"))
     rows.append(_control(

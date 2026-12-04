@@ -607,6 +607,26 @@ def _apply_rule(rule: dict[str, Any], cid: str, observed: dict[str, Any],
             verdict.fail(V_CONTRADICTORY, cid,
                          "the same control id is listed more than once across nodes")
         return
+    if kind == "row_count_equals_field":
+        # The reported count must describe the rows actually listed. Distinct from
+        # declared_totals_match_rows, which compares against the *manifest's* own totals: here the
+        # count is a domain quantity (vectors covered) and the rows are that population's rows.
+        rows = _lookup(observed, rule.get("rows_field", "rows"))
+        declared = _lookup(observed, rule.get("count_field", ""))
+        if not isinstance(rows, list) or not rows:
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         f"{rule.get('rows_field', 'rows')} lists no rows to count", actual=type(rows).__name__)
+        elif not isinstance(declared, int) or declared != len(rows):
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         "reported count does not equal the rows the record lists",
+                         declared=declared, actual_rows=len(rows))
+        return
+    if kind == "nonempty_record":
+        # A mapping asserted as evidence must actually contain something.
+        if not isinstance(value, dict) or not value:
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         f"{field_path} is not a populated record", actual=value)
+        return
     if kind == "nonempty_collection":
         # A list of refusals is only evidence if something is in it. An empty list would otherwise
         # satisfy "every refused item was refused" vacuously.

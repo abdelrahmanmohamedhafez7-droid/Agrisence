@@ -575,9 +575,9 @@ CONTRACTS: dict[str, dict[str, Any]] = {
                                       "coverage.v3_reject_expected": 19},
             "required_minimum": {"coverage.v3_vectors": 1},
             "semantic_rules": [
-                {"rule": "declared_totals_match_rows", "rows_field": "rows",
-                 "control_count_field": "coverage.v3_vectors",
-                 "node_count_field": "coverage.v3_vectors"},
+                # the matrix lists exactly the vectors its coverage reports
+                {"rule": "row_count_equals_field", "rows_field": "rows",
+                 "count_field": "coverage.v3_vectors"},
                 {"rule": "empty_collection", "field": "source_f01_discrepancies"},
             ],
         },
@@ -877,7 +877,7 @@ CONTRACTS: dict[str, dict[str, Any]] = {
                                       "reconciliation.source_vectors_carrying_sent_at_up": 39},
             "semantic_rules": [
                 # "no freshness was adjudicated" is only readable if the inventory is non-empty
-                {"rule": "nonempty_collection", "field": "reconciliation"},
+                {"rule": "nonempty_record", "field": "reconciliation"},
             ],
         },
     },
