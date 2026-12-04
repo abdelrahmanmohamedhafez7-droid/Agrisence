@@ -1,0 +1,8 @@
+# RECONSTRUCTED-RUNTIME RUN — CP01-R2 QUALIFIED VERIFICATION
+# candidate: bc6c09fed1e5ca96c0bbdbb25f807820fcadf7b0
+# runtime: CPython 3.12.12 / SQLite 3.50.4 / OpenSSL 3.0.20
+# AGRISENSE_DB_PATH=/tmp/evidence-assign/state.sqlite3
+........................................................................ [ 75%]
+........................                                                 [100%]
+96 passed in 25.61s
+exit=0

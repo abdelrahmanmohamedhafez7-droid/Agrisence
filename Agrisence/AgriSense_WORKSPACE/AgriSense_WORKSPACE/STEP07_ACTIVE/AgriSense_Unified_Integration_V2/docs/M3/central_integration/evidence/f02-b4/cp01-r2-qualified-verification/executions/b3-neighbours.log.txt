@@ -1,0 +1,15 @@
+# RECONSTRUCTED-RUNTIME RUN — CP01-R2 QUALIFIED VERIFICATION
+# candidate: bc6c09fed1e5ca96c0bbdbb25f807820fcadf7b0
+# runtime: CPython 3.12.12 / SQLite 3.50.4 / OpenSSL 3.0.20
+# AGRISENSE_DB_PATH=/tmp/evidence-assign/state.sqlite3
+........................................................................ [ 49%]
+........................................................................ [ 98%]
+..                                                                       [100%]
+=============================== warnings summary ===============================
+../../../../../../../../tmp/rbuild/venv/lib/python3.12/site-packages/starlette/testclient.py:40
+  /tmp/rbuild/venv/lib/python3.12/site-packages/starlette/testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+146 passed, 1 warning in 3.12s
+exit=0
