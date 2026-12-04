@@ -1,0 +1,163 @@
+{
+  "correction": "S02",
+  "subject": "the normal runner supplies all four expected identities, never derived from the records under test",
+  "defects_corrected": [
+    "the runner verified each record's identity against values read from that same record, so a record asserting its own identity always agreed with itself",
+    "expected_tree/expected_run_id/expected_invocation_id were absent or derived, so three of the four identity comparisons were vacuous"
+  ],
+  "candidate_head": "1b1225546eaa93f38bc7f1e96c1fd4e0bc5cd6f2",
+  "classification": "HOST_ONLY_CONNECTED_CALLSITE_EXECUTION",
+  "note": "published as candidate 1b12255; controls re-run at that candidate",
+  "controls_summary": {
+    "total": 9,
+    "passed": 9,
+    "failed": []
+  },
+  "controls": [
+    {
+      "control": "S02-1-CORRECT_COMPLETE_IDENTITY",
+      "ok": true,
+      "observed": {
+        "stage_ok": true,
+        "all_four_supplied": [
+          "candidate_head",
+          "candidate_tree",
+          "invocation_id",
+          "read_back_from_control_records"
+        ],
+        "tree_source": "trusted assignment",
+        "invocation_source": "producer execution record (live, read at verification time)",
+        "read_back_from_control_records": false
+      },
+      "classification": "HOST_ONLY_CONNECTED_CALLSITE_EXECUTION",
+      "detail": ""
+    },
+    {
+      "control": "S02-2-MISSING_TREE",
+      "ok": true,
+      "observed": {
+        "reason": "EXECUTION_IDENTITY_UNBOUND",
+        "refused": true,
+        "verifier_reasons": [
+          "EXECUTION_IDENTITY_UNBOUND"
+        ],
+        "final_ok": false,
+        "detail": "no expected candidate tree was supplied to the verifier; the record's candidate_tree cannot be checked"
+      },
+      "classification": "HOST_ONLY_CONNECTED_CALLSITE_EXECUTION",
+      "detail": ""
+    },
+    {
+      "control": "S02-3-WRONG_TREE",
+      "ok": true,
+      "observed": {
+        "stage_ok": false,
+        "reason": "WRONG_IDENTITY",
+        "field": "candidate_tree",
+        "refused": true,
+        "detail": "control record is attributed to a different candidate tree"
+      },
+      "classification": "HOST_ONLY_CONNECTED_CALLSITE_EXECUTION",
+      "detail": ""
+    },
+    {
+      "control": "S02-4-MISSING_INVOCATION_IDENTITY",
+      "ok": true,
+      "observed": {
+        "stage_ok": false,
+        "reasons": [
+          "EXECUTION_IDENTITY_UNBOUND"
+        ],
+        "expected_identities": {
+          "candidate_head": "37cdf1f36078445e413ce0e4f85083f4f00fb9ad",
+          "candidate_tree": "d283f5f9381b62924ad5ef4d3e6aee437d66a58e",
+          "run_id": "a7cp01-run.S02CONTROL",
+          "invocation_id": null,
+          "sources": {
+            "candidate_head": "runner assignment (assignment.candidate_head)",
+            "candidate_tree": "trusted assignment",
+            "run_id": "run assignment (run_dir name)",
+            "invocation_id": "producer execution record (live, read at verification time)"
+          },
+          "read_back_from_control_records": false
+        }
+      },
+      "classification": "HOST_ONLY_CONNECTED_CALLSITE_EXECUTION",
+      "detail": ""
+    },
+    {
+      "control": "S02-5-WRONG_INVOCATION_IDENTITY",
+      "ok": true,
+      "observed": {
+        "stage_ok": false,
+        "reason": "WRONG_IDENTITY",
+        "field": "invocation_id",
+        "refused": true,
+        "expected": "a7cp01-run.S02CONTROL-producer-0",
+        "actual": "a7cp01-run.S02CONTROL-producer-9"
+      },
+      "classification": "HOST_ONLY_CONNECTED_CALLSITE_EXECUTION",
+      "detail": ""
+    },
+    {
+      "control": "S02-6-WRONG_CANDIDATE",
+      "ok": true,
+      "observed": {
+        "stage_ok": false,
+        "reason": "WRONG_IDENTITY",
+        "running_candidate": "37cdf1f36078445e413ce0e4f85083f4f00fb9ad",
+        "record_candidate": "d283f5f9381b62924ad5ef4d3e6aee437d66a58e",
+        "refused": true
+      },
+      "classification": "HOST_ONLY_CONNECTED_CALLSITE_EXECUTION",
+      "detail": ""
+    },
+    {
+      "control": "S02-7-WRONG_RUN_IDENTITY",
+      "ok": true,
+      "observed": {
+        "stage_ok": false,
+        "reason": "WRONG_IDENTITY",
+        "field": "run_id",
+        "refused": true,
+        "expected": "a7cp01-run.S02CONTROL",
+        "actual": "a7cp01-run.NOTTHERUN"
+      },
+      "classification": "HOST_ONLY_CONNECTED_CALLSITE_EXECUTION",
+      "detail": ""
+    },
+    {
+      "control": "S02-8-INVOCATION_READ_AT_ACTION_TIME",
+      "ok": true,
+      "observed": {
+        "late_bound_identity_accepted": true,
+        "late_bound_identity_enforced": true,
+        "identity_used": "a7cp01-run.S02CONTROL-producer-0",
+        "captured_at": "verification action time"
+      },
+      "classification": "HOST_ONLY_CONNECTED_CALLSITE_EXECUTION",
+      "detail": ""
+    },
+    {
+      "control": "S02-9-RECORDER_IDENTITY_MATCHES_ASSIGNMENT",
+      "ok": true,
+      "observed": {
+        "exported_env_keys": [
+          "A7_CANDIDATE_HEAD",
+          "A7_CANDIDATE_TREE",
+          "A7_RUN_ID",
+          "A7_INVOCATION_ID"
+        ],
+        "derived_invocation": "a7cp01-run.S02CONTROL-producer-0",
+        "recorder_reads": "A7_INVOCATION_ID",
+        "agreement": true
+      },
+      "classification": "STATIC_SOURCE_INSPECTION",
+      "detail": ""
+    }
+  ],
+  "limitations": [
+    "these results apply to the candidate named above only and do not transfer"
+  ],
+  "collected_utc": "2026-12-04T20:14:02Z"
+}
