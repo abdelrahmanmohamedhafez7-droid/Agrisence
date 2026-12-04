@@ -3,6 +3,7 @@
 **CHECKPOINT** `F02_B4_CP01_R2_QUALIFIED_VERIFICATION`
 **STATUS** `READY_FOR_CENTRAL_B4_R2_REVIEW`
 **EXECUTABLE CANDIDATE** `bc6c09fed1e5ca96c0bbdbb25f807820fcadf7b0` (tree `cdeafe6a2781c5843cf849c1fddbfbc5dc73e826`)
+**PUBLICATION HEAD** `dfecba092fef5676914ee92af5dc0b102b64a119` (tree `ffc75c38c38ccbff26f709d3cf2db88f899ce5a4`) — 4 commits on top of the entry, all evidence-only relative to `bc6c09f` except the manifest
 **ENTRY / PREVIOUS PUBLICATION** `fb5d53bbca472a9d7c44a8e73caae5f4a4b2e54b`
 **B4 FINAL ACCEPTANCE** withheld — Central's call.
 **`F02_C_AUTHORIZATION`** NOT_GRANTED. B4/S4/S5 not restarted.
@@ -245,4 +246,59 @@ packet lines: 241
 **CHECKPOINT** `F02_B4_CP01_R2_QUALIFIED_VERIFICATION`
 **STATUS** `READY_FOR_CENTRAL_B4_R2_REVIEW`
 **EXECUTABLE CANDIDATE** `bc6c09fed1e5ca96c0bbdbb25f807820fcadf7b0` (tree `cdeafe6a2781c5843cf849c1fddbfbc5dc73e826`)
+**PUBLICATION HEAD** `dfecba092fef5676914ee92af5dc0b102b64a119` (tree `ffc75c38c38ccbff26f709d3cf2db88f899ce5a4`) — 4 commits on top of the entry, all evidence-only relative to `bc6c09f` except the manifest
 **ENTRY / PREVIOUS PUBLICATION** `fb5d53bbca472a9d7c44a8e73caae5f4a4b2e54b`
+
+
+---
+
+## 7. Publication record
+
+Pushed to the single authorized destination, non-force:
+
+```text
+source        dfecba092fef5676914ee92af5dc0b102b64a119
+destination   refs/heads/arena/b7904c38-agrisence
+result        fb5d53b..dfecba0  (fast-forward, 4 commits)
+```
+
+Verified from a **fresh clone of origin**, not from the working tree:
+
+| Check | Result |
+|---|---|
+| origin URL | `github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git` |
+| remote HEAD | `dfecba092fef5676914ee92af5dc0b102b64a119` — matches |
+| remote tree | `ffc75c38c38ccbff26f709d3cf2db88f899ce5a4` — matches |
+| ancestry | `fb5d53b` is an ancestor of the published HEAD |
+| manifest re-verified from remote objects | **15/15** |
+| runtime binaries / venvs / raw databases published | **none** (the only `.sqlite3` paths in the tree are the two pre-existing `tests/fixtures/vent_legacy_v1_*.sqlite3` fixtures) |
+
+### A near-miss worth recording
+
+During verification a clone was taken from `arena/b7904c38-agrisense` — note the
+trailing **`ense`** rather than **`ence`**. Those are **two different remote
+branches**:
+
+| Branch | Commit | Relationship to this checkpoint |
+|---|---|---|
+| `arena/b7904c38-agrisence` | `fb5d53b` → `dfecba0` | **the authorized destination** |
+| `arena/b7904c38-agrisense` | `91ff1cf` | a different branch carrying unrelated R4-R3-R4 work; **never touched** |
+
+The near-miss was a clone-ref selection error in verification tooling, **not** a
+push. Both branches were confirmed intact after publication, and the forbidden
+branch still points at `91ff1cf386e38d273f0c7384ac6c4472c480eabb`, unchanged.
+No reset, clean, stash drop or force-push occurred at any point.
+
+### Protected refs
+
+All ten frozen refs confirmed unchanged after the push:
+
+```text
+main d80f903eb4d9 · parallel/a5-offline-tooling 40e6eb71f4ff
+arena/d047b5b9-agrisence bca1ad5a5804 · arena/m3-a-audit 22df2cddf829
+arena/m3-b-ai-integration ce12feb1718c · arena/m3-c-soil-nutrition 687912b4789d
+arena/m3-d-irrigation-simulation 29defeb7d6d0 · arena/m3-e-ventilation-simulation fb77eb64c9ed
+arena/2992a1da-agrisence 37cdf1f36078 · arena/38ada4cb-agrisence a7393fbbf0e1
+```
+
+PR #7 — `arena/2992a1da-agrisence` — remains **OPEN** and untouched.
