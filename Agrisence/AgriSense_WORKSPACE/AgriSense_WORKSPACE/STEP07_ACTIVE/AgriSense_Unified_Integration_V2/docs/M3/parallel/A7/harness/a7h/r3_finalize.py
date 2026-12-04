@@ -205,25 +205,60 @@ def phase_a_problems(record: dict[str, Any],
 #: anything, and its absence is itself a refusal here rather than a gap Phase B discovers later.
 MANDATORY_PHASE_A_STAGES = ("ENTRY_GATE", "PRODUCER_EXECUTION", "SEMANTIC_VERIFIER")
 
+#: The stages that must each be attempted and succeed before Phase B may be considered, per mode.
+#:
+#: The tuple above names ``PRODUCER_EXECUTION``, which the runner never emits: the real stage is
+#: ``TEST_PRODUCER``. A requirement written against a stage name that cannot occur is not a
+#: requirement - it is a fixture. These sets are derived from ``r3_runner.READINESS_STAGES`` and
+#: ``r3_runner.HOST_ONLY_STAGES``, minus the stages that only *describe* the package rather than
+#: produce its technical content. The excluded stages are named here rather than left implicit.
+MANDATORY_STAGE_EXCLUSIONS: dict[str, tuple[str, ...]] = {
+    # Phase A itself is the artefact being judged; it cannot be a precondition for its own eligibility.
+    "all": ("PHASE_A", "EVIDENCE_COPY", "MANIFEST_COMPLETENESS",
+            "COMMITTED_ARTIFACT_VERIFICATION", "ENCLOSING_PROCESS"),
+}
 
-def phase_b_eligibility(mandatory_outcomes: dict[str, Any]) -> dict[str, Any]:
+
+def mandatory_stages_for(mode: str) -> tuple[str, ...]:
+    """The mandatory prepublication technical stages for ``mode``, from the runner's own definitions.
+
+    Derived, not restated: adding a stage to ``READINESS_STAGES`` makes it mandatory here without a
+    second list to keep in step, and a mode the runner does not define has no mandatory set at all -
+    which is a refusal, not an empty requirement.
+    """
+    from . import r3_runner  # noqa: PLC0415 - the runner owns the stage definitions
+
+    ordered = {"readiness": r3_runner.READINESS_STAGES,
+               "authoritative": r3_runner.READINESS_STAGES,
+               "host-only": r3_runner.HOST_ONLY_STAGES}.get(mode)
+    if not ordered:
+        raise ValueError(f"MODE_HAS_NO_DEFINED_STAGE_SEQUENCE: {mode!r}")
+    excluded = set(MANDATORY_STAGE_EXCLUSIONS["all"])
+    return tuple(s for s in ordered if s not in excluded)
+
+
+def phase_b_eligibility(mandatory_outcomes: dict[str, Any], *, mode: str = "readiness") -> dict[str, Any]:
     """Whether the recorded stage outcomes permit Phase B, and on what basis.
 
     This is a derived decision, not a literal. ``write_phase_a`` previously set
     ``phase_b_authorized: True`` unconditionally, so a run whose mandatory stage had failed still
     produced a record that Phase B read as permission.
     """
-    missing = [s for s in MANDATORY_PHASE_A_STAGES if s not in mandatory_outcomes]
+    required = mandatory_stages_for(mode)
+    missing = [s for s in required if s not in mandatory_outcomes]
     failed = [s for s, outcome in mandatory_outcomes.items()
-              if not (isinstance(outcome, dict) and outcome.get("attempted")
-                      and outcome.get("ok") is True)]
+              if s not in MANDATORY_STAGE_EXCLUSIONS["all"]
+              and not (isinstance(outcome, dict) and outcome.get("attempted")
+                       and outcome.get("ok") is True)]
     eligible = not missing and not failed
     return {
         "eligible": eligible,
-        "basis": ("every recorded mandatory stage attempted and succeeded" if eligible
-                  else "not eligible: " + ", ".join(
-                      [f"missing={missing}"] if missing else [] + [f"failed={failed}"]).strip(", ")),
-        "required_stages": list(MANDATORY_PHASE_A_STAGES),
+        "basis": ("every prepublication technical stage attempted and succeeded" if eligible
+                  else "not eligible: " + "; ".join(
+                      [f"missing={missing}"] if missing else [] + [f"failed={failed}"]).strip("; ")),
+        "mode": mode,
+        "required_stages": list(required),
+        "stage_source": "a7h.r3_runner stage definitions for this mode",
         "missing_stages": missing,
         "unsuccessful_stages": failed,
         "derived_from": "actual recorded mandatory stage outcomes",
@@ -247,7 +282,8 @@ def summary_preimage(summary: dict[str, Any]) -> dict[str, Any]:
 
 
 def write_phase_a(run_dir: Path, *, summary: dict[str, Any], verification: dict[str, Any],
-                  why: str) -> dict[str, Any]:
+                  why: str, summary_bytes: bytes | None = None,
+                  post_stage_dispositions: dict[str, Any] | None = None) -> dict[str, Any]:
     """Record that this process executed the run and explicitly did not certify it.
 
     ``phase_b_authorized`` is the only field Phase B trusts to decide whether finalization is even
@@ -257,13 +293,20 @@ def write_phase_a(run_dir: Path, *, summary: dict[str, Any], verification: dict[
     # happened to exist and fall back to an unrelated ``json.dumps`` default when it did not, so the
     # digest could describe text that was never written. Now the preimage is produced here, the file
     # *is* that preimage, and the digest is over those same bytes.
+    # One serialization. When the caller supplies the bytes it intends to publish, those exact bytes
+    # are written and hashed - the digest then identifies the file that exists. No caller may supply
+    # bytes that disagree with the summary dict, because the preimage is recomputed and compared.
     preimage = summary_preimage(summary)
+    if summary_bytes is None:
+        summary_bytes = preimage["text"].encode("utf-8")
+    elif summary_bytes != preimage["text"].encode("utf-8"):
+        raise ValueError("PHASE_A_SUMMARY_BYTES_DO_NOT_MATCH_THE_SUMMARY: the supplied bytes are "
+                         "not the serialization of the summary this record would bind")
     summary_path = run_dir / RUN_SUMMARY_NAME
-    summary_path.write_text(preimage["text"], encoding="utf-8")
-    summary_bytes = preimage["text"].encode("utf-8")
+    summary_path.write_bytes(summary_bytes)
 
     mandatory = {str(k): dict(v) for k, v in (summary.get("mandatory_stage_outcomes") or {}).items()}
-    eligibility = phase_b_eligibility(mandatory)
+    eligibility = phase_b_eligibility(mandatory, mode=str(summary.get("mode") or "readiness"))
     population = [str(x) for x in (summary.get("population") or ())]
     executed = [str(x) for x in (summary.get("executed_controls") or ())]
     verification = dict(verification or {})
@@ -297,6 +340,11 @@ def write_phase_a(run_dir: Path, *, summary: dict[str, Any], verification: dict[
         "run_summary_sha256_preimage_algorithm": RUN_SUMMARY_PREIMAGE_ALGORITHM,
         "summary_preimage": preimage,
         "semantic_verification": verification,
+        # Outcomes that belong to the package or to publication are recorded as their own record,
+        # never folded into the summary whose bytes this record digests. Rewriting the summary after
+        # the digest is what made the Phase A digest describe a document that no longer existed.
+        "post_stage_dispositions": dict(post_stage_dispositions or {}),
+        "post_stage_dispositions_in_summary": False,
         "recorded_utc": _utc(),
     }
     record["candidate_parent"] = summary.get("candidate_parent") or record.get("candidate_parent")
