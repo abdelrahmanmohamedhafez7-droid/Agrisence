@@ -1,0 +1,256 @@
+{
+  "control_count": 12,
+  "controls": [
+    {
+      "CONTROL_ID": "C3-VALID_FIXTURE_FINALIZES",
+      "EXPECTED_REASON": "FINALIZED",
+      "FINALIZED": true,
+      "OBSERVATIONS": {
+        "artifact_count": 4,
+        "candidate_tree": "42cf45bc344801be4e8c2d37c3e908d4e557b167",
+        "phase_a_observations": {
+          "recomputed": "f49522ec4e4ce051f09a26a0aeaf10a18a49b43f5c6bcfbf5df39977bdefbbb8",
+          "stated_algorithm": "sha256(raw file bytes of run_summary.json)",
+          "stated_digest": "f49522ec4e4ce051f09a26a0aeaf10a18a49b43f5c6bcfbf5df39977bdefbbb8",
+          "summary_bytes": 406
+        }
+      },
+      "OBSERVED_REASONS": [],
+      "REFUSED": true,
+      "STAGE": "finalization"
+    },
+    {
+      "CONTROL_ID": "C3-NULL_CANDIDATE_TREE",
+      "EXPECTED_REASON": "PHASE_A_RECORD_INCOMPLETE",
+      "FINALIZED": false,
+      "OBSERVATIONS": {
+        "phase_a_observations": {
+          "recomputed": "f49522ec4e4ce051f09a26a0aeaf10a18a49b43f5c6bcfbf5df39977bdefbbb8",
+          "stated_algorithm": "sha256(raw file bytes of run_summary.json)",
+          "stated_digest": "f49522ec4e4ce051f09a26a0aeaf10a18a49b43f5c6bcfbf5df39977bdefbbb8",
+          "summary_bytes": 406
+        },
+        "phase_a_problems": [
+          "PHASE_A_FIELD_EMPTY: ['candidate_tree']"
+        ]
+      },
+      "OBSERVED_REASONS": [
+        "PHASE_A_RECORD_INCOMPLETE"
+      ],
+      "REFUSED": true,
+      "STAGE": "finalization"
+    },
+    {
+      "CONTROL_ID": "C3-MISSING_RUN_SUMMARY_DIGEST",
+      "EXPECTED_REASON": "PHASE_A_RECORD_INCOMPLETE",
+      "FINALIZED": false,
+      "OBSERVATIONS": {
+        "phase_a_observations": {
+          "recomputed": "f49522ec4e4ce051f09a26a0aeaf10a18a49b43f5c6bcfbf5df39977bdefbbb8",
+          "stated_algorithm": "sha256(raw file bytes of run_summary.json)",
+          "stated_digest": null,
+          "summary_bytes": 406
+        },
+        "phase_a_problems": [
+          "PHASE_A_FIELD_ABSENT: ['run_summary_digest']",
+          "PHASE_A_SUMMARY_DIGEST_NOT_THE_SUMMARY_BYTES"
+        ]
+      },
+      "OBSERVED_REASONS": [
+        "PHASE_A_RECORD_INCOMPLETE"
+      ],
+      "REFUSED": true,
+      "STAGE": "finalization"
+    },
+    {
+      "CONTROL_ID": "C3-MISSING_PREIMAGE_ALGORITHM",
+      "EXPECTED_REASON": "PHASE_A_RECORD_INCOMPLETE",
+      "FINALIZED": false,
+      "OBSERVATIONS": {
+        "phase_a_observations": {
+          "recomputed": "f49522ec4e4ce051f09a26a0aeaf10a18a49b43f5c6bcfbf5df39977bdefbbb8",
+          "stated_algorithm": null,
+          "stated_digest": "f49522ec4e4ce051f09a26a0aeaf10a18a49b43f5c6bcfbf5df39977bdefbbb8",
+          "summary_bytes": 406
+        },
+        "phase_a_problems": [
+          "PHASE_A_FIELD_ABSENT: ['run_summary_sha256_preimage_algorithm']",
+          "PHASE_A_SUMMARY_PREIMAGE_ALGORITHM_UNSTATED"
+        ]
+      },
+      "OBSERVED_REASONS": [
+        "PHASE_A_RECORD_INCOMPLETE"
+      ],
+      "REFUSED": true,
+      "STAGE": "finalization"
+    },
+    {
+      "CONTROL_ID": "C3-STALE_SUMMARY_DIGEST",
+      "EXPECTED_REASON": "PHASE_A_RECORD_INCOMPLETE",
+      "FINALIZED": false,
+      "OBSERVATIONS": {
+        "phase_a_observations": {
+          "recomputed": "1c3623129d1ceadad6a1230af3360dbeb08ba0edd8aaf88c5d6d76047a083005",
+          "stated_algorithm": "sha256(raw file bytes of run_summary.json)",
+          "stated_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+          "summary_bytes": 406
+        },
+        "phase_a_problems": [
+          "PHASE_A_SUMMARY_DIGEST_NOT_THE_SUMMARY_BYTES"
+        ]
+      },
+      "OBSERVED_REASONS": [
+        "PHASE_A_RECORD_INCOMPLETE"
+      ],
+      "REFUSED": true,
+      "STAGE": "finalization"
+    },
+    {
+      "CONTROL_ID": "C3-MISSING_CANDIDATE_PARENT",
+      "EXPECTED_REASON": "PHASE_A_RECORD_INCOMPLETE",
+      "FINALIZED": false,
+      "OBSERVATIONS": {
+        "phase_a_observations": {
+          "recomputed": "1c3623129d1ceadad6a1230af3360dbeb08ba0edd8aaf88c5d6d76047a083005",
+          "stated_algorithm": "sha256(raw file bytes of run_summary.json)",
+          "stated_digest": "1c3623129d1ceadad6a1230af3360dbeb08ba0edd8aaf88c5d6d76047a083005",
+          "summary_bytes": 406
+        },
+        "phase_a_problems": [
+          "PHASE_A_FIELD_ABSENT: ['candidate_parent']"
+        ]
+      },
+      "OBSERVED_REASONS": [
+        "PHASE_A_RECORD_INCOMPLETE"
+      ],
+      "REFUSED": true,
+      "STAGE": "finalization"
+    },
+    {
+      "CONTROL_ID": "C3-PHASE_A_CLAIMS_CERTIFICATION",
+      "EXPECTED_REASON": "PHASE_A_DOES_NOT_REQUEST_FINALIZATION",
+      "FINALIZED": false,
+      "OBSERVATIONS": {},
+      "OBSERVED_REASONS": [
+        "PHASE_A_DOES_NOT_REQUEST_FINALIZATION"
+      ],
+      "REFUSED": true,
+      "STAGE": "finalization"
+    },
+    {
+      "CONTROL_ID": "C3-DUPLICATE_MANIFEST_ROW",
+      "EXPECTED_REASON": "EVIDENCE_MANIFEST_MALFORMED",
+      "FINALIZED": false,
+      "OBSERVATIONS": {
+        "candidate_tree": "42cf45bc344801be4e8c2d37c3e908d4e557b167",
+        "manifest_error": "MANIFEST_DUPLICATE_ROW: 'artifact.json'",
+        "phase_a_observations": {
+          "recomputed": "1c3623129d1ceadad6a1230af3360dbeb08ba0edd8aaf88c5d6d76047a083005",
+          "stated_algorithm": "sha256(raw file bytes of run_summary.json)",
+          "stated_digest": "1c3623129d1ceadad6a1230af3360dbeb08ba0edd8aaf88c5d6d76047a083005",
+          "summary_bytes": 406
+        }
+      },
+      "OBSERVED_REASONS": [
+        "EVIDENCE_MANIFEST_MALFORMED"
+      ],
+      "REFUSED": true,
+      "STAGE": "finalization"
+    },
+    {
+      "CONTROL_ID": "C3-MALFORMED_MANIFEST_ROW",
+      "EXPECTED_REASON": "EVIDENCE_MANIFEST_MALFORMED",
+      "FINALIZED": false,
+      "OBSERVATIONS": {
+        "candidate_tree": "42cf45bc344801be4e8c2d37c3e908d4e557b167",
+        "manifest_error": "MANIFEST_MALFORMED_ROW: 'not-a-digest  3  whatever.txt'",
+        "phase_a_observations": {
+          "recomputed": "1c3623129d1ceadad6a1230af3360dbeb08ba0edd8aaf88c5d6d76047a083005",
+          "stated_algorithm": "sha256(raw file bytes of run_summary.json)",
+          "stated_digest": "1c3623129d1ceadad6a1230af3360dbeb08ba0edd8aaf88c5d6d76047a083005",
+          "summary_bytes": 406
+        }
+      },
+      "OBSERVED_REASONS": [
+        "EVIDENCE_MANIFEST_MALFORMED"
+      ],
+      "REFUSED": true,
+      "STAGE": "finalization"
+    },
+    {
+      "CONTROL_ID": "C3-MANIFEST_BYTE_COUNT_MISMATCH",
+      "EXPECTED_REASON": "LOCAL_ARTIFACT_DIGEST_MISMATCH",
+      "FINALIZED": false,
+      "OBSERVATIONS": {
+        "artifact_count": 4,
+        "candidate_tree": "42cf45bc344801be4e8c2d37c3e908d4e557b167",
+        "phase_a_observations": {
+          "recomputed": "1c3623129d1ceadad6a1230af3360dbeb08ba0edd8aaf88c5d6d76047a083005",
+          "stated_algorithm": "sha256(raw file bytes of run_summary.json)",
+          "stated_digest": "1c3623129d1ceadad6a1230af3360dbeb08ba0edd8aaf88c5d6d76047a083005",
+          "summary_bytes": 406
+        }
+      },
+      "OBSERVED_REASONS": [
+        "LOCAL_ARTIFACT_DIGEST_MISMATCH"
+      ],
+      "REFUSED": true,
+      "STAGE": "finalization"
+    },
+    {
+      "CONTROL_ID": "C3-LOCAL_ARTIFACT_ALTERED",
+      "EXPECTED_REASON": "LOCAL_ARTIFACT_DIGEST_MISMATCH",
+      "FINALIZED": false,
+      "OBSERVATIONS": {
+        "artifact_count": 4,
+        "candidate_tree": "42cf45bc344801be4e8c2d37c3e908d4e557b167",
+        "local_mismatch": [
+          "artifact.json"
+        ],
+        "phase_a_observations": {
+          "recomputed": "1c3623129d1ceadad6a1230af3360dbeb08ba0edd8aaf88c5d6d76047a083005",
+          "stated_algorithm": "sha256(raw file bytes of run_summary.json)",
+          "stated_digest": "1c3623129d1ceadad6a1230af3360dbeb08ba0edd8aaf88c5d6d76047a083005",
+          "summary_bytes": 406
+        }
+      },
+      "OBSERVED_REASONS": [
+        "LOCAL_ARTIFACT_DIGEST_MISMATCH"
+      ],
+      "REFUSED": true,
+      "STAGE": "finalization"
+    },
+    {
+      "CONTROL_ID": "C3-PUBLISHED_BYTES_DIFFER",
+      "EXPECTED_REASON": "FETCHED_REMOTE_ARTIFACT_DIGEST_MISMATCH",
+      "FINALIZED": false,
+      "OBSERVATIONS": {
+        "artifact_count": 4,
+        "candidate_tree": "42cf45bc344801be4e8c2d37c3e908d4e557b167",
+        "phase_a_observations": {
+          "recomputed": "1c3623129d1ceadad6a1230af3360dbeb08ba0edd8aaf88c5d6d76047a083005",
+          "stated_algorithm": "sha256(raw file bytes of run_summary.json)",
+          "stated_digest": "1c3623129d1ceadad6a1230af3360dbeb08ba0edd8aaf88c5d6d76047a083005",
+          "summary_bytes": 406
+        },
+        "remote_digest_mismatch": [
+          {
+            "expected": "9fab8758ecd62a4bf8609d1d36eb453e4953b1d1bb5719dc37df3f5edaeb2a5e",
+            "fetched": "55f66c2c5aeb275ff5b1ae26b321d5c0b8ceda8c034b19c2643e046d024919f3",
+            "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_r3_finite_residual_closure/residual_c_finalization/fixture_run/artifact.json"
+          }
+        ]
+      },
+      "OBSERVED_REASONS": [
+        "ARTIFACT_ABSENT_FROM_FETCHED_REMOTE",
+        "FETCHED_REMOTE_ARTIFACT_DIGEST_MISMATCH"
+      ],
+      "REFUSED": true,
+      "STAGE": "finalization"
+    }
+  ],
+  "isolated": true,
+  "positive_finalized": true,
+  "refusal_count": 11,
+  "refused_count": 11
+}

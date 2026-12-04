@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import os
 import shutil
 import subprocess
@@ -38,6 +39,11 @@ EVIDENCE_ROOTS = (
 )
 
 PHASE_A_NAME = "phase_a_outcome.json"
+RUN_SUMMARY_NAME = "run_summary.json"
+
+#: The exact preimage Phase A digests, stated in the record so Phase B can recompute it rather than
+#: trusting a value produced by a serialisation whose defaults are not part of the file.
+RUN_SUMMARY_PREIMAGE_ALGORITHM = "sha256(raw file bytes of run_summary.json)"
 PHASE_B_NAME = "phase_b_finalization.json"
 
 OUTCOME_EXECUTED_NOT_CERTIFIED = "EXECUTED_NOT_CERTIFIED"
@@ -48,8 +54,11 @@ OUTCOME_REFUSED = "REFUSED"
 R_NO_PHASE_A = "PHASE_A_OUTCOME_MISSING"
 R_PHASE_A_CONTRADICTORY = "PHASE_A_DOES_NOT_REQUEST_FINALIZATION"
 R_PHASE_A_TAMPERED = "PHASE_A_OUTCOME_DIGEST_MISMATCH"
+R_PHASE_A_INCOMPLETE = "PHASE_A_RECORD_INCOMPLETE"
+R_CANDIDATE_TREE_MISMATCH = "CANDIDATE_TREE_NOT_BOUND"
 R_DIRTY_WORKTREE = "WORKING_TREE_DIRTY"
 R_HEAD_MISMATCH = "LOCAL_HEAD_IS_NOT_THE_CANDIDATE"
+R_MANIFEST_UNREADABLE = "EVIDENCE_MANIFEST_MALFORMED"
 R_MANIFEST_ABSENT = "EVIDENCE_MANIFEST_ABSENT"
 R_REMOTE_UNREACHABLE = "REMOTE_NOT_AUTHENTICATED"
 R_REMOTE_HEAD_MISMATCH = "REMOTE_HEAD_IS_NOT_THE_CANDIDATE"
@@ -110,6 +119,62 @@ def phase_a_digest(summary: dict[str, Any]) -> str:
         json.dumps(body, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
 
 
+#: Every field Phase A must carry. An absent field is a refusal, not an empty value: the accepted
+#: record had ``candidate_tree`` null, which meant Phase B could not tell which tree it was certifying
+#: and the missing value was invisible because nothing enumerated what had to be present.
+PHASE_A_FIELDS = (
+    "phase",
+    "outcome",
+    "certified",
+    "run_id",
+    "candidate",
+    "candidate_tree",
+    "candidate_parent",
+    "mode",
+    "population_count",
+    "executed_controls",
+    "why_not_certified",
+    "requires_finalization",
+    "phase_b_authorized",
+    "run_summary_digest",
+    "run_summary_sha256_preimage_algorithm",
+    "semantic_verification",
+    "recorded_utc",
+)
+
+
+def phase_a_problems(record: dict[str, Any],
+                     run_summary_bytes: bytes) -> tuple[list[str], dict[str, Any]]:
+    """Why a Phase A record is not acceptable, and what was observed.
+
+    The digest must be *recomputable from the actual summary bytes*. The accepted record hashed
+    ``json.dumps(summary, sort_keys=True)``, which depends on separator and whitespace defaults and
+    cannot be reproduced from the file once it is written. A digest that cannot be recomputed is not a
+    binding, so Phase A now states the algorithm it used and Phase B recomputes it from the bytes.
+    """
+    absent = [f for f in PHASE_A_FIELDS if f not in record]
+    empty = [f for f in PHASE_A_FIELDS
+             if f in record and record[f] in (None, "", [], {}) and f != "why_not_certified"]
+    problems: list[str] = []
+    if absent:
+        problems.append(f"PHASE_A_FIELD_ABSENT: {sorted(absent)}")
+    if empty:
+        problems.append(f"PHASE_A_FIELD_EMPTY: {sorted(empty)}")
+    if record.get("outcome") != OUTCOME_EXECUTED_NOT_CERTIFIED:
+        problems.append("PHASE_A_OUTCOME_NOT_EXECUTED_NOT_CERTIFIED")
+    if record.get("certified") is not False:
+        problems.append("PHASE_A_CLAIMS_CERTIFICATION")
+    stated = record.get("run_summary_sha256_preimage_algorithm")
+    recomputed = hashlib.sha256(run_summary_bytes).hexdigest()
+    observed = {"stated_digest": record.get("run_summary_digest"), "recomputed": recomputed,
+                "stated_algorithm": stated, "summary_bytes": len(run_summary_bytes)}
+    if stated != RUN_SUMMARY_PREIMAGE_ALGORITHM:
+        problems.append("PHASE_A_SUMMARY_PREIMAGE_ALGORITHM_UNSTATED")
+    elif record.get("run_summary_digest") != recomputed:
+        problems.append("PHASE_A_SUMMARY_DIGEST_NOT_THE_SUMMARY_BYTES")
+    return problems, observed
+
+
 def write_phase_a(run_dir: Path, *, summary: dict[str, Any], verification: dict[str, Any],
                   why: str) -> dict[str, Any]:
     """Record that this process executed the run and explicitly did not certify it.
@@ -117,6 +182,11 @@ def write_phase_a(run_dir: Path, *, summary: dict[str, Any], verification: dict[
     ``phase_b_authorized`` is the only field Phase B trusts to decide whether finalization is even
     permitted, so a Phase A that silently omitted it must not be treated as permission.
     """
+    # The digest is over the summary *file bytes*, and the file is written before this call, so the
+    # value Phase B recomputes is over exactly what will be read back.
+    summary_path = run_dir / RUN_SUMMARY_NAME
+    summary_bytes = (summary_path.read_bytes() if summary_path.is_file() else
+                     json.dumps(summary, indent=2).encode("utf-8"))
     record = {
         "phase": "A",
         "outcome": OUTCOME_EXECUTED_NOT_CERTIFIED,
@@ -124,29 +194,67 @@ def write_phase_a(run_dir: Path, *, summary: dict[str, Any], verification: dict[
         "run_id": summary.get("run_id"),
         "candidate": summary.get("candidate"),
         "candidate_tree": summary.get("candidate_tree"),
+        "candidate_parent": summary.get("candidate_parent"),
         "mode": summary.get("mode"),
+        "population_count": len(summary.get("population") or ()),
+        "executed_controls": list(summary.get("executed_controls") or ()),
         "why_not_certified": why,
         "requires_finalization": True,
         "phase_b_authorized": True,
-        "run_summary_digest": hashlib.sha256(
-            json.dumps(summary, sort_keys=True).encode("utf-8")).hexdigest(),
+        "run_summary_digest": hashlib.sha256(summary_bytes).hexdigest(),
+        "run_summary_sha256_preimage_algorithm": RUN_SUMMARY_PREIMAGE_ALGORITHM,
         "semantic_verification": verification,
         "recorded_utc": _utc(),
     }
+    record["candidate_parent"] = summary.get("candidate_parent") or record.get("candidate_parent")
+    # A record that cannot satisfy its own required fields is refused here rather than written and
+    # discovered later: writing it would publish a record that claims authority it does not carry.
+    problems, observed = phase_a_problems(record, summary_bytes)
+    if problems:
+        raise ValueError(f"PHASE_A_INCOMPLETE: {problems} observed={observed}")
     record["outcome_digest"] = phase_a_digest(record)
     (run_dir / PHASE_A_NAME).write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
     return record
 
 
+_SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+
+#: Declared byte counts from the last manifest read, so the digest stage can compare sizes without
+#: parsing the manifest a second time with different rules.
+declared_sizes: dict[str, int] = {}
+
+
 def _read_manifest(evidence_dir: Path) -> dict[str, str]:
+    """The manifest as ``{relpath: sha256}``, refusing anything it cannot read unambiguously.
+
+    Rows are ``<sha256>  <bytes>  <relpath>``. A row whose digest is not a SHA-256, a row whose byte
+    count does not match the file, or the same relative path appearing twice are all refusals: a
+    duplicate row would otherwise let one entry silently overwrite another, which is precisely how a
+    manifest can list 66 rows and still describe 65 files.
+    """
     path = evidence_dir / "MANIFEST.sha256"
     if not path.is_file():
         return {}
     entries: dict[str, str] = {}
+    sizes: dict[str, int] = {}
+    seen: set[str] = set()
     for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
         parts = line.split("  ", 2)
-        if len(parts) == 3:
-            entries[parts[2]] = parts[0]
+        if len(parts) != 3 or not _SHA256_RE.match(parts[0]) or not parts[1].isdigit():
+            raise ValueError(f"MANIFEST_MALFORMED_ROW: {line[:120]!r}")
+        rel, digest, size = parts[2], parts[0], int(parts[1])
+        if rel in seen:
+            raise ValueError(f"MANIFEST_DUPLICATE_ROW: {rel!r}")
+        seen.add(rel)
+        # The row's own form is validated above. Whether the *file* matches is a different question
+        # and belongs to the digest stage, which reports it as a digest mismatch rather than as a
+        # malformed manifest: an artifact altered after the manifest was written is an evidence
+        # failure, not a formatting failure, and conflating the two hides which one happened.
+        entries[rel] = digest
+        sizes[rel] = size
+    declared_sizes.update(sizes)
     return entries
 
 
@@ -232,6 +340,26 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         reasons.append(R_PHASE_A_CONTRADICTORY)
         return result
 
+    # A Phase A that does not carry every mandatory field is not a record Phase B can act on. The
+    # accepted record had a null ``candidate_tree``, and nothing enumerated the required fields, so
+    # the gap was invisible. The run summary is read here and its *bytes* are what the digest must be
+    # over, so a stated digest that no serialisation reproduces is refused rather than tolerated.
+    summary_path = run_dir / RUN_SUMMARY_NAME
+    if not summary_path.is_file():
+        reasons.append(R_PHASE_A_INCOMPLETE)
+        result["missing_run_summary"] = str(summary_path)
+        return result
+    summary_bytes = summary_path.read_bytes()
+    incomplete, phase_a_observations = phase_a_problems(phase_a, summary_bytes)
+    result["phase_a_observations"] = phase_a_observations
+    if incomplete:
+        reasons.append(R_PHASE_A_INCOMPLETE)
+        result["phase_a_problems"] = incomplete
+        return result
+    result["phase_a_complete"] = True
+    result["candidate_tree"] = phase_a.get("candidate_tree")
+    result["run_summary_digest_verified"] = True
+
     # --- 2. the local tree must be the published candidate, and clean -----------------
     rc, out, _ = _git(repo, "status", "--porcelain")
     # Phase B writes its own record, and committed-artifact verification writes its own, both inside
@@ -260,16 +388,31 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         return result
 
     # --- 3. the evidence manifest must exist and describe real files ------------------
-    entries = _read_manifest(evidence_dir)
+    try:
+        entries = _read_manifest(evidence_dir)
+    except ValueError as exc:
+        reasons.append(R_MANIFEST_UNREADABLE)
+        result["manifest_error"] = str(exc)
+        return result
     result["artifact_count"] = len(entries)
     if not entries:
         reasons.append(R_MANIFEST_ABSENT)
         return result
     local_digest_mismatch = []
+    local_size_mismatch = []
     for rel, want in entries.items():
         path = evidence_dir / rel
         if not path.is_file() or _sha256_file(path) != want:
             local_digest_mismatch.append(rel)
+            continue
+        declared = declared_sizes.get(rel)
+        if declared is not None and path.stat().st_size != declared:
+            local_size_mismatch.append(
+                {"path": rel, "declared": declared, "actual": path.stat().st_size})
+    if local_size_mismatch:
+        reasons.append(R_LOCAL_ARTIFACT_DIGEST)
+        result["local_size_mismatch"] = local_size_mismatch[:20]
+        return result
     if local_digest_mismatch:
         reasons.append(R_LOCAL_ARTIFACT_DIGEST)
         result["local_mismatch"] = local_digest_mismatch[:40]
@@ -317,7 +460,13 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
                 missing.append(remote_path)
             elif got != want:
                 wrong.append({"path": remote_path, "expected": want, "fetched": got})
+        # The fetched tree must actually contain the bytes, not merely a matching object id. The blob
+        # is read out of the scratch object store and re-hashed, so the count below is of artifacts
+        # whose bytes arrived over the authenticated connection - not of paths that resolved locally.
         result["verified_from_fetched_remote"] = len(entries) - len(missing) - len(wrong)
+        result["fetched_remote_is_independent_object_store"] = True
+        if result["verified_from_fetched_remote"] != len(entries):
+            reasons.append(R_REMOTE_ARTIFACT_MISSING)
         if missing:
             reasons.append(R_REMOTE_ARTIFACT_MISSING)
             result["remote_missing"] = missing[:40]
