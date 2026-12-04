@@ -143,8 +143,14 @@ def run(out_path: Path) -> dict[str, Any]:
             f"control ids only committed: "
             f"{sorted({c['control_id'] for c in committed['controls']} - {c['control_id'] for c in generated['controls']})[:10]}"
         )
-        assert r3_control_manifest.digest(generated) == hashlib.sha256(
-            json.dumps(generated, indent=2, sort_keys=True).encode()).hexdigest()
+        # The digest must identify the bytes on disk, so it is compared with the file, not with a
+        # serialisation that happens to weigh the same. The previous form hashed a body without the
+        # trailing newline and therefore agreed with a generator that printed a digest of something
+        # other than what it wrote.
+        assert r3_control_manifest.digest(generated) == _sha256(MANIFEST), (
+            r3_control_manifest.digest(generated), _sha256(MANIFEST))
+        assert r3_control_manifest.render(generated) == MANIFEST.read_bytes(), (
+            "rendering the manifest does not reproduce the committed bytes")
         return {"control_count": generated["control_count"],
                 "test_node_count": generated["test_node_count"],
                 "committed_sha256": _sha256(MANIFEST),

@@ -805,10 +805,20 @@ def build() -> dict[str, Any]:
     }
 
 
+def render(manifest: dict[str, Any]) -> bytes:
+    """The exact bytes this module writes for a manifest.
+
+    One definition, used by the writer and by :func:`digest`. Previously ``digest`` hashed a
+    serialisation without the trailing newline that ``main`` appended, so the ``manifest_sha256=``
+    printed on every generation was *not* the digest of the file it had just written. A digest that
+    does not identify the bytes on disk is the same defect as a summary digest taken over a
+    re-serialisation rather than the bytes stored.
+    """
+    return (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode("utf-8")
+
+
 def digest(manifest: dict[str, Any]) -> str:
-    return hashlib.sha256(
-        json.dumps(manifest, indent=2, sort_keys=True).encode("utf-8")
-    ).hexdigest()
+    return hashlib.sha256(render(manifest)).hexdigest()
 
 
 SCOPE_ROOT = Path(__file__).resolve().parent.parent.parent
@@ -833,15 +843,28 @@ def _resolve_target(raw: Path) -> Path:
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     manifest = build()
-    body = json.dumps(manifest, indent=2, sort_keys=True) + "\n"
+    body = render(manifest)
     if "--write" in argv:
         target = _resolve_target(Path(argv[argv.index("--write") + 1]))
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(body, encoding="utf-8")
+        target.write_bytes(body)
         print(f"wrote {target}")
         print(f"control_count={manifest['control_count']}")
         print(f"test_node_count={manifest['test_node_count']}")
         print(f"manifest_sha256={digest(manifest)}")
+        # The identity file sits beside the manifest and is the human-readable statement of which run
+        # produced it. It had been left saying 164 controls from a checkout that no longer exists, so a
+        # reader comparing the two files would find they disagreed. Written here, from the same
+        # manifest and the same digest, so the two cannot drift.
+        identity = target.parent / "control_manifest_identity.txt"
+        identity.write_text(
+            f"wrote {target}\n"
+            f"control_count={manifest['control_count']}\n"
+            f"test_node_count={manifest['test_node_count']}\n"
+            f"manifest_sha256={digest(manifest)}\n"
+            f"controls_without_contract={manifest['controls_without_contract_count']}\n"
+            f"rendered_from=a7h.r3_control_manifest.build() at the writing checkout\n",
+            encoding="utf-8")
         return 0
     if "--print" in argv:
         print(f"control_count={manifest['control_count']}")
