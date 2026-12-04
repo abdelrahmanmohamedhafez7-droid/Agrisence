@@ -17,6 +17,40 @@ from iot.f02_registry import Registry, SyntheticAdministrator, Binding, ChannelB
 from iot.f02_sessions import Sessions, SyntheticPrincipal
 
 
+class IngressBytes:
+    """The exact immutable byte carrier for the dedicated submit-ingest operation.
+
+    Deliberately a distinct type rather than admitting `bytes` generally: the
+    request validator stays closed to bytes everywhere else, so no unrelated
+    registry or session request silently gains a byte channel. The carrier is
+    immutable, bounded at construction and re-checked by the validator.
+    """
+    __slots__ = ('_payload',)
+
+    def __init__(self, payload):
+        if type(payload) is not bytes:
+            raise ProvisioningError('ingress requires the exact byte carrier')
+        if len(payload) < 1 or len(payload) > 65536:
+            raise ProvisioningError('ingress frame must be 1..65536 bytes')
+        self._payload = payload
+
+    def payload(self):
+        return self._payload
+
+    def __len__(self):
+        return len(self._payload)
+
+    def __eq__(self, other):
+        return type(other) is IngressBytes and other._payload == self._payload
+
+    def __hash__(self):
+        return hash(self._payload)
+
+    def __repr__(self):
+        # Never render the payload into logs or evidence.
+        return f'IngressBytes(<{len(self._payload)} bytes>)'
+
+
 def _check_request_bounds(args, kwargs):
     remaining=2_500_000
     def visit(obj, depth=0):
@@ -31,6 +65,10 @@ def _check_request_bounds(args, kwargs):
         if type(obj) is tuple:
             if len(obj)>256:raise ProvisioningError('request list too large')
             for item in obj:visit(item,depth+1)
+            return
+        if type(obj) is IngressBytes:
+            remaining-=len(obj)
+            if remaining<0:raise ProvisioningError('request too large')
             return
         if type(obj) in (Binding,ChannelBinding,ResourceBinding,SyntheticPrincipal,SyntheticAdministrator):
             for field in fields(obj):visit(getattr(obj,field.name),depth+1)
@@ -121,8 +159,18 @@ class SimulationExecutor:
                     if not future._begin():continue
                     current=future
                     try:
-                        obj=registry if target=='registry' else sessions
-                        future._finish(value=getattr(obj,name)(*args,**kwargs))
+                        if target=='ingress':
+                            # Dedicated dispatch, not a generic lookup: the method
+                            # name is fixed by the submitter-facing wrapper below
+                            # and never chosen by the caller.
+                            if name!='accept':
+                                raise ProvisioningError('unknown ingress operation')
+                            from iot.f02_ingest import IngressSession
+                            future._finish(value=IngressSession(
+                                lease=lease,environment=self._environment).accept(*args,**kwargs))
+                        else:
+                            obj=registry if target=='registry' else sessions
+                            future._finish(value=getattr(obj,name)(*args,**kwargs))
                     except Exception as exc:
                         future._finish(error=exc)
                         if lease._uncertain:raise
@@ -171,6 +219,20 @@ class SimulationExecutor:
         return self._submit('sessions','revoke_session',(principal,session_id),{'claimed_node':claimed_node})
     def authorize_session(self,principal,session_id,*,claimed_node=None):
         return self._submit('sessions','authorize_session',(principal,session_id),{'claimed_node':claimed_node})
+    def submit_ingest(self,frame,*,principal):
+        """Submit one exact byte frame to the dedicated ingress operation.
+
+        Typed on purpose: the carrier must be IngressBytes and the caller identity
+        must be the exact SyntheticPrincipal type. There is no receipt-time
+        argument — receipt time is server-owned — and no way to name a dispatch
+        target, pass SQL, register a callback or select an environment.
+        """
+        if type(frame) is not IngressBytes:
+            raise ProvisioningError('submit_ingest requires an IngressBytes frame')
+        if type(principal) is not SyntheticPrincipal:
+            raise ProvisioningError('submit_ingest requires a SyntheticPrincipal')
+        return self._submit('ingress','accept',(frame.payload(),),{'principal':principal})
+
     def replay_state(self,principal,boot_id,*,claimed_node=None):
         return self._submit('sessions','replay_state',(principal,boot_id),{'claimed_node':claimed_node})
 

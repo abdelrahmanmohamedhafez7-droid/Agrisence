@@ -130,9 +130,31 @@ class IngressOutcome:
     gap_recorded: bool = False
 
 
+# The reviewed internal clock seam. Production callers never supply a receipt
+# time: `_now()` from the managed database module is the only source. Tests
+# substitute this module-level seam; the typed submission interface has no
+# timestamp parameter at all.
+_CLOCK = _now
+
+
 def _iso(value) -> str:
-    """The trusted server-owned UTC receipt instant, as text."""
-    return str(value)
+    """Render the trusted server-owned UTC receipt instant, validated as UTC.
+
+    A receipt instant that is not an explicit UTC instant is a programming error
+    in the clock seam, not a client error, so it surfaces as ProvisioningError
+    rather than a bounded refusal.
+    """
+    from datetime import datetime, timezone
+    text = str(value).strip()
+    try:
+        parsed = datetime.fromisoformat(text.replace('Z', '+00:00'))
+    except ValueError as exc:
+        raise ProvisioningError('trusted clock produced an unparseable instant') from exc
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        raise ProvisioningError('trusted clock produced a naive instant')
+    if parsed.utcoffset() != timezone.utc.utcoffset(None):
+        raise ProvisioningError('trusted clock produced a non-UTC instant')
+    return parsed.astimezone(timezone.utc).isoformat().replace('+00:00', 'Z')
 
 
 def _wire_utc(wire_text: str) -> str:
@@ -241,10 +263,11 @@ def _load_authority(c, *, environment, message, principal):
             d_status) != ('active', 'active', 'active', 'active', 'active',
                           'active', 'active'):
         raise IngressRejected('not_authorized', 'authority chain not fully active')
-    if cred_version != message.binding_revision:
-        # credential_version and binding_revision are independently owned; the
-        # session row already pinned both, so a mismatch here is contradictory.
-        pass
+    # `credential_version` and `binding_revision` are independently owned counters.
+    # Comparing them to each other would be meaningless; each is bound to its own
+    # authority row above (iot_credential_ref and iot_binding_revision), and the
+    # session row pinned both. Only the binding revision is asserted against the
+    # frame, because that is the revision the frame claims.
     if s_revision != message.binding_revision:
         raise IngressRejected('not_authorized', 'binding revision superseded')
     return {
@@ -285,6 +308,11 @@ def _channel_scope(c, *, environment, message, authority):
             'method': method, 'verification_status': verification,
             'calibration_ref': calib,
         })
+    # A frame is single-plot by contract. This is checked over ALL readings before
+    # returning, so a frame mixing two individually granted channels on different
+    # plots is refused as a whole rather than resolving to whichever plot sorted
+    # first. Two channels that are each authorized but scoped to different plots
+    # are exactly the case a naive per-reading check would miss.
     distinct = {(s['tenant_id'], s['farm_key'], s['plot_key']) for s in scopes}
     if len(distinct) != 1:
         raise IngressRejected('not_authorized', 'mixed-plot frame rejected as a whole')
@@ -369,11 +397,18 @@ def _write_gap(c, *, environment, message, first_missing, last_missing, at):
          first_missing, last_missing, message.sequence, _iso(at)))
 
 
+RAW_CARRIER_REJECTIONS = ('str', 'bytearray', 'memoryview')
+
+
 def _raw_bytes(raw):
-    """The exact accepted raw bytes, preserved independently of the digest."""
-    if isinstance(raw, bytes):
-        return raw
-    return raw.encode('utf-8')
+    """The exact accepted raw bytes.
+
+    B4 accepts the byte carrier and nothing else. The F01 parser independently
+    accepts str, but the B4 boundary is exact-bytes by contract, so any coercion
+    here would silently change what was accepted. `type(raw) is bytes` is checked
+    before parsing and before any transaction authority is opened.
+    """
+    return raw
 
 
 def _persist_event(c, *, environment, message, raw, authority, scope,
@@ -445,13 +480,22 @@ def _persist_event(c, *, environment, message, raw, authority, scope,
         raise IngressRejected('sequence_rejected', 'cursor advancement failed')
 
 
-def _consume(*, lease, environment, principal, raw, now=None):
+def _consume(*, lease, environment, principal, raw):
     """Run one documented ingress attempt inside the caller's managed lease.
 
     The lease is the existing `ManagedSimulation`. This function acquires the
     transaction, re-reads authority, decides replay, persists atomically and
     commits. It is called on the lease's owning thread only.
+
+    Order matters and is deliberate: carrier type, then principal, then structure,
+    and only then transaction authority. A frame of the wrong carrier type never
+    reaches the parser, so the exact accepted bytes are provably the exact bytes
+    that were validated.
     """
+    # B4-D03/F03: the exact-bytes carrier is enforced before anything else.
+    if type(raw) is not bytes:
+        raise IngressRejected('protocol_or_structure',
+                              'ingress requires the exact byte carrier')
     if type(principal) is not SyntheticPrincipal:
         raise IngressRejected('not_authorized', 'trusted synthetic principal required')
     if principal.environment != environment:
@@ -488,9 +532,10 @@ def _consume(*, lease, environment, principal, raw, now=None):
             scopes, scope = [], _heartbeat_scope(
                 c, environment=environment, message=message, authority=authority)
 
-        # B4-D03: capture the trusted receipt instant exactly once, and only now
-        # that the frame is known to be authorized.
-        received_at_utc = now if now is not None else _now()
+        # B4-D03: capture the trusted receipt instant exactly once, from the
+        # reviewed server-owned clock, and only now that the frame is authorized.
+        # No caller-supplied timestamp reaches this point.
+        received_at_utc = _CLOCK()
 
         existing = _duplicate_or_conflict(c, environment=environment, message=message)
         if existing is not None:
@@ -657,11 +702,16 @@ class IngressSession:
         self._lease = lease
         self._environment = environment
 
-    def accept(self, raw: bytes | str, *, principal: SyntheticPrincipal,
-               now: str | None = None) -> IngressOutcome:
+    def accept(self, raw: bytes, *, principal: SyntheticPrincipal) -> IngressOutcome:
+        """Accept one exact byte frame from the trusted synthetic principal.
+
+        There is deliberately no receipt-time parameter: receipt time is
+        server-owned and is read from the reviewed clock seam inside the
+        transaction.
+        """
         try:
             return _consume(lease=self._lease, environment=self._environment,
-                            principal=principal, raw=raw, now=now)
+                            principal=principal, raw=raw)
         except IngressRejected as rejected:
             # Bounded, non-enumerating refusal with no durable side effect on
             # accepted history and no exception crossing the lease boundary.

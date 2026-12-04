@@ -133,13 +133,41 @@ def envelope(*, kind='telemetry', sequence=0, event_id='e1', boot='b1',
     }
     wrapper = {'session_id': session, 'content': content,
                'sha256': _canonical(content)}
-    return json.dumps(wrapper, separators=(',', ':'))
+    return json.dumps(wrapper, separators=(',', ':')).encode('utf-8')
 
 
-def accept(root, raw, *, principal=PRINCIPAL, now='2026-12-04T00:00:05.000Z'):
-    with ManagedSimulation(root, environment=ENVIRONMENT) as lease:
-        return IngressSession(lease=lease, environment=ENVIRONMENT).accept(
-            raw, principal=principal, now=now)
+RECEIPT_INSTANT = '2026-12-04T00:00:05.000000Z'
+
+
+class _Clock:
+    """Test-side substitution of the reviewed server-owned clock seam.
+
+    This mirrors production exactly except for the instant: the ingress has no
+    receipt-time parameter, so the only way a test can pick a time is to move the
+    reviewed seam. Restored on exit so no other test inherits it.
+    """
+
+    def __init__(self, instant=RECEIPT_INSTANT):
+        self.instant = instant
+
+    def __enter__(self):
+        import iot.f02_ingest as ingest
+        self._saved = ingest._CLOCK
+        ingest._CLOCK = lambda: self.instant
+        return self
+
+    def __exit__(self, *exc):
+        import iot.f02_ingest as ingest
+        ingest._CLOCK = self._saved
+        return False
+
+
+def accept(root, raw, *, principal=PRINCIPAL, now=RECEIPT_INSTANT):
+    """One isolated accept. `now` moves the reviewed clock seam, not the API."""
+    with _Clock(now):
+        with ManagedSimulation(root, environment=ENVIRONMENT) as lease:
+            return IngressSession(lease=lease, environment=ENVIRONMENT).accept(
+                raw, principal=principal)
 
 
 def counts(root):
@@ -187,7 +215,7 @@ def test_duplicate_json_keys_are_refused(tmp_path):
     start_session(root)
     raw = envelope(sequence=0)
     # Inject a duplicate key inside content while keeping it structurally JSON.
-    broken = raw.replace('"sequence":0', '"sequence":0,"sequence":0', 1)
+    broken = raw.replace(b'"sequence":0', b'"sequence":0,"sequence":0', 1)
     outcome = accept(root, broken)
     assert outcome.disposition == 'rejected'
     assert outcome.reason == 'protocol_or_structure'
@@ -197,7 +225,7 @@ def test_duplicate_json_keys_are_refused(tmp_path):
 def test_malformed_json_is_refused(tmp_path):
     root = provision(tmp_path)
     start_session(root)
-    outcome = accept(root, '{"session_id": "s1", "content": ')
+    outcome = accept(root, b'{"session_id": "s1", "content": ')
     assert outcome.disposition == 'rejected'
     assert outcome.reason == 'protocol_or_structure'
     assert counts(root)['iot_event'] == 0
@@ -207,7 +235,7 @@ def test_content_digest_mismatch_is_refused(tmp_path):
     root = provision(tmp_path)
     start_session(root)
     raw = envelope(sequence=0)
-    tampered = raw.replace('"sha256":"', '"sha256":"0', 1)
+    tampered = raw.replace(b'"sha256":"', b'"sha256":"0', 1)
     outcome = accept(root, tampered)
     assert outcome.disposition == 'rejected'
     assert outcome.reason == 'protocol_or_structure'
@@ -246,7 +274,7 @@ def test_exact_raw_bytes_are_preserved_independently_of_the_digest(tmp_path):
         stored, digest = lease._conn.execute(
             'SELECT raw_utf8, content_sha256 FROM iot_event').fetchone()
     # The accepted bytes are preserved verbatim...
-    assert bytes(stored) == raw.encode('utf-8')
+    assert bytes(stored) == raw
     # ...and the digest is the content digest, computed over canonical content.
     assert digest == json.loads(raw)['sha256']
 
@@ -389,12 +417,14 @@ def test_exact_duplicate_returns_the_original_receipt_without_refresh(tmp_path):
     start_session(root)
     raw = envelope(sequence=0, event_id='e1')
     first = accept(root, raw, now='2026-12-04T00:00:05.000Z')
-    later = accept(root, raw, now='2026-12-04T09:99:00.000Z')
     assert first.disposition == 'accepted'
+    # The reviewed clock advances a long way; the receipt must not follow it.
+    later = accept(root, raw, now='2026-12-09T11:22:33.000Z')
     assert later.disposition == 'duplicate'
     # B4-D04: identical immutable receipt, and the time is NOT refreshed.
     assert later.receipt == first.receipt
-    assert later.receipt.received_at_utc == '2026-12-04T00:00:05.000Z'
+    assert later.receipt.received_at_utc == first.receipt.received_at_utc
+    assert later.receipt.received_at_utc == '2026-12-04T00:00:05Z'
     assert counts(root)['iot_event'] == 1
 
 
@@ -493,7 +523,7 @@ def test_accepted_telemetry_persists_event_observation_attempt_and_cursor(tmp_pa
     assert cursor == 0
     # B4-D05: no fabricated normalized quantity on a synthetic reading.
     assert obs == ('raw_only', None, None, 'synthetic', 'ok')
-    assert outcome.receipt.received_at_utc == '2026-12-04T00:00:05.000Z'
+    assert outcome.receipt.received_at_utc == '2026-12-04T00:00:05Z'
 
 
 def test_refusal_does_not_mutate_accepted_history_or_cursor(tmp_path):
@@ -595,7 +625,7 @@ def test_duplicate_after_clean_restart_returns_original_receipt(tmp_path):
     again = accept(root, raw, now='2026-12-04T23:59:59.000Z')
     assert again.disposition == 'duplicate'
     assert again.receipt == first.receipt
-    assert again.receipt.received_at_utc == '2026-12-04T00:00:05.000Z'
+    assert again.receipt.received_at_utc == '2026-12-04T00:00:05Z'
 
 
 def test_clean_close_leaves_no_uncertain_marker(tmp_path):
