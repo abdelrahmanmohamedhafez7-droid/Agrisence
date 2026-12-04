@@ -12,7 +12,8 @@
     "the committed manifest was never regenerated after the generator began emitting required_evidence_checks: 165 controls and zero required-evidence entries",
     "64 of the 165 declared controls carried neither a semantic contract nor a required artifact, the exact condition the verifier refuses as UNCHECKED_CONTROL_CLAIM",
     "proposed_authoritative_invocation() named A7_REPO_ROOT and <repo>/harness/harness, a duplicated path component that has never existed, and fell back to the harness directory itself",
-    "proposed_authoritative_invocation() named A7_AUTHORITATIVE_AUTHORIZATION, which nothing in the runner reads: an operator would export a variable with no effect"
+    "proposed_authoritative_invocation() named A7_AUTHORITATIVE_AUTHORIZATION, which nothing in the runner reads: an operator would export a variable with no effect",
+    "control_manifest.digest() hashed a serialisation without the trailing newline that main() appended, so the printed manifest_sha256 was not the digest of the file written; the identity file beside the manifest still described 164 controls from a checkout that no longer exists"
   ],
   "candidate_head": "fff0986d429231b42e9da3eebc17bef67a3b4c5f",
   "candidate_tree": "a5b3eec3ed1b4f6a87246d9b73cf551752f10fef",
@@ -74,7 +75,7 @@
       "A7-T07"
     ],
     "committed_sha256": "665ba0e76a1135655718e0018b25c3eb3966201a05d744e89355d3822c3e7442",
-    "generator_digest": "manifest_sha256=e69377070c9473b87563887911d282108e07f15964eda33e58ebbfea290031df"
+    "generator_digest": "manifest_sha256=665ba0e76a1135655718e0018b25c3eb3966201a05d744e89355d3822c3e7442"
   },
   "contract_derivation_rule": "a key/value is declared as a contract only where it is present and identical in at least two accepted records for that control; 21 of the 64 close this way",
   "not_done_and_why": [
@@ -231,7 +232,7 @@
       "control": "S05-8-FULL_CHAIN_IN_CLEAN_CLONE",
       "ok": true,
       "observed": {
-        "clone_head": "7385e8783d6aca4370278861e96d9e92349898ac",
+        "clone_head": "1511b2ab4700d9711790803992feb6638aa21f7e",
         "modules_dispatched": 0,
         "brokers_started": 0,
         "controls_executed": 0,
@@ -239,5 +240,10 @@
       }
     }
   ],
-  "collected_utc": "2026-12-04T20:14:07Z"
+  "collected_utc": "2026-12-04T20:20:36Z",
+  "identity_file": {
+    "regenerated": true,
+    "controls_without_contract": 43,
+    "digest_agrees_with_independent_recomputation": true
+  }
 }

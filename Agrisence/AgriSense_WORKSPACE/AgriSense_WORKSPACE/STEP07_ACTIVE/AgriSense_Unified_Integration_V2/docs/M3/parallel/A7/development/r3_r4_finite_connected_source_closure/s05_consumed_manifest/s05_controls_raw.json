@@ -148,7 +148,7 @@
       "control": "S05-8-FULL_CHAIN_IN_CLEAN_CLONE",
       "ok": true,
       "observed": {
-        "clone_head": "55fcea9c0d9db7f48154b4523d0be884315d7617",
+        "clone_head": "1511b2ab4700d9711790803992feb6638aa21f7e",
         "modules_dispatched": 0,
         "brokers_started": 0,
         "controls_executed": 0,

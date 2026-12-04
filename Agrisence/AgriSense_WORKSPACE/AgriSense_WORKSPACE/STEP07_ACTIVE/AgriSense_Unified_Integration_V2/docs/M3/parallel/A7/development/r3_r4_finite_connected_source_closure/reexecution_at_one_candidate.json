@@ -1,6 +1,6 @@
 {
   "kind": "re-execution of every closure control suite at one candidate",
-  "candidate_head": "2917430e84f5db86ca2c9143d4f5f921a242560e",
+  "candidate_head": "79201d9b0cbe48e3787d9dcb415ba38b3e0eba68",
   "purpose": "the per-correction records name the candidate each correction was published at. This file records that the same suites were executed again at a single later candidate, so a reader can tell which results are attributed to which commit. These results do not transfer to any other commit.",
   "suites": [
     {
@@ -9,7 +9,7 @@
       "total": 6,
       "passed": 6,
       "failed": [],
-      "candidate": "2917430e84f5db86ca2c9143d4f5f921a242560e"
+      "candidate": "79201d9b0cbe48e3787d9dcb415ba38b3e0eba68"
     },
     {
       "suite": "s02",
@@ -17,7 +17,7 @@
       "total": 9,
       "passed": 9,
       "failed": [],
-      "candidate": "2917430e84f5db86ca2c9143d4f5f921a242560e"
+      "candidate": "79201d9b0cbe48e3787d9dcb415ba38b3e0eba68"
     },
     {
       "suite": "s03",
@@ -25,7 +25,7 @@
       "total": 9,
       "passed": 9,
       "failed": [],
-      "candidate": "2917430e84f5db86ca2c9143d4f5f921a242560e"
+      "candidate": "79201d9b0cbe48e3787d9dcb415ba38b3e0eba68"
     },
     {
       "suite": "s04",
@@ -33,7 +33,7 @@
       "total": 6,
       "passed": 6,
       "failed": [],
-      "candidate": "2917430e84f5db86ca2c9143d4f5f921a242560e"
+      "candidate": "79201d9b0cbe48e3787d9dcb415ba38b3e0eba68"
     },
     {
       "suite": "s05",
@@ -41,7 +41,7 @@
       "total": 8,
       "passed": 8,
       "failed": [],
-      "candidate": "2917430e84f5db86ca2c9143d4f5f921a242560e"
+      "candidate": "79201d9b0cbe48e3787d9dcb415ba38b3e0eba68"
     },
     {
       "suite": "s06",
@@ -49,7 +49,7 @@
       "total": 7,
       "passed": 7,
       "failed": [],
-      "candidate": "2917430e84f5db86ca2c9143d4f5f921a242560e"
+      "candidate": "79201d9b0cbe48e3787d9dcb415ba38b3e0eba68"
     }
   ],
   "note": "every suite passes at this candidate. The s04 run recorded earlier failed only because the evidence copies were untracked at the time, which control 5 correctly refuses; it was re-run after committing them.",
