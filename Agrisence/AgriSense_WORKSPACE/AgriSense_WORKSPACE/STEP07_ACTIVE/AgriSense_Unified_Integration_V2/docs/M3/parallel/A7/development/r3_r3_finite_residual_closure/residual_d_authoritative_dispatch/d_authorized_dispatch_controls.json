@@ -1,0 +1,129 @@
+{
+  "control_count": 8,
+  "controls": [
+    {
+      "CONTROL_ID": "D1-SHARED_POPULATION_SPECIFICATION",
+      "DETAIL": "readiness and authoritative dispatch must derive the same population from the manifest",
+      "OBSERVATIONS": {
+        "authoritative": [
+          "tests/test_01_baseline.py",
+          "tests/test_02_propagation.py",
+          "tests/test_03_negatives.py",
+          "tests/test_04_tls.py",
+          "tests/test_05_property_faults.py",
+          "tests/test_06_private_root.py",
+          "tests/test_07_acl_preflight.py",
+          "tests/test_08_f01_vectors.py",
+          "tests/test_09_qos.py",
+          "tests/test_10_retention.py",
+          "tests/test_11_vector_transport.py",
+          "tests/test_12_supported_profile.py",
+          "tests/test_13_supported_tls.py",
+          "tests/test_14_g01_process_identity.py",
+          "tests/test_15_r2_end_to_end_policy.py",
+          "tests/test_16_r2r1_residual_correction.py",
+          "tests/test_17_r2r1_evidence_emission.py",
+          "tests/test_18_r2r2_final_narrow_closure.py",
+          "tests/test_19_r2r2_field_level.py",
+          "tests/test_20_r3_runner_engineering.py",
+          "tests/test_21_r3r1_connected_corrections.py"
+        ],
+        "manifest": "/home/user/a7r3_recovery/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/requirements_and_control_manifest/control_manifest.json",
+        "readiness": [
+          "tests/test_01_baseline.py",
+          "tests/test_02_propagation.py",
+          "tests/test_03_negatives.py",
+          "tests/test_04_tls.py",
+          "tests/test_05_property_faults.py",
+          "tests/test_06_private_root.py",
+          "tests/test_07_acl_preflight.py",
+          "tests/test_08_f01_vectors.py",
+          "tests/test_09_qos.py",
+          "tests/test_10_retention.py",
+          "tests/test_11_vector_transport.py",
+          "tests/test_12_supported_profile.py",
+          "tests/test_13_supported_tls.py",
+          "tests/test_14_g01_process_identity.py",
+          "tests/test_15_r2_end_to_end_policy.py",
+          "tests/test_16_r2r1_residual_correction.py",
+          "tests/test_17_r2r1_evidence_emission.py",
+          "tests/test_18_r2r2_final_narrow_closure.py",
+          "tests/test_19_r2r2_field_level.py",
+          "tests/test_20_r3_runner_engineering.py",
+          "tests/test_21_r3r1_connected_corrections.py"
+        ]
+      },
+      "PASSED": true,
+      "STAGE": "authorized-dispatch"
+    },
+    {
+      "CONTROL_ID": "D1-EMPTY_POPULATION_REFUSED",
+      "DETAIL": "",
+      "OBSERVATIONS": {
+        "observed": "DECLARED_POPULATION_EMPTY: the control manifest declares no test modules"
+      },
+      "PASSED": true,
+      "STAGE": "authorized-dispatch"
+    },
+    {
+      "CONTROL_ID": "D3-REFUSAL_IS_CONDITIONAL",
+      "DETAIL": "the authoritative refusal must be written by a branch, not by the path itself",
+      "OBSERVATIONS": {
+        "guard_at": 5033,
+        "refusal_written_at": 5799
+      },
+      "PASSED": true,
+      "STAGE": "authorized-dispatch"
+    },
+    {
+      "CONTROL_ID": "D3-AUTHORIZED_PATH_CONTINUES",
+      "DETAIL": "past the guard the path must fall through, not terminate",
+      "OBSERVATIONS": {
+        "documented_continuation": true,
+        "refusal_branch_found": true
+      },
+      "PASSED": true,
+      "STAGE": "authorized-dispatch"
+    },
+    {
+      "CONTROL_ID": "D3-SHARED_STAGE_MACHINERY",
+      "DETAIL": "",
+      "OBSERVATIONS": {
+        "conditional_on_mode": true,
+        "producer_stage_present": true
+      },
+      "PASSED": true,
+      "STAGE": "authorized-dispatch"
+    },
+    {
+      "CONTROL_ID": "D4-NO_CALLER_BOOLEAN",
+      "DETAIL": "authorization must come from a record bound to the candidate, never from a flag",
+      "OBSERVATIONS": {
+        "caller_supplied_boolean_found": false
+      },
+      "PASSED": true,
+      "STAGE": "authorized-dispatch"
+    },
+    {
+      "CONTROL_ID": "D5-PROPOSAL_IS_EXACT_AND_INERT",
+      "DETAIL": "the proposal must be the exact command and must not run it",
+      "OBSERVATIONS": {
+        "executes_anything": false,
+        "names_full_invocation": true
+      },
+      "PASSED": true,
+      "STAGE": "authorized-dispatch"
+    },
+    {
+      "CONTROL_ID": "D1-RUNTIME_POPULATION_IS_LEGACY",
+      "DETAIL": "",
+      "OBSERVATIONS": {
+        "dispatch_uses_shared_spec": true,
+        "legacy_constant_marked": true
+      },
+      "PASSED": true,
+      "STAGE": "authorized-dispatch"
+    }
+  ],
+  "passed_count": 8
+}

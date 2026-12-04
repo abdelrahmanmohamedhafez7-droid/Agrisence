@@ -64,6 +64,10 @@ HOST_ONLY_POPULATION: tuple[str, ...] = (
 #: live in them (``A7-N23`` camera upload interlock, ``A7-R2R2-G06`` camera ACL). Leaving them out
 #: meant two declared controls were never executed in any mode, so their declared status could not
 #: be observed at all. Both require a live broker, which is exactly what this population provides.
+#: Retained only so existing callers that compare against it keep working. It is **not** what a run
+#: dispatches: ``population_for()`` derives the population from the control manifest for every mode
+#: that executes one, because a hand-written module list silently stops covering a module added to the
+#: manifest. Anything that still reads this constant is reading history, not the specification.
 RUNTIME_POPULATION: tuple[str, ...] = HOST_ONLY_POPULATION + (
     "tests/test_03_negatives.py",
     "tests/test_06_private_root.py",
@@ -1734,6 +1738,68 @@ def _authoritative_preconditions(*, assignment: r3_gate.Assignment,
     }
 
 
+def population_for(mode: str, *, manifest_path: Path,
+                   host_only: tuple[str, ...]) -> tuple[str, ...]:
+    """The one population specification, shared by every mode that executes a population.
+
+    A readiness run and an authorized authoritative run must dispatch the *same* declared population;
+    anything else would mean the authorized run measured a different set from the one the readiness
+    run's evidence describes. So both are derived here from the control manifest, and only the
+    narrowest host-only mode uses its own module list - a difference that is recorded rather than
+    implied.
+
+    Deriving from the manifest also replaces the hand-written ``RUNTIME_POPULATION`` module list: a
+    list nobody recomputes can silently stop covering a module that was added to the manifest.
+    """
+    if mode == "host-only":
+        return tuple(host_only)
+    manifest = r3_verify.load_manifest(manifest_path) if manifest_path.is_file() else {"controls": []}
+    modules = sorted({str(c["pytest_node_id"]).split("::")[0] for c in manifest["controls"]})
+    if not modules:
+        # No declared population means nothing may be dispatched. Returning an empty tuple would let
+        # the run "succeed" while executing no control at all, so the caller is refused instead.
+        raise ValueError("DECLARED_POPULATION_EMPTY: the control manifest declares no test modules")
+    return tuple(modules)
+
+
+def proposed_authoritative_invocation(assignment: r3_gate.Assignment, *,
+                                      manifest_path: Path) -> dict[str, Any]:
+    """The exact invocation an authorized authoritative run would use. Never executed here.
+
+    Returning the command is the point: a proposal that omits the flags, the population or the
+    environment does not tell Central what would actually run, and a proposal that cannot be compared
+    with the refusal path tells nobody what authorization would change.
+    """
+    population = population_for("authoritative", manifest_path=manifest_path,
+                               host_only=HOST_ONLY_POPULATION)
+    repo = Path(os.environ.get("A7_REPO_ROOT") or HARNESS)
+    return {
+        "PROPOSED_INVOCATION": {
+            "argv": [sys.executable, "-m", "a7h.r3_cli", "--mode", "authoritative"],
+            "cwd": str(repo / "harness"),
+            "env": {
+                "A7_REPO_ROOT": str(repo),
+                "A7_TOOLCHAIN_ROOT": "<qualified toolchain root, assigned by Central>",
+                "A7_RUN_ROOT": "<fresh owned run root, assigned by Central>",
+                "A7_R4_AUTHORIZED": "<never set until Central issues the R4 grant>",
+                "A7_AUTHORITATIVE_AUTHORIZATION": "<path to the R4 authorization record>",
+            },
+        },
+        "candidate_head": assignment.candidate_head,
+        "candidate_tree": assignment.candidate_tree,
+        "candidate_parent": assignment.candidate_parent,
+        "control_manifest_advisory": str(manifest_path),
+        "control_manifest_sha256": (hashlib.sha256(manifest_path.read_bytes()).hexdigest()
+                                    if manifest_path.is_file() else None),
+        "population_modules": list(population),
+        "population_module_count": len(population),
+        "shared_population_specification": True,
+        "executed": False,
+        "note": ("this is the exact command, population and environment an authorized run would use; "
+                 "it is returned, never run, and R4 remains not authorized"),
+    }
+
+
 def _authoritative_scope(*, assignment: r3_gate.Assignment, manifest_path: Path) -> dict[str, Any]:
     """The candidate-bound scope an authoritative run would be permitted to execute.
 
@@ -1867,6 +1933,8 @@ def main(argv: list[str] | None = None) -> int:
     # ---- prospective authoritative scope (never executed during R3) -------------
     if args.describe_authoritative_scope:
         scope = _authoritative_scope(assignment=assignment, manifest_path=manifest_path)
+        scope["proposed_invocation"] = proposed_authoritative_invocation(
+            assignment, manifest_path=manifest_path)
         out = (EVIDENCE_ROOT / "authoritative_scope_proposal.json")
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(scope, indent=2) + "\n", encoding="utf-8")
@@ -1876,41 +1944,55 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     # ---- G07: the connected authorized path, default-deny ------------------------
-    # The authorization record is only the *first* precondition. What the mode cannot do is jump
-    # straight from "record accepted" to "run the final population": R4 is not authorized, and the
-    # preconditions below are re-checked against the live repository and remote rather than trusted
-    # from the record. A refusal here is a refusal of a *connected* path, not of a stub.
+    # The authorization record is only the *first* precondition, and the preconditions are re-checked
+    # against the live repository and remote rather than trusted from the record.
+    #
+    # The previous structure refused *unconditionally*: an authorized assignment reached a branch that
+    # always returned 69, so the future path could never reach the shared execution machinery and no
+    # amount of authorization would have changed that. Authorization now decides between two paths
+    # that both exist: a refusal is written and returned, or execution falls through to exactly the
+    # same stage machinery a readiness run uses. There is no caller-controlled boolean involved - the
+    # decision comes from the authorization record and the live preconditions.
+    authoritative_authorization: dict[str, Any] | None = None
     if args.mode == "authoritative":
         allowed, code, detail = _authoritative_authorized(assignment=assignment,
                                                           manifest_path=manifest_path)
-        refusal = {
-            "mode": "authoritative",
-            "status": "FAIL_CLOSED",
-            "reason_code": code,
-            "detail": detail,
-            "note": ("authoritative execution requires an explicit Central R4 authorization record "
-                     "binding this candidate HEAD, tree and control manifest digest"),
-            "recorded_utc": _utc(),
-        }
+        preconditions: dict[str, Any] = {"reason_code": code, "detail": detail, "checks": {}}
         if allowed:
             preconditions = _authoritative_preconditions(
                 assignment=assignment, manifest_path=manifest_path)
+            authorized = bool(preconditions.get("authorized"))
+        else:
+            authorized = False
+        authoritative_authorization = {
+            "record_accepted": allowed,
+            "authorization_reason": code,
+            "authorization_detail": detail,
+            "preconditions": preconditions.get("checks") or {},
+            "reason_code": preconditions["reason_code"],
+            "detail": preconditions["detail"],
+            "execution_permitted": authorized,
+        }
+        if not authorized:
             refusal = {
                 "mode": "authoritative",
-                "status": "AUTHORIZED_BUT_HELD",
+                "status": "AUTHORIZED_BUT_HELD" if allowed else "FAIL_CLOSED",
                 "reason_code": preconditions["reason_code"],
                 "detail": preconditions["detail"],
-                "preconditions": preconditions["checks"],
+                "preconditions": preconditions.get("checks") or {},
+                "note": ("authoritative execution requires an explicit Central R4 authorization "
+                         "record binding this candidate HEAD, tree and control manifest digest"),
+                "final_population_dispatched": False,
+                "dispatched_stages": [],
                 "recorded_utc": _utc(),
             }
-        out = (EVIDENCE_ROOT / "bounded_readiness"
-               / f"authoritative_refusal.{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}.json")
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(json.dumps({**refusal,
-                                   "final_population_dispatched": False,
-                                   "dispatched_stages": []}, indent=2) + "\n", encoding="utf-8")
-        print(json.dumps(refusal, indent=2))
-        return 69
+            out = (EVIDENCE_ROOT / "bounded_readiness"
+                   / f"authoritative_refusal.{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}.json")
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(json.dumps(refusal, indent=2) + "\n", encoding="utf-8")
+            print(json.dumps(refusal, indent=2))
+            return 69
+        # Authorized: continue into the shared machinery below. Nothing here dispatches by itself.
 
     # ---- owned run root, validated before use ----------------------------------
     run_dir, root_error = _validate_fresh_run_root(os.environ.get("A7_RUN_ROOT"))
@@ -1940,7 +2022,14 @@ def main(argv: list[str] | None = None) -> int:
                           ("mode", "status", "reason_code", "detail")}, indent=2))
         return 66
     else:
-        population = RUNTIME_POPULATION
+        try:
+            population = population_for(args.mode, manifest_path=manifest_path,
+                                        host_only=HOST_ONLY_POPULATION)
+        except ValueError as exc:
+            print(json.dumps({"mode": args.mode, "status": "REFUSED",
+                              "reason_code": "DECLARED_POPULATION_EMPTY", "detail": str(exc)},
+                             indent=2))
+            return 65
 
     run_root = str(run_dir)
     port_base = int(os.environ.get("A7_PORT_BASE", "18840"))
@@ -1971,6 +2060,7 @@ def main(argv: list[str] | None = None) -> int:
         "authoritative": False,
         "population": list(population),
         "producer_execution": execution.as_dict(),
+        "authoritative_authorization": authoritative_authorization,
         "enclosing_exit": enclosing,
         "ledger": ledger.as_dict(),
         "finished_utc": _utc(),
