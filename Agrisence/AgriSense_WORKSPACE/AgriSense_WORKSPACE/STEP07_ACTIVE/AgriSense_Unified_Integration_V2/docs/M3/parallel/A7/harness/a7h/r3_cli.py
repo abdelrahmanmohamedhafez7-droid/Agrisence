@@ -1937,6 +1937,28 @@ def _authoritative_preconditions(*, assignment: r3_gate.Assignment,
     }
 
 
+#: The three mode names this runner recognises. An unrecognised or missing mode is refused rather
+#: than defaulted: ``--mode`` was optional, so a bare invocation fell through to the manifest-wide
+#: branch and dispatched the full population under no mode name at all.
+MODES: tuple[str, ...] = ("host-only", "readiness", "authoritative")
+
+
+def declared_module_population(mode: str) -> tuple[str, ...]:
+    """The *source-declared* module population for a mode, independent of any manifest.
+
+    This is the smaller, finite statement of what each mode is allowed to dispatch. The manifest is
+    the authority for *controls*; these tuples are the authority for which modules a mode may even
+    consider, so a manifest that grew a module cannot silently widen a bounded run.
+    """
+    if mode == "host-only":
+        return HOST_ONLY_POPULATION
+    if mode == "readiness":
+        return READINESS_POPULATION
+    if mode == "authoritative":
+        return RUNTIME_POPULATION
+    raise ValueError(f"UNKNOWN_MODE: {mode!r} is not one of {list(MODES)}")
+
+
 def population_for(mode: str, *, manifest_path: Path,
                    host_only: tuple[str, ...]) -> tuple[str, ...]:
     """The one population specification, shared by every mode that executes a population.
@@ -1950,15 +1972,105 @@ def population_for(mode: str, *, manifest_path: Path,
     Deriving from the manifest also replaces the hand-written ``RUNTIME_POPULATION`` module list: a
     list nobody recomputes can silently stop covering a module that was added to the manifest.
     """
+    declared_module_population(mode)
     if mode == "host-only":
         return tuple(host_only)
     manifest = r3_verify.load_manifest(manifest_path) if manifest_path.is_file() else {"controls": []}
     modules = sorted({str(c["pytest_node_id"]).split("::")[0] for c in manifest["controls"]})
+    # A readiness run is *bounded*: it executes the finite module population recorded in
+    # READINESS_POPULATION, not the whole manifest. Returning every declared module here meant the
+    # bounded path dispatched all 21 modules under the name "readiness", which is not what the 7-module
+    # readiness evidence describes. The distinction is intersected with the manifest so a module that
+    # was removed from the manifest cannot still be dispatched by name.
+    if mode == "readiness":
+        missing = sorted(set(READINESS_POPULATION) - set(modules))
+        if missing:
+            raise ValueError(
+                "READINESS_POPULATION_NOT_DECLARED: this module is in the bounded readiness "
+                f"population but declares no control in the manifest: {missing}")
+        modules = sorted(set(READINESS_POPULATION) & set(modules))
     if not modules:
         # No declared population means nothing may be dispatched. Returning an empty tuple would let
         # the run "succeed" while executing no control at all, so the caller is refused instead.
         raise ValueError("DECLARED_POPULATION_EMPTY: the control manifest declares no test modules")
     return tuple(modules)
+
+
+def population_specification(manifest_path: Path) -> dict[str, Any]:
+    """The four populations, derived and measured, each with the rule that defines it.
+
+    A population is only meaningful together with the rule that selected it: "20 controls" and "55
+    controls" are both true of the runner-engineering module depending on whether a parameter case
+    counts separately, and reporting one number without its rule is how a total gets mistaken for a
+    deliverable. Every entry here carries its module list, its control count and its definition.
+    """
+    manifest = r3_verify.load_manifest(manifest_path)
+    controls = manifest["controls"]
+    declared = sorted({str(c["pytest_node_id"]).split("::")[0] for c in controls})
+    rows: dict[str, Any] = {}
+    for label, mode, definition in (
+            ("HOST_ONLY_BOUNDED", "host-only",
+             "HOST_ONLY_POPULATION: modules that run with no broker, namespace or qualified runtime"),
+            ("BOUNDED_TRANSPORT_READINESS", "readiness",
+             "READINESS_POPULATION: the finite bounded readiness module set, intersected with the "
+             "declared manifest"),
+            ("AUTHORITATIVE_TRANSPORT", "authoritative",
+             "every module the manifest declares: the final authoritative population")):
+        modules = sorted(population_for(mode, manifest_path=manifest_path,
+                                        host_only=HOST_ONLY_POPULATION))
+        rows[label] = {
+            "mode": mode,
+            "definition": definition,
+            "modules": modules,
+            "module_count": len(modules),
+            "control_count": sum(1 for c in controls
+                                 if str(c["pytest_node_id"]).split("::")[0] in set(modules)),
+        }
+    # The runner-engineering population is the one row that is a *family* rather than a mode. It is
+    # reported twice on purpose: the bare-node count and the case-expanded count, because the two have
+    # been quoted interchangeably and they differ by the 35 parameter cases.
+    runner_eng = [c for c in controls if c["control_family"] == "runner_engineering"]
+    bare = [c for c in runner_eng if "[" not in str(c["pytest_node_id"])]
+    rows["MANDATORY_RUNNER_ENGINEERING"] = {
+        "mode": None,
+        "definition": ("every mandatory control in the runner_engineering family; the bare-node "
+                       "count is those bound to a node without a parameter case"),
+        "modules": sorted({str(c["pytest_node_id"]).split("::")[0] for c in runner_eng}),
+        "module_count": len({str(c["pytest_node_id"]).split("::")[0] for c in runner_eng}),
+        "control_count": len(runner_eng),
+        "bare_node_control_count": len(bare),
+        "parameter_case_control_count": len(runner_eng) - len(bare),
+        "bare_node_ids": sorted(str(c["pytest_node_id"]) for c in bare),
+    }
+    rows["_consistency"] = {
+        # The containment the stage architecture depends on, measured rather than asserted.
+        "host_only_strict_subset_of_readiness": (
+            set(rows["HOST_ONLY_BOUNDED"]["modules"])
+            < set(rows["BOUNDED_TRANSPORT_READINESS"]["modules"])),
+        "readiness_subset_of_authoritative": (
+            set(rows["BOUNDED_TRANSPORT_READINESS"]["modules"])
+            <= set(rows["AUTHORITATIVE_TRANSPORT"]["modules"])),
+        "authoritative_equals_declared": (
+            sorted(rows["AUTHORITATIVE_TRANSPORT"]["modules"]) == declared),
+        "declared_module_count": len(declared),
+        "declared_control_count": len(controls),
+        "unknown_modes_refused": _unknown_modes_refused(),
+    }
+    return rows
+
+
+def _unknown_modes_refused() -> bool:
+    """An absent or unrecognised mode must be refused, never defaulted to a full run."""
+    for bad in ("", "READINESS", "all", None):
+        try:
+            population_for(bad, manifest_path=Path("/nonexistent/manifest.json"),
+                          host_only=HOST_ONLY_POPULATION)
+        except ValueError:
+            continue
+        except TypeError:
+            continue
+        return False
+    return True
 
 
 def proposed_authoritative_invocation(assignment: r3_gate.Assignment, *,
