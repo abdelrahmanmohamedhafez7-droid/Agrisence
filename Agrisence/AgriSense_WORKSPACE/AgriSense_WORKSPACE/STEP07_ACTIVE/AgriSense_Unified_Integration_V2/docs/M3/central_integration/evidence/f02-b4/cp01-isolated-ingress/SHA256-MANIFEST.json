@@ -1,0 +1,65 @@
+{
+  "record_type": "F02_B4_CP01_EVIDENCE_MANIFEST",
+  "executed_candidate_head": "1206f4e47bcd76ca518be4d2d76d830977f7cb2f",
+  "executed_candidate_tree": "4487095d7a7e3f898c1d17f50a19edb2ae78a11b",
+  "artifact_count_excluding_manifest": 11,
+  "total_files_including_manifest": 12,
+  "note": "The manifest does not hash itself. Raw databases, runtime binaries and authority nonces are not published.",
+  "artifacts": [
+    {
+      "path": "F02-B4-CP01-INGRESS-PACKET.md",
+      "sha256": "481223e6215cffc8e48227aab92797f17d06b6eda77a3b220792a1db3107b5bf",
+      "bytes": 8747
+    },
+    {
+      "path": "executions/b4cp01-affected-regression/case.txt",
+      "sha256": "f44b4c782eed175b56fae46d27d2c835dc7dbf1e55856a03b4988e0569001e8f",
+      "bytes": 8
+    },
+    {
+      "path": "executions/b4cp01-affected-regression/wrapper.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "bytes": 2
+    },
+    {
+      "path": "executions/b4cp01-affected-regression/wrapper.log.txt",
+      "sha256": "db9b93b035744cb63f9d7a9931af8529eafaef0cb4e965382a7ba72c775c07f2",
+      "bytes": 8864
+    },
+    {
+      "path": "executions/b4cp01-ingress/case.txt",
+      "sha256": "f44b4c782eed175b56fae46d27d2c835dc7dbf1e55856a03b4988e0569001e8f",
+      "bytes": 8
+    },
+    {
+      "path": "executions/b4cp01-ingress/wrapper.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "bytes": 2
+    },
+    {
+      "path": "executions/b4cp01-ingress/wrapper.log.txt",
+      "sha256": "b48830a096c0226b7911866344116f731766715c3244eb066640747ae3515523",
+      "bytes": 8201
+    },
+    {
+      "path": "executions/junit/b4cp01-affected-regression.xml",
+      "sha256": "3e27fadff3f797b152a00261f9ab34f68abd5e8edbbe81bc03c8b6665ee876b7",
+      "bytes": 33708
+    },
+    {
+      "path": "executions/junit/b4cp01-ingress.xml",
+      "sha256": "4850f9d01dbd41b758def323a4233b0d0ee67c9b7fca81977330df9cd5dc8da9",
+      "bytes": 5235
+    },
+    {
+      "path": "executions/poststate/8b12159bbecf400aa139de318977041d.json",
+      "sha256": "22def86f33fde6b361da62bea441bd62e6d76dbafeea2b44f30e1b0bddd72753",
+      "bytes": 3420
+    },
+    {
+      "path": "executions/poststate/e874cd632b454d859ca58ba39dce869a.json",
+      "sha256": "bb3fa67e04d1c37584bec0ab13cdc1b1c68a83800ec4e79661eb93563fa5313b",
+      "bytes": 3421
+    }
+  ]
+}
