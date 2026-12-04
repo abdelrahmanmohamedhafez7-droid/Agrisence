@@ -1,0 +1,32 @@
+{
+  "label": "b3",
+  "modules": [
+    "tests/test_f02_b3_1_sensor_math.py",
+    "tests/test_f02_b3_2_s1_r1.py",
+    "tests/test_f02_b3_2_s1_r2.py",
+    "tests/test_f02_b3_2_consumer_adapters.py",
+    "tests/test_f02_b3_2_feature_compatibility.py"
+  ],
+  "collected": 146,
+  "junit_present": true,
+  "junit_bytes": 22468,
+  "producer_exit": 0,
+  "wrapper_exit": 0,
+  "logger_exit": 1,
+  "isolation": {
+    "status": "EXECUTED",
+    "assigned_database": "/tmp/r3-run-m9_rt7ig/state.sqlite3",
+    "distinct_from_default": true,
+    "default_db_absent_before": true,
+    "default_db_absent_after": true,
+    "assigned_db_created_by_child": true
+  },
+  "child_identity": {
+    "pid": 80361,
+    "cwd": "/home/user/r2-worktree/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+    "application_db_path": "/tmp/r3-run-m9_rt7ig/state.sqlite3",
+    "store_bound_to_assignment": true,
+    "db_equals_assignment": true
+  },
+  "enclosing_exit": 0
+}

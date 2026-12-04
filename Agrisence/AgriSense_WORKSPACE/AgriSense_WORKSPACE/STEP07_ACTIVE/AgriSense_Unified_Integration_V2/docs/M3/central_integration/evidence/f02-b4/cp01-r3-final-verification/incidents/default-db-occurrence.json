@@ -1,0 +1,35 @@
+{
+  "incident": "R3 collection-outside-assignment default database occurrence",
+  "path": "/home/user/r2-worktree/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3",
+  "bytes": 151552,
+  "sha256": "c03dbcc3fbc276b1081f1f369ff5a91fb805971d1d6b86cd3bc0502478a6c134",
+  "table_count": 13,
+  "total_rows": 0,
+  "per_table_rows": {
+    "light_samples": 0,
+    "irrigation_states": 0,
+    "irrigation_events": 0,
+    "pump_simulation_operations": 0,
+    "pump_simulation_events": 0,
+    "pump_simulation_policies": 0,
+    "pump_simulation_cycles": 0,
+    "vent_simulation_states": 0,
+    "vent_simulation_operations": 0,
+    "vent_simulation_events": 0,
+    "vent_overrides": 0,
+    "vent_override_events": 0,
+    "vent_legacy_reconciliation": 0
+  },
+  "created_mtime_utc": "2026-12-04T20:17:04.106385Z",
+  "cause": "composed_execute collection step ran pytest --collect-only with a bare subprocess (no AGRISENSE_DB_PATH); collection imports api.app, whose module scope constructs the store at the default path",
+  "cause_confirmed_by": "disposable-copy differential: collection only, env var unset -> CREATED; with assignment -> clean",
+  "r1_fingerprint_comparison": {
+    "r1_bytes": 151552,
+    "r1_tables": 13,
+    "r1_rows": 0,
+    "same_fingerprint": true,
+    "sha256_equal": false
+  },
+  "disposition": "preserved; relocated to incident store, not deleted",
+  "false_isolation_inference": "the b3 composed stage was NOT executed; its attestation is a fail-closed STOPPED record, not a passing run"
+}

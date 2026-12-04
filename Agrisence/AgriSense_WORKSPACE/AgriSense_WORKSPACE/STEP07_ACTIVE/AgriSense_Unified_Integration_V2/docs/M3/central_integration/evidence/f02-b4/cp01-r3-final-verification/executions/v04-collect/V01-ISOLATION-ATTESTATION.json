@@ -1,0 +1,50 @@
+{
+  "status": "EXECUTED",
+  "assignment_root": "/tmp/r3-run-yaxaggcw",
+  "assignment_mode": "0o700",
+  "below_tmp": true,
+  "assigned_database": "/tmp/r3-run-yaxaggcw/state.sqlite3",
+  "assigned_database_distinct_from_default": true,
+  "run_token_sha256": "7b0e02032b7e1773a4e610c62fdd23993bf704696d0e70eba6951c1ae7d971eb",
+  "launcher_pid": 80474,
+  "pytest_child_pid": 80475,
+  "child": {
+    "actual_sqlite_module": "/home/user/.cache/agrisence-r3/runtime/python312/lib/python3.12/sqlite3/__init__.py",
+    "agrisense_db_path": "/tmp/r3-run-yaxaggcw/state.sqlite3",
+    "application_db_path": "/tmp/r3-run-yaxaggcw/state.sqlite3",
+    "cwd": "/home/user/r2-worktree/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+    "environ_db_path_equals_argv": true,
+    "forbidden_misspelled_var_present": false,
+    "pid": 80475,
+    "sqlite_version": "3.50.4",
+    "store_attribute_names": [
+      "_connect"
+    ],
+    "store_bound_to_assignment": true
+  },
+  "default_database": "/home/user/r2-worktree/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3",
+  "default_database_absent_before_collection": true,
+  "default_sidecars_absent_before_collection": true,
+  "default_database_absent_after_execution": true,
+  "default_sidecars_absent_after_execution": true,
+  "assigned_database_created_by_child": true,
+  "pytest_exit": 0,
+  "invocation": [
+    "/home/user/.cache/agrisence-r3/runtime/venv/bin/python",
+    "-m",
+    "pytest",
+    "tests/test_f02_b3_2_s2.py::test_engineered_feature_order_and_scaling_contract",
+    "tests/test_f02_b3_2_s2_r1.py::test_all_supported_wrappers_reject_at_actual_climate_boundaries",
+    "tests/test_f02_b3_2_s2_r1.py::test_finite_s2_consumer_family_audit_and_category_mutation",
+    "-q",
+    "--no-header",
+    "-p",
+    "no:cacheprovider",
+    "--basetemp",
+    "/tmp/r3-run-yaxaggcw/bt",
+    "--collect-only"
+  ],
+  "child_cwd": "/home/user/r2-worktree/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+  "child_db_equals_assignment": true,
+  "application_store_bound_to_assignment": true
+}

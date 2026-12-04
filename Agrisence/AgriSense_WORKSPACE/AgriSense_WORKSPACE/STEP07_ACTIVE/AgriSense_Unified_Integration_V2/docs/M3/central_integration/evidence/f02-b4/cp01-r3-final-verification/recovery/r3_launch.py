@@ -73,6 +73,12 @@ def main(argv: list[str]) -> int:
     backend = pathlib.Path(argv[1]).resolve()
     evd = pathlib.Path(argv[2]).resolve()
     pytest_args = argv[3:]
+    # Collection must happen inside this assignment: collecting with a bare
+    # subprocess imports api.app in the parent environment and creates the
+    # repository default database. That was measured, twice.
+    collect_only = '--r3-collect-only' in pytest_args
+    if collect_only:
+        pytest_args = [a for a in pytest_args if a != '--r3-collect-only']
     evd.mkdir(parents=True, exist_ok=True)
 
     default_db = backend / DEFAULT_REL
@@ -122,6 +128,8 @@ def main(argv: list[str]) -> int:
     # 2. run pytest in the same child environment
     cmd = [sys.executable, '-m', 'pytest', *pytest_args,
            '-p', 'no:cacheprovider', '--basetemp', str(run_dir / 'bt')]
+    if collect_only:
+        cmd.append('--collect-only')
     exe = subprocess.run(cmd, cwd=str(backend), env=env,
                          capture_output=True, text=True)
     (evd / 'pytest.stdout.txt').write_text(exe.stdout)

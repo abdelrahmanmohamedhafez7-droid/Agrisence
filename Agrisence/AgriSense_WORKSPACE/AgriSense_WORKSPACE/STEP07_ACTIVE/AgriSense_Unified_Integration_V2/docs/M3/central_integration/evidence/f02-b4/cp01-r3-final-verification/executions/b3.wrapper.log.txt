@@ -1,0 +1,1 @@
+{"stage_exit": 3, "collected": 146}

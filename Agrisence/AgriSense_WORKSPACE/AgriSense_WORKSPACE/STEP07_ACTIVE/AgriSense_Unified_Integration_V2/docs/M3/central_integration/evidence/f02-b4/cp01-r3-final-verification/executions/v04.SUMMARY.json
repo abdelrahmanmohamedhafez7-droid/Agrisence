@@ -1,0 +1,30 @@
+{
+  "label": "v04",
+  "modules": [
+    "tests/test_f02_b3_2_s2.py::test_engineered_feature_order_and_scaling_contract",
+    "tests/test_f02_b3_2_s2_r1.py::test_all_supported_wrappers_reject_at_actual_climate_boundaries",
+    "tests/test_f02_b3_2_s2_r1.py::test_finite_s2_consumer_family_audit_and_category_mutation"
+  ],
+  "collected": 7,
+  "junit_present": true,
+  "junit_bytes": 1242,
+  "producer_exit": 0,
+  "wrapper_exit": 0,
+  "logger_exit": 1,
+  "isolation": {
+    "status": "EXECUTED",
+    "assigned_database": "/tmp/r3-run-9ksijqf6/state.sqlite3",
+    "distinct_from_default": true,
+    "default_db_absent_before": true,
+    "default_db_absent_after": true,
+    "assigned_db_created_by_child": true
+  },
+  "child_identity": {
+    "pid": 80478,
+    "cwd": "/home/user/r2-worktree/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+    "application_db_path": "/tmp/r3-run-9ksijqf6/state.sqlite3",
+    "store_bound_to_assignment": true,
+    "db_equals_assignment": true
+  },
+  "enclosing_exit": 0
+}
