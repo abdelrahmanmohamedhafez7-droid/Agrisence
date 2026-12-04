@@ -1,0 +1,95 @@
+{
+  "kind": "publication verification",
+  "authorized_target": "refs/heads/arena/2992a1da-agrisence",
+  "approved_ref_head_remote": "1123cde83f71e9836e83f1f35f5719ab4901eb3c",
+  "local_head": "1123cde83f71e9836e83f1f35f5719ab4901eb3c",
+  "local_equals_remote": true,
+  "stray_ref": "refs/heads/arena/2992a1da-agrisense",
+  "stray_ref_head_remote": "515f0fbefed8ac73712fab764aeb4423a0e54f83",
+  "stray_containment_head": "515f0fbefed8ac73712fab764aeb4423a0e54f83",
+  "stray_unchanged": true,
+  "protected_refs_observed": {
+    "arena/33eb9825-agrisence": "73075c2952d1fc4d42a82735e09a883f5443d150",
+    "arena/39adb68d-agrisence": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+    "arena/797cdd6a-agrisence": "0b811b56c9562f3ae88758ce0630d3b4ad4f0a7c",
+    "arena/ab4efc72-agrisence": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+    "arena/eb780cb6-agrisence": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+    "parallel/a5-offline-tooling": "40e6eb71f4ffa1e720a82bcff31dd6ed13ae07dd",
+    "parallel/a7-secure-transport": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+  },
+  "protected_refs_unchanged": true,
+  "protected_refs_expected": {
+    "arena/39adb68d-agrisence": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+    "arena/33eb9825-agrisence": "73075c2952d1fc4d42a82735e09a883f5443d150",
+    "arena/eb780cb6-agrisence": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+    "arena/ab4efc72-agrisence": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+    "parallel/a5-offline-tooling": "40e6eb71f4ffa1e720a82bcff31dd6ed13ae07dd",
+    "arena/797cdd6a-agrisence": "0b811b56c9562f3ae88758ce0630d3b4ad4f0a7c",
+    "parallel/a7-secure-transport": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+  },
+  "push_method": "git push origin HEAD:refs/heads/arena/2992a1da-agrisence (non-force) on every publication",
+  "force_used": false,
+  "branches_created_or_deleted": [],
+  "pulls_created_closed_or_merged": [],
+  "pull_request_7": "left open and unmerged; not touched by this closure",
+  "history": [
+    {
+      "correction": "entry",
+      "commit": "37cdf1f36078445e413ce0e4f85083f4f00fb9ad",
+      "note": "the approved entry commit"
+    },
+    {
+      "correction": "S01",
+      "commit": "1c71f75"
+    },
+    {
+      "correction": "S02",
+      "commit": "1b12255"
+    },
+    {
+      "correction": "S03",
+      "commit": "62439b0a57b718aaa54238d643ed1f85c97ed7f7"
+    },
+    {
+      "correction": "S04",
+      "commit": "7385e8783d6aca4370278861e96d9e92349898ac"
+    },
+    {
+      "correction": "S05",
+      "commit": "fff0986d429231b42e9da3eebc17bef67a3b4c5f"
+    },
+    {
+      "correction": "S02/S03/S05 evidence",
+      "commit": "8cd22e5a23c2834c7b7ed99add64ada472fd38fb"
+    },
+    {
+      "correction": "S06",
+      "commit": "b3293f6dbd76bbe5edfdf96cd721e85a335005a4"
+    },
+    {
+      "correction": "S07",
+      "commit": "55fcea9c0d9db7f48154b4523d0be884315d7617"
+    },
+    {
+      "correction": "evidence durability",
+      "commit": "2917430"
+    },
+    {
+      "correction": "S04 re-execution",
+      "commit": "0eb767ae33d4aa5fe0af7410653ed0007a32f2fb"
+    },
+    {
+      "correction": "disclosures",
+      "commit": "1511b2ab4700d9711790803992feb6638aa21f7e"
+    },
+    {
+      "correction": "manifest digest",
+      "commit": "79201d9b0cbe48e3787d9dcb415ba38b3e0eba68"
+    },
+    {
+      "correction": "S05 evidence refresh",
+      "commit": "1123cde"
+    }
+  ],
+  "collected_utc": "2026-12-04T20:20:50Z"
+}
