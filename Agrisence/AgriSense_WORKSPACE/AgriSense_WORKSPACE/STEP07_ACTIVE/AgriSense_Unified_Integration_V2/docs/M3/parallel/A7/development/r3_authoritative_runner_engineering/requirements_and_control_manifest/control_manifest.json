@@ -2187,10 +2187,9 @@
         },
         "semantic_rules": [
           {
-            "control_count_field": "coverage.v3_vectors",
-            "node_count_field": "coverage.v3_vectors",
+            "count_field": "coverage.v3_vectors",
             "rows_field": "rows",
-            "rule": "declared_totals_match_rows"
+            "rule": "row_count_equals_field"
           },
           {
             "field": "source_f01_discrepancies",
@@ -2971,7 +2970,7 @@
         "semantic_rules": [
           {
             "field": "reconciliation",
-            "rule": "nonempty_collection"
+            "rule": "nonempty_record"
           }
         ]
       }
