@@ -1,0 +1,131 @@
+{
+  "correction": "S04",
+  "subject": "authoritative authorization decision and the dispatch boundary it gates",
+  "candidate_head": "224d57f130e2cf22293b9009a24d16cf99ff2314",
+  "candidate_tree": "98cb14b06836f1b51f9ebff2951ccb22e88aa4f4",
+  "candidate_parent": "4ec6f356ce630e43909aa1131e88f28a8616a850",
+  "branch": "arena/2992a1da-agrisence",
+  "classification": "HOST_ONLY_CONNECTED_CALLSITE_EXECUTION + NONEXECUTING_DISPATCH_FIXTURE",
+  "classification_note": "Every control drives the real r3_cli.main([...]) entry point with an assignment file; none calls an extracted helper. Control 5 additionally substitutes the dispatch-boundary function by module attribute so that arrival at the boundary can be observed without dispatching. That substitution is a NONEXECUTING_DISPATCH_FIXTURE and is reported separately from the connected-callsite execution it instruments.",
+  "defects_corrected": [
+    "the consumer read preconditions.get('authorized') while _authoritative_preconditions() never returned that key: the authorized path was unreachable even when every precondition held",
+    "the named precondition final_population_authorized was satisfied by A7_R4_AUTHORIZED == '1', an environment variable with no candidate binding, while its own note claimed no setting of that variable was honoured",
+    "there was no call site at which a permitted decision could be observed arriving, so the permitted branch had no execution evidence at all"
+  ],
+  "controls_summary": {
+    "total": 6,
+    "passed": 6,
+    "failed": []
+  },
+  "controls": [
+    {
+      "control": "S04-1-ABSENT_AUTHORITY",
+      "ok": true,
+      "observed": {
+        "exit_code": 69,
+        "reason": "NO_AUTHORIZATION_RECORD",
+        "boundary_reached": false,
+        "assignment_written": true
+      },
+      "classification": "HOST_ONLY_CONNECTED_CALLSITE_EXECUTION"
+    },
+    {
+      "control": "S04-2-FAILED_MANDATORY_PRECONDITION",
+      "ok": true,
+      "observed": {
+        "exit_code": 69,
+        "status": "AUTHORIZED_BUT_HELD",
+        "failed_preconditions_observed": [
+          "candidate_head_is_checked_out",
+          "candidate_tree_matches"
+        ],
+        "boundary_reached": false,
+        "dispatched_stages": 0
+      },
+      "classification": "HOST_ONLY_CONNECTED_CALLSITE_EXECUTION"
+    },
+    {
+      "control": "S04-3-CONTRADICTORY_AUTHORITY",
+      "ok": true,
+      "observed": {
+        "exit_code": 69,
+        "reason": "AUTHORIZATION_RECORD_DOES_NOT_BIND_CANDIDATE",
+        "boundary_reached": false,
+        "problems": [
+          "candidate_head does not bind this candidate"
+        ]
+      },
+      "classification": "HOST_ONLY_CONNECTED_CALLSITE_EXECUTION"
+    },
+    {
+      "control": "S04-4-EXPIRED_AUTHORITY",
+      "ok": true,
+      "observed": {
+        "exit_code": 69,
+        "reason": "AUTHORIZATION_RECORD_DOES_NOT_BIND_CANDIDATE",
+        "binding": "control_manifest_sha256",
+        "boundary_reached": false
+      },
+      "classification": "HOST_ONLY_CONNECTED_CALLSITE_EXECUTION"
+    },
+    {
+      "control": "S04-5-VALID_SYNTHETIC_REACHES_BOUNDARY",
+      "ok": true,
+      "observed": {
+        "decision": "AUTHORIZED",
+        "failed_preconditions": [],
+        "boundary_reached": true,
+        "boundary_executed": false,
+        "final_population_dispatched": false,
+        "instrumentation": "module attribute replacement returning stop=True",
+        "exit_code": 0,
+        "preconditions_evaluated": 9,
+        "checkout": "clean disposable clone at the candidate commit",
+        "candidate_head": "224d57f130e2cf22293b9009a24d16cf99ff2314",
+        "candidate_tree": "98cb14b06836f1b51f9ebff2951ccb22e88aa4f4"
+      },
+      "classification": "NONEXECUTING_DISPATCH_FIXTURE"
+    },
+    {
+      "control": "S04-6-DEFAULT_DENIAL",
+      "ok": true,
+      "observed": {
+        "authorized": false,
+        "decision": "DENIED",
+        "failed": [
+          "candidate_head_is_checked_out",
+          "candidate_tree_matches",
+          "final_population_authorized"
+        ],
+        "failed_count": 5,
+        "mandatory_check_count": 9,
+        "consumer_reads_explicit_decision": true
+      },
+      "classification": "HOST_ONLY_CONNECTED_CALLSITE_EXECUTION"
+    }
+  ],
+  "instrumentation": {
+    "mechanism": "module attribute assignment on a7h.r3_cli",
+    "production_callable_bypass_introduced": false,
+    "environment_switch_for_the_decision": false,
+    "note": "no environment variable, flag or CLI parameter changes the decision or enables a bypass; a Python caller able to reassign a module attribute can substitute any function in this module, which is a pre-existing property of the language rather than a mechanism added here"
+  },
+  "authorization_status": {
+    "R4_executed": false,
+    "final_population_dispatched": false,
+    "central_record_issued": false,
+    "dispatched_stages": [],
+    "note": "the synthetic record used by control 5 is a bounded fixture binding this candidate; it is not a Central grant and no Central token exists"
+  },
+  "limitations": [
+    "control 5 required a clean checkout at the candidate commit, so it ran against a shared disposable clone at that commit while importing the working tree's module; the clone and the module therefore agree on the commit by construction rather than by proof",
+    "the record evaluation does not verify a cryptographic signature by an independent Central service, which Central has stated does not exist",
+    "these results are for the candidate named above only and do not transfer to any other commit"
+  ],
+  "source_digests": {
+    "harness/a7h/r3_cli.py": "45b0c05d9d3c234e3cb3d4f3a18bcf3b75f40cf0af1c8f67976e4eb70071dfc1",
+    "harness/a7h/r3_r4_s04_controls.py": "c367bc885acfeb6100d3ed28a89cfd8c44f1d8ba8c7e9cd3af4cb979e085c09d"
+  },
+  "candidate_committed_utc": "2026-12-04T20:04:57+00:00",
+  "collected_utc": "2026-12-04T20:05:35Z"
+}
