@@ -199,6 +199,7 @@ def _install_legacy_grandchild_import_contract() -> str:
 
 
 _STARTUP_DB_IDENTITY: dict | None = None
+_INIT_APP_AGREEMENT: dict | None = None
 
 
 def a3_db_guard_db_identity_field() -> str:
@@ -252,9 +253,17 @@ def pytest_configure(config):  # noqa: ANN001
         _config = _database_isolation.validate_a3_assignment(pre_import=False)
         # R5: the identity the workload actually starts from, recorded before any
         # test body can touch the assignment.
-        global _STARTUP_DB_IDENTITY
+        global _STARTUP_DB_IDENTITY, _INIT_APP_AGREEMENT
         _STARTUP_DB_IDENTITY = a3_bootstrap._guard_module().certify_assigned_database(
             require_initialized=False)
+        # The legitimate boundary: the application has just been imported and its
+        # store has just opened its own connection.
+        try:
+            _INIT_APP_AGREEMENT = a3_bootstrap._guard_module().application_path_agreement(
+                'api.app')
+        except BaseException as exc:  # noqa: BLE001 - recorded, enforced by the wrapper
+            _INIT_APP_AGREEMENT = {'app_module': 'api.app', 'matches': False,
+                                   'error': f'{exc.__class__.__name__}: {exc}'}
         _database_isolation.write_a3_isolation_report(
             _config, _application.store, _application._db_path,
             run_id=os.environ.get('A3_RUN_ID', ''))
@@ -268,15 +277,14 @@ def pytest_sessionfinish(session, exitstatus):  # noqa: ANN001
     guard = a3_bootstrap._guard_module()
     require = os.environ.get('A3_REQUIRE_APP_ATTEST', '1') == '1'
     attestation: dict
+    # R7: final certification must not import the application and must not open the
+    # creating store connection. The application/store/PRAGMA agreement was already
+    # captured at pytest_configure, which is the legitimate initialization boundary.
+    # Here it is only re-published, never re-derived.
     if require:
-        try:
-            # R5: refuse an absent/replaced/truncated database BEFORE importing the
-            # application. Importing it here would initialize a missing file and
-            # conceal the failure this certification exists to catch.
-            attestation = guard.attest_application('api.app')
-        except BaseException as exc:  # noqa: BLE001 - recorded, then enforced by the wrapper
-            attestation = {'app_module': 'api.app', 'matches': False,
-                           'error': f'{exc.__class__.__name__}: {exc}'}
+        attestation = dict(_INIT_APP_AGREEMENT or {
+            'app_module': 'api.app', 'matches': False,
+            'error': 'application path agreement was never captured at initialization'})
     else:
         attestation = {'app_module': '(not required)', 'matches': True, 'skipped': True}
 

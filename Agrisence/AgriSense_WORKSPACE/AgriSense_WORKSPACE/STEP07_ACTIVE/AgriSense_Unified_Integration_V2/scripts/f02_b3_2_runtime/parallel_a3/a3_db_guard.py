@@ -538,26 +538,77 @@ def _backend_root() -> Path:
 
 
 def attest_application(app_module: str = 'api.app') -> dict:
-    """Import the real application and verify app/store/PRAGMA agreement.
+    """DEPRECATED: this function used to import the application and connect.
 
-    Must only be called *after* ``preimport_gate`` passed.  The store is the one
-    the application itself constructed during import, so a mismatch here means
-    the application did not honour the guarded environment.
+    R6 left two creating operations on the final certification path:
+
+        module = importlib.import_module(app_module)      # initializes a missing DB
+        conn = store._connect()                           # creates an absent file
+
+    Both are exactly what final certification must not do, and R7 removed them.
+    The function is retained only so that any stale caller fails loudly and closed
+    instead of silently returning a creating attestation.
+    """
+    raise DatabaseIdentityError(
+        'attest_application() may not be used for final certification: it imports '
+        'the application and opens the creating store connection. Callers that need '
+        'application/store/PRAGMA agreement must capture it at the initialization '
+        'boundary (see application_path_agreement) and certify finally through '
+        'final_post_state_extra()/descriptor_evidence().')
+
+
+def published_attestation(app_module: str = 'api.app') -> dict | None:
+    """The agreement of an application the workload ALREADY imported, else ``None``.
+
+    This never imports. If the module is not in ``sys.modules`` the workload never
+    initialized an application, and the honest answer is "there is nothing to
+    attest" — not "import one so there is". The returned paths are read from the
+    live module, so they are the workload's own agreement rather than a claim.
+    """
+    module = sys.modules.get(app_module)
+    if module is None:
+        return None
+    env_db = os.environ.get(REQUIRED_ENV_NAME)
+    app_db = getattr(module, '_db_path', None)
+    store = getattr(module, 'store', None)
+    store_db = getattr(store, 'db_path', None)
+    if app_db is None or store_db is None:
+        return None
+    return {'app_module': app_module, 'captured_at': 'workload-already-imported',
+            'env_db_path': env_db, 'app_db_path': str(app_db),
+            'store_db_path': str(store_db), 'pragma_main': str(app_db),
+            'pragma_database_list': None,
+            'matches': bool(env_db == str(app_db) == str(store_db))}
+
+
+def declared_attestation(source: str) -> dict:
+    """A non-creating attestation for synthetic children that never import the app.
+
+    Reads the same environment the guard already validated and declares it, without
+    importing an application or opening a connection. The parent still re-derives
+    agreement against the expected database, so this cannot launder a mismatch.
+    """
+    db = os.environ.get(REQUIRED_ENV_NAME)
+    return {'app_module': f'(synthetic: {source})',
+            'captured_at': 'synthetic-fixture',
+            'env_db_path': db, 'app_db_path': db, 'store_db_path': db,
+            'pragma_main': db, 'pragma_database_list': None,
+            'matches': db is not None}
+
+
+def application_path_agreement(app_module: str = 'api.app') -> dict:
+    """Application/store/PRAGMA path agreement, captured at the INITIALIZATION boundary.
+
+    This is the legitimate place to observe it: the application has just been
+    imported and its store has just opened its own connection, so the store's
+    creating connect path is already established and calling it again adds no new
+    capability. Calling this at session finish is what R6 did wrong.
+
+    The result is *recorded*; the parent still refuses the run if the paths disagree.
     """
     import importlib
-    import sqlite3
 
-    # R5: prove the assigned database still exists BEFORE anything can create it.
-    # Importing the application here, or opening the store, would silently make an
-    # absent file reappear and certify a run whose database the workload destroyed.
     env_db = os.environ[REQUIRED_ENV_NAME]
-    precheck = _inspect_assigned_database(Path(env_db))
-    if not precheck.get('present'):
-        raise DatabaseIdentityError(
-            f'assigned database is absent before attestation: {precheck.get("reason")}')
-    if precheck.get('nlink') == 0:
-        raise DatabaseIdentityError('assigned database was unlinked while still open')
-
     module = importlib.import_module(app_module)
     app_db = getattr(module, '_db_path', None)
     store = getattr(module, 'store', None)
@@ -565,37 +616,28 @@ def attest_application(app_module: str = 'api.app') -> dict:
     if app_db is None or store is None or store_db is None:
         raise AssertionError('application did not expose _db_path/store.db_path')
 
-    # PRAGMA over a connection obtained through the store's own connect path.
-    conn = store._connect() if hasattr(store, '_connect') else sqlite3.connect(str(store_db))
-    try:
-        database_list = conn.execute('PRAGMA database_list').fetchall()
-    finally:
-        conn.close()
-    main = [row[2] for row in database_list if row[1] == 'main']
+    conn = store._connect() if hasattr(store, '_connect') else None
+    database_list = None
+    if conn is not None:
+        try:
+            database_list = [list(r) for r in conn.execute('PRAGMA database_list').fetchall()]
+        finally:
+            conn.close()
+    main = [r[2] for r in (database_list or []) if r[1] == 'main']
     main_path = main[0] if main else None
-
-    result = {
+    agreed = {env_db, str(app_db), str(store_db)} | ({str(main_path)} if main_path else set())
+    return {
         'app_module': app_module,
+        'captured_at': 'initialization-boundary',
         'env_db_path': env_db,
-        'retained_identity': {k: precheck.get(k) for k in
-                              ('dev', 'ino', 'size', 'nlink', 'has_sqlite_header',
-                               'page_count', 'schema_objects', 'quick_check')},
         'app_db_path': str(app_db),
         'store_db_path': str(store_db),
-        'pragma_database_list': [list(row) for row in database_list],
-        'pragma_main': main_path,
-        'matches': bool(str(app_db) == str(store_db) == str(main_path) == env_db),
+        'pragma_database_list': database_list,
+        'pragma_main': str(main_path) if main_path else None,
+        'matches': bool(len(agreed) == 1 and main_path is not None),
     }
-    if not result['matches']:
-        raise AssertionError(f'app/store/PRAGMA mismatch: {json.dumps(result, default=str)}')
-    return result
 
 
-#: Post-state field carrying the retained, non-creating database identity.
-#: R5 established that a path match alone cannot distinguish "the workload's
-#: database is still there" from "the path was recreated after deletion", because
-#: opening a SQLite file creates it. This field carries the evidence that the
-#: file inspected at certification is the same file the assignment created.
 DB_IDENTITY_FIELD = 'db_identity'
 
 SQLITE_HEADER = b'SQLite format 3\x00'
@@ -676,28 +718,22 @@ def _inspect_assigned_database(target: Path) -> dict:
         base['reason'] = 'ASSIGNED_DB_INVALID_HEADER'
         return base
 
-    # Read-only, immutable: no journal recovery, no locking, no write-back.
-    try:
-        import sqlite3
-        from urllib.parse import quote
-        uri = f'file:{quote(str(target))}?mode=ro&immutable=1'
-        conn = sqlite3.connect(uri, uri=True)
-        try:
-            quick = conn.execute('PRAGMA quick_check').fetchone()
-            quick = quick[0] if quick else None
-            pages = conn.execute('PRAGMA page_count').fetchone()
-            pages = int(pages[0]) if pages else 0
-            schema_rows = conn.execute(
-                "SELECT count(*) FROM sqlite_master").fetchone()
-            schema_rows = int(schema_rows[0]) if schema_rows else 0
-        finally:
-            conn.close()
-    except Exception as exc:  # noqa: BLE001 - an unreadable DB is a refusal
-        base['reason'] = f'ASSIGNED_DB_UNREADABLE: {exc.__class__.__name__}'
+    # Structural checks run against an isolated disposable byte-copy, never against
+    # the live path. R6 used immutable=1 on the original, which can neither see
+    # uncheckpointed WAL frames nor safely represent a database another process may
+    # still hold. The copy is where any recovery happens; the original is untouched.
+    structural = coherent_structural_read(target)
+    base['structural'] = structural
+    if structural.get('error'):
+        base['reason'] = f'ASSIGNED_DB_UNREADABLE: {structural["error"].split(":")[0]}'
         return base
 
+    quick = structural.get('quick_check')
+    pages = structural.get('page_count') or 0
+    schema_rows = structural.get('schema_objects') or 0
     base.update({'quick_check': quick, 'page_count': pages,
-                 'schema_objects': schema_rows})
+                 'schema_objects': schema_rows,
+                 'journal_mode': structural.get('journal_mode')})
     if quick != 'ok':
         base['reason'] = 'ASSIGNED_DB_CORRUPT'
     elif pages <= 0 or schema_rows <= 0:
@@ -787,6 +823,98 @@ def final_post_state_extra(*, require_initialized: bool = True) -> dict:
         return {DB_IDENTITY_FIELD: {'present': False,
                                     'violations': ['IDENTITY_INSPECTION_FAILED'],
                                     'error': f'{exc.__class__.__name__}: {exc}'}}
+
+
+
+SQLITE_HEADER_BYTES = b'SQLite format 3\x00'
+
+
+def descriptor_evidence(fd: int) -> dict:
+    """Header and file state read by ``pread`` on an ALREADY-RETAINED descriptor.
+
+    Nothing is opened here, so nothing can be created. The bytes come from the
+    object the caller retained, not from whatever the path names now.
+    """
+    st = os.fstat(fd)
+    header = os.pread(fd, 16, 0) if hasattr(os, 'pread') else b''
+    return {'dev': st.st_dev, 'ino': st.st_ino, 'size': st.st_size,
+            'nlink': st.st_nlink, 'has_sqlite_header': header == SQLITE_HEADER_BYTES,
+            'source': 'retained-descriptor-pread'}
+
+
+def _sidecar_state(target: Path) -> dict:
+    """Explicit WAL/journal disposition for the assigned database."""
+    state = {}
+    for suffix in SIDECAR_SUFFIXES:
+        p = Path(str(target) + suffix)
+        try:
+            st = os.lstat(p)
+            state[suffix.lstrip('-')] = {'present': True, 'size': st.st_size}
+        except FileNotFoundError:
+            state[suffix.lstrip('-')] = {'present': False}
+        except OSError as exc:
+            state[suffix.lstrip('-')] = {'present': None, 'error': exc.__class__.__name__}
+    return state
+
+
+def coherent_structural_read(target: Path) -> dict:
+    """Structural inspection on an isolated disposable copy, never the original.
+
+    ``immutable=1`` cannot be trusted while a WAL may hold uncheckpointed committed
+    pages, and a plain read-only connection to a *live* database can trigger journal
+    recovery. Neither is acceptable, and neither is modifying the original to make
+    it inspectable.
+
+    So the database and any sidecars are byte-copied into a private temporary
+    directory and SQLite is pointed at the copy. Recovery, if any is needed, happens
+    to the copy. The original is only read, and its size and sidecar state are
+    re-measured afterwards so the non-modification claim is checked, not asserted.
+    """
+    import shutil
+    import sqlite3
+    import tempfile
+
+    st_before = os.lstat(target)
+    before = {'size': st_before.st_size, 'sidecars': _sidecar_state(target)}
+    record = {'source': 'isolated-copy', 'page_count': None, 'quick_check': None,
+              'schema_objects': None, 'journal_mode': None, 'error': None,
+              'sidecar_copied_for_coherence': False}
+    scratch = tempfile.mkdtemp(prefix='a3-coherent-')
+    try:
+        copy_path = Path(scratch) / 'state.sqlite3'
+        shutil.copy2(str(target), str(copy_path))
+        for suffix in SIDECAR_SUFFIXES:
+            src = Path(str(target) + suffix)
+            if src.is_file():
+                shutil.copy2(str(src), str(copy_path) + suffix)
+                record['sidecar_copied_for_coherence'] = True
+        # The copy may be opened read-write: it is disposable, and letting SQLite
+        # replay a copied WAL is what makes the view coherent.
+        conn = sqlite3.connect(str(copy_path))
+        try:
+            record['journal_mode'] = str(
+                conn.execute('PRAGMA journal_mode').fetchone()[0]).lower()
+            q = conn.execute('PRAGMA quick_check').fetchone()
+            record['quick_check'] = q[0] if q else None
+            pc = conn.execute('PRAGMA page_count').fetchone()
+            record['page_count'] = int(pc[0]) if pc else 0
+            so = conn.execute('SELECT count(*) FROM sqlite_master').fetchone()
+            record['schema_objects'] = int(so[0]) if so else 0
+        finally:
+            conn.close()
+    except Exception as exc:  # noqa: BLE001 - unreadable is a recorded refusal
+        record['error'] = f'{exc.__class__.__name__}: {exc}'
+    finally:
+        shutil.rmtree(scratch, ignore_errors=True)
+
+    present = os.path.lexists(target)
+    after = {'size': os.lstat(target).st_size if present else None,
+             'sidecars': _sidecar_state(target)}
+    record['original_before'] = before
+    record['original_after'] = after
+    record['original_unchanged'] = (present and before['size'] == after['size']
+                                    and before['sidecars'] == after['sidecars'])
+    return record
 
 
 def write_post_state(*, run_id: str | None, attestation: dict | None,

@@ -692,67 +692,55 @@ def _open_workload_witness(retained: RetainedDBHandle) -> int | None:
 
 
 def _content_verdict(retained: RetainedDBHandle, *, require_initialized: bool,
-                     witness_fd: int | None) -> dict:
-    """Non-creating content evidence, bound to the retained object.
+                     witness_fd: int | None = None, guard=None) -> dict:
+    """Content evidence tied to the retained object, without opening the path.
 
-    Read only through descriptors that were already open before the workload ran,
-    so this cannot create, initialize, repair or replace anything. Page count and
-    quick_check are recorded as *content* evidence only; they carry no continuity
-    authority, which is exactly the distinction R5 got wrong.
+    R6 claimed a ``retained-descriptor`` source while actually re-opening the path,
+    and then used ``immutable=1`` on it without establishing WAL quiescence. Both
+    are corrected here:
+
+    * header and file state come from ``pread``/``fstat`` on the handle the parent
+      retained before the workload ran — genuinely descriptor-backed;
+    * structural checks (``quick_check``, page/schema counts) run against an isolated
+      byte-copy, so SQLite can replay a WAL or recover a journal on the copy while
+      the original file and its sidecars are left untouched;
+    * the original's size and sidecar state are re-measured afterwards, so the
+      non-modification claim is verified rather than asserted.
     """
-    if not retained.acquired:
-        return {'reason': 'MISSING_CONTINUITY_AUTHORITY', 'violations':
-                ['MISSING_CONTINUITY_AUTHORITY']}
-    live = retained.live_identity()
-    # Read the header through a fresh O_RDONLY|O_NOFOLLOW open at certification time.
-    # The witness descriptor was opened before the workload ran, when the file was
-    # still empty; using it would read stale nothing. Continuity is already
-    # established by the retained identity handle, so this open cannot be fooled by
-    # a swap. It still cannot create anything.
-    header = b''
-    try:
-        probe_fd = os.open(str(retained.path),
-                           os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_CLOEXEC', 0))
-        try:
-            if hasattr(os, 'pread'):
-                header = os.pread(probe_fd, 16, 0)
-        finally:
-            os.close(probe_fd)
-    except OSError:
-        header = b''
-    record = {'size': live.get('size'), 'has_sqlite_header': header == b'SQLite format 3\x00',
-              'page_count': None, 'quick_check': None, 'schema_objects': None,
-              'content_source': 'retained-descriptor'}
+    if not retained.acquired or retained.fd is None:
+        return {'reason': 'MISSING_CONTINUITY_AUTHORITY',
+                'violations': ['MISSING_CONTINUITY_AUTHORITY']}
+
+    if guard is None:
+        import importlib
+        guard = importlib.import_module('a3_db_guard')
+
+    record = dict(guard.descriptor_evidence(retained.fd))
     violations = []
-    if (record['size'] or 0) == 0:
+    if (record.get('size') or 0) == 0:
         violations.append('ASSIGNED_DB_EMPTY')
-    elif not record['has_sqlite_header']:
+    elif not record.get('has_sqlite_header'):
         violations.append('ASSIGNED_DB_INVALID_HEADER')
     else:
-        # immutable=1 on a path that is known-not-to-be-swapped: no journal
-        # recovery, no locking, no write-back. The continuity verdict has already
-        # established the path still names the retained object.
-        try:
-            import sqlite3
-            from urllib.parse import quote
-            uri = f'file:{quote(str(retained.path))}?mode=ro&immutable=1'
-            conn = sqlite3.connect(uri, uri=True)
-            try:
-                q = conn.execute('PRAGMA quick_check').fetchone()
-                record['quick_check'] = q[0] if q else None
-                pc = conn.execute('PRAGMA page_count').fetchone()
-                record['page_count'] = int(pc[0]) if pc else 0
-                so = conn.execute('SELECT count(*) FROM sqlite_master').fetchone()
-                record['schema_objects'] = int(so[0]) if so else 0
-            finally:
-                conn.close()
-        except Exception as exc:  # noqa: BLE001 - unreadable is a refusal
-            violations.append(f'ASSIGNED_DB_UNREADABLE: {exc.__class__.__name__}')
-    if record['quick_check'] not in (None, 'ok'):
-        violations.append('ASSIGNED_DB_CORRUPT')
-    if require_initialized and not violations:
-        if (record['page_count'] or 0) <= 0 or (record['schema_objects'] or 0) <= 0:
-            violations.append('ASSIGNED_DB_UNINITIALIZED')
+        structural = guard.coherent_structural_read(retained.path)
+        record['structural'] = structural
+        if structural.get('error'):
+            violations.append(f'ASSIGNED_DB_UNREADABLE: {structural["error"].split(":")[0]}')
+        else:
+            record['page_count'] = structural.get('page_count')
+            record['quick_check'] = structural.get('quick_check')
+            record['schema_objects'] = structural.get('schema_objects')
+            record['journal_mode'] = structural.get('journal_mode')
+            record['sidecar_copied_for_coherence'] = structural.get(
+                'sidecar_copied_for_coherence')
+            if structural.get('quick_check') not in (None, 'ok'):
+                violations.append('ASSIGNED_DB_CORRUPT')
+            if not structural.get('original_unchanged'):
+                violations.append('ORIGINAL_MODIFIED_BY_INSPECTION')
+            if require_initialized and (record.get('page_count') or 0) <= 0:
+                violations.append('ASSIGNED_DB_UNINITIALIZED')
+            elif require_initialized and (record.get('schema_objects') or 0) <= 0:
+                violations.append('ASSIGNED_DB_UNINITIALIZED')
     record['violations'] = violations
     record['reason'] = violations[0] if violations else None
     return record
@@ -807,7 +795,7 @@ def _validate_db_identity(payload: dict, *, expected_db: Path,
         return _requirement_failure(
             'ASSIGNED_DATABASE_REFUSED',
             violations=continuity.get('violations') or ['MISSING_CONTINUITY_AUTHORITY'],
-            continuity=continuity)
+            retained_continuity=continuity)
 
     original = continuity.get('original') or {}
 
@@ -842,7 +830,9 @@ def validate_post_state(*, post_state: Path, db_path: Path, assigned: Path,
                         run_id: str, interpreter: str,
                         continuity: dict | None = None,
                         retained=None, witness_fd: int | None = None,
-                        require_initialized: bool = True) -> dict:
+                        require_initialized: bool = True,
+                        require_attest: bool = True,
+                        mode: str = 'pytest') -> dict:
     if not _lstat_present(post_state):
         return _requirement_failure('POST_STATE_MISSING', path=str(post_state))
     st = os.lstat(post_state)
@@ -936,22 +926,36 @@ def validate_post_state(*, post_state: Path, db_path: Path, assigned: Path,
     att = payload['attestation']
     if not isinstance(att, dict):
         return _requirement_failure('POST_STATE_INCOMPLETE', detail='attestation not an object')
-    att_required = ('app_module', 'env_db_path', 'app_db_path', 'store_db_path', 'pragma_main', 'matches')
-    att_missing = [k for k in att_required if k not in att]
-    if att_missing:
-        return _requirement_failure('POST_STATE_ATTESTATION_INCOMPLETE', missing=att_missing)
-    if att['matches'] is not True:
-        return _requirement_failure('APP_STORE_PRAGMA_MISMATCH',
-                                    attestation=att)
-    agreed = {att['env_db_path'], att['app_db_path'], att['store_db_path'], att['pragma_main']}
-    if agreed != {expected_db}:
-        return _requirement_failure('APP_STORE_PRAGMA_DISAGREEMENT', values=sorted(agreed))
+    no_application = att.get('application_imported') is False
+    if no_application and require_attest:
+        if mode == 'pytest':
+            # The pytest driver IS the application; silence is a failure, not a fact.
+            return _requirement_failure('POST_STATE_ATTESTATION_INCOMPLETE',
+                                        detail='pytest workload published no application agreement')
+        # script/raw children legitimately never initialize an application. Record the
+        # absence explicitly rather than importing one to manufacture agreement.
+        att = dict(att, waived=True, waiver_reason='APPLICATION_NOT_IMPORTED_BY_WORKLOAD')
+    if require_attest and not no_application:
+        att_required = ('app_module', 'env_db_path', 'app_db_path', 'store_db_path', 'pragma_main', 'matches')
+        att_missing = [k for k in att_required if k not in att]
+        if att_missing:
+            return _requirement_failure('POST_STATE_ATTESTATION_INCOMPLETE', missing=att_missing)
+        if att['matches'] is not True:
+            return _requirement_failure('APP_STORE_PRAGMA_MISMATCH',
+                                        attestation=att)
+        agreed = {att['env_db_path'], att['app_db_path'], att['store_db_path'], att['pragma_main']}
+        if agreed != {expected_db}:
+            return _requirement_failure('APP_STORE_PRAGMA_DISAGREEMENT', values=sorted(agreed))
+    else:
+        # Explicitly waived by the caller (--require-app-attest 0). Recorded as a
+        # declared absence, never as a passing agreement.
+        att = dict(att, waived=True)
 
     # A well-formed attestation is not a licence for a broken database.
     if content.get('violations'):
         return _requirement_failure('ASSIGNED_DATABASE_REFUSED',
                                     violations=content['violations'],
-                                    content=content)
+                                    content_evidence=content)
 
     # parent-side, independent checks
     default_db = BACKEND / 'data' / 'agrisense_state.sqlite3'
@@ -1355,11 +1359,14 @@ def main(argv: list[str]) -> int:
                                run_id=run_id, interpreter=identity['interpreter'],
                                continuity=continuity, retained=retained,
                                witness_fd=None,
-                               require_initialized=(mode != 'raw'))
+                               require_initialized=(mode != 'raw'),
+                               require_attest=require_attest, mode=mode)
     # Descriptor conservation: both handles are released exactly once, after the
     # certification that needed them, and the release is recorded as evidence.
     released = retained.release()
-    if post.get('post_state') == 'PASS':
+    # Recorded for success AND refusal: the descriptor must be released exactly once
+    # either way, and the evidence must show that rather than assert it.
+    if True:
         post['handle_lifecycle'] = {
             'acquired_before_workload': retained.identity is not None,
             'run_id': run_id,

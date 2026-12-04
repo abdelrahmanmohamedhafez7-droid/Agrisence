@@ -446,6 +446,23 @@ def run_wrapper(mode: str, rest: list[str], *, env: dict, label: str,
 # Every Q1 fixture runs the real gate first and then writes a *schema-complete*
 # post-state that differs from a valid one only in the field under test — so a
 # rejection can only be caused by that field.
+# R7: a fixture that claims success must perform the workload it claims. An empty
+# assigned database is now (correctly) refused, so these fixtures really write.
+WORKLOAD_WRITE = (
+    'import os as _os, sqlite3\n'
+    'def workload_write():\n'
+    '    _db = _os.environ["AGRISENSE_DB_PATH"]\n'
+    '    _c = sqlite3.connect(_db)\n'
+    '    try:\n'
+    '        _c.execute("CREATE TABLE IF NOT EXISTS q (x INTEGER)")\n'
+    '        _c.execute("INSERT INTO q VALUES (1)")\n'
+    '        _c.commit()\n'
+    '    finally:\n'
+    '        _c.close()\n'
+    '    return 0\n'
+)
+
+
 FIXTURE_HEAD = (
     'import json, os, sys\n'
     f'sys.path.insert(0, {str(HERE)!r})\n'
@@ -509,8 +526,15 @@ def controls_q1() -> None:
 
     # 5. child failure is preserved (never converted to success)
     script = fixture(fixtures / 'child-fail.py', FIXTURE_HEAD + (
+        # R7: a valid post-state is only valid over a real workload write.
+        '_db = os.environ["AGRISENSE_DB_PATH"]\n'
+        'import sqlite3\n'
+        '_c = sqlite3.connect(_db)\n'
+        '_c.execute("CREATE TABLE IF NOT EXISTS q (x INTEGER)")\n'
+        '_c.execute("INSERT INTO q VALUES (1)")\n'
+        '_c.commit(); _c.close()\n'
         'guard.write_post_state(run_id=os.environ["A3_RUN_ID"], '
-        'attestation=guard.attest_application("api.app"), extra=extra)\n'
+        'attestation=guard.declared_attestation("control-fixture"), extra=extra)\n'
         'sys.exit(7)\n'))
     code, payload = run_wrapper('script', [str(script)], env=env, label='q1-child-fail')
     record('Q1 child exit 7 preserved with a valid post-state (no rescue)',
@@ -519,11 +543,9 @@ def controls_q1() -> None:
             'post_state_status': payload.get('post_state_status')})
 
     # 6. positive control: real guarded gate + real attestation + real post-state
-    positive = (
-        'import sys\n'
-        'sys.path.insert(0, %r)\n'
-        'import a3_bootstrap\n'
-        'raise SystemExit(a3_bootstrap.guarded_main(lambda report: 0))\n' % str(HERE))
+    positive = ('import sys\n' + f'sys.path.insert(0, {str(HERE)!r})\n'
+                + 'import a3_bootstrap\n' + WORKLOAD_WRITE
+                + 'raise SystemExit(a3_bootstrap.guarded_main(lambda report: workload_write()))\n')
     script = fixture(fixtures / 'positive.py', positive)
     code, payload = run_wrapper('script', [str(script)], env=env, label='q1-positive')
     record('Q1 positive: guarded gate + real attestation + valid post-state yields 0',
@@ -574,10 +596,9 @@ def controls_ab_isolation() -> None:
     fixtures = A3_ROOT / 'tmp' / 'control-fixtures'
     fixtures.mkdir(parents=True, exist_ok=True)
     script = fixture(fixtures / 'ab.py', (
-        'import sys\n'
-        'sys.path.insert(0, %r)\n'
-        'import a3_bootstrap\n'
-        'raise SystemExit(a3_bootstrap.guarded_main(lambda report: 0))\n' % str(HERE)))
+        'import sys\n' + f'sys.path.insert(0, {str(HERE)!r})\n'
+        + 'import a3_bootstrap\n' + WORKLOAD_WRITE
+        + 'raise SystemExit(a3_bootstrap.guarded_main(lambda report: workload_write()))\n'))
     env = wrapper_env()
     code_a, payload_a = run_wrapper('script', [str(script)], env=env, label='ab-A')
     code_b, payload_b = run_wrapper('script', [str(script)], env=env, label='ab-B')

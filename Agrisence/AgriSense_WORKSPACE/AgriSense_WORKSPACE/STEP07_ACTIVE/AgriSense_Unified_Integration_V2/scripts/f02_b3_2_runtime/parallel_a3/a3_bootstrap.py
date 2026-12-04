@@ -100,11 +100,15 @@ def guarded_main(fn, *, app_module: str = 'api.app', extra: dict | None = None) 
         status = 1
         raise
     finally:
-        try:
-            attestation = guard.attest_application(app_module)
-        except BaseException as exc:  # noqa: BLE001
-            attestation = {'app_module': app_module, 'matches': False,
-                           'error': f'{exc.__class__.__name__}: {exc}'}
+        # R7: importing the application here to "attest" it would create an absent
+        # database on the final certification path. The agreement is captured at the
+        # initialization boundary instead (application_path_agreement); this record
+        # only republishes it, or declares that it was never captured.
+        attestation = (dict(_state.get('app_agreement') or {})
+                       or guard.published_attestation(app_module)
+                       or {'app_module': app_module, 'matches': False,
+                           'application_imported': False,
+                           'reason': 'NO_APPLICATION_ATTESTATION_AT_FINAL_CERTIFICATION'})
         guard.write_post_state(
             run_id=os.environ.get('A3_RUN_ID'),
             attestation=attestation,

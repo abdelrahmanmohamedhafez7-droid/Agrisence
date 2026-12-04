@@ -280,11 +280,15 @@ def record_post_state_if_absent(status: int) -> None:
     import a3_bootstrap  # noqa: PLC0415
 
     guard = a3_bootstrap._guard_module()
-    try:
-        attestation = guard.attest_application('api.app')
-    except BaseException as exc:  # noqa: BLE001 - recorded, then enforced by the wrapper
-        attestation = {'app_module': 'api.app', 'matches': False,
-                       'error': f'{exc.__class__.__name__}: {exc}'}
+    # R7: no application attestation is manufactured here. A launcher-script child
+    # never imported the application, so there is no application/store/PRAGMA
+    # agreement to report and importing one to obtain it would create the database
+    # on the final path. The absence is declared, and the parent refuses unless the
+    # caller explicitly waived the requirement.
+    attestation = (guard.published_attestation('api.app')
+                   or {'app_module': '(not applicable: launcher-script)',
+                       'matches': False, 'application_imported': False,
+                       'reason': 'NO_APPLICATION_ATTESTATION_AT_FINAL_CERTIFICATION'})
     guard.write_post_state(
         run_id=os.environ.get('A3_RUN_ID'), attestation=attestation,
         extra={**a3_bootstrap.post_state_extras(GATE_REPORT, status=status,

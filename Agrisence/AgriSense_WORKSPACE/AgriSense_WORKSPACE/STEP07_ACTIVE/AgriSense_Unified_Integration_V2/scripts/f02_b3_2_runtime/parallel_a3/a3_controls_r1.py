@@ -62,43 +62,43 @@ def controls_q1_r1() -> None:
         ('q1r1-gate-false',
          'extra["gate_pass"] = False\n'
          'guard.write_post_state(run_id=os.environ["A3_RUN_ID"], '
-         'attestation=guard.attest_application("api.app"), extra=extra)\n',
+         'attestation=guard.declared_attestation("control-fixture"), extra=extra)\n',
          {'POST_STATE_GATE_NOT_PASSED'},
          'Q1-R1-01 child exit 0 with gate_pass false'),
         ('q1r1-startup-missing',
          'extra.pop("startup", None)\n'
          'guard.write_post_state(run_id=os.environ["A3_RUN_ID"], '
-         'attestation=guard.attest_application("api.app"), extra=extra)\n',
+         'attestation=guard.declared_attestation("control-fixture"), extra=extra)\n',
          {'POST_STATE_INCOMPLETE', 'POST_STATE_STARTUP_MISSING'},
          'Q1-R1-02 child exit 0 with missing mandatory startup evidence'),
         ('q1r1-tripwire-nonempty',
          'extra["tripwire_hits"] = ["api"]\n'
          'guard.write_post_state(run_id=os.environ["A3_RUN_ID"], '
-         'attestation=guard.attest_application("api.app"), extra=extra)\n',
+         'attestation=guard.declared_attestation("control-fixture"), extra=extra)\n',
          {'POST_STATE_TRIPWIRE_NONEMPTY'},
          'Q1-R1-03 child exit 0 with nonempty pre-gate tripwire'),
         ('q1r1-safety-failed',
          'extra["mandatory_safety"]["startup"] = "FAIL"\n'
          'guard.write_post_state(run_id=os.environ["A3_RUN_ID"], '
-         'attestation=guard.attest_application("api.app"), extra=extra)\n',
+         'attestation=guard.declared_attestation("control-fixture"), extra=extra)\n',
          {'POST_STATE_SAFETY_NOT_SATISFIED'},
          'Q1-R1-04 child exit 0 with an explicitly failed mandatory post-state'),
         ('q1r1-launch-absent',
          'extra["startup"]["launch"] = {}\n'
          'guard.write_post_state(run_id=os.environ["A3_RUN_ID"], '
-         'attestation=guard.attest_application("api.app"), extra=extra)\n',
+         'attestation=guard.declared_attestation("control-fixture"), extra=extra)\n',
          {'POST_STATE_LAUNCH_MISSING'},
          'Q1-R1-04b child exit 0 with absent suppressed-launch evidence'),
         ('q1r1-pth-unverified',
          'extra["startup"]["pth_verified"] = {}\n'
          'guard.write_post_state(run_id=os.environ["A3_RUN_ID"], '
-         'attestation=guard.attest_application("api.app"), extra=extra)\n',
+         'attestation=guard.declared_attestation("control-fixture"), extra=extra)\n',
          {'POST_STATE_PTH_UNVERIFIED'},
          'Q1-R1-04c child exit 0 with .pth bytes not re-proven'),
         ('q1r1-user-site',
          'extra["startup"]["user_site_enabled"] = True\n'
          'guard.write_post_state(run_id=os.environ["A3_RUN_ID"], '
-         'attestation=guard.attest_application("api.app"), extra=extra)\n',
+         'attestation=guard.declared_attestation("control-fixture"), extra=extra)\n',
          {'POST_STATE_USER_SITE_ACTIVE'},
          'Q1-R1-04d child exit 0 claiming an active user site'),
     ]
@@ -121,8 +121,15 @@ def controls_q1_r1() -> None:
     # Q1-R1-06: the same fixture shape with nothing tampered must still pass, so the
     # rejections above are caused by the tampered field and not by the fixture.
     script = fixture(fixtures / 'q1r1-positive.py', FIXTURE_HEAD + (
+        # R7: perform the workload before certifying it.
+        '_db = os.environ["AGRISENSE_DB_PATH"]\n'
+        'import sqlite3\n'
+        '_c = sqlite3.connect(_db)\n'
+        '_c.execute("CREATE TABLE IF NOT EXISTS q (x INTEGER)")\n'
+        '_c.execute("INSERT INTO q VALUES (1)")\n'
+        '_c.commit(); _c.close()\n'
         'guard.write_post_state(run_id=os.environ["A3_RUN_ID"], '
-        'attestation=guard.attest_application("api.app"), extra=extra)\n'))
+        'attestation=guard.declared_attestation("control-fixture"), extra=extra)\n'))
     code, payload = run_wrapper('script', [str(script)], env=env, label='q1r1-positive')
     record('Q1-R1-06 valid positive execution -> overall 0', code == 0
            and payload.get('overall_status') == 0
@@ -263,11 +270,19 @@ def controls_f03_prevention() -> None:
     env5['PYTHONPATH'] = str(shadow)
     code, payload = run_wrapper('script', [str(PROBE)], env=env5, label='f03-p5-shadow')
     att = ((payload.get('post_state_detail') or {}).get('attestation') or {})
+    # R7: the subject of this control is the shadow package, not the shape of the
+    # attestation. The probe no longer imports an application at all (that import was
+    # itself the F03 defect), so 'matches' is no longer the right witness. The right
+    # witness is that the shadow was never executed: no forbidden database, no marker.
+    # The paired causality control below proves this same stand-in does mutate when an
+    # unsuppressed import reaches it.
     record('F03 prevention: PYTHONPATH cannot shadow an application root before the gate',
-           code == 0 and not forbidden.exists() and att.get('matches') is True,
+           code == 0 and not forbidden.exists() and not marker.exists(),
            {'exit': code, 'forbidden_db_created': forbidden.exists(),
+            'marker_created': marker.exists(),
+            'application_imported_by_workload': att.get('application_imported'),
             'app_module_attested': att.get('app_module'),
-            'attested_db': att.get('store_db_path')})
+            'shadow_package': str(shadow / 'api')})
     code2, out2 = run_child([PY, '-B', '-c', 'import api; print(api.__file__)'], env=env5,
                             label='f03-p5-import', cwd=d)
     record('F03 causality: that shadow package mutates when an unsuppressed import reaches it',
