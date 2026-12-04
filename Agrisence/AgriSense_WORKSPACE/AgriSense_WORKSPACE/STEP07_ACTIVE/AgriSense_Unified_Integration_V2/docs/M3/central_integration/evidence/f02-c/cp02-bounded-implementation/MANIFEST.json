@@ -1,0 +1,96 @@
+{
+  "checkpoint": "F02_C_CP02_BOUNDED_IMPLEMENTATION",
+  "entry_head": "d72990532c570b1525e8f291d6aeb551c28c80ab",
+  "entry_tree": "2003347c753a2384b9ce0441bcc79c1e8967a13d",
+  "file_count": 16,
+  "files": [
+    {
+      "bytes": 13283,
+      "path": "AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-bounded-implementation/00-CP02-BOUNDED-IMPLEMENTATION.md",
+      "sha256": "aba78a3875536480fe1ed71def03098ece9231677d6eeb9d751da6b78e698a21"
+    },
+    {
+      "bytes": 964,
+      "path": "AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-bounded-implementation/01-test-execution.log",
+      "sha256": "a330b4af15d47461068cf9ef93382c002974aaf7187b7ffd2ae086f85bdb5122"
+    },
+    {
+      "bytes": 939,
+      "path": "AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-bounded-implementation/02-mutation-battery.log",
+      "sha256": "53c7cb5a3b93bcdca19dda41daba29e8d394a1b467fbc1ec4ea132e1db37382f"
+    },
+    {
+      "bytes": 4153,
+      "path": "AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-bounded-implementation/02-mutation-battery.py",
+      "sha256": "d1781c6b12fd76a1fcbda9f6ae0e0886b5d9b385aaba7edf39dd9465c7299f45"
+    },
+    {
+      "bytes": 440,
+      "path": "AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-bounded-implementation/03-autonomy-and-concurrency.log",
+      "sha256": "4cbff8f9ac9901fb8382f55072776cdbba14947e4e4a2de8a0a0cc5f411a50cb"
+    },
+    {
+      "bytes": 3487,
+      "path": "AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-bounded-implementation/03-autonomy-and-concurrency.py",
+      "sha256": "f8c9918b957c2b2605ede8de5625d3eda082d731c314ad45a8b64eff07f85a56"
+    },
+    {
+      "bytes": 773,
+      "path": "AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-bounded-implementation/04-namespace-and-inventory.log",
+      "sha256": "b4d1a2a46cb62fba89ded9c1f0bd06ce43fb60612f476c39a1a14ec9b22eceea"
+    },
+    {
+      "bytes": 3955,
+      "path": "AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-bounded-implementation/04-namespace-and-inventory.py",
+      "sha256": "9e2a775f3d877f9bd60cf8eac253836e6d398ba332e52352eb0d65a44b9a6bd1"
+    },
+    {
+      "bytes": 10873,
+      "path": "AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-bounded-implementation/05-SECTION-25-COORDINATION-PACKET.md",
+      "sha256": "b989110b0a93a7a267c64ca0553169a030aae71cd51b7001019be290c9bc20a3"
+    },
+    {
+      "bytes": 12064,
+      "path": "AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_managed_database.py",
+      "sha256": "645803f004bd7b988e4ebd5ffa586ea5ca6650dd9d1e47934d1d11bd331428c8"
+    },
+    {
+      "bytes": 15334,
+      "path": "AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02c_contracts.py",
+      "sha256": "efe5cf0a2878ec9045733ff9d25dd895da98c4a73193cec77ba625d54937f9b6"
+    },
+    {
+      "bytes": 7912,
+      "path": "AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02c_read.py",
+      "sha256": "51c675d1d25f8713a4752ac9b1b27e90547d2bf5545c7819467c390959adccba"
+    },
+    {
+      "bytes": 18687,
+      "path": "AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02c_repository.py",
+      "sha256": "cf4b84176406bb6e70fa07ceeb0129c7a6f85940e15f57af9932d771fd6f8373"
+    },
+    {
+      "bytes": 7924,
+      "path": "AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02c_schema.py",
+      "sha256": "2172a879c6df098fe2c2cd0b261f2571f3cea72c68282986e32d31e8b9215fd2"
+    },
+    {
+      "bytes": 14076,
+      "path": "AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02c_worker.py",
+      "sha256": "eae8f1eb8816fa1fd76b87ba8961068eeea6169180c73bc81c53379799dff93a"
+    },
+    {
+      "bytes": 38324,
+      "path": "AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f02c_projection.py",
+      "sha256": "5636a9d161deed489a3665c6591d184b853df35a710d4dc84e3730fb5c3ce0d2"
+    }
+  ],
+  "frozen_b4_blobs": {
+    "iot/f02_b23_executor.py": "0e5c803facfc721f442f9ce03438d8a3cf6f5197",
+    "iot/f02_ingest.py": "8d42790ced6b202bf4705d02aaa2d951c66239d1"
+  },
+  "http_route": "DEFERRED_TO_G01",
+  "note": "PUBLISHED_TREE and ACTUAL_REMOTE_HEAD cannot appear inside this commit; they are recorded in the subsequent commit. Authoritative identity is ls-remote, never a local tracking ref.",
+  "production_thresholds": "NOT_AUTHORIZED",
+  "scope": "ISOLATED_SIMULATION"
+}
