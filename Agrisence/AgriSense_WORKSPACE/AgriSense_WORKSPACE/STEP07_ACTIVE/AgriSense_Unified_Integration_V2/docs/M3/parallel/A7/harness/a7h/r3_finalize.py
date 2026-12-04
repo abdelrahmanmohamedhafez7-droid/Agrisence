@@ -46,6 +46,14 @@ RUN_SUMMARY_NAME = "run_summary.json"
 RUN_SUMMARY_PREIMAGE_ALGORITHM = "sha256(raw file bytes of run_summary.json)"
 PHASE_B_NAME = "phase_b_finalization.json"
 
+#: Phase B's reasons for refusing a run whose identity does not match the authority presented to it.
+#: Distinct from the Phase A reasons: these are about the *expectation*, not about the record.
+R_EXPECTED_IDENTITY_MISSING = "EXPECTED_IDENTITY_MISSING"
+R_EXPECTED_IDENTITY_MISMATCH = "EXPECTED_IDENTITY_MISMATCH"
+R_PROTECTED_REFERENCE_UNVERIFIED = "PROTECTED_REFERENCE_UNVERIFIED"
+R_STRAY_CONTAINMENT_UNVERIFIED = "STRAY_CONTAINMENT_UNVERIFIED"
+R_PHASE_B_NOT_ELIGIBLE = "PHASE_B_NOT_ELIGIBLE"
+
 OUTCOME_EXECUTED_NOT_CERTIFIED = "EXECUTED_NOT_CERTIFIED"
 OUTCOME_REFUSED = "REFUSED"
 
@@ -140,6 +148,19 @@ PHASE_A_FIELDS = (
     "run_summary_sha256_preimage_algorithm",
     "semantic_verification",
     "recorded_utc",
+    # Added so a Phase A record states the whole identity and eligibility basis rather than leaving
+    # Phase B to infer them. Existing accepted records predate these fields; Phase B is what decides
+    # whether a record is acceptable, and it requires them.
+    "invocation_id",
+    "candidate_population",
+    "executed_population",
+    "mandatory_stage_outcomes",
+    "verification_outcome",
+    "protected_reference_disposition",
+    "stray_containment_disposition",
+    "summary_preimage",
+    "phase_a_disposition",
+    "phase_b_eligibility",
 )
 
 
@@ -153,8 +174,12 @@ def phase_a_problems(record: dict[str, Any],
     binding, so Phase A now states the algorithm it used and Phase B recomputes it from the bytes.
     """
     absent = [f for f in PHASE_A_FIELDS if f not in record]
+    # ``why_not_certified`` may legitimately be empty; a verification outcome is absent when no
+    # verifier stage ran, which the record states in ``semantic_verification`` instead. Requiring a
+    # non-empty outcome there would make "not reached" indistinguishable from "reached and failed".
+    tolerant = {"why_not_certified", "verification_outcome"}
     empty = [f for f in PHASE_A_FIELDS
-             if f in record and record[f] in (None, "", [], {}) and f != "why_not_certified"]
+             if f in record and record[f] in (None, "", [], {}) and f not in tolerant]
     problems: list[str] = []
     if absent:
         problems.append(f"PHASE_A_FIELD_ABSENT: {sorted(absent)}")
@@ -175,6 +200,52 @@ def phase_a_problems(record: dict[str, Any],
     return problems, observed
 
 
+#: Stage outcomes that must each be recorded *and successful* before Phase B may be considered.
+#: Only stages that actually ran are judged; a stage that was never invoked cannot authorize
+#: anything, and its absence is itself a refusal here rather than a gap Phase B discovers later.
+MANDATORY_PHASE_A_STAGES = ("ENTRY_GATE", "PRODUCER_EXECUTION", "SEMANTIC_VERIFIER")
+
+
+def phase_b_eligibility(mandatory_outcomes: dict[str, Any]) -> dict[str, Any]:
+    """Whether the recorded stage outcomes permit Phase B, and on what basis.
+
+    This is a derived decision, not a literal. ``write_phase_a`` previously set
+    ``phase_b_authorized: True`` unconditionally, so a run whose mandatory stage had failed still
+    produced a record that Phase B read as permission.
+    """
+    missing = [s for s in MANDATORY_PHASE_A_STAGES if s not in mandatory_outcomes]
+    failed = [s for s, outcome in mandatory_outcomes.items()
+              if not (isinstance(outcome, dict) and outcome.get("attempted")
+                      and outcome.get("ok") is True)]
+    eligible = not missing and not failed
+    return {
+        "eligible": eligible,
+        "basis": ("every recorded mandatory stage attempted and succeeded" if eligible
+                  else "not eligible: " + ", ".join(
+                      [f"missing={missing}"] if missing else [] + [f"failed={failed}"]).strip(", ")),
+        "required_stages": list(MANDATORY_PHASE_A_STAGES),
+        "missing_stages": missing,
+        "unsuccessful_stages": failed,
+        "derived_from": "actual recorded mandatory stage outcomes",
+        "unconditional_literal": False,
+    }
+
+
+def summary_preimage(summary: dict[str, Any]) -> dict[str, Any]:
+    """The exact bytes-bearing form of the summary that the digest covers.
+
+    One definition, used by both the writer and the verifier, so the digest cannot describe bytes
+    that were never written. The preimage is the serialized text itself, retained verbatim: hashing
+    ``json.dumps(summary)`` and then writing the summary separately means the two can differ in
+    separator, ordering or trailing newline, and the digest then describes a document that does not
+    exist anywhere.
+    """
+    text = json.dumps(summary, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+    return {"algorithm": RUN_SUMMARY_PREIMAGE_ALGORITHM, "text": text,
+            "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
+            "bytes": len(text.encode("utf-8"))}
+
+
 def write_phase_a(run_dir: Path, *, summary: dict[str, Any], verification: dict[str, Any],
                   why: str) -> dict[str, Any]:
     """Record that this process executed the run and explicitly did not certify it.
@@ -182,27 +253,49 @@ def write_phase_a(run_dir: Path, *, summary: dict[str, Any], verification: dict[
     ``phase_b_authorized`` is the only field Phase B trusts to decide whether finalization is even
     permitted, so a Phase A that silently omitted it must not be treated as permission.
     """
-    # The digest is over the summary *file bytes*, and the file is written before this call, so the
-    # value Phase B recomputes is over exactly what will be read back.
+    # One serialization, written first, then hashed. The previous order read whatever summary file
+    # happened to exist and fall back to an unrelated ``json.dumps`` default when it did not, so the
+    # digest could describe text that was never written. Now the preimage is produced here, the file
+    # *is* that preimage, and the digest is over those same bytes.
+    preimage = summary_preimage(summary)
     summary_path = run_dir / RUN_SUMMARY_NAME
-    summary_bytes = (summary_path.read_bytes() if summary_path.is_file() else
-                     json.dumps(summary, indent=2).encode("utf-8"))
+    summary_path.write_text(preimage["text"], encoding="utf-8")
+    summary_bytes = preimage["text"].encode("utf-8")
+
+    mandatory = {str(k): dict(v) for k, v in (summary.get("mandatory_stage_outcomes") or {}).items()}
+    eligibility = phase_b_eligibility(mandatory)
+    population = [str(x) for x in (summary.get("population") or ())]
+    executed = [str(x) for x in (summary.get("executed_controls") or ())]
+    verification = dict(verification or {})
     record = {
         "phase": "A",
         "outcome": OUTCOME_EXECUTED_NOT_CERTIFIED,
         "certified": False,
         "run_id": summary.get("run_id"),
+        "invocation_id": summary.get("invocation_id"),
         "candidate": summary.get("candidate"),
         "candidate_tree": summary.get("candidate_tree"),
         "candidate_parent": summary.get("candidate_parent"),
         "mode": summary.get("mode"),
-        "population_count": len(summary.get("population") or ()),
-        "executed_controls": list(summary.get("executed_controls") or ()),
+        "population_count": len(population),
+        "candidate_population": population,
+        "executed_population": executed,
+        "executed_controls": executed,
+        "mandatory_stage_outcomes": mandatory,
+        "verification_outcome": (verification.get("final", {}).get("reason")
+                                 if isinstance(verification.get("final"), dict) else None),
+        "protected_reference_disposition": summary.get("protected_reference_disposition"),
+        "stray_containment_disposition": summary.get("stray_containment_disposition"),
         "why_not_certified": why,
         "requires_finalization": True,
-        "phase_b_authorized": True,
-        "run_summary_digest": hashlib.sha256(summary_bytes).hexdigest(),
+        # Derived, never a literal: a failed mandatory stage cannot become eligibility.
+        "phase_b_authorized": eligibility["eligible"],
+        "phase_b_eligibility": eligibility,
+        "phase_a_disposition": (OUTCOME_EXECUTED_NOT_CERTIFIED if eligibility["eligible"]
+                                else "EXECUTED_MANDATORY_STAGE_FAILED"),
+        "run_summary_digest": preimage["sha256"],
         "run_summary_sha256_preimage_algorithm": RUN_SUMMARY_PREIMAGE_ALGORITHM,
+        "summary_preimage": preimage,
         "semantic_verification": verification,
         "recorded_utc": _utc(),
     }
@@ -309,8 +402,20 @@ def _blob_digest(scratch: Path, sha: str, repo_relpath: str) -> tuple[str | None
 
 
 def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
-             publication_target: str, expected_candidate: str) -> dict[str, Any]:
-    """Phase B. Verify the *published* artifacts, then and only then record finalization."""
+             publication_target: str, expected_candidate: str,
+             expected_tree: str | None = None, expected_run_id: str | None = None,
+             expected_invocation_id: str | None = None,
+             protected_refs: dict[str, str] | None = None,
+             stray_containment_head: str | None = None,
+             observed_protected_refs: dict[str, str] | None = None,
+             observed_stray_head: str | None = None) -> dict[str, Any]:
+    """Phase B. Verify the *published* artifacts, then and only then record finalization.
+
+    The four expected identities and the two reference identities are supplied *from outside* this
+    function. They are never read back out of the Phase A record being certified: a record that
+    states its own expected values can always agree with itself, which is the defect this signature
+    exists to remove.
+    """
     result: dict[str, Any] = {
         "phase": "B",
         "finalized": False,
@@ -318,9 +423,27 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         "origin": origin,
         "publication_target": publication_target,
         "expected_candidate": expected_candidate,
+        "expected_identities": {
+            "candidate_head": expected_candidate,
+            "candidate_tree": expected_tree,
+            "run_id": expected_run_id,
+            "invocation_id": expected_invocation_id,
+        },
+        "identity_source": "supplied by the finalizer's caller, not read from the Phase A record",
         "recorded_utc": _utc(),
     }
     reasons: list[str] = result["reason_codes"]
+
+    # --- 0. the expectation itself must be complete --------------------------------
+    absent = [name for name, value in (("candidate_head", expected_candidate),
+                                       ("candidate_tree", expected_tree),
+                                       ("run_id", expected_run_id),
+                                       ("invocation_id", expected_invocation_id))
+              if not value]
+    if absent:
+        reasons.append(R_EXPECTED_IDENTITY_MISSING)
+        result["missing_expected_identities"] = absent
+        return result
 
     # --- 1. Phase A must exist, be intact, and actually ask for finalization -----------
     phase_a_path = run_dir / PHASE_A_NAME
@@ -332,6 +455,17 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
     if phase_a.get("outcome_digest") != phase_a_digest(phase_a):
         reasons.append(R_PHASE_A_TAMPERED)
         return result
+    # Eligibility is judged before the "does this record request finalization" test, so the *cause*
+    # is reported. Both refusals are correct, but "does not request finalization" describes the
+    # symptom: the record does not request it because a mandatory stage failed, and that is the fact
+    # the operator needs.
+    _mandatory = phase_a.get("mandatory_stage_outcomes")
+    if isinstance(_mandatory, dict) and _mandatory:
+        _elig = phase_b_eligibility({str(k): dict(v) for k, v in _mandatory.items()})
+        result["eligibility_recomputed"] = _elig
+        if not _elig["eligible"]:
+            reasons.append(R_PHASE_B_NOT_ELIGIBLE)
+            return result
     if not (phase_a.get("requires_finalization") and phase_a.get("phase_b_authorized")):
         reasons.append(R_PHASE_A_CONTRADICTORY)
         return result
@@ -360,6 +494,81 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
     result["candidate_tree"] = phase_a.get("candidate_tree")
     result["run_summary_digest_verified"] = True
 
+    # --- 2b. all four expected identities, against the Phase A record --------------------
+    # The head is checked here as well as above because the check above tolerates a *missing* head,
+    # which was the old behaviour and is exactly what an incomplete record looks like.
+    identity_problems: list[dict[str, Any]] = []
+    for field, want in (("candidate", expected_candidate),
+                        ("candidate_tree", expected_tree),
+                        ("run_id", expected_run_id),
+                        ("invocation_id", expected_invocation_id)):
+        got = phase_a.get(field)
+        if got != want:
+            identity_problems.append({"field": field, "expected": want, "actual": got})
+    result["phase_a_identity_agreement"] = not identity_problems
+    if identity_problems:
+        reasons.append(R_EXPECTED_IDENTITY_MISMATCH)
+        result["identity_problems"] = identity_problems
+        return result
+
+    # --- 2c. the summary bytes must be the ones Phase A digested ------------------------
+    # Recomputed from the file on disk, not trusted from the record. A record whose stated digest
+    # does not describe the summary beside it is describing a document that does not exist.
+    recomputed = hashlib.sha256(summary_bytes).hexdigest()
+    result["summary_bytes_recomputed"] = recomputed
+    if phase_a.get("run_summary_digest") != recomputed:
+        reasons.append(R_PHASE_A_INCOMPLETE)
+        result["summary_bytes_mismatch"] = {"stated": phase_a.get("run_summary_digest"),
+                                            "recomputed": recomputed}
+        return result
+
+    # --- 2d. mandatory stage outcomes and eligibility -----------------------------------
+    # Eligibility is re-derived here from the recorded outcomes rather than believed. A running
+    # process that set phase_b_authorized while a mandatory stage had failed is refused.
+    mandatory = phase_a.get("mandatory_stage_outcomes") or {}
+    if not isinstance(mandatory, dict):
+        reasons.append(R_PHASE_A_INCOMPLETE)
+        result["mandatory_outcomes_error"] = "not a mapping"
+        return result
+    from a7h.r3_finalize import phase_b_eligibility as _eligibility  # noqa: PLC0415
+    eligibility = _eligibility({str(k): dict(v) for k, v in mandatory.items()})
+    result["eligibility_recomputed"] = eligibility
+    if not eligibility["eligible"]:
+        reasons.append(R_PHASE_B_NOT_ELIGIBLE)
+        return result
+    if phase_a.get("phase_b_authorized") is not True:
+        reasons.append(R_PHASE_A_CONTRADICTORY)
+        return result
+
+    # --- 2e. protected references and stray containment ---------------------------------
+    # Mandatory certification predicates. A finalization that cannot state either disposition does
+    # not certify: the two references are what keep the publication from being a local act.
+    if not protected_refs:
+        reasons.append(R_PROTECTED_REFERENCE_UNVERIFIED)
+        result["protected_reference_error"] = "no expected protected references were supplied"
+        return result
+    if not stray_containment_head:
+        reasons.append(R_STRAY_CONTAINMENT_UNVERIFIED)
+        result["stray_containment_error"] = "no containment head was supplied"
+        return result
+    observed_refs = dict(observed_protected_refs or {})
+    mismatched = {name: {"expected": want, "observed": observed_refs.get(name)}
+                  for name, want in protected_refs.items() if observed_refs.get(name) != want}
+    result["protected_reference_disposition"] = {
+        "expected": dict(protected_refs), "mismatched": mismatched,
+        "all_verified": not mismatched,
+        "source": "observed values supplied to the finalizer"}
+    if mismatched:
+        reasons.append(R_PROTECTED_REFERENCE_UNVERIFIED)
+        return result
+    result["stray_containment_disposition"] = {
+        "expected": stray_containment_head, "observed": observed_stray_head,
+        "verified": observed_stray_head == stray_containment_head,
+        "source": "observed value supplied to the finalizer"}
+    if observed_stray_head != stray_containment_head:
+        reasons.append(R_STRAY_CONTAINMENT_UNVERIFIED)
+        return result
+
     # --- 2. the local tree must be the published candidate, and clean -----------------
     rc, out, _ = _git(repo, "status", "--porcelain")
     # Phase B writes its own record, and committed-artifact verification writes its own, both inside
@@ -382,11 +591,6 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         reasons.append(R_HEAD_MISMATCH)
         result["post_candidate_offenders"] = offenders[:40]
         return result
-    if phase_a.get("candidate") not in (None, expected_candidate):
-        reasons.append(R_HEAD_MISMATCH)
-        result["phase_a_candidate"] = phase_a.get("candidate")
-        return result
-
     # --- 3. the evidence manifest must exist and describe real files ------------------
     try:
         entries = _read_manifest(evidence_dir)

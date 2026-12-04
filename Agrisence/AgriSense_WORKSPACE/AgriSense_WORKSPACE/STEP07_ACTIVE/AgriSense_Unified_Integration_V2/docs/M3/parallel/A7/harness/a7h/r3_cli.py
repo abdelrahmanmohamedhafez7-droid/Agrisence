@@ -327,6 +327,13 @@ def _gate_stage(assignment: r3_gate.Assignment, *, repo: Path, toolchain_root: s
         (runner.run_dir / "entry_gate.json").write_text(
             json.dumps(res, indent=2) + "\n", encoding="utf-8")
         runner.context["gate"] = res
+        # The reference dispositions are lifted out of the gate's own checks, where they were
+        # measured, so Phase A can state them instead of leaving Phase B to re-derive them from
+        # nothing.
+        runner.context["protected_refs"] = next(
+            (dict(c["observed"]) for c in res["checks"] if c["check_id"] == "protected_refs"), {})
+        runner.context["stray_ref"] = next(
+            (dict(c["observed"]) for c in res["checks"] if c["check_id"] == "stray_ref"), {})
         runner.context["source_inventory"] = next(
             (c["observed"] for c in res["checks"] if c["check_id"] == "source_inventory"), {})
         return r3_runner.StageOutcome(
@@ -991,17 +998,44 @@ def _phase_a_stage(run_dir: Path) -> r3_runner.Stage:
     """Write Phase A into the run directory before the evidence package is copied."""
 
     def action(runner: r3_runner.Runner) -> r3_runner.StageOutcome:
-        verifier = runner.context.get("verifier") or {}
+        # The run's own summary object, not a three-key stub. The stub could not carry the mandatory
+        # stage outcomes at all, which is why this stage could never have decided eligibility: the
+        # data it needed was never in the document it hashed.
+        summary = runner.context.get("summary")
+        if not isinstance(summary, dict):
+            return r3_runner.StageOutcome(
+                stage=r3_runner.ST_PHASE_A, attempted=True, exit_code=1, ok=False,
+                reason="PHASE_A_NO_SUMMARY",
+                detail="no run summary was supplied; Phase A cannot bind what it cannot see")
+        # Recorded from the ledger as it stands at this point in the sequence. Stages that run later
+        # add their own outcomes to the ledger and the final Phase A record is regenerated from the
+        # same writer; this record is the pre-copy snapshot the package carries.
+        summary["mandatory_stage_outcomes"] = {
+            o.stage: {"attempted": o.attempted, "ok": o.ok, "reason": o.reason,
+                      "exit_code": o.exit_code}
+            for o in runner.ledger.outcomes
+        }
+        summary["protected_reference_disposition"] = (
+            (runner.context.get("gate") or {}).get("protected_refs") or {})
+        summary["stray_containment_disposition"] = (
+            (runner.context.get("gate") or {}).get("stray_ref") or {})
+        # An absent verifier payload is recorded as absent. Substituting an empty dict made a
+        # successful-but-unverified stage look like a verification that observed nothing, and the
+        # completeness rule then rejected the record for the wrong reason.
         record = r3_finalize.write_phase_a(
-            run_dir, summary={"run_id": runner.run_dir.name,
-                              "candidate": runner.ledger.candidate,
-                              "mode": runner.ledger.mode},
-            verification=verifier,
+            run_dir, summary=summary,
+            verification=runner.context.get("verifier") or {"skipped": "no verifier payload"},
             why="Phase A executes and records; it never certifies. Publication is verified in Phase B.")
+        runner.context["phase_a"] = record
         return r3_runner.StageOutcome(
-            stage=r3_runner.ST_PHASE_A, attempted=True, exit_code=0, ok=True, reason="OK",
+            stage=r3_runner.ST_PHASE_A, attempted=True,
+            exit_code=0 if record["phase_b_authorized"] else 1,
+            ok=bool(record["phase_b_authorized"]),
+            reason="OK" if record["phase_b_authorized"] else "PHASE_B_NOT_ELIGIBLE",
             observed={"outcome": record["outcome"], "digest": record["outcome_digest"],
-                      "phase_b_authorized": record["phase_b_authorized"]})
+                      "phase_b_authorized": record["phase_b_authorized"],
+                      "disposition": record["phase_a_disposition"],
+                      "eligibility": record["phase_b_eligibility"]})
 
     return r3_runner.Stage(r3_runner.ST_PHASE_A, action)
 
@@ -1694,9 +1728,38 @@ def finalize_run(run_id: str) -> int:
                                     "a finalizer that infers the branch it publishes to cannot "
                                     "detect publishing to the wrong one"}, indent=2))
         return 65
+    # The four expected identities and the two reference identities come from the *assignment*, the
+    # same trusted document that authorized the run. They are not read out of the Phase A record: an
+    # expectation that is read from the thing being certified can always be satisfied by it.
+    expected = {
+        "expected_candidate": expected_candidate,
+        "expected_tree": os.environ.get("A7_EXPECTED_CANDIDATE_TREE", ""),
+        "expected_run_id": os.environ.get("A7_EXPECTED_RUN_ID", run_id),
+        "expected_invocation_id": os.environ.get("A7_EXPECTED_INVOCATION_ID", ""),
+    }
+    absent = [k for k, v in expected.items() if not v]
+    if absent:
+        print(json.dumps({"run_id": run_id, "finalized": False,
+                          "reason_codes": [r3_finalize.R_EXPECTED_IDENTITY_MISSING],
+                          "missing": absent,
+                          "detail": ("Phase B requires all four expected identities from the "
+                                     "assignment; a finalizer that cannot state what it expects "
+                                     "cannot detect a mismatched publication")}, indent=2))
+        return 65
+    protected = json.loads(os.environ.get("A7_EXPECTED_PROTECTED_REFS") or "{}")
+    observed_protected = json.loads(os.environ.get("A7_OBSERVED_PROTECTED_REFS") or "{}")
     result = r3_finalize.finalize(
         run_dir=target, evidence_dir=target, repo=repo, origin=origin,
-        publication_target=publication_target, expected_candidate=expected_candidate)
+        publication_target=publication_target,
+        expected_candidate=expected_candidate,
+        expected_tree=expected["expected_tree"],
+        expected_run_id=expected["expected_run_id"],
+        expected_invocation_id=expected["expected_invocation_id"],
+        protected_refs=protected or dict(r3_gate.FROZEN_PROTECTED_REFS),
+        stray_containment_head=(os.environ.get("A7_EXPECTED_STRAY_HEAD")
+                                or r3_gate.STRAY_CONTAINMENT_HEAD),
+        observed_protected_refs=observed_protected,
+        observed_stray_head=os.environ.get("A7_OBSERVED_STRAY_HEAD", ""))
     r3_finalize.write_phase_b(target, result)
     print(json.dumps({k: result.get(k) for k in
                       ("phase", "finalized", "reason_codes", "remote_head", "local_head",
@@ -2113,6 +2176,22 @@ def main(argv: list[str] | None = None) -> int:
     # The trusted assignment's tree, carried on the runner so every stage that binds identity reads
     # the same value rather than reaching for an attribute that was never set.
     runner.candidate_tree = assignment.candidate_tree
+    # The summary is created here and mutated in place by the stages, so the Phase A record hashes
+    # the same object it describes. Building it after the stages meant Phase A hashed a document that
+    # did not yet contain the stage outcomes it was supposed to be binding.
+    summary: dict[str, Any] = {
+        "mode": args.mode, "run_id": run_dir.name,
+        "candidate": assignment.candidate_head,
+        "candidate_tree": assignment.candidate_tree,
+        "candidate_parent": assignment.candidate_parent,
+        "fault": args.fault, "certified": False, "authoritative": False,
+        "population": list(population), "executed_controls": [],
+        "mandatory_stage_outcomes": {},
+        "protected_reference_disposition": {},
+        "stray_containment_disposition": {},
+    }
+    runner.context["summary"] = summary
+    runner.context["authorization"] = authoritative_authorization
     stages = _stages(assignment, mode=args.mode, run_dir=run_dir,
                      manifest_path=manifest_path, population=population,
                      toolchain_root=toolchain_root, run_root=run_root, port_base=port_base,
@@ -2121,45 +2200,39 @@ def main(argv: list[str] | None = None) -> int:
     certified, reason = runner.certify()
     enclosing = runner.enclosing_exit()
 
-    certified_by_producer = certified
-    summary = {
-        "mode": args.mode,
-        "run_id": run_dir.name,
-        "candidate": assignment.candidate_head,
-        "candidate_tree": assignment.candidate_tree,
-        "candidate_parent": assignment.candidate_parent,
-        "fault": args.fault,
+    # Everything below mutates the summary that Phase A hashed, so the digest is invalidated and the
+    # one Phase A record is regenerated by the same writer. Exactly one construction path, one
+    # call site - there is no second builder anywhere in this flow.
+    summary.update({
         "certified": certified,
         "certification_reason": reason,
-        "authoritative": False,
-        "population": list(population),
         "producer_execution": execution.as_dict(),
-        "authoritative_authorization": authoritative_authorization,
         "enclosing_exit": enclosing,
         "ledger": ledger.as_dict(),
         "finished_utc": _utc(),
+    })
+    # Stage outcomes come from the ledger, which records what actually ran. An outcome that is not in
+    # the ledger is not invented.
+    summary["mandatory_stage_outcomes"] = {
+        o.stage: {"attempted": o.attempted, "ok": o.ok, "reason": o.reason,
+                  "exit_code": o.exit_code}
+        for o in ledger.outcomes
     }
-    # Phase A never certifies. Even a run whose own pipeline reported success is only EXECUTED here:
-    # nothing in this process can observe the published state, so claiming certification from inside
-    # it would be self-certification.
-    #
-    # It is written *before* the summary and before the evidence copy. The copy stage copies only the
-    # run directory, so a Phase A written afterwards never reached the published evidence, and Phase B
-    # -- which is told to verify the published artifacts -- could only ever report that it was missing.
-    # The summary records the Phase A digest, so Phase A cannot be edited after the fact.
-    summary["certified"] = False
-    verification = runner.context.get("verifier") or {}
+    summary["executed_controls"] = sorted({c.get("control_id")
+                                           for c in (runner.context.get("control_records") or [])
+                                           if isinstance(c, dict) and c.get("control_id")})
     phase_a = r3_finalize.write_phase_a(
-        run_dir, summary=summary, verification=verification,
+        run_dir, summary=summary, verification=runner.context.get("verifier") or {},
         why=(f"producer pipeline reported {reason}; Phase A cannot verify publication"
-             if certified_by_producer else
-             f"mandatory stage failed: {reason}"))
+             if certified else f"mandatory stage failed: {reason}"))
     summary["phase_a_outcome"] = phase_a["outcome"]
-    summary["phase_a_digest"] = phase_a["outcome_digest"]
-    summary["phase_b_required"] = True
-    (run_dir / "run_summary.json").write_text(json.dumps(summary, indent=2) + "\n",
-                                              encoding="utf-8")
-
+    summary["phase_a_digest"] = phase_a["run_summary_digest"]
+    summary["phase_a_disposition"] = phase_a["phase_a_disposition"]
+    summary["phase_b_eligible"] = phase_a["phase_b_authorized"]
+    # The summary is finalized before it is written, so the bytes Phase B reads are the bytes Phase A
+    # digested. Nothing mutates it after this point.
+    (run_dir / "run_summary.json").write_text(
+        r3_finalize.summary_preimage(summary)["text"], encoding="utf-8")
     print(json.dumps({k: summary[k] for k in
                       ("mode", "certified", "certification_reason", "candidate", "fault",
                        "enclosing_exit", "phase_a_outcome")}, indent=2))
