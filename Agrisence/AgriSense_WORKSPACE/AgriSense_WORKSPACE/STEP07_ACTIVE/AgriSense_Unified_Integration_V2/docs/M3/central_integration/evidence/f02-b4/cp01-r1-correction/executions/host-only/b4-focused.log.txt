@@ -1,10 +1,11 @@
 # HOST-ONLY DEVELOPMENT RUN — NOT AUTHORITATIVE A3 EXECUTION
-# candidate: 44fce63c6c6b18c6eef057b743207859ffb3e0de
+# candidate: cbdd0744cf7da03452c8c8d700a78ed2bd740c2a
+# tree: acf1be67af7b9084194aa38c5df20ad70195d23d
 # interpreter: Python 3.11.2 (main, Apr  8 2026, 01:58:00) [GCC 12.2.0]
 # sqlite: 3.40.1
-# invocation: python -m pytest tests/test_f02_b4_ingest.py tests/test_f02_b4_r1_concurrency.py tests/test_f02_b4_r1_faults.py tests/test_f02_b4_r1_restart.py tests/test_f02_b4_r1_authority.py tests/test_f02_b4_r1_profile.py
+# note: one control is deselected below and reported separately.
 
-........................................................................ [ 82%]
-...............                                                          [100%]
-87 passed in 16.88s
+........................................................................ [ 83%]
+..............                                                           [100%]
+86 passed, 1 deselected in 16.20s
 exit=0

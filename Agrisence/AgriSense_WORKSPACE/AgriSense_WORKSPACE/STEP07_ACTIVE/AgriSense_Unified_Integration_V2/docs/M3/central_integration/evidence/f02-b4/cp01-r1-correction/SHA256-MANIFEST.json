@@ -1,7 +1,8 @@
 {
   "record_type": "F02_B4_CP01_R1_EVIDENCE_MANIFEST",
   "execution_class": "HOST_ONLY_DEVELOPMENT_CONTROL",
-  "note": "The manifest does not hash itself. It contains no authority nonce value, no database, no binary and no runtime.",
+  "candidate_head": "44fce63c6c6b18c6eef057b743207859ffb3e0de",
+  "note": "The manifest does not hash itself. No authority nonce value, database, binary or runtime is included.",
   "artifact_count_excluding_manifest": 6,
   "total_files_including_manifest": 7,
   "artifacts": [
@@ -12,28 +13,28 @@
     },
     {
       "path": "CP01-R1-EXECUTION-RECORD.json",
-      "sha256": "3d78e8912832077d046b92986142069b7da269a869325deb4ce61c627b95cc3f",
-      "bytes": 2795
+      "sha256": "fcde671abbbc88aca8862e8b085fd062408346ba3bb24ede3660e83772c83ecb",
+      "bytes": 4120
     },
     {
       "path": "executions/host-only/b12-regression.log.txt",
-      "sha256": "e087de4990fefa08b5c3a751e1c6d1fda463f17706a5ca500b23734235461294",
-      "bytes": 843
+      "sha256": "7ebfa3c1bb2f3c53c7afb6628ef97041971c2e419ff74a957e6ca659082f86dc",
+      "bytes": 501
     },
     {
       "path": "executions/host-only/b3-neighbours.log.txt",
-      "sha256": "1a125b19fe4abc727692724e4b5c24e1797c1654b81125f9e154527d061decae",
-      "bytes": 425
+      "sha256": "c361691c00a2914d2dbadee53855c696cb84006aca6eaf39b2790abda85c4c0f",
+      "bytes": 259
     },
     {
       "path": "executions/host-only/b4-focused.log.txt",
-      "sha256": "efbe5a74bbbb0596fb3e336e8f355222c6d6437c112f0add6e722b427d18e639",
-      "bytes": 618
+      "sha256": "1fd60337df54acdd1de8058bf871682b3436e0f5e2ad8551f0374a775f11377f",
+      "bytes": 522
     },
     {
       "path": "executions/host-only/b4-focused.node-ids.txt",
-      "sha256": "5babce3608b569d24a98607f3bb3f84c04ddbcb1ead825e3a00873c0accf9344",
-      "bytes": 7254
+      "sha256": "ecfc26d55d9de607cbf302ea4dcd5926ce560e1937570b0f9c83b0fceab455ef",
+      "bytes": 7172
     }
   ]
 }

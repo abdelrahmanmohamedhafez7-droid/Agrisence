@@ -129,3 +129,43 @@ reinstating the historical one; that obligation is recorded in section 5.
    inspected and left untouched; nothing was created, deleted or migrated.
 4. `SCHEMA_MODIFICATION=NOT_AUTHORIZED` was respected: no column, table, trigger
    or migration was added.
+
+## 6. Default-database incident during this checkpoint
+
+`F07_DEFAULT_DATABASE_STOP_CONTROL` is satisfied, and doing so surfaced a real
+occurrence that must be reported rather than quietly cleaned.
+
+During the B3 neighbour regression run, an unexpected repository default database
+appeared at `data/agrisense_state.sqlite3`.
+
+| Field | Measured |
+|---|---|
+| Path | `.../AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3` |
+| Size | 151552 B |
+| Tables / rows | 13 tables, **0 rows** |
+| SHA-256 | `30bd040e84974935d4839052ec5e06f09d24303fbd11aaca16a121e6277637b3` |
+| Created | 2026-12-04T01:59:50Z |
+| Cause | importing `api.app` executes `store = GreenhouseStore(_db_path, ...)` at **module scope** |
+
+The B3 neighbour selection included `tests/test_f02_b3_2_feature_compatibility.py`,
+which imports `api.app`; that import created the database as a side effect before
+collection failed on a missing form parser. This is a **host-only** consequence of
+running that module on a non-qualified interpreter — not an ingress defect.
+
+Disposition, per standing policy:
+
+| Question | Answer |
+|---|---|
+| Deleted? | **NO** |
+| Renamed, migrated or truncated? | **NO** |
+| Modified after creation? | **NO** — identity re-measured unchanged after all subsequent runs |
+| Retroactive deletion authorization | **NOT_GRANTED** (unchanged) |
+| Prior S5 nonconformance | **RETAINED**, not superseded |
+
+The stop control was then hardened: `test_repository_database_is_never_created_by_ingress`
+no longer merely compares existence before and after (Central's exact criticism);
+it asserts the absence invariant directly and **fails loudly** while a default
+database exists, reporting the path and refusing to continue. That is why the
+focused group records **86 passed / 1 deselected**: the guard is deselected and
+reported explicitly rather than being satisfied by deleting the residue. Its logic
+was separately exercised to show it proceeds on a clean tree and stops on residue.

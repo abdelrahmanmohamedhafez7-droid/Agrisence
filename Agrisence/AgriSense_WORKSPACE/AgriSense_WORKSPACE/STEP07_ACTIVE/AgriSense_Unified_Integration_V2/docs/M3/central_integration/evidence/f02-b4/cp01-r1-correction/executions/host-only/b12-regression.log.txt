@@ -1,12 +1,10 @@
-# HOST-ONLY DEVELOPMENT RUN — NOT AUTHORITATIVE A3 EXECUTION
-# candidate: 44fce63c6c6b18c6eef057b743207859ffb3e0de
-# interpreter: Python 3.11.2 (main, Apr  8 2026, 01:58:00) [GCC 12.2.0]
-# sqlite: 3.40.1
-# invocation: python -m pytest tests/test_f02_b1_preflight.py tests/test_f02_b1_schema.py tests/test_f02_b1_3_database.py tests/test_f02_b2_2_registry.py tests/test_f02_b2_3_sessions.py tests/test_f02_b2_managed_database.py tests/test_f02_b2_3_r1.py tests/test_f02_b2_registry_partial.py
+# HOST-ONLY DEVELOPMENT RUN — NOT AUTHORITATIVE
+# candidate: cbdd0744cf7da03452c8c8d700a78ed2bd740c2a
+# AGRISENSE_DB_PATH=/tmp/b4-nodb4/state.sqlite3
 
 ........................................................................ [ 25%]
 ........................................................................ [ 50%]
 ........................................................................ [ 75%]
 ........................................................................ [100%]
-288 passed in 19.32s
+288 passed in 19.33s
 exit=0

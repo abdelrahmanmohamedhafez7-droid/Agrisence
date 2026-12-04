@@ -1,9 +1,7 @@
-# HOST-ONLY DEVELOPMENT RUN — NOT AUTHORITATIVE A3 EXECUTION
-# candidate: 44fce63c6c6b18c6eef057b743207859ffb3e0de
-# interpreter: Python 3.11.2 (main, Apr  8 2026, 01:58:00) [GCC 12.2.0]
-# sqlite: 3.40.1
-# invocation: python -m pytest tests/test_m3_b_feature_unit_validation.py tests/test_f02_b3_1_r2c_priority_b.py
+# HOST-ONLY DEVELOPMENT RUN — NOT AUTHORITATIVE
+# candidate: cbdd0744cf7da03452c8c8d700a78ed2bd740c2a
+# AGRISENSE_DB_PATH=/tmp/b4-nodb4/state.sqlite3
 
 .............................................................            [100%]
-61 passed in 9.12s
+61 passed in 9.38s
 exit=0
