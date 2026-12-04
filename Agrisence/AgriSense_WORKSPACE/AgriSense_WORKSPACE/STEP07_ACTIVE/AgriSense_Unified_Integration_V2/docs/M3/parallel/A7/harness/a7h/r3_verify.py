@@ -508,6 +508,14 @@ def _verify_one(spec: dict[str, Any], rec: dict[str, Any], *, run_dir: Path,
         if _lookup(observed, key) in (None, "", [], {}):
             verdict.fail(V_MISSING_CAUSAL, cid, f"required observation {key} is absent")
 
+    for key in sem.get("required_absent", []):
+        # Presence of a field the contract requires to be absent is a contradiction: it means the
+        # control recorded the very condition it claims did not happen.
+        present = _lookup(observed, key)
+        if present not in (None, "", [], {}):
+            verdict.fail(V_CONTRADICTORY, cid,
+                         f"observation {key} must be absent but was recorded", actual=present)
+
     for key, want in (sem.get("required_minimum") or {}).items():
         actual = _lookup(observed, key)
         if not isinstance(actual, (int, float)) or actual < want:
@@ -711,6 +719,162 @@ def _apply_rule(rule: dict[str, Any], cid: str, observed: dict[str, Any],
         if claim is True:
             verdict.fail(V_CONTRADICTORY, cid,
                          "synthetic non-admission was reported as a production-side-effect claim")
+        return
+    # ---- presence, collection and comparison rules --------------------------------------
+    if kind == "observed_true":
+        if value is not True:
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         f"required observation {field_path} is not True", actual=value)
+        return
+    if kind == "empty_collection":
+        # A list asserted to be empty is evidence only if it *is* a list: None is not "no
+        # discrepancies", it is "the producer never computed the discrepancies".
+        if not isinstance(value, list) or value:
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         f"{field_path} must be an empty collection", actual=value)
+        return
+    if kind == "collection_contains":
+        items = value if isinstance(value, list) else [value]
+        if rule.get("item") not in items:
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         f"{field_path} does not report {rule.get('item')!r}", actual=value)
+        return
+    if kind == "collection_empty":
+        if not isinstance(value, list) or value:
+            verdict.fail(V_CONTRADICTORY, cid,
+                         f"{field_path} was expected to be empty for the accepted case",
+                         actual=value)
+        return
+    if kind == "collection_is_sorted":
+        if not isinstance(value, list) or not value:
+            verdict.fail(V_MISSING_CAUSAL, cid, f"{field_path} is not a populated collection")
+        elif list(value) != sorted(value):
+            verdict.fail(V_MISSING_CAUSAL, cid, f"{field_path} is not ordered as declared")
+        return
+    if kind == "collection_is_strict_subset":
+        other = _lookup(observed, rule.get("of_field", ""))
+        left = set(value or []) if isinstance(value, list) else set()
+        right = set(other or []) if isinstance(other, list) else set()
+        if not left or not right:
+            # Two empty sets are vacuously "subset": requiring both populated is what makes the
+            # containment claim mean something.
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         "subset comparison needs two populated populations",
+                         left=sorted(left), right=sorted(right))
+        elif not (left < right):
+            verdict.fail(V_CONTRADICTORY, cid,
+                         f"{field_path} is not a strict subset of {rule.get('of_field')}",
+                         unexpected=sorted(left - right), equal=left == right)
+        return
+    if kind == "fields_equal":
+        left = _lookup(observed, rule.get("left_field", ""))
+        right = _lookup(observed, rule.get("right_field", ""))
+        if left in (None, "", [], {}) or right in (None, "", [], {}):
+            verdict.fail(V_MISSING_CAUSAL, cid, "comparison needs two recorded values",
+                         left=left, right=right)
+        elif left != right:
+            verdict.fail(V_CONTRADICTORY, cid, "the two recorded values must be equal",
+                         left=left, right=right)
+        return
+    if kind == "fields_differ":
+        left = _lookup(observed, rule.get("left_field", ""))
+        right = _lookup(observed, rule.get("right_field", ""))
+        if left in (None, "", [], {}) or right in (None, "", [], {}):
+            verdict.fail(V_MISSING_CAUSAL, cid, "comparison needs two recorded values",
+                         left=left, right=right)
+        elif left == right:
+            verdict.fail(V_CONTRADICTORY, cid,
+                         "the two recorded values must differ but are identical",
+                         left=left, right=right)
+        return
+    if kind == "every_row_field_is":
+        rows = value
+        if not isinstance(rows, list) or not rows:
+            verdict.fail(V_MISSING_CAUSAL, cid, f"{field_path} lists no rows to check")
+            return
+        row_field = rule.get("row_field")
+        want = rule.get("want")
+        where_field = rule.get("where_row_field")
+        where_value = rule.get("where_value")
+        checked = 0
+        for row in rows:
+            if not isinstance(row, dict):
+                verdict.fail(V_MANIFEST_MALFORMED, cid, "row is not an object")
+                return
+            if where_field is not None and row.get(where_field) != where_value:
+                continue
+            checked += 1
+            if row.get(row_field) != want:
+                verdict.fail(V_CONTRADICTORY, cid,
+                             f"row {row.get('vector_id') or row.get('VECTOR_ID')!r} records "
+                             f"{row_field}={row.get(row_field)!r}, expected {want!r}",
+                             row=row.get("vector_id") or row.get("VECTOR_ID"))
+                return
+        if checked == 0:
+            # Selecting nothing and then finding nothing wrong is the failure mode this rule exists
+            # to prevent.
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         f"no row matched {where_field}={where_value!r}; the check was vacuous")
+        return
+    if kind == "declared_sum_matches_total":
+        total = _lookup(observed, rule.get("total_field", ""))
+        parts = [_lookup(observed, p) for p in rule.get("parts") or []]
+        if not isinstance(total, int) or any(not isinstance(p, int) for p in parts):
+            verdict.fail(V_MISSING_CAUSAL, cid, "declared total or parts are not integers",
+                         total=total, parts=parts)
+        elif sum(parts) != total:
+            verdict.fail(V_CONTRADICTORY, cid,
+                         "declared parts do not account for the declared total",
+                         total=total, parts=parts, sum=sum(parts))
+        return
+    if kind == "exit_is_nonzero":
+        if value in (None, 0):
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         "the enclosing process did not exit nonzero", actual=value)
+        return
+    if kind == "text_names_field":
+        text = value if isinstance(value, str) else ("" if value is None else str(value))
+        if rule.get("names", "") not in text:
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         f"recorded text does not name {rule.get('names')!r}",
+                         actual=text[:300])
+        return
+    if kind == "text_does_not_name_field":
+        text = value if isinstance(value, str) else ("" if value is None else str(value))
+        if rule.get("names", "") in text:
+            verdict.fail(V_CONTRADICTORY, cid,
+                         f"recorded value names {rule.get('names')!r}, which attributes the outcome "
+                         f"to the wrong field", actual=text[:300])
+        return
+    if kind == "text_starts_with":
+        text = value if isinstance(value, str) else ("" if value is None else str(value))
+        if not text.startswith(rule.get("prefix", "")):
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         f"recorded text does not start with {rule.get('prefix')!r}",
+                         actual=text[:300])
+        return
+    if kind == "json_field_is":
+        # The CLI prints its refusal as JSON. Reading a *field* keeps the claim tied to the record
+        # rather than to a substring a message could contain by accident.
+        parsed: Any = None
+        if isinstance(value, str):
+            try:
+                parsed = json.loads(value)
+            except ValueError:
+                try:
+                    parsed = json.loads(value[value.index("{"):value.rindex("}") + 1])
+                except (ValueError, IndexError):
+                    parsed = None
+        elif isinstance(value, dict):
+            parsed = value
+        if not isinstance(parsed, dict):
+            verdict.fail(V_MISSING_CAUSAL, cid, "recorded output is not parseable JSON")
+            return
+        actual = _lookup(parsed, rule.get("json_field", ""))
+        if actual != rule.get("want"):
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         f"printed record reports {rule.get('json_field')}={actual!r}",
+                         expected=rule.get("want"), actual=actual)
         return
     verdict.fail(V_MANIFEST_MALFORMED, cid, f"unknown semantic rule {kind!r}")
 
