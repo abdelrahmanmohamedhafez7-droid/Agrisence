@@ -1,0 +1,169 @@
+{
+  "RESIDUAL": "A",
+  "STATUS": "ENFORCED_SOURCE_AND_CONTROLS",
+  "ENTRY_HEAD": "717fe74918e6f324470cbfc9bd7b45587073ae08",
+  "COMMON_BASELINE": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+  "A1_SEPARATE_CONSTANTS": {
+    "APPROVED_PUBLICATION_REF": "refs/heads/arena/2992a1da-agrisence",
+    "STRAY_REFERENCE": "refs/heads/arena/2992a1da-agrisense",
+    "STRAY_CONTAINMENT_HEAD": "515f0fbefed8ac73712fab764aeb4423a0e54f83",
+    "DERIVED_FROM_EACH_OTHER": false,
+    "IMPORT_TIME_REMOTE_OBSERVATION": false,
+    "OBSERVATION_API": "observe_ref_head(ref) -> (sha|None, why); a failed observation is never a match",
+    "CONTAINMENT_IS_EXACT_IDENTITY": true,
+    "ANCESTRY_IS_NOT_AN_EXCEPTION": true,
+    "PRE_CORRECTION_DEFECT": "STRAY_REF pointed at the approved publication branch and STRAY_REF_CURRENT was an import-time remote probe"
+  },
+  "A2_WRITE_SCOPE": {
+    "FIXED_ROOT": true,
+    "A7_ROOT_LITERAL": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7",
+    "COMPONENT_AWARE": true,
+    "INVENTORY_SOURCES": [
+      "committed_vs_base",
+      "worktree_vs_head",
+      "index_vs_head",
+      "untracked",
+      "ignored_untracked"
+    ],
+    "NUL_DELIMITED": true,
+    "CWD_INDEPENDENT": true,
+    "BASELINE": "717fe74918e6f324470cbfc9bd7b45587073ae08",
+    "REAL_REPO_CHANGED_PATHS": 1604,
+    "REAL_REPO_SOURCE_PATHS": 1601,
+    "REAL_REPO_OUT_OF_SCOPE": []
+  },
+  "A3_AUTHORITY_INVENTORY": {
+    "CANDIDATE_HEAD": "717fe74918e6f324470cbfc9bd7b45587073ae08",
+    "CANDIDATE_TREE": "502f04d614b78528dfcf4a092193e6657c635c46",
+    "ROLE_WRITABLE": "WRITABLE_A7_SOURCE",
+    "ROLE_READ_ONLY": "READ_ONLY_EXTERNAL_AUTHORITY",
+    "WRITABLE_COUNT": 1595,
+    "READ_ONLY_COUNT": 3,
+    "FILE_COUNT": 1598,
+    "INVENTORY_SHA256": "ec0861d6c0941f2dd021bbd864e00e3a97c0676015e767eaaaabc9132d4b3187",
+    "REQUIRED_AUTHORITY_PATHS": [
+      "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/contracts/f01/v3/message.schema.json",
+      "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/contracts/f01/vectors/v2/vectors.json",
+      "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py"
+    ],
+    "READ_ONLY_ENTRIES": [
+      {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/contracts/f01/v3/message.schema.json",
+        "role": "READ_ONLY_EXTERNAL_AUTHORITY",
+        "present_in_candidate": true,
+        "bytes": "35674",
+        "sha256": "5d3e43e992079c5cd21411bbde31c409578a9abb8a2e184677330332a9ba4648",
+        "pinned_sha256": "5d3e43e992079c5cd21411bbde31c409578a9abb8a2e184677330332a9ba4648"
+      },
+      {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/contracts/f01/vectors/v2/vectors.json",
+        "role": "READ_ONLY_EXTERNAL_AUTHORITY",
+        "present_in_candidate": true,
+        "bytes": "88387",
+        "sha256": "2574c4c2128c9a9427952db2538d91d8b5d438e3acfd7f95547439284e215848",
+        "pinned_sha256": "2574c4c2128c9a9427952db2538d91d8b5d438e3acfd7f95547439284e215848"
+      },
+      {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+        "role": "READ_ONLY_EXTERNAL_AUTHORITY",
+        "present_in_candidate": true,
+        "bytes": "32912",
+        "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+        "pinned_sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452"
+      }
+    ],
+    "ABSENT": [],
+    "PIN_MISMATCH": []
+  },
+  "A4_CONTROLS": {
+    "CONTROL_COUNT": 11,
+    "REFUSAL_COUNT": 10,
+    "REFUSED_COUNT": 10,
+    "POSITIVE_ACCEPTED": true,
+    "FIXTURE_POSITIVE_ACCEPTED": true,
+    "REQUIRED_CODES": [
+      "WRONG_PUBLICATION_DESTINATION",
+      "CHANGED_STRAY_SHA",
+      "MISSING_REQUIRED_REFERENCE",
+      "OUT_OF_SCOPE_CANDIDATE_PATH",
+      "INCOMPLETE_AUTHORITY_INVENTORY"
+    ],
+    "RESULTS": [
+      {
+        "CONTROL_ID": "A2-WRONG_PUBLICATION_DESTINATION",
+        "EXPECTED_REASON": "PUBLICATION_TARGET_UNEXPECTED",
+        "OBSERVED_REASON": "PUBLICATION_TARGET_UNEXPECTED",
+        "REFUSED": true
+      },
+      {
+        "CONTROL_ID": "A1-CONTAINMENT_HEAD_SUBSTITUTED",
+        "EXPECTED_REASON": "ASSIGNMENT_CONTRADICTORY",
+        "OBSERVED_REASON": "ASSIGNMENT_CONTRADICTORY",
+        "REFUSED": true
+      },
+      {
+        "CONTROL_ID": "A1-STRAY_ASSIGNED_AS_APPROVED",
+        "EXPECTED_REASON": "ASSIGNMENT_CONTRADICTORY",
+        "OBSERVED_REASON": "ASSIGNMENT_CONTRADICTORY",
+        "REFUSED": true
+      },
+      {
+        "CONTROL_ID": "A2-WRONG_WRITE_SCOPE_ROOT",
+        "EXPECTED_REASON": "WRITE_SCOPE_ROOT_UNEXPECTED",
+        "OBSERVED_REASON": "WRITE_SCOPE_ROOT_UNEXPECTED",
+        "REFUSED": true
+      },
+      {
+        "CONTROL_ID": "A2-ABSOLUTE_WRITE_SCOPE",
+        "EXPECTED_REASON": "WRITE_SCOPE_ROOT_UNEXPECTED",
+        "OBSERVED_REASON": "WRITE_SCOPE_ROOT_UNEXPECTED",
+        "REFUSED": true
+      },
+      {
+        "CONTROL_ID": "A2-MISSING_BASELINE",
+        "EXPECTED_REASON": "INCOMPLETE_CHANGED_PATH_INVENTORY",
+        "OBSERVED_REASON": "INCOMPLETE_CHANGED_PATH_INVENTORY",
+        "REFUSED": true
+      },
+      {
+        "CONTROL_ID": "A2-OUT_OF_SCOPE_COMMITTED_PATH",
+        "EXPECTED_REASON": "OUT_OF_SCOPE_CANDIDATE_PATH",
+        "OBSERVED_REASON": "OUT_OF_SCOPE_CANDIDATE_PATH",
+        "REFUSED": true
+      },
+      {
+        "CONTROL_ID": "A2-IN_SCOPE_COMMITTED_PATH_POSITIVE",
+        "EXPECTED_REASON": "OK",
+        "OBSERVED_REASON": "OK",
+        "REFUSED": false
+      },
+      {
+        "CONTROL_ID": "A3-SUBSTITUTED_READ_ONLY_AUTHORITY",
+        "EXPECTED_REASON": "AUTHORITY_DIGEST_MISMATCH",
+        "OBSERVED_REASON": "AUTHORITY_DIGEST_MISMATCH",
+        "REFUSED": true
+      },
+      {
+        "CONTROL_ID": "A3-MISSING_REQUIRED_AUTHORITY",
+        "EXPECTED_REASON": "MISSING_REQUIRED_AUTHORITY",
+        "OBSERVED_REASON": "MISSING_REQUIRED_AUTHORITY",
+        "REFUSED": true
+      },
+      {
+        "CONTROL_ID": "A3-INVENTORY_UNBOUND_TO_CANDIDATE",
+        "EXPECTED_REASON": "AUTHORITY_INVENTORY_UNBOUND",
+        "OBSERVED_REASON": "AUTHORITY_INVENTORY_UNBOUND",
+        "REFUSED": true
+      }
+    ]
+  },
+  "STILL_OPEN": [
+    "MISSING_REQUIRED_REFERENCE has no dedicated control: the frozen protected-ref population is enforced in a certifying mode only, so its refusal is exercised by Residual B/C controls rather than a host-only one.",
+    "The complete positive gate evaluation (all 13 mandatory checks) has not yet been run on a clean candidate; it is scheduled after the source is committed."
+  ],
+  "VERIFICATION": {
+    "AST_PARSE": "ok for r3_gate.py, r3_cli.py, r3_r3_a_controls.py, test_20, test_21",
+    "RUNTIME_PRESENT": false,
+    "RUNTIME_DEPENDENT_CONTROLS": "NOT_RUN: no runtime exists in this session; Central 15 source-only fallback applies"
+  }
+}

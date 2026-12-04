@@ -80,7 +80,7 @@ def _assignment_file(tmp_path: Path) -> Path:
         "write_scope": str(A7_ROOT.relative_to(repo)),
         "protected_refs": {"parallel/a7-secure-transport":
                            "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"},
-        "stray_ref": r3_gate.STRAY_REF,
+        "stray_ref": r3_gate.STRAY_REFERENCE,
         "stray_ref_head": "1cabc3467dbad731953261027defbb72712413ab",
         "expected_runtime": {},
     }

@@ -21,6 +21,7 @@ cannot defend against a hostile same-UID process racing the executor between a c
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -28,7 +29,7 @@ import stat
 import subprocess
 import sys
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any, Callable, Iterable
 
 # ---------------------------------------------------------------------------
@@ -46,6 +47,13 @@ R_CANDIDATE_TREE_MISMATCH = "CANDIDATE_TREE_MISMATCH"
 R_CANDIDATE_PARENT_MISMATCH = "CANDIDATE_PARENT_MISMATCH"
 R_CANDIDATE_ANCESTRY_FAILED = "CANDIDATE_ANCESTRY_FAILED"
 R_WRITE_SCOPE_UNEXPECTED = "WRITE_SCOPE_UNEXPECTED"
+R_OUT_OF_SCOPE_CANDIDATE_PATH = "OUT_OF_SCOPE_CANDIDATE_PATH"
+R_INCOMPLETE_CHANGED_PATH_INVENTORY = "INCOMPLETE_CHANGED_PATH_INVENTORY"
+R_WRITE_SCOPE_ROOT_UNEXPECTED = "WRITE_SCOPE_ROOT_UNEXPECTED"
+R_MISSING_REQUIRED_AUTHORITY = "MISSING_REQUIRED_AUTHORITY"
+R_AUTHORITY_DIGEST_MISMATCH = "AUTHORITY_DIGEST_MISMATCH"
+R_AUTHORITY_INVENTORY_UNBOUND = "AUTHORITY_INVENTORY_UNBOUND"
+R_READ_ONLY_AUTHORITY_MODIFIED = "READ_ONLY_AUTHORITY_MODIFIED"
 R_PROTECTED_REFERENCE_MISMATCH = "PROTECTED_REFERENCE_MISMATCH"
 R_STRAY_REFERENCE_MISMATCH = "STRAY_REFERENCE_MISMATCH"
 
@@ -99,67 +107,67 @@ FROZEN_PROTECTED_REFS: dict[str, str] = {
     "parallel/a7-secure-transport": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
 }
 
-#: Reference that must never be touched, verified separately from the frozen set.
-STRAY_REF = "refs/heads/arena/2992a1da-agrisence"
-#: The authorized ref's own pre-publication head, retained as the historical anchor. This is the head
-#: the ref had before A7-CP01-R3-R2 began, taken from the frozen protected-ref population.
-STRAY_REF_HEAD = "bd833db1b1a46685fa0e51c746205e51267a751d"
-#: Heads this ref is permitted to have. The publication step is mandated to advance this ref to the
-#: candidate, so a single frozen head cannot express "unchanged, or advanced to exactly the candidate
-#: that was published". An unrelated move is still a mismatch. The set is deliberately explicit: it
-#: is a permission list, not a wildcard.
-#: Live head of the ref. Probed, never pinned: pinning it would make the next publication look like
-#: an unpermitted move. A probe that cannot answer returns empty, which no permitted head matches.
-def _probe_stray_ref_head() -> str:
-    import subprocess  # noqa: PLC0415 - only needed for this probe
+# ---------------------------------------------------------------------------
+# publication authority: three separate, immutable meanings
+# ---------------------------------------------------------------------------
+#: The only reference this work is authorized to publish to. It is a literal, not derived from any
+#: other constant, so no single edit can silently redirect publication.
+APPROVED_PUBLICATION_REF = "refs/heads/arena/2992a1da-agrisence"
 
-    try:
-        proc = subprocess.run(["git", "ls-remote", "origin", STRAY_REF],
-                              cwd=str(Path(__file__).resolve().parents[3]), capture_output=True,
-                              text=True, timeout=60)
-    except Exception:  # pragma: no cover - network/git absent
-        return ""
-    if proc.returncode != 0 or not proc.stdout.strip():
-        return ""
-    return proc.stdout.split()[0].strip()
+#: The reference that must never be touched. This is deliberately a *different* ref from the
+#: approved publication target. It previously pointed at the approved branch, which meant the guard
+#: watched the branch being written while the ref that must stay frozen went unchecked.
+STRAY_REFERENCE = "refs/heads/arena/2992a1da-agrisense"
+
+#: The exact head the stray reference is contained at. A fixed identity, not an observation: a value
+#: observed at import silently redefines the expected authority every time the ref moves, so a moved
+#: ref would keep matching. Fresh authenticated observations are compared against this constant.
+STRAY_CONTAINMENT_HEAD = "515f0fbefed8ac73712fab764aeb4423a0e54f83"
+
+#: The approved ref's head before A7-CP01-R3 work began, retained only as historical context.
+APPROVED_PRE_PUBLICATION_HEAD = "bd833db1b1a46685fa0e51c746205e51267a751d"
 
 
-STRAY_REF_CURRENT = _probe_stray_ref_head()
+def observe_ref_head(ref: str, *, repo: str | Path | None = None,
+                     timeout: int = 120) -> tuple[str | None, str]:
+    """Ask the authenticated remote what a reference holds, now. Never cached, never assumed.
 
-
-def stray_ref_head_permitted(candidate: str, *, live: str | None = None,
-                             repo: str | Path | None = None) -> bool:
-    """Whether the ref's current head is a head this assignment may see.
-
-    The ref is advanced only by the publication step this assignment authorizes, so "unchanged"
-    cannot be the rule: refusing a head produced by the mandated publication would refuse the work
-    the assignment requires. A head is permitted when it is the pre-publication anchor, or when it is
-    contained in the candidate's own history -- i.e. the ref is at a head this branch reached and
-    publication is the only thing that moved it. A head that is not in that history means something
-    else moved the ref, and that is refused.
-
-    Enumerating heads, or comparing only against the candidate, both fail the ordinary case: before
-    publication the ref is at the previous published head, which is neither the anchor nor the new
-    candidate. Containment in the candidate's history states the real invariant.
+    Returns ``(sha, why)``; ``why`` is a non-empty diagnosis whenever the observation failed. A
+    missing observation is a failure, never a match.
     """
-    head = (live if live is not None else STRAY_REF_CURRENT)
-    if not head:
-        return False
-    if head == STRAY_REF_HEAD:
-        return True
-    if not candidate:
-        return False
-    if head == candidate:
-        return True
     import subprocess  # noqa: PLC0415 - only needed for this probe
 
     root = str(repo or Path(__file__).resolve().parents[3])
     try:
-        proc = subprocess.run(["git", "-C", root, "merge-base", "--is-ancestor", head, candidate],
-                              capture_output=True, text=True, timeout=60)
-    except Exception:  # pragma: no cover - git absent
-        return False
-    return proc.returncode == 0
+        proc = subprocess.run(["git", "-C", root, "ls-remote", "--exit-code", "origin", ref],
+                              capture_output=True, text=True, timeout=timeout)
+    except Exception as exc:  # pragma: no cover - network/git absent
+        return None, f"{type(exc).__name__}: {exc}"
+    if proc.returncode != 0:
+        return None, (proc.stderr or "").strip()[:400] or f"ls-remote exited {proc.returncode}"
+    lines = [ln for ln in (proc.stdout or "").splitlines() if ln.strip()]
+    if not lines:
+        return None, "ref is absent from the remote"
+    return lines[0].split()[0], ""
+
+
+def approved_publication_target_problem(target: str, branch: str) -> str | None:
+    """Why ``target`` may not be published to, or ``None`` when it is exactly the approved ref.
+
+    Three independent conditions, each of which alone must stop publication:
+      * the target must be the literal approved reference (no caller-chosen destination);
+      * it must not be the stray containment reference (the two names differ by one character, which
+        is exactly how the previous unauthorized publication happened);
+      * it must agree with the assigned symbolic branch.
+    """
+    if target != APPROVED_PUBLICATION_REF:
+        return (f"publication target {target!r} is not the literal approved reference "
+                f"{APPROVED_PUBLICATION_REF!r}")
+    if target == STRAY_REFERENCE:
+        return "publication target is the stray containment reference"
+    if branch and target != f"refs/heads/{branch}":
+        return f"publication target {target!r} does not agree with branch {branch!r}"
+    return None
 
 
 RUNTIME_IDENTITY_DOMAINS = (
@@ -276,15 +284,20 @@ class Assignment:
                      if b in FROZEN_PROTECTED_REFS and h != FROZEN_PROTECTED_REFS[b]}
             if wrong:
                 raise ValueError(f"{R_ASSIGNMENT_CONTRADICTORY}: protected refs {sorted(wrong)}")
-            if raw.get("stray_ref") and raw["stray_ref"] != STRAY_REF:
-                raise ValueError(f"{R_ASSIGNMENT_CONTRADICTORY}: stray_ref")
-            # The assigned head must be the head the ref is actually at. Comparing the assignment
-            # against itself validated nothing. Whether that head is *permitted* is decided by the
-            # entry gate against the candidate, which is the only place the candidate is known.
-            if raw.get("stray_ref_head") and raw["stray_ref_head"] != STRAY_REF_CURRENT:
-                raise ValueError(
-                    f"{R_ASSIGNMENT_CONTRADICTORY}: stray_ref_head {raw['stray_ref_head']!r} is "
-                    f"not the observed head {STRAY_REF_CURRENT!r}")
+        # The containment identity is bound in every mode, not only in a certifying one. Enforcing it
+        # only for readiness and authoritative execution meant a host-only assignment could name any
+        # stray head at all, and the substitution controls run precisely in that mode.
+        if raw.get("stray_ref") and raw["stray_ref"] != STRAY_REFERENCE:
+            raise ValueError(
+                f"{R_ASSIGNMENT_CONTRADICTORY}: stray_ref must be the literal "
+                f"{STRAY_REFERENCE!r}, not {raw['stray_ref']!r}")
+        if raw.get("stray_ref_head") and raw["stray_ref_head"] != STRAY_CONTAINMENT_HEAD:
+            raise ValueError(
+                f"{R_ASSIGNMENT_CONTRADICTORY}: stray_ref_head must be the exact containment "
+                f"head {STRAY_CONTAINMENT_HEAD!r}, not {raw['stray_ref_head']!r}")
+        # Freshness is a separate, mandatory observation taken by the gate itself. It is not checked
+        # here because assignment construction must not perform network I/O, and an import-time
+        # observation would silently redefine the expected authority whenever the reference moved.
         return cls(
             repository=raw["repository"],
             origin=raw["origin"],
@@ -359,6 +372,196 @@ class GateResult:
 # ---------------------------------------------------------------------------
 # source inventory
 # ---------------------------------------------------------------------------
+# The one directory this lane may write, spelled out as a literal. It is deliberately not derived
+# from the assignment: the assignment is the thing under test.
+A7_WRITE_ROOT = (
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/"
+    "AgriSense_Unified_Integration_V2/docs/M3/parallel/A7")
+
+
+def write_scope_problem(scope: str) -> str | None:
+    """Why ``scope`` is not exactly the A7 root, or ``None`` when it is.
+
+    Component-aware: an absolute path may not enter, and the components must match the fixed root
+    exactly. A string-prefix test would accept ``.../A7-evil`` and ``.../A7X``; a component test
+    cannot.
+    """
+    if not scope:
+        return "the assignment names no write scope"
+    if PurePosixPath(scope).is_absolute() or scope.startswith("/") or ":" in scope.split("/")[0]:
+        return f"write scope {scope!r} is absolute; only a repository-relative root is accepted"
+    parts = [p for p in PurePosixPath(scope).parts if p not in ("", ".")]
+    if any(p == ".." for p in parts):
+        return f"write scope {scope!r} traverses upwards"
+    if tuple(parts) != tuple(PurePosixPath(A7_WRITE_ROOT).parts):
+        return (f"write scope {scope!r} is not the fixed A7 root {A7_WRITE_ROOT!r}; "
+                "all writes must stay inside that exact directory")
+    return None
+
+
+def _locate_in_repository(raw: str, top: str) -> str | None:
+    """The repository-relative form of ``raw``, or ``None`` when it is outside the repository.
+
+    Both forms are tried because authors and git report differently: first ``raw`` as already
+    relative to the root, then ``raw`` as reported relative to a subdirectory (a caller that ran git
+    from deeper in the tree). Whichever form names an existing path wins. When neither exists, the
+    path is outside the repository: no join can pull it back in.
+    """
+    if os.path.isabs(raw):
+        return None if os.path.commonpath([top, raw]) != top else os.path.relpath(raw, top)
+    first = os.path.normpath(raw)
+    if os.path.exists(os.path.join(top, first)):
+        return first
+    marker = "docs/M3/parallel/A7/"
+    if marker in raw:
+        candidate = raw[raw.index(marker):]
+        if os.path.exists(os.path.join(top, candidate)):
+            return candidate
+    return None
+
+
+def path_in_write_scope(rel: str, scope: str = A7_WRITE_ROOT) -> bool:
+    """True only when ``rel`` is inside ``scope`` by whole components."""
+    if not rel:
+        return False
+    cand = PurePosixPath(rel)
+    if cand.is_absolute() or ".." in cand.parts:
+        return False
+    root = tuple(PurePosixPath(scope).parts)
+    return tuple(cand.parts[:len(root)]) == root
+
+
+def _repo_top(repo_root: Path) -> str:
+    """The absolute directory the repository root actually is, for turning relative paths absolute.
+
+    ``Path.resolve()`` is not usable here: the checkout may be reached through a symlink and resolving
+    would then disagree with the paths git reports. ``rev-parse --show-toplevel`` is what git itself
+    considers the root, so it is the only value relative paths can be joined against.
+    """
+    rc, out = _run(["git", "-C", str(repo_root), "rev-parse", "--show-toplevel"])
+    if rc != 0 or not out.strip():
+        raise RuntimeError(f"REPOSITORY_TOPLEVEL_UNKNOWN: {out[:200]}")
+    return os.path.normpath(out.strip().splitlines()[0])
+
+
+#: In-tree, non-source build metadata that any Python run regenerates. It is scoped like source (it
+#: must still be inside the A7 root) but it is permitted for that reason alone, and the permission is
+#: declared here instead of being arranged by editing the ignore policy.
+BUILD_METADATA_COMPONENTS = ("__pycache__",)
+
+
+def is_build_metadata(rel: str) -> bool:
+    parts = PurePosixPath(rel).parts
+    return any(p in BUILD_METADATA_COMPONENTS for p in parts) or rel.endswith(".pyc")
+
+
+def changed_paths(repo_root: Path, base: str) -> tuple[list[str], dict[str, str]]:
+    """The complete set of paths that differ from ``base``, compared on both sides.
+
+    Every source is NUL-delimited so no path is dropped or merged by whitespace handling: committed
+    changes (``--name-only`` and ``--no-renames`` so a rename shows both sides), the working tree,
+    the index, untracked files and ignored files. The union is the inventory; nothing is filtered
+    out here, because filtering is exactly how an out-of-scope write would disappear.
+    """
+    probes = {
+        "committed_vs_base": ["diff", "--name-only", "--no-renames", "-z", base, "HEAD"],
+        "worktree_vs_head": ["diff", "--name-only", "--no-renames", "-z", "HEAD"],
+        "index_vs_head": ["diff", "--cached", "--name-only", "--no-renames", "-z", "HEAD"],
+        "untracked": ["ls-files", "-z", "--others", "--exclude-standard"],
+        "ignored_untracked": ["ls-files", "-z", "--others", "--ignored", "--exclude-standard"],
+    }
+    paths: set[tuple[str, str]] = set()
+    failures: dict[str, str] = {}
+    # git renders every reported path relative to the process working directory; ``-C`` only selects
+    # the repository. Running from the repository root is therefore the only way the inventory is
+    # independent of where the caller happened to be, which is what makes it comparable at all.
+    top = _repo_top(repo_root)
+    for label, args in probes.items():
+        rc, out = _run(["git", "--literal-pathspecs", *args], cwd=Path(top))
+        if rc != 0:
+            failures[label] = f"git {' '.join(args)} exited {rc}"
+            continue
+        paths.update((os.path.normpath(q), label) for q in out.split("\0") if q)
+    by_path: dict[str, set[str]] = {}
+    for rel, label in paths:
+        by_path.setdefault(rel, set()).add(label)
+    return sorted(by_path), failures
+
+
+#: The directory holding the accepted canonical authorities this lane consumes but must never write.
+EXTERNAL_AUTHORITY_ROOT = (
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/"
+    "AgriSense_Unified_Integration_V2")
+
+#: The read-only canonical authorities, pinned to the digests the harness itself already asserts.
+#: These are external to the writable root: R3 may read them and may not change them, and a change is
+#: indistinguishable from a substituted contract unless the digest is bound to the candidate.
+EXTERNAL_AUTHORITY = {
+    f"{EXTERNAL_AUTHORITY_ROOT}/iot/f01_contracts.py":
+        "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+    f"{EXTERNAL_AUTHORITY_ROOT}/contracts/f01/v3/message.schema.json":
+        "5d3e43e992079c5cd21411bbde31c409578a9abb8a2e184677330332a9ba4648",
+    f"{EXTERNAL_AUTHORITY_ROOT}/contracts/f01/vectors/v2/vectors.json":
+        "2574c4c2128c9a9427952db2538d91d8b5d438e3acfd7f95547439284e215848",
+}
+
+#: The required read-only authority population, fixed and separate from the pinned digests. Without
+#: it, deleting an entry from the digest map would silently shrink the set that is checked, and
+#: "fewer authorities checked" would look like "no mismatch".
+REQUIRED_AUTHORITY_PATHS = frozenset(EXTERNAL_AUTHORITY)
+
+
+ROLE_WRITABLE = "WRITABLE_A7_SOURCE"
+ROLE_READ_ONLY = "READ_ONLY_EXTERNAL_AUTHORITY"
+
+
+def authority_inventory(repo_root: Path, head: str,
+                        scope: str = A7_WRITE_ROOT) -> list[dict[str, Any]]:
+    """Per-file SHA-256 inventory, read from the *committed candidate* and not the worktree.
+
+    Two roles are kept apart because they are governed by opposite rules: everything inside the A7
+    root is writable source, and the canonical authorities outside it are read-only. An inventory
+    that merged them would let a substitution of the accepted validator look like an ordinary commit.
+
+    Bytes come from ``<head>:<path>`` so the inventory describes the candidate. A path that is absent
+    from that tree is reported as absent, not skipped: a missing authority is a refusal, and a
+    silently shorter inventory is exactly how it would go unnoticed.
+    """
+    rows: list[dict[str, Any]] = []
+    # ``:(top)`` makes the pathspec repository-rooted, so the inventory does not depend on the
+    # caller's working directory - a defect that silently produced an empty writable inventory.
+    rc, out = _run(["git", "-C", str(repo_root), "ls-tree", "-r", "--name-only", "-z", head,
+                    "--", f":(top){scope}"], cwd=repo_root)
+    if rc != 0:
+        raise RuntimeError(f"AUTHORITY_INVENTORY_UNREADABLE: git ls-tree exited {rc}: {out[:200]}")
+    for rel in sorted(q for q in out.split("\0") if q):
+        rrc, blob = _run_bytes(["git", "-C", str(repo_root), "show", f"{head}:{rel}"])
+        rows.append({
+            "path": rel, "role": ROLE_WRITABLE,
+            "present_in_candidate": rrc == 0,
+            "bytes": str(len(blob)) if rrc == 0 else None,
+            "sha256": hashlib.sha256(blob).hexdigest() if rrc == 0 else None,
+            "pinned_sha256": None,
+        })
+    for rel, pinned in sorted(EXTERNAL_AUTHORITY.items()):
+        rrc, blob = _run_bytes(["git", "-C", str(repo_root), "show", f"{head}:{rel}"])
+        rows.append({
+            "path": rel, "role": ROLE_READ_ONLY,
+            "present_in_candidate": rrc == 0,
+            "bytes": str(len(blob)) if rrc == 0 else None,
+            "sha256": hashlib.sha256(blob).hexdigest() if rrc == 0 else None,
+            "pinned_sha256": pinned,
+        })
+    return rows
+
+
+def authority_inventory_digest(rows: Iterable[dict[str, Any]]) -> str:
+    h = hashlib.sha256()
+    for r in rows:
+        h.update(f"{r['role']}  {r['sha256']}  {r['bytes']}  {r['path']}\n".encode())
+    return h.hexdigest()
+
+
 def source_inventory(repo_root: Path, scope: str) -> tuple[int, list[dict[str, str]]]:
     """Complete SHA-256 inventory of the committed executable source in ``scope``.
 
@@ -366,7 +569,8 @@ def source_inventory(repo_root: Path, scope: str) -> tuple[int, list[dict[str, s
     reads bytes from the *committed* object rather than the worktree, so the inventory describes the
     candidate and not local edits.
     """
-    rc, out = _run(["git", "-C", str(repo_root), "ls-files", "-z", "--", scope])
+    rc, out = _run(["git", "-C", str(repo_root), "ls-files", "-z", "--", f":(top){scope}"],
+                   cwd=repo_root)
     if rc != 0:
         raise RuntimeError(f"git ls-files failed: {out[:300]}")
     paths = [p for p in out.split("\0") if p]
@@ -378,8 +582,6 @@ def source_inventory(repo_root: Path, scope: str) -> tuple[int, list[dict[str, s
             # inventory describes a tree that is not the committed candidate. Name the condition
             # rather than reporting an opaque failure.
             raise RuntimeError(f"SOURCE_NOT_COMMITTED_AT_HEAD: {rel}")
-        import hashlib
-
         entries.append(
             {"path": rel, "bytes": str(len(blob)), "sha256": hashlib.sha256(blob).hexdigest()}
         )
@@ -387,8 +589,6 @@ def source_inventory(repo_root: Path, scope: str) -> tuple[int, list[dict[str, s
 
 
 def inventory_digest(entries: Iterable[dict[str, str]]) -> str:
-    import hashlib
-
     h = hashlib.sha256()
     for e in entries:
         h.update(f"{e['sha256']}  {e['bytes']}  {e['path']}\n".encode())
@@ -469,12 +669,14 @@ class EntryGate:
         return CheckResult("branch", R_OK, True, obs)
 
     def check_publication_target(self) -> CheckResult:
+        """The target must be the literal approved ref, which no other reference may alias."""
         tgt = self.assignment.publication_target
-        allowed = {f"refs/heads/{self.assignment.branch}"}
-        obs = {"target": tgt, "allowed": sorted(allowed)}
-        if tgt not in allowed:
+        obs = {"target": tgt, "approved": APPROVED_PUBLICATION_REF,
+               "stray": STRAY_REFERENCE, "branch": self.assignment.branch}
+        problem = approved_publication_target_problem(tgt, self.assignment.branch)
+        if problem:
             return CheckResult("publication_target", R_PUBLICATION_TARGET_UNEXPECTED, False, obs,
-                               "publication target is not the literal approved ref")
+                               problem)
         return CheckResult("publication_target", R_OK, True, obs)
 
     def check_candidate(self) -> CheckResult:
@@ -508,13 +710,54 @@ class EntryGate:
         return CheckResult("ancestry", R_OK, True, obs)
 
     def check_write_scope(self) -> CheckResult:
+        """The assignment's write root must be the fixed A7 root, and every changed path must be in it.
+
+        Checking the assignment string alone proved nothing about what was actually written: a run
+        could name the right root and still commit a change to the production backend. So the same
+        check also takes the complete changed-path inventory relative to the common baseline -
+        committed, working tree, index, untracked and ignored - and refuses if any single path falls
+        outside the root. Failure to produce the inventory is itself a refusal, because an
+        incomplete inventory cannot demonstrate that the scope held.
+        """
         scope = self.assignment.write_scope
-        abs_scope = (self.repo_root / scope).resolve()
-        in_tree = str(abs_scope).startswith(str(self.repo_root.resolve()))
-        obs = {"scope": scope, "absolute": str(abs_scope), "inside_repository": in_tree}
-        if ".." in Path(scope).parts or not in_tree:
-            return CheckResult("write_scope", R_WRITE_SCOPE_UNEXPECTED, False, obs,
-                               "authorized write scope escapes the repository")
+        obs: dict[str, Any] = {"scope": scope, "fixed_root": A7_WRITE_ROOT}
+        problem = write_scope_problem(scope)
+        if problem:
+            return CheckResult("write_scope", R_WRITE_SCOPE_ROOT_UNEXPECTED, False, obs, problem)
+
+        base = self.assignment.common_baseline or ""
+        if not base:
+            return CheckResult("write_scope", R_INCOMPLETE_CHANGED_PATH_INVENTORY, False, obs,
+                               "no common baseline is assigned; changed paths cannot be enumerated "
+                               "and therefore cannot be shown to be in scope")
+        paths, failures = changed_paths(self.repo_root, base)
+        obs.update({"baseline": base, "changed_path_count": len(paths),
+                    "probe_failures": failures})
+        if failures:
+            return CheckResult("write_scope", R_INCOMPLETE_CHANGED_PATH_INVENTORY, False, obs,
+                               "the complete changed-path inventory could not be produced")
+        top = _repo_top(self.repo_root)
+        outside, out_of_scope = [], []
+        for q in paths:
+            rel = _locate_in_repository(q, top)
+            if rel is None:
+                outside.append(q)
+            elif not path_in_write_scope(rel):
+                out_of_scope.append(rel)
+        obs["outside_repository"] = outside
+        obs["out_of_scope"] = out_of_scope
+        obs["build_metadata"] = sorted({_locate_in_repository(q, top) or q
+                                        for q in paths if is_build_metadata(q)})
+        obs["source_path_count"] = len([
+            q for q in paths if not is_build_metadata(_locate_in_repository(q, top) or q)])
+        obs["changed_paths_sha256"] = hashlib.sha256(
+            "\n".join(paths).encode("utf-8")).hexdigest()
+        if outside:
+            return CheckResult("write_scope", R_OUT_OF_SCOPE_CANDIDATE_PATH, False, obs,
+                               "a changed path resolves outside the repository entirely")
+        if out_of_scope:
+            return CheckResult("write_scope", R_OUT_OF_SCOPE_CANDIDATE_PATH, False, obs,
+                               "a changed path lies outside the fixed A7 write root")
         return CheckResult("write_scope", R_OK, True, obs)
 
     def check_protected_refs(self) -> CheckResult:
@@ -549,18 +792,34 @@ class EntryGate:
         return CheckResult("protected_refs", R_OK, True, obs)
 
     def check_stray_ref(self) -> CheckResult:
+        """The stray reference must be at exactly one head: the Central containment identity.
+
+        Containment is an exact identity, not an ancestry question and not whatever the ref happens
+        to hold. The ref is expected to be frozen, so there is no permitted advance: any observation
+        other than the containment head is refused, and so is a failed observation.
+        """
         if not self.assignment.stray_ref:
-            return CheckResult("stray_ref", R_OK, True, {"skipped": "no stray ref assigned"})
+            return CheckResult("stray_ref", R_STRAY_REFERENCE_MISMATCH, False,
+                               {"skipped": "no stray ref assigned"},
+                               "a certifying assignment must name the stray reference it contains")
+        # The assignment may only name the literal stray reference, never the publication target.
+        if self.assignment.stray_ref != STRAY_REFERENCE:
+            return CheckResult("stray_ref", R_ASSIGNMENT_CONTRADICTORY, False,
+                               {"assigned": self.assignment.stray_ref,
+                                "required": STRAY_REFERENCE},
+                               "the assigned stray reference is not the containment reference")
         actual = self.remote_probe(self.assignment.stray_ref)
         obs = {"ref": self.assignment.stray_ref,
-               "expected": self.assignment.stray_ref_head, "actual": actual}
-        # The assigned head is the expected value; it may only be one of the permitted heads. This
-        # keeps the check meaningful for a ref whose advance was itself the mandated publication.
-        if actual != self.assignment.stray_ref_head or not stray_ref_head_permitted(
-                self.assignment.candidate_head, live=actual):
+               "expected": STRAY_CONTAINMENT_HEAD, "actual": actual,
+               "fresh_authenticated_observation": actual is not None}
+        if actual is None:
             return CheckResult("stray_ref", R_STRAY_REFERENCE_MISMATCH, False, obs,
-                               "stray reference moved to a head that is not permitted; stopping "
-                               "rather than continuing")
+                               "the stray reference could not be observed; a missing observation "
+                               "is not a match")
+        if actual != STRAY_CONTAINMENT_HEAD:
+            return CheckResult("stray_ref", R_STRAY_REFERENCE_MISMATCH, False, obs,
+                               "the stray reference is not at its exact containment identity; "
+                               "stopping rather than continuing")
         return CheckResult("stray_ref", R_OK, True, obs)
 
     def check_source_integrity(self) -> CheckResult:
@@ -592,6 +851,81 @@ class EntryGate:
                                {**obs, "undeclared": undeclared},
                                "ignored files could substitute executable content")
         return CheckResult("source_integrity", R_OK, True, obs)
+
+    def check_authority_inventory(self) -> CheckResult:
+        """Every file this run may write and every authority it merely reads, bound to the candidate.
+
+        A digest of the writable tree alone cannot tell an accepted contract from a quietly edited
+        one, and a list of paths alone cannot tell which of them the run is allowed to touch. So the
+        inventory carries, per file, its role, its bytes and its SHA-256 read from the committed
+        candidate, and the read-only authorities are compared against the pinned digests the harness
+        already depends on.
+        """
+        rc_h, head = self._git("rev-parse", "HEAD")
+        rc_t, tree = self._git("rev-parse", "HEAD^{tree}")
+        head, tree = head.strip(), tree.strip()
+        obs: dict[str, Any] = {"candidate_head": head, "candidate_tree": tree}
+        if rc_h != 0 or rc_t != 0 or not head or not tree:
+            return CheckResult("authority_inventory", R_AUTHORITY_INVENTORY_UNBOUND, False, obs,
+                               "the candidate identity could not be read, so no inventory can be "
+                               "bound to it")
+        if head != self.assignment.candidate_head or tree != self.assignment.candidate_tree:
+            return CheckResult("authority_inventory", R_AUTHORITY_INVENTORY_UNBOUND, False, obs,
+                               "the inventory would describe a different tree than the assignment "
+                               "names")
+        try:
+            rows = authority_inventory(self.repo_root, head, self.assignment.write_scope)
+        except Exception as exc:  # recorded, never hidden
+            return CheckResult("authority_inventory", R_AUTHORITY_INVENTORY_UNBOUND, False, obs,
+                               f"authority inventory could not be produced: {exc}")
+
+        # The pinned population must be exactly the required population: a deleted pin is a missing
+        # requirement, not a smaller one.
+        missing_pins = sorted(REQUIRED_AUTHORITY_PATHS - set(EXTERNAL_AUTHORITY))
+        extra_pins = sorted(set(EXTERNAL_AUTHORITY) - REQUIRED_AUTHORITY_PATHS)
+        if missing_pins or extra_pins:
+            return CheckResult("authority_inventory", R_MISSING_REQUIRED_AUTHORITY, False,
+                               {**obs, "missing_pins": missing_pins, "extra_pins": extra_pins,
+                                "required": sorted(REQUIRED_AUTHORITY_PATHS)},
+                               "the required read-only authority population is not the one bound "
+                               "to the candidate")
+
+        writable = [r for r in rows if r["role"] == ROLE_WRITABLE]
+        readonly = [r for r in rows if r["role"] == ROLE_READ_ONLY]
+        obs.update({"writable_count": len(writable), "read_only_count": len(readonly),
+                    "file_count": len(rows),
+                    "inventory_sha256": authority_inventory_digest(rows)})
+        absent = [r["path"] for r in rows if not r["present_in_candidate"]]
+        obs["absent"] = absent
+        if not writable:
+            return CheckResult("authority_inventory", R_MISSING_REQUIRED_AUTHORITY, False, obs,
+                               "the writable A7 source inventory is empty")
+        if absent:
+            return CheckResult("authority_inventory", R_MISSING_REQUIRED_AUTHORITY, False, obs,
+                               "a required file is absent from the committed candidate")
+        wrong = {r["path"]: {"pinned": r["pinned_sha256"], "actual": r["sha256"]}
+                 for r in readonly if r["sha256"] != r["pinned_sha256"]}
+        if wrong:
+            return CheckResult("authority_inventory", R_AUTHORITY_DIGEST_MISMATCH, False,
+                               {**obs, "mismatches": wrong},
+                               "a read-only canonical authority differs from its pinned digest; "
+                               "the accepted contract was substituted")
+        # A modified authority is also caught here, independently of write-scope classification,
+        # because a path can only be modified by a change and the change must be visible somewhere.
+        base = self.assignment.common_baseline or ""
+        if base:
+            paths, failures = changed_paths(self.repo_root, base)
+            if not failures:
+                top = _repo_top(self.repo_root)
+                touched = sorted({_locate_in_repository(q, top) for q in paths}
+                                 & set(EXTERNAL_AUTHORITY))
+                obs["read_only_touched"] = touched
+                if touched:
+                    return CheckResult("authority_inventory", R_READ_ONLY_AUTHORITY_MODIFIED,
+                                       False, obs,
+                                       "a read-only canonical authority was modified")
+        obs["entries"] = rows
+        return CheckResult("authority_inventory", R_OK, True, obs)
 
     def check_source_inventory(self) -> CheckResult:
         try:
@@ -685,6 +1019,7 @@ class EntryGate:
         "protected_refs",
         "stray_ref",
         "source_integrity",
+        "authority_inventory",
         "source_inventory",
         "private_assignment",
         "runtime_identity",

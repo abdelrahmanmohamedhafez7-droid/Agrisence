@@ -1,0 +1,18 @@
+{
+  "checkpoint": "A7_CP01_R3_R3_FINITE_RESIDUAL_CLOSURE",
+  "recorded_utc": "2026-12-04T01:58:48Z",
+  "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
+  "origin": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+  "branch": "arena/2992a1da-agrisence",
+  "entry_head": "717fe74918e6f324470cbfc9bd7b45587073ae08",
+  "entry_tree": "502f04d614b78528dfcf4a092193e6657c635c46",
+  "entry_parent": "ef2d5f5a2e6d8a1f8ab4021cfc27f98d50ab4534",
+  "expected_head": "717fe74918e6f324470cbfc9bd7b45587073ae08",
+  "expected_tree": "502f04d614b78528dfcf4a092193e6657c635c46",
+  "expected_parent": "ef2d5f5a2e6d8a1f8ab4021cfc27f98d50ab4534",
+  "dirty_paths": 0,
+  "common_baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+  "baseline_is_ancestor": true,
+  "recovery": "non-destructive full clone of the published branch; private checkout /home/user/a7r3/repo was absent at entry",
+  "surviving_untracked_material_preserved": "/tmp/a7preserve/surviving_A7_untracked (87 files, anomalous baseline clone, not normalized)"
+}

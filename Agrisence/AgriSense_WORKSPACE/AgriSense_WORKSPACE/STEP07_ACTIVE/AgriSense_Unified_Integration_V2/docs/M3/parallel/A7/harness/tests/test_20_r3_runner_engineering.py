@@ -47,14 +47,16 @@ def _frozen_refs() -> dict:
 
 def _stray_ref() -> str:
     from a7h import r3_gate  # noqa: PLC0415
-    return r3_gate.STRAY_REF
+    return r3_gate.STRAY_REFERENCE
 
 
 def _assignment_head() -> str:
     """The candidate the gate is being asked to authorize in this test module."""
+    import os  # noqa: PLC0415
+
     import subprocess  # noqa: PLC0415
 
-    repo = "/home/user/a7r3/repo"
+    repo = os.environ.get("A7_REPO_ROOT", "/home/user/a7r3_recovery")
     return subprocess.run(["git", "-C", repo, "rev-parse", "HEAD"],
                           capture_output=True, text=True).stdout.strip()
 
@@ -62,18 +64,13 @@ def _assignment_head() -> str:
 def _stray_ref_head() -> str:
     """The head the positive control should assign.
 
-    The historical anchor is no longer the only permitted head: the mandated publication advances
-    this ref to the candidate. A positive control that kept assigning the anchor would assert that
-    the publication never happened.
+    The stray reference is contained at exactly one head now. A positive control assigns that exact
+    identity; it must not assign whatever the ref happens to hold, because "whatever is there" is
+    the defect this constant exists to remove.
     """
     from a7h import r3_gate  # noqa: PLC0415
 
-    observed = r3_gate.STRAY_REF_CURRENT
-    # The positive control assigns whatever is actually there when that head is permitted at all;
-    # otherwise it falls back to the anchor. Permission is decided by the gate itself, so this
-    # helper cannot drift from the rule under test.
-    permitted = r3_gate.stray_ref_head_permitted(_assignment_head(), live=observed)
-    return observed if permitted else r3_gate.STRAY_REF_HEAD
+    return r3_gate.STRAY_CONTAINMENT_HEAD
 
 
 def _runtime_identity(probe: dict | None = None) -> dict:
@@ -209,7 +206,7 @@ def test_r3a_valid_entry_gate_path(tmp_path, recorder):
                      runtime_probe=lambda: probe,
                      remote_probe=lambda ref: frozen.get(
                          ref.replace("refs/heads/", ""),
-                         _stray_ref_head() if ref == r3_gate.STRAY_REF else None))
+                         _stray_ref_head() if ref == r3_gate.STRAY_REFERENCE else None))
         result = gate.require(include_runtime=True)
         observed = result.as_dict()
         ctl.observe(**observed)
@@ -406,28 +403,28 @@ def test_r3a_protected_and_stray_reference_controls(tmp_path, recorder):
                                  "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"}
         # Derived from the gate's own constants: a literal here silently stopped guarding the
         # authorized ref the moment the ref name was corrected.
-        raw["stray_ref"] = r3_gate.STRAY_REF
-        raw["stray_ref_head"] = r3_gate.STRAY_REF_HEAD
+        raw["stray_ref"] = r3_gate.STRAY_REFERENCE
+        raw["stray_ref_head"] = r3_gate.STRAY_CONTAINMENT_HEAD
 
         good = _gate(raw, toolchain_root=toolchain, run_root=runroot,
                      runtime_probe=lambda: {"qualified": True},
                      remote_probe=_stub_remote({
                          "parallel/a7-secure-transport":
                              "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
-                         r3_gate.STRAY_REF.replace("refs/heads/", ""):
-                             r3_gate.STRAY_REF_HEAD}))
+                         r3_gate.STRAY_REFERENCE.replace("refs/heads/", ""):
+                             r3_gate.STRAY_CONTAINMENT_HEAD}))
         bad_protected = _gate(raw, toolchain_root=toolchain, run_root=runroot,
                               runtime_probe=lambda: {"qualified": True},
                               remote_probe=_stub_remote({
                                   "parallel/a7-secure-transport": "f" * 40,
-                                  r3_gate.STRAY_REF.replace("refs/heads/", ""):
-                                      r3_gate.STRAY_REF_HEAD}))
+                                  r3_gate.STRAY_REFERENCE.replace("refs/heads/", ""):
+                                      r3_gate.STRAY_CONTAINMENT_HEAD}))
         bad_stray = _gate(raw, toolchain_root=toolchain, run_root=runroot,
                           runtime_probe=lambda: {"qualified": True},
                           remote_probe=_stub_remote({
                               "parallel/a7-secure-transport":
                                   "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
-                              r3_gate.STRAY_REF.replace("refs/heads/", ""): "e" * 40}))
+                              r3_gate.STRAY_REFERENCE.replace("refs/heads/", ""): "e" * 40}))
         ok_p = good.check_protected_refs()
         ok_s = good.check_stray_ref()
         bp = bad_protected.check_protected_refs()
