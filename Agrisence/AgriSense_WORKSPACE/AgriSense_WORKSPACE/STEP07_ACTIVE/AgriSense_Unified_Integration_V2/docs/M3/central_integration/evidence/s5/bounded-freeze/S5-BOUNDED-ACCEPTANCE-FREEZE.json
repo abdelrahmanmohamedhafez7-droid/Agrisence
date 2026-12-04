@@ -1,0 +1,68 @@
+{
+  "record_type": "S5_BOUNDED_ACCEPTANCE_FREEZE",
+  "checkpoint": "F02_B4_CP01_ISOLATED_INGRESS_IMPLEMENTATION",
+  "S5_FINAL_ENGINEERING_ACCEPTANCE": "APPROVED_WITH_DOCUMENTED_QUALIFICATIONS",
+  "S5_IMPLEMENTATION": "COMPLETE_WITHIN_ACCEPTED_COMPATIBILITY_SCOPE",
+  "S5_BASELINE": "FROZEN",
+  "S4_BASELINE": "PRESERVED",
+  "frozen_baseline": {
+    "head": "90096ce7b8fd88ccf14003c6a526ff1327125b3a",
+    "tree": "d4882ca93f5374037570f589285c1652d5946df0",
+    "parent": "c2837577f7bb3ee44146f315a998032978b42ec2"
+  },
+  "frozen_s4": {
+    "head": "379230384013e66e8ce77c785c70fb3465edf828",
+    "tree": "88e566dfddd53bf2e498b2d3bd8ba0a501d5f234"
+  },
+  "preserved_results": {
+    "CP01_RECORDED_COMPOSED_RESULTS": 258,
+    "CP02_COMMITTED_JUNIT_RESULTS": {
+      "passed": 617,
+      "failed": 0,
+      "skipped": 0
+    },
+    "CP02_GROUPS": {
+      "A": 18,
+      "B": 18,
+      "AFTERMATH": 12,
+      "F": 8,
+      "G": 24,
+      "H": 68,
+      "C04": 469
+    },
+    "S3": {
+      "passed": 3796,
+      "failed": 0,
+      "skipped": 0
+    },
+    "FULL_REGRESSION": {
+      "passed": 7815,
+      "failed": 0,
+      "skipped": 1,
+      "collected": 7816
+    }
+  },
+  "qualifications_carried_forward": [
+    "CP02 groups are parameterised node executions, not distinct unique test identities.",
+    "CP01 historical JUnit was never generated and must not be fabricated.",
+    "The historical S4 producer-attribution qualification remains: producer NOT_RECORDED.",
+    "Central path/size verification of 64/64 manifest entries is not a full SHA-256 rehash.",
+    "The corrected mode-aware aftermath semantics are preserved as the accepted form."
+  ],
+  "default_database_incident": {
+    "UNAUTHORIZED_RESIDUE_REMOVAL": "PROCEDURAL_NONCONFORMANCE",
+    "PROTECTED_USER_ROW_LOSS": "NOT_OBSERVED_IN_REPORTED_INSPECTION",
+    "RETROACTIVE_DELETION_AUTHORIZATION": "NOT_GRANTED",
+    "cause": "The CP02 turn deleted an empty, untracked, gitignored default database after recording its provenance. The prior instruction was to stop and report an unexpected database, not to remove it. Absence of rows or Git tracking does not authorize deletion on its own.",
+    "recurrence_rule": "Any unexpected pre-existing database now causes a stop and an exact report. Automatic removal is prohibited.",
+    "new_execution_rule": "All standalone and composed execution uses explicit isolated disposable database assignments."
+  },
+  "remaining_downstream_obligations": {
+    "RT02": "OPEN_SEPARATE_CLEAN_HOST_QUALIFICATION",
+    "A4_FULL_OFFLINE_RUNNER_QUALIFICATION": "PRESERVED_NOT_CONSUMED",
+    "A5_R1_Q02_REUSABLE_WRAPPER_FAIL_CLOSED_REQUIRED_BEFORE_REUSE": "PRESERVED_NOT_CONSUMED",
+    "A6_INT_01_STRICT_RECONCILIATION_BEFORE_REUSE": "PRESERVED_NOT_CONSUMED",
+    "A7_FINAL_ACCEPTANCE": "PENDING_INDEPENDENT_LANE"
+  },
+  "no_full_rerun_note": "S4 and S5 were not re-run to improve documentation. The frozen baseline commits and all prior failed attempts are retained as recorded."
+}
