@@ -1,0 +1,185 @@
+{
+  "correction": "S07",
+  "subject": "additive reconciliation of the two historical R3-R1 records that later commits overwrote in place",
+  "principle": "an accepted execution record is evidence of an execution. Rewriting one in place destroys the attribution it exists to provide, even when the new content is more correct: the record no longer says what the run at that candidate produced. These two files were modified rather than superseded, and this reconciliation restores the original attribution **additively**, using the Git objects that already exist.",
+  "method": "no original bytes are re-created, regenerated or guessed. Each original is read from the immutable blob id in the commit that produced it, recorded with its digest, and compared leaf-by-leaf with the current file. Nothing under r3_r1_connected_runner_correction/ is modified by this correction.",
+  "records": [
+    {
+      "name": "causal_failure_controls",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_r1_connected_runner_correction/causal_failure_controls/causal_failure_controls.json",
+      "original_commit": "bfb01e5",
+      "original_blob": "2bbc80b76abac0dddd8a3a7ebdd919788d146c75",
+      "original_sha256": "d7664755462629bb9f1049a198391890e9e36e7c6f69d883a71c398346b15dbe",
+      "overwrote": [
+        "729fbd7",
+        "0953179",
+        "280393b"
+      ],
+      "original_claim": "19/19 causal failure controls observed on their declared stages",
+      "later_claim": "causal_count restored to 19 by 0953179 after 729fbd7 recorded 2",
+      "diff_from_original": {
+        "keys_only_in_original": [],
+        "keys_only_in_current": [
+          "baseline_no_fault.stages.LOADED_ADAPTER_BINDING.exit",
+          "baseline_no_fault.stages.LOADED_ADAPTER_BINDING.ok",
+          "baseline_no_fault.stages.LOADED_ADAPTER_BINDING.reason",
+          "baseline_no_fault.stages.PHASE_A.exit",
+          "baseline_no_fault.stages.PHASE_A.ok",
+          "baseline_no_fault.stages.PHASE_A.reason",
+          "faults[10].stages.LOADED_ADAPTER_BINDING.exit",
+          "faults[10].stages.LOADED_ADAPTER_BINDING.ok",
+          "faults[10].stages.LOADED_ADAPTER_BINDING.reason",
+          "faults[10].stages.PHASE_A.exit",
+          "faults[10].stages.PHASE_A.ok",
+          "faults[10].stages.PHASE_A.reason"
+        ],
+        "keys_only_in_current_count": 48,
+        "changed_leaf_count": 22,
+        "changed_leaves": {
+          "baseline_no_fault.run_root": [
+            "a7cp01-run.h2yaysa_",
+            "a7cp01-run.0aj6cffa"
+          ],
+          "baseline_no_fault.stderr": [
+            "Evidence for run a7cp01-run.h2yaysa_ is complete and screened but is NOT yet ver",
+            "Evidence for run a7cp01-run.0aj6cffa is complete and screened but is NOT yet ver"
+          ],
+          "faults[0].run_root": [
+            "a7cp01-run._jdg_8oc",
+            "a7cp01-run.f6mxxh8u"
+          ],
+          "faults[10].run_root": [
+            "a7cp01-run.1rkqy822",
+            "a7cp01-run.8bblx_vj"
+          ],
+          "faults[11].run_root": [
+            "a7cp01-run.laikfa1u",
+            "a7cp01-run.ilxmkl2f"
+          ],
+          "faults[12].run_root": [
+            "a7cp01-run.ufi1wrqq",
+            "a7cp01-run.gompxyrz"
+          ],
+          "faults[13].run_root": [
+            "a7cp01-run.4gbk5h2j",
+            "a7cp01-run.cdrnlmal"
+          ],
+          "faults[13].stderr": [
+            "Evidence for run a7cp01-run.4gbk5h2j is complete and screened but is NOT yet ver",
+            "Evidence for run a7cp01-run.cdrnlmal is complete and screened but is NOT yet ver"
+          ],
+          "faults[14].run_root": [
+            "a7cp01-run.dta7najn",
+            "a7cp01-run.nelrpyhp"
+          ],
+          "faults[15].run_root": [
+            "a7cp01-run.4_54n_op",
+            "a7cp01-run.08rh5oqe"
+          ],
+          "faults[16].run_root": [
+            "a7cp01-run.n5cqcrad",
+            "a7cp01-run.g4nzy_hs"
+          ],
+          "faults[17].run_root": [
+            "a7cp01-run.b1stpk5_",
+            "a7cp01-run.l98rl1lr"
+          ],
+          "faults[18].run_root": [
+            "a7cp01-run.6cm4wynt",
+            "a7cp01-run.60rr2es8"
+          ],
+          "faults[1].run_root": [
+            "a7cp01-run.yn7dtomq",
+            "a7cp01-run.zdw09jt6"
+          ],
+          "faults[2].run_root": [
+            "a7cp01-run.0mb_sk67",
+            "a7cp01-run.zqi6qx2z"
+          ],
+          "faults[3].run_root": [
+            "a7cp01-run.j3imgvdi",
+            "a7cp01-run.rt9svpvg"
+          ],
+          "faults[4].run_root": [
+            "a7cp01-run.9mqxtdl8",
+            "a7cp01-run.m3uvd2s0"
+          ],
+          "faults[5].run_root": [
+            "a7cp01-run.4dsfx29q",
+            "a7cp01-run.ov72j4jx"
+          ],
+          "faults[6].run_root": [
+            "a7cp01-run.k5cdvmwh",
+            "a7cp01-run.d2px6z2f"
+          ],
+          "faults[7].run_root": [
+            "a7cp01-run.x6xr43xs",
+            "a7cp01-run.etyodpdt"
+          ],
+          "faults[8].run_root": [
+            "a7cp01-run.urg1_lmz",
+            "a7cp01-run.kfbyo5am"
+          ],
+          "faults[9].run_root": [
+            "a7cp01-run.dq5jxnng",
+            "a7cp01-run.cfivp0s_"
+          ]
+        }
+      },
+      "current_blob": "e281ffb2567dccadf2f6129bd7405d058aa00b7c",
+      "disposition": {
+        "original_assertion_lost": false,
+        "note": "every leaf of the original is still present. 22 leaves changed and all are run-root names and stderr lines quoting them; 48 keys were added, describing stages the original did not enumerate. The original claim - 19/19 causal controls observed on their declared stages - survives in the current file, so no accepted result was discarded, but the file no longer describes the run at bfb01e5."
+      }
+    },
+    {
+      "name": "coordination_packet",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_r1_connected_runner_correction/final_coordination/coordination_packet.json",
+      "original_commit": "bd833db",
+      "original_blob": "faed9efcc5d8474ec9cd5a5c89784ef48a2f9ead",
+      "original_sha256": "529ef7461a86bf376609c7779616481d7ffc1a5ec94aa53ac4ddeeae556def20",
+      "overwrote": [
+        "859f97c"
+      ],
+      "original_claim": "the R3-R1 final coordination packet as published",
+      "later_claim": "the same file now also carries the R3-R2 population correction and amendment",
+      "diff_from_original": {
+        "keys_only_in_original": [],
+        "keys_only_in_current": [
+          "coordination_packet_amendment.amended_utc",
+          "coordination_packet_amendment.reason",
+          "criteria.EXACT_PROPOSED_R4_EXECUTION_SPECIFICATION.population_correction.actual_module",
+          "criteria.EXACT_PROPOSED_R4_EXECUTION_SPECIFICATION.population_correction.defect",
+          "criteria.EXACT_PROPOSED_R4_EXECUTION_SPECIFICATION.population_correction.rule",
+          "criteria.EXACT_PROPOSED_R4_EXECUTION_SPECIFICATION.population_correction.was_replaced"
+        ],
+        "keys_only_in_current_count": 6,
+        "changed_leaf_count": 1,
+        "changed_leaves": {
+          "criteria.EXACT_PROPOSED_R4_EXECUTION_SPECIFICATION.population": [
+            "READINESS_POPULATION + tests/test_19_r3_published_evidence.py (the authoritative",
+            "READINESS_POPULATION + the modules the control manifest declares but that are ab"
+          ]
+        }
+      },
+      "current_blob": "b34eecca1c560bbb22d0fe2e3b6dcadb24d356a8",
+      "disposition": {
+        "original_assertion_lost": true,
+        "original_population_string_present_in_original": true,
+        "original_population_string_present_in_current": false,
+        "what_replaced_it": "the string named tests/test_19_r3_published_evidence.py, a module that does not exist in the candidate; R3-R2 replaced it with a manifest-derived list. The replacement is more correct and is the reason the overwrite happened: correcting the file in place was chosen over superseding it.",
+        "consequence": "the R3-R1 packet no longer states the R4 population it was published with. That statement is not lost from history - it is the object named above - but a reader of the current path would not know a correction had occurred.",
+        "recovery": "recorded here by object id; this correction does not rewrite the current file, because a third in-place edit would repeat the defect it is documenting"
+      }
+    }
+  ],
+  "future_rule": "a later checkpoint that needs to correct one of these records writes a new superseding record and references the original blob id. It does not edit the original path again.",
+  "not_modified": true,
+  "collected_utc": "2026-12-04T20:15:57Z",
+  "summary": {
+    "records_reconciled": 2,
+    "records_with_a_lost_assertion": 1,
+    "records_whose_claims_survive_but_whose_attribution_does_not": 1,
+    "files_modified_by_this_correction": 0
+  }
+}
