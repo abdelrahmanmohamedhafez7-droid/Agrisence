@@ -258,9 +258,16 @@ def main() -> int:
     c.run("S04-3-CONTRADICTORY_AUTHORITY", c3_contradictory_authority,
           classification="HOST_ONLY_CONNECTED_CALLSITE_EXECUTION")
 
-    # ------------------------------------------------------------- 4. expired authority
-    def c4_expired_authority() -> dict[str, Any]:
-        """An authority whose binding no longer matches the manifest present is expired."""
+    # ------------------------------------------------ 4. authority bound to a different manifest
+    #
+    # This control was named EXPIRED_AUTHORITY. Nothing expires it. It substitutes the control
+    # manifest digest in the authorization record, so what it demonstrates is a *binding mismatch*,
+    # not the passage of time. There is no clock authority anywhere in this codebase - no issue time,
+    # no expiry time, no trusted now - so a control named for expiry was asserting a property that
+    # could not fail for the reason its name gave. Central's requirement is to rename it unless a
+    # real clock authority exists; none does, so the name now states the defect it injects.
+    def c4_manifest_binding_mismatch() -> dict[str, Any]:
+        """An authority whose recorded manifest digest does not bind the manifest present."""
         with tempfile.TemporaryDirectory(prefix="a7-s04-expired-") as name:
             tmp = Path(name)
             manifest = _manifest(tmp)
@@ -276,7 +283,7 @@ def main() -> int:
                 "reason": "AUTHORIZATION_RECORD_DOES_NOT_BIND_CANDIDATE",
                 "binding": "control_manifest_sha256", "boundary_reached": False}
 
-    c.run("S04-4-EXPIRED_AUTHORITY", c4_expired_authority,
+    c.run("S04-4-MANIFEST_BINDING_MISMATCH", c4_manifest_binding_mismatch,
           classification="HOST_ONLY_CONNECTED_CALLSITE_EXECUTION")
 
     # ------------------------------------------------------------- 5. valid synthetic -> boundary

@@ -2106,20 +2106,83 @@ def _authoritative_authorized(*, assignment: r3_gate.Assignment, manifest_path: 
         record = json.loads(path.read_text(encoding="utf-8"))
     except Exception as exc:
         return False, "AUTHORIZATION_RECORD_MALFORMED", {"error": f"{type(exc).__name__}: {exc}"}
-    problems = []
-    if record.get("authority") != AUTHORITATIVE_AUTHORITY_LABEL:
-        problems.append(f"authority is {record.get('authority')!r}")
-    if record.get("candidate_head") != assignment.candidate_head:
-        problems.append("candidate_head does not bind this candidate")
-    if record.get("candidate_tree") != assignment.candidate_tree:
-        problems.append("candidate_tree does not bind this candidate")
+    # Every authority the record has to bind, named by the field that carries it. A record that
+    # binds three of ten is not a partially valid authorization: the unbound seven are the ones an
+    # executor would choose. The list is a literal so a new binding cannot be satisfied by omission.
     digest = (hashlib.sha256(manifest_path.read_bytes()).hexdigest()
               if manifest_path.is_file() else None)
-    if record.get("control_manifest_sha256") != digest:
-        problems.append("control manifest digest does not bind the manifest present")
+    # The inventory identity is the gate's candidate-bound authority inventory digest - the same
+    # value its own check produces - not the digest of some file the record names. A record that
+    # points at its own inventory can name a file that agrees with it; the gate recomputes.
+    repo_root = Path(os.environ.get("A7_REPO_ROOT") or ".")
+    try:
+        inv = r3_gate.candidate_bound_authority_inventory(
+            repo_root, assignment.candidate_head, tree=assignment.candidate_tree)
+        inventory_digest = inv.get("INVENTORY_SHA256")
+        inventory_observed = {"inventory_sha256": inventory_digest,
+                              "binding_sha256": inv.get("BINDING_SHA256"),
+                              "file_count": inv.get("FILE_COUNT"),
+                              "candidate_head": inv.get("CANDIDATE_HEAD"),
+                              "candidate_tree": inv.get("CANDIDATE_TREE")}
+    except Exception as exc:  # a digest that cannot be computed is absent, never assumed
+        inventory_digest = None
+        inventory_observed = {"error": f"{type(exc).__name__}: {exc}"}
+    mode = getattr(assignment, "mode", None) or record.get("mode")
+    population = list(getattr(assignment, "population", ()) or ())
+    # The head of the tree that is actually executing this check. It is recorded beside the
+    # assignment's head so a reader can see whether the authority being bound is the authority that
+    # is running, rather than having to assume the two are the same checkout.
+    repo_for_check = os.environ.get("A7_REPO_ROOT") or ""
+    import_executable = (subprocess.run(["git", "-C", repo_for_check, "rev-parse", "HEAD"],
+                                        capture_output=True, text=True).stdout.strip()
+                         if repo_for_check else None) or None
+
+    problems: list[str] = []
+    bound: dict[str, Any] = {}
+    for field, want, label in (
+        ("authority", AUTHORITATIVE_AUTHORITY_LABEL, "runtime authority"),
+        ("repository", getattr(assignment, "repository", None), "repository"),
+        ("execution_ref", getattr(assignment, "publication_target", None), "literal execution ref"),
+        ("candidate_head", assignment.candidate_head, "candidate head"),
+        ("candidate_tree", assignment.candidate_tree, "candidate tree"),
+        ("run_id", getattr(assignment, "run_id", None), "run id"),
+        # The manifest and inventory are identified by the digests of the objects present, not by a
+        # name an assignment can assert. A name that agrees with itself proves nothing about the file.
+        ("manifest_identity", digest, "manifest identity"),
+        ("inventory_identity", inventory_digest, "inventory identity"),
+        ("control_manifest_sha256", digest, "control manifest digest"),
+        ("inventory_sha256", inventory_digest, "inventory digest"),
+        ("mode", mode, "mode"),
+    ):
+        got = record.get(field)
+        bound[field] = {"expected": want, "recorded": got,
+                        "source": "assignment" if field not in
+                        ("control_manifest_sha256", "inventory_sha256") else "the objects present"}
+        if want is None:
+            # Nothing to compare against is a refusal, not a pass: an unbound expectation would let
+            # the record supply its own answer, which is the defect this gate exists to remove.
+            problems.append(f"{label}: no expected value is available to bind against")
+        elif got != want:
+            problems.append(f"{label} ({field}) does not bind what is present")
+    pop_recorded = record.get("population")
+    if population:
+        bound["population"] = {"expected": sorted(population),
+                              "recorded": sorted(pop_recorded or []),
+                              "source": "assignment"}
+        if sorted(pop_recorded or []) != sorted(population):
+            problems.append("exact population does not bind the assignment's population")
+    else:
+        problems.append("exact population: the assignment states none, so nothing can be bound")
+    result = {"problems": problems, "bindings": bound, "inventory_observed": inventory_observed,
+              "bindings_checked": len(bound),
+              "unbound_count": len(problems),
+              "executable_candidate_head": import_executable,
+              "note": "a binding whose expected value is unavailable is recorded as unbound rather "
+                      "than satisfied, because an unbound expectation can always be met by the "
+                      "record itself"}
     if problems:
-        return False, "AUTHORIZATION_RECORD_DOES_NOT_BIND_CANDIDATE", {"problems": problems}
-    return True, "AUTHORIZED", {"record": str(path)}
+        return False, "AUTHORIZATION_RECORD_DOES_NOT_BIND_CANDIDATE", result
+    return True, "AUTHORIZED", result
 
 
 def main(argv: list[str] | None = None) -> int:

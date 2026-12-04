@@ -262,6 +262,9 @@ class Assignment:
     stray_ref_head: str = ""
     source_inventory_sha256: str = ""
     expected_runtime: dict[str, str] = field(default_factory=dict)
+    #: The run this assignment authorizes. Without it, an authorization record could be replayed
+    #: against a different run that happens to share the same candidate and mode.
+    run_id: str = ""
     #: Always the immutable constant. Kept as a field so the object is self-describing, but never
     #: assigned from the caller.
     common_baseline: str = ""
@@ -377,6 +380,7 @@ class Assignment:
             stray_ref=raw.get("stray_ref", ""),
             stray_ref_head=raw.get("stray_ref_head", ""),
             source_inventory_sha256=raw.get("source_inventory_sha256", ""),
+            run_id=str(raw.get("run_id") or ""),
             expected_runtime=dict(raw.get("expected_runtime") or {}),
             common_baseline=IMMUTABLE_COMMON_BASELINE,
             declared_baseline=baseline,

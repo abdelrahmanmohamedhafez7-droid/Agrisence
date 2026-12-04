@@ -1,0 +1,51 @@
+{
+  "gate": "G04",
+  "subject": "temporal route applicability",
+  "rows": 54,
+  "four_distinct_questions_are_separate_fields": true,
+  "fields": [
+    "CANONICAL_TRANSPORT (what transport the stream canonically uses)",
+    "CANONICAL_DIRECTION (which direction the canonical contract gives it)",
+    "SELECTED_INBOUND_ROUTE (this observation is on the route A7 selected)",
+    "ADVERSE_PROBE (this observation is a probe of a route A7 did not select)"
+  ],
+  "per_field_counts": {
+    "ROUTE_CLASS": {
+      "SELECTED_INBOUND_ROUTE": 46,
+      "ADVERSE_PROBE": 5,
+      "None": 3
+    },
+    "CANONICAL_TRANSPORT": {
+      "MQTT_V3_OVER_TLS": 46,
+      "HTTPS": 5,
+      "NOT_APPLICABLE": 3
+    },
+    "CANONICAL_DIRECTION": {
+      "down": 12,
+      "up": 39,
+      "None": 3
+    },
+    "SELECTED_INBOUND_ROUTE": {
+      "MQTT_V3_OVER_TLS": 46,
+      "None": 5,
+      "NOT_APPLICABLE": 3
+    },
+    "ADVERSE_PROBE": {
+      "None": 46,
+      "HTTPS_CAMERA_UPLOAD": 5,
+      "NOT_APPLICABLE": 3
+    },
+    "IS_ON_SELECTED_MQTT_ROUTE": {
+      "True": 46,
+      "False": 5,
+      "NOT_APPLICABLE": 3
+    },
+    "TIMESTAMP_PRESENT": {
+      "True": 51,
+      "False": 3
+    }
+  },
+  "why_this_matters": "An HTTPS camera-upload vector is not 'invalid MQTT traffic'; it is an adverse probe of a route A7 did not select. The five such rows previously read as route failures, three of them on accepted vectors.",
+  "timestamp_range_separate_from_syntax": true,
+  "not_claimed": "no clock authority exists, so no freshness, expiry or replay window is adjudicated"
+}

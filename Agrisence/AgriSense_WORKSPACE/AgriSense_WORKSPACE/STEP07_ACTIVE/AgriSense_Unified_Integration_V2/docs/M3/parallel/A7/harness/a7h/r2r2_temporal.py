@@ -338,6 +338,26 @@ def timestamp_inventory(f01: F01Authorities, registry: SyntheticRegistry) -> lis
             # read as a route fact. The transport verdict is stated only where there is a transport.
             "CANONICAL_TRANSPORT_DECLARED": (
                 stream in CANONICAL_TRANSPORT if stream else None),
+            # Four different questions, answered separately and in this order:
+            #   1. what transport does the stream canonically use?          CANONICAL_TRANSPORT
+            #   2. which direction does the canonical contract give it?      CANONICAL_DIRECTION
+            #   3. is this vector's observation on the route A7 selected?    SELECTED_INBOUND_ROUTE
+            #   4. or is it an adverse probe of a route A7 did not select?   ADVERSE_PROBE
+            # Collapsing (3) and (4) into one boolean is how an adverse probe of the HTTPS camera
+            # upload came to be reported as invalid MQTT traffic: the probe was correctly not on the
+            # MQTT route, and that was read as a defect in the traffic rather than as the test it is.
+            "SELECTED_INBOUND_ROUTE": (
+                ("MQTT_V3_OVER_TLS" if CANONICAL_TRANSPORT.get(stream or "") == "MQTT_V3_OVER_TLS"
+                 else None) if stream else NOT_APPLICABLE),
+            "ADVERSE_PROBE": (
+                ("HTTPS_CAMERA_UPLOAD" if CANONICAL_TRANSPORT.get(stream or "") == "HTTPS"
+                 else None) if stream else NOT_APPLICABLE),
+            "ROUTE_CLASS": (
+                "SELECTED_INBOUND_ROUTE"
+                if CANONICAL_TRANSPORT.get(stream or "") == "MQTT_V3_OVER_TLS"
+                else "ADVERSE_PROBE"
+                if CANONICAL_TRANSPORT.get(stream or "") == "HTTPS"
+                else NOT_APPLICABLE if stream else None),
         })
     return rows
 
