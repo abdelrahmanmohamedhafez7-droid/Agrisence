@@ -1,0 +1,202 @@
+{
+  "checkpoint": "A7_R3_FINITE_INTEGRATION_CLOSEOUT",
+  "gate": "G05",
+  "subject": "final candidate authority inventory, bound to the executable candidate",
+  "binding": {
+    "candidate_head": "b806540ba71f96d3021c321393dad5aa7263fdf4",
+    "candidate_tree": "f18dd6601187e2b919767396eaabc88838962a84",
+    "remote_advertised_head": "b806540ba71f96d3021c321393dad5aa7263fdf4",
+    "local_head_equals_remote_advertised": true,
+    "origin": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+    "ref": "refs/heads/arena/2992a1da-agrisence",
+    "bound_to": "the commit whose tree produced this checkpoint's evidence",
+    "not_bound_to": "a working directory, an entry commit, or a branch name"
+  },
+  "authority_inventory": {
+    "CANDIDATE_HEAD": "b806540ba71f96d3021c321393dad5aa7263fdf4",
+    "CANDIDATE_TREE": "f18dd6601187e2b919767396eaabc88838962a84",
+    "IMMUTABLE_COMMON_BASELINE": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+    "ROLE_WRITABLE": "WRITABLE_A7_SOURCE",
+    "ROLE_READ_ONLY": "READ_ONLY_EXTERNAL_AUTHORITY",
+    "WRITABLE_COUNT": 1782,
+    "READ_ONLY_COUNT": 3,
+    "FILE_COUNT": 1785,
+    "INVENTORY_SHA256": "b65fa9df8c72a472836f0dd4bfd35b41d148d6cdc5b8b74d82dd854ac7ad0b53",
+    "BINDING_SHA256": "863ccad2e19d06af60f4641396ac4236d869e49f08f26aa1cbfd7c7cda22915e",
+    "REQUIRED_AUTHORITY_PATHS": [
+      "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/contracts/f01/v3/message.schema.json",
+      "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/contracts/f01/vectors/v2/vectors.json",
+      "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py"
+    ],
+    "READ_ONLY_ENTRIES": [
+      {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/contracts/f01/v3/message.schema.json",
+        "sha256": "5d3e43e992079c5cd21411bbde31c409578a9abb8a2e184677330332a9ba4648",
+        "pinned_sha256": "5d3e43e992079c5cd21411bbde31c409578a9abb8a2e184677330332a9ba4648",
+        "bytes": "35674"
+      },
+      {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/contracts/f01/vectors/v2/vectors.json",
+        "sha256": "2574c4c2128c9a9427952db2538d91d8b5d438e3acfd7f95547439284e215848",
+        "pinned_sha256": "2574c4c2128c9a9427952db2538d91d8b5d438e3acfd7f95547439284e215848",
+        "bytes": "88387"
+      },
+      {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+        "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+        "pinned_sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+        "bytes": "32912"
+      }
+    ],
+    "WRITABLE_ENTRIES_SHA256": "280199c15dbf3072471b04e7fd4a661b9b4b0d6c0d05abc8b2f5b03861ff49a3",
+    "ABSENT": [],
+    "PIN_MISMATCH": [],
+    "SELF_REFERENTIAL": false
+  },
+  "manifest_identity": {
+    "control_manifest_sha256": "665ba0e76a1135655718e0018b25c3eb3966201a05d744e89355d3822c3e7442",
+    "control_count": 165
+  },
+  "freshly_fetched_verification": {
+    "method": "bare object store created empty, the candidate commit fetched into it by identity from the authenticated remote, each file's blob read out of that store and re-hashed",
+    "files_checked": 16,
+    "verified": 16,
+    "mismatched": [],
+    "missing_from_candidate": [
+      {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_finite_integration_closeout/g05_final_authority/checkpoint_authority_inventory.json",
+        "reason": "SELF_REFERENCE - this file is written by this run and cannot be present in the commit it is describing"
+      }
+    ],
+    "entries": [
+      {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/requirements_and_control_manifest/control_manifest.json",
+        "blob": "cace6b9323b7a7f2262729bc99f5cb294c18ad37",
+        "bytes": 179910,
+        "fetched_sha256": "665ba0e76a1135655718e0018b25c3eb3966201a05d744e89355d3822c3e7442",
+        "local_sha256": "665ba0e76a1135655718e0018b25c3eb3966201a05d744e89355d3822c3e7442",
+        "agrees": true
+      },
+      {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_finite_integration_closeout/g01_negative_no_package/README.json",
+        "blob": "608fea2c9fd1d20e7fc0acbdfce9bde92259e8f8",
+        "bytes": 1268,
+        "fetched_sha256": "63ba9a3c02c8e216153aa5a539c7f8c6daa57b890ff0c7fe0316ce936166587d",
+        "local_sha256": "63ba9a3c02c8e216153aa5a539c7f8c6daa57b890ff0c7fe0316ce936166587d",
+        "agrees": true
+      },
+      {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_finite_integration_closeout/g01_negative_no_package/committed_verification.json",
+        "blob": "92d154b6b710e13527dc7968cd0fc2a57d560a6b",
+        "bytes": 399,
+        "fetched_sha256": "94d08ea98775126d5879e9b1f149e71e3c17462e4e72d9bceb2822fd51973c8a",
+        "local_sha256": "94d08ea98775126d5879e9b1f149e71e3c17462e4e72d9bceb2822fd51973c8a",
+        "agrees": true
+      },
+      {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_finite_integration_closeout/g01_negative_no_package/manifest_gate.json",
+        "blob": "0f33bb3d5dc1f905a100c80bb3d84cee6dea709f",
+        "bytes": 401,
+        "fetched_sha256": "4176687fdd7af59d611c2647f3de9496989c7a16f8e12ccdf7536b266472d7e3",
+        "local_sha256": "4176687fdd7af59d611c2647f3de9496989c7a16f8e12ccdf7536b266472d7e3",
+        "agrees": true
+      },
+      {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_finite_integration_closeout/g01_negative_no_package/post_package_dispositions.json",
+        "blob": "ff14225203446f59007cf06c9ae6059030d2d1c8",
+        "bytes": 2905,
+        "fetched_sha256": "ac3041511db938eaf4fb0144d772559ba03d458ef3ae0b2eb1b927331c8cd806",
+        "local_sha256": "ac3041511db938eaf4fb0144d772559ba03d458ef3ae0b2eb1b927331c8cd806",
+        "agrees": true
+      },
+      {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_finite_integration_closeout/g01_negative_no_package/run_summary.json",
+        "blob": "13bf6b9ad71e00cefae032b1ca2570d743dbdbdd",
+        "bytes": 18424,
+        "fetched_sha256": "dde493fa8fc8b11c062dac694ece899aa0d55627d24403183a8b1e68299f4be8",
+        "local_sha256": "dde493fa8fc8b11c062dac694ece899aa0d55627d24403183a8b1e68299f4be8",
+        "agrees": true
+      },
+      {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_finite_integration_closeout/g01_negative_no_package/semantic_verifier.json",
+        "blob": "48ed4b202c338d33a135d570accb00d198b81f3f",
+        "bytes": 5939,
+        "fetched_sha256": "4868585fa75a23006c94d8225d1ebee8d61a36c9514ef2178e21a7a8bbaa6cc8",
+        "local_sha256": "4868585fa75a23006c94d8225d1ebee8d61a36c9514ef2178e21a7a8bbaa6cc8",
+        "agrees": true
+      },
+      {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_finite_integration_closeout/g01_phase_a_coherence.json",
+        "blob": "34a3b3db01b006d42771606e4d3ea1e6b370decc",
+        "bytes": 9358,
+        "fetched_sha256": "8bd79f8811b8fc3d0a8af66570910d4d5233a6dc796130121fc2a8fda8520bbe",
+        "local_sha256": "8bd79f8811b8fc3d0a8af66570910d4d5233a6dc796130121fc2a8fda8520bbe",
+        "agrees": true
+      },
+      {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_finite_integration_closeout/g02_phase_b_authority/fixture_results.json",
+        "blob": "699fd5780751cd1aefecfff9f5603f19ceeedb11",
+        "bytes": 2664,
+        "fetched_sha256": "1ed68e4f98a5d05b181ee9ba184b70bff2b96e95ef6ee15bb64cb9a35520eead",
+        "local_sha256": "1ed68e4f98a5d05b181ee9ba184b70bff2b96e95ef6ee15bb64cb9a35520eead",
+        "agrees": true
+      },
+      {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_finite_integration_closeout/g02_phase_b_authority/g02_authority_record.json",
+        "blob": "6022059a94dba8fde9ab7ac1e559b6b8e8149c5d",
+        "bytes": 6042,
+        "fetched_sha256": "284b0710b02029fecd9387be60c36359604f94d1eb67b87a671e644434f85b9c",
+        "local_sha256": "284b0710b02029fecd9387be60c36359604f94d1eb67b87a671e644434f85b9c",
+        "agrees": true
+      },
+      {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_finite_integration_closeout/g03_crosswalk/G03_CONTROL_CROSSWALK.md",
+        "blob": "b23b25f516d064984b07bec7b8b9a3268abeebdb",
+        "bytes": 8656,
+        "fetched_sha256": "df47aed77a8b921fbc2e7536b5367f329417ed9f3a303dda93d23c236d799bc5",
+        "local_sha256": "df47aed77a8b921fbc2e7536b5367f329417ed9f3a303dda93d23c236d799bc5",
+        "agrees": true
+      },
+      {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_finite_integration_closeout/g03_crosswalk/control_crosswalk.json",
+        "blob": "b12f2d8ff6d8d83ee6578faaaeb1b73fc6b9d77f",
+        "bytes": 62585,
+        "fetched_sha256": "0bded968b23d3ed876dea303164c022223aff4490e4db006cfbb9d2ff93205ee",
+        "local_sha256": "0bded968b23d3ed876dea303164c022223aff4490e4db006cfbb9d2ff93205ee",
+        "agrees": true
+      },
+      {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_finite_integration_closeout/g03_crosswalk/populations.json",
+        "blob": "7f4aa6f3793117194eb2bed82e1050999e83e35d",
+        "bytes": 15123,
+        "fetched_sha256": "dd948108e1e3a273312e6c580a7daaea41ddfc5e6a0dad24fec56265f1a3c906",
+        "local_sha256": "dd948108e1e3a273312e6c580a7daaea41ddfc5e6a0dad24fec56265f1a3c906",
+        "agrees": true
+      },
+      {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_finite_integration_closeout/g03_crosswalk/surviving_journals.json",
+        "blob": "a5ee9db9d51922c2224c484566b94cd904beab00",
+        "bytes": 101614,
+        "fetched_sha256": "75ffda8a847be26a9acebee7a8b319a8e00fee95a31c4b6e17ae39bc5dab427e",
+        "local_sha256": "75ffda8a847be26a9acebee7a8b319a8e00fee95a31c4b6e17ae39bc5dab427e",
+        "agrees": true
+      },
+      {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_finite_integration_closeout/g04_authorization_binding/authorization_binding_results.json",
+        "blob": "4f9d1a2f19054d8a37b1c788026640b0bb93c0f2",
+        "bytes": 4050,
+        "fetched_sha256": "1ce42863d599c839829be094fe594f3e8518304ea00e88c791610bbe2b75107e",
+        "local_sha256": "1ce42863d599c839829be094fe594f3e8518304ea00e88c791610bbe2b75107e",
+        "agrees": true
+      },
+      {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_finite_integration_closeout/g04_authorization_binding/temporal_route_applicability.json",
+        "blob": "9c0a3a85cad0a4fbdd92a70753d59386ad7e300b",
+        "bytes": 1558,
+        "fetched_sha256": "90dda9559ba9d706284efb87f61e11c817b8a7fef74d69ac7af2f91b70ae03a0",
+        "local_sha256": "90dda9559ba9d706284efb87f61e11c817b8a7fef74d69ac7af2f91b70ae03a0",
+        "agrees": true
+      }
+    ]
+  }
+}
