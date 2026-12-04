@@ -147,8 +147,13 @@ def main() -> int:
                                     str(_write_assignment(manifest, repo_root=repo_root or repo,
                                                           candidate=candidate, tree=tree,
                                                           parent=parent))])
-            return {"exit_code": code,
-                    "stdout_tail": out.getvalue().strip().splitlines()[-40:]}
+            printed = out.getvalue().strip()
+            try:
+                record: dict[str, Any] = json.loads(printed)
+            except json.JSONDecodeError:
+                record = {}
+            return {"exit_code": code, "record": record,
+                    "stdout_tail": printed.splitlines()[-40:]}
         finally:
             r3_cli._authoritative_dispatch_boundary = saved_boundary
             for key, value in saved_env.items():
@@ -215,16 +220,17 @@ def main() -> int:
             obs = _drive(record=record, boundary_records=reached, manifest=manifest)
         assert reached == [], f"the boundary was reached on a failed precondition: {reached}"
         assert obs["exit_code"] == 69, obs["exit_code"]
-        joined = "\n".join(obs["stdout_tail"])
-        assert "AUTHORIZED_BUT_HELD" in joined, joined[-800:]
+        record = obs["record"]
+        assert record.get("status") == "AUTHORIZED_BUT_HELD", record.get("status")
         # Which precondition failed depends on the checkout: this working tree is ahead of the
         # reviewed candidate, so the candidate-identity preconditions fail here as well. The
-        # property under test is that *some* mandatory precondition failing keeps the path shut,
-        # and the record names them rather than reporting a bare refusal.
-        failed = [name for name in ("candidate_head_is_checked_out", "candidate_tree_matches",
-                                    "worktree_clean", "final_population_authorized")
-                  if f'"{name}"' in joined]
-        assert failed, joined[-800:]
+        # property under test is that some mandatory precondition failing keeps the path shut, and
+        # that the record names them rather than reporting a bare refusal.
+        failed = sorted(name for name, check in (record.get("preconditions") or {}).items()
+                        if not check.get("ok"))
+        assert failed, record.get("preconditions")
+        assert record.get("final_population_dispatched") is False, record
+        assert record.get("dispatched_stages") == [], record
         return {"exit_code": 69, "status": "AUTHORIZED_BUT_HELD",
                 "failed_preconditions_observed": failed,
                 "boundary_reached": False, "dispatched_stages": 0}
@@ -242,11 +248,12 @@ def main() -> int:
             reached: list[dict[str, Any]] = []
             obs = _drive(record=record, boundary_records=reached, manifest=manifest)
         assert reached == [], reached
-        joined = "\n".join(obs["stdout_tail"])
-        assert "AUTHORIZATION_RECORD_DOES_NOT_BIND_CANDIDATE" in joined, joined[-800:]
+        record = obs["record"]
+        assert record.get("reason_code") == "AUTHORIZATION_RECORD_DOES_NOT_BIND_CANDIDATE", record
         assert obs["exit_code"] == 69, obs["exit_code"]
         return {"exit_code": 69, "reason": "AUTHORIZATION_RECORD_DOES_NOT_BIND_CANDIDATE",
-                "boundary_reached": False}
+                "boundary_reached": False,
+                "problems": record.get("detail", {}).get("problems")}
 
     c.run("S04-3-CONTRADICTORY_AUTHORITY", c3_contradictory_authority,
           classification="HOST_ONLY_CONNECTED_CALLSITE_EXECUTION")
@@ -261,9 +268,10 @@ def main() -> int:
             reached: list[dict[str, Any]] = []
             obs = _drive(record=record, boundary_records=reached, manifest=manifest)
         assert reached == [], reached
-        joined = "\n".join(obs["stdout_tail"])
-        assert "AUTHORIZATION_RECORD_DOES_NOT_BIND_CANDIDATE" in joined, joined[-800:]
-        assert "control manifest digest does not bind" in joined, joined[-800:]
+        record = obs["record"]
+        assert record.get("reason_code") == "AUTHORIZATION_RECORD_DOES_NOT_BIND_CANDIDATE", record
+        problems = record.get("detail", {}).get("problems") or []
+        assert any("control manifest digest" in str(p) for p in problems), problems
         return {"exit_code": obs["exit_code"],
                 "reason": "AUTHORIZATION_RECORD_DOES_NOT_BIND_CANDIDATE",
                 "binding": "control_manifest_sha256", "boundary_reached": False}
@@ -319,9 +327,11 @@ def main() -> int:
         assert request["authorization"]["authorized"] is True, request["authorization"]
         assert request["authorization"]["unconditional_literal"] is False, request["authorization"]
         assert request["authorization"]["failed_preconditions"] == [], request["authorization"]
-        joined = "\n".join(obs["stdout_tail"])
-        assert "DISPATCH_BOUNDARY_REACHED" in joined, joined[-1200:]
-        assert obs["exit_code"] == 0, (obs["exit_code"], joined[-600:])
+        record = obs["record"]
+        assert record.get("status") == "DISPATCH_BOUNDARY_REACHED", record.get("status")
+        assert record.get("final_population_dispatched") is False, record
+        assert record.get("dispatched_stages") == [], record
+        assert obs["exit_code"] == 0, obs["exit_code"]
         return {"decision": request["authorization"]["decision"],
                 "failed_preconditions": [],
                 "boundary_reached": True, "boundary_executed": False,
