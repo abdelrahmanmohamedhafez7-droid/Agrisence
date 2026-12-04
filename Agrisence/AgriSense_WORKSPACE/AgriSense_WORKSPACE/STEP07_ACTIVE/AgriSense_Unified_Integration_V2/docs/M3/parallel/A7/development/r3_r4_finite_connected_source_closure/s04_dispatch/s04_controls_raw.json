@@ -24,8 +24,7 @@
         "status": "AUTHORIZED_BUT_HELD",
         "failed_preconditions_observed": [
           "candidate_head_is_checked_out",
-          "candidate_tree_matches",
-          "worktree_clean"
+          "candidate_tree_matches"
         ],
         "boundary_reached": false,
         "dispatched_stages": 0
@@ -58,9 +57,19 @@
     },
     {
       "control": "S04-5-VALID_SYNTHETIC_REACHES_BOUNDARY",
-      "ok": false,
+      "ok": true,
       "observed": {
-        "assertion": "control 5 requires a committed candidate; the worktree is dirty: ['?? Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_r4_finite_connected_source_closure/s02_connected_verifier/s02_controls_raw.json', '?? Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_r4_finite_connected_source_closure/s03_single_phase_a/s03_controls_raw.json', '?? Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_r4_finite_connected_source_closure/s04_dispatch/s04_controls_raw.json', '?? Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_r4_finite_connected_source_closure/s06_temporal_fields/s06_controls_raw.json']"
+        "decision": "AUTHORIZED",
+        "failed_preconditions": [],
+        "boundary_reached": true,
+        "boundary_executed": false,
+        "final_population_dispatched": false,
+        "instrumentation": "module attribute replacement returning stop=True",
+        "exit_code": 0,
+        "preconditions_evaluated": 9,
+        "checkout": "clean disposable clone at the candidate commit",
+        "candidate_head": "2917430e84f5db86ca2c9143d4f5f921a242560e",
+        "candidate_tree": "cffe6296eb9f42f56c389b58300821798375c51c"
       },
       "classification": "NONEXECUTING_DISPATCH_FIXTURE"
     },
@@ -75,7 +84,7 @@
           "candidate_tree_matches",
           "final_population_authorized"
         ],
-        "failed_count": 6,
+        "failed_count": 5,
         "mandatory_check_count": 9,
         "consumer_reads_explicit_decision": true
       },
@@ -83,9 +92,7 @@
     }
   ],
   "total": 6,
-  "passed": 5,
-  "failed": [
-    "S04-5-VALID_SYNTHETIC_REACHES_BOUNDARY"
-  ],
-  "ok": false
+  "passed": 6,
+  "failed": [],
+  "ok": true
 }

@@ -1,6 +1,6 @@
 {
   "kind": "re-execution of every closure control suite at one candidate",
-  "candidate_head": "55fcea9c0d9db7f48154b4523d0be884315d7617",
+  "candidate_head": "2917430e84f5db86ca2c9143d4f5f921a242560e",
   "purpose": "the per-correction records name the candidate each correction was published at. This file records that the same suites were executed again at a single later candidate, so a reader can tell which results are attributed to which commit. These results do not transfer to any other commit.",
   "suites": [
     {
@@ -9,7 +9,7 @@
       "total": 6,
       "passed": 6,
       "failed": [],
-      "candidate": "55fcea9c0d9db7f48154b4523d0be884315d7617"
+      "candidate": "2917430e84f5db86ca2c9143d4f5f921a242560e"
     },
     {
       "suite": "s02",
@@ -17,7 +17,7 @@
       "total": 9,
       "passed": 9,
       "failed": [],
-      "candidate": "55fcea9c0d9db7f48154b4523d0be884315d7617"
+      "candidate": "2917430e84f5db86ca2c9143d4f5f921a242560e"
     },
     {
       "suite": "s03",
@@ -25,17 +25,15 @@
       "total": 9,
       "passed": 9,
       "failed": [],
-      "candidate": "55fcea9c0d9db7f48154b4523d0be884315d7617"
+      "candidate": "2917430e84f5db86ca2c9143d4f5f921a242560e"
     },
     {
       "suite": "s04",
       "file": "s04_controls_raw.json",
       "total": 6,
-      "passed": 5,
-      "failed": [
-        "S04-5-VALID_SYNTHETIC_REACHES_BOUNDARY"
-      ],
-      "candidate": "55fcea9c0d9db7f48154b4523d0be884315d7617"
+      "passed": 6,
+      "failed": [],
+      "candidate": "2917430e84f5db86ca2c9143d4f5f921a242560e"
     },
     {
       "suite": "s05",
@@ -43,7 +41,7 @@
       "total": 8,
       "passed": 8,
       "failed": [],
-      "candidate": "55fcea9c0d9db7f48154b4523d0be884315d7617"
+      "candidate": "2917430e84f5db86ca2c9143d4f5f921a242560e"
     },
     {
       "suite": "s06",
@@ -51,9 +49,9 @@
       "total": 7,
       "passed": 7,
       "failed": [],
-      "candidate": "55fcea9c0d9db7f48154b4523d0be884315d7617"
+      "candidate": "2917430e84f5db86ca2c9143d4f5f921a242560e"
     }
   ],
-  "note": "s04 is re-run after this commit; the run in this record predates it and failed only because the evidence copies were untracked",
-  "collected_utc": "2026-12-04T20:17:41Z"
+  "note": "every suite passes at this candidate. The s04 run recorded earlier failed only because the evidence copies were untracked at the time, which control 5 correctly refuses; it was re-run after committing them.",
+  "collected_utc": "2026-12-04T20:18:12Z"
 }
