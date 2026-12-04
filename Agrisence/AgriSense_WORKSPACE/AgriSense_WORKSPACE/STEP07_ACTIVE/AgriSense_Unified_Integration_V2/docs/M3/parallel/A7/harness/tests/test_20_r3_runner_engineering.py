@@ -250,7 +250,10 @@ def test_r3a_candidate_identity_controls(tmp_path, recorder, case, break_field, 
         if break_field == "branch":
             raw["branch"] = "arena/not-the-assigned-branch"
         elif break_field == "publication_target":
-            raw["publication_target"] = r3_gate.STRAY_REF
+            # A target unrelated to any guarded ref. Pointing at the guarded ref itself made the
+            # branch and protected-ref checks fail too, so whichever check ran first decided the
+            # reported reason and this control stopped isolating its own defect.
+            raw["publication_target"] = "refs/heads/arena/not-the-publication-target"
         elif break_field == "candidate_head":
             raw["candidate_head"] = "0" * 40
         elif break_field == "candidate_tree":
