@@ -1,0 +1,135 @@
+{
+  "schema": "a7-r3-r4-s03-controls/1",
+  "executed_candidate": {
+    "head": "37cdf1f36078445e413ce0e4f85083f4f00fb9ad",
+    "tree": "d283f5f9381b62924ad5ef4d3e6aee437d66a58e",
+    "parent": "d2177da0b2cceceb37955cce70084fee246dc939"
+  },
+  "controls": [
+    {
+      "control": "S03-1-VALID_PHASE_A",
+      "ok": true,
+      "observed": {
+        "phase_a_files": 1,
+        "eligibility": true,
+        "stages_bound": [
+          "ENTRY_GATE",
+          "PRODUCER_EXECUTION",
+          "SEMANTIC_VERIFIER"
+        ],
+        "summary_bytes_match_digest": true,
+        "disposition": "EXECUTED_NOT_CERTIFIED"
+      },
+      "classification": "HOST_ONLY_CONNECTED_CALLSITE_EXECUTION"
+    },
+    {
+      "control": "S03-2-EXACTLY_ONE_CONSTRUCTION",
+      "ok": true,
+      "observed": {
+        "write_phase_a_call_sites": 2,
+        "post_run_duplicate_removed": true,
+        "stage_site": 1,
+        "refresh_site": 1
+      },
+      "classification": "STATIC_SOURCE_INSPECTION"
+    },
+    {
+      "control": "S03-3-FAILED_STAGE_PREVENTS_ELIGIBILITY",
+      "ok": true,
+      "observed": {
+        "phase_b_authorized": false,
+        "unsuccessful_stages": [
+          "SEMANTIC_VERIFIER"
+        ],
+        "finalizer_reason": [
+          "PHASE_B_NOT_ELIGIBLE"
+        ],
+        "eligibility_recomputed": false
+      },
+      "classification": "BOUNDED_SYNTHETIC_FINALIZATION"
+    },
+    {
+      "control": "S03-4-MISSING_EXPECTED_IDENTITY",
+      "ok": true,
+      "observed": {
+        "refused_fields": [
+          "expected_invocation_id",
+          "expected_run_id",
+          "expected_tree"
+        ],
+        "reason": "EXPECTED_IDENTITY_MISSING",
+        "candidate_head_checked_separately": true
+      },
+      "classification": "BOUNDED_SYNTHETIC_FINALIZATION"
+    },
+    {
+      "control": "S03-5-CONTRADICTORY_EXPECTED_IDENTITY",
+      "ok": true,
+      "observed": {
+        "reason": "EXPECTED_IDENTITY_MISMATCH",
+        "problems": [
+          {
+            "field": "invocation_id",
+            "expected": "a7cp01-run.S03CONTROL-producer-9",
+            "actual": "a7cp01-run.S03CONTROL-producer-0"
+          }
+        ],
+        "refused": true
+      },
+      "classification": "BOUNDED_SYNTHETIC_FINALIZATION"
+    },
+    {
+      "control": "S03-6-ALTERED_SUMMARY_BYTES",
+      "ok": true,
+      "observed": {
+        "reason": [
+          "PHASE_A_RECORD_INCOMPLETE"
+        ],
+        "problem": [
+          "PHASE_A_SUMMARY_DIGEST_NOT_THE_SUMMARY_BYTES"
+        ],
+        "stated": "8eeeab996a790dc8",
+        "recomputed": "a3103b0ae3975bee",
+        "refused": true
+      },
+      "classification": "BOUNDED_SYNTHETIC_FINALIZATION"
+    },
+    {
+      "control": "S03-7-WRONG_PROTECTED_REFERENCE",
+      "ok": true,
+      "observed": {
+        "reason": "PROTECTED_REFERENCE_UNVERIFIED",
+        "mismatched": [
+          "arena/test-a"
+        ],
+        "refused": true
+      },
+      "classification": "BOUNDED_SYNTHETIC_FINALIZATION"
+    },
+    {
+      "control": "S03-8-WRONG_STRAY_CONTAINMENT",
+      "ok": true,
+      "observed": {
+        "reason": "STRAY_CONTAINMENT_UNVERIFIED",
+        "verified": false,
+        "refused": true
+      },
+      "classification": "BOUNDED_SYNTHETIC_FINALIZATION"
+    },
+    {
+      "control": "S03-9-SINGLE_PREIMAGE_DEFINITION",
+      "ok": true,
+      "observed": {
+        "deterministic": true,
+        "algorithm": "sha256(raw file bytes of run_summary.json)",
+        "bytes": 1072,
+        "writer_uses_preimage": true
+      },
+      "classification": "STATIC_SOURCE_INSPECTION"
+    }
+  ],
+  "total": 9,
+  "passed": 9,
+  "failed": [],
+  "ok": true
+}
