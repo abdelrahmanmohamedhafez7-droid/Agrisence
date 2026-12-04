@@ -2405,6 +2405,9 @@ def main(argv: list[str] | None = None) -> int:
         why=(f"producer pipeline reported {reason}; Phase A cannot verify publication"
              if certified else f"mandatory stage failed: {reason}"))
     runner.context["phase_a"] = phase_a
+    # The package location is the same expression _stages() uses; deriving it twice from one run id
+    # is safe because the run id is the directory name, but it is derived here rather than assumed.
+    evidence_target = EVIDENCE_ROOT / "bounded_readiness" / run_dir.name
     # Phase A is part of the package, so the copy runs after it exists. The copy reads files; it does
     # not touch the summary, so the digest stays true across it.
     copied = _copy_stage(run_dir, evidence_target).action(runner)
