@@ -1,0 +1,68 @@
+{
+  "attest_application_refused": true,
+  "attest_application_error": "DatabaseIdentityError",
+  "attest_application_message": "attest_application() may not be used for final certification: it imports the application and opens the creating store co",
+  "finish_chain": {
+    "descriptor_evidence": {
+      "forbidden_calls": [],
+      "connect_and_open_targets": {},
+      "creating_operations": [],
+      "creates": false
+    },
+    "coherent_structural_read": {
+      "forbidden_calls": [],
+      "connect_and_open_targets": {
+        "connect": [
+          {
+            "arg": "str(copy_path)",
+            "kwargs": {}
+          }
+        ]
+      },
+      "creating_operations": [],
+      "creates": false
+    },
+    "_sidecar_state": {
+      "forbidden_calls": [],
+      "connect_and_open_targets": {},
+      "creating_operations": [],
+      "creates": false
+    },
+    "final_post_state_extra": {
+      "forbidden_calls": [],
+      "connect_and_open_targets": {},
+      "creating_operations": [],
+      "creates": false
+    },
+    "certify_assigned_database": {
+      "forbidden_calls": [],
+      "connect_and_open_targets": {},
+      "creating_operations": [],
+      "creates": false
+    },
+    "_inspect_assigned_database": {
+      "forbidden_calls": [],
+      "connect_and_open_targets": {
+        "open": [
+          {
+            "arg": "str(target)",
+            "kwargs": {}
+          }
+        ]
+      },
+      "creating_operations": [],
+      "creates": false
+    }
+  },
+  "content_verdict_without_handle": "MISSING_CONTINUITY_AUTHORITY",
+  "plugin": {
+    "pytest_configure": {
+      "calls_attest_application": false,
+      "calls_path_agreement": true
+    },
+    "pytest_sessionfinish": {
+      "calls_attest_application": false,
+      "calls_path_agreement": false
+    }
+  }
+}

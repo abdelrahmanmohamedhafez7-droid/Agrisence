@@ -3,7 +3,7 @@
   "controls": 121,
   "passed": 121,
   "failed": 0,
-  "duration_seconds": 5.033,
+  "duration_seconds": 4.818,
   "failures": [],
   "results": [
     {
@@ -254,14 +254,14 @@
       "detail": {
         "handle_lifecycle": {
           "acquired_before_workload": true,
-          "assignment_id": "a3-c05a8e29-un8nkbgw",
-          "db_path": "/home/user/agrisence-a3/db-assignments/a3-c05a8e29-un8nkbgw/state.sqlite3",
+          "assignment_id": "a3-8939077b-xi9heawh",
+          "db_path": "/home/user/agrisence-a3/db-assignments/a3-8939077b-xi9heawh/state.sqlite3",
           "fd_leaked": false,
           "release": {
             "closed_fd": 3,
             "released": true
           },
-          "run_id": "c05a8e2930994169a8a6d504d90c7355"
+          "run_id": "8939077b81d0410e8a6afbf6e08b238f"
         },
         "post_state": "FAIL",
         "reason": "POST_STATE_MALFORMED"
@@ -274,14 +274,14 @@
       "detail": {
         "handle_lifecycle": {
           "acquired_before_workload": true,
-          "assignment_id": "a3-e4831b6d-cqfym481",
-          "db_path": "/home/user/agrisence-a3/db-assignments/a3-e4831b6d-cqfym481/state.sqlite3",
+          "assignment_id": "a3-93f86d80-nk53i4g7",
+          "db_path": "/home/user/agrisence-a3/db-assignments/a3-93f86d80-nk53i4g7/state.sqlite3",
           "fd_leaked": false,
           "release": {
             "closed_fd": 3,
             "released": true
           },
-          "run_id": "e4831b6d6fd84a1d853eabed868401c6"
+          "run_id": "93f86d80c1f44cbdbe35f4adb71632e6"
         },
         "missing": [
           "attestation",
@@ -304,23 +304,23 @@
       "exit": 5,
       "detail": {
         "attestation": {
-          "app_db_path": "/home/user/agrisence-a3/db-assignments/a3-317df30f-__c4_ew4/state.sqlite3",
+          "app_db_path": "/home/user/agrisence-a3/db-assignments/a3-2507670b-_gctxpjd/state.sqlite3",
           "app_module": "api.app",
-          "env_db_path": "/home/user/agrisence-a3/db-assignments/a3-317df30f-__c4_ew4/state.sqlite3",
+          "env_db_path": "/home/user/agrisence-a3/db-assignments/a3-2507670b-_gctxpjd/state.sqlite3",
           "matches": false,
           "pragma_main": "/wrong/path.sqlite3",
-          "store_db_path": "/home/user/agrisence-a3/db-assignments/a3-317df30f-__c4_ew4/state.sqlite3"
+          "store_db_path": "/home/user/agrisence-a3/db-assignments/a3-2507670b-_gctxpjd/state.sqlite3"
         },
         "handle_lifecycle": {
           "acquired_before_workload": true,
-          "assignment_id": "a3-317df30f-__c4_ew4",
-          "db_path": "/home/user/agrisence-a3/db-assignments/a3-317df30f-__c4_ew4/state.sqlite3",
+          "assignment_id": "a3-2507670b-_gctxpjd",
+          "db_path": "/home/user/agrisence-a3/db-assignments/a3-2507670b-_gctxpjd/state.sqlite3",
           "fd_leaked": false,
           "release": {
             "closed_fd": 3,
             "released": true
           },
-          "run_id": "317df30fe6744baf8da99cea26eb819e"
+          "run_id": "2507670b21ac418fb74933c43727b0c5"
         },
         "post_state": "FAIL",
         "reason": "APP_STORE_PRAGMA_MISMATCH"
@@ -339,7 +339,7 @@
       "exit": 0,
       "overall_status": 0,
       "post_state_status": "PASS",
-      "db_path": "/home/user/agrisence-a3/db-assignments/a3-63904441-dettrsqt/state.sqlite3",
+      "db_path": "/home/user/agrisence-a3/db-assignments/a3-2710947e-hyv7npyx/state.sqlite3",
       "attestation": {
         "app_module": "api.app",
         "application_imported": false,
@@ -377,13 +377,13 @@
       "control": "A/B independent process database isolation",
       "result": "PASS",
       "A": {
-        "dir": "/home/user/agrisence-a3/db-assignments/a3-f0566b4f-nu_un5ag",
-        "db": "/home/user/agrisence-a3/db-assignments/a3-f0566b4f-nu_un5ag/state.sqlite3",
+        "dir": "/home/user/agrisence-a3/db-assignments/a3-a48d2d73-b5dvojq5",
+        "db": "/home/user/agrisence-a3/db-assignments/a3-a48d2d73-b5dvojq5/state.sqlite3",
         "exit": 0
       },
       "B": {
-        "dir": "/home/user/agrisence-a3/db-assignments/a3-0eef8090-dc8pbrz3",
-        "db": "/home/user/agrisence-a3/db-assignments/a3-0eef8090-dc8pbrz3/state.sqlite3",
+        "dir": "/home/user/agrisence-a3/db-assignments/a3-0ee730f6-zntrhbs1",
+        "db": "/home/user/agrisence-a3/db-assignments/a3-0ee730f6-zntrhbs1/state.sqlite3",
         "exit": 0
       }
     },
@@ -577,7 +577,7 @@
     {
       "control": "F03 restore: the venv .pth was restored byte-identically after the tamper control",
       "result": "PASS",
-      "path": "/home/user/.cache/agrisence-r3/runtime/venv/lib/python3.12/site-packages/distutils-precedence.pth",
+      "path": "/home/user/agrisence-a3/runtime/venv/lib/python3.12/site-packages/distutils-precedence.pth",
       "digest": "2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224",
       "expected": "2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224"
     },
@@ -684,12 +684,15 @@
         "a3-0d39e2bc-jgil_rmq",
         "a3-0dc78781-t35u__1x",
         "a3-0e74e985-7bao70k6",
+        "a3-0ee730f6-zntrhbs1",
         "a3-0ee8d25f-cm1rt2di",
         "a3-0eef8090-dc8pbrz3",
+        "a3-1025ebae-o0j4ofy2",
         "a3-102640c4-f14c201_",
         "a3-10f144de-mhguvrix",
         "a3-13af6440-7bmytmbb",
         "a3-16adf0ca-8d3uzy95",
+        "a3-17206246-v77bc0ut",
         "a3-184485cc-bzjy3zns",
         "a3-1864d80d-0z70yttl",
         "a3-19565d66-hwmi6ikg",
@@ -705,7 +708,9 @@
         "a3-234f87f0-ff65mass",
         "a3-23efd79f-h3y7cxll",
         "a3-24a1f82b-hu7dumo1",
+        "a3-2507670b-_gctxpjd",
         "a3-268896b6-s70t54qb",
+        "a3-2710947e-hyv7npyx",
         "a3-27840e90-2l82bx2k",
         "a3-27c010c8-wlpx0nxi",
         "a3-288796bb-wum45vu1",
@@ -724,6 +729,7 @@
         "a3-3f38f01a-nmhn66nz",
         "a3-3fb76326-srdkcf65",
         "a3-421dff9f-za_khd9e",
+        "a3-434eb39f-ej5d2cst",
         "a3-447778fd-78p28n32",
         "a3-45227819-9q01fylo",
         "a3-45a59626-ps507vly",
@@ -744,11 +750,14 @@
         "a3-532f4aa7-6k8yttp3",
         "a3-54b59484-quhk5zet",
         "a3-564958ef-x4xpyz38",
+        "a3-57ed3743-298gba17",
         "a3-588e5eb4-9oc3vkuf",
+        "a3-58f82ec8-o_ow70eo",
         "a3-5a1cb2b8-xcwbta5v",
         "a3-5aab94cb-zsnlz2e_",
         "a3-5bd2cc48-pxqj1445",
         "a3-5ce35cd6-7uvuhk1j",
+        "a3-5d272204-bd2_psft",
         "a3-5e437e84-7yim_a9g",
         "a3-5f98bfce-xwhfvyut",
         "a3-60e7413f-8d72_j54",
@@ -764,8 +773,10 @@
         "a3-66148731-lyxqocv9",
         "a3-6a6259ce-kac_1hhs",
         "a3-6aa17ff2-gzamx6i2",
+        "a3-6baefee7-92hd8jyc",
         "a3-6bbcf2e5-y_1wzuk5",
         "a3-6c957dfa-nleyjopu",
+        "a3-6ca47a43-1dk4lusl",
         "a3-6ca4f673-efgae_pf",
         "a3-6f6be2f3-2f3mak2z",
         "a3-71bc9cfe-1szc1yi7",
@@ -789,13 +800,16 @@
         "a3-82377d40-4n7o1n0c",
         "a3-82e3d4ac-t6gs0g67",
         "a3-83c718ea-mf6dnvq5",
+        "a3-845cad9d-pb1_vb9u",
         "a3-84cc59c3-pp1t2n7g",
         "a3-853ad6f3-5k2wff5r",
+        "a3-868a9842-6ezxrcd1",
         "a3-8719b980-vai57wsp",
         "a3-876ee834-2q5a1kso",
         "a3-87a91eab-ptwgv0sg",
         "a3-88851920-bei3buf3",
         "a3-88f835c6-8r7vcjhp",
+        "a3-8939077b-xi9heawh",
         "a3-8a236b7f-n0ircfwu",
         "a3-8b759e7a-rt6r_a9v",
         "a3-8cdc3acb-ljy95oie",
@@ -806,17 +820,20 @@
         "a3-90e4d14b-_13k9ry3",
         "a3-933ebe7a-jnq512qi",
         "a3-937e9686-5m1qze_m",
+        "a3-93f86d80-nk53i4g7",
         "a3-94e2f66a-mq5_ptbh",
         "a3-95e306b5-h92_vbzf",
         "a3-97f0c0c9-dgt1brvd",
         "a3-986d5e90-8g93psby",
         "a3-99520c9c-p23bkwgk",
+        "a3-9a0f22aa-6hiozveb",
         "a3-9aac91df-1oqh8vkl",
         "a3-9bad6ec7-b4lrk6h8",
         "a3-9f193f0a-58oqshrl",
         "a3-a116b579-osxw9ym8",
         "a3-a12fd956-dg3z98s8",
         "a3-a34b6036-0wdnm0rx",
+        "a3-a48d2d73-b5dvojq5",
         "a3-a5e0850f-bxgsoay8",
         "a3-a88c7cc7-7jzb8mfz",
         "a3-aa70ccd8-g2alupoz",
@@ -846,6 +863,7 @@
         "a3-bc23145c-ldhbpys7",
         "a3-bd952e7b-6sc1pg6z",
         "a3-be357226-8e5hsraw",
+        "a3-bf6bff77-q4cxjh30",
         "a3-c05813b9-pkwgxxhe",
         "a3-c05a8e29-un8nkbgw",
         "a3-c067f0f6-npim0970",
@@ -880,6 +898,8 @@
         "a3-e422fe8c-9zzklaly",
         "a3-e448550e-7yeri62q",
         "a3-e4831b6d-cqfym481",
+        "a3-e57dd389-01t4pue5",
+        "a3-e733643a-i15vqa3v",
         "a3-e8258b22-j3wnmbza",
         "a3-e840dc9c-8t9r4dn1",
         "a3-e9bad1dc-swotpkb7",

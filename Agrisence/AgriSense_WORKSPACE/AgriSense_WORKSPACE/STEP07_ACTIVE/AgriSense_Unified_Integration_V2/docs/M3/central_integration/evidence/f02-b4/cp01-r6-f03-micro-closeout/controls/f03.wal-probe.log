@@ -1,0 +1,17 @@
+{
+  "database": "/tmp/walprobe-73sg14i3/live.sqlite3",
+  "wal_present": true,
+  "wal_size": 24752,
+  "sidecar_copied_for_coherence": true,
+  "journal_mode": "wal",
+  "quick_check": "ok",
+  "visible_rows_after_copy": 500,
+  "visible_rows_immutable_live": "OperationalError: no such table: t",
+  "main_sha256_before": "5c9dec1886cc01f5f2307ee1ea87f9b32a4cef0f8f9a2c68beebc558013bedab",
+  "main_sha256_after": "5c9dec1886cc01f5f2307ee1ea87f9b32a4cef0f8f9a2c68beebc558013bedab",
+  "wal_sha256_before": "6a169d5997fe941b41607bcb0b4ad4653920077ffec3c98f75f5f178ff2d35b7",
+  "wal_sha256_after": "6a169d5997fe941b41607bcb0b4ad4653920077ffec3c98f75f5f178ff2d35b7",
+  "original_unchanged": true,
+  "main_bytes_identical": true,
+  "wal_bytes_identical": true
+}
