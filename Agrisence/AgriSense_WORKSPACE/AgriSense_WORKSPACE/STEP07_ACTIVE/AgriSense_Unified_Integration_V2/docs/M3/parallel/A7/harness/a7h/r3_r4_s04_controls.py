@@ -316,7 +316,7 @@ def main() -> int:
                                    obs["stdout_tail"][-5:])
         request = reached[0]["request"]
         assert request["authorization"]["decision"] == "AUTHORIZED", request["authorization"]
-        assert request["authorization"]["decision_authorized"] is True, request["authorization"]
+        assert request["authorization"]["authorized"] is True, request["authorization"]
         assert request["authorization"]["unconditional_literal"] is False, request["authorization"]
         assert request["authorization"]["failed_preconditions"] == [], request["authorization"]
         joined = "\n".join(obs["stdout_tail"])

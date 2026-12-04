@@ -2202,7 +2202,17 @@ def main(argv: list[str] | None = None) -> int:
             "population_resolved_here": False,
             "candidate_head": assignment.candidate_head,
             "candidate_tree": assignment.candidate_tree,
-            "authorization": authoritative_authorization,
+            # The decision itself, not the envelope that carries it: the boundary's caller needs to
+            # see *what was decided*, and an envelope nests that one level deeper.
+            "authorization": {
+                "decision": preconditions.get("decision"),
+                "authorized": preconditions.get("authorized") is True,
+                "decided_by": preconditions.get("decided_by"),
+                "unconditional_literal": preconditions.get("unconditional_literal"),
+                "reason_code": preconditions.get("reason_code"),
+                "failed_preconditions": preconditions.get("failed") or [],
+                "precondition_count": preconditions.get("mandatory_check_count"),
+            },
         })
         authoritative_authorization["dispatch_boundary"] = boundary
         if boundary.get("stop"):
