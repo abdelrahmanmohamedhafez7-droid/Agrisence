@@ -133,6 +133,28 @@ class ManagedSimulation:
                 raise
         return self._conn
 
+    def extension_connection(self, *, require_extension=True):
+        """Owned connection gated on exact F02-C admission.
+
+        C05: validation must precede workload mutation, not only follow it. The
+        existing ``_owned_connection`` gate still applies (runtime profile, thread,
+        process, uncertainty); this adds the extension admission on top.
+
+        ``require_extension=False`` is reserved for the installation path, where the
+        extension legitimately does not exist yet.
+        """
+        c = self._owned_connection()
+        import iot.f02c_schema as f02c_schema
+        if require_extension:
+            # A wholly-absent extension is not distinguishable from a legitimate
+            # never-installed database by inspection alone, so the F02-C workload
+            # boundary states the requirement explicitly instead of inferring it.
+            if not f02c_schema.extension_present(c):
+                raise ProvisioningError(
+                    'F02-C extension required but absent at a required boundary')
+            f02c_schema.validate_extension(c, required=True)
+        return c
+
     def _commit(self):
         """Commit error leaves ownership uncertain even if rollback succeeds."""
         c=self._owned_connection()
@@ -169,7 +191,7 @@ class ManagedSimulation:
         every accepted validator is blind to by construction (they are all
         prefix-filtered), so nothing here relaxes a prior admission predicate.
         """
-        c = self._owned_connection()
+        c = self.extension_connection(require_extension=False)
         import iot.f02c_schema as ext
         ext.install_extension(c, installed_at_utc=_now(),
                               commit=self._commit, rollback=self._rollback,

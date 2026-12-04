@@ -7,6 +7,7 @@ Production liveness and channel thresholds remain UNAPPROVED.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from types import MappingProxyType
 from datetime import datetime, timezone
 import re
 
@@ -76,6 +77,15 @@ class FreshnessPolicy:
     evaluation_interval_seconds: int = 0
 
     def __post_init__(self):
+        self._validate()
+        # C03: the frozen dataclass contains a mutable dict. Freezing the attribute
+        # is not enough -- a caller could still mutate the mapping in place and
+        # silently change the effective thresholds while keeping the same identity.
+        # Wrapped only after validation, so validation sees a plain mapping.
+        object.__setattr__(self, 'channel_seconds',
+                           MappingProxyType(dict(self.channel_seconds)))
+
+    def _validate(self):
         if not isinstance(self.policy_id, str) or not self.policy_id:
             raise PolicyError('policy_id must be nonempty text')
         if type(self.version) is not int or self.version < 1:
@@ -101,6 +111,28 @@ class FreshnessPolicy:
         if '*' not in self.channel_seconds:
             raise PolicyError("channel_seconds must declare an explicit '*' fallback")
 
+    @property
+    def configuration_digest(self) -> str:
+        """Digest of the actual effective configuration.
+
+        Policy identity can no longer be reused for changed parameters: a consumer
+        that pins ``policy_id`` may additionally compare this digest, and the worker
+        refuses a policy whose digest conflicts with its id/version.
+        """
+        import hashlib
+        import json
+        payload = json.dumps({
+            'policy_id': self.policy_id, 'version': self.version,
+            'approved': self.approved, 'qualification': self.qualification,
+            'online_seconds': self.online_seconds,
+            'degraded_seconds': self.degraded_seconds,
+            'channel_seconds': dict(sorted(self.channel_seconds.items())),
+            'source_future_grace_seconds': self.source_future_grace_seconds,
+            'source_age_limit_seconds': self.source_age_limit_seconds,
+            'evaluation_interval_seconds': self.evaluation_interval_seconds,
+        }, sort_keys=True, separators=(',', ':'))
+        return hashlib.sha256(payload.encode()).hexdigest()
+
     def channel_window(self, measurement_type: str | None) -> int:
         """Explicit per-type window; '*' only when the type is genuinely unknown."""
         if measurement_type is not None and measurement_type in self.channel_seconds:
@@ -113,6 +145,12 @@ class FreshnessPolicy:
 
 
 # The only policy this checkpoint constructs. Explicitly synthetic.
+#
+# C03: it must be selected *explicitly*. Nothing may silently fall back to these
+# numbers, because "quietly active fixture thresholds" is indistinguishable in
+# production from real approved configuration.
+SYNTHETIC_POLICY_ID = 'f02c-synthetic-simulation'
+
 SYNTHETIC_TEST_POLICY = FreshnessPolicy(
     policy_id='f02c-synthetic-simulation',
     version=1,
@@ -226,21 +264,57 @@ class MeasurementCandidate:
     normalized_unit: str | None
     measurement_type: str | None
     binding_revision: int
+    # C04: complete originating provenance. ``event_id`` is the identifier the
+    # ingest actually assigned; it is never synthesised from boot/sequence.
+    quality: str | None = None
+    verification_status: str | None = None
+    calibration_profile_id: str | None = None
+    calibration_profile_version: str | None = None
+    tenant_id: str | None = None
+    farm_key: str | None = None
+    plot_key: str | None = None
+    event_id: str | None = None
+    session_id: str | None = None
+    credential_version: int | None = None
 
     @property
     def identity(self) -> tuple:
-        # The complete relevant event key. channel_id is included because this is a
-        # candidate set that may in principle span channels; it is never used as a
-        # tie-break inside a channel-scoped selection.
-        return (self.boot_id, self.sequence, self.channel_id)
+        """Complete accepted event identity.
+
+        This is the tuple ``iot_event`` is keyed on, so it identifies the *event*
+        rather than a projection row. It deliberately does not use ``event_id``
+        alone: a device may reuse an event_id across streams.
+        """
+        return (self.boot_id, 'telemetry', self.sequence)
+
+    @property
+    def provenance(self) -> dict:
+        return {
+            'event_id': self.event_id,
+            'boot_id': self.boot_id,
+            'sequence': self.sequence,
+            'session_id': self.session_id,
+            'credential_version': self.credential_version,
+            'binding_revision': self.binding_revision,
+            'calibration_profile_id': self.calibration_profile_id,
+            'calibration_profile_version': self.calibration_profile_version,
+            'verification_status': self.verification_status,
+            'quality': self.quality,
+        }
 
 
 @dataclass(frozen=True)
 class FreshnessVerdict:
     state: str
     reason: str
+    #: latest eligible usable measurement
     selected: MeasurementCandidate | None = None
+    #: newest eligible value ever, retained as history
     last_known: MeasurementCandidate | None = None
+    #: newest applicable attempt regardless of usability
+    latest_attempt: MeasurementCandidate | None = None
+    #: whether ``selected`` may be presented as the *current* value
+    current_available: bool = False
 
 
 _NO_SOURCE_TIME = datetime.min.replace(tzinfo=timezone.utc)
@@ -275,47 +349,110 @@ def _source_ambiguous(a: MeasurementCandidate, b: MeasurementCandidate) -> bool:
             and a.received_at_utc == b.received_at_utc)
 
 
-def _eligible(candidate: MeasurementCandidate, policy: FreshnessPolicy,
-              now: str) -> tuple[bool, str]:
-    """Apply the accepted eligibility contract plus source-time limits."""
+def _device_quality_disposition(candidate: MeasurementCandidate) -> tuple[bool, str]:
+    """C04: device-reported quality is a *claim*, never a server verdict.
+
+    It may withhold usability — the server declines to present a value the device
+    itself flagged — but it can never *grant* usability, and it never overrides the
+    server's own normalization result. A reassuring ``good`` does not rescue an
+    unsupported observation, and a ``fault`` does not by itself prove staleness.
+    """
+    quality = (candidate.quality or 'unknown').strip().lower()
+    if quality in ('fault', 'bad', 'error'):
+        return False, 'DEVICE_QUALITY_WITHHELD'
+    return True, 'DEVICE_QUALITY_ACCEPTABLE'
+
+
+def _eligibility(candidate: MeasurementCandidate, policy: FreshnessPolicy,
+                 now: str) -> tuple[bool, str]:
+    """All applicable eligibility reasons, evaluated independently.
+
+    C04 distinguishes three time relationships that were previously conflated:
+
+      * source-time consistency at receipt -- ``observed_at`` vs ``received_at``;
+      * source-time age at evaluation       -- ``observed_at`` vs ``now``;
+      * receipt-time age at evaluation      -- ``received_at`` vs ``now``.
+
+    ``source_future_grace`` and ``source_age_limit`` are declared by the policy as
+    relations to the *receipt* instant, so they are applied that way. Evaluation-time
+    ages are applied separately by the caller.
+    """
+    reasons: list[str] = []
+
+    # 1. Server normalization. Authoritative; device claims cannot override it.
     if candidate.normalization_status == 'supported':
         if candidate.normalized_value is None or candidate.normalized_unit is None:
-            return False, 'NO_ELIGIBLE_VALUE'
+            reasons.append('NO_ELIGIBLE_VALUE')
     elif candidate.normalization_status == 'raw_only':
-        return False, 'NORMALIZATION_RAW_ONLY'
+        reasons.append('NORMALIZATION_RAW_ONLY')
     elif candidate.normalization_status == 'unsupported':
-        return False, 'NORMALIZATION_UNSUPPORTED'
+        reasons.append('NORMALIZATION_UNSUPPORTED')
     elif candidate.normalization_status == 'unknown':
-        return False, 'NORMALIZATION_UNKNOWN'
+        reasons.append('NORMALIZATION_UNKNOWN')
     else:
-        return False, 'NO_ELIGIBLE_VALUE'
+        reasons.append('NO_ELIGIBLE_VALUE')
 
+    # 2. Device quality may withhold, never grant.
+    quality_ok, quality_reason = _device_quality_disposition(candidate)
+    if not quality_ok:
+        reasons.append(quality_reason)
+
+    # 3. Source-time consistency at receipt.
     if candidate.observed_at_utc is None:
-        # An eligible normalized value with no usable source instant cannot be
-        # ordered or age-checked against source time.
-        return False, 'NO_ELIGIBLE_VALUE'
-    try:
-        source_age = age_seconds(candidate.observed_at_utc, now)
-    except PolicyError:
-        return False, 'NO_ELIGIBLE_VALUE'
-    if source_age < -policy.source_future_grace_seconds:
-        return False, 'MEASUREMENT_OUTSIDE_SOURCE_WINDOW'
-    if policy.source_age_limit_seconds and source_age > policy.source_age_limit_seconds:
-        return False, 'MEASUREMENT_OUTSIDE_SOURCE_WINDOW'
-    return True, 'RECENT_ELIGIBLE_MEASUREMENT'
+        reasons.append('NO_ELIGIBLE_VALUE')
+    else:
+        try:
+            skew = age_seconds(candidate.observed_at_utc, candidate.received_at_utc)
+        except PolicyError:
+            reasons.append('NO_ELIGIBLE_VALUE')
+            skew = None
+        if skew is not None:
+            if skew < -policy.source_future_grace_seconds:
+                reasons.append('MEASUREMENT_OUTSIDE_SOURCE_WINDOW')
+            if (policy.source_age_limit_seconds
+                    and skew > policy.source_age_limit_seconds):
+                reasons.append('MEASUREMENT_OUTSIDE_SOURCE_WINDOW')
+            # 4. Source-time age at evaluation.
+            try:
+                source_age = age_seconds(candidate.observed_at_utc, now)
+            except PolicyError:
+                reasons.append('NO_ELIGIBLE_VALUE')
+                source_age = None
+            if source_age is not None:
+                if source_age < -policy.source_future_grace_seconds:
+                    reasons.append('MEASUREMENT_IN_FUTURE')
+                if (policy.source_age_limit_seconds
+                        and source_age > policy.source_age_limit_seconds):
+                    reasons.append('MEASUREMENT_OUTSIDE_SOURCE_WINDOW')
+
+    mode = reasons[0] if reasons else 'RECENT_ELIGIBLE_MEASUREMENT'
+    return (not reasons), mode
+
+
+def _eligible(candidate: MeasurementCandidate, policy: FreshnessPolicy,
+              now: str) -> tuple[bool, str]:
+    """Backwards-compatible single-reason form of ``_eligibility``."""
+    return _eligibility(candidate, policy, now)
 
 
 def project_freshness(*, policy: FreshnessPolicy | None,
                       candidates: list[MeasurementCandidate],
                       authority_active: bool,
                       now: str) -> FreshnessVerdict:
-    """Derive channel freshness and the currently usable measurement.
+    """Derive channel freshness, keeping four facts strictly separate.
 
-    Three facts are kept separate, as required:
-      1. the latest *attempt* (any candidate, eligible or not);
-      2. the latest *eligible usable* measurement;
-      3. the historical last-known eligible value, which may remain displayable
-         while the current value is unavailable.
+      1. ``latest_attempt``   -- newest applicable attempt of any usability;
+      2. ``selected``         -- latest eligible *usable* measurement;
+      3. ``last_known``       -- newest eligible value ever (history);
+      4. ``current_available``-- whether ``selected`` may be shown as *current*.
+
+    C04 correction: a newer unusable attempt does not silently leave an older value
+    presented as newly current. ``selected`` keeps the newer eligible measurement,
+    but ``current_available`` becomes False with the newer attempt's disposition, and
+    the read contract distinguishes that from history.
+
+    Ordering is by parsed source time. Sequence numbers are never used to infer
+    chronology across boots.
     """
     if policy is None or not isinstance(policy, FreshnessPolicy) or not policy.usable:
         return FreshnessVerdict('UNKNOWN', 'THRESHOLD_POLICY_UNAPPROVED')
@@ -324,31 +461,48 @@ def project_freshness(*, policy: FreshnessPolicy | None,
     if not candidates:
         return FreshnessVerdict('UNKNOWN', 'NO_ACCEPTED_EVIDENCE')
 
-    # Historical last-known: the newest eligible value ever, regardless of age.
-    eligible = [(c, _eligible(c, policy, now)) for c in candidates]
-    usable = [c for c, (ok, _) in eligible if ok]
+    judged = [(c, _eligibility(c, policy, now)) for c in candidates]
+    usable = [c for c, (ok, _) in judged if ok]
     last_known = max(usable, key=_source_order) if usable else None
+    latest_attempt = max(candidates, key=_source_order)
 
     if not usable:
-        # Distinguish "we have evidence but none of it is usable" from "nothing".
-        newest_attempt = max(candidates, key=_source_order)
-        _, reason = _eligible(newest_attempt, policy, now)
+        _, reason = _eligibility(latest_attempt, policy, now)
         return FreshnessVerdict('UNAVAILABLE', reason, selected=None,
-                                last_known=None)
+                                last_known=None, latest_attempt=latest_attempt,
+                                current_available=False)
 
     ordered = sorted(usable, key=_source_order, reverse=True)
     current = ordered[0]
     if len(ordered) > 1 and _source_ambiguous(current, ordered[1]):
         return FreshnessVerdict('UNAVAILABLE', 'AMBIGUOUS_MEASUREMENT_ORDER',
-                                selected=None, last_known=last_known)
+                                selected=None, last_known=last_known,
+                                latest_attempt=latest_attempt,
+                                current_available=False)
 
-    window = policy.channel_window(current.measurement_type)
+    # A newer applicable attempt that is NOT usable supersedes the older value as
+    # the *current* statement, even though the measured value is retained below.
+    if _source_order(latest_attempt) > _source_order(current):
+        ok, attempt_reason = _eligibility(latest_attempt, policy, now)
+        if not ok:
+            return FreshnessVerdict('UNAVAILABLE', attempt_reason,
+                                    selected=None, last_known=last_known,
+                                    latest_attempt=latest_attempt,
+                                    current_available=False)
+
     if age_seconds(current.received_at_utc, now) < 0:
         return FreshnessVerdict('UNKNOWN', 'RECEIPT_IN_FUTURE', selected=None,
-                                last_known=last_known)
+                                last_known=last_known,
+                                latest_attempt=latest_attempt,
+                                current_available=False)
+
     receipt_age = age_seconds(current.received_at_utc, now)
+    window = policy.channel_window(current.measurement_type)
     if receipt_age <= window:
         return FreshnessVerdict('FRESH', 'RECENT_ELIGIBLE_MEASUREMENT',
-                                selected=current, last_known=last_known)
+                                selected=current, last_known=last_known,
+                                latest_attempt=latest_attempt,
+                                current_available=True)
     return FreshnessVerdict('STALE', 'MEASUREMENT_EXPIRED', selected=current,
-                            last_known=last_known)
+                            last_known=last_known, latest_attempt=latest_attempt,
+                            current_available=True)

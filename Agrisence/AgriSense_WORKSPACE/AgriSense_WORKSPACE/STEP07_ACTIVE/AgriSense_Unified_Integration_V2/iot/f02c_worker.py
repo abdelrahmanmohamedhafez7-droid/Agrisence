@@ -5,78 +5,97 @@ Swagger, or HTTP request, and holds no in-memory service state that a restart wo
 lose. Scheduling is external (cron, systemd timer, or ``--interval``); this module
 supplies no general scheduler.
 
-    python -m iot.f02c_worker --root <sandbox> --environment <env> [--interval N]
+    python -m iot.f02c_worker --root <sandbox> --environment <env> --synthetic-policy
 
-Ownership: every cycle enters an actual ``ManagedSimulation`` lease. A competing
-process is never bypassed; the cycle refuses and the previous projection survives
-untouched.
+Policy selection is explicit. There is no default: omitting the policy yields the
+approved non-permissive status rather than silently activating fixture thresholds.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import math
+import sqlite3
 import sys
 import time
 import uuid
 from datetime import datetime, timezone
 
-from iot.f02_database import ProvisioningError
+from iot.f02_b1_preflight import SnapshotRejected, _private_sandbox
+from iot.f02_database import DB_NAME, ProvisioningError, _readonly
 from iot.f02_managed_database import ManagedSimulation
 from iot.f02c_contracts import (
-    SYNTHETIC_TEST_POLICY, FreshnessPolicy, canonical_instant, project_freshness,
-    project_liveness,
+    SYNTHETIC_TEST_POLICY, FreshnessPolicy, canonical_instant, parse_instant,
+    project_freshness, project_liveness,
 )
 from iot.f02c_repository import (
-    advance_clock_high_water, channel_subjects, latest_accepted_receipt,
-    latest_device_claim, measurement_candidates, node_authority,
-    read_clock_high_water, write_claim, write_cycle, write_freshness,
-    write_liveness,
+    advance_clock_high_water, channel_subjects, eligible_node_liveness_evidence,
+    measurement_candidates, node_authority, read_clock_high_water, withdraw_absent_subjects,
+    write_claim, write_cycle, write_freshness, write_liveness,
 )
 import iot.f02c_schema as ext
 
+PRECONDITION_EXTENSION_ABSENT = (
+    'PRECONDITION_NOT_MET: F02-C projection extension is not installed; '
+    'install it inside the managed lease first')
 
 # The only clock seam. Tests substitute this; the CLI deliberately has no
 # evaluation-instant parameter, so an operator cannot dictate "now".
 _CLOCK = lambda: datetime.now(timezone.utc)  # noqa: E731
+
+_MIN_INTERVAL_SECONDS = 0.05
+_MAX_CYCLES = 1_000_000
 
 
 def _iso(value: datetime) -> str:
     return value.astimezone(timezone.utc).isoformat().replace('+00:00', 'Z')
 
 
-# Bounded, non-disclosing refusal reason produced BEFORE ownership is taken.
-PRECONDITION_EXTENSION_ABSENT = (
-    'PRECONDITION_NOT_MET: F02-C projection extension is not installed; '
-    'run the reviewed installer inside the managed lease first')
+def validate_schedule(*, interval: float | None, max_cycles: int | None) -> None:
+    """C03: refuse a zero, negative, non-finite or unbounded schedule.
+
+    A zero or negative interval is a busy loop; NaN/inf defeat every comparison. Both
+    are refused before any cycle runs.
+    """
+    if interval is not None:
+        if not isinstance(interval, (int, float)) or isinstance(interval, bool):
+            raise ValueError('interval must be numeric')
+        if not math.isfinite(float(interval)):
+            raise ValueError('interval must be finite')
+        if interval < _MIN_INTERVAL_SECONDS:
+            raise ValueError(
+                f'interval must be >= {_MIN_INTERVAL_SECONDS}s to avoid a busy loop')
+        if interval > 86400:
+            raise ValueError('interval must be <= 86400s')
+    if max_cycles is not None:
+        if type(max_cycles) is not int or max_cycles < 1:
+            raise ValueError('max_cycles must be a positive integer')
+        if max_cycles > _MAX_CYCLES:
+            raise ValueError(f'max_cycles must be <= {_MAX_CYCLES}')
 
 
 def _precondition(root, environment: str) -> str | None:
     """Check the extension on a read-only snapshot before taking the lease.
 
-    This must happen *before* the lease, because ``ManagedSimulation`` treats any
-    exception during the context as uncertain ownership and refuses to publish
-    afterwards. A predictable, operator-fixable refusal must therefore never be
-    raised inside the lease: doing so would wedge a perfectly healthy sandbox.
+    A predictable refusal must never be raised *inside* ``ManagedSimulation``: the
+    lease treats any exception during the context as uncertain ownership and refuses
+    to publish afterwards, which would wedge a healthy sandbox.
 
-    The snapshot is immutable/read-only and is only an admissibility pre-check.
-    The authoritative validation still runs on the owned connection inside the
-    lease, so a stale snapshot can never authorise a write.
+    The snapshot is a read-only admissibility pre-check only. Authoritative
+    validation still runs on the owned connection inside the lease.
     """
     from pathlib import Path
-
-    from iot.f02_b1_preflight import SnapshotRejected, _private_sandbox
-    from iot.f02_database import DB_NAME, _readonly
-
     sandbox = Path(root)
     try:
         _private_sandbox(sandbox)
         conn = _readonly(sandbox / DB_NAME)
     except (ProvisioningError, SnapshotRejected) as exc:
-        # Sandbox or lock ownership is unavailable right now. This includes the
-        # case where another lease is active: its WAL sidecars make the sandbox
-        # non-quiescent, so a snapshot must not be taken. The underlying message is
-        # preserved verbatim so the diagnosis stays precise.
         return f'OWNERSHIP: {exc}'
+    except sqlite3.OperationalError as exc:
+        # G02: an unavailable database is a reported refusal, on stdout and with a
+        # nonzero exit, never an uncaught traceback, and never a reason to create a
+        # second database.
+        return f'DATABASE_UNAVAILABLE: {exc}'
     except OSError as exc:
         return f'OWNERSHIP: {exc.__class__.__name__}: {exc}'
     try:
@@ -88,137 +107,63 @@ def _precondition(root, environment: str) -> str | None:
     return None
 
 
+def _resolve_policy(policy: FreshnessPolicy | None) -> FreshnessPolicy | None:
+    """C03: no implicit policy. The caller must name one.
+
+    Returning the caller's policy unchanged (or None) means an unapproved or absent
+    policy flows into the projection and yields THRESHOLD_POLICY_UNAPPROVED, which is
+    the approved non-permissive disposition.
+    """
+    return policy
+
+
 def evaluate_once(*, root, environment: str,
                   policy: FreshnessPolicy | None = None) -> dict:
     """One complete cycle inside one managed transaction.
 
-    Returns a bounded summary. Nothing is written when the lease is unavailable, so
-    a refusal can never half-update the projection.
+    Nothing is written when the lease is unavailable, so a refusal can never
+    half-update the projection.
     """
-    policy = SYNTHETIC_TEST_POLICY if policy is None else policy
+    policy = _resolve_policy(policy)
     cycle_id = uuid.uuid4().hex
-
-    refusal = _precondition(root, environment)
-    if refusal is not None:
-        return {'cycle_id': cycle_id, 'environment': environment,
-                'outcome': 'refused', 'nodes': 0, 'channels': 0,
-                'clock_regressed': False, 'policy_id': policy.policy_id,
-                'policy_version': policy.version, 'reason': refusal}
-
     started = _iso(_CLOCK())
     now = canonical_instant(started)
     summary = {'cycle_id': cycle_id, 'environment': environment,
                'outcome': 'completed', 'nodes': 0, 'channels': 0,
-               'clock_regressed': False, 'policy_id': policy.policy_id,
-               'policy_version': policy.version}
+               'clock_regressed': False,
+               'policy_id': policy.policy_id if policy else None,
+               'policy_version': policy.version if policy else None}
+
+    refusal = _precondition(root, environment)
+    if refusal is not None:
+        summary.update(outcome='refused', reason=refusal)
+        return summary
 
     try:
-        with ManagedSimulation(root, environment=environment) as managed:
-            conn = managed._conn
-            ext.validate_extension(conn, required=True)
+        # C05: require the accepted B2.3 history-validation authority at admission,
+        # and take the connection only through the extension-admission gate. The
+        # workload cannot write before admission is proven.
+        with ManagedSimulation(root, environment=environment,
+                               require_b23=True) as managed:
+            conn = managed.extension_connection(require_extension=True)
 
-            # One consistent snapshot: the high-water read, every evidence read and
-            # every projection write share this single write transaction.
+            # One consistent snapshot: high-water read, evidence reads and writes.
             conn.execute('BEGIN IMMEDIATE')
             try:
                 high_water = read_clock_high_water(conn)
-                # Approved D5 value: zero grace. Any backward move is anomalous.
-                regressed = high_water is not None and now < high_water
+                # D5: zero grace. Any backward move is an anomaly.
+                regressed = high_water is not None and parse_instant(now) < parse_instant(high_water)
                 if regressed:
                     summary['clock_regressed'] = True
-                    # A regressed clock may not improve any subject: evaluate
-                    # against the durable boundary instead of the suspect instant.
-                    effective_now = high_water
-                else:
-                    effective_now = now
 
                 nodes = conn.execute(
                     "SELECT node_id FROM iot_node WHERE mode='simulation' AND "
                     "environment=? ORDER BY node_id", (environment,)).fetchall()
 
                 for (node_id,) in nodes:
-                    authority = node_authority(conn, environment=environment,
-                                               node_id=node_id)
-                    receipt = latest_accepted_receipt(conn, environment=environment,
-                                                      node_id=node_id)
-                    verdict = project_liveness(
-                        policy=policy,
-                        last_accepted_receipt_at_utc=receipt[0] if receipt else None,
-                        authority_active=authority.active, now=effective_now)
-                    write_liveness(conn, {
-                        'mode': 'simulation', 'environment': environment,
-                        'node_id': node_id, 'tenant_id': authority.tenant_id,
-                        'liveness': verdict.state, 'reason_code': verdict.reason,
-                        'last_accepted_receipt_at_utc': receipt[0] if receipt else None,
-                        'last_accepted_event_id': receipt[1] if receipt else None,
-                        'session_id': authority.session_id,
-                        'boot_id': authority.boot_id,
-                        'binding_revision': authority.binding_revision,
-                        'policy_id': policy.policy_id,
-                        'policy_version': policy.version,
-                        'evaluated_at_utc': effective_now})
-                    summary['nodes'] += 1
-
-                    claim = latest_device_claim(conn, environment=environment,
-                                                node_id=node_id)
-                    if claim is not None and authority.active:
-                        write_claim(conn, {
-                            'mode': 'simulation', 'environment': environment,
-                            'node_id': node_id, 'claim_kind': 'liveness',
-                            'channel_id': None, 'claimed_value': claim[0],
-                            'source_boot_id': claim[2], 'source_sequence': None,
-                            'source_timestamp': None, 'receipt_timestamp': claim[1]})
-
-                    for subject in channel_subjects(conn, environment=environment,
-                                                    node_id=node_id):
-                        candidates = measurement_candidates(
-                            conn, environment=environment, node_id=node_id,
-                            channel_id=subject.channel_id,
-                            binding_revision=subject.binding_revision)
-                        fresh = project_freshness(
-                            policy=policy, candidates=candidates,
-                            authority_active=authority.active
-                            and subject.authority_active,
-                            now=effective_now)
-                        sel, known = fresh.selected, fresh.last_known
-                        attempt = (max(candidates, key=_attempt_order)
-                                   if candidates else None)
-                        write_freshness(conn, {
-                            'mode': 'simulation', 'environment': environment,
-                            'node_id': node_id, 'channel_id': subject.channel_id,
-                            'tenant_id': subject.tenant_id,
-                            'farm_key': subject.farm_key,
-                            'plot_key': subject.plot_key,
-                            'measurement_type': subject.measurement_type,
-                            'freshness': fresh.state, 'reason_code': fresh.reason,
-                            'selected_boot_id': sel.boot_id if sel else None,
-                            'selected_sequence': sel.sequence if sel else None,
-                            'selected_event_id': (f'{sel.boot_id}:{sel.sequence}'
-                                                  if sel else None),
-                            'selected_received_at_utc':
-                                sel.received_at_utc if sel else None,
-                            'selected_observed_at_utc':
-                                sel.observed_at_utc if sel else None,
-                            'selected_normalized_value':
-                                sel.normalized_value if sel else None,
-                            'selected_normalized_unit':
-                                sel.normalized_unit if sel else None,
-                            'selected_binding_revision':
-                                sel.binding_revision if sel else None,
-                            'last_known_observed_at_utc':
-                                known.observed_at_utc if known else None,
-                            'last_known_normalized_value':
-                                known.normalized_value if known else None,
-                            'last_known_normalized_unit':
-                                known.normalized_unit if known else None,
-                            'last_attempt_normalization':
-                                attempt.normalization_status if attempt else None,
-                            'last_attempt_received_at_utc':
-                                attempt.received_at_utc if attempt else None,
-                            'policy_id': policy.policy_id,
-                            'policy_version': policy.version,
-                            'evaluated_at_utc': effective_now})
-                        summary['channels'] += 1
+                    _evaluate_node(conn, environment=environment, node_id=node_id,
+                                   policy=policy, now=now, regressed=regressed,
+                                   summary=summary)
 
                 write_cycle(conn, {
                     'cycle_id': cycle_id, 'environment': environment,
@@ -229,8 +174,8 @@ def evaluate_once(*, root, environment: str,
                     'nodes_evaluated': summary['nodes'],
                     'channels_evaluated': summary['channels'],
                     'clock_regressed': 1 if regressed else 0,
-                    'policy_id': policy.policy_id,
-                    'policy_version': policy.version})
+                    'policy_id': policy.policy_id if policy else None,
+                    'policy_version': policy.version if policy else None})
                 if not regressed:
                     advance_clock_high_water(conn, now)
                 managed._commit()
@@ -241,25 +186,125 @@ def evaluate_once(*, root, environment: str,
                     pass
                 raise
     except ProvisioningError as exc:
-        # Lease unavailable or ownership uncertain: nothing written.
-        summary['outcome'] = 'refused'
-        summary['reason'] = f'OWNERSHIP: {exc}'
+        summary.update(outcome='refused', reason=f'OWNERSHIP: {exc}')
     except Exception as exc:  # noqa: BLE001 - report, never hide
-        summary['outcome'] = 'refused'
-        summary['reason'] = f'{exc.__class__.__name__}: {exc}'
+        summary.update(outcome='refused', reason=f'{exc.__class__.__name__}: {exc}')
     return summary
 
 
-def _attempt_order(candidate):
-    """Latest attempt, by parsed source then receipt instant."""
-    from iot.f02c_contracts import parse_instant
-    return (parse_instant(candidate.observed_at_utc)
-            if candidate.observed_at_utc else _MIN,
-            parse_instant(candidate.received_at_utc),
-            candidate.sequence, candidate.boot_id)
+def _evaluate_node(conn, *, environment, node_id, policy, now, regressed, summary):
+    """Evaluate one node. During clock regression nothing may improve."""
+    authority = node_authority(conn, environment=environment, node_id=node_id)
 
+    # C01: eligibility is per current chain, not per node.
+    evidence = eligible_node_liveness_evidence(
+        conn, environment=environment, node_id=node_id,
+        authority=authority, stream='telemetry')
+    if evidence is None:
+        hb = eligible_node_liveness_evidence(
+            conn, environment=environment, node_id=node_id,
+            authority=authority, stream='heartbeat')
+        if hb is not None and (evidence is None or parse_instant(
+                hb['received_at_utc']) > parse_instant(evidence['received_at_utc'])):
+            evidence = hb
 
-_MIN = datetime.min.replace(tzinfo=timezone.utc)
+    if regressed:
+        # C03: explicit anomaly disposition. The regressed instant is not
+        # substituted for "now"; the durable boundary is preserved and the subject
+        # reports an explicit UNKNOWN until trusted time is consistent again.
+        verdict_state, verdict_reason = 'UNKNOWN', 'CLOCK_REGRESSION'
+    else:
+        verdict = project_liveness(
+            policy=policy,
+            last_accepted_receipt_at_utc=evidence['received_at_utc'] if evidence else None,
+            authority_active=authority.eligible_for_evidence,
+            now=now)
+        verdict_state, verdict_reason = verdict.state, verdict.reason
+
+    write_liveness(conn, {
+        'mode': 'simulation', 'environment': environment, 'node_id': node_id,
+        'tenant_id': authority.tenant_id,
+        'liveness': verdict_state, 'reason_code': verdict_reason,
+        'last_accepted_receipt_at_utc': evidence['received_at_utc'] if evidence else None,
+        'last_accepted_event_id': evidence['event_id'] if evidence else None,
+        'session_id': authority.session_id,
+        'boot_id': authority.boot_id,
+        'binding_revision': authority.binding_revision,
+        'policy_id': policy.policy_id if policy else 'none',
+        'policy_version': policy.version if policy else 0,
+        'evaluated_at_utc': now})
+    summary['nodes'] += 1
+
+    # Device claim: attributed to the originating session, never to a dead one.
+    claim = conn.execute(
+        "SELECT status, received_at_utc, boot_id, sequence "
+        "FROM iot_heartbeat WHERE mode='simulation' AND environment=? AND node_id=? "
+        "  AND boot_id=? AND binding_revision=?",
+        (environment, node_id, authority.boot_id,
+         authority.binding_revision)).fetchall() if authority.eligible_for_evidence else []
+    if claim:
+        latest = max(claim, key=lambda r: (parse_instant(r[1]), r[2], r[3]))
+        write_claim(conn, {
+            'mode': 'simulation', 'environment': environment, 'node_id': node_id,
+            'claimed_value': latest[0], 'source_boot_id': latest[2],
+            'source_sequence': latest[3], 'source_timestamp': None,
+            'receipt_timestamp': latest[1],
+            'session_id': authority.session_id,
+            'credential_version': authority.credential_version})
+
+    present: list[str] = []
+    for subject in channel_subjects(conn, environment=environment, node_id=node_id):
+        if subject.eligible:
+            present.append(subject.channel_id)
+        if regressed:
+            continue
+        candidates = measurement_candidates(
+            conn, environment=environment, node_id=node_id,
+            channel_id=subject.channel_id,
+            binding_revision=subject.binding_revision,
+            authority=authority, subject=subject)
+        fresh = project_freshness(
+            policy=policy, candidates=candidates,
+            authority_active=authority.eligible_for_evidence and subject.eligible,
+            now=now)
+        sel, known, attempt = fresh.selected, fresh.last_known, fresh.latest_attempt
+        write_freshness(conn, {
+            'mode': 'simulation', 'environment': environment, 'node_id': node_id,
+            'channel_id': subject.channel_id, 'tenant_id': subject.tenant_id,
+            'farm_key': subject.farm_key, 'plot_key': subject.plot_key,
+            'measurement_type': subject.measurement_type,
+            'freshness': fresh.state, 'reason_code': fresh.reason,
+            'selected_boot_id': sel.boot_id if sel else None,
+            'selected_sequence': sel.sequence if sel else None,
+            'selected_event_id': sel.event_id if sel else None,
+            'selected_received_at_utc': sel.received_at_utc if sel else None,
+            'selected_observed_at_utc': sel.observed_at_utc if sel else None,
+            'selected_normalized_value': sel.normalized_value if sel else None,
+            'selected_normalized_unit': sel.normalized_unit if sel else None,
+            'selected_binding_revision': sel.binding_revision if sel else None,
+            'selected_event_identity':
+                (f"{sel.boot_id}/telemetry/{sel.sequence}" if sel else None),
+            'selected_quality': sel.quality if sel else None,
+            'selected_verification_status': sel.verification_status if sel else None,
+            'selected_profile_id': sel.calibration_profile_id if sel else None,
+            'selected_profile_version':
+                sel.calibration_profile_version if sel else None,
+            'current_available': 1 if fresh.current_available else 0,
+            'last_known_observed_at_utc': known.observed_at_utc if known else None,
+            'last_known_normalized_value': known.normalized_value if known else None,
+            'last_known_normalized_unit': known.normalized_unit if known else None,
+            'last_attempt_normalization': attempt.normalization_status if attempt else None,
+            'last_attempt_received_at_utc': attempt.received_at_utc if attempt else None,
+            'policy_id': policy.policy_id if policy else 'none',
+            'policy_version': policy.version if policy else 0,
+            'evaluated_at_utc': now})
+        summary['channels'] += 1
+
+    if not regressed:
+        # A channel that left the current inventory must not keep presenting a
+        # current value.
+        withdraw_absent_subjects(conn, environment=environment, node_id=node_id,
+                                 present_channels=present)
 
 
 def main(argv=None) -> int:
@@ -272,13 +317,28 @@ def main(argv=None) -> int:
     parser.add_argument('--interval', type=float, default=None,
                         help='seconds between cycles; omit for a single cycle')
     parser.add_argument('--max-cycles', type=int, default=None)
+    parser.add_argument('--synthetic-policy', action='store_true',
+                        help='explicitly select the labelled SYNTHETIC simulation '
+                             'policy. Without it no numeric thresholds are active '
+                             'and the projection reports THRESHOLD_POLICY_UNAPPROVED.')
     args = parser.parse_args(argv)
+
+    try:
+        validate_schedule(interval=args.interval, max_cycles=args.max_cycles)
+    except ValueError as exc:
+        print(json.dumps({'F02C_ERROR': f'invalid schedule: {exc}'}), flush=True)
+        return 2
+
+    # C03: explicit selection. The default is genuinely absence of policy.
+    policy = SYNTHETIC_TEST_POLICY if args.synthetic_policy else None
 
     cycles = 0
     exit_code = 0
     try:
         while True:
-            summary = evaluate_once(root=args.root, environment=args.environment)
+            summary = evaluate_once(root=args.root,
+                                    environment=args.environment,
+                                    policy=policy)
             cycles += 1
             print(json.dumps({'F02C_CYCLE': summary}, sort_keys=True), flush=True)
             if summary['outcome'] != 'completed':

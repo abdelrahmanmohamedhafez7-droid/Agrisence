@@ -1,0 +1,69 @@
+{
+  "checkpoint": "F02_C_CP02_R1_FINITE_CLOSEOUT",
+  "entry_head": "52c6f818260f8d87f91ed4045b1cee478a1947d0",
+  "entry_tree": "9feae64ddf7eeda6ab11fe20ee9b78895b164c9a",
+  "file_count": 12,
+  "files": [
+    {
+      "bytes": 8876,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r1-finite-closeout/02_mutation_battery.py",
+      "sha256": "ade374165425487d9c18c10bf75a1e93fa75308093dfa4181851505aea4eda98"
+    },
+    {
+      "bytes": 511,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r1-finite-closeout/03_autonomy.log",
+      "sha256": "bbc30fcd632320686b218dd749b8b143d1fca9e450c8c9e512c8c1300157362a"
+    },
+    {
+      "bytes": 4131,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r1-finite-closeout/03_autonomy.py",
+      "sha256": "d0bb11d384a107b5c572d56e128ce8673a64bd4bb963e0f5a3c6135e968a5044"
+    },
+    {
+      "bytes": 12529,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r1-finite-closeout/04-SECTION-16-CLOSURE-PACKET.md",
+      "sha256": "2d1788ba7965126b54a9d915ee1cf7dd4d2e64859a9cfe5d16283ac402bf76ad"
+    },
+    {
+      "bytes": 13926,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r1-finite-closeout/executions/b4-exact.junit.xml",
+      "sha256": "6ae16b1617b9dfa9a9f3b52e8cf3b2320f5cb4b9f601a52962fa92c1620bcb82"
+    },
+    {
+      "bytes": 181,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r1-finite-closeout/executions/b4-exact.log",
+      "sha256": "58392a32f423d27aa3cc03a0d63abb3b2a0940a19a1fe3175b3a240a099564c7"
+    },
+    {
+      "bytes": 12848,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r1-finite-closeout/executions/f02c.junit.xml",
+      "sha256": "14f5f7ea5f377227cbb6358e77cef2fbb92bfaa641df721abf9a4f6501fdc6e9"
+    },
+    {
+      "bytes": 181,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r1-finite-closeout/executions/f02c.log",
+      "sha256": "aa8152971963dc1f03c8f84426fdd9ffc537ea5d31b4493e9083a4796d7c8f1f"
+    },
+    {
+      "bytes": 2241,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r1-finite-closeout/executions/mutation-battery.log",
+      "sha256": "eb4ed8b1b78dfc7b0ca3803bb302bc7a05fa322fd6f914264f9180345a1deaf6"
+    },
+    {
+      "bytes": 18704,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r1-finite-closeout/executions/nodes.json",
+      "sha256": "3584bc9fd4b57e2e3d8837be8edba9ea81a664fc140207265601212baea5a98a"
+    },
+    {
+      "bytes": 1071,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r1-finite-closeout/executions/regression.log",
+      "sha256": "914c974ebc9271b267e3c9dc99733d50531e4975d174de7932e59b11cd191c97"
+    },
+    {
+      "bytes": 8498,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r1-finite-closeout/guard_publish.py",
+      "sha256": "9a433888e58cbcf3fd6472fabd45d7bf24fd27fb91be61115287740a45f03564"
+    }
+  ],
+  "note": "Paths are repository-root-relative (they begin with the top-level directory) so each resolves with `git cat-file -e <commit>:<path>`. Verified by resolving every path before writing. This file is intentionally not listed in itself."
+}

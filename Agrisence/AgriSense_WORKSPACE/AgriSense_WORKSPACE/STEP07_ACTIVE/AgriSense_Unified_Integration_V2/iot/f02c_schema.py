@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import sqlite3
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 PREFIX = 'f02c_'
 
 MEASUREMENT_KINDS = "'supported','raw_only','unsupported','unknown'"
@@ -35,7 +35,7 @@ def _objects(conn: sqlite3.Connection, schema: str = 'main') -> tuple:
 DDL: list[str] = [
     """CREATE TABLE f02c_projection_meta (
   component TEXT NOT NULL CHECK(component='f02c_projection'),
-  version INTEGER NOT NULL CHECK(typeof(version)='integer' AND version=1),
+  version INTEGER NOT NULL CHECK(typeof(version)='integer' AND version=2),
   installed_at_utc TEXT NOT NULL,
   clock_high_water_utc TEXT,
   PRIMARY KEY (component)
@@ -82,6 +82,12 @@ DDL: list[str] = [
   selected_normalized_value REAL,
   selected_normalized_unit TEXT,
   selected_binding_revision INTEGER,
+  selected_event_identity TEXT,
+  selected_quality TEXT,
+  selected_verification_status TEXT,
+  selected_profile_id TEXT,
+  selected_profile_version TEXT,
+  current_available INTEGER NOT NULL DEFAULT 0,
   last_known_observed_at_utc TEXT,
   last_known_normalized_value REAL,
   last_known_normalized_unit TEXT,
@@ -101,13 +107,15 @@ DDL: list[str] = [
   environment TEXT NOT NULL,
   node_id TEXT NOT NULL,
   claim_kind TEXT NOT NULL CHECK(claim_kind IN ('liveness','quality')),
-  channel_id TEXT,
+  channel_id TEXT NOT NULL DEFAULT '',
   claimed_value TEXT NOT NULL,
   authority TEXT NOT NULL CHECK(authority='device_claim'),
   source_boot_id TEXT,
   source_sequence INTEGER,
   source_timestamp TEXT,
   receipt_timestamp TEXT NOT NULL,
+  session_id TEXT,
+  credential_version INTEGER,
   PRIMARY KEY (mode,environment,node_id,claim_kind,channel_id)
 )""",
 
@@ -195,7 +203,7 @@ def install_extension(conn: sqlite3.Connection, *, installed_at_utc: str,
                 raise RuntimeError('synthetic extension fault')
         conn.execute(
             "INSERT INTO main.f02c_projection_meta "
-            "(component,version,installed_at_utc) VALUES ('f02c_projection',1,?)",
+            "(component,version,installed_at_utc) VALUES ('f02c_projection',2,?)",
             (installed_at_utc,))
         if _fail_at == 'marker':
             raise RuntimeError('synthetic extension fault')

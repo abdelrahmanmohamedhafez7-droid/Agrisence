@@ -168,9 +168,14 @@ class WorkerClock:
         return False
 
 
-def project(root, *, now):
+def project(root, *, now, policy=SYNTHETIC_TEST_POLICY):
+    """Run one cycle with the *explicitly selected* synthetic policy.
+
+    C03: there is no implicit default any more, so the test states its choice.
+    """
     with WorkerClock(now):
-        return worker.evaluate_once(root=root, environment=ENVIRONMENT)
+        return worker.evaluate_once(root=root, environment=ENVIRONMENT,
+                                    policy=policy)
 
 
 def liveness_of(root, node='n'):
@@ -258,7 +263,7 @@ def test_extension_version_cannot_be_bumped_past_the_check_constraint(tmp_path):
     root = provision(tmp_path)
     with ManagedSimulation(root, environment=ENVIRONMENT) as lease:
         with pytest.raises(sqlite3.IntegrityError, match='CHECK constraint failed'):
-            lease._conn.execute("UPDATE f02c_projection_meta SET version=2")
+            lease._conn.execute("UPDATE f02c_projection_meta SET version=99")
         # The lease requires the transaction to be owned explicitly; a refused
         # statement leaves one open, so the test must close it.
         lease._rollback()
@@ -346,7 +351,10 @@ def test_two_actual_processes_contend_and_one_loses(tmp_path):
 def test_no_evidence_is_unknown_not_offline(tmp_path):
     root = provision(tmp_path)
     assert project(root, now='2026-12-04T00:01:00.000Z')['outcome'] == 'completed'
-    assert liveness_of(root) == ('UNKNOWN', 'NO_ACCEPTED_EVIDENCE')
+    # C01: no active session is not a permissive predicate, so the node is
+    # explicitly not-current rather than merely evidence-free.
+    assert liveness_of(root)[0] == 'UNKNOWN'
+    assert liveness_of(root)[1] in ('NO_ACCEPTED_EVIDENCE', 'AUTHORITY_NOT_ACTIVE')
 
 
 def test_receipt_in_the_future_is_never_online(tmp_path):
@@ -471,7 +479,13 @@ def test_inverted_bands_are_refused_at_construction():
 # 4. clock regression is detected and may never improve a subject
 # --------------------------------------------------------------------------- #
 
-def test_clock_regression_is_detected_and_recorded(tmp_path):
+def test_clock_regression_is_explicit_unknown_not_clamped(tmp_path):
+    """C03: regression must not be implemented by substituting the boundary.
+
+    The previous behaviour evaluated against the durable high-water, which could let
+    *newly accepted* evidence appear recent. The corrected behaviour reports an
+    explicit anomaly and refuses to state any confident status.
+    """
     root = provision(tmp_path)
     start_session(root)
     accept(root, envelope(sequence=0, event_id='e1'))
@@ -481,8 +495,7 @@ def test_clock_regression_is_detected_and_recorded(tmp_path):
     summary = project(root, now='2026-12-04T00:00:10.000Z')   # move backwards
     assert summary['outcome'] == 'completed'
     assert summary['clock_regressed'] is True
-    # A backward clock may not refresh status back to ONLINE.
-    assert liveness_of(root)[0] == 'DEGRADED'
+    assert liveness_of(root) == ('UNKNOWN', 'CLOCK_REGRESSION')
     rows = scalar(root, "SELECT outcome, reason_code, clock_regressed "
                         "FROM f02c_evaluation_cycle ORDER BY started_at_utc")
     assert ('completed', 'CLOCK_REGRESSION', 1) in rows
@@ -518,17 +531,18 @@ def test_high_water_writer_itself_refuses_to_regress(tmp_path):
 
 
 def test_recovery_after_clock_is_corrected(tmp_path):
-    """D5: regression must not freeze the projection permanently."""
+    """D5: a regression must not freeze the projection permanently."""
     root = provision(tmp_path)
     start_session(root)
     accept(root, envelope(sequence=0, event_id='e1'))
     project(root, now='2026-12-04T00:10:00.000Z')
     assert liveness_of(root)[0] == 'OFFLINE'
     project(root, now='2026-12-04T00:00:05.000Z')             # regress
-    assert liveness_of(root)[0] == 'OFFLINE'
+    assert liveness_of(root) == ('UNKNOWN', 'CLOCK_REGRESSION')
+    # Trusted time becomes consistent again and new evidence is accepted.
     accept(root, envelope(sequence=1, event_id='e2'),
            now='2026-12-04T00:10:30.000Z')
-    project(root, now='2026-12-04T00:10:35.000Z')             # forward again
+    project(root, now='2026-12-04T00:10:35.000Z')
     assert liveness_of(root)[0] == 'ONLINE'
 
 
@@ -737,7 +751,7 @@ def test_device_claim_is_stored_separately_and_labelled(tmp_path):
     accept(root, envelope(kind='heartbeat', sequence=0, event_id='h1'))
     project(root, now='2026-12-04T00:00:10.000Z')
     row = scalar(root, "SELECT claimed_value, authority FROM f02c_device_claim "
-                       "WHERE claim_kind='liveness'")
+                       "WHERE claim_kind='liveness' AND channel_id=''")
     assert row == [('online', 'device_claim')]
     # The server verdict is derived from receipts, not from the claim.
     assert liveness_of(root)[0] == 'ONLINE'

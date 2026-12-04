@@ -3,19 +3,24 @@
 No HTTP route is defined here and none is authorised in this checkpoint. This is an
 internal interface for trusted callers inside the simulation boundary. A caller
 supplies an explicit, already-validated scope; a caller-supplied tenant string is
-not authentication and this module does not pretend otherwise.
+not authentication, and this module does not pretend otherwise.
 
-Scope resolution belongs to the trusted caller. This module enforces that the
-requested scope is *entirely* inside the scope the caller was granted, and refuses
-non-disclosingly otherwise.
+C02 correction: a materialised projection row is *not* proof of present authority.
+Every read revalidates the current source authority inside one snapshot and compares
+it against the authority recorded when the projection was written. If authority
+changed after the last evaluation, the projection is not presented as currently
+authorised.
 """
 from __future__ import annotations
 
 import sqlite3
 from dataclasses import dataclass
 
+from iot.f02c_contracts import parse_instant
+from iot.f02c_repository import channel_subjects, node_authority
+
 MODE = 'simulation'
-INTERNAL_READ_CONTRACT_VERSION = 'f02c-internal-read/1'
+INTERNAL_READ_CONTRACT_VERSION = 'f02c-internal-read/2'
 
 
 class ScopeRefused(PermissionError):
@@ -26,8 +31,8 @@ class ScopeRefused(PermissionError):
 class ReadScope:
     """The scope a trusted caller has already been authorised to read.
 
-    ``tenant_ids`` is the authoritative set. Farm/plot narrow a result only after the
-    tenant has been resolved; they can never widen it.
+    ``tenant_ids`` is authoritative. Farm/plot narrow a result only after the tenant
+    has been resolved; they can never widen it.
     """
 
     tenant_ids: frozenset
@@ -46,8 +51,49 @@ def _refuse():
     raise ScopeRefused('scope refused')
 
 
+def _in_scope(scope: ReadScope, tenant_id, farm_key, plot_key) -> bool:
+    if tenant_id not in scope.tenant_ids:
+        return False
+    if scope.farm_key is not None and farm_key != scope.farm_key:
+        return False
+    if scope.plot_key is not None and plot_key != scope.plot_key:
+        return False
+    return True
+
+
+def _authority_disposition(projected_session, projected_boot, projected_revision,
+                           projected_tenant, authority, valid_from=None,
+                           evaluated_at=None) -> tuple[bool, str]:
+    """Is the projection still backed by the authority that produced it?
+
+    Returns ``(presently_authorized, reason)``. The comparison uses the authority as
+    it exists *now*, so a revocation, supersession or reboot after the last worker
+    cycle makes the stored row stale rather than silently authoritative.
+    """
+    if authority is None:
+        return False, 'AUTHORITY_UNRESOLVED'
+    if not authority.eligible_for_evidence:
+        return False, 'AUTHORITY_NOT_CURRENT'
+    if projected_session != authority.session_id:
+        return False, 'STALE_SUPERSEDED_SESSION'
+    if projected_boot != authority.boot_id:
+        return False, 'STALE_SUPERSEDED_BOOT'
+    if projected_revision != authority.binding_revision:
+        return False, 'STALE_SUPERSEDED_BINDING'
+    if projected_tenant != authority.tenant_id:
+        return False, 'STALE_TENANT_MISMATCH'
+    if valid_from is not None and evaluated_at is not None:
+        # The authority change instant must not be newer than the evaluation.
+        try:
+            if parse_instant(valid_from) > parse_instant(evaluated_at):
+                return False, 'STALE_AUTHORITY_CHANGED_AFTER_EVALUATION'
+        except Exception:                                # noqa: BLE001
+            return False, 'STALE_UNDECIDABLE_ORDERING'
+    return True, 'CURRENT'
+
+
 def node_status(conn: sqlite3.Connection, *, scope: ReadScope, node_id: str) -> dict:
-    """Liveness for one node, or a non-disclosing refusal."""
+    """Server liveness for one node, revalidated against current authority."""
     rows = conn.execute(
         "SELECT tenant_id, liveness, reason_code, last_accepted_receipt_at_utc, "
         "       last_accepted_event_id, session_id, boot_id, binding_revision, "
@@ -62,29 +108,46 @@ def node_status(conn: sqlite3.Connection, *, scope: ReadScope, node_id: str) -> 
     if tenant_id not in scope.tenant_ids:
         _refuse()
 
+    # C02: revalidate. Reading the stored row alone is not authorization.
+    authority = node_authority(conn, environment=scope.environment, node_id=node_id)
+    authorized, authority_reason = _authority_disposition(
+        session_id, boot_id, revision, tenant_id, authority,
+        evaluated_at=evaluated_at)
+
     claim = conn.execute(
-        "SELECT claimed_value, authority, source_boot_id, receipt_timestamp "
-        "FROM f02c_device_claim WHERE mode=? AND environment=? AND node_id=? "
-        "  AND claim_kind='liveness'", (MODE, scope.environment, node_id)).fetchall()
+        "SELECT claimed_value, authority, source_boot_id, receipt_timestamp, "
+        "       session_id FROM f02c_device_claim "
+        "WHERE mode=? AND environment=? AND node_id=? AND claim_kind='liveness' "
+        "  AND channel_id=''", (MODE, scope.environment, node_id)).fetchall()
+    claim_view = None
+    if claim:
+        c = claim[0]
+        claim_current = (authorized and c[4] == authority.session_id)
+        claim_view = {
+            'value': c[0], 'authority': c[1],
+            'source_boot_id': c[2], 'receipt_timestamp': c[3],
+            'session_id': c[4],
+            'disposition': 'CURRENT' if claim_current
+                           else 'INVALIDATED_NOT_CURRENT',
+        }
 
     return {
         'contract': INTERNAL_READ_CONTRACT_VERSION,
         'node_id': node_id,
         'tenant_id': tenant_id,
+        'presently_authorized': bool(authorized),
+        'authority_disposition': authority_reason,
         'liveness': {
-            'state': liveness,
-            'reason_code': reason,
+            'state': liveness if authorized else 'UNKNOWN',
+            'projected_state': liveness,
+            'reason_code': reason if authorized else 'STALE_PROJECTION',
             'last_accepted_receipt_at_utc': receipt,
             'last_accepted_event_id': event_id,
             'evaluated_at_utc': evaluated_at,
         },
         'authority': {'session_id': session_id, 'boot_id': boot_id,
                       'binding_revision': revision},
-        # A device claim is never merged into the verdict. It is labelled.
-        'last_claimed_status': ({
-            'value': claim[0][0], 'authority': claim[0][1],
-            'source_event_identity': claim[0][2], 'receipt_timestamp': claim[0][3],
-        } if claim else None),
+        'last_claimed_status': claim_view,
         'policy': {'policy_id': policy_id, 'policy_version': policy_version,
                    'production_thresholds_approved': False},
     }
@@ -92,14 +155,25 @@ def node_status(conn: sqlite3.Connection, *, scope: ReadScope, node_id: str) -> 
 
 def channel_status(conn: sqlite3.Connection, *, scope: ReadScope,
                    node_id: str) -> list[dict]:
-    """Per-channel freshness for a node, filtered to the authorised scope."""
+    """Per-channel freshness, revalidated against the current subject inventory."""
+    authority = node_authority(conn, environment=scope.environment, node_id=node_id)
+    subjects = {s.channel_id: s for s in channel_subjects(
+        conn, environment=scope.environment, node_id=node_id)}
+    authorized, authority_reason = _authority_disposition(
+        authority.session_id if authority else None,
+        authority.boot_id if authority else None,
+        authority.binding_revision if authority else None,
+        authority.tenant_id if authority else None, authority)
+
     params = [MODE, scope.environment, node_id]
     sql = ("SELECT channel_id, tenant_id, farm_key, plot_key, measurement_type, "
            "       freshness, reason_code, selected_observed_at_utc, "
            "       selected_received_at_utc, selected_normalized_value, "
            "       selected_normalized_unit, last_known_observed_at_utc, "
            "       last_known_normalized_value, last_known_normalized_unit, "
-           "       last_attempt_normalization, evaluated_at_utc "
+           "       last_attempt_normalization, evaluated_at_utc, "
+           "       selected_event_id, selected_event_identity, selected_quality, "
+           "       selected_profile_id, selected_profile_version, current_available "
            "FROM f02c_channel_freshness "
            "WHERE mode=? AND environment=? AND node_id=? ")
     if scope.farm_key is not None:
@@ -114,20 +188,36 @@ def channel_status(conn: sqlite3.Connection, *, scope: ReadScope,
     for row in conn.execute(sql, params).fetchall():
         (channel_id, tenant_id, farm_key, plot_key, mtype, freshness, reason,
          sel_observed, sel_receipt, sel_value, sel_unit, known_observed,
-         known_value, known_unit, attempt_norm, evaluated) = row
-        if tenant_id not in scope.tenant_ids:
-            # Never disclose a row outside the authorised tenant set.
+         known_value, known_unit, attempt_norm, evaluated, event_id,
+         event_identity, quality, profile_id, profile_version,
+         current_available) = row
+        if not _in_scope(scope, tenant_id, farm_key, plot_key):
+            # Never disclose a row outside the authorised tenant/plot set.
             continue
+
+        subject = subjects.get(channel_id)
+        subject_eligible = bool(subject and subject.eligible)
+        # A channel that left the inventory, or whose authority moved, cannot be
+        # presented as present truth even if a row still exists.
+        usable = authorized and subject_eligible
+        effective_state = freshness if usable else 'UNAVAILABLE'
+        effective_reason = (reason if usable else
+                            ('STALE_SUBJECT_SUPERSEDED' if subject_eligible is False
+                             else authority_reason))
+
         out.append({
             'channel_id': channel_id,
             'scope': {'tenant_id': tenant_id, 'farm_key': farm_key,
                       'plot_key': plot_key},
             'measurement_type': mtype,
-            'freshness': freshness,
-            'reason_code': reason,
-            # Current value availability is distinct from the historical one.
+            'freshness': effective_state,
+            'projected_freshness': freshness,
+            'reason_code': effective_reason,
+            'presently_authorized': bool(usable),
+            # Current value availability is distinct from historical context, and
+            # from a newer unusable attempt having superseded the older value.
             'current_value': ({
-                'available': freshness in ('FRESH', 'STALE') and sel_value is not None,
+                'available': bool(usable and current_available),
                 'observed_at_utc': sel_observed,
                 'received_at_utc': sel_receipt,
                 'normalized_value': sel_value,
@@ -139,18 +229,28 @@ def channel_status(conn: sqlite3.Connection, *, scope: ReadScope,
                 'normalized_unit': known_unit,
             } if known_observed is not None else None),
             'last_attempt': {'normalization_status': attempt_norm},
+            'provenance': {
+                'event_id': event_id,
+                'event_identity': event_identity,
+                'device_quality': quality,
+                'calibration_profile_id': profile_id,
+                'calibration_profile_version': profile_version,
+            },
             'evaluated_at_utc': evaluated,
         })
-    if not out:
-        # An empty result is legitimate (no channels in scope); it is not a refusal.
-        return []
     return out
 
 
 def node_view(conn: sqlite3.Connection, *, scope: ReadScope, node_id: str) -> dict:
-    """Combined internal view. Liveness is node-level; freshness is plot-level."""
+    """Combined internal view.
+
+    Farm/plot-restricted callers see only their own slice; a multi-plot node is never
+    collapsed onto an invented single plot.
+    """
     view = node_status(conn, scope=scope, node_id=node_id)
-    view['channels'] = channel_status(conn, scope=scope, node_id=node_id)
+    channels = channel_status(conn, scope=scope, node_id=node_id)
+    view['channels'] = channels
+    view['channel_count_in_scope'] = len(channels)
     # Nothing physical is inferred or exposed.
     view['physical_state'] = 'NOT_DETERMINED'
     return view
@@ -168,11 +268,14 @@ def published_http_contract() -> dict:
         'contract_version': INTERNAL_READ_CONTRACT_VERSION,
         'fields': {
             'liveness.state': 'ONLINE|DEGRADED|OFFLINE|UNKNOWN (server verdict)',
-            'liveness.reason_code': 'bounded reason code',
+            'liveness.reason_code': 'bounded reason code, STALE_PROJECTION when '
+                                    'authority changed after evaluation',
+            'presently_authorized': 'whether current authority backs this view',
             'last_claimed_status': 'device claim, authority=device_claim',
             'channels[].freshness': 'FRESH|STALE|UNAVAILABLE|UNKNOWN',
             'channels[].current_value': 'availability + time + normalized value',
             'channels[].historical_last_known': 'explicitly historical context',
+            'channels[].provenance': 'originating event id and profile identity',
             'policy.production_thresholds_approved': 'false in this milestone',
             'physical_state': 'NOT_DETERMINED — never a physical inference',
         },

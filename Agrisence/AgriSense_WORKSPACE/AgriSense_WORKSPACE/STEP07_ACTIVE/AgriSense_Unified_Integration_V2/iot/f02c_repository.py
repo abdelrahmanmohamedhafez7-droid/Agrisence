@@ -46,12 +46,89 @@ def _iso(value) -> str:
 
 # --------------------------------------------------------------------------- #
 # Authority (read-only; the worker never creates or alters authority)
+#
+# C01: authority is not a node-wide fact. Evidence is eligible only while the
+# session, boot, credential version and binding revision that *produced* it are
+# still the current ones. A receipt from a superseded session is retained history,
+# never proof that a new session is live.
 # --------------------------------------------------------------------------- #
 
+@dataclass(frozen=True)
+class NodeAuthority:
+    node_id: str
+    tenant_id: str
+    lifecycle: str
+    node_role: str
+    deployment_active: bool
+    tenant_active: bool
+    enrolled: bool
+    # Present only when a currently active session exists. ``session_id is None``
+    # means "enrolled but not currently live", which is a legitimate state and is
+    # explicitly *not* a permissive predicate.
+    session_id: str | None
+    boot_id: str | None
+    credential_version: int | None
+    binding_revision: int | None
+    session_active: bool
+    boot_active: bool
+    credential_active: bool
+    binding_active: bool
+    # Heartbeat eligibility needs an applicable node grant. Absent grant -> False.
+    heartbeat_grant_active: bool
+
+    @property
+    def eligible_for_evidence(self) -> bool:
+        """True only when the *whole* current chain is active.
+
+        Every conjunct must hold. There is no "absence means permissive" branch.
+        """
+        return (self.deployment_active and self.tenant_active and self.enrolled
+                and self.session_active and self.boot_active
+                and self.credential_active and self.binding_active)
+
+
+@dataclass(frozen=True)
+class ChannelSubject:
+    channel_id: str
+    tenant_id: str
+    farm_key: str
+    plot_key: str
+    plot_status: str
+    measurement_type: str | None
+    binding_revision: int
+    revision_status: str
+    grant_status: str | None
+
+    @property
+    def eligible(self) -> bool:
+        """Current eligibility for a channel to be presented as present truth.
+
+        Requires an enabled channel revision, an active grant, and an active plot.
+        A suspended channel or retired plot is not "freshly unavailable"; it simply
+        is not a current subject.
+        """
+        return (self.revision_status == 'enabled' and self.grant_status == 'active'
+                and self.plot_status == 'active')
+
+
+class EvidenceError(RuntimeError):
+    """Durable evidence is inconsistent with the accepted contracts."""
+
+
+def _iso(value) -> str:
+    from iot.f02_ingest import _iso as ingest_iso
+    return ingest_iso(value)
+
+
 _AUTHORITY_SQL = """
-SELECT n.node_id, n.tenant_id, n.lifecycle, t.status, d.status,
-       s.session_id, s.boot_id, s.state, s.binding_revision,
-       b.state, cr.status, br.status, n.node_role
+SELECT n.node_id, n.tenant_id, n.lifecycle, n.node_role,
+       d.status, t.status,
+       s.session_id, s.boot_id, s.credential_version, s.binding_revision,
+       s.state, b.state, cr.status, br.status,
+       (SELECT status FROM iot_node_grant g
+         WHERE g.mode=n.mode AND g.environment=n.environment
+           AND g.node_id=n.node_id AND g.grant_kind='heartbeat_node'
+         ORDER BY g.binding_revision DESC LIMIT 1)
 FROM iot_node n
 JOIN iot_deployment d
   ON d.mode = n.mode AND d.environment = n.environment
@@ -75,42 +152,153 @@ WHERE n.mode = ? AND n.environment = ? AND n.node_id = ?
 
 def node_authority(conn: sqlite3.Connection, *, environment: str,
                    node_id: str) -> NodeAuthority:
-    """Read the current authority chain for one node.
+    """Read the complete current authority chain for one node.
 
-    A node is *active* only when the whole accepted chain is active: deployment,
-    tenant, node lifecycle, an active boot, an active credential reference, an
-    active binding revision, and (when a session row exists) an active session.
-    Absent session rows are tolerated here because a node may be enrolled and
-    silent; the session merely contributes identity when present.
+    Every element is measured, never assumed. A missing session leaves the session
+    fields ``None`` and every session-derived conjunct False, so an enrolled but
+    silent node cannot produce ONLINE merely because it exists.
     """
     rows = conn.execute(_AUTHORITY_SQL, (MODE, environment, node_id)).fetchall()
     if len(rows) != 1:
         raise EvidenceError('authority projection is not single-valued')
-    (_node, tenant_id, lifecycle, t_status, d_status, session_id, boot_id,
-     s_state, s_revision, b_state, cr_status, br_status, node_role) = rows[0]
-    chain_ok = (lifecycle == 'active' and t_status == 'active'
-                and d_status == 'active')
-    if session_id is not None:
-        chain_ok = chain_ok and (s_state, b_state, cr_status, br_status) == (
-            'active', 'active', 'active', 'active')
-    return NodeAuthority(node_id=node_id, tenant_id=tenant_id, active=bool(chain_ok),
-                         session_id=session_id if chain_ok else None,
-                         boot_id=boot_id if chain_ok else None,
-                         binding_revision=(s_revision if chain_ok else None))
+    (_node, tenant_id, lifecycle, node_role, d_status, t_status,
+     session_id, boot_id, cred_version, revision,
+     s_state, b_state, cr_status, br_status, hb_grant) = rows[0]
 
+    has_session = session_id is not None
+    return NodeAuthority(
+        node_id=node_id, tenant_id=tenant_id,
+        lifecycle=lifecycle, node_role=node_role,
+        deployment_active=(d_status == 'active'),
+        tenant_active=(t_status == 'active'),
+        enrolled=(lifecycle == 'active'),
+        session_id=session_id, boot_id=boot_id,
+        credential_version=cred_version, binding_revision=revision,
+        session_active=has_session and s_state == 'active',
+        boot_active=has_session and b_state == 'active',
+        credential_active=has_session and cr_status == 'active',
+        binding_active=has_session and br_status == 'active',
+        heartbeat_grant_active=(hb_grant == 'active'),
+    )
+
+
+# --------------------------------------------------------------------------- #
+# Node liveness evidence (C01)
+# --------------------------------------------------------------------------- #
+
+def eligible_node_liveness_evidence(conn: sqlite3.Connection, *, environment: str,
+                                    node_id: str, authority: NodeAuthority,
+                                    stream: str) -> dict | None:
+    """Newest accepted receipt that is eligible under the *current* chain.
+
+    An accepted event is admissible only when the session, boot, credential version
+    and binding revision recorded on that very event still match the current ones.
+    ``iot_event`` carries all four, so this is a direct comparison rather than a
+    reconstruction from timestamps or sequence numbers.
+
+    The stream's own authority requirement is applied too: telemetry needs the
+    binding chain, heartbeat additionally needs an applicable node grant.
+    """
+    if not authority.eligible_for_evidence:
+        return None
+    if stream == 'heartbeat' and not authority.heartbeat_grant_active:
+        return None
+    rows = conn.execute(
+        "SELECT received_at_utc, event_id, boot_id, stream, sequence, session_id, "
+        "       credential_version, binding_revision "
+        "FROM iot_event "
+        "WHERE mode=? AND environment=? AND node_id=? AND stream=? "
+        "  AND session_id=? AND boot_id=? AND credential_version=? "
+        "  AND binding_revision=? AND disposition='accepted'",
+        (MODE, environment, node_id, stream, authority.session_id,
+         authority.boot_id, authority.credential_version,
+         authority.binding_revision)).fetchall()
+    if not rows:
+        return None
+    # Parsed comparison only: accepted receipt text is not fixed width.
+    best = max(rows, key=lambda r: (parse_instant(r[0]), r[2], r[3], r[4]))
+    return {'received_at_utc': best[0], 'event_id': best[1], 'boot_id': best[2],
+            'stream': best[3], 'sequence': best[4], 'session_id': best[5],
+            'credential_version': best[6], 'binding_revision': best[7]}
+
+
+def latest_accepted_receipt(conn: sqlite3.Connection, *, environment: str,
+                            node_id: str,
+                            authority: NodeAuthority | None = None):
+    """Backwards-compatible wrapper returning ``(receipt, event_id)``.
+
+    Without an authority it reports *any* accepted receipt, which is history, not
+    eligibility. Callers that decide liveness must pass the authority.
+    """
+    if authority is not None:
+        best = None
+        for stream in ('telemetry', 'heartbeat'):
+            item = eligible_node_liveness_evidence(
+                conn, environment=environment, node_id=node_id,
+                authority=authority, stream=stream)
+            if item is None:
+                continue
+            if best is None or parse_instant(item['received_at_utc']) > parse_instant(
+                    best['received_at_utc']):
+                best = item
+        return (best['received_at_utc'], best['event_id']) if best else None
+    rows = conn.execute(
+        "SELECT received_at_utc, event_id, boot_id, stream, sequence "
+        "FROM iot_event WHERE mode=? AND environment=? AND node_id=?", 
+        (MODE, environment, node_id)).fetchall()
+    if not rows:
+        return None
+    best = max(rows, key=lambda r: (parse_instant(r[0]), r[2], r[3], r[4]))
+    return (best[0], best[1])
+
+
+def counted_device_claims(conn: sqlite3.Connection, *, environment: str,
+                          node_id: str, authority: NodeAuthority) -> dict:
+    """Current authoritative device claim, or an explicit invalidated marker.
+
+    A claim belongs to the session that produced it. If that session is no longer
+    current, the claim is retained as history but must not be presented as the
+    present assertion of a live device.
+    """
+    rows = conn.execute(
+        "SELECT claimed_value, source_boot_id, source_sequence, receipt_timestamp, "
+        "       session_id, credential_version "
+        "FROM f02c_device_claim WHERE mode=? AND environment=? AND node_id=? "
+        "  AND claim_kind='liveness'", (MODE, environment, node_id)).fetchall()
+    if not rows:
+        return {'authoritative': False, 'claim': None,
+                'disposition': 'NO_CLAIM_RECORDED'}
+    row = rows[0]
+    current = (authority.eligible_for_evidence
+               and row[4] == authority.session_id
+               and row[5] == authority.credential_version)
+    return {
+        'authoritative': bool(current),
+        'disposition': 'CURRENT' if current else 'INVALIDATED_SUPERSEDED_SESSION',
+        'claim': {'claimed_value': row[0], 'source_boot_id': row[1],
+                  'source_sequence': row[2], 'receipt_timestamp': row[3],
+                  'session_id': row[4], 'credential_version': row[5]},
+    }
+
+
+# --------------------------------------------------------------------------- #
+# Channel subjects and current measurement evidence (C01)
+# --------------------------------------------------------------------------- #
 
 def channel_subjects(conn: sqlite3.Connection, *, environment: str,
-                     node_id: str) -> list[ChannelSubject]:
-    """Current channel subjects at the node's single active binding revision.
+                     node_id: str,
+                     authority: NodeAuthority | None = None) -> list[ChannelSubject]:
+    """Every channel of the node's single active binding revision.
 
-    ``iot_channel`` carries only channel identity; the binding-scoped truth lives in
-    ``iot_channel_revision``. Only the revision named by the *active*
-    ``iot_binding_revision`` row is a current subject, so superseding a binding
-    revokes present eligibility without deleting any history.
+    Plot status is resolved rather than assumed: a channel whose plot has been
+    retired is not a current subject. ``eligible`` then additionally requires an
+    enabled revision and an active grant, so suspended, revoked and superseded
+    channels are visible as *ineligible* rather than silently absent.
     """
     rows = conn.execute(
         "SELECT cr.channel_id, cr.tenant_id, cr.farm_key, cr.plot_key, "
-        "       cr.measurement_type, cr.binding_revision, "
+        "       cr.measurement_type, cr.binding_revision, cr.status, "
+        "       p.status, "
         "       (SELECT status FROM iot_channel_grant g "
         "         WHERE g.mode=cr.mode AND g.environment=cr.environment "
         "           AND g.node_id=cr.node_id AND g.binding_revision=cr.binding_revision "
@@ -121,124 +309,115 @@ def channel_subjects(conn: sqlite3.Connection, *, environment: str,
         "  ON br.mode=cr.mode AND br.environment=cr.environment "
         " AND br.node_id=cr.node_id AND br.binding_revision=cr.binding_revision "
         " AND br.status='active' "
+        "LEFT JOIN iot_plot p "
+        "  ON p.mode=cr.mode AND p.environment=cr.environment "
+        " AND p.tenant_id=cr.tenant_id AND p.farm_key=cr.farm_key "
+        " AND p.plot_key=cr.plot_key "
         "WHERE cr.mode=? AND cr.environment=? AND cr.node_id=? "
-        "  AND cr.status='enabled' "
         "ORDER BY cr.channel_id", (MODE, environment, node_id)).fetchall()
     out: list[ChannelSubject] = []
     for (channel_id, tenant_id, farm_key, plot_key, measurement_type,
-         revision, grant_status) in rows:
+         revision, revision_status, plot_status, grant_status) in rows:
         out.append(ChannelSubject(
             channel_id=channel_id, tenant_id=tenant_id, farm_key=farm_key,
-            plot_key=plot_key, measurement_type=measurement_type,
-            binding_revision=revision,
-            authority_active=(grant_status == 'active')))
+            plot_key=plot_key, plot_status=plot_status or 'unknown',
+            measurement_type=measurement_type, binding_revision=revision,
+            revision_status=revision_status, grant_status=grant_status))
     return out
 
 
-# --------------------------------------------------------------------------- #
-# Evidence reads
-# --------------------------------------------------------------------------- #
-
-def latest_accepted_receipt(conn: sqlite3.Connection, *, environment: str,
-                            node_id: str) -> tuple[str, str] | None:
-    """Newest accepted receipt instant and its event identity.
-
-    Ordering is by the trusted receipt instant, then by the accepted event identity
-    so equal instants stay deterministic. ``received_at_utc`` comes only from the
-    frozen B4 ingest; this function never derives a receipt time.
-    """
-    rows = conn.execute(
-        "SELECT received_at_utc, event_id, boot_id, stream, sequence "
-        "FROM iot_event WHERE mode=? AND environment=? AND node_id=?",
-        (MODE, environment, node_id)).fetchall()
-    if not rows:
-        return None
-    # Instants are ranked by parsed value: receipt text is variable width, so an
-    # ORDER BY on it would rank 00.5s as older than 00s.
-    best = max(rows, key=lambda r: (parse_instant(r[0]), r[2], r[3], r[4]))
-    return (best[0], best[1])
+_OBSERVATION_SQL = """
+SELECT o.boot_id, o.sequence, o.channel_id, o.received_at_utc, o.observed_at_utc,
+       o.normalization_status, o.normalized_value, o.normalized_unit,
+       o.measurement_type, o.binding_revision, o.quality, o.verification_status,
+       o.calibration_profile_id, o.calibration_profile_version,
+       o.tenant_id, o.farm_key, o.plot_key,
+       e.event_id, e.session_id, e.credential_version
+FROM iot_observation o
+JOIN iot_event e
+  ON e.mode=o.mode AND e.environment=o.environment AND e.node_id=o.node_id
+ AND e.boot_id=o.boot_id AND e.stream=o.stream AND e.sequence=o.sequence
+WHERE o.mode=? AND o.environment=? AND o.node_id=? AND o.channel_id=?
+  AND o.binding_revision=?
+"""
 
 
 def measurement_candidates(conn: sqlite3.Connection, *, environment: str,
                            node_id: str, channel_id: str,
-                           binding_revision: int) -> list[MeasurementCandidate]:
-    """Accepted observations for a channel at the current binding revision."""
+                           binding_revision: int,
+                           authority: NodeAuthority | None = None,
+                           subject: ChannelSubject | None = None
+                           ) -> list[MeasurementCandidate]:
+    """Accepted observations for a channel, with complete originating provenance.
+
+    ``iot_observation`` itself does not record the session or credential version, so
+    the originating ``iot_event`` is joined on the accepted event identity
+    ``(boot_id, stream, sequence)``. That is the real link, not a reconstruction.
+
+    Iteration order is irrelevant to correctness: every chronology decision is made
+    in Python from parsed instants.
+    """
+    if authority is not None and subject is not None and not subject.eligible:
+        # An ineligible channel contributes no current evidence at all. Its history
+        # remains in iot_observation untouched.
+        return []
+    if authority is not None and not authority.eligible_for_evidence:
+        return []
     rows = conn.execute(
-        "SELECT boot_id, sequence, channel_id, received_at_utc, observed_at_utc, "
-        "       normalization_status, normalized_value, normalized_unit, "
-        "       measurement_type, binding_revision "
-        "FROM iot_observation "
-        "WHERE mode=? AND environment=? AND node_id=? AND channel_id=? "
-        "  AND binding_revision=? "
-        # Iteration order only. Every chronology decision is made in Python from
-        # parsed instants by project_freshness/_source_order, never here.
-        "ORDER BY boot_id, sequence",
+        _OBSERVATION_SQL + "ORDER BY o.boot_id, o.sequence",
         (MODE, environment, node_id, channel_id, binding_revision)).fetchall()
-    return [MeasurementCandidate(
-        boot_id=r[0], sequence=r[1], channel_id=r[2], received_at_utc=r[3],
-        observed_at_utc=r[4], normalization_status=r[5], normalized_value=r[6],
-        normalized_unit=r[7], measurement_type=r[8],
-        binding_revision=r[9]) for r in rows]
-
-
-def latest_device_claim(conn: sqlite3.Connection, *, environment: str,
-                        node_id: str) -> tuple[str, str, str] | None:
-    """Newest device-claimed liveness. A claim, never a verdict."""
-    rows = conn.execute(
-        "SELECT status, received_at_utc, boot_id || ':' || CAST(sequence AS TEXT) "
-        "FROM iot_heartbeat WHERE mode=? AND environment=? AND node_id=?",
-        (MODE, environment, node_id)).fetchall()
-    if not rows:
-        return None
-    return max(rows, key=lambda r: parse_instant(r[1]))
+    out: list[MeasurementCandidate] = []
+    for r in rows:
+        candidate = MeasurementCandidate(
+            boot_id=r[0], sequence=r[1], channel_id=r[2], received_at_utc=r[3],
+            observed_at_utc=r[4], normalization_status=r[5], normalized_value=r[6],
+            normalized_unit=r[7], measurement_type=r[8], binding_revision=r[9],
+            quality=r[10], verification_status=r[11],
+            calibration_profile_id=r[12], calibration_profile_version=r[13],
+            tenant_id=r[14], farm_key=r[15], plot_key=r[16],
+            event_id=r[17], session_id=r[18], credential_version=r[19])
+        if authority is not None:
+            # Eligibility is per originating event, so a replayed or superseded
+            # producer cannot contribute to the current session's verdict.
+            if (candidate.session_id != authority.session_id
+                    or candidate.credential_version != authority.credential_version
+                    or candidate.boot_id != authority.boot_id):
+                continue
+        out.append(candidate)
+    return out
 
 
 # --------------------------------------------------------------------------- #
 # Projection writes
 #
-# Every write uses explicit read-then-decide inside the same BEGIN IMMEDIATE
-# snapshot, rather than a SQL ON CONFLICT ... WHERE guard. The predicate is the
-# reviewed one and it is legible:
-#
-#   * evidence identity and policy identity unchanged  -> no rewrite;
-#   * stored receipt strictly newer than incoming      -> not displaced;
-#   * otherwise                                        -> write.
-#
-# Only *evidence* ordering blocks a write. State labels are never ordered, so
-# legitimate degradation from elapsed time and legitimate recovery after a clock
-# correction both still occur. Instants are compared by parsed value via
-# ``newer_than``; SQLite text collation is never used for that decision.
+# Explicit read-then-decide inside the same BEGIN IMMEDIATE snapshot. Only
+# *evidence* ordering blocks a write; state labels are never ordered, so legitimate
+# degradation and legitimate recovery both still occur. All instants are compared by
+# parsed value, never by SQLite text collation.
 # --------------------------------------------------------------------------- #
-
-def _row(conn, sql, params) -> tuple | None:
-    return conn.execute(sql, params).fetchone()
-
 
 _LIVENESS_COLS = (
     'tenant_id', 'liveness', 'reason_code', 'last_accepted_receipt_at_utc',
     'last_accepted_event_id', 'session_id', 'boot_id', 'binding_revision',
     'policy_id', 'policy_version',
 )
+_FRESHNESS_COLS = (
+    'tenant_id', 'farm_key', 'plot_key', 'measurement_type', 'freshness',
+    'reason_code', 'selected_boot_id', 'selected_sequence', 'selected_event_id',
+    'selected_received_at_utc', 'selected_observed_at_utc',
+    'selected_normalized_value', 'selected_normalized_unit',
+    'selected_binding_revision', 'selected_event_identity', 'selected_quality',
+    'selected_verification_status', 'selected_profile_id',
+    'selected_profile_version', 'current_available',
+    'last_known_observed_at_utc',
+    'last_known_normalized_value', 'last_known_normalized_unit',
+    'last_attempt_normalization', 'last_attempt_received_at_utc',
+    'policy_id', 'policy_version',
+)
 
 
-def decide_liveness_write(conn: sqlite3.Connection, row: dict) -> str:
-    """Return the enabled effect: ``insert``, ``update`` or ``skip``."""
-    cols = ', '.join(_LIVENESS_COLS)
-    current = _row(conn, (
-        f"SELECT {cols} FROM f02c_node_liveness "
-        "WHERE mode=? AND environment=? AND node_id=?"),
-        (row['mode'], row['environment'], row['node_id']))
-    if current is None:
-        return 'insert'
-    stored = dict(zip(_LIVENESS_COLS, current))
-    if all(row[c] == stored[c] for c in _LIVENESS_COLS):
-        return 'skip'
-    # A stale worker in another process may hold older evidence; never let it
-    # displace a strictly newer receipt.
-    if newer_than(stored['last_accepted_receipt_at_utc'],
-                  row['last_accepted_receipt_at_utc']):
-        return 'skip'
-    return 'update'
+def _row(conn, sql, params) -> tuple | None:
+    return conn.execute(sql, params).fetchone()
 
 
 def newer_than(left, right) -> bool:
@@ -250,20 +429,43 @@ def newer_than(left, right) -> bool:
     return parse_instant(left) > parse_instant(right)
 
 
+def decide_liveness_write(conn: sqlite3.Connection, row: dict) -> str:
+    cols = ', '.join(_LIVENESS_COLS)
+    current = _row(conn, (
+        f"SELECT {cols} FROM f02c_node_liveness "
+        "WHERE mode=? AND environment=? AND node_id=?"),
+        (row['mode'], row['environment'], row['node_id']))
+    if current is None:
+        return 'insert'
+    stored = dict(zip(_LIVENESS_COLS, current))
+    if all(row[c] == stored[c] for c in _LIVENESS_COLS):
+        return 'skip'
+    # Displacement is only meaningful between two present receipts. An incoming row
+    # with no eligible receipt is a *withdrawal* — authority lost, session
+    # superseded, credential revoked — and must be allowed to clear the stored
+    # evidence. Treating "no incoming receipt" as "stale evidence" would leave a
+    # superseded session reported ONLINE forever.
+    if row['last_accepted_receipt_at_utc'] is not None:
+        if newer_than(stored['last_accepted_receipt_at_utc'],
+                      row['last_accepted_receipt_at_utc']):
+            return 'skip'
+    return 'update'
+
+
 def write_liveness(conn: sqlite3.Connection, row: dict) -> str:
     effect = decide_liveness_write(conn, row)
-    params = (row['mode'], row['environment'], row['node_id'], row['tenant_id'],
-              row['liveness'], row['reason_code'],
-              row['last_accepted_receipt_at_utc'], row['last_accepted_event_id'],
-              row['session_id'], row['boot_id'], row['binding_revision'],
-              row['policy_id'], row['policy_version'], row['evaluated_at_utc'])
     if effect == 'insert':
         conn.execute(
             "INSERT INTO f02c_node_liveness "
             "(mode,environment,node_id,tenant_id,liveness,reason_code,"
             " last_accepted_receipt_at_utc,last_accepted_event_id,session_id,"
             " boot_id,binding_revision,policy_id,policy_version,evaluated_at_utc) "
-            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)", params)
+            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (row['mode'], row['environment'], row['node_id'], row['tenant_id'],
+             row['liveness'], row['reason_code'],
+             row['last_accepted_receipt_at_utc'], row['last_accepted_event_id'],
+             row['session_id'], row['boot_id'], row['binding_revision'],
+             row['policy_id'], row['policy_version'], row['evaluated_at_utc']))
     elif effect == 'update':
         conn.execute(
             "UPDATE f02c_node_liveness SET tenant_id=?, liveness=?, reason_code=?, "
@@ -279,18 +481,6 @@ def write_liveness(conn: sqlite3.Connection, row: dict) -> str:
     return effect
 
 
-_FRESHNESS_COLS = (
-    'tenant_id', 'farm_key', 'plot_key', 'measurement_type', 'freshness',
-    'reason_code', 'selected_boot_id', 'selected_sequence', 'selected_event_id',
-    'selected_received_at_utc', 'selected_observed_at_utc',
-    'selected_normalized_value', 'selected_normalized_unit',
-    'selected_binding_revision', 'last_known_observed_at_utc',
-    'last_known_normalized_value', 'last_known_normalized_unit',
-    'last_attempt_normalization', 'last_attempt_received_at_utc',
-    'policy_id', 'policy_version',
-)
-
-
 def decide_freshness_write(conn: sqlite3.Connection, row: dict) -> str:
     cols = ', '.join(_FRESHNESS_COLS)
     cursor = conn.execute(
@@ -300,16 +490,11 @@ def decide_freshness_write(conn: sqlite3.Connection, row: dict) -> str:
     current = cursor.fetchone()
     if current is None:
         return 'insert'
-    # Named lookup: positional indices silently drift if the column order changes,
-    # and the columns here mix instants with opaque event identities.
     stored = dict(zip(_FRESHNESS_COLS, current))
     if all(row[c] == stored[c] for c in _FRESHNESS_COLS):
         return 'skip'
     # Displacement is only meaningful between two present selections. An incoming
-    # row with no selection is a *withdrawal* — authority lost, grant revoked, or
-    # the only eligible evidence became raw-only — and must be allowed to clear the
-    # stored value. Treating "no incoming selection" as "stale evidence" would
-    # freeze a channel FRESH forever once any value had been seen.
+    # row with no selection is a *withdrawal* and must be allowed to clear.
     if row['selected_observed_at_utc'] is not None:
         if newer_than(stored['selected_observed_at_utc'],
                       row['selected_observed_at_utc']):
@@ -340,37 +525,72 @@ def write_freshness(conn: sqlite3.Connection, row: dict) -> str:
     return effect
 
 
+def withdraw_absent_subjects(conn: sqlite3.Connection, *, environment: str,
+                             node_id: str, present_channels: list[str]) -> int:
+    """Withdraw projection rows for channels that are no longer current subjects.
+
+    A row materialised while a channel was eligible is not proof of present
+    eligibility. A channel that disappeared from the active inventory — disabled,
+    removed, revoked or superseded — must not keep presenting a current value.
+    Rows are *withdrawn in place*, never deleted, so history is preserved.
+    """
+    rows = conn.execute(
+        "SELECT channel_id, freshness FROM f02c_channel_freshness "
+        "WHERE mode=? AND environment=? AND node_id=?",
+        (MODE, environment, node_id)).fetchall()
+    withdrawn = 0
+    keep = set(present_channels)
+    for channel_id, freshness in rows:
+        if channel_id in keep:
+            continue
+        if freshness == 'UNAVAILABLE':
+            continue
+        conn.execute(
+            "UPDATE f02c_channel_freshness SET freshness='UNAVAILABLE', "
+            " reason_code='SUBJECT_NO_LONGER_CURRENT', "
+            " selected_boot_id=NULL, selected_sequence=NULL, selected_event_id=NULL, "
+            " selected_received_at_utc=NULL, selected_observed_at_utc=NULL, "
+            " selected_normalized_value=NULL, selected_normalized_unit=NULL, "
+            " selected_binding_revision=NULL "
+            "WHERE mode=? AND environment=? AND node_id=? AND channel_id=?",
+            (MODE, environment, node_id, channel_id))
+        withdrawn += 1
+    return withdrawn
+
+
 def write_claim(conn: sqlite3.Connection, row: dict) -> str:
     current = _row(conn, (
-        "SELECT receipt_timestamp FROM f02c_device_claim WHERE mode=? AND "
-        "environment=? AND node_id=? AND claim_kind=? AND channel_id IS ?"),
-        (row['mode'], row['environment'], row['node_id'], row['claim_kind'],
-         row['channel_id']))
+        "SELECT receipt_timestamp, claimed_value FROM f02c_device_claim "
+        "WHERE mode=? AND environment=? AND node_id=? AND claim_kind='liveness' "
+        "  AND channel_id=''"),
+        (row['mode'], row['environment'], row['node_id']))
     if current is None:
-        effect = 'insert'
         conn.execute(
             "INSERT INTO f02c_device_claim "
             "(mode,environment,node_id,claim_kind,channel_id,claimed_value,authority,"
-            " source_boot_id,source_sequence,source_timestamp,receipt_timestamp) "
-            "VALUES (?,?,?,?,?,?,?,?,?,?,?)",
-            (row['mode'], row['environment'], row['node_id'], row['claim_kind'],
-             row['channel_id'], row['claimed_value'], 'device_claim',
+            " source_boot_id,source_sequence,source_timestamp,receipt_timestamp,"
+            " session_id,credential_version) "
+            "VALUES (?,?,?,'liveness','',?,'device_claim',?,?,?,?,?,?)",
+            (row['mode'], row['environment'], row['node_id'], row['claimed_value'],
              row['source_boot_id'], row['source_sequence'], row['source_timestamp'],
-             row['receipt_timestamp']))
-    elif newer_than(row['receipt_timestamp'], current[0]):
-        effect = 'update'
-        conn.execute(
-            "UPDATE f02c_device_claim SET claimed_value=?, source_boot_id=?, "
-            " source_sequence=?, source_timestamp=?, receipt_timestamp=? "
-            "WHERE mode=? AND environment=? AND node_id=? AND claim_kind=? "
-            "  AND channel_id IS ?",
-            (row['claimed_value'], row['source_boot_id'], row['source_sequence'],
-             row['source_timestamp'], row['receipt_timestamp'], row['mode'],
-             row['environment'], row['node_id'], row['claim_kind'],
-             row['channel_id']))
-    else:
-        effect = 'skip'
-    return effect
+             row['receipt_timestamp'], row['session_id'],
+             row['credential_version']))
+        return 'insert'
+    if current[1] == row['claimed_value'] and newer_than(
+            current[0], row['receipt_timestamp']):
+        return 'skip'
+    if row['receipt_timestamp'] == current[0] and current[1] == row['claimed_value']:
+        return 'skip'
+    conn.execute(
+        "UPDATE f02c_device_claim SET claimed_value=?, source_boot_id=?, "
+        " source_sequence=?, source_timestamp=?, receipt_timestamp=?, "
+        " session_id=?, credential_version=? "
+        "WHERE mode=? AND environment=? AND node_id=? AND claim_kind='liveness'",
+        (row['claimed_value'], row['source_boot_id'], row['source_sequence'],
+         row['source_timestamp'], row['receipt_timestamp'], row['session_id'],
+         row['credential_version'], row['mode'], row['environment'],
+         row['node_id']))
+    return 'update'
 
 
 def read_clock_high_water(conn: sqlite3.Connection) -> str | None:
@@ -380,12 +600,7 @@ def read_clock_high_water(conn: sqlite3.Connection) -> str | None:
 
 
 def advance_clock_high_water(conn: sqlite3.Connection, instant: str) -> None:
-    """Monotone high-water. Never moves backwards, so anomaly detection survives.
-
-    The guard is enforced in SQL as well as in Python: the update is conditional on
-    the stored value being strictly older, so no caller that forgets to pre-check can
-    lower the durable boundary.
-    """
+    """Monotone high-water. Never moves backwards, so anomaly detection survives."""
     conn.execute(
         "UPDATE f02c_projection_meta SET clock_high_water_utc=? "
         "WHERE component='f02c_projection' "
