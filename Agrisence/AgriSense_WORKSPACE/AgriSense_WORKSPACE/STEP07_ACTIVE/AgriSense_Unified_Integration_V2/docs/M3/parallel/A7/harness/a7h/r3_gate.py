@@ -127,6 +127,44 @@ STRAY_CONTAINMENT_HEAD = "515f0fbefed8ac73712fab764aeb4423a0e54f83"
 #: The approved ref's head before A7-CP01-R3 work began, retained only as historical context.
 APPROVED_PRE_PUBLICATION_HEAD = "bd833db1b1a46685fa0e51c746205e51267a751d"
 
+#: The immutable common baseline for every R3 and R4 scope comparison. A literal, like the stray
+#: containment head and the write root, because it is the thing the comparison is against: an
+#: assigned baseline is a caller-supplied premise, and a caller-supplied premise can always be chosen
+#: to make the changed-path inventory come out empty.
+IMMUTABLE_COMMON_BASELINE = "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+
+#: The three identities that must never be collapsed into one another. Reported in every baseline
+#: check observation so a reader can see which role a value was judged in.
+IDENTITY_ROLES = (
+    "IMMUTABLE_COMMON_BASELINE",
+    "CHECKPOINT_ENTRY_HEAD",
+    "EXECUTED_CANDIDATE_HEAD",
+)
+
+#: NOTE: an earlier draft of this file listed ancestor heads as literals. They were removed: a
+#: hand-written identity is an invented identity, and an invented premise is the same class of defect
+#: this check exists to catch. Whether a substituted baseline is an *ancestor* of the immutable one is
+#: a measured fact, and is measured at check time rather than asserted here.
+
+
+def baseline_problem(baseline: str) -> tuple[str | None, str]:
+    """Why ``baseline`` may not be used for the ownership comparison, or ``(None, reason)``.
+
+    Returns ``(reason_code, diagnosis)``. Missing, substituted and contradictory are separated
+    because they are different mistakes: an absent baseline is an incomplete assignment, a
+    substituted one is an attempt to choose a friendlier premise, and a contradictory one names
+    several baselines at once. Collapsing them into one code loses the distinction the control
+    report has to make.
+    """
+    if not baseline:
+        return None, "the immutable common baseline is used"
+    if baseline != IMMUTABLE_COMMON_BASELINE:
+        return R_BASELINE_SUBSTITUTED, (
+            f"common baseline {baseline!r} is not the immutable baseline "
+            f"{IMMUTABLE_COMMON_BASELINE!r}; a per-run baseline lets an out-of-scope change fall "
+            f"outside the comparison simply by moving the comparison")
+    return None, "the immutable common baseline is used"
+
 
 def observe_ref_head(ref: str, *, repo: str | Path | None = None,
                      timeout: int = 120) -> tuple[str | None, str]:
@@ -182,6 +220,15 @@ RUNTIME_IDENTITY_DOMAINS = (
 R_ASSIGNMENT_INCOMPLETE = "ASSIGNMENT_INCOMPLETE"
 R_ASSIGNMENT_NOT_EXPLICIT = "ASSIGNMENT_NOT_EXPLICIT"
 R_ASSIGNMENT_CONTRADICTORY = "ASSIGNMENT_CONTRADICTORY"
+#: The assignment named a common baseline other than the immutable one, or named several. Separate
+#: from the generic contradictory code because the remedy is specific: the baseline is a fixed
+#: constant of the assignment contract, not a per-run choice.
+R_BASELINE_MISSING = "BASELINE_MISSING"
+R_BASELINE_SUBSTITUTED = "BASELINE_SUBSTITUTED"
+R_BASELINE_CONTRADICTORY = "BASELINE_CONTRADICTORY"
+#: A required-candidate record was evaluated against a different candidate than the one being
+#: certified, so its digests describe some other tree.
+R_AUTHORITY_CANDIDATE_MISMATCH = "AUTHORITY_CANDIDATE_MISMATCH"
 R_PROTECTED_REF_INCOMPLETE = "PROTECTED_REFERENCE_SET_INCOMPLETE"
 R_RUNTIME_UNPINNED = "RUNTIME_IDENTITY_UNPINNED"
 R_SOURCE_DIGEST_MISSING = "SOURCE_MANIFEST_DIGEST_MISSING"
@@ -215,7 +262,12 @@ class Assignment:
     stray_ref_head: str = ""
     source_inventory_sha256: str = ""
     expected_runtime: dict[str, str] = field(default_factory=dict)
+    #: Always the immutable constant. Kept as a field so the object is self-describing, but never
+    #: assigned from the caller.
     common_baseline: str = ""
+    #: The value the caller declared, retained only so the report can say what was substituted.
+    #: Nothing computes from it.
+    declared_baseline: str = ""
     control_manifest_sha256: str = ""
     population: tuple[str, ...] = ()
     approved_execution_mode: str = ""
@@ -259,11 +311,17 @@ class Assignment:
                 "supplied from outside the checkout under evaluation; a derived assignment may "
                 "authorize non-certifying host-only development controls only")
         if mode in ("readiness", "authoritative"):
+            # Decided before the generic list: otherwise the generic code subsumes the specific one
+            # and the baseline reason can never be reported.
+            if not raw.get("common_baseline"):
+                raise ValueError(f"{R_BASELINE_MISSING}: common_baseline")
             absent = [k for k in cls.CERTIFYING_MANDATORY if not raw.get(k)]
             if absent:
                 raise ValueError(f"{R_ASSIGNMENT_INCOMPLETE}: {','.join(sorted(absent))}")
             if not raw.get("population"):
                 raise ValueError(f"{R_ASSIGNMENT_INCOMPLETE}: population")
+            if not raw.get("common_baseline"):
+                raise ValueError(f"{R_BASELINE_MISSING}: common_baseline")
             runtime = raw.get("expected_runtime") or {}
             if not runtime:
                 raise ValueError(
@@ -298,6 +356,13 @@ class Assignment:
         # Freshness is a separate, mandatory observation taken by the gate itself. It is not checked
         # here because assignment construction must not perform network I/O, and an import-time
         # observation would silently redefine the expected authority whenever the reference moved.
+        # The baseline is normalised to the immutable constant *after* it has been judged. Storing the
+        # judged value means no downstream check has to re-decide, and it means a substituted value
+        # cannot sit in the object waiting for a future check to trust it.
+        baseline = str(raw.get("common_baseline") or "")
+        baseline_code, baseline_why = baseline_problem(baseline)
+        if baseline_code == R_BASELINE_SUBSTITUTED:
+            raise ValueError(f"{baseline_code}: {baseline_why}")
         return cls(
             repository=raw["repository"],
             origin=raw["origin"],
@@ -313,7 +378,8 @@ class Assignment:
             stray_ref_head=raw.get("stray_ref_head", ""),
             source_inventory_sha256=raw.get("source_inventory_sha256", ""),
             expected_runtime=dict(raw.get("expected_runtime") or {}),
-            common_baseline=raw.get("common_baseline", ""),
+            common_baseline=IMMUTABLE_COMMON_BASELINE,
+            declared_baseline=baseline,
             control_manifest_sha256=raw.get("control_manifest_sha256", ""),
             population=tuple(raw.get("population") or ()),
             approved_execution_mode=raw.get("approved_execution_mode", ""),
@@ -562,6 +628,47 @@ def authority_inventory_digest(rows: Iterable[dict[str, Any]]) -> str:
     return h.hexdigest()
 
 
+def candidate_bound_authority_inventory(repo_root: Path, head: str, *,
+                                        scope: str = A7_WRITE_ROOT,
+                                        tree: str | None = None) -> dict[str, Any]:
+    """The authority inventory bound to one exact candidate, with its own digest.
+
+    The digest covers the three identities it was computed against, so an inventory published beside
+    a candidate cannot later be read as describing a different one. Nothing in the digest depends on
+    the digest, and nothing in it depends on the evidence file that records it: the binding runs
+    candidate -> inventory -> digest, never back.
+    """
+    resolved_tree = tree or _run(["git", "-C", str(repo_root), "rev-parse", f"{head}^{{tree}}"])[1].strip()
+    rows = authority_inventory(repo_root, head, scope)
+    missing = [r["path"] for r in rows if not r["present_in_candidate"]]
+    mismatched = [{"path": r["path"], "pinned": r["pinned_sha256"], "actual": r["sha256"]}
+                  for r in rows if r["pinned_sha256"] and r["sha256"] != r["pinned_sha256"]]
+    writable = [r for r in rows if r["role"] == ROLE_WRITABLE]
+    readonly = [r for r in rows if r["role"] == ROLE_READ_ONLY]
+    return {
+        "CANDIDATE_HEAD": head,
+        "CANDIDATE_TREE": resolved_tree,
+        "IMMUTABLE_COMMON_BASELINE": IMMUTABLE_COMMON_BASELINE,
+        "ROLE_WRITABLE": ROLE_WRITABLE,
+        "ROLE_READ_ONLY": ROLE_READ_ONLY,
+        "WRITABLE_COUNT": len(writable),
+        "READ_ONLY_COUNT": len(readonly),
+        "FILE_COUNT": len(rows),
+        "INVENTORY_SHA256": authority_inventory_digest(rows),
+        "BINDING_SHA256": hashlib.sha256(
+            f"{head}\n{resolved_tree}\n{IMMUTABLE_COMMON_BASELINE}\n"
+            f"{authority_inventory_digest(rows)}\n".encode("utf-8")).hexdigest(),
+        "REQUIRED_AUTHORITY_PATHS": sorted(REQUIRED_AUTHORITY_PATHS),
+        "READ_ONLY_ENTRIES": [{k: r[k] for k in ("path", "sha256", "pinned_sha256", "bytes")}
+                              for r in readonly],
+        "WRITABLE_ENTRIES_SHA256": hashlib.sha256(
+            "\n".join(f"{r['path']}  {r['sha256']}" for r in writable).encode("utf-8")).hexdigest(),
+        "ABSENT": missing,
+        "PIN_MISMATCH": mismatched,
+        "SELF_REFERENTIAL": False,
+    }
+
+
 def source_inventory(repo_root: Path, scope: str) -> tuple[int, list[dict[str, str]]]:
     """Complete SHA-256 inventory of the committed executable source in ``scope``.
 
@@ -709,6 +816,47 @@ class EntryGate:
                                "expected candidate ancestry is not satisfied")
         return CheckResult("ancestry", R_OK, True, obs)
 
+    def check_common_baseline(self) -> CheckResult:
+        """The ownership comparison must run against the immutable baseline, never an assigned one.
+
+        This is its own check rather than an assertion inside ``check_write_scope`` because the
+        baseline is a premise of *three* comparisons and the report has to say which premise was
+        rejected. ``Assignment.from_dict`` already refuses a substituted value, but a check that only
+        exists in the constructor is invisible in the gate report and untested by the negative
+        controls, which drive the gate rather than the constructor.
+        """
+        evaluated = self.assignment.common_baseline or ""
+        declared = getattr(self.assignment, "declared_baseline", "") or ""
+        obs = {"evaluated_baseline": evaluated, "declared_baseline": declared,
+               "assigned_baseline": evaluated,
+               "immutable_baseline": IMMUTABLE_COMMON_BASELINE,
+               "baseline_source": "IMMUTABLE_COMMON_BASELINE",
+               "identity_roles": list(IDENTITY_ROLES)}
+        # Both are judged. The field that is used must be the constant, and a declaration that
+        # disagrees with it is a substitution attempt even if the used field was tampered back.
+        code, why = baseline_problem(evaluated)
+        if not code:
+            code, why = baseline_problem(declared)
+        if code:
+            # Measure the substitution's direction instead of assuming it. An ancestor baseline shows
+            # *more* changes than the immutable one, so it cannot conceal anything; a later commit
+            # shows fewer, which is how concealment works. The refusal is the same - the baseline is
+            # not a per-run choice - but the report says which mistake it was.
+            ancestor_rc, _ = self._git("merge-base", "--is-ancestor", declared, "HEAD")
+            known_rc, _ = self._git("cat-file", "-e", f"{declared}^{{commit}}")
+            obs["substituted_candidate_exists"] = known_rc == 0
+            obs["substituted_is_ancestor_of_candidate"] = ancestor_rc == 0
+            obs["direction"] = ("earlier_than_immutable_would_show_more" if ancestor_rc == 0
+                                else "not_an_ancestor_would_show_a_different_history")
+            return CheckResult("common_baseline", code, False, obs, why)
+        rc, _ = self._git("merge-base", "--is-ancestor", IMMUTABLE_COMMON_BASELINE, "HEAD")
+        obs["ancestry_exit"] = rc
+        if rc != 0:
+            return CheckResult("common_baseline", R_BASELINE_CONTRADICTORY, False, obs,
+                               "the immutable common baseline is not an ancestor of the candidate")
+        obs["resolved"] = self._git("rev-parse", IMMUTABLE_COMMON_BASELINE)[1].strip()
+        return CheckResult("common_baseline", R_OK, True, obs)
+
     def check_write_scope(self) -> CheckResult:
         """The assignment's write root must be the fixed A7 root, and every changed path must be in it.
 
@@ -725,11 +873,10 @@ class EntryGate:
         if problem:
             return CheckResult("write_scope", R_WRITE_SCOPE_ROOT_UNEXPECTED, False, obs, problem)
 
-        base = self.assignment.common_baseline or ""
-        if not base:
-            return CheckResult("write_scope", R_INCOMPLETE_CHANGED_PATH_INVENTORY, False, obs,
-                               "no common baseline is assigned; changed paths cannot be enumerated "
-                               "and therefore cannot be shown to be in scope")
+        # The immutable constant, not the assignment field: this comparison is the thing a
+        # substituted baseline would defeat, so it must not read the value that was substituted.
+        base = IMMUTABLE_COMMON_BASELINE
+        obs["baseline_source"] = "IMMUTABLE_COMMON_BASELINE"
         paths, failures = changed_paths(self.repo_root, base)
         obs.update({"baseline": base, "changed_path_count": len(paths),
                     "probe_failures": failures})
@@ -912,7 +1059,7 @@ class EntryGate:
                                "the accepted contract was substituted")
         # A modified authority is also caught here, independently of write-scope classification,
         # because a path can only be modified by a change and the change must be visible somewhere.
-        base = self.assignment.common_baseline or ""
+        base = IMMUTABLE_COMMON_BASELINE
         if base:
             paths, failures = changed_paths(self.repo_root, base)
             if not failures:
@@ -1015,6 +1162,7 @@ class EntryGate:
         "publication_target",
         "candidate",
         "ancestry",
+        "common_baseline",
         "write_scope",
         "protected_refs",
         "stray_ref",
