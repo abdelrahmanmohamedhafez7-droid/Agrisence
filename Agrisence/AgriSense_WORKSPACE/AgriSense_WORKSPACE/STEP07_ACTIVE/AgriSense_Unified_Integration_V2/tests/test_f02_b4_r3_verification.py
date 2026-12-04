@@ -240,3 +240,96 @@ def test_full_row_conservation_on_refusal_is_exact(tmp_path):
                     envelope(sequence=1, event_id='exact'), principal=PRINCIPAL)
     for t, rows in snap.items():
         assert sorted(map(repr, _rows(root, f'SELECT * FROM {t}'))) == rows, t
+
+
+# --------------------------------------------------------------------------- #
+# R4 C03 — the profile exception boundary must separate data from failure
+# --------------------------------------------------------------------------- #
+class _Boom(RuntimeError):
+    """An internal authority fault that is NOT an unknown-identity signal."""
+
+
+def test_unknown_profile_identity_is_unsupported_not_failure():
+    """A genuinely unknown (id, version) is data, not an internal error.
+
+    This is the pre-existing disposition and must survive the narrowing intact.
+    """
+    authority = ingest._profile_authority()
+    match = _match(profile_id='not-a-reviewed-profile', profile_version=1)
+    d = ingest._normalization(match)
+    assert d['normalization_status'] == 'unsupported'
+    assert d['profile_id'] is None
+    assert d['normalized_value'] is None
+    assert authority is not None
+
+
+def test_internal_authority_fault_propagates(monkeypatch):
+    """C03: any non-identity authority fault must escape `_normalization`.
+
+    Before the fix a bare ``except Exception`` downgraded this into
+    ``unsupported``, so an internal failure persisted as a healthy-looking
+    raw observation. The caller must see it and fail closed.
+    """
+    class _Faulty:
+        def historical_profile(self, i, v):
+            raise _Boom('authority backend unavailable')
+
+        def historical_state(self, i, v):
+            raise AssertionError('unreachable: profile lookup must fail first')
+
+    monkeypatch.setattr(ingest, '_profile_authority', lambda: _Faulty())
+    with pytest.raises(_Boom):
+        ingest._normalization(_match(profile_id='p', profile_version=1))
+
+
+def test_internal_fault_on_state_lookup_propagates(monkeypatch):
+    """C03: the boundary covers the state lookup too, not just the profile one."""
+    real = ingest._profile_authority()
+    known = next(iter(getattr(real, '_profiles', {})), None)
+    if known is None:
+        pytest.skip('empty authority')
+    pid, pver = known
+
+    class _FaultyState:
+        def historical_profile(self, i, v):
+            return real.historical_profile(i, v)
+
+        def historical_state(self, i, v):
+            raise _Boom('state backend unavailable')
+
+    monkeypatch.setattr(ingest, '_profile_authority', lambda: _FaultyState())
+    with pytest.raises(_Boom):
+        ingest._normalization(_match(profile_id=pid, profile_version=pver))
+
+
+def test_internal_fault_reaches_the_ingress_boundary_and_persists_nothing(
+        tmp_path, monkeypatch):
+    """C03 end to end: an authority fault during ingest writes no accepted event.
+
+    The observation INSERT happens while `_persist_event` is still open, so the
+    failure must roll the whole frame back rather than commit a partial frame
+    whose observation silently lost its normalization disposition.
+    """
+    root = provision(tmp_path)
+    start_session(root)
+    before = {t: sorted(map(repr, _rows(root, f'SELECT * FROM {t}')))
+              for t in ('iot_event', 'iot_observation')}
+    real = ingest._profile_authority()
+    known = next(iter(getattr(real, '_profiles', {})), None)
+    if known is None:
+        pytest.skip('empty authority')
+    pid, pver = known
+
+    class _Faulty:
+        def historical_profile(self, i, v):
+            raise _Boom('authority backend unavailable during ingest')
+
+        def historical_state(self, i, v):
+            raise AssertionError('unreachable')
+
+    monkeypatch.setattr(ingest, '_profile_authority', lambda: _Faulty())
+    with pytest.raises(_Boom):
+        accept(root, envelope(sequence=0, event_id='c03-fault'))
+    after = {t: sorted(map(repr, _rows(root, f'SELECT * FROM {t}')))
+             for t in ('iot_event', 'iot_observation')}
+    assert after == before

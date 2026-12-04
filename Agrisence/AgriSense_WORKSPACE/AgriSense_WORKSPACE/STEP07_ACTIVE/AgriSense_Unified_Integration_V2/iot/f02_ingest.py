@@ -46,6 +46,7 @@ from iot.f02_registry import Registry, SyntheticAdministrator
 from iot.f02_registry_extension import validate_extension
 from iot.f02_schema import MAX_SAFE
 from iot.f02_sessions import Sessions, SyntheticPrincipal, validate_replay
+from iot.sensor_math_reference import MeasurementRejected
 
 #: The only kinds B4 accepts. Everything else is structurally valid F01 but not
 #: applicable to this ingress boundary.
@@ -417,9 +418,14 @@ def _normalization(match):
     try:
         profile = authority.historical_profile(profile_id, profile_version)
         state = authority.historical_state(profile_id, profile_version)
-    except Exception:
+    except MeasurementRejected:
         # An id/version the accepted authority does not hold is unsupported, not
         # an invitation to invent a transform.
+        #
+        # Only the authority's own "unknown historical profile" signal is a data
+        # disposition. Any other exception raised here is an internal failure and
+        # must propagate so the caller fails closed instead of silently recording
+        # a healthy-looking raw_only/unsupported observation.
         base['normalization_status'] = 'unsupported'
         return base
     if state != 'active':
