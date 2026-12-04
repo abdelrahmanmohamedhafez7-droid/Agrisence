@@ -252,8 +252,9 @@ def test_r3r1_g02_isolation_predicates_and_denial(tmp_path, recorder):
     with recorder.control(
         "A7-R3R1-G02-ISOLATION", family="measured_namespace",
         title="isolation predicates are measured and outside reachability is actually denied",
-        expected="loopback-only interfaces, no default routes, no unexpected listener, and every "
-                 "probe connection from inside the namespace is observed to fail",
+        expected="loopback-only interfaces, no default routes, no unexpected listener, and a "
+                 "connection to an owned outside resource observed reachable from its owner and "
+                 "then refused from inside the namespace",
     ) as ctl:
         from a7h import ns_worker  # noqa: PLC0415
 
@@ -263,15 +264,19 @@ def test_r3r1_g02_isolation_predicates_and_denial(tmp_path, recorder):
             observation = worker.observe()
             verdict = ns_worker.evaluate_isolation(observation, host_netns=worker.host_netns,
                                                    worker_netns=ready["netns"])
-            denial = ns_worker.evaluate_reachability(worker)
+            denial = ns_worker.probe_owned_outside_resource(worker)
         finally:
             worker.stop()
         ctl.observe(observation=observation.as_dict(), isolation=verdict.as_dict(),
                     reachability=denial)
         assert verdict.ok is True, verdict.failed
         assert observation.interfaces == ["lo"], observation.interfaces
+        # The conjunction is the evidence: the owned resource was observed reachable from its owner
+        # and only then refused from inside the namespace.
         assert denial["ok"] is True, denial
-        assert denial["denied"] == denial["total"], denial
+        assert denial["availability"]["available"] is True, denial
+        assert denial["denial"]["connected"] is False, denial
+        assert denial["documentation_addresses_used_as_evidence"] is False, denial
         ctl.finish("PASS")
 
 

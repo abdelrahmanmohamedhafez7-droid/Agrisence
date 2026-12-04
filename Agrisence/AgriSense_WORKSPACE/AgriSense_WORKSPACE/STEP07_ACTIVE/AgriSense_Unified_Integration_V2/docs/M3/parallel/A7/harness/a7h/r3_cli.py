@@ -1322,29 +1322,56 @@ def _isolation_evidence_stage(worker_holder: dict[str, Any]) -> r3_runner.Stage:
             return r3_runner.StageOutcome(
                 stage=r3_runner.ST_ISOLATION_EVIDENCE, attempted=True, exit_code=1, ok=False,
                 reason="NO_MEASURED_NAMESPACE", detail="no namespace established")
-        denial = ns_worker.evaluate_reachability(worker)
-        listener = _find_owned_listener(worker, runner)
-        payload = {"outside_reachability": denial,
-                   "in_namespace_listener": listener,
-                   "note": ("denials are observed failed connection attempts from inside the "
-                            "measured namespace")}
+        # Denial is only evidence once the resource has been shown reachable from its owner. The
+        # pair is recorded together so neither half can be cited alone.
+        outside = ns_worker.probe_owned_outside_resource(worker)
+        lifetime = ns_worker.probe_in_namespace_loopback_lifetime(worker, run_dir=runner.run_dir)
+        payload = {
+            "outside_reachability": outside,
+            "in_namespace_loopback": lifetime,
+            "note": ("a denial is recorded only after the same owned resource was observed "
+                     "reachable from outside the namespace; an absent listener is recorded as "
+                     "NOT_ESTABLISHED rather than as a bound on in-namespace activity"),
+            "unroutable_documentation_addresses_used": False,
+        }
         (runner.run_dir / "namespace_reachability.json").write_text(
             json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-        ok = denial["ok"]
+        ok = bool(outside["ok"])
         return r3_runner.StageOutcome(
             stage=r3_runner.ST_ISOLATION_EVIDENCE, attempted=True, exit_code=0 if ok else 1, ok=ok,
             reason="OK" if ok else "OUTSIDE_REACHABILITY_NOT_DENIED",
-            observed={"denied": denial["denied"], "total": denial["total"],
-                      "probes": denial["probes"]})
+            observed={"owned_outside_resource": outside["owned_outside_resource"],
+                      "availability": outside["availability"]["available"],
+                      "denial": outside["denial"],
+                      "in_namespace_loopback_state": lifetime["state"],
+                      "in_namespace_loopback_established": lifetime["established"]})
     return r3_runner.Stage(r3_runner.ST_ISOLATION_EVIDENCE, action)
 
 
-def _find_owned_listener(worker: Any, runner: r3_runner.Runner) -> dict[str, Any]:
-    """Look for a listener the worker actually owns, inside the namespace."""
-    observation = worker.observe()
-    owned = worker.owned_pids()
-    return {"listeners": observation.listeners, "owned_pids": owned,
-            "listener_count": max(0, len(observation.listeners))}
+def classify_in_namespace_activity(recorded: dict[str, Any]) -> dict[str, Any]:
+    """Decide whether in-namespace activity was actually *measured*.
+
+    An empty listener list is not a bound: it says the scan found nothing, which is equally
+    consistent with nothing being there and with nothing having been looked for. A bound requires a
+    live connection to an address the subject itself reported from inside the namespace.
+    """
+    listeners = recorded.get("measured_listeners") or recorded.get("listeners") or []
+    connected = recorded.get("live_connection_observed")
+    reported = (recorded.get("address_source") or "") == (
+        "reported by the subject from inside the namespace")
+    if connected is True and reported:
+        return {"state": "MEASURED", "is_a_bound": True,
+                "reason": "a live connection to a subject-reported address was observed",
+                "listener_count": len(listeners)}
+    if not listeners:
+        return {"state": "NOT_ESTABLISHED", "is_a_bound": False,
+                "reason": ("no listener was observed: an empty list is the absence of a "
+                           "measurement, not a measured bound"),
+                "listener_count": 0}
+    return {"state": "NOT_ESTABLISHED", "is_a_bound": False,
+            "reason": ("a listener was named but no live connection to it was observed, so its "
+                       "reachability was never measured"),
+            "listener_count": len(listeners)}
 
 
 def _loaded_adapter_stage(worker_holder: dict[str, Any]) -> r3_runner.Stage:

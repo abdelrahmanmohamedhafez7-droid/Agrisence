@@ -33,8 +33,10 @@ import re
 import selectors
 import signal
 import subprocess
+import socket
 import sys
 import time
+import traceback
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Iterable
@@ -99,6 +101,20 @@ NAMESPACE_PROBE_PROGRAM = (
     "time.sleep(120)"
 )
 
+#: The in-namespace activity probe. It binds an ephemeral loopback port, publishes the address it
+#: actually bound together with the namespace it is in, and then holds the listener open so the
+#: listener's reachability can be measured while it is genuinely live. Publishing the bound address
+#: is what stops the harness from asserting an address the subject never held.
+LOOPBACK_LIFETIME_PROBE_PROGRAM = (
+    "import json,os,socket,sys,time;"
+    "srv=socket.socket(socket.AF_INET,socket.SOCK_STREAM);"
+    "srv.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1);"
+    "srv.bind(('127.0.0.1',0));srv.listen(8);"
+    "open(sys.argv[1],'w').write(json.dumps({'port':srv.getsockname()[1],'pid':os.getpid(),"
+    "'netns':os.readlink('/proc/self/ns/net')}));"
+    "time.sleep(300)"
+)
+
 #: The finite set of commands the namespace worker is permitted to execute.
 #:
 #: The worker is a long-lived process holding a CAP-carrying namespace and the parent end of the
@@ -115,12 +131,21 @@ COMMAND_ALLOWLIST: tuple[dict[str, Any], ...] = (
         "argument_pattern": "json-spec-path",
     },
     {
-        # The measured-namespace probe subject. It is the only command permitted to run with `-c`,
-        # and the program text is fixed here rather than supplied by the caller: the whole point of
-        # the probe is to read the namespace identity from inside the namespace, which needs a
-        # one-liner, but "caller may pass any -c" would put arbitrary execution straight back.
+        # The measured-namespace probe subject. Together with the activity probe below, these are the
+        # only commands permitted to run with `-c`, and each program text is fixed here rather than
+        # supplied by the caller: reading the namespace identity from inside the namespace needs a
+        # one-liner, but "caller may pass any -c" would put arbitrary execution straight back. The
+        # caller supplies only the path to write, never the program.
         "name": "namespace-probe",
         "argv_prefix": ("{python}", "-c", NAMESPACE_PROBE_PROGRAM),
+        "cwd": "{run_dir}",
+        "argument_pattern": "probe-path",
+    },
+    {
+        # The in-namespace activity probe: same shape, same restriction. It exists because an empty
+        # listener scan cannot bound what the namespace can do; only a live connection can.
+        "name": "loopback-lifetime-probe",
+        "argv_prefix": ("{python}", "-c", LOOPBACK_LIFETIME_PROBE_PROGRAM),
         "cwd": "{run_dir}",
         "argument_pattern": "probe-path",
     },
@@ -170,8 +195,19 @@ def command_contract() -> dict[str, Any]:
     }
 
 
+#: The only tokens an allowlist pattern may contain. Substituted one at a time, never by
+#: ``str.format``: a pattern may carry a *program text* that legitimately contains braces (a dict
+#: literal, an f-string, a slice), and ``str.format`` would try to interpret those as fields and fail
+#: with a ``KeyError`` naming the first brace-delimited word inside the program.
+ALLOWLIST_TOKENS: tuple[str, ...] = ("{python}", "{run_dir}", "{harness}")
+
+
 def _expand(pattern: str, *, python: str, run_dir: str, harness: str) -> str:
-    return pattern.format(python=python, run_dir=run_dir, harness=harness)
+    values = {"{python}": python, "{run_dir}": run_dir, "{harness}": harness}
+    expanded = pattern
+    for token in ALLOWLIST_TOKENS:
+        expanded = expanded.replace(token, values[token])
+    return expanded
 
 
 def _prefix_matches(argv: list[str], prefix: list[str], resolved_python: str) -> bool:
@@ -434,7 +470,10 @@ def _worker_main(sock_path: str, ready_path: str, log_path: str) -> int:
                 try:
                     resp = handle(req)
                 except Exception as exc:  # a worker bug must not silently succeed
-                    resp = {"ok": False, "reason": f"WORKER_ERROR: {type(exc).__name__}: {exc}"}
+                    # The traceback is included: a bare exception message names the symptom and
+                    # loses the line, which is exactly the information needed to fix a worker bug.
+                    resp = {"ok": False, "reason": f"WORKER_ERROR: {type(exc).__name__}: {exc}",
+                            "traceback": traceback.format_exc()}
                 reap()
                 client.sendall((json.dumps(resp) + "\n").encode())
     finally:
@@ -728,19 +767,23 @@ class IsolationVerdict:
                                 "observed": p.observed} for p in self.predicates]}
 
 
-#: Ports that must never be reachable from inside the namespace. Executor-owned synthetic targets
-#: only — these are unroutable documentation/benchmark addresses plus an obviously closed local port.
-OUTSIDE_PROBES: tuple[tuple[str, int], ...] = (
-    ("192.0.2.1", 9),      # TEST-NET-1, must not be routed
+#: The *owned* outside resource: a listener on the host's loopback, outside the measured namespace,
+#: started and stopped by the executor. This replaces the unroutable documentation addresses, which
+#: were not an "owned outside resource" at all - they are addresses nobody owns, so a refused
+#: connection to them shows an absent route rather than a denial attributable to the isolation
+#: boundary. An owned resource can be shown *available* from a context permitted to reach it, and
+#: only then denied from inside the namespace: that ordering is what makes a denial evidence.
+OUTSIDE_RESOURCE_HOST = "127.0.0.1"
+
+#: Retained as documentation of what was replaced, and asserted never to be re-used as the evidence
+#: source. These are unroutable by definition; a refusal there is a statement about routing, not
+#: about the isolation boundary.
+UNROUTABLE_DOCUMENTATION_PROBES: tuple[tuple[str, int], ...] = (
+    ("192.0.2.1", 9),      # TEST-NET-1
     ("198.51.100.1", 9),   # TEST-NET-2
     ("203.0.113.1", 9),    # TEST-NET-3
-    ("198.18.0.1", 9),     # benchmarking range (RFC 2544), never a real destination
+    ("198.18.0.1", 9),     # benchmarking range (RFC 2544)
 )
-#: A public resolver address was removed deliberately. It is a live third-party service, so
-#: "unreachable" would have been a claim about someone else's availability rather than about
-#: executor-owned synthetic resources, and probing a public endpoint is outside the authorized scope
-#: of this work. The three TEST-NET documentation ranges plus the benchmarking range are unroutable
-#: by definition, so they carry the whole claim.
 
 
 def evaluate_isolation(obs: NamespaceObservation, *, host_netns: str | None,
@@ -802,22 +845,174 @@ def evaluate_isolation(obs: NamespaceObservation, *, host_netns: str | None,
     return v
 
 
-def evaluate_reachability(worker: NamespaceWorker) -> dict[str, Any]:
-    """Prove bounded outside-reachability denial with actual connection attempts."""
-    results = []
-    for host, port in OUTSIDE_PROBES:
-        r = worker.probe_connect(host, port, timeout=3.0)
-        results.append({"host": host, "port": port,
-                        "connected": bool(r.get("connected")),
-                        "error": r.get("error")})
-    denied = [r for r in results if not r["connected"]]
+#: The finite classification of a connection attempt. Only ``DENIED`` may be cited as evidence that
+#: the namespace boundary refused a reachable resource; every other value is a statement about the
+#: target, the route, or the absence of a measurement.
+CONNECTION_OUTCOMES = (
+    "DENIED",
+    "CONNECTED",
+    "UNEXPECTEDLY_REACHED",
+    "UNREACHABLE_NO_ROUTE",
+    "NOT_ESTABLISHED",
+)
+
+
+def classify_connection_outcome(*, connected: bool | None, error: str | None,
+                                target_owned: bool, availability_established: bool,
+                                attempted_from_namespace: bool = True) -> dict[str, Any]:
+    """Classify a connection attempt so "it failed" can never be read as "it was denied".
+
+    A denial is the conjunction of four things: the target is a resource the executor owns, it was
+    shown reachable from a context that is allowed to reach it, the attempt was made from inside the
+    measured namespace, and it failed anyway. Anything less is a weaker statement and is labelled as
+    such. ``Errno 101`` is specifically a statement that no route exists - it would be observed from
+    any context, so it can never be a denial.
+    """
+    if connected is None:
+        outcome, reason = "NOT_ESTABLISHED", "no connection attempt was made"
+    elif connected:
+        outcome = "CONNECTED" if target_owned else "UNEXPECTEDLY_REACHED"
+        reason = "the connection succeeded"
+    elif not target_owned:
+        outcome = ("UNREACHABLE_NO_ROUTE" if error and "101" in error else "NOT_ESTABLISHED")
+        reason = ("the target is not an owned resource: a failure here describes routing or the "
+                  "address, not the isolation boundary")
+    elif not availability_established:
+        outcome = "NOT_ESTABLISHED"
+        reason = ("the resource was never shown reachable, so its refusal cannot be attributed to "
+                  "the boundary")
+    elif not attempted_from_namespace:
+        outcome = "NOT_ESTABLISHED"
+        reason = "the attempt was not made from inside the measured namespace"
+    else:
+        outcome, reason = "DENIED", ("an owned resource, shown reachable from outside, refused the "
+                                     "connection from inside the measured namespace")
+    return {"classification": outcome, "reason": reason,
+            "may_be_cited_as_denial": outcome == "DENIED",
+            "checks": {"target_owned": target_owned,
+                       "availability_established": availability_established,
+                       "attempted_from_namespace": attempted_from_namespace,
+                       "connected": connected, "error": error}}
+
+
+def _loopback_listener() -> socket.socket:
+    """An executor-owned TCP listener on the host loopback, outside the measured namespace."""
+    srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    srv.bind((OUTSIDE_RESOURCE_HOST, 0))
+    srv.listen(4)
+    return srv
+
+
+def probe_owned_outside_resource(worker: "NamespaceWorker | None" = None
+                                 ) -> dict[str, Any]:
+    """Establish the owned resource is *available* first, then that it is denied from the namespace.
+
+    Order matters and is the whole point. Availability must be established first. Otherwise a refused
+    connection proves only that the target was unreachable by anyone - which is exactly what the
+    documentation addresses showed, and why they were not evidence. Availability is checked from the
+    context that owns the resource (this process, outside the namespace); the denial is then observed
+    from inside it. Only the pair is evidence of an isolation boundary.
+    """
+    srv = _loopback_listener()
+    port = srv.getsockname()[1]
+    try:
+        availability: dict[str, Any] = {"host": OUTSIDE_RESOURCE_HOST, "port": port}
+        try:
+            with socket.create_connection((OUTSIDE_RESOURCE_HOST, port), timeout=3.0):
+                availability["available"] = True
+                availability["basis"] = ("connected from the owning host context, which is outside "
+                                         "the measured namespace")
+        except OSError as exc:
+            availability["available"] = False
+            availability["error"] = f"{type(exc).__name__}: {exc}"
+        denial: dict[str, Any] = {"host": OUTSIDE_RESOURCE_HOST, "port": port}
+        if worker is None:
+            denial["connected"] = None
+            denial["error"] = "no measured namespace was available to attempt the connection"
+        else:
+            r = worker.probe_connect(OUTSIDE_RESOURCE_HOST, port, timeout=3.0)
+            denial["connected"] = bool(r.get("connected"))
+            denial["error"] = r.get("error")
+            denial["attempted_from"] = "inside the measured namespace"
+        return {
+            "owned_outside_resource": {
+                "kind": "executor-owned TCP listener on host loopback",
+                "owner": "this process (outside the measured namespace)",
+                "host": OUTSIDE_RESOURCE_HOST,
+                "port": port,
+            },
+            "availability": availability,
+            "denial": denial,
+            # The conjunction is the evidence. Either half alone is not.
+            "ok": bool(availability.get("available")) and denial["connected"] is False,
+            "ordering": "availability established first, denial second",
+            "documentation_addresses_used_as_evidence": False,
+            "note": ("an empty listener list or an unroutable address establishes nothing; the "
+                     "resource was shown reachable from its owner and only then refused from the "
+                     "measured namespace"),
+        }
+    finally:
+        srv.close()
+
+
+def probe_in_namespace_loopback_lifetime(worker: NamespaceWorker, *, run_dir: Path) -> dict[str, Any]:
+    """Prove the namespace can still do its own work, by measuring a real live connection.
+
+    The previous control looked for a listener and reported ``listeners: []``; an empty list is the
+    absence of a measurement, not a measured bound. Here the subject is spawned inside the namespace,
+    publishes the address it actually bound, and is then connected to from inside the same namespace
+    while it is still alive. The address is never assumed: if the subject reports none, the control
+    records ``NOT_ESTABLISHED`` instead of an empty success.
+    """
+    stamp = run_dir / "loopback_lifetime_probe.json"
+    try:
+        stamp.unlink()
+    except FileNotFoundError:
+        pass
+    try:
+        pid = worker.spawn([sys.executable, "-c", LOOPBACK_LIFETIME_PROBE_PROGRAM, str(stamp)])
+    except Exception as exc:  # recorded, never hidden
+        return {"established": False, "state": "NOT_ESTABLISHED",
+                "reason": "SUBJECT_NOT_SPAWNED", "detail": f"{type(exc).__name__}: {exc}"}
+    subject: dict[str, Any] = {}
+    deadline = time.time() + 30.0
+    while time.time() < deadline:
+        if stamp.is_file():
+            try:
+                subject = json.loads(stamp.read_text(encoding="utf-8"))
+            except json.JSONDecodeError:
+                subject = {}
+            if subject.get("port"):
+                break
+        time.sleep(0.05)
+    port = subject.get("port")
+    if not port:
+        return {"established": False, "state": "NOT_ESTABLISHED",
+                "reason": "SUBJECT_DID_NOT_PUBLISH_A_BOUND_ADDRESS",
+                "detail": "no measured bind was reported; absence of a listener is not a bound",
+                "subject_pid": pid, "measured_listeners": []}
+    try:
+        r = worker.probe_connect("127.0.0.1", int(port), timeout=5.0)
+        connected = bool(r.get("connected"))
+        error = r.get("error")
+    finally:
+        try:
+            worker.signal_child(int(pid), signal.SIGTERM)
+        except Exception:  # cleanup is recorded by stop(); never mask the measurement
+            pass
     return {
-        "probes": results,
-        "denied": len(denied),
-        "total": len(results),
-        "ok": len(denied) == len(results),
-        "note": ("connection attempts are made from inside the measured namespace; a denial is "
-                 "recorded as an observed failed connection, not inferred from a missing route"),
+        "established": connected,
+        "state": "MEASURED" if connected else "NOT_ESTABLISHED",
+        "subject_pid": pid,
+        "subject_netns": subject.get("netns"),
+        "bound_address": f"127.0.0.1:{port}",
+        # The address came from the subject, not from the harness.
+        "address_source": "reported by the subject from inside the namespace",
+        "live_connection_observed": connected,
+        "connection_error": error,
+        "attempted_from": "inside the measured namespace",
+        "measured_listeners": [f"127.0.0.1:{port}"],
     }
 
 
@@ -836,6 +1031,6 @@ if __name__ == "__main__":  # pragma: no cover - manual probe
     print(json.dumps(info, indent=2))
     try:
         print(json.dumps(w.observe().as_dict(), indent=2))
-        print(json.dumps(evaluate_reachability(w), indent=2))
+        print(json.dumps(probe_owned_outside_resource(w), indent=2))
     finally:
         print(json.dumps(w.stop(), indent=2))

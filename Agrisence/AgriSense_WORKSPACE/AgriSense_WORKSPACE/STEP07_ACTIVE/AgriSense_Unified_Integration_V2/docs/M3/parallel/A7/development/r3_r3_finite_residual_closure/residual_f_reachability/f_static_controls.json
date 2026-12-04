@@ -1,0 +1,134 @@
+{
+  "schema": "a7-r3-r3-residual-f-controls/1",
+  "controls": [
+    {
+      "control": "F1-DENIAL_TARGET_IS_AN_OWNED_RESOURCE",
+      "ok": true,
+      "observed": {
+        "target": "127.0.0.1:45107",
+        "documentation_addresses_used_as_evidence": false,
+        "banned_ranges": [
+          "192.0.2.1",
+          "198.18.0.1",
+          "198.51.100.1",
+          "203.0.113.1"
+        ]
+      },
+      "detail": ""
+    },
+    {
+      "control": "F1-AVAILABILITY_ESTABLISHED_BEFORE_DENIAL",
+      "ok": true,
+      "observed": {
+        "availability": true,
+        "denial": "NOT_ESTABLISHED",
+        "conjunction_ok": false,
+        "ordering": "availability established first, denial second"
+      },
+      "detail": ""
+    },
+    {
+      "control": "F1-UNREACHABLE_IS_NOT_DENIED",
+      "ok": true,
+      "observed": {
+        "probe": "192.0.2.1:9",
+        "connected": true,
+        "error": null,
+        "classification": "UNEXPECTEDLY_REACHED",
+        "may_be_cited_as_denial": false
+      },
+      "detail": ""
+    },
+    {
+      "control": "F1-OLD_PROBE_SHAPE_IS_REJECTED",
+      "ok": true,
+      "observed": {
+        "old_row": {
+          "host": "192.0.2.1",
+          "port": 9,
+          "connected": false,
+          "error": "OSError: [Errno 101] Network is unreachable"
+        },
+        "classification": "UNREACHABLE_NO_ROUTE",
+        "may_be_cited_as_denial": false
+      },
+      "detail": ""
+    },
+    {
+      "control": "F2-EMPTY_LISTENER_IS_NOT_A_BOUND",
+      "ok": true,
+      "observed": {
+        "accepted_row": {
+          "listeners": [],
+          "owned_pids": [],
+          "listener_count": 0
+        },
+        "state": "NOT_ESTABLISHED",
+        "is_a_bound": false,
+        "reason": "no listener was observed: an empty list is the absence of a measurement, not a measured bound"
+      },
+      "detail": ""
+    },
+    {
+      "control": "F2-MEASURED_CONNECTION_IS_REQUIRED",
+      "ok": true,
+      "observed": {
+        "measured": "MEASURED",
+        "listener_without_connection": "NOT_ESTABLISHED",
+        "reason": "a listener was named but no live connection to it was observed, so its reachability was never measured"
+      },
+      "detail": ""
+    },
+    {
+      "control": "F2-STAGE_NEVER_REPORTS_EMPTY_SUCCESS",
+      "ok": true,
+      "observed": {
+        "removed": [
+          "_find_owned_listener",
+          "in_namespace_listener"
+        ],
+        "present": [
+          "probe_owned_outside_resource",
+          "probe_in_namespace_loopback_lifetime"
+        ]
+      },
+      "detail": ""
+    },
+    {
+      "control": "F3-ACCEPTED_EVIDENCE_CARRIES_BOTH_DEFECTS",
+      "ok": true,
+      "observed": {
+        "probe_hosts": [
+          "192.0.2.1",
+          "198.18.0.1",
+          "198.51.100.1",
+          "203.0.113.1"
+        ],
+        "all_errno_101": true,
+        "listener_count": 0,
+        "defects_confirmed": [
+          "F1",
+          "F2"
+        ]
+      },
+      "detail": ""
+    },
+    {
+      "control": "F3-CORRECTION_IMPORTABLE",
+      "ok": true,
+      "observed": {
+        "callables": [
+          "probe_owned_outside_resource",
+          "probe_in_namespace_loopback_lifetime",
+          "classify_connection_outcome",
+          "r3_cli.classify_in_namespace_activity"
+        ]
+      },
+      "detail": ""
+    }
+  ],
+  "total": 9,
+  "passed": 9,
+  "failed": [],
+  "ok": true
+}
