@@ -1,0 +1,10 @@
+# HOST-ONLY DEVELOPMENT RUN — NOT AUTHORITATIVE A3 EXECUTION
+# candidate: 44fce63c6c6b18c6eef057b743207859ffb3e0de
+# interpreter: Python 3.11.2 (main, Apr  8 2026, 01:58:00) [GCC 12.2.0]
+# sqlite: 3.40.1
+# invocation: python -m pytest tests/test_f02_b4_ingest.py tests/test_f02_b4_r1_concurrency.py tests/test_f02_b4_r1_faults.py tests/test_f02_b4_r1_restart.py tests/test_f02_b4_r1_authority.py tests/test_f02_b4_r1_profile.py
+
+........................................................................ [ 82%]
+...............                                                          [100%]
+87 passed in 16.88s
+exit=0

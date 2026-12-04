@@ -1,0 +1,39 @@
+{
+  "record_type": "F02_B4_CP01_R1_EVIDENCE_MANIFEST",
+  "execution_class": "HOST_ONLY_DEVELOPMENT_CONTROL",
+  "note": "The manifest does not hash itself. It contains no authority nonce value, no database, no binary and no runtime.",
+  "artifact_count_excluding_manifest": 6,
+  "total_files_including_manifest": 7,
+  "artifacts": [
+    {
+      "path": "CP01-R1-CENTRAL-FINDINGS-AND-SCOPE.md",
+      "sha256": "07d991743564a7deb0a670c1426405c2771e74ed6555f015c2eb02b529e56b8a",
+      "bytes": 7926
+    },
+    {
+      "path": "CP01-R1-EXECUTION-RECORD.json",
+      "sha256": "3d78e8912832077d046b92986142069b7da269a869325deb4ce61c627b95cc3f",
+      "bytes": 2795
+    },
+    {
+      "path": "executions/host-only/b12-regression.log.txt",
+      "sha256": "e087de4990fefa08b5c3a751e1c6d1fda463f17706a5ca500b23734235461294",
+      "bytes": 843
+    },
+    {
+      "path": "executions/host-only/b3-neighbours.log.txt",
+      "sha256": "1a125b19fe4abc727692724e4b5c24e1797c1654b81125f9e154527d061decae",
+      "bytes": 425
+    },
+    {
+      "path": "executions/host-only/b4-focused.log.txt",
+      "sha256": "efbe5a74bbbb0596fb3e336e8f355222c6d6437c112f0add6e722b427d18e639",
+      "bytes": 618
+    },
+    {
+      "path": "executions/host-only/b4-focused.node-ids.txt",
+      "sha256": "5babce3608b569d24a98607f3bb3f84c04ddbcb1ead825e3a00873c0accf9344",
+      "bytes": 7254
+    }
+  ]
+}

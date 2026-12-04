@@ -1,0 +1,51 @@
+{
+  "record_type": "F02_B4_CP01_R1_EXECUTION_RECORD",
+  "execution_class": "HOST_ONLY_DEVELOPMENT_CONTROL",
+  "authoritative_a3_execution": false,
+  "authoritative_execution_blocked_by": "QUALIFIED_RUNTIME_ABSENT",
+  "candidate_head": "44fce63c6c6b18c6eef057b743207859ffb3e0de",
+  "candidate_tree": "b1f2797d1b20894bc0abe6cd180177ee25f0a02f",
+  "entry_head": "110da7317f7670463d88fd1c1c594aa5eb847631",
+  "entry_tree": "6b51ca196f88c9fcb2cb4cb5df7b9a334afb57f7",
+  "frozen_s5_baseline": "90096ce7b8fd88ccf14003c6a526ff1327125b3a",
+  "frozen_s4_baseline": "379230384013e66e8ce77c785c70fb3465edf828",
+  "cp01_executed_candidate": "1206f4e47bcd76ca518be4d2d76d830977f7cb2f",
+  "host_interpreter": {
+    "implementation": "CPython",
+    "version": "3.11.2",
+    "sqlite": "3.40.1",
+    "openssl": "3.0.20",
+    "required_version": "3.12.12",
+    "required_sqlite": "3.50.4",
+    "deviation": ["python 3.11.2 != 3.12.12", "sqlite 3.40.1 != 3.50.4"],
+    "consequence": "The A3 launcher pins exact versions and cannot run here."
+  },
+  "results": [
+    {"group": "b4-focused", "collected": 87, "passed": 87, "failed": 0, "skipped": 0,
+     "transcript": "executions/host-only/b4-focused.log.txt",
+     "node_ids": "executions/host-only/b4-focused.node-ids.txt",
+     "per_file": {"test_f02_b4_ingest.py": 41, "test_f02_b4_r1_concurrency.py": 11,
+                  "test_f02_b4_r1_faults.py": 10, "test_f02_b4_r1_restart.py": 3,
+                  "test_f02_b4_r1_authority.py": 17, "test_f02_b4_r1_profile.py": 5}},
+    {"group": "b12-regression", "collected": 288, "passed": 288, "failed": 0, "skipped": 0,
+     "transcript": "executions/host-only/b12-regression.log.txt"},
+    {"group": "b3-neighbours", "collected": 61, "passed": 61, "failed": 0, "skipped": 0,
+     "transcript": "executions/host-only/b3-neighbours.log.txt",
+     "excluded": "tests/test_f02_b3_2_feature_compatibility.py requires a form-data parser absent from the host-only environment"}
+  ],
+  "not_produced": {
+    "junit_xml": "A3 launcher product; no authoritative run occurred",
+    "isolation_attestation": "A3 launcher product",
+    "mandatory_post_state": "A3 launcher product",
+    "screened_composed_transcript": "A3 launcher product"
+  },
+  "fixture_isolation": {
+    "database_assignment": "explicit per-test disposable directories via pytest tmp_path",
+    "private_mode": "0o700 root plus .f02-b1-startup.lock 0o600",
+    "repository_default_database_created": false,
+    "repository_default_database_modified": false,
+    "inspection_method": "read-only immutable=1 connections; no WAL sidecars created"
+  },
+  "failed_attempts_preserved": true,
+  "failed_attempts_note": "Development iterations that failed while establishing preconditions are described in the correction log; none were reclassified as passes."
+}
