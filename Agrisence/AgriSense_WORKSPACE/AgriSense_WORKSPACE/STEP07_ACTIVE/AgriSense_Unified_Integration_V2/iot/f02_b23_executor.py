@@ -166,8 +166,13 @@ class SimulationExecutor:
                             if name!='accept':
                                 raise ProvisioningError('unknown ingress operation')
                             from iot.f02_ingest import IngressSession
+                            if len(args)!=1 or type(args[0]) is not IngressBytes:
+                                raise ProvisioningError('ingress requires an IngressBytes frame')
+                            # The exact bytes reach the ingress unwrapped from the
+                            # carrier; the carrier itself is never a request field.
                             future._finish(value=IngressSession(
-                                lease=lease,environment=self._environment).accept(*args,**kwargs))
+                                lease=lease,environment=self._environment).accept(
+                                    args[0].payload(),**kwargs))
                         else:
                             obj=registry if target=='registry' else sessions
                             future._finish(value=getattr(obj,name)(*args,**kwargs))
@@ -231,7 +236,7 @@ class SimulationExecutor:
             raise ProvisioningError('submit_ingest requires an IngressBytes frame')
         if type(principal) is not SyntheticPrincipal:
             raise ProvisioningError('submit_ingest requires a SyntheticPrincipal')
-        return self._submit('ingress','accept',(frame.payload(),),{'principal':principal})
+        return self._submit('ingress','accept',(frame,),{'principal':principal})
 
     def replay_state(self,principal,boot_id,*,claimed_node=None):
         return self._submit('sessions','replay_state',(principal,boot_id),{'claimed_node':claimed_node})

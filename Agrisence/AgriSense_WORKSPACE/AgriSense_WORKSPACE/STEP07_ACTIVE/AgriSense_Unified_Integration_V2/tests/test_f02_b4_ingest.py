@@ -735,9 +735,35 @@ def test_repository_database_is_never_created_by_ingress(tmp_path):
     """
     from pathlib import Path as _P
     default_db = _P(__file__).resolve().parents[1] / 'data' / 'agrisense_state.sqlite3'
-    before = default_db.exists()
+    before = _identity(default_db)
     root = provision(tmp_path)
     start_session(root)
     accept(root, envelope(sequence=0))
-    assert default_db.exists() == before, (
-        'ingress must not create the repository default database')
+    after = _identity(default_db)
+    assert after == before, (
+        'ingress must not create or modify the repository default database')
+
+    # The absence of the default database is a project invariant, not merely an
+    # observation to be compared. If one exists, execution must stop rather than
+    # continue over an unowned database — the policy is "stop and report", never
+    # "delete and proceed".
+    assert not default_db.exists(), (
+        'an unexpected repository default database exists at '
+        f'{default_db}. Stopping: it is preserved untouched and must be reported, '
+        'not deleted, renamed or migrated.')
+
+
+def _identity(path):
+    """Non-destructive identity of a database-like path; never opens the file."""
+    import os
+    p = path
+    try:
+        if not p.exists():
+            return {'state': 'ABSENT'}
+        if p.is_symlink():
+            return {'state': 'SYMLINK', 'target': str(p.resolve())}
+        info = p.lstat()
+        return {'state': 'PRESENT', 'size': info.st_size, 'ino': info.st_ino,
+                'mtime_ns': info.st_mtime_ns}
+    except OSError as exc:
+        return {'state': 'ERROR', 'detail': type(exc).__name__}
