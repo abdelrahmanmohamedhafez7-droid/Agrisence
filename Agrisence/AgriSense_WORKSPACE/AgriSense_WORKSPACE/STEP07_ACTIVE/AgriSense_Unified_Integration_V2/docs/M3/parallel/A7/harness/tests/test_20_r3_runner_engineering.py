@@ -678,6 +678,22 @@ def _record(control_id: str, *, node: str = "tests/t_x.py::test_x", status: str 
     return rec
 
 
+#: The four execution-identity expectations the verifier requires of every record. The affirmative
+#: cases below bind all four; a record that omits them is the *defect* those tests exist to catch,
+#: so the happy-path fixtures must supply them or they would be asserting the opposite of the rule.
+IDENTITY = {"expected_candidate": "cand", "expected_tree": "tree-cand",
+            "expected_run_id": "run-cand", "expected_invocation_id": "inv-cand"}
+
+
+def _identified(control_id: str = "A7-T-01", **kw) -> dict:
+    """A control record that carries the identity of the run which would have produced it."""
+    return _record(control_id,
+                   candidate_head=IDENTITY["expected_candidate"],
+                   candidate_tree=IDENTITY["expected_tree"],
+                   run_id=IDENTITY["expected_run_id"],
+                   invocation_id=IDENTITY["expected_invocation_id"], **kw)
+
+
 def _manifest_with(controls: list[dict]) -> dict:
     return {"schema": "a7-r3-control-manifest/1", "controls": controls}
 
@@ -697,14 +713,19 @@ def test_r3b_verifier_accepts_semantically_valid_record(tmp_path, recorder):
         title="semantic verifier accepts a control whose observations satisfy the manifest",
         expected="a record with the required semantic observations verifies successfully",
     ) as ctl:
+        # The artifact is required *and* carries a declared content check. The verifier refuses a
+        # required artifact with no declared check, because presence without meaning is not
+        # evidence; a happy-path fixture therefore has to declare what the file must say.
         artifact = tmp_path / "obs.json"
-        artifact.write_text('{"ok": true}\n', encoding="utf-8")
+        artifact.write_text('{"puback_reason_code": 135}\n', encoding="utf-8")
         manifest = _manifest_with([_control_spec(
-            required_evidence_artifacts=["obs.json"], semantics={})])
+            required_evidence_artifacts=["obs.json"],
+            required_evidence_checks={"obs.json": [{"check": "puback"}]},
+            semantics={})])
         verdict = r3_verify.verify_controls(
             manifest=manifest,
-            controls_json=[_record("A7-T-01", observed={"x": 1})],
-            run_dir=tmp_path, expected_candidate="cand")
+            controls_json=[_identified(observed={"x": 1})],
+            run_dir=tmp_path, **IDENTITY)
         ctl.observe(verdict=verdict.as_dict())
         assert verdict.ok is True, verdict.as_dict()
         assert verdict.checked_evidence == 1
@@ -797,8 +818,8 @@ def test_r3b_puback_semantics_are_not_interchangeable(tmp_path, recorder):
             {"rule": "puback_is_authorization_denial", "field": "puback_codes"}]})])
         v135 = r3_verify.verify_controls(
             manifest=manifest,
-            controls_json=[_record("A7-T-01", observed={"puback_codes": [135]})],
-            run_dir=tmp_path, expected_candidate="cand")
+            controls_json=[_identified(observed={"puback_codes": [135]})],
+            run_dir=tmp_path, **IDENTITY)
         v16 = r3_verify.verify_controls(
             manifest=manifest,
             controls_json=[_record("A7-T-01", observed={"puback_codes": [16]})],
