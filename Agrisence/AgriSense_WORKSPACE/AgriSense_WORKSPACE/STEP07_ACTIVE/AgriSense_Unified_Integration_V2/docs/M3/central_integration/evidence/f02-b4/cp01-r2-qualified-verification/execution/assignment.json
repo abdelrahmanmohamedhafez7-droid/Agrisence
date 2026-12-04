@@ -1,0 +1,13 @@
+{
+  "default_database": "/home/user/r2-worktree/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3",
+  "default_database_absent_at_start": true,
+  "default_database_sidecars_absent": true,
+  "status": "ESTABLISHED",
+  "assignment_root": "/tmp/r2-assignment-ynglcovx",
+  "assignment_mode": "0o700",
+  "assignment_uid": 1001,
+  "below_tmp": true,
+  "resolved_database": "/tmp/r2-assignment-ynglcovx/state.sqlite3",
+  "run_token_sha256": "828b8361c7cea34b970c38dc2136e9bfc388e2fe6841000ddc00b29aa6807edc",
+  "assigned_distinct_from_default": true
+}
