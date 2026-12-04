@@ -1791,7 +1791,12 @@ def finalize_run(run_id: str) -> int:
         stray_containment_head=(os.environ.get("A7_EXPECTED_STRAY_HEAD")
                                 or r3_gate.STRAY_CONTAINMENT_HEAD),
         observed_protected_refs=observed_protected,
-        observed_stray_head=os.environ.get("A7_OBSERVED_STRAY_HEAD", ""))
+        observed_stray_head=os.environ.get("A7_OBSERVED_STRAY_HEAD", ""),
+        # The assignment's own values, so Phase B compares the caller's authority against the
+        # document that authorized the run instead of trusting whatever was passed in.
+        expected_mode=os.environ.get("A7_EXPECTED_MODE") or None,
+        assigned_origin=os.environ.get("A7_ASSIGNED_ORIGIN") or None,
+        assigned_publication_target=(os.environ.get("A7_ASSIGNED_PUBLICATION_TARGET") or None))
     r3_finalize.write_phase_b(target, result)
     print(json.dumps({k: result.get(k) for k in
                       ("phase", "finalized", "reason_codes", "remote_head", "local_head",

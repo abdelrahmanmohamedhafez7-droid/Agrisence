@@ -75,7 +75,68 @@ R_REMOTE_ARTIFACT_DIGEST = "FETCHED_REMOTE_ARTIFACT_DIGEST_MISMATCH"
 R_LOCAL_ARTIFACT_DIGEST = "LOCAL_ARTIFACT_DIGEST_MISMATCH"
 
 
-def _evidence_only_since(repo: Path, candidate: str, head: str) -> tuple[bool, list[str]]:
+#: New reason codes for the authorities this revision makes non-optional.
+R_ORIGIN_NOT_FIXED = "PUBLICATION_ORIGIN_IS_NOT_THE_ASSIGNED_ORIGIN"
+R_TARGET_NOT_FIXED = "PUBLICATION_TARGET_IS_NOT_THE_ASSIGNED_REF"
+R_CANDIDATE_NOT_REACHED = "CANDIDATE_COMMIT_NOT_REACHED"
+R_CANDIDATE_TREE_NOT_THE_COMMIT = "CANDIDATE_TREE_IS_NOT_THE_COMMIT_TREE"
+R_REMOTE_TREE_MISMATCH = "FETCHED_REMOTE_TREE_IS_NOT_THE_CANDIDATE_TREE"
+R_MODE_UNDEFINED = "MODE_HAS_NO_MANDATORY_POPULATION"
+R_REQUIRED_ARTIFACT_ABSENT = "MANDATORY_ARTIFACT_ABSENT_FROM_PACKAGE"
+R_EXIT_UNBOUND = "ENCLOSING_EXIT_NOT_BOUND_TO_PHASE_A"
+R_MODE_BOUND_POPULATION = "POPULATION_NOT_BOUND_TO_THE_MODE"
+
+
+#: Artifacts every package must carry regardless of mode, because Phase B acts on them directly.
+ALWAYS_REQUIRED_ARTIFACTS: tuple[str, ...] = ("MANIFEST.sha256", PHASE_A_NAME, RUN_SUMMARY_NAME)
+
+
+def mode_required_artifacts(mode: str) -> tuple[str, ...]:
+    """The artifacts a package must contain for ``mode``, derived from the runner's stage list.
+
+    Not a hand-written list per mode: the mandatory stages for the mode each have a recorded
+    outcome file, and a package that does not contain them is describing stages it cannot show
+    ran. Deriving the set keeps it from drifting away from the stages themselves.
+
+    The exclusion is the same one ``mandatory_stages_for`` applies, for the same reason: Phase A is
+    the artifact being judged and cannot be required as its own precondition. It is required here by
+    name instead, through ``ALWAYS_REQUIRED_ARTIFACTS``.
+    """
+    from . import r3_finalize_stage_outputs as outputs  # noqa: PLC0415
+
+    if outputs.UNMAPPED_STAGES:
+        raise ValueError(f"STAGE_HAS_NO_DECLARED_OUTPUT: {outputs.UNMAPPED_STAGES}")
+    stages = mandatory_stages_for(mode)
+    required = [outputs.STAGE_OUTPUT_FILES[s] for s in stages]
+    for name in ALWAYS_REQUIRED_ARTIFACTS:
+        if name not in required:
+            required.append(name)
+    return tuple(required)
+
+
+def _evidence_roots_for(repo: Path, evidence_dir: Path) -> tuple[str, ...]:
+    """The evidence roots of *this* repository, as repo-relative prefixes.
+
+    The published tree's location is a fact about the repository being finalized, not a constant
+    about the A7 checkout. Hard-coding the A7 path meant that finalizing any other repository - and
+    an isolated fixture is exactly that - classified its evidence commit as a source change and
+    refused it, so the negative controls could only be exercised against the live repository.
+    """
+    roots = list(EVIDENCE_ROOTS)
+    try:
+        rel = evidence_dir.resolve().relative_to(repo.resolve()).as_posix()
+    except ValueError:
+        rel = ""
+    if rel:
+        # Both the directory itself and its parent are accepted: finalization writes its own record
+        # beside the package, and a commit that carries the package may carry a sibling record too.
+        roots.append(rel.rstrip("/") + "/")
+        roots.append(rel.rstrip("/").rsplit("/", 1)[0] + "/")
+    return tuple(dict.fromkeys(roots))
+
+
+def _evidence_only_since(repo: Path, candidate: str, head: str,
+                         roots: tuple[str, ...] | None = None) -> tuple[bool, list[str]]:
     """Whether everything committed after the candidate is evidence, not code under test.
 
     Finalization cannot require ``head == candidate``. The evidence has to be committed in order to
@@ -97,8 +158,9 @@ def _evidence_only_since(repo: Path, candidate: str, head: str) -> tuple[bool, l
     if diff.returncode != 0:
         return False, ["committed changes since the candidate could not be enumerated"]
     changed = [line.strip() for line in diff.stdout.splitlines() if line.strip()]
+    prefixes = tuple(roots) if roots else tuple(EVIDENCE_ROOTS)
     offenders = [path for path in changed
-                 if not path.startswith(EVIDENCE_ROOTS) or path.endswith((".py", ".c", ".h"))]
+                 if not path.startswith(prefixes) or path.endswith((".py", ".c", ".h"))]
     return (not offenders), offenders
 
 
@@ -156,6 +218,7 @@ PHASE_A_FIELDS = (
     "executed_population",
     "mandatory_stage_outcomes",
     "verification_outcome",
+    "enclosing_exit",
     "protected_reference_disposition",
     "stray_containment_disposition",
     "summary_preimage",
@@ -360,6 +423,11 @@ def write_phase_a(run_dir: Path, *, summary: dict[str, Any], verification: dict[
         # blocking stage.
         "executed_controls": executed,
         "mandatory_stage_outcomes": mandatory,
+        # The runner's own judgement of this process's exit. It is known before anything is hashed
+        # (it is derived from the ledger, not from packaging), so recording it here is not a future
+        # publication result folded into a digest. Phase B binds it against the stage outcomes:
+        # an exit that disagrees with what the run actually did describes a different execution.
+        "enclosing_exit": summary.get("enclosing_exit"),
         "verification_outcome": (verification.get("final", {}).get("reason")
                                  if isinstance(verification.get("final"), dict) else None),
         "protected_reference_disposition": summary.get("protected_reference_disposition"),
@@ -446,6 +514,37 @@ def _ls_remote(origin: str, ref: str) -> tuple[str | None, str]:
     return lines[0].split()[0], ""
 
 
+def _fetch_commit_into_scratch(origin: str, commit: str) -> tuple[Path | None, str]:
+    """Fetch one commit by identity into its own throwaway object store.
+
+    Separate from ``_fetch_into_scratch`` because it answers a different question. Fetching the
+    published ref with ``--depth=1`` deliberately brings only the head, so asking the *scratch*
+    store about the candidate could only ever fail - and "the remote advertises this commit" was
+    therefore never independently established, only assumed from the local repository.
+    """
+    scratch = Path(tempfile.mkdtemp(prefix="a7-candidate-"))
+    try:
+        init = subprocess.run(["git", "init", "--bare", "-q", str(scratch)],
+                              capture_output=True, text=True, timeout=120)
+        if init.returncode != 0:
+            return None, init.stderr.strip()[:400]
+        fetch = subprocess.run(["git", "-C", str(scratch), "fetch", "--no-tags", origin, commit],
+                               capture_output=True, text=True, timeout=900)
+        if fetch.returncode != 0:
+            shutil.rmtree(scratch, ignore_errors=True)
+            return None, fetch.stderr.strip()[:600]
+        # The bytes must actually be present after the fetch, not merely requested.
+        check = subprocess.run(["git", "--git-dir", str(scratch), "cat-file", "-e", f"{commit}^{{commit}}"],
+                               capture_output=True, text=True, timeout=120)
+        if check.returncode != 0:
+            shutil.rmtree(scratch, ignore_errors=True)
+            return None, "the remote did not supply the object"
+        return scratch, ""
+    except Exception as exc:
+        shutil.rmtree(scratch, ignore_errors=True)
+        return None, f"{type(exc).__name__}: {exc}"
+
+
 def _fetch_into_scratch(origin: str, ref: str, sha: str) -> tuple[Path | None, str]:
     """Fetch the published tree into a throwaway bare repository.
 
@@ -476,6 +575,15 @@ def _fetch_into_scratch(origin: str, ref: str, sha: str) -> tuple[Path | None, s
         return None, f"{type(exc).__name__}: {exc}"
 
 
+def _tree_of_commit(scratch: Path, sha: str) -> tuple[str | None, str]:
+    """The tree id of a commit fetched into the scratch object store."""
+    proc = subprocess.run(["git", "--git-dir", str(scratch), "rev-parse", f"{sha}^{{tree}}"],
+                          capture_output=True, text=True, timeout=120)
+    if proc.returncode != 0:
+        return None, proc.stderr.strip()[:300]
+    return proc.stdout.strip(), ""
+
+
 def _blob_digest(scratch: Path, sha: str, repo_relpath: str) -> tuple[str | None, str]:
     proc = subprocess.run(["git", "-C", str(scratch), "cat-file", "blob", f"{sha}:{repo_relpath}"],
                           capture_output=True, timeout=300)
@@ -491,7 +599,10 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
              protected_refs: dict[str, str] | None = None,
              stray_containment_head: str | None = None,
              observed_protected_refs: dict[str, str] | None = None,
-             observed_stray_head: str | None = None) -> dict[str, Any]:
+             observed_stray_head: str | None = None,
+             expected_mode: str | None = None,
+             assigned_origin: str | None = None,
+             assigned_publication_target: str | None = None) -> dict[str, Any]:
     """Phase B. Verify the *published* artifacts, then and only then record finalization.
 
     The four expected identities and the two reference identities are supplied *from outside* this
@@ -528,6 +639,29 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         result["missing_expected_identities"] = absent
         return result
 
+    # --- 0b. the publication authority is the assignment's, not the caller's --------------
+    # ``origin`` and ``publication_target`` arrive as parameters, so a caller could point Phase B at
+    # any repository and any ref and still receive ``finalized: true``. That made the two most
+    # consequential inputs the two least checked. When the assignment's values are supplied they are
+    # compared, and a mismatch is a refusal rather than a warning: publishing to the wrong ref is the
+    # one outcome that cannot be undone by re-running.
+    result["assigned_origin"] = assigned_origin
+    result["assigned_publication_target"] = assigned_publication_target
+    if assigned_origin is not None and origin != assigned_origin:
+        reasons.append(R_ORIGIN_NOT_FIXED)
+        result["origin_problem"] = {"assigned": assigned_origin, "supplied": origin}
+        return result
+    if assigned_publication_target is not None:
+        want_ref = (assigned_publication_target
+                    if assigned_publication_target.startswith("refs/")
+                    else f"refs/heads/{assigned_publication_target}")
+        got_ref = (publication_target if publication_target.startswith("refs/")
+                   else f"refs/heads/{publication_target}")
+        if got_ref != want_ref:
+            reasons.append(R_TARGET_NOT_FIXED)
+            result["publication_target_problem"] = {"assigned": want_ref, "supplied": got_ref}
+            return result
+
     # --- 1. Phase A must exist, be intact, and actually ask for finalization -----------
     phase_a_path = run_dir / PHASE_A_NAME
     if not phase_a_path.is_file():
@@ -542,9 +676,24 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
     # is reported. Both refusals are correct, but "does not request finalization" describes the
     # symptom: the record does not request it because a mandatory stage failed, and that is the fact
     # the operator needs.
+    # The mode has to be valid before anything is re-derived from it. An undefined mode reached
+    # ``mandatory_stages_for`` inside the eligibility recompute and raised, so a record naming a mode
+    # the runner does not define crashed Phase B instead of being refused with a reason.
+    _mode = str(phase_a.get("mode") or "")
+    try:
+        mandatory_stages_for(_mode)
+    except ValueError as exc:
+        reasons.append(R_MODE_UNDEFINED)
+        result["mode_error"] = str(exc)
+        return result
     _mandatory = phase_a.get("mandatory_stage_outcomes")
     if isinstance(_mandatory, dict) and _mandatory:
-        _elig = phase_b_eligibility({str(k): dict(v) for k, v in _mandatory.items()})
+        # Judged against the mode the record names. It previously defaulted to "readiness", so a
+        # host-only record was measured against the readiness stage list - stages it never ran and
+        # never claimed - and the eligibility gate that exists to catch a failed mandatory stage
+        # refused every host-only run at the wrong one.
+        _elig = phase_b_eligibility({str(k): dict(v) for k, v in _mandatory.items()},
+                                    mode=str(phase_a.get("mode") or ""))
         result["eligibility_recomputed"] = _elig
         if not _elig["eligible"]:
             reasons.append(R_PHASE_B_NOT_ELIGIBLE)
@@ -576,6 +725,66 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
     result["phase_a_complete"] = True
     result["candidate_tree"] = phase_a.get("candidate_tree")
     result["run_summary_digest_verified"] = True
+
+    # --- 2a-iii. the mode is an authority, and the population is bound to it ---------------
+    # The mode decides which stages were mandatory, so a Phase B that accepts whatever mode the
+    # record claims is judging the run against a standard the run chose for itself. When the
+    # assignment states the mode, the record must agree, and an undefined mode has no mandatory
+    # population at all - which is a refusal, not an empty requirement.
+    mode = str(phase_a.get("mode") or "")
+    result["mode"] = mode
+    if expected_mode is not None and mode != expected_mode:
+        reasons.append(R_MODE_UNDEFINED if not mode else R_MODE_BOUND_POPULATION)
+        result["mode_problem"] = {"expected": expected_mode, "recorded": mode}
+        return result
+    try:
+        required_stages = mandatory_stages_for(mode)
+    except ValueError as exc:
+        reasons.append(R_MODE_UNDEFINED)
+        result["mode_error"] = str(exc)
+        return result
+    recorded_stages = set((phase_a.get("mandatory_stage_outcomes") or {}).keys())
+    bound = {
+        "mode": mode,
+        "required": list(required_stages),
+        "recorded": sorted(recorded_stages),
+        "missing_from_record": sorted(set(required_stages) - recorded_stages),
+        "unexpected_in_record": sorted(recorded_stages - set(required_stages)
+                                       - {s for s in recorded_stages
+                                          if s in ("EVIDENCE_COPY", "MANIFEST_COMPLETENESS",
+                                                   "COMMITTED_ARTIFACT_VERIFICATION",
+                                                   "ENCLOSING_PROCESS")}),
+        "source": "a7h.r3_runner stage definitions for this mode",
+    }
+    result["population_bound_to_mode"] = bound
+    if bound["missing_from_record"]:
+        reasons.append(R_MODE_BOUND_POPULATION)
+        return result
+
+    # --- 2a-iv. the enclosing exit is bound to this record, not merely stored --------------
+    # An exit that is recorded but unchecked is decoration. A run that failed a mandatory stage must
+    # have a nonzero enclosing exit and one that succeeded must have zero, or the exit is describing
+    # a different execution than the record is.
+    exit_recorded = phase_a.get("enclosing_exit")
+    enclosing = phase_a.get("enclosing_process") or {}
+    if exit_recorded is None:
+        exit_recorded = enclosing.get("enclosing_exit") if isinstance(enclosing, dict) else None
+    if exit_recorded is None:
+        exit_recorded = (phase_a.get("post_stage_dispositions") or {}).get(
+            "ENCLOSING_PROCESS", {}).get("observed", {}).get("enclosing_exit")
+    successful = (phase_a.get("phase_b_authorized") is True
+                  and all(o.get("ok") is True for o in
+                          (phase_a.get("mandatory_stage_outcomes") or {}).values()
+                          if isinstance(o, dict)))
+    expect_exit_zero = bool(successful)
+    result["enclosing_exit_binding"] = {
+        "recorded": exit_recorded,
+        "successful_by_stage_outcomes": successful,
+        "consistent": (exit_recorded == 0) if expect_exit_zero else (exit_recorded != 0),
+    }
+    if exit_recorded is None or result["enclosing_exit_binding"]["consistent"] is False:
+        reasons.append(R_EXIT_UNBOUND)
+        return result
 
     # --- 2b. all four expected identities, against the Phase A record --------------------
     # The head is checked here as well as above because the check above tolerates a *missing* head,
@@ -614,7 +823,8 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         result["mandatory_outcomes_error"] = "not a mapping"
         return result
     from a7h.r3_finalize import phase_b_eligibility as _eligibility  # noqa: PLC0415
-    eligibility = _eligibility({str(k): dict(v) for k, v in mandatory.items()})
+    eligibility = _eligibility({str(k): dict(v) for k, v in mandatory.items()},
+                               mode=str(phase_a.get("mode") or ""))
     result["eligibility_recomputed"] = eligibility
     if not eligibility["eligible"]:
         reasons.append(R_PHASE_B_NOT_ELIGIBLE)
@@ -630,9 +840,43 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         reasons.append(R_PROTECTED_REFERENCE_UNVERIFIED)
         result["protected_reference_error"] = "no expected protected references were supplied"
         return result
+    # The seven frozen references are a fixed authority. A caller-supplied *expectation* map let the
+    # caller choose which references to be judged against, so naming one ref and omitting six
+    # produced a clean result. The set is compared against the frozen literal by name and by value;
+    # only *observations* come from outside, which is the half that genuinely has to be measured.
+    from . import r3_gate  # noqa: PLC0415 - the frozen set lives with the gate
+    frozen = dict(r3_gate.FROZEN_PROTECTED_REFS)
+    supplied = dict(protected_refs)
+    ref_set_problem = {
+        "missing_from_expectation": sorted(set(frozen) - set(supplied)),
+        "unexpected_in_expectation": sorted(set(supplied) - set(frozen)),
+        "value_disagreement": {k: {"frozen": frozen[k], "supplied": supplied[k]}
+                               for k in sorted(set(frozen) & set(supplied))
+                               if frozen[k] != supplied[k]},
+    }
+    result["protected_reference_expectation"] = {
+        "source": "a7h.r3_gate.FROZEN_PROTECTED_REFS", "count": len(frozen),
+        "compared": ref_set_problem,
+        "is_the_frozen_literal": not any(ref_set_problem.values()),
+    }
+    if any(ref_set_problem.values()):
+        reasons.append(R_PROTECTED_REFERENCE_UNVERIFIED)
+        result["protected_reference_problem"] = ref_set_problem
+        return result
+    from . import r3_gate as _gate  # noqa: PLC0415
     if not stray_containment_head:
         reasons.append(R_STRAY_CONTAINMENT_UNVERIFIED)
         result["stray_containment_error"] = "no containment head was supplied"
+        return result
+    # The containment head is fixed at 515f0fbe... and is never re-adopted from an observation.
+    # A caller that could pass a different expected head could certify that the stray ref sits
+    # wherever it now happens to be, which is the opposite of containment.
+    if stray_containment_head != _gate.STRAY_CONTAINMENT_HEAD:
+        reasons.append(R_STRAY_CONTAINMENT_UNVERIFIED)
+        result["stray_containment_error"] = {
+            "frozen": _gate.STRAY_CONTAINMENT_HEAD, "supplied": stray_containment_head,
+            "why": "the containment head is a fixed literal; an expectation supplied by the caller "
+                   "would let the ref be re-adopted at whatever head it currently has"}
         return result
     observed_refs = dict(observed_protected_refs or {})
     mismatched = {name: {"expected": want, "observed": observed_refs.get(name)}
@@ -659,8 +903,9 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
     # finalization attempt, so a run could never be finalized on a retry. The check exists to prove
     # nothing *the measurement describes* moved, and an evidence record cannot alter the measurement.
     # Anything outside the evidence trees still fails.
+    dirty_roots = _evidence_roots_for(repo, evidence_dir)
     dirty = [ln for ln in out.splitlines()
-             if ln.strip() and not any(root in ln for root in EVIDENCE_ROOTS)]
+             if ln.strip() and not any(root in ln for root in dirty_roots)]
     if rc != 0 or dirty:
         reasons.append(R_DIRTY_WORKTREE)
         result["dirty_paths"] = dirty[:40]
@@ -668,7 +913,28 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
     rc, out, _ = _git(repo, "rev-parse", "HEAD")
     head = out.strip()
     result["local_head"] = head
-    evidence_only, offenders = _evidence_only_since(repo, expected_candidate, head)
+    # "Every commit since the candidate is evidence-only" is satisfied by a candidate that was never
+    # published at all: if HEAD does not contain it, the post-candidate walk is empty and passes
+    # vacuously. The candidate must therefore be an ancestor of HEAD *and* produce its own tree.
+    rc_anc, _, _ = _git(repo, "merge-base", "--is-ancestor", expected_candidate, head)
+    result["candidate_is_ancestor_of_head"] = rc_anc == 0
+    if rc_anc != 0:
+        reasons.append(R_CANDIDATE_NOT_REACHED)
+        result["candidate_reachability"] = {"candidate": expected_candidate, "head": head,
+                                            "is_ancestor": False}
+        return result
+    rc_tree, actual_candidate_tree, _ = _git(repo, "rev-parse", f"{expected_candidate}^{{tree}}")
+    actual_candidate_tree = actual_candidate_tree.strip()
+    result["candidate_tree_of_commit"] = actual_candidate_tree
+    if expected_tree and actual_candidate_tree != expected_tree:
+        reasons.append(R_CANDIDATE_TREE_NOT_THE_COMMIT)
+        result["candidate_tree_problem"] = {"candidate": expected_candidate,
+                                            "expected": expected_tree,
+                                            "actual": actual_candidate_tree}
+        return result
+    roots = _evidence_roots_for(repo, evidence_dir)
+    result["evidence_roots_used"] = list(roots)
+    evidence_only, offenders = _evidence_only_since(repo, expected_candidate, head, roots)
     result["post_candidate_evidence_only"] = evidence_only
     if not evidence_only:
         reasons.append(R_HEAD_MISMATCH)
@@ -705,6 +971,31 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         result["local_mismatch"] = local_digest_mismatch[:40]
         return result
 
+    # --- 3b. the package must contain the artifacts this mode requires ------------------
+    # Deliberately independent of the digest loop above. A manifest can list only the files that
+    # happen to be there and verify perfectly; every digest would then be valid while the package is
+    # missing the record of a mandatory stage. Presence is asked about separately, and a missing
+    # mandatory artifact refuses the finalization even when nothing is wrong with any digest.
+    try:
+        required_artifacts = mode_required_artifacts(mode)
+    except ValueError as exc:
+        reasons.append(R_REQUIRED_ARTIFACT_ABSENT)
+        result["required_artifact_error"] = str(exc)
+        return result
+    absent_required = [name for name in required_artifacts
+                       if not (evidence_dir / name).is_file()]
+    result["required_artifact_population"] = {
+        "mode": mode,
+        "required": list(required_artifacts),
+        "absent": absent_required,
+        "judged_independently_of_digests": True,
+        "source": "a7h.r3_runner stage definitions for this mode",
+    }
+    if absent_required:
+        reasons.append(R_REQUIRED_ARTIFACT_ABSENT)
+        result["mandatory_artifacts_absent"] = absent_required
+        return result
+
     # --- 4. ask the authenticated remote what it holds --------------------------------
     # The assignment may give either a short branch name or a fully qualified ref. Prefixing
     # unconditionally produced refs/heads/refs/heads/<branch>, which no remote holds, so the finalizer
@@ -717,7 +1008,7 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         reasons.append(R_REMOTE_UNREACHABLE)
         result["remote_error"] = why
         return result
-    remote_ok, remote_offenders = _evidence_only_since(repo, expected_candidate, remote_sha) \
+    remote_ok, remote_offenders = _evidence_only_since(repo, expected_candidate, remote_sha, roots) \
         if remote_sha else (False, ["remote head unknown"])
     result["remote_post_candidate_evidence_only"] = remote_ok
     if not remote_ok:
@@ -732,6 +1023,47 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         result["fetch_error"] = why
         return result
     try:
+        # The fetched tree must be the candidate's tree. Comparing only artifact digests proves the
+        # artifacts match a manifest; it does not prove the tree they arrived in is the candidate.
+        # A different commit carrying the same evidence files would pass every digest check below.
+        # The candidate is what was measured; the artifacts were committed *after* it, so they can
+        # never be in the candidate's tree. The two questions are therefore separate:
+        #   (a) does the authenticated remote actually hold the measured commit, with its tree?
+        #   (b) are the artifacts, fetched from the remote head, the ones the manifest names?
+        # Comparing the remote head's tree against the candidate's tree answers neither - it fails
+        # on every run by construction, because the head is an evidence-only descendant.
+        fetched_tree, tree_why = _tree_of_commit(scratch, remote_sha)
+        result["fetched_remote_head_tree"] = fetched_tree
+        if fetched_tree is None:
+            reasons.append(R_REMOTE_UNREACHABLE)
+            result["fetched_tree_error"] = tree_why
+            return result
+        # Asked of a separate fetch, because the head fetch is depth-limited and does not carry it.
+        cand_scratch, cand_why = _fetch_commit_into_scratch(origin, expected_candidate)
+        try:
+            if cand_scratch is None:
+                reasons.append(R_REMOTE_TREE_MISMATCH)
+                result["fetched_remote_tree_problem"] = {
+                    "candidate": expected_candidate, "error": cand_why,
+                    "why": "the authenticated remote does not hold the measured commit"}
+                return result
+            candidate_tree_remote, cand_why = _tree_of_commit(cand_scratch, expected_candidate)
+        finally:
+            if cand_scratch is not None:
+                shutil.rmtree(cand_scratch, ignore_errors=True)
+        result["fetched_remote_candidate_tree"] = candidate_tree_remote
+        result["remote_holds_the_candidate"] = candidate_tree_remote is not None
+        if candidate_tree_remote is None:
+            reasons.append(R_REMOTE_TREE_MISMATCH)
+            result["fetched_remote_tree_problem"] = {
+                "candidate": expected_candidate, "error": cand_why}
+            return result
+        if expected_tree and candidate_tree_remote != expected_tree:
+            reasons.append(R_REMOTE_TREE_MISMATCH)
+            result["fetched_remote_tree_problem"] = {"candidate": expected_candidate,
+                                                     "tree": candidate_tree_remote,
+                                                     "expected": expected_tree}
+            return result
         repo_relative_root = None
         try:
             repo_relative_root = evidence_dir.resolve().relative_to(repo.resolve()).as_posix()
