@@ -189,7 +189,46 @@ def _timestamp_verdict(reason: str | None, outcome: str, present: bool) -> tuple
     if any(s in reason for s in TIMESTAMP_SYNTAX_REASONS):
         return (INVALID, f"rejection attributed to the sent_at syntax rule: {reason}")
     if any(s in reason for s in TIMESTAMP_RANGE_REASONS):
-        return (INVALID, f"rejection attributed to the sent_at range rule: {reason}")
+        # A range rejection says the value lies outside the representable UTC range. It says nothing
+        # about whether the text was well-formed, so reporting INVALID here would silently convert
+        # one finding into another. The range verdict is produced separately from the same reason.
+        return (NOT_ESTABLISHED,
+                f"rejected by the sent_at range rule, which does not establish a syntax finding "
+                f"({TIMESTAMP_SYNTAX_INVALIDITY}); validator said: {reason}")
+    return (NOT_ESTABLISHED, f"sent_at rejected for an unattributed reason: {reason}")
+
+
+#: The two qualifications this checkpoint must never lose. ``UTC_REPRESENTABLE_RANGE`` is INVALID
+#: because aware timestamps exist that no UTC instant can represent; that is a statement about the
+#: *range rule*, not about whether the text was well-formed. Reading a range rejection as proof of a
+#: syntax error is exactly the inference being refused.
+UTC_REPRESENTABLE_RANGE = "INVALID"
+TIMESTAMP_SYNTAX_INVALIDITY = "NOT_ESTABLISHED_BY_RANGE_REJECTION_ALONE"
+
+
+def _timestamp_range_verdict(reason: str | None, outcome: str,
+                             present: bool) -> tuple[str, str]:
+    """Range validity, kept separate from syntax validity.
+
+    A rejection attributed to the range rule establishes that the value is outside the
+    UTC-representable range. It does **not** establish that the syntax was invalid, so the syntax
+    qualification is stated alongside it rather than being left to the reader.
+    """
+    reason = reason or ""
+    if not present:
+        return (NOT_APPLICABLE, "vector carries no canonical sent_at")
+    if outcome == "accept":
+        return (VALID, "accepted validator returned accept, which requires a valid sent_at")
+    if any(s in reason for s in TIMESTAMP_SYNTAX_REASONS):
+        # A syntax rejection does not establish a range finding either. The two rules are checked in
+        # the order the reason names, so neither verdict ever inherits the other's evidence.
+        return (NOT_ESTABLISHED,
+                f"rejected by the sent_at syntax rule, which does not establish a range finding "
+                f"({TIMESTAMP_SYNTAX_INVALIDITY}); validator said: {reason}")
+    if any(s in reason for s in TIMESTAMP_RANGE_REASONS):
+        return (UTC_REPRESENTABLE_RANGE,
+                f"rejection attributed to the sent_at range rule: {reason}; a range rejection alone "
+                f"does not establish a syntax error ({TIMESTAMP_SYNTAX_INVALIDITY})")
     return (NOT_ESTABLISHED, f"sent_at rejected for an unattributed reason: {reason}")
 
 
@@ -219,7 +258,7 @@ def timestamp_inventory(f01: F01Authorities, registry: SyntheticRegistry) -> lis
         present = bool(content and "sent_at" in content)
         outcome, reason = (NOT_REACHED, None) if content is None else _validation(vector)
         syntax, syntax_reason = _timestamp_verdict(reason, outcome, present)
-        range_v, range_reason = _timestamp_verdict(reason, outcome, present)
+        range_v, range_reason = _timestamp_range_verdict(reason, outcome, present)
         authority = _STREAM_TEMPORAL_AUTHORITY.get(stream, {})
         rows.append({
             "VECTOR_ID": vector.vector_id,
@@ -238,6 +277,11 @@ def timestamp_inventory(f01: F01Authorities, registry: SyntheticRegistry) -> lis
             "TIMESTAMP_SYNTAX_BASIS": syntax_reason,
             "TIMESTAMP_RANGE_VALIDITY": range_v,
             "TIMESTAMP_RANGE_BASIS": range_reason,
+            # Stated on every row, not only on the rows where it happens to matter, so a summary
+            # cannot be assembled from rows that quietly lack the qualification.
+            "UTC_REPRESENTABLE_RANGE": UTC_REPRESENTABLE_RANGE,
+            "TIMESTAMP_SYNTAX_INVALIDITY": TIMESTAMP_SYNTAX_INVALIDITY,
+            "RANGE_REJECTION_IS_A_SYNTAX_FINDING": False,
             "APPLICATION_FRESHNESS_ADJUDICATED": False,
             "OTHER_TIMESTAMP_FIELDS": _other_timestamp_fields(content, reason),
 
@@ -281,8 +325,16 @@ def summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "timestamp_syntax_invalid": count("TIMESTAMP_SYNTAX_VALIDITY", INVALID),
         "timestamp_syntax_not_established": count("TIMESTAMP_SYNTAX_VALIDITY", NOT_ESTABLISHED),
         "timestamp_range_valid": count("TIMESTAMP_RANGE_VALIDITY", VALID),
-        "timestamp_range_invalid": count("TIMESTAMP_RANGE_VALIDITY", INVALID),
+        # The range verdict value is the qualified one, so the count is named for what it counts.
+        "timestamp_range_utc_unrepresentable": count("TIMESTAMP_RANGE_VALIDITY",
+                                                     UTC_REPRESENTABLE_RANGE),
+        "timestamp_range_invalid": count("TIMESTAMP_RANGE_VALIDITY", UTC_REPRESENTABLE_RANGE),
         "timestamp_range_not_established": count("TIMESTAMP_RANGE_VALIDITY", NOT_ESTABLISHED),
+        "UTC_REPRESENTABLE_RANGE": UTC_REPRESENTABLE_RANGE,
+        "TIMESTAMP_SYNTAX_INVALIDITY": TIMESTAMP_SYNTAX_INVALIDITY,
+        # A summary must not be readable as "N syntax errors". The range rule and the syntax rule are
+        # different rules, and only the syntax count may be read as a syntax finding.
+        "range_rejections_are_not_syntax_findings": True,
         "freshness_adjudicated_rows": count("APPLICATION_FRESHNESS_ADJUDICATED", True),
         "camera_https_rows": sum(1 for r in rows if r["CANONICAL_STREAM"] == "image_upload"),
         "A7_PRODUCTION_FRESHNESS_AUTHORITY": A7_PRODUCTION_FRESHNESS_AUTHORITY,

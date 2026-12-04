@@ -55,6 +55,31 @@ CAMERA_DENIED_VECTOR_IDS = (
     "image_receipt_15728641",
 )
 
+#: An MQTT observation of a camera upload is an adverse capability probe by definition: the canonical
+#: transport for that stream is HTTPS. The name carries that, so no reader has to remember it.
+MQTT_IMAGE_UPLOAD_ADVERSE_PROBE = "ADVERSE_CAPABILITY_PROBE"
+
+
+def primary_principal(record: dict[str, Any] | None) -> str | None:
+    return (record or {}).get("principal")
+
+
+def primary_source_topic(record: dict[str, Any] | None) -> str | None:
+    """The topic the subject published to, when the observation recorded it.
+
+    Observation records carry ``topic`` for the trusted boundary's view. Where an experiment also
+    recorded the originating topic it was under one of a few names; where it did not, the answer is
+    ``None``. Returning ``None`` is the point: inventing the originating topic from the observed one
+    would manufacture exactly the rewrite evidence this field exists to check.
+    """
+    if not record:
+        return None
+    for key in ("source_topic", "originating_topic", "published_topic"):
+        if record.get(key):
+            return record[key]
+    return None
+
+
 CAMERA_PRINCIPAL = "synth-principal-vec-cam"
 CAMERA_NODE = "sim-camera-1"
 
@@ -255,6 +280,10 @@ def build_rows(f01, registry, *, candidate: str,
                    + list(cam.get(vid, [])) + list(corr.get(vid, [])))
         row["OBSERVATION_RECORDS"] = records
 
+        # Both transport names are stated on every row. An absent field would leave a reader to infer
+        # which name applied, and the inference is exactly what went wrong before.
+        row.setdefault("CANONICAL_IMAGE_UPLOAD_TRANSPORT", CAMERA_HTTPS_UPLOAD)
+        row.setdefault("MQTT_IMAGE_UPLOAD", "NOT_A_CAMERA_UPLOAD_STREAM")
         if vid in STRUCTURAL_VECTOR_IDS:
             row["CANONICAL_STREAM"] = None
             row["CANONICAL_DIRECTION"] = None
@@ -263,6 +292,13 @@ def build_rows(f01, registry, *, candidate: str,
             row["EXPECTED_CANONICAL_TOPIC"] = None
             row["ACTUAL_EXPERIMENTAL_PROBE_TRANSPORT"] = STRUCTURAL_PROBE
         elif stream == "image_upload":
+            # The canonical transport for a camera upload is HTTPS. Every MQTT observation of an
+            # image_upload vector is therefore an *adverse capability probe*, not an observation of
+            # the canonical route. Stating that as its own field keeps the two names from being read
+            # as interchangeable, which is how an adverse probe could be mistaken for a transport
+            # result about the canonical route.
+            row["CANONICAL_IMAGE_UPLOAD_TRANSPORT"] = CAMERA_HTTPS_UPLOAD
+            row["MQTT_IMAGE_UPLOAD"] = MQTT_IMAGE_UPLOAD_ADVERSE_PROBE
             row["CANONICAL_REQUIRED_TRANSPORT"] = CAMERA_HTTPS_UPLOAD
             row["ACTUAL_EXPERIMENTAL_PROBE_TRANSPORT"] = NEGATIVE_MQTT_PROBE
             row["POSITIVE_SELECTED_ROUTE_APPLICABILITY"] = False
@@ -275,8 +311,21 @@ def build_rows(f01, registry, *, candidate: str,
                 else row["ACTUAL_EXPERIMENTAL_PROBE_TRANSPORT"])
 
         primary = records[-1] if records else None
-        row["ACTUAL_EXPERIMENTAL_PRINCIPAL"] = (primary or {}).get("principal")
-        row["ACTUAL_EXPERIMENTAL_TOPIC"] = (primary or {}).get("topic")
+        # Two distinct facts, never one field read twice. ``topic`` in an observation record is the
+        # topic the trusted boundary saw, i.e. the *rewritten receiver* topic; the originating topic
+        # is the one the subject published to. Using one field for both made a rewrite
+        # indistinguishable from no rewrite, and let one value satisfy both columns.
+        row["ACTUAL_ORIGINATING_PRINCIPAL"] = primary_principal(primary)
+        row["ACTUAL_ORIGINATING_SOURCE_TOPIC"] = primary_source_topic(primary)
+        row["ACTUAL_REWRITTEN_TRUSTED_RECEIVER_TOPIC"] = (primary or {}).get("topic")
+        row["ACTUAL_TOPIC_REWRITE_WITNESSED"] = bool(
+            row["ACTUAL_ORIGINATING_SOURCE_TOPIC"]
+            and row["ACTUAL_REWRITTEN_TRUSTED_RECEIVER_TOPIC"]
+            and row["ACTUAL_ORIGINATING_SOURCE_TOPIC"]
+            != row["ACTUAL_REWRITTEN_TRUSTED_RECEIVER_TOPIC"])
+        row["ACTUAL_EXPERIMENTAL_PRINCIPAL"] = row["ACTUAL_ORIGINATING_PRINCIPAL"]
+        # Retained as an alias of the receiver topic only, which is what it always held in practice.
+        row["ACTUAL_EXPERIMENTAL_TOPIC"] = row["ACTUAL_REWRITTEN_TRUSTED_RECEIVER_TOPIC"]
         row["ACTUAL_EXECUTION_CANDIDATE"] = (primary or {}).get("candidate")
         row["ACTUAL_EXECUTION_CONTROL_ID"] = (primary or {}).get("observation_source")
         row["ACTUAL_EVIDENCE_REFERENCE"] = _evidence_ref(primary)

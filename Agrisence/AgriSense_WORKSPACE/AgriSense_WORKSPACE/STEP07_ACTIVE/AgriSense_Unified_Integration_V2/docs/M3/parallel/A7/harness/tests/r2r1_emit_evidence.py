@@ -52,8 +52,12 @@ def corrective_control_map(f01, controls: dict[str, dict[str, Any]],
             continue
         out[vid] = {
             "control_id": "A7-R2R1-G01",
-            "actual_experimental_principal": case.get("publisher_principal"),
-            "actual_experimental_topic": case.get("observed_topic"),
+            "actual_originating_principal": case.get("publisher_principal"),
+            # The boundary observed the *rewritten* topic; the originating topic is the one the
+            # subject published to. They are recorded separately so the rewrite is checkable.
+            "actual_originating_source_topic": case.get("published_topic")
+            or case.get("source_topic"),
+            "actual_rewritten_receiver_topic": case.get("observed_topic"),
             "actual_observed_outcome": (
                 f"delivered={case.get('delivered')} stage={case.get('boundary_stage')} "
                 f"admitted={case.get('admitted')}"),
@@ -79,8 +83,12 @@ def corrective_control_map(f01, controls: dict[str, dict[str, Any]],
     for vid, case in (g01b.get("cases") or {}).items():
         out[vid] = {
             "control_id": "A7-R2R1-G01b",
-            "actual_experimental_principal": case.get("publisher_principal"),
-            "actual_experimental_topic": case.get("topic"),
+            "actual_originating_principal": case.get("publisher_principal"),
+            "actual_originating_source_topic": case.get("topic"),
+            # Denied at the broker by ACL: nothing reached the trusted boundary, so there is no
+            # rewritten receiver topic. Recording None states that; inventing one would fabricate
+            # the very absence that is the finding.
+            "actual_rewritten_receiver_topic": None,
             "actual_observed_outcome": (f"PUBACK {case['puback_reason_code']}, delivered=False, "
                                         f"bounded_absence={case.get('delivered') is False}"),
             "observation_records": [{"observation_source": "A7-R2R1-G01b",
@@ -114,8 +122,10 @@ def reused_observation_map(previous_controls_path: Path) -> dict[str, dict[str, 
         out[case["vector_id"]] = {
             "control_id": "A7-R2-B:live",
             "candidate": "a5e26bbab77b85239baec0049af5759d0f5b05fa",
-            "actual_experimental_principal": case.get("principal"),
-            "actual_experimental_topic": case.get("topic"),
+            "actual_originating_principal": case.get("principal"),
+            "actual_originating_source_topic": obs.get("source_topic")
+            or obs.get("originating_topic"),
+            "actual_rewritten_receiver_topic": case.get("topic"),
             "actual_observed_outcome": (
                 f"stage={obs.get('decision_stage')} admitted={obs.get('admitted')}"),
             "observation_records": [{"observation_source": "A7-R2-B:live",

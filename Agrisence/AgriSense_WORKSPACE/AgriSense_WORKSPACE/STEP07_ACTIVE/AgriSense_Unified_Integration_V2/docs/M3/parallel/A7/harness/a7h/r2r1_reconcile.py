@@ -209,9 +209,26 @@ def reconciled_matrix(
         row["ACTUAL_EXPERIMENTAL_PRINCIPAL"] = _first_not_none(
             (corr or {}).get("actual_experimental_principal"),
             (reused or {}).get("actual_experimental_principal"))
-        row["ACTUAL_EXPERIMENTAL_TOPIC"] = _first_not_none(
-            (corr or {}).get("actual_experimental_topic"),
-            (reused or {}).get("actual_experimental_topic"))
+        # Originating vs rewritten receiver: two facts, two fields. A single ``topic`` field was used
+        # for both, so a rewrite was indistinguishable from no rewrite and one value silently
+        # satisfied both columns.
+        row["ACTUAL_ORIGINATING_PRINCIPAL"] = _first_not_none(
+            (corr or {}).get("actual_originating_principal"),
+            (reused or {}).get("actual_originating_principal"),
+            (corr or {}).get("actual_experimental_principal"),
+            (reused or {}).get("actual_experimental_principal"))
+        row["ACTUAL_ORIGINATING_SOURCE_TOPIC"] = _first_not_none(
+            (corr or {}).get("actual_originating_source_topic"),
+            (reused or {}).get("actual_originating_source_topic"))
+        row["ACTUAL_REWRITTEN_TRUSTED_RECEIVER_TOPIC"] = _first_not_none(
+            (corr or {}).get("actual_rewritten_receiver_topic"),
+            (reused or {}).get("actual_rewritten_receiver_topic"))
+        row["ACTUAL_TOPIC_REWRITE_WITNESSED"] = bool(
+            row["ACTUAL_ORIGINATING_SOURCE_TOPIC"]
+            and row["ACTUAL_REWRITTEN_TRUSTED_RECEIVER_TOPIC"]
+            and row["ACTUAL_ORIGINATING_SOURCE_TOPIC"]
+            != row["ACTUAL_REWRITTEN_TRUSTED_RECEIVER_TOPIC"])
+        row["ACTUAL_EXPERIMENTAL_TOPIC"] = row["ACTUAL_REWRITTEN_TRUSTED_RECEIVER_TOPIC"]
         row["ACTUAL_OBSERVED_OUTCOME"] = _first_not_none(
             (corr or {}).get("actual_observed_outcome"),
             (reused or {}).get("actual_observed_outcome"))
