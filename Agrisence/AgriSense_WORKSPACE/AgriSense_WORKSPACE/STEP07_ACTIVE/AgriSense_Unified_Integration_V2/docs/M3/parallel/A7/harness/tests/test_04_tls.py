@@ -27,6 +27,40 @@ def test_tls_positive_end_to_end(brokers, boundaries, devices, passwords, pki, f
         ctl.finish("PASS")
 
 
+def _tls_observation(obs, *, attempted: str, listener_kind: str,
+                     expect_cause: str | None = None) -> dict:
+    """Turn a connection observation into the fields the semantic contract judges.
+
+    ``connected`` alone cannot distinguish the intended certificate refusal from an unrelated
+    setup failure, a timeout, or a broker that was simply not there. The verification outcome and
+    the cause are therefore recorded separately, and both are what the control's contract reads.
+    """
+    text = (obs.exception_text or "").lower()
+    if obs.connected:
+        cause = "ADMITTED"
+    elif obs.timed_out:
+        cause = "TIMED_OUT"
+    elif obs.exception_type:
+        cause = obs.exception_type
+    elif obs.reason_code is not None:
+        cause = f"CONNACK_{obs.reason_code}"
+    else:
+        cause = "UNATTRIBUTED_FAILURE"
+    return {
+        "attempted_connection": attempted,
+        "listener_kind": listener_kind,
+        "connected": obs.connected,
+        "admitted": obs.connected is True,
+        "verification_failed": obs.connected is False,
+        "failure_cause": cause,
+        "expected_failure_cause": expect_cause,
+        "certificate_validation_refused": (obs.connected is False
+                                           and obs.exception_type == "SSLCertVerificationError"),
+        "hostname_mismatch_reported": "mismatch" in text,
+        "connection": obs.summary(),
+    }
+
+
 def test_tls_wrong_ca(brokers, devices, passwords, pki, recorder):
     broker = brokers.get("tls")
     port = broker.spec.listeners[2].port
@@ -35,7 +69,9 @@ def test_tls_wrong_ca(brokers, devices, passwords, pki, recorder):
         _, obs = connect_device(devices, client_id="a7-tls-untrusted", port=port, principal=hs.DEV_A,
                                 passwords=passwords, tls={"cafile": str(pki["ca_crt"])}, timeout=3)
         assert not obs.connected and obs.exception_type == "SSLCertVerificationError", obs.summary()
-        ctl.observe(connection=obs.summary())
+        ctl.observe(**_tls_observation(obs, attempted="connect to a TLS listener whose CA is not trusted",
+                                       listener_kind="tls",
+                                       expect_cause="SSLCertVerificationError"))
         ctl.finish("PASS")
 
 
@@ -48,7 +84,9 @@ def test_tls_wrong_hostname(brokers, devices, passwords, pki, recorder):
                                 passwords=passwords, tls={"cafile": str(pki["ca_crt"])}, timeout=3)
         assert not obs.connected and obs.exception_type == "SSLCertVerificationError", obs.summary()
         assert "mismatch" in (obs.exception_text or "").lower(), obs.summary()
-        ctl.observe(connection=obs.summary())
+        ctl.observe(**_tls_observation(obs, attempted="connect presenting a hostname the certificate does not name",
+                                       listener_kind="tls",
+                                       expect_cause="SSLCertVerificationError"))
         ctl.finish("PASS")
 
 
@@ -63,7 +101,13 @@ def test_tls_plaintext_refused(brokers, devices, passwords, recorder):
         assert not obs.connected, obs.summary()
         lines = broker.wait_log(r"(SSL error|wrong version number|unknown protocol)", since_offset=mark, timeout=3)
         assert lines, broker.log_lines(".", since_offset=mark)
-        ctl.observe(connection=obs.summary())
+        # Plaintext against a TLS listener fails *in the TLS layer*, and the broker log line is what
+        # attributes it there. A plain connection attempt that simply found nothing listening would
+        # produce "not connected" too, without any TLS involved.
+        ctl.observe(**_tls_observation(obs, attempted="send plaintext MQTT to a TLS-only listener",
+                                       listener_kind="tls", expect_cause=None),
+                    broker_reported_tls_failure=bool(lines),
+                    broker_tls_log_lines=len(lines))
         ctl.evidence(broker_lines=lines)
         ctl.finish("PASS")
 
@@ -105,7 +149,12 @@ def test_mtls_missing_client_certificate(brokers, devices, passwords, pki, recor
         assert not obs.connected, obs.summary()
         lines = broker.wait_log(r"(peer did not return a certificate|certificate required|SSL error)", since_offset=mark, timeout=3)
         assert lines, broker.log_lines(".", since_offset=mark)
-        ctl.observe(connection=obs.summary())
+        # The refusal has to be the broker demanding a certificate, not a generic handshake failure.
+        ctl.observe(**_tls_observation(obs, attempted="connect to an mTLS listener presenting no client certificate",
+                                       listener_kind="mtls", expect_cause=None),
+                    broker_required_client_certificate=bool(lines),
+                    broker_required_client_certificate_lines=len(lines),
+                    client_certificate_presented=False)
         ctl.evidence(broker_lines=lines)
         ctl.finish("PASS")
 
@@ -123,6 +172,10 @@ def test_mtls_untrusted_client_certificate(brokers, devices, passwords, pki, rec
         assert not obs.connected, obs.summary()
         lines = broker.wait_log(r"(certificate verify failed|unknown ca|SSL error)", since_offset=mark, timeout=3)
         assert lines, broker.log_lines(".", since_offset=mark)
-        ctl.observe(connection=obs.summary())
+        ctl.observe(**_tls_observation(obs, attempted="connect to an mTLS listener presenting a certificate from an untrusted CA",
+                                       listener_kind="mtls", expect_cause=None),
+                    broker_rejected_untrusted_client_ca=bool(lines),
+                    broker_untrusted_ca_lines=len(lines),
+                    client_certificate_presented=True)
         ctl.evidence(broker_lines=lines)
         ctl.finish("PASS")

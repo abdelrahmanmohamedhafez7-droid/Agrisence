@@ -518,6 +518,11 @@ def _verify_one(spec: dict[str, Any], rec: dict[str, Any], *, run_dir: Path,
         _apply_rule(rule, cid, observed, verdict)
 
 
+def _rule_field(rule: dict[str, Any]) -> str:
+    """The field a rule reads. Kept as one accessor so no rule silently defaults to the wrong path."""
+    return rule.get("field") or ""
+
+
 def _apply_rule(rule: dict[str, Any], cid: str, observed: dict[str, Any],
                 verdict: Verdict) -> None:
     """Finite set of named semantic rules.
@@ -621,6 +626,61 @@ def _apply_rule(rule: dict[str, Any], cid: str, observed: dict[str, Any],
                 verdict.fail(V_MISSING_CAUSAL, cid,
                              "absence was asserted without a successful positive control",
                              actual=value, positive_control=pc)
+        return
+    # ---- negative-observation integrity -------------------------------------------------
+    # A record that reports "the bad thing did not happen" is only evidence if the bad thing was
+    # attempted. These four rules keep a refusal attributable to the thing that was refused.
+    if kind == "observed_false":
+        # The named field must be present and False. Absent is not False: a record that omits the
+        # field is making no claim, and reading omission as "did not happen" is how a control passes
+        # without ever having attempted the action.
+        present = _lookup(observed, _rule_field(rule))
+        if present is not False:
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         f"required negative observation {_rule_field(rule)} is not False",
+                         actual=present)
+        return
+    if kind == "observed_present":
+        present = _lookup(observed, _rule_field(rule))
+        if present in (None, "", [], {}):
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         f"required observation {_rule_field(rule)} is absent", actual=present)
+        return
+    if kind == "failure_is_the_expected_refusal":
+        # A refusal must be the *specific* refusal the control is about. An unrelated setup failure,
+        # a timeout or a missing broker all produce "not connected" and none of them is the intended
+        # causal negative. The observed cause has to name the expected refusal class.
+        cause = _lookup(observed, _rule_field(rule))
+        want = rule.get("expect_type")
+        forbidden = set(rule.get("forbid_types") or [])
+        if want is not None and cause != want:
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         "refusal is not the expected certificate-validation refusal",
+                         expected=want, actual=cause)
+        if cause in forbidden:
+            verdict.fail(V_CONTRADICTORY, cid,
+                         "control claims a certificate refusal but the failure was something else",
+                         actual=cause, forbidden=sorted(forbidden))
+        return
+    if kind == "non_admission":
+        # The peer was not admitted. Distinct from observed_false because here the claim is about a
+        # session, and an established session in a negative control is a contradiction, not a miss.
+        admitted = _lookup(observed, _rule_field(rule))
+        if admitted is True:
+            verdict.fail(V_CONTRADICTORY, cid,
+                         "negative control recorded a successful admission", actual=admitted)
+        if admitted is None:
+            verdict.fail(V_MISSING_CAUSAL, cid, "admission outcome was not recorded")
+        return
+    if kind == "reconciliation_names_both_sides":
+        # A reconciliation must report both populations. A single count is satisfied by an empty
+        # selection on both sides.
+        left = _lookup(observed, _rule_field(rule))
+        right = _lookup(observed, rule.get("right_field", "expected_nodes"))
+        if not left and not right:
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         "reconciliation reports neither side, so agreement is vacuous",
+                         left=left, right=right)
         return
     if kind == "qos_retransmission_distinct_from_republish":
         dup = _lookup(observed, rule.get("dup_field", "dup"))
