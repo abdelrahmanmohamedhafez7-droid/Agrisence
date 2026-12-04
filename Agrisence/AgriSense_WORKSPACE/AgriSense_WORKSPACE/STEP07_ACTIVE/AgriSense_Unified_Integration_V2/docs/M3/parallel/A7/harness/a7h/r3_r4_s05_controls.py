@@ -230,8 +230,27 @@ def run(out_path: Path) -> dict[str, Any]:
                                                  host_only=r3_cli.HOST_ONLY_POPULATION))
         authoritative = sorted(r3_cli.population_for("authoritative", manifest_path=MANIFEST,
                                                      host_only=r3_cli.HOST_ONLY_POPULATION))
-        assert readiness == declared, (set(declared) - set(readiness), set(readiness) - set(declared))
+        # ``readiness`` is the *bounded* path and ``authoritative`` is the manifest-wide one. This
+        # control previously required both to equal the declared set, which asserted the dispatch
+        # defect rather than correcting it: it made the bounded readiness path select every declared
+        # module. F06 requires each mode to dispatch the population its name declares, and the
+        # selector specification to be what is actually dispatched.
         assert authoritative == declared, (len(authoritative), len(declared))
+        # Set comparison, not sequence comparison: ``sorted(...) < sorted(...)`` compares element by
+        # element, so it would have accepted a readiness population that merely sorts earlier.
+        assert set(readiness) < set(authoritative), (
+            "readiness must be a bounded proper subset of the manifest-wide population",
+            len(readiness), len(authoritative),
+            sorted(set(readiness) - set(authoritative)))
+        assert set(readiness) <= set(declared)
+        for mode, modules in (("readiness", readiness), ("authoritative", authoritative)):
+            selectors = r3_cli.selector_dispatch_arguments(mode, manifest_path=MANIFEST,
+                                                          host_only=r3_cli.HOST_ONLY_POPULATION)
+            assert sorted({sel.split("::")[0] for sel in selectors}) == sorted(modules), (
+                mode, "dispatch arguments do not cover the population the mode authorizes")
+            agreement = r3_cli.selector_agreement(mode, manifest_path=MANIFEST,
+                                                  host_only=r3_cli.HOST_ONLY_POPULATION)
+            assert agreement["AGREEMENT"] is True, (mode, agreement)
         proposed = r3_cli.proposed_authoritative_invocation(
             r3_gate.Assignment.from_dict(_assignment()), manifest_path=MANIFEST)
         assert sorted(proposed["population_modules"]) == declared, proposed["population_modules"]

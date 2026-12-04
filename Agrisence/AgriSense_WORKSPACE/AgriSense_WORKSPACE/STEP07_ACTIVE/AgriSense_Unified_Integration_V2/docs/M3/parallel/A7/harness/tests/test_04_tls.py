@@ -99,7 +99,9 @@ def test_tls_plaintext_refused(brokers, devices, passwords, recorder):
         _, obs = connect_device(devices, client_id="a7-tls-plaintext", port=port, principal=hs.DEV_A,
                                 passwords=passwords, timeout=3)
         assert not obs.connected, obs.summary()
-        lines = broker.wait_log(r"(SSL error|wrong version number|unknown protocol)", since_offset=mark, timeout=3)
+        # The specific diagnostic for plaintext arriving at a TLS listener; a generic SSL error
+        # would not distinguish this condition from a certificate refusal.
+        lines = broker.wait_log(r"wrong version number", since_offset=mark, timeout=3)
         assert lines, broker.log_lines(".", since_offset=mark)
         # Plaintext against a TLS listener fails *in the TLS layer*, and the broker log line is what
         # attributes it there. A plain connection attempt that simply found nothing listening would
@@ -107,7 +109,8 @@ def test_tls_plaintext_refused(brokers, devices, passwords, recorder):
         ctl.observe(**_tls_observation(obs, attempted="send plaintext MQTT to a TLS-only listener",
                                        listener_kind="tls", expect_cause=None),
                     broker_reported_tls_failure=bool(lines),
-                    broker_tls_log_lines=len(lines))
+                    broker_tls_log_lines=len(lines),
+                    broker_attribution="wrong version number")
         ctl.evidence(broker_lines=lines)
         ctl.finish("PASS")
 
@@ -147,14 +150,23 @@ def test_mtls_missing_client_certificate(brokers, devices, passwords, pki, recor
         _, obs = connect_device(devices, client_id="a7-mtls-no-cert", port=port, principal=hs.DEV_A,
                                 passwords=passwords, tls={"cafile": str(pki["ca_crt"])}, timeout=3)
         assert not obs.connected, obs.summary()
-        lines = broker.wait_log(r"(peer did not return a certificate|certificate required|SSL error)", since_offset=mark, timeout=3)
+        # F04-B. Matching a bare ``SSL error`` was insufficient: a generic handshake failure is not
+        # evidence that the broker rejected this connection for a *missing client certificate*. The
+        # attribution required is the specific diagnostic the broker emits for this condition, which
+        # is the one observed in the accumulated records of this listener:
+        #   error:0A0000C7:SSL routines::peer did not return a certificate
+        lines = broker.wait_log(r"peer did not return a certificate", since_offset=mark, timeout=3)
         assert lines, broker.log_lines(".", since_offset=mark)
-        # The refusal has to be the broker demanding a certificate, not a generic handshake failure.
+        # A certificate-verification failure is a *different* refusal (T07's condition) and must not
+        # be readable as this one.
+        mismatched = broker.wait_log(r"certificate verify failed", since_offset=mark, timeout=0.2)
         ctl.observe(**_tls_observation(obs, attempted="connect to an mTLS listener presenting no client certificate",
                                        listener_kind="mtls", expect_cause=None),
                     broker_required_client_certificate=bool(lines),
                     broker_required_client_certificate_lines=len(lines),
-                    client_certificate_presented=False)
+                    broker_certificate_verify_failure_present=bool(mismatched),
+                    client_certificate_presented=False,
+                    broker_attribution="peer did not return a certificate")
         ctl.evidence(broker_lines=lines)
         ctl.finish("PASS")
 
@@ -170,12 +182,20 @@ def test_mtls_untrusted_client_certificate(brokers, devices, passwords, pki, rec
         _, obs = connect_device(devices, client_id="a7-mtls-untrusted", port=port, principal=hs.DEV_A,
                                 passwords=passwords, tls=tls, timeout=3)
         assert not obs.connected, obs.summary()
-        lines = broker.wait_log(r"(certificate verify failed|unknown ca|SSL error)", since_offset=mark, timeout=3)
+        # F04-B. As with T06, a generic ``SSL error`` proved nothing about *why* the certificate was
+        # refused. The required attribution is the trust-validation failure specifically:
+        #   error:0A000086:SSL routines::certificate verify failed
+        lines = broker.wait_log(r"certificate verify failed", since_offset=mark, timeout=3)
         assert lines, broker.log_lines(".", since_offset=mark)
+        # The missing-certificate diagnostic belongs to T06's condition, not this one: a client that
+        # did present a certificate must not be recorded as having presented none.
+        mismatched = broker.wait_log(r"peer did not return a certificate", since_offset=mark, timeout=0.2)
         ctl.observe(**_tls_observation(obs, attempted="connect to an mTLS listener presenting a certificate from an untrusted CA",
                                        listener_kind="mtls", expect_cause=None),
                     broker_rejected_untrusted_client_ca=bool(lines),
                     broker_untrusted_ca_lines=len(lines),
-                    client_certificate_presented=True)
+                    broker_missing_certificate_present=bool(mismatched),
+                    client_certificate_presented=True,
+                    broker_attribution="certificate verify failed")
         ctl.evidence(broker_lines=lines)
         ctl.finish("PASS")

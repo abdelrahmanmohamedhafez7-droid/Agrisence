@@ -1341,7 +1341,9 @@ CONTRACTS: dict[str, dict[str, Any]] = {
         "expected_causal_rejection_stage": "tls_layer",
         "semantics": {
             "required_observations": {"listener_kind": "tls", "connected": False,
-                                      "admitted": False, "broker_reported_tls_failure": True},
+                                      "admitted": False, "broker_reported_tls_failure": True,
+                                      # the specific diagnostic for plaintext on a TLS listener
+                                      "broker_attribution": "wrong version number"},
             "required_minimum": {"broker_tls_log_lines": 1},
             "semantic_rules": [{"rule": "non_admission", "field": "admitted"}],
         },
@@ -1357,9 +1359,18 @@ CONTRACTS: dict[str, dict[str, Any]] = {
             "required_observations": {"listener_kind": "mtls", "connected": False,
                                       "admitted": False,
                                       "client_certificate_presented": False,
-                                      "broker_required_client_certificate": True},
+                                      "broker_required_client_certificate": True,
+                                      # F04-B: the *specific* broker attribution, not any SSL error
+                                      "broker_attribution": "peer did not return a certificate"},
             "required_minimum": {"broker_required_client_certificate_lines": 1},
-            "semantic_rules": [{"rule": "non_admission", "field": "admitted"}],
+            "semantic_rules": [
+                {"rule": "observed_present", "field": "attempted_connection"},
+                {"rule": "non_admission", "field": "admitted"},
+                # the concrete refusal must be the missing-certificate condition; a trust-validation
+                # failure is a different refusal and cannot stand in for this one
+                {"rule": "observed_false", "field": "broker_certificate_verify_failure_present"},
+                {"rule": "observed_true", "field": "broker_required_client_certificate"},
+            ],
         },
     },
     "A7-T07": {
@@ -1375,13 +1386,142 @@ CONTRACTS: dict[str, dict[str, Any]] = {
                                       "admitted": False,
                                       # a certificate WAS presented: this is not the missing-cert case
                                       "client_certificate_presented": True,
-                                      "broker_rejected_untrusted_client_ca": True},
+                                      "broker_rejected_untrusted_client_ca": True,
+                                      # F04-B: the specific trust-validation attribution
+                                      "broker_attribution": "certificate verify failed"},
             "required_minimum": {"broker_untrusted_ca_lines": 1},
-            "semantic_rules": [{"rule": "non_admission", "field": "admitted"}],
+            "semantic_rules": [
+                {"rule": "observed_present", "field": "attempted_connection"},
+                {"rule": "non_admission", "field": "admitted"},
+                # a "no certificate presented" diagnostic belongs to T06's condition; recording it
+                # as this control's reason is a misattribution and is refused
+                {"rule": "observed_false", "field": "broker_missing_certificate_present"},
+                {"rule": "observed_true", "field": "broker_rejected_untrusted_client_ca"},
+            ],
         },
     },
 }
 
+
+# ---------------------------------------------------------------------------
+# F04-C: evidence applicability for the 43 contracts
+# ---------------------------------------------------------------------------
+#: Controls whose claim is *about what a real receiver actually observed*, and therefore cannot be
+#: established by the control record alone. For these a structured record naming an artifact is not
+#: evidence: the claim depends on the receiver journal's own content (which principal, which topic,
+#: which payload, which admission decision at which stage), so the artifact is required and its
+#: content is checked independently by `r3_evidence.run_artifact_checks`.
+#:
+#: The path shape is the one the receiver actually writes - ``boundaries/<assignment>/journal.jsonl``
+#: - with the assignment label taken from the emitting test, not invented here.
+#:
+#: Everything else in the 43 is a deterministic, source-level or process control (a generator
+#: comparison, a verifier mutation, a journal-integrity unit check, a subprocess exit). For those the
+#: structured, identity-bound control record *is* sufficient evidence, and requiring a generic
+#: external file would be requiring a file that answers nothing.
+JOURNAL_BACKED: dict[str, dict[str, Any]] = {
+    "A7-R2-C": {
+        "assignment": "r1-r2c-version",
+        "checks": [
+            {"check": "journal_occurrence", "record_type": "message", "expect_count": 5},
+            # the selected version is admitted and every other version is refused at F01 validation
+            {"check": "boundary_decision", "record_type": "message", "expect_admitted": None},
+        ],
+    },
+    "A7-R2-D:identity": {
+        "assignment": "r1-r2d-identity",
+        "checks": [
+            {"check": "journal_occurrence", "record_type": "message", "expect_count": 8},
+            {"check": "principal", "record_type": "message", "field": "decision.trusted.trusted_principal",
+             "expect": "synth-principal-vec-main"},
+            {"check": "boundary_decision", "record_type": "message", "expect_admitted": None},
+        ],
+    },
+    "A7-R2-D:lifecycle": {
+        "assignment": "r1-r2d-lifecycle",
+        "checks": [
+            {"check": "reconnect", "record_type": "message"},
+            {"check": "boundary_decision", "record_type": "message", "expect_admitted": None},
+        ],
+    },
+    "A7-R2-E": {
+        "assignment": "r1-r2e-retained",
+        "checks": [
+            # the retain flag is read from the receiver's own observation, not from the decision
+            {"check": "retention", "record_type": "message"},
+            {"check": "boundary_decision", "record_type": "message", "expect_admitted": None},
+        ],
+    },
+    "A7-R2R1-G03B": {
+        "assignment": "r1-r2r1-late",
+        "checks": [
+            {"check": "retention", "record_type": "message"},
+            {"check": "journal_occurrence", "record_type": "message", "expect_count": 1},
+        ],
+    },
+    "A7-R2R1-G03C": {
+        "assignment": "r1-r2r1-exp-late",
+        "checks": [
+            # F05: the late receiver's own retained observation is what the qualification rests on
+            {"check": "retention", "record_type": "message"},
+            {"check": "journal_occurrence", "record_type": "message", "expect_count": 1},
+        ],
+    },
+    "A7-R2R1-G04": {
+        "assignment": "r1-r2r1-g04",
+        "checks": [
+            {"check": "retention", "record_type": "message"},
+            {"check": "boundary_decision", "record_type": "message", "expect_admitted": None},
+        ],
+    },
+}
+
+#: Recorded non-applicability, per control, with the reason. A control is listed here only when its
+#: claim is fully expressible in the structured record, so the absence of an artifact is a reviewed
+#: decision rather than an omission.
+STRUCTURED_RECORD_SUFFICIENT: dict[str, str] = {
+    "A7-T02": "the refusal and its attribution are recorded by this process from the client's own TLS exception",
+    "A7-T03": "the refusal and its attribution are recorded by this process from the client's own TLS exception",
+    "A7-T04": "the broker line IS the evidence; it is recorded as an attributable field, not summarised to a boolean",
+    "A7-T06": "as A7-T04: the specific broker diagnostic is carried in the record",
+    "A7-T07": "as A7-T04: the specific broker diagnostic is carried in the record",
+    "A7-R2-F": "the neighbour refusals are recorded from the client and the broker line attribution",
+    "A7-R1-G01-negative": "the worker's own JSON result carries process identity, namespace and executable",
+    "A7-R1-G01-positive": "the worker's own JSON result carries delivery identity and exit status",
+}
+
+#: The remaining 28 of the 43, reviewed individually. Each states *why* its claim is fully carried by
+#: the structured, identity-bound control record, so no control in this batch is left unreviewed.
+STRUCTURED_RECORD_SUFFICIENT.update({
+    "A7-R2-A": "the per-vector publish outcome and refusal are recorded from the client's own PUBACK",
+    "A7-R2-B:live": "the admission counts come from the boundary decisions the test itself reads",
+    "A7-R2-B:matrix": "the matrix is a source-derived table; the claim is about its own rows",
+    "A7-R2R1-G01": "the delivered bytes and wire digest are compared in-record from the receiver view",
+    "A7-R2R1-G02": "the emitted files and inventory completeness are the record's own subject",
+    "A7-R2R1-G03A": "the connection state and application authority are read from the boundary decisions",
+    "A7-R2R1-G04b": "the temporal inventory is source-derived and the reconciliation is recorded in full",
+    "A7-R2R1-G04c": "as A7-R2R1-G04b: the complete inventory and its reconciliation are in the record",
+    "A7-R2R2-G02": "the corrected matrix rows, CSV count and wire identities are recorded per row",
+    "A7-R2R2-G04": "the 54-row temporal inventory and its per-field attribution are in the record",
+    "A7-R3R1-G01-PREREQ": "a source scan of the provisioner; the claim is about committed text",
+    "A7-R3R1-G02-ISOLATION": "verdict objects from the real isolation check are recorded whole",
+    "A7-R3R1-G02-REFUSE": "the refusal verdicts and their failed predicates are recorded whole",
+    "A7-R3R1-G02-SUBJECT": "namespace and process ownership are recorded as measured values",
+    "A7-R3R1-G02-UNMEASURED": "the verdicts that refuse an unmeasured section are recorded whole",
+    "A7-R3R1-G03-ROOT": "the enclosing exit and stdout are the observable of a real subprocess",
+    "A7-R3R1-G04-CASES": "the two reconciliation verdicts are recorded whole (see F03)",
+    "A7-R3R1-G04-COMBINE": "both reconciliation verdicts and the clean-case verdict are recorded whole",
+    "A7-R3R1-G04-RUNID": "the verifier verdict and its reason codes are recorded whole",
+    "A7-R3R1-G05-FAULTS": "a finite source-derived fault inventory; the claim is about its completeness",
+    "A7-R3R1-G05-JOURNALDURABLE": "the journal bytes, sequence list and gap report are recorded directly",
+    "A7-R3R1-G05-LOG": "the stage verdict and enclosing exit are recorded from a real subprocess",
+    "A7-R3R1-G05-NULJOURNAL": "the corruption refusal and the clean-journal control are recorded directly",
+    "A7-R3R1-G05-POSTCOND": "the execution counts, stage outcomes and certification reason are recorded",
+    "A7-R3R1-G05-SINGLE": "the single-invocation counts and reconciliation problems are recorded whole",
+    "A7-R3R1-G07-BIND": "the refusal text and enclosing exit come from a real process invocation",
+    "A7-R3R1-G07-DENY": "as A7-R3R1-G07-BIND: the printed refusal record is the observable",
+    "A7-R3R1-G07-SHARED": "the stage order, populations and containment are structural facts",
+})
 
 ADVERSE_ONLY = {"A7-N24", "A7-N25", "A7-R03"}
 
@@ -1690,11 +1830,23 @@ def _nodes_and_controls() -> list[dict[str, Any]]:
                     # Declared only where the run actually produces the artifact for this control,
                     # and every declared artifact carries at least one content check: a required
                     # artifact with no check answers nothing.
-                    "required_evidence_artifacts": ([EVIDENCE_CHECKS[cid]["artifact"]]
-                                                    if cid in EVIDENCE_CHECKS else []),
-                    "required_evidence_checks": ({EVIDENCE_CHECKS[cid]["artifact"]:
-                                                  copy.deepcopy(EVIDENCE_CHECKS[cid]["checks"])}
-                                                 if cid in EVIDENCE_CHECKS else {}),
+                    "required_evidence_artifacts": ([_artifact_for(cid)["artifact"]]
+                                                    if _artifact_for(cid) else []),
+                    "required_evidence_checks": ({_artifact_for(cid)["artifact"]:
+                                                  copy.deepcopy(_artifact_for(cid)["checks"])}
+                                                 if _artifact_for(cid) else {}),
+                    # F04-C: the applicability decision is stated per control, so "no artifact" is
+                    # never indistinguishable from "nobody reviewed whether one was needed".
+                    "evidence_applicability": (
+                        "EXTERNAL_ARTIFACT_REQUIRED" if cid in JOURNAL_BACKED
+                        else "STRUCTURED_RECORD_SUFFICIENT" if cid in STRUCTURED_RECORD_SUFFICIENT
+                        else "EXTERNAL_ARTIFACT_REQUIRED" if cid in EVIDENCE_CHECKS
+                        else "NOT_REVIEWED_HERE"),
+                    "evidence_applicability_basis": (
+                        STRUCTURED_RECORD_SUFFICIENT.get(cid)
+                        or ("the claim depends on what a real receiver journal recorded, so the "
+                            "journal is required and content-checked"
+                            if cid in JOURNAL_BACKED else None)),
                     "expected_measured_outcome": "PASS",
                     "expected_causal_rejection_stage": contract.get(
                         "expected_causal_rejection_stage"),
@@ -1762,6 +1914,22 @@ def _contract(cid: str) -> dict[str, Any]:
     exactly the kind of duplication that lets one of them go stale unnoticed.
     """
     return CONTRACTS.get(cid) or {}
+
+
+def _artifact_for(cid: str) -> dict[str, Any] | None:
+    """The declared artifact for a control, from either evidence source.
+
+    ``EVIDENCE_CHECKS`` holds the artifacts that predate this checkpoint; ``JOURNAL_BACKED`` holds the
+    ones F04-C determined are applicable to the receiver-observing controls. One accessor so the two
+    declarations cannot disagree about a control.
+    """
+    if cid in EVIDENCE_CHECKS:
+        return EVIDENCE_CHECKS[cid]
+    entry = JOURNAL_BACKED.get(cid)
+    if not entry:
+        return None
+    return {"artifact": f"boundaries/{entry['assignment']}/journal.jsonl",
+            "checks": entry["checks"]}
 
 
 def contract_fields(cid: str) -> dict[str, Any]:

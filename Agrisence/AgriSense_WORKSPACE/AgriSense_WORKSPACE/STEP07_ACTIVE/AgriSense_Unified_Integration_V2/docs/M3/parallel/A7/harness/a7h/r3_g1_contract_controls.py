@@ -157,6 +157,32 @@ def satisfying_record(cid: str) -> dict:
             _fill(obs, field, rule.get("expect_type"))
         elif kind == "puback_is_authorization_denial":
             _fill(obs, field, [135])
+        # ---- rules added in the finite semantic closeout -------------------------------
+        elif kind == "exit_is_strictly_nonzero_integer":
+            _fill(obs, field, 1)
+        elif kind == "observed_minimum":
+            _fill(obs, field, rule.get("minimum") or 1)
+        elif kind == "expiry_qualification_preserved":
+            # A record that preserves the qualification: the expiring class was delivered live, the
+            # disposition names the overwrite confounder, and it does NOT claim causal isolation.
+            _put(obs, rule.get("early_delivery_field", "early_delivery"),
+                 {"stage": "trusted_context.transport_policy_retain", "admitted": False})
+            _put(obs, rule.get("disposition_field", "disposition"), {
+                "expiring_class_delivered_live": True,
+                "causal_isolation_achieved": False,
+                "classification": rule.get("unestablished"),
+                "reason": ("only the latest retained envelope per rewritten topic is stored, so a "
+                           "later publish supersedes the expiring one"),
+                "source_basis": {"consequence": "the retained value stored is the latest publish"},
+            })
+        elif kind == "case_substitution_detected":
+            # A genuine substitution: equal cardinality, differing identities, correct accepted and
+            # substituted refused for the substituted-case reason.
+            _put(obs, rule.get("left_field", "good_nodes"), ["tests/x.py::t[A-1]", "tests/x.py::t[B-2]"])
+            _put(obs, rule.get("right_field", "swapped_nodes"), ["tests/x.py::t[A-1]", "tests/x.py::t[C-3]"])
+            _put(obs, rule.get("accepted_verdict_field", "good"), {"ok": True, "violations": []})
+            _put(obs, rule.get("refused_verdict_field", "swapped"),
+                 {"ok": False, "violations": [{"code": rule.get("refused_reason")}]})
     for key in sem.get("required_present") or []:
         _fill(obs, key, "present")
     for key in sem.get("required_absent") or []:

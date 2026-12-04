@@ -10,6 +10,8 @@
       "control_id": "A7-B01",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -42,6 +44,8 @@
       "control_id": "A7-B02",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -72,6 +76,8 @@
       "control_id": "A7-C01",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -101,6 +107,8 @@
       "control_id": "A7-C02",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -134,6 +142,8 @@
       "control_id": "A7-C03",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -163,6 +173,8 @@
       "control_id": "A7-C04",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -193,6 +205,8 @@
       "control_id": "A7-E01",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -225,6 +239,8 @@
       "control_id": "A7-I01",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -258,6 +274,8 @@
       "control_id": "A7-N01",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -293,6 +311,8 @@
       "control_id": "A7-N02",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -325,6 +345,8 @@
       "control_id": "A7-N03",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -357,6 +379,8 @@
       "control_id": "A7-N04",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -397,6 +421,8 @@
       "control_id": "A7-N05",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -437,6 +463,8 @@
       "control_id": "A7-N06",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -473,6 +501,8 @@
       "control_id": "A7-N07",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -509,6 +539,8 @@
       "control_id": "A7-N08",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -531,6 +563,7 @@
           {
             "field": "device_envelopes_received",
             "positive_control_field": "boundary_received",
+            "representation": "zero_count",
             "rule": "absence_requires_positive_control"
           }
         ]
@@ -545,6 +578,8 @@
       "control_id": "A7-N09",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -574,6 +609,8 @@
       "control_id": "A7-N10",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -603,6 +640,8 @@
       "control_id": "A7-N11",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -632,6 +671,8 @@
       "control_id": "A7-N12",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -661,6 +702,8 @@
       "control_id": "A7-N13",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -690,6 +733,8 @@
       "control_id": "A7-N14",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -719,6 +764,8 @@
       "control_id": "A7-N15",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -748,6 +795,8 @@
       "control_id": "A7-N16",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -777,6 +826,8 @@
       "control_id": "A7-N17",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -806,6 +857,8 @@
       "control_id": "A7-N18",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -835,6 +888,8 @@
       "control_id": "A7-N19",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -864,6 +919,8 @@
       "control_id": "A7-N20",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -893,6 +950,8 @@
       "control_id": "A7-N21",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -922,6 +981,8 @@
       "control_id": "A7-N22",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -951,6 +1012,8 @@
       "control_id": "A7-N23",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -982,6 +1045,8 @@
       "control_id": "A7-N24",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -1013,6 +1078,8 @@
       "control_id": "A7-N25",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -1044,6 +1111,8 @@
       "control_id": "A7-N26",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -1073,6 +1142,8 @@
       "control_id": "A7-N27",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -1111,6 +1182,8 @@
       "control_id": "A7-N28",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "EXTERNAL_ARTIFACT_REQUIRED",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -1195,6 +1268,8 @@
       "control_id": "A7-P01",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -1230,6 +1305,8 @@
       "control_id": "A7-P02",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -1263,6 +1340,8 @@
       "control_id": "A7-P03",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -1296,6 +1375,8 @@
       "control_id": "A7-P04",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -1325,6 +1406,8 @@
       "control_id": "A7-P05",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -1357,6 +1440,8 @@
       "control_id": "A7-P06",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -1389,6 +1474,8 @@
       "control_id": "A7-P07",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -1419,6 +1506,8 @@
       "control_id": "A7-P08",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -1452,6 +1541,8 @@
       "control_id": "A7-P09",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -1481,6 +1572,8 @@
       "control_id": "A7-Q01",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -1512,6 +1605,8 @@
       "control_id": "A7-Q02",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -1542,6 +1637,8 @@
       "control_id": "A7-R01",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -1572,6 +1669,8 @@
       "control_id": "A7-R02",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -1604,6 +1703,8 @@
       "control_id": "A7-R03",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -1634,6 +1735,8 @@
       "control_id": "A7-R1-01",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -1676,6 +1779,8 @@
       "control_id": "A7-R1-02",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -1714,6 +1819,8 @@
       "control_id": "A7-R1-03",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -1745,6 +1852,8 @@
       "control_id": "A7-R1-04",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -1776,6 +1885,8 @@
       "control_id": "A7-R1-05",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -1807,6 +1918,8 @@
       "control_id": "A7-R1-06",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -1838,6 +1951,8 @@
       "control_id": "A7-R1-07",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -1868,6 +1983,8 @@
       "control_id": "A7-R1-08",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -1899,6 +2016,8 @@
       "control_id": "A7-R1-09",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -1934,6 +2053,8 @@
       "control_id": "A7-R1-G01-negative",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
+      "evidence_applicability_basis": "the worker's own JSON result carries process identity, namespace and executable",
       "expected_causal_reason_where_required": "selected_receiver_process_identity",
       "expected_causal_rejection_stage": "selected_receiver_process_identity",
       "expected_measured_outcome": "PASS",
@@ -1946,8 +2067,8 @@
       "required_evidence_artifacts": [],
       "required_evidence_checks": {},
       "required_negative_observations": [
-        "worker.replacement is None (positive mode only)",
-        "worker.rejection_type is None (positive mode only)"
+        "worker.replacement.alive",
+        "worker.rejection_type"
       ],
       "required_positive_observations": [
         "worker.replacement.alive",
@@ -1972,11 +2093,16 @@
             "rule": "observed_present"
           },
           {
+            "field": "worker.replacement.alive",
+            "rule": "observed_true"
+          },
+          {
             "field": "child_exit",
-            "forbid": [
-              0
-            ],
-            "rule": "non_admission"
+            "rule": "exit_is_strictly_nonzero_integer"
+          },
+          {
+            "field": "enclosing_exit",
+            "rule": "exit_is_strictly_nonzero_integer"
           }
         ]
       }
@@ -1990,6 +2116,8 @@
       "control_id": "A7-R1-G01-positive",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
+      "evidence_applicability_basis": "the worker's own JSON result carries delivery identity and exit status",
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -2004,8 +2132,8 @@
       "required_evidence_artifacts": [],
       "required_evidence_checks": {},
       "required_negative_observations": [
-        "worker.replacement is None",
-        "worker.replacement_exit is None"
+        "worker.replacement",
+        "worker.replacement_exit"
       ],
       "required_positive_observations": [
         "worker.delivery_exact",
@@ -2038,6 +2166,14 @@
             "rule": "observed_true"
           },
           {
+            "field": "worker.delivery_principal",
+            "rule": "observed_true"
+          },
+          {
+            "field": "worker.initial_validation",
+            "rule": "observed_true"
+          },
+          {
             "left_field": "child_exit",
             "right_field": "enclosing_exit",
             "rule": "fields_equal"
@@ -2054,6 +2190,8 @@
       "control_id": "A7-R2-A",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
+      "evidence_applicability_basis": "the per-vector publish outcome and refusal are recorded from the client's own PUBACK",
       "expected_causal_reason_where_required": "trusted_context.raw_json_parse",
       "expected_causal_rejection_stage": "trusted_context.raw_json_parse",
       "expected_measured_outcome": "PASS",
@@ -2103,6 +2241,8 @@
       "control_id": "A7-R2-B:live",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
+      "evidence_applicability_basis": "the admission counts come from the boundary decisions the test itself reads",
       "expected_causal_reason_where_required": "trusted_context.f01_validation",
       "expected_causal_rejection_stage": "trusted_context.f01_validation",
       "expected_measured_outcome": "PASS",
@@ -2155,6 +2295,8 @@
       "control_id": "A7-R2-B:matrix",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
+      "evidence_applicability_basis": "the matrix is a source-derived table; the claim is about its own rows",
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -2207,6 +2349,8 @@
       "control_id": "A7-R2-C",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "EXTERNAL_ARTIFACT_REQUIRED",
+      "evidence_applicability_basis": "the claim depends on what a real receiver journal recorded, so the journal is required and content-checked",
       "expected_causal_reason_where_required": "trusted_context.f01_validation",
       "expected_causal_rejection_stage": "trusted_context.f01_validation",
       "expected_measured_outcome": "PASS",
@@ -2216,8 +2360,23 @@
       "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_15_r2_end_to_end_policy.py::test_r2c_version_policy",
-      "required_evidence_artifacts": [],
-      "required_evidence_checks": {},
+      "required_evidence_artifacts": [
+        "boundaries/r1-r2c-version/journal.jsonl"
+      ],
+      "required_evidence_checks": {
+        "boundaries/r1-r2c-version/journal.jsonl": [
+          {
+            "check": "journal_occurrence",
+            "expect_count": 5,
+            "record_type": "message"
+          },
+          {
+            "check": "boundary_decision",
+            "expect_admitted": null,
+            "record_type": "message"
+          }
+        ]
+      },
       "required_negative_observations": [
         "cases.missing_version.admitted",
         "cases.unsupported_version.admitted",
@@ -2247,6 +2406,7 @@
             "stage_field": "cases.valid_selected_version.stage"
           },
           {
+            "admission_field": "cases.missing_version.admitted",
             "allowed_stages": [
               "trusted_context.f01_validation"
             ],
@@ -2278,6 +2438,8 @@
       "control_id": "A7-R2-D:identity",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "EXTERNAL_ARTIFACT_REQUIRED",
+      "evidence_applicability_basis": "the claim depends on what a real receiver journal recorded, so the journal is required and content-checked",
       "expected_causal_reason_where_required": "trusted_context.identity_claim",
       "expected_causal_rejection_stage": "trusted_context.identity_claim",
       "expected_measured_outcome": "PASS",
@@ -2287,8 +2449,29 @@
       "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_15_r2_end_to_end_policy.py::test_r2d_identity_and_principal_policy",
-      "required_evidence_artifacts": [],
-      "required_evidence_checks": {},
+      "required_evidence_artifacts": [
+        "boundaries/r1-r2d-identity/journal.jsonl"
+      ],
+      "required_evidence_checks": {
+        "boundaries/r1-r2d-identity/journal.jsonl": [
+          {
+            "check": "journal_occurrence",
+            "expect_count": 8,
+            "record_type": "message"
+          },
+          {
+            "check": "principal",
+            "expect": "synth-principal-vec-main",
+            "field": "decision.trusted.trusted_principal",
+            "record_type": "message"
+          },
+          {
+            "check": "boundary_decision",
+            "expect_admitted": null,
+            "record_type": "message"
+          }
+        ]
+      },
       "required_negative_observations": [
         "cases.wrong_authenticated_principal.admitted",
         "cases.incorrect_node_claim.admitted",
@@ -2331,6 +2514,10 @@
             "stage_field": "cases.incorrect_tenant_route.stage"
           },
           {
+            "field": "cases.missing_node_id.admitted",
+            "rule": "observed_false"
+          },
+          {
             "allowed_stages": [
               "trusted_context.credential_lifecycle",
               "trusted_context.principal_mapping"
@@ -2351,6 +2538,8 @@
       "control_id": "A7-R2-D:lifecycle",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "EXTERNAL_ARTIFACT_REQUIRED",
+      "evidence_applicability_basis": "the claim depends on what a real receiver journal recorded, so the journal is required and content-checked",
       "expected_causal_reason_where_required": "trusted_context.session_binding",
       "expected_causal_rejection_stage": "trusted_context.session_binding",
       "expected_measured_outcome": "PASS",
@@ -2360,8 +2549,22 @@
       "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_15_r2_end_to_end_policy.py::test_r2d_lifecycle_and_reconnect",
-      "required_evidence_artifacts": [],
-      "required_evidence_checks": {},
+      "required_evidence_artifacts": [
+        "boundaries/r1-r2d-lifecycle/journal.jsonl"
+      ],
+      "required_evidence_checks": {
+        "boundaries/r1-r2d-lifecycle/journal.jsonl": [
+          {
+            "check": "reconnect",
+            "record_type": "message"
+          },
+          {
+            "check": "boundary_decision",
+            "expect_admitted": null,
+            "record_type": "message"
+          }
+        ]
+      },
       "required_negative_observations": [
         "cases.superseded_session.admitted",
         "cases.superseded_boot.admitted",
@@ -2427,6 +2630,8 @@
       "control_id": "A7-R2-E",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "EXTERNAL_ARTIFACT_REQUIRED",
+      "evidence_applicability_basis": "the claim depends on what a real receiver journal recorded, so the journal is required and content-checked",
       "expected_causal_reason_where_required": "trusted_context.transport_policy_retain",
       "expected_causal_rejection_stage": "trusted_context.transport_policy_retain",
       "expected_measured_outcome": "PASS",
@@ -2436,8 +2641,22 @@
       "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_15_r2_end_to_end_policy.py::test_r2e_retained_and_stale_policy",
-      "required_evidence_artifacts": [],
-      "required_evidence_checks": {},
+      "required_evidence_artifacts": [
+        "boundaries/r1-r2e-retained/journal.jsonl"
+      ],
+      "required_evidence_checks": {
+        "boundaries/r1-r2e-retained/journal.jsonl": [
+          {
+            "check": "retention",
+            "record_type": "message"
+          },
+          {
+            "check": "boundary_decision",
+            "expect_admitted": null,
+            "record_type": "message"
+          }
+        ]
+      },
       "required_negative_observations": [
         "cases.prohibited_retained.admitted",
         "cases.superseded_session_retained.admitted",
@@ -2492,6 +2711,8 @@
       "control_id": "A7-R2-F",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
+      "evidence_applicability_basis": "the neighbour refusals are recorded from the client and the broker line attribution",
       "expected_causal_reason_where_required": "SSLCertVerificationError",
       "expected_causal_rejection_stage": "broker_authentication",
       "expected_measured_outcome": "PASS",
@@ -2549,6 +2770,8 @@
       "control_id": "A7-R2R1-G01",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
+      "evidence_applicability_basis": "the delivered bytes and wire digest are compared in-record from the receiver view",
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -2606,6 +2829,8 @@
       "control_id": "A7-R2R1-G01b",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -2638,6 +2863,8 @@
       "control_id": "A7-R2R1-G02",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
+      "evidence_applicability_basis": "the emitted files and inventory completeness are the record's own subject",
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -2693,6 +2920,8 @@
       "control_id": "A7-R2R1-G03A",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
+      "evidence_applicability_basis": "the connection state and application authority are read from the boundary decisions",
       "expected_causal_reason_where_required": "trusted_context.session_binding",
       "expected_causal_rejection_stage": "trusted_context.session_binding",
       "expected_measured_outcome": "PASS",
@@ -2737,6 +2966,8 @@
       "control_id": "A7-R2R1-G03B",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "EXTERNAL_ARTIFACT_REQUIRED",
+      "evidence_applicability_basis": "the claim depends on what a real receiver journal recorded, so the journal is required and content-checked",
       "expected_causal_reason_where_required": "trusted_context.session_binding",
       "expected_causal_rejection_stage": "trusted_context.session_binding",
       "expected_measured_outcome": "PASS",
@@ -2746,8 +2977,22 @@
       "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_16_r2r1_residual_correction.py::test_r2r1_g03b_retention_lifecycle",
-      "required_evidence_artifacts": [],
-      "required_evidence_checks": {},
+      "required_evidence_artifacts": [
+        "boundaries/r1-r2r1-late/journal.jsonl"
+      ],
+      "required_evidence_checks": {
+        "boundaries/r1-r2r1-late/journal.jsonl": [
+          {
+            "check": "retention",
+            "record_type": "message"
+          },
+          {
+            "check": "journal_occurrence",
+            "expect_count": 1,
+            "record_type": "message"
+          }
+        ]
+      },
       "required_negative_observations": [
         "cases.superseded_session_retained.admitted",
         "cases.superseded_boot_retained.admitted"
@@ -2790,6 +3035,8 @@
       "control_id": "A7-R2R1-G03C",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "EXTERNAL_ARTIFACT_REQUIRED",
+      "evidence_applicability_basis": "the claim depends on what a real receiver journal recorded, so the journal is required and content-checked",
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -2801,10 +3048,25 @@
       },
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_16_r2r1_residual_correction.py::test_r2r1_g03c_expiry",
-      "required_evidence_artifacts": [],
-      "required_evidence_checks": {},
+      "required_evidence_artifacts": [
+        "boundaries/r1-r2r1-exp-late/journal.jsonl"
+      ],
+      "required_evidence_checks": {
+        "boundaries/r1-r2r1-exp-late/journal.jsonl": [
+          {
+            "check": "retention",
+            "record_type": "message"
+          },
+          {
+            "check": "journal_occurrence",
+            "expect_count": 1,
+            "record_type": "message"
+          }
+        ]
+      },
       "required_negative_observations": [
-        "late_observer.expiring_present_after_expiry"
+        "late_observer.retained_shas",
+        "disposition.causal_isolation_achieved"
       ],
       "required_positive_observations": [
         "early_delivery.stage",
@@ -2818,13 +3080,20 @@
         "required_present": [
           "early_delivery",
           "late_observer",
-          "disposition"
+          "disposition",
+          "control_payload_sha256",
+          "expiring_payload.raw_sha256",
+          "late_observer.retained_shas"
         ],
         "semantic_rules": [
           {
-            "field": "late_observer.expiring_present_after_expiry",
-            "positive_control_field": "late_observer.control_present_after_expiry",
-            "rule": "absence_requires_positive_control"
+            "confounder": "SAME_TOPIC_OVERWRITE_CONFOUNDING",
+            "corrected_authority_field": "corrected_expiry_experiment",
+            "disposition_field": "disposition",
+            "early_delivery_field": "early_delivery",
+            "not_established_label": "CAUSAL_BROKER_EXPIRY_NOT_ESTABLISHED_BY_THIS_EXPERIMENT",
+            "rule": "expiry_qualification_preserved",
+            "unestablished": "EXPIRY_CAUSAL_VERIFICATION_NOT_ESTABLISHED"
           }
         ]
       }
@@ -2838,6 +3107,8 @@
       "control_id": "A7-R2R1-G04",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "EXTERNAL_ARTIFACT_REQUIRED",
+      "evidence_applicability_basis": "the claim depends on what a real receiver journal recorded, so the journal is required and content-checked",
       "expected_causal_reason_where_required": "trusted_context.session_binding",
       "expected_causal_rejection_stage": "trusted_context.session_binding",
       "expected_measured_outcome": "PASS",
@@ -2847,8 +3118,22 @@
       "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_16_r2r1_residual_correction.py::test_r2r1_g04_policy_dispositions",
-      "required_evidence_artifacts": [],
-      "required_evidence_checks": {},
+      "required_evidence_artifacts": [
+        "boundaries/r1-r2r1-g04/journal.jsonl"
+      ],
+      "required_evidence_checks": {
+        "boundaries/r1-r2r1-g04/journal.jsonl": [
+          {
+            "check": "retention",
+            "record_type": "message"
+          },
+          {
+            "check": "boundary_decision",
+            "expect_admitted": null,
+            "record_type": "message"
+          }
+        ]
+      },
       "required_negative_observations": [
         "temporal_summary.freshness_adjudicated_rows"
       ],
@@ -2889,6 +3174,8 @@
       "control_id": "A7-R2R1-G04b",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
+      "evidence_applicability_basis": "the temporal inventory is source-derived and the reconciliation is recorded in full",
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -2938,6 +3225,8 @@
       "control_id": "A7-R2R1-G04c",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
+      "evidence_applicability_basis": "as A7-R2R1-G04b: the complete inventory and its reconciliation are in the record",
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -2984,6 +3273,8 @@
       "control_id": "A7-R2R2-G02",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
+      "evidence_applicability_basis": "the corrected matrix rows, CSV count and wire identities are recorded per row",
       "expected_causal_reason_where_required": "trusted_context.resource_capability",
       "expected_causal_rejection_stage": "trusted_context.resource_capability",
       "expected_measured_outcome": "PASS",
@@ -3021,6 +3312,11 @@
             "rule": "nonempty_collection"
           },
           {
+            "field": "csv_rows",
+            "minimum": 1,
+            "rule": "observed_minimum"
+          },
+          {
             "field": "expected_actual_separated",
             "rule": "observed_true"
           },
@@ -3040,6 +3336,8 @@
       "control_id": "A7-R2R2-G03C",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -3076,6 +3374,8 @@
       "control_id": "A7-R2R2-G04",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
+      "evidence_applicability_basis": "the 54-row temporal inventory and its per-field attribution are in the record",
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -3132,6 +3432,8 @@
       "control_id": "A7-R2R2-G06",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -3161,10 +3463,12 @@
             "rule": "puback_zero_is_not_admission"
           },
           {
+            "admission_field": "permitted_positive.admitted",
             "allowed_stages": [
               "trusted_context.stream_capability"
             ],
             "field": "permitted_positive.admitted",
+            "rejection_required": false,
             "rule": "rejection_requires_stage",
             "stage_field": "permitted_positive.boundary_stage"
           }
@@ -3180,6 +3484,8 @@
       "control_id": "A7-R3-A01",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -3210,6 +3516,8 @@
       "control_id": "A7-R3-A02-INCORRECT_CANDIDATE",
       "control_id_derivation": "expanded_from_collected_cases",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -3240,6 +3548,8 @@
       "control_id": "A7-R3-A02-MISSING_MANDATORY_SOURCE_RECORD",
       "control_id_derivation": "expanded_from_collected_cases",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -3270,6 +3580,8 @@
       "control_id": "A7-R3-A02-WRONG_BRANCH",
       "control_id_derivation": "expanded_from_collected_cases",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -3300,6 +3612,8 @@
       "control_id": "A7-R3-A02-WRONG_PARENT",
       "control_id_derivation": "expanded_from_collected_cases",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -3330,6 +3644,8 @@
       "control_id": "A7-R3-A02-WRONG_TARGET",
       "control_id_derivation": "expanded_from_collected_cases",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -3360,6 +3676,8 @@
       "control_id": "A7-R3-A02-WRONG_TREE",
       "control_id_derivation": "expanded_from_collected_cases",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -3390,6 +3708,8 @@
       "control_id": "A7-R3-A03",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -3419,6 +3739,8 @@
       "control_id": "A7-R3-A04",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -3449,6 +3771,8 @@
       "control_id": "A7-R3-A05",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -3480,6 +3804,8 @@
       "control_id": "A7-R3-A06",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -3511,6 +3837,8 @@
       "control_id": "A7-R3-A07",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -3543,6 +3871,8 @@
       "control_id": "A7-R3-A08",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -3573,6 +3903,8 @@
       "control_id": "A7-R3-B01",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -3602,6 +3934,8 @@
       "control_id": "A7-R3-B02-DUPLICATE_CONTROL_RECORD",
       "control_id_derivation": "expanded_from_collected_cases",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -3638,6 +3972,8 @@
       "control_id": "A7-R3-B02-FAILED_CONTROL",
       "control_id_derivation": "expanded_from_collected_cases",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -3674,6 +4010,8 @@
       "control_id": "A7-R3-B02-MALFORMED_CONTROL_RECORD",
       "control_id_derivation": "expanded_from_collected_cases",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -3710,6 +4048,8 @@
       "control_id": "A7-R3-B02-MANDATORY_CONTROL_NOT_EXECUTED",
       "control_id_derivation": "expanded_from_collected_cases",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -3746,6 +4086,8 @@
       "control_id": "A7-R3-B02-MISSING_REQUIRED_CAUSAL_OBSERVATION",
       "control_id_derivation": "expanded_from_collected_cases",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -3782,6 +4124,8 @@
       "control_id": "A7-R3-B02-MISSING_REQUIRED_CONTROL",
       "control_id_derivation": "expanded_from_collected_cases",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -3818,6 +4162,8 @@
       "control_id": "A7-R3-B02-MISSING_REQUIRED_EVIDENCE",
       "control_id_derivation": "expanded_from_collected_cases",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -3854,6 +4200,8 @@
       "control_id": "A7-R3-B02-UNAPPROVED_SKIP",
       "control_id_derivation": "expanded_from_collected_cases",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -3890,6 +4238,8 @@
       "control_id": "A7-R3-B02-UNEXPECTED_CONTROL_SUBSTITUTION",
       "control_id_derivation": "expanded_from_collected_cases",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -3926,6 +4276,8 @@
       "control_id": "A7-R3-B02-WRONG_EXECUTION_IDENTITY",
       "control_id_derivation": "expanded_from_collected_cases",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -3962,6 +4314,8 @@
       "control_id": "A7-R3-B03",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -3991,6 +4345,8 @@
       "control_id": "A7-R3-B04",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -4021,6 +4377,8 @@
       "control_id": "A7-R3-B05",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -4051,6 +4409,8 @@
       "control_id": "A7-R3-B06",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -4081,6 +4441,8 @@
       "control_id": "A7-R3-B07",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -4118,6 +4480,8 @@
       "control_id": "A7-R3-D01-CONTRADICTORY_CHILD_AND_WRAPPER_RESULTS",
       "control_id_derivation": "expanded_from_collected_cases",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -4149,6 +4513,8 @@
       "control_id": "A7-R3-D01-FAILED_ADAPTER_BUILD",
       "control_id_derivation": "expanded_from_collected_cases",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -4180,6 +4546,8 @@
       "control_id": "A7-R3-D01-FAILED_CLEANUP",
       "control_id_derivation": "expanded_from_collected_cases",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -4211,6 +4579,8 @@
       "control_id": "A7-R3-D01-FAILED_ENTRY_PREREQUISITE",
       "control_id_derivation": "expanded_from_collected_cases",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -4242,6 +4612,8 @@
       "control_id": "A7-R3-D01-FAILED_EVIDENCE_COPY",
       "control_id_derivation": "expanded_from_collected_cases",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -4273,6 +4645,8 @@
       "control_id": "A7-R3-D01-FAILED_MANDATORY_POSTCONDITION",
       "control_id_derivation": "expanded_from_collected_cases",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -4304,6 +4678,8 @@
       "control_id": "A7-R3-D01-FAILED_NAMESPACE_SETUP",
       "control_id_derivation": "expanded_from_collected_cases",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -4335,6 +4711,8 @@
       "control_id": "A7-R3-D01-FAILED_OR_MISSING_VERIFIER_RESULT",
       "control_id_derivation": "expanded_from_collected_cases",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -4366,6 +4744,8 @@
       "control_id": "A7-R3-D01-FAILED_POST_RUN_INTEGRITY_CHECK",
       "control_id_derivation": "expanded_from_collected_cases",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -4397,6 +4777,8 @@
       "control_id": "A7-R3-D01-FAILED_POST_RUN_RUNTIME_FREEZE",
       "control_id_derivation": "expanded_from_collected_cases",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -4428,6 +4810,8 @@
       "control_id": "A7-R3-D01-FAILED_SCREENING",
       "control_id_derivation": "expanded_from_collected_cases",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -4459,6 +4843,8 @@
       "control_id": "A7-R3-D01-FAILED_TEST_PRODUCER",
       "control_id_derivation": "expanded_from_collected_cases",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -4490,6 +4876,8 @@
       "control_id": "A7-R3-D01-ISOLATION_PREREQUISITE_MISSING",
       "control_id_derivation": "expanded_from_collected_cases",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -4521,6 +4909,8 @@
       "control_id": "A7-R3-D01-MISSING_COMMITTED_ARTIFACT",
       "control_id_derivation": "expanded_from_collected_cases",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -4552,6 +4942,8 @@
       "control_id": "A7-R3-D01-MISSING_MANIFEST_LISTED_ARTIFACT",
       "control_id_derivation": "expanded_from_collected_cases",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -4583,6 +4975,8 @@
       "control_id": "A7-R3-D01-MISSING_PRODUCER_LOG",
       "control_id_derivation": "expanded_from_collected_cases",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -4614,6 +5008,8 @@
       "control_id": "A7-R3-D01-MISSING_REQUIRED_CONTROL",
       "control_id_derivation": "expanded_from_collected_cases",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -4645,6 +5041,8 @@
       "control_id": "A7-R3-D01-MISSING_REQUIRED_CONTROL_EVIDENCE",
       "control_id_derivation": "expanded_from_collected_cases",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -4676,6 +5074,8 @@
       "control_id": "A7-R3-D01-UNCONTROLLED_IMPORT_PATH",
       "control_id_derivation": "expanded_from_collected_cases",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -4707,6 +5107,8 @@
       "control_id": "A7-R3-D02",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -4742,6 +5144,8 @@
       "control_id": "A7-R3-D03",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -4772,6 +5176,8 @@
       "control_id": "A7-R3-D04",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -4801,6 +5207,8 @@
       "control_id": "A7-R3-E01",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -4830,6 +5238,8 @@
       "control_id": "A7-R3-E02",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -4859,6 +5269,8 @@
       "control_id": "A7-R3-E03",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -4888,6 +5300,8 @@
       "control_id": "A7-R3-E04",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -4917,6 +5331,8 @@
       "control_id": "A7-R3R1-G01-PREREQ",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
+      "evidence_applicability_basis": "a source scan of the provisioner; the claim is about committed text",
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -4963,6 +5379,8 @@
       "control_id": "A7-R3R1-G02-ISOLATION",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
+      "evidence_applicability_basis": "verdict objects from the real isolation check are recorded whole",
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -5018,6 +5436,8 @@
       "control_id": "A7-R3R1-G02-REFUSE",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
+      "evidence_applicability_basis": "the refusal verdicts and their failed predicates are recorded whole",
       "expected_causal_reason_where_required": "worker_matches_self_observation",
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -5066,6 +5486,8 @@
       "control_id": "A7-R3R1-G02-SUBJECT",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
+      "evidence_applicability_basis": "namespace and process ownership are recorded as measured values",
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -5126,6 +5548,8 @@
       "control_id": "A7-R3R1-G02-UNMEASURED",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
+      "evidence_applicability_basis": "the verdicts that refuse an unmeasured section are recorded whole",
       "expected_causal_reason_where_required": "no_unmeasured_sections",
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -5170,6 +5594,8 @@
       "control_id": "A7-R3R1-G03-ROOT",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
+      "evidence_applicability_basis": "the enclosing exit and stdout are the observable of a real subprocess",
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -5214,6 +5640,8 @@
       "control_id": "A7-R3R1-G04-CASES",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
+      "evidence_applicability_basis": "the two reconciliation verdicts are recorded whole (see F03)",
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -5241,12 +5669,19 @@
         },
         "semantic_rules": [
           {
+            "accepted_verdict_field": "good",
             "left_field": "good_nodes",
+            "refused_reason": "MISSING_REQUIRED_TEST",
+            "refused_verdict_field": "swapped",
             "right_field": "swapped_nodes",
-            "rule": "fields_equal"
+            "rule": "case_substitution_detected"
           },
           {
             "field": "good_nodes",
+            "rule": "nonempty_collection"
+          },
+          {
+            "field": "swapped_nodes",
             "rule": "nonempty_collection"
           }
         ]
@@ -5261,6 +5696,8 @@
       "control_id": "A7-R3R1-G04-COMBINE",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
+      "evidence_applicability_basis": "both reconciliation verdicts and the clean-case verdict are recorded whole",
       "expected_causal_reason_where_required": "MISSING_REQUIRED_TEST",
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -5313,6 +5750,8 @@
       "control_id": "A7-R3R1-G04-RUNID",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
+      "evidence_applicability_basis": "the verifier verdict and its reason codes are recorded whole",
       "expected_causal_reason_where_required": "WRONG_EXECUTION_IDENTITY",
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -5355,6 +5794,8 @@
       "control_id": "A7-R3R1-G05-FAULTS",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
+      "evidence_applicability_basis": "a finite source-derived fault inventory; the claim is about its completeness",
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -5398,6 +5839,8 @@
       "control_id": "A7-R3R1-G05-JOURNALDURABLE",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
+      "evidence_applicability_basis": "the journal bytes, sequence list and gap report are recorded directly",
       "expected_causal_reason_where_required": "boundary_journal_integrity",
       "expected_causal_rejection_stage": "boundary_journal_integrity",
       "expected_measured_outcome": "PASS",
@@ -5423,6 +5866,10 @@
         },
         "semantic_rules": [
           {
+            "field": "sequences",
+            "rule": "observed_present"
+          },
+          {
             "field": "gap_detected",
             "rule": "observed_present"
           },
@@ -5443,6 +5890,8 @@
       "control_id": "A7-R3R1-G05-LOG",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
+      "evidence_applicability_basis": "the stage verdict and enclosing exit are recorded from a real subprocess",
       "expected_causal_reason_where_required": "logger",
       "expected_causal_rejection_stage": "logger",
       "expected_measured_outcome": "PASS",
@@ -5485,6 +5934,8 @@
       "control_id": "A7-R3R1-G05-NULJOURNAL",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
+      "evidence_applicability_basis": "the corruption refusal and the clean-journal control are recorded directly",
       "expected_causal_reason_where_required": "boundary_journal_integrity",
       "expected_causal_rejection_stage": "boundary_journal_integrity",
       "expected_measured_outcome": "PASS",
@@ -5534,6 +5985,8 @@
       "control_id": "A7-R3R1-G05-POSTCOND",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
+      "evidence_applicability_basis": "the execution counts, stage outcomes and certification reason are recorded",
       "expected_causal_reason_where_required": "MANDATORY_STAGE_FAILED",
       "expected_causal_rejection_stage": "post_execution_repository_integrity",
       "expected_measured_outcome": "PASS",
@@ -5583,6 +6036,8 @@
       "control_id": "A7-R3R1-G05-SINGLE",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
+      "evidence_applicability_basis": "the single-invocation counts and reconciliation problems are recorded whole",
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -5630,6 +6085,8 @@
       "control_id": "A7-R3R1-G07-BIND",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
+      "evidence_applicability_basis": "the refusal text and enclosing exit come from a real process invocation",
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -5672,6 +6129,8 @@
       "control_id": "A7-R3R1-G07-DENY",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
+      "evidence_applicability_basis": "as A7-R3R1-G07-BIND: the printed refusal record is the observable",
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -5720,6 +6179,8 @@
       "control_id": "A7-R3R1-G07-SHARED",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
+      "evidence_applicability_basis": "the stage order, populations and containment are structural facts",
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -5777,6 +6238,8 @@
       "control_id": "A7-T01",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -5806,6 +6269,8 @@
       "control_id": "A7-T02",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
+      "evidence_applicability_basis": "the refusal and its attribution are recorded by this process from the client's own TLS exception",
       "expected_causal_reason_where_required": "SSLCertVerificationError",
       "expected_causal_rejection_stage": "tls_certificate_verification",
       "expected_measured_outcome": "PASS",
@@ -5839,6 +6304,10 @@
         },
         "semantic_rules": [
           {
+            "field": "attempted_connection",
+            "rule": "observed_present"
+          },
+          {
             "expect_type": "SSLCertVerificationError",
             "field": "failure_cause",
             "forbid_types": [
@@ -5865,6 +6334,8 @@
       "control_id": "A7-T03",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
+      "evidence_applicability_basis": "the refusal and its attribution are recorded by this process from the client's own TLS exception",
       "expected_causal_reason_where_required": "SSLCertVerificationError",
       "expected_causal_rejection_stage": "tls_hostname_verification",
       "expected_measured_outcome": "PASS",
@@ -5896,6 +6367,10 @@
         },
         "semantic_rules": [
           {
+            "field": "attempted_connection",
+            "rule": "observed_present"
+          },
+          {
             "expect_type": "SSLCertVerificationError",
             "field": "failure_cause",
             "forbid_types": [
@@ -5921,6 +6396,8 @@
       "control_id": "A7-T04",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
+      "evidence_applicability_basis": "the broker line IS the evidence; it is recorded as an attributable field, not summarised to a boolean",
       "expected_causal_reason_where_required": "tls_layer",
       "expected_causal_rejection_stage": "tls_layer",
       "expected_measured_outcome": "PASS",
@@ -5947,6 +6424,7 @@
         },
         "required_observations": {
           "admitted": false,
+          "broker_attribution": "wrong version number",
           "broker_reported_tls_failure": true,
           "connected": false,
           "listener_kind": "tls"
@@ -5968,6 +6446,8 @@
       "control_id": "A7-T05",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -5998,6 +6478,8 @@
       "control_id": "A7-T06",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
+      "evidence_applicability_basis": "as A7-T04: the specific broker diagnostic is carried in the record",
       "expected_causal_reason_where_required": "mtls_client_authentication",
       "expected_causal_rejection_stage": "mtls_client_authentication",
       "expected_measured_outcome": "PASS",
@@ -6024,6 +6506,7 @@
         },
         "required_observations": {
           "admitted": false,
+          "broker_attribution": "peer did not return a certificate",
           "broker_required_client_certificate": true,
           "client_certificate_presented": false,
           "connected": false,
@@ -6031,8 +6514,20 @@
         },
         "semantic_rules": [
           {
+            "field": "attempted_connection",
+            "rule": "observed_present"
+          },
+          {
             "field": "admitted",
             "rule": "non_admission"
+          },
+          {
+            "field": "broker_certificate_verify_failure_present",
+            "rule": "observed_false"
+          },
+          {
+            "field": "broker_required_client_certificate",
+            "rule": "observed_true"
           }
         ]
       }
@@ -6046,6 +6541,8 @@
       "control_id": "A7-T07",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
+      "evidence_applicability_basis": "as A7-T04: the specific broker diagnostic is carried in the record",
       "expected_causal_reason_where_required": "mtls_client_certificate_verification",
       "expected_causal_rejection_stage": "mtls_client_certificate_verification",
       "expected_measured_outcome": "PASS",
@@ -6072,6 +6569,7 @@
         },
         "required_observations": {
           "admitted": false,
+          "broker_attribution": "certificate verify failed",
           "broker_rejected_untrusted_client_ca": true,
           "client_certificate_presented": true,
           "connected": false,
@@ -6079,8 +6577,20 @@
         },
         "semantic_rules": [
           {
+            "field": "attempted_connection",
+            "rule": "observed_present"
+          },
+          {
             "field": "admitted",
             "rule": "non_admission"
+          },
+          {
+            "field": "broker_missing_certificate_present",
+            "rule": "observed_false"
+          },
+          {
+            "field": "broker_rejected_untrusted_client_ca",
+            "rule": "observed_true"
           }
         ]
       }
@@ -6094,6 +6604,8 @@
       "control_id": "A7-V01",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -6126,6 +6638,8 @@
       "control_id": "A7-V02",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -6155,6 +6669,8 @@
       "control_id": "A7-V03",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
+      "evidence_applicability": "NOT_REVIEWED_HERE",
+      "evidence_applicability_basis": null,
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",

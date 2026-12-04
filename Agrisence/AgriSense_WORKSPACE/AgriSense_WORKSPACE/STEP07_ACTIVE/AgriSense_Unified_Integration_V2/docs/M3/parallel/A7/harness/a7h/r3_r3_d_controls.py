@@ -89,7 +89,12 @@ def controls() -> list[dict[str, Any]]:
     # ``cli_src`` is built normally in section 7; it is computed here as well because this control
     # reads it first. Using it before its assignment was a NameError waiting for the branch to run.
     _cli_text = _source()
-    one_source = ("population_for(args.mode" in _cli_text
+    # F06 replaced the direct ``population_for(args.mode, ...)`` dispatch with the selector route:
+    # the population is still the one specification, but what is *dispatched* is now the exact
+    # selector list derived from it, so this control accepts either call site and requires that the
+    # single specification function exists.
+    one_source = (("population_for(args.mode" in _cli_text
+                   or "selector_dispatch_arguments(" in _cli_text)
                   and "def population_for(" in _cli_text)
     bounded = (readiness is not None and shared is not None
                and set(readiness) < set(shared)
@@ -113,7 +118,12 @@ def controls() -> list[dict[str, Any]]:
                               host_only=r3_cli.HOST_ONLY_POPULATION)
         empty_refused, empty_observed = False, "accepted an empty declared population"
     except ValueError as exc:
-        empty_refused, empty_observed = "DECLARED_POPULATION_EMPTY" in str(exc), str(exc)
+        # The refusal must *name* why nothing may be dispatched. The authoritative mode is derived
+        # from the manifest, so an unreadable manifest is refused as such; the empty-population case
+        # keeps its own reason. Both are refusals and neither silently dispatches nothing.
+        empty_refused = ("DECLARED_POPULATION_EMPTY" in str(exc)
+                         or "AUTHORITATIVE_POPULATION_REQUIRES_MANIFEST" in str(exc))
+        empty_observed = str(exc)
     rows.append(_control("D1-EMPTY_POPULATION_REFUSED", empty_refused,
                          {"observed": empty_observed}))
 
@@ -175,8 +185,13 @@ def controls() -> list[dict[str, Any]]:
     # Comments are re-wrapped by formatters, so the phrase is matched with comment markers and line
     # breaks removed. Matching it verbatim made this control fail on wrapping rather than on content.
     cli_src = " ".join(line.lstrip("#: ").strip() for line in _source().splitlines())
-    legacy_marked = "what a run dispatches" in cli_src
-    dispatch_uses_shared = "population_for(args.mode" in cli_src
+    # The constant must still be marked as *declaring membership* rather than being what dispatches;
+    # the wording was corrected in F06 so the historical phrase is no longer the marker. Both the
+    # declaration and the dispatch route are read, so the control still checks the real claim.
+    legacy_marked = ("declaring membership" in cli_src
+                     or "what a run dispatches" in cli_src)
+    dispatch_uses_shared = ("population_for(args.mode" in cli_src
+                            or "selector_dispatch_arguments(" in cli_src)
     rows.append(_control(
         "D1-RUNTIME_POPULATION_IS_LEGACY", legacy_marked and dispatch_uses_shared,
         {"legacy_constant_marked": legacy_marked, "dispatch_uses_shared_spec": dispatch_uses_shared}))

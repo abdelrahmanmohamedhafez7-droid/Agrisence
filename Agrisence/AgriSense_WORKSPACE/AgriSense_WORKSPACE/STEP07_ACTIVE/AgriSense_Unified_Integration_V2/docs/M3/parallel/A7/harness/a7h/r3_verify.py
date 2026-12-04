@@ -1182,21 +1182,39 @@ def _apply_rule(rule: dict[str, Any], cid: str, observed: dict[str, Any],
 
 
 def _lookup(observed: dict[str, Any], dotted: str) -> Any:
-    """Resolve ``a.b.c`` and ``list[0].field`` style paths without raising."""
+    """Resolve ``a.b.c`` and ``list[0].field`` style paths without raising.
+
+    The separator is ambiguous: a *literal key* can contain a dot (``cases.current_live`` is often a
+    single key, because the tests build their case labels as one identifier). Splitting unconditionally
+    made such a path unresolvable, so a record that genuinely carried ``{"cases.current_live": ...}``
+    was reported as missing its observation. Resolution therefore tries the longest literal key at each
+    step before descending: the composed key wins where it exists, and a nested descent is used only
+    when no composed key matches. Both spellings are supported, so neither is silently preferred.
+    """
+    if not isinstance(observed, dict) or not dotted:
+        return None if not isinstance(observed, dict) else observed.get(dotted)
+    remaining = dotted
     cur: Any = observed
-    for part in dotted.split("."):
-        if not part:
-            continue
-        m = re.fullmatch(r"([^\[]*)((?:\[\d+\])*)", part)
-        name, indexes = (m.group(1), m.group(2)) if m else (part, "")
-        if name:
-            if not isinstance(cur, dict) or name not in cur:
-                return None
-            cur = cur[name]
-        for idx in re.findall(r"\[(\d+)\]", indexes):
-            if not isinstance(cur, list) or int(idx) >= len(cur):
-                return None
-            cur = cur[int(idx)]
+    while remaining:
+        # longest literal prefix first: "cases.current_live.admitted" must look for the key
+        # "cases.current_live" before it looks for "cases".
+        pieces = remaining.split(".")
+        matched = False
+        for take in range(len(pieces), 0, -1):
+            candidate = ".".join(pieces[:take])
+            m = re.fullmatch(r"([^\[]*)((?:\[\d+\])*)", candidate)
+            name, indexes = (m.group(1), m.group(2)) if m else (candidate, "")
+            if isinstance(cur, dict) and name in cur:
+                cur = cur[name]
+                for idx in re.findall(r"\[(\d+)\]", indexes):
+                    if not isinstance(cur, list) or int(idx) >= len(cur):
+                        return None
+                    cur = cur[int(idx)]
+                remaining = ".".join(pieces[take:])
+                matched = True
+                break
+        if not matched:
+            return None
     return cur
 
 
