@@ -219,9 +219,19 @@ MANDATORY_PHASE_A_STAGES = ("ENTRY_GATE", "PRODUCER_EXECUTION", "SEMANTIC_VERIFI
 #: ``r3_runner.HOST_ONLY_STAGES``, minus the stages that only *describe* the package rather than
 #: produce its technical content. The excluded stages are named here rather than left implicit.
 MANDATORY_STAGE_EXCLUSIONS: dict[str, tuple[str, ...]] = {
-    # Phase A itself is the artefact being judged; it cannot be a precondition for its own eligibility.
-    "all": ("PHASE_A", "EVIDENCE_COPY", "MANIFEST_COMPLETENESS",
-            "COMMITTED_ARTIFACT_VERIFICATION", "ENCLOSING_PROCESS"),
+    # Phase A itself is the artefact being judged; it cannot be a precondition for its own
+    # eligibility. That reasoning applies to PHASE_A and to nothing else.
+    #
+    # The other four were excluded by the same mechanism, which was a mistake with a visible
+    # consequence: a run whose MANIFEST_COMPLETENESS stage *failed* still published
+    # phase_b_authorized=true, because the failure was filtered out before it could count. Phase A
+    # has already been constructed and digested by the time those stages run, so their outcomes are
+    # not part of its preimage - but they are absolutely part of whether Phase B may proceed.
+    #
+    # Their outcomes reach eligibility instead through ``post_stage_dispositions``, which
+    # ``write_phase_a`` merges in for exactly this purpose: the copied, screened, manifested and
+    # committed results are judged, and a failure among them denies Phase B.
+    "all": ("PHASE_A",),
 }
 
 
@@ -312,7 +322,14 @@ def write_phase_a(run_dir: Path, *, summary: dict[str, Any], verification: dict[
     summary_path.write_bytes(summary_bytes)
 
     mandatory = {str(k): dict(v) for k, v in (summary.get("mandatory_stage_outcomes") or {}).items()}
-    eligibility = phase_b_eligibility(mandatory, mode=str(summary.get("mode") or "readiness"))
+    # Post-freeze outcomes are merged here, for judgement only. They cannot enter ``summary_bytes``
+    # (the digest is already fixed over them), but they are mandatory stages all the same, and a
+    # failed copy or manifest must deny Phase B. Judging the summary alone meant a run whose
+    # packaging stage failed still presented itself as eligible.
+    post = {str(k): dict(v) for k, v in (post_stage_dispositions or {}).items()
+            if isinstance(v, dict) and "ok" in v}
+    eligibility = phase_b_eligibility({**mandatory, **post},
+                                      mode=str(summary.get("mode") or "readiness"))
     population = [str(x) for x in (summary.get("population") or ())]
     executed = [str(x) for x in (summary.get("executed_controls") or ())]
     verification = dict(verification or {})

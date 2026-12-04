@@ -1096,6 +1096,18 @@ def _manifest_stage(target: Path) -> r3_runner.Stage:
                 exit_code=1, ok=False, reason="ARTIFACT_ABSENT_FROM_COMMIT",
                 detail="a manifest-listed artifact is not present in the commit", observed=payload)
         manifest_path = target / r3_evidence.MANIFEST_SELF_NAME
+        # A run whose copy stage was refused has no package to list. The manifest stage states that
+        # rather than raising FileNotFoundError: a negative run must be able to record its own
+        # refusal, and an exception escaping here destroys the very evidence it is meant to refuse.
+        if not target.is_dir():
+            payload = {"reason": "NO_PACKAGE_TO_LIST", "target": str(target),
+                       "note": "the evidence copy did not produce a package, so no manifest can "
+                               "describe one; this is the recorded failure, not a crash"}
+            (runner.run_dir / "manifest_gate.json").write_text(
+                json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+            return r3_runner.StageOutcome(
+                stage=r3_runner.ST_MANIFEST_COMPLETENESS, attempted=True, exit_code=1, ok=False,
+                reason="NO_PACKAGE_TO_LIST", detail=str(target), observed=payload)
         rows = []
         for path in sorted(target.rglob("*")):
             if not path.is_file() or path.name == r3_evidence.MANIFEST_SELF_NAME:
@@ -2398,6 +2410,12 @@ def main(argv: list[str] | None = None) -> int:
     # that skipped the stage.
     judged = (runner.context.get("verifier") or {}).get("final") or {}
     executed = sorted(judged.get("checked_control_ids") or [])
+    # A verifier that reports controls checked but names none is a contradiction inside its own
+    # verdict: the summary would then claim a population of zero while the verdict claims fifty-six.
+    # That is refused rather than published as an empty list.
+    if (judged.get("checked_controls") or 0) and not executed:
+        raise SystemExit("VERDICT_NAMES_NO_POPULATION: the verifier reports controls checked but "
+                         "supplied no control ids")
     summary["selected_population"] = list(population)
     summary["executed_controls"] = executed
     summary["executed_population"] = list(executed)
