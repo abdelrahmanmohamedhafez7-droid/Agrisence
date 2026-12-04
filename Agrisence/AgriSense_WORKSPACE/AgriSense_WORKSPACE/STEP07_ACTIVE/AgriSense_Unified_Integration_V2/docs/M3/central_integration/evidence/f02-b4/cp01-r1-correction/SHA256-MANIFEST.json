@@ -8,8 +8,8 @@
   "artifacts": [
     {
       "path": "CP01-R1-CENTRAL-FINDINGS-AND-SCOPE.md",
-      "sha256": "07d991743564a7deb0a670c1426405c2771e74ed6555f015c2eb02b529e56b8a",
-      "bytes": 7926
+      "sha256": "35effbdb29571e99a360d94b796ca014c64490af4064e0747b14f5acffcc3969",
+      "bytes": 9909
     },
     {
       "path": "CP01-R1-EXECUTION-RECORD.json",
