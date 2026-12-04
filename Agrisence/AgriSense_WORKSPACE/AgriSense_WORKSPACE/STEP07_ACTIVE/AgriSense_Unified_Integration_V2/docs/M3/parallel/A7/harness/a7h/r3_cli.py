@@ -467,9 +467,14 @@ def _producer_stage(population: tuple[str, ...], execution: "ProducerExecution",
         env["A7_CANDIDATE_HEAD"] = runner.candidate
         env["A7_CANDIDATE_TREE"] = getattr(runner, "candidate_tree", "") or ""
         env["A7_RUN_ID"] = runner.run_dir.name
-        record_import_environment(runner.run_dir, env)
+        # The invocation identity is created here and handed to the producer, so the records it emits
+        # carry the same value the verifier will expect. Previously it was computed but never passed,
+        # while the recorder read A7_INVOCATION_ID: every record was therefore unattributed for
+        # exactly the field the verifier had just started requiring.
         invocation_id = f"{runner.run_dir.name}-producer-{execution.invocations}"
         execution.invocation_id = invocation_id
+        env["A7_INVOCATION_ID"] = invocation_id
+        record_import_environment(runner.run_dir, env)
         wrapper = runner.run_dir / "producer_wrapper.py"
         wrapper.write_text(_WRAPPER_SOURCE, encoding="utf-8")
         spec = {
@@ -682,7 +687,8 @@ def _logger_stage() -> r3_runner.Stage:
 
 
 def _verifier_stage(manifest_path: Path, population: tuple[str, ...],
-                    *, run_id: str) -> r3_runner.Stage:
+                    *, run_id: str, expected_candidate_tree: str = "",
+                    execution: "ProducerExecution | None" = None) -> r3_runner.Stage:
     """Semantic verification with four *independent* contributions.
 
     The previous implementation called ``overall(verdict_controls, verdict_controls, ...)``, passing
@@ -733,17 +739,36 @@ def _verifier_stage(manifest_path: Path, population: tuple[str, ...],
         controls_path = runner.run_dir / "controls.json"
         controls_json = (json.loads(controls_path.read_text(encoding="utf-8"))
                          if controls_path.is_file() else [])
+        # All four expected identities, and none of them read back from the records being verified.
+        # The candidate comes from the runner's assignment; the tree from the trusted assignment that
+        # authorized this run; the run id and the invocation id from the authority that created this
+        # run's identity. Supplying only two of the four left the other two unbound, and the verifier
+        # now reports an unbound expectation rather than accepting whatever the record contained.
+        # Empty means "not supplied", and is passed as None so the verifier reports an *unbound*
+        # expectation rather than comparing the record against an empty string. Those are different
+        # refusals: one says the verifier could not check anything, the other says the record is
+        # attributed to a different tree. Conflating them would make a missing identity look like a
+        # mismatch, which is the precise confusion this correction exists to remove.
+        effective_tree = (expected_candidate_tree or getattr(runner, "candidate_tree", "")
+                          or None)
+        # Read at action time from the live record: the invocation identity does not exist until the
+        # producer stage has run, so a snapshot taken when the stage list was assembled would always
+        # be empty. The parameter is used as given - it is the caller's live object - and only the
+        # context lookup below, which runs for the producer-exit fields, uses ``producer_record``.
+        effective_invocation = getattr(execution, "invocation_id", None) or None
         verdict_controls = r3_verify.verify_controls(
             manifest={"schema": "a7-r3-control-manifest/1", "controls": selected},
             controls_json=controls_json, run_dir=runner.run_dir,
             expected_candidate=runner.ledger.candidate,
+            expected_tree=effective_tree,
             expected_run_id=run_id,
+            expected_invocation_id=effective_invocation,
         )
 
         producer_exit = _read_int(runner.run_dir / "pytest_exit.txt")
-        execution = runner.context.get("producer") or {}
+        producer_record = runner.context.get("producer") or {}
         # The producer outcome is the independently observed wrapper exit, never a child's own claim.
-        observed_producer_exit = execution.get("observer_exit")
+        observed_producer_exit = producer_record.get("observer_exit")
         if observed_producer_exit is None:
             observed_producer_exit = producer_exit if producer_exit is not None else 1
 
@@ -768,7 +793,8 @@ def _verifier_stage(manifest_path: Path, population: tuple[str, ...],
             "evidence": evidence_verdict.as_dict(),
             "producer": {"observer_exit": observed_producer_exit,
                          "child_written_exit": producer_exit,
-                         "invocation_id": execution.get("invocation_id")},
+                         "invocation_id": execution.invocation_id
+                         if execution is not None else None},
             "final": final.as_dict(),
             "expected_nodes": len(expected_nodes),
             "collected_nodes": len(nodes),
@@ -776,6 +802,22 @@ def _verifier_stage(manifest_path: Path, population: tuple[str, ...],
                           "nodes": len(expected_nodes),
                           "controls": len(selected)},
             "contributions": ["collection", "semantic_controls", "producer", "evidence"],
+            "expected_identities": {
+                "candidate_head": runner.ledger.candidate,
+                "candidate_tree": effective_tree,
+                "run_id": run_id,
+                "invocation_id": effective_invocation,
+                # Trusted assignment first, runner fallback second: recorded so a reader can tell
+                # which path supplied each value instead of assuming the strongest one applied.
+                "sources": {
+                    "candidate_head": "runner assignment (assignment.candidate_head)",
+                    "candidate_tree": ("trusted assignment" if expected_candidate_tree
+                                       else "runner attribute"),
+                    "run_id": "run assignment (run_dir name)",
+                    "invocation_id": "producer execution record (live, read at verification time)",
+                },
+                "read_back_from_control_records": False,
+            },
         }
         out = runner.run_dir / "semantic_verifier.json"
         out.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
@@ -1575,7 +1617,9 @@ def _stages(assignment: r3_gate.Assignment, *, mode: str, run_dir: Path,
     if mode in ("readiness", "authoritative"):
         stages.append(_runtime_integrity_stage(toolchain_root or "", pre_runtime))
     stages += [
-        _verifier_stage(manifest_path, population, run_id=run_id),
+        _verifier_stage(manifest_path, population, run_id=run_id,
+                        expected_candidate_tree=assignment.candidate_tree,
+                        execution=execution),
         _cleanup_stage(worker_holder),
         # The package is assembled first and then screened, so screening judges exactly the bytes
         # that would be published. Screening the working directory instead would reject the helper
@@ -2066,6 +2110,9 @@ def main(argv: list[str] | None = None) -> int:
     runner = r3_runner.Runner(mode=args.mode, run_id=run_dir.name,
                               candidate=assignment.candidate_head, run_dir=run_dir,
                               fault=args.fault)
+    # The trusted assignment's tree, carried on the runner so every stage that binds identity reads
+    # the same value rather than reaching for an attribute that was never set.
+    runner.candidate_tree = assignment.candidate_tree
     stages = _stages(assignment, mode=args.mode, run_dir=run_dir,
                      manifest_path=manifest_path, population=population,
                      toolchain_root=toolchain_root, run_root=run_root, port_base=port_base,
