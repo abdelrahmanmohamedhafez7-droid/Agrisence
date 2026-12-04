@@ -2480,8 +2480,8 @@ def main(argv: list[str] | None = None) -> int:
     # The packaged summary must be byte-identical to the one Phase A digested. Verifying it here is
     # what makes "the package carries the summary that was hashed" a measured fact rather than a hope.
     packaged = evidence_target / r3_finalize.RUN_SUMMARY_NAME
-    packaged_summary_matches = (packaged.is_file()
-                                and packaged.read_bytes() == frozen_bytes)
+    package_exists = evidence_target.is_dir() and packaged.is_file()
+    packaged_summary_matches = (package_exists and packaged.read_bytes() == frozen_bytes)
     packaged_phase_a_matches = ((evidence_target / r3_finalize.PHASE_A_NAME).is_file()
                                 and (evidence_target / r3_finalize.PHASE_A_NAME).read_bytes()
                                 == (run_dir / r3_finalize.PHASE_A_NAME).read_bytes())
@@ -2494,6 +2494,19 @@ def main(argv: list[str] | None = None) -> int:
         "packaged_summary_equals_original": packaged_summary_matches,
         "packaged_phase_a_equals_original": packaged_phase_a_matches,
     })
+    if not package_exists:
+        # "No package" and "a package carrying different bytes" are different findings, and
+        # collapsing them would report a substitution where there was only a refusal. Nothing here
+        # claims the package was wrong - it claims the run recorded why it produced none.
+        print(json.dumps({
+            "status": "NO_PACKAGE_PRODUCED",
+            "packaged_summary_equals_original": False,
+            "packaged_phase_a_equals_original": False,
+            "refusing_stage": (ledger.first_failed.stage if ledger.first_failed else None),
+            "refusing_reason": (ledger.first_failed.reason if ledger.first_failed else None),
+            "note": "the run refused before a package existed; the stages above record the refusal",
+        }, indent=2), file=sys.stderr)
+        return 1
     if not (packaged_summary_matches and packaged_phase_a_matches):
         print(json.dumps({"status": "PACKAGE_DOES_NOT_CARRY_THE_HASHED_SUMMARY",
                           "packaged_summary_equals_original": packaged_summary_matches,
