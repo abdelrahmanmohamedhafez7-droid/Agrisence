@@ -236,6 +236,7 @@ def _load_authority(c, *, environment, message, principal):
     an identity that was never enrolled.
     """
     row = c.execute(
+        # Projection order is contractual: it must match the unpacking below.
         "SELECT s.state, s.credential_version, s.binding_revision, b.state, "
         "       cr.status, br.status, n.lifecycle, n.tenant_id, t.status, d.status, "
         "       n.node_role "
@@ -259,6 +260,9 @@ def _load_authority(c, *, environment, message, principal):
         raise IngressRejected('not_authorized', 'no single current session authority')
     (s_state, cred_version, s_revision, b_state, cr_status, br_status,
      lifecycle, tenant_id, t_status, d_status, node_role) = row[0]
+    if not isinstance(tenant_id, str) or not tenant_id:
+        # Defensive: a malformed projection must never silently authorize.
+        raise IngressRejected('not_authorized', 'authority projection malformed')
     if (s_state, b_state, cr_status, br_status, lifecycle, t_status,
             d_status) != ('active', 'active', 'active', 'active', 'active',
                           'active', 'active'):
@@ -286,6 +290,14 @@ def _channel_scope(c, *, environment, message, authority):
     """
     scopes = []
     for reading in message.body:
+        # The approved profile identity/version live in the registry channel
+        # metadata written at binding activation, never in the frame.
+        meta = c.execute(
+            "SELECT profile_id, profile_version FROM f02_registry_channel_metadata "
+            "WHERE mode='simulation' AND environment=? AND node_id=? "
+            "  AND binding_revision=? AND channel_id=?",
+            (environment, message.node_id, message.binding_revision,
+             reading.channel_id)).fetchall()
         rows = c.execute(
             "SELECT ch.tenant_id, ch.farm_key, ch.plot_key, ch.measurement_type, "
             "       ch.declared_unit, ch.method, ch.verification_status, ch.calibration_ref "
@@ -301,12 +313,17 @@ def _channel_scope(c, *, environment, message, authority):
         if len(rows) != 1:
             raise IngressRejected('not_authorized', 'channel not currently granted')
         tenant, farm, plot, mtype, declared, method, verification, calib = rows[0]
+        profile_id, profile_version = (meta[0] if len(meta) == 1
+                                       else (None, None))
         scopes.append({
             'tenant_id': tenant, 'farm_key': farm, 'plot_key': plot,
             'channel_id': reading.channel_id,
             'measurement_type': mtype, 'declared_unit': declared,
             'method': method, 'verification_status': verification,
             'calibration_ref': calib,
+            'profile_id': profile_id, 'profile_version': profile_version,
+            'wire_unit': getattr(reading, 'unit', None),
+            'wire_value': getattr(reading, 'value', None),
         })
     # A frame is single-plot by contract. This is checked over ALL readings before
     # returning, so a frame mixing two individually granted channels on different
@@ -332,19 +349,107 @@ def _heartbeat_scope(c, *, environment, message, authority):
     return {'tenant_id': authority['tenant_id'], 'farm_key': None, 'plot_key': None}
 
 
-def _normalization(match):
-    """Reviewed normalization disposition for one reading.
+# Trusted pins for the reviewed profile authority history. These are harness
+# configuration, never device data: a frame cannot select or supply them.
+PROFILE_AUTHORITY_PINS = (
+    ('f02-b3-1-r2a-authority-v1.json',
+     '747f19c30e75f53481e0c392797bb9ed0cf6ce2f217c611ea089889390d93ebf'),
+    ('f02-b3-1-r2a-authority-v2.json',
+     '1ae7a7ef0df5d7f791473e40e996ba130a55d11ae6499e15623b91ed75a00b82'),
+    ('f02-b3-1-r2b-authority-v3.json',
+     'ab28652fb8bdf8888fd84114a1d36e018a41e4e17d7ebedea750d5a28c0b2688'),
+    ('f02-b3-1-r2bc-authority-v4.json',
+     '12a60529069d374a1bd4a0a7840c3f1145a7a566b24eca1a81c44ef1005b1ba1'),
+    ('f02-b3-1-r2c-authority-v5.json',
+     'fa636b810a08d61915f27476cbea2c4f5cef2aeaec9daa19faf371551501b136'),
+    ('f02-b3-1-r2c-authority-v6.json',
+     '08c45ddcaf9dddec7bcc5af192890438807218342e0355d51baba49a90d54d91'),
+    ('f02-b3-1-r2c-authority-v7.json',
+     'ba9e17a4cd897d233435d591e32283bec3ddf8e6031e88b06fed8cd79c00c6bb'),
+)
 
-    B4-D05: no fabricated derived quantity. A reading is normalized only when the
-    reviewed profile authority is actually available; otherwise the durable row
-    records an explicit unsupported/raw-only disposition with no normalized value.
+_authority_cache = {}
+
+
+def _profile_authority():
+    """Load the pinned reviewed profile authority history once per process.
+
+    Failure to load is a provisioning error, not a refusal: the review basis is
+    deployment configuration, and its absence is an operator defect.
     """
-    declared = (match['declared_unit'] or '').strip()
-    if not declared:
-        return {'normalization_status': 'raw_only'}
-    if match['verification_status'] == 'verified_reference':
-        return {'normalization_status': 'unsupported'}
-    return {'normalization_status': 'raw_only'}
+    if 'authority' not in _authority_cache:
+        from iot.sensor_profile_catalog import ProfileAuthority
+        try:
+            _authority_cache['authority'] = ProfileAuthority.from_packaged_history(
+                PROFILE_AUTHORITY_PINS)
+        except Exception as exc:
+            raise ProvisioningError('reviewed profile authority unavailable') from exc
+    return _authority_cache['authority']
+
+
+def _normalization(match):
+    """Reviewed normalization disposition for one reading (B4-D05 / F05).
+
+    A durable observation may carry a profile snapshot only when the accepted
+    profile authority actually resolves the pinned (id, version) for this channel
+    AND the wire unit equals the profile's declared input unit. In that case the
+    exact profile identity and version are persisted, and the normalized value is
+    written only when the profile's permitted transformation is an identity on the
+    units involved — never by applying a conversion this checkpoint does not own.
+
+    Every other reading stays explicitly raw-only or unsupported with NULL
+    normalized fields. No derived quantity is ever fabricated here.
+    """
+    profile_id = match.get('profile_id')
+    profile_version = match.get('profile_version')
+    base = {'normalization_status': 'raw_only', 'normalized_value': None,
+            'normalized_unit': None, 'profile_id': None, 'profile_version': None}
+    if not profile_id or not profile_version:
+        return base
+
+    authority = _profile_authority()
+    try:
+        profile = authority.historical_profile(profile_id, profile_version)
+        state = authority.historical_state(profile_id, profile_version)
+    except Exception:
+        # An id/version the accepted authority does not hold is unsupported, not
+        # an invitation to invent a transform.
+        base['normalization_status'] = 'unsupported'
+        return base
+    if state != 'active':
+        # A retired profile is retained history, never present authorization.
+        base['normalization_status'] = 'unsupported'
+        return base
+
+    wire_unit = (match.get('wire_unit') or '').strip()
+    declared_unit = (match.get('declared_unit') or '').strip()
+    profile_input = getattr(profile, 'input_unit', None)
+    profile_output = getattr(profile, 'output_unit', None)
+    transformation = getattr(profile, 'permitted_transformation', None)
+
+    if wire_unit != profile_input:
+        # Incompatible source unit against the profile's declared input: the
+        # schema enforces raw-only, so no profile snapshot may be claimed here.
+        base['normalization_status'] = 'raw_only'
+        return base
+
+    disposition = {
+        'profile_id': profile_id, 'profile_version': profile_version,
+        'normalization_status': 'raw_only',
+        'normalized_value': None, 'normalized_unit': None,
+    }
+    if (transformation == 'exact_units'
+            and profile_input == profile_output
+            and wire_unit == profile_output
+            and declared_unit == profile_output):
+        # The profile itself declares input == output, so no conversion exists to
+        # perform. The value is transcribed unchanged. A profile whose input and
+        # output differ requires a reviewed transform this checkpoint does not
+        # own, so it stays raw rather than being converted here.
+        disposition['normalization_status'] = 'supported'
+        disposition['normalized_value'] = match.get('wire_value')
+        disposition['normalized_unit'] = profile_output
+    return disposition
 
 
 def _cursor(c, *, environment, message):
@@ -447,7 +552,7 @@ def _persist_event(c, *, environment, message, raw, authority, scope,
                 "normalized_value,normalized_unit,calibration_profile_id,"
                 "calibration_profile_version) "
                 "VALUES ('simulation',?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,"
-                "NULL,NULL,NULL,NULL)",
+                "?,?,?,?)",
                 (environment, message.node_id, message.boot_id, message.stream,
                  message.sequence, reading.channel_id, authority['binding_revision'],
                  match['tenant_id'], match['farm_key'], match['plot_key'],
@@ -456,7 +561,11 @@ def _persist_event(c, *, environment, message, raw, authority, scope,
                  match['calibration_ref'], match['verification_status'],
                  reading.observed_at, _wire_utc(reading.observed_at),
                  _iso(received_at_utc),
-                 disposition['normalization_status']))
+                 disposition['normalization_status'],
+                 disposition.get('normalized_value'),
+                 disposition.get('normalized_unit'),
+                 disposition.get('profile_id'),
+                 disposition.get('profile_version')))
     else:
         if not isinstance(message.body, Heartbeat):
             raise IngressRejected('not_applicable', 'heartbeat body required')

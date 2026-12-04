@@ -56,21 +56,22 @@ def _root_at(tmp_path, name='f02-b4'):
     return root
 
 
-def _binding(*, plot='plot', channel='temp', telemetry=True, heartbeat=True,
-             profile_version='1', verification='synthetic'):
+def _binding(*, plot='plot', channel='temp', farm='farm', telemetry=True,
+             heartbeat=True, profile_version='1', verification='synthetic',
+             inventory_ref='HW-611'):
     return Binding(
         channels=(
             ChannelBinding(
-                channel, 'farm', plot, hardware_inventory_ref='HW-611',
+                channel, farm, plot, hardware_inventory_ref=inventory_ref,
                 measurement_type='temperature', native_unit='°C',
                 canonical_unit='celsius', method='synthetic',
                 profile_id='profile', profile_version=profile_version,
                 verification_status=verification, telemetry=telemetry),
         ),
         resources=(
-            ResourceBinding('pump', 'farm', plot, operation_evidence=True),
-            ResourceBinding('window', 'farm', plot, 'a'),
-            ResourceBinding('window', 'farm', plot, 'b'),
+            ResourceBinding('pump', farm, plot, operation_evidence=True),
+            ResourceBinding('window', farm, plot, 'a'),
+            ResourceBinding('window', farm, plot, 'b'),
         ),
         heartbeat=heartbeat)
 
@@ -522,7 +523,10 @@ def test_accepted_telemetry_persists_event_observation_attempt_and_cursor(tmp_pa
             '       verification_status,quality FROM iot_observation').fetchone()
     assert cursor == 0
     # B4-D05: no fabricated normalized quantity on a synthetic reading.
-    assert obs == ('raw_only', None, None, 'synthetic', 'ok')
+    # The fixture binds a placeholder profile identity that the accepted profile
+    # authority does not hold, so the reading is explicitly unsupported — never
+    # given a snapshot or a normalized value it cannot justify.
+    assert obs == ('unsupported', None, None, 'synthetic', 'ok')
     assert outcome.receipt.received_at_utc == '2026-12-04T00:00:05Z'
 
 
