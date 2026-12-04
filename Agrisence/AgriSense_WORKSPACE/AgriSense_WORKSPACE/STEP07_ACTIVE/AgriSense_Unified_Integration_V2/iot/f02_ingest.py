@@ -407,7 +407,13 @@ def _normalization(match):
     if not profile_id or not profile_version:
         return base
 
-    authority = _profile_authority()
+    try:
+        authority = _profile_authority()
+    except Exception:
+        # The accepted profile authority itself could not be loaded. That is an
+        # internal failure, not an unknown identity, and must never be downgraded
+        # into ordinary unsupported data: the caller has to fail closed.
+        raise
     try:
         profile = authority.historical_profile(profile_id, profile_version)
         state = authority.historical_state(profile_id, profile_version)
@@ -418,6 +424,18 @@ def _normalization(match):
         return base
     if state != 'active':
         # A retired profile is retained history, never present authorization.
+        base['normalization_status'] = 'unsupported'
+        return base
+
+    # A retained profile identity is not authorization to apply it. The resolved
+    # profile must actually be applicable to this channel's authorized measurement
+    # kind. historical_profile() is a bare identity lookup and does not enforce
+    # this, so without this check a temperature channel could claim a pressure
+    # profile whose input unit happened to coincide.
+    channel_measurement_type = match.get('measurement_type')
+    profile_measurement_type = getattr(profile, 'measurement_type', None)
+    if (profile_measurement_type is not None
+            and profile_measurement_type != channel_measurement_type):
         base['normalization_status'] = 'unsupported'
         return base
 
