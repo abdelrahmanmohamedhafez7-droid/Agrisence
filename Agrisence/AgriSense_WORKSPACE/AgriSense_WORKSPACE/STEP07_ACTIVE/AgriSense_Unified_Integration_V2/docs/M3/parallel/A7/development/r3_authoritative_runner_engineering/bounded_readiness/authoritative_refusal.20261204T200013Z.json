@@ -1,0 +1,16 @@
+{
+  "mode": "authoritative",
+  "status": "FAIL_CLOSED",
+  "reason_code": "AUTHORIZATION_RECORD_DOES_NOT_BIND_CANDIDATE",
+  "detail": {
+    "problems": [
+      "candidate_head does not bind this candidate",
+      "control manifest digest does not bind the manifest present"
+    ]
+  },
+  "preconditions": {},
+  "note": "authoritative execution requires an explicit Central R4 authorization record binding this candidate HEAD, tree and control manifest digest",
+  "final_population_dispatched": false,
+  "dispatched_stages": [],
+  "recorded_utc": "2026-12-04T20:00:13Z"
+}

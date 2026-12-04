@@ -1,0 +1,13 @@
+{
+  "mode": "authoritative",
+  "status": "FAIL_CLOSED",
+  "reason_code": "NO_AUTHORIZATION_RECORD",
+  "detail": {
+    "checked": "A7_CENTRAL_R4_AUTHORIZATION"
+  },
+  "preconditions": {},
+  "note": "authoritative execution requires an explicit Central R4 authorization record binding this candidate HEAD, tree and control manifest digest",
+  "final_population_dispatched": false,
+  "dispatched_stages": [],
+  "recorded_utc": "2026-12-04T20:00:34Z"
+}

@@ -1,0 +1,64 @@
+{
+  "mode": "authoritative",
+  "status": "AUTHORIZED_BUT_HELD",
+  "reason_code": "PRECONDITION_FAILED:candidate_head_is_checked_out,candidate_tree_matches,worktree_clean",
+  "detail": "authorized path re-checked live preconditions and refused: ['candidate_head_is_checked_out', 'candidate_tree_matches', 'worktree_clean']",
+  "preconditions": {
+    "candidate_head_is_checked_out": {
+      "ok": false,
+      "observed": "62439b0a57b718aaa54238d643ed1f85c97ed7f7",
+      "expected": "37cdf1f36078445e413ce0e4f85083f4f00fb9ad"
+    },
+    "candidate_tree_matches": {
+      "ok": false,
+      "observed": "b9487557737d5f2cc1368e3bef3b456892c830ee",
+      "expected": "d283f5f9381b62924ad5ef4d3e6aee437d66a58e"
+    },
+    "worktree_clean": {
+      "ok": false,
+      "dirty": [
+        "M Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/r3_cli.py",
+        "?? Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/authoritative_refusal.20261204T200005Z.json",
+        "?? Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/authoritative_refusal.20261204T200009Z.json",
+        "?? Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/authoritative_refusal.20261204T200013Z.json",
+        "?? Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/authoritative_refusal.20261204T200017Z.json",
+        "?? Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/authoritative_refusal.20261204T200021Z.json",
+        "?? Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/authoritative_refusal.20261204T200034Z.json",
+        "?? Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/authoritative_refusal.20261204T200038Z.json",
+        "?? Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/authoritative_refusal.20261204T200042Z.json",
+        "?? Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/authoritative_refusal.20261204T200046Z.json",
+        "?? Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/r3_r4_s04_controls.py"
+      ]
+    },
+    "publication_origin_known": {
+      "ok": true,
+      "origin": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git"
+    },
+    "publication_origin_explicit": {
+      "ok": true,
+      "note": "an origin inferred from the checkout is not an assigned publication target"
+    },
+    "remote_head_assigned": {
+      "ok": true,
+      "observed": "37cdf1f36078445e413ce0e4f85083f4f00fb9ad",
+      "note": "the remote head is supplied by the authorization, not inferred locally"
+    },
+    "manifest_present": {
+      "ok": true,
+      "sha256": "b82816ee8395a98fb50d46dac63b93f32307f78e88993a5dce7cc6e0cd68d8a0"
+    },
+    "declared_population_complete": {
+      "ok": true,
+      "controls": 165,
+      "nodes": 165
+    },
+    "final_population_authorized": {
+      "ok": true,
+      "note": "R4 is not authorized; no setting of this variable is honoured in R3"
+    }
+  },
+  "note": "authoritative execution requires an explicit Central R4 authorization record binding this candidate HEAD, tree and control manifest digest",
+  "final_population_dispatched": false,
+  "dispatched_stages": [],
+  "recorded_utc": "2026-12-04T20:00:51Z"
+}

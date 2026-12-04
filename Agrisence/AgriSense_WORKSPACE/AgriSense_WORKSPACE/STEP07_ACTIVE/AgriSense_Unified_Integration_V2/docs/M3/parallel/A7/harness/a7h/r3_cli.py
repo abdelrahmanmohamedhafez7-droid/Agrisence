@@ -1861,14 +1861,31 @@ def _authoritative_preconditions(*, assignment: r3_gate.Assignment,
         "note": "R4 is not authorized; no setting of this variable is honoured in R3"}
 
     failed = sorted(name for name, c in checks.items() if not c["ok"])
+    # An explicit decision, named and defaulted to denial. The previous consumer read
+    # ``preconditions.get("authorized")`` while this function never produced that key: the lookup
+    # returned None, ``bool(None)`` was False, and the authorized path was unreachable *even when
+    # every precondition held*. The defect was a missing value read as a negative, which looks like
+    # safety and is actually a broken branch - it would have failed identically on a fully
+    # authorized run.
+    authorized = not failed
     return {
-        "reason_code": AUTHORITATIVE_HELD_REASON if not failed else "PRECONDITION_FAILED:" +
-                      ",".join(failed[:4]),
-        "detail": ("the connected authorized path evaluated and held: the final authoritative "
-                   "population is reserved for R4" if not failed else
+        # Default denial: the decision is True only when every mandatory precondition was evaluated
+        # and held. Absence of a check is a failure, not a pass.
+        "authorized": authorized,
+        "decision": "AUTHORIZED" if authorized else "DENIED",
+        "decided_by": "evaluated mandatory preconditions",
+        "unconditional_literal": False,
+        "reason_code": "AUTHORIZED" if authorized else (
+            AUTHORITATIVE_HELD_REASON if not failed else "PRECONDITION_FAILED:" +
+            ",".join(failed[:4])),
+        "detail": ("the connected authorized path evaluated and held every mandatory precondition"
+                   if authorized else
                    f"authorized path re-checked live preconditions and refused: {failed[:6]}"),
         "checks": checks,
         "failed": failed,
+        "failed_count": len(failed),
+        "mandatory_check_count": len(checks),
+        "precondition_count": len(checks),
     }
 
 
@@ -1974,6 +1991,35 @@ def _authoritative_scope(*, assignment: r3_gate.Assignment, manifest_path: Path)
             "screening report included in the package",
             "staged, committed and fresh authenticated remote verification",
         ],
+    }
+
+
+def _authoritative_dispatch_boundary(request: dict[str, Any]) -> dict[str, Any]:
+    """The point at which the final authoritative population would be dispatched.
+
+    This is a real call site on the normal authorized path, not a description of one. In production
+    it records that the boundary was reached and returns ``stop: False``, so the authorized path
+    continues into the shared stage machinery exactly as before.
+
+    It dispatches nothing itself. The final authoritative population is R4's to run, and no
+    authorization for that exists; what this function establishes is *where* that would happen, so
+    that whether a decision permits entry to it is observable rather than argued.
+
+    Test instrumentation replaces this function with a recorder that returns ``stop: True``. That is
+    an attribute on the module, not a flag, an environment variable or a parameter, so there is no
+    production-callable switch that changes behaviour at runtime. The trust limitation is the same
+    one that applies to every other function in this module: an executor who rewrites the
+    implementation defeats it, and that is recorded rather than concealed.
+    """
+    return {
+        "boundary": "AUTHORITATIVE_DISPATCH_BOUNDARY",
+        "reached": True,
+        "executed": False,
+        "stop": False,
+        "final_population": request.get("population"),
+        "population_source": request.get("population_source"),
+        "note": ("reached without crossing: the final authoritative population is not dispatched "
+                 "here"),
     }
 
 
@@ -2091,17 +2137,29 @@ def main(argv: list[str] | None = None) -> int:
     if args.mode == "authoritative":
         allowed, code, detail = _authoritative_authorized(assignment=assignment,
                                                           manifest_path=manifest_path)
-        preconditions: dict[str, Any] = {"reason_code": code, "detail": detail, "checks": {}}
+        preconditions: dict[str, Any] = {"reason_code": code, "detail": detail, "checks": {},
+                                         "authorized": False, "decision": "DENIED",
+                                         "failed": ["authorization_record"]}
         if allowed:
             preconditions = _authoritative_preconditions(
                 assignment=assignment, manifest_path=manifest_path)
-            authorized = bool(preconditions.get("authorized"))
+            # Read the evaluated decision. ``is True`` rather than ``bool(...)``: the whole defect was
+            # a missing value becoming False by accident, and a truthiness test would let a
+            # truthy placeholder stand in for a decision that was never made.
+            authorized = preconditions.get("authorized") is True
+            if "authorized" not in preconditions:
+                preconditions["reason_code"] = "AUTHORIZATION_DECISION_ABSENT"
+                authorized = False
         else:
             authorized = False
         authoritative_authorization = {
             "record_accepted": allowed,
             "authorization_reason": code,
             "authorization_detail": detail,
+            "decision": preconditions.get("decision"),
+            "decision_authorized": preconditions.get("authorized") is True,
+            "failed_preconditions": preconditions.get("failed") or [],
+            "precondition_count": preconditions.get("mandatory_check_count"),
             "preconditions": preconditions.get("checks") or {},
             "reason_code": preconditions["reason_code"],
             "detail": preconditions["detail"],
@@ -2126,7 +2184,37 @@ def main(argv: list[str] | None = None) -> int:
             out.write_text(json.dumps(refusal, indent=2) + "\n", encoding="utf-8")
             print(json.dumps(refusal, indent=2))
             return 69
-        # Authorized: continue into the shared machinery below. Nothing here dispatches by itself.
+        # Authorized: cross the dispatch boundary, then continue into the shared machinery. The
+        # boundary is called on the real path, so a decision that permits entry can be observed
+        # reaching it, and a decision that refuses never arrives.
+        boundary = _authoritative_dispatch_boundary({
+            # The exact population is resolved from the manifest further down the same path. The
+            # boundary names the authority it would use rather than a list that does not exist yet.
+            "population_source": str(manifest_path),
+            "population_resolved_here": False,
+            "candidate_head": assignment.candidate_head,
+            "candidate_tree": assignment.candidate_tree,
+            "authorization": authoritative_authorization,
+        })
+        authoritative_authorization["dispatch_boundary"] = boundary
+        if boundary.get("stop"):
+            # Instrumented: the boundary records the request and refuses to go further. This is how a
+            # control demonstrates entry *without* launching the population.
+            record = {
+                "mode": "authoritative", "status": "DISPATCH_BOUNDARY_REACHED",
+                "reason_code": "INSTRUMENTED_BOUNDARY_STOP",
+                "dispatch_boundary": boundary,
+                "authorization": authoritative_authorization,
+                "final_population_dispatched": False,
+                "dispatched_stages": [],
+                "recorded_utc": _utc(),
+            }
+            out = (EVIDENCE_ROOT / "bounded_readiness"
+                   / f"authoritative_dispatch_boundary.{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}.json")
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+            print(json.dumps(record, indent=2))
+            return 0
 
     # ---- owned run root, validated before use ----------------------------------
     run_dir, root_error = _validate_fresh_run_root(os.environ.get("A7_RUN_ROOT"))
