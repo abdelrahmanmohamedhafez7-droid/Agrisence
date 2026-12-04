@@ -1,0 +1,13 @@
+  baseline: 49 passed in 8.68s
+  M1 CAUGHT   current measurement ordered by receipt time  [1 failed, 48 passed in 8.76s]
+  M2 CAUGHT   negative age may reach ONLINE  [1 failed, 48 passed in 8.46s]
+  M3 CAUGHT   stale receipt may overwrite newer  [1 failed, 48 passed in 8.28s]
+  M4 CAUGHT   clock regression not detected  [2 failed, 47 passed in 8.06s]
+  M5 CAUGHT   authority evaluated after age  [1 failed, 48 passed in 8.66s]
+  M6 CAUGHT   withdrawal treated as stale evidence  [1 failed, 48 passed in 8.45s]
+  M7 CAUGHT   unapproved policy treated as usable  [2 failed, 47 passed in 8.77s]
+  M8 CAUGHT   ambiguous source order silently resolved  [1 failed, 48 passed in 9.05s]
+  M9 CAUGHT   high-water allowed to regress in SQL guard  [28 failed, 21 passed, 1 warning in 7.68s]
+  M10 CAUGHT   liveness table admits a physical-state column  [1 failed, 48 passed in 8.72s]
+  restored baseline: 49 passed in 8.90s
+  all 10 mutants caught

@@ -1,0 +1,10 @@
+  A. one process, three unattended cycles via --interval
+     exit=0 cycles=3 outcomes=['completed', 'completed', 'completed']
+  B. two further independent one-shot processes
+     [(0, 'completed'), (0, 'completed')]
+     durable cycles recorded: 5 (expected 5)
+  C. six concurrent processes racing for one exclusive lease
+     attempted=7 completed=2 refused=5
+     unexpected outcomes: set()
+     no duplicate subject rows: [(1,)]
+  PASS

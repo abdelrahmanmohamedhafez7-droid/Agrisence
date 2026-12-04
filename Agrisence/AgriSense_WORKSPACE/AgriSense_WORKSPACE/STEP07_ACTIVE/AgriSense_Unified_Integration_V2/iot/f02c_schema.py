@@ -1,0 +1,209 @@
+"""F02-C projection extension: exact, versioned, additive schema objects.
+
+Named ``f02c_*`` so that every accepted validator — which is prefix-namespaced on
+``iot_``, ``f02_registry_*`` and ``f02_b23_*`` — sees exactly the objects it already
+expects. This is the property that lets the extension live inside the managed
+simulation database without weakening any accepted admission predicate.
+
+This module never opens a path. It installs and validates on a caller-supplied
+connection that the caller already owns through ``ManagedSimulation``.
+"""
+from __future__ import annotations
+
+import sqlite3
+
+SCHEMA_VERSION = 1
+PREFIX = 'f02c_'
+
+MEASUREMENT_KINDS = "'supported','raw_only','unsupported','unknown'"
+
+
+class ExtensionError(ValueError):
+    """The F02-C extension is absent, partial, malformed or unexpected."""
+
+
+def _objects(conn: sqlite3.Connection, schema: str = 'main') -> tuple:
+    if schema not in ('main', 'temp'):
+        raise ValueError('invalid schema')
+    rows = conn.execute(
+        f"SELECT type,name,tbl_name,sql FROM {schema}.sqlite_schema "
+        "WHERE sql IS NOT NULL AND (lower(name) GLOB 'f02c_*' "
+        "OR lower(tbl_name) GLOB 'f02c_*')").fetchall()
+    return tuple(sorted(tuple(row) for row in rows))
+
+
+DDL: list[str] = [
+    """CREATE TABLE f02c_projection_meta (
+  component TEXT NOT NULL CHECK(component='f02c_projection'),
+  version INTEGER NOT NULL CHECK(typeof(version)='integer' AND version=1),
+  installed_at_utc TEXT NOT NULL,
+  clock_high_water_utc TEXT,
+  PRIMARY KEY (component)
+)""",
+
+    # One row per node: server-measured liveness. No physical/actuation column
+    # exists, so no downstream can misread status as machine state.
+    """CREATE TABLE f02c_node_liveness (
+  mode TEXT NOT NULL CHECK(mode='simulation'),
+  environment TEXT NOT NULL,
+  node_id TEXT NOT NULL,
+  tenant_id TEXT NOT NULL,
+  liveness TEXT NOT NULL CHECK(liveness IN ('ONLINE','DEGRADED','OFFLINE','UNKNOWN')),
+  reason_code TEXT NOT NULL,
+  last_accepted_receipt_at_utc TEXT,
+  last_accepted_event_id TEXT,
+  session_id TEXT,
+  boot_id TEXT,
+  binding_revision INTEGER,
+  policy_id TEXT NOT NULL,
+  policy_version INTEGER NOT NULL,
+  evaluated_at_utc TEXT NOT NULL,
+  PRIMARY KEY (mode,environment,node_id)
+)""",
+
+    # One row per (node, plot, channel). A node may legitimately own channels in
+    # several plots, so plot is part of the identity rather than a node attribute.
+    """CREATE TABLE f02c_channel_freshness (
+  mode TEXT NOT NULL CHECK(mode='simulation'),
+  environment TEXT NOT NULL,
+  node_id TEXT NOT NULL,
+  channel_id TEXT NOT NULL,
+  tenant_id TEXT NOT NULL,
+  farm_key TEXT NOT NULL,
+  plot_key TEXT NOT NULL,
+  measurement_type TEXT,
+  freshness TEXT NOT NULL CHECK(freshness IN ('FRESH','STALE','UNAVAILABLE','UNKNOWN')),
+  reason_code TEXT NOT NULL,
+  selected_boot_id TEXT,
+  selected_sequence INTEGER,
+  selected_event_id TEXT,
+  selected_received_at_utc TEXT,
+  selected_observed_at_utc TEXT,
+  selected_normalized_value REAL,
+  selected_normalized_unit TEXT,
+  selected_binding_revision INTEGER,
+  last_known_observed_at_utc TEXT,
+  last_known_normalized_value REAL,
+  last_known_normalized_unit TEXT,
+  last_attempt_normalization TEXT CHECK(last_attempt_normalization IS NULL
+      OR last_attempt_normalization IN ('supported','raw_only','unsupported','unknown')),
+  last_attempt_received_at_utc TEXT,
+  policy_id TEXT NOT NULL,
+  policy_version INTEGER NOT NULL,
+  evaluated_at_utc TEXT NOT NULL,
+  PRIMARY KEY (mode,environment,node_id,channel_id)
+)""",
+
+    # Optional device claim, deliberately in its own table so it can never be
+    # mistaken for the server verdict and can be dropped without touching it.
+    """CREATE TABLE f02c_device_claim (
+  mode TEXT NOT NULL CHECK(mode='simulation'),
+  environment TEXT NOT NULL,
+  node_id TEXT NOT NULL,
+  claim_kind TEXT NOT NULL CHECK(claim_kind IN ('liveness','quality')),
+  channel_id TEXT,
+  claimed_value TEXT NOT NULL,
+  authority TEXT NOT NULL CHECK(authority='device_claim'),
+  source_boot_id TEXT,
+  source_sequence INTEGER,
+  source_timestamp TEXT,
+  receipt_timestamp TEXT NOT NULL,
+  PRIMARY KEY (mode,environment,node_id,claim_kind,channel_id)
+)""",
+
+    # Cycle health. Deliberately NOT a domain-state transition.
+    """CREATE TABLE f02c_evaluation_cycle (
+  cycle_id TEXT NOT NULL,
+  mode TEXT NOT NULL CHECK(mode='simulation'),
+  environment TEXT NOT NULL,
+  started_at_utc TEXT NOT NULL,
+  finished_at_utc TEXT,
+  outcome TEXT NOT NULL CHECK(outcome IN ('completed','failed','refused','skipped')),
+  reason_code TEXT,
+  nodes_evaluated INTEGER NOT NULL DEFAULT 0,
+  channels_evaluated INTEGER NOT NULL DEFAULT 0,
+  clock_regressed INTEGER NOT NULL DEFAULT 0,
+  policy_id TEXT,
+  policy_version INTEGER,
+  PRIMARY KEY (mode,environment,cycle_id)
+)""",
+]
+
+
+def _reference():
+    ref = sqlite3.connect(':memory:')
+    try:
+        for statement in DDL:
+            ref.execute(statement)
+        return _objects(ref, 'main')
+    finally:
+        ref.close()
+
+
+REFERENCE = _reference()
+
+
+def extension_present(conn: sqlite3.Connection) -> bool:
+    """True when *any* ``f02c_*`` object exists.
+
+    Used by the lease to decide whether the extension is in play at all. A database
+    that never adopted the extension is unaffected; a database that adopted it and
+    lost part of it is *present but invalid* and is refused, not ignored.
+    """
+    return bool(_objects(conn, 'main'))
+
+
+def validate_extension(conn: sqlite3.Connection, *, required: bool = False) -> bool:
+    """Exact shape check: all five objects, exact stored DDL, exact version.
+
+    ``CREATE TABLE IF NOT EXISTS`` alone is not validation; SQLite's stored DDL is
+    compared verbatim so a partially-created or semantically different extension is
+    refused rather than tolerated.
+    """
+    if _objects(conn, 'temp'):
+        raise ExtensionError('conflicting temporary F02-C objects')
+    if _objects(conn, 'main') != REFERENCE:
+        raise ExtensionError('F02-C extension is absent, partial or malformed')
+    meta = conn.execute(
+        'SELECT component,version FROM main.f02c_projection_meta').fetchall()
+    if meta != [('f02c_projection', SCHEMA_VERSION)]:
+        raise ExtensionError('unsupported F02-C projection version')
+    return True
+
+
+def install_extension(conn: sqlite3.Connection, *, installed_at_utc: str,
+                      commit, rollback, _fail_at: str | None = None) -> None:
+    """Install atomically on a managed connection. Caller owns the lease.
+
+    DDL and the version marker commit or roll back together. A synthetic fault hook
+    exists so partial installation can be proven to leave nothing behind.
+    """
+    if not isinstance(installed_at_utc, str) or not installed_at_utc:
+        raise ExtensionError('installed_at_utc must be nonempty text')
+    if conn.in_transaction:
+        raise ExtensionError('extension requires transaction ownership')
+    if (conn.execute('PRAGMA foreign_keys').fetchone() != (1,)
+            or conn.execute('PRAGMA ignore_check_constraints').fetchone() != (0,)):
+        raise ExtensionError('strict SQLite connection required')
+    try:
+        conn.execute('BEGIN IMMEDIATE')
+        if _objects(conn, 'main'):
+            raise ExtensionError('extension already exists or is partial')
+        for index, statement in enumerate(DDL):
+            conn.execute(statement)
+            if _fail_at == f'ddl:{index}':
+                raise RuntimeError('synthetic extension fault')
+        conn.execute(
+            "INSERT INTO main.f02c_projection_meta "
+            "(component,version,installed_at_utc) VALUES ('f02c_projection',1,?)",
+            (installed_at_utc,))
+        if _fail_at == 'marker':
+            raise RuntimeError('synthetic extension fault')
+        validate_extension(conn, required=True)
+        commit()
+    except BaseException:
+        try:
+            rollback()
+        except BaseException:
+            pass
+        raise

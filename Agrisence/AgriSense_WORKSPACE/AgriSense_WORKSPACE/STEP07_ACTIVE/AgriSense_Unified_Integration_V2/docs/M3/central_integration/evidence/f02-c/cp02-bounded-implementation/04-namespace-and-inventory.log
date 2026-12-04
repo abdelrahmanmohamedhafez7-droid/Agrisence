@@ -1,0 +1,15 @@
+  accepted object counts before: iot=106 registry=12 b23=12
+  accepted object counts after : iot=106 registry=12 b23=12
+  f02c_* tables: ['f02c_channel_freshness', 'f02c_device_claim', 'f02c_evaluation_cycle', 'f02c_node_liveness', 'f02c_projection_meta']
+  validate_schema raised nothing with the extension installed: OK
+  accepted predicates are prefix-namespaced, not inventory-exact:
+    f02_schema._iot_objects   -> filters name/tbl_name starting iot_
+    f02_registry_extension   -> GLOB 'f02_registry_*'
+    f02_b23_validation       -> GLOB 'f02_b23_*'
+  iot_node: 8 columns
+  iot_observation: 27 columns
+  iot_event: 19 columns
+  iot_heartbeat: 12 columns
+  clean close + reopen with extension installed: OK
+  extension_present on un-adopted database: False
+  PASS

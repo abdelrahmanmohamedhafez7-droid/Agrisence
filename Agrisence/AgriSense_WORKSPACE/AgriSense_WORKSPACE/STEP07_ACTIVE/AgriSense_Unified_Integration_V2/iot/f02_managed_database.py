@@ -162,6 +162,19 @@ class ManagedSimulation:
         from iot.f02_b23_validation import _install_from_verified_v1
         _install_from_verified_v1(c, environment=self._environment, commit=self._commit, rollback=self._rollback, fail_at=_fail_at)
 
+    def install_f02c_extension(self, *, _fail_at=None):
+        """Explicitly add the reviewed F02-C projection extension once.
+
+        Additive only. The extension lives in its own ``f02c_*`` namespace, which
+        every accepted validator is blind to by construction (they are all
+        prefix-filtered), so nothing here relaxes a prior admission predicate.
+        """
+        c = self._owned_connection()
+        import iot.f02c_schema as ext
+        ext.install_extension(c, installed_at_utc=_now(),
+                              commit=self._commit, rollback=self._rollback,
+                              _fail_at=_fail_at)
+
     def install_b23_boundary(self, *, _fail_at=None):
         """Explicitly establish the B2.3 history-validation boundary."""
         c=self._owned_connection()
@@ -184,6 +197,12 @@ class ManagedSimulation:
                     validate_schema(self._conn, expected_environment=self._environment)
                     from iot.f02_registry_extension import validate_extension
                     validate_extension(self._conn)
+                    # Conditional by design: a database that never adopted the F02-C
+                    # extension is unaffected, while one that adopted it and lost or
+                    # altered part of it must not publish silently.
+                    import iot.f02c_schema as f02c_schema
+                    if f02c_schema.extension_present(self._conn):
+                        f02c_schema.validate_extension(self._conn)
                     from iot.f02_b23_validation import validate_boundary
                     if validate_boundary(self._conn):
                         from iot.f02_sessions import validate_replay
