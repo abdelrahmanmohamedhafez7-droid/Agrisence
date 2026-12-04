@@ -1,0 +1,109 @@
+{
+  "checkpoint": "F02_B4_CP01_R4_BOUNDED_CLOSEOUT",
+  "count": 25,
+  "entry_head": "00e443186c1f5a9f372e725d9a42924ae572cc58",
+  "entry_tree": "b1535967d48ca3f766ab993911063fcb2667d485",
+  "files": {
+    "C01-PROCESS-BOUND-ATTESTATION.md": {
+      "bytes": 3454,
+      "sha256": "9c8bf7805dcdcd760b13bf14c8b5111a48b6ac80adc7ce5e2cec4ff40ce93bee"
+    },
+    "C02-EXIT-PROPAGATION.md": {
+      "bytes": 2485,
+      "sha256": "439842945a9a3fcc33ec20952b1d043ef285095bd414aaaded87dd9d28fd77c8"
+    },
+    "C03-PROFILE-EXCEPTION-BOUNDARY.md": {
+      "bytes": 3890,
+      "sha256": "370bba4b509e28159888b0ebca6662feebcd0d2dea8f6ec92b7b5b1de609a8b1"
+    },
+    "C04-INCIDENT-NONCONFORMANCE.md": {
+      "bytes": 3236,
+      "sha256": "61093583230b6467c3049c6a7c1d42f46e2129a1af17ae9097ea9c4fa47bf8e5"
+    },
+    "PACKET.md": {
+      "bytes": 4363,
+      "sha256": "4ee3a7a882fcf5b89e021d2c8b8e648d0add3019ad25009d9b36a0ff01215614"
+    },
+    "RUNTIME-BINDING.md": {
+      "bytes": 4212,
+      "sha256": "79808b9f84126873a37cae30976d0f234dc1dd16c900cd49e2ffcdd8727233bc"
+    },
+    "V03-AFFECTED-POPULATION.md": {
+      "bytes": 2879,
+      "sha256": "4277790f496e4107c4f4ee3ca9997e4916d39cc765ddde2994af0eff9f918ea1"
+    },
+    "controls/c02_assert_failure_probe.py": {
+      "bytes": 126,
+      "sha256": "ea6277a2317ec063cb5360b8ac1847c224fb6dafd0d6a66d4e349fb0b2daef59"
+    },
+    "controls/c02_db_deletion.wrapper.log.txt": {
+      "bytes": 6684,
+      "sha256": "510f03ac9c302b81999321061b93433bbcfdc65237447a5369f27fdfab2054bf"
+    },
+    "controls/c02_db_deletion_probe.py": {
+      "bytes": 433,
+      "sha256": "b1904467ec81861fb7d5d70d3cf63d47bd538da4b4add504564240aca9804917"
+    },
+    "controls/c02_db_deletion_sessionfinish.wrapper.log.txt": {
+      "bytes": 6685,
+      "sha256": "e1a01514f7e74ba32d01ce524571bd7f65c9533cb11757c0b347f45dfac25707"
+    },
+    "controls/c02_usage_control.wrapper.log.txt": {
+      "bytes": 4755,
+      "sha256": "b10a71c300af47fbd7d789b0f240ed01ff12b0e9533bbfd9b82e2e06325a8942"
+    },
+    "controls/c03_two_boundary_discriminator.py": {
+      "bytes": 2568,
+      "sha256": "2716b683575b3c113cf6a41bad781d9cbb42edf4a6fc161aaad0ab26da4f66f6"
+    },
+    "executions/b12/b12.SUMMARY.json": {
+      "bytes": 3204,
+      "sha256": "597afb56fa62500391026af30391314a6a5e004c5c8f39616e0ac2fe6a775c46"
+    },
+    "executions/b12/b12.junit.xml": {
+      "bytes": 38168,
+      "sha256": "33697b73ffcf866b9d31bfcb91ac4167d0fd56e346c61f25f823f135755b949c"
+    },
+    "executions/b12/wrapper.log.txt": {
+      "bytes": 7370,
+      "sha256": "89551aa0ea5e9d6b579cfe56942eb9054e8b0a969aa5624cdb2ed9ae844054d8"
+    },
+    "executions/b3/b3.SUMMARY.json": {
+      "bytes": 3202,
+      "sha256": "a9708030a1526f6b0810e7f00435a19fc2ced59fc499fc65b17204b904d35d9c"
+    },
+    "executions/b3/b3.junit.xml": {
+      "bytes": 22468,
+      "sha256": "039b48d0fca9e8b4bfafc577413e5fd9b4960c451e5bf659e13c94d19f7863cf"
+    },
+    "executions/b3/wrapper.log.txt": {
+      "bytes": 7734,
+      "sha256": "255e95f5aa4faae4665a8f53dc0058000ec4629d93cc0d0e7a7fbc9e71000bd1"
+    },
+    "executions/b4/b4.SUMMARY.json": {
+      "bytes": 3203,
+      "sha256": "4c692ea9164511911eb14d3f9e08c4a7b264ce54fa61996b7e0fefa85971f10e"
+    },
+    "executions/b4/b4.junit.xml": {
+      "bytes": 13926,
+      "sha256": "267c4b09573cf25724766252d098638d3e7aefdab2e74dc88ba9d5feeea2d21e"
+    },
+    "executions/b4/wrapper.log.txt": {
+      "bytes": 7216,
+      "sha256": "d06df987502617ff4af311e61c95b6be5e417b75ba15a796ca24a27ad19e8720"
+    },
+    "executions/v04/v04.SUMMARY.json": {
+      "bytes": 3203,
+      "sha256": "7dc94d358a8a2faf2857a250953d5fcb5037def8ce61ad16d68c2ab196acc538"
+    },
+    "executions/v04/v04.junit.xml": {
+      "bytes": 1242,
+      "sha256": "9d07cfd40221e6fcc55e932c030eedd9ad9d18448182f5d6fa9dccc34778dc88"
+    },
+    "executions/v04/wrapper.log.txt": {
+      "bytes": 8120,
+      "sha256": "b1616d2104cd6c3c82eb10a3b41c29dbb75bf99a9350c67dc32771c28d63dac5"
+    }
+  },
+  "published_head": "938cbf84183160336fe46e9c97157e1f4c44112e"
+}
