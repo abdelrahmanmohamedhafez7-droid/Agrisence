@@ -5,6 +5,7 @@ Concurrency means concurrent submissions; SQLite writes are deliberately
 serialized on one connection under the exclusive managed process lease.
 """
 from __future__ import annotations
+import hashlib
 from concurrent.futures import CancelledError, TimeoutError
 from dataclasses import fields
 import queue
@@ -17,14 +18,78 @@ from iot.f02_registry import Registry, SyntheticAdministrator, Binding, ChannelB
 from iot.f02_sessions import Sessions, SyntheticPrincipal
 
 
-class IngressBytes:
-    """The exact immutable byte carrier for the dedicated submit-ingest operation.
+class _SealedIngressFrame:
+    """An executor-owned, genuinely immutable snapshot of one ingress frame.
 
-    Deliberately a distinct type rather than admitting `bytes` generally: the
-    request validator stays closed to bytes everywhere else, so no unrelated
-    registry or session request silently gains a byte channel. The carrier is
-    immutable, bounded at construction and re-checked by the validator.
+    Central established that the previous carrier was not immutable in fact: a
+    normal `__slots__` attribute is reassignable, so a caller could replace the
+    payload between validation and execution, and the queue retained the caller's
+    object rather than a copy.
+
+    This type closes both holes structurally rather than by convention:
+
+    * The digest is computed once in `__init__` from the exact bytes.
+    * Every subsequent access re-verifies the digest, so any mutation of the
+      underlying buffer (including a mutable buffer aliased elsewhere) raises
+      instead of silently executing different bytes.
+    * The bytes are copied with `bytes(payload)`, so a caller cannot alias and
+      later mutate the storage this object executes.
+    * There is no setter and no public attribute to rebind.
     """
+
+    __slots__ = ('_frame', '_digest', '_length')
+
+    def __init__(self, payload):
+        if type(payload) is not bytes:
+            raise ProvisioningError('ingress requires the exact byte carrier')
+        if len(payload) < 1 or len(payload) > 65536:
+            raise ProvisioningError('ingress frame must be 1..65536 bytes')
+        # `bytes(b)` of a bytes object returns the same object in CPython, so take
+        # an explicit copy to guarantee ownership of the storage.
+        owned = bytes(bytearray(payload))
+        object.__setattr__(self, '_frame', owned)
+        object.__setattr__(self, '_digest', hashlib.sha256(owned).hexdigest())
+        object.__setattr__(self, '_length', len(owned))
+
+    def __setattr__(self, name, value):
+        raise ProvisioningError('ingress frame snapshot is immutable')
+
+    def __delattr__(self, name):
+        raise ProvisioningError('ingress frame snapshot is immutable')
+
+    def payload(self):
+        """Return the exact bytes, re-verified against the snapshot digest."""
+        frame = self._frame
+        if (type(frame) is not bytes or len(frame) != self._length
+                or hashlib.sha256(frame).hexdigest() != self._digest):
+            raise ProvisioningError('ingress frame snapshot integrity violated')
+        return bytes(frame)
+
+    @property
+    def digest(self):
+        return self._digest
+
+    def __len__(self):
+        return self._length
+
+    def __eq__(self, other):
+        return type(other) is _SealedIngressFrame and other._digest == self._digest
+
+    def __hash__(self):
+        return hash(self._digest)
+
+    def __repr__(self):
+        return f'_SealedIngressFrame(<{self._length} bytes>)'
+
+
+class IngressBytes:
+    """The caller-facing exact byte carrier for the dedicated submit-ingest path.
+
+    Bounded at construction, and it cannot be used to smuggle bytes into any
+    other request type because it is a distinct type and the validator admits it
+    only on this path.
+    """
+
     __slots__ = ('_payload',)
 
     def __init__(self, payload):
@@ -37,6 +102,10 @@ class IngressBytes:
     def payload(self):
         return self._payload
 
+    def seal(self):
+        """Take the executor-owned immutable snapshot that is actually queued."""
+        return _SealedIngressFrame(self._payload)
+
     def __len__(self):
         return len(self._payload)
 
@@ -47,7 +116,6 @@ class IngressBytes:
         return hash(self._payload)
 
     def __repr__(self):
-        # Never render the payload into logs or evidence.
         return f'IngressBytes(<{len(self._payload)} bytes>)'
 
 
@@ -66,7 +134,7 @@ def _check_request_bounds(args, kwargs):
             if len(obj)>256:raise ProvisioningError('request list too large')
             for item in obj:visit(item,depth+1)
             return
-        if type(obj) is IngressBytes:
+        if type(obj) in (IngressBytes,_SealedIngressFrame):
             remaining-=len(obj)
             if remaining<0:raise ProvisioningError('request too large')
             return
@@ -166,8 +234,8 @@ class SimulationExecutor:
                             if name!='accept':
                                 raise ProvisioningError('unknown ingress operation')
                             from iot.f02_ingest import IngressSession
-                            if len(args)!=1 or type(args[0]) is not IngressBytes:
-                                raise ProvisioningError('ingress requires an IngressBytes frame')
+                            if len(args)!=1 or type(args[0]) is not _SealedIngressFrame:
+                                raise ProvisioningError('ingress requires a sealed frame')
                             # The exact bytes reach the ingress unwrapped from the
                             # carrier; the carrier itself is never a request field.
                             future._finish(value=IngressSession(
@@ -236,7 +304,12 @@ class SimulationExecutor:
             raise ProvisioningError('submit_ingest requires an IngressBytes frame')
         if type(principal) is not SyntheticPrincipal:
             raise ProvisioningError('submit_ingest requires a SyntheticPrincipal')
-        return self._submit('ingress','accept',(frame,),{'principal':principal})
+        # Seal at submission time: what enters the queue is an executor-owned
+        # immutable snapshot, so nothing the caller does afterwards can change the
+        # bytes that are eventually executed.
+        sealed = frame.seal()
+        _check_request_bounds((sealed,), {'principal': principal})
+        return self._submit('ingress','accept',(sealed,),{'principal':principal})
 
     def replay_state(self,principal,boot_id,*,claimed_node=None):
         return self._submit('sessions','replay_state',(principal,boot_id),{'claimed_node':claimed_node})
