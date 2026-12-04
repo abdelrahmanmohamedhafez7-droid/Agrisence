@@ -1,0 +1,175 @@
+{
+  "packet": "\u00a718 coordination packet",
+  "checkpoint": "A7_CP01_R3_R4_FINITE_CONNECTED_SOURCE_CLOSURE",
+  "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
+  "branch": "arena/2992a1da-agrisence",
+  "state": "COMPLETE_PENDING_INDEPENDENT_REVIEW",
+  "candidate": {
+    "head": "7198831cc89f337c27a92aa1530ba416cdf87f94",
+    "tree": "5ed0e91c34c5a2b278e57769ffd98c635d582146",
+    "parent": "1123cde83f71e9836e83f1f35f5719ab4901eb3c",
+    "published_head": "7198831cc89f337c27a92aa1530ba416cdf87f94",
+    "local_equals_published": true
+  },
+  "corrections": [
+    {
+      "id": "S01",
+      "subject": "immutable baseline, substitution refusal, three identity roles, candidate-bound authority inventory",
+      "candidate": "1c71f75",
+      "controls": {
+        "total": 6,
+        "passed": 6,
+        "failed": []
+      },
+      "status": "COMPLETE",
+      "disclosure": "its commit message falsely claims an import group was removed; see failed_attempts/commit_message_disclosure.json"
+    },
+    {
+      "id": "S02",
+      "subject": "the normal runner supplies all four expected identities, never derived from the records under test",
+      "candidate": "1b12255",
+      "controls": {
+        "total": 9,
+        "passed": 9,
+        "failed": []
+      },
+      "status": "COMPLETE"
+    },
+    {
+      "id": "S03",
+      "subject": "one Phase A construction, derived phase_b_authorized, stable summary preimage, four expected identities",
+      "candidate": "62439b0",
+      "controls": {
+        "total": 9,
+        "passed": 9,
+        "failed": []
+      },
+      "status": "COMPLETE"
+    },
+    {
+      "id": "S04",
+      "subject": "explicit evaluated authorization decision, default denial, real instrumented dispatch boundary",
+      "candidate": "224d57f (code) / 7385e87 (evidence)",
+      "controls": {
+        "total": 6,
+        "passed": 6,
+        "failed": []
+      },
+      "status": "COMPLETE"
+    },
+    {
+      "id": "S05",
+      "subject": "committed manifest equals the generator, the runner's population and the verifier's expectations",
+      "candidate": "fff0986 + 79201d9",
+      "controls": {
+        "total": 8,
+        "passed": 8,
+        "failed": []
+      },
+      "status": "COMPLETE_WITH_DISCLOSED_GAP"
+    },
+    {
+      "id": "S06",
+      "subject": "camera route judged per transport; image receipt carries no command deadline",
+      "candidate": "b3293f6",
+      "controls": {
+        "total": 7,
+        "passed": 7,
+        "failed": []
+      },
+      "status": "COMPLETE_WITH_PENDING_RUNTIME_NODES"
+    },
+    {
+      "id": "S07",
+      "subject": "additive reconciliation of the two overwritten R3-R1 records by immutable object id",
+      "candidate": "55fcea9",
+      "controls": {
+        "total": 0,
+        "passed": 0,
+        "failed": []
+      },
+      "status": "COMPLETE_STATIC_OBJECT_RECONCILIATION",
+      "note": "S07 needs no executable control: it reads existing Git objects and writes a new record. Classified STATIC_SOURCE_INSPECTION of immutable blobs, not an execution."
+    }
+  ],
+  "defects_corrected": [
+    "S01: common baseline taken from the assignment, so a caller could name a baseline containing an out-of-scope change",
+    "S02: identity comparisons whose expected values were read from the records being compared",
+    "S03: two Phase A constructions, a literal phase_b_authorized, and a summary digest over a re-serialisation",
+    "S04: the consumer read a key _authoritative_preconditions() never returned, so the authorized path was unreachable even when every precondition held",
+    "S04: final_population_authorized was satisfied by an environment variable with no candidate binding, while its own note claimed no setting was honoured",
+    "S05: the committed manifest was never regenerated, declaring 165 controls and zero required evidence",
+    "S05: the proposed R4 invocation named a nonexistent harness/harness directory and an environment variable nothing reads",
+    "S05: the printed manifest digest was not the digest of the written file, and the identity file still described 164 controls",
+    "S06: CANONICAL_STREAM_IS_VALID_SELECTED_MQTT_ROUTE flagged all five HTTPS camera-upload vectors as invalid MQTT routes, three of them accepted by the validator",
+    "S06: image_receipt declared a command deadline it does not have",
+    "S07: two accepted R3-R1 records were overwritten in place by later commits"
+  ],
+  "not_done": [
+    {
+      "item": "43 of 165 declared controls carry no semantic contract or required artifact",
+      "reason": "their accepted evidence was never retained; no accepted run keeps a journal a content check could read, and the only journals under development/ belong to failed attempts",
+      "disposition": "stated in the manifest as controls_without_contract, not closed by invented semantics"
+    },
+    {
+      "item": "runtime-dependent nodes in tests/test_19_r2r2_field_level.py",
+      "reason": "they require A7_RUN_ROOT and live brokers; ADDITIONAL_RUNTIME_RECONSTRUCTIONS_AUTHORIZED=0",
+      "disposition": "PENDING_NOT_RUN; host-only controls exercise the same module and field values but do not establish the broker-backed emission"
+    },
+    {
+      "item": "the 165-control population has not been executed at this candidate",
+      "reason": "that is R4 and R4 is not authorized",
+      "disposition": "NOT_RUN; historical PASS totals are not transferred to this candidate"
+    }
+  ],
+  "runtime": {
+    "python": "3.11.2",
+    "pytest": "8.3.4",
+    "paho_mqtt": "2.1.0",
+    "jsonschema": "4.23.0",
+    "rfc8785": "0.1.4",
+    "rfc8785_note": "was absent from this host; the exact pin 0.1.4 from provision_environment.sh was installed into a scratch target directory and used for real, not approximated",
+    "openssl": "3.0.22",
+    "mosquitto": "2.0.23"
+  },
+  "identities": {
+    "approved_ref": "refs/heads/arena/2992a1da-agrisence",
+    "stray_ref": "refs/heads/arena/2992a1da-agrisense",
+    "stray_containment_head": "515f0fbefed8ac73712fab764aeb4423a0e54f83",
+    "stray_unchanged": true,
+    "protected_refs_unchanged": true,
+    "protected_refs_verified": 7,
+    "pull_request_7": "open, unmerged, untouched"
+  },
+  "manifest_state": {
+    "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/requirements_and_control_manifest/control_manifest.json",
+    "control_count": 165,
+    "controls_with_contract": 122,
+    "controls_without_contract": 43,
+    "sha256": "665ba0e76a1135655718e0018b25c3eb3966201a05d744e89355d3822c3e7442",
+    "digest_is_the_file_bytes": true
+  },
+  "authorization_posture": {
+    "R4_executed": false,
+    "final_population_dispatched": false,
+    "central_record_issued": false,
+    "production_callable_bypass_introduced": false,
+    "dispatched_stages": [],
+    "note": "the only authorization record in existence is a bounded synthetic fixture binding this candidate; no Central token exists or was embedded"
+  },
+  "standards_observed": [
+    "no force-push, reset, clean, stash removal, branch creation, renaming or deletion",
+    "no PR created, closed or merged",
+    "no protected reference modified",
+    "no R1 or R2 reopened and no transport experiment repeated",
+    "no historical PASS total transferred to a newly modified candidate",
+    "no runtime reconstructed and no dependency approximated"
+  ],
+  "central_retains": [
+    "final acceptance",
+    "runtime restoration",
+    "R4 authorization"
+  ],
+  "evidence_root": "development/r3_r4_finite_connected_source_closure/",
+  "collected_utc": "2026-12-04T20:21:05Z"
+}
