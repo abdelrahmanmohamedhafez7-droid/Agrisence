@@ -1855,10 +1855,21 @@ def _authoritative_preconditions(*, assignment: r3_gate.Assignment,
         "ok": scope["required_control_count"] > 0 and scope["required_test_node_count"] > 0,
         "controls": scope["required_control_count"], "nodes": scope["required_test_node_count"]}
 
-    # Authorization to execute the final population is a separate grant that has not been issued.
+    # Authorization to execute the final population is a separate grant, and the *only* thing that
+    # can satisfy it is a record that binds this candidate. A bare environment variable is not a
+    # grant: it carries no candidate binding, so anyone able to set an environment variable could
+    # have satisfied this named predicate without any record existing at all. The earlier form read
+    # ``A7_R4_AUTHORIZED == "1"`` and its note claimed the opposite of what the code did.
+    #
+    # This is the same check the enclosing gate performs, evaluated here so that the decision is
+    # derived from one kind of fact rather than two. It is not a second authorizer: the record must
+    # still bind HEAD, tree and manifest digest for either call to accept it.
+    grant_permitted, grant_code, grant_detail = _authoritative_authorized(
+        assignment=assignment, manifest_path=manifest_path)
     checks["final_population_authorized"] = {
-        "ok": os.environ.get("A7_R4_AUTHORIZED") == "1",
-        "note": "R4 is not authorized; no setting of this variable is honoured in R3"}
+        "ok": grant_permitted, "reason_code": grant_code, "detail": grant_detail,
+        "note": ("a Central record binding this candidate; R4 is granted by Central alone and has "
+                 "not been issued for this candidate in R3")}
 
     failed = sorted(name for name, c in checks.items() if not c["ok"])
     # An explicit decision, named and defaulted to denial. The previous consumer read

@@ -290,8 +290,12 @@ def main() -> int:
         conditions are evaluated against is a clean copy at the same commit, so the two agree by
         construction and the committed candidate is stated in the evidence.
 
-        ``A7_R4_AUTHORIZED=1`` is a bounded synthetic grant. It exists only so the decision can be
-        observed *permitting* entry. The boundary it reaches is instrumented and dispatches nothing.
+        The grant here is a bounded synthetic *record*: the same ``A7_CENTRAL_R4_AUTHORIZATION``
+        binding the other controls point at, carrying this candidate's HEAD, tree and manifest
+        digest. Nothing is set in the environment that switches the decision on; the record is the
+        only input, so what this control demonstrates is that a correctly bound record is accepted,
+        not that a variable can open the gate. Central has issued no such record. The boundary it
+        reaches is instrumented and dispatches nothing.
         """
         head = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"],
                               capture_output=True, text=True, check=True).stdout.strip()
@@ -318,7 +322,7 @@ def main() -> int:
             record = _record(tmp, manifest, head=head, tree=tree)
             reached: list[dict[str, Any]] = []
             obs = _drive(record=record, boundary_records=reached, manifest=manifest,
-                         env_extra={"A7_R4_AUTHORIZED": "1"}, repo_root=clone,
+                         repo_root=clone,
                          candidate=head, tree=tree, parent=parent)
         assert len(reached) == 1, (f"the boundary was reached {len(reached)} times",
                                    obs["stdout_tail"][-5:])
@@ -326,6 +330,7 @@ def main() -> int:
         assert request["authorization"]["decision"] == "AUTHORIZED", request["authorization"]
         assert request["authorization"]["authorized"] is True, request["authorization"]
         assert request["authorization"]["unconditional_literal"] is False, request["authorization"]
+        assert os.environ.get("A7_R4_AUTHORIZED") != "1", "no environment switch may be in play"
         assert request["authorization"]["failed_preconditions"] == [], request["authorization"]
         record = obs["record"]
         assert record.get("status") == "DISPATCH_BOUNDARY_REACHED", record.get("status")
