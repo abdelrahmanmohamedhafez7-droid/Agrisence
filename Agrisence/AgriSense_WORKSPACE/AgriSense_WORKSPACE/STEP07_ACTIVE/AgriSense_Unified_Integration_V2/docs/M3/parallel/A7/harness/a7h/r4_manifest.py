@@ -59,6 +59,35 @@ ARTIFACTS: tuple[tuple[str, str], ...] = (
     # -- the preserved prior checkpoint this one is additive to ----------------------
     ("development/r3_deliverable_gated_source_closure/g01_connected_micro_closeout/"
      "EVIDENCE_MANIFEST.json", "json"),
+    # -- this checkpoint's acceptance-gate evidence ----------------------------------
+    ("development/r3_deliverable_gated_source_closure/g01_connected_acceptance_gate/"
+     "GATE_A_TLS_DIAGNOSTIC.json", "json"),
+    ("development/r3_deliverable_gated_source_closure/g01_connected_acceptance_gate/"
+     "GATE_B_EXPIRY_AUTHORITY.json", "json"),
+    ("development/r3_deliverable_gated_source_closure/g01_connected_acceptance_gate/"
+     "GATE_C_G04CASES.json", "json"),
+    ("development/r3_deliverable_gated_source_closure/g01_connected_acceptance_gate/"
+     "GATEC_GENUINE_EMITTED_RECORD.json", "json"),
+    ("development/r3_deliverable_gated_source_closure/g01_connected_acceptance_gate/"
+     "GATE_D_AUTHORIZATION.json", "json"),
+    ("development/r3_deliverable_gated_source_closure/g01_connected_acceptance_gate/"
+     "GATE_E_CONSERVATION.json", "json"),
+    ("development/r3_deliverable_gated_source_closure/g01_connected_acceptance_gate/"
+     "GATE_E_DIGEST_RECONCILIATION.json", "json"),
+    ("development/r3_deliverable_gated_source_closure/g01_connected_acceptance_gate/"
+     "GATE_E_RETAINED_EXECUTIONS.json", "json"),
+    ("development/r3_deliverable_gated_source_closure/g01_connected_acceptance_gate/"
+     "GATEE_REGRESSION_CONTROLS.json", "json"),
+    ("development/r3_deliverable_gated_source_closure/g01_connected_acceptance_gate/"
+     "GATEE_REGRESSION_SESSION.json", "json"),
+    # -- the enforcement surfaces this checkpoint changed ------------------------------
+    ("harness/a7h/r2_authority.py", "python"),
+    ("harness/a7h/infra.py", "python"),
+    ("harness/tests/test_04_tls.py", "python"),
+    ("harness/a7h/gate_a_tls_acceptance.py", "python"),
+    ("harness/a7h/gate_b_expiry_acceptance.py", "python"),
+    ("harness/a7h/gate_c_record_acceptance.py", "python"),
+    ("harness/a7h/gate_d_authorization_acceptance.py", "python"),
 )
 
 
