@@ -1,0 +1,19 @@
+F03 connected boundary closeout — published candidate chain
+
+ENTRY_HEAD      956eed15aa099fb88090c7d3ec7d8d2f1658a119
+ENTRY_TREE      ee404ca7945c3ddc0a0b74f109d12953adbcc389
+ENTRY_PARENT    85cfd189e09259b388f54c9e8eacf2acc5821da9
+
+CANDIDATE_HEAD  087a68e34b92db9cc6ae9cccb67cf83931686e54
+CANDIDATE_TREE  b89795e7ce1ac3d3657d6e2aeee8eefdf3ffd14f
+CANDIDATE_BRANCH refs/heads/arena/b7904c38-agrisence
+
+Source commits published before this evidence (in order):
+  6d7d432a92fc19450d2532a4db908834343208b6 F03: bind the issued wire digest, correlate against it, decide admission read-only
+  d89c7872be19be80ee67c354d76ea1000113356e F03 C01/C02/C03: the supported connected submission and admission path
+  d6584730737eeb04940532e21187a24f1266bdc8 F03 C01/C02/C03/C04: controls for the connected boundary
+  b3db54129af4916f5c9256bf526c0772ef3a6e52 F03 C04: provision the domain-link table, so a restart can open the ledger
+  50e33edb50be99667a2033e5cbb35e604add8138 F03 C04: DomainLinkStore stops creating shape at the point of use
+  f5090a2299e613475115e61ea243275d6acd241d F03 C04: reconciliation consumes interrupted domain links
+  bdbdd602c984a46e7c68c9de328b8c0088970726 F03 C04: controls driving the reconciliation consumer
+  087a68e34b92db9cc6ae9cccb67cf83931686e54 F03 C04: an uncertain stop cannot become a second stop

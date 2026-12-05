@@ -1,0 +1,33 @@
+  recon ignores unresolved links: KILLED  [1 failed, 32 passed in 0.98s]
+  recon writes resolved for absence: KILLED  [1 failed, 34 passed in 1.08s]
+  domain link not provisioned: KILLED  [1 failed, 2 passed in 0.25s]
+  ensure recreates lazily: SURVIVED  [103 passed, 1 skipped in 1.88s]
+  admit picks read-write when judging: NO ANCHOR (0)
+  ==> 3 KILLED / 1 SURVIVED
+  admit selects read-write when judging (real anchor): SURVIVED  [143 passed, 1 skipped in 1.89s]
+  ensure tolerates a missing table: SURVIVED  [143 passed, 1 skipped in 1.88s]
+  ==> 0 KILLED / 2 SURVIVED
+
+--------------------------------------------------------------------------------
+CONSOLIDATED COUNT, with duplicates removed
+--------------------------------------------------------------------------------
+The `ensure` mutant appears twice: `closeout_mutation_sweep.py` names it
+"ensure recreates lazily" and `closeout_mutation_sweep_admission.py` names it
+"ensure tolerates a missing table". They mutate the same guard, so counting them
+as two survivors would inflate the denominator.
+
+  C04 / reconciliation mutants : 3 KILLED  (recon ignores links,
+                                            recon resolves an absent operation,
+                                            domain link not provisioned)
+  admission / ensure mutants   : 0 KILLED, 2 distinct SURVIVED
+                                   ensure tolerates a missing table
+                                   admit connects read-write while judging
+
+  explicit farm/plot scope comparison : SURVIVED (from the earlier boundary sweep)
+
+Total for this closeout round: 3 KILLED / 3 distinct SURVIVED.
+
+Every survivor is a second line of defence behind a first line that is killed, or a check
+that cannot be observed independently because validation runs first. None is a path by which
+an unsafe operation is permitted. This is stated rather than engineered away: deleting a
+check to make a mutation score look better would be arranging the evidence.
