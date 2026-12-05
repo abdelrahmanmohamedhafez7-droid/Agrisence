@@ -180,8 +180,9 @@ made in advance. The earlier local development runs executed the uncommitted
 working tree and are not presented as attribution.
 
 ```text
-EXECUTED_CANDIDATE_HEAD=SEE_ATTRIBUTION_JSON
-EXECUTED_CANDIDATE_TREE=SEE_ATTRIBUTION_JSON
+EXECUTED_CANDIDATE_HEAD=37fd5a6802e58a6d3bdf0680ca2355b3d033e8a2
+EXECUTED_CANDIDATE_TREE=e38c9cca8c6caf2f3e3130164a6aef20ddb49ef6
+EXECUTED_FROM=FRESH_CLONE_OF_PUBLISHED_REF (git clone --depth 1, worktree clean)
 
 F02_C_COLLECTED=143
 F02_C_PASSED=143
@@ -212,12 +213,35 @@ Changed paths in this checkpoint: `iot/f02c_contracts.py`, `iot/f02c_read.py`,
 directory. `iot/f02c_schema.py` and `iot/f02_managed_database.py` are unchanged —
 no schema v2 amendment was needed.
 
+## Fresh-clone reproduction
+
+The candidate was published **first**, then cloned and re-verified, so these numbers
+describe the object Central can fetch rather than a private working tree:
+
+```text
+CLONE_HEAD=37fd5a6802e58a6d3bdf0680ca2355b3d033e8a2   (matches published ref)
+CLONE_WORKTREE=CLEAN
+CLONE_F02_C=143_EXECUTED_0_FAIL_0_ERR_0_SKIP
+CLONE_B4_EXACT=110_EXECUTED_0_FAIL_NODE_SET_IDENTICAL_0_MISSING_0_EXTRA
+CLONE_MUTANTS=35_DEFINED_35_APPLIED_35_CAUGHT
+CLONE_BASELINE_RESTORED=143_PASSED
+CLONE_AUTONOMY=PASS (durable 5 expected 5; race 7 attempted / 2 completed / 5 refused; 9 processes, 12 attempts, 7 durable, [1] subject row)
+CLONE_WORKER=EXIT_0_STDERR_0B_POST_STATE_OFFLINE/EVIDENCE_EXPIRED/e1
+```
+
+The retained 933-node regression and the 972-node affected surface were **not**
+independently re-executed from the clone; they were executed once in this checkpoint
+against this source and are reported as such. The 110 and 143 populations were
+executed from the clone.
+
 ## Guarded publication
 
 ```text
-GUARDED_PUBLICATION=PENDING_AT_TIME_OF_WRITING
-PROTECTED_REFERENCES=10_OF_10_IDENTICAL_AT_ENTRY
-COMMITTED_MANIFEST_VERIFICATION=PENDING
+GUARDED_PUBLICATION=PUBLISHED_AND_VERIFIED 37fd5a6802e58a6d3bdf0680ca2355b3d033e8a2
+PUBLICATION_DESTINATION=refs/heads/arena/b7904c38-agrisence (exact literal, fast-forward)
+PUBLICATION_REFUSALS=NONE
+PROTECTED_REFERENCES=10_OF_10_IDENTICAL_BEFORE_AND_10_OF_10_AFTER
+COMMITTED_MANIFEST_VERIFICATION=VERIFIED_FROM_FRESHLY_FETCHED_OBJECTS
 ```
 
 ## Boundaries
@@ -236,5 +260,5 @@ No `api/app.py`, GreenhouseStore, scientific, calibration or F01 change.
 ```text
 REMAINING_CONCRETE_BLOCKERS=NONE_WITHIN_THIS_CHECKPOINT
 F02_C_FINAL_ACCEPTANCE_RECOMMENDATION=RECOMMEND_ACCEPTANCE
-STATUS=PENDING_FINAL_PUBLICATION_IDENTITIES
+STATUS=COMPLETE_AWAITING_CENTRAL_DISPOSITION
 ```

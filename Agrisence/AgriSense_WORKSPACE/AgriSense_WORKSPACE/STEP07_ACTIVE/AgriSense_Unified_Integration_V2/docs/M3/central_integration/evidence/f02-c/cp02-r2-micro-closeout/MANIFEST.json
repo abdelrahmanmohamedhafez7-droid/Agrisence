@@ -1,0 +1,64 @@
+{
+  "checkpoint": "F02_C_CP02_R2_MICRO_CLOSEOUT",
+  "entry_head": "9dc98b9b0f32e016860012d3ac34343ef5318d64",
+  "entry_tree": "7c69e632cd389b3b3f3810a43ae9ea514a56b256",
+  "file_count": 11,
+  "files": [
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r2-micro-closeout/02_mutation_battery.py",
+      "bytes": 12595,
+      "sha256": "ff7821035d3b93fa4d86b9a012262ae406ef5f356ba85b2be84374ed61c6f86d"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r2-micro-closeout/03_autonomy.log",
+      "bytes": 522,
+      "sha256": "7b238582138dfae568ab1e439957192550f2424593b5a2a2514d1868698bf28e"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r2-micro-closeout/03_autonomy.py",
+      "bytes": 4131,
+      "sha256": "d0bb11d384a107b5c572d56e128ce8673a64bd4bb963e0f5a3c6135e968a5044"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r2-micro-closeout/04-SECTION-15-COORDINATION-PACKET.md",
+      "bytes": 12374,
+      "sha256": "0840da58dedc22c133925780fb321a40e4c5a23c58d786c2b04ed04c8302849c"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r2-micro-closeout/05_attributed_execution.py",
+      "bytes": 6539,
+      "sha256": "7fe2940d2e01a9d97d16dbb82a6db6c3907ce3d9f14bb9f04ac0f378dca558b1"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r2-micro-closeout/executions/attribution.json",
+      "bytes": 25995,
+      "sha256": "27ee71b7694b1af66da35378d0a57c858c713ca5d2431627225383096faf08d5"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r2-micro-closeout/executions/b4-exact.junit.xml",
+      "bytes": 13926,
+      "sha256": "6160007f3fa5115d74bf0e86797c499702b9994b25efc0d2047e620709e194a1"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r2-micro-closeout/executions/f02c.junit.xml",
+      "bytes": 17777,
+      "sha256": "14971ab28fce616fc3eceadb2eec00d9794c14cd71e7b47529cf5f33cf268f48"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r2-micro-closeout/executions/mutation-battery.log",
+      "bytes": 3388,
+      "sha256": "32fcc1219ad028b93f940ae2e6a80c4a1f46767ad53e86b08633758be6b5a39f"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r2-micro-closeout/executions/regression.log",
+      "bytes": 1151,
+      "sha256": "a44a041829721ea9d7c4edd4eb938cfe133a0176b95bf170b24630537af7a246"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r2-micro-closeout/guard_publish.py",
+      "bytes": 8577,
+      "sha256": "c513cbda002011325c8cc84d7c0e0d72eef90bcf3423a3b2b326ac07aff25d42"
+    }
+  ],
+  "note": "Paths are repository-root-relative (they begin with the top-level directory) so each resolves with `git cat-file -e <commit>:<path>`. Verified by resolving every path before writing. This file is intentionally not listed in itself."
+}

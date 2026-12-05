@@ -12,3 +12,4 @@
      durable cycles=7
      subject rows=[(1,)]
   PASS
+AUT_EXIT=0
