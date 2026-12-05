@@ -62,6 +62,17 @@ class ReconciliationReport:
         }
 
 
+
+def _correlation_event_id(command_id: str) -> str:
+    """The domain event identity F03 derives from a command, without importing the adapter.
+
+    Kept as a local function rather than an import so reconciliation stays usable without a
+    domain service -- it must be able to report an interrupted link in a process that has no
+    adapter, which is exactly the restart it exists for.
+    """
+    import hashlib
+    return 'f03-' + hashlib.sha256(command_id.encode()).hexdigest()[:32]
+
 def reconcile(conn: sqlite3.Connection, *, now_utc: str,
               resolve_uncertain: bool = False,
               resolve_links=None) -> ReconciliationReport:
@@ -182,6 +193,20 @@ def reconcile(conn: sqlite3.Connection, *, now_utc: str,
                     continue
                 record = resolve_links(command_id)
                 if record is None:
+                    absent.append(command_id)
+                    continue
+                # D03. A resolver returning AN operation is not the same as returning THIS
+                # command's operation. The correlation is the deterministic event identity
+                # F03 derived from the command; anything else is somebody else's operation,
+                # and settling the link on it would record that this command produced an
+                # effect it never produced.
+                expected_event = _correlation_event_id(command_id)
+                stated_event = (record.get('created_by_event_id')
+                                if isinstance(record, dict) else None)
+                if stated_event is None:
+                    absent.append(command_id)
+                    continue
+                if str(stated_event) != str(expected_event):
                     absent.append(command_id)
                     continue
                 settled_value = record['operation_id']
