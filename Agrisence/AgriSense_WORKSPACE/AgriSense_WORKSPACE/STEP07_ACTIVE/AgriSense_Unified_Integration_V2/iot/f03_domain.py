@@ -289,45 +289,52 @@ class ConnectedIrrigationAdapter:
             raise _refusal_before_effect(
                 'the command does not authorise a runtime; refusing to let the domain '
                 'choose one on its behalf')
-        try:
-            result = self.pump.create_operation(
-                event_id=event_id, farm=self.farm, plot=self.plot,
-                crop=self.crop, stage=self.stage, environment=self.environment,
-                irrigation=self._inputs_at(_domain_now(now_utc)),
-                simulation=True, simulation_confirmed=True, now=_domain_now(now_utc))
-        except Exception as exc:
-            # C03: a domain exception is not automatically proof that nothing happened.
-            # The accepted services raise their own *Error types from validation that runs
-            # BEFORE their transaction opens, so those establish non-execution. Anything
-            # else is an unknown outcome, and an unknown outcome must not become a
-            # safe-retry reason just because it arrived as an exception.
-            if _is_known_refusal(exc):
-                raise _domain_refusal(exc) from exc
-            raise _domain_uncertain(exc) from exc
-        # E03. EXACT RUNTIME CORRESPONDENCE, before the command can be recorded as SENT.
+
+        # F03-A. If this command came from a PREPARED request, dispatch must CONSUME the
+        # prepared operation rather than create a second one. Re-creating would reserve twice
+        # for a single intent -- the duplicate this whole path exists to prevent -- and would
+        # yield a runtime the caller never saw.
+        result = self._prepared_result(command, now_utc)
+        if result is None:
+            try:
+                result = self.pump.create_operation(
+                    event_id=event_id, farm=self.farm, plot=self.plot,
+                    crop=self.crop, stage=self.stage, environment=self.environment,
+                    irrigation=self._inputs_at(_domain_now(now_utc)),
+                    simulation=True, simulation_confirmed=True, now=_domain_now(now_utc))
+            except Exception as exc:
+                # C03: a domain exception is not automatically proof that nothing happened.
+                # The accepted services raise their own *Error types from validation that runs
+                # BEFORE their transaction opens, so those establish non-execution. Anything
+                # else is an unknown outcome, and an unknown outcome must not become a
+                # safe-retry reason just because it arrived as an exception.
+                if _is_known_refusal(exc):
+                    raise _domain_refusal(exc) from exc
+                raise _domain_uncertain(exc) from exc
+            # E03. EXACT RUNTIME CORRESPONDENCE, before the command can be recorded as SENT.
         #
-        # The service derives the operation's runtime from its own recomputation; the command
-        # carries the runtime it authorised. Those are two different authorities, and the
-        # adapter used to check only that the command HAD one. So a command authorising 600 s
-        # was recorded SENT against an operation the service had authorised for 85.7 s -- an
-        # intent recorded as executed that was never the intent performed.
+        # Applies to BOTH paths. On a prepared request the comparison is the whole point: the
+        # command's runtime was taken from this very operation's authority, so a disagreement
+        # here means the authority changed underneath, which must refuse rather than send.
         #
-        # The comparison is exact. There is no tolerance on purpose: inventing one would be
-        # widening the command's authority, which is the thing that must not happen.
-        # Disagreement refuses BEFORE the run, and is safe to retry because a created
-        # operation RECORD is not a run (creation reserves; start actuates).
+        # Exact, with no tolerance: a tolerance would widen the command's authority, which is
+        # precisely what must not happen. Disagreement refuses BEFORE the run.
         prepared = self._row(result['operation_id']) if result.get('operation_id') else None
-        if prepared is not None:
-            derived = prepared.get('authorized_runtime_s')
-            if derived is None:
-                raise _runtime_authority_refusal(
-                    'the domain operation carries no authorised runtime; there is nothing '
-                    'to compare the command against')
-            if float(derived) != float(commanded_runtime):
-                raise _runtime_authority_refusal(
-                    f'the command authorises a runtime of {float(commanded_runtime):g}s but '
-                    f'the operation authority is {float(derived):g}s; refusing to record an '
-                    'intent the domain did not authorise (no substitution, no widening)')
+        if prepared is None:
+            raise _runtime_authority_refusal(
+                'the domain operation could not be read back; there is no authority to '
+                'compare the command against, and recording SENT would be unsupported')
+        derived = prepared.get('authorized_runtime_s')
+        if derived is None:
+            raise _runtime_authority_refusal(
+                'the domain operation carries no authorised runtime; there is nothing to '
+                'compare the command against')
+        if float(derived) != float(commanded_runtime):
+            raise _runtime_authority_refusal(
+                f'the command authorises a runtime of {float(commanded_runtime):g}s but the '
+                f'operation authority is {float(derived):g}s; refusing to record an intent '
+                'the domain did not authorise (no substitution, no widening)')
+
         self.links.record_resolution(
             command_id=command.command_id,
             operation_id=result['operation_id'],
@@ -347,6 +354,137 @@ class ConnectedIrrigationAdapter:
         if callable(self.decision_inputs):
             return self.decision_inputs(when)
         return self.decision_inputs
+
+    def _prepared_result(self, command, now_utc: str):
+        """The already-prepared operation for this command's request, or ``None``.
+
+        Preparation happens BEFORE the command exists (the contract requires a runtime at
+        submission, and preparation is how that runtime is obtained), so the correlation is
+        keyed on the STABLE REQUEST identity rather than the command. This is the consuming
+        half: dispatch reuses the prepared operation instead of creating a second one.
+
+        Returns ``None`` when the request was never prepared, so the ordinary create path is
+        unchanged and the isolated fixtures keep working. A request that WAS prepared must
+        resolve to a readable operation; anything else refuses rather than silently falling
+        back to creating a duplicate.
+        """
+        try:
+            row = self.links.conn.execute(
+                'SELECT domain_operation_id, authorized_runtime_s, state '
+                '  FROM f03_preparation_intent WHERE request_id=?',
+                (command.request_id,)).fetchone()
+        except Exception:
+            return None
+        if row is None:
+            return None
+        operation_id = row[0]
+        if not operation_id:
+            raise _refusal_before_effect(
+                f'request {command.request_id!r} was prepared but never established a domain '
+                'operation; refusing to create a second one under the same intent')
+        record = self.pump.get(operation_id, now=_domain_now(now_utc))
+        return {'operation_id': record['operation_id'], 'version': record.get('version'),
+                'duplicate': False, 'status': record.get('status'),
+                'authorized_runtime_s': record.get('authorized_runtime_s')}
+
+    # ----------------------------------------------------------------------- #
+    # F03-B: connected stop / cancel by EXPLICIT domain target
+    # ----------------------------------------------------------------------- #
+
+    def stop_correlated_operation(self, *, link, event_id: str, now_utc: str,
+                                  expected_version: int | None = None) -> dict:
+        """Stop the EXACT domain operation this command is correlated with.
+
+        The earlier disposition was ``STOP_CONNECTED_UNSUPPORTED``, and that was correct at
+        the time: the command carries F03's own ``op-*`` identity while the domain issues
+        ``sim-f03-*``, so there was no way to name the target. The durable domain link now
+        supplies it, which is the missing interface.
+
+        The target is NEVER chosen by "whichever operation is active on this resource" -- that
+        would stop an operation this command never addressed. It comes from the immutable
+        durable link, and every precondition is checked before the service is called:
+
+        * the link must be RESOLVED with a domain operation identity;
+        * the operation must be readable from the service;
+        * the version must match the caller's expectation when one is given;
+        * the scope must be the operation's own scope.
+
+        ``transition`` is the accepted service call. ``create_operation`` is never used here:
+        creating a run is the opposite of stopping one.
+        """
+        if link is None or not link.resolved or not link.operation_id:
+            raise _refusal_before_effect(
+                'no resolved domain operation is correlated with this command; a stop that '
+                'does not name its target is not a stop')
+
+        operation_id = link.operation_id
+        record = self.pump.get(operation_id, now=_domain_now(now_utc))
+
+        if record.get('resource_key') != link.resource_key:
+            raise _refusal_before_effect(
+                f'the correlated operation belongs to {record.get("resource_key")!r}, not to '
+                f'{link.resource_key!r}; refusing to stop a foreign target')
+        if expected_version is not None and int(record.get('version') or 0) != int(expected_version):
+            raise _refusal_before_effect(
+                f'the correlated operation is at version {record.get("version")!r}, not the '
+                f'expected {expected_version!r}; a stale target is not a stop')
+
+        # Replay reconciliation BEFORE calling transition. The accepted service refuses an
+        # event_id whose payload differs from what it already recorded -- which is exactly
+        # what a replayed stop would present once the operation's version has moved. Asking
+        # the DOMAIN whether this event already happened is the reconciliation, and it is
+        # read from the service's own durable events, not from a counter F03 maintains.
+        for event in record.get('events') or []:
+            if event.get('event_id') == event_id:
+                if event.get('event_type') != 'stop':
+                    raise _refusal_before_effect(
+                        f'event {event_id!r} is already recorded as '
+                        f'{event.get("event_type")!r}, not a stop; refusing to reinterpret it')
+                # The stop already happened. Report it as the same outcome without a second
+                # transition -- a "duplicate" resolution, not a new effect.
+                return {**record, 'duplicate': True, 'reconciled_event_id': event_id}
+
+        try:
+            return self.pump.transition(
+                operation_id, event_type='stop', event_id=event_id,
+                expected_version=int(record['version']), now=_domain_now(now_utc),
+                evidence=None, farm=self.farm, plot=self.plot,
+                simulation=True, simulation_confirmed=True)
+        except Exception as exc:  # noqa: BLE001
+            if _is_known_refusal(exc):
+                raise _domain_refusal(exc) from exc
+            # An ambiguous post-call error must NOT become a safe retry: the transition may
+            # have committed. Uncertainty is preserved rather than resolved by assumption.
+            raise _domain_uncertain(exc) from exc
+
+    def cancel_prepared_operation(self, *, link, event_id: str, now_utc: str) -> dict:
+        """Cancel a PREPARED, never-dispatched operation via the accepted cancel transition.
+
+        Used for F03-C residue: an operation created during preparation whose command was
+        never sent. Only safe when the operation is still in a prepared state -- a possibly
+        started operation is NOT cancellable by this path, because cancelling something that
+        may be running would convert uncertainty into a false claim of disposal.
+        """
+        if link is None or not link.resolved or not link.operation_id:
+            raise _refusal_before_effect(
+                'no resolved domain operation is correlated with this residue')
+        record = self.pump.get(link.operation_id, now=_domain_now(now_utc))
+        status = record.get('status')
+        if status not in ('command_created', 'command_acknowledged'):
+            raise _refusal_before_effect(
+                f'operation {link.operation_id!r} is in state {status!r}; only a prepared, '
+                'unstarted operation may be cancelled, and a possibly-started one must keep '
+                'its uncertainty')
+        try:
+            return self.pump.transition(
+                link.operation_id, event_type='cancel', event_id=event_id,
+                expected_version=int(record['version']), now=_domain_now(now_utc),
+                farm=self.farm, plot=self.plot,
+                simulation=True, simulation_confirmed=True)
+        except Exception as exc:  # noqa: BLE001
+            if _is_known_refusal(exc):
+                raise _domain_refusal(exc) from exc
+            raise _domain_uncertain(exc) from exc
 
     def operation_for(self, command_id: str) -> dict | None:
         """Read the domain's own record for this command's operation."""
