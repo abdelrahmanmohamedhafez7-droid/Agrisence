@@ -514,9 +514,19 @@ def bind_issued_wire(conn: sqlite3.Connection, *, command_id: str, frame: dict,
         raise ConnectedAuthorityRefused(
             'issued wire message digest does not match its own content')
     authority_revision = frame['content'].get('authority_revision')
+    # The exact canonical bytes that will be transmitted. Computed here from the content that
+    # was assembled, so "the bytes we stored" and "the digest we computed" cannot describe
+    # different messages.
+    import hashlib as _h
+    import rfc8785 as _c
+    payload = _c.dumps(frame['content'])
+    payload_sha = _h.sha256(payload).hexdigest()
+    if payload_sha != wire_sha:
+        raise ConnectedAuthorityRefused(
+            'canonical bytes and issued digest disagree; refusing to bind an ambiguous message')
     with transaction(conn):
         row = conn.execute(
-            'SELECT wire_sha256 FROM f03_command_ledger WHERE command_id=?',
+            'SELECT wire_sha256, wire_payload_sha256 FROM f03_command_ledger WHERE command_id=?',
             (command_id,)).fetchone()
         if row is None:
             raise ConnectedAuthorityRefused(f'no durable command {command_id!r}')
@@ -524,9 +534,10 @@ def bind_issued_wire(conn: sqlite3.Connection, *, command_id: str, frame: dict,
             raise ConnectedAuthorityRefused(
                 'command is already bound to a different issued wire message')
         conn.execute(
-            'UPDATE f03_command_ledger SET wire_sha256=?, wire_bound_at_utc=?, '
+            'UPDATE f03_command_ledger SET wire_payload=?, wire_payload_sha256=?, '
+            'wire_sha256=?, wire_bound_at_utc=?, '
             '       wire_authority_revision=? WHERE command_id=?',
-            (wire_sha, now_utc, authority_revision, command_id))
+            (payload, payload_sha, wire_sha, now_utc, authority_revision, command_id))
     return wire_sha
 
 
