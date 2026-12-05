@@ -17,7 +17,7 @@
   },
   "production_thresholds": "NOT_AUTHORIZED",
   "physical_operation": "NOT_AUTHORIZED",
-  "file_count": 11,
+  "file_count": 13,
   "files": [
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r4-acceptance-prerequisites/00_README.md",
@@ -60,6 +60,11 @@
       "sha256": "04150264f58cb676e76bb718c586a6e8aefd0c40458b91ff91036acca25584eb"
     },
     {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r4-acceptance-prerequisites/08_SECTION_23_COORDINATION_PACKET.md",
+      "bytes": 7968,
+      "sha256": "6ecdb7a3fe500b1bbaa40ab3ca3446b7f7a0e48c553a0431554e16ad43e87e6b"
+    },
+    {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r4-acceptance-prerequisites/execution/post-correction-r4.junit.xml",
       "bytes": 23197,
       "sha256": "30f780c3a265d12c2179ee4363c299f30f2018a2caac224b747b09497d86842d"
@@ -73,6 +78,11 @@
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r4-acceptance-prerequisites/execution/shared_b4_boundary.junit.xml",
       "bytes": 23221,
       "sha256": "24949c1d667bdf25b0ee1b54771bb6799de98a0c7b2ebc20fabcb6985753a3c1"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r4-acceptance-prerequisites/guard_publish.py",
+      "bytes": 12316,
+      "sha256": "0ddcaccd9830c0dbc96c51ec22c1f17faf607e388a9b11d47dfbe5c0fdcb88b7"
     }
   ],
   "note": "Package A: executable F02-C corrections A01-A04 plus additive A05 reconciliation. Paths are repository-root-relative and were read from the worktree at the time of writing. This file is intentionally not listed in itself. The R3 packet under f02-c/cp02-r3-final-boundary-closure/ is not rewritten by this package; A05 records its supersession additively in 02_A05_RECONCILIATION.md."
