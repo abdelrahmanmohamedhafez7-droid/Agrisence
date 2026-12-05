@@ -1291,3 +1291,140 @@ def test_C02_rejected_database_is_not_reconfigured(tmp_path):
     assert path.read_bytes() == before, 'a refused database was modified'
     assert sorted(p.name for p in root.iterdir()) == before_entries, (
         'a refused database had files created for it')
+
+
+def _interrupted_link_is_consumed_by_reconcile(tmp_path, pump_service, *, supply_resolver):
+    """Drive the real reconciliation consumer over an interrupted link.
+
+    Distinct from asking the adapter a question directly: after a crash the process has no
+    adapter, no service and no memory -- it has a database. Recovery therefore has to start
+    from ``reconcile``, which is the supported consumer, and the question is whether that
+    consumer can see the interrupted link at all.
+    """
+    from iot import f03_reconciliation as reconciliation
+    from tests.test_f03_cp03_entry import submission, scope
+
+    root = tmp_path / 'ledger'
+    root.mkdir()
+    conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
+    try:
+        result = ledger.submit(conn, submission(request_id='req-c04-consumer', sc=scope()),
+                               now_utc=NOW)
+        command_id = result.command.command_id
+        event_id = domain.correlation_event_id(command_id)
+        key = command_resource_key(resource_type='pump', farm=FARM, plot=PLOT)
+
+        # The domain committed. The intent row was written before the call; the process
+        # died before anything could write the resolution.
+        created = pump_service.create_operation(
+            event_id=event_id, farm=FARM, plot=PLOT, crop='tomato', stage='vegetative',
+            environment='greenhouse', irrigation=_irrigation_block(_domain_time()),
+            simulation=True, simulation_confirmed=True, now=_domain_time())
+        assert not created.get('duplicate')
+        _links(conn).record_intent(command_id=command_id, resource_key=key,
+                                   event_id=event_id, now_utc=NOW)
+        assert _links(conn).get(command_id).resolved is False
+    finally:
+        conn.close()
+
+    # Fresh process: only the file survives.
+    reopened = schema.open_existing(root)
+    try:
+        assert len(pump_service.list_operations(key, now=_domain_time())) == 1
+
+        # Reporting-only pass: the interruption is visible even when nobody is resolving.
+        reported = reconciliation.reconcile(reopened, now_utc=NOW)
+        assert reported.unresolved_links == [command_id]
+        assert reported.settled_links == []
+        assert _links(reopened).get(command_id).resolved is False
+
+        if not supply_resolver:
+            return command_id, created['operation_id'], key
+
+        adapter = domain.ConnectedIrrigationAdapter(
+            pump=pump_service, links=domain.DomainLinkStore(reopened),
+            decision_inputs=_irrigation_block, farm=FARM, plot=PLOT)
+        settled = reconciliation.reconcile(
+            reopened, now_utc=NOW, resolve_links=adapter.resolve_by_event_id)
+        assert settled.settled_links == [(command_id, created['operation_id'])]
+        assert settled.absent_in_domain == []
+        link = _links(reopened).get(command_id)
+        assert link.resolved is True and link.operation_id == created['operation_id']
+
+        # Settled means settled: a second pass has nothing left to do, and the domain
+        # still holds exactly one operation.
+        again = reconciliation.reconcile(reopened, now_utc=NOW,
+                                         resolve_links=adapter.resolve_by_event_id)
+        assert again.unresolved_links == [] and again.settled_links == []
+        assert len(pump_service.list_operations(key, now=_domain_time())) == 1
+        return command_id, created['operation_id'], key
+    finally:
+        reopened.close()
+
+
+def test_C04_reconcile_consumer_sees_interrupted_link(tmp_path, pump_service):
+    """RESULT_RECONCILIATION_AFTER_RESTART, driven through the supported consumer.
+
+    The previous control asked the adapter directly, which proved the domain could answer
+    but not that recovery would ask. ``reconcile`` did not read ``f03_domain_link`` at all,
+    so an interrupted link was invisible to the only consumer a restart actually runs.
+    """
+    command_id, operation_id, key = _interrupted_link_is_consumed_by_reconcile(
+        tmp_path, pump_service, supply_resolver=True)
+    assert operation_id
+
+
+def test_C04_domain_resolution_after_restart_does_not_duplicate(tmp_path, pump_service):
+    """ACTUAL_DOMAIN_OPERATION_RESOLUTION plus DUPLICATE_DOMAIN_OPERATION_AFTER_RECOVERY=0.
+
+    Resolution names the operation that already exists. It must not create one, and the
+    domain's own count is the evidence -- not F03's belief about the domain.
+    """
+    _command_id, operation_id, key = _interrupted_link_is_consumed_by_reconcile(
+        tmp_path, pump_service, supply_resolver=True)
+    assert len(pump_service.list_operations(key, now=_domain_time())) == 1
+    assert operation_id
+
+
+def test_C04_absent_domain_operation_is_not_recorded_as_resolved(tmp_path, pump_service):
+    """Absence is the domain's answer, and it is not a resolution.
+
+    A resolver finding nothing must leave the link unresolved. Writing ``resolved=1`` here
+    would turn "the domain has nothing" into "the domain has this", which is the failure
+    mode resolution exists to prevent: the next restart would stop asking.
+    """
+    from iot import f03_reconciliation as reconciliation
+    from tests.test_f03_cp03_entry import submission, scope
+
+    root = tmp_path / 'ledger'
+    root.mkdir()
+    conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
+    try:
+        result = ledger.submit(conn, submission(request_id='req-c04-absent', sc=scope()),
+                               now_utc=NOW)
+        command_id = result.command.command_id
+        key = command_resource_key(resource_type='pump', farm=FARM, plot=PLOT)
+        _links(conn).record_intent(command_id=command_id, resource_key=key,
+                                   event_id=domain.correlation_event_id(command_id),
+                                   now_utc=NOW)
+    finally:
+        conn.close()
+
+    reopened = schema.open_existing(root)
+    try:
+        adapter = domain.ConnectedIrrigationAdapter(
+            pump=pump_service, links=domain.DomainLinkStore(reopened),
+            decision_inputs=_irrigation_block, farm=FARM, plot=PLOT)
+        # The domain genuinely holds nothing, because the call never reached it.
+        assert pump_service.list_operations(key, now=_domain_time()) == []
+        report = reconciliation.reconcile(reopened, now_utc=NOW,
+                                          resolve_links=adapter.resolve_by_event_id)
+        assert report.absent_in_domain == [command_id]
+        assert report.settled_links == []
+        assert _links(reopened).get(command_id).resolved is False
+        # And the next pass asks again rather than assuming it was handled.
+        second = reconciliation.reconcile(reopened, now_utc=NOW,
+                                          resolve_links=adapter.resolve_by_event_id)
+        assert second.absent_in_domain == [command_id]
+    finally:
+        reopened.close()
