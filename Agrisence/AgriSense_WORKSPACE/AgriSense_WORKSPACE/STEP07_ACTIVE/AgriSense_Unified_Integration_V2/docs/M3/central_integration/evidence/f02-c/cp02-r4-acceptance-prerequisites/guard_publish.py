@@ -60,6 +60,9 @@ GROUP_F02C_EXECUTABLE = (
     # reconciliation. The R3 packet above is NOT rewritten -- A05 records its
     # supersession additively, which is why that directory has no R4 prefix.
     'docs/M3/central_integration/evidence/f02-c/cp02-r4-acceptance-prerequisites/',
+    # R5 Package A evidence: the reuse-closure packet for A01/A02, including the
+    # attributed execution record and the pinned required-node set.
+    'docs/M3/central_integration/evidence/f02-c/cp02-r5-reuse-closure/',
 )
 
 GROUP_F03_DESIGN = (
@@ -68,11 +71,45 @@ GROUP_F03_DESIGN = (
     'docs/M3/central_integration/evidence/f03/cp01-command-ledger-design/',
 )
 
-ALLOWED_PATH_PREFIXES = GROUP_F02C_EXECUTABLE + GROUP_F03_DESIGN
+GROUP_F03_EXECUTABLE = (
+    # The CP02 implementation. This group owns the F03 modules and their controls
+    # and nothing else, so the "publish the executable candidate before the
+    # evidence that describes it" ordering is enforced rather than remembered.
+    'iot/f03_contracts.py',
+    'iot/f03_schema.py',
+    'iot/f03_ledger.py',
+    'iot/f03_outbox.py',
+    'iot/f03_inbox.py',
+    'iot/f03_reconciliation.py',
+    'iot/f03_authority.py',
+    'tests/test_f03_cp02_isolated.py',
+    'tests/test_f03_b07_matrix.py',
+    'docs/M3/central_integration/evidence/f03/cp02-isolated-implementation/',
+)
+
+GROUP_COORDINATION_EVIDENCE = (
+    # The R5 attribution record covers the F02-C population and the F03 CP02 population in
+    # ONE run, because they were measured together against one published candidate. A
+    # commit that spans both lanes is therefore expected here and only here: this group is
+    # evidence about a publication, not source that changes behaviour.
+    'docs/M3/central_integration/evidence/f02-c/cp02-r5-reuse-closure/',
+    'docs/M3/central_integration/evidence/f03/cp02-isolated-implementation/',
+    # The guard itself. It is edited when a group is added, so it travels with the change
+    # that depends on it rather than being stranded in the F02-C executable group.
+    'docs/M3/central_integration/evidence/f02-c/cp02-r4-acceptance-prerequisites/guard_publish.py',
+)
+
+ALLOWED_PATH_PREFIXES = (GROUP_F02C_EXECUTABLE + GROUP_F03_DESIGN
+                         + GROUP_F03_EXECUTABLE + GROUP_COORDINATION_EVIDENCE)
 
 # Prefix -> group name, for the per-commit separation proof.
+# Order matters: the first matching prefix wins, so the most specific groups are listed
+# first. Without this, the broader F02-C prefix 'evidence/f02-c/' would claim the R5
+# coordination evidence that lives under it, and the R5 commit would be judged a mixture.
 GROUP_OF_PREFIX = (
-    [(p, 'F02C_EXECUTABLE') for p in GROUP_F02C_EXECUTABLE]
+    [(p, 'COORDINATION_EVIDENCE') for p in GROUP_COORDINATION_EVIDENCE]
+    + [(p, 'F03_EXECUTABLE') for p in GROUP_F03_EXECUTABLE]
+    + [(p, 'F02C_EXECUTABLE') for p in GROUP_F02C_EXECUTABLE]
     + [(p, 'F03_DESIGN') for p in GROUP_F03_DESIGN]
 )
 

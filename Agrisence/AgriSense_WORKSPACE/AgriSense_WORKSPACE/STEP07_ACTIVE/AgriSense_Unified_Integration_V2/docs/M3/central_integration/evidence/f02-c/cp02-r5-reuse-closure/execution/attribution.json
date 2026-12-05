@@ -1,0 +1,97 @@
+{
+  "checkpoint": "F03_CP02_ISOLATED_IMPLEMENTATION_AND_F02C_REUSE_CLOSURE",
+  "candidate": {
+    "head": "1a8c4b5ba6fa77ae0eb2cafefe64077f9894a6a0",
+    "tree": "6fb53f229442d08324b4fdb616a274682821116f",
+    "parent": "fee52a1a05e843d0cc0a2ca8c5ab42dcc5941d13",
+    "subject": "F03 CP02: isolated command ledger, inbox and transactional outbox",
+    "subject_sha": "1a8c4b5ba6fa77ae0eb2cafefe64077f9894a6a0",
+    "worktree_status": "?? Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r5-reuse-closure/\n?? Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f03/cp02-isolated-implementation/"
+  },
+  "runtime": {
+    "python": "3.12.12",
+    "executable": "/home/user/agrisence-a3/runtime/venv/bin/python",
+    "platform": "Linux-6.1.158+-x86_64-with-glibc2.36",
+    "sqlite": "3.50.4",
+    "openssl": "OpenSSL 3.0.20 7 Apr 2026",
+    "zlib": "1.3.1",
+    "pytest": "pytest 9.2.0"
+  },
+  "populations": {
+    "f02-c": {
+      "label": "f02-c",
+      "population": [
+        "tests/test_f02c_projection.py",
+        "tests/test_f02c_closeout.py",
+        "tests/test_f02c_r3_boundary.py",
+        "tests/test_f02c_r4_acceptance.py"
+      ],
+      "required_nodes": 192,
+      "junit": "docs/M3/central_integration/evidence/f02-c/cp02-r5-reuse-closure/execution/f02-c.junit.xml",
+      "counts": {
+        "tests": 192,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "producer_exit": 0,
+      "first_line": "192 passed in 34.39s"
+    },
+    "f03-cp02": {
+      "label": "f03-cp02",
+      "population": [
+        "tests/test_f03_cp02_isolated.py"
+      ],
+      "required_nodes": 40,
+      "junit": "docs/M3/central_integration/evidence/f02-c/cp02-r5-reuse-closure/execution/f03-cp02.junit.xml",
+      "counts": {
+        "tests": 40,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "producer_exit": 0,
+      "first_line": "40 passed in 0.31s"
+    }
+  },
+  "f03_post_state": {
+    "submission_outcome": "recorded",
+    "dispatch_outcome": "dispatched",
+    "ack_outcome": "applied",
+    "result_outcome": "applied",
+    "adapter_sends": 1,
+    "fixture_operations_created": 1,
+    "schema_objects": 11,
+    "durable_rows": {
+      "ledger": [
+        [
+          "cmd-0585848df0d54866ad4465c08c2ba72b",
+          "AUTHORIZED",
+          "v1:[\"farm\",\"plot\"]",
+          "pump_run"
+        ]
+      ],
+      "outbox": [
+        [
+          "cmd-0585848df0d54866ad4465c08c2ba72b",
+          "1",
+          "SENT"
+        ]
+      ],
+      "inbox": [
+        [
+          "ack:ed792aee0a1f69299a96a2b09079793556864ecd017613ad65bd11eb83babd92",
+          "ack",
+          "1"
+        ],
+        [
+          "result:0b68c366d1fa5d3017c5ea8e694554fc86cc925345f43519ae99780fa14e3e30",
+          "result",
+          "1"
+        ]
+      ]
+    }
+  },
+  "enclosing_exit": 0,
+  "status": "ATTRIBUTED"
+}
