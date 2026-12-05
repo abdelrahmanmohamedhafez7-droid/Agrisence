@@ -1617,8 +1617,6 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
     required_artifacts = tuple(required_artifacts) + tuple(
         rel for rel in selected_population["selected_control_artifact_population"]
         if rel not in required_artifacts)
-    result["required_artifact_population"]["selected_control_artifacts"] = list(
-        selected_population["selected_control_artifact_population"])
     absent_required = [name for name in required_artifacts
                        if not (evidence_dir / name).is_file()]
     # Presence on disk is not membership in the published population. A file can sit in the package,
@@ -1646,6 +1644,9 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         "manifest_defines_own_completeness": False,
         "judged_independently_of_digests": True,
         "source": "a7h.r3_runner stage definitions for this mode",
+        "selected_control_artifacts": list(
+            selected_population["selected_control_artifact_population"]),
+        "selected_control_source": selected_population["source"],
     }
     if absent_required:
         reasons.append(R_REQUIRED_ARTIFACT_ABSENT)
