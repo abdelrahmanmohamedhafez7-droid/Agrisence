@@ -30,6 +30,7 @@ a refusal that is not recorded is indistinguishable from an attempt never made.
 """
 from __future__ import annotations
 
+import contextlib
 import os
 import sqlite3
 import stat
@@ -260,7 +261,30 @@ DDL: list[str] = [
   # created table makes "was this database provisioned?" depend on what has happened to it
   # since, and exact shape validation would then refuse to reopen a healthy ledger the
   # moment a domain call had been made against it.
-  """CREATE TABLE f03_domain_link (
+    # Command history is evidence. Editing it makes it not-evidence.
+    # F03-A: durable preparation intent, keyed by the STABLE REQUEST identity.
+    #
+    # The correlation cannot live on the command, because preparation must happen BEFORE the
+    # command exists: the contract requires ``authorized_runtime_s`` at submission, and the
+    # point of preparation is to obtain that value from the domain's own persisted authority
+    # rather than from the caller. The request identity -- stable across restarts -- is the
+    # key, and the command is linked to it once created.
+    """CREATE TABLE f03_preparation_intent (
+  request_id TEXT NOT NULL,
+  environment TEXT NOT NULL,
+  resource_key TEXT NOT NULL,
+  event_id TEXT NOT NULL,
+  domain_operation_id TEXT,
+  domain_operation_version INTEGER,
+  authorized_runtime_s REAL,
+  authorization_json TEXT,
+  state TEXT NOT NULL CHECK(state IN ('preparing','prepared','linked')),
+  created_at_utc TEXT NOT NULL,
+  updated_at_utc TEXT NOT NULL,
+  PRIMARY KEY (request_id)
+)""",
+
+    """CREATE TABLE f03_domain_link (
   command_id TEXT NOT NULL,
   operation_id TEXT,
   resource_key TEXT NOT NULL,
@@ -431,6 +455,141 @@ def ownership_lock(root):
     return sandbox_startup_lock(_check_owned_directory(root), blocking=False)
 
 
+class AdmittedLedger:
+    """The supported connected handle: an admitted ledger that OWNS its directory.
+
+    The exclusive lock is held from before inspection until :meth:`close`, which publishes a
+    clean fingerprint and releases. This is the difference between having a lock primitive
+    and having lifetime ownership: previously ``admit()`` returned a bare ``sqlite3.Connection``
+    and never took the lock at all, so two independently admitted connected writers could
+    overlap freely. A control that merely nested ``ownership_lock`` proved the flock works,
+    not that admission uses it.
+    """
+
+    __slots__ = ('conn', 'root', 'assignment', '_lock', '_closed')
+
+    def __init__(self, conn, root, assignment, lock):
+        self.conn = conn
+        self.root = root
+        self.assignment = assignment
+        self._lock = lock
+        self._closed = False
+
+    # A usable connection surface: callers pass this straight to the connected APIs.
+    def execute(self, *a, **kw):
+        return self.conn.execute(*a, **kw)
+
+    def executemany(self, *a, **kw):
+        return self.conn.executemany(*a, **kw)
+
+    def executescript(self, *a, **kw):
+        return self.conn.executescript(*a, **kw)
+
+    def commit(self):
+        return self.conn.commit()
+
+    def rollback(self):
+        return self.conn.rollback()
+
+    @property
+    def row_factory(self):
+        return self.conn.row_factory
+
+    @row_factory.setter
+    def row_factory(self, value):
+        self.conn.row_factory = value
+
+    def close(self) -> None:
+        """Verify the transaction state, publish the fingerprint, release the lock.
+
+        Order matters. The fingerprint is taken only after the connection is known to be at a
+        transaction boundary -- a release taken mid-transaction would bless a state that was
+        never committed, and a release taken while uncertain would bury the uncertainty.
+        """
+        if self._closed:
+            return
+        self._closed = True
+        try:
+            if self.conn.in_transaction:
+                # An open transaction at release is an uncertain close, not a clean one.
+                # Roll it back rather than committing work the holder never acknowledged,
+                # and leave the record in a state that forbids automatic reuse.
+                self.conn.rollback()
+                _write_ownership_record(self.root, fingerprint=None, interrupted=True,
+                                        state='interrupted')
+                raise F03SchemaError(
+                    'released with an open transaction; the close is UNCERTAIN and this '
+                    'assignment requires reviewed recovery before it may be reused')
+            fingerprint = _ledger_fingerprint(self.conn)
+        except F03SchemaError:
+            raise
+        finally:
+            try:
+                self.conn.close()
+            finally:
+                self._lock.close()
+        _write_ownership_record(self.root, fingerprint=fingerprint, interrupted=False,
+                                state='released')
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.close()
+        return False
+
+
+def admit_owned(assignment: 'LedgerAssignment') -> AdmittedLedger:
+    """Admit the connected path for the whole span of use, holding the lease.
+
+    This is the supported connected entry point. It acquires the exclusive cooperating lock
+    BEFORE looking at the ledger or the ownership record, keeps it through every check, the
+    write-configuration switch and the caller's use, and releases it only in
+    :meth:`AdmittedLedger.close` after a verified transaction boundary.
+
+    ``admit()`` remains for the isolated/fixture path, whose connections carry no connected
+    authority; see :func:`admit` for what it does and does not establish.
+    """
+    if not isinstance(assignment, LedgerAssignment):
+        raise F03SchemaError('the connected path requires an explicit assignment')
+    if assignment.environment == FIXTURE_ENVIRONMENT:
+        raise F03SchemaError('the fixture environment cannot be admitted')
+
+    root = _check_owned_directory(assignment.root)
+    ensure_ownership_files(root)
+
+    # The lock must be held BEFORE the record is read, otherwise two holders could both read
+    # a clean baseline and both conclude they may proceed.
+    stack = contextlib.ExitStack()
+    try:
+        lock = stack.enter_context(ownership_lock(root))
+        record = _ownership_record(root, require_clean=False)
+        if record and record.get('state') == 'interrupted':
+            raise OwnershipRecordError(
+                'the previous holder closed UNCERTAINLY (unclean close or crash); this '
+                'assignment requires reviewed recovery before it may be reused. Automatic '
+                'takeover would bless a state nobody verified')
+        conn = _admit_open_and_verify(assignment, root)
+
+        # A missing record is only acceptable as TRUSTED INITIAL PROVISIONING: the directory
+        # is freshly provisioned and has no prior holder. Once any record exists, it must be
+        # intact (``require_clean``) and its fingerprint must match -- so a record destroyed
+        # after provisioning is a refusal, not a return to "fresh".
+        if record:
+            record = _ownership_record(root, require_clean=True)
+            actual = _ledger_fingerprint(conn)
+            if record.get('fingerprint') != actual:
+                raise F03SchemaError(
+                    'the ledger content changed since this assignment was last held; the '
+                    'ownership record and the database disagree (unowned mutation)')
+        _write_ownership_record(root, fingerprint=_ledger_fingerprint(conn),
+                                interrupted=False, state='active')
+    except BaseException:
+        stack.close()
+        raise
+    return AdmittedLedger(conn, root, assignment, stack.pop_all())
+
+
 def ensure_ownership_files(root) -> None:
     """Create the lock file and ownership record if absent.
 
@@ -449,51 +608,143 @@ def ensure_ownership_files(root) -> None:
 # --------------------------------------------------------------------------- #
 
 def _ledger_fingerprint(conn: sqlite3.Connection) -> str:
-    """A digest of the ledger's durable state, read through the OPEN connection.
+    """A digest of the ledger's COMPLETE durable content, read through the OPEN connection.
 
     Deliberately content rather than path: ``dev:ino`` says which file, this says what is in
     it. Together they distinguish "the same database" from "a different database that
     inherited the path" from "the same file, rewritten in place".
+
+    This is a TOTAL digest over every ``f03_*`` table: every row, every column. The earlier
+    version hashed row COUNTS plus selected meta and DDL, which was a pseudo-fingerprint --
+    it could not see a same-count rewrite of a command parameter, the ISSUED WIRE BYTES, the
+    current authority session, or an outbox state. Those are precisely the fields an attacker
+    or a stray writer would change, so a count-based digest proved nothing about them. Each
+    of the three was measured as invisible before this was rewritten; see
+    ``evidence/f03/final-domain-contract-reuse-closure/``.
+
+    Typed encoding is explicit, not ``str()``-of-JSON: ``str`` collapsed the difference
+    between the text ``'1'`` and the integer ``1``, and between a blob and the text that
+    happens to spell it. Every value is tagged with its SQLite storage class and encoded
+    unambiguously, with rows ordered by their own full content so that unrelated insertion
+    order cannot masquerade as tampering (and vice versa).
     """
     import hashlib
-    import json as _json
     h = hashlib.sha256()
-    for statement in (
-            "SELECT component, schema_version FROM f03_ledger_meta ORDER BY component",
-            "SELECT component, environment FROM f03_ledger_meta WHERE component='f03_command_ledger'",
-            "SELECT COUNT(*), COALESCE(SUM(disposition IS NOT NULL),0) FROM f03_command_ledger",
-            "SELECT COUNT(*) FROM f03_command_outbox",
-            "SELECT COUNT(*) FROM f03_operation_inbox",
-            "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'f03_%' ORDER BY name",
-    ):
-        h.update(_json.dumps([list(r) for r in conn.execute(statement).fetchall()],
-                             sort_keys=True, default=str).encode())
-            # component/schema_version ordering keeps this stable across a rewrite that
-            # changes no rows but does change the stored schema text.
-    h.update(_json.dumps([list(r) for r in conn.execute(
-        "SELECT name, sql FROM sqlite_master WHERE sql IS NOT NULL AND name LIKE 'f03_%' "
-        "ORDER BY name").fetchall()], sort_keys=True).encode())
+
+    def _put(tag: str, payload: bytes) -> None:
+        # Length-prefixed so no two distinct field streams can concatenate to one encoding.
+        h.update(tag.encode('ascii'))
+        h.update(len(payload).to_bytes(8, 'big'))
+        h.update(payload)
+
+    tables = [r[0] for r in conn.execute(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'f03_%' "
+        "ORDER BY name").fetchall()]
+    _put('T', ('|'.join(tables)).encode('utf-8'))
+
+    for table in tables:
+        columns = [r[1] for r in conn.execute(f'PRAGMA table_info("{table}")')]
+        _put('C', (table + ':' + ','.join(columns)).encode('utf-8'))
+        # Order by the full row so the digest depends on CONTENT, never on rowid/insertion
+        # order -- otherwise a harmless VACUUM or reinsert would read as tampering.
+        collist = ', '.join(f'"{c}"' for c in columns)
+        rows = conn.execute(f'SELECT {collist} FROM "{table}"').fetchall()
+        encoded = []
+        for row in rows:
+            parts = []
+            for value in row:
+                if value is None:
+                    parts.append(b'N')
+                elif isinstance(value, bool):
+                    parts.append(b'B1' if value else b'B0')
+                elif isinstance(value, int):
+                    parts.append(b'I' + str(value).encode('ascii'))
+                elif isinstance(value, float):
+                    # repr round-trips exactly; float and int stay distinct.
+                    parts.append(b'F' + repr(value).encode('ascii'))
+                elif isinstance(value, bytes):
+                    parts.append(b'X' + value)
+                else:
+                    parts.append(b'S' + str(value).encode('utf-8'))
+            encoded.append(b'\x00'.join(parts))
+        for blob in sorted(encoded):
+            _put('R', blob)
+
+    # DDL after the data: a schema edit that preserves rows still has to show up.
+    for name, sql in conn.execute(
+            "SELECT name, sql FROM sqlite_master WHERE sql IS NOT NULL AND name LIKE 'f03_%' "
+            "ORDER BY name").fetchall():
+        _put('D', (str(name) + '\x00' + str(sql)).encode('utf-8'))
     return h.hexdigest()
 
 
-def _ownership_record(root) -> dict:
+class OwnershipRecordError(F03SchemaError):
+    """The ownership record exists but cannot be trusted as a clean baseline."""
+
+
+#: States a record may be in. ``active`` is never a baseline for a new holder.
+_OWNERSHIP_STATES = frozenset({'active', 'released'})
+
+
+def _ownership_record(root, *, require_clean: bool = False) -> dict:
+    """Read the ownership record.
+
+    A MISSING record and a MALFORMED record are different facts and must not collapse into
+    one. The previous version returned ``{}`` for both, so a corrupted or truncated record
+    read as "no baseline yet" -- the most permissive possible interpretation of evidence that
+    had been destroyed. ``require_clean=True`` distinguishes them and refuses.
+    """
+    import json as _json
     path = Path(root) / OWNERSHIP_RECORD
     if not path.exists():
+        if require_clean:
+            raise OwnershipRecordError(
+                'the ownership record is missing; a provisioned assignment must have one '
+                '(trusted initial provisioning is not the same as losing the record)')
         return {}
     try:
-        import json as _json
-        return _json.loads(path.read_text() or '{}')
-    except Exception:
-        return {}
+        record = _json.loads(path.read_text())
+    except Exception as exc:
+        raise OwnershipRecordError(
+            f'the ownership record is unreadable ({exc.__class__.__name__}); a corrupt '
+            'record is not an empty record and cannot serve as a baseline') from None
+    if not isinstance(record, dict):
+        raise OwnershipRecordError(
+            'the ownership record is not an object; refusing to interpret damaged evidence')
+    if require_clean:
+        if record.get('fingerprint') is None:
+            raise OwnershipRecordError(
+                'the ownership record carries no fingerprint; there is no baseline')
+        if record.get('state') not in _OWNERSHIP_STATES:
+            raise OwnershipRecordError(
+                f'the ownership record is in unknown state {record.get("state")!r}')
+    return record
 
 
-def _write_ownership_record(root, *, fingerprint: str, interrupted: bool) -> None:
+def _write_ownership_record(root, *, fingerprint: str | None, interrupted: bool,
+                            state: str = 'active') -> None:
+    """Persist the ownership record.
+
+    ``state`` is explicit because the three transitions are not the same fact:
+
+    * ``active``      -- a holder has the lease. Never a baseline for somebody else.
+    * ``released``    -- clean close at a verified transaction boundary, with the fingerprint
+                         of exactly what was left behind. This is the only reusable baseline.
+    * ``interrupted`` -- the close was uncertain (open transaction, crash, unclean kill). The
+                         record keeps a NULL fingerprint deliberately: repinning here would
+                         silently convert uncertainty into a trusted baseline, which is the
+                         blind takeover the accepted F02 lease refuses.
+    """
     import json as _json
     from datetime import datetime, timezone
+    if state not in _OWNERSHIP_STATES | {'interrupted'}:
+        raise F03SchemaError(f'unknown ownership state {state!r}')
+    if state == 'released' and fingerprint is None:
+        raise F03SchemaError('a released record must carry the fingerprint it is releasing')
     record = {
-        'holder_pid': os.getpid(),
+        'holder_pid': os.getpid() if state == 'active' else None,
         'claimed_at_utc': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
-        'state': 'active',
+        'state': state,
         'fingerprint': fingerprint,
         'prior_holder_interrupted': bool(interrupted),
         'trust_model': 'cooperating-writers; exclusive flock; mode 0700 owned directory',
@@ -672,7 +923,18 @@ def admit(assignment: LedgerAssignment) -> sqlite3.Connection:
     # owns. Checked before the ledger is opened, so an unowned directory never reaches a
     # connection at all.
     root = _check_owned_directory(assignment.root)
+    return _admit_open_and_verify(assignment, root)
 
+
+def _admit_open_and_verify(assignment, root):
+    """Open, verify and write-configure an assignment. Shared by both admission entry points.
+
+    Assumes the caller established the directory precondition and, on the supported connected
+    path, is holding the lease. It performs NO ownership-record write: publishing ownership is
+    the HOLDER's act, not the verifier's. The earlier version wrote ``active`` from here even
+    though ``admit()`` never held a lock, which is how a record could claim ownership that no
+    lock protected.
+    """
     conn = open_existing(assignment.root,
                          expected_schema_version=assignment.schema_version,
                          configure_journal=False)
@@ -748,11 +1010,6 @@ def admit(assignment: LedgerAssignment) -> sqlite3.Connection:
         conn.execute('UPDATE f03_ledger_meta SET installed_at_utc=installed_at_utc '
                      "WHERE component='f03_command_ledger'")
         conn.execute('ROLLBACK')
-        # Publishes ownership only after every check above has passed. An interrupted holder
-        # is reported to the caller rather than silently overwritten: a clean prior close is
-        # different information from "the previous holder died holding this".
-        _write_ownership_record(root, fingerprint=fingerprint,
-                                interrupted=interrupted)
     except BaseException:
         conn.close()
         raise

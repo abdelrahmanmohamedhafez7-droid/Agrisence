@@ -554,13 +554,43 @@ def bind_issued_wire(conn: sqlite3.Connection, *, command_id: str, frame: dict,
     authority_revision = int(snapshot['authority_revision'])
     with transaction(conn):
         row = conn.execute(
-            'SELECT wire_sha256, wire_payload_sha256 FROM f03_command_ledger WHERE command_id=?',
+            'SELECT wire_sha256, wire_payload_sha256, wire_session_id, '
+            '       wire_credential_id, wire_device_id, wire_issuer_node, '
+            '       wire_authority_revision '
+            '  FROM f03_command_ledger WHERE command_id=?',
             (command_id,)).fetchone()
         if row is None:
             raise ConnectedAuthorityRefused(f'no durable command {command_id!r}')
-        if row[0] is not None and row[0] != wire_sha:
-            raise ConnectedAuthorityRefused(
-                'command is already bound to a different issued wire message')
+
+        if row[0] is not None:
+            # E02 IMMUTABILITY. The issuance snapshot is written ONCE.
+            #
+            # The earlier version checked only the wire digest and then updated every
+            # issuance field unconditionally. Because the session lives in the WRAPPER rather
+            # than the canonical content, a same-content frame under a replacement session
+            # produced an unchanged digest and silently rewrote the recorded session,
+            # credential, issuer and revision. An old command then inherited the replacement
+            # authority's identity -- precisely the inheritance the snapshot exists to stop.
+            if row[0] != wire_sha:
+                raise ConnectedAuthorityRefused(
+                    'command is already bound to a different issued wire message')
+            if row[1] != payload_sha:
+                raise ConnectedAuthorityRefused(
+                    'command is already bound to different canonical bytes')
+            existing = (row[2], row[3], row[4], row[5], row[6])
+            proposed = (str(snapshot['session_id']), str(snapshot['credential_id']),
+                        str(snapshot['device_id']), str(snapshot['node_id']),
+                        int(snapshot['authority_revision']))
+            if existing != proposed:
+                raise ConnectedAuthorityRefused(
+                    'command is already issued under a different authority; the issuance '
+                    'snapshot is immutable, so a replacement authority must not inherit it '
+                    '(a genuinely new authorization is a NEW command request, not a rewrite '
+                    'of this one)')
+            # Exact replay: same digest, same bytes, same issuance identity. A no-op is
+            # correct -- this is an idempotent retry of the SAME issuance, not a rebinding.
+            return wire_sha
+
         conn.execute(
             'UPDATE f03_command_ledger SET wire_payload=?, wire_payload_sha256=?, '
             'wire_sha256=?, wire_bound_at_utc=?, '
