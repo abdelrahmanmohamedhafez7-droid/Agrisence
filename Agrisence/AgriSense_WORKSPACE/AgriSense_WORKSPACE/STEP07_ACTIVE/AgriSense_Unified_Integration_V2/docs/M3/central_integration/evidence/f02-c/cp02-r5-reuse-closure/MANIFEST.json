@@ -1,0 +1,117 @@
+{
+  "checkpoint": "F02_C_CP02_R5_REUSE_CLOSURE + F03_CP02_ISOLATED_IMPLEMENTATION",
+  "entry_head": "cd1bca5b734badb3b04983994c2c9376910849ca",
+  "entry_tree": "bddc5ae050b79e444672ecdc32d0a83a6967c202",
+  "entry_parent": "079c50ec055c688afa4c6a5fecd7c34a7ec5d9c8",
+  "package_a_commit": "fee52a1a05e843d0cc0a2ca8c5ab42dcc5941d13",
+  "package_b_commits": [
+    "1a8c4b5ba6fa77ae0eb2cafefe64077f9894a6a0",
+    "453c4ef693e0560c43870a5070176268a43f531d"
+  ],
+  "evidence_commit": "8d2a05d3d9f8c9f69f0774d3292b978da540f529",
+  "attributed_enclosing_head": "8d2a05d3d9f8c9f69f0774d3292b978da540f529",
+  "attributed_tree": "036acc39b2d8a90f626b490c8b5d737af5650863",
+  "measured_counts": {
+    "f02_c_attributed": "192 passed",
+    "f03_cp02_attributed": "57 passed (40 isolated + 17 B07)",
+    "shared_b4_boundary_last_run": "176 passed (development regression, not A03 evidence)"
+  },
+  "d07_rows": {
+    "frozen_count": 15,
+    "identifiers": "R01..R15",
+    "withdrawn_claimed_count": 18,
+    "withdrawn_identifiers_note": "EXACT_SCHEMA_AND_REOPEN..NO_PHYSICAL_AUTHORITY was my own shorthand; not present in the repository"
+  },
+  "discrimination": {
+    "mutations": 12,
+    "killed": 11,
+    "survived": 1,
+    "survivor": "R15 pending_commands expiry filter (unreachable defence in depth)"
+  },
+  "frozen_blobs": {
+    "iot/f02_ingest.py": "8d42790ced6b202bf4705d02aaa2d951c66239d1",
+    "iot/f02_b23_executor.py": "0e5c803facfc721f442f9ce03438d8a3cf6f5197",
+    "iot/f02_b23_validation.py": "2b903ade4d8c38eb22248600f7573d428f75543c"
+  },
+  "scope": {
+    "REAL_DOMAIN_OPERATION_INTEGRATION": "NOT_AUTHORIZED",
+    "REAL_DEVICE_DISPATCH": "NOT_AUTHORIZED",
+    "PUBLIC_HTTP_ROUTE": "DEFERRED_TO_G01",
+    "GENERAL_ORCHESTRATION": "DEFERRED_TO_G02",
+    "PRODUCTION_THRESHOLDS": "NOT_AUTHORIZED",
+    "PHYSICAL_OPERATION": "NOT_AUTHORIZED"
+  },
+  "preserved_verbatim": [
+    "ACTUAL_WORKER_ENTRY_REFUSAL=OWNERSHIP_GATE",
+    "B23_SPECIFIC_NEGATIVE_CAUSE=NOT_ESTABLISHED_BY_THAT_PROBE"
+  ],
+  "milestone_acceptance": "NOT_CLAIMED",
+  "file_count": 13,
+  "files": [
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r5-reuse-closure/06_A03_POSTPUBLICATION_ATTRIBUTION.md",
+      "bytes": 6286,
+      "sha256": "82a053dadde8199e356bbc49035e1d38030f3bb0906b1145e2f72d639f8e23c5"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r5-reuse-closure/07_SECTION_23_COORDINATION_PACKET.md",
+      "bytes": 13367,
+      "sha256": "47b0137fb41e73941c7bf32717d426c989fe0623dccc3d9eae1824ab45a7d5af"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r5-reuse-closure/MANIFEST.json",
+      "bytes": 4363,
+      "sha256": "911e1bce9f2234ea877ec5f92885de11a13e822e691abbb0bb9fa85d127ce416"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r5-reuse-closure/attributed_execution.py",
+      "bytes": 11403,
+      "sha256": "a41389fddb855947747cd214ac4b056bfe6fc634427f2af4d78724d57292b446"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r5-reuse-closure/execution/attribution.json",
+      "bytes": 2933,
+      "sha256": "baa160c4be052cea618a86fb795ac3f724f0bfa703012355d724742459e80131"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r5-reuse-closure/execution/f02-c.junit.xml",
+      "bytes": 24074,
+      "sha256": "ad017b67edb0d4464d41dafb29502ae4ce429961e862b4a2dfde433e6bd3da46"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r5-reuse-closure/execution/f03-cp02.junit.xml",
+      "bytes": 7220,
+      "sha256": "51cc9d5c6d1301cb306179cf087ae19016b0994754c4f09e2c9ec3ead6256795"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r5-reuse-closure/expected/required-f02c-r5-nodes.txt",
+      "bytes": 15570,
+      "sha256": "c37300eeda8379722ce22ed4e86c13fe65ece14933cc8368674c95decb13b6d2"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f03/cp02-isolated-implementation/00_README.md",
+      "bytes": 3654,
+      "sha256": "2b175ddf76581e5886f9f7eda89edf136bb262a971b6b40ed13bc1bccb837b2c"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f03/cp02-isolated-implementation/05_B03_B06_TRANSACTION_AND_ADAPTER.md",
+      "bytes": 5044,
+      "sha256": "e7f5e218270ef65cd5a081c416c00c804c197632563933ae511be7189a510dd2"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f03/cp02-isolated-implementation/B07_D07_APPLICABILITY_MATRIX.md",
+      "bytes": 9355,
+      "sha256": "8a07988236406263c37597b6e8ad5669f1d8c9107aaf58804efe3a9faf80d273"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f03/cp02-isolated-implementation/expected-f03-b07-nodes.txt",
+      "bytes": 1477,
+      "sha256": "fcd5c642f8b2d38c6395a5191a41071b981cbb080667bc35efac0b530539dea0"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f03/cp02-isolated-implementation/expected-f03-cp02-nodes.txt",
+      "bytes": 4523,
+      "sha256": "126a3271fe0f4cb31bcda04bdf295b3be6561d7d730093d6fbe7d085ad655188"
+    }
+  ]
+}

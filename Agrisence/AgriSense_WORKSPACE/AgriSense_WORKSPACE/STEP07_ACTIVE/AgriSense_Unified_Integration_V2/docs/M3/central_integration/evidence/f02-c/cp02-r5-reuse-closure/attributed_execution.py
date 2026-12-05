@@ -44,7 +44,13 @@ F02C_POPULATION = [
     'tests/test_f02c_r3_boundary.py',
     'tests/test_f02c_r4_acceptance.py',
 ]
-F03_POPULATION = ['tests/test_f03_cp02_isolated.py']
+F03_POPULATION = [
+    'tests/test_f03_cp02_isolated.py',
+    # B07 is the frozen-D07 application layer. It is part of the F03 CP02 population
+    # because the matrix is how the design's acceptance rows are shown to hold; leaving
+    # it out would let the attribution certify 40 controls while 17 were added.
+    'tests/test_f03_b07_matrix.py',
+]
 
 REQUIRED = {
     'f02-c': HERE / 'expected' / 'required-f02c-r5-nodes.txt',

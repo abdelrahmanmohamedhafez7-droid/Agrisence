@@ -12,6 +12,7 @@ implementation forced a decision the design left open.
 | Artifact | Commit | Status |
 |---|---|---|
 | Executable implementation (7 modules + 40 controls) | `1a8c4b5ba6fa77ae0eb2cafefe64077f9894a6a0` | **published** before the run it is credited with |
+| B07 D07 matrix (17 controls) | `453c4ef693e0560c43870a5070176268a43f531d` | **published**, then measured |
 | This evidence packet | written after that publication | published separately, later |
 
 The executable candidate was published **before** the attributed execution that
@@ -40,6 +41,14 @@ tests/test_f03_b07_matrix.py      17 passed   (15 D07 rows, R11 x3 boundaries)
 
 F02-C was re-measured in the same attributed run at **192 passed** and is unchanged by
 this work.
+
+The attributed run covering both populations is recorded at
+`../../f02-c/cp02-r5-reuse-closure/06_A03_POSTPUBLICATION_ATTRIBUTION.md`. It ran against
+a clean detached worktree at the published head, with zero source files modified, and
+required exactly these 57 node ids as inputs pinned before execution. An earlier version of
+that run covered only the 40 CP02 controls while this packet already described 57; the
+harness now refuses that drift (`AttributionFailure` on a missing or extra node) instead of
+counting a pass.
 
 ## Row-count correction
 

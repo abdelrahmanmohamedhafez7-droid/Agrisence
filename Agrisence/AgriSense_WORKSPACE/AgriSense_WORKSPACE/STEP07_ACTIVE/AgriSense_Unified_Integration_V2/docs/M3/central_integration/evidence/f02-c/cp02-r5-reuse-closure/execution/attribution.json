@@ -1,12 +1,12 @@
 {
   "checkpoint": "F03_CP02_ISOLATED_IMPLEMENTATION_AND_F02C_REUSE_CLOSURE",
   "candidate": {
-    "head": "1a8c4b5ba6fa77ae0eb2cafefe64077f9894a6a0",
-    "tree": "6fb53f229442d08324b4fdb616a274682821116f",
-    "parent": "fee52a1a05e843d0cc0a2ca8c5ab42dcc5941d13",
-    "subject": "F03 CP02: isolated command ledger, inbox and transactional outbox",
-    "subject_sha": "1a8c4b5ba6fa77ae0eb2cafefe64077f9894a6a0",
-    "worktree_status": "?? Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r5-reuse-closure/\n?? Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f03/cp02-isolated-implementation/"
+    "head": "8d2a05d3d9f8c9f69f0774d3292b978da540f529",
+    "tree": "036acc39b2d8a90f626b490c8b5d737af5650863",
+    "parent": "453c4ef693e0560c43870a5070176268a43f531d",
+    "subject": "F03 CP02 / F02-C R5: evidence packet, additive handoff and guard extension",
+    "subject_sha": "8d2a05d3d9f8c9f69f0774d3292b978da540f529",
+    "worktree_status": "M Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r5-reuse-closure/attributed_execution.py"
   },
   "runtime": {
     "python": "3.12.12",
@@ -35,23 +35,24 @@
         "skipped": 0
       },
       "producer_exit": 0,
-      "first_line": "192 passed in 34.39s"
+      "first_line": "192 passed in 32.58s"
     },
     "f03-cp02": {
       "label": "f03-cp02",
       "population": [
-        "tests/test_f03_cp02_isolated.py"
+        "tests/test_f03_cp02_isolated.py",
+        "tests/test_f03_b07_matrix.py"
       ],
-      "required_nodes": 40,
+      "required_nodes": 57,
       "junit": "docs/M3/central_integration/evidence/f02-c/cp02-r5-reuse-closure/execution/f03-cp02.junit.xml",
       "counts": {
-        "tests": 40,
+        "tests": 57,
         "failures": 0,
         "errors": 0,
         "skipped": 0
       },
       "producer_exit": 0,
-      "first_line": "40 passed in 0.31s"
+      "first_line": "57 passed in 0.55s"
     }
   },
   "f03_post_state": {
@@ -65,7 +66,7 @@
     "durable_rows": {
       "ledger": [
         [
-          "cmd-0585848df0d54866ad4465c08c2ba72b",
+          "cmd-7fea9fc8eb194525876320f52be5f6f3",
           "AUTHORIZED",
           "v1:[\"farm\",\"plot\"]",
           "pump_run"
@@ -73,19 +74,19 @@
       ],
       "outbox": [
         [
-          "cmd-0585848df0d54866ad4465c08c2ba72b",
+          "cmd-7fea9fc8eb194525876320f52be5f6f3",
           "1",
           "SENT"
         ]
       ],
       "inbox": [
         [
-          "ack:ed792aee0a1f69299a96a2b09079793556864ecd017613ad65bd11eb83babd92",
+          "ack:629b313c0d785021fefe4ea19fce19927a05de8a849484cd64e9de39ff7a43db",
           "ack",
           "1"
         ],
         [
-          "result:0b68c366d1fa5d3017c5ea8e694554fc86cc925345f43519ae99780fa14e3e30",
+          "result:bb5e2ce014c40ff5d3df20f3a2c5db05888e0a464915fb3aed79439b143e6e05",
           "result",
           "1"
         ]
