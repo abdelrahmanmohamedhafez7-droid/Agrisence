@@ -221,7 +221,7 @@ failure is scoped to B — A's link is untouched.
 
 ## Evidence
 
-    ACTUAL_REQUIRED_POPULATIONS=97_RETAINED_PLUS_39_NEW_ENTRY_PLUS_11_CONNECTED
+    ACTUAL_REQUIRED_POPULATIONS=97_RETAINED_PLUS_28_NEW_ENTRY_PLUS_11_CONNECTED
     ACTUAL_JUNIT_RESULTS=F03:136_PASS_0_FAIL_0_ERROR_0_SKIP; F02C:192_PASS_0_FAIL_0_ERROR_0_SKIP
     ACTUAL_PRODUCER_EXITS=0
     ACTUAL_ENCLOSING_EXIT=0
@@ -236,8 +236,23 @@ failure is scoped to B — A's link is untouched.
 
 The original 97 were executed against `22c27c26`/`909ee227` and are **not** relabelled as
 executions of this candidate. The 136 reported here are a new execution of the retained 97
-plus 39 new entry controls plus the Package B population — the retained nodes are a subset,
-not a replacement.
+plus **28** new entry controls plus the 11-control Package B population — the retained nodes
+are a subset, not a replacement.
+
+Composition, by file, both at Package A and at this candidate:
+
+| File | Package A (97) | This candidate (136) |
+|---|---|---|
+| `tests/test_f03_cp02_isolated.py` | 40 | 40 |
+| `tests/test_f03_b07_matrix.py` | 17 | 17 |
+| `tests/test_f03_cp03_entry.py` | 40 | 68 |
+| `tests/test_f03_cp03_connected.py` | — | 11 |
+| **total** | **97** | **136** |
+
+All 97 Package A node identities were compared by name against the current collection:
+**0 missing**. The entry population grew by 28, not 39. An earlier draft of this packet said
+39, which would have summed to 147 rather than 136; the count above is the measured one and
+the per-file table is what makes the arithmetic checkable.
 
 B4 blobs re-measured in the working tree: `8d42790c` `f02_ingest.py`, `0e5c803f`
 `f02_b23_executor.py`, `2b903ade` `f02_b23_validation.py` — UNCHANGED. `f02c_read.py` still

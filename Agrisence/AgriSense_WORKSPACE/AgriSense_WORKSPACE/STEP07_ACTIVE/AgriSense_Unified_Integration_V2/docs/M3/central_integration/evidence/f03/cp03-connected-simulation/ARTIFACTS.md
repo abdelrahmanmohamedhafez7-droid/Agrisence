@@ -9,7 +9,8 @@ Paths are exact and repository-relative.
 
 | SHA-256 | Path |
 |---|---|
-| `e1cf6e772205e4f0d5eff657767a1eea654b4608e58d65a528b6f54a13dd9724` | `docs/M3/central_integration/evidence/f03/cp03-connected-simulation/09_SECTION_20_PACKET.md` |
+| `b9c32872fad6c748fb80730c23055024cac5a2bbc031d4b79482e8c5b54b7829` | `docs/M3/central_integration/evidence/f03/cp03-connected-simulation/09_SECTION_20_PACKET.md` |
+| `0f2ff8a6a2afe57b0aa3ce55349fb9f70aebe5d5656d0d6a36d0ba3dea45c14a` | `docs/M3/central_integration/evidence/f03/cp03-connected-simulation/10_CP03_COORDINATION_PACKET.md` |
 | `c381f341909f3dc0431e3f6f6ec967c8b396d505660a2025c6f12ca9164c9d51` | `docs/M3/central_integration/evidence/f03/cp03-connected-simulation/PUBLISHED_CANDIDATE.txt` |
 | `bb10b22252cba43281207cd7b222ef703fdab3eba10a452f71fc510d88df9d27` | `docs/M3/central_integration/evidence/f03/cp03-connected-simulation/a06_worker_qualification.json` |
 | `88ed19d96f6ead3d62b1e30f903f955249de6316a7030e1b7830572a0ac20c3b` | `docs/M3/central_integration/evidence/f03/cp03-connected-simulation/junit_f02c_regression.xml` |
@@ -49,3 +50,17 @@ Every digest above was recomputed from the committed bytes in the working tree:
 
 The packet defers this to this file rather than asserting it inline, because the packet's own
 digest is one of the eight and a document cannot certify itself.
+
+## Correction to the packet
+
+The first published version of `09_SECTION_20_PACKET.md` stated the new entry controls as
+39. The measured value is **28** (entry population 40 -> 68), and 97 + 28 + 11 = 136. The
+packet now carries the measured value and a per-file composition table, and all 97 Package A
+node identities were checked by name against the current collection: 0 missing.
+
+The digest above is for the corrected packet. The superseded digest
+`e1cf6e77...dd9724` refers to a file that no longer exists at this path.
+
+`10_CP03_COORDINATION_PACKET.md` is the single end-to-end CP03 account spanning the accepted
+Package A boundary and Package B. The two earlier packets remain in place as their own
+attributed records; the coordination packet does not relabel their measurements.
