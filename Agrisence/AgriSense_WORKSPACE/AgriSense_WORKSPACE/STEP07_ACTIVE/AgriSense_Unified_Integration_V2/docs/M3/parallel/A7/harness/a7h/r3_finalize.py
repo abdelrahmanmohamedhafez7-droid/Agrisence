@@ -281,6 +281,28 @@ MANDATORY_PHASE_A_STAGES = ("ENTRY_GATE", "PRODUCER_EXECUTION", "SEMANTIC_VERIFI
 #: requirement - it is a fixture. These sets are derived from ``r3_runner.READINESS_STAGES`` and
 #: ``r3_runner.HOST_ONLY_STAGES``, minus the stages that only *describe* the package rather than
 #: produce its technical content. The excluded stages are named here rather than left implicit.
+#: Stages that are decided *by or after* Phase A closes, and which therefore cannot be part of the
+#: prepublication technical requirement Phase A declares. ``ENCLOSING_PROCESS`` reports the outcome of
+#: the process that contains the run -- it is produced by the supervisor, after the run, from the run's
+#: own results. Requiring it of Phase A was circular: the enclosing outcome could only be zero if every
+#: mandatory stage had succeeded, and one of those mandatory stages was the enclosing outcome. No
+#: successful run could ever satisfy it, so the field was never a gate, only an impossibility.
+#:
+#: These are *not* dropped from judgement: ``ENCLOSING_PROCESS`` is still authoritative, and Phase B
+#: judges it directly (see ``enclosure_disposition``). They are dropped only from the set Phase A must
+#: claim to have completed before Phase B may look at it.
+POST_PHASE_A_STAGES: tuple[str, ...] = ("ENCLOSING_PROCESS",)
+
+
+def prepublication_stages_for(mode: str) -> tuple[str, ...]:
+    """The mandatory stages defined *in* Phase A, whose outcomes Phase A is responsible for.
+
+    Distinct from ``mandatory_stages_for``, which lists every stage the mode requires before a run may
+    be presented as complete. Phase A can only attest the part that happens before it is written.
+    """
+    return tuple(s for s in mandatory_stages_for(mode) if s not in POST_PHASE_A_STAGES)
+
+
 MANDATORY_STAGE_EXCLUSIONS: dict[str, tuple[str, ...]] = {
     # Phase A itself is the artefact being judged; it cannot be a precondition for its own
     # eligibility. That reasoning applies to PHASE_A and to nothing else.
@@ -323,7 +345,7 @@ def phase_b_eligibility(mandatory_outcomes: dict[str, Any], *, mode: str = "read
     ``phase_b_authorized: True`` unconditionally, so a run whose mandatory stage had failed still
     produced a record that Phase B read as permission.
     """
-    required = mandatory_stages_for(mode)
+    required = prepublication_stages_for(mode)
     missing = [s for s in required if s not in mandatory_outcomes]
     failed = [s for s, outcome in mandatory_outcomes.items()
               if s not in MANDATORY_STAGE_EXCLUSIONS["all"]
@@ -337,6 +359,8 @@ def phase_b_eligibility(mandatory_outcomes: dict[str, Any], *, mode: str = "read
                       [f"missing={missing}"] if missing else [] + [f"failed={failed}"]).strip("; ")),
         "mode": mode,
         "required_stages": list(required),
+        "post_phase_a_stages": [s for s in mandatory_stages_for(mode)
+                                if s in POST_PHASE_A_STAGES],
         "stage_source": "a7h.r3_runner stage definitions for this mode",
         "missing_stages": missing,
         "unsuccessful_stages": failed,
@@ -809,15 +833,24 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
     if exit_recorded is None:
         exit_recorded = (phase_a.get("post_stage_dispositions") or {}).get(
             "ENCLOSING_PROCESS", {}).get("observed", {}).get("enclosing_exit")
-    successful = (phase_a.get("phase_b_authorized") is True
-                  and all(o.get("ok") is True for o in
-                          (phase_a.get("mandatory_stage_outcomes") or {}).values()
-                          if isinstance(o, dict)))
-    expect_exit_zero = bool(successful)
+    # The reference is the *technical* outcome: did every prepublication stage that Phase A is
+    # responsible for succeed? It must not be "did every stage in the record succeed", because the
+    # record contains the stage that reports this very exit. Deriving the expectation from
+    # ``phase_b_authorized`` or from the whole outcome map made the predicate circular -- the record
+    # could only ever be consistent with itself, and an early failure in the run made the exit look
+    # contradictory rather than merely unsuccessful.
+    technical = {str(k): v for k, v in (phase_a.get("mandatory_stage_outcomes") or {}).items()
+                 if str(k) in set(required_stages)
+                 and str(k) not in POST_PHASE_A_STAGES and isinstance(v, dict)}
+    unsuccessful_technical = sorted(k for k, v in technical.items() if v.get("ok") is not True)
+    successful = not unsuccessful_technical
     result["enclosing_exit_binding"] = {
         "recorded": exit_recorded,
-        "successful_by_stage_outcomes": successful,
-        "consistent": (exit_recorded == 0) if expect_exit_zero else (exit_recorded != 0),
+        "source": "the enclosing process's own exit, recorded in the run summary",
+        "derived_from_producer_ledger": False,
+        "successful_by_technical_stage_outcomes": successful,
+        "unsuccessful_technical_stages": unsuccessful_technical,
+        "consistent": (exit_recorded == 0) if successful else (exit_recorded != 0),
     }
     if exit_recorded is None or result["enclosing_exit_binding"]["consistent"] is False:
         reasons.append(R_EXIT_UNBOUND)
