@@ -564,6 +564,11 @@ def _ls_remote(origin: str, ref: str) -> tuple[str | None, str]:
 #: Reason code for a reference set that disagrees with a *fresh* observation of the remote.
 R_REFERENCE_OBSERVATION_FORGED = "REFERENCE_OBSERVATION_CONTRADICTS_THE_REMOTE"
 
+#: A protected ref the remote does not hold. Distinct from R_REMOTE_UNREACHABLE: conflating them
+#: reported a missing ref as an authentication failure, so the operator was told to fix their
+#: credentials when the ref had in fact been deleted or renamed.
+R_PROTECTED_REFERENCE_MISSING = "MISSING_PROTECTED_REFERENCE"
+
 #: The stray ref whose head is frozen as the containment literal.
 _STRAY_CONTAINMENT_REF = "refs/heads/arena/2992a1da-agrisense"
 
@@ -583,14 +588,30 @@ def observe_remote_refs(origin: str, refs) -> dict[str, Any]:
     """
     observed: dict[str, str | None] = {}
     errors: dict[str, str] = {}
+    absent: dict[str, str] = {}
     for name in refs:
-        sha, err = _ls_remote(origin, f"refs/heads/{name}")
-        observed[name] = sha
-        if err:
-            errors[name] = err
-    return {"origin": origin, "observed": observed, "errors": errors,
+        ref = f"refs/heads/{name}"
+        proc = subprocess.run(["git", "ls-remote", "--exit-code", origin, ref],
+                              capture_output=True, text=True, timeout=180)
+        if proc.returncode == 0:
+            lines = [ln for ln in proc.stdout.splitlines() if ln.strip()]
+            if lines:
+                observed[name] = lines[0].split()[0]
+            else:
+                observed[name] = None
+                absent[name] = proc.stdout.strip()[:200]
+        elif proc.returncode == 2:
+            # ``--exit-code`` returns 2 for "no matching refs": the remote answered, and the answer
+            # was that this ref does not exist. That is a missing reference, not a failed
+            # authentication, and the two must not be reported as the same thing.
+            observed[name] = None
+            absent[name] = "ref is absent from the remote"
+        else:
+            observed[name] = None
+            errors[name] = proc.stderr.strip()[:400] or f"ls-remote exit {proc.returncode}"
+    return {"origin": origin, "observed": observed, "errors": errors, "absent": absent,
             "method": "git ls-remote against the authenticated origin, one ref at a time",
-            "authenticated": True}
+            "authenticated": not errors}
 
 
 def observe_remote_head(origin: str, ref: str) -> tuple[str | None, str]:
@@ -994,12 +1015,20 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
     fresh = observe_remote_refs(origin, tuple(protected_refs))
     result["reference_observation"] = {
         "method": fresh["method"], "authenticated": True, "origin": origin,
-        "per_ref_errors": fresh["errors"], "observed": fresh["observed"]}
+        "per_ref_errors": fresh["errors"], "absent": fresh.get("absent") or {},
+        "observed": fresh["observed"]}
     unreachable = sorted(fresh["errors"])
     if unreachable:
         # A ref we could not ask about is not a ref that matched.
         reasons.append(R_REMOTE_UNREACHABLE)
         result["unobserved_references"] = unreachable
+        return result
+    missing_refs = sorted(fresh.get("absent") or {})
+    if missing_refs:
+        # The remote answered and said the ref is not there. That is a deleted or renamed protected
+        # reference, and it is a different failure from an unauthenticated remote.
+        reasons.append(R_PROTECTED_REFERENCE_MISSING)
+        result["missing_protected_references"] = missing_refs
         return result
     observed_refs = fresh["observed"]
     mismatched = {name: {"expected": want, "observed": observed_refs.get(name)}
