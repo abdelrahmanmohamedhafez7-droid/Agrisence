@@ -118,6 +118,10 @@ GROUP_F03_CP03_EVIDENCE = (
     'docs/M3/central_integration/evidence/f03/final-connected-admission-runtime-handoff/',
     'docs/M3/central_integration/evidence/f03/pre-f04-finite-reuse-gate/',
     'docs/M3/central_integration/evidence/f03/final-domain-contract-reuse-closure/',
+    # The pre-F04 integrated lifecycle gate. Its own root because it measures a different
+    # predicate set: one lifecycle boundary exercised through a normal command-consuming
+    # path, plus the I01/I02/I03 reuse guards.
+    'docs/M3/central_integration/evidence/f03/integrated-lifecycle-reuse-gate/',
 )
 
 GROUP_F04_PREPARATION = (
