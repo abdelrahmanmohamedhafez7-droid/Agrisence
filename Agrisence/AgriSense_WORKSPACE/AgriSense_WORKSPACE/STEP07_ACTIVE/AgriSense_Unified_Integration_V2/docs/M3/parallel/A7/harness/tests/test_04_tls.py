@@ -65,7 +65,7 @@ def test_tls_wrong_ca(brokers, devices, passwords, pki, recorder):
     broker = brokers.get("tls")
     port = broker.spec.listeners[2].port
     with recorder.control("A7-T02", family="tls", title="untrusted server CA refused",
-                          expected="certificate verification rejects an untrusted CA", causal_stage="tls") as ctl:
+                          expected="certificate verification rejects an untrusted CA", causal_stage="tls_certificate_verification") as ctl:
         _, obs = connect_device(devices, client_id="a7-tls-untrusted", port=port, principal=hs.DEV_A,
                                 passwords=passwords, tls={"cafile": str(pki["ca_crt"])}, timeout=3)
         assert not obs.connected and obs.exception_type == "SSLCertVerificationError", obs.summary()
@@ -79,7 +79,7 @@ def test_tls_wrong_hostname(brokers, devices, passwords, pki, recorder):
     broker = brokers.get("tls")
     port = broker.spec.listeners[1].port
     with recorder.control("A7-T03", family="tls", title="wrong server identity refused",
-                          expected="certificate verification rejects a hostname mismatch", causal_stage="tls") as ctl:
+                          expected="certificate verification rejects a hostname mismatch", causal_stage="tls_hostname_verification") as ctl:
         _, obs = connect_device(devices, client_id="a7-tls-wronghost", port=port, principal=hs.DEV_A,
                                 passwords=passwords, tls={"cafile": str(pki["ca_crt"])}, timeout=3)
         assert not obs.connected and obs.exception_type == "SSLCertVerificationError", obs.summary()
@@ -94,7 +94,7 @@ def test_tls_plaintext_refused(brokers, devices, passwords, recorder):
     broker = brokers.get("tls")
     port = broker.spec.listeners[0].port
     with recorder.control("A7-T04", family="tls", title="plaintext is refused on a TLS listener",
-                          expected="plaintext MQTT cannot establish a session and broker reports TLS failure", causal_stage="tls") as ctl:
+                          expected="plaintext MQTT cannot establish a session and broker reports TLS failure", causal_stage="tls_layer") as ctl:
         mark = broker.mark()
         _, obs = connect_device(devices, client_id="a7-tls-plaintext", port=port, principal=hs.DEV_A,
                                 passwords=passwords, timeout=3)
@@ -145,7 +145,7 @@ def test_mtls_missing_client_certificate(brokers, devices, passwords, pki, recor
     broker = brokers.get("tls")
     port = broker.spec.listeners[3].port
     with recorder.control("A7-T06", family="tls", title="mTLS listener requires a client certificate",
-                          expected="missing client certificate is rejected at TLS handshake", causal_stage="tls") as ctl:
+                          expected="missing client certificate is rejected at TLS handshake", causal_stage="mtls_client_authentication") as ctl:
         mark = broker.mark()
         _, obs = connect_device(devices, client_id="a7-mtls-no-cert", port=port, principal=hs.DEV_A,
                                 passwords=passwords, tls={"cafile": str(pki["ca_crt"])}, timeout=3)
@@ -177,7 +177,7 @@ def test_mtls_untrusted_client_certificate(brokers, devices, passwords, pki, rec
     tls = {"cafile": str(pki["ca_crt"]), "client_cert": str(pki["client_dev_a_untrusted_crt"]),
            "client_key": str(pki["client_dev_a_untrusted_key"])}
     with recorder.control("A7-T07", family="tls", title="mTLS listener rejects an untrusted client CA",
-                          expected="untrusted client certificate fails verification at the broker", causal_stage="tls") as ctl:
+                          expected="untrusted client certificate fails verification at the broker", causal_stage="mtls_client_certificate_verification") as ctl:
         mark = broker.mark()
         _, obs = connect_device(devices, client_id="a7-mtls-untrusted", port=port, principal=hs.DEV_A,
                                 passwords=passwords, tls=tls, timeout=3)
