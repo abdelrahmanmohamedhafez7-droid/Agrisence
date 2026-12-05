@@ -767,6 +767,10 @@ def resolve_publication_authority(*, origin: str | None, publication_target: str
     The return value states which mode applied, so the caller cannot be mistaken about what it got.
     """
     granted = os.environ.get(FIXTURE_AUTHORITY_ENV, "").strip()
+    # The disposable root may be declared explicitly; a caller that passes one still wins, so the
+    # existing parameter keeps its meaning and the declaration only fills a gap.
+    if fixture_root is None:
+        fixture_root = os.environ.get(FIXTURE_ROOT_ENV) or None
     if granted:
         # A fixture grant authorises exactly the repository it names. Anything else -- including the
         # real origin -- still has to satisfy the real authority.
