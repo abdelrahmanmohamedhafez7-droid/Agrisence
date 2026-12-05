@@ -88,11 +88,13 @@ GROUP_F03_EXECUTABLE = (
 )
 
 GROUP_F03_CP03_EXECUTABLE = (
-    # CP03 Package A. Only the files CP03 *introduces* are listed here. The seven CP02
-    # modules are corrected in place, and their paths already belong to F03_EXECUTABLE --
-    # an earlier version of this list re-declared them, which made the CP02 commit
-    # 1a8c4b5b classify as a mixture of two groups because the CP03 prefix matched first.
-    # Group membership is a property of the path, not of the checkpoint that touched it.
+    # CP03. Only the files CP03 *introduces* are listed here. The seven CP02 modules are
+    # corrected in place, and their paths already belong to F03_EXECUTABLE -- re-declaring
+    # them made the CP02 commit 1a8c4b5b classify as a mixture because the CP03 prefix
+    # matched first. Group membership is a property of the path, not of the checkpoint
+    # that touched it.
+    'iot/f03_clock.py',        # A02 durable trusted-time high-water
+    'iot/f03_connected.py',    # A03 connected F01 v3 authority
     'iot/f03_wire.py',
     'tests/test_f03_cp03_entry.py',
 )
