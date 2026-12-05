@@ -77,11 +77,22 @@ def pump(farm='farm', plot='plot'):
                                                               farm=farm, plot=plot))
 
 
+#: The runtime the accepted pump service derives for this file's fixture inputs.
+#:
+#: ``150 ml / 105 ml/min * 60`` rounded the way the accepted rule rounds
+#: (``rules/rule4_dynamic.py``: ``round(run_s, 1)``). A pump command must carry the runtime the
+#: service will actually authorise, or the adapter refuses it -- which is the E03 requirement.
+#: Stating it here keeps the fixture honest about what it is asking for instead of asserting
+#: that any positive number will do.
+PUMP_FIXTURE_ESTIMATED_RUN_S = round(150.0 / 105.0 * 60.0, 1)
+
+
 def submission(*, request_id='req-1', intent='pump_run', operation=None,
                expires=EXPIRES, sc=None, resource=None, parameters=None):
     sc = sc or scope()
     if parameters is None:
-        parameters = ({'authorized_runtime_s': 60} if intent == 'pump_run' else {})
+        parameters = ({'authorized_runtime_s': PUMP_FIXTURE_ESTIMATED_RUN_S}
+                      if intent == 'pump_run' else {})
     return CommandSubmission(
         scope=sc, request_id=request_id,
         device=DeviceIdentity(node_id='n', device_id='dev-1'),
@@ -738,6 +749,7 @@ def test_A04_wrong_component_and_wrong_version_are_refused(tmp_path):
 
     other = tmp_path / 'v1'
     other.mkdir()
+    other.chmod(0o700)
     c = schema.provision(other, installed_at_utc=NOW)
     c.execute('UPDATE f03_ledger_meta SET schema_version=1')  # not current
     c.close()
@@ -1200,6 +1212,16 @@ def _bind_wire(db, command_id):
     has no digest for a receipt to agree with, which is itself a refusal.
     """
     command = ledger.get_command(db, command_id)
+    # E02: issuing a message requires a DURABLE authority to issue it under, because the
+    # binding now records the session, credential, device and revision that issued it. A
+    # message bound without one would be attributable to nobody, which is the defect the
+    # issuance snapshot closes. Recorded here, in fixture setup, because these controls are
+    # about admission and need a coherent authority to admit against.
+    if not db.execute('SELECT COUNT(*) FROM f03_current_authority').fetchone()[0]:
+        connected.record_current_authority(db, connected.CurrentAuthority(
+            node_id='n', device_id='dev-1', boot_id='boot-1', session_id='session-1',
+            credential_id='cred-1', binding_revision=1, authority_revision=1,
+            effective_at_utc=NOW))
     return connected.bind_issued_wire(
         db, command_id=command_id,
         frame=connected.build_connected_command(
@@ -1421,12 +1443,14 @@ def test_A04_substituted_ledger_is_refused_after_open(tmp_path):
     """Identity is verified from the OPENED connection, not from a pre-open stat."""
     real = tmp_path / 'real'
     real.mkdir()
+    real.chmod(0o700)
     assignment = _assigned(real)
 
     # A byte-identical, perfectly valid copy at a different path.
     import shutil
     other = tmp_path / 'other'
     other.mkdir()
+    other.chmod(0o700)
     shutil.copy(real / schema.LEDGER_FILENAME, other / schema.LEDGER_FILENAME)
     forged = schema.LedgerAssignment(root=other, identity=assignment.identity,
                                      environment='sim')
@@ -1436,6 +1460,7 @@ def test_A04_substituted_ledger_is_refused_after_open(tmp_path):
     # And a same-path replacement: the assigned identity no longer describes the file.
     replaced = tmp_path / 'replaced'
     replaced.mkdir()
+    replaced.chmod(0o700)
     a = _assigned(replaced)
     (replaced / schema.LEDGER_FILENAME).unlink()
     schema.provision(replaced, installed_at_utc=NOW, environment='sim')

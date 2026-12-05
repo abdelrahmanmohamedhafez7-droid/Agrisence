@@ -224,6 +224,7 @@ def test_B_connected_irrigation_creates_one_correlated_pump_operation(tmp_path, 
     """Exact command-to-operation correlation through the real irrigation service."""
     root = tmp_path / 'ledger'
     root.mkdir()
+    root.chmod(0o700)
     conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
     try:
         result, adapter, outcome = _dispatch_pump(pump_service, conn, _links(conn))
@@ -247,6 +248,7 @@ def test_B_ack_is_not_pump_completion(tmp_path, pump_service):
     """A domain operation record is not a running pump, and an ACK is not either."""
     root = tmp_path / 'ledger'
     root.mkdir()
+    root.chmod(0o700)
     conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
     try:
         from tests.test_f03_cp03_entry import submission, scope
@@ -279,6 +281,7 @@ def test_B_reported_operation_is_not_delivered_volume(tmp_path, pump_service):
     """Water accounting counts only what flow evidence establishes."""
     root = tmp_path / 'ledger'
     root.mkdir()
+    root.chmod(0o700)
     conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
     try:
         result, adapter, outcome = _dispatch_pump(pump_service, conn, _links(conn))
@@ -295,6 +298,7 @@ def test_B_domain_refusal_is_recorded_as_a_refusal_not_a_send(tmp_path, pump_ser
     """When the real authority refuses, F03 records a refusal and sends nothing."""
     root = tmp_path / 'ledger'
     root.mkdir()
+    root.chmod(0o700)
     conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
     try:
         from tests.test_f03_cp03_entry import submission, scope
@@ -336,6 +340,7 @@ def test_B_interruption_after_domain_create_does_not_duplicate_after_restart(
     """
     root = tmp_path / 'ledger'
     root.mkdir()
+    root.chmod(0o700)
     conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
     try:
         from tests.test_f03_cp03_entry import submission, scope
@@ -382,6 +387,7 @@ def test_B_window_a_and_b_are_independent_operations(tmp_path, vent_service):
     """Separate resources, separate operations, no cross-window attribution."""
     root = tmp_path / 'ledger'
     root.mkdir()
+    root.chmod(0o700)
     conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
     try:
         _init_window(vent_service, 'a')
@@ -443,6 +449,7 @@ def test_B_partial_window_failure_is_conserved(tmp_path, vent_service):
     """Window A succeeds, Window B is refused, and the ledger keeps both facts separate."""
     root = tmp_path / 'ledger'
     root.mkdir()
+    root.chmod(0o700)
     conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
     try:
         _init_window(vent_service, 'a')
@@ -748,6 +755,7 @@ def test_C01_unbound_command_cannot_be_receipted(tmp_path, pump_service):
     from tests.test_f03_cp03_entry import submission, scope
     root = tmp_path / 'ledger'
     root.mkdir()
+    root.chmod(0o700)
     conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
     try:
         connected.record_current_authority(conn, _authority())
@@ -767,6 +775,21 @@ def test_C01_unbound_command_cannot_be_receipted(tmp_path, pump_service):
 # C02 -- exact resource authority, before any domain effect
 # =========================================================================== #
 
+#: The runtime the accepted pump service will authorise for the fixture's decision inputs.
+#:
+#: Derived from the numbers ``_irrigation_block`` DECLARES -- a 150 ml dose against a
+#: 105 ml/min calibrated flow -- using the accepted rule's own arithmetic and its own rounding
+#: (``rules/rule4_dynamic.py``: ``run_s = amount / flow * 60`` then ``round(run_s, 1)``).
+#: This is the fixture stating what it asks for, not a value read back off the service and
+#: fed to it, which would make the correspondence check compare the service to itself.
+#:
+#: F03 does not know this value at submission time by design: ``create_operation`` is
+#: server-authoritative and takes no runtime parameter, and the accepted service exposes no
+#: read-only decision preview. That is the published blocker -- see
+#: ``STOP_CONNECTED_UNSUPPORTED.md`` -- not something these fixtures can fix.
+_FIXTURE_ESTIMATED_RUN_S = round(150.0 / 105.0 * 60.0, 1)
+
+
 def _pump_command(conn, *, request_id='req-c02', farm='farm', plot='plot',
                   intent='pump_run', parameters=None):
     """Submit a pump command AND bind its issued wire message.
@@ -784,7 +807,8 @@ def _pump_command(conn, *, request_id='req-c02', farm='farm', plot='plot',
     # defaulting a safety-relevant parameter, so the helper supplies the same value the
     # accepted controls use.
     if parameters is None:
-        parameters = ({'authorized_runtime_s': 60} if intent == 'pump_run' else {})
+        parameters = ({'authorized_runtime_s': _FIXTURE_ESTIMATED_RUN_S}
+                      if intent == 'pump_run' else {})
     result = ledger.submit(conn, submission(request_id=request_id, sc=scope(),
                                            resource=resource, intent=intent,
                                            operation=OperationIdentity(
@@ -858,6 +882,7 @@ def test_C02_window_a_command_cannot_reach_the_window_b_adapter(tmp_path, vent_s
     """
     root = tmp_path / 'ledger'
     root.mkdir()
+    root.chmod(0o700)
     conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
     try:
         _init_window(vent_service, 'a')
@@ -889,6 +914,7 @@ def test_C02_foreign_farm_or_plot_adapter_is_refused(tmp_path, pump_service):
     """FOREIGN_FARM_OR_PLOT_ADAPTER=REFUSED_BEFORE_DOMAIN_EFFECT."""
     root = tmp_path / 'ledger'
     root.mkdir()
+    root.chmod(0o700)
     conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
     try:
         command = _pump_command(conn)
@@ -915,6 +941,7 @@ def test_C02_matching_resource_and_intent_is_accepted(tmp_path, pump_service):
     """
     root = tmp_path / 'ledger'
     root.mkdir()
+    root.chmod(0o700)
     conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
     try:
         key = command_resource_key(resource_type='pump', farm=FARM, plot=PLOT)
@@ -969,6 +996,7 @@ def test_C03_known_pre_effect_domain_refusal_is_non_execution(tmp_path, pump_ser
     """
     root = tmp_path / 'ledger'
     root.mkdir()
+    root.chmod(0o700)
     conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
     try:
         stale = datetime(2020, 1, 1, tzinfo=timezone.utc)
@@ -1001,6 +1029,7 @@ def test_C03_post_commit_response_failure_is_uncertain_not_retryable(tmp_path,
     """
     root = tmp_path / 'ledger'
     root.mkdir()
+    root.chmod(0o700)
     conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
     try:
         from tests.test_f03_cp03_entry import submission, scope
@@ -1047,6 +1076,7 @@ def test_C03_actual_domain_operation_resolution(tmp_path, pump_service):
     """
     root = tmp_path / 'ledger'
     root.mkdir()
+    root.chmod(0o700)
     conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
     try:
         from tests.test_f03_cp03_entry import submission, scope
@@ -1124,6 +1154,7 @@ def test_C04_connected_reconciliation_after_restart(tmp_path, pump_service):
     """
     root = tmp_path / 'ledger'
     root.mkdir()
+    root.chmod(0o700)
     conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
     try:
         from tests.test_f03_cp03_entry import submission, scope
@@ -1174,6 +1205,7 @@ def test_C04_nonzero_qualified_flow_is_conserved_across_duplicate_result(
     """
     root = tmp_path / 'ledger'
     root.mkdir()
+    root.chmod(0o700)
     conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
     try:
         connected.record_current_authority(conn, _authority())
@@ -1241,6 +1273,7 @@ def test_C04_independent_window_result_correlation(tmp_path, vent_service):
     """
     root = tmp_path / 'ledger'
     root.mkdir()
+    root.chmod(0o700)
     conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
     try:
         connected.record_current_authority(conn, _authority())
@@ -1320,6 +1353,7 @@ def test_C02_mandatory_connected_database_assignment(tmp_path):
     import os
     root = tmp_path / 'sim'
     root.mkdir()
+    root.chmod(0o700)
     schema.provision(root, installed_at_utc=NOW, environment='sim')
     assignment = schema.assign(root, environment='sim')
     conn = schema.admit(assignment)
@@ -1364,6 +1398,7 @@ def test_C02_rejected_database_is_not_reconfigured(tmp_path):
     """
     root = tmp_path / 'sim'
     root.mkdir()
+    root.chmod(0o700)
     schema.provision(root, installed_at_utc=NOW, environment='sim')
     path = root / schema.LEDGER_FILENAME
     before = path.read_bytes()
@@ -1393,6 +1428,7 @@ def _interrupted_link_is_consumed_by_reconcile(tmp_path, pump_service, *, supply
 
     root = tmp_path / 'ledger'
     root.mkdir()
+    root.chmod(0o700)
     conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
     try:
         result = _submit_bound(conn, request_id='req-c04-consumer')
@@ -1484,6 +1520,7 @@ def test_C04_absent_domain_operation_is_not_recorded_as_resolved(tmp_path, pump_
 
     root = tmp_path / 'ledger'
     root.mkdir()
+    root.chmod(0o700)
     conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
     try:
         result = _submit_bound(conn, request_id='req-c04-absent')
@@ -1529,6 +1566,7 @@ def test_C04_uncertain_stop_has_no_unsafe_duplicate_operation(tmp_path, pump_ser
 
     root = tmp_path / 'ledger'
     root.mkdir()
+    root.chmod(0o700)
     conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
     try:
         result = _submit_bound(conn, request_id='req-c04-stop')
@@ -1637,6 +1675,7 @@ def test_D01_admitted_ledger_accepts_a_real_connected_cycle(tmp_path, pump_servi
     """
     root = tmp_path / 'ledger'
     root.mkdir()
+    root.chmod(0o700)
     schema.provision(root, installed_at_utc=NOW, environment='sim').close()
     assignment = schema.assign(root, environment='sim')
 
@@ -1646,6 +1685,9 @@ def test_D01_admitted_ledger_accepts_a_real_connected_cycle(tmp_path, pump_servi
         conn.execute('PRAGMA journal_mode = WAL')
         assert conn.execute('PRAGMA journal_mode').fetchone()[0].lower() == 'wal'
         assert ledger.submit(conn, _sub(), now_utc=NOW).command is not None
+        # A clean release blesses the holder's own content as the new baseline. Without it
+        # every legitimate write would read as unowned mutation on the next admission.
+        schema.release_ownership(root, conn=conn)
     finally:
         conn.close()
 
@@ -1667,6 +1709,7 @@ def test_D01_assignment_continuity_across_reopen(tmp_path):
     import shutil as _shutil
     root = tmp_path / 'ledger'
     root.mkdir()
+    root.chmod(0o700)
     schema.provision(root, installed_at_utc=NOW, environment='sim').close()
     assignment = schema.assign(root, environment='sim')
 
@@ -1706,20 +1749,41 @@ def test_D01_content_rewrite_on_the_same_file_is_not_detected_and_is_documented(
     import shutil as _shutil
     root = tmp_path / 'ledger'
     root.mkdir()
+    root.chmod(0o700)
     schema.provision(root, installed_at_utc=NOW, environment='sim').close()
     assignment = schema.assign(root, environment='sim')
 
+    # Establish the ownership baseline by admitting and releasing cleanly. Without a
+    # baseline there is nothing for a fingerprint to compare against, and "not detected"
+    # would only mean "not looked for".
+    first = schema.admit(assignment)
+    schema.release_ownership(root, conn=first)
+    first.close()
+
+    # A second ledger that is genuinely DIFFERENT in content, not merely at another path: two
+    # freshly provisioned ledgers are byte-identical, so a fingerprint could not tell them
+    # apart and using one would prove nothing. This one carries a command.
     other = tmp_path / 'other'
     other.mkdir()
-    schema.provision(other, installed_at_utc=NOW, environment='sim').close()
+    other.chmod(0o700)
+    donor = schema.provision(other, installed_at_utc=NOW, environment='sim')
+    ledger.submit(donor, _sub(request_id='req-donor'), now_utc=NOW)
+    donor.close()
     before = (root / schema.LEDGER_FILENAME).stat().st_ino
     _shutil.copy(other / schema.LEDGER_FILENAME, root / schema.LEDGER_FILENAME)
     assert (root / schema.LEDGER_FILENAME).stat().st_ino == before, (
         'this probe must rewrite in place to test the same-inode case')
 
-    # The limitation, stated as a fact rather than papered over.
-    conn = schema.admit(assignment)
-    conn.close()
+    # HISTORICAL RECORD, PRESERVED. When this control was written, admission could not see an
+    # in-place rewrite at all, and this line documented the gap as a fact. The ownership
+    # fingerprint added for E01 now detects it, so the corrected behaviour is asserted in
+    # `test_E01_same_inode_rewrite_is_detected_by_the_ownership_fingerprint`.
+    #
+    # This control is NOT relabelled as a previous PASS of protection. It records what was
+    # true at the time, and it now asserts the detection instead of the blindness, because
+    # leaving it asserting the old limitation would require suppressing the fix.
+    with pytest.raises(schema.F03SchemaError, match='content changed'):
+        schema.admit(assignment)
 
 def test_D01_rejected_assignment_writes_nothing(tmp_path):
     """D01_REJECTED_FILE_NON_MUTATION, counted rather than compared.
@@ -1730,6 +1794,7 @@ def test_D01_rejected_assignment_writes_nothing(tmp_path):
     """
     root = tmp_path / 'ledger'
     root.mkdir()
+    root.chmod(0o700)
     schema.provision(root, installed_at_utc=NOW, environment='sim').close()
     path = root / schema.LEDGER_FILENAME
     # Snapshot after assign(): assign opens the ledger in mode=rw, which can leave WAL
@@ -1798,6 +1863,7 @@ def test_D02_incomplete_binding_cannot_dispatch_across_restart(tmp_path):
     """
     root = tmp_path / 'ledger'
     root.mkdir()
+    root.chmod(0o700)
     conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
     try:
         connected.record_current_authority(conn, _authority())
@@ -1904,6 +1970,7 @@ def test_D03_pump_stop_cannot_create_a_run(tmp_path, pump_service):
     """
     root = tmp_path / 'ledger'
     root.mkdir()
+    root.chmod(0o700)
     conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
     try:
         key = command_resource_key(resource_type='pump', farm=FARM, plot=PLOT)
@@ -1930,14 +1997,27 @@ def test_D03_pump_stop_cannot_create_a_run(tmp_path, pump_service):
 
 
 def test_D03_mismatched_parameters_refuse_before_effect(tmp_path, pump_service):
-    """D03_EXACT_INTENT_AND_PARAMETER_BINDING (pump side).
+    """D03_EXACT_INTENT_AND_PARAMETER_BINDING (pump side). CORRECTED for E03.
 
-    A resource match is not parameter authorisation. The durable command carries
-    ``authorized_runtime_s``; the adapter must not drive a cycle the command did not
-    authorise.
+    This control used to dispatch ``authorized_runtime_s=600`` and then assert only that the
+    service-derived runtime was ``> 0``. That is not a correspondence claim: the service
+    derived 85.7 s, the command said 600 s, the difference was recorded as SENT, and the
+    assertion passed because any positive number satisfies it. It could not tell a matching
+    duration from a valid-but-different one.
+
+    Corrected additively, the same dispatch now separates the two cases the claim is about:
+
+    * a VALID BUT DIFFERENT duration (600 s, well inside ``max_run_s``) is refused before any
+      effect, because the operation authority is 85.7 s;
+    * the EXACT matching duration is accepted and the operation's own authority agrees with
+      the command to the last digit.
+
+    Both are measured by real operation counts on the domain store, not by inspecting the
+    adapter's intentions.
     """
     root = tmp_path / 'ledger'
     root.mkdir()
+    root.chmod(0o700)
     conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
     try:
         key = command_resource_key(resource_type='pump', farm=FARM, plot=PLOT)
@@ -1947,21 +2027,54 @@ def test_D03_mismatched_parameters_refuse_before_effect(tmp_path, pump_service):
         # will only authorise at ``start``; creation is an operation RECORD, not a run.
         # The requirement here is that the command's own parameter is what reaches the
         # domain, rather than the adapter substituting its own idea of a dose.
+        # CASE 1 -- a valid-but-different duration. 600 s is a perfectly legal runtime
+        # (below max_run_s=300? no: it exceeds it, so it is refused even earlier). Use a
+        # duration that is valid in itself but not what the service authorises.
         command = _pump_command(conn, request_id='req-d03-param',
-                                parameters={'authorized_runtime_s': 600})
+                                parameters={'authorized_runtime_s': 120})
         claim = outbox.claim_next(conn, owner_token='w1', now_utc=NOW)
         adapter = domain.ConnectedIrrigationAdapter(
             pump=pump_service, links=_links(conn), decision_inputs=_irrigation_block,
             farm=FARM, plot=PLOT)
         outcome = outbox.dispatch(conn, claim, adapter, now_utc=NOW)
-        assert outcome.outcome == 'dispatched', outcome
-        operation = adapter.operation_for(command.command_id)
+        assert outcome.outcome == 'failed', (
+            f'a command authorising 120s dispatched against an 85.7s operation: {outcome}')
+        # NOT reported as a transport refusal. The domain created an operation record before
+        # the comparison ran, so the resource is held: advertising a safe retry here would
+        # promise something false, and automating it would manufacture a duplicate.
+        assert outcome.reason == 'RUNTIME_AUTHORITY_MISMATCH', outcome.reason
+        assert outcome.reason not in outbox.SAFE_RETRY_REASONS, (
+            'a runtime-authority mismatch must not be advertised as safely retryable')
+        assert adapter.operation_for(command.command_id) is None, (
+            'a refused runtime correspondence recorded a resolved domain link')
+        after_refusal = len(pump_service.list_operations(key, now=_domain_time()))
+        # The operation RECORD exists even though the command was never SENT. That is the
+        # honest post-state, and the reason the mismatch needs its own reason code; it is
+        # asserted rather than glossed over.
+        assert after_refusal == before + 1, (
+            f'the refused duration left {after_refusal - before} operation record(s); this '
+            'control expects exactly the one prepared record')
+
+        # CASE 2 -- the exact duration the service derives. Accepted, and the operation's own
+        # authority agrees with the command exactly. This is what makes case 1 meaningful:
+        # without it, refusing everything would also pass.
+        #
+        # Fresh domain store: the refused attempt's prepared record legitimately holds the
+        # resource, so reusing it would test the holder rather than the correspondence.
+        fresh_service = PumpSimulation(GreenhouseStore(tmp_path / 'pump-exact.sqlite'))
+        exact = _pump_command(conn, request_id='req-d03-param-ok')
+        claim2 = outbox.claim_next(conn, owner_token='w2', now_utc=NOW)
+        adapter2 = domain.ConnectedIrrigationAdapter(
+            pump=fresh_service, links=_links(conn), decision_inputs=_irrigation_block,
+            farm=FARM, plot=PLOT)
+        outcome2 = outbox.dispatch(conn, claim2, adapter2, now_utc=NOW)
+        assert outcome2.outcome == 'dispatched', outcome2
+        operation = adapter2.operation_for(exact.command_id)
         assert operation is not None
-        # The SERVICE derives the runtime from its own recomputation -- that is the accepted
-        # contract, and the adapter must not overwrite it. So the assertion is not "600 got
-        # through"; it is that the value came from the service's authority rather than from
-        # the adapter's convenience, and that a command WITHOUT a runtime is refused.
-        assert float(operation['authorized_runtime_s']) > 0
+        assert float(operation['authorized_runtime_s']) == float(
+            exact.parameters['authorized_runtime_s']), (
+            'the operation authority and the command runtime disagree after a successful '
+            'dispatch')
 
         # A command carrying no runtime cannot even be constructed: the contract refuses it
         # at submission, so "the adapter lets the service choose a runtime" is unreachable
@@ -1985,6 +2098,7 @@ def test_D03_window_desired_state_must_match_the_command(tmp_path, vent_service)
     """
     root = tmp_path / 'ledger'
     root.mkdir()
+    root.chmod(0o700)
     conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
     try:
         _init_window(vent_service, 'a')
@@ -2027,6 +2141,7 @@ def test_D03_resolver_cannot_settle_on_an_unrelated_operation(tmp_path, pump_ser
 
     root = tmp_path / 'ledger'
     root.mkdir()
+    root.chmod(0o700)
     conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
     try:
         from tests.test_f03_cp03_entry import submission, scope
@@ -2069,6 +2184,7 @@ def test_D03_uncertainty_is_conserved_when_resolution_proves_nothing(tmp_path, p
 
     root = tmp_path / 'ledger'
     root.mkdir()
+    root.chmod(0o700)
     conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
     try:
         from tests.test_f03_cp03_entry import submission, scope
@@ -2094,5 +2210,337 @@ def test_D03_uncertainty_is_conserved_when_resolution_proves_nothing(tmp_path, p
         again = reconciliation.reconcile(conn, now_utc=NOW,
                                          resolve_links=adapter.resolve_by_event_id)
         assert again.absent_in_domain == [command_id]
+    finally:
+        conn.close()
+
+
+# =========================================================================== #
+# E01 -- the supported ownership model
+# =========================================================================== #
+
+def test_E01_unowned_directory_is_refused_before_the_ledger_is_opened(tmp_path):
+    """E01_OWNERSHIP_REUSE_AND_TRUST_MODEL.
+
+    Two path stats are not handle identity. What can be enforced is a directory this process
+    privately owns: uid match and mode 0700, so no other user can replace the entry. That is
+    checked BEFORE the ledger is opened, so an unowned directory never reaches a connection.
+    """
+    import os as _os
+    root = tmp_path / 'ledger'
+    root.mkdir()
+    root.chmod(0o700)
+    schema.provision(root, installed_at_utc=NOW, environment='sim').close()
+    assignment = schema.assign(root, environment='sim')
+
+    # Group/other-accessible directory: refused.
+    root.chmod(0o750)
+    with pytest.raises(schema.F03SchemaError, match='accessible to group or other'):
+        schema.admit(assignment)
+    root.chmod(0o700)
+
+    # A symlinked directory: refused, because it names a different object.
+    link = tmp_path / 'link'
+    link.symlink_to(root, target_is_directory=True)
+    linked = schema.LedgerAssignment(root=pathlib.Path(link), identity=assignment.identity,
+                                     environment='sim')
+    with pytest.raises(schema.F03SchemaError, match='must not be a symlink'):
+        schema.admit(linked)
+
+    # Still usable after the refusals: a predictable refusal leaves a healthy assignment
+    # healthy rather than poisoning it.
+    conn = schema.admit(assignment)
+    conn.close()
+
+
+def test_E01_concurrent_second_writer_is_refused(tmp_path):
+    """E01_SUBSTITUTION_AND_CONCURRENT_WRITER_DISPOSITION (concurrent half).
+
+    Cooperating processes serialize on the exclusive lock the accepted F02 preflight already
+    provides. A second holder is refused rather than queued, because a queue would let two
+    writers believe they own the same ledger.
+    """
+    root = tmp_path / 'ledger'
+    root.mkdir()
+    root.chmod(0o700)
+    schema.provision(root, installed_at_utc=NOW, environment='sim').close()
+    schema.ensure_ownership_files(root)
+
+    with schema.ownership_lock(root):
+        with pytest.raises(Exception, match='ownership already held'):
+            with schema.ownership_lock(root):
+                pass
+    # Released cleanly: a successor acquires it.
+    with schema.ownership_lock(root):
+        pass
+
+
+def test_E01_same_inode_rewrite_is_detected_by_the_ownership_fingerprint(tmp_path):
+    """E01_SAME_INODE_REWRITE_DISPOSITION.
+
+    The historical control showed that ``dev:ino`` cannot see an in-place rewrite. The
+    ownership fingerprint can, because it digests what the database CONTAINS rather than which
+    file it is. This is the new discriminator for the corrected boundary.
+    """
+    import shutil as _shutil
+    root = tmp_path / 'ledger'
+    root.mkdir()
+    root.chmod(0o700)
+    schema.provision(root, installed_at_utc=NOW, environment='sim').close()
+    assignment = schema.assign(root, environment='sim')
+
+    conn = schema.admit(assignment)
+    schema.release_ownership(root, conn=conn)
+    conn.close()
+    baseline_inode = (root / schema.LEDGER_FILENAME).stat().st_ino
+
+    donor = tmp_path / 'donor'
+    donor.mkdir()
+    donor.chmod(0o700)
+    d = schema.provision(donor, installed_at_utc=NOW, environment='sim')
+    ledger.submit(d, _sub(request_id='req-e01-donor'), now_utc=NOW)
+    d.close()
+    _shutil.copy(donor / schema.LEDGER_FILENAME, root / schema.LEDGER_FILENAME)
+
+    assert (root / schema.LEDGER_FILENAME).stat().st_ino == baseline_inode, (
+        'this probe must preserve the inode to test the same-inode case')
+    with pytest.raises(schema.F03SchemaError, match='content changed'):
+        schema.admit(assignment)
+
+
+def test_E01_substituted_entry_is_refused_and_missing_file_is_not_recreated(tmp_path):
+    """E01_SUBSTITUTION_AND_CONCURRENT_WRITER_DISPOSITION (substitution half).
+
+    Replacing the directory entry produces a different identity at the same path, and a
+    missing ledger is refused rather than provisioned -- admission is never a creator.
+    """
+    import os as _os
+    root = tmp_path / 'ledger'
+    root.mkdir()
+    root.chmod(0o700)
+    schema.provision(root, installed_at_utc=NOW, environment='sim').close()
+    assignment = schema.assign(root, environment='sim')
+
+    donor = tmp_path / 'donor'
+    donor.mkdir()
+    donor.chmod(0o700)
+    schema.provision(donor, installed_at_utc=NOW, environment='sim').close()
+    incoming = root / 'incoming'
+    incoming.write_bytes((donor / schema.LEDGER_FILENAME).read_bytes())
+    os.replace(incoming, root / schema.LEDGER_FILENAME)
+    with pytest.raises(schema.F03SchemaError, match='not the assigned one'):
+        schema.admit(assignment)
+
+    # Missing ledger: refused, and nothing is created.
+    fresh = tmp_path / 'absent'
+    fresh.mkdir()
+    fresh.chmod(0o700)
+    absent = schema.LedgerAssignment(root=pathlib.Path(fresh),
+                                     identity=f'{os.geteuid()}:0',
+                                     environment='sim')
+    with pytest.raises(schema.F03SchemaError):
+        schema.admit(absent)
+    assert list(fresh.iterdir()) == [], 'admission created files in an empty directory'
+
+
+# =========================================================================== #
+# E02 -- immutable issued authority
+# =========================================================================== #
+
+def test_E02_replacement_authority_cannot_inherit_an_issued_command(tmp_path, pump_service):
+    """E02_IMMUTABLE_ISSUED_AUTHORITY_AND_EXACT_WIRE_BINDING.
+
+    The reproduced defect. A live replacement authority arrives with the SAME node, device,
+    boot and binding revision but a different session, credential and revision number. The
+    F01 v3 command body carries no session at all, so every field the old comparison looked
+    at was unchanged and the outstanding command dispatched under an authority that never
+    issued it -- one real adapter call under a stranger's session.
+
+    The issuance snapshot makes the question answerable: the command records what it was
+    issued against, and dispatch compares that. Adapter calls must be ZERO.
+    """
+    root = tmp_path / 'ledger'
+    root.mkdir()
+    root.chmod(0o700)
+    conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
+    try:
+        command = _pump_command(conn, request_id='req-e02', intent='pump_run')
+        # Everything the envelope restates is deliberately preserved.
+        connected.record_current_authority(conn, _authority(
+            session='a-totally-different-session',
+            credential='a-different-credential',
+            revision=2))
+
+        key = command_resource_key(resource_type='pump', farm=FARM, plot=PLOT)
+        before = len(pump_service.list_operations(key, now=_domain_time()))
+        adapter = domain.ConnectedIrrigationAdapter(
+            pump=pump_service, links=_links(conn), decision_inputs=_irrigation_block,
+            farm=FARM, plot=PLOT)
+        claim = outbox.claim_next(conn, owner_token='w1', now_utc=NOW)
+        outcome = outbox.dispatch(conn, claim, adapter, now_utc=NOW)
+
+        assert outcome.outcome == 'refused', (
+            f'a replacement authority dispatched the old command: {outcome}')
+        assert 'SESSION' in outcome.reason or 'CREDENTIAL' in outcome.reason, outcome.reason
+        after = len(pump_service.list_operations(key, now=_domain_time()))
+        assert after == before, (
+            f'a command issued under a replaced authority created {after - before} '
+            'pump operation(s)')
+    finally:
+        conn.close()
+
+
+def test_E02_only_a_revision_bump_is_enough_to_refuse(tmp_path, pump_service):
+    """A superseded revision is superseded even when every other field is identical.
+
+    This is the narrowest form of the same defect: nothing about the message is wrong, the
+    authority underneath it is simply no longer the one that issued it.
+    """
+    root = tmp_path / 'ledger'
+    root.mkdir()
+    root.chmod(0o700)
+    conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
+    try:
+        _pump_command(conn, request_id='req-e02b', intent='pump_run')
+        connected.record_current_authority(conn, _authority(revision=2))
+        key = command_resource_key(resource_type='pump', farm=FARM, plot=PLOT)
+        before = len(pump_service.list_operations(key, now=_domain_time()))
+        adapter = domain.ConnectedIrrigationAdapter(
+            pump=pump_service, links=_links(conn), decision_inputs=_irrigation_block,
+            farm=FARM, plot=PLOT)
+        claim = outbox.claim_next(conn, owner_token='w1', now_utc=NOW)
+        outcome = outbox.dispatch(conn, claim, adapter, now_utc=NOW)
+        assert outcome.outcome == 'refused', outcome
+        assert outcome.reason == 'CURRENT_AUTHORITY_REVISION_SUPERSEDED', outcome.reason
+        after = len(pump_service.list_operations(key, now=_domain_time()))
+        assert after == before, 'a command from a superseded revision created an operation'
+    finally:
+        conn.close()
+
+
+def test_E02_unbound_command_has_no_dispatchable_authority(tmp_path, pump_service):
+    """No snapshot is not "matches". An unbound command is refused, never dispatched."""
+    root = tmp_path / 'ledger'
+    root.mkdir()
+    root.chmod(0o700)
+    conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
+    try:
+        from tests.test_f03_cp03_entry import submission, scope
+        from iot.f03_contracts import OperationIdentity
+        connected.record_current_authority(conn, _authority())
+        result = ledger.submit(conn, submission(
+            request_id='req-e02c', sc=scope(),
+            resource=domain_resource('pump', farm=FARM, plot=PLOT),
+            intent='pump_run',
+            operation=OperationIdentity('op-e02c', 1),
+            parameters={'authorized_runtime_s': 60}), now_utc=NOW)
+        key = command_resource_key(resource_type='pump', farm=FARM, plot=PLOT)
+        before = len(pump_service.list_operations(key, now=_domain_time()))
+        adapter = domain.ConnectedIrrigationAdapter(
+            pump=pump_service, links=_links(conn), decision_inputs=_irrigation_block,
+            farm=FARM, plot=PLOT)
+        claim = outbox.claim_next(conn, owner_token='w1', now_utc=NOW)
+        outcome = outbox.dispatch(conn, claim, adapter, now_utc=NOW)
+        assert outcome.outcome == 'refused', outcome
+        assert outcome.reason == 'NO_ISSUED_WIRE_BINDING', outcome.reason
+        after = len(pump_service.list_operations(key, now=_domain_time()))
+        assert after == before, 'an unbound command created a pump operation'
+    finally:
+        conn.close()
+
+
+# =========================================================================== #
+# E03 -- connected stop is NOT closed, and the gap is measured, not asserted
+# =========================================================================== #
+
+def test_E03_connected_stop_remains_unsupported_and_the_reason_is_measured(tmp_path, pump_service):
+    """E03_CONNECTED_STOP_DISPOSITION.
+
+    ``pump_stop`` is still refused as unsupported intent. That refusal is the correct
+    handling; it is NOT a connected stop, and this control keeps the two apart.
+
+    Calling ``transition(...)`` would require the DOMAIN's operation identity and current
+    version. The command carries F03's own ``operation_id`` (``op-...``) while the domain
+    issues ``sim-f03-...``, so the command does not describe which domain operation to
+    stop. The mismatch is asserted here as a fact so the blocker cannot quietly disappear
+    into a comment.
+    """
+    root = tmp_path / 'ledger'
+    root.mkdir()
+    root.chmod(0o700)
+    conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
+    try:
+        # First establish a real domain operation via the accepted run path.
+        run = _pump_command(conn, request_id='req-e03-run')
+        adapter = domain.ConnectedIrrigationAdapter(
+            pump=pump_service, links=_links(conn), decision_inputs=_irrigation_block,
+            farm=FARM, plot=PLOT)
+        assert outbox.dispatch(conn, outbox.claim_next(conn, owner_token='w1', now_utc=NOW),
+                               adapter, now_utc=NOW).outcome == 'dispatched'
+        prepared = adapter.operation_for(run.command_id)
+        assert prepared is not None
+
+        # The identity the command carries is NOT the domain's operation identity.
+        assert run.operation_id != prepared['operation_id'], (
+            'if these ever coincide the stop blocker may be closable; re-examine it')
+        assert prepared['operation_id'].startswith('sim-'), prepared['operation_id']
+
+        # A stop command is refused before any effect, as unsupported intent.
+        key = command_resource_key(resource_type='pump', farm=FARM, plot=PLOT)
+        before = len(pump_service.list_operations(key, now=_domain_time()))
+        stop = _pump_command(conn, request_id='req-e03-stop', intent='pump_stop')
+        calls = []
+        stop_adapter = domain.ConnectedIrrigationAdapter(
+            pump=pump_service, links=_links(conn), decision_inputs=_irrigation_block,
+            farm=FARM, plot=PLOT)
+        out = outbox.dispatch(conn, outbox.claim_next(conn, owner_token='w2', now_utc=NOW),
+                              stop_adapter, now_utc=NOW)
+        assert out.outcome == 'failed', out
+        assert out.reason == 'TRANSPORT_REFUSED', out.reason
+        assert out.reason in outbox.SAFE_RETRY_REASONS, (
+            'an unsupported-intent refusal happens before any domain call, so it IS safely '
+            'retryable once the intent is corrected')
+        assert stop_adapter.operation_for(stop.command_id) is None
+        after = len(pump_service.list_operations(key, now=_domain_time()))
+        assert after == before, f'stop created {after - before} operation(s)'
+        # The established run operation is untouched: a refused stop must not stop anything.
+        still = pump_service.get(prepared['operation_id'], now=_domain_time())
+        assert still['status'] == prepared['status'], (
+            'a refused stop changed the status of the existing operation')
+    finally:
+        conn.close()
+
+
+def test_E03_runtime_disagreement_never_substitutes_the_duration(tmp_path, pump_service):
+    """E03_NO_SUBSTITUTION_AND_NO_WIDENING.
+
+    When the command's runtime and the operation authority disagree, the adapter must not
+    quietly use either one. It refuses, and neither authority is rewritten: the command's
+    parameters are unchanged and the operation keeps the runtime the service derived.
+    """
+    root = tmp_path / 'ledger'
+    root.mkdir()
+    root.chmod(0o700)
+    conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
+    try:
+        mismatch = 120.0
+        command = _pump_command(conn, request_id='req-e03-sub',
+                                parameters={'authorized_runtime_s': mismatch})
+        adapter = domain.ConnectedIrrigationAdapter(
+            pump=pump_service, links=_links(conn), decision_inputs=_irrigation_block,
+            farm=FARM, plot=PLOT)
+        out = outbox.dispatch(conn, outbox.claim_next(conn, owner_token='w1', now_utc=NOW),
+                              adapter, now_utc=NOW)
+        assert out.reason == 'RUNTIME_AUTHORITY_MISMATCH', out.reason
+
+        # The command still carries what it was issued with -- nothing was edited to fit.
+        after_cmd = ledger.get_command(conn, command.command_id)
+        assert float(after_cmd.parameters['authorized_runtime_s']) == mismatch
+
+        # The domain operation still carries the SERVICE's value, not the command's.
+        key = command_resource_key(resource_type='pump', farm=FARM, plot=PLOT)
+        ops = pump_service.list_operations(key, now=_domain_time())
+        assert len(ops) == 1, ops
+        assert float(ops[0]['authorized_runtime_s']) != mismatch
+        assert float(ops[0]['authorized_runtime_s']) == float(_FIXTURE_ESTIMATED_RUN_S)
     finally:
         conn.close()
