@@ -1,0 +1,327 @@
+"""The connected simulation adapter: F03 commands driving actual domain services.
+
+This is the one new module Package B authorizes. It is an *adapter*, not a domain
+implementation: every authorization decision below is made by the accepted irrigation and
+ventilation services. Nothing here recomputes a dose, a threshold, a window position or a
+safety verdict, and nothing here can authorize an operation the domain would refuse.
+
+The correlation problem, and why it is the hard part
+----------------------------------------------------
+F03 and the domain services keep separate durable records. A pump operation exists in the
+domain's SQLite database; the command that caused it exists in F03's ledger. There is no
+shared transaction between the two, and Claiming otherwise would be a lie: if the process
+dies between "domain operation created" and "ledger linked", the two databases genuinely
+disagree for a while.
+
+So the adapter does not claim atomicity. It claims **create-or-resolve by stable request
+identity**, which is what makes interruption survivable:
+
+* the domain services already implement idempotent create keyed on ``event_id`` with a
+  fingerprint mismatch refusal (measured, not assumed -- see ``PumpSimulation.create_operation``
+  and ``VentSimulation.create_operation``);
+* the adapter derives ``event_id`` deterministically from the F03 command identity, so a
+  restart after a crash resolves to the *same* domain operation rather than creating a
+  second one;
+* the link back into F03 is written after the domain call and is itself idempotent, so a
+  crash before the link is repaired on the next attempt without touching the domain.
+
+That is a real recovery property with a real window, and the window is reported rather than
+papered over.
+
+Duplicate-effect prevention is the union of two mechanisms
+----------------------------------------------------------
+F03's durable pre-send reservation stops the *same attempt* being dispatched twice. The
+domain's ``event_id`` idempotency stops the same *command* creating two operations even if
+a later attempt is legitimately allowed. Neither substitutes for the other: the reservation
+cannot see across processes that lost the ledger, and the domain cannot see F03's attempts.
+
+What this adapter refuses to do
+-------------------------------
+It never treats an ACK as completion, never treats a reported pump operation as delivered
+water, and never upgrades a fixture posture into connected authority. ``simulation`` and
+``simulation_confirmed`` are passed as literal ``True`` because that is what the domain
+requires for a software-only operation -- and that requirement is itself the guarantee that
+nothing physical is being asked for.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import sqlite3
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+
+from iot.f03_contracts import F03StateError
+
+#: The accepted canonical resource identities (Central's Section 11, verbatim).
+PUMP_PREFIX = 'v1:'
+WINDOW_PREFIX = 'vent_v1:'
+
+#: Non-terminal domain states. Used only to read the domain's own answer back; the adapter
+#: does not decide what the states are.
+PENDING_STATUSES = ('created', 'acknowledged', 'running', 'started', 'result_pending')
+
+
+class ConnectedDomainError(F03StateError):
+    """The domain refused, or the correlation could not be established."""
+
+
+@dataclass(frozen=True)
+class DomainLink:
+    """The durable correlation between one F03 command and one domain operation.
+
+    ``event_id`` is the correlation key and is a pure function of the command identity, so
+    it is reproducible by a process that has lost everything except the ledger row. The
+    remaining fields describe what was actually created, and are filled in on resolve.
+    """
+
+    command_id: str
+    operation_id: str
+    resource_key: str
+    event_id: str
+    resolved: bool = False
+    duplicate: bool = False
+
+    @property
+    def is_complete(self) -> bool:
+        return self.resolved
+
+
+def _domain_now(now_utc: str) -> datetime:
+    """F03 stores instants as text; the domain services take aware datetimes.
+
+    Conversion is explicit rather than letting each call site guess, and a value that is
+    not a UTC instant raises instead of being silently coerced.
+    """
+    if not isinstance(now_utc, str) or not now_utc.endswith('Z'):
+        raise ConnectedDomainError(f'{now_utc!r} is not a UTC instant')
+    parsed = datetime.fromisoformat(now_utc.replace('Z', '+00:00'))
+    if parsed.tzinfo is None or parsed.utcoffset() != timezone.utc.utcoffset(None):
+        raise ConnectedDomainError(f'{now_utc!r} is not a UTC instant')
+    return parsed.astimezone(timezone.utc)
+
+
+def correlation_event_id(command_id: str) -> str:
+    """The deterministic domain ``event_id`` for an F03 command.
+
+    Deliberately a function of the command identity alone. It must not depend on the
+    attempt number, the clock or any other value that a restart could produce differently,
+    because its whole purpose is to be the same value after a crash.
+    """
+    if not command_id or not isinstance(command_id, str):
+        raise ConnectedDomainError('a command identity is required for correlation')
+    return 'f03-' + hashlib.sha256(command_id.encode()).hexdigest()[:32]
+
+
+@dataclass
+class DomainLinkStore:
+    """Durable correlation rows, kept in F03's own ledger database.
+
+    A separate table rather than a column on the command: the correlation describes a
+    *different* database's object, and keeping it apart makes it obvious that the two are
+    not one transaction.
+    """
+
+    conn: sqlite3.Connection
+
+    DDL = """
+    CREATE TABLE IF NOT EXISTS f03_domain_link (
+      command_id   TEXT NOT NULL,
+      operation_id TEXT,
+      resource_key TEXT NOT NULL,
+      event_id     TEXT NOT NULL,
+      resolved     INTEGER NOT NULL CHECK(resolved IN (0,1)),
+      duplicate    INTEGER NOT NULL CHECK(duplicate IN (0,1)),
+      linked_at_utc TEXT NOT NULL,
+      PRIMARY KEY (command_id)
+    )
+    """
+
+    def ensure(self) -> None:
+        self.conn.execute(self.DDL)
+
+    def get(self, command_id: str) -> DomainLink | None:
+        self.ensure()
+        row = self.conn.execute(
+            'SELECT command_id, operation_id, resource_key, event_id, resolved, duplicate '
+            'FROM f03_domain_link WHERE command_id=?', (command_id,)).fetchone()
+        if row is None:
+            return None
+        return DomainLink(command_id=row[0], operation_id=row[1], resource_key=row[2],
+                          event_id=row[3], resolved=bool(row[4]), duplicate=bool(row[5]))
+
+    def record_intent(self, *, command_id: str, resource_key: str, event_id: str,
+                      now_utc: str) -> None:
+        """Record that a domain call is about to be attempted. Committed BEFORE the call.
+
+        This is the write that makes the window observable: after a crash, a row with
+        ``resolved=0`` says "a domain operation may or may not exist under this event_id",
+        which is precisely the uncertainty the restart must resolve rather than assume.
+        """
+        self.ensure()
+        self.conn.execute(
+            'INSERT INTO f03_domain_link '
+            '(command_id, resource_key, event_id, resolved, duplicate, linked_at_utc) '
+            'VALUES (?,?,?,0,0,?) ON CONFLICT(command_id) DO NOTHING',
+            (command_id, resource_key, event_id, now_utc))
+
+    def record_resolution(self, *, command_id: str, operation_id: str, duplicate: bool,
+                          now_utc: str) -> None:
+        self.ensure()
+        self.conn.execute(
+            'UPDATE f03_domain_link SET operation_id=?, resolved=1, duplicate=?, '
+            'linked_at_utc=? WHERE command_id=?',
+            (operation_id, 1 if duplicate else 0, now_utc, command_id))
+
+
+@dataclass
+class ConnectedIrrigationAdapter:
+    """Drives the accepted pump simulation service from an F03 command.
+
+    Implements F03's adapter protocol (``send``) so it can be passed to ``dispatch``
+    unchanged. The reservation, ownership and duplicate checks have already run by the time
+    ``send`` is reached; this class is the part that talks to the domain.
+    """
+
+    pump: object                      # services.pump_simulation.PumpSimulation
+    links: DomainLinkStore
+    decision_inputs: object           # dict, or a callable taking the domain datetime
+    farm: str
+    plot: str
+    crop: str = 'tomato'
+    stage: str = 'vegetative'
+    environment: str = 'greenhouse'
+    calls: list = field(default_factory=list)
+
+    def send(self, *, command, attempt_no: int, now_utc: str) -> None:
+        event_id = correlation_event_id(command.command_id)
+        self.links.record_intent(command_id=command.command_id,
+                                 resource_key=command.resource_key,
+                                 event_id=event_id, now_utc=now_utc)
+        self.calls.append({'command_id': command.command_id, 'event_id': event_id,
+                           'attempt_no': attempt_no})
+        try:
+            result = self.pump.create_operation(
+                event_id=event_id, farm=self.farm, plot=self.plot,
+                crop=self.crop, stage=self.stage, environment=self.environment,
+                irrigation=self._inputs_at(_domain_now(now_utc)),
+                simulation=True, simulation_confirmed=True, now=_domain_now(now_utc))
+        except Exception as exc:
+            # The domain refused. That refusal is the authority -- it is not translated
+            # into a transport error and not retried with different inputs.
+            raise _domain_refusal(exc) from exc
+        self.links.record_resolution(
+            command_id=command.command_id,
+            operation_id=result['operation_id'],
+            duplicate=bool(result.get('duplicate')),
+            now_utc=now_utc)
+
+    def _inputs_at(self, when) -> dict:
+        """The decision inputs, built at send time when a callable was given.
+
+        Irrigation evidence is freshness-checked by the domain against the observation
+        timestamps, so inputs captured when the adapter was constructed are stale by the
+        time a command is actually dispatched. Building them from the dispatch instant is
+        not a convenience: evidence stamped an hour ago is exactly what ``blocked_sensor``
+        is for, and a fixture that re-dates its evidence to bypass that would be pretending
+        the domain authorized something it did not.
+        """
+        if callable(self.decision_inputs):
+            return self.decision_inputs(when)
+        return self.decision_inputs
+
+    def operation_for(self, command_id: str) -> dict | None:
+        """Read the domain's own record for this command's operation."""
+        link = self.links.get(command_id)
+        if link is None or not link.resolved or not link.operation_id:
+            return None
+        return self.pump.store and self._row(link.operation_id)
+
+    def _row(self, operation_id: str):
+        with self.pump.store._connect() as conn:
+            return self.pump._dict(self.pump._row(conn, operation_id))
+
+
+@dataclass
+class ConnectedWindowAdapter:
+    """Drives the accepted ventilation service for ONE window lane.
+
+    Window A and Window B are separate resources with separate operations. The adapter
+    holds exactly one lane, so a single instance cannot attribute a Window A result to
+    Window B -- the separation is structural rather than a checked invariant.
+
+    The unknown-position refusal is the domain's: ``VentSimulation.create_operation``
+    refuses when the persisted ``reported_state`` is not a known position, and that check
+    happens inside its own transaction against its own durable state. This class does not
+    reproduce it.
+    """
+
+    vent: object
+    links: DomainLinkStore
+    farm: str
+    plot: str
+    window: str                       # 'a' or 'b'
+    inputs: object                    # dict, or a callable taking the domain datetime
+    crop: str = 'tomato'
+    stage: str = 'vegetative'
+    environment: str = 'greenhouse'
+    calls: list = field(default_factory=list)
+
+    def __post_init__(self):
+        if self.window not in ('a', 'b'):
+            raise ConnectedDomainError(
+                f'window must be "a" or "b"; {self.window!r} would authorize no window')
+
+    @property
+    def resource_key(self) -> str:
+        return f'{WINDOW_PREFIX}{_compact([self.farm, self.plot, self.window])}'
+
+    def _inputs_at(self, when) -> dict:
+        """Vent evidence, built at send time when a callable was given.
+
+        The controller freshness-checks every reading against its reference instant, so
+        evidence captured at construction is stale by the time a command is sent --
+        and stale evidence is exactly what produces a ``blocked`` verdict.
+        """
+        if callable(self.inputs):
+            return self.inputs(when)
+        return self.inputs
+
+    def send(self, *, command, attempt_no: int, now_utc: str) -> None:
+        event_id = correlation_event_id(command.command_id)
+        self.links.record_intent(command_id=command.command_id,
+                                 resource_key=command.resource_key,
+                                 event_id=event_id, now_utc=now_utc)
+        self.calls.append({'command_id': command.command_id, 'event_id': event_id,
+                           'window': self.window, 'attempt_no': attempt_no})
+        try:
+            fields = self._inputs_at(_domain_now(now_utc))
+            result = self.vent.create_operation(
+                event_id=event_id, farm=self.farm, plot=self.plot,
+                crop=self.crop, stage=self.stage, environment=self.environment,
+                weather_safety=fields['weather_safety'],
+                air_t=fields['air_t'], air_rh=fields['air_rh'],
+                outside_t=fields.get('outside_t'),
+                outside_rh=fields.get('outside_rh'),
+                desired_state=fields.get('desired_state'),
+                window=self.window,
+                now=_domain_now(now_utc), simulation=True, simulation_confirmed=True)
+        except Exception as exc:
+            raise _domain_refusal(exc) from exc
+        self.links.record_resolution(
+            command_id=command.command_id,
+            operation_id=result['operation_id'],
+            duplicate=bool(result.get('duplicate')),
+            now_utc=now_utc)
+
+
+def _compact(parts) -> str:
+    """The accepted compact resource-key encoding (matches F01's canonical check)."""
+    import json
+    return json.dumps(parts, ensure_ascii=False, separators=(',', ':'))
+
+
+def _domain_refusal(exc: Exception):
+    """Wrap a domain refusal so F03 records it as a refusal rather than a send."""
+    from iot.f03_outbox import DispatchFailure
+    return DispatchFailure(f'domain refused: {exc}')
