@@ -514,6 +514,43 @@ def _ls_remote(origin: str, ref: str) -> tuple[str | None, str]:
     return lines[0].split()[0], ""
 
 
+
+#: Reason code for a reference set that disagrees with a *fresh* observation of the remote.
+R_REFERENCE_OBSERVATION_FORGED = "REFERENCE_OBSERVATION_CONTRADICTS_THE_REMOTE"
+
+#: The stray ref whose head is frozen as the containment literal.
+_STRAY_CONTAINMENT_REF = "refs/heads/arena/2992a1da-agrisense"
+
+
+def observe_remote_refs(origin: str, refs) -> dict[str, Any]:
+    """Ask the authenticated remote, once, what it holds for ``refs``.
+
+    This is the only source of protected-reference truth. The previous path took the observations from
+    the caller (``A7_OBSERVED_PROTECTED_REFS`` / ``A7_OBSERVED_STRAY_HEAD``) and then recorded them as
+    "observed values supplied to the finalizer". A caller that supplied the expected values as the
+    observations always agreed with itself, so the check could never fail: it certified the caller's
+    claim about the remote, not the remote.
+
+    Each ref is resolved individually so an absent ref is distinguishable from a reachable remote. A
+    ref that is absent comes back as ``None`` -- the caller's claim of a specific head for it is then
+    a contradiction, not a match.
+    """
+    observed: dict[str, str | None] = {}
+    errors: dict[str, str] = {}
+    for name in refs:
+        sha, err = _ls_remote(origin, f"refs/heads/{name}")
+        observed[name] = sha
+        if err:
+            errors[name] = err
+    return {"origin": origin, "observed": observed, "errors": errors,
+            "method": "git ls-remote against the authenticated origin, one ref at a time",
+            "authenticated": True}
+
+
+def observe_remote_head(origin: str, ref: str) -> tuple[str | None, str]:
+    """Fresh observation of a single ref, including the absence case."""
+    return _ls_remote(origin, ref)
+
 def _fetch_commit_into_scratch(origin: str, commit: str) -> tuple[Path | None, str]:
     """Fetch one commit by identity into its own throwaway object store.
 
@@ -878,22 +915,62 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
             "why": "the containment head is a fixed literal; an expectation supplied by the caller "
                    "would let the ref be re-adopted at whatever head it currently has"}
         return result
-    observed_refs = dict(observed_protected_refs or {})
+    # --- 1b. the reference set is established by a FRESH authenticated observation ----------
+    # Phase A's eligibility is decided from recorded outcomes, but "the protected refs still hold
+    # these heads" is a claim about the remote *right now*, so it is asked of the remote right now.
+    # The values a caller passes here are advisory at most: they are compared against the fresh
+    # observation, and when they disagree the remote wins and the run is refused. That is what turns
+    # a supplied dict from authority into a claim that can be caught being wrong.
+    fresh = observe_remote_refs(origin, tuple(protected_refs))
+    result["reference_observation"] = {
+        "method": fresh["method"], "authenticated": True, "origin": origin,
+        "per_ref_errors": fresh["errors"], "observed": fresh["observed"]}
+    unreachable = sorted(fresh["errors"])
+    if unreachable:
+        # A ref we could not ask about is not a ref that matched.
+        reasons.append(R_REMOTE_UNREACHABLE)
+        result["unobserved_references"] = unreachable
+        return result
+    observed_refs = fresh["observed"]
     mismatched = {name: {"expected": want, "observed": observed_refs.get(name)}
                   for name, want in protected_refs.items() if observed_refs.get(name) != want}
+    supplied_disagrees = {name: {"supplied": (observed_protected_refs or {}).get(name),
+                                 "fresh": observed_refs.get(name)}
+                          for name in protected_refs
+                          if observed_protected_refs is not None
+                          and (observed_protected_refs or {}).get(name) != observed_refs.get(name)}
     result["protected_reference_disposition"] = {
         "expected": dict(protected_refs), "mismatched": mismatched,
         "all_verified": not mismatched,
-        "source": "observed values supplied to the finalizer"}
+        "source": "fresh authenticated observation of the remote",
+        "caller_supplied_values_are_authoritative": False,
+        "supplied_corroborates_fresh_observation": not supplied_disagrees,
+        "supplied_disagreements": supplied_disagrees}
     if mismatched:
         reasons.append(R_PROTECTED_REFERENCE_UNVERIFIED)
         return result
+    if supplied_disagrees:
+        # The caller's claim is not the authority, but a caller whose claim contradicts the remote is
+        # reporting something untrue about it, and that is refused rather than quietly corrected.
+        reasons.append(R_REFERENCE_OBSERVATION_FORGED)
+        return result
+    # --- 1c. the stray ref is contained, also observed fresh -------------------------------
+    stray_ref = _STRAY_CONTAINMENT_REF
+    observed_stray, stray_err = observe_remote_head(origin, stray_ref)
     result["stray_containment_disposition"] = {
-        "expected": stray_containment_head, "observed": observed_stray_head,
-        "verified": observed_stray_head == stray_containment_head,
-        "source": "observed value supplied to the finalizer"}
-    if observed_stray_head != stray_containment_head:
+        "ref": stray_ref, "expected": stray_containment_head, "observed": observed_stray,
+        "verified": observed_stray == stray_containment_head,
+        "source": "fresh authenticated observation of the remote",
+        "observation_error": stray_err,
+        "caller_supplied_values_are_authoritative": False}
+    if stray_err and observed_stray is None:
         reasons.append(R_STRAY_CONTAINMENT_UNVERIFIED)
+        return result
+    if observed_stray != stray_containment_head:
+        reasons.append(R_STRAY_CONTAINMENT_UNVERIFIED)
+        return result
+    if observed_stray_head and observed_stray_head != observed_stray:
+        reasons.append(R_REFERENCE_OBSERVATION_FORGED)
         return result
 
     # --- 2. the local tree must be the published candidate, and clean -----------------

@@ -1815,6 +1815,10 @@ def finalize_run(run_id: str) -> int:
                                      "cannot detect a mismatched publication")}, indent=2))
         return 65
     protected = json.loads(os.environ.get("A7_EXPECTED_PROTECTED_REFS") or "{}")
+    # Read for reporting only. Central's requirement is that a caller-supplied observation must not
+    # be authoritative, so these values no longer decide anything: finalize() observes the remote
+    # itself, and a supplied value that contradicts that observation is a refusal
+    # (REFERENCE_OBSERVATION_CONTRADICTS_THE_REMOTE), never a substitute for it.
     observed_protected = json.loads(os.environ.get("A7_OBSERVED_PROTECTED_REFS") or "{}")
     result = r3_finalize.finalize(
         run_dir=target, evidence_dir=target, repo=repo, origin=origin,
@@ -1826,6 +1830,7 @@ def finalize_run(run_id: str) -> int:
         protected_refs=protected or dict(r3_gate.FROZEN_PROTECTED_REFS),
         stray_containment_head=(os.environ.get("A7_EXPECTED_STRAY_HEAD")
                                 or r3_gate.STRAY_CONTAINMENT_HEAD),
+        # Advisory only; the finalizer's own fresh observation is the authority.
         observed_protected_refs=observed_protected,
         observed_stray_head=os.environ.get("A7_OBSERVED_STRAY_HEAD", ""),
         # The assignment's own values, so Phase B compares the caller's authority against the
