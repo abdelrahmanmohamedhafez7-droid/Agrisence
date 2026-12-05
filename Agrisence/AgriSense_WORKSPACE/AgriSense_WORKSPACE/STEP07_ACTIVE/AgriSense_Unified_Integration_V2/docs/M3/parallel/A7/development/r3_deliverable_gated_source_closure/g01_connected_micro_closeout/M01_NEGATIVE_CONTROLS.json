@@ -1,32 +1,40 @@
 {
- "run_id": "a7cp01-run.m01e",
- "candidate_head": "2e57147dac5e7dae05b49d5cf1b9fc8493cdc33f",
- "candidate_tree": "97ecdd2b5d177fa19165d24111a36f2520dc0684",
- "invocation_id": "a7cp01-run.m01e-producer-1",
+ "run_id": "a7cp01-run.m01g",
+ "candidate_head": "3f7e57273f9a68d3232bc43621c6b58b82768cc0",
+ "candidate_tree": "1342d34f9905adcff328738760868b7c940295e0",
+ "invocation_id": "a7cp01-run.m01g-producer-1",
  "authorized_manifest_controls_verified": 56,
  "actual_record_count": 56,
- "record_identity_fields": [
-  "node",
-  "parameter_case",
-  "control_id"
- ],
- "method": "Each case is a hostile mutation of the ACTUAL emitted control record set from the real host-only run, adjudicated by the normal r3_verify.verify_controls scoped to the exact-population authority's manifest subset, with the four expected identities bound from trusted execution authority rather than read back from the records under verification.",
- "cases": {
+ "method": "Every case is a hostile mutation of the ACTUAL emitted record set and ACTUAL collection output from run a7cp01-run.m01g, adjudicated by the normal r3_verify. The control dimension uses verify_controls scoped to the exact-population authority's manifest subset with all four expected identities bound from trusted execution authority. The collection dimension uses reconcile_collection combined through the same overall() the entrypoint calls; the earlier harness omitted that contribution, which is a fixture gap and not a source defect - overall() does propagate it.",
+ "control_dimension": {
   "BASELINE_ACTUAL_RECORD_ACCEPTED": {
    "accepted": true,
    "refused": false,
    "reasons": [],
    "record_count": 56,
    "violation_count": 0,
-   "mutation": "none - the unmodified real record set"
+   "mutation": "none - unmodified real record set"
   },
   "SUBSTITUTED_PARAMETER_CASE": {
-   "accepted": true,
-   "refused": false,
-   "reasons": [],
+   "accepted": false,
+   "refused": true,
+   "reasons": [
+    "CONTROL_RECORD_CASE_MISMATCH",
+    "CONTROL_RECORD_NODE_MISMATCH"
+   ],
    "record_count": 56,
-   "violation_count": 0,
-   "mutation": "node/parameter_case of A7-C01 substituted; count unchanged"
+   "violation_count": 2,
+   "mutation": "A7-R3-A02-INCORRECT_CANDIDATE: case identity substituted, count unchanged"
+  },
+  "FABRICATED_CASE_ON_BARE_NODE": {
+   "accepted": false,
+   "refused": true,
+   "reasons": [
+    "CONTROL_RECORD_CASE_SUBSTITUTION"
+   ],
+   "record_count": 56,
+   "violation_count": 1,
+   "mutation": "A7-C01: bare node claims a case it did not run"
   },
   "MISSING_REQUIRED_NODE": {
    "accepted": false,
@@ -56,7 +64,7 @@
    ],
    "record_count": 0,
    "violation_count": 56,
-   "mutation": "no control records at all"
+   "mutation": "no records at all"
   },
   "WRONG_TREE_IDENTITY": {
    "accepted": false,
@@ -66,17 +74,37 @@
    ],
    "record_count": 56,
    "violation_count": 56,
-   "mutation": "expected tree replaced by 40 zeros"
+   "mutation": "expected tree replaced with 40 zeros"
   },
   "CARDINALITY_UNCHANGED_IDENTITIES_SWAPPED": {
    "accepted": false,
    "refused": true,
    "reasons": [
+    "CONTROL_RECORD_CASE_MISMATCH",
     "CONTROL_RECORD_NODE_MISMATCH"
    ],
    "record_count": 56,
-   "violation_count": 2,
-   "mutation": "two case-bound identities exchanged between records; count unchanged"
+   "violation_count": 4,
+   "mutation": "two case identities exchanged, count unchanged"
+  }
+ },
+ "collection_dimension": {
+  "BASELINE_COLLECTION_MATCHES_SELECTION": {
+   "collection_ok": true,
+   "final_ok": true,
+   "refused": false,
+   "reasons": [],
+   "violations": 0
+  },
+  "COLLECTION_DIVERGES_FROM_SELECTION": {
+   "collection_ok": false,
+   "final_ok": false,
+   "refused": true,
+   "reasons": [
+    "MISSING_REQUIRED_TEST",
+    "UNEXPECTED_TEST_NODE"
+   ],
+   "violations": 2
   }
  }
 }
