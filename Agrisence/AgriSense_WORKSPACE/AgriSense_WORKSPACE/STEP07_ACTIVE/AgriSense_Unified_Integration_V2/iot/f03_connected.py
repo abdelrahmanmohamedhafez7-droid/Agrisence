@@ -274,6 +274,11 @@ def submit_connected(conn: sqlite3.Connection, submission_object, *, now_utc: st
     """
     import iot.f03_ledger as ledger
     from iot.f03_contracts import require_utc_instant
+    from iot.f03_schema import require_live_owned_handle
+    # P1: the connected consumer boundary. A writable connection is not a connected
+    # capability; the caller must arrive through a LIVE admitted handle. Checked before any
+    # row is written or any adapter can run.
+    require_live_owned_handle(conn, consumer='submit_connected')
     require_utc_instant(now_utc, name='now_utc')
 
     frame_authority_revision = wire['content'].get('authority_revision')
@@ -337,6 +342,8 @@ def admit_connected_receipt(conn: sqlite3.Connection, message: F01.ValidatedMess
     delegating the verdict to the inbox, which already refuses statuses outside the F01
     vocabulary.
     """
+    from iot.f03_schema import require_live_owned_handle
+    require_live_owned_handle(conn, consumer='admit_connected_receipt')
     from iot.f03_contracts import require_utc_instant
     import iot.f03_inbox as inbox
     require_utc_instant(now_utc, name='now_utc')
@@ -508,6 +515,8 @@ def bind_issued_wire(conn: sqlite3.Connection, *, command_id: str, frame: dict,
     make the stored digest describe whatever was most recent rather than what was sent.
     """
     from iot.f03_contracts import require_utc_instant
+    from iot.f03_schema import require_live_owned_handle
+    require_live_owned_handle(conn, consumer='bind_issued_wire')
     require_utc_instant(now_utc, name='now_utc')
     wire_sha = wire.wire_command_digest(frame['content'])
     if 'sha256' in frame and frame['sha256'] != wire_sha:

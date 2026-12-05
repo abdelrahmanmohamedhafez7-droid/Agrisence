@@ -60,13 +60,14 @@ def preparation_event_id(request_id: str) -> str:
 def _load_intent(conn: sqlite3.Connection, request_id: str):
     return conn.execute(
         'SELECT request_id, environment, resource_key, event_id, domain_operation_id, '
-        '       domain_operation_version, authorized_runtime_s, authorization_json, state '
+        '       domain_operation_version, authorized_runtime_s, authorization_json, state, '
+        '       created_at_utc, command_id, expires_at_utc, abandoned_at_utc '
         '  FROM f03_preparation_intent WHERE request_id=?', (request_id,)).fetchone()
 
 
 def prepare_pump_request(*, conn: sqlite3.Connection, request_id: str, pump, farm: str,
                          plot: str, crop: str, stage: str, environment: str,
-                         decision_inputs, now_utc: str) -> dict:
+                         decision_inputs, now_utc: str, expires_at_utc: str | None = None) -> dict:
     """Create-or-resolve the domain operation for a stable request, return its authority.
 
     Safe to call twice for the same ``request_id``: the intent row prevents duplicate
@@ -74,6 +75,8 @@ def prepare_pump_request(*, conn: sqlite3.Connection, request_id: str, pump, far
     the first attempt died between creation and linking.
     """
     from iot.f03_contracts import command_resource_key
+    from iot.f03_schema import require_live_owned_handle
+    require_live_owned_handle(conn, consumer='prepare_pump_request')
     event_id = preparation_event_id(request_id)
     resource_key = command_resource_key(resource_type='pump', farm=farm, plot=plot)
 
@@ -98,8 +101,9 @@ def prepare_pump_request(*, conn: sqlite3.Connection, request_id: str, pump, far
         conn.execute(
             'INSERT INTO f03_preparation_intent '
             '(request_id, environment, resource_key, event_id, state, created_at_utc, '
-            ' updated_at_utc) VALUES (?,?,?,?,\'preparing\',?,?)',
-            (request_id, environment, resource_key, event_id, now_utc, now_utc))
+            ' updated_at_utc, expires_at_utc) VALUES (?,?,?,?,\'preparing\',?,?,?)',
+            (request_id, environment, resource_key, event_id, now_utc, now_utc,
+             expires_at_utc))
         conn.commit()
 
     # Step 3: the accepted service creates the record.
@@ -219,6 +223,27 @@ def _authority_from_service(pump, operation_id: str, *, now_utc: str, request_id
     }
 
 
+def record_abandonment(*, conn: sqlite3.Connection, request_id: str, reason: str,
+                       now_utc: str) -> None:
+    """Record an explicit, durable decision that a preparation was abandoned.
+
+    This is the authorisation for cancelling a never-dispatched residue. Without it -- or an
+    assigned expiry that has actually passed -- absence of a command is NOT abandonment, and
+    the residue keeps its uncertainty.
+    """
+    from iot.f03_contracts import require_utc_instant
+    require_utc_instant(now_utc, name='now_utc')
+    if not isinstance(reason, str) or not reason.strip():
+        raise PreparationRefused('an abandonment must state its reason')
+    row = _load_intent(conn, request_id)
+    if row is None:
+        raise PreparationRefused(f'no preparation intent for request {request_id!r}')
+    conn.execute(
+        "UPDATE f03_preparation_intent SET abandoned_at_utc=?, updated_at_utc=? "
+        "WHERE request_id=?", (now_utc, now_utc, request_id))
+    conn.commit()
+
+
 def reconcile_abandoned_preparation(*, conn: sqlite3.Connection, request_id: str, pump,
                                     links, farm: str, plot: str, now_utc: str) -> dict:
     """Bounded reconciliation of a PREPARED, never-dispatched residue.
@@ -259,6 +284,21 @@ def reconcile_abandoned_preparation(*, conn: sqlite3.Connection, request_id: str
         'SELECT COUNT(*) FROM f03_command_ledger WHERE request_id=?', (request_id,)).fetchone()[0]
     if consumed:
         return {'reconciled': False, 'reason': 'not_never_dispatched'}
+
+    # (2b) P3. THERE MUST BE POSITIVE AUTHORISATION TO ABANDON. Absence of a command is not
+    # abandonment by itself: an operator may still be about to dispatch it. Either an explicit
+    # abandonment decision is recorded, or the preparation's OWN assigned expiry has passed.
+    # No new threshold is introduced here -- the expiry used is the one assigned and stored
+    # when the preparation was created.
+    from iot.f03_contracts import compare_instants
+    expires_at = row[11] if len(row) > 11 else None
+    abandoned_at = row[12] if len(row) > 12 else None
+    expired = (expires_at is not None and
+               compare_instants(now_utc, expires_at) >= 0)
+    if abandoned_at is None and not expired:
+        return {'reconciled': False, 'reason': 'no_abandonment_or_expiry',
+                'detail': 'a fresh, unexpired preparation is not residue; absence of a command '
+                          'does not authorise cancelling it'}
 
     # (3) The domain must still be in a prepared, unstarted state. ``cancel`` is only legal
     # from command_created / command_acknowledged, and a started operation keeps uncertainty.

@@ -250,6 +250,10 @@ class ConnectedIrrigationAdapter:
 
     def send(self, *, command, attempt_no: int, now_utc: str) -> None:
         from iot.f03_contracts import command_resource_key
+        # P1: the dispatch boundary. The link store carries the connection this adapter writes
+        # through, so it must be a LIVE owned handle before any domain call.
+        from iot.f03_schema import require_live_owned_handle
+        require_live_owned_handle(self.links.conn, consumer='ConnectedIrrigationAdapter.send')
         # C02: the durable command decides the resource, not this instance's fields.
         _check_command_resource(
             command, expected_type='pump',
@@ -421,12 +425,48 @@ class ConnectedIrrigationAdapter:
         status, and the stable stop event identity comes from the command itself so a replay
         resolves the same event rather than applying a second transition.
         """
-        target = (command.parameters or {}).get('stop_operation_id')
-        target_version = (command.parameters or {}).get('stop_operation_version')
+        parameters = command.parameters or {}
+        target = parameters.get('stop_operation_id')
+        target_version = parameters.get('stop_operation_version')
+        run_command_id = parameters.get('stop_run_command_id')
+        target_event_id = parameters.get('stop_target_event_id')
         if not target or target_version is None:
             raise _refusal_before_effect(
                 'a pump_stop command must name its target operation and version; refusing to '
                 'stop by selection rather than by identity')
+        if not run_command_id or not target_event_id:
+            raise _refusal_before_effect(
+                'a pump_stop must name the ORIGINAL run command and its creation event; a '
+                'caller-supplied target that is not tied to an authorised run is not authority '
+                'to stop it')
+
+        # P2. The target is not accepted because the caller named it. It must equal the
+        # PERSISTED domain link of the original run command -- same environment, same resource,
+        # same domain operation -- and that link must be resolved. A same-scope operation the
+        # caller merely names is refused, which is what prevents stopping an unrelated run.
+        origin = self.links.get(run_command_id)
+        if origin is None:
+            raise _refusal_before_effect(
+                f'no durable domain link exists for the named original run {run_command_id!r}; '
+                'a stop cannot inherit authority from a run this ledger never dispatched')
+        if not getattr(origin, 'resolved', False) or not origin.operation_id:
+            raise _refusal_before_effect(
+                f'the original run {run_command_id!r} has no RESOLVED domain operation; a stop '
+                'whose target nobody established is not a stop')
+        if origin.operation_id != target:
+            raise _refusal_before_effect(
+                f'the stop names {target!r} but the original run {run_command_id!r} resolved to '
+                f'{origin.operation_id!r}; refusing to stop an operation that run never created')
+        if origin.resource_key != command.resource_key:
+            raise _refusal_before_effect(
+                f'the original run belongs to {origin.resource_key!r}, not to '
+                f'{command.resource_key!r}; refusing a cross-resource stop')
+        if origin.event_id != target_event_id:
+            raise _refusal_before_effect(
+                f'the stop names creation event {target_event_id!r} but the original run '
+                f'{run_command_id!r} was created under {origin.event_id!r}; refusing a stop '
+                'that attributes itself to a transition that never happened')
+
         event_id = correlation_event_id(command.command_id)
         self.calls.append({'command_id': command.command_id, 'event_id': event_id,
                            'attempt_no': attempt_no, 'intent': 'pump_stop'})
@@ -464,6 +504,9 @@ class ConnectedIrrigationAdapter:
         ``transition`` is the accepted service call. ``create_operation`` is never used here:
         creating a run is the opposite of stopping one.
         """
+        from iot.f03_schema import require_live_owned_handle
+        require_live_owned_handle(self.links.conn,
+                                  consumer='ConnectedIrrigationAdapter.stop_correlated_operation')
         if link is None or not link.resolved or not link.operation_id:
             raise _refusal_before_effect(
                 'no resolved domain operation is correlated with this command; a stop that '
@@ -476,25 +519,34 @@ class ConnectedIrrigationAdapter:
             raise _refusal_before_effect(
                 f'the correlated operation belongs to {record.get("resource_key")!r}, not to '
                 f'{link.resource_key!r}; refusing to stop a foreign target')
-        if expected_version is not None and int(record.get('version') or 0) != int(expected_version):
-            raise _refusal_before_effect(
-                f'the correlated operation is at version {record.get("version")!r}, not the '
-                f'expected {expected_version!r}; a stale target is not a stop')
-
-        # Replay reconciliation BEFORE calling transition. The accepted service refuses an
-        # event_id whose payload differs from what it already recorded -- which is exactly
-        # what a replayed stop would present once the operation's version has moved. Asking
-        # the DOMAIN whether this event already happened is the reconciliation, and it is
-        # read from the service's own durable events, not from a counter F03 maintains.
+        # Replay reconciliation comes BEFORE the version veto, and that ordering is the whole
+        # point. Once a stop has been applied the operation's version moves, so a replay of the
+        # SAME stop would look stale and be rejected -- reporting an error for a transition that
+        # genuinely happened. The service's own durable events are the authority on whether this
+        # event already occurred, so they are consulted first.
+        #
+        # This does NOT authorise a stale NEW transition: the committed event must match the
+        # original target, this command and the stop type. Anything else falls through to the
+        # version veto below.
         for event in record.get('events') or []:
             if event.get('event_id') == event_id:
                 if event.get('event_type') != 'stop':
                     raise _refusal_before_effect(
                         f'event {event_id!r} is already recorded as '
                         f'{event.get("event_type")!r}, not a stop; refusing to reinterpret it')
-                # The stop already happened. Report it as the same outcome without a second
-                # transition -- a "duplicate" resolution, not a new effect.
+                recorded_target = event.get('operation_id', operation_id)
+                if recorded_target != operation_id:
+                    raise _refusal_before_effect(
+                        f'event {event_id!r} was recorded against {recorded_target!r}, not '
+                        f'{operation_id!r}; refusing to attribute a foreign transition')
+                # The stop already happened, at the version the replay named. Report the same
+                # outcome without a second transition -- a duplicate resolution, not an effect.
                 return {**record, 'duplicate': True, 'reconciled_event_id': event_id}
+
+        if expected_version is not None and int(record.get('version') or 0) != int(expected_version):
+            raise _refusal_before_effect(
+                f'the correlated operation is at version {record.get("version")!r}, not the '
+                f'expected {expected_version!r}; a stale target is not a stop')
 
         try:
             return self.pump.transition(
@@ -517,6 +569,9 @@ class ConnectedIrrigationAdapter:
         started operation is NOT cancellable by this path, because cancelling something that
         may be running would convert uncertainty into a false claim of disposal.
         """
+        from iot.f03_schema import require_live_owned_handle
+        require_live_owned_handle(self.links.conn,
+                                  consumer='ConnectedIrrigationAdapter.cancel_prepared_operation')
         if link is None or not link.resolved or not link.operation_id:
             raise _refusal_before_effect(
                 'no resolved domain operation is correlated with this residue')

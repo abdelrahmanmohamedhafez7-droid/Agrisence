@@ -57,11 +57,38 @@ BACKEND_PREFIX = ('Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTI
 
 @pytest.fixture()
 def db(tmp_path):
+    """The ISOLATED FIXTURE lane.
+
+    These are the CP02 fixture tests: they dispatch unbound commands on purpose, which is the
+    accepted isolated contract. They must therefore stay in the fixture environment, whose
+    ledger is exempt from the connected wire gate. The connected path is exercised by the
+    connected file, not here -- and an isolated fixture may never carry connected authority.
+
+    A bare ``provision()`` connection is the correct handle for this lane; it holds no lease
+    and confers no connected capability.
+    """
     conn = schema.provision(tmp_path, installed_at_utc=NOW)
     try:
         yield conn
     finally:
         conn.close()
+
+
+@pytest.fixture()
+def connected_db(tmp_path):
+    """The CONNECTED lane, for the A03 controls that bind a real issued wire message.
+
+    Those controls exercise ``bind_issued_wire`` and the admission boundary, which are
+    connected operations and require a LIVE owned handle. They were previously run against the
+    isolated fixture ledger, which cannot carry connected authority.
+    """
+    tmp_path.chmod(0o700)
+    schema.provision(tmp_path, installed_at_utc=NOW, environment='sim').close()
+    holder = schema.admit_owned(schema.assign(tmp_path, environment='sim'))
+    try:
+        yield holder
+    finally:
+        holder.close()
 
 
 def scope(**kw):
@@ -1231,12 +1258,12 @@ def _bind_wire(db, command_id):
         now_utc=NOW)
 
 
-def test_A03_wrong_current_device_is_refused(db):
+def test_A03_wrong_current_device_is_refused(connected_db):
     """Expected authority comes from the ledger, not from the message's own claims."""
-    result = ledger.submit(db, submission(), now_utc=NOW)
-    command = ledger.get_command(db, result.command.command_id)
-    wire_sha = _bind_wire(db, command.command_id)
-    expected = connected.expected_authority(db, command.command_id)
+    result = ledger.submit(connected_db, submission(), now_utc=NOW)
+    command = ledger.get_command(connected_db, result.command.command_id)
+    wire_sha = _bind_wire(connected_db, command.command_id)
+    expected = connected.expected_authority(connected_db, command.command_id)
 
     frame = _v3_inbound('ack', body={'command_id': command.command_id,
                                      'command_sha256': wire_sha,
@@ -1252,11 +1279,11 @@ def test_A03_wrong_current_device_is_refused(db):
         connected.verify_receipt_against_authority(validated, other, current=_CURRENT)
 
 
-def test_A03_wrong_binding_session_boot_is_refused(db):
-    result = ledger.submit(db, submission(), now_utc=NOW)
-    command = ledger.get_command(db, result.command.command_id)
-    wire_sha = _bind_wire(db, command.command_id)
-    expected = connected.expected_authority(db, command.command_id)
+def test_A03_wrong_binding_session_boot_is_refused(connected_db):
+    result = ledger.submit(connected_db, submission(), now_utc=NOW)
+    command = ledger.get_command(connected_db, result.command.command_id)
+    wire_sha = _bind_wire(connected_db, command.command_id)
+    expected = connected.expected_authority(connected_db, command.command_id)
 
     validated = _validated_inbound('ack', body={
         'command_id': command.command_id, 'command_sha256': wire_sha,
@@ -1271,12 +1298,12 @@ def test_A03_wrong_binding_session_boot_is_refused(db):
             connected.verify_receipt_against_authority(validated, expected, current=stale)
 
 
-def test_A03_forged_command_digest_is_refused_by_the_ledger_authority(db):
+def test_A03_forged_command_digest_is_refused_by_the_ledger_authority(connected_db):
     """A structurally perfect ACK claiming a digest nobody issued is refused."""
-    result = ledger.submit(db, submission(), now_utc=NOW)
-    command = ledger.get_command(db, result.command.command_id)
-    _bind_wire(db, command.command_id)
-    expected = connected.expected_authority(db, command.command_id)
+    result = ledger.submit(connected_db, submission(), now_utc=NOW)
+    command = ledger.get_command(connected_db, result.command.command_id)
+    _bind_wire(connected_db, command.command_id)
+    expected = connected.expected_authority(connected_db, command.command_id)
 
     forged = _validated_inbound('ack', body={
         'command_id': command.command_id, 'command_sha256': 'a' * 64,
@@ -1285,12 +1312,12 @@ def test_A03_forged_command_digest_is_refused_by_the_ledger_authority(db):
         connected.verify_receipt_against_authority(forged, expected, current=_CURRENT)
 
 
-def test_A03_wrong_resource_and_result_kind_are_refused(db):
+def test_A03_wrong_resource_and_result_kind_are_refused(connected_db):
     """Resource and result-kind correlate against the command, not the message."""
-    result = ledger.submit(db, submission(), now_utc=NOW)
-    command = ledger.get_command(db, result.command.command_id)
-    wire_sha = _bind_wire(db, command.command_id)
-    expected = connected.expected_authority(db, command.command_id)
+    result = ledger.submit(connected_db, submission(), now_utc=NOW)
+    command = ledger.get_command(connected_db, result.command.command_id)
+    wire_sha = _bind_wire(connected_db, command.command_id)
+    expected = connected.expected_authority(connected_db, command.command_id)
 
     wrong_resource = _validated_inbound('result', body={
         'command_id': command.command_id, 'command_sha256': wire_sha,

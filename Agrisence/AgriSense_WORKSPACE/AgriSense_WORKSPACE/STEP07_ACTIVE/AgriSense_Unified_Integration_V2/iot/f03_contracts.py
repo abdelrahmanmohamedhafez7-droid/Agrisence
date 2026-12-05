@@ -50,7 +50,7 @@ SIMULATION_MODE = 'simulation'
 # 4: C01 binds the exact issued F01 v3 wire digest to the durable command and adds the
 #    current-authority relation the connected boundary reads. Both are new tables/
 #    columns on NEWLY PROVISIONED ledgers; no historical ledger is migrated.
-SCHEMA_VERSION = 8
+SCHEMA_VERSION = 9
 
 LEDGER_CONTRACT = 'f03-command-ledger/1'
 
@@ -633,7 +633,8 @@ def _require_parameters(intent: str, parameters) -> None:
         # I03: a stop must name its EXACT target. These are F03 durable-correlation fields,
         # not F01 wire fields -- F01 is untouched, and the command body keeps its canonical
         # shape; the target travels in F03's own ledger and is consumed by the adapter.
-        'pump_stop': {'stop_operation_id', 'stop_operation_version'},
+        'pump_stop': {'stop_operation_id', 'stop_operation_version',
+                     'stop_run_command_id', 'stop_target_event_id'},
         'window_state': {'desired_state'},
     }[intent]
     unknown = set(parameters) - allowed
@@ -654,6 +655,12 @@ def _require_parameters(intent: str, parameters) -> None:
             version = parameters.get('stop_operation_version')
             if isinstance(version, bool) or not isinstance(version, int) or version < 1:
                 raise F03ContractError('stop_operation_version must be a positive integer')
+            # P2: a targeted stop must also name the ORIGINAL run it belongs to, so the target
+            # is resolved from that run's persisted link rather than taken on the caller's word.
+            for field in ('stop_run_command_id', 'stop_target_event_id'):
+                value = parameters.get(field)
+                if not isinstance(value, str) or not value.strip():
+                    raise F03ContractError(f'{field} must be a non-empty string')
     if intent == 'pump_run':
         runtime = parameters['authorized_runtime_s']
         if isinstance(runtime, bool) or not isinstance(runtime, (int, float)):

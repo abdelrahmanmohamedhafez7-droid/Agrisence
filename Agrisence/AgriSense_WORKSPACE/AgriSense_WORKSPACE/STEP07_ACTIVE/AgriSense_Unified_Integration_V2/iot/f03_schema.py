@@ -279,6 +279,8 @@ DDL: list[str] = [
   authorized_runtime_s REAL,
   authorization_json TEXT,
   command_id TEXT,
+  expires_at_utc TEXT,
+  abandoned_at_utc TEXT,
   state TEXT NOT NULL CHECK(state IN ('preparing','prepared','linked','cancelled')),
   created_at_utc TEXT NOT NULL,
   updated_at_utc TEXT NOT NULL,
@@ -456,6 +458,76 @@ def ownership_lock(root):
     return sandbox_startup_lock(_check_owned_directory(root), blocking=False)
 
 
+# id(connection) -> handle. An index, not a guarantee: a raw connection that was never
+# admitted has no entry, and liveness is still proven by the flock probe below rather than by
+# presence here. Entries are removed on close so a released handle cannot be reused.
+_LIVE_HANDLES: dict = {}
+
+
+def require_live_owned_handle(conn, *, consumer: str):
+    """Refuse unless ``conn`` is an OPEN connection carried by a LIVE admitted handle.
+
+    The connected capability is not "a connection that happens to be writable". It is a
+    connection reached through :func:`admit_owned`, whose holder is still alive and still holds
+    the exclusive lease.
+
+    Liveness is PROVEN, not inferred from attributes. A caller can build an object exposing
+    ``assignment``/``_lock``/``_closed`` that mimics a handle; the one thing it cannot fake is
+    the flock. So this re-opens the assignment's lock file and TRIES TO TAKE IT: if the lease is
+    still held the kernel refuses the probe, which is exactly the evidence that the original
+    holder is alive. Separate descriptors in one process do not share flock ownership, so this
+    discriminates inside a single process as well as across processes.
+
+    Raised BEFORE any caller reaches an adapter or a domain call.
+    """
+    # Two accepted forms. ``AdmittedLedger.__enter__`` returns the handle itself, so both
+    # ``with admit_owned(a) as h: consumer(h)`` and ``consumer(h.conn)`` reach here.
+    if isinstance(conn, AdmittedLedger):
+        holder = conn
+    else:
+        holder = _LIVE_HANDLES.get(id(conn))
+        if holder is None or holder.conn is not conn:
+            raise OwnershipRecordError(
+                f'{consumer} requires an OWNED admitted handle; a raw connection carries no '
+                'connected authority. Use iot.f03_schema.admit_owned()')
+    if getattr(holder, '_closed', True):
+        raise OwnershipRecordError(
+            f'{consumer} was given a CLOSED admitted handle; a closed handle holds no lease')
+    if holder.conn is not conn and holder is not conn:
+        raise OwnershipRecordError(
+            f'{consumer} was given a handle that does not own this connection')
+
+    # PROVE the lease is still live rather than trusting the object's own claims.
+    import fcntl as _fcntl
+    root = _check_owned_directory(holder.assignment.root)
+    dirfd = os.open(root, os.O_RDONLY | os.O_DIRECTORY | getattr(os, 'O_NOFOLLOW', 0))
+    fd = None
+    try:
+        try:
+            fd = os.open('.f02-b1-startup.lock',
+                         os.O_RDWR | getattr(os, 'O_CLOEXEC', 0) | getattr(os, 'O_NOFOLLOW', 0),
+                         dir_fd=dirfd)
+        except OSError as exc:
+            raise OwnershipRecordError(
+                f'{consumer}: the lease file is missing; the handle is not backed by an owned '
+                'assignment') from exc
+        try:
+            _fcntl.flock(fd, _fcntl.LOCK_EX | _fcntl.LOCK_NB)
+        except BlockingIOError:
+            # Still locked => the holder is alive. This is the success path.
+            pass
+        else:
+            _fcntl.flock(fd, _fcntl.LOCK_UN)
+            raise OwnershipRecordError(
+                f'{consumer}: the lease on this assignment is FREE, so the handle is not a live '
+                'owned consumer (stale, forged, or released behind our back)')
+    finally:
+        if fd is not None:
+            os.close(fd)
+        os.close(dirfd)
+    return holder
+
+
 class AdmittedLedger:
     """The supported connected handle: an admitted ledger that OWNS its directory.
 
@@ -475,6 +547,7 @@ class AdmittedLedger:
         self.assignment = assignment
         self._lock = lock
         self._closed = False
+        _LIVE_HANDLES[id(conn)] = self
 
     # A usable connection surface: callers pass this straight to the connected APIs.
     def execute(self, *a, **kw):
@@ -514,6 +587,7 @@ class AdmittedLedger:
         if self._closed:
             return
         self._closed = True
+        _LIVE_HANDLES.pop(id(self.conn), None)
 
         # ORDERING IS THE GUARANTEE. The durable record must be published WHILE THE LEASE IS
         # STILL HELD, and the lease released LAST.
