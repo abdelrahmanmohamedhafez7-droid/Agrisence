@@ -266,10 +266,16 @@ class ConnectedIrrigationAdapter:
         # operation" interface -- stopping is a transition on an existing operation -- so a
         # stop arriving at this adapter is an unsupported intent and is refused before any
         # effect rather than silently reinterpreted.
+        # I03. A pump_stop is now a SUPPORTED connected command, but it must never travel the
+        # creation path. Its target comes from the DURABLE domain link of the operation this
+        # stop addresses, recorded on the command at submission -- not chosen here, and never
+        # "whichever operation is active".
+        if command.intent == 'pump_stop':
+            self._send_stop(command, attempt_no=attempt_no, now_utc=now_utc)
+            return
         if command.intent != 'pump_run':
             raise _refusal_before_effect(
-                f'intent {command.intent!r} cannot create an irrigation operation; '
-                'stopping is a transition on an existing operation, not a new one')
+                f'intent {command.intent!r} is not a supported pump intent')
 
         event_id = correlation_event_id(command.command_id)
         self.calls.append({'command_id': command.command_id, 'event_id': event_id,
@@ -368,16 +374,32 @@ class ConnectedIrrigationAdapter:
         resolve to a readable operation; anything else refuses rather than silently falling
         back to creating a duplicate.
         """
+        # A lookup FAILURE must not be read as "never prepared". Swallowing the exception and
+        # returning None would drop dispatch into the create path and fabricate a SECOND
+        # domain operation for one intent -- the duplicate this whole path exists to prevent.
+        # Only an unambiguous absence of the row means "not prepared".
         try:
             row = self.links.conn.execute(
-                'SELECT domain_operation_id, authorized_runtime_s, state '
+                'SELECT domain_operation_id, authorized_runtime_s, state, command_id '
                 '  FROM f03_preparation_intent WHERE request_id=?',
                 (command.request_id,)).fetchone()
-        except Exception:
-            return None
+        except sqlite3.Error as exc:
+            raise _refusal_before_effect(
+                f'preparation lookup for request {command.request_id!r} failed ({exc}); '
+                'refusing to fall back to creating a new operation') from exc
         if row is None:
             return None
-        operation_id = row[0]
+        operation_id, recorded_runtime, state, linked_command = row
+        # A preparation that never completed, or was abandoned, is not a licence to create a
+        # replacement operation under the same request.
+        if state not in ('prepared', 'linked'):
+            raise _refusal_before_effect(
+                f'preparation for request {command.request_id!r} is in state {state!r}, not a '
+                'usable prepared state; refusing to create a replacement operation')
+        if linked_command is not None and linked_command != command.command_id:
+            raise _refusal_before_effect(
+                f'preparation for request {command.request_id!r} is linked to command '
+                f'{linked_command!r}, not {command.command_id!r}')
         if not operation_id:
             raise _refusal_before_effect(
                 f'request {command.request_id!r} was prepared but never established a domain '
@@ -390,6 +412,36 @@ class ConnectedIrrigationAdapter:
     # ----------------------------------------------------------------------- #
     # F03-B: connected stop / cancel by EXPLICIT domain target
     # ----------------------------------------------------------------------- #
+
+    def _send_stop(self, command, *, attempt_no: int, now_utc: str) -> None:
+        """Send a durable ``pump_stop`` command as an accepted-service transition.
+
+        The target is the EXACT domain operation recorded on the command at submission, with
+        the version recorded there. No creation call is made, no operation is selected by
+        status, and the stable stop event identity comes from the command itself so a replay
+        resolves the same event rather than applying a second transition.
+        """
+        target = (command.parameters or {}).get('stop_operation_id')
+        target_version = (command.parameters or {}).get('stop_operation_version')
+        if not target or target_version is None:
+            raise _refusal_before_effect(
+                'a pump_stop command must name its target operation and version; refusing to '
+                'stop by selection rather than by identity')
+        event_id = correlation_event_id(command.command_id)
+        self.calls.append({'command_id': command.command_id, 'event_id': event_id,
+                           'attempt_no': attempt_no, 'intent': 'pump_stop'})
+        link = DomainLink(command_id=command.command_id, operation_id=target,
+                          resource_key=command.resource_key, event_id=event_id,
+                          resolved=True, duplicate=False)
+        self.links.record_intent(command_id=command.command_id,
+                                 resource_key=command.resource_key,
+                                 event_id=event_id, now_utc=now_utc)
+        self.links.conn.commit()
+        self.stop_correlated_operation(link=link, event_id=event_id, now_utc=now_utc,
+                                       expected_version=int(target_version))
+        self.links.record_resolution(command_id=command.command_id, operation_id=target,
+                                     duplicate=False, now_utc=now_utc)
+        self.links.conn.commit()
 
     def stop_correlated_operation(self, *, link, event_id: str, now_utc: str,
                                   expected_version: int | None = None) -> dict:

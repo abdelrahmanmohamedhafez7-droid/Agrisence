@@ -50,7 +50,7 @@ SIMULATION_MODE = 'simulation'
 # 4: C01 binds the exact issued F01 v3 wire digest to the durable command and adds the
 #    current-authority relation the connected boundary reads. Both are new tables/
 #    columns on NEWLY PROVISIONED ledgers; no historical ledger is migrated.
-SCHEMA_VERSION = 7
+SCHEMA_VERSION = 8
 
 LEDGER_CONTRACT = 'f03-command-ledger/1'
 
@@ -630,18 +630,30 @@ def _require_parameters(intent: str, parameters) -> None:
         raise F03ContractError('parameters must be a mapping')
     allowed = {
         'pump_run': {'authorized_runtime_s'},
-        'pump_stop': set(),
+        # I03: a stop must name its EXACT target. These are F03 durable-correlation fields,
+        # not F01 wire fields -- F01 is untouched, and the command body keeps its canonical
+        # shape; the target travels in F03's own ledger and is consumed by the adapter.
+        'pump_stop': {'stop_operation_id', 'stop_operation_version'},
         'window_state': {'desired_state'},
     }[intent]
     unknown = set(parameters) - allowed
     if unknown:
         raise F03ContractError(
             f'unknown parameter(s) for {intent}: {sorted(unknown)}')
-    missing = allowed - set(parameters)
+    # A stop MAY omit its target (the legacy fixture refusal path), so 'missing' does
+    # not apply to it; a stop that NAMES a target must name it completely.
+    missing = (allowed - set(parameters)) if intent != 'pump_stop' else set()
     if missing:
         raise F03ContractError(
             f'missing parameter(s) for {intent}: {sorted(missing)}')
 
+    if intent == 'pump_stop':
+        if 'stop_operation_id' in parameters or 'stop_operation_version' in parameters:
+            if not parameters.get('stop_operation_id'):
+                raise F03ContractError('stop_operation_id must be a non-empty string')
+            version = parameters.get('stop_operation_version')
+            if isinstance(version, bool) or not isinstance(version, int) or version < 1:
+                raise F03ContractError('stop_operation_version must be a positive integer')
     if intent == 'pump_run':
         runtime = parameters['authorized_runtime_s']
         if isinstance(runtime, bool) or not isinstance(runtime, (int, float)):

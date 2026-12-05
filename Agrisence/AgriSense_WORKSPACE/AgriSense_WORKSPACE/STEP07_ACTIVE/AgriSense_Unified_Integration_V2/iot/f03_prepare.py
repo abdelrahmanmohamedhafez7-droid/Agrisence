@@ -89,7 +89,7 @@ def prepare_pump_request(*, conn: sqlite3.Connection, request_id: str, pump, far
             # trusting the copy in F03's ledger: the domain remains the authority of record.
             return _authority_from_service(
                 pump, prior[4], now_utc=now_utc, request_id=request_id, event_id=event_id,
-                resource_key=resource_key, resolved_prior=True,
+                resource_key=resource_key, environment=environment, resolved_prior=True,
                 recorded_runtime=float(prior[6]))
 
     # Step 2: durable intent, committed BEFORE the domain call. A crash between this commit
@@ -119,7 +119,8 @@ def prepare_pump_request(*, conn: sqlite3.Connection, request_id: str, pump, far
     # Step 4: the authority of record is what the SERVICE persisted, re-read.
     authority = _authority_from_service(
         pump, operation_id, now_utc=now_utc, request_id=request_id, event_id=event_id,
-        resource_key=resource_key, resolved_prior=False, recorded_runtime=None)
+        resource_key=resource_key, environment=environment, resolved_prior=False,
+        recorded_runtime=None)
 
     import json as _json
     conn.execute(
@@ -145,15 +146,31 @@ def mark_prepared_command_linked(conn: sqlite3.Connection, *, request_id: str,
         raise PreparationRefused(
             f'preparation for request {request_id!r} did not complete; refusing to link a '
             'command to an authority that was never established')
-    conn.execute(
-        'UPDATE f03_preparation_intent SET state=\'linked\', updated_at_utc=? '
-        'WHERE request_id=?', (now_utc, request_id))
+    # The command identity is part of the LINK, not a label on it. The earlier version ignored
+    # ``command_id`` entirely, so the row could claim a link without recording WHICH command
+    # consumed the authority -- and a different command could then present the same request.
+    existing = conn.execute(
+        'SELECT command_id FROM f03_preparation_intent WHERE request_id=?',
+        (request_id,)).fetchone()[0]
+    if existing is not None and existing != command_id:
+        raise PreparationRefused(
+            f'request {request_id!r} is already linked to command {existing!r}; a preparation '
+            f'authorises exactly one command, not {command_id!r}')
+    cursor = conn.execute(
+        'UPDATE f03_preparation_intent SET state=\'linked\', command_id=?, updated_at_utc=? '
+        'WHERE request_id=? AND (command_id IS NULL OR command_id=?)',
+        (command_id, now_utc, request_id, command_id))
+    if cursor.rowcount != 1:
+        conn.rollback()
+        raise PreparationRefused(
+            f'request {request_id!r} could not be linked to {command_id!r}; refusing to '
+            'record a link that does not describe what happened')
     conn.commit()
 
 
 def _authority_from_service(pump, operation_id: str, *, now_utc: str, request_id: str,
-                            event_id: str, resource_key: str, resolved_prior: bool,
-                            recorded_runtime: float | None) -> dict:
+                            event_id: str, resource_key: str, environment: str,
+                            resolved_prior: bool, recorded_runtime: float | None) -> dict:
     """Read the operation's persisted authority. Refuse if absent, malformed or inconsistent."""
     record = pump.get(operation_id, now=domain._domain_now(now_utc))
     if record is None:
@@ -172,6 +189,18 @@ def _authority_from_service(pump, operation_id: str, *, now_utc: str, request_id
         raise PreparationRefused(
             f'domain operation {operation_id!r} authorized_runtime_s is not a positive number '
             f'({runtime!r}); refusing to issue an unauthorised runtime')
+    # Verify the RECORD's own scope, not the caller's request echoed back. A preparation
+    # dictionary built from the caller's arguments would "confirm" scope without the service
+    # ever having agreed to it.
+    expected_resource = record.get('resource_key')
+    if expected_resource != resource_key:
+        raise PreparationRefused(
+            f'domain operation {operation_id!r} belongs to resource {expected_resource!r}, not '
+            f'the requested {resource_key!r}; refusing a foreign operation')
+    if record.get('environment') != environment:
+        raise PreparationRefused(
+            f'domain operation {operation_id!r} belongs to environment '
+            f'{record.get("environment")!r}, not {environment!r}')
     if recorded_runtime is not None and float(runtime) != float(recorded_runtime):
         raise PreparationRefused(
             f'the domain authority for {operation_id!r} changed from {recorded_runtime!r} to '
@@ -188,3 +217,71 @@ def _authority_from_service(pump, operation_id: str, *, now_utc: str, request_id
         'resolved_prior': resolved_prior,
         'authorization': record.get('authorization'),
     }
+
+
+def reconcile_abandoned_preparation(*, conn: sqlite3.Connection, request_id: str, pump,
+                                    links, farm: str, plot: str, now_utc: str) -> dict:
+    """Bounded reconciliation of a PREPARED, never-dispatched residue.
+
+    R2 is deliberately narrow. A residue is eligible ONLY when every one of these is proven
+    from durable state rather than assumed:
+
+    1. the intent is ``prepared`` -- a ``linked`` intent had a command and is not "never
+       dispatched";
+    2. no durable command exists that consumed this request (F03's own ledger check);
+    3. the domain operation is still in a prepared, unstarted state.
+
+    Anything else returns ``reconciled: False`` with the reason, and NOTHING is changed. There
+    is no timer, no reaper and no deletion: an unproven residue keeps its uncertainty, which is
+    the correct final disposition for R5.
+
+    R1 accounting is untouched: the accepted service moves the reservation into
+    ``uncertain_ml`` on cancel, and this function does not adjust any volume.
+    """
+    row = _load_intent(conn, request_id)
+    if row is None:
+        return {'reconciled': False, 'reason': 'no_such_preparation'}
+    operation_id, state = row[4], row[8]
+    if state == 'cancelled':
+        return {'reconciled': False, 'reason': 'already_cancelled'}
+    if state == 'linked':
+        # A command consumed this authority. Whether it was dispatched is a different question
+        # and is NOT answerable by "never dispatched", so refuse.
+        return {'reconciled': False, 'reason': 'already_linked'}
+    if state != 'prepared':
+        return {'reconciled': False, 'reason': 'not_prepared_state'}
+    if not operation_id:
+        return {'reconciled': False, 'reason': 'no_domain_operation'}
+
+    # (2) No durable command may reference this request. This is the positive non-dispatch
+    # proof; a command present means the authority was consumed.
+    consumed = conn.execute(
+        'SELECT COUNT(*) FROM f03_command_ledger WHERE request_id=?', (request_id,)).fetchone()[0]
+    if consumed:
+        return {'reconciled': False, 'reason': 'not_never_dispatched'}
+
+    # (3) The domain must still be in a prepared, unstarted state. ``cancel`` is only legal
+    # from command_created / command_acknowledged, and a started operation keeps uncertainty.
+    record = pump.get(operation_id, now=domain._domain_now(now_utc))
+    if record.get('status') not in ('command_created', 'command_acknowledged'):
+        return {'reconciled': False, 'reason': 'not_prepared_state'}
+    if record.get('simulated_started_at') is not None:
+        return {'reconciled': False, 'reason': 'possibly_started'}
+
+    # Idempotent event identity: derived from the request, so a repeated reconciliation asks
+    # the service about the SAME event rather than proposing a new transition.
+    event_id = 'reconcile:' + preparation_event_id(request_id)
+    adapter_link = domain.DomainLink(
+        command_id='prepare-reconcile:' + request_id, operation_id=operation_id,
+        resource_key=row[2], event_id=event_id, resolved=True, duplicate=False)
+    from iot.f03_domain import ConnectedIrrigationAdapter
+    canceller = ConnectedIrrigationAdapter(
+        pump=pump, links=links, decision_inputs={}, farm=farm, plot=plot)
+    canceller.cancel_prepared_operation(link=adapter_link, event_id=event_id, now_utc=now_utc)
+
+    conn.execute(
+        "UPDATE f03_preparation_intent SET state='cancelled', updated_at_utc=? "
+        "WHERE request_id=? AND state='prepared'", (now_utc, request_id))
+    conn.commit()
+    return {'reconciled': True, 'reason': 'cancelled_never_dispatched',
+            'operation_id': operation_id, 'event_id': event_id}

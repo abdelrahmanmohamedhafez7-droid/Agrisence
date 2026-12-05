@@ -44,6 +44,7 @@ from rules.common import Reading                            # noqa: E402
 
 import iot.f03_connected as connected                        # noqa: E402
 import iot.f03_domain as domain                              # noqa: E402
+import iot.f03_wire as wire                                  # noqa: E402
 import iot.f03_inbox as inbox                                # noqa: E402
 import iot.f03_ledger as ledger                              # noqa: E402
 import iot.f03_outbox as outbox                              # noqa: E402
@@ -1679,24 +1680,17 @@ def test_D01_admitted_ledger_accepts_a_real_connected_cycle(tmp_path, pump_servi
     schema.provision(root, installed_at_utc=NOW, environment='sim').close()
     assignment = schema.assign(root, environment='sim')
 
-    conn = schema.admit(assignment)
-    try:
-        # A real write, on the returned connection, that the read-only handle refused.
-        conn.execute('PRAGMA journal_mode = WAL')
-        assert conn.execute('PRAGMA journal_mode').fetchone()[0].lower() == 'wal'
-        assert ledger.submit(conn, _sub(), now_utc=NOW).command is not None
-        # A clean release blesses the holder's own content as the new baseline. Without it
-        # every legitimate write would read as unowned mutation on the next admission.
-        schema.release_ownership(root, conn=conn)
-    finally:
-        conn.close()
+    # The OWNED consumer: a raw handle carries no connected authority and its writes would
+    # (correctly) read as unowned mutation at the next admission.
+    with schema.admit_owned(assignment) as holder:
+        # A real write, on the admitted connection, that the read-only handle refused.
+        holder.execute('PRAGMA journal_mode = WAL')
+        assert holder.execute('PRAGMA journal_mode').fetchone()[0].lower() == 'wal'
+        assert ledger.submit(holder, _sub(), now_utc=NOW).command is not None
 
-    # Reopen through the same assignment: the write is durable, not a cached connection.
-    reopened = schema.admit(assignment)
-    try:
+    # Reopen through the same OWNED assignment: the write is durable, not a cached connection.
+    with schema.admit_owned(assignment) as reopened:
         assert reopened.execute('SELECT COUNT(*) FROM f03_command_ledger').fetchone()[0] == 1
-    finally:
-        reopened.close()
 
 
 def test_D01_assignment_continuity_across_reopen(tmp_path):
@@ -3128,3 +3122,544 @@ def test_FINAL_F03C_runtime_mismatch_remains_non_retryable(tmp_path):
     """F03_C_RUNTIME_MISMATCH_NON_RETRYABLE."""
     from iot.f03_outbox import RUNTIME_AUTHORITY_MISMATCH, SAFE_RETRY_REASONS
     assert RUNTIME_AUTHORITY_MISMATCH not in SAFE_RETRY_REASONS
+
+
+# =========================================================================== #
+# I01 — mandatory owned consumer, release ordering, provisioning baseline
+# =========================================================================== #
+
+def test_I01_release_publishes_before_the_lease_is_free(tmp_path):
+    """I01_MANDATORY_OWNED_CONSUMER_AND_RELEASE_ORDER.
+
+    ``close()`` used to close the lock in a ``finally`` and only THEN write
+    ``state=released``. A successor could acquire the freed lock in that window and observe a
+    record still saying ``active`` -- or write its own record which the departing holder then
+    overwrote.
+
+    The ordering is asserted directly: at the instant the lease is released, the durable
+    record must already describe the finished session.
+    """
+    root, assignment = _owned_root(tmp_path)
+    observed = {}
+
+    class _RecordingLock:
+        """Wraps the real lease so the record state AT RELEASE can be captured."""
+
+        def __init__(self, inner, root_dir):
+            self._inner = inner
+            self._root = root_dir
+
+        def close(self):
+            observed['record_at_release'] = schema._ownership_record(self._root).get('state')
+            self._inner.close()
+
+    holder = schema.admit_owned(assignment)
+    holder.conn.execute("UPDATE f03_ledger_meta SET installed_at_utc=installed_at_utc")
+    holder._lock = _RecordingLock(holder._lock, root)
+    holder.close()
+
+    assert observed['record_at_release'] == 'released', (
+        f"the lease was released while the record still said "
+        f"{observed['record_at_release']!r}; a successor could have acquired it in that "
+        f'window')
+    assert schema._ownership_record(root)['state'] == 'released'
+
+
+def test_I01_missing_baseline_on_provisioned_assignment_is_refused(tmp_path):
+    """I01_RAW_BYPASS_AND_MISSING_BASELINE_REFUSAL.
+
+    Provisioning establishes a durable ``provisioned`` baseline. Deleting that record used to
+    make admission treat the assignment as "fresh"; it is now a refusal, because a provisioned
+    assignment without a record has had its evidence destroyed.
+    """
+    root, assignment = _owned_root(tmp_path)
+    record_path = root / schema.OWNERSHIP_RECORD
+    assert schema._ownership_record(root)['state'] == 'provisioned'
+
+    record_path.unlink()
+    with pytest.raises(schema.OwnershipRecordError, match='missing'):
+        schema.admit_owned(assignment)
+
+    # And it stays refused: no silent reinitialisation.
+    with pytest.raises(schema.OwnershipRecordError, match='missing'):
+        schema.admit_owned(assignment)
+
+
+def test_I01_raw_connection_carries_no_connected_authority(tmp_path):
+    """A raw ``admit()`` handle must not confer connected authority.
+
+    The supported consumer is ``admit_owned``. The raw path holds no lease, so its writes are
+    not blessed as a holder's own work -- they surface as unowned mutation at the next
+    admission, which is the honest outcome rather than a silent bypass.
+    """
+    root, assignment = _owned_root(tmp_path)
+
+    raw = schema.admit(assignment)
+    try:
+        assert not hasattr(raw, '_lock'), 'the raw handle must not hold a lease'
+        assert schema._ownership_record(root)['state'] == 'provisioned', (
+            'a raw admission published ownership it does not hold')
+        # A REAL content change (not a no-op self-assignment, which would prove nothing).
+        raw.execute("INSERT INTO f03_current_authority "
+                    "(node_id, device_id, boot_id, session_id, credential_id, "
+                    " binding_revision, authority_revision, effective_at_utc, superseded_at_utc)"
+                    " VALUES ('raw','dev-raw','boot-raw','sess-raw','cred-raw',1,1,?,NULL)",
+                    (NOW,))
+    finally:
+        raw.close()
+
+    # The raw write was never blessed, so the owned path refuses the assignment.
+    with pytest.raises(schema.F03SchemaError, match='content changed|disagree'):
+        schema.admit_owned(assignment)
+
+
+def test_I01_two_independent_holders_cannot_both_admit(tmp_path):
+    """I01 via a genuinely independent holder: a second OS-level lease on the same directory."""
+    import subprocess
+    import sys as _sys
+    root, assignment = _owned_root(tmp_path)
+
+    holder = schema.admit_owned(assignment)
+    try:
+        # A separate interpreter attempting the same admission while the lease is held.
+        probe = subprocess.run(
+            [_sys.executable, '-c',
+             'import sys; sys.path.insert(0, "/home/user/V");'
+             'from iot import f03_schema as s;'
+             f's=s.admit_owned(s.assign("{root}", environment="sim")); s.close()'],
+            capture_output=True, text=True)
+        assert probe.returncode != 0, (
+            'a second independent process admitted the same assignment concurrently')
+        assert 'ownership already held' in (probe.stderr + probe.stdout), probe.stderr[-300:]
+    finally:
+        holder.close()
+
+    # After the clean release the same probe succeeds.
+    probe2 = subprocess.run(
+        [_sys.executable, '-c',
+         'import sys; sys.path.insert(0, "/home/user/V");'
+         'from iot import f03_schema as s;'
+         f's=s.admit_owned(s.assign("{root}", environment="sim")); s.close()'],
+        capture_output=True, text=True)
+    assert probe2.returncode == 0, probe2.stderr[-400:]
+
+
+# =========================================================================== #
+# I02 / I03 — normal consuming path
+# =========================================================================== #
+
+def _run_prepared_to_running(tmp_path, service, conn, request_id):
+    """Prepare a run, issue and dispatch it, then advance to simulated_running."""
+    from tests.test_f03_cp03_entry import submission, scope
+    from iot.f03_contracts import OperationIdentity
+    authority = _prepare(conn, service, request_id)
+    connected.record_current_authority(conn, _authority())
+    result = ledger.submit(conn, submission(
+        request_id=request_id, sc=scope(),
+        resource=domain_resource('pump', farm=FARM, plot=PLOT), intent='pump_run',
+        operation=OperationIdentity(f'op-{request_id}', 1),
+        parameters={'authorized_runtime_s': authority['authorized_runtime_s']}), now_utc=NOW)
+    command = ledger.get_command(conn, result.command.command_id)
+    import iot.f03_prepare as prepare
+    prepare.mark_prepared_command_linked(conn, request_id=request_id,
+                                         command_id=command.command_id, now_utc=NOW)
+    frame = connected.build_connected_command(
+        command=command, command_boot_id='boot-1', session_id='session-1', sequence=1,
+        event_id=f'ev-out-{command.command_id}', binding_revision=1,
+        mode='simulation', environment='sim', sent_at_utc=NOW)
+    connected.bind_issued_wire(conn, command_id=command.command_id, frame=frame, now_utc=NOW)
+    adapter = domain.ConnectedIrrigationAdapter(
+        pump=service, links=_links(conn), decision_inputs=_irrigation_block,
+        farm=FARM, plot=PLOT)
+    outcome = outbox.dispatch(conn, outbox.claim_next(conn, owner_token='w1', now_utc=NOW),
+                              adapter, now_utc=NOW)
+    assert outcome.outcome == 'dispatched', outcome
+    _advance_to_running(service, authority['operation_id'])
+    return command, authority
+
+
+def test_I03_normal_stop_command_travels_the_outbox_into_a_transition(tmp_path, pump_service):
+    """I03_NORMAL_OUTBOX_STOP_AND_EXACT_TARGET_VERSION.
+
+    ``stop_correlated_operation`` was only ever called directly by tests -- a helper
+    invocation, not a normal command-consuming path. This drives a real ``pump_stop`` command
+    through submission, claim, reservation and dispatch into the accepted service transition.
+    """
+    from tests.test_f03_cp03_entry import submission, scope
+    from iot.f03_contracts import OperationIdentity
+    root, assignment = _owned_root(tmp_path)
+    service = PumpSimulation(GreenhouseStore(tmp_path / 'i03.sqlite'))
+    with schema.admit_owned(assignment) as holder:
+        run_command, authority = _run_prepared_to_running(
+            tmp_path, service, holder, 'req-i03-run')
+        key = command_resource_key(resource_type='pump', farm=FARM, plot=PLOT)
+        before = len(service.list_operations(key, now=_domain_time()))
+        version = service.get(authority['operation_id'], now=_domain_time())['version']
+
+        stop_sub = submission(
+            request_id='req-i03-stop', sc=scope(),
+            resource=domain_resource('pump', farm=FARM, plot=PLOT), intent='pump_stop',
+            operation=OperationIdentity('op-i03-stop', 1),
+            parameters={'stop_operation_id': authority['operation_id'],
+                        'stop_operation_version': version})
+        result = ledger.submit(holder, stop_sub, now_utc=NOW)
+        stop_command = ledger.get_command(holder, result.command.command_id)
+        frame = connected.build_connected_command(
+            command=stop_command, command_boot_id='boot-1', session_id='session-1',
+            sequence=2, event_id=f'ev-out-{stop_command.command_id}', binding_revision=1,
+            mode='simulation', environment='sim', sent_at_utc=NOW)
+        connected.bind_issued_wire(holder, command_id=stop_command.command_id,
+                                   frame=frame, now_utc=NOW)
+
+        stop_adapter = domain.ConnectedIrrigationAdapter(
+            pump=service, links=_links(holder), decision_inputs=_irrigation_block,
+            farm=FARM, plot=PLOT)
+        outcome = outbox.dispatch(holder, outbox.claim_next(holder, owner_token='w2',
+                                                            now_utc=NOW),
+                                  stop_adapter, now_utc=NOW)
+        assert outcome.outcome == 'dispatched', outcome
+
+        after = service.get(authority['operation_id'], now=_domain_time())
+        assert after['status'] == 'awaiting_confirmation', after['status']
+        assert len(service.list_operations(key, now=_domain_time())) == before, (
+            'the stop command created or removed an operation')
+        stops = [e for e in after.get('events', []) if e.get('event_type') == 'stop']
+        assert len(stops) == 1, f'{len(stops)} stop events'
+        assert after['delivered_ml'] == 0.0
+        # The F03 link records the same domain operation the stop addressed.
+        link = _links(holder).get(stop_command.command_id)
+        assert link.resolved and link.operation_id == authority['operation_id']
+
+
+def test_I03_stop_without_exact_target_is_refused_before_effect(tmp_path, pump_service):
+    """A stop that does not name its target is refused; nothing is selected by status."""
+    from tests.test_f03_cp03_entry import submission, scope
+    from iot.f03_contracts import OperationIdentity
+    root, assignment = _owned_root(tmp_path)
+    service = PumpSimulation(GreenhouseStore(tmp_path / 'i03b.sqlite'))
+    with schema.admit_owned(assignment) as holder:
+        _run_prepared_to_running(tmp_path, service, holder, 'req-i03b-run')
+        key = command_resource_key(resource_type='pump', farm=FARM, plot=PLOT)
+        before = len(service.list_operations(key, now=_domain_time()))
+        stop_sub = submission(
+            request_id='req-i03b-stop', sc=scope(),
+            resource=domain_resource('pump', farm=FARM, plot=PLOT), intent='pump_stop',
+            operation=OperationIdentity('op-i03b-stop', 1), parameters={})
+        result = ledger.submit(holder, stop_sub, now_utc=NOW)
+        cmd = ledger.get_command(holder, result.command.command_id)
+        frame = connected.build_connected_command(
+            command=cmd, command_boot_id='boot-1', session_id='session-1', sequence=2,
+            event_id=f'ev-out-{cmd.command_id}', binding_revision=1, mode='simulation',
+            environment='sim', sent_at_utc=NOW)
+        connected.bind_issued_wire(holder, command_id=cmd.command_id, frame=frame, now_utc=NOW)
+        adapter = domain.ConnectedIrrigationAdapter(
+            pump=service, links=_links(holder), decision_inputs=_irrigation_block,
+            farm=FARM, plot=PLOT)
+        outcome = outbox.dispatch(holder, outbox.claim_next(holder, owner_token='w2',
+                                                           now_utc=NOW),
+                                  adapter, now_utc=NOW)
+        assert outcome.outcome == 'failed', outcome
+        assert outcome.reason in outbox.SAFE_RETRY_REASONS, outcome.reason
+        assert len(service.list_operations(key, now=_domain_time())) == before
+
+
+def test_I03_stale_target_version_is_refused(tmp_path, pump_service):
+    """A stop naming a stale version must refuse without a domain mutation."""
+    from tests.test_f03_cp03_entry import submission, scope
+    from iot.f03_contracts import OperationIdentity
+    root, assignment = _owned_root(tmp_path)
+    service = PumpSimulation(GreenhouseStore(tmp_path / 'i03c.sqlite'))
+    with schema.admit_owned(assignment) as holder:
+        _, authority = _run_prepared_to_running(tmp_path, service, holder, 'req-i03c-run')
+        status_before = service.get(authority['operation_id'], now=_domain_time())['status']
+        stop_sub = submission(
+            request_id='req-i03c-stop', sc=scope(),
+            resource=domain_resource('pump', farm=FARM, plot=PLOT), intent='pump_stop',
+            operation=OperationIdentity('op-i03c-stop', 1),
+            parameters={'stop_operation_id': authority['operation_id'],
+                        'stop_operation_version': 1})
+        result = ledger.submit(holder, stop_sub, now_utc=NOW)
+        cmd = ledger.get_command(holder, result.command.command_id)
+        frame = connected.build_connected_command(
+            command=cmd, command_boot_id='boot-1', session_id='session-1', sequence=2,
+            event_id=f'ev-out-{cmd.command_id}', binding_revision=1, mode='simulation',
+            environment='sim', sent_at_utc=NOW)
+        connected.bind_issued_wire(holder, command_id=cmd.command_id, frame=frame, now_utc=NOW)
+        adapter = domain.ConnectedIrrigationAdapter(
+            pump=service, links=_links(holder), decision_inputs=_irrigation_block,
+            farm=FARM, plot=PLOT)
+        outcome = outbox.dispatch(holder, outbox.claim_next(holder, owner_token='w2',
+                                                           now_utc=NOW),
+                                  adapter, now_utc=NOW)
+        assert outcome.outcome == 'failed', outcome
+        after = service.get(authority['operation_id'], now=_domain_time())
+        assert after['status'] == status_before, 'a stale stop mutated the operation'
+
+
+# =========================================================================== #
+# R2 / R5 — bounded residue reconciliation and uncertainty preservation
+# =========================================================================== #
+
+def test_R2_expired_never_dispatched_preparation_is_cancelled_conservatively(tmp_path):
+    """R2_EXPLICIT_ELIGIBLE_RESIDUE_RECONCILIATION.
+
+    Eligibility is PROVEN from durable state, never assumed: the preparation must be
+    ``prepared`` (not linked to any command), the command must never have entered the outbox,
+    and the domain operation must still be in a prepared state. Only then is the accepted
+    ``cancel`` transition applied, with an idempotent event identity.
+
+    R1 is preserved: the accepted service moves the reservation into ``uncertain_ml``. This
+    control asserts that measured behaviour and never claims the volume was returned.
+    """
+    import iot.f03_prepare as prepare
+    root, assignment = _owned_root(tmp_path)
+    service = PumpSimulation(GreenhouseStore(tmp_path / 'r2.sqlite'))
+    key = command_resource_key(resource_type='pump', farm=FARM, plot=PLOT)
+    with schema.admit_owned(assignment) as holder:
+        authority = _prepare(holder, service, 'req-r2-abandoned')
+        prepared = service.get(authority['operation_id'], now=_domain_time())
+        assert prepared['status'] == 'command_created'
+        # No command was ever issued from this preparation.
+        assert holder.execute('SELECT COUNT(*) FROM f03_command_ledger').fetchone()[0] == 0
+
+        projection_before = service.project_simulation_state(FARM, PLOT, now=_domain_time())
+        reserved_before = float(prepared['reservation_ml'])
+        assert reserved_before > 0
+
+        result = prepare.reconcile_abandoned_preparation(
+            conn=holder, request_id='req-r2-abandoned', pump=service,
+            links=_links(holder), farm=FARM, plot=PLOT, now_utc=NOW)
+        assert result['reconciled'] is True
+        assert result['reason'] == 'cancelled_never_dispatched'
+
+        after = service.get(authority['operation_id'], now=_domain_time())
+        assert after['status'] == 'cancelled'
+        # R1 CONSERVATION: the accepted service moves the reservation to uncertainty. It does
+        # NOT return it to available budget, and this control does not claim that it does.
+        assert float(after['reservation_ml']) == 0.0
+        assert float(after['uncertain_ml']) >= reserved_before
+        assert float(after['delivered_ml']) == 0.0
+        # Never claim physical delivery from uncertain volume.
+        assert after['status'] != 'confirmed'
+
+        # The intent records the disposition durably.
+        row = holder.execute(
+            'SELECT state FROM f03_preparation_intent WHERE request_id=?',
+            ('req-r2-abandoned',)).fetchone()
+        assert row[0] == 'cancelled'
+
+
+def test_R2_reconciliation_is_idempotent_and_non_creating(tmp_path):
+    """A second reconciliation of the same residue does not create or re-cancel anything."""
+    import iot.f03_prepare as prepare
+    root, assignment = _owned_root(tmp_path)
+    service = PumpSimulation(GreenhouseStore(tmp_path / 'r2b.sqlite'))
+    key = command_resource_key(resource_type='pump', farm=FARM, plot=PLOT)
+    with schema.admit_owned(assignment) as holder:
+        authority = _prepare(holder, service, 'req-r2b')
+        prepare.reconcile_abandoned_preparation(
+            conn=holder, request_id='req-r2b', pump=service, links=_links(holder),
+            farm=FARM, plot=PLOT, now_utc=NOW)
+        count = len(service.list_operations(key, now=_domain_time()))
+        v1 = service.get(authority['operation_id'], now=_domain_time())['version']
+
+        second = prepare.reconcile_abandoned_preparation(
+            conn=holder, request_id='req-r2b', pump=service, links=_links(holder),
+            farm=FARM, plot=PLOT, now_utc=NOW)
+        assert second['reconciled'] is False
+        assert len(service.list_operations(key, now=_domain_time())) == count
+        assert service.get(authority['operation_id'], now=_domain_time())['version'] == v1
+
+
+def test_R5_linked_or_started_residue_is_not_disposed(tmp_path):
+    """R5_UNCERTAINTY_PRESERVED_OR_PROVEN_RESOLUTION.
+
+    A preparation that a command consumed, or whose operation has started, is NOT eligible for
+    never-dispatched cleanup. It must refuse and leave the uncertainty in place.
+    """
+    import iot.f03_prepare as prepare
+    root, assignment = _owned_root(tmp_path)
+    service = PumpSimulation(GreenhouseStore(tmp_path / 'r5.sqlite'))
+    key = command_resource_key(resource_type='pump', farm=FARM, plot=PLOT)
+    with schema.admit_owned(assignment) as holder:
+        _, authority = _run_prepared_to_running(tmp_path, service, holder, 'req-r5')
+        count = len(service.list_operations(key, now=_domain_time()))
+        result = prepare.reconcile_abandoned_preparation(
+            conn=holder, request_id='req-r5', pump=service, links=_links(holder),
+            farm=FARM, plot=PLOT, now_utc=NOW)
+        assert result['reconciled'] is False
+        assert result['reason'] in ('already_linked', 'not_never_dispatched', 'not_prepared_state')
+        still = service.get(authority['operation_id'], now=_domain_time())
+        assert still['status'] == 'simulated_running', (
+            'a started operation was disposed of by residue reconciliation')
+        assert len(service.list_operations(key, now=_domain_time())) == count
+
+
+# =========================================================================== #
+# Tightened controls — one per surviving mutant
+# =========================================================================== #
+
+def test_I02_lookup_failure_refuses_instead_of_creating(tmp_path, pump_service):
+    """M3. A FAILED lookup must not be read as "never prepared".
+
+    Swallowing the error and returning ``None`` drops dispatch into the create path, which
+    fabricates a SECOND domain operation for one intent. The lookup is made to fail for real
+    (the intent table is gone), and the dispatch must refuse rather than create.
+    """
+    from tests.test_f03_cp03_entry import submission, scope
+    from iot.f03_contracts import OperationIdentity
+    root, assignment = _owned_root(tmp_path)
+    service = PumpSimulation(GreenhouseStore(tmp_path / 'm3.sqlite'))
+    key = command_resource_key(resource_type='pump', farm=FARM, plot=PLOT)
+    with schema.admit_owned(assignment) as holder:
+        authority = _prepare(holder, service, 'req-m3')
+        connected.record_current_authority(holder, _authority())
+        result = ledger.submit(holder, submission(
+            request_id='req-m3', sc=scope(),
+            resource=domain_resource('pump', farm=FARM, plot=PLOT), intent='pump_run',
+            operation=OperationIdentity('op-m3', 1),
+            parameters={'authorized_runtime_s': authority['authorized_runtime_s']}), now_utc=NOW)
+        command = ledger.get_command(holder, result.command.command_id)
+        frame = connected.build_connected_command(
+            command=command, command_boot_id='boot-1', session_id='session-1', sequence=1,
+            event_id='ev-m3', binding_revision=1, mode='simulation', environment='sim',
+            sent_at_utc=NOW)
+        connected.bind_issued_wire(holder, command_id=command.command_id, frame=frame,
+                                   now_utc=NOW)
+        before = len(service.list_operations(key, now=_domain_time()))
+
+        # The prepared operation is cancelled at the service first, which FREES the plot. This
+        # matters: while the prepared run is still active the accepted domain refuses a second
+        # concurrent operation for the same plot, which would mask a create-fallback. With the
+        # plot free, a fallback create would SUCCEED and be visible as a second operation.
+        cancelled = domain.ConnectedIrrigationAdapter(
+            pump=service, links=_links(holder), decision_inputs=_irrigation_block,
+            farm=FARM, plot=PLOT)
+        cancel_link = domain.DomainLink(
+            command_id='pre-cancel-m3', operation_id=authority['operation_id'],
+            resource_key=authority['resource_key'], event_id='ev-pre-cancel-m3',
+            resolved=True, duplicate=False)
+        cancelled.cancel_prepared_operation(link=cancel_link, event_id='ev-pre-cancel-m3',
+                                            now_utc=NOW)
+        before = len(service.list_operations(key, now=_domain_time()))
+
+        # Make the preparation lookup genuinely fail.
+        holder.execute('ALTER TABLE f03_preparation_intent RENAME TO gone_m3')
+        adapter = domain.ConnectedIrrigationAdapter(
+            pump=service, links=_links(holder), decision_inputs=_irrigation_block,
+            farm=FARM, plot=PLOT)
+        outcome = outbox.dispatch(holder, outbox.claim_next(holder, owner_token='w1',
+                                                           now_utc=NOW),
+                                  adapter, now_utc=NOW)
+        assert outcome.outcome == 'failed', outcome
+        assert len(service.list_operations(key, now=_domain_time())) == before, (
+            'a failed preparation lookup fell back to CREATING a duplicate operation')
+
+
+def test_I02_preparation_authorises_exactly_one_command(tmp_path, pump_service):
+    """M4. The recorded command link is enforced: a second command cannot present it."""
+    import iot.f03_prepare as prepare
+    root, assignment = _owned_root(tmp_path)
+    service = PumpSimulation(GreenhouseStore(tmp_path / 'm4.sqlite'))
+    with schema.admit_owned(assignment) as holder:
+        _prepare(holder, service, 'req-m4')
+        prepare.mark_prepared_command_linked(holder, request_id='req-m4',
+                                             command_id='cmd-first', now_utc=NOW)
+        with pytest.raises(prepare.PreparationRefused, match='already linked'):
+            prepare.mark_prepared_command_linked(holder, request_id='req-m4',
+                                                 command_id='cmd-second', now_utc=NOW)
+        # An exact replay of the SAME command is idempotent, not a conflict.
+        prepare.mark_prepared_command_linked(holder, request_id='req-m4',
+                                             command_id='cmd-first', now_utc=NOW)
+        stored = holder.execute(
+            'SELECT command_id FROM f03_preparation_intent WHERE request_id=?',
+            ('req-m4',)).fetchone()[0]
+        assert stored == 'cmd-first'
+
+
+def test_R5_consumed_but_unlinked_preparation_is_not_disposed(tmp_path, pump_service):
+    """M6/M7. A PREPARED intent whose command exists is consumed; it is not "never dispatched"."""
+    import iot.f03_prepare as prepare
+    from tests.test_f03_cp03_entry import submission, scope
+    from iot.f03_contracts import OperationIdentity
+    root, assignment = _owned_root(tmp_path)
+    service = PumpSimulation(GreenhouseStore(tmp_path / 'm7.sqlite'))
+    key = command_resource_key(resource_type='pump', farm=FARM, plot=PLOT)
+    with schema.admit_owned(assignment) as holder:
+        authority = _prepare(holder, service, 'req-m7')
+        # Submit a durable command for this request, but leave the intent 'prepared'.
+        connected.record_current_authority(holder, _authority())
+        ledger.submit(holder, submission(
+            request_id='req-m7', sc=scope(),
+            resource=domain_resource('pump', farm=FARM, plot=PLOT), intent='pump_run',
+            operation=OperationIdentity('op-m7', 1),
+            parameters={'authorized_runtime_s': authority['authorized_runtime_s']}), now_utc=NOW)
+        state = holder.execute(
+            'SELECT state FROM f03_preparation_intent WHERE request_id=?',
+            ('req-m7',)).fetchone()[0]
+        assert state == 'prepared', state
+        count = len(service.list_operations(key, now=_domain_time()))
+        result = prepare.reconcile_abandoned_preparation(
+            conn=holder, request_id='req-m7', pump=service, links=_links(holder),
+            farm=FARM, plot=PLOT, now_utc=NOW)
+        assert result['reconciled'] is False
+        assert result['reason'] == 'not_never_dispatched', result['reason']
+        assert len(service.list_operations(key, now=_domain_time())) == count
+
+
+def test_I02_issued_wire_body_must_describe_the_durable_command(tmp_path, pump_service):
+    """M8. A well-formed message describing a DIFFERENT operation must not bind."""
+    from tests.test_f03_cp03_entry import submission, scope
+    from iot.f03_contracts import OperationIdentity
+    root, assignment = _owned_root(tmp_path)
+    service = PumpSimulation(GreenhouseStore(tmp_path / 'm8.sqlite'))
+    with schema.admit_owned(assignment) as holder:
+        authority = _prepare(holder, service, 'req-m8')
+        connected.record_current_authority(holder, _authority())
+        result = ledger.submit(holder, submission(
+            request_id='req-m8', sc=scope(),
+            resource=domain_resource('pump', farm=FARM, plot=PLOT), intent='pump_run',
+            operation=OperationIdentity('op-m8', 1),
+            parameters={'authorized_runtime_s': authority['authorized_runtime_s']}), now_utc=NOW)
+        command = ledger.get_command(holder, result.command.command_id)
+        frame = connected.build_connected_command(
+            command=command, command_boot_id='boot-1', session_id='session-1', sequence=1,
+            event_id='ev-m8', binding_revision=1, mode='simulation', environment='sim',
+            sent_at_utc=NOW)
+        # Substitute a body that describes a DIFFERENT operation. F01 structure is untouched
+        # and the addressed session/boot/node still match, so only the durable-correspondence
+        # check can catch this.
+        frame['content']['body'] = dict(frame['content']['body'])
+        frame['content']['body']['operation_id'] = 'simulated-different-operation'
+        # Re-seal the frame's OWN digest, so the earlier content-digest gate passes and the
+        # durable-correspondence check is the one under test (defence in depth, each layer
+        # tested for itself).
+        frame['sha256'] = wire.wire_command_digest(frame['content'])
+        with pytest.raises(connected.ConnectedAuthorityRefused, match='operation_id'):
+            connected.bind_issued_wire(holder, command_id=command.command_id, frame=frame,
+                                       now_utc=NOW)
+
+
+def test_R5_linked_intent_without_a_command_is_still_not_disposed(tmp_path, pump_service):
+    """M6. The ``linked`` state alone is disqualifying, independent of the command lookup."""
+    import iot.f03_prepare as prepare
+    root, assignment = _owned_root(tmp_path)
+    service = PumpSimulation(GreenhouseStore(tmp_path / 'm6.sqlite'))
+    key = command_resource_key(resource_type='pump', farm=FARM, plot=PLOT)
+    with schema.admit_owned(assignment) as holder:
+        authority = _prepare(holder, service, 'req-m6')
+        # A linked intent that (say) lost its command row through corruption. The lookup finds
+        # no command, so ONLY the state guard stands between this residue and disposal.
+        holder.execute("UPDATE f03_preparation_intent SET state='linked', command_id='cmd-m6' "
+                       "WHERE request_id='req-m6'")
+        holder.commit()
+        before = len(service.list_operations(key, now=_domain_time()))
+        status_before = service.get(authority['operation_id'], now=_domain_time())['status']
+        result = prepare.reconcile_abandoned_preparation(
+            conn=holder, request_id='req-m6', pump=service, links=_links(holder),
+            farm=FARM, plot=PLOT, now_utc=NOW)
+        assert result['reconciled'] is False
+        assert result['reason'] == 'already_linked', result['reason']
+        assert service.get(authority['operation_id'],
+                           now=_domain_time())['status'] == status_before
+        assert len(service.list_operations(key, now=_domain_time())) == before

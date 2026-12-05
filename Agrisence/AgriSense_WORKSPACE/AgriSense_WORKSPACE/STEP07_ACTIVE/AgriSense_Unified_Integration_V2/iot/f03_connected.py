@@ -517,6 +517,55 @@ def bind_issued_wire(conn: sqlite3.Connection, *, command_id: str, frame: dict,
     if not node_id:
         raise ConnectedAuthorityRefused(
             'issued wire message names no node; refusing to bind an unattributable command')
+
+    # I02: the wire BODY must correspond to the DURABLE COMMAND. ``bind_wire_command``
+    # validates F01 structure and the addressed session/boot/node, but nothing compared the
+    # body's resource, operation, version, intent, parameters or deployment against the
+    # command the ledger actually holds. Without this, a well-formed message describing a
+    # different operation could be bound to this row and later dispatched as if it were.
+    durable = conn.execute(
+        'SELECT resource_type, resource_key, intent, operation_id, operation_version, '
+        '       parameters_json, mode, environment '
+        '  FROM f03_command_ledger WHERE command_id=?', (command_id,)).fetchone()
+    if durable is None:
+        raise ConnectedAuthorityRefused(f'no durable command {command_id!r}')
+    body = frame['content'].get('body')
+    if not isinstance(body, dict):
+        raise ConnectedAuthorityRefused('issued wire message carries no command body')
+
+    import json as _json
+    try:
+        durable_parameters = _json.loads(durable[5]) if durable[5] else {}
+    except Exception:
+        raise ConnectedAuthorityRefused(
+            'the durable command parameters are unreadable; refusing to bind a message to '
+            'them') from None
+
+    def _same(field, expected, actual):
+        if str(expected) != str(actual):
+            raise ConnectedAuthorityRefused(
+                f'issued wire body {field} is {actual!r} but the durable command records '
+                f'{expected!r}; refusing to bind a message that describes a different command')
+
+    _same('command_id', command_id, body.get('command_id'))
+    _same('resource_type', durable[0], body.get('resource_type'))
+    _same('resource_key', durable[1], body.get('resource_key'))
+    _same('operation_id', durable[3], body.get('operation_id'))
+    _same('operation_version', durable[4], body.get('operation_version'))
+    wire_intent = body.get('intent')
+    expected_intent = wire.INTENT_TO_WIRE.get(durable[2], (None, None))[1]
+    _same('intent', expected_intent, wire_intent)
+    if body.get('parameters') != durable_parameters:
+        raise ConnectedAuthorityRefused(
+            f'issued wire body parameters {body.get("parameters")!r} do not match the durable '
+            f'command {durable_parameters!r}')
+    _same('expires_at', conn.execute(
+        'SELECT expires_at_utc FROM f03_command_ledger WHERE command_id=?',
+        (command_id,)).fetchone()[0], body.get('expires_at'))
+    # Deployment: mode and environment come from the frame's own content, which F01 already
+    # validated as a coherent deployment; require it to equal the durable command's.
+    _same('mode', durable[6], frame['content'].get('mode'))
+    _same('environment', durable[7], frame['content'].get('environment'))
     # The exact canonical bytes that will be transmitted. Computed here from the content that
     # was assembled, so "the bytes we stored" and "the digest we computed" cannot describe
     # different messages.

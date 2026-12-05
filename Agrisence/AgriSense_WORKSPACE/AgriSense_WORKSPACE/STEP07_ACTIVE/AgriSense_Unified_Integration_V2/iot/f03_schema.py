@@ -278,7 +278,8 @@ DDL: list[str] = [
   domain_operation_version INTEGER,
   authorized_runtime_s REAL,
   authorization_json TEXT,
-  state TEXT NOT NULL CHECK(state IN ('preparing','prepared','linked')),
+  command_id TEXT,
+  state TEXT NOT NULL CHECK(state IN ('preparing','prepared','linked','cancelled')),
   created_at_utc TEXT NOT NULL,
   updated_at_utc TEXT NOT NULL,
   PRIMARY KEY (request_id)
@@ -492,6 +493,10 @@ class AdmittedLedger:
         return self.conn.rollback()
 
     @property
+    def in_transaction(self) -> bool:
+        return self.conn.in_transaction
+
+    @property
     def row_factory(self):
         return self.conn.row_factory
 
@@ -509,27 +514,49 @@ class AdmittedLedger:
         if self._closed:
             return
         self._closed = True
+
+        # ORDERING IS THE GUARANTEE. The durable record must be published WHILE THE LEASE IS
+        # STILL HELD, and the lease released LAST.
+        #
+        # The earlier version closed the lock in a ``finally`` and only then wrote
+        # ``state=released``. A successor could acquire the free lock in that window and read a
+        # record still saying ``active`` -- or, worse, publish its own record which the
+        # departing holder then overwrote. Publishing before releasing means any successor
+        # that acquires the lock observes either a fully committed ``released`` record or a
+        # refusal; it can never observe a half-finished handover.
+        uncertain = None
+        fingerprint = None
         try:
             if self.conn.in_transaction:
-                # An open transaction at release is an uncertain close, not a clean one.
-                # Roll it back rather than committing work the holder never acknowledged,
-                # and leave the record in a state that forbids automatic reuse.
+                # An open transaction at release is an UNCERTAIN close, not a clean one. Roll
+                # it back rather than committing work the holder never acknowledged.
                 self.conn.rollback()
-                _write_ownership_record(self.root, fingerprint=None, interrupted=True,
-                                        state='interrupted')
-                raise F03SchemaError(
+                uncertain = (
                     'released with an open transaction; the close is UNCERTAIN and this '
                     'assignment requires reviewed recovery before it may be reused')
-            fingerprint = _ledger_fingerprint(self.conn)
-        except F03SchemaError:
-            raise
+            else:
+                fingerprint = _ledger_fingerprint(self.conn)
+        except BaseException:
+            # Any failure while measuring the final state is itself uncertainty. Record it as
+            # such rather than leaving the lease to be reacquired against a stale record.
+            uncertain = ('the final ledger state could not be measured; the close is UNCERTAIN '
+                         'and requires reviewed recovery')
         finally:
             try:
-                self.conn.close()
+                if uncertain is not None:
+                    _write_ownership_record(self.root, fingerprint=None, interrupted=True,
+                                            state='interrupted')
+                else:
+                    _write_ownership_record(self.root, fingerprint=fingerprint,
+                                            interrupted=False, state='released')
             finally:
-                self._lock.close()
-        _write_ownership_record(self.root, fingerprint=fingerprint, interrupted=False,
-                                state='released')
+                try:
+                    self.conn.close()
+                finally:
+                    # The lease is released only after the durable record is on disk.
+                    self._lock.close()
+        if uncertain is not None:
+            raise F03SchemaError(uncertain)
 
     def __enter__(self):
         return self
@@ -563,27 +590,31 @@ def admit_owned(assignment: 'LedgerAssignment') -> AdmittedLedger:
     stack = contextlib.ExitStack()
     try:
         lock = stack.enter_context(ownership_lock(root))
-        record = _ownership_record(root, require_clean=False)
-        if record and record.get('state') == 'interrupted':
+        # A record is REQUIRED for re-admission. ``provision()`` establishes one as a trusted
+        # initial-provisioning act, so a previously provisioned assignment whose record is
+        # missing has had evidence destroyed -- which is a refusal, not a return to "fresh".
+        # The earlier version accepted absence as freshness, so deleting the record was a way
+        # to reset the baseline silently.
+        record = _ownership_record(root, require_clean=True)
+        if record.get('state') == 'interrupted':
             raise OwnershipRecordError(
                 'the previous holder closed UNCERTAINLY (unclean close or crash); this '
                 'assignment requires reviewed recovery before it may be reused. Automatic '
                 'takeover would bless a state nobody verified')
+        if record.get('state') == 'active':
+            # An active record while we hold the lock means a holder died without closing.
+            # That is interruption, not a clean baseline.
+            raise OwnershipRecordError(
+                'the ownership record says a holder is ACTIVE but the lease is free; the '
+                'previous holder did not close cleanly and this assignment requires reviewed '
+                'recovery')
         conn = _admit_open_and_verify(assignment, root)
-
-        # A missing record is only acceptable as TRUSTED INITIAL PROVISIONING: the directory
-        # is freshly provisioned and has no prior holder. Once any record exists, it must be
-        # intact (``require_clean``) and its fingerprint must match -- so a record destroyed
-        # after provisioning is a refusal, not a return to "fresh".
-        if record:
-            record = _ownership_record(root, require_clean=True)
-            actual = _ledger_fingerprint(conn)
-            if record.get('fingerprint') != actual:
-                raise F03SchemaError(
-                    'the ledger content changed since this assignment was last held; the '
-                    'ownership record and the database disagree (unowned mutation)')
-        _write_ownership_record(root, fingerprint=_ledger_fingerprint(conn),
-                                interrupted=False, state='active')
+        actual = _ledger_fingerprint(conn)
+        if record.get('fingerprint') != actual:
+            raise F03SchemaError(
+                'the ledger content changed since this assignment was last held; the '
+                'ownership record and the database disagree (unowned mutation)')
+        _write_ownership_record(root, fingerprint=actual, interrupted=False, state='active')
     except BaseException:
         stack.close()
         raise
@@ -683,7 +714,7 @@ class OwnershipRecordError(F03SchemaError):
 
 
 #: States a record may be in. ``active`` is never a baseline for a new holder.
-_OWNERSHIP_STATES = frozenset({'active', 'released'})
+_OWNERSHIP_STATES = frozenset({'provisioned', 'active', 'released'})
 
 
 def _ownership_record(root, *, require_clean: bool = False) -> dict:
@@ -712,12 +743,15 @@ def _ownership_record(root, *, require_clean: bool = False) -> dict:
         raise OwnershipRecordError(
             'the ownership record is not an object; refusing to interpret damaged evidence')
     if require_clean:
-        if record.get('fingerprint') is None:
-            raise OwnershipRecordError(
-                'the ownership record carries no fingerprint; there is no baseline')
-        if record.get('state') not in _OWNERSHIP_STATES:
+        # State is checked FIRST: an ``interrupted`` record is *expected* to carry no
+        # fingerprint, so demanding one first would report a missing baseline where the real
+        # fact is an uncertain close -- a different and more actionable refusal.
+        if record.get('state') not in _OWNERSHIP_STATES | {'interrupted'}:
             raise OwnershipRecordError(
                 f'the ownership record is in unknown state {record.get("state")!r}')
+        if record.get('fingerprint') is None and record.get('state') != 'interrupted':
+            raise OwnershipRecordError(
+                'the ownership record carries no fingerprint; there is no baseline')
     return record
 
 
@@ -739,8 +773,8 @@ def _write_ownership_record(root, *, fingerprint: str | None, interrupted: bool,
     from datetime import datetime, timezone
     if state not in _OWNERSHIP_STATES | {'interrupted'}:
         raise F03SchemaError(f'unknown ownership state {state!r}')
-    if state == 'released' and fingerprint is None:
-        raise F03SchemaError('a released record must carry the fingerprint it is releasing')
+    if state in ('released', 'provisioned') and fingerprint is None:
+        raise F03SchemaError(f'a {state} record must carry the fingerprint it establishes')
     record = {
         'holder_pid': os.getpid() if state == 'active' else None,
         'claimed_at_utc': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
@@ -1121,7 +1155,12 @@ def provision(root, *, installed_at_utc: str,
 
     path = ledger_path(root)
     if path.exists():
-        return open_existing(root)
+        existing = open_existing(root)
+        # A ledger that exists but has no ownership record was either never provisioned by
+        # this path or had its record destroyed. Distinguishing those is impossible from
+        # here, so the caller's re-admission path is left to refuse; provisioning does not
+        # silently reinitialise an established assignment.
+        return existing
 
     conn = sqlite3.connect(path, isolation_level=None)
     try:
@@ -1146,6 +1185,11 @@ def provision(root, *, installed_at_utc: str,
     except BaseException:
         conn.close()
         raise
+    # TRUSTED INITIAL PROVISIONING. The baseline is written by the provisioning act itself
+    # and marked as such. This is the durable discriminator that lets admission distinguish
+    # "a freshly provisioned assignment" from "a record that used to exist and is now gone".
+    _write_ownership_record(Path(root), fingerprint=_ledger_fingerprint(conn),
+                            interrupted=False, state='provisioned')
     return conn
 
 
