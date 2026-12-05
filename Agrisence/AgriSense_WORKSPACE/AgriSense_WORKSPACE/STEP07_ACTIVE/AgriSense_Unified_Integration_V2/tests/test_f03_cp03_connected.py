@@ -1428,3 +1428,111 @@ def test_C04_absent_domain_operation_is_not_recorded_as_resolved(tmp_path, pump_
         assert second.absent_in_domain == [command_id]
     finally:
         reopened.close()
+
+
+def test_C04_uncertain_stop_has_no_unsafe_duplicate_operation(tmp_path, pump_service):
+    """UNCERTAIN_STOP_NO_UNSAFE_DUPLICATE_OPERATION.
+
+    A stop is where "did it happen?" is most expensive to get wrong: a second stop on a pump
+    that is already stopped is not a harmless retry, it is a second command against
+    hardware. Uncertainty is resolved from the domain's own event identity, and resolution
+    must not manufacture a replacement command to get there.
+    """
+    from test_m3_d_pump_simulation import _fresh_tank
+
+    from tests.test_f03_cp03_entry import submission, scope
+
+    root = tmp_path / 'ledger'
+    root.mkdir()
+    conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
+    try:
+        result = ledger.submit(conn, submission(request_id='req-c04-stop', sc=scope()),
+                               now_utc=NOW)
+        command_id = result.command.command_id
+        key = command_resource_key(resource_type='pump', farm=FARM, plot=PLOT)
+        event_id = domain.correlation_event_id(command_id)
+
+        operation = pump_service.create_operation(
+            event_id=event_id, farm=FARM, plot=PLOT, crop='tomato', stage='vegetative',
+            environment='greenhouse', irrigation=_irrigation_block(_domain_time()),
+            simulation=True, simulation_confirmed=True, now=_domain_time())
+        operation_id = operation['operation_id']
+
+        t = _domain_time()
+        op = pump_service.get(operation_id, now=t)
+        op = pump_service.transition(
+            operation_id, event_type='acknowledge', event_id=f'{event_id}-ack',
+            expected_version=int(op['version']), now=t + timedelta(seconds=1),
+            farm=FARM, plot=PLOT, simulation=True, simulation_confirmed=True)
+        op = pump_service.transition(
+            operation_id, event_type='start', event_id=f'{event_id}-start',
+            expected_version=int(op['version']),
+            evidence={'water_source': _fresh_tank(t + timedelta(seconds=2))},
+            now=t + timedelta(seconds=2),
+            farm=FARM, plot=PLOT, simulation=True, simulation_confirmed=True)
+        assert pump_service.get(operation_id, now=t)['status'] == 'simulated_running'
+
+        # The stop commits and its response is lost. The caller sees an exception for an
+        # effect that definitely exists -- the uncertain case, not the failure case.
+        stop_event = f'{event_id}-stop'
+        stop_at = t + timedelta(seconds=86)
+
+        class ResponseLost(Exception):
+            """The transition committed; the caller never learned so."""
+
+        class LossyStop:
+            def __init__(self, inner):
+                self._inner = inner
+
+            def __getattr__(self, name):
+                return getattr(self._inner, name)
+
+            def transition(self, *a, **kw):
+                self._inner.transition(*a, **kw)
+                raise ResponseLost('stop committed, response lost')
+
+        lossy = LossyStop(pump_service)
+        with pytest.raises(ResponseLost):
+            lossy.transition(
+                operation_id, event_type='stop', event_id=stop_event,
+                expected_version=int(op['version']),
+                evidence={'water_source': _fresh_tank(stop_at)}, now=stop_at,
+                farm=FARM, plot=PLOT, simulation=True, simulation_confirmed=True)
+
+        stopped = pump_service.get(operation_id, now=t)
+        # The stop took effect. The domain is now waiting for delivery evidence, which is
+        # exactly the difference between "the pump stopped" and "we know what it delivered".
+        assert stopped['status'] == 'awaiting_confirmation', stopped['status']
+
+        with pump_service.store._connect() as _c:
+            def stop_count():
+                return len([e for e in pump_service._events(_c, operation_id)
+                            if e.get('event_type') == 'stop'])
+
+            assert stop_count() == 1, f'stop recorded {stop_count()} times'
+
+        # Resolution names the EXISTING operation; it does not issue a replacement command.
+        adapter = domain.ConnectedIrrigationAdapter(
+            pump=pump_service, links=_links(conn),
+            decision_inputs=_irrigation_block, farm=FARM, plot=PLOT)
+        resolved = adapter.resolve_by_event_id(command_id)
+        assert resolved is not None and resolved['operation_id'] == operation_id
+        assert conn.execute('SELECT COUNT(*) FROM f03_command_ledger').fetchone()[0] == 1
+        assert len(pump_service.list_operations(key, now=t)) == 1
+
+        # A retried stop carrying the SAME event identity is the domain's idempotent
+        # duplicate -- one operation, one stop. A replacement identity would have been a
+        # second stop on stopped hardware, which is the failure this forbids.
+        replay = pump_service.transition(
+            operation_id, event_type='stop', event_id=stop_event,
+            expected_version=int(op['version']),
+            evidence={'water_source': _fresh_tank(stop_at)}, now=stop_at,
+            farm=FARM, plot=PLOT, simulation=True, simulation_confirmed=True)
+        assert replay.get('event_recorded', {}).get('duplicate') is True, replay
+        with pump_service.store._connect() as _c:
+            final_stops = len([e for e in pump_service._events(_c, operation_id)
+                               if e.get('event_type') == 'stop'])
+        assert final_stops == 1, f'stop recorded {final_stops} times'
+        assert len(pump_service.list_operations(key, now=t)) == 1
+    finally:
+        conn.close()
