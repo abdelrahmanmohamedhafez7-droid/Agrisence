@@ -129,10 +129,17 @@ def _precondition(root, environment: str) -> str | None:
 def _resolve_policy(policy: FreshnessPolicy | None) -> FreshnessPolicy | None:
     """C03: no implicit policy. The caller must name one.
 
-    Returning the caller's policy unchanged (or None) means an unapproved or absent
-    policy flows into the projection and yields THRESHOLD_POLICY_UNAPPROVED, which is
-    the approved non-permissive disposition.
+    Returning ``None`` means an absent policy flows into the projection and yields
+    THRESHOLD_POLICY_UNAPPROVED, which is the approved non-permissive disposition.
+
+    R3/D: a policy that *is* named must also prove that its effective configuration
+    matches its immutable identity. Computing a digest and never consulting it would
+    leave different threshold sets attributed to the same identity; the worker refuses
+    such a policy here, before any projection is written.
     """
+    if policy is None:
+        return None
+    policy.require_registered_identity()
     return policy
 
 
@@ -372,11 +379,16 @@ def _evaluate_node(conn, *, environment, node_id, policy, now, regressed, summar
             'evaluated_at_utc': now})
         summary['channels'] += 1
 
-    if not regressed:
-        # A channel that left the current inventory must not keep presenting a
-        # current value.
-        withdraw_absent_subjects(conn, environment=environment, node_id=node_id,
-                                 present_channels=present)
+    # R3/C: absence is a fact about the current inventory, not about the time base.
+    # Previously this ran only when the clock had NOT regressed, so a channel that
+    # vanished entirely while the clock was backward kept a durable FRESH row
+    # presenting a current value. A clock anomaly cannot make a removed channel current.
+    #
+    # Only ``current_available`` and the current-selection columns are cleared; the
+    # authorised immutable history (``iot_observation`` and the ``last_known_*``
+    # columns) is untouched, and the trusted-time high-water is not modified.
+    withdraw_absent_subjects(conn, environment=environment, node_id=node_id,
+                             present_channels=present)
 
 
 def main(argv=None) -> int:

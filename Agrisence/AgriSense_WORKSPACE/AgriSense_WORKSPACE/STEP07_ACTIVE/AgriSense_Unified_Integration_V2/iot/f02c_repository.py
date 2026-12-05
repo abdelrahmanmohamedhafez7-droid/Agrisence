@@ -203,6 +203,31 @@ def eligible_node_liveness_evidence(conn: sqlite3.Connection, *, environment: st
         return None
     if stream == 'heartbeat' and not authority.heartbeat_grant_active:
         return None
+    # R3/C: a telemetry event is admissible only while the authority that admitted it
+    # still holds. The session/boot/credential/binding match below is necessary but not
+    # sufficient: the frozen B4 ingress also required the channel itself to be enabled,
+    # to carry an active ``telemetry_channel`` grant, and to sit on an active plot. An
+    # older accepted telemetry event must not keep establishing current liveness after
+    # the grant behind it was withdrawn.
+    #
+    # The applicable predicate is taken from that ingress, not invented here. If the
+    # event carries no channel scope there is no telemetry authority to resolve, so the
+    # candidate is not applicable.
+    if stream == 'telemetry':
+        gates = conn.execute(
+            "SELECT COUNT(*) FROM iot_channel_revision ch "
+            "JOIN iot_channel_grant g ON (g.mode,g.environment,g.node_id,"
+            "     g.binding_revision,g.channel_id,g.grant_kind)=(ch.mode,ch.environment,"
+            "     ch.node_id,ch.binding_revision,ch.channel_id,'telemetry_channel') "
+            "JOIN iot_plot p ON p.mode=ch.mode AND p.environment=ch.environment "
+            "  AND p.tenant_id=ch.tenant_id AND p.farm_key=ch.farm_key "
+            "  AND p.plot_key=ch.plot_key "
+            "WHERE ch.mode=? AND ch.environment=? AND ch.node_id=? "
+            "  AND ch.binding_revision=? AND ch.status='enabled' "
+            "  AND g.status='active' AND p.status='active'",
+            (MODE, environment, node_id, authority.binding_revision)).fetchone()
+        if not gates or gates[0] == 0:
+            return None
     rows = conn.execute(
         "SELECT received_at_utc, event_id, boot_id, stream, sequence, session_id, "
         "       credential_version, binding_revision "

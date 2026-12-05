@@ -21,6 +21,7 @@ from iot.f02_registry import Registry, SyntheticAdministrator
 from iot.f02_sessions import Sessions
 
 import test_f02c_projection as T
+import iot.f02c_contracts as contracts
 from iot.f02c_contracts import (
     SYNTHETIC_TEST_POLICY, FreshnessPolicy, project_freshness,
     MeasurementCandidate,
@@ -282,9 +283,14 @@ def test_C02_revocation_before_next_worker_cycle_is_not_disclosed_as_current(tmp
     assert view['authority_disposition'] == 'AUTHORITY_NOT_CURRENT'
     # The stale projection is preserved as evidence but not presented as current.
     assert view['liveness']['state'] == 'UNKNOWN'
-    assert view['liveness']['reason_code'] == 'STALE_PROJECTION'
-    assert view['liveness']['projected_state'] == 'FRESH' or \
-           view['liveness']['projected_state'] == 'ONLINE'
+    # R3/A2 corrected this assertion. R2 returned the stored verdict under the generic
+    # label 'STALE_PROJECTION' and still emitted the projected state, the originating
+    # event id and its receipt instant. The actual cause is now stated, and those are
+    # protected source identities, so they are withheld rather than relabelled.
+    assert view['liveness']['reason_code'] == 'AUTHORITY_NOT_CURRENT'
+    assert view['liveness']['projected_state'] is None
+    assert view['liveness']['last_accepted_event_id'] is None
+    assert view['liveness']['last_accepted_receipt_at_utc'] is None
     for ch in channels:
         assert ch['presently_authorized'] is False
         assert ch['current_value']['available'] is False
@@ -1215,16 +1221,23 @@ def test_R04_older_projection_does_not_survive_a_policy_change(tmp_path):
     original = T.scalar(root,
         "SELECT policy_id, policy_version FROM f02c_channel_freshness")[0]
 
+    # A distinct identity, not merely a bumped version: another test already holds
+    # f02c-synthetic-simulation/2 with different thresholds, and the registry is
+    # process-wide. Reusing that identity with this configuration is precisely the
+    # silent re-attribution R3/D forbids, so this policy names itself explicitly.
     tighter = FreshnessPolicy(
-        policy_id='f02c-synthetic-simulation', version=T.SYNTHETIC_TEST_POLICY.version + 1,
+        policy_id='f02c-synthetic-tighter', version=1,
         qualification='synthetic_simulation', approved=True,
         online_seconds=T.SYNTHETIC_TEST_POLICY.online_seconds,
         degraded_seconds=T.SYNTHETIC_TEST_POLICY.degraded_seconds,
         channel_seconds={'air_temperature': 1, '*': 1})
+    # R3/D: changed thresholds need a new registered identity, explicitly.
+    contracts.register_policy_identity(tighter)
     T.project(root, now='2026-12-04T00:00:10.500Z', policy=tighter)
     after = T.scalar(root,
         "SELECT policy_id, policy_version, freshness FROM f02c_channel_freshness")[0]
     assert after[:2] != original, 'the projection kept the old policy identity'
+    assert after[0] == 'f02c-synthetic-tighter'
     assert after[1] == tighter.version
 
 

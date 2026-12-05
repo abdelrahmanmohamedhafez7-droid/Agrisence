@@ -111,6 +111,38 @@ class FreshnessPolicy:
         if '*' not in self.channel_seconds:
             raise PolicyError("channel_seconds must declare an explicit '*' fallback")
 
+    def require_registered_identity(self) -> str | None:
+        """Refuse a policy whose configuration does not match its identity.
+
+        R3/D. ``configuration_digest`` alone was a property nobody had to consult: the
+        worker wrote ``policy_id`` and ``policy_version`` and never compared the digest,
+        so two different threshold configurations could be attributed to the same
+        immutable identity.
+
+        The binding is enforced here. Each identity maps to exactly one effective
+        configuration digest; a policy whose digest differs is refused rather than
+        silently recorded under an existing identity.
+
+        An *unusable* policy is exempt and returns ``None``: it applies no thresholds
+        at all and produces ``THRESHOLD_POLICY_UNAPPROVED``, so there is nothing to
+        attribute. Exempting it keeps the non-permissive path available without making
+        an unapproved configuration look as though it had been approved.
+        """
+        if not self.usable:
+            return None
+        key = (self.policy_id, self.version)
+        expected = REGISTERED_POLICY_DIGESTS.get(key)
+        actual = self.configuration_digest
+        if expected is None:
+            raise PolicyError(
+                'policy identity is not registered: '
+                f'{self.policy_id}/{self.version}')
+        if actual != expected:
+            raise PolicyError(
+                'policy configuration does not match its registered identity: '
+                f'{self.policy_id}/{self.version}')
+        return actual
+
     @property
     def configuration_digest(self) -> str:
         """Digest of the actual effective configuration.
@@ -150,6 +182,43 @@ class FreshnessPolicy:
 # numbers, because "quietly active fixture thresholds" is indistinguishable in
 # production from real approved configuration.
 SYNTHETIC_POLICY_ID = 'f02c-synthetic-simulation'
+
+# R3/D: the immutable identity -> effective-configuration binding.
+#
+# This mapping is deliberately written out literally rather than derived from the
+# policy object below. Deriving it would make the check circular: editing a threshold
+# would move the reference digest with it and the conflict would never be detectable.
+# A digest changes here only by an explicit, reviewable edit that also decides whether
+# a new version is required.
+#
+# Changing thresholds under an existing (id, version) is a PolicyError, not a silent
+# re-attribution. Legitimate policy change gets a new identity.
+_REGISTERED_POLICY_DIGESTS = {
+    (SYNTHETIC_POLICY_ID, 1):
+        '25ed7cc43fe5633f9761626136abe924ca7b7b5a6b6935bf62b6c76862c1842d',
+}
+
+# Read-only view: the approved record cannot be edited in place by a caller.
+REGISTERED_POLICY_DIGESTS = MappingProxyType(_REGISTERED_POLICY_DIGESTS)
+
+
+def register_policy_identity(policy) -> str:
+    """Explicitly adopt a new immutable policy identity.
+
+    This is the *only* way a new (policy_id, version) becomes usable, and it is an
+    explicit, reviewable act -- not a side effect of constructing an object. Re-using
+    an existing identity with a different configuration is refused here as well as at
+    enforcement time, so the registry cannot be pointed at a changed threshold set.
+    """
+    key = (policy.policy_id, policy.version)
+    digest = policy.configuration_digest
+    existing = _REGISTERED_POLICY_DIGESTS.get(key)
+    if existing is not None and existing != digest:
+        raise PolicyError(
+            'refusing to re-register an identity with a different configuration: '
+            f'{policy.policy_id}/{policy.version}')
+    _REGISTERED_POLICY_DIGESTS[key] = digest
+    return digest
 
 SYNTHETIC_TEST_POLICY = FreshnessPolicy(
     policy_id='f02c-synthetic-simulation',
@@ -463,13 +532,37 @@ def project_freshness(*, policy: FreshnessPolicy | None,
 
     judged = [(c, _eligibility(c, policy, now)) for c in candidates]
     usable = [c for c, (ok, _) in judged if ok]
-    last_known = max(usable, key=_source_order) if usable else None
+
+    # R3/D: retention is not eligibility.
+    #
+    # ``last_known`` is the historical record. Previously it was drawn only from the
+    # usable set, and usability includes evaluation-time age -- so a measurement that
+    # was perfectly valid when received silently vanished from history the moment its
+    # current-use window expired. That is a retention bug, not a freshness decision.
+    #
+    # The set below separates the two axes explicitly:
+    #   * intrinsic validity AT RECEIPT -- ``_eligibility`` evaluated with the receipt
+    #     instant as "now", so present-time age cannot influence it;
+    #   * present-time eligibility      -- the normal judgement, used for ``selected``.
+    #
+    # A candidate that was invalid when received stays invalid forever: advancing the
+    # clock cannot retroactively validate it. A candidate that was valid when received
+    # remains in history after its window closes.
+    intrinsic = [c for c, (ok, _) in
+                 ((c, _eligibility(c, policy, c.received_at_utc)) for c in candidates)
+                 if ok]
+    last_known = max(intrinsic, key=_source_order) if intrinsic else None
     latest_attempt = max(candidates, key=_source_order)
 
     if not usable:
+        # R3/D: this branch used to hard-code ``last_known=None``, which discarded the
+        # historical record at exactly the moment it became history. The current value
+        # is unavailable, but an intrinsically valid observation that has merely aged
+        # out is still legitimate history and must survive. ``current_available`` stays
+        # False, so retention cannot be mistaken for present availability.
         _, reason = _eligibility(latest_attempt, policy, now)
         return FreshnessVerdict('UNAVAILABLE', reason, selected=None,
-                                last_known=None, latest_attempt=latest_attempt,
+                                last_known=last_known, latest_attempt=latest_attempt,
                                 current_available=False)
 
     ordered = sorted(usable, key=_source_order, reverse=True)

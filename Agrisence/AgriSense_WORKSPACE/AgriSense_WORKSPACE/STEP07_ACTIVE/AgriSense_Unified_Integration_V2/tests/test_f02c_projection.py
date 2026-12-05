@@ -23,6 +23,7 @@ from iot.f02_registry import (
 )
 from iot.f02_sessions import Sessions, SyntheticPrincipal
 from iot.f02_ingest import IngressSession, IngressRejected
+import iot.f02c_contracts as contracts
 from iot.f02c_contracts import (
     SYNTHETIC_TEST_POLICY, FreshnessPolicy, PolicyError, canonical_instant,
     parse_instant,
@@ -734,6 +735,10 @@ def test_policy_change_permits_transition_on_unchanged_evidence(tmp_path):
         policy_id='f02c-synthetic-simulation', version=2, approved=True,
         qualification='synthetic_simulation', online_seconds=1,
         degraded_seconds=30, channel_seconds={'*': 60})
+    # R3/D: a legitimate policy change is an explicit, reviewable registration of a new
+    # immutable identity. It is not a silent side effect of constructing an object, and
+    # it cannot reuse version 1's identity with different thresholds.
+    contracts.register_policy_identity(tighter)
     with WorkerClock('2026-12-04T00:00:10.000Z'):
         worker.evaluate_once(root=root, environment=ENVIRONMENT, policy=tighter)
     state, reason = liveness_of(root)
