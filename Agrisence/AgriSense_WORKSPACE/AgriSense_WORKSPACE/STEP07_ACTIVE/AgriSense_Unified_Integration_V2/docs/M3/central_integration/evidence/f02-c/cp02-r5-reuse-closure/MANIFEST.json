@@ -46,7 +46,7 @@
     "B23_SPECIFIC_NEGATIVE_CAUSE=NOT_ESTABLISHED_BY_THAT_PROBE"
   ],
   "milestone_acceptance": "NOT_CLAIMED",
-  "file_count": 13,
+  "file_count": 12,
   "files": [
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r5-reuse-closure/06_A03_POSTPUBLICATION_ATTRIBUTION.md",
@@ -57,11 +57,6 @@
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r5-reuse-closure/07_SECTION_23_COORDINATION_PACKET.md",
       "bytes": 13367,
       "sha256": "47b0137fb41e73941c7bf32717d426c989fe0623dccc3d9eae1824ab45a7d5af"
-    },
-    {
-      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r5-reuse-closure/MANIFEST.json",
-      "bytes": 4363,
-      "sha256": "911e1bce9f2234ea877ec5f92885de11a13e822e691abbb0bb9fa85d127ce416"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r5-reuse-closure/attributed_execution.py",
@@ -113,5 +108,6 @@
       "bytes": 4523,
       "sha256": "126a3271fe0f4cb31bcda04bdf295b3be6561d7d730093d6fbe7d085ad655188"
     }
-  ]
+  ],
+  "manifest_excludes_itself": "MANIFEST.json is deliberately absent from the file list. It cannot record its own SHA-256: the digest would be of the document before that field was written, so the published value would always be stale. This is the same self-reference trap as a packet carrying its own future commit hash. To verify the manifest itself, read it from the published commit; to verify everything else, compare these entries against objects read from that same commit."
 }
