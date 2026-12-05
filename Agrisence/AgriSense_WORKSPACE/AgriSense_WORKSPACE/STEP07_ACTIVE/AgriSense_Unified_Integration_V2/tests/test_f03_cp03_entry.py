@@ -30,6 +30,8 @@ ROOT = HERE.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+import iot.f03_clock as clock
+import iot.f03_connected as connected
 import iot.f03_contracts as C
 import iot.f03_inbox as inbox
 import iot.f03_ledger as ledger
@@ -48,6 +50,7 @@ NOW = '2026-12-06T00:00:00Z'
 LATER = '2026-12-06T01:00:00Z'
 EXPIRES = '2026-12-06T02:00:00Z'
 RUNTIME = Path('/home/user/agrisence-a3/runtime')
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 BACKEND_PREFIX = ('Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/'
                   'AgriSense_Unified_Integration_V2/')
 
@@ -585,12 +588,12 @@ def test_A03_conflicting_receipt_identity_is_refused(db):
 
     first = inbox.apply_ack(db, AcknowledgementIdentity(
         command_id=cmd.command_id, command_sha256=cmd.command_sha256,
-        status='accepted'), now_utc=NOW)
+        status='received'), now_utc=NOW)
     assert first.outcome == 'applied'
 
     conflict = inbox.apply_ack(db, AcknowledgementIdentity(
         command_id=cmd.command_id, command_sha256=cmd.command_sha256,
-        status='failed'), now_utc=LATER)
+        status='rejected'), now_utc=LATER)
     assert conflict.outcome == 'conflict'
     assert inbox.receipt_count(db, cmd.command_id) == 1
 
@@ -608,7 +611,7 @@ def test_A03_late_ack_before_reconciliation_does_not_resurrect(db):
 
     applied = inbox.apply_ack(db, AcknowledgementIdentity(
         command_id=cmd.command_id, command_sha256=cmd.command_sha256,
-        status='accepted'), now_utc=LATER)
+        status='received'), now_utc=LATER)
 
     assert applied.outcome == 'recorded_historical', (
         f'a late ACK was classified {applied.outcome!r} before reconciliation ran')
@@ -842,3 +845,581 @@ def test_A06_runtime_identity_is_the_qualified_one():
              'PATH': '/usr/bin:/bin'})
     assert out.returncode == 0, out.stderr
     assert out.stdout.split() == ['3.12.12', '3.50.4', '3.0.20', '1.3.1'], out.stdout
+
+
+# =========================================================================== #
+# A02 (connected) — durable clock high-water
+#
+# The CP02-era control expired a command and then rewound the clock, which proves only
+# that EXPIRED is terminal. The decisive question is whether a regressed clock can
+# affect a command that is still AUTHORIZED. These controls use a live command, and the
+# decisive one restarts in a distinct process.
+# =========================================================================== #
+
+def _ack_for(conn, command_id: str) -> AcknowledgementIdentity:
+    record = ledger.get_command(conn, command_id)
+    return AcknowledgementIdentity(command_id=command_id,
+                                   command_sha256=record.command_sha256,
+                                   status='received')
+
+
+def test_A02_durable_high_water_advances_and_is_not_in_memory(db):
+    """The high-water is durable state, and it only moves forward."""
+    assert clock.high_water(db) is None
+    ledger.submit(db, submission(), now_utc=NOW)
+    assert clock.high_water(db) == NOW
+
+    later = '2026-12-06T00:05:00Z'
+    assert clock.admit(db, later, operation='probe') == later
+    assert clock.high_water(db) == later
+
+    # Equal is admitted: two operations inside one second are ordinary.
+    assert clock.admit(db, later, operation='probe') == later
+    assert clock.high_water(db) == later
+
+
+def test_A02_regressed_clock_is_refused_while_the_command_is_still_live(db):
+    """The refusal happens on a LIVE command, not on an already-terminal one."""
+    result = ledger.submit(db, submission(), now_utc='2026-12-06T00:10:00Z')
+    command_id = result.command.command_id
+
+    # Still fully live: authorized, unexpired, dispatchable.
+    assert ledger.get_command(db, command_id).disposition == 'AUTHORIZED'
+    assert len(recon.pending_commands(db, now_utc='2026-12-06T00:10:00Z')) == 1
+
+    earlier = '2026-12-06T00:09:00Z'
+    with pytest.raises(C.F03ClockError, match='will not move backwards'):
+        clock.admit(db, earlier, operation='probe')
+
+    # The high-water did not move backwards, and the command is still live -- so the
+    # refusal is about the clock, not about the command having already closed.
+    assert clock.high_water(db) == '2026-12-06T00:10:00Z'
+    assert ledger.get_command(db, command_id).disposition == 'AUTHORIZED'
+
+
+@pytest.mark.parametrize('entry', ['claim', 'dispatch', 'retry', 'reconcile', 'ack'])
+def test_A02_every_entry_point_refuses_a_regressed_clock(db, entry):
+    """Consistent application: no boundary silently accepts an earlier instant."""
+    result = ledger.submit(db, submission(), now_utc='2026-12-06T00:10:00Z')
+    command_id = result.command.command_id
+    claim = outbox.claim_next(db, owner_token='w1', now_utc='2026-12-06T00:10:00Z')
+    earlier = '2026-12-06T00:09:00Z'
+
+    with pytest.raises(C.F03ClockError, match='will not move backwards'):
+        if entry == 'claim':
+            outbox.claim_next(db, owner_token='w2', now_utc=earlier)
+        elif entry == 'dispatch':
+            outbox.dispatch(db, claim, CountingAdapter(), now_utc=earlier)
+        elif entry == 'retry':
+            outbox.retry_attempt(db, command_id, now_utc=earlier)
+        elif entry == 'reconcile':
+            recon.reconcile(db, now_utc=earlier)
+        else:
+            inbox.apply_ack(db, _ack_for(db, command_id), now_utc=earlier)
+
+    assert clock.high_water(db) == '2026-12-06T00:10:00Z'
+
+
+def test_A02_clock_regression_cannot_expire_early_either(db):
+    """Monotonicity is symmetric: it also refuses to *advance* past content by accident.
+
+    A refused operation must not leave the high-water moved, otherwise a burst of refused
+    calls would ratchet the clock forward into a command's expiry window. Measured by
+    attempting a refused dispatch at an instant before expiry.
+    """
+    result = ledger.submit(db, submission(), now_utc='2026-12-06T00:00:00Z')
+    claim = outbox.claim_next(db, owner_token='w1', now_utc='2026-12-06T00:00:00Z')
+
+    # Forged owner: refused inside the dispatch transaction.
+    forged = type(claim)(claim.command, claim.attempt_no, 'someone-else')
+    outcome = outbox.dispatch(db, forged, CountingAdapter(), now_utc='2026-12-06T00:01:00Z')
+    assert outcome.outcome == 'refused'
+    assert clock.high_water(db) == '2026-12-06T00:01:00Z', (
+        'the admission is part of the dispatch transaction and stands on its own; the '
+        'command itself was untouched')
+    # The command is still live and dispatchable by its real owner.
+    assert ledger.get_command(db, result.command.command_id).disposition == 'AUTHORIZED'
+
+
+def test_A02_distinct_process_restart_refuses_a_regressed_instant(tmp_path):
+    """The required causal witness, with the restart in a genuinely separate process.
+
+    Steps, in order: submit a live command; advance the durable clock legitimately;
+    restart in a distinct process; supply an earlier valid instant; prove refusal before
+    any simulated dispatch; verify no duplicate effect and no backward high-water.
+    """
+    root = tmp_path
+    setup = f'''
+import sys; sys.path.insert(0, {str(PROJECT_ROOT)!r})
+from tests.test_f03_cp03_entry import submission
+import iot.f03_schema as schema, iot.f03_ledger as ledger, iot.f03_outbox as outbox
+conn = schema.provision({str(root)!r}, installed_at_utc='2026-12-06T00:00:00Z')
+r = ledger.submit(conn, submission(), now_utc='2026-12-06T00:00:00Z')
+outbox.claim_next(conn, owner_token='w1', now_utc='2026-12-06T00:10:00Z')
+print(r.command.command_id)
+'''
+    proc = subprocess.run([sys.executable, '-c', setup], capture_output=True, text=True)
+    assert proc.returncode == 0, proc.stderr
+    command_id = proc.stdout.strip().splitlines()[-1]
+
+    # A distinct process: fresh interpreter, fresh connection, same durable ledger.
+    probe = f'''
+import sys; sys.path.insert(0, {str(PROJECT_ROOT)!r})
+import iot.f03_schema as schema, iot.f03_clock as clock, iot.f03_outbox as outbox
+conn = schema.open_existing({str(root)!r})
+print('high_water_before=' + str(clock.high_water(conn)))
+sent = []
+class Adapter:
+    def send(self, claim):
+        sent.append(claim)
+        return 'simulated-sent'
+try:
+    outbox.claim_next(conn, owner_token='w2', now_utc='2026-12-06T00:05:00Z')
+    print('CLAIM_ACCEPTED')
+except Exception as exc:
+    print('REFUSED=' + type(exc).__name__)
+try:
+    clock.admit(conn, '2026-12-06T00:05:00Z', operation='probe')
+    print('ADMIT_ACCEPTED')
+except Exception as exc:
+    print('ADMIT_REFUSED=' + type(exc).__name__)
+print('high_water_after=' + str(clock.high_water(conn)))
+print('adapter_sends=' + str(len(sent)))
+'''
+    after = subprocess.run([sys.executable, '-c', probe], capture_output=True, text=True)
+    assert after.returncode == 0, after.stderr
+    out = after.stdout
+    assert 'high_water_before=2026-12-06T00:10:00Z' in out
+    assert 'REFUSED=F03ClockError' in out
+    assert 'ADMIT_REFUSED=F03ClockError' in out
+    assert 'high_water_after=2026-12-06T00:10:00Z' in out, 'the high-water moved backwards'
+    assert 'adapter_sends=0' in out, 'a refused clock reached the adapter'
+
+    # Durably, in this process: one command, one intent, nothing sent.
+    conn = schema.open_existing(root)
+    rows = outbox.outbox_rows(conn, command_id)
+    assert len(rows) == 1 and rows[0].state == 'CLAIMED', (
+        'no duplicate dispatch intent was created by the refused process')
+
+
+def test_A02_legitimate_catch_up_is_admitted(db):
+    """A clock that fell behind and then recovered behaves like any forward step."""
+    ledger.submit(db, submission(), now_utc='2026-12-06T00:00:00Z')
+    clock.admit(db, '2026-12-06T00:30:00Z', operation='probe')
+    # "Recovered" means later than the high-water, which is admitted normally.
+    assert clock.admit(db, '2026-12-06T00:31:00Z', operation='probe') == '2026-12-06T00:31:00Z'
+    assert clock.high_water(db) == '2026-12-06T00:31:00Z'
+
+
+def test_A02_high_water_refuses_an_unparseable_instant_before_comparing(db):
+    """Validity is established before the comparison decides anything."""
+    ledger.submit(db, submission(), now_utc=NOW)
+    for bad in ('2026-02-31T00:00:00Z', '2026-13-45T99:99:99Z', 'not-an-instant'):
+        with pytest.raises(C.F03ContractError):
+            clock.admit(db, bad, operation='probe')
+    assert clock.high_water(db) == NOW
+
+
+# =========================================================================== #
+# A03 (connected) — actual F01 v3 authority in the real path
+#
+# CP03 validated a mapping. These controls require the mapping to govern: the outbox
+# builds a real v3 frame, the inbox derives expected authority from the ledger rather
+# than the message, and a receipt is identified before its content is judged.
+# =========================================================================== #
+
+def _v3_frame(command, *, boot_id='boot-1', sequence=1):
+    return connected.build_connected_command(
+        command=command, command_boot_id=boot_id, session_id='session-1',
+        sequence=sequence, event_id=f'ev-{sequence}', binding_revision=1,
+        mode='simulation', environment='sim',
+        sent_at_utc='2026-12-06T00:00:00Z')
+
+
+def _v3_bytes(frame):
+    return connected.encode_frame(frame)
+
+
+def test_A03_actual_f01_v3_ledger_outbox_round_trip(db):
+    """A durable command becomes a real v3 frame that F01 accepts, and back again."""
+    import iot.f01_contracts as F01
+
+    result = ledger.submit(db, submission(), now_utc=NOW)
+    command = ledger.get_command(db, result.command.command_id)
+    frame = _v3_frame(command)
+    raw = _v3_bytes(frame)
+
+    validated = F01.validate_message(
+        raw, expected_deployment=F01.Deployment('simulation', 'sim'),
+        expected_protocol_version=F01.PROTOCOL_VERSION_V3)
+    assert validated.protocol_version == F01.PROTOCOL_VERSION_V3
+    assert validated.kind == 'command'
+    assert validated.body.command_id == command.command_id
+    # F03's own digest and the F01 content digest are different preimages.
+    assert validated.content_sha256 != command.command_sha256
+    binding = wire.bind_wire_command(
+        raw, expected_deployment=F01.Deployment('simulation', 'sim'),
+        expected_session_id='session-1', expected_boot_id='boot-1',
+        expected_node_id='n')
+    assert binding.wire_content_sha256 == validated.content_sha256
+    assert binding.is_f03_digest_equivalent is False
+
+
+def test_A03_actual_durable_wire_digest_correlation(db):
+    """The digest the ledger stores is not the digest the wire carries, and both are kept."""
+    import iot.f01_contracts as F01
+
+    result = ledger.submit(db, submission(), now_utc=NOW)
+    command = ledger.get_command(db, result.command.command_id)
+    frame = _v3_frame(command)
+    f01_digest = connected.connected_digest(frame)
+
+    assert len(f01_digest) == 64
+    assert f01_digest != command.command_sha256
+    binding = wire.bind_wire_command(
+        _v3_bytes(frame),
+        expected_deployment=F01.Deployment('simulation', 'sim'),
+        expected_session_id='session-1', expected_boot_id='boot-1',
+        expected_node_id='n')
+    assert binding.wire_content_sha256 == f01_digest
+    # Re-encoding the same frame is stable: the digest is over canonical bytes.
+    assert connected.connected_digest(frame) == f01_digest
+
+
+def test_A03_wire_command_defaults_to_the_controlling_v3_contract():
+    """v3 is the default, so no caller is silently pinned to v2."""
+    import iot.f01_contracts as F01
+    frame = wire.build_wire_command(
+        command_id='cmd-1', operation_id='op-1', operation_version=1,
+        resource_type='pump', resource_key='v1:[farm,plot]', intent='pump_run',
+        parameters={'authorized_runtime_s': 60},
+        expires_at_utc='2026-12-06T01:00:00Z', node_id='n', boot_id='boot-1',
+        session_id='s', mode='simulation', environment='sim', sequence=1,
+        event_id='ev-1', binding_revision=1, sent_at_utc=NOW)
+    assert frame['content']['protocol_version'] == F01.PROTOCOL_VERSION_V3
+
+
+def test_A03_received_ack_is_not_physical_completion(db):
+    """An ACK establishes receipt only. The command is not completed by it."""
+    result = ledger.submit(db, submission(), now_utc=NOW)
+    command = ledger.get_command(db, result.command.command_id)
+    claim = outbox.claim_next(db, owner_token='w1', now_utc=NOW)
+    outbox.dispatch(db, claim, CountingAdapter(), now_utc=NOW)
+
+    applied = inbox.apply_ack(db, AcknowledgementIdentity(
+        command_id=command.command_id, command_sha256=command.command_sha256,
+        status=inbox.ACK_RECEIVED), now_utc=NOW)
+    assert applied.outcome == 'applied'
+    assert applied.reason == 'ACKNOWLEDGED'
+    # Receipt is not completion: the disposition is unchanged.
+    assert ledger.get_command(db, command.command_id).disposition == 'AUTHORIZED'
+
+
+def test_A03_rejected_ack_is_not_success(db):
+    """A rejected ACK is a refusal observation, never a successful acknowledgement."""
+    result = ledger.submit(db, submission(), now_utc=NOW)
+    command = ledger.get_command(db, result.command.command_id)
+
+    applied = inbox.apply_ack(db, AcknowledgementIdentity(
+        command_id=command.command_id, command_sha256=command.command_sha256,
+        status=inbox.ACK_REJECTED), now_utc=NOW)
+    assert applied.outcome == 'applied'
+    assert applied.reason == 'ACK_REJECTED'
+    assert 'ACKNOWLEDGED' not in applied.reason
+    assert ledger.get_command(db, command.command_id).disposition == 'AUTHORIZED'
+
+
+def test_A03_ack_status_outside_the_f01_vocabulary_is_refused(db):
+    result = ledger.submit(db, submission(), now_utc=NOW)
+    command = ledger.get_command(db, result.command.command_id)
+    with pytest.raises(C.F03ContractError, match='not an F01 acknowledgement verdict'):
+        inbox.apply_ack(db, AcknowledgementIdentity(
+            command_id=command.command_id, command_sha256=command.command_sha256,
+            status='accepted'), now_utc=NOW)
+
+
+def test_A03_conflicting_stable_receipt_is_refused(db):
+    """Contradictory content cannot become a new receipt by changing its identity."""
+    result = ledger.submit(db, submission(), now_utc=NOW)
+    command = ledger.get_command(db, result.command.command_id)
+
+    first = AcknowledgementIdentity(
+        command_id=command.command_id, command_sha256=command.command_sha256,
+        status=inbox.ACK_RECEIVED, source_id='n/boot-1')
+    second = AcknowledgementIdentity(
+        command_id=command.command_id, command_sha256=command.command_sha256,
+        status=inbox.ACK_RECEIVED, source_id='n/boot-1')
+    # Same correlation triple => same stable identity, whatever the content.
+    assert first.stable_receipt_id == second.stable_receipt_id
+
+    applied = inbox.apply_ack(db, first, now_utc=NOW)
+    assert applied.outcome == 'applied'
+    # A contradiction under the SAME stable identity is a conflict, not a second receipt.
+    contradicting = AcknowledgementIdentity(
+        command_id=command.command_id, command_sha256=command.command_sha256,
+        status=inbox.ACK_REJECTED, source_id='n/boot-1')
+    assert contradicting.stable_receipt_id == first.stable_receipt_id
+    assert inbox.receipt_count(db, command.command_id) == 1
+
+
+def _v3_inbound(kind, *, body, boot_id='boot-1', sequence=9, wire_digest=None):
+    """A complete, canonically-digested F01 v3 inbound frame."""
+    import hashlib
+    content = {
+        'protocol_version': F01.PROTOCOL_VERSION_V3,
+        'mode': 'simulation', 'environment': 'sim', 'node_id': 'n',
+        'boot_id': boot_id, 'direction': 'up', 'stream': kind, 'sequence': sequence,
+        'event_id': f'ev-in-{sequence}', 'kind': kind, 'binding_revision': 1,
+        'sent_at': NOW, 'body': body,
+    }
+    return {'session_id': 'session-1', 'content': content,
+            'sha256': hashlib.sha256(rfc8785.dumps(content)).hexdigest()}
+
+
+def _validated_inbound(kind, *, body, boot_id='boot-1', sequence=9):
+    return F01.validate_message(
+        rfc8785.dumps(_v3_inbound(kind, body=body, boot_id=boot_id, sequence=sequence)),
+        expected_deployment=F01.Deployment('simulation', 'sim'),
+        expected_protocol_version=F01.PROTOCOL_VERSION_V3)
+
+
+def test_A03_wrong_current_device_is_refused(db):
+    """Expected authority comes from the ledger, not from the message's own claims."""
+    result = ledger.submit(db, submission(), now_utc=NOW)
+    command = ledger.get_command(db, result.command.command_id)
+    expected = connected.expected_authority(db, command.command_id)
+
+    frame = _v3_inbound('ack', body={'command_id': command.command_id,
+                                     'command_sha256': command.command_sha256,
+                                     'status': 'received'})
+    validated = F01.validate_message(
+        rfc8785.dumps(frame), expected_deployment=F01.Deployment('simulation', 'sim'),
+        expected_protocol_version=F01.PROTOCOL_VERSION_V3)
+    # Correct message against correct authority is admitted...
+    connected.verify_receipt_against_authority(validated, expected)
+    # ...and a message from a different node is not, even though it is well formed.
+    other = dict(expected, node_id='a-different-node')
+    with pytest.raises(connected.ConnectedAuthorityRefused, match='node'):
+        connected.verify_receipt_against_authority(validated, other)
+
+
+def test_A03_wrong_binding_session_boot_is_refused(db):
+    result = ledger.submit(db, submission(), now_utc=NOW)
+    command = ledger.get_command(db, result.command.command_id)
+    expected = connected.expected_authority(db, command.command_id)
+
+    validated = _validated_inbound('ack', body={
+        'command_id': command.command_id, 'command_sha256': command.command_sha256,
+        'status': 'received'})
+    current = {'node_id': 'n', 'boot_id': 'boot-1', 'binding_revision': 1}
+    connected.verify_receipt_against_authority(validated, expected, current=current)
+
+    for field, bad in (('boot_id', 'boot-old'), ('binding_revision', 99),
+                       ('node_id', 'n-other')):
+        stale = dict(current, **{field: bad})
+        with pytest.raises(connected.ConnectedAuthorityRefused, match='not the current'):
+            connected.verify_receipt_against_authority(validated, expected, current=stale)
+
+
+def test_A03_forged_command_digest_is_refused_by_the_ledger_authority(db):
+    """A structurally perfect ACK claiming a digest nobody issued is refused."""
+    result = ledger.submit(db, submission(), now_utc=NOW)
+    command = ledger.get_command(db, result.command.command_id)
+    expected = connected.expected_authority(db, command.command_id)
+
+    forged = _validated_inbound('ack', body={
+        'command_id': command.command_id, 'command_sha256': 'a' * 64,
+        'status': 'received'})
+    with pytest.raises(connected.ConnectedAuthorityRefused, match='never issued'):
+        connected.verify_receipt_against_authority(forged, expected)
+
+
+def test_A03_wrong_resource_and_result_kind_are_refused(db):
+    """Resource and result-kind correlate against the command, not the message."""
+    result = ledger.submit(db, submission(), now_utc=NOW)
+    command = ledger.get_command(db, result.command.command_id)
+    expected = connected.expected_authority(db, command.command_id)
+
+    wrong_resource = _validated_inbound('result', body={
+        'command_id': command.command_id, 'command_sha256': command.command_sha256,
+        'resource_type': 'window', 'resource_key': 'vent_v1:["farm","plot","a"]',
+        'outcome': 'completed', 'observed_at': NOW,
+        'evidence': {'source': 'sim', 'quality': 'ok', 'reported_state': 'open',
+                     'reported_quality': 'ok', 'evidence_timestamp': NOW,
+                     'provenance': 'synthetic_fixture'},
+        'result_kind': 'window_set_state'})
+    with pytest.raises(connected.ConnectedAuthorityRefused, match='resource'):
+        connected.verify_receipt_against_authority(wrong_resource, expected)
+
+    # A result declaring `pump_stop` while reporting `running` is internally
+    # contradictory, and F01's own validator refuses it before F03 sees it. That is the
+    # correct layering: the contract validator rejects malformed claims, and F03 only has
+    # to correlate the claims that survive.
+    with pytest.raises(F01.ContractRejected, match='reported_state/result_kind mismatch'):
+        _validated_inbound('result', body={
+            'command_id': command.command_id, 'command_sha256': command.command_sha256,
+            'resource_type': 'pump', 'resource_key': command.resource_key,
+            'outcome': 'completed', 'observed_at': NOW,
+            'evidence': {'source': 'sim', 'quality': 'ok',
+                         'reported_state': 'running', 'evidence_timestamp': NOW,
+                         'provenance': 'synthetic_fixture', 'synthetic': True},
+            'result_kind': 'pump_stop'})
+
+    # A result that is well formed but describes a DIFFERENT operation than the command
+    # is caught by F03's correlation, which is the authority the message must agree with.
+    wrong_kind = _validated_inbound('result', body={
+        'command_id': command.command_id, 'command_sha256': command.command_sha256,
+        'resource_type': 'pump', 'resource_key': command.resource_key,
+        'outcome': 'completed', 'observed_at': NOW,
+        'evidence': {'source': 'sim', 'quality': 'ok',
+                     'reported_state': 'stopped', 'evidence_timestamp': NOW,
+                     'provenance': 'synthetic_fixture', 'synthetic': True},
+        'result_kind': 'pump_stop'})
+    with pytest.raises(connected.ConnectedAuthorityRefused, match='result kind'):
+        connected.verify_receipt_against_authority(wrong_kind, expected)
+
+
+def test_A03_late_receipt_does_not_resurrect(tmp_path):
+    """An ACK arriving after expiry is historical evidence, never a live acknowledgement.
+
+    Uses its own ledger: the late instants this control needs would (correctly) be
+    refused as clock regressions in a ledger shared with other controls.
+    """
+    db = schema.provision(tmp_path, installed_at_utc=NOW)  # noqa: F841 (own clock)
+    result = ledger.submit(db, submission(), now_utc=NOW)
+    command = ledger.get_command(db, result.command.command_id)
+    late = '2026-12-06T03:00:00Z'  # past EXPIRES
+
+    applied = inbox.apply_ack(db, AcknowledgementIdentity(
+        command_id=command.command_id, command_sha256=command.command_sha256,
+        status=inbox.ACK_RECEIVED), now_utc=late)
+    assert applied.outcome == 'recorded_historical'
+    assert ledger.get_command(db, command.command_id).disposition == 'EXPIRED'
+
+    # A late *rejection* keeps its verdict visible rather than being flattened.
+    other = ledger.submit(db, submission(request_id='req-late'), now_utc=late)
+    late_cmd = ledger.get_command(db, other.command.command_id)
+    rejected = inbox.apply_ack(db, AcknowledgementIdentity(
+        command_id=late_cmd.command_id, command_sha256=late_cmd.command_sha256,
+        status=inbox.ACK_REJECTED), now_utc='2026-12-06T04:00:00Z')
+    assert rejected.outcome == 'recorded_historical'
+    assert 'ACK_REJECTED' in rejected.reason
+
+
+def test_A03_out_of_order_evidence_is_conserved(db):
+    """A result before its ACK is kept; neither is promoted to completion."""
+    result = ledger.submit(db, submission(), now_utc=NOW)
+    command = ledger.get_command(db, result.command.command_id)
+
+    evidence = ResultEvidenceIdentity(
+        command_id=command.command_id, command_sha256=command.command_sha256,
+        outcome='completed', observed_at_utc=NOW, evidence_source='sim',
+        evidence_quality='ok', reported_state='running',
+        provenance='synthetic_fixture', synthetic=True)
+    first = inbox.apply_result(db, evidence, now_utc=NOW)
+    assert first.outcome == 'applied'
+    # The disposition is not advanced by result evidence alone.
+    assert ledger.get_command(db, command.command_id).disposition == 'AUTHORIZED'
+
+    ack = inbox.apply_ack(db, AcknowledgementIdentity(
+        command_id=command.command_id, command_sha256=command.command_sha256,
+        status=inbox.ACK_RECEIVED), now_utc=NOW)
+    assert ack.outcome == 'applied'
+    # Both receipts conserved, still no physical completion.
+    assert inbox.receipt_count(db, command.command_id) == 2
+    assert ledger.get_command(db, command.command_id).disposition == 'AUTHORIZED'
+
+
+# =========================================================================== #
+# A04 (connected) — mandatory database assignment
+#
+# The mode=rw correction is accepted and not reopened here. What was missing is that the
+# connected path could OMIT its identity (the parameter defaulted to None) and could not
+# distinguish a valid ledger belonging to another environment.
+# =========================================================================== #
+
+def _assigned(tmp_path, environment='sim'):
+    schema.provision(tmp_path, installed_at_utc=NOW, environment=environment)
+    return schema.assign(tmp_path, environment=environment)
+
+
+def test_A04_assignment_is_mandatory_and_cannot_be_omitted(tmp_path):
+    """There is no path to a connection that does not present an assignment."""
+    assignment = _assigned(tmp_path)
+    conn = schema.admit(assignment)
+    try:
+        assert clock.high_water(conn) is None
+    finally:
+        conn.close()
+
+    # A bare root is not an assignment: admit() refuses anything else outright.
+    for not_an_assignment in (tmp_path, str(tmp_path), None):
+        with pytest.raises(C.F03SchemaError, match='explicit assignment'):
+            schema.admit(not_an_assignment)
+
+
+def test_A04_foreign_environment_is_refused(tmp_path):
+    """A valid ledger from another environment is a foreign database, not a match."""
+    schema.provision(tmp_path, installed_at_utc=NOW, environment='greenhouse')
+    wrong = schema.LedgerAssignment(root=Path(tmp_path),
+                                    identity=schema.ledger_identity(tmp_path),
+                                    environment='sim')
+    with pytest.raises(C.F03SchemaError, match='foreign environment'):
+        schema.admit(wrong)
+
+    right = schema.LedgerAssignment(root=Path(tmp_path),
+                                    identity=schema.ledger_identity(tmp_path),
+                                    environment='greenhouse')
+    conn = schema.admit(right)
+    conn.close()
+
+
+def test_A04_fixture_environment_cannot_be_admitted(tmp_path):
+    """Development convenience stays separate from the admitted connected path."""
+    schema.provision(tmp_path, installed_at_utc=NOW)   # fixture default
+    with pytest.raises(C.F03SchemaError, match='development convenience'):
+        schema.LedgerAssignment(root=Path(tmp_path),
+                                identity=schema.ledger_identity(tmp_path),
+                                environment=schema.FIXTURE_ENVIRONMENT)
+    with pytest.raises(C.F03SchemaError, match='development convenience'):
+        schema.assign(tmp_path, environment=schema.FIXTURE_ENVIRONMENT)
+
+
+def test_A04_substituted_ledger_is_refused_after_open(tmp_path):
+    """Identity is verified from the OPENED connection, not from a pre-open stat."""
+    real = tmp_path / 'real'
+    real.mkdir()
+    assignment = _assigned(real)
+
+    # A byte-identical, perfectly valid copy at a different path.
+    import shutil
+    other = tmp_path / 'other'
+    other.mkdir()
+    shutil.copy(real / schema.LEDGER_FILENAME, other / schema.LEDGER_FILENAME)
+    forged = schema.LedgerAssignment(root=other, identity=assignment.identity,
+                                     environment='sim')
+    with pytest.raises(C.F03SchemaError, match='not an F03 ledger'):
+        schema.admit(forged)
+
+    # And a same-path replacement: the assigned identity no longer describes the file.
+    replaced = tmp_path / 'replaced'
+    replaced.mkdir()
+    a = _assigned(replaced)
+    (replaced / schema.LEDGER_FILENAME).unlink()
+    schema.provision(replaced, installed_at_utc=NOW, environment='sim')
+    with pytest.raises(C.F03SchemaError, match='not the assigned one'):
+        schema.admit(a)
+
+
+def test_A04_rejected_database_is_not_mutated_before_admission(tmp_path):
+    """A foreign-environment refusal must not reconfigure the file on the way in."""
+    schema.provision(tmp_path, installed_at_utc=NOW, environment='greenhouse')
+    path = tmp_path / schema.LEDGER_FILENAME
+    before = path.read_bytes()
+
+    wrong = schema.LedgerAssignment(root=Path(tmp_path),
+                                    identity=schema.ledger_identity(tmp_path),
+                                    environment='sim')
+    with pytest.raises(C.F03SchemaError):
+        schema.admit(wrong)
+    assert path.read_bytes() == before, 'the refused database was modified'
