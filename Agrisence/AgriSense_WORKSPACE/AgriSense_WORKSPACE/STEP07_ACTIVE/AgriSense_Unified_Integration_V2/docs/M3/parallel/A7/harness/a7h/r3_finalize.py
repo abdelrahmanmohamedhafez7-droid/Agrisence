@@ -641,6 +641,9 @@ FIXED_PUBLICATION_TARGET = "refs/heads/arena/2992a1da-agrisence"
 #: cannot reach real publication or authoritative execution: the flag is checked against the literal
 #: it was granted for, and a fixture run never reports itself as published authority.
 FIXTURE_AUTHORITY_ENV = "A7_FIXTURE_AUTHORITY"
+#: The disposable root a fixture grant is confined to. Declared explicitly by whoever created the
+#: fixture; never inferred from the repository under test.
+FIXTURE_ROOT_ENV = "A7_FIXTURE_ROOT"
 R_FIXTURE_AUTHORITY_MISUSE = "FIXTURE_AUTHORITY_CANNOT_ACTIVATE_REAL_PUBLICATION"
 
 
@@ -1050,7 +1053,11 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
     authority = resolve_publication_authority(
         origin=origin, publication_target=publication_target,
         caller_origin=assigned_origin, caller_target=assigned_publication_target,
-        fixture_root=(str(repo) if os.environ.get(FIXTURE_AUTHORITY_ENV) else None))
+        # The assigned disposable root is *declared*. Inferring it from the work tree made the work
+        # tree its own boundary, so a fixture repository living beside it - which is the normal
+        # arrangement - was reported as escaping the root it was actually inside.
+        fixture_root=(os.environ.get(FIXTURE_ROOT_ENV)
+                      or (str(repo) if os.environ.get(FIXTURE_AUTHORITY_ENV) else None)))
     result["publication_authority"] = authority
     if authority["mode"] == "refused":
         reasons.append(R_FIXTURE_AUTHORITY_MISUSE)
@@ -1861,6 +1868,27 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         expected_rows = {}
         for row in inventory.get("artifacts") or []:
             expected_rows[str(row.get("path"))] = row
+        # Every *required* artifact must appear in the expected inventory. Otherwise the inventory can
+        # quietly shrink the population while the package stays complete, and the comparison reports a
+        # clean pass over the rows it chose to keep. Presence on disk is not membership in the expected
+        # population, for the same reason a manifest cannot define its own completeness.
+        inventory_names = {Path(p).name for p in expected_rows}
+        required_missing_from_inventory = [name for name in required_artifacts
+                                           if name not in inventory_names]
+        result["required_membership_in_inventory"] = {
+            "required": len(required_artifacts),
+            "present_in_inventory": len(required_artifacts) - len(required_missing_from_inventory),
+            "missing": required_missing_from_inventory,
+        }
+        if required_missing_from_inventory:
+            reasons.append(R_REQUIRED_ARTIFACT_ABSENT)
+            result["required_artifacts_missing_from_inventory"] = required_missing_from_inventory
+            result["membership_note"] = (
+                "these artifacts are required by the mode or the assignment, exist on disk, and are "
+                "absent from the independently expected inventory; the comparison would have skipped "
+                "them rather than measuring them")
+            return result
+
         # Every inventory row must state a size. A missing size is a refusal rather than a skipped
         # comparison: "we did not know how big it should be" is not a pass.
         no_size = sorted(p for p, row in expected_rows.items() if row.get("byte_size") is None)
