@@ -30,7 +30,7 @@ import iot.f02c_contracts as contracts
 from iot.f02c_contracts import SYNTHETIC_TEST_POLICY
 
 import test_f02c_projection as T
-from iot.f02c_read import node_view
+from iot.f02c_read import node_view, ReadScope
 from test_f02c_r3_boundary import (
     ENVIRONMENT, _read, _scope, _admin_mutate, _raw_mutate,
 )
@@ -511,3 +511,290 @@ def _api_root():
     """Repository root, so the child interpreter can import ``iot``."""
     import pathlib
     return str(pathlib.Path(__file__).resolve().parents[1])
+
+
+# --------------------------------------------------------------------------- #
+# CP02-R5 A01 -- the accepted predicate connected to the actual read boundary
+# --------------------------------------------------------------------------- #
+#
+# Central's finding: the worker applied the event-specific telemetry predicate when
+# it *selected* evidence, but ``f02c_read._liveness_origin_disposition`` did not apply
+# it when an existing projection row was *revalidated*. Between cycles, a liveness row
+# whose own channel grant had been withdrawn still read as CURRENT. The controls above
+# test the worker; the controls below test the read boundary, which is where the gap
+# was and which they did not reach.
+
+def _node_liveness_read(root, *, node_scope=True):
+    """Read node liveness through the public boundary, exactly as a caller would."""
+    from iot.f02c_read import node_status, ReadScope
+    scope = ReadScope(frozenset({'t'}), ENVIRONMENT, node_scope=node_scope)
+    with ManagedSimulation(root, environment=ENVIRONMENT) as lease:
+        return node_status(lease._conn, scope=scope, node_id='n')
+
+
+def test_A01_read_boundary_withdrawn_grant_before_next_cycle(tmp_path):
+    """The exact CP02-R5 A01 sequence, in order.
+
+    Enroll two authorized channels; accept real B4 telemetry from 'temp'; materialize
+    the projection; withdraw 'temp''s grant while 'humid' stays authorized; then read
+    the node **before another worker cycle**. The read must be non-permissive and must
+    not expose invalidated evidence.
+
+    This fails against the pre-correction read boundary, which consulted only the
+    heartbeat grant and returned CURRENT -- the materialized row being a full cycle
+    stale is precisely the window this control targets.
+    """
+    root = provision_two_channel(tmp_path)
+    T.start_session(root)
+    # Step 2: real B4 telemetry from channel A only. 'humid' is granted but silent.
+    T.accept(root, T.envelope(sequence=0, event_id='e-temp', channel='temp'))
+    # Step 3: materialize.
+    T.project(root, now='2026-12-04T00:00:10.000Z')
+    before = _node_liveness_read(root)
+    assert before['presently_authorized'] is True, before
+    assert before['liveness']['state'] == 'ONLINE', before
+
+    # Step 4: withdraw A, leave B authorized.
+    revoke_channel_grant(root, 'temp')
+    assert grant_state(root, 'humid')[0] == 'active'
+
+    # Step 5: read before any further worker cycle. The stored row still says ONLINE
+    # and still names 'e-temp' -- the read boundary is the only thing that can notice.
+    after = _node_liveness_read(root)
+    assert after['presently_authorized'] is False, (
+        'the read boundary presented a withdrawn-grant event as current: '
+        f'{after}')
+    assert after['liveness']['state'] != 'ONLINE', after
+
+    # Step 6: no protected invalidated evidence leaks with the non-permissive verdict.
+    blob = json.dumps(after, default=str)
+    for leaked in ('e-temp',):
+        assert leaked not in blob, f'invalidated evidence disclosed: {leaked} in {blob}'
+
+
+def test_A01_read_boundary_recovers_from_a_new_eligible_event(tmp_path):
+    """Step 7: recovery must come from a genuinely new eligible event."""
+    root = provision_two_channel(tmp_path)
+    T.start_session(root)
+    T.accept(root, T.envelope(sequence=0, event_id='e-temp', channel='temp'))
+    T.project(root, now='2026-12-04T00:00:10.000Z')
+    revoke_channel_grant(root, 'temp')
+    withdrawn = _node_liveness_read(root)
+    assert withdrawn['presently_authorized'] is False, withdrawn
+    assert withdrawn['liveness']['state'] != 'ONLINE', withdrawn
+
+    # A new frame from the still-authorized channel, then a real cycle.
+    T.accept(root, T.envelope(sequence=1, event_id='e-humid', channel='humid'))
+    T.project(root, now='2026-12-04T00:00:30.000Z')
+    recovered = _node_liveness_read(root)
+    assert recovered['presently_authorized'] is True, (
+        f'recovery from an eligible event did not restore authorization: {recovered}')
+    assert recovered['liveness']['state'] == 'ONLINE', recovered
+
+
+def test_A01_standalone_node_status_owns_its_snapshot(tmp_path):
+    """A standalone call gets one consistent state, or it refuses -- no silent join."""
+    root = provision_two_channel(tmp_path)
+    T.start_session(root)
+    T.accept(root, T.envelope(sequence=0, event_id='e-temp', channel='temp'))
+    T.project(root, now='2026-12-04T00:00:10.000Z')
+
+    from iot.f02c_read import node_status, ReadScope
+    scope = ReadScope(frozenset({'t'}), ENVIRONMENT, node_scope=True)
+    with ManagedSimulation(root, environment=ENVIRONMENT) as lease:
+        conn = lease._conn
+        # It opens and closes its own boundary.
+        node_status(conn, scope=scope, node_id='n')
+        assert not conn.in_transaction, 'node_status left its snapshot open'
+        # It refuses to silently join somebody else's, rather than claiming to own it.
+        conn.execute('BEGIN IMMEDIATE')
+        try:
+            with pytest.raises(RuntimeError, match='snapshot ownership'):
+                node_status(conn, scope=scope, node_id='n')
+        finally:
+            conn.execute('ROLLBACK')
+
+
+def test_A01_combined_view_still_spans_one_snapshot(tmp_path):
+    """The combined view must not open a nested snapshot inside its own boundary.
+
+    ``node_view`` opens one boundary and must reach the in-snapshot implementation
+    directly. If it called the public ``node_status`` instead, that would raise (it
+    refuses to join) or, worse, open a second nested boundary -- and either way the
+    "one consistent read" claim would be false. The spy records which path ran.
+    """
+    root = provision_two_channel(tmp_path)
+    T.start_session(root)
+    T.accept(root, T.envelope(sequence=0, event_id='e-temp', channel='temp'))
+    T.project(root, now='2026-12-04T00:00:10.000Z')
+
+    import iot.f02c_read as rd
+    calls = {'in_snapshot': 0, 'public': 0}
+    real_in_snapshot = rd._node_status_in_snapshot
+    real_public = rd.node_status
+
+    def spy_in_snapshot(conn, **kw):
+        calls['in_snapshot'] += 1
+        return real_in_snapshot(conn, **kw)
+
+    def spy_public(conn, **kw):
+        calls['public'] += 1
+        return real_public(conn, **kw)
+
+    rd._node_status_in_snapshot = spy_in_snapshot
+    rd.node_status = spy_public
+    try:
+        with ManagedSimulation(root, environment=ENVIRONMENT) as lease:
+            view = rd.node_view(lease._conn,
+                                scope=ReadScope(frozenset({'t'}), ENVIRONMENT,
+                                                node_scope=True), node_id='n')
+    finally:
+        rd._node_status_in_snapshot = real_in_snapshot
+        rd.node_status = real_public
+
+    assert view['node_id'] == 'n'
+    assert view['physical_state'] == 'NOT_DETERMINED'
+    assert calls['in_snapshot'] == 1, calls
+    assert calls['public'] == 0, (
+        'the combined view re-entered the public entrypoint and opened a second '
+        f'snapshot: {calls}')
+
+
+# --------------------------------------------------------------------------- #
+# CP02-R5 A02 -- expected policy refusal must not damage managed ownership
+# --------------------------------------------------------------------------- #
+#
+# Central's finding: an expected policy refusal left the runtime record at
+# ``state='active'``, so the NEXT valid worker -- with a good policy -- was refused
+# with ``OWNERSHIP: runtime ownership interrupted or malformed``. The refusal was
+# reported correctly; the collateral damage was not. The fix catches the expected
+# ``PolicyError`` inside the lease so ``__exit__`` observes a normal exit.
+
+def _runtime_state(root):
+    from iot.f02_managed_database import RECORD
+    return json.loads((root / RECORD).read_text())['managed_runtime']['state']
+
+
+def _fail_durable_verification(monkeypatch=None):
+    """Make durable policy verification raise the way a real conflict does."""
+    import iot.f02c_worker as worker
+    import iot.f02c_contracts as contracts
+
+    def boom(conn, policy):
+        raise contracts.PolicyError('conflicting durable identity (control)')
+
+    import pytest as _pytest
+    return worker, contracts, boom
+
+
+def test_A02_expected_refusal_leaves_ownership_healthy(tmp_path, monkeypatch):
+    """VALID -> CONFLICT_REFUSED -> healthy ownership -> SUBSEQUENT VALID COMPLETES."""
+    import iot.f02c_worker as W
+    import iot.f02c_contracts as C
+    from iot.f02c_contracts import SYNTHETIC_TEST_POLICY
+
+    root = provision_two_channel(tmp_path)
+    T.start_session(root)
+    T.accept(root, T.envelope(sequence=0, event_id='e1'))
+    T.project(root, now='2026-12-04T00:00:10.000Z')
+
+    # 1. VALID_POLICY: a real cycle completes and publishes a clean record.
+    first = W.evaluate_once(root=root, environment=ENVIRONMENT,
+                            policy=SYNTHETIC_TEST_POLICY)
+    assert first['outcome'] == 'completed', first
+    assert _runtime_state(root) == 'clean'
+
+    # 2. DISTINCT_PROCESS_CONFLICT_REFUSED: durable verification raises.
+    monkeypatch.setattr(W, 'verify_policy_identity_durable',
+                        lambda conn, policy: (_ for _ in ()).throw(
+                            C.PolicyError('conflicting durable identity')))
+    refused = W.evaluate_once(root=root, environment=ENVIRONMENT,
+                              policy=SYNTHETIC_TEST_POLICY)
+    assert refused['outcome'] == 'refused', refused
+    assert 'PolicyError' in refused['reason'], refused
+
+    # 3. EXPECTED refusal must not mark a healthy assignment uncertain.
+    assert _runtime_state(root) == 'clean', (
+        'an expected policy refusal corrupted managed ownership')
+
+    # 4. SUBSEQUENT VALID POLICY WORKER COMPLETES.
+    monkeypatch.undo()
+    again = W.evaluate_once(root=root, environment=ENVIRONMENT,
+                            policy=SYNTHETIC_TEST_POLICY)
+    assert again['outcome'] == 'completed', (
+        f'the next valid worker could not complete after an expected refusal: {again}')
+
+
+def test_A02_expected_refusal_writes_no_projection_or_cycle(tmp_path, monkeypatch):
+    """A refused policy must leave projection and cycle rows untouched."""
+    import iot.f02c_worker as W
+    import iot.f02c_contracts as C
+    from iot.f02c_contracts import SYNTHETIC_TEST_POLICY
+
+    root = provision_two_channel(tmp_path)
+    T.start_session(root)
+    T.accept(root, T.envelope(sequence=0, event_id='e1'))
+    T.project(root, now='2026-12-04T00:00:10.000Z')
+    W.evaluate_once(root=root, environment=ENVIRONMENT, policy=SYNTHETIC_TEST_POLICY)
+
+    before_proj = T.scalar(root, "SELECT channel_id, freshness, reason_code "
+                                 "FROM f02c_channel_freshness ORDER BY channel_id")
+    before_live = T.scalar(root, "SELECT node_id, liveness, reason_code "
+                                 "FROM f02c_node_liveness")
+    before_cycle = T.scalar(root, "SELECT cycle_id FROM f02c_evaluation_cycle ORDER BY cycle_id")
+
+    monkeypatch.setattr(W, 'verify_policy_identity_durable',
+                        lambda conn, policy: (_ for _ in ()).throw(
+                            C.PolicyError('conflicting durable identity')))
+    refused = W.evaluate_once(root=root, environment=ENVIRONMENT,
+                              policy=SYNTHETIC_TEST_POLICY)
+    assert refused['outcome'] == 'refused', refused
+    monkeypatch.undo()
+
+    assert T.scalar(root, "SELECT channel_id, freshness, reason_code "
+                         "FROM f02c_channel_freshness ORDER BY channel_id") == before_proj
+    assert T.scalar(root, "SELECT node_id, liveness, reason_code "
+                         "FROM f02c_node_liveness") == before_live
+    assert T.scalar(root, "SELECT cycle_id FROM f02c_evaluation_cycle "
+                         "ORDER BY cycle_id") == before_cycle
+
+
+def test_A02_durable_identity_is_immutable(tmp_path):
+    """UPDATE and delete-and-reinsert must both be refused at the storage layer.
+
+    The primary key only prevents a duplicate INSERT. Without these triggers an
+    identity could be silently rebound to a different configuration, which is exactly
+    what the durable registry exists to make impossible.
+    """
+    import sqlite3
+    root = provision_two_channel(tmp_path)
+    T.start_session(root)
+    T.accept(root, T.envelope(sequence=0, event_id='e1'))
+    T.project(root, now='2026-12-04T00:00:10.000Z')
+
+    from iot.f02_managed_database import ManagedSimulation
+    with ManagedSimulation(root, environment=ENVIRONMENT) as lease:
+        conn = lease._conn
+        pid, ver = conn.execute(
+            "SELECT policy_id, version FROM f02c_policy_registry LIMIT 1").fetchone()
+        with pytest.raises(sqlite3.IntegrityError, match='immutable'):
+            conn.execute(
+                "UPDATE f02c_policy_registry SET configuration_digest=? "
+                "WHERE policy_id=? AND version=?", ('0' * 64, pid, ver))
+        with pytest.raises(sqlite3.IntegrityError, match='immutable'):
+            conn.execute(
+                "DELETE FROM f02c_policy_registry WHERE policy_id=? AND version=?",
+                (pid, ver))
+        # And the PK still refuses re-registration under the same identity.
+        with pytest.raises(sqlite3.IntegrityError):
+            conn.execute(
+                "INSERT INTO f02c_policy_registry (policy_id, version, "
+                "configuration_digest, qualification, approved, registered_at_utc) "
+                "VALUES (?,?,?,?,?,?)",
+                (pid, ver, '1' * 64, 'synthetic_simulation', 1,
+                 '2026-01-01T00:00:00Z'))
+        conn.execute('ROLLBACK')
+    # Nothing changed.
+    assert T.scalar(root, "SELECT configuration_digest FROM f02c_policy_registry "
+                          "WHERE policy_id=(SELECT policy_id FROM f02c_policy_registry LIMIT 1) "
+                          "LIMIT 1")[0][0] != '0' * 64

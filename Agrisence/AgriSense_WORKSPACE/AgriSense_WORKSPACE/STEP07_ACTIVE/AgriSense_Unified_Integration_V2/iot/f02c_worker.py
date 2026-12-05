@@ -149,16 +149,37 @@ def _durable_identity_refusal(root, environment: str, policy) -> str | None:
     """Return a bounded refusal reason, or ``None`` when the identity is durable.
 
     Uses its own lease so the cycle's transaction is untouched either way.
+
+    F02-C CP02-R5/A02. The previous version let ``PolicyError`` propagate out of the
+    ``with`` block and caught it outside. That reads correctly and is wrong: the
+    managed lease's ``__exit__`` distinguishes "closed normally" from "closed because
+    something escaped", and only publishes the runtime record back to ``clean`` in the
+    first case. An escaping ``PolicyError`` -- the ordinary, expected outcome of
+    verifying a policy that conflicts with the durable registry -- therefore left the
+    record at ``state='active'``. The very next valid worker, with a perfectly good
+    policy, was refused with::
+
+        OWNERSHIP: runtime ownership interrupted or malformed
+
+    A separate lease was necessary but not sufficient. The lease must also *close
+    cleanly*, which means the expected refusal has to be caught while still inside it.
+    Ownership uncertainty from commits, connections or the closing fingerprint checks
+    is deliberately NOT caught here: those are genuine uncertainty and must stay
+    fail-closed, so ``ProvisioningError`` raised by ``__exit__`` itself still propagates.
     """
     try:
         with ManagedSimulation(root, environment=environment,
                                require_b23=True) as managed:
             conn = managed.extension_connection(require_extension=True)
-            verify_policy_identity_durable(conn, policy)
+            # Catch inside the block: the lease must observe a normal exit so it can
+            # publish a clean runtime record. Returning the reason from within the
+            # ``with`` body is what makes ``__exit__`` receive ``typ is None``.
+            try:
+                verify_policy_identity_durable(conn, policy)
+            except PolicyError as exc:
+                return f'{exc.__class__.__name__}: {exc}'
     except ProvisioningError as exc:
         return f'OWNERSHIP: {exc}'
-    except PolicyError as exc:
-        return f'{exc.__class__.__name__}: {exc}'
     return None
 
 

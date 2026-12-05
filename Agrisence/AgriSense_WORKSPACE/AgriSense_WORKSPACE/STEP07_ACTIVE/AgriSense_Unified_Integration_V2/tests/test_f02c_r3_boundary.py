@@ -207,9 +207,14 @@ def test_A2_conflicting_node_and_plot_scope_does_not_widen(tmp_path):
 
 
 def test_A2_foreign_scope_is_refused_without_disclosure(tmp_path):
+    """A foreign tenant gets a non-disclosing refusal, not a row.
+
+    F02-C R4/R5-A01: node_status now owns its own snapshot rather than relying on a
+    flag that was never checked. The scope refusal is what this test proves.
+    """
     root = _seeded(tmp_path)
-    with pytest.raises(ScopeRefused):
-        with ManagedSimulation(root, environment=ENVIRONMENT) as lease:
+    with ManagedSimulation(root, environment=ENVIRONMENT) as lease:
+        with pytest.raises(ScopeRefused):
             node_status(lease._conn,
                         scope=ReadScope(frozenset({'zzz'}), ENVIRONMENT,
                                         node_scope=True),

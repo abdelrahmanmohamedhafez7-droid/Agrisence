@@ -1507,7 +1507,14 @@ def test_R03_real_node_without_node_scope_gets_no_node_wide_facts(tmp_path):
 
 
 def test_R03_direct_node_status_requires_node_scope(tmp_path):
-    """R03: node_status cannot be called with a bare tenant scope."""
+    """R03: node_status cannot be called with a bare tenant scope.
+
+    F02-C R4/R5-A01: node_status now *requires* an active read snapshot and says so,
+    instead of accepting a caller-owned-boundary flag it never checked. The scope
+    refusal is unchanged; the caller simply has to supply the boundary the contract
+    always claimed to need. Without it the call fails for the wrong reason, which
+    would have masked the scope refusal being asserted here.
+    """
     root = T.provision(tmp_path)
     T.start_session(root)
     T.accept(root, T.envelope(sequence=0, event_id='e1'))
@@ -1617,7 +1624,13 @@ def test_R03_real_node_without_node_scope_gets_no_node_wide_facts(tmp_path):
 
 
 def test_R03_direct_node_status_requires_node_scope(tmp_path):
-    """R03: node_status cannot be called with a bare tenant scope."""
+    """R03: node_status cannot be called with a bare tenant scope.
+
+    F02-C R4/R5-A01: node_status now owns and closes its own read snapshot instead of
+    taking a caller-owned-boundary flag it never checked. The scope refusal is
+    unchanged; the call simply no longer reads across autocommit transactions while
+    promising one consistent state.
+    """
     root = T.provision(tmp_path)
     T.start_session(root)
     T.accept(root, T.envelope(sequence=0, event_id='e1'))

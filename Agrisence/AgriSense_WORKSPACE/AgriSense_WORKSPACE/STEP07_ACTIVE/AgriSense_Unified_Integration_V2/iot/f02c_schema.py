@@ -165,6 +165,28 @@ DDL: list[str] = [
   registered_at_utc TEXT NOT NULL,
   PRIMARY KEY (policy_id, version)
 )""",
+
+    # F02-C CP02-R5/A02: the primary key stops a duplicate INSERT, and nothing else.
+    # It does not stop ``UPDATE ... SET configuration_digest=...``, and it does not stop
+    # ``DELETE`` followed by a fresh ``INSERT`` under the same identity. Either leaves
+    # the registry asserting that identity X means digest Y while Y is now whatever the
+    # last writer chose -- which is precisely the property the durable registry exists to
+    # provide, and precisely what a "pin, not an authority" check would then be unable to
+    # detect. Both mutations are therefore refused at the storage layer.
+    """
+CREATE TRIGGER f02c_policy_registry_no_update
+BEFORE UPDATE ON f02c_policy_registry
+BEGIN
+  SELECT RAISE(ABORT, 'f02c policy identity is immutable');
+END
+""",
+    """
+CREATE TRIGGER f02c_policy_registry_no_delete
+BEFORE DELETE ON f02c_policy_registry
+BEGIN
+  SELECT RAISE(ABORT, 'f02c policy identity is immutable');
+END
+""",
 ]
 
 

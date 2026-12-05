@@ -17,7 +17,8 @@ import sqlite3
 from dataclasses import dataclass
 
 from iot.f02c_contracts import parse_instant
-from iot.f02c_repository import channel_subjects, node_authority, projection_origin
+from iot.f02c_repository import (channel_subjects, node_authority, projection_origin,
+                                _event_telemetry_authority)
 
 MODE = 'simulation'
 INTERNAL_READ_CONTRACT_VERSION = 'f02c-internal-read/2'
@@ -156,7 +157,77 @@ def _claim_origin_disposition(conn, *, environment, node_id, claim, authority):
     return True, 'CURRENT'
 
 
-def _liveness_origin_disposition(conn, *, environment, node_id, event_id, authority):
+def liveness_origin_telemetry_authorized(conn, *, environment, node_id, event_id,
+                                         origin_boot=None, origin_stream=None,
+                                         origin_sequence=None):
+    """Is this liveness origin still backed by its **own** channel authority?
+
+    F02-C R4/R5-A01. The accepted event-specific predicate lives in
+    ``f02c_repository._event_telemetry_authority`` -- it resolves the event's *own*
+    originating ``iot_observation`` rows and asks the frozen B4 ingress channel
+    predicate about those channels. It is correct, and it is the only place that
+    logic should exist, so this function delegates to it rather than restating it.
+
+    What was missing was the *call*. The worker applied the predicate when selecting
+    evidence; ``_liveness_origin_disposition`` revalidated the originating event's
+    session/boot/credential/binding and the heartbeat grant, but for a telemetry origin
+    it returned CURRENT without ever asking whether the channels behind that specific
+    event still held their authority. A projection built from a telemetry event whose
+    only channel grant had been withdrawn therefore still read as current, one full
+    worker cycle before the next cycle would notice.
+
+    The check is deliberately limited to telemetry origins. A heartbeat carries no
+    channel observations, so the channel predicate would return False for a reason that
+    does not apply; heartbeat authority is the node grant, which
+    ``_liveness_origin_disposition`` already checks. Non-disclosure is preserved: this
+    returns a yes/no answer only and never reveals which channel survived or which
+    reading was withdrawn.
+
+    Returns ``(authorized: bool, reason: str)``.
+    """
+    if event_id is None:
+        return False, 'ORIGIN_UNRESOLVED'
+
+    # Pin the exact originating event. Identity is the full key tuple; the displayed
+    # event_id is only unique per node and a reboot may reuse it.
+    if origin_boot is not None and origin_stream is not None \
+            and origin_sequence is not None:
+        picked = conn.execute(
+            "SELECT received_at_utc, event_id, boot_id, stream, sequence, session_id, "
+            "       credential_version, binding_revision "
+            "FROM iot_event WHERE mode=? AND environment=? AND node_id=? "
+            "  AND boot_id=? AND stream=? AND sequence=?",
+            (MODE, environment, node_id, origin_boot, origin_stream,
+             origin_sequence)).fetchall()
+        if len(picked) != 1:
+            return False, 'ORIGIN_AMBIGUOUS'
+        event = picked[0]
+    else:
+        # No exact key available on the stored row. Fall back to event_id, but refuse
+        # anything that does not resolve to exactly one event.
+        rows = conn.execute(
+            "SELECT received_at_utc, event_id, boot_id, stream, sequence, session_id, "
+            "       credential_version, binding_revision "
+            "FROM iot_event WHERE mode=? AND environment=? AND node_id=? AND event_id=?",
+            (MODE, environment, node_id, event_id)).fetchall()
+        if len(rows) != 1:
+            return False, ('ORIGIN_UNRESOLVED' if not rows else 'ORIGIN_AMBIGUOUS')
+        event = rows[0]
+
+    if event[3] != 'telemetry':
+        # Not a telemetry origin: its authority is the message-kind gate, which the
+        # caller has already applied. Returning True here does not widen anything --
+        # this function never establishes authority on its own.
+        return True, 'NOT_A_TELEMETRY_ORIGIN'
+
+    if _event_telemetry_authority(conn, environment=environment, node_id=node_id,
+                                  event=event):
+        return True, 'ORIGIN_CHANNEL_AUTHORITY_CURRENT'
+    return False, 'TELEMETRY_ORIGIN_AUTHORITY_WITHDRAWN'
+
+
+def _liveness_origin_disposition(conn, *, environment, node_id, event_id, authority,
+                                 origin_boot=None):
     """Revalidate the originating liveness event and its message-kind authority.
 
     R3/A2. The stored liveness row records the session, boot and binding revision that
@@ -170,13 +241,30 @@ def _liveness_origin_disposition(conn, *, environment, node_id, event_id, author
     """
     if event_id is None:
         return False, 'ORIGIN_UNRESOLVED'
-    row = conn.execute(
+    # F02-C R4/R5-A01: resolve the *exact* originating event, not an arbitrary row
+    # that happens to share the displayed ``event_id``.
+    #
+    # ``iot_event`` is keyed by (mode, environment, node_id, boot_id, stream, sequence)
+    # and merely UNIQUE on (node, event_id). A rebooting device may therefore present
+    # the same event_id again, and a lookup by event_id alone can return the wrong
+    # generation -- whose stream, session or binding revision then decides whether the
+    # stored liveness row is current. The projection row records the origin's own
+    # boot_id, so the origin is pinned exactly when that is available; when it is not,
+    # an event_id that does not resolve to a single row is ambiguous and is refused
+    # rather than guessed.
+    origin = conn.execute(
         "SELECT stream, session_id, boot_id, credential_version, binding_revision "
         "FROM iot_event WHERE mode=? AND environment=? AND node_id=? AND event_id=?",
-        (MODE, environment, node_id, event_id)).fetchone()
-    if row is None:
-        return False, 'ORIGIN_UNRESOLVED'
-    stream, session, boot, credential, revision = row
+        (MODE, environment, node_id, event_id)).fetchall()
+    if origin_boot is not None:
+        origin = [r for r in origin if r[2] == origin_boot]
+    if len(origin) != 1:
+        # Zero rows: the evidence is gone and the verdict cannot be revalidated.
+        # Several rows: two generations claim the same identity, so neither can be
+        # shown to be the one that produced this row.
+        return False, ('ORIGIN_UNRESOLVED' if not origin
+                       else 'ORIGIN_AMBIGUOUS')
+    stream, session, boot, credential, revision = origin[0]
     if stream not in ('telemetry', 'heartbeat'):
         return False, 'MESSAGE_KIND_NOT_CURRENT'
     # The originating event's own authority must still be the current one.
@@ -191,17 +279,66 @@ def _liveness_origin_disposition(conn, *, environment, node_id, event_id, author
     # Message-kind authority: a heartbeat needs the node grant to still be active.
     if stream == 'heartbeat' and not authority.heartbeat_grant_active:
         return False, 'HEARTBEAT_AUTHORITY_WITHDRAWN'
+    # F02-C R4/R5-A01: the accepted event-specific telemetry predicate was applied by
+    # the worker when it *selected* evidence, but not here, when an existing projection
+    # row is *revalidated* between cycles. A telemetry-backed liveness row whose own
+    # channel grant has since been withdrawn therefore read as CURRENT until the next
+    # worker cycle replaced it -- a window in which an invalidated claim was presented
+    # as current. Apply the same predicate to the same originating event.
+    # Multi-observation rule is the accepted one: at least one of the event's own
+    # observations must remain eligible. That does not authorize disclosing the other,
+    # withdrawn observations, and this function returns no observation detail at all.
+    if stream == 'telemetry':
+        chan_ok, chan_reason = liveness_origin_telemetry_authorized(
+            conn, environment=environment, node_id=node_id, event_id=event_id,
+            origin_boot=boot)
+        if not chan_ok:
+            return False, chan_reason
     return True, 'CURRENT'
 
 
-def node_status(conn: sqlite3.Connection, *, scope: ReadScope, node_id: str,
-                _snapshot_owned: bool = False) -> dict:
+def node_status(conn: sqlite3.Connection, *, scope: ReadScope, node_id: str) -> dict:
     """Server liveness for one node, revalidated against current authority.
 
-    F02-C R4/A03. This read is only meaningful inside a caller-owned consistency
-    boundary: the scope check, the node authority, the originating event, the device
-    claim and the projections must all come from one database state. It refuses to
-    run on autocommit rather than silently reading across transactions.
+    F02-C R4/A03. This read is only meaningful inside a consistency boundary: the scope
+    check, the node authority, the originating event, the device claim and the
+    projections must all come from one database state.
+
+    F02-C R4/R5-A01: this function previously took a ``_snapshot_owned`` flag and never
+    inspected ``conn.in_transaction``. Its docstring promised to refuse autocommit; the
+    flag only suppressed a check that did not exist. Called directly -- which is exactly
+    what the standalone entrypoint does -- it silently read across several autocommit
+    transactions, while ``node_view`` always passed ``_snapshot_owned=True`` and so never
+    exposed the gap.
+
+    The flag is gone. This function now behaves like ``channel_status``: it refuses to
+    join a transaction somebody else opened, and otherwise owns, uses and closes one.
+    Consistency is therefore a property of the call, not a claim the caller can assert.
+
+    ``node_view`` does not use this entrypoint; it calls ``_node_status_in_snapshot``
+    after opening its own boundary, so the combined view still spans ONE snapshot and
+    does not open a nested one here.
+    """
+    if conn.in_transaction:
+        raise RuntimeError('node_status requires snapshot ownership')
+    conn.execute('BEGIN')
+    try:
+        result = _node_status_in_snapshot(conn, scope=scope, node_id=node_id)
+    except BaseException:
+        conn.execute('ROLLBACK')
+        raise
+    conn.execute('COMMIT')
+    return result
+
+
+def _node_status_in_snapshot(conn: sqlite3.Connection, *, scope: ReadScope,
+                             node_id: str) -> dict:
+    """Server liveness for one node, evaluated inside an existing read snapshot.
+
+    Never call this on autocommit: every query below must observe one database state,
+    which is the whole point of the revalidation. Public callers use ``node_status``,
+    which owns and closes the boundary; ``node_view`` calls this directly because it
+    already holds one.
     """
     rows = conn.execute(
         "SELECT tenant_id, liveness, reason_code, last_accepted_receipt_at_utc, "
@@ -236,7 +373,7 @@ def node_status(conn: sqlite3.Connection, *, scope: ReadScope, node_id: str,
     if authorized:
         origin_ok, origin_reason = _liveness_origin_disposition(
             conn, environment=scope.environment, node_id=node_id,
-            event_id=event_id, authority=authority)
+            event_id=event_id, authority=authority, origin_boot=boot_id)
         if not origin_ok:
             authorized = False
             authority_reason = origin_reason
@@ -743,7 +880,7 @@ def _node_view_in_snapshot(conn, *, scope: ReadScope, node_id: str) -> dict:
             'channel_count_in_scope': len(channels),
             'physical_state': 'NOT_DETERMINED',
         }
-    view = node_status(conn, scope=scope, node_id=node_id, _snapshot_owned=True)
+    view = _node_status_in_snapshot(conn, scope=scope, node_id=node_id)
     channels = channel_status(conn, scope=scope, node_id=node_id,
                                   _snapshot_owned=True)
     view['channels'] = channels
