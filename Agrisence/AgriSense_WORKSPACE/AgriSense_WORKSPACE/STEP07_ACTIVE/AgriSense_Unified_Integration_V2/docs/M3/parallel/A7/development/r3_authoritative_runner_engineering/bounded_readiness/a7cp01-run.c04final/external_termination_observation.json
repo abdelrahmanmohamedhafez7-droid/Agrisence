@@ -1,0 +1,41 @@
+{
+  "actual_termination": {
+    "duration_seconds": 45.275,
+    "reaped": true,
+    "returncode": 1,
+    "signal": null,
+    "signalled": false,
+    "started_utc": "2026-12-05T14:45:01Z",
+    "succeeded": false,
+    "terminated_utc": "2026-12-05T14:45:46Z"
+  },
+  "assignment": {
+    "candidate_head": "459d22a345ad66e30f52a157fefe3a12c8011044",
+    "candidate_parent": "4727ba0e7cdc5280cd5cedb7046ed965236065f7",
+    "candidate_tree": "f592dcd52e9f1ebf12c8dfb13e95bb271e2fc6e5",
+    "invocation_id": "a7cp01-run.c04final-producer-1",
+    "mode": "host-only",
+    "producer_invocation_id": "a7cp01-run.c04final-producer-1",
+    "run_id": "a7cp01-run.c04final",
+    "supervisor_invocation_id": "a7cp01-run.c04final-supervisor-1"
+  },
+  "command": [
+    "/usr/bin/python3",
+    "-m",
+    "a7h.r3_cli",
+    "--mode",
+    "host-only"
+  ],
+  "derived_from_child_self_report": false,
+  "derived_from_producer_ledger": false,
+  "execution_boundary": {
+    "cwd": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness",
+    "run_root": "/tmp/a7cp01-run.c04final"
+  },
+  "observation_class": "EXTERNAL",
+  "observed_by": "a7h.g02_supervisor.supervise (parent process)",
+  "runner_stderr_sha256": "d2c1b6b211d760913994a10b5b7f30981f655c163e333eeb5d4eeb623fa90ced",
+  "runner_stdout_bytes": 396,
+  "runner_stdout_sha256": "334652ca9f2804b67ec6094a9f3c60828dd1301fd011cc960e40d0b0e70c357e",
+  "schema": "a7-external-termination-observation/1"
+}
