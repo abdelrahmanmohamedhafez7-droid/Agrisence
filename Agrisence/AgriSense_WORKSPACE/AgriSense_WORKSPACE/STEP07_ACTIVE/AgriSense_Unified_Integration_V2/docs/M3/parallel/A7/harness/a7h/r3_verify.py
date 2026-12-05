@@ -54,6 +54,8 @@ V_MISSING_CAUSAL = "MISSING_REQUIRED_CAUSAL_OBSERVATION"
 #: A control record must be attributable to the test the manifest names for that control. Matching on
 #: a self-declared control id alone lets any test in the population emit any id it likes.
 V_CONTROL_NODE_MISMATCH = "CONTROL_RECORD_NODE_MISMATCH"
+#: A bare-node control verified while carrying a parameter case it never ran.
+V_CONTROL_CASE_SUBSTITUTION = "CONTROL_RECORD_CASE_SUBSTITUTION"
 V_CONTROL_NODE_UNBOUND = "CONTROL_RECORD_NODE_UNBOUND"
 V_MANIFEST_MALFORMED = "CONTROL_MANIFEST_MALFORMED"
 V_UNEXPECTED_RECORD = "UNEXPECTED_CONTROL_SUBSTITUTION"
@@ -389,6 +391,17 @@ def verify_controls(
                              "control record was produced by a different parameter case than the "
                              "manifest assigns to this control",
                              expected=declared_case, actual=case)
+        elif case not in (None, ""):
+            # The converse, which was previously unchecked. A control the manifest declares as a
+            # bare node runs exactly one function with no parameter case, so a record that claims a
+            # case is claiming an attribution the manifest does not grant it. This is not a
+            # cosmetic mismatch: it was measured on a real host-only run that 50 of 56 bare-node
+            # records carried a case belonging to another test, and every one of them verified,
+            # because only the declared-case direction was ever compared.
+            verdict.fail(V_CONTROL_CASE_SUBSTITUTION, cid,
+                         "bare-node control record claims a parameter case the manifest does not "
+                         "assign to it",
+                         expected=None, actual=case)
 
     declared = {c["control_id"] for c in manifest["controls"]}
     for cid in sorted(declared - set(by_id)):

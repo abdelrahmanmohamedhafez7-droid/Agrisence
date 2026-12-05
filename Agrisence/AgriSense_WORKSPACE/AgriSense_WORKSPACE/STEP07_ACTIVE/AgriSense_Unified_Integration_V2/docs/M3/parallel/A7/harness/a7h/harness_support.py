@@ -190,6 +190,13 @@ class ControlRecorder:
         result = ControlResult(
             control_id=control_id,
             node=current_test_node(),
+            # Captured *here*, at the same instant as the node, for the same reason: the identity of
+            # what produced this record is only knowable while the test that produced it is running.
+            # It was previously filled in later, at persist time, from a module-global that had
+            # already advanced to whichever test last had a callspec - so a bare-node record ended
+            # up carrying another test's parameter case. Measured on a real host-only run: 50 of 56
+            # records attributed a case they did not run.
+            parameter_case=current_parameter_case(),
             family=family,
             title=title,
             expected=expected,
@@ -204,6 +211,7 @@ class ControlRecorder:
         result = ControlResult(
             control_id=control_id,
             node=current_test_node(),
+            parameter_case=current_parameter_case(),
             family=family,
             title=title,
             expected=expected,
@@ -227,8 +235,11 @@ class ControlRecorder:
         result.candidate_tree = self.candidate_tree
         result.run_id = self.run_id
         result.invocation_id = self.invocation_id
-        if result.parameter_case is None:
-            result.parameter_case = current_parameter_case()
+        # The parameter case is NOT filled in here. Persist runs repeatedly and after later tests
+        # have run, so reading the module-global at this point attributes whatever case was current
+        # *then*, which may belong to a different test entirely. The case is captured when the
+        # record is created, alongside the node, so a record can only ever report the case that was
+        # actually running when it was produced.
 
     def _persist(self) -> None:
         for result in self.results:
