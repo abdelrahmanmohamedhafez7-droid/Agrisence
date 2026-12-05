@@ -1,0 +1,51 @@
+{
+  "associations": [
+    {
+      "association": "direction is recorded per boundary by the execution, not inferred at review; adverse conditions are attributed to the stage that raised them rather than to the run as a whole",
+      "entry_artifact": "bounded_readiness/a7cp01-run.ubSlXhQM/boundaries.json",
+      "gap": "no consuming Gate 3 entrypoint exists to read these into a verdict",
+      "item": "actual transport direction and adverse-condition attribution"
+    },
+    {
+      "association": "started_utc and terminated_utc are written by the parent around the actual process; the run's own summary was hashed before the observation existed, so the two boundaries are ordered by construction rather than by assertion",
+      "entry_artifact": "bounded_readiness/a7cp01-run.ubSlXhQM/external_termination_observation.json",
+      "gap": "the ordering is demonstrable but is not machine-checked by any Gate 3 consumer",
+      "item": "global and per-observation UTC boundaries"
+    },
+    {
+      "association": "one disposition per failure, decided in order - absent, then size, then digest - and reason codes report the cause rather than the symptom",
+      "entry_artifact": "bounded_readiness/a7cp01-run.ubSlXhQM/phase_a_outcome.json",
+      "gap": "no Gate 3 reducer over dispositions",
+      "item": "deterministic failure dispositions"
+    },
+    {
+      "association": "24 objects fixed independently at boundary 205704c3, compared against bytes fetched at that boundary, one disposition each",
+      "entry_artifact": "g02_final_binding_closeout/EXPECTED_INVENTORY.json",
+      "gap": "Gate 3 would need to bind this inventory to its own candidate",
+      "item": "complete candidate inventory verification"
+    },
+    {
+      "association": "an interrupted finalization is re-derivable from the fetched remote, never by re-running against locally believed state; the boundary is fixed before the comparison, so a recovery can reuse it",
+      "entry_artifact": "g05_final_authority/durable_recovery_reference.json",
+      "gap": "qualified runtime reconstruction remains unauthorized and was not attempted",
+      "item": "durable qualified-runtime recovery references"
+    }
+  ],
+  "concrete_unresolved": [
+    "no Gate 3 executable consumes these associations",
+    "qualified live transport is not demonstrated; a host-only positive result is not transport coverage"
+  ],
+  "gate3_not_executed": true,
+  "gate3_not_implemented": true,
+  "kind": "PREPARATION ASSOCIATIONS ONLY - no Gate 3 source was written, edited or executed",
+  "limits_observed": {
+    "gate3_executable_changes": 0,
+    "gate3_execution": "NOT_RUN",
+    "qualified_runtime_reconstructions": 0
+  },
+  "preserved": [
+    "g02_finite_connected_closure/GATE3_PREPARATION.json",
+    "r3_finite_integration_closeout/g05_final_authority/durable_recovery_reference.json"
+  ],
+  "schema": "a7-gate3-preparation-associations/1"
+}
