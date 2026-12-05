@@ -1,0 +1,290 @@
+{
+  "all_passed": true,
+  "cases": {
+    "A7-T04": {
+      "control_id": "A7-T04",
+      "error": null,
+      "evidence_channels": [
+        "broker_lines",
+        "diagnostic_line_offsets"
+      ],
+      "function": "test_tls_plaintext_refused",
+      "injected_fixtures": [
+        "brokers",
+        "devices",
+        "passwords",
+        "recorder"
+      ],
+      "measured_observation": {
+        "admitted": false,
+        "connected": false
+      },
+      "node": "tests/test_04_tls.py::test_tls_plaintext_refused",
+      "outcome": "PASS",
+      "passed": true,
+      "record": {
+        "candidate_head": "1294cd95deb90c72c6dbba819b37f1a7af500d26",
+        "candidate_tree": "b0677ccb23baaf13f798436415ad457e4aaf263d",
+        "causal_stage": "tls_layer",
+        "control_id": "A7-T04",
+        "duration_s": 0.0001,
+        "error": null,
+        "error_type": null,
+        "evidence": {
+          "broker_lines": [
+            "2026-12-02T20:19:30: Client connection from 127.0.0.1 failed: error:0A00010B:SSL routines::wrong version number"
+          ],
+          "diagnostic_line_offsets": [
+            4096
+          ]
+        },
+        "expected": "plaintext MQTT cannot establish a session and broker reports TLS failure",
+        "family": "tls",
+        "finished_utc": "2026-12-05T13:20:40.198683Z",
+        "invocation_id": "a7-a01-original-bodies-producer-1",
+        "node": "tests/test_04_tls.py::test_tls_plaintext_refused",
+        "notes": [],
+        "observed": {
+          "admitted": false,
+          "attempt_description": "send plaintext MQTT to a TLS-only listener",
+          "attempted_connection": "send plaintext MQTT to a TLS-only listener",
+          "broker_attribution": "wrong version number",
+          "broker_identity": "tls",
+          "broker_reported_tls_failure": true,
+          "broker_tls_log_lines": 1,
+          "certificate_validation_refused": false,
+          "connected": false,
+          "connection": {
+            "client_id": "A7-T04",
+            "connected": false,
+            "exception_type": "SSLError"
+          },
+          "connection_identity": "a7-tls-plaintext",
+          "expected_failure_cause": null,
+          "failure_cause": "SSLError",
+          "hostname_mismatch_reported": false,
+          "listener_identity": "tls:listener[0]:tls",
+          "listener_index": 0,
+          "listener_kind": "tls",
+          "observation_window": {
+            "byte_span": 111,
+            "from_log_offset": 4096,
+            "line_count": 1,
+            "offset_units": "character offsets in the broker log (utf-8, errors=replace), the same decoding log_text uses; not byte offsets",
+            "to_log_offset": 4207
+          },
+          "verification_failed": true
+        },
+        "parameter_case": null,
+        "run_id": "a7-a01-original-bodies.20261205T132040Z",
+        "started_utc": "2026-12-05T13:20:40.198585Z",
+        "status": "PASS",
+        "title": "plaintext is refused on a TLS listener",
+        "traceback": null
+      },
+      "records_produced": 1,
+      "signature": "test_tls_plaintext_refused(brokers, devices, passwords, recorder)",
+      "verifier": {
+        "ok": true,
+        "reasons": [],
+        "violations": []
+      }
+    },
+    "A7-T06": {
+      "control_id": "A7-T06",
+      "error": null,
+      "evidence_channels": [
+        "broker_lines",
+        "diagnostic_line_offsets"
+      ],
+      "function": "test_mtls_missing_client_certificate",
+      "injected_fixtures": [
+        "brokers",
+        "devices",
+        "passwords",
+        "pki",
+        "recorder"
+      ],
+      "measured_observation": {
+        "admitted": false,
+        "connected": false
+      },
+      "node": "tests/test_04_tls.py::test_mtls_missing_client_certificate",
+      "outcome": "PASS",
+      "passed": true,
+      "record": {
+        "candidate_head": "1294cd95deb90c72c6dbba819b37f1a7af500d26",
+        "candidate_tree": "b0677ccb23baaf13f798436415ad457e4aaf263d",
+        "causal_stage": "mtls_client_authentication",
+        "control_id": "A7-T06",
+        "duration_s": 0.0001,
+        "error": null,
+        "error_type": null,
+        "evidence": {
+          "broker_lines": [
+            "2026-12-02T20:19:33: OpenSSL Error[0]: error:0A0000C7:SSL routines::peer did not return a certificate"
+          ],
+          "diagnostic_line_offsets": [
+            4096
+          ]
+        },
+        "expected": "missing client certificate is rejected at TLS handshake",
+        "family": "tls",
+        "finished_utc": "2026-12-05T13:20:40.199906Z",
+        "invocation_id": "a7-a01-original-bodies-producer-1",
+        "node": "tests/test_04_tls.py::test_mtls_missing_client_certificate",
+        "notes": [],
+        "observed": {
+          "admitted": false,
+          "attempt_description": "connect to an mTLS listener presenting no client certificate",
+          "attempted_connection": "connect to an mTLS listener presenting no client certificate",
+          "broker_attribution": "peer did not return a certificate",
+          "broker_certificate_verify_failure_present": false,
+          "broker_identity": "tls",
+          "broker_required_client_certificate": true,
+          "broker_required_client_certificate_lines": 1,
+          "certificate_validation_refused": false,
+          "client_certificate_presented": false,
+          "connected": false,
+          "connection": {
+            "client_id": "A7-T06",
+            "connected": false,
+            "exception_type": "SSLError"
+          },
+          "connection_identity": "a7-mtls-no-cert",
+          "expected_failure_cause": null,
+          "failure_cause": "SSLError",
+          "hostname_mismatch_reported": false,
+          "listener_identity": "tls:listener[3]:mtls",
+          "listener_index": 3,
+          "listener_kind": "mtls",
+          "observation_window": {
+            "byte_span": 101,
+            "from_log_offset": 4096,
+            "line_count": 1,
+            "offset_units": "character offsets in the broker log (utf-8, errors=replace), the same decoding log_text uses; not byte offsets",
+            "to_log_offset": 4197
+          },
+          "verification_failed": true
+        },
+        "parameter_case": null,
+        "run_id": "a7-a01-original-bodies.20261205T132040Z",
+        "started_utc": "2026-12-05T13:20:40.199787Z",
+        "status": "PASS",
+        "title": "mTLS listener requires a client certificate",
+        "traceback": null
+      },
+      "records_produced": 1,
+      "signature": "test_mtls_missing_client_certificate(brokers, devices, passwords, pki, recorder)",
+      "verifier": {
+        "ok": true,
+        "reasons": [],
+        "violations": []
+      }
+    },
+    "A7-T07": {
+      "control_id": "A7-T07",
+      "error": null,
+      "evidence_channels": [
+        "broker_lines",
+        "diagnostic_line_offsets"
+      ],
+      "function": "test_mtls_untrusted_client_certificate",
+      "injected_fixtures": [
+        "brokers",
+        "devices",
+        "passwords",
+        "pki",
+        "recorder"
+      ],
+      "measured_observation": {
+        "admitted": false,
+        "connected": false
+      },
+      "node": "tests/test_04_tls.py::test_mtls_untrusted_client_certificate",
+      "outcome": "PASS",
+      "passed": true,
+      "record": {
+        "candidate_head": "1294cd95deb90c72c6dbba819b37f1a7af500d26",
+        "candidate_tree": "b0677ccb23baaf13f798436415ad457e4aaf263d",
+        "causal_stage": "mtls_client_certificate_verification",
+        "control_id": "A7-T07",
+        "duration_s": 0.0,
+        "error": null,
+        "error_type": null,
+        "evidence": {
+          "broker_lines": [
+            "2026-12-02T20:19:36: OpenSSL Error[0]: error:0A000086:SSL routines::certificate verify failed"
+          ],
+          "diagnostic_line_offsets": [
+            4096
+          ]
+        },
+        "expected": "untrusted client certificate fails verification at the broker",
+        "family": "tls",
+        "finished_utc": "2026-12-05T13:20:40.200698Z",
+        "invocation_id": "a7-a01-original-bodies-producer-1",
+        "node": "tests/test_04_tls.py::test_mtls_untrusted_client_certificate",
+        "notes": [],
+        "observed": {
+          "admitted": false,
+          "attempt_description": "connect to an mTLS listener presenting a certificate from an untrusted CA",
+          "attempted_connection": "connect to an mTLS listener presenting a certificate from an untrusted CA",
+          "broker_attribution": "certificate verify failed",
+          "broker_identity": "tls",
+          "broker_missing_certificate_present": false,
+          "broker_rejected_untrusted_client_ca": true,
+          "broker_untrusted_ca_lines": 1,
+          "certificate_validation_refused": false,
+          "client_certificate_presented": true,
+          "connected": false,
+          "connection": {
+            "client_id": "A7-T07",
+            "connected": false,
+            "exception_type": "SSLError"
+          },
+          "connection_identity": "a7-mtls-untrusted",
+          "expected_failure_cause": null,
+          "failure_cause": "SSLError",
+          "hostname_mismatch_reported": false,
+          "listener_identity": "tls:listener[3]:mtls",
+          "listener_index": 3,
+          "listener_kind": "mtls",
+          "observation_window": {
+            "byte_span": 93,
+            "from_log_offset": 4096,
+            "line_count": 1,
+            "offset_units": "character offsets in the broker log (utf-8, errors=replace), the same decoding log_text uses; not byte offsets",
+            "to_log_offset": 4189
+          },
+          "verification_failed": true
+        },
+        "parameter_case": null,
+        "run_id": "a7-a01-original-bodies.20261205T132040Z",
+        "started_utc": "2026-12-05T13:20:40.200672Z",
+        "status": "PASS",
+        "title": "mTLS listener rejects an untrusted client CA",
+        "traceback": null
+      },
+      "records_produced": 1,
+      "signature": "test_mtls_untrusted_client_certificate(brokers, devices, passwords, pki, recorder)",
+      "verifier": {
+        "ok": true,
+        "reasons": [],
+        "violations": []
+      }
+    }
+  },
+  "evidence_class": "DETERMINISTIC FIXTURE (not live broker evidence)",
+  "failed": [],
+  "identities": {
+    "candidate_head": "1294cd95deb90c72c6dbba819b37f1a7af500d26",
+    "candidate_tree": "b0677ccb23baaf13f798436415ad457e4aaf263d",
+    "invocation_id": "a7-a01-original-bodies-producer-1",
+    "run_id": "a7-a01-original-bodies.20261205T132040Z"
+  },
+  "limitation": "deterministic original-test execution only. Actual broker behaviour and overlapping live-exchange correlation remain pending qualified live execution.",
+  "method": "the three original test functions from harness/tests/test_04_tls.py were called directly with deterministic external fixtures; their bodies, helpers, assertions, ControlRecorder and the normal consumed-contract verifier are unmodified",
+  "not_reconstructed": "no ctl.observe expression was copied, extracted or reimplemented",
+  "schema": "a7-a01-original-body-execution/1"
+}
