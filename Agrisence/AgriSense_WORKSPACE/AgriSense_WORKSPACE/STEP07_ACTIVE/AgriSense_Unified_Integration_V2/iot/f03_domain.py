@@ -124,21 +124,19 @@ class DomainLinkStore:
 
     conn: sqlite3.Connection
 
-    DDL = """
-    CREATE TABLE IF NOT EXISTS f03_domain_link (
-      command_id   TEXT NOT NULL,
-      operation_id TEXT,
-      resource_key TEXT NOT NULL,
-      event_id     TEXT NOT NULL,
-      resolved     INTEGER NOT NULL CHECK(resolved IN (0,1)),
-      duplicate    INTEGER NOT NULL CHECK(duplicate IN (0,1)),
-      linked_at_utc TEXT NOT NULL,
-      PRIMARY KEY (command_id)
-    )
-    """
-
     def ensure(self) -> None:
-        self.conn.execute(self.DDL)
+        """The table is provisioned, not created here.
+
+        It used to be created lazily on first use, which meant a healthy ledger acquired a
+        table the schema did not know about and then failed its own shape validation on the
+        next open. Shape is the schema's business; this class only reads and writes rows.
+        """
+        if self.conn.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='f03_domain_link'"
+        ).fetchone() is None:
+            from iot.f03_contracts import F03SchemaError
+            raise F03SchemaError(
+                'f03_domain_link is missing; this ledger was not provisioned')
 
     def get(self, command_id: str) -> DomainLink | None:
         self.ensure()
