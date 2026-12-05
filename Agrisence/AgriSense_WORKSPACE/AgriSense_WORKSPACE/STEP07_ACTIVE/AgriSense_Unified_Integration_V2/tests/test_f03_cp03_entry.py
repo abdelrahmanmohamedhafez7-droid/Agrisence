@@ -19,7 +19,9 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+import pathlib
 from pathlib import Path
+from unittest import mock
 
 import pytest
 
@@ -648,6 +650,32 @@ def test_A03_unqualified_wire_quality_degrades_the_verdict():
 # --------------------------------------------------------------------------- #
 # A04 — database assignment and reopen
 # --------------------------------------------------------------------------- #
+def test_A04_missing_file_refusal_comes_from_the_open_not_a_precheck(tmp_path):
+    """The refusal must be produced by the open, not by a look before it.
+
+    A ``path.exists()`` guard and a ``mode=rw`` open both refuse a missing file, so the
+    obvious control cannot tell them apart -- deleting the pre-check left the suite green.
+    The difference is only visible when the two disagree, which is exactly the race.
+
+    This control deletes the file *after* any pre-check would have run by patching
+    ``Path.exists`` to lie: it reports True for a ledger that is not there. A pre-check
+    would then wave the open through; ``mode=rw`` still refuses.
+    """
+    root = tmp_path
+    target = schema.ledger_path(root)
+
+    real_exists = pathlib.Path.exists
+    def lying_exists(self):
+        if self == target:
+            return True
+        return real_exists(self)
+
+    with mock.patch.object(pathlib.Path, 'exists', lying_exists):
+        with pytest.raises(C.F03SchemaError, match='does not create a database implicitly'):
+            schema.open_existing(root)
+    assert not target.exists(), 'F03 created the ledger it was supposed to refuse'
+
+
 def test_A04_non_creating_reopen_refuses_a_missing_ledger(tmp_path):
     """A04_NON_CREATING_REOPEN."""
     conn = schema.provision(tmp_path, installed_at_utc=NOW)

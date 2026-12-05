@@ -320,16 +320,24 @@ def open_existing(root, *, expected_schema_version: int = SCHEMA_VERSION,
        pragma runs, so a wrong or damaged file is not reconfigured on the way in.
     """
     path = ledger_path(root)
-    if not path.exists():
-        raise F03SchemaError(
-            f'no F03 ledger at {path}; F03 does not create a database implicitly')
+    # No ``path.exists()`` pre-check. It reads as a guard but it is a check-then-act race:
+    # the file can vanish between the test and the connect, and an existence test that
+    # CANNOT see the race is worse than no test, because it looks like one. The real
+    # guarantee is ``mode=rw`` in ``_connect_non_creating``, which SQLite enforces at open
+    # time. The refusal below is what makes the missing-file case a clear F03 error rather
+    # than a raw sqlite3.OperationalError, and it is safe to reach only because the connect
+    # that follows it cannot create the file either.
     if expected_identity is not None:
         actual = ledger_identity(root)
         if actual != expected_identity:
             raise F03SchemaError(
                 f'ledger at {path} is not the assigned database '
                 f'(identity {actual!r}, expected {expected_identity!r})')
-    conn = _connect_non_creating(path)
+    try:
+        conn = _connect_non_creating(path)
+    except sqlite3.OperationalError as exc:
+        raise F03SchemaError(
+            f'no F03 ledger at {path}; F03 does not create a database implicitly') from exc
     try:
         conn.row_factory = sqlite3.Row
         conn.execute('PRAGMA foreign_keys = ON')
