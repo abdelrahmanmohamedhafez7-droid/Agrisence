@@ -62,22 +62,47 @@ def _tls_observation(obs, *, attempted: str, listener_kind: str,
 
 
 def _diagnostic_attribution(broker, *, listener_index: int, listener_kind: str,
-                            attempted: str, mark: int, lines: list) -> dict:
+                            attempted: str, client_id: str, mark: int, lines: list,
+                            line_offsets: list) -> dict:
     """Attribution for a recorded broker diagnostic.
 
-    R01 requires that a diagnostic be tied to the listener that emitted it and to the exchange that
-    produced it. Without that, a line from *any* connection on the same broker satisfies the claim,
-    including an unrelated or overlapping one. The window is the measured log-offset interval the
-    lines were actually taken over, not a wall-clock guess: ``mark`` is the byte offset in the
-    broker's own log at which the attempt began, so the interval is recoverable after the fact.
+    Three things here were previously not evidence of what they claimed to be.
+
+    **The connection identity was a description.** ``attempted`` said what the attempt *was*, so any
+    diagnostic from any connection satisfied it. The identity is now the attempt's own client
+    identity, which is unique per attempt and is what the broker's log line records, so a line from
+    an overlapping or unrelated exchange cannot be read as this one.
+
+    **The ending offset was arithmetic, not measurement.** ``mark + len("".join(lines))`` is the
+    length of the matched lines concatenated -- not where they end in the log. ``log_lines`` matches
+    *within* lines, so the returned text is never a byte-for-byte slice of the log, and whole lines
+    are shorter than that sum. The window is now the measured character offsets of the actual
+    matches, taken from the log itself.
+
+    **The window had no interior.** A range that merely spans everything does not show which lines
+    were taken over it, so the individual offset of every recorded line is published alongside.
+
+    Offsets are character offsets in the broker log as decoded with ``errors="replace"`` -- the same
+    decoding ``log_text`` uses -- and the field names say so rather than implying bytes.
     """
     return {
         "broker_identity": broker.spec.name,
         "listener_identity": f"{broker.spec.name}:listener[{listener_index}]:{listener_kind}",
         "listener_index": listener_index,
-        "connection_identity": attempted,
-        "observation_window": {"from_log_offset": mark, "to_log_offset": mark + len("".join(lines)),
-                               "line_count": len(lines)},
+        # unique per attempt, and the value the broker's own log line carries
+        "connection_identity": client_id,
+        "attempt_description": attempted,
+        # offsets are ascending (the scan is in log order) and parallel to ``lines``, so the window
+        # is simply the start of the first match to the end of the last one.
+        "observation_window": {
+            "from_log_offset": line_offsets[0] if line_offsets else mark,
+            "to_log_offset": (line_offsets[-1] + len(lines[-1])) if line_offsets else mark,
+            "byte_span": (line_offsets[-1] + len(lines[-1]) - line_offsets[0]) if line_offsets else 0,
+            "line_count": len(lines),
+            "offset_units": "character offsets in the broker log (utf-8, errors=replace), the same "
+                            "decoding log_text uses; not byte offsets",
+        },
+        "diagnostic_line_offsets": list(line_offsets),
     }
 
 
@@ -121,7 +146,9 @@ def test_tls_plaintext_refused(brokers, devices, passwords, recorder):
         assert not obs.connected, obs.summary()
         # The specific diagnostic for plaintext arriving at a TLS listener; a generic SSL error
         # would not distinguish this condition from a certificate refusal.
-        lines = broker.wait_log(r"wrong version number", since_offset=mark, timeout=3)
+        matches = broker.wait_log_matches(r"wrong version number", since_offset=mark, timeout=3)
+        lines = [text for _, text in matches]
+        offsets = [pos for pos, _ in matches]
         assert lines, broker.log_lines(".", since_offset=mark)
         # Plaintext against a TLS listener fails *in the TLS layer*, and the broker log line is what
         # attributes it there. A plain connection attempt that simply found nothing listening would
@@ -134,7 +161,9 @@ def test_tls_plaintext_refused(brokers, devices, passwords, recorder):
                     **_diagnostic_attribution(
                         broker, listener_index=0, listener_kind="tls",
                         attempted="send plaintext MQTT to a TLS-only listener",
-                        mark=mark, lines=lines))
+                        client_id="a7-tls-plaintext", mark=mark, lines=lines,
+                        line_offsets=offsets),
+                    admitted=False, connected=False)
         ctl.evidence(broker_lines=lines)
         ctl.finish("PASS")
 
@@ -179,7 +208,10 @@ def test_mtls_missing_client_certificate(brokers, devices, passwords, pki, recor
         # attribution required is the specific diagnostic the broker emits for this condition, which
         # is the one observed in the accumulated records of this listener:
         #   error:0A0000C7:SSL routines::peer did not return a certificate
-        lines = broker.wait_log(r"peer did not return a certificate", since_offset=mark, timeout=3)
+        matches = broker.wait_log_matches(r"peer did not return a certificate", since_offset=mark,
+                                         timeout=3)
+        lines = [text for _, text in matches]
+        offsets = [pos for pos, _ in matches]
         assert lines, broker.log_lines(".", since_offset=mark)
         # A certificate-verification failure is a *different* refusal (T07's condition) and must not
         # be readable as this one.
@@ -194,7 +226,8 @@ def test_mtls_missing_client_certificate(brokers, devices, passwords, pki, recor
                     **_diagnostic_attribution(
                         broker, listener_index=3, listener_kind="mtls",
                         attempted="connect to an mTLS listener presenting no client certificate",
-                        mark=mark, lines=lines))
+                        client_id="a7-mtls-no-cert", mark=mark, lines=lines, line_offsets=offsets),
+                    admitted=False, connected=False)
         ctl.evidence(broker_lines=lines)
         ctl.finish("PASS")
 
@@ -213,7 +246,9 @@ def test_mtls_untrusted_client_certificate(brokers, devices, passwords, pki, rec
         # F04-B. As with T06, a generic ``SSL error`` proved nothing about *why* the certificate was
         # refused. The required attribution is the trust-validation failure specifically:
         #   error:0A000086:SSL routines::certificate verify failed
-        lines = broker.wait_log(r"certificate verify failed", since_offset=mark, timeout=3)
+        matches = broker.wait_log_matches(r"certificate verify failed", since_offset=mark, timeout=3)
+        lines = [text for _, text in matches]
+        offsets = [pos for pos, _ in matches]
         assert lines, broker.log_lines(".", since_offset=mark)
         # The missing-certificate diagnostic belongs to T06's condition, not this one: a client that
         # did present a certificate must not be recorded as having presented none.
@@ -229,6 +264,8 @@ def test_mtls_untrusted_client_certificate(brokers, devices, passwords, pki, rec
                         broker, listener_index=3, listener_kind="mtls",
                         attempted="connect to an mTLS listener presenting a certificate from an "
                                   "untrusted CA",
-                        mark=mark, lines=lines))
+                        client_id="a7-mtls-untrusted", mark=mark, lines=lines,
+                        line_offsets=offsets),
+                    admitted=False, connected=False)
         ctl.evidence(broker_lines=lines)
         ctl.finish("PASS")

@@ -874,7 +874,10 @@ CONTRACTS: dict[str, dict[str, Any]] = {
                  "confounder": "SAME_TOPIC_OVERWRITE_CONFOUNDING",
                  "unestablished": "EXPIRY_CAUSAL_VERIFICATION_NOT_ESTABLISHED",
                  "not_established_label": "CAUSAL_BROKER_EXPIRY_NOT_ESTABLISHED_BY_THIS_EXPERIMENT",
-                 "corrected_authority_field": "corrected_expiry_experiment"},
+                 "corrected_authority_field": "corrected_expiry_experiment",
+                 # the committed evidence the authority helper resolves against, relative to the
+                 # A7 root. Declared here so the verifier never guesses the location.
+                 "authority_evidence_root": "development/r2_r2_final_narrow_closure"},
             ],
         },
     },
@@ -1432,18 +1435,21 @@ TLS_DIAGNOSTIC_CONTENT: dict[str, dict[str, Any]] = {
         "required_text": "wrong version number",
         "forbidden_text": ["certificate verify failed", "peer did not return a certificate"],
         "listener_kind": "tls", "listener_index": 0,
+        "connection_identity": "a7-tls-plaintext",
         "attempted_connection": "send plaintext MQTT to a TLS-only listener",
     },
     "A7-T06": {
         "required_text": "peer did not return a certificate",
         "forbidden_text": ["certificate verify failed", "wrong version number"],
         "listener_kind": "mtls", "listener_index": 3,
+        "connection_identity": "a7-mtls-no-cert",
         "attempted_connection": ("connect to an mTLS listener presenting no client certificate"),
     },
     "A7-T07": {
         "required_text": "certificate verify failed",
         "forbidden_text": ["peer did not return a certificate", "wrong version number"],
         "listener_kind": "mtls", "listener_index": 3,
+        "connection_identity": "a7-mtls-untrusted",
         "attempted_connection": ("connect to an mTLS listener presenting a certificate from an "
                                  "untrusted CA"),
     },
@@ -1457,13 +1463,40 @@ for _cid, _decl in TLS_DIAGNOSTIC_CONTENT.items():
         "required_text": _decl["required_text"],
         "forbidden_text": list(_decl["forbidden_text"]),
         "lines_field": "evidence.broker_lines",
-        "minimum_lines": 1,
+        # exact, not a floor: a record carrying more lines than the claim describes is as wrong as
+        # one carrying fewer, and a floor lets a duplicated or stale line through.
+        "expected_line_count": 1,
         "attribution_fields": {
             "listener_kind": _decl["listener_kind"],
             "broker_identity": "envelope_tls",
             "listener_index": _decl["listener_index"],
             "broker_attribution": _decl["required_text"],
-            "attempted_connection": _decl["attempted_connection"],
+            # the attempt's own client identity, which is unique per attempt and is what the
+            # broker's log line records. The human-readable description is published separately as
+            # `attempt_description` and is deliberately NOT the identity: a description would be
+            # satisfied by any connection.
+            "connection_identity": _decl["connection_identity"],
+        },
+        # the window must be measured, consistent, and actually contain the lines it attributes
+        "window_field": "observation_window",
+        "line_offsets_field": "evidence.diagnostic_line_offsets",
+        "negative_admission": {"connected": False, "admitted": False},
+        # each refusal reports the predicate it refused on, so a mutation is provably refused for
+        # the predicate it changed rather than merely refused somewhere
+        "predicate_codes": {
+            "listener_kind": "REFUSED_FOR_LISTENER_IDENTITY",
+            "listener_index": "REFUSED_FOR_LISTENER_IDENTITY",
+            "broker_identity": "REFUSED_FOR_LISTENER_IDENTITY",
+            "connection_identity": "REFUSED_FOR_CONNECTION_IDENTITY",
+            "window": "REFUSED_FOR_WINDOW",
+            "observation_window": "REFUSED_FOR_WINDOW",
+            "diagnostic_line_offsets": "REFUSED_FOR_WINDOW",
+            "count": "REFUSED_FOR_COUNT",
+            "expected_line_count": "REFUSED_FOR_COUNT",
+            "required_text": "REFUSED_FOR_CAUSE",
+            "missing_evidence": "REFUSED_FOR_MISSING_EVIDENCE",
+            "forbidden_text": "REFUSED_FOR_CAUSE",
+            "admission": "REFUSED_FOR_ADMISSION",
         },
     })
 

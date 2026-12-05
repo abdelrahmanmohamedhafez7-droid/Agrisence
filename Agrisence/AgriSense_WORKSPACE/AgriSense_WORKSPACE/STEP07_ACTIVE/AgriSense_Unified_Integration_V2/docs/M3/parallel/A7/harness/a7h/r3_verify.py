@@ -949,15 +949,76 @@ def _apply_rule(rule: dict[str, Any], cid: str, observed: dict[str, Any],
         if disp.get("causal_isolation_achieved") is True:
             # The only way this is legitimate is if a *separately named* corrected experiment, not
             # this one, is the authority. This experiment publishes twice to one topic.
-            corrected = _lookup(observed, rule.get("corrected_authority_field", ""))
-            if not corrected:
+            #
+            # The check used to be `if not corrected:` -- any truthy value in the record satisfied
+            # it, so a record could assert causal isolation by pointing at the string "yes". It now
+            # resolves through the existing expiry authority helper, which binds the reference to the
+            # committed corrected experiment and refuses everything else. The helper is called here,
+            # from the normal verifier, because a helper that only its own tests call is not a
+            # connected implementation.
+            from . import r2_authority  # local import: keeps the verifier's import surface unchanged
+
+            reference = _lookup(observed, rule.get("corrected_authority_field", ""))
+            if not reference:
                 verdict.fail(V_CONTRADICTORY, cid,
                              "this experiment claims causal isolation, but it published a comparison "
                              "message to the expiring topic, so late absence cannot be attributed to "
                              "expiry; a separately named corrected experiment is required",
                              causal_isolation_achieved=True,
                              classification=disp.get("classification"))
+                return
+            # The evidence root is resolved against the run directory's own repository anchor, never
+            # against the process working directory: a relative path resolved from cwd would silently
+            # depend on where the verifier happened to be invoked from.
+            evidence_root = rule.get("authority_evidence_root",
+                                     "development/r2_r2_final_narrow_closure")
+            base = rule.get("authority_evidence_base")
+            if base:
+                resolve_root = Path(base) / evidence_root
+            else:
+                resolve_root = Path(evidence_root)
+            authority = r2_authority.retrieve_expiry_authority(resolve_root, reference)
+            if authority.refuse():
+                # The *historical* record stays non-causal whatever the reference says: a valid
+                # corrected-authority reference is evidence about a different experiment, and must
+                # never upgrade this confounded one. A refusal here means the record's claim is
+                # unsupported, not that the historical experiment became causal.
+                verdict.fail(V_CONTRADICTORY, cid,
+                             "claimed corrected-expiry authority did not resolve to the accepted "
+                             "committed corrected experiment",
+                             authority_refusal=authority.reason,
+                             authority_detail=authority.detail,
+                             classification=disp.get("classification"))
+                return
+            verdict.content_scope.setdefault(cid, []).append(
+                f"corrected_expiry_authority: {authority.reason} ({authority.bound['control_id']})")
             return
+        # A corrected-authority reference, if the record carries one at all, must be valid even when
+        # the record itself makes no causal claim. Otherwise a record could carry a fabricated
+        # reference -- or the bare string "yes" -- and be accepted because nothing looked: the
+        # reference was only ever examined on the branch where causal isolation was claimed. A
+        # reference is an assertion about the accepted corrected experiment, so it is resolved
+        # wherever it appears.
+        supplied_reference = _lookup(observed, rule.get("corrected_authority_field", ""))
+        if supplied_reference:
+            from . import r2_authority as _r2_authority
+
+            evidence_root = rule.get("authority_evidence_root",
+                                     "development/r2_r2_final_narrow_closure")
+            base = rule.get("authority_evidence_base")
+            resolve_root = Path(base) / evidence_root if base else Path(evidence_root)
+            supplied_authority = _r2_authority.retrieve_expiry_authority(resolve_root,
+                                                                        supplied_reference)
+            if supplied_authority.refuse():
+                verdict.fail(V_CONTRADICTORY, cid,
+                             "the record names a corrected-expiry authority that did not resolve "
+                             "to the accepted committed corrected experiment",
+                             authority_refusal=supplied_authority.reason,
+                             authority_detail=supplied_authority.detail)
+                return
+            verdict.content_scope.setdefault(cid, []).append(
+                f"corrected_expiry_authority: {supplied_authority.reason}")
+
         classification = disp.get("classification")
         unestablished = rule.get("unestablished")
         label = rule.get("not_established_label")
@@ -994,43 +1055,132 @@ def _apply_rule(rule: dict[str, Any], cid: str, observed: dict[str, Any],
         lines = _lookup(record if record is not None else observed, lines_field)
         lines = lines if isinstance(lines, list) else []
         text_lines = [str(x) for x in lines if isinstance(x, str)]
+        # The predicate codes are resolved before the content checks so the missing-evidence and
+        # wrong-cause refusals are attributable too. Without this, a record with no lines at all was
+        # refused without saying which predicate failed, and a test that deleted the evidence could
+        # not be told apart from one that moved the window.
+        predicate_codes = rule.get("predicate_codes") or {}
+        predicate_names: list[str] = []
+
+        def _attribution_fail(predicate: str, code: str, detail: str, **evidence: Any) -> None:
+            predicate_name = predicate_codes.get(predicate, predicate)
+            verdict.fail(code, cid, detail, predicate=predicate_name, **evidence)
+            predicate_names.append(predicate_name)
+
         if not text_lines:
-            verdict.fail(V_MISSING_CAUSAL, cid,
-                         "no recorded broker diagnostic lines back the claimed rejection cause",
-                         required=required_text, field=lines_field, actual=lines)
+            # distinct from a wrong cause: nothing was recorded at all, so the failure is absence
+            # of evidence rather than a diagnostic belonging to another refusal.
+            _attribution_fail("missing_evidence", V_MISSING_CAUSAL,
+                              "no recorded broker diagnostic lines back the claimed rejection cause",
+                              required=required_text, field=lines_field, actual=lines)
+            verdict.content_scope.setdefault(cid, []).extend(predicate_names)
             return
         haystack = "\n".join(text_lines)
         if required_text and required_text.lower() not in haystack.lower():
-            verdict.fail(V_CONTRADICTORY, cid,
-                         "the recorded broker lines do not contain the required diagnostic",
-                         required=required_text, lines=text_lines[:4])
+            _attribution_fail("required_text", V_CONTRADICTORY,
+                              "the recorded broker lines do not contain the required diagnostic",
+                              required=required_text, lines=text_lines[:4])
+            verdict.content_scope.setdefault(cid, []).extend(predicate_names)
             return
         # A wrong-cause substitution is refused from content, not from a label: the other control's
         # diagnostic must not be what these lines actually say.
         contradicted = [t for t in forbidden if t.lower() in haystack.lower()]
         if contradicted:
-            verdict.fail(V_CONTRADICTORY, cid,
-                         "the recorded broker lines carry a diagnostic belonging to a different "
-                         "refusal cause",
-                         forbidden_present=contradicted, required=required_text)
+            _attribution_fail("forbidden_text", V_CONTRADICTORY,
+                              "the recorded broker lines carry a diagnostic belonging to a "
+                              "different refusal cause",
+                              forbidden_present=contradicted, required=required_text)
         # Attribution: listener, attempt and the observation window the lines were taken over. These
         # are facts about *which* exchange produced the lines; a diagnostic with no attribution could
         # belong to any connection, including an unrelated one.
+        #
+        # Each refusal is reported under its own predicate name so a control can be read as having
+        # failed for the reason it was mutated, rather than merely having failed. A silent generic
+        # code would let an unrelated predicate failing stand in for the one under test.
         for field_path, expected in attribution_fields.items():
             actual_value = _lookup(observed, field_path)
             if actual_value in (None, ""):
-                verdict.fail(V_MISSING_CAUSAL, cid,
-                             f"diagnostic evidence carries no {field_path} attribution",
-                             required=expected, actual=actual_value)
+                _attribution_fail(field_path, V_MISSING_CAUSAL,
+                                  f"diagnostic evidence carries no {field_path} attribution",
+                                  required=expected, actual=actual_value)
             elif actual_value != expected:
-                verdict.fail(V_CONTRADICTORY, cid,
-                             f"diagnostic evidence is attributed to a different {field_path}",
-                             expected=expected, actual=actual_value)
+                _attribution_fail(field_path, V_CONTRADICTORY,
+                                  f"diagnostic evidence is attributed to a different {field_path}",
+                                  expected=expected, actual=actual_value)
+
+        # The observation window must be *measured* and internally consistent: an interval whose end
+        # is not beyond its start, or whose line count disagrees with the lines actually recorded,
+        # does not establish that the lines were taken over a real interval.
+        window_path = rule.get("window_field")
+        if window_path:
+            window = _lookup(observed, window_path)
+            if not isinstance(window, dict):
+                _attribution_fail("window", V_MISSING_CAUSAL,
+                                  "diagnostic evidence carries no measured observation window",
+                                  required=window_path, actual=window)
+            else:
+                start = window.get("from_log_offset")
+                end = window.get("to_log_offset")
+                spanned = window.get("byte_span")
+                if not isinstance(start, int) or not isinstance(end, int):
+                    _attribution_fail("window", V_MISSING_CAUSAL,
+                                      "observation window boundaries are not measured integer "
+                                      "log offsets", actual=window)
+                elif end <= start:
+                    _attribution_fail("window", V_CONTRADICTORY,
+                                      "observation window ends at or before it starts, so it does "
+                                      "not bound any observation", actual=window)
+                elif isinstance(spanned, int) and spanned != end - start:
+                    _attribution_fail("window", V_CONTRADICTORY,
+                                      "observation window byte span disagrees with its own "
+                                      "boundaries", actual=window)
+                elif window.get("line_count") != len(text_lines):
+                    _attribution_fail("window", V_CONTRADICTORY,
+                                      "observation window line count disagrees with the lines "
+                                      "actually recorded",
+                                      window_lines=window.get("line_count"),
+                                      recorded_lines=len(text_lines))
+
+        # The recorded lines must lie inside the window they claim. An offset range that does not
+        # contain the evidence it attributes is an interval for some other observation.
+        offsets = rule.get("line_offsets_field")
+        if offsets and isinstance(_lookup(record if record is not None else observed, offsets), list):
+            recorded_offsets = _lookup(record if record is not None else observed, offsets)
+            window = _lookup(observed, window_path) if window_path else None
+            if isinstance(window, dict) and isinstance(window.get("from_log_offset"), int) \
+                    and isinstance(window.get("to_log_offset"), int):
+                lo, hi = window["from_log_offset"], window["to_log_offset"]
+                outside = [o for o in recorded_offsets if not isinstance(o, int) or not (lo <= o < hi)]
+                if outside:
+                    _attribution_fail("window", V_CONTRADICTORY,
+                                      "recorded diagnostic line offsets fall outside the claimed "
+                                      "observation window",
+                                      outside=outside[:5], window=[lo, hi])
+
+        # Exact count: an equality, not a floor. A stale or duplicated record carrying more lines
+        # than the claim describes is as wrong as one carrying fewer.
+        expected_count = rule.get("expected_line_count")
+        if isinstance(expected_count, int) and len(text_lines) != expected_count:
+            _attribution_fail("count", V_CONTRADICTORY,
+                              "recorded broker diagnostic count does not equal the claimed count",
+                              expected=expected_count, actual=len(text_lines))
+
         minimum = rule.get("minimum_lines")
         if isinstance(minimum, int) and len(text_lines) < minimum:
-            verdict.fail(V_MISSING_CAUSAL, cid,
-                         "fewer recorded broker lines than the claim requires",
-                         minimum=minimum, actual=len(text_lines))
+            _attribution_fail("count", V_MISSING_CAUSAL,
+                              "fewer recorded broker lines than the claim requires",
+                              minimum=minimum, actual=len(text_lines))
+
+        # A negative admission result is part of a diagnostic claim: a listener that emitted a
+        # diagnostic *and* admitted the connection did not refuse it.
+        for field_path, expected in (rule.get("negative_admission") or {}).items():
+            actual_value = _lookup(observed, field_path)
+            if actual_value is not expected:
+                _attribution_fail("admission", V_CONTRADICTORY,
+                                  f"negative admission is not established for {field_path}",
+                                  expected=expected, actual=actual_value)
+
+        verdict.content_scope.setdefault(cid, []).extend(predicate_names)
         return
     if kind == "case_substitution_detected":
         # F01. The contract for A7-R3R1-G04-CASES used ``fields_equal`` over the two collected

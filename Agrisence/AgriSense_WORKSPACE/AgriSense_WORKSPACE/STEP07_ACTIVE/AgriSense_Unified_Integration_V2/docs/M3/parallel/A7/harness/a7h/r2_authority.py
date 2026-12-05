@@ -29,6 +29,7 @@ R_ARBITRARY_TRUTHY_REFERENCE = "ARBITRARY_TRUTHY_REFERENCE_REFUSED"
 R_WRONG_CANDIDATE = "WRONG_CANDIDATE"
 R_WRONG_RUN_OR_CONTROL = "WRONG_RUN_OR_CONTROL"
 R_MISSING_EVIDENCE = "MISSING_EVIDENCE"
+R_MISSING_REFERENCE_IDENTITY = "MISSING_REQUIRED_REFERENCE_IDENTITY"
 R_DIGEST_MISMATCH = "EVIDENCE_DIGEST_MISMATCH"
 R_UNSUPPORTED_CAUSAL_ISOLATION_CLAIM = "UNSUPPORTED_G03C_CAUSAL_ISOLATION_CLAIM"
 
@@ -140,7 +141,13 @@ def retrieve_expiry_authority(root: Path, reference: dict[str, Any]) -> Authorit
     if reference.get("control_id") != ACCEPTED_CONTROL_ID:
         return AuthorityResult(False, R_WRONG_RUN_OR_CONTROL,
                                f"reference control {reference.get('control_id')!r} is not {ACCEPTED_CONTROL_ID}")
-    if reference.get("node") not in (None, ACCEPTED_NODE):
+    # The executable node identity is required. Treating it as optional meant a reference could
+    # name a control that no test emits and still resolve, because nothing checked which executable
+    # produced the claim.
+    if not reference.get("node"):
+        return AuthorityResult(False, R_MISSING_REFERENCE_IDENTITY,
+                               "reference carries no executable node identity")
+    if reference.get("node") != ACCEPTED_NODE:
         return AuthorityResult(False, R_WRONG_RUN_OR_CONTROL,
                                f"reference node {reference.get('node')!r} is not the accepted node")
 
@@ -154,10 +161,14 @@ def retrieve_expiry_authority(root: Path, reference: dict[str, Any]) -> Authorit
             return AuthorityResult(
                 False, R_DIGEST_MISMATCH,
                 f"{rel} digest {got} is not the committed digest {want}")
-        if reference.get("evidence_digest") not in (None, want):
+        # Each evidence object is bound to its *own* digest. A single ambiguous `evidence_digest`
+        # was compared against both objects, so it could not distinguish them: whichever value the
+        # reference carried, one of the two comparisons was guaranteed to be about the wrong file.
+        supplied = (reference.get("evidence_digests") or {}).get(rel)
+        if supplied is not None and supplied != want:
             return AuthorityResult(
                 False, R_DIGEST_MISMATCH,
-                f"reference digest for {rel} does not match the committed bytes")
+                f"reference digest for {rel} is {supplied}, not the committed {want}")
 
     # The emitted record must actually exist and must be the accepted control, executed.
     controls_path = root / "focused_execution/controls.json"
@@ -234,4 +245,6 @@ def accepted_reference() -> dict[str, Any]:
         "run_id": ACCEPTED_RUN_ID,
         "control_id": ACCEPTED_CONTROL_ID,
         "node": ACCEPTED_NODE,
+        "publication": ACCEPTED_PUBLICATION,
+        "evidence_digests": dict(ACCEPTED_EVIDENCE),
     }

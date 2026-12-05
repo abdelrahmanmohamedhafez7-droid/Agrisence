@@ -513,6 +513,36 @@ class Broker:
         start = self._log_offset if since_offset is None else since_offset
         return [ln for ln in text[start:].splitlines() if re.search(pattern, ln)]
 
+    def log_matches(self, pattern: str, since_offset: int | None = None) -> list[tuple[int, str]]:
+        """Matching lines with their real offsets in the log.
+
+        ``log_lines`` returns the matched text only, which is enough to *find* a diagnostic but not
+        to say where it came from. Reconstructing an offset by summing the matched text lengths is
+        not measurement: the matches are substrings of lines, so the sum is neither the start nor
+        the end of anything in the log. This reports the actual position of each matched line.
+        """
+        text = self.log_text()
+        start = self._log_offset if since_offset is None else since_offset
+        found: list[tuple[int, str]] = []
+        pos = 0
+        for line in text.splitlines(keepends=True):
+            if pos >= start and re.search(pattern, line):
+                found.append((pos, line.rstrip("\n")))
+            pos += len(line)
+        return found
+
+    def wait_log_matches(self, pattern: str, timeout: float = 5.0,
+                         since_offset: int | None = None) -> list[tuple[int, str]]:
+        """``wait_log`` counterpart that keeps the measured offsets."""
+        deadline = time.monotonic() + timeout
+        while True:
+            matches = self.log_matches(pattern, since_offset)
+            if matches:
+                return matches
+            if time.monotonic() >= deadline:
+                return []
+            time.sleep(0.05)
+
     def mark(self) -> int:
         self._log_offset = len(self.log_text())
         return self._log_offset
