@@ -850,6 +850,16 @@ CONTRACTS: dict[str, dict[str, Any]] = {
                                  "control_payload_sha256", "expiring_payload.raw_sha256",
                                  "late_observer.retained_shas"],
             "semantic_rules": [
+                # M04-A/B. Causal isolation is not achievable on this experiment: the expiring
+                # publish and the comparison publish share one retained topic, so late absence of
+                # the expiring value is equally explained by retained-value overwrite. These rules
+                # make the qualified disposition mandatory instead of leaving it to the emitter's
+                # discretion. A record claiming causal isolation here is refused.
+                {"rule": "observed_false", "field": "disposition.causal_isolation_achieved"},
+                {"rule": "observed_true",
+                 "field": "disposition.SAME_TOPIC_OVERWRITE_CONFOUNDING"},
+                {"rule": "observed_true",
+                 "field": "disposition.CAUSAL_BROKER_EXPIRY_NOT_ESTABLISHED_BY_THIS_EXPERIMENT"},
                 # F05. This rule previously required a field the test never emits
                 # (``late_observer.expiring_present_after_expiry``), so the control could not be
                 # satisfied by its own genuine record - and it demanded the very conflation the

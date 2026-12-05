@@ -557,7 +557,19 @@ def test_r2r1_g03c_expiry(brokers, boundaries, devices, passwords, pki, f01, reg
             "expiring_class_delivered_live": True,
             "expiring_class_present_for_late_receiver": expiring_present,
             "non_expired_class_present_for_late_receiver": control_present,
-            "causal_isolation_achieved": (not expiring_present) and control_present,
+            # M04-A. The expiring publish and the comparison publish both land on the SAME retained
+            # topic, so the late observer sees whichever value is retained *now*, not a proof that
+            # the earlier one expired. Presence of the newer control value and absence of the older
+            # expiring value is exactly what a same-topic overwrite also produces, so deriving
+            # causal isolation from presence alone conflates the two and cannot distinguish them.
+            "same_topic_overwrite_confounding": True,
+            "causal_isolation_achieved": False,
+            "causal_isolation_basis": (
+                "both the expiring publish and the non-expired comparison publish are rewritten to "
+                "the same trusted retained topic, so late absence of the expiring value is equally "
+                "explained by retained-value overwrite"),
+            "CAUSAL_BROKER_EXPIRY_NOT_ESTABLISHED_BY_THIS_EXPERIMENT": True,
+            "SAME_TOPIC_OVERWRITE_CONFOUNDING": True,
             "source_basis": {
                 "adapter": "harness/plugin/a7_identity_forward.c",
                 "behaviour": ("a7_wrap_envelope rewrites topic to trusted_prefix+source and "
@@ -569,15 +581,18 @@ def test_r2r1_g03c_expiry(brokers, boundaries, devices, passwords, pki, f01, reg
                                 "earlier expiring one before expiry can be observed as absence"),
             },
         }
-        if not disposition["causal_isolation_achieved"]:
-            disposition["classification"] = "EXPIRY_CAUSAL_VERIFICATION_NOT_ESTABLISHED"
-            disposition["reason"] = (
-                "on this selected route the retained store holds the latest rewritten envelope "
-                "per topic; substituting a newer retained value prevents attributing late "
-                "absence to message expiry, and isolating it would require adapter or broker "
-                "redesign, which is not authorized")
-        else:
-            disposition["classification"] = "EXPIRY_CAUSAL_VERIFICATION_ESTABLISHED"
+        # This experiment can no longer report ESTABLISHED. Its two publishes are confounded by
+        # construction, so the strongest honest disposition is the qualified one, whatever the
+        # presence observation happened to be on this run. The measured observations above are
+        # unchanged: presence, absence, timing and payloads are reported as measured.
+        disposition["classification"] = "EXPIRY_CAUSAL_VERIFICATION_NOT_ESTABLISHED"
+        disposition["reason"] = (
+            "the expiring and comparison publishes share one retained topic, so the late "
+            "observation cannot independently distinguish broker expiry from retained-value "
+            "overwrite; this experiment therefore does not establish causal broker expiry, and "
+            "isolating it would require adapter or broker redesign, which is not authorized. "
+            "Causal authority for expiry lives with the separately accepted corrected experiment, "
+            "under its own immutable identity, not with this record")
 
         ctl.observe(
             expiring_payload={"raw_sha256": expiring_sha, "len": len(expiring_ctl),

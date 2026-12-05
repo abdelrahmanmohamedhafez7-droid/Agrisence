@@ -3087,6 +3087,18 @@
         ],
         "semantic_rules": [
           {
+            "field": "disposition.causal_isolation_achieved",
+            "rule": "observed_false"
+          },
+          {
+            "field": "disposition.SAME_TOPIC_OVERWRITE_CONFOUNDING",
+            "rule": "observed_true"
+          },
+          {
+            "field": "disposition.CAUSAL_BROKER_EXPIRY_NOT_ESTABLISHED_BY_THIS_EXPERIMENT",
+            "rule": "observed_true"
+          },
+          {
             "confounder": "SAME_TOPIC_OVERWRITE_CONFOUNDING",
             "corrected_authority_field": "corrected_expiry_experiment",
             "disposition_field": "disposition",
