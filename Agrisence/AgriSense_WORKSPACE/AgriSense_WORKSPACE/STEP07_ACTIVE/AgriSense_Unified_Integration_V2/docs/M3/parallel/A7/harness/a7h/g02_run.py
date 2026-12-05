@@ -35,6 +35,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--run-root", required=True)
     ap.add_argument("--run-id", required=True)
     ap.add_argument("--supervisor-invocation", required=True)
+    # The assignment is deliberately kept *outside* the run root. The runner refuses a run root that
+    # is not empty, so an assignment written inside it would make the run impossible; and a document
+    # that shares a directory with the evidence it describes is harder to point at as a separate
+    # durable object. Its own committed path is the whole point.
+    ap.add_argument("--assignment-path", required=True)
     ap.add_argument("--mode", default="host-only")
     a = ap.parse_args(argv)
 
@@ -42,17 +47,29 @@ def main(argv: list[str] | None = None) -> int:
     repo = Path(os.environ.get("A7_REPO_ROOT") or "/home/user/Agrisence")
     run_root = Path(a.run_root)
 
-    # A run root that already holds a package is not a fresh run. Refusing rather than clearing keeps
-    # this from silently destroying historical evidence - the caller must use a unique path.
-    assignment_path = run_root / sup.ASSIGNMENT_NAME
+    # The assignment lives outside the run root (see the argument's comment). An assignment that
+    # already exists is never silently replaced: re-writing one after an exit is known would let a
+    # later document wear an earlier date.
+    assignment_path = Path(a.assignment_path)
     if assignment_path.exists():
         print(json.dumps({"assigned": False,
-                          "reason": "RUN_ROOT_ALREADY_ASSIGNED",
+                          "reason": "ASSIGNMENT_ALREADY_EXISTS",
                           "assignment_path": str(assignment_path),
-                          "detail": ("an assignment already exists here; a new execution needs a "
-                                     "unique run root so it cannot overwrite a preserved one")},
+                          "detail": ("an assignment already exists at this path; a new execution "
+                                     "needs its own, so a preserved one cannot be overwritten")},
                          indent=2))
         return 65
+    # A run root that is not empty is not a fresh run. Refusing rather than clearing keeps this from
+    # silently destroying historical evidence - the caller must use a unique path.
+    if run_root.exists() and any(run_root.iterdir()):
+        print(json.dumps({"assigned": False,
+                          "reason": "RUN_ROOT_NOT_EMPTY",
+                          "run_root": str(run_root),
+                          "detail": ("the runner requires an empty run root; existing data is never "
+                                     "overwritten and a preserved package is never reused")},
+                         indent=2))
+        return 65
+    run_root.mkdir(parents=True, exist_ok=True)
 
     # Assigned before execution, from the checkout as it stands. These are the identities the
     # observation will carry, and they are not read back out of the child's own output.
