@@ -1,10 +1,16 @@
 {
  "verified_against": "freshly read committed Git objects at HEAD (git show), not the worktree",
- "head": "7f19dd8e4fd1689ff7db7b7ad12c917a77fb0ada",
- "artifact_count": 29,
+ "head": "863850c3019d110b2ac99f2ecbaa3d95c102f828",
+ "artifact_count": 30,
  "all_in_committed_head": true,
- "self_reference": "This manifest is excluded from its own inventory so the boundary is finite and non-self-referential.",
+ "self_reference": "Excluded from its own inventory so the boundary is finite and non-self-referential.",
  "artifacts": [
+  {
+   "REPOSITORY_RELATIVE_PATH": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_deliverable_gated_source_closure/g01_connected_micro_closeout/GATE_1_CONNECTED_MICRO_CLOSEOUT_REPORT.md",
+   "ACTUAL_BYTE_SIZE": 10423,
+   "ACTUAL_SHA256": "6e7e0e6cb7006259d871ca8e959e6d0c361b718294b8af5109636eb38d3c8b61",
+   "IN_COMMITTED_HEAD": true
+  },
   {
    "REPOSITORY_RELATIVE_PATH": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_deliverable_gated_source_closure/g01_connected_micro_closeout/M01_NEGATIVE_CONTROLS.json",
    "ACTUAL_BYTE_SIZE": 3250,
