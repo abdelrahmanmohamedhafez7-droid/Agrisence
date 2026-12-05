@@ -1751,6 +1751,18 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
             "authority, so the assigned population cannot be checked against anything")
         return result
     assigned_ids_final = set(assigned_selector_mapping or {}) or assigned_ids
+    # A document that states two different populations is refused rather than resolved in favour of
+    # whichever one happens to agree: the id list and the mapping are two statements of one fact.
+    if assigned_selector_mapping and assigned_ids and set(assigned_ids) != set(assigned_selector_mapping):
+        reasons.append(R_SELECTOR_POPULATION)
+        result["selector_problem"] = {
+            "assigned_ids": len(set(assigned_ids)),
+            "assigned_mapping": len(set(assigned_selector_mapping)),
+            "only_in_ids": sorted(set(assigned_ids) - set(assigned_selector_mapping))[:20],
+            "only_in_mapping": sorted(set(assigned_selector_mapping) - set(assigned_ids))[:20],
+            "why": ("the assignment's own control_ids and control_to_selector disagree; one document "
+                    "cannot assign two populations")}
+        return result
     if assigned_ids_final != set(derived_map):
         reasons.append(R_SELECTOR_POPULATION)
         result["selector_problem"] = {
