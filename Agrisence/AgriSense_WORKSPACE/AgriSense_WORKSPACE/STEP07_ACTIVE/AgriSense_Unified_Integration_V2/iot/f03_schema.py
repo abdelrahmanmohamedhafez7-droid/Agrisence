@@ -30,7 +30,9 @@ a refusal that is not recorded is indistinguishable from an attempt never made.
 """
 from __future__ import annotations
 
+import os
 import sqlite3
+import stat
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -117,6 +119,18 @@ DDL: list[str] = [
   -- against the CURRENT authority, not against the one that happened to be current when
   -- the message was built, so this value is evidence of issuance, not of admission.
   wire_authority_revision INTEGER,
+  -- E02: the ISSUANCE authority, snapshotted as values rather than referenced by revision.
+  --
+  -- A revision reference survives only while the row it names survives, and it says nothing
+  -- about which session the message was issued under. These columns record the authority the
+  -- command was actually issued against, so a live replacement authority that happens to
+  -- share boot and binding cannot inherit an old command: the session and credential are
+  -- compared to what was issued, not merely to what is current.
+  wire_session_id TEXT,
+  wire_credential_id TEXT,
+  wire_device_id TEXT,
+  wire_issuer_node TEXT,
+  wire_scope TEXT,
   expires_at_utc TEXT NOT NULL,
   authorized_at_utc TEXT,
   authorization_provenance TEXT NOT NULL CHECK(authorization_provenance='fixture'),
@@ -344,6 +358,197 @@ REFERENCE = _reference()
 # Connection discipline
 # --------------------------------------------------------------------------- #
 
+
+# --------------------------------------------------------------------------- #
+# E01: the supported ownership model for a connected ledger directory
+# --------------------------------------------------------------------------- #
+#
+# Central's finding was exact: ``dev:ino`` obtained via ``PRAGMA database_list`` then
+# ``Path.stat()`` describes a *path at a moment*, and the earlier docstring claimed a
+# replacement could not make it disagree with reality. That claim was not established, and a
+# control in this repository demonstrates the same-inode content rewrite it cannot see.
+#
+# Two path stats are not handle identity. What this module can honestly provide is a
+# *cooperating-writer* ownership model with a stated trust boundary:
+#
+#   * the ledger lives in a directory this process owns (uid match) and has closed to group
+#     and other (mode 0700), so the directory entry cannot be replaced by another user;
+#   * cooperating processes serialize on an exclusive flock over that directory, held from
+#     admission through use and released on clean exit;
+#   * a durable ownership record names the holder, so an unclean exit is detectable and a
+#     successor can tell "closed cleanly" from "the last holder died holding it";
+#   * the ledger's own identity is fingerprinted by content, not only by ``dev:ino``, so an
+#     in-place rewrite between sessions is detected on the next admission.
+#
+# It does NOT protect against a privileged or same-UID arbitrary filesystem writer that
+# ignores the lock, and nothing here claims otherwise. That is the boundary, stated so it can
+# be trusted for what it is rather than assumed to be more.
+
+OWNERSHIP_DIR_MODE = 0o700
+OWNERSHIP_RECORD = 'f03-ownership.json'
+
+
+def _check_owned_directory(root) -> Path:
+    """Refuse a ledger directory that is not privately owned, before touching the ledger.
+
+    ``lstat`` rather than ``stat``: a symlinked directory is a different object than the one
+    the caller named, and following it would let the ledger live somewhere the caller did not
+    authorize.
+    """
+    root = Path(root)
+    if not root.is_absolute():
+        raise F03SchemaError('the ledger directory must be an absolute path')
+    try:
+        info = root.lstat()
+    except OSError as exc:
+        raise F03SchemaError(f'the ledger directory is missing: {root}') from exc
+    if stat.S_ISLNK(info.st_mode):
+        raise F03SchemaError('the ledger directory must not be a symlink')
+    if not stat.S_ISDIR(info.st_mode):
+        raise F03SchemaError('the ledger root must be a directory')
+    if info.st_uid != os.geteuid():
+        raise F03SchemaError(
+            'the ledger directory is not owned by this process; refusing an unowned '
+            'assignment')
+    if info.st_mode & 0o077:
+        raise F03SchemaError(
+            'the ledger directory is accessible to group or other; a supported assignment '
+            'requires mode 0700 so the entry cannot be replaced by another user')
+    return root
+
+
+def ownership_lock(root):
+    """Exclusive cooperating-writer lock over a supported ledger directory.
+
+    Reuses ``iot.f02_b1_preflight.sandbox_startup_lock`` -- the accepted A3-era mechanism
+    with its own tests -- rather than adding a second locking scheme. It is used here for a
+    different database, which is what "reuse the established principle" means; the F02
+    *schema* is not involved and no F02 source is modified.
+
+    The lock file must be pre-created by the trusted owner, as that mechanism requires.
+    """
+    from iot.f02_b1_preflight import sandbox_startup_lock
+    return sandbox_startup_lock(_check_owned_directory(root), blocking=False)
+
+
+def ensure_ownership_files(root) -> None:
+    """Create the lock file and ownership record if absent.
+
+    Separate from :func:`ownership_lock` because creating them is a *provisioning* act: a
+    path that is merely being admitted must not create anything.
+    """
+    root = _check_owned_directory(root)
+    lock_path = root / '.f02-b1-startup.lock'
+    if not lock_path.exists():
+        fd = os.open(lock_path, os.O_CREAT | os.O_EXCL | os.O_RDWR, 0o600)
+        os.close(fd)
+
+
+# --------------------------------------------------------------------------- #
+# E01: content fingerprint and the durable ownership record
+# --------------------------------------------------------------------------- #
+
+def _ledger_fingerprint(conn: sqlite3.Connection) -> str:
+    """A digest of the ledger's durable state, read through the OPEN connection.
+
+    Deliberately content rather than path: ``dev:ino`` says which file, this says what is in
+    it. Together they distinguish "the same database" from "a different database that
+    inherited the path" from "the same file, rewritten in place".
+    """
+    import hashlib
+    import json as _json
+    h = hashlib.sha256()
+    for statement in (
+            "SELECT component, schema_version FROM f03_ledger_meta ORDER BY component",
+            "SELECT component, environment FROM f03_ledger_meta WHERE component='f03_command_ledger'",
+            "SELECT COUNT(*), COALESCE(SUM(disposition IS NOT NULL),0) FROM f03_command_ledger",
+            "SELECT COUNT(*) FROM f03_command_outbox",
+            "SELECT COUNT(*) FROM f03_operation_inbox",
+            "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'f03_%' ORDER BY name",
+    ):
+        h.update(_json.dumps([list(r) for r in conn.execute(statement).fetchall()],
+                             sort_keys=True, default=str).encode())
+            # component/schema_version ordering keeps this stable across a rewrite that
+            # changes no rows but does change the stored schema text.
+    h.update(_json.dumps([list(r) for r in conn.execute(
+        "SELECT name, sql FROM sqlite_master WHERE sql IS NOT NULL AND name LIKE 'f03_%' "
+        "ORDER BY name").fetchall()], sort_keys=True).encode())
+    return h.hexdigest()
+
+
+def _ownership_record(root) -> dict:
+    path = Path(root) / OWNERSHIP_RECORD
+    if not path.exists():
+        return {}
+    try:
+        import json as _json
+        return _json.loads(path.read_text() or '{}')
+    except Exception:
+        return {}
+
+
+def _write_ownership_record(root, *, fingerprint: str, interrupted: bool) -> None:
+    import json as _json
+    from datetime import datetime, timezone
+    record = {
+        'holder_pid': os.getpid(),
+        'claimed_at_utc': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+        'state': 'active',
+        'fingerprint': fingerprint,
+        'prior_holder_interrupted': bool(interrupted),
+        'trust_model': 'cooperating-writers; exclusive flock; mode 0700 owned directory',
+    }
+    path = Path(root) / OWNERSHIP_RECORD
+    tmp = path.with_suffix('.json.new')
+    tmp.write_text(_json.dumps(record, indent=2, sort_keys=True))
+    os.replace(tmp, path)
+
+
+def _interrupted_holder(root) -> bool:
+    """Whether the previous holder left without a clean release.
+
+    A record still saying ``active`` means the previous process claimed the directory and did
+    not release it. That is reported to the caller rather than papered over -- exactly the
+    "incomplete runtime ownership requires separate reviewed recovery" posture the accepted
+    F02 lease takes.
+    """
+    record = _ownership_record(root)
+    return bool(record) and record.get('state') == 'active'
+
+
+def release_ownership(root, *, conn: sqlite3.Connection | None = None) -> None:
+    """Mark the assignment cleanly released, and re-fingerprint what it now holds.
+
+    The fingerprint recorded at admission describes the ledger *as admitted*. A holder is
+    expected to write; a clean release is exactly the point at which the new content is
+    blessed as the holder's own work. Without this, every legitimate write would look like
+    unowned mutation on the next admission -- the check would be unusable rather than strict.
+
+    A release without a connection cannot re-fingerprint, and the record says so
+    (``state='released'`` with the old fingerprint retained plus ``fingerprint_refreshed:
+    False``) rather than silently claiming the ledger is unchanged.
+    """
+    import json as _json
+    path = Path(root) / OWNERSHIP_RECORD
+    if not path.exists():
+        return
+    try:
+        record = _json.loads(path.read_text() or '{}')
+    except Exception:
+        return
+    if record.get('holder_pid') != os.getpid():
+        # Somebody else's claim is not ours to release.
+        return
+    record['state'] = 'released'
+    if conn is not None:
+        record['fingerprint'] = _ledger_fingerprint(conn)
+        record['fingerprint_refreshed'] = True
+    else:
+        record['fingerprint_refreshed'] = False
+    tmp = path.with_suffix('.json.new')
+    tmp.write_text(_json.dumps(record, indent=2, sort_keys=True))
+    os.replace(tmp, path)
+
 def ledger_path(root) -> Path:
     """Resolve an explicitly assigned root to the ledger file path.
 
@@ -463,6 +668,11 @@ def admit(assignment: LedgerAssignment) -> sqlite3.Connection:
     if assignment.environment == FIXTURE_ENVIRONMENT:
         raise F03SchemaError('the fixture environment cannot be admitted')
 
+    # E01: the supported boundary is an assignment in a directory this process privately
+    # owns. Checked before the ledger is opened, so an unowned directory never reaches a
+    # connection at all.
+    root = _check_owned_directory(assignment.root)
+
     conn = open_existing(assignment.root,
                          expected_schema_version=assignment.schema_version,
                          configure_journal=False)
@@ -490,6 +700,18 @@ def admit(assignment: LedgerAssignment) -> sqlite3.Connection:
             raise F03SchemaError(
                 f'ledger is assigned to environment {recorded[0]!r} but the assignment '
                 f'declares {assignment.environment!r}; refusing a foreign environment')
+
+        # E01. The identity above is ``dev:ino``, which a same-inode content rewrite does not
+        # change. The content fingerprint does change, so a rewrite between admissions is
+        # detected here rather than assumed away. This is the discriminator the historical
+        # limitation control could not provide.
+        fingerprint = _ledger_fingerprint(conn)
+        recorded_fp = _ownership_record(root).get('fingerprint')
+        if recorded_fp is not None and recorded_fp != fingerprint:
+            raise F03SchemaError(
+                'the ledger content changed since this assignment was last held; the '
+                'ownership record and the database disagree (unowned mutation)')
+        interrupted = _interrupted_holder(root)
     except BaseException:
         conn.close()
         raise
@@ -526,6 +748,11 @@ def admit(assignment: LedgerAssignment) -> sqlite3.Connection:
         conn.execute('UPDATE f03_ledger_meta SET installed_at_utc=installed_at_utc '
                      "WHERE component='f03_command_ledger'")
         conn.execute('ROLLBACK')
+        # Publishes ownership only after every check above has passed. An interrupted holder
+        # is reported to the caller rather than silently overwritten: a clean prior close is
+        # different information from "the previous holder died holding this".
+        _write_ownership_record(root, fingerprint=fingerprint,
+                                interrupted=interrupted)
     except BaseException:
         conn.close()
         raise

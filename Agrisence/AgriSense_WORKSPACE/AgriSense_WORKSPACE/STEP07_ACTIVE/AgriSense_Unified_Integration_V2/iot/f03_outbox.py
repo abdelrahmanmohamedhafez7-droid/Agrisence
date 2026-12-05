@@ -277,6 +277,35 @@ def _authority_refusal(conn: sqlite3.Connection, command, now_utc: str):
             return f'ISSUED_WIRE_MISSING_{label}'
         if str(stated) != str(mapping[current_field]):
             return f'CURRENT_AUTHORITY_{label}_SUPERSEDED'
+
+    # E02: the fields above all live in the F01 v3 envelope, and every one of them can be
+    # UNCHANGED while the authority underneath is replaced -- a new session on the same boot,
+    # or a new credential on the same binding. Comparing only the envelope let a live
+    # replacement authority inherit an outstanding command; that was the reproduced defect.
+    #
+    # The issuance snapshot records the authority the command was actually issued against, so
+    # the comparison is now against what was issued rather than only against what the wire
+    # happens to restate. A NULL snapshot is refused: it means the command predates the
+    # binding, and "no evidence" is not "matches".
+    snapshot_row = conn.execute(
+        'SELECT wire_session_id, wire_credential_id, wire_device_id, '
+        '       wire_issuer_node, wire_authority_revision '
+        '  FROM f03_command_ledger WHERE command_id=?',
+        (command.command_id,)).fetchone()
+    if snapshot_row is None or snapshot_row[0] is None:
+        return 'NO_ISSUED_AUTHORITY_SNAPSHOT'
+    issued_session, issued_credential, issued_device, issued_node, issued_revision = snapshot_row
+    for stated, current_field, label in (
+            (issued_session, 'session_id', 'SESSION'),
+            (issued_credential, 'credential_id', 'CREDENTIAL'),
+            (issued_device, 'device_id', 'DEVICE'),
+            (issued_node, 'node_id', 'ISSUER_NODE')):
+        if stated is None:
+            return f'ISSUED_AUTHORITY_SNAPSHOT_INCOMPLETE_{label}'
+        if str(stated) != str(mapping[current_field]):
+            return f'CURRENT_AUTHORITY_{label}_SUPERSEDED'
+    if issued_revision is None or int(issued_revision) != int(mapping['authority_revision']):
+        return 'CURRENT_AUTHORITY_REVISION_SUPERSEDED'
     return None
 
 
@@ -515,6 +544,17 @@ SAFE_RETRY_REASONS = frozenset({'TRANSPORT_REFUSED'})
 #: re-dispatching a possibly-committed domain operation is the duplicate this whole path
 #: exists to prevent. Resolution reads the domain's own durable event identity instead.
 UNRESOLVED_REASONS = frozenset({'DOMAIN_OUTCOME_UNKNOWN'})
+
+#: A command whose authorised runtime disagrees with the operation the domain actually
+#: prepared. NOT retry-eligible, and deliberately not ``TRANSPORT_REFUSED``.
+#:
+#: The refusal is issued after the domain created an operation RECORD, so nothing was
+#: transmitted only because the adapter declined to transmit it. Calling that
+#: ``TRANSPORT_REFUSED`` would promise a safe retry that does not exist: the prepared
+#: operation still holds the resource, and an honest retry with the corrected duration is
+#: refused for holding one. Automating that retry would manufacture the duplicate this path
+#: exists to prevent, so it stays a manual decision.
+RUNTIME_AUTHORITY_MISMATCH = 'RUNTIME_AUTHORITY_MISMATCH'
 
 
 def retry_attempt(conn: sqlite3.Connection, command_id: str, *, now_utc: str,

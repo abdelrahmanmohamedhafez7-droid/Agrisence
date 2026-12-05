@@ -513,7 +513,10 @@ def bind_issued_wire(conn: sqlite3.Connection, *, command_id: str, frame: dict,
     if 'sha256' in frame and frame['sha256'] != wire_sha:
         raise ConnectedAuthorityRefused(
             'issued wire message digest does not match its own content')
-    authority_revision = frame['content'].get('authority_revision')
+    node_id = frame['content'].get('node_id')
+    if not node_id:
+        raise ConnectedAuthorityRefused(
+            'issued wire message names no node; refusing to bind an unattributable command')
     # The exact canonical bytes that will be transmitted. Computed here from the content that
     # was assembled, so "the bytes we stored" and "the digest we computed" cannot describe
     # different messages.
@@ -524,6 +527,31 @@ def bind_issued_wire(conn: sqlite3.Connection, *, command_id: str, frame: dict,
     if payload_sha != wire_sha:
         raise ConnectedAuthorityRefused(
             'canonical bytes and issued digest disagree; refusing to bind an ambiguous message')
+    # E02: snapshot the ISSUANCE authority as values. The F01 v3 command body carries no
+    # session, so the wire envelope cannot answer "which session was this issued under?".
+    # Recording it here -- the one moment the issuing authority is known and durable -- is
+    # what stops a later replacement authority from inheriting this command when its boot
+    # and binding are unchanged.
+    issuance = current_authority(conn, node_id)
+    if issuance is None:
+        raise ConnectedAuthorityRefused(
+            'cannot bind an issued wire message without a current durable authority')
+    snapshot = issuance.as_mapping()
+    for field in ('session_id', 'credential_id', 'device_id', 'node_id',
+                  'authority_revision'):
+        if snapshot.get(field) in (None, ''):
+            raise ConnectedAuthorityRefused(
+                f'issued wire binding requires {field} from the durable authority; '
+                f'the message may not be bound to an incomplete authority')
+    # The session the caller put in the envelope must be the session the durable authority
+    # actually holds. Binding a message to a session the ledger does not recognise would
+    # record an issuance that never happened.
+    stated_session = frame.get('session_id')
+    if stated_session is None or str(stated_session) != str(snapshot['session_id']):
+        raise ConnectedAuthorityRefused(
+            'issued wire message names a session that is not the current durable authority; '
+            'the binding would describe an issuance that did not happen')
+    authority_revision = int(snapshot['authority_revision'])
     with transaction(conn):
         row = conn.execute(
             'SELECT wire_sha256, wire_payload_sha256 FROM f03_command_ledger WHERE command_id=?',
@@ -536,8 +564,13 @@ def bind_issued_wire(conn: sqlite3.Connection, *, command_id: str, frame: dict,
         conn.execute(
             'UPDATE f03_command_ledger SET wire_payload=?, wire_payload_sha256=?, '
             'wire_sha256=?, wire_bound_at_utc=?, '
-            '       wire_authority_revision=? WHERE command_id=?',
-            (payload, payload_sha, wire_sha, now_utc, authority_revision, command_id))
+            '       wire_authority_revision=?, '
+            '       wire_session_id=?, wire_credential_id=?, wire_device_id=?, '
+            '       wire_issuer_node=?, wire_scope=? WHERE command_id=?',
+            (payload, payload_sha, wire_sha, now_utc, authority_revision,
+             str(snapshot['session_id']), str(snapshot['credential_id']),
+             str(snapshot['device_id']), str(snapshot['node_id']),
+             str(snapshot.get('scope') or ''), command_id))
     return wire_sha
 
 

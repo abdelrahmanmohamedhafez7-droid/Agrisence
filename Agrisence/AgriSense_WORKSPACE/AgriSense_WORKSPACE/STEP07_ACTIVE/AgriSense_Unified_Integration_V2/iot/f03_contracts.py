@@ -50,7 +50,7 @@ SIMULATION_MODE = 'simulation'
 # 4: C01 binds the exact issued F01 v3 wire digest to the durable command and adds the
 #    current-authority relation the connected boundary reads. Both are new tables/
 #    columns on NEWLY PROVISIONED ledgers; no historical ledger is migrated.
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 
 LEDGER_CONTRACT = 'f03-command-ledger/1'
 
