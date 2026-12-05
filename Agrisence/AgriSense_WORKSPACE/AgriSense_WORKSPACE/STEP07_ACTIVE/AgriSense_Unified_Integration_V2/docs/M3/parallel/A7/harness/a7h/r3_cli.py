@@ -732,10 +732,39 @@ def _verifier_stage(manifest_path: Path, population: tuple[str, ...],
                 reason="MISSING_REQUIRED_EVIDENCE", detail="controlled: evidence absent")
 
         manifest = r3_verify.load_manifest(manifest_path)
-        declared_nodes = {c["pytest_node_id"] for c in manifest["controls"]}
-        expected_nodes = {n for n in declared_nodes
-                          if any(n.startswith(p + "::") for p in population)}
-        selected = [c for c in manifest["controls"] if c["pytest_node_id"] in expected_nodes]
+        # M01-A: the control set comes from the same exact-population authority the dispatch used.
+        # The previous predicate assumed ``population`` held module paths - it tested
+        # ``n.startswith(p + "::")``, which given an exact selector compares the node against itself
+        # plus "::" and is therefore never true. Every control was silently filtered out and the
+        # verifier was handed an empty contract set, which verifies successfully and proves nothing.
+        exact = getattr(runner, "exact_population", None)
+        if exact is None:
+            exact = ExactPopulation(runner.mode, manifest_path,
+                                    host_only=getattr(runner, "host_only_population",
+                                                      HOST_ONLY_POPULATION))
+        if population and tuple(population) != exact.selectors:
+            # The population handed to this stage must be the authority's, not a parallel
+            # reconstruction of it. A disagreement here means two answers to one question.
+            return r3_runner.StageOutcome(
+                stage=r3_runner.ST_SEMANTIC_VERIFIER, attempted=False, exit_code=1, ok=False,
+                reason="VERIFIER_POPULATION_DISAGREEMENT",
+                detail=("the population supplied to the verifier is not the exact population "
+                        "authority's"),
+                observed={"supplied": list(population)[:20], "authorized": list(exact.selectors)[:20],
+                          "supplied_count": len(population), "authorized_count": len(exact.selectors)})
+        refusal = exact.refusal_reason(manifest)
+        if refusal is not None:
+            return r3_runner.StageOutcome(
+                stage=r3_runner.ST_SEMANTIC_VERIFIER, attempted=False, exit_code=1, ok=False,
+                reason=refusal.split(":")[0], detail=refusal,
+                observed={"mode": exact.mode, "selector_count": exact.specification["selector_count"]})
+        selected = exact.manifest_subset(manifest)
+        if not selected:
+            return r3_runner.StageOutcome(
+                stage=r3_runner.ST_SEMANTIC_VERIFIER, attempted=False, exit_code=1, ok=False,
+                reason="EMPTY_REQUIRED_POPULATION",
+                detail="the exact population selected no manifest control to verify",
+                observed={"mode": exact.mode, "selectors": len(exact.selectors)})
 
         collected_path = runner.run_dir / "collection.txt"
         collected = collected_path.read_text(encoding="utf-8", errors="replace") \
@@ -2150,6 +2179,90 @@ def selector_agreement(mode: str, *, manifest_path: Path,
     }
 
 
+class ExactPopulation:
+    """The one exact selected-population authority every stage consumes.
+
+    M01-A requires a *single* authority for six consumers: mode selection, authorization
+    validation, actual dispatch, collection reconciliation, manifest-control selection and semantic
+    and artifact verification. Deriving the population independently at each stage is what allowed
+    the previous integration to disagree with itself: the normal entrypoint dispatched exact
+    selectors while the verifier still filtered them as if they were module paths.
+
+    The identity is exact - node *and* parameter case - because a case substitution with an
+    unchanged count is invisible to any module-level or count-level comparison. Controls the
+    manifest declares are never dropped: several mandatory controls may legitimately be emitted by
+    one executable test, so the selector list is deduplicated while the control list is not, and
+    the multiplicity is recorded rather than silently collapsed.
+    """
+
+    def __init__(self, mode: str, manifest_path: Path, *,
+                 host_only: tuple[str, ...] = HOST_ONLY_POPULATION) -> None:
+        if mode not in RUNTIME_MODES:
+            raise ValueError(f"UNKNOWN_MODE: {mode!r} is not one of {list(RUNTIME_MODES)}")
+        self.mode = mode
+        self.manifest_path = Path(manifest_path)
+        self.specification = selector_specification(
+            mode, manifest_path=self.manifest_path, host_only=host_only)
+        self.selectors: tuple[str, ...] = tuple(self.specification["selectors"])
+        if not self.selectors:
+            # An empty population would let a run "succeed" having executed nothing at all.
+            raise ValueError("DECLARED_POPULATION_EMPTY: this mode selects no exact executable "
+                             "identity, so nothing may be dispatched")
+        self.control_to_selector: dict[str, str] = dict(self.specification["control_to_selector"])
+        self.selected_controls: tuple[str, ...] = tuple(sorted(self.control_to_selector))
+        if not self.selected_controls:
+            raise ValueError("DECLARED_POPULATION_EMPTY: this mode selects no manifest control")
+        self.module_membership: tuple[str, ...] = tuple(self.specification["module_membership"])
+
+    # -- consumers -----------------------------------------------------------------
+    def dispatch_arguments(self) -> list[str]:
+        """The argv tail actually passed to pytest. Exact selectors, never module paths."""
+        return list(self.selectors)
+
+    def manifest_subset(self, manifest: dict[str, Any]) -> list[dict[str, Any]]:
+        """The manifest controls this population is responsible for verifying.
+
+        Selection is by exact node identity membership, not by node-id prefix. The previous
+        prefix form (``n.startswith(p + "::")``) could only ever match a *module* path: given an
+        exact selector it compared the node against itself plus ``"::"``, which is never true, so
+        every control was silently filtered out and the verifier was handed an empty contract set.
+        """
+        selected = set(self.selectors)
+        return [c for c in manifest["controls"]
+                if str(c["pytest_node_id"]) in selected]
+
+    def refusal_reason(self, manifest: dict[str, Any]) -> str | None:
+        """Why this population may not be verified, or ``None`` when it is self-consistent.
+
+        Contradiction is refused rather than recorded: a missing, unexpected or substituted
+        identity means the manifest and the dispatch describe different executions.
+        """
+        selected = set(self.selectors)
+        declared = {str(c["pytest_node_id"]) for c in manifest["controls"]}
+        missing = sorted(selected - declared)
+        if missing:
+            return f"SELECTED_IDENTITY_NOT_DECLARED: {missing}"
+        bound = set(self.control_to_selector.values())
+        unbound = sorted(bound - selected)
+        if unbound:
+            return f"CONTROL_BINDING_OUTSIDE_POPULATION: {unbound}"
+        return None
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "mode": self.mode,
+            "manifest_sha256": self.specification["manifest_sha256"],
+            "selectors": list(self.selectors),
+            "selector_count": len(self.selectors),
+            "control_count": len(self.selected_controls),
+            "module_membership": list(self.module_membership),
+            "shared_selectors": self.specification["shared_selectors"],
+            "deduplicated_control_count": self.specification["deduplicated_control_count"],
+            "bare_node_control_count": self.specification["bare_node_control_count"],
+            "case_bound_control_count": self.specification["case_bound_control_count"],
+        }
+
+
 def r3_control_manifest_sha256(manifest_path: Path) -> str:
     """The digest of the manifest bytes actually consumed, not of a re-serialisation of them."""
     import hashlib
@@ -2644,8 +2757,11 @@ def main(argv: list[str] | None = None) -> int:
         # Exact committed selectors, not a module path: the same binding the measuring branch uses,
         # so the host-only population cannot mean two different things depending on which branch ran.
         try:
-            population = selector_dispatch_arguments(
-                "host-only", manifest_path=manifest_path, host_only=HOST_ONLY_POPULATION)
+            # M01-A: the mode selects through the exact-population authority, so the host-only
+            # branch and the measuring branch cannot disagree about what one mode means.
+            exact_population = ExactPopulation("host-only", manifest_path,
+                                               host_only=HOST_ONLY_POPULATION)
+            population = tuple(exact_population.dispatch_arguments())
         except ValueError as exc:
             print(json.dumps({"mode": args.mode, "status": "REFUSED",
                               "reason_code": "DECLARED_POPULATION_EMPTY", "detail": str(exc)},
@@ -2689,12 +2805,13 @@ def main(argv: list[str] | None = None) -> int:
                                   "detail": ("the mode's dispatch arguments do not equal its committed "
                                              "exact selectors")}, indent=2))
                 return 65
-            population = selector_dispatch_arguments(
-                args.mode, manifest_path=manifest_path, host_only=HOST_ONLY_POPULATION)
-            # The declaring module membership stays available for the collection check, which
-            # reconciles against what actually collected rather than assuming the selectors ran.
-            module_membership = sorted(population_for(
-                args.mode, manifest_path=manifest_path, host_only=HOST_ONLY_POPULATION))
+            # M01-A: one authority produces the dispatch arguments, the authorized module
+            # membership and the manifest-control selection. Nothing downstream re-derives a
+            # population of its own, which is what let the verifier disagree with the dispatch.
+            exact_population = ExactPopulation(args.mode, manifest_path,
+                                               host_only=HOST_ONLY_POPULATION)
+            population = tuple(exact_population.dispatch_arguments())
+            module_membership = sorted(exact_population.module_membership)
         except ValueError as exc:
             print(json.dumps({"mode": args.mode, "status": "REFUSED",
                               "reason_code": "DECLARED_POPULATION_EMPTY", "detail": str(exc)},
@@ -2712,6 +2829,9 @@ def main(argv: list[str] | None = None) -> int:
     # The trusted assignment's tree, carried on the runner so every stage that binds identity reads
     # the same value rather than reaching for an attribute that was never set.
     runner.candidate_tree = assignment.candidate_tree
+    # The exact population authority travels with the runner so every stage consumes one object.
+    runner.exact_population = exact_population
+    runner.host_only_population = HOST_ONLY_POPULATION
     # The summary is created here and mutated in place by the stages, so the Phase A record hashes
     # the same object it describes. Building it after the stages meant Phase A hashed a document that
     # did not yet contain the stage outcomes it was supposed to be binding.
