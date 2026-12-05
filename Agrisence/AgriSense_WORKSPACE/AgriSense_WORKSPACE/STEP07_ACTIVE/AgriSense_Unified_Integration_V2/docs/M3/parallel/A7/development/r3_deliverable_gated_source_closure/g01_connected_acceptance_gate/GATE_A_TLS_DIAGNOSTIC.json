@@ -1,0 +1,389 @@
+{
+ "manifest_path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/requirements_and_control_manifest/control_manifest.json",
+ "consumed_rule": "r3_verify._apply_rule::tls_diagnostic_content",
+ "cases": {
+  "VALID_ATTRIBUTED_DIAGNOSTIC__A7-T04": {
+   "ok": true,
+   "refused": false,
+   "reasons": [],
+   "predicates": [],
+   "violations": [],
+   "control": "A7-T04",
+   "expectation": "ACCEPTED",
+   "expected_predicate": "ACCEPTED",
+   "genuine_no_op": false,
+   "predicate_satisfied": true,
+   "passed": true
+  },
+  "WRONG_LISTENER_IDENTITY__A7-T04": {
+   "ok": false,
+   "refused": true,
+   "reasons": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+   ],
+   "predicates": [
+    "REFUSED_FOR_LISTENER_IDENTITY"
+   ],
+   "violations": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: diagnostic evidence is attributed to a different listener_index"
+   ],
+   "control": "A7-T04",
+   "expectation": "REFUSED",
+   "expected_predicate": "REFUSED_FOR_LISTENER_IDENTITY",
+   "genuine_no_op": false,
+   "predicate_satisfied": true,
+   "passed": true
+  },
+  "WRONG_CONNECTION_IDENTITY__A7-T04": {
+   "ok": false,
+   "refused": true,
+   "reasons": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+   ],
+   "predicates": [
+    "REFUSED_FOR_CONNECTION_IDENTITY"
+   ],
+   "violations": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: diagnostic evidence is attributed to a different connection_identity"
+   ],
+   "control": "A7-T04",
+   "expectation": "REFUSED",
+   "expected_predicate": "REFUSED_FOR_CONNECTION_IDENTITY",
+   "genuine_no_op": false,
+   "predicate_satisfied": true,
+   "passed": true
+  },
+  "VALID_DIAGNOSTIC_OUTSIDE_WINDOW__A7-T04": {
+   "ok": false,
+   "refused": true,
+   "reasons": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+   ],
+   "predicates": [
+    "REFUSED_FOR_WINDOW"
+   ],
+   "violations": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: recorded diagnostic line offsets fall outside the claimed observation window"
+   ],
+   "control": "A7-T04",
+   "expectation": "REFUSED",
+   "expected_predicate": "REFUSED_FOR_WINDOW",
+   "genuine_no_op": false,
+   "predicate_satisfied": true,
+   "passed": true
+  },
+  "INCORRECT_DIAGNOSTIC_COUNT__A7-T04": {
+   "ok": false,
+   "refused": true,
+   "reasons": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+   ],
+   "predicates": [
+    "REFUSED_FOR_COUNT"
+   ],
+   "violations": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: recorded broker diagnostic count does not equal the claimed count"
+   ],
+   "control": "A7-T04",
+   "expectation": "REFUSED",
+   "expected_predicate": "REFUSED_FOR_COUNT",
+   "genuine_no_op": false,
+   "predicate_satisfied": true,
+   "passed": true
+  },
+  "WRONG_DIAGNOSTIC_CAUSE__A7-T04": {
+   "ok": false,
+   "refused": true,
+   "reasons": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+   ],
+   "predicates": [
+    "REFUSED_FOR_CAUSE"
+   ],
+   "violations": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: the recorded broker lines do not contain the required diagnostic"
+   ],
+   "control": "A7-T04",
+   "expectation": "REFUSED",
+   "expected_predicate": "REFUSED_FOR_CAUSE",
+   "genuine_no_op": false,
+   "predicate_satisfied": true,
+   "passed": true
+  },
+  "MISSING_DIAGNOSTIC__A7-T04": {
+   "ok": false,
+   "refused": true,
+   "reasons": [
+    "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+   ],
+   "predicates": [
+    "REFUSED_FOR_MISSING_EVIDENCE"
+   ],
+   "violations": [
+    "MISSING_REQUIRED_CAUSAL_OBSERVATION: no recorded broker diagnostic lines back the claimed rejection cause"
+   ],
+   "control": "A7-T04",
+   "expectation": "REFUSED",
+   "expected_predicate": "REFUSED_FOR_MISSING_EVIDENCE",
+   "genuine_no_op": false,
+   "predicate_satisfied": true,
+   "passed": true
+  },
+  "VALID_ATTRIBUTED_DIAGNOSTIC__A7-T06": {
+   "ok": true,
+   "refused": false,
+   "reasons": [],
+   "predicates": [],
+   "violations": [],
+   "control": "A7-T06",
+   "expectation": "ACCEPTED",
+   "expected_predicate": "ACCEPTED",
+   "genuine_no_op": false,
+   "predicate_satisfied": true,
+   "passed": true
+  },
+  "WRONG_LISTENER_IDENTITY__A7-T06": {
+   "ok": false,
+   "refused": true,
+   "reasons": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+   ],
+   "predicates": [
+    "REFUSED_FOR_LISTENER_IDENTITY"
+   ],
+   "violations": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: diagnostic evidence is attributed to a different listener_index"
+   ],
+   "control": "A7-T06",
+   "expectation": "REFUSED",
+   "expected_predicate": "REFUSED_FOR_LISTENER_IDENTITY",
+   "genuine_no_op": false,
+   "predicate_satisfied": true,
+   "passed": true
+  },
+  "WRONG_CONNECTION_IDENTITY__A7-T06": {
+   "ok": false,
+   "refused": true,
+   "reasons": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+   ],
+   "predicates": [
+    "REFUSED_FOR_CONNECTION_IDENTITY"
+   ],
+   "violations": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: diagnostic evidence is attributed to a different connection_identity"
+   ],
+   "control": "A7-T06",
+   "expectation": "REFUSED",
+   "expected_predicate": "REFUSED_FOR_CONNECTION_IDENTITY",
+   "genuine_no_op": false,
+   "predicate_satisfied": true,
+   "passed": true
+  },
+  "VALID_DIAGNOSTIC_OUTSIDE_WINDOW__A7-T06": {
+   "ok": false,
+   "refused": true,
+   "reasons": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+   ],
+   "predicates": [
+    "REFUSED_FOR_WINDOW"
+   ],
+   "violations": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: recorded diagnostic line offsets fall outside the claimed observation window"
+   ],
+   "control": "A7-T06",
+   "expectation": "REFUSED",
+   "expected_predicate": "REFUSED_FOR_WINDOW",
+   "genuine_no_op": false,
+   "predicate_satisfied": true,
+   "passed": true
+  },
+  "INCORRECT_DIAGNOSTIC_COUNT__A7-T06": {
+   "ok": false,
+   "refused": true,
+   "reasons": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+   ],
+   "predicates": [
+    "REFUSED_FOR_COUNT"
+   ],
+   "violations": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: recorded broker diagnostic count does not equal the claimed count"
+   ],
+   "control": "A7-T06",
+   "expectation": "REFUSED",
+   "expected_predicate": "REFUSED_FOR_COUNT",
+   "genuine_no_op": false,
+   "predicate_satisfied": true,
+   "passed": true
+  },
+  "WRONG_DIAGNOSTIC_CAUSE__A7-T06": {
+   "ok": false,
+   "refused": true,
+   "reasons": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+   ],
+   "predicates": [
+    "REFUSED_FOR_CAUSE"
+   ],
+   "violations": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: the recorded broker lines do not contain the required diagnostic"
+   ],
+   "control": "A7-T06",
+   "expectation": "REFUSED",
+   "expected_predicate": "REFUSED_FOR_CAUSE",
+   "genuine_no_op": false,
+   "predicate_satisfied": true,
+   "passed": true
+  },
+  "MISSING_DIAGNOSTIC__A7-T06": {
+   "ok": false,
+   "refused": true,
+   "reasons": [
+    "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+   ],
+   "predicates": [
+    "REFUSED_FOR_MISSING_EVIDENCE"
+   ],
+   "violations": [
+    "MISSING_REQUIRED_CAUSAL_OBSERVATION: no recorded broker diagnostic lines back the claimed rejection cause"
+   ],
+   "control": "A7-T06",
+   "expectation": "REFUSED",
+   "expected_predicate": "REFUSED_FOR_MISSING_EVIDENCE",
+   "genuine_no_op": false,
+   "predicate_satisfied": true,
+   "passed": true
+  },
+  "VALID_ATTRIBUTED_DIAGNOSTIC__A7-T07": {
+   "ok": true,
+   "refused": false,
+   "reasons": [],
+   "predicates": [],
+   "violations": [],
+   "control": "A7-T07",
+   "expectation": "ACCEPTED",
+   "expected_predicate": "ACCEPTED",
+   "genuine_no_op": false,
+   "predicate_satisfied": true,
+   "passed": true
+  },
+  "WRONG_LISTENER_IDENTITY__A7-T07": {
+   "ok": false,
+   "refused": true,
+   "reasons": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+   ],
+   "predicates": [
+    "REFUSED_FOR_LISTENER_IDENTITY"
+   ],
+   "violations": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: diagnostic evidence is attributed to a different listener_index"
+   ],
+   "control": "A7-T07",
+   "expectation": "REFUSED",
+   "expected_predicate": "REFUSED_FOR_LISTENER_IDENTITY",
+   "genuine_no_op": false,
+   "predicate_satisfied": true,
+   "passed": true
+  },
+  "WRONG_CONNECTION_IDENTITY__A7-T07": {
+   "ok": false,
+   "refused": true,
+   "reasons": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+   ],
+   "predicates": [
+    "REFUSED_FOR_CONNECTION_IDENTITY"
+   ],
+   "violations": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: diagnostic evidence is attributed to a different connection_identity"
+   ],
+   "control": "A7-T07",
+   "expectation": "REFUSED",
+   "expected_predicate": "REFUSED_FOR_CONNECTION_IDENTITY",
+   "genuine_no_op": false,
+   "predicate_satisfied": true,
+   "passed": true
+  },
+  "VALID_DIAGNOSTIC_OUTSIDE_WINDOW__A7-T07": {
+   "ok": false,
+   "refused": true,
+   "reasons": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+   ],
+   "predicates": [
+    "REFUSED_FOR_WINDOW"
+   ],
+   "violations": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: recorded diagnostic line offsets fall outside the claimed observation window"
+   ],
+   "control": "A7-T07",
+   "expectation": "REFUSED",
+   "expected_predicate": "REFUSED_FOR_WINDOW",
+   "genuine_no_op": false,
+   "predicate_satisfied": true,
+   "passed": true
+  },
+  "INCORRECT_DIAGNOSTIC_COUNT__A7-T07": {
+   "ok": false,
+   "refused": true,
+   "reasons": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+   ],
+   "predicates": [
+    "REFUSED_FOR_COUNT"
+   ],
+   "violations": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: recorded broker diagnostic count does not equal the claimed count"
+   ],
+   "control": "A7-T07",
+   "expectation": "REFUSED",
+   "expected_predicate": "REFUSED_FOR_COUNT",
+   "genuine_no_op": false,
+   "predicate_satisfied": true,
+   "passed": true
+  },
+  "WRONG_DIAGNOSTIC_CAUSE__A7-T07": {
+   "ok": false,
+   "refused": true,
+   "reasons": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+   ],
+   "predicates": [
+    "REFUSED_FOR_CAUSE"
+   ],
+   "violations": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: the recorded broker lines do not contain the required diagnostic"
+   ],
+   "control": "A7-T07",
+   "expectation": "REFUSED",
+   "expected_predicate": "REFUSED_FOR_CAUSE",
+   "genuine_no_op": false,
+   "predicate_satisfied": true,
+   "passed": true
+  },
+  "MISSING_DIAGNOSTIC__A7-T07": {
+   "ok": false,
+   "refused": true,
+   "reasons": [
+    "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+   ],
+   "predicates": [
+    "REFUSED_FOR_MISSING_EVIDENCE"
+   ],
+   "violations": [
+    "MISSING_REQUIRED_CAUSAL_OBSERVATION: no recorded broker diagnostic lines back the claimed rejection cause"
+   ],
+   "control": "A7-T07",
+   "expectation": "REFUSED",
+   "expected_predicate": "REFUSED_FOR_MISSING_EVIDENCE",
+   "genuine_no_op": false,
+   "predicate_satisfied": true,
+   "passed": true
+  }
+ },
+ "all_passed": true,
+ "failed": []
+}

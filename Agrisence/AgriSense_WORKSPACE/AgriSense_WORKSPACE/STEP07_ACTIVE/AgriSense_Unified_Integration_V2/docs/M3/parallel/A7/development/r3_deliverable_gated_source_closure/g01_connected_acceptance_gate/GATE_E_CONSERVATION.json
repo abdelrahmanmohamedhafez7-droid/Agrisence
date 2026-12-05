@@ -1,0 +1,30 @@
+{
+ "method": "replay of the accepted witness records through the CURRENT verifier, plus source-level rule attribution; the run was NOT repeated",
+ "accepted_witness": {
+  "candidate": "eea2e505fb21eae2dde5fbf79817208d096db404",
+  "tree": "dd245bb901502b354d7ed2a0a8692f4df5a52e86",
+  "run_id": "a7cp01-run.m06",
+  "invocation_id": "a7cp01-run.m06-producer-1",
+  "verified_controls": 56
+ },
+ "controls_carrying_a_changed_rule": [
+  "A7-R2R1-G03C",
+  "A7-R3R1-G04-CASES",
+  "A7-T04",
+  "A7-T06",
+  "A7-T07"
+ ],
+ "of_those_in_the_56_witness": [],
+ "witness_replay_under_current_verifier": {
+  "ok": true,
+  "checked_controls": 56,
+  "reasons": []
+ },
+ "population_counts_now": {
+  "host-only": 56,
+  "readiness": 99,
+  "authoritative": 165
+ },
+ "conserved": true,
+ "conclusion": "no control carrying a changed rule is in the 56-control witness; the witness replays cleanly under the current verifier, so the accepted result is conserved by predicate and source rather than by re-execution. Central's condition for running the population once (a change that alters its acceptance behaviour) is not met."
+}

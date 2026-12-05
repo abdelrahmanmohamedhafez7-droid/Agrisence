@@ -1,0 +1,197 @@
+{
+ "contract": "A7-R2R1-G03C",
+ "consuming_path": "r3_verify._apply_rule::expiry_qualification_preserved -> r2_authority",
+ "evidence_root": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r2_r2_final_narrow_closure",
+ "cases": {
+  "QUALIFIED_HISTORICAL_RECORD": {
+   "ok": true,
+   "refused": false,
+   "reasons": [],
+   "violations": [],
+   "authority_refusals": [],
+   "authority_scope": [],
+   "expectation": "ACCEPTED",
+   "expected_reason": null,
+   "observed_refusal": null,
+   "passed": true
+  },
+  "VALID_SEPARATE_CORRECTED_AUTHORITY": {
+   "ok": true,
+   "refused": false,
+   "reasons": [],
+   "violations": [],
+   "authority_refusals": [],
+   "authority_scope": [
+    "corrected_expiry_authority: OK"
+   ],
+   "expectation": "ACCEPTED",
+   "expected_reason": null,
+   "observed_refusal": null,
+   "passed": true
+  },
+  "ARBITRARY_TRUTHY_REFERENCE": {
+   "ok": false,
+   "refused": true,
+   "reasons": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+   ],
+   "violations": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: the record names a corrected-expiry authority that did not resolve to the accepted committed corrected experiment"
+   ],
+   "authority_refusals": [
+    "ARBITRARY_TRUTHY_REFERENCE_REFUSED"
+   ],
+   "authority_scope": [],
+   "expectation": "REFUSED",
+   "expected_reason": "ARBITRARY_TRUTHY_REFERENCE_REFUSED",
+   "observed_refusal": "ARBITRARY_TRUTHY_REFERENCE_REFUSED",
+   "passed": true
+  },
+  "MISSING_REQUIRED_REFERENCE_IDENTITY": {
+   "ok": false,
+   "refused": true,
+   "reasons": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+   ],
+   "violations": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: the record names a corrected-expiry authority that did not resolve to the accepted committed corrected experiment"
+   ],
+   "authority_refusals": [
+    "MISSING_REQUIRED_REFERENCE_IDENTITY"
+   ],
+   "authority_scope": [],
+   "expectation": "REFUSED",
+   "expected_reason": "MISSING_REQUIRED_REFERENCE_IDENTITY",
+   "observed_refusal": "MISSING_REQUIRED_REFERENCE_IDENTITY",
+   "passed": true
+  },
+  "WRONG_CANDIDATE": {
+   "ok": false,
+   "refused": true,
+   "reasons": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+   ],
+   "violations": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: the record names a corrected-expiry authority that did not resolve to the accepted committed corrected experiment"
+   ],
+   "authority_refusals": [
+    "WRONG_CANDIDATE"
+   ],
+   "authority_scope": [],
+   "expectation": "REFUSED",
+   "expected_reason": "WRONG_CANDIDATE",
+   "observed_refusal": "WRONG_CANDIDATE",
+   "passed": true
+  },
+  "WRONG_RUN": {
+   "ok": false,
+   "refused": true,
+   "reasons": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+   ],
+   "violations": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: the record names a corrected-expiry authority that did not resolve to the accepted committed corrected experiment"
+   ],
+   "authority_refusals": [
+    "WRONG_RUN_OR_CONTROL"
+   ],
+   "authority_scope": [],
+   "expectation": "REFUSED",
+   "expected_reason": "WRONG_RUN_OR_CONTROL",
+   "observed_refusal": "WRONG_RUN_OR_CONTROL",
+   "passed": true
+  },
+  "WRONG_CONTROL": {
+   "ok": false,
+   "refused": true,
+   "reasons": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+   ],
+   "violations": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: the record names a corrected-expiry authority that did not resolve to the accepted committed corrected experiment"
+   ],
+   "authority_refusals": [
+    "WRONG_RUN_OR_CONTROL"
+   ],
+   "authority_scope": [],
+   "expectation": "REFUSED",
+   "expected_reason": "WRONG_RUN_OR_CONTROL",
+   "observed_refusal": "WRONG_RUN_OR_CONTROL",
+   "passed": true
+  },
+  "WRONG_EVIDENCE_DIGEST": {
+   "ok": false,
+   "refused": true,
+   "reasons": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+   ],
+   "violations": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: the record names a corrected-expiry authority that did not resolve to the accepted committed corrected experiment"
+   ],
+   "authority_refusals": [
+    "EVIDENCE_DIGEST_MISMATCH"
+   ],
+   "authority_scope": [],
+   "expectation": "REFUSED",
+   "expected_reason": "EVIDENCE_DIGEST_MISMATCH",
+   "observed_refusal": "EVIDENCE_DIGEST_MISMATCH",
+   "passed": true
+  },
+  "WRONG_EVIDENCE_PATH_BINDING": {
+   "ok": false,
+   "refused": true,
+   "reasons": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+   ],
+   "violations": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: the record names a corrected-expiry authority that did not resolve to the accepted committed corrected experiment"
+   ],
+   "authority_refusals": [
+    "EVIDENCE_DIGEST_MISMATCH"
+   ],
+   "authority_scope": [],
+   "expectation": "REFUSED",
+   "expected_reason": "EVIDENCE_DIGEST_MISMATCH",
+   "observed_refusal": "EVIDENCE_DIGEST_MISMATCH",
+   "passed": true
+  },
+  "HISTORICAL_CAUSAL_ISOLATION_CLAIM": {
+   "ok": false,
+   "refused": true,
+   "reasons": [
+    "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+   ],
+   "violations": [
+    "MISSING_REQUIRED_CAUSAL_OBSERVATION: required negative observation disposition.causal_isolation_achieved is not False"
+   ],
+   "authority_refusals": [],
+   "authority_scope": [
+    "corrected_expiry_authority: OK (A7-R2R2-G03C)"
+   ],
+   "expectation": "REFUSED",
+   "expected_reason": "MISSING_REQUIRED_CAUSAL_OBSERVATION",
+   "observed_refusal": "MISSING_REQUIRED_CAUSAL_OBSERVATION",
+   "passed": true
+  },
+  "MISSING_EVIDENCE_ROOT": {
+   "ok": false,
+   "refused": true,
+   "reasons": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+   ],
+   "violations": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: the record names a corrected-expiry authority that did not resolve to the accepted committed corrected experiment"
+   ],
+   "authority_refusals": [
+    "EXPIRY_EVIDENCE_ROOT_ABSENT"
+   ],
+   "authority_scope": [],
+   "expectation": "REFUSED",
+   "expected_reason": "EXPIRY_EVIDENCE_ROOT_ABSENT",
+   "observed_refusal": "EXPIRY_EVIDENCE_ROOT_ABSENT",
+   "passed": true
+  }
+ },
+ "all_passed": true,
+ "failed": []
+}

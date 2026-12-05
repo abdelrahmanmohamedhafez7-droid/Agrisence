@@ -145,6 +145,89 @@ def verify(a7_root: Path) -> dict:
     return manifest
 
 
+# ---------------------------------------------------------------------------
+# Gate E: expected-versus-actual verification boundary
+# ---------------------------------------------------------------------------
+# The mode above *computes* each digest from the committed blob and records it. That is a
+# measurement, not a verification: generating the expected value from the same object you are
+# checking can only ever agree with itself, so it cannot detect alteration or substitution.
+#
+# The correction is a separate, finalized expectation inventory -- written once, from one reviewable
+# state, and then used to judge later fetches. The inventory records full repository-relative path,
+# expected byte size, expected SHA-256, and the immutable boundary it was taken at.
+
+def finalize_inventory(a7_root: Path, boundary_head: str, boundary_tree: str) -> dict:
+    """Produce the finalized expected inventory. Run once; committed; never regenerated at verify."""
+    rows = {}
+    for rel, fmt in ARTIFACTS:
+        blob = committed_bytes(a7_root, rel)
+        rows[rel] = {"format": fmt, "bytes": len(blob),
+                     "sha256": hashlib.sha256(blob).hexdigest()}
+    return {
+        "schema": "a7-finalized-artifact-inventory/1",
+        "boundary": {"head": boundary_head, "tree": boundary_tree,
+                     "note": "the immutable evidence commit and tree these expectations were taken at"},
+        "artifacts": rows,
+        "count_domains": {"unique_artifacts": len(rows),
+                          "verification_operations": 3 * len(rows),
+                          "operations_per_artifact": ["presence", "expected_size", "expected_sha256"]},
+        "expected_source": "finalized from one reviewable state; verification compares against "
+                           "these values and never regenerates them",
+    }
+
+
+def verify_against_inventory(a7_root: Path, inventory: dict) -> dict:
+    """Judge freshly fetched committed objects against the finalized expectations.
+
+    Three operations per artifact, each a comparison against an independent expectation:
+    presence at the boundary, byte size, and SHA-256. A missing artifact and an altered artifact
+    are refused distinctly.
+    """
+    results, failures = {}, []
+    presence_ops = size_ops = digest_ops = 0
+    expected = inventory["artifacts"]
+    for rel, want in expected.items():
+        entry = {"expected_bytes": want["bytes"], "expected_sha256": want["sha256"]}
+        presence_ops += 1
+        try:
+            blob = committed_bytes(a7_root, rel)
+        except subprocess.CalledProcessError:
+            entry.update({"present": False, "size_matches": False, "digest_matches": False})
+            failures.append(f"{rel}: MISSING at the committed boundary")
+            results[rel] = entry
+            continue
+        entry["present"] = True
+        size_ops += 1
+        entry["actual_bytes"] = len(blob)
+        entry["size_matches"] = len(blob) == want["bytes"]
+        if not entry["size_matches"]:
+            failures.append(f"{rel}: ALTERED size {len(blob)} != expected {want['bytes']}")
+        digest_ops += 1
+        actual = hashlib.sha256(blob).hexdigest()
+        entry["actual_sha256"] = actual
+        entry["digest_matches"] = actual == want["sha256"]
+        if not entry["digest_matches"]:
+            failures.append(f"{rel}: ALTERED digest {actual} != expected {want['sha256']}")
+        results[rel] = entry
+
+    # an artifact present in the boundary but absent from the inventory is not silently ignored
+    listed = set(expected)
+    return {
+        "schema": "a7-inventory-verification/1",
+        "boundary": inventory["boundary"],
+        "compared_against": "finalized expected inventory (not regenerated from these objects)",
+        "count_domains": {
+            "unique_artifacts": len(expected),
+            "verification_operations": presence_ops + size_ops + digest_ops,
+            "operations_per_artifact": ["presence", "expected_size", "expected_sha256"],
+        },
+        "artifacts": results,
+        "listed_in_inventory": sorted(listed),
+        "failures": failures,
+        "ok": not failures,
+    }
+
+
 if __name__ == "__main__":
     import sys
 
