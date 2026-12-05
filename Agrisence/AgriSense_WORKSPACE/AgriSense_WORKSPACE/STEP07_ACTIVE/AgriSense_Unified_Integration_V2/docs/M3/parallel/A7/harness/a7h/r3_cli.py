@@ -834,11 +834,16 @@ def _verifier_stage(manifest_path: Path, population: tuple[str, ...],
                          "invocation_id": execution.invocation_id
                          if execution is not None else None},
             "final": final.as_dict(),
-            "expected_nodes": len(expected_nodes),
+            # The expected node population is the authority's selector list, recorded so the
+            # reconciliation can be read against the exact identities rather than a count.
+            "expected_nodes": len(exact.selectors),
             "collected_nodes": len(nodes),
-            "selection": {"population": list(population),
-                          "nodes": len(expected_nodes),
-                          "controls": len(selected)},
+            "selection": {"population": list(exact.selectors),
+                          "population_count": len(exact.selectors),
+                          "nodes": len(exact.selectors),
+                          "controls": len(selected),
+                          "modules": list(exact.module_membership),
+                          "shared_selectors": exact.specification["shared_selectors"]},
             "contributions": ["collection", "semantic_controls", "producer", "evidence"],
             "expected_identities": {
                 "candidate_head": runner.ledger.candidate,
