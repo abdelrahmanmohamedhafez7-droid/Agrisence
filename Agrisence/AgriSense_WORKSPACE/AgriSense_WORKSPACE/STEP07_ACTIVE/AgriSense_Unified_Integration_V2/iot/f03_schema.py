@@ -115,6 +115,13 @@ DDL: list[str] = [
   sent_at_utc TEXT,
   failure_reason TEXT,
   owner_token TEXT,
+  -- The pre-send reservation (A01). Set in the SAME transaction that verifies ownership,
+  -- BEFORE the adapter is invoked -- a reservation written after the external effect
+  -- would be a record of what happened, not a prevention of what happened. Once set, no
+  -- second dispatch may claim this attempt, which is what makes an interrupted send
+  -- (which stays CLAIMED) non-repeatable instead of merely non-retried.
+  reserved_at_utc TEXT,
+  reserved_by TEXT,
   PRIMARY KEY (command_id, attempt_no),
   FOREIGN KEY (command_id) REFERENCES f03_command_ledger(command_id),
   -- Implications, not biconditionals: a row that WAS claimed keeps its claim instant
@@ -123,7 +130,10 @@ DDL: list[str] = [
   CHECK(state <> 'CLAIMED' OR claimed_at_utc IS NOT NULL),
   CHECK(state <> 'SENT' OR sent_at_utc IS NOT NULL),
   -- A SENT row must have been claimed first: nothing reaches a device without a claim.
-  CHECK(state <> 'SENT' OR claimed_at_utc IS NOT NULL)
+  CHECK(state <> 'SENT' OR claimed_at_utc IS NOT NULL),
+  -- A reservation is an instant and an owner or it is nothing: a half-written
+  -- reservation would be a duplicate-effect hole rather than a guard.
+  CHECK((reserved_at_utc IS NULL) = (reserved_by IS NULL))
 )""",
 
     # Append-only dispatch history, including refusals.
@@ -133,7 +143,13 @@ DDL: list[str] = [
   decided_at_utc TEXT NOT NULL,
   decision TEXT NOT NULL CHECK(decision IN ('DISPATCH','REFUSED','ABANDONED')),
   reason_code TEXT NOT NULL,
-  PRIMARY KEY (command_id, attempt_no, decided_at_utc),
+  -- The sequence number, not the instant, distinguishes two decisions. Two refusals of
+  -- the same attempt within the same second are a real occurrence (a replayed claim is
+  -- refused every time it is replayed), and making the instant part of the key turned
+  -- that into an IntegrityError -- the duplicate-prevention path crashing instead of
+  -- recording what it refused.
+  seq INTEGER NOT NULL CHECK(typeof(seq)='integer' AND seq >= 1),
+  PRIMARY KEY (command_id, attempt_no, seq),
   FOREIGN KEY (command_id, attempt_no)
     REFERENCES f03_command_outbox(command_id, attempt_no)
 )""",
@@ -254,25 +270,74 @@ def ledger_path(root) -> Path:
     return Path(root) / LEDGER_FILENAME
 
 
-def open_existing(root, *, expected_schema_version: int = SCHEMA_VERSION
-                  ) -> sqlite3.Connection:
+def _connect_non_creating(path: Path) -> sqlite3.Connection:
+    """Open an existing database without the ability to create one.
+
+    ``Path.exists()` followed by ``sqlite3.connect`` is a check-then-act race: if the
+    file disappears between the two, ``connect`` silently creates a fresh empty database
+    and the caller gets a ledger with no history instead of an error. The existence
+    check is therefore not the guarantee; it is only a fast path.
+
+    ``mode=rw`` is the guarantee. SQLite refuses to open a ``mode=rw`` URI when the file
+    is absent, so there is no window in which this function can produce an empty ledger.
+    """
+    uri = f'{path.as_uri()}?mode=rw'
+    return sqlite3.connect(uri, uri=True, isolation_level=None)
+
+
+def ledger_identity(root) -> str:
+    """Stable identity of the *assigned* ledger file, independent of its contents.
+
+    The device and inode pair identifies one file on one filesystem. A substituted file
+    -- even one carrying a byte-identical copy of a valid ledger -- has a different
+    identity, which is what lets :func:`open_existing` refuse a replaced assignment
+    rather than adopt it.
+    """
+    path = ledger_path(root)
+    try:
+        st = path.stat()
+    except FileNotFoundError as exc:
+        raise F03SchemaError(
+            f'no F03 ledger at {path}; F03 does not create a database implicitly'
+        ) from exc
+    return f'{st.st_dev}:{st.st_ino}'
+
+
+def open_existing(root, *, expected_schema_version: int = SCHEMA_VERSION,
+                  expected_identity: str | None = None) -> sqlite3.Connection:
     """Open an existing ledger without ever creating one.
 
-    ``sqlite3.connect`` creates a file when absent, which is exactly the silent
-    fallback this module refuses. The file is therefore checked first, and the shape is
-    validated before the connection is handed out.
+    Three separate things are established, in this order, because each one guards a
+    different failure:
+
+    1. **the file is already there** -- via ``mode=rw``, not via a pre-check that can
+       race;
+    2. **it is the assigned file** -- when the caller passes ``expected_identity``, a
+       substituted or replaced ledger is refused. A valid schema is not proof of
+       identity: a copy of a real ledger validates perfectly and is still not the
+       assignment;
+    3. **it is an F03 ledger at the expected version** -- validated before any journal
+       pragma runs, so a wrong or damaged file is not reconfigured on the way in.
     """
     path = ledger_path(root)
     if not path.exists():
         raise F03SchemaError(
             f'no F03 ledger at {path}; F03 does not create a database implicitly')
-    conn = sqlite3.connect(path, isolation_level=None)
+    if expected_identity is not None:
+        actual = ledger_identity(root)
+        if actual != expected_identity:
+            raise F03SchemaError(
+                f'ledger at {path} is not the assigned database '
+                f'(identity {actual!r}, expected {expected_identity!r})')
+    conn = _connect_non_creating(path)
     try:
         conn.row_factory = sqlite3.Row
         conn.execute('PRAGMA foreign_keys = ON')
+        # Validate BEFORE touching journal configuration: the shape check must run
+        # against the file as found, not against a file this process has modified.
+        validate(conn, expected_schema_version=expected_schema_version)
         conn.execute('PRAGMA journal_mode = WAL')
         conn.execute('PRAGMA synchronous = FULL')
-        validate(conn, expected_schema_version=expected_schema_version)
     except BaseException:
         conn.close()
         raise

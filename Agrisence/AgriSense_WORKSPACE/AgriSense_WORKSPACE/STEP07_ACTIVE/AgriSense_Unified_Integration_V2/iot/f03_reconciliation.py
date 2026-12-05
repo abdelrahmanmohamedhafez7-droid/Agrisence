@@ -104,11 +104,15 @@ def reconcile(conn: sqlite3.Connection, *, now_utc: str,
                         "'UNCERTAIN_RESOLVED_AS_ABANDONED') "
                         "WHERE command_id=? AND attempt_no=? AND state='CLAIMED'",
                         pair)
+                    seq = conn.execute(
+                        'SELECT COALESCE(MAX(seq), 0) FROM f03_dispatch_attempt '
+                        'WHERE command_id=? AND attempt_no=?',
+                        (command_id, attempt_no)).fetchone()[0]
                     conn.execute(
                         'INSERT INTO f03_dispatch_attempt '
-                        '(command_id, attempt_no, decided_at_utc, decision, '
-                        ' reason_code) VALUES (?,?,?,?,?)',
-                        (command_id, attempt_no, now_utc, 'ABANDONED',
+                        '(command_id, attempt_no, seq, decided_at_utc, decision, '
+                        ' reason_code) VALUES (?,?,?,?,?,?)',
+                        (command_id, attempt_no, int(seq) + 1, now_utc, 'ABANDONED',
                          'UNCERTAIN_RESOLVED_AS_ABANDONED'))
                     abandoned.append(pair)
                 else:

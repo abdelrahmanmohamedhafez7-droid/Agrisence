@@ -89,6 +89,29 @@ def _existing(conn: sqlite3.Connection, receipt_id: str):
         'FROM f03_operation_inbox WHERE receipt_id=?', (receipt_id,)).fetchone()
 
 
+def _revalidate_authority(conn, command, now_utc: str) -> tuple[bool, str]:
+    """Decide whether the command still holds operational authority *now*.
+
+    The stored disposition is not sufficient. A command can be past its expiry while the
+    stored row still reads AUTHORIZED, because reconciliation has not run yet. Trusting
+    the stored value would let a late ACK or a late result be classified as a live
+    acknowledgement of a live command, and would let evidence arrive with authority that
+    the clock has already withdrawn.
+
+    Revalidating here makes receipt classification independent of reconciliation
+    ordering, which is what A03 asks for. When the clock has passed the expiry, the
+    ledger is moved to EXPIRED as a side effect so the two views agree afterwards.
+    """
+    from iot.f03_contracts import compare_instants
+    if command.disposition not in ('AUTHORIZED', 'DESIRED'):
+        return False, f'COMMAND_{command.disposition}'
+    if compare_instants(now_utc, command.expires_at_utc) >= 0:
+        from iot.f03_ledger import _transition
+        _transition(conn, command.command_id, 'EXPIRED')
+        return False, 'COMMAND_EXPIRED'
+    return True, 'AUTHORIZED'
+
+
 def _verify_correlation(conn: sqlite3.Connection, *, command_id: str,
                         command_sha256: str) -> CommandRecord:
     """Resolve the command and check the receipt is about *that* command.
@@ -136,14 +159,16 @@ def apply_ack(conn: sqlite3.Connection, ack: AcknowledgementIdentity, *,
 
         # A receipt for a command that is already terminal is still evidence -- it
         # simply must not change anything. In particular an expired command stays
-        # expired; this is the "late ACK must not resurrect" rule.
-        live = command.disposition in ('AUTHORIZED', 'DESIRED')
+        # expired; this is the "late ACK must not resurrect" rule. Authority is
+        # revalidated against the clock rather than read from the stored disposition,
+        # so an ACK arriving before reconciliation still cannot count as live.
+        live, authority = _revalidate_authority(conn, command, now_utc)
         _store(conn, receipt_id=receipt_id, kind='ack',
                command_id=ack.command_id, command_sha256=ack.command_sha256,
                payload=payload, now_utc=now_utc, applied=live)
         if not live:
             return Applied(receipt_id, 'ack', 'recorded_historical',
-                           f'COMMAND_{command.disposition}', ack.command_id)
+                           authority, ack.command_id)
         return Applied(receipt_id, 'ack', 'applied', 'ACKNOWLEDGED',
                        ack.command_id)
 
@@ -189,7 +214,7 @@ def apply_result(conn: sqlite3.Connection, result: ResultEvidenceIdentity, *,
             conn, command_id=result.command_id,
             command_sha256=result.command_sha256)
 
-        live = command.disposition in ('AUTHORIZED', 'DESIRED')
+        live, _authority = _revalidate_authority(conn, command, now_utc)
         _store(conn, receipt_id=receipt_id, kind='result',
                command_id=result.command_id,
                command_sha256=result.command_sha256,

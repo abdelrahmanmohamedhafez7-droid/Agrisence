@@ -32,6 +32,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from datetime import datetime
 from dataclasses import dataclass, field
 
 # --------------------------------------------------------------------------- #
@@ -42,7 +43,11 @@ from dataclasses import dataclass, field
 SIMULATION_MODE = 'simulation'
 
 #: Ledger schema identity. Exact-match validated on open; never migrated in place.
-SCHEMA_VERSION = 1
+#: Bumped 1 -> 2 for the pre-send dispatch reservation (A01). The reservation is a new
+#: durable column, so an old ledger is *not* silently usable: ``open_existing`` refuses a
+#: version mismatch rather than adding the column to a database whose state nobody
+#: designed for it.
+SCHEMA_VERSION = 2
 
 LEDGER_CONTRACT = 'f03-command-ledger/1'
 
@@ -236,12 +241,29 @@ _INSTANT = re.compile(
 def require_utc_instant(value, *, name: str) -> str:
     """Validate a ``YYYY-MM-DDTHH:MM:SS[.ffffff]Z`` instant.
 
-    Deliberately strict and lexically comparable: F03 stores instants as text, so it
-    must refuse anything whose lexical order would not match its chronological order.
+    Shape is not validity. The regex alone accepts ``2026-13-45T99:99:99Z`` -- month 13,
+    day 45, hour 99 -- and every such value sorts wrongly against a real instant while
+    still passing a pattern test. The groups are therefore parsed as an actual calendar
+    instant through ``datetime``, which rejects impossible months, days (including
+    2026-02-31) and times, and which is also what makes the lexical ordering used by
+    :func:`compare_instants` agree with chronological order.
+
+    F03 stores instants as text, so that agreement is not cosmetic: a value that sorts
+    wrongly would let an expired command compare as current.
     """
-    if not isinstance(value, str) or not _INSTANT.match(value):
+    if not isinstance(value, str):
         raise F03ContractError(
             f'{name} must be an RFC 3339 UTC instant with a trailing Z')
+    match = _INSTANT.match(value)
+    if match is None:
+        raise F03ContractError(
+            f'{name} must be an RFC 3339 UTC instant with a trailing Z')
+    year, month, day, hour, minute, second = (int(g) for g in match.groups()[:6])
+    try:
+        datetime(year, month, day, hour, minute, second)
+    except ValueError as exc:
+        raise F03ContractError(
+            f'{name} is not a real calendar instant: {value!r} ({exc})') from exc
     return value
 
 

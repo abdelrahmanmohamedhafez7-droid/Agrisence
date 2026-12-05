@@ -186,6 +186,113 @@ class DispatchOutcome:
     sent_at_utc: str | None = None
 
 
+@dataclass(frozen=True)
+class _Reservation:
+    """Outcome of the pre-send gate: either a reserved command, or a refusal."""
+    command: CommandRecord | None = None
+    refusal: DispatchOutcome | None = None
+
+
+def _record_decision(conn: sqlite3.Connection, command_id: str, attempt_no: int,
+                     now_utc: str, decision: str, reason_code: str,
+                     *, history: str | None = None) -> None:
+    """Append one dispatch decision. Must be called inside a transaction.
+
+    ``seq`` is assigned here rather than by the caller so two decisions inside the same
+    second are both recorded; the instant alone is not unique.
+    """
+    row = conn.execute(
+        'SELECT COALESCE(MAX(seq), 0) FROM f03_dispatch_attempt '
+        'WHERE command_id=? AND attempt_no=?', (command_id, attempt_no)).fetchone()
+    conn.execute(
+        'INSERT INTO f03_dispatch_attempt '
+        '(command_id, attempt_no, seq, decided_at_utc, decision, reason_code) '
+        'VALUES (?,?,?,?,?,?)',
+        (command_id, attempt_no, int(row[0]) + 1, now_utc, decision,
+         history if history is not None else reason_code))
+
+
+def _reserve_for_send(conn: sqlite3.Connection, claim: Claim, now_utc: str
+                      ) -> _Reservation:
+    """Establish ownership, current authority and exclusion, then reserve.
+
+    Runs inside one IMMEDIATE transaction so the checks and the reservation cannot be
+    separated by another process. Every refusal path records an append-only
+    ``f03_dispatch_attempt`` row, because a refused dispatch is evidence too.
+    """
+    command_id, attempt_no = claim.command.command_id, claim.attempt_no
+
+    def refuse(reason: str, *, abandon: bool = False) -> _Reservation:
+        _record_decision(conn, command_id, attempt_no, now_utc, 'REFUSED', reason)
+        if abandon:
+            conn.execute(
+                "UPDATE f03_command_outbox SET state='ABANDONED', failure_reason=? "
+                "WHERE command_id=? AND attempt_no=? AND state IN ('PENDING','CLAIMED')",
+                (reason, command_id, attempt_no))
+        return _Reservation(refusal=DispatchOutcome(
+            command_id, attempt_no, 'refused', reason))
+
+    with transaction(conn):
+        fresh = get_command(conn, command_id)
+        if fresh is None:
+            return refuse('UNKNOWN_COMMAND')
+
+        row = conn.execute(
+            'SELECT state, owner_token, reserved_at_utc, sent_at_utc '
+            'FROM f03_command_outbox WHERE command_id=? AND attempt_no=?',
+            (command_id, attempt_no)).fetchone()
+        if row is None:
+            return refuse('UNKNOWN_ATTEMPT')
+
+        state, owner, reserved_at, sent_at = row[0], row[1], row[2], row[3]
+
+        # 1. Ownership, verified rather than assumed. The caller's token must be the
+        #    token the durable row actually holds; a stale or forged claim dies here.
+        if owner is None or owner != claim.owner_token:
+            return refuse('CLAIM_OWNER_MISMATCH')
+
+        # 2. The attempt must still be CLAIMED. SENT means it already left; ABANDONED
+        #    means it was closed. PENDING means nobody holds it -- claiming is the
+        #    caller's job, not dispatch's.
+        if state != 'CLAIMED':
+            return refuse(f'ATTEMPT_STATE_{state}')
+
+        # 3. Not already reserved. This is the duplicate guard that survives an
+        #    interrupted send: the reservation is durable and was written before the
+        #    adapter ran, so a second dispatch of the same attempt is refused even
+        #    though the row still reads CLAIMED.
+        if reserved_at is not None:
+            return refuse('ATTEMPT_ALREADY_RESERVED')
+        if sent_at is not None:
+            return refuse('ATTEMPT_ALREADY_SENT')
+
+        # 4. Current authority, revalidated here and not inherited from claim time.
+        if fresh.disposition != 'AUTHORIZED':
+            return refuse(f'DISPOSITION_{fresh.disposition}')
+
+        # 5. Expiry, at the moment of sending. ``_transition`` is used directly rather
+        #    than ``expire_command`` because the latter opens its own transaction and
+        #    this reservation must commit atomically with the refusal.
+        if compare_instants(now_utc, fresh.expires_at_utc) >= 0:
+            from iot.f03_ledger import _transition
+            _transition(conn, command_id, 'EXPIRED')
+            return refuse('EXPIRED', abandon=True)
+
+        # 6. The reservation itself. Written now, committed with all of the above.
+        cur = conn.execute(
+            "UPDATE f03_command_outbox SET reserved_at_utc=?, reserved_by=? "
+            "WHERE command_id=? AND attempt_no=? AND state='CLAIMED' "
+            "  AND owner_token=? AND reserved_at_utc IS NULL",
+            (now_utc, claim.owner_token, command_id, attempt_no, claim.owner_token))
+        if cur.rowcount != 1:
+            # Lost the race to another process between the read and the write. The
+            # transaction rolls back, so nothing half-reserved survives.
+            raise ClaimRefused(
+                f'attempt {attempt_no} of {command_id!r} was reserved concurrently')
+
+    return _Reservation(command=fresh)
+
+
 def dispatch(conn: sqlite3.Connection, claim: Claim, adapter, *, now_utc: str
              ) -> DispatchOutcome:
     """Send one claimed attempt, applying expiry and disposition gates first.
@@ -197,21 +304,20 @@ def dispatch(conn: sqlite3.Connection, claim: Claim, adapter, *, now_utc: str
     require_utc_instant(now_utc, name='now_utc')
     command = claim.command
 
-    # Re-read: the claim object is a snapshot, and the world may have moved.
-    fresh = get_command(conn, command.command_id)
-    if fresh is None:
-        raise F03StateError(f'command vanished: {command.command_id!r}')
-
-    if fresh.disposition != 'AUTHORIZED':
-        _abandon(conn, fresh.command_id, claim.attempt_no, now_utc,
-                 f'NOT_AUTHORIZED_{fresh.disposition}')
-        return DispatchOutcome(fresh.command_id, claim.attempt_no, 'refused',
-                               f'DISPOSITION_{fresh.disposition}')
-
-    if compare_instants(now_utc, fresh.expires_at_utc) >= 0:
-        _expire_and_abandon(conn, fresh.command_id, claim.attempt_no, now_utc)
-        return DispatchOutcome(fresh.command_id, claim.attempt_no, 'refused',
-                               'EXPIRED')
+    # --- Everything below up to the reservation is ONE transaction. ---------------
+    #
+    # The claim object is a caller-held snapshot, so nothing about it is trustworthy:
+    # the owner token may be forged, the attempt may already have been sent, and an
+    # earlier dispatch may have died after the adapter returned. All of that is
+    # established here, against the durable row, BEFORE the adapter is reachable.
+    #
+    # A post-send UPDATE cannot serve this purpose. An interrupted send leaves the
+    # attempt CLAIMED and indistinguishable from a fresh claim, so "mark SENT
+    # afterwards" would happily send the same attempt twice.
+    reservation = _reserve_for_send(conn, claim, now_utc)
+    fresh = reservation.command
+    if reservation.refusal is not None:
+        return reservation.refusal
 
     try:
         adapter.send(command=fresh, attempt_no=claim.attempt_no, now_utc=now_utc)
@@ -221,18 +327,18 @@ def dispatch(conn: sqlite3.Connection, claim: Claim, adapter, *, now_utc: str
         # automatically. We do not catch-and-continue; the caller must observe this.
         raise
     except DispatchFailure as exc:
+        # The durable reason is the CATEGORY, not the exception text. Retry eligibility
+        # is decided from this value, so it must be a code that means exactly one thing;
+        # free-form prose is for the operator, and it lives in the dispatch history.
         with transaction(conn):
             conn.execute(
                 "UPDATE f03_command_outbox SET state='ABANDONED', "
-                "failure_reason=? WHERE command_id=? AND attempt_no=? "
+                "failure_reason='TRANSPORT_REFUSED' WHERE command_id=? AND attempt_no=? "
                 "AND state='CLAIMED'",
-                (str(exc), fresh.command_id, claim.attempt_no))
-            conn.execute(
-                'INSERT INTO f03_dispatch_attempt '
-                '(command_id, attempt_no, decided_at_utc, decision, reason_code) '
-                'VALUES (?,?,?,?,?)',
-                (fresh.command_id, claim.attempt_no, now_utc, 'ABANDONED',
-                 'TRANSPORT_REFUSED'))
+                (fresh.command_id, claim.attempt_no))
+            _record_decision(conn, fresh.command_id, claim.attempt_no, now_utc,
+                             'ABANDONED', 'TRANSPORT_REFUSED',
+                             history=f'TRANSPORT_REFUSED: {exc}')
         return DispatchOutcome(fresh.command_id, claim.attempt_no, 'failed',
                                'TRANSPORT_REFUSED')
 
@@ -244,11 +350,8 @@ def dispatch(conn: sqlite3.Connection, claim: Claim, adapter, *, now_utc: str
             (now_utc, fresh.command_id, claim.attempt_no))
         if cur.rowcount != 1:
             raise F03StateError('attempt was not claimed when marking SENT')
-        conn.execute(
-            'INSERT INTO f03_dispatch_attempt '
-            '(command_id, attempt_no, decided_at_utc, decision, reason_code) '
-            'VALUES (?,?,?,?,?)',
-            (fresh.command_id, claim.attempt_no, now_utc, 'DISPATCH', 'SENT'))
+        _record_decision(conn, fresh.command_id, claim.attempt_no, now_utc,
+                         'DISPATCH', 'SENT')
     return DispatchOutcome(fresh.command_id, claim.attempt_no, 'dispatched',
                            'SENT', sent_at_utc=now_utc)
 
@@ -259,11 +362,7 @@ def _abandon(conn, command_id, attempt_no, now_utc, reason):
             "UPDATE f03_command_outbox SET state='ABANDONED', failure_reason=? "
             "WHERE command_id=? AND attempt_no=? AND state IN ('PENDING','CLAIMED')",
             (reason, command_id, attempt_no))
-        conn.execute(
-            'INSERT INTO f03_dispatch_attempt '
-            '(command_id, attempt_no, decided_at_utc, decision, reason_code) '
-            'VALUES (?,?,?,?,?)',
-            (command_id, attempt_no, now_utc, 'REFUSED', reason))
+        _record_decision(conn, command_id, attempt_no, now_utc, 'REFUSED', reason)
 
 
 def _expire_and_abandon(conn, command_id, attempt_no, now_utc):
@@ -274,16 +373,21 @@ def _expire_and_abandon(conn, command_id, attempt_no, now_utc):
             "UPDATE f03_command_outbox SET state='ABANDONED', "
             "failure_reason=COALESCE(failure_reason,'EXPIRED') "
             "WHERE command_id=? AND attempt_no=?", (command_id, attempt_no))
-        conn.execute(
-            'INSERT INTO f03_dispatch_attempt '
-            '(command_id, attempt_no, decided_at_utc, decision, reason_code) '
-            'VALUES (?,?,?,?,?)',
-            (command_id, attempt_no, now_utc, 'REFUSED', 'EXPIRED'))
+        _record_decision(conn, command_id, attempt_no, now_utc, 'REFUSED', 'EXPIRED')
 
 
 # --------------------------------------------------------------------------- #
 # Retry (an explicit decision, never automatic)
 # --------------------------------------------------------------------------- #
+
+#: Abandonment reasons that positively establish the send did not happen.
+#:
+#: ``TRANSPORT_REFUSED`` is set by ``dispatch`` only when the adapter raised
+#: ``DispatchFailure`` -- the adapter is telling us it did not transmit. Every other
+#: removal reason, including the reconciler's ``UNCERTAIN_RESOLVED_AS_ABANDONED``, is an
+#: administrative close and proves nothing about delivery, so it is not eligible.
+SAFE_RETRY_REASONS = frozenset({'TRANSPORT_REFUSED'})
+
 
 def retry_attempt(conn: sqlite3.Connection, command_id: str, *, now_utc: str,
                   owner_token: str = 'retry') -> int:
@@ -301,14 +405,55 @@ def retry_attempt(conn: sqlite3.Connection, command_id: str, *, now_utc: str,
         if command.disposition != 'AUTHORIZED':
             raise F03StateError(
                 f'cannot retry a {command.disposition} command')
+        # ... and not an expired one: authority that lapsed does not come back by
+        # queueing another send.
+        if compare_instants(now_utc, command.expires_at_utc) >= 0:
+            raise F03StateError('cannot retry after expiry')
         last = conn.execute(
-            'SELECT attempt_no, state FROM f03_command_outbox '
-            'WHERE command_id=? ORDER BY attempt_no DESC LIMIT 1',
-            (command_id,)).fetchone()
-        if last is not None and last[1] == 'CLAIMED':
-            raise F03StateError(
-                'the most recent attempt is CLAIMED and possibly sent; '
-                'resolve it before retrying')
+            'SELECT attempt_no, state, reserved_at_utc, sent_at_utc, failure_reason '
+            'FROM f03_command_outbox WHERE command_id=? '
+            'ORDER BY attempt_no DESC LIMIT 1', (command_id,)).fetchone()
+
+        if last is not None:
+            attempt, state, reserved_at, sent_at, reason = last
+            # Eligibility is a POSITIVE property, not the absence of one. The previous
+            # version refused CLAIMED and allowed everything else, which quietly treated
+            # administrative abandonment as proof that nothing was delivered. It is not:
+            # an attempt can be abandoned *because* an uncertain result was closed by
+            # hand, and re-sending it is how one effect becomes two.
+            if sent_at is not None:
+                raise F03StateError(
+                    f'attempt {attempt} was sent; retrying would duplicate the effect')
+            # A reservation means "we were about to send", not "we sent". The outcome
+            # decides: an ABANDONED attempt whose reason positively establishes that the
+            # adapter did not transmit is retryable even though it was reserved -- that
+            # is the transport-failure path. Everything else that was reserved is
+            # possibly sent. The order of these two checks is the whole distinction.
+            if (reserved_at is not None and state != 'ABANDONED') or \
+                    (reserved_at is not None
+                     and last[4] not in SAFE_RETRY_REASONS):
+                raise F03StateError(
+                    f'attempt {attempt} carries a pre-send reservation and is possibly '
+                    f'sent; resolve it explicitly before retrying')
+            if state == 'CLAIMED':
+                raise F03StateError(
+                    f'attempt {attempt} is CLAIMED and possibly sent; '
+                    f'resolve it before retrying')
+            if state == 'SENT':
+                raise F03StateError(
+                    f'attempt {attempt} is SENT and awaiting evidence; '
+                    f'retrying would duplicate the effect')
+            if state == 'PENDING':
+                raise F03StateError(
+                    f'attempt {attempt} is PENDING and already carries a dispatch '
+                    f'intent; dispatching it is the action, not queueing another')
+            # The only state left is ABANDONED. Whether that is safe to retry depends on
+            # WHY it was abandoned, which the reason code records.
+            if reason not in SAFE_RETRY_REASONS:
+                raise F03StateError(
+                    f'attempt {attempt} was abandoned as {reason!r}, which does not '
+                    f'establish that it did not send; retry is refused')
+
         attempt_no = _next_attempt_no(conn, command_id)
         conn.execute(
             'INSERT INTO f03_command_outbox '

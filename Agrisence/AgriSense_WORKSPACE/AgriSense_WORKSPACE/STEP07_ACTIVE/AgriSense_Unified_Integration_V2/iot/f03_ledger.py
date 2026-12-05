@@ -324,11 +324,14 @@ def submit(conn: sqlite3.Connection, submission: CommandSubmission, *,
 
 
 def _append_attempt(conn, command_id, attempt_no, decided_at_utc, decision, reason):
+    row = conn.execute(
+        'SELECT COALESCE(MAX(seq), 0) FROM f03_dispatch_attempt '
+        'WHERE command_id=? AND attempt_no=?', (command_id, attempt_no)).fetchone()
     conn.execute(
         'INSERT INTO f03_dispatch_attempt '
-        '(command_id, attempt_no, decided_at_utc, decision, reason_code) '
-        'VALUES (?,?,?,?,?)',
-        (command_id, attempt_no, decided_at_utc, decision, reason))
+        '(command_id, attempt_no, seq, decided_at_utc, decision, reason_code) '
+        'VALUES (?,?,?,?,?,?)',
+        (command_id, attempt_no, int(row[0]) + 1, decided_at_utc, decision, reason))
 
 
 def _supersede(conn, command_id: str, now_utc: str) -> None:
