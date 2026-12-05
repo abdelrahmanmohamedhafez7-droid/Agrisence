@@ -106,6 +106,16 @@ GROUP_F03_CP03_EVIDENCE = (
     # separate roots so neither can absorb the other's files.
     'docs/M3/central_integration/evidence/f03/cp03-entry-qualification/',
     'docs/M3/central_integration/evidence/f03/cp03-connected-simulation/',
+    # The closeout round. Its own root rather than a subdirectory of either package, for the
+    # same reason the two above are separate: a checkpoint that measures a different set of
+    # predicates should not be able to absorb or be absorbed by another's evidence.
+    'docs/M3/central_integration/evidence/f03/cp03-connected-boundary-closeout/',
+)
+
+GROUP_F04_PREPARATION = (
+    # Documentation only. F04_EXECUTABLE_IMPLEMENTATION is not authorized, so this group
+    # exists to hold preparation material and must never carry an implementation file.
+    'docs/M3/central_integration/evidence/f04/preparation/',
 )
 
 GROUP_COORDINATION_EVIDENCE = (
@@ -122,7 +132,8 @@ GROUP_COORDINATION_EVIDENCE = (
 
 ALLOWED_PATH_PREFIXES = (GROUP_F02C_EXECUTABLE + GROUP_F03_DESIGN
                          + GROUP_F03_EXECUTABLE + GROUP_COORDINATION_EVIDENCE
-                         + GROUP_F03_CP03_EXECUTABLE + GROUP_F03_CP03_EVIDENCE)
+                         + GROUP_F03_CP03_EXECUTABLE + GROUP_F03_CP03_EVIDENCE
+                         + GROUP_F04_PREPARATION)
 
 # Prefix -> group name, for the per-commit separation proof.
 # Order matters: the first matching prefix wins, so the most specific groups are listed
@@ -135,6 +146,7 @@ GROUP_OF_PREFIX = (
     + [(p, 'F03_EXECUTABLE') for p in GROUP_F03_EXECUTABLE]
     + [(p, 'F02C_EXECUTABLE') for p in GROUP_F02C_EXECUTABLE]
     + [(p, 'F03_DESIGN') for p in GROUP_F03_DESIGN]
+    + [(p, 'F04_PREPARATION') for p in GROUP_F04_PREPARATION]
 )
 
 
