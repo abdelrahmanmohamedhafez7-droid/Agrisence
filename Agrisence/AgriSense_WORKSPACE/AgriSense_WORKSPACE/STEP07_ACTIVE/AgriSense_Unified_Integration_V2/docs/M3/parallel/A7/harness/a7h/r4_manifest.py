@@ -67,9 +67,22 @@ def _git(a7_root: Path, *args: str) -> str:
                           text=True).stdout.strip()
 
 
+def _repo_path(a7_root: Path, rel: str) -> str:
+    """The path of an A7-relative artifact as the repository records it.
+
+    ``git`` addresses objects from the repository root, so an A7-relative path must be prefixed with
+    the A7 root's own repository-relative location. Using ``rel`` directly made every lookup miss and
+    reported 21 artifacts absent from a tree that contains all of them.
+    """
+    root = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=a7_root,
+                          capture_output=True, check=True, text=True).stdout.strip()
+    prefix = a7_root.relative_to(Path(root))
+    return (prefix / rel).as_posix()
+
+
 def committed_bytes(a7_root: Path, rel: str) -> bytes:
     """The artifact as committed at HEAD, never the working tree copy."""
-    return subprocess.run(["git", "show", f"HEAD:{rel}"], cwd=a7_root,
+    return subprocess.run(["git", "show", f"HEAD:{_repo_path(a7_root, rel)}"], cwd=a7_root,
                           capture_output=True, check=True).stdout
 
 

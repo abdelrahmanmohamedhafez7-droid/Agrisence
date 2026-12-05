@@ -1,0 +1,189 @@
+{
+ "schema": "a7-final-residual-closure-manifest/1",
+ "checkpoint": "A7_GATE_1_FINAL_RESIDUAL_CLOSURE",
+ "verification_source": "committed Git objects at HEAD (git show HEAD:<path>), not the working tree",
+ "count_domains": {
+  "unique_artifacts": 21,
+  "verification_operations": 63,
+  "operations_per_artifact": [
+   "parse",
+   "completeness",
+   "committed_digest"
+  ]
+ },
+ "count_domain_note": "21 unique artifacts and 63 verification operations are distinct domains: three operations are performed per artifact. 63 is not a count of artifacts.",
+ "self_excludes": true,
+ "self_exclusion_note": "This manifest does not list itself, so the artifact population stays finite. The same convention is used by the preserved 30-entry checkpoint manifest.",
+ "artifacts": {
+  "development/r3_deliverable_gated_source_closure/g01_final_residual_closure/R01_TLS_DIAGNOSTIC_ENFORCEMENT.json": {
+   "format": "json",
+   "completeness": true,
+   "parse": true,
+   "sha256": "641de875102f57a74505fdfaeb7ff6189ad22fa4df61adb9579eda940b30b7c6",
+   "bytes": 3364,
+   "committed": true
+  },
+  "development/r3_deliverable_gated_source_closure/g01_final_residual_closure/R02_EXPIRY_AUTHORITY.json": {
+   "format": "json",
+   "completeness": true,
+   "parse": true,
+   "sha256": "bcd06762c62b398a6fea4438594bdc2be6ca78d35c6eb2255fe280601d6a9213",
+   "bytes": 3527,
+   "committed": true
+  },
+  "development/r3_deliverable_gated_source_closure/g01_final_residual_closure/R03_EMITTED_CONTROLS.json": {
+   "format": "json",
+   "completeness": true,
+   "parse": true,
+   "sha256": "90ee22ae238baf95b4c5ffbade95f795a4a3f91495feb7b228d6c57ced4bdb98",
+   "bytes": 2571,
+   "committed": true
+  },
+  "development/r3_deliverable_gated_source_closure/g01_final_residual_closure/R03_G04_CASES_RECORD.json": {
+   "format": "json",
+   "completeness": true,
+   "parse": true,
+   "sha256": "88f3fb07d16d04c67496345d2d609899ad1a1ab7f6cadbb9cfa04880f2896ce8",
+   "bytes": 2454,
+   "committed": true
+  },
+  "development/r3_deliverable_gated_source_closure/g01_final_residual_closure/R03_HOSTILE_MUTATIONS.json": {
+   "format": "json",
+   "completeness": true,
+   "parse": true,
+   "sha256": "14638a808360f5dd583e82948ebe4a28d24257282b8e6422ba734f829b01428a",
+   "bytes": 2695,
+   "committed": true
+  },
+  "development/r3_deliverable_gated_source_closure/g01_final_residual_closure/R03_PYTEST_SESSION.json": {
+   "format": "json",
+   "completeness": true,
+   "parse": true,
+   "sha256": "66eefd615b27f556fbdf43e6d618640baf4207fac4c320a9f87e66ecdf2ea115",
+   "bytes": 139,
+   "committed": true
+  },
+  "development/r3_deliverable_gated_source_closure/g01_final_residual_closure/R04_RESIDUAL_CLOSURE_REPORT.md": {
+   "format": "markdown",
+   "completeness": true,
+   "parse": true,
+   "sha256": "86cab74320e572c9ffc934fd8bbaff6431ff9be96422d13f9686d713ba56b08a",
+   "bytes": 6727,
+   "committed": true
+  },
+  "development/r3_deliverable_gated_source_closure/g01_final_residual_closure/R_AUTH_AUTHORIZATION_ENTRYPOINT.json": {
+   "format": "json",
+   "completeness": true,
+   "parse": true,
+   "sha256": "255b86fb41ade5694529c53b6eade8af2d66ad10dc6be8a1530b214e9ffb24d7",
+   "bytes": 1330,
+   "committed": true
+  },
+  "harness/a7h/r3_verify.py": {
+   "format": "python",
+   "completeness": true,
+   "parse": true,
+   "sha256": "41782a8ef9ed212324d9fac61184633784c4b364a2d61d93641ee8c2778cc4a5",
+   "bytes": 77645,
+   "committed": true
+  },
+  "harness/a7h/r3_control_manifest.py": {
+   "format": "python",
+   "completeness": true,
+   "parse": true,
+   "sha256": "dba3187f80c860491fedb0b1c5296f6b061e19b9a914a1dac5a3404cc410c355",
+   "bytes": 129911,
+   "committed": true
+  },
+  "harness/a7h/r2_authority.py": {
+   "format": "python",
+   "completeness": true,
+   "parse": true,
+   "sha256": "70f5c25f70fc81749935ba5f454c54ff9ecf097449df6795d7053e5481fde84c",
+   "bytes": 11281,
+   "committed": true
+  },
+  "harness/a7h/r3_cli.py": {
+   "format": "python",
+   "completeness": true,
+   "parse": true,
+   "sha256": "bbb2c8fd637decd67d196520d806d4b58cc987ccf10133f77440fc69e28e44ab",
+   "bytes": 176755,
+   "committed": true
+  },
+  "harness/tests/test_04_tls.py": {
+   "format": "python",
+   "completeness": true,
+   "parse": true,
+   "sha256": "2f5d37e7b0e6162f73f6006c765fc0cba023302793a8d4cf2d81c1400a2121e0",
+   "bytes": 15045,
+   "committed": true
+  },
+  "harness/tests/test_21_r3r1_connected_corrections.py": {
+   "format": "python",
+   "completeness": true,
+   "parse": true,
+   "sha256": "c2a5590e10bd07af2cf1b6b5b4d047a5c07c4ec6e734d8f30085012840a1b020",
+   "bytes": 31884,
+   "committed": true
+  },
+  "development/r3_authoritative_runner_engineering/requirements_and_control_manifest/control_manifest.json": {
+   "format": "json",
+   "completeness": true,
+   "parse": true,
+   "sha256": "e8dfee66999a779b4aa1af27213fbe75e386e5650b62091cff6c1cdbc40cf622",
+   "bytes": 269652,
+   "committed": true
+  },
+  "development/isolation_dev55/controls.json": {
+   "format": "json",
+   "completeness": true,
+   "parse": true,
+   "sha256": "71a0048a449b9edef73310e2d50867c350f7b429adec2eb93d68e56eecf0b0ec",
+   "bytes": 343595,
+   "committed": true
+  },
+  "development/r2_r2_final_narrow_closure/focused_execution/controls.json": {
+   "format": "json",
+   "completeness": true,
+   "parse": true,
+   "sha256": "8fe5c6727ee854e3c93d1c882d29817659c517e4d3a55be5b729c51fc7a18374",
+   "bytes": 19595,
+   "committed": true
+  },
+  "development/r2_r2_final_narrow_closure/focused_execution/evidence/g04_corrected_temporal.json": {
+   "format": "json",
+   "completeness": true,
+   "parse": true,
+   "sha256": "693a285f1d81d35230b70f6e737debdc23a176f0970c1ee2c3da61bb6dd50620",
+   "bytes": 113357,
+   "committed": true
+  },
+  "development/r2_r2_final_narrow_closure/focused_execution/OUTCOME.md": {
+   "format": "markdown",
+   "completeness": true,
+   "parse": true,
+   "sha256": "f3c60c7726154216f795de605d8a5ec32e038a2ae0e91dbabbbf0fc46a62c1ed",
+   "bytes": 6156,
+   "committed": true
+  },
+  "development/r2_r2_final_narrow_closure/focused_execution/pytest.txt": {
+   "format": "text",
+   "completeness": true,
+   "parse": true,
+   "sha256": "53a881ba69be54d60700bf95cce8f85c2c32eeeb2929c6d14b97148647381afb",
+   "bytes": 1218,
+   "committed": true
+  },
+  "development/r3_deliverable_gated_source_closure/g01_connected_micro_closeout/EVIDENCE_MANIFEST.json": {
+   "format": "json",
+   "completeness": true,
+   "parse": true,
+   "sha256": "a599c8524ec1864bd9beefa9cb6f269cbc0e1c01f379ef80e05e38df8bec50fd",
+   "bytes": 12605,
+   "committed": true
+  }
+ },
+ "failures": [],
+ "ok": true
+}
