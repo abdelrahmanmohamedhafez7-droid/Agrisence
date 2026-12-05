@@ -244,6 +244,41 @@ PROTECTED_REFERENCES=10_OF_10_IDENTICAL_BEFORE_AND_10_OF_10_AFTER
 COMMITTED_MANIFEST_VERIFICATION=VERIFIED_FROM_FRESHLY_FETCHED_OBJECTS
 ```
 
+## Operational note — disk exhaustion during verification
+
+Recorded because a verification step produced a wrong answer partway through, and a
+reviewer should see the sequence rather than only the corrected result.
+
+While re-verifying the published evidence commit from a fresh clone, the filesystem
+reached 100% (`No space left on device`). Two effects, both measured:
+
+1. `git clone` could not check out the full worktree. The checkout failed, but the
+   clone's object database was complete, so `git cat-file` remained authoritative.
+2. `git ls-remote` had nowhere to write its output. The comparison then read an empty
+   ref table and reported **0/10 protected references identical**, with `ours: None`.
+   That reading was an artifact of the empty file, not of reference movement.
+
+After removing only (a) my own incomplete clone and (b) the two clone directories this
+record already listed as superseded (`/tmp/final-verify`, `/tmp/final2`), 1.9 GB was
+recovered and both measurements were repeated from a working filesystem:
+
+```text
+ls-remote exit=0, 40 lines
+PROTECTED_REFERENCES=10_OF_10_IDENTICAL (re-measured, not merely re-asserted)
+MANIFEST=11_OF_11_RESOLVED_AND_SHA256_VERIFIED_FROM_COMMITTED_OBJECT
+MANIFEST_SET_EQUALS_TREE_SET (11 listed, 11 in tree, 0 unlisted, 0 absent)
+```
+
+The manifest check was strengthened rather than repeated: it now reads the manifest and
+every listed blob directly out of the committed tree object by SHA, with no worktree
+involved, and additionally asserts that the manifest's file set *equals* the tree's file
+set — so an unlisted file cannot hide behind an incomplete manifest.
+
+No working-tree evidence was ever at risk: the manifest and the packet are read from Git
+objects, and the source candidate had already been published. No repository content
+changed as a result of this event. Four prior checkpoint clones belonging to earlier
+closeouts were left untouched — they are not this lane's to remove.
+
 ## Boundaries
 
 ```text
