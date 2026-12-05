@@ -231,6 +231,26 @@ DDL: list[str] = [
   FOREIGN KEY (command_id) REFERENCES f03_command_ledger(command_id)
 )""",
 
+  # The correlation row for a connected domain call: written BEFORE the call, resolved
+  # AFTER it. A row with resolved=0 is a domain operation that may or may not exist, and
+  # that is the state a restart has to resolve rather than assume.
+  #
+  # It belongs in provisioned DDL rather than being created lazily by its owner. A lazily
+  # created table makes "was this database provisioned?" depend on what has happened to it
+  # since, and exact shape validation would then refuse to reopen a healthy ledger the
+  # moment a domain call had been made against it.
+  """CREATE TABLE f03_domain_link (
+  command_id TEXT NOT NULL,
+  operation_id TEXT,
+  resource_key TEXT NOT NULL,
+  event_id TEXT NOT NULL,
+  resolved INTEGER NOT NULL CHECK(resolved IN (0,1)),
+  duplicate INTEGER NOT NULL CHECK(duplicate IN (0,1)),
+  linked_at_utc TEXT NOT NULL,
+  PRIMARY KEY (command_id),
+  FOREIGN KEY (command_id) REFERENCES f03_command_ledger(command_id)
+)""",
+
     # Command history is evidence. Editing it makes it not-evidence.
     """
 CREATE TRIGGER f03_command_ledger_identity_immutable
