@@ -1756,9 +1756,8 @@ def test_D01_content_rewrite_on_the_same_file_is_not_detected_and_is_documented(
     # Establish the ownership baseline by admitting and releasing cleanly. Without a
     # baseline there is nothing for a fingerprint to compare against, and "not detected"
     # would only mean "not looked for".
-    first = schema.admit(assignment)
-    schema.release_ownership(root, conn=first)
-    first.close()
+    with schema.admit_owned(assignment):
+        pass
 
     # A second ledger that is genuinely DIFFERENT in content, not merely at another path: two
     # freshly provisioned ledgers are byte-identical, so a fingerprint could not tell them
@@ -1783,7 +1782,7 @@ def test_D01_content_rewrite_on_the_same_file_is_not_detected_and_is_documented(
     # true at the time, and it now asserts the detection instead of the blindness, because
     # leaving it asserting the old limitation would require suppressing the fix.
     with pytest.raises(schema.F03SchemaError, match='content changed'):
-        schema.admit(assignment)
+        schema.admit_owned(assignment)
 
 def test_D01_rejected_assignment_writes_nothing(tmp_path):
     """D01_REJECTED_FILE_NON_MUTATION, counted rather than compared.
@@ -2288,9 +2287,11 @@ def test_E01_same_inode_rewrite_is_detected_by_the_ownership_fingerprint(tmp_pat
     schema.provision(root, installed_at_utc=NOW, environment='sim').close()
     assignment = schema.assign(root, environment='sim')
 
-    conn = schema.admit(assignment)
-    schema.release_ownership(root, conn=conn)
-    conn.close()
+    # The owned path, because that is the supported consumer: it holds the lease and
+    # publishes the baseline on clean close. A bare admit() establishes no baseline, so using
+    # it here would test a path that never claims ownership.
+    with schema.admit_owned(assignment) as holder:
+        holder.execute("UPDATE f03_ledger_meta SET installed_at_utc=installed_at_utc")
     baseline_inode = (root / schema.LEDGER_FILENAME).stat().st_ino
 
     donor = tmp_path / 'donor'
@@ -2304,7 +2305,7 @@ def test_E01_same_inode_rewrite_is_detected_by_the_ownership_fingerprint(tmp_pat
     assert (root / schema.LEDGER_FILENAME).stat().st_ino == baseline_inode, (
         'this probe must preserve the inode to test the same-inode case')
     with pytest.raises(schema.F03SchemaError, match='content changed'):
-        schema.admit(assignment)
+        schema.admit_owned(assignment)
 
 
 def test_E01_substituted_entry_is_refused_and_missing_file_is_not_recreated(tmp_path):
@@ -2544,3 +2545,586 @@ def test_E03_runtime_disagreement_never_substitutes_the_duration(tmp_path, pump_
         assert float(ops[0]['authorized_runtime_s']) == float(_FIXTURE_ESTIMATED_RUN_S)
     finally:
         conn.close()
+
+
+# =========================================================================== #
+# FINAL: E01 lifetime ownership on the actual consuming path
+# =========================================================================== #
+
+def _owned_root(tmp_path, name='ledger'):
+    root = tmp_path / name
+    root.mkdir()
+    root.chmod(0o700)
+    schema.provision(root, installed_at_utc=NOW, environment='sim').close()
+    return root, schema.assign(root, environment='sim')
+
+
+def test_FINAL_F01_owned_handle_holds_the_lease_for_the_whole_span(tmp_path):
+    """F01_ACTUAL_OWNED_ADMISSION_LIFETIME / F01_ACTUAL_CONCURRENT_ADMISSION_REFUSAL.
+
+    The earlier control nested ``ownership_lock()`` itself, which proved the flock works but
+    said nothing about whether ADMISSION uses it -- and it did not: ``admit()`` returned a
+    bare connection and never took the lock, while still writing an ``active`` ownership
+    record. Two independently admitted connected writers could therefore overlap freely.
+
+    This exercises the actual consuming entry point.
+    """
+    root, assignment = _owned_root(tmp_path)
+
+    with schema.admit_owned(assignment) as first:
+        assert schema._ownership_record(root)['state'] == 'active'
+        # A second INDEPENDENT admission, not a nested lock helper.
+        with pytest.raises(Exception, match='ownership already held'):
+            schema.admit_owned(assignment)
+        # The first holder is still fully usable after the refusal.
+        assert first.execute('SELECT COUNT(*) FROM f03_command_ledger').fetchone()[0] == 0
+
+    assert schema._ownership_record(root)['state'] == 'released'
+    with schema.admit_owned(assignment) as second:
+        assert second is not None
+
+
+def test_FINAL_F01_same_count_content_mutation_is_refused(tmp_path):
+    """F01_SAME_COUNT_CONTENT_MUTATION_REFUSAL.
+
+    The previous fingerprint hashed row COUNTS plus selected meta and DDL. A same-count
+    rewrite of the issued wire bytes, the current authority session, or an outbox state was
+    therefore invisible -- all three were measured as undetected before the digest was
+    replaced with a total typed one over every ``f03_*`` row.
+    """
+    root, assignment = _owned_root(tmp_path)
+
+    # Establish a baseline that CONTAINS an authority row, done legitimately through an
+    # ordinary owned session so the record describes real content.
+    with schema.admit_owned(assignment) as holder:
+        holder.execute(
+            "INSERT INTO f03_current_authority "
+            "(node_id, device_id, boot_id, session_id, credential_id, binding_revision, "
+            " authority_revision, effective_at_utc, superseded_at_utc)"
+            " VALUES ('n','dev-1','boot-1','session-1','cred-1',1,1,?,NULL)", (NOW,))
+
+    # A writable handle used ONLY to inject the tampering this control measures. This is the
+    # uncooperative same-UID writer the trust model explicitly does not defend against; the
+    # question here is whether admission DETECTS it afterwards.
+    conn = schema._connect_non_creating(root / schema.LEDGER_FILENAME)
+    try:
+        conn.execute("UPDATE f03_current_authority SET session_id='an-injected-session'")
+        conn.commit()
+        assert conn.execute('SELECT COUNT(*) FROM f03_current_authority').fetchone()[0] == 1
+    finally:
+        conn.close()
+
+    # Same row count as before, different content. The old count-based digest could not see
+    # this; the total typed digest must.
+    with pytest.raises(schema.F03SchemaError, match='content changed'):
+        schema.admit_owned(assignment)
+
+
+def test_FINAL_F01_corrupt_or_interrupted_record_is_not_a_clean_baseline(tmp_path):
+    """F01_CORRUPT_OR_INTERRUPTED_RECORD_DISPOSITION.
+
+    ``_ownership_record`` used to return ``{}`` for BOTH a missing record and an unreadable
+    one, so destroyed evidence read as "no baseline yet" -- the most permissive possible
+    interpretation of damage. An interrupted close is likewise not a baseline.
+    """
+    root, assignment = _owned_root(tmp_path)
+    with schema.admit_owned(assignment):
+        pass
+
+    record_path = root / schema.OWNERSHIP_RECORD
+    good = record_path.read_text()
+
+    # 1. Malformed after provisioning: refused, not treated as fresh.
+    record_path.write_text('{ this is not json')
+    with pytest.raises(schema.OwnershipRecordError, match='unreadable|corrupt'):
+        schema.admit_owned(assignment)
+
+    # 2. Interrupted: refused until reviewed recovery.
+    record_path.write_text(good.replace('"released"', '"interrupted"')
+                               .replace('"fingerprint": "', '"fingerprint": null, "old_fp": "', 1))
+    with pytest.raises(schema.OwnershipRecordError, match='UNCERTAIN'):
+        schema.admit_owned(assignment)
+
+    # 3. Restored to a clean baseline: usable again, so a refusal does not poison the file.
+    record_path.write_text(good)
+    with schema.admit_owned(assignment):
+        pass
+
+
+def test_FINAL_F01_clean_release_reopens_and_uncertain_close_does_not(tmp_path):
+    """F01_CLEAN_RELEASE_REOPEN.
+
+    A clean release happens at a verified transaction boundary; an open transaction at close
+    is UNCERTAIN and must not be silently blessed as a reusable baseline.
+    """
+    root, assignment = _owned_root(tmp_path)
+
+    with schema.admit_owned(assignment) as holder:
+        holder.execute("UPDATE f03_ledger_meta SET installed_at_utc=installed_at_utc")
+    assert schema._ownership_record(root)['state'] == 'released'
+    with schema.admit_owned(assignment):
+        pass
+
+    # Leave a transaction open and close: the release must refuse to call that clean.
+    holder = schema.admit_owned(assignment)
+    holder.conn.execute('BEGIN IMMEDIATE')
+    with pytest.raises(schema.F03SchemaError, match='UNCERTAIN'):
+        holder.close()
+    assert schema._ownership_record(root)['state'] == 'interrupted'
+    with pytest.raises(schema.OwnershipRecordError, match='UNCERTAIN'):
+        schema.admit_owned(assignment)
+
+
+# =========================================================================== #
+# FINAL: E02 issuance snapshot immutability
+# =========================================================================== #
+
+def test_FINAL_F02_same_content_rebind_under_replacement_authority_is_refused(tmp_path):
+    """F02_IMMUTABLE_ISSUANCE_REBIND_REFUSAL / F02_ORIGINAL_AUTHORITY_CONSERVATION.
+
+    ``bind_issued_wire`` checked only the wire digest and then UPDATEd every issuance field
+    unconditionally. Since the session lives in the WRAPPER, not the canonical content, a
+    same-content frame under a replacement session produced an unchanged digest and silently
+    rewrote the recorded session, credential, issuer and revision. The command then inherited
+    the replacement authority's identity.
+
+    A legitimately new authorization must be a NEW command request, not a rewrite of this one.
+    """
+    root, assignment = _owned_root(tmp_path)
+    conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
+    try:
+        command = _pump_command(conn, request_id='req-final-f02')
+        before = conn.execute(
+            'SELECT wire_session_id, wire_credential_id, wire_device_id, wire_issuer_node, '
+            '       wire_authority_revision FROM f03_command_ledger WHERE command_id=?',
+            (command.command_id,)).fetchone()
+        assert tuple(before) == ('session-1', 'cred-1', 'dev-1', 'n', 1), tuple(before)
+
+        # Replacement authority: same node, device, boot and BINDING; new session/credential.
+        connected.record_current_authority(conn, _authority(
+            session='replacement-session', credential='replacement-cred', revision=2))
+
+        frame = connected.build_connected_command(
+            command=ledger.get_command(conn, command.command_id),
+            command_boot_id='boot-1', session_id='replacement-session', sequence=1,
+            event_id=f'ev-out-{command.command_id}', binding_revision=1,
+            mode='simulation', environment='sim', sent_at_utc=NOW)
+        with pytest.raises(connected.ConnectedAuthorityRefused, match='different authority'):
+            connected.bind_issued_wire(conn, command_id=command.command_id, frame=frame,
+                                       now_utc=NOW)
+
+        after = conn.execute(
+            'SELECT wire_session_id, wire_credential_id, wire_device_id, wire_issuer_node, '
+            '       wire_authority_revision FROM f03_command_ledger WHERE command_id=?',
+            (command.command_id,)).fetchone()
+        assert tuple(after) == tuple(before), (
+            f'the issuance snapshot was modified by a refused rebind: {tuple(after)}')
+
+        # And dispatch still refuses, with zero domain effect.
+        key = command_resource_key(resource_type='pump', farm=FARM, plot=PLOT)
+        service = PumpSimulation(GreenhouseStore(tmp_path / 'final_f02.sqlite'))
+        calls_before = len(service.list_operations(key, now=_domain_time()))
+        adapter = domain.ConnectedIrrigationAdapter(
+            pump=service, links=_links(conn), decision_inputs=_irrigation_block,
+            farm=FARM, plot=PLOT)
+        outcome = outbox.dispatch(conn, outbox.claim_next(conn, owner_token='w1', now_utc=NOW),
+                                  adapter, now_utc=NOW)
+        assert outcome.outcome == 'refused', outcome
+        assert adapter.calls == [], 'the adapter was invoked under a replaced authority'
+        assert len(service.list_operations(key, now=_domain_time())) == calls_before, (
+            'a command under a replaced authority created a domain operation')
+    finally:
+        conn.close()
+
+
+def test_FINAL_F02_exact_issuance_replay_is_a_noop(tmp_path):
+    """An idempotent replay of the SAME issuance must not be mistaken for a rebinding."""
+    root, assignment = _owned_root(tmp_path)
+    conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
+    try:
+        command = _pump_command(conn, request_id='req-final-f02-replay')
+        frame = connected.build_connected_command(
+            command=ledger.get_command(conn, command.command_id),
+            command_boot_id='boot-1', session_id='session-1', sequence=1,
+            event_id=f'ev-out-{command.command_id}', binding_revision=1,
+            mode='simulation', environment='sim', sent_at_utc=NOW)
+        digest = connected.bind_issued_wire(conn, command_id=command.command_id,
+                                           frame=frame, now_utc=NOW)
+        again = connected.bind_issued_wire(conn, command_id=command.command_id,
+                                           frame=frame, now_utc=NOW)
+        assert again == digest
+        row = conn.execute(
+            'SELECT wire_session_id, wire_authority_revision FROM f03_command_ledger '
+            'WHERE command_id=?', (command.command_id,)).fetchone()
+        assert tuple(row) == ('session-1', 1)
+    finally:
+        conn.close()
+
+
+# =========================================================================== #
+# FINAL: F03-A preparation is domain-authoritative
+# =========================================================================== #
+
+def _prepare(conn, service, request_id, *, now=NOW, farm=FARM, plot=PLOT):
+    import iot.f03_prepare as prepare
+    return prepare.prepare_pump_request(
+        conn=conn, request_id=request_id, pump=service, farm=farm, plot=plot,
+        crop='tomato', stage='vegetative', environment='open_field',
+        decision_inputs=_irrigation_block(_domain_time(now)), now_utc=now)
+
+
+def test_FINAL_F03A_runtime_comes_from_the_persisted_domain_authority(tmp_path):
+    """F03_A_ACTUAL_SERVER_AUTHORIZATION_SOURCE / F03_A_DURABLE_PREPARATION_INTENT.
+
+    The decisive positive witness must NOT be a fixture hardcode. Nothing in this test names
+    a runtime: the value is read out of the operation the ACCEPTED SERVICE persisted, and the
+    assertion is that it is a positive number the service itself chose and that it equals the
+    service's own stored record.
+    """
+    root, assignment = _owned_root(tmp_path)
+    service = PumpSimulation(GreenhouseStore(tmp_path / 'f03a.sqlite'))
+    conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
+    try:
+        authority = _prepare(conn, service, 'req-final-a1')
+        # The value came from the service, and it is the service's own recorded authority.
+        stored = service.get(authority['operation_id'], now=_domain_time())
+        assert authority['authorized_runtime_s'] == float(stored['authorized_runtime_s'])
+        assert authority['authorized_runtime_s'] > 0
+        assert stored['status'] == 'command_created'
+        assert stored['authorization'] is not None, 'the immutable authorization snapshot is absent'
+
+        # The durable intent was committed BEFORE the effect and now names the operation.
+        intent = conn.execute(
+            'SELECT state, domain_operation_id, authorized_runtime_s '
+            '  FROM f03_preparation_intent WHERE request_id=?', ('req-final-a1',)).fetchone()
+        assert intent[0] == 'prepared', intent[0]
+        assert intent[1] == authority['operation_id']
+        assert float(intent[2]) == authority['authorized_runtime_s']
+
+        # Preparing is a created RECORD, not a send.
+        assert stored['status'] != 'simulated_running'
+        assert stored['delivered_ml'] == 0.0
+    finally:
+        conn.close()
+
+
+def test_FINAL_F03A_exact_replay_and_conflicting_request(tmp_path):
+    """F03_A_LOST_RESPONSE_RESTART_NO_DUPLICATE (replay half)."""
+    root, assignment = _owned_root(tmp_path)
+    service = PumpSimulation(GreenhouseStore(tmp_path / 'f03a2.sqlite'))
+    conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
+    try:
+        first = _prepare(conn, service, 'req-final-a2')
+        key = command_resource_key(resource_type='pump', farm=FARM, plot=PLOT)
+        assert len(service.list_operations(key, now=_domain_time())) == 1
+
+        again = _prepare(conn, service, 'req-final-a2')
+        assert again['operation_id'] == first['operation_id']
+        assert again['resolved_prior'] is True
+        assert len(service.list_operations(key, now=_domain_time())) == 1, 'replay duplicated'
+
+        # Same request identity, different resource: refused, not silently re-pointed.
+        import iot.f03_prepare as prepare
+        with pytest.raises(prepare.PreparationRefused, match='different resource'):
+            _prepare(conn, service, 'req-final-a2', plot='a-different-plot')
+    finally:
+        conn.close()
+
+
+def test_FINAL_F03A_restart_between_domain_create_and_linking_resolves_same_operation(tmp_path):
+    """F03_A_LOST_RESPONSE_RESTART_NO_DUPLICATE (interruption half).
+
+    The horror case: the domain created the operation, the process died before F03 recorded
+    the link. On restart the same request must resolve the SAME operation, not create a second.
+    """
+    import iot.f03_prepare as prepare
+    root, assignment = _owned_root(tmp_path)
+    service = PumpSimulation(GreenhouseStore(tmp_path / 'f03a3.sqlite'))
+    conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
+    try:
+        # Prepare, then simulate the crash by deleting the link column state.
+        authority = _prepare(conn, service, 'req-final-a3')
+        conn.execute('UPDATE f03_preparation_intent SET domain_operation_id=NULL, '
+                     'authorized_runtime_s=NULL, state=\'preparing\' WHERE request_id=?',
+                     ('req-final-a3',))
+        conn.commit()
+        key = command_resource_key(resource_type='pump', farm=FARM, plot=PLOT)
+        assert len(service.list_operations(key, now=_domain_time())) == 1
+
+        resolved = _prepare(conn, service, 'req-final-a3')
+        assert resolved['operation_id'] == authority['operation_id'], (
+            'restart created a second operation instead of resolving the first')
+        assert len(service.list_operations(key, now=_domain_time())) == 1
+        assert resolved['authorized_runtime_s'] == authority['authorized_runtime_s']
+    finally:
+        conn.close()
+
+
+def test_FINAL_F03A_wire_runtime_equals_operation_authority_exactly(tmp_path):
+    """F03_A_ACTUAL_WIRE_RUNTIME_CORRESPONDENCE."""
+    from tests.test_f03_cp03_entry import submission, scope
+    from iot.f03_contracts import OperationIdentity
+    root, assignment = _owned_root(tmp_path)
+    service = PumpSimulation(GreenhouseStore(tmp_path / 'f03a4.sqlite'))
+    conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
+    try:
+        authority = _prepare(conn, service, 'req-final-a4')
+        connected.record_current_authority(conn, _authority())
+        # The command carries the DOMAIN's value, not a caller's.
+        result = ledger.submit(conn, submission(
+            request_id='req-final-a4', sc=scope(), resource=domain_resource('pump', farm=FARM, plot=PLOT),
+            intent='pump_run', operation=OperationIdentity('op-final-a4', 1),
+            parameters={'authorized_runtime_s': authority['authorized_runtime_s']}),
+            now_utc=NOW)
+        command = ledger.get_command(conn, result.command.command_id)
+        frame = connected.build_connected_command(
+            command=command, command_boot_id='boot-1', session_id='session-1', sequence=1,
+            event_id=f'ev-out-{command.command_id}', binding_revision=1,
+            mode='simulation', environment='sim', sent_at_utc=NOW)
+        connected.bind_issued_wire(conn, command_id=command.command_id, frame=frame, now_utc=NOW)
+
+        adapter = domain.ConnectedIrrigationAdapter(
+            pump=service, links=_links(conn), decision_inputs=_irrigation_block,
+            farm=FARM, plot=PLOT)
+        outcome = outbox.dispatch(conn, outbox.claim_next(conn, owner_token='w1', now_utc=NOW),
+                                  adapter, now_utc=NOW)
+        assert outcome.outcome == 'dispatched', outcome
+        prepared = adapter.operation_for(command.command_id)
+        assert float(prepared['authorized_runtime_s']) == authority['authorized_runtime_s']
+        assert float(command.parameters['authorized_runtime_s']) == authority['authorized_runtime_s']
+    finally:
+        conn.close()
+
+
+# =========================================================================== #
+# FINAL: F03-B connected stop by explicit domain target
+# =========================================================================== #
+
+def _advance_to_running(service, operation_id):
+    """Advance the ACCEPTED lifecycle: acknowledge -> start with evidence. No shortcuts."""
+    evidence = _irrigation_block(_domain_time())
+
+    def _trans(event_type, event_id, extra=None):
+        current = service.get(operation_id, now=_domain_time())
+        return service.transition(
+            operation_id, event_type=event_type, event_id=event_id,
+            expected_version=current['version'], now=_domain_time(),
+            farm=FARM, plot=PLOT, simulation=True, simulation_confirmed=True,
+            **(extra or {}))
+
+    _trans('acknowledge', f'ev-ack-{operation_id[-8:]}')
+    _trans('start', f'ev-start-{operation_id[-8:]}', {'evidence': evidence})
+    return service.get(operation_id, now=_domain_time())
+
+
+def _link_for(operation_id, resource_key, *, command_id='cmd-final-b'):
+    return domain.DomainLink(command_id=command_id, operation_id=operation_id,
+                             resource_key=resource_key, event_id='ev-link',
+                             resolved=True, duplicate=False)
+
+
+def test_FINAL_F03B_connected_stop_transitions_the_exact_correlated_operation(tmp_path):
+    """F03_B_ACTUAL_CONNECTED_STOP_TRANSITION / F03_B_EXACT_TARGET_AND_SCOPE.
+
+    ``STOP_CONNECTED_UNSUPPORTED`` was correct when nothing named the target. The durable
+    domain link now supplies the domain's own ``sim-f03-*`` identity and version, so a stop
+    can name EXACTLY the operation this command addressed -- never "whichever is active".
+    """
+    root, assignment = _owned_root(tmp_path)
+    service = PumpSimulation(GreenhouseStore(tmp_path / 'f03b.sqlite'))
+    conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
+    try:
+        authority = _prepare(conn, service, 'req-final-b1')
+        running = _advance_to_running(service, authority['operation_id'])
+        assert running['status'] == 'simulated_running'
+
+        key = command_resource_key(resource_type='pump', farm=FARM, plot=PLOT)
+        before = len(service.list_operations(key, now=_domain_time()))
+        adapter = domain.ConnectedIrrigationAdapter(
+            pump=service, links=_links(conn), decision_inputs=_irrigation_block,
+            farm=FARM, plot=PLOT)
+        result = adapter.stop_correlated_operation(
+            link=_link_for(authority['operation_id'], authority['resource_key']),
+            event_id='ev-stop-b1', now_utc=NOW)
+
+        assert result['status'] == 'awaiting_confirmation', result['status']
+        after = service.get(authority['operation_id'], now=_domain_time())
+        assert after['status'] == 'awaiting_confirmation'
+        assert len(service.list_operations(key, now=_domain_time())) == before, (
+            'the connected stop created or destroyed an operation')
+        # A stop is not a confirmation and not delivered water.
+        assert after['status'] != 'confirmed'
+        assert after['delivered_ml'] == 0.0
+    finally:
+        conn.close()
+
+
+def test_FINAL_F03B_unresolved_foreign_or_stale_target_is_refused(tmp_path):
+    """F03_B_STALE_OR_FOREIGN_TARGET_REFUSAL."""
+    root, assignment = _owned_root(tmp_path)
+    service = PumpSimulation(GreenhouseStore(tmp_path / 'f03b2.sqlite'))
+    conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
+    try:
+        authority = _prepare(conn, service, 'req-final-b2')
+        _advance_to_running(service, authority['operation_id'])
+        adapter = domain.ConnectedIrrigationAdapter(
+            pump=service, links=_links(conn), decision_inputs=_irrigation_block,
+            farm=FARM, plot=PLOT)
+
+        cases = {
+            'unresolved': domain.DomainLink('c', None, authority['resource_key'], 'e', False, False),
+            'foreign': domain.DomainLink('c', authority['operation_id'],
+                                         'pump:v1:["other","plot"]', 'e', True, False),
+        }
+        for label, link in cases.items():
+            with pytest.raises(Exception) as excinfo:
+                adapter.stop_correlated_operation(link=link, event_id=f'ev-{label}', now_utc=NOW)
+            assert 'refused' in str(excinfo.value).lower(), (label, excinfo.value)
+
+        with pytest.raises(Exception, match='stale|version'):
+            adapter.stop_correlated_operation(
+                link=_link_for(authority['operation_id'], authority['resource_key']),
+                event_id='ev-stale', now_utc=NOW, expected_version=99)
+
+        # Nothing moved: the operation is still running and no stop was applied.
+        still = service.get(authority['operation_id'], now=_domain_time())
+        assert still['status'] == 'simulated_running'
+    finally:
+        conn.close()
+
+
+def test_FINAL_F03B_duplicate_stop_reconciles_without_a_second_transition(tmp_path):
+    """F03_B_DUPLICATE_STOP_RECONCILIATION.
+
+    The event identity is stable, so a replayed stop resolves to the SAME event: one
+    transition, not two. The service's own idempotent replay is what enforces this -- F03 adds
+    no counter of its own.
+    """
+    root, assignment = _owned_root(tmp_path)
+    service = PumpSimulation(GreenhouseStore(tmp_path / 'f03b3.sqlite'))
+    conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
+    try:
+        authority = _prepare(conn, service, 'req-final-b3')
+        _advance_to_running(service, authority['operation_id'])
+        adapter = domain.ConnectedIrrigationAdapter(
+            pump=service, links=_links(conn), decision_inputs=_irrigation_block,
+            farm=FARM, plot=PLOT)
+        link = _link_for(authority['operation_id'], authority['resource_key'])
+
+        first = adapter.stop_correlated_operation(link=link, event_id='ev-stop-b3', now_utc=NOW)
+        after_first = service.get(authority['operation_id'], now=_domain_time())
+
+        # Replay the SAME stop event.
+        second = adapter.stop_correlated_operation(link=link, event_id='ev-stop-b3', now_utc=NOW)
+        after_second = service.get(authority['operation_id'], now=_domain_time())
+
+        assert after_first['status'] == 'awaiting_confirmation'
+        assert after_second['status'] == 'awaiting_confirmation'
+        assert after_second['version'] == after_first['version'], (
+            'a replayed stop applied a second transition')
+        stop_events = [e for e in after_second.get('events', [])
+                       if e.get('event_type') == 'stop']
+        assert len(stop_events) == 1, f'{len(stop_events)} stop events recorded'
+    finally:
+        conn.close()
+
+
+# =========================================================================== #
+# FINAL: F03-C prepared residue disposal
+# =========================================================================== #
+
+def test_FINAL_F03C_prepared_residue_is_cancelled_by_the_accepted_transition(tmp_path):
+    """F03_C_PREPARED_RESIDUE_DISPOSITION / F03_C_ACTUAL_CANCEL_PRECONDITIONS.
+
+    A runtime mismatch -- or any preparation whose command was never dispatched -- leaves a
+    ``command_created`` operation holding a reservation. The accepted service has a ``cancel``
+    transition for exactly that state. It is used as-is: no direct SQL deletion, no ledger
+    manipulation, no water-accounting reset.
+    """
+    root, assignment = _owned_root(tmp_path)
+    service = PumpSimulation(GreenhouseStore(tmp_path / 'f03c.sqlite'))
+    conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
+    try:
+        authority = _prepare(conn, service, 'req-final-c1')
+        prepared = service.get(authority['operation_id'], now=_domain_time())
+        assert prepared['status'] == 'command_created'
+        reserved_before = float(prepared['reservation_ml'])
+        assert reserved_before > 0, 'this control needs a real reservation to be meaningful'
+
+        adapter = domain.ConnectedIrrigationAdapter(
+            pump=service, links=_links(conn), decision_inputs=_irrigation_block,
+            farm=FARM, plot=PLOT)
+        result = adapter.cancel_prepared_operation(
+            link=_link_for(authority['operation_id'], authority['resource_key']),
+            event_id='ev-cancel-c1', now_utc=NOW)
+
+        cancelled = service.get(authority['operation_id'], now=_domain_time())
+        assert cancelled['status'] == 'cancelled', cancelled['status']
+        # The reservation is NOT silently zeroed: the service's own cancel semantics govern,
+        # and F03 asserts what the service actually does rather than what would be convenient.
+        assert float(cancelled['reserved_dose_ml']) == float(prepared['reserved_dose_ml'])
+        assert float(cancelled['delivered_ml']) == 0.0
+        # Audit history retained.
+        assert any(e.get('event_type') == 'cancel' for e in cancelled.get('events', []))
+    finally:
+        conn.close()
+
+
+def test_FINAL_F03C_repeated_cancel_does_not_duplicate_effects(tmp_path):
+    """F03_C_ACTUAL_CANCEL_PRECONDITIONS (replay half)."""
+    root, assignment = _owned_root(tmp_path)
+    service = PumpSimulation(GreenhouseStore(tmp_path / 'f03c2.sqlite'))
+    conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
+    try:
+        authority = _prepare(conn, service, 'req-final-c2')
+        adapter = domain.ConnectedIrrigationAdapter(
+            pump=service, links=_links(conn), decision_inputs=_irrigation_block,
+            farm=FARM, plot=PLOT)
+        link = _link_for(authority['operation_id'], authority['resource_key'])
+        adapter.cancel_prepared_operation(link=link, event_id='ev-cancel-c2', now_utc=NOW)
+        after_first = service.get(authority['operation_id'], now=_domain_time())
+
+        # A second cancel attempt on an already-cancelled operation must refuse, not re-apply.
+        with pytest.raises(Exception, match='refused|state|unknown'):
+            adapter.cancel_prepared_operation(link=link, event_id='ev-cancel-c2b', now_utc=NOW)
+
+        after_second = service.get(authority['operation_id'], now=_domain_time())
+        assert after_second['status'] == 'cancelled'
+        assert after_second['version'] == after_first['version'], 'a repeat cancel advanced the op'
+        cancel_events = [e for e in after_second.get('events', [])
+                         if e.get('event_type') == 'cancel']
+        assert len(cancel_events) == 1
+    finally:
+        conn.close()
+
+
+def test_FINAL_F03C_possibly_started_operation_is_not_auto_disposed(tmp_path):
+    """F03_C_UNCERTAIN_OPERATION_CONSERVATION.
+
+    Cancelling something that MAY be running would convert uncertainty into a false claim of
+    disposal. The unstable state must refuse and keep its uncertainty.
+    """
+    root, assignment = _owned_root(tmp_path)
+    service = PumpSimulation(GreenhouseStore(tmp_path / 'f03c3.sqlite'))
+    conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
+    try:
+        authority = _prepare(conn, service, 'req-final-c3')
+        _advance_to_running(service, authority['operation_id'])
+        adapter = domain.ConnectedIrrigationAdapter(
+            pump=service, links=_links(conn), decision_inputs=_irrigation_block,
+            farm=FARM, plot=PLOT)
+        with pytest.raises(Exception, match='only a prepared|state'):
+            adapter.cancel_prepared_operation(
+                link=_link_for(authority['operation_id'], authority['resource_key']),
+                event_id='ev-cancel-c3', now_utc=NOW)
+        still = service.get(authority['operation_id'], now=_domain_time())
+        assert still['status'] == 'simulated_running', (
+            'a possibly-started operation was disposed of automatically')
+    finally:
+        conn.close()
+
+
+def test_FINAL_F03C_runtime_mismatch_remains_non_retryable(tmp_path):
+    """F03_C_RUNTIME_MISMATCH_NON_RETRYABLE."""
+    from iot.f03_outbox import RUNTIME_AUTHORITY_MISMATCH, SAFE_RETRY_REASONS
+    assert RUNTIME_AUTHORITY_MISMATCH not in SAFE_RETRY_REASONS
