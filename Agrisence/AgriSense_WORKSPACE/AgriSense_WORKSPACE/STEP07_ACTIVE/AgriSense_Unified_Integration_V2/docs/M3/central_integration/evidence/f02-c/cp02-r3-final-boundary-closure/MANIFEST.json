@@ -1,0 +1,71 @@
+{
+  "checkpoint": "F02_C_R3_FINAL_BOUNDARY_CLOSURE",
+  "entry_head": "b4840ae0d3a9f0c07afd409634200d6e259c9953",
+  "entry_tree": "f2dfe4a6f479f4c7627aa291d5bbd0c6e256bb06",
+  "executed_candidate_head": "b8002c23e2547243abc4f2ccd49c0226b1ec9c4e",
+  "executed_candidate_tree": "6fe0920b18399ef3157496350fbfb9df869c57bd",
+  "file_count": 12,
+  "files": [
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r3-final-boundary-closure/02_mutation_battery.py",
+      "bytes": 8925,
+      "sha256": "64dbc103495e9cd38501525c41383e74aaa95ebe32027410463658cbc36dbff2"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r3-final-boundary-closure/03_negative_control.py",
+      "bytes": 4771,
+      "sha256": "0c7bd29b47150792d6df244d2c58bbe83b6bc7f01217b4426f3489984f9335d3"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r3-final-boundary-closure/04-SECTION-14-COORDINATION-PACKET.md",
+      "bytes": 12434,
+      "sha256": "e66bc9edccd36d4aefdbd64d853bedca09326196c141165910c3a04a848c85e0"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r3-final-boundary-closure/05_attributed_execution.py",
+      "bytes": 12951,
+      "sha256": "dfa28ff6fe5a12916146f3f917219991790e4896b36514d23935b5a0620b9f40"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r3-final-boundary-closure/executions/attribution.json",
+      "bytes": 29844,
+      "sha256": "8ca04c84c535a829fbf795e28bd43d5bdea538493bcd5378e18f296a5580f084"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r3-final-boundary-closure/executions/b4-exact.junit.xml",
+      "bytes": 13926,
+      "sha256": "3fbd688845cf15ebeb349425c7d04603cb75a0d1d540bd69150b77af4c3acbec"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r3-final-boundary-closure/executions/f02c-collect.junit.xml",
+      "bytes": 21223,
+      "sha256": "af2e6a8844f059263cacd10f54a2e3daf45638b2041117accef9be5d347a6bf5"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r3-final-boundary-closure/executions/f02c.junit.xml",
+      "bytes": 21223,
+      "sha256": "87dc3fe357bb5fb89babe22cbe0b57851bee5334b1e63a86d7c8a236306c426d"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r3-final-boundary-closure/executions/mutation-battery.log",
+      "bytes": 1294,
+      "sha256": "aa9183086d5902d7fd2d90fa41320b5185543184c78e41ea638d3730620ebbf8"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r3-final-boundary-closure/executions/negative-control.log",
+      "bytes": 4091,
+      "sha256": "a16512f6eefd597d3d896fd4a3d5281870b569c330d6e52b070e0a682c02a093"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r3-final-boundary-closure/expected/required-f02c-nodes.txt",
+      "bytes": 13665,
+      "sha256": "67982e68d74902d338c2fd9d1dcd75cd5c69cd3380155c13cc8e95fe550c86f0"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r3-final-boundary-closure/guard_publish.py",
+      "bytes": 8299,
+      "sha256": "715a1786284cdfcc84def758ac6d8d929275495563260d35fac1fb5157c820da"
+    }
+  ],
+  "note": "Paths are repository-root-relative and were resolved from freshly fetched committed objects at the published ref, not from the worktree. This file is intentionally not listed in itself."
+}
