@@ -6,6 +6,7 @@ Paths are relative to the evidence directory. Sizes in bytes.
 | --- | ---: | --- |
 | 01_CORRESPONDENCE.md | 9441 | `359c1cc932e7adf1f4f0c3ecf6707761d2dbdf975e4f0ce06d0fe77b80c004cb` |
 | 02_REMAINING_REUSE_BLOCKERS.md | 4222 | `fba47b866626c721d78ab595d42fa604b85fcab03d61e5641d61fc44ab8d47ed` |
+| 03_SECTION10_PACKET.md | 7183 | `9dc29b2969f6f9b6da986a3095cc415f52afd2d9ed560ae1da07fbf61948e463` |
 | STOP_CONNECTED_UNSUPPORTED.md | 3841 | `32b170dc54f96ddacf034f74d16c628222d7c1c4d5c6856f451b0b4d10614116` |
 | d01_e01_e02_e03_status.txt | 2311 | `f291ee21afe8f7022c847b7dbbd31ddfdc0680e055ef314e9cb0e660d924899b` |
 | durable_post_state.txt | 451 | `1ef6fcddcd7f215d2b52ec24e1f74271dad6893c2bcfa0c3b741deda8b12297b` |
@@ -21,4 +22,4 @@ Paths are relative to the evidence directory. Sizes in bytes.
 | targeted_mutation_result.txt | 364 | `45cf167df0efcdbefd00cfefd400c8c2addb01905e482d3a14446bd78a5a67b2` |
 | targeted_mutation_sweep.py | 2140 | `6647d34846a3a93a95cc8973a7d0d9c9df657d38f19eb1eb5ebed4ed8f469c19` |
 
-16 artifacts.
+17 artifacts.
