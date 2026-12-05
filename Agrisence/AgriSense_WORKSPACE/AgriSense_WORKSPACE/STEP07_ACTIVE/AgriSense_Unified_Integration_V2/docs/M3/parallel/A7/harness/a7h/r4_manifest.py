@@ -81,9 +81,9 @@ ARTIFACTS: tuple[tuple[str, str], ...] = (
     ("development/r3_deliverable_gated_source_closure/g01_connected_acceptance_gate/"
      "GATEE_REGRESSION_SESSION.json", "json"),
     # -- the enforcement surfaces this checkpoint changed ------------------------------
-    ("harness/a7h/r2_authority.py", "python"),
+    # r2_authority and test_04_tls are already listed above; listing them twice made the
+    # "unique artifacts" count disagree with the number of entries.
     ("harness/a7h/infra.py", "python"),
-    ("harness/tests/test_04_tls.py", "python"),
     ("harness/a7h/gate_a_tls_acceptance.py", "python"),
     ("harness/a7h/gate_b_expiry_acceptance.py", "python"),
     ("harness/a7h/gate_c_record_acceptance.py", "python"),

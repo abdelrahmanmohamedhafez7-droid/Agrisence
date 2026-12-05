@@ -1,0 +1,200 @@
+{
+ "schema": "a7-finalized-artifact-inventory/1",
+ "boundary": {
+  "head": "1325f4d5b6721c0ce747625bc98568e3f82c207a",
+  "tree": "b724c33db0165e4928b75b9b40afd3df8e0124de",
+  "note": "the immutable evidence commit and tree these expectations were taken at"
+ },
+ "artifacts": {
+  "development/r3_deliverable_gated_source_closure/g01_final_residual_closure/R01_TLS_DIAGNOSTIC_ENFORCEMENT.json": {
+   "format": "json",
+   "bytes": 3364,
+   "sha256": "641de875102f57a74505fdfaeb7ff6189ad22fa4df61adb9579eda940b30b7c6"
+  },
+  "development/r3_deliverable_gated_source_closure/g01_final_residual_closure/R02_EXPIRY_AUTHORITY.json": {
+   "format": "json",
+   "bytes": 3527,
+   "sha256": "bcd06762c62b398a6fea4438594bdc2be6ca78d35c6eb2255fe280601d6a9213"
+  },
+  "development/r3_deliverable_gated_source_closure/g01_final_residual_closure/R03_EMITTED_CONTROLS.json": {
+   "format": "json",
+   "bytes": 2571,
+   "sha256": "90ee22ae238baf95b4c5ffbade95f795a4a3f91495feb7b228d6c57ced4bdb98"
+  },
+  "development/r3_deliverable_gated_source_closure/g01_final_residual_closure/R03_G04_CASES_RECORD.json": {
+   "format": "json",
+   "bytes": 2454,
+   "sha256": "88f3fb07d16d04c67496345d2d609899ad1a1ab7f6cadbb9cfa04880f2896ce8"
+  },
+  "development/r3_deliverable_gated_source_closure/g01_final_residual_closure/R03_HOSTILE_MUTATIONS.json": {
+   "format": "json",
+   "bytes": 2695,
+   "sha256": "14638a808360f5dd583e82948ebe4a28d24257282b8e6422ba734f829b01428a"
+  },
+  "development/r3_deliverable_gated_source_closure/g01_final_residual_closure/R03_PYTEST_SESSION.json": {
+   "format": "json",
+   "bytes": 139,
+   "sha256": "66eefd615b27f556fbdf43e6d618640baf4207fac4c320a9f87e66ecdf2ea115"
+  },
+  "development/r3_deliverable_gated_source_closure/g01_final_residual_closure/R04_RESIDUAL_CLOSURE_REPORT.md": {
+   "format": "markdown",
+   "bytes": 6727,
+   "sha256": "86cab74320e572c9ffc934fd8bbaff6431ff9be96422d13f9686d713ba56b08a"
+  },
+  "development/r3_deliverable_gated_source_closure/g01_final_residual_closure/R_AUTH_AUTHORIZATION_ENTRYPOINT.json": {
+   "format": "json",
+   "bytes": 1330,
+   "sha256": "255b86fb41ade5694529c53b6eade8af2d66ad10dc6be8a1530b214e9ffb24d7"
+  },
+  "harness/a7h/r3_verify.py": {
+   "format": "python",
+   "bytes": 87865,
+   "sha256": "d955bb9dbbc961bafb883e23861f466bbdbd3913d6d52df028fa20f3054368bf"
+  },
+  "harness/a7h/r3_control_manifest.py": {
+   "format": "python",
+   "bytes": 132073,
+   "sha256": "6eb476b23d25d0b9ff4e6f581b2f40c37bc03b9090441f8546bf04a6386287f1"
+  },
+  "harness/a7h/r2_authority.py": {
+   "format": "python",
+   "bytes": 12200,
+   "sha256": "b8d03b1fa7b573fe854089f050b2d049212721f9710a56f02a73ab0176c457cc"
+  },
+  "harness/a7h/r3_cli.py": {
+   "format": "python",
+   "bytes": 178334,
+   "sha256": "22701e7ccc2804a208ba82711a959e53614e8749edf38b9a4e09a7ffc881acd9"
+  },
+  "harness/tests/test_04_tls.py": {
+   "format": "python",
+   "bytes": 17310,
+   "sha256": "41db07c55ea29f68d42d88e1c94c61a759113bba417a29defff8c780b6cf0273"
+  },
+  "harness/tests/test_21_r3r1_connected_corrections.py": {
+   "format": "python",
+   "bytes": 31884,
+   "sha256": "c2a5590e10bd07af2cf1b6b5b4d047a5c07c4ec6e734d8f30085012840a1b020"
+  },
+  "development/r3_authoritative_runner_engineering/requirements_and_control_manifest/control_manifest.json": {
+   "format": "json",
+   "bytes": 272750,
+   "sha256": "54c268683913dafb95576fef08c0c8bf4dfacda515a8518ac458c77562a15c72"
+  },
+  "development/isolation_dev55/controls.json": {
+   "format": "json",
+   "bytes": 343595,
+   "sha256": "71a0048a449b9edef73310e2d50867c350f7b429adec2eb93d68e56eecf0b0ec"
+  },
+  "development/r2_r2_final_narrow_closure/focused_execution/controls.json": {
+   "format": "json",
+   "bytes": 19595,
+   "sha256": "8fe5c6727ee854e3c93d1c882d29817659c517e4d3a55be5b729c51fc7a18374"
+  },
+  "development/r2_r2_final_narrow_closure/focused_execution/evidence/g04_corrected_temporal.json": {
+   "format": "json",
+   "bytes": 113357,
+   "sha256": "693a285f1d81d35230b70f6e737debdc23a176f0970c1ee2c3da61bb6dd50620"
+  },
+  "development/r2_r2_final_narrow_closure/focused_execution/OUTCOME.md": {
+   "format": "markdown",
+   "bytes": 6156,
+   "sha256": "f3c60c7726154216f795de605d8a5ec32e038a2ae0e91dbabbbf0fc46a62c1ed"
+  },
+  "development/r2_r2_final_narrow_closure/focused_execution/pytest.txt": {
+   "format": "text",
+   "bytes": 1218,
+   "sha256": "53a881ba69be54d60700bf95cce8f85c2c32eeeb2929c6d14b97148647381afb"
+  },
+  "development/r3_deliverable_gated_source_closure/g01_connected_micro_closeout/EVIDENCE_MANIFEST.json": {
+   "format": "json",
+   "bytes": 12605,
+   "sha256": "a599c8524ec1864bd9beefa9cb6f269cbc0e1c01f379ef80e05e38df8bec50fd"
+  },
+  "development/r3_deliverable_gated_source_closure/g01_connected_acceptance_gate/GATE_A_TLS_DIAGNOSTIC.json": {
+   "format": "json",
+   "bytes": 10754,
+   "sha256": "1d2a87e36ed2f0ce001ab06974da8bcf3a5c9ab02008457c8cef5f5600afb2dc"
+  },
+  "development/r3_deliverable_gated_source_closure/g01_connected_acceptance_gate/GATE_B_EXPIRY_AUTHORITY.json": {
+   "format": "json",
+   "bytes": 6046,
+   "sha256": "967065b63e49c88f989328b4c05a5df0651f45ad437e7fecc17eba21dbaf24be"
+  },
+  "development/r3_deliverable_gated_source_closure/g01_connected_acceptance_gate/GATE_C_G04CASES.json": {
+   "format": "json",
+   "bytes": 9557,
+   "sha256": "00354fb95523d38e0b189fcd1a8850a297f2d76509a479442332b2a8d27b9b2e"
+  },
+  "development/r3_deliverable_gated_source_closure/g01_connected_acceptance_gate/GATEC_GENUINE_EMITTED_RECORD.json": {
+   "format": "json",
+   "bytes": 2776,
+   "sha256": "114b7b9bb15b6082dfc15e7dca2a08bc7501948e22d51bc48186dbe0aa810259"
+  },
+  "development/r3_deliverable_gated_source_closure/g01_connected_acceptance_gate/GATE_D_AUTHORIZATION.json": {
+   "format": "json",
+   "bytes": 3568,
+   "sha256": "2b7920dbfd106325056621deca16c360bc60e99c978a1d069d9ef549983be3b7"
+  },
+  "development/r3_deliverable_gated_source_closure/g01_connected_acceptance_gate/GATE_E_CONSERVATION.json": {
+   "format": "json",
+   "bytes": 1101,
+   "sha256": "767e3bb0a83c08c87be63f091876d17cd2f75673dd20ebad8836edaa5f476a4b"
+  },
+  "development/r3_deliverable_gated_source_closure/g01_connected_acceptance_gate/GATE_E_DIGEST_RECONCILIATION.json": {
+   "format": "json",
+   "bytes": 1091,
+   "sha256": "65e0584512d627dcd1e338c965b3e5eccb01038a82767156cc6b25c8c43be550"
+  },
+  "development/r3_deliverable_gated_source_closure/g01_connected_acceptance_gate/GATE_E_RETAINED_EXECUTIONS.json": {
+   "format": "json",
+   "bytes": 1287,
+   "sha256": "8f584335372e0376112444a011fdbb893543c53e7ddfd7429b408129daec5ca1"
+  },
+  "development/r3_deliverable_gated_source_closure/g01_connected_acceptance_gate/GATEE_REGRESSION_CONTROLS.json": {
+   "format": "json",
+   "bytes": 1352621,
+   "sha256": "aadf3cb1de670be07e4859d7b03c806905d3584a9ff1d8c3f1e4064c0e412123"
+  },
+  "development/r3_deliverable_gated_source_closure/g01_connected_acceptance_gate/GATEE_REGRESSION_SESSION.json": {
+   "format": "json",
+   "bytes": 141,
+   "sha256": "09d92f40245f8325c2754903afea30222f7e05065736b011d5f9f87040d51ed0"
+  },
+  "harness/a7h/infra.py": {
+   "format": "python",
+   "bytes": 27614,
+   "sha256": "7a6260b64abafa082ebec8ae3f11b00cd19fd780377603f7b7b65b98a98c87a9"
+  },
+  "harness/a7h/gate_a_tls_acceptance.py": {
+   "format": "python",
+   "bytes": 11396,
+   "sha256": "9e6be04af281800253e63f8dab321c15f6d3a63373ee40ed0530167ef40ff46e"
+  },
+  "harness/a7h/gate_b_expiry_acceptance.py": {
+   "format": "python",
+   "bytes": 11534,
+   "sha256": "82cfe2cbc3ab206b74d4b4a8c971eea29f944c752878c72ee251fcf367c22e97"
+  },
+  "harness/a7h/gate_c_record_acceptance.py": {
+   "format": "python",
+   "bytes": 9455,
+   "sha256": "f19fb537e59b72542f36e4ce059394ac5a628a640a6862d7ec83e0f829be7cc7"
+  },
+  "harness/a7h/gate_d_authorization_acceptance.py": {
+   "format": "python",
+   "bytes": 11844,
+   "sha256": "06c60eeec13cbac8c0e27e96d5070941f4a3aeb96eb531d1a4e1ae6428bbb89b"
+  }
+ },
+ "count_domains": {
+  "unique_artifacts": 36,
+  "verification_operations": 108,
+  "operations_per_artifact": [
+   "presence",
+   "expected_size",
+   "expected_sha256"
+  ]
+ },
+ "expected_source": "finalized from one reviewable state; verification compares against these values and never regenerates them"
+}
