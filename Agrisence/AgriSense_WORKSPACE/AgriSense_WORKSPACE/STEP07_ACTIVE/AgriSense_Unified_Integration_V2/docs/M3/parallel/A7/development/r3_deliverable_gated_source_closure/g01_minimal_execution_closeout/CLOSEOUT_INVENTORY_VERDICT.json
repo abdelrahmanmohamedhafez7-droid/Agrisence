@@ -1,0 +1,84 @@
+{
+  "all_passed": true,
+  "boundary": {
+    "head": "8828b2fea89e4e7f5d894b2bcccf5c1e1f222d63",
+    "note": "the immutable evidence commit and measured tree this inventory was taken at",
+    "tree": "39c9950293d726120862c64841c47e5e6f776e74"
+  },
+  "candidate_head": "4372202cd78d24f38e9035a04e440d2222c30b17",
+  "comparison": {
+    "authenticated_committed_object_verification": "PASS",
+    "count_domains": {
+      "unique_artifacts": 14,
+      "verification_operations": 14
+    },
+    "expected_actual_sha256_comparison": "PASS",
+    "expected_actual_size_comparison": "PASS",
+    "failures": [],
+    "ok": true
+  },
+  "controls": {
+    "ALTERED_COMMITTED_ARTIFACT": {
+      "detail": "['harness/a7h/r4_manifest.py: ALTERED_COMMITTED_ARTIFACT digest d3171792789e21744b292f998f",
+      "expectation": "REFUSED",
+      "passed": true
+    },
+    "CURRENT_IMMUTABLE_EVIDENCE_BOUNDARY": {
+      "detail": "OK",
+      "expectation": "PASS",
+      "passed": true
+    },
+    "CURRENT_REQUIRED_COVERAGE_COMPLETE": {
+      "detail": "OK",
+      "expectation": "PASS",
+      "passed": true
+    },
+    "FINAL_CONSUMED_MANIFEST_INCLUDED": {
+      "detail": "control_manifest.json",
+      "expectation": "YES",
+      "passed": true
+    },
+    "FINAL_VERIFICATION_UTILITY_INCLUDED": {
+      "detail": "harness/a7h/r4_manifest.py",
+      "expectation": "YES",
+      "passed": true
+    },
+    "FULL_REPOSITORY_RELATIVE_PATHS": {
+      "detail": "14 paths",
+      "expectation": "VERIFIED",
+      "passed": true
+    },
+    "HEAD_DIFFERENT_FROM_DECLARED_BOUNDARY": {
+      "detail": {
+        "boundary_bytes": 6300,
+        "discriminates": true,
+        "previous_commit_state": "ABSENT"
+      },
+      "passed": true
+    },
+    "MISSING_REQUIRED_COMMITTED_ARTIFACT": {
+      "detail": "['development/nonexistent.json: MISSING_REQUIRED_COMMITTED_ARTIFACT at the boundary']",
+      "expectation": "REFUSED",
+      "passed": true
+    },
+    "MISSING_REQUIRED_INVENTORY_ENTRY": {
+      "detail": "['harness/a7h/r4_manifest.py: MISSING_REQUIRED_INVENTORY_ENTRY (coverage is independent of",
+      "expectation": "REFUSED",
+      "passed": true
+    },
+    "ORIGINAL_M06_ARTIFACT_INCLUDED": {
+      "detail": "a7cp01-run.m06.committed_verification.json",
+      "expectation": "YES",
+      "passed": true
+    },
+    "WRONG_BOUNDARY_TREE": {
+      "detail": "BoundaryMismatch: declared boundary tree 0000000000000000000000000000000000000000 is not t",
+      "expectation": "REFUSED",
+      "passed": true
+    }
+  },
+  "expected_inventory_sha256": "a39dc7601f2acfa8948df08b7f10991f29691dd9cdba5c3b19ccdc9221cb11dd",
+  "identities_distinct": true,
+  "note": "This verdict is published separately from, and after, the inventory it judges. Neither the inventory nor this verdict appears in its own preimage.",
+  "schema": "a7-closeout-inventory-verdict/1"
+}
