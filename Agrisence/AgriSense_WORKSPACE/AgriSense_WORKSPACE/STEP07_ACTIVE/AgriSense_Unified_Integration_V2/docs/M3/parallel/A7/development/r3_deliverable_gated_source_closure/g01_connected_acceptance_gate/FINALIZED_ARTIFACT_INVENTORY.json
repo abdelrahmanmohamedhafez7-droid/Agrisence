@@ -1,8 +1,8 @@
 {
  "schema": "a7-finalized-artifact-inventory/1",
  "boundary": {
-  "head": "02d926e240a667b80a0f0d3ae46b08d4d4675094",
-  "tree": "a8b5dcd83f8c35b9427652751cef4ce054006093",
+  "head": "3c78ac70b3db94f405035407e316cc9a62d42150",
+  "tree": "7859eaa6e5263ff368bbf071922474e732db7426",
   "note": "the immutable evidence commit and tree these expectations were taken at"
  },
  "artifacts": {
@@ -161,6 +161,11 @@
    "bytes": 141,
    "sha256": "09d92f40245f8325c2754903afea30222f7e05065736b011d5f9f87040d51ed0"
   },
+  "development/r3_deliverable_gated_source_closure/g01_connected_acceptance_gate/GATE_1_CONNECTED_ACCEPTANCE_REPORT.md": {
+   "format": "markdown",
+   "bytes": 9486,
+   "sha256": "e9240722b1577ee8871328f00732056dfefcb7f7bc57ddbca9f901757f296415"
+  },
   "harness/a7h/infra.py": {
    "format": "python",
    "bytes": 27614,
@@ -188,8 +193,8 @@
   }
  },
  "count_domains": {
-  "unique_artifacts": 36,
-  "verification_operations": 108,
+  "unique_artifacts": 37,
+  "verification_operations": 111,
   "operations_per_artifact": [
    "presence",
    "expected_size",
