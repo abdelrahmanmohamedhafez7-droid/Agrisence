@@ -207,10 +207,10 @@ def _record_decision(conn: sqlite3.Connection, command_id: str, attempt_no: int,
         'WHERE command_id=? AND attempt_no=?', (command_id, attempt_no)).fetchone()
     conn.execute(
         'INSERT INTO f03_dispatch_attempt '
-        '(command_id, attempt_no, seq, decided_at_utc, decision, reason_code) '
-        'VALUES (?,?,?,?,?,?)',
+        '(command_id, attempt_no, seq, decided_at_utc, decision, reason_code, history) '
+        'VALUES (?,?,?,?,?,?,?)',
         (command_id, attempt_no, int(row[0]) + 1, now_utc, decision,
-         history if history is not None else reason_code))
+         reason_code, history))
 
 
 def _reserve_for_send(conn: sqlite3.Connection, claim: Claim, now_utc: str

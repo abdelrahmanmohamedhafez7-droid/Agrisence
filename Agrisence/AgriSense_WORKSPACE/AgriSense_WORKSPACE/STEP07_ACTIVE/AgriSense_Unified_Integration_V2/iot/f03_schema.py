@@ -161,7 +161,11 @@ DDL: list[str] = [
   -- refused every time it is replayed), and making the instant part of the key turned
   -- that into an IntegrityError -- the duplicate-prevention path crashing instead of
   -- recording what it refused.
-  seq INTEGER NOT NULL CHECK(typeof(seq)='integer' AND seq >= 1),
+      -- The operator-facing explanation. Kept in its own column: reason_code is the
+    -- durable categorical value retry eligibility is decided from, and writing prose
+    -- into it makes a later eligibility check compare against a sentence.
+    history TEXT,
+    seq INTEGER NOT NULL CHECK(typeof(seq)='integer' AND seq >= 1),
   PRIMARY KEY (command_id, attempt_no, seq),
   FOREIGN KEY (command_id, attempt_no)
     REFERENCES f03_command_outbox(command_id, attempt_no)
