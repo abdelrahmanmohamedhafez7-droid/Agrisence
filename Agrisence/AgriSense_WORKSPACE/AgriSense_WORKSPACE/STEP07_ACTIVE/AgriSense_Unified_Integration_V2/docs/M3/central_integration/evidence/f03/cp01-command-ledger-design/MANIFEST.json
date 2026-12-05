@@ -1,0 +1,58 @@
+{
+  "checkpoint": "F03_CP01_COMMAND_LEDGER_DESIGN",
+  "executable_source_changes": 0,
+  "f03_implementation": "NOT_AUTHORIZED",
+  "public_http_route": "DEFERRED_TO_G01",
+  "general_orchestration": "DEFERRED_TO_G02",
+  "acceptance_rows": 15,
+  "open_decisions": 5,
+  "file_count": 9,
+  "files": [
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f03/cp01-command-ledger-design/00_README.md",
+      "bytes": 3278,
+      "sha256": "f4e205324a9874e9312a74ed127b86fdc74067c8a05fa613234dd7686bc9abe2"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f03/cp01-command-ledger-design/D01_DOMAIN_INVENTORY.md",
+      "bytes": 8233,
+      "sha256": "5cc48fd4d7c0e4d27d1662679b06adfdff3757b46a772ae63a8b9a2accb9b9dd"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f03/cp01-command-ledger-design/D02_IDENTITY_SEPARATION.md",
+      "bytes": 7275,
+      "sha256": "97e0ce99c6d66088065d3c0a6f8aea9b96e55e7f31a58fa3106b6e91ec2001ed"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f03/cp01-command-ledger-design/D03_LIFECYCLE_VS_PHYSICAL_TRUTH.md",
+      "bytes": 6386,
+      "sha256": "51482ff690e70a3096b9ad455c10615eac4507b2a623745ff23b8ea537960eeb"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f03/cp01-command-ledger-design/D04_LEDGER_INBOX_OUTBOX.md",
+      "bytes": 7616,
+      "sha256": "e1bc287797fad365e4de18ae036124486b1269c0b85fa72730f75382af61db21"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f03/cp01-command-ledger-design/D05_REPLAY_EXPIRY_RECOVERY.md",
+      "bytes": 6682,
+      "sha256": "55e8fb6a43a802256d6edb4fa9da3e1ec53c94a086740b80465afbb6c96f7fc1"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f03/cp01-command-ledger-design/D06_AUTHORIZATION_BOUNDARY.md",
+      "bytes": 5037,
+      "sha256": "8bd8e5eb25797143528ab08e8f9510837e94cf01143d6034552421ffb71fe7cd"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f03/cp01-command-ledger-design/D07_ACCEPTANCE_MATRIX.md",
+      "bytes": 8274,
+      "sha256": "74cf89f79a738f241699acb80e886cdc04d7caf06211965cb4759b2ad9b752cd"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f03/cp01-command-ledger-design/D08_DECISION_TABLE.md",
+      "bytes": 5723,
+      "sha256": "4ada12b7c0e25eb4560885f008cd2303e6994bb14ddea9c6412a5e325c4c9958"
+    }
+  ],
+  "note": "Package B: design only. Paths are repository-root-relative and were read from the worktree at the time of writing. This file is intentionally not listed in itself. The R3 packet under f02-c/cp02-r3-final-boundary-closure/ is not rewritten by this package; A05 records its supersession additively in 02_A05_RECONCILIATION.md."
+}
