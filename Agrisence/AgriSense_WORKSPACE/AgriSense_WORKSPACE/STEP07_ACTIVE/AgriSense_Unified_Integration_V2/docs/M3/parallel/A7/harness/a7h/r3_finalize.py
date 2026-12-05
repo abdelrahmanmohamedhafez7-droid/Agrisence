@@ -291,7 +291,20 @@ MANDATORY_PHASE_A_STAGES = ("ENTRY_GATE", "PRODUCER_EXECUTION", "SEMANTIC_VERIFI
 #: These are *not* dropped from judgement: ``ENCLOSING_PROCESS`` is still authoritative, and Phase B
 #: judges it directly (see ``enclosure_disposition``). They are dropped only from the set Phase A must
 #: claim to have completed before Phase B may look at it.
-POST_PHASE_A_STAGES: tuple[str, ...] = ("ENCLOSING_PROCESS",)
+POST_PHASE_A_STAGES: tuple[str, ...] = (
+    # The supervisor's outcome, produced after the run from the run's own results.
+    "ENCLOSING_PROCESS",
+    # Requires the evidence to be published, which cannot have happened when Phase A is written.
+    # Requiring it of Phase A made the very first run of any new evidence permanently ineligible, and
+    # the only way to pass was to re-run after committing -- which produces a *different* run, so the
+    # record being certified was never the one that satisfied the condition.
+    #
+    # This is not a weakening: Phase B performs the committed-object verification itself, against a
+    # tree it fetches from the authenticated remote (ARTIFACT_ABSENT_FROM_FETCHED_REMOTE,
+    # FETCHED_REMOTE_ARTIFACT_DIGEST_MISMATCH). Local commitment is not evidence of publication and
+    # never was; the check belongs where the remote can actually be asked.
+    "COMMITTED_ARTIFACT_VERIFICATION",
+)
 
 
 def prepublication_stages_for(mode: str) -> tuple[str, ...]:
