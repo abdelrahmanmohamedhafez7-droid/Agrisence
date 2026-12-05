@@ -37,6 +37,9 @@ def seed_fixture_remote(root: Path) -> Path:
     """A bare repo carrying the real protected refs, plus a branch to publish evidence to."""
     bare = root / "fixture-origin.git"
     _git("init", "--bare", "-q", str(bare))
+    # The checkout is shallow and the fixture is disposable and local; it may accept a shallow push.
+    # No real reference is touched and nothing leaves the machine.
+    _git("config", "receive.shallowUpdate", "true", cwd=bare)
     # Copy the protected refs at their frozen heads. This is a local push of objects already held by
     # the checkout; it moves no remote reference.
     for name, sha in r3_gate.FROZEN_PROTECTED_REFS.items():

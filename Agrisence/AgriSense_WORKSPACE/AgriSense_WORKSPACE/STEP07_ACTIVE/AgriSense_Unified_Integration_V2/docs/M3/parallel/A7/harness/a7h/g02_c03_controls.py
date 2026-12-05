@@ -19,11 +19,21 @@ from pathlib import Path
 from typing import Any
 
 from a7h import g02b_finalize_controls as base
+
+CONTROL_MANIFEST = (Path(__file__).resolve().parents[2] / "development"
+                    / "r3_authoritative_runner_engineering"
+                    / "requirements_and_control_manifest" / "control_manifest.json")
 from a7h import r3_finalize as fin
 from a7h import r3_gate
 
 
 def _finalize(work, remote, run_dir, ident, **kw):
+    """Call the real finalizer with the mandatory inputs its real callsite now supplies.
+
+    The boundary, the pre-execution assignment and the expected inventory are no longer optional, and
+    these controls pass them explicitly rather than relying on a default that does not exist.
+    """
+    inj = _injectables(work, run_dir, ident, kw.pop("boundary", None))
     return fin.finalize(
         run_dir=run_dir, evidence_dir=run_dir, repo=work, origin=str(remote),
         publication_target=kw.pop("target", "refs/heads/evidence"),
@@ -33,7 +43,57 @@ def _finalize(work, remote, run_dir, ident, **kw):
         protected_refs=dict(r3_gate.FROZEN_PROTECTED_REFS),
         stray_containment_head=r3_gate.STRAY_CONTAINMENT_HEAD,
         expected_mode=ident["mode"],
+        expected_parent=ident.get("parent"),
+        expected_supervisor_invocation=ident.get("supervisor_invocation"),
+        assignment=json.loads((run_dir / "assignment.json").read_text()),
+        expected_boundary=inj["boundary"],
+        independent_inventory_path=inj["inventory"],
+        control_manifest_path=CONTROL_MANIFEST,
+        assigned_control_ids=list(json.loads((run_dir / "assignment.json").read_text())
+                                  ["assigned_population"]["control_ids"]),
         **kw)
+
+
+def _injectables(work: Path, run_dir: Path, ident: dict, boundary):
+    """The boundary and the inventory for this call, both about the package as it now stands."""
+    import subprocess as sp
+    if boundary is None:
+        head = sp.run(["git", "rev-parse", "HEAD"], cwd=str(work),
+                      capture_output=True, text=True).stdout.strip()
+        boundary = (head, sp.run(["git", "rev-parse", f"{head}^{{tree}}"], cwd=str(work),
+                                 capture_output=True, text=True).stdout.strip())
+    inv = run_dir.parent.parent / f"inventory-{run_dir.name}.json"
+    from a7h import g02_binding_controls as B  # noqa: PLC0415
+    doc = B.inventory(run_dir, boundary[0], boundary[1], ident)
+    inv.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
+    return {"boundary": boundary, "inventory": inv}
+
+
+def _fresh_inputs(run_dir: Path, ident: dict, *, add_control: str | None = None):
+    """Regenerate the assignment and the expected inventory for a package as it now stands.
+
+    The template's own assignment names the template's run; a case that perturbs a package needs the
+    records that describe *that* package. Both are produced here from the case's own committed bytes
+    and the consumed control manifest, so nothing is inherited from a different execution.
+    """
+    from a7h import g02_supervisor as _sup
+    asg_path = run_dir / "assignment.json"
+    asg = json.loads(asg_path.read_text())
+    if add_control:
+        asg["assigned_population"]["control_ids"] = sorted(
+            set(asg["assigned_population"]["control_ids"]) | {add_control})
+        asg_path.write_text(json.dumps(asg, indent=2, sort_keys=True) + "\n")
+    return asg
+
+
+def _inventory_for(run_dir: Path, work: Path, boundary: str, tree: str, ident: dict,
+                   dest: Path, *, drop: list[str] | None = None) -> Path:
+    """The independently expected inventory for this package, at this boundary."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from a7h import g02_binding_controls as B  # noqa: PLC0415
+    doc = B.inventory(run_dir, boundary, tree, ident, exclude=drop)
+    dest.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
+    return dest
 
 
 def _verdict(name, expected, codes, note=""):
@@ -46,13 +106,20 @@ def _verdict(name, expected, codes, note=""):
 
 def run_controls(template: Path, root: Path) -> list[dict[str, Any]]:
     ident = base._identity_from(template)
+    _tpl_asg = json.loads((template / "assignment.json").read_text())
+    ident["parent"] = _tpl_asg["candidate_parent"]
+    ident["supervisor_invocation"] = _tpl_asg["supervisor_invocation_id"]
     # The template's own recorded exit, so the fixture observation describes the same execution.
     template_exit = json.loads(
         (template / "phase_a_outcome.json").read_text()).get("enclosing_exit")
     # Each case publishes to its own disposable remote, so the grant is set per case, always naming
     # that case's own literal. A single grant for the whole suite would not cover them.
-    _set_grant = lambda case_name: os.environ.__setitem__(
-        fin.FIXTURE_AUTHORITY_ENV, str(root / case_name / "fixture-origin.git"))
+    # The grant names the case's own fixture repository, and the case directory is declared as the
+    # disposable root it is confined to. Isolation is then a decision about real paths rather than
+    # about the spelling of a grant.
+    def _set_grant(case_name):
+        os.environ[fin.FIXTURE_AUTHORITY_ENV] = str(root / case_name / "fixture-origin.git")
+        os.environ[fin.FIXTURE_ROOT_ENV] = str(root / case_name)
     out: list[dict[str, Any]] = []
 
     def build(case_name):
@@ -74,11 +141,10 @@ def run_controls(template: Path, root: Path) -> list[dict[str, Any]]:
 
     # ---- baseline: an unperturbed package must finalize ------------------------------
     case, remote, work, run_dir = build("C03-00-baseline")
-    obs = _external(ident, template_exit)
-    ident_with_obs = dict(ident)
     base.publish_evidence(work, ident["run_id"],
                           {q.name: q for q in run_dir.iterdir() if q.is_file()}, remote)
-    r = _finalize(work, remote, run_dir, ident_with_obs, external_observation=obs)
+    r = _finalize(work, remote, run_dir, ident, external_observation=_external(ident, template_exit,
+                                                  json.loads((run_dir / "assignment.json").read_text())))
     out.append({"control": "C03-00-baseline", "group": "C03", "expected_reason_code": None,
                 "actual_reason_codes": r.get("reason_codes") or [],
                 "actual_reason_code": (r.get("reason_codes") or [None])[0],
@@ -87,6 +153,10 @@ def run_controls(template: Path, root: Path) -> list[dict[str, Any]]:
                 "note": "positive control: the unperturbed package must finalize"})
 
     # ---- a required local file omitted from the manifest ----------------------------
+    # Required membership no longer depends on the manifest alone, so the omission is made in the
+    # place it can still be causal: the artifact is named by the mode, present on disk, and the
+    # package's own manifest leaves it out. Both the manifest check and the inventory membership
+    # check see a required name that the published population does not carry.
     case, remote, work, run_dir = build("C03-01-required-omitted-from-manifest")
     victim = "semantic_verifier.json"
     man = run_dir / "MANIFEST.sha256"
@@ -94,7 +164,8 @@ def run_controls(template: Path, root: Path) -> list[dict[str, Any]]:
     man.write_text("\n".join(kept) + "\n")
     base.publish_evidence(work, ident["run_id"],
                           {q.name: q for q in run_dir.iterdir() if q.is_file()}, remote)
-    r = _finalize(work, remote, run_dir, ident, external_observation=obs)
+    r = _finalize(work, remote, run_dir, ident, external_observation=_external(ident, template_exit,
+                                                  json.loads((run_dir / "assignment.json").read_text())))
     out.append(_verdict("C03-01-required-omitted-from-manifest", fin.R_REQUIRED_ARTIFACT_ABSENT,
                         r.get("reason_codes") or [],
                         "the file is present but the manifest omits it, so a manifest-defined "
@@ -102,57 +173,44 @@ def run_controls(template: Path, root: Path) -> list[dict[str, Any]]:
 
     # ---- a required remote artifact genuinely absent --------------------------------
     case, remote, work, run_dir = build("C03-02-missing-remote-artifact")
-    # The finalizer reads the manifest from the package directory and the objects from the fetched
-    # commit, and for a fixture both live in the same tree. So the deletion is committed first and the
-    # local file is restored afterwards: the committed tree then genuinely lacks an object that the
-    # manifest -- which is restored with it -- still names. Evidence paths are exempt from the dirty
-    # check, which is what makes this arrangement expressible at all.
     victim = "logger_summary.json"
     (run_dir / victim).unlink()
     base.publish_evidence(work, ident["run_id"],
                           {q.name: q for q in run_dir.iterdir() if q.is_file()}, remote)
+    # The committed tree genuinely lacks the object; the local copy is restored so the local pass
+    # succeeds and the absence is discovered where it is real - at the fetched comparison.
     shutil.copy2(template / victim, run_dir / victim)
-    r = _finalize(work, remote, run_dir, ident, external_observation=obs)
+    r = _finalize(work, remote, run_dir, ident, external_observation=_external(ident, template_exit,
+                                                  json.loads((run_dir / "assignment.json").read_text())))
     out.append(_verdict("C03-02-missing-remote-artifact", fin.R_REMOTE_ARTIFACT_MISSING,
                         r.get("reason_codes") or [],
-                        "the committed tree lacks an object the manifest still names; the local "
-                        "package is complete, so the absence is found at the remote comparison"))
+                        "the committed tree lacks an object the local package still has"))
 
-    # ---- wrong remote SIZE with a correct digest impossible, so size alone ----------
-    # Size and digest come from one byte string, so a size mismatch necessarily implies a digest
-    # mismatch too. That is a property of the object, not a weakness of the check. The control
-    # therefore asserts the size predicate is *reported*, and records that both fire.
+    # ---- wrong remote SIZE ----------------------------------------------------------
     case, remote, work, run_dir = build("C03-03-wrong-remote-size")
     altered = (template / "screening.json").read_bytes() + b" "
     base.publish_evidence(work, ident["run_id"],
                           {q.name: q for q in run_dir.iterdir() if q.is_file()}, remote,
                           override={"screening.json": altered})
-    # The commit carries the altered bytes; the local working copy is restored to the pristine
-    # package so the local digest pass succeeds and the *remote* size predicate is reached.
     shutil.copy2(template / "screening.json", run_dir / "screening.json")
-    r = _finalize(work, remote, run_dir, ident, external_observation=obs)
+    r = _finalize(work, remote, run_dir, ident, external_observation=_external(ident, template_exit,
+                                                  json.loads((run_dir / "assignment.json").read_text())))
     codes = r.get("reason_codes") or []
     out.append({"control": "C03-03-wrong-remote-size", "group": "C03",
                 "expected_reason_code": fin.R_REMOTE_ARTIFACT_SIZE,
                 "actual_reason_codes": codes,
-                "actual_reason_code": fin.R_REMOTE_ARTIFACT_SIZE if fin.R_REMOTE_ARTIFACT_SIZE in codes
-                else (codes[0] if codes else None),
+                "actual_reason_code": (fin.R_REMOTE_ARTIFACT_SIZE
+                                       if fin.R_REMOTE_ARTIFACT_SIZE in codes
+                                       else (codes[0] if codes else None)),
                 "refused": bool(codes),
                 "failed_at_named_predicate": fin.R_REMOTE_ARTIFACT_SIZE in codes,
-                "note": "the artifact grew by one byte locally and was published altered; the size "
-                        "predicate is reported alongside the digest one, because one byte string "
-                        "yields both"})
+                "note": "one byte string yields both a size and a digest, so the size predicate is "
+                        "reported alongside the digest one"})
 
     # ---- wrong but VALID commit/tree boundary --------------------------------------
-    # The package is valid and published. A different real commit of this repository is offered as
-    # the immutable evidence boundary. It exists and is reachable, so "not found" is not the answer:
-    # the declared tree does not match, which is the named predicate.
     case, remote, work, run_dir = build("C03-04-wrong-valid-boundary")
     first = base.publish_evidence(work, ident["run_id"],
                                   {q.name: q for q in run_dir.iterdir() if q.is_file()}, remote)
-    # A second, genuinely different published commit: the same package plus one extra evidence file.
-    # It is a valid commit, it is reachable from the branch, and its tree is not the declared
-    # boundary's tree. That is precisely the substitution the predicate must refuse.
     env2 = {**os.environ, "GIT_AUTHOR_NAME": "f", "GIT_AUTHOR_EMAIL": "f@x",
             "GIT_COMMITTER_NAME": "f", "GIT_COMMITTER_EMAIL": "f@x"}
     extra = run_dir.parent / "EXTRA_EVIDENCE.txt"
@@ -164,21 +222,20 @@ def run_controls(template: Path, root: Path) -> list[dict[str, Any]]:
                    check=True, env=env2)
     decoy = subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(work),
                            capture_output=True, text=True).stdout.strip()
-    # The *declared* tree is taken from the earlier commit. The decoy commit exists at the remote and
-    # is reachable, but it does not carry that tree -- so the refusal cannot be "the object is
-    # missing", only "this is not the boundary that was declared".
     decoy_tree = subprocess.run(["git", "rev-parse", f"{first}^{{tree}}"], cwd=str(work),
                                 capture_output=True, text=True).stdout.strip()
-    r = _finalize(work, remote, run_dir, ident, external_observation=obs,
-                  expected_boundary=(decoy, decoy_tree))
+    # The inventory describes the assigned boundary, so the substitute is a valid commit whose
+    # declared tree belongs to a different commit entirely - and the expected population is about the
+    # assigned subject, which the substitution contradicts.
+    r = _finalize(work, remote, run_dir, ident, external_observation=_external(ident, template_exit,
+                                                  json.loads((run_dir / "assignment.json").read_text())),
+                  boundary=(decoy, decoy_tree))
     out.append(_verdict("C03-04-wrong-valid-boundary", fin.R_BOUNDARY_MISMATCH,
                         r.get("reason_codes") or [],
-                        f"a real commit {decoy[:8]} with a valid tree {decoy_tree[:8]} substituted "
-                        "for the declared boundary"))
+                        f"a real commit {decoy[:8]} with tree {decoy_tree[:8]} (which is {first[:8]}'s "
+                        "tree) substituted for the declared boundary"))
 
     # ---- correct declared boundary while the branch has advanced -------------------
-    # The declared boundary is the publication commit; the branch then moves on with further evidence.
-    # The earlier boundary must keep verifying: it is the boundary that was fixed, not HEAD.
     case, remote, work, run_dir = build("C03-05-declared-boundary-with-later-head")
     first = base.publish_evidence(work, ident["run_id"],
                                   {q.name: q for q in run_dir.iterdir() if q.is_file()}, remote)
@@ -193,8 +250,11 @@ def run_controls(template: Path, root: Path) -> list[dict[str, Any]]:
                    check=True, env=env)
     subprocess.run(["git", "-C", str(work), "push", "-q", str(remote),
                     "HEAD:refs/heads/evidence"], check=True, env=env)
-    r = _finalize(work, remote, run_dir, ident, external_observation=obs,
-                  expected_boundary=(first, first_tree))
+    later = subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(work),
+                           capture_output=True, text=True).stdout.strip()
+    r = _finalize(work, remote, run_dir, ident, external_observation=_external(ident, template_exit,
+                                                  json.loads((run_dir / "assignment.json").read_text())),
+                  boundary=(first, first_tree))
     out.append({"control": "C03-05-declared-boundary-with-later-head", "group": "C03",
                 "expected_reason_code": None,
                 "actual_reason_codes": r.get("reason_codes") or [],
@@ -202,18 +262,36 @@ def run_controls(template: Path, root: Path) -> list[dict[str, Any]]:
                 "refused": not r.get("finalized"),
                 "failed_at_named_predicate": bool(r.get("finalized")),
                 "note": f"declared boundary {first[:8]} verified although the branch advanced to "
-                        f"{r.get('remote_head', '')[:8]}"})
+                        f"{later[:8]}"})
+
     return out
 
 
-def _external(ident: dict, exit_code: int) -> dict:
+def _external(ident: dict, exit_code: int, assignment: dict | None = None) -> dict:
     """An external observation consistent with the template record's actual technical outcome.
 
-    The template (g02ship) has one failed technical stage -- committed-artifact verification, which
-    cannot succeed before publication -- so the process genuinely exited nonzero. A fixture claiming
-    exit 0 for it would be a *contradictory* observation, and the consumer is right to refuse it.
-    The exit is therefore taken from the record rather than invented.
+    The template carries one failed technical stage -- committed-artifact verification, which cannot
+    succeed before publication -- so the process genuinely exited nonzero. A fixture claiming exit 0
+    would be a *contradictory* observation, and the consumer is right to refuse it. The exit is taken
+    from the record rather than invented.
+
+    The binding is copied from the run's own pre-execution assignment when one is supplied. An
+    observation the parent never wrote cannot be re-pointed at a different execution, so its identity
+    block has to agree with the assignment in every field the consumer compares - parent, both
+    invocation identities, mode, command and boundary included. Supplying a partial block would make
+    the observation the thing that fails, which is not what any of these controls is about.
     """
+    binding = dict((assignment or {}).get("assigned_population") and {} or {})
+    if assignment is None:
+        binding = {"candidate_head": ident["candidate"], "candidate_tree": ident["tree"],
+                   "run_id": ident["run_id"], "invocation_id": ident["invocation_id"]}
+        command, boundary = ["fixture"], {"cwd": "fixture", "run_root": "fixture"}
+    else:
+        binding = {k: assignment[k] for k in
+                   ("candidate_head", "candidate_tree", "candidate_parent", "run_id",
+                    "invocation_id", "producer_invocation_id", "supervisor_invocation_id", "mode")}
+        command = list(assignment.get("command") or [])
+        boundary = dict(assignment.get("execution_boundary") or {})
     return {"schema": "a7-external-termination-observation/1",
             "observation_class": "EXTERNAL",
             "observed_by": "a7h.g02_supervisor.supervise (parent process)",
@@ -223,11 +301,9 @@ def _external(ident: dict, exit_code: int) -> dict:
                                    "succeeded": exit_code == 0, "started_utc": "fixture",
                                    "terminated_utc": "fixture", "duration_seconds": 0.0,
                                    "reaped": True},
-            "assignment": {"candidate_head": ident["candidate"],
-                           "candidate_tree": ident["tree"],
-                           "run_id": ident["run_id"],
-                           "invocation_id": ident["invocation_id"]},
-            "command": ["fixture"], "execution_boundary": {"cwd": "fixture", "run_root": "fixture"}}
+            "assignment": binding,
+            "command": command,
+            "execution_boundary": boundary}
 
 
 def main() -> int:

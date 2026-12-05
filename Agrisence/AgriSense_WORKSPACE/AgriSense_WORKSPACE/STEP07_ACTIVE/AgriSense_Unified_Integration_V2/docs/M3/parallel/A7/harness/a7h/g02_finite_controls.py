@@ -98,7 +98,7 @@ def c01_controls(case_root: Path) -> list[dict[str, Any]]:
 # ---------------------------------------------------------------------------
 # C02 -- fixed publication authority
 # ---------------------------------------------------------------------------
-def c02_controls() -> list[dict[str, Any]]:
+def c02_controls(root: Path) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     prev = os.environ.pop(fin.FIXTURE_AUTHORITY_ENV, None)
     try:
@@ -140,17 +140,37 @@ def c02_controls() -> list[dict[str, Any]]:
                             fin.R_FIXTURE_AUTHORITY_MISUSE,
                             [fin.R_FIXTURE_AUTHORITY_MISUSE] if r["mode"] == "refused" else [],
                             "a fixture grant naming the real repository is refused"))
-        os.environ[fin.FIXTURE_AUTHORITY_ENV] = "/tmp/a7-fixture-only.git"
-        r = fin.resolve_publication_authority(origin="/tmp/a7-fixture-only.git",
+        # A fixture grant now also has to BE a disposable local fixture: a name in a temporary
+        # directory is not enough. The positive case therefore builds a real bare repository inside
+        # its own assigned disposable root, which is what isolation actually requires, and the
+        # negative case (a path that does not exist or is not local) is refused rather than accepted
+        # on the strength of its spelling.
+        Path(root).mkdir(parents=True, exist_ok=True)
+        fx_root = Path(root) / "C02-06-fixture-root"
+        if fx_root.exists():
+            shutil.rmtree(fx_root)
+        fx_root.mkdir(parents=True)
+        fx_remote = fx_root / "fixture-only.git"
+        subprocess.run(["git", "init", "--bare", "-q", str(fx_remote)], capture_output=True)
+        os.environ[fin.FIXTURE_AUTHORITY_ENV] = str(fx_remote)
+        os.environ[fin.FIXTURE_ROOT_ENV] = str(fx_root)
+        r = fin.resolve_publication_authority(origin=str(fx_remote),
                                               publication_target="refs/heads/evidence")
         out.append({"control": "C02-06-fixture-scoped-to-its-own-literal", "group": "C02",
                     "expected_reason_code": None, "actual_reason_codes": [], "actual_reason_code": None,
                     "refused": False,
                     "failed_at_named_predicate": (r["mode"] == "fixture"
-                                                  and r["real_publication"] is False),
-                    "note": "a disposable fixture is authorised only for its own literal"})
+                                                  and r["real_publication"] is False
+                                                  and r.get("certification_disposition")
+                                                  == "DISPOSABLE_FIXTURE_ONLY"),
+                    "note": ("a disposable fixture inside its own assigned root is authorised, is not "
+                             "real publication, and is never a certification"),
+                    "measured": {"mode": r["mode"],
+                                 "isolated": (r.get("isolation") or {}).get("isolated"),
+                                 "certification_disposition": r.get("certification_disposition")}})
     finally:
         os.environ.pop(fin.FIXTURE_AUTHORITY_ENV, None)
+        os.environ.pop(fin.FIXTURE_ROOT_ENV, None)
         if prev is not None:
             os.environ[fin.FIXTURE_AUTHORITY_ENV] = prev
     return out
@@ -163,7 +183,7 @@ def main() -> int:
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     root = Path(a.root); root.mkdir(parents=True, exist_ok=True)
-    controls = c01_controls(root) + c02_controls()
+    controls = c01_controls(root) + c02_controls(root)
     doc = {"schema": "a7-g02-finite-controls/1",
            "evidence_class": "DETERMINISTIC FIXTURE",
            "controls": controls,

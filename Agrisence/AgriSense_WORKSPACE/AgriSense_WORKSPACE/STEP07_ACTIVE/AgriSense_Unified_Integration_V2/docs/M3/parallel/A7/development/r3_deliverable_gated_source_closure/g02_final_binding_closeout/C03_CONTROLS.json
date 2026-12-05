@@ -1,0 +1,77 @@
+{
+  "controls": [
+    {
+      "actual_reason_code": null,
+      "actual_reason_codes": [],
+      "control": "C03-00-baseline",
+      "expected_reason_code": null,
+      "failed_at_named_predicate": true,
+      "group": "C03",
+      "note": "positive control: the unperturbed package must finalize",
+      "refused": false
+    },
+    {
+      "actual_reason_code": "MANDATORY_ARTIFACT_ABSENT_FROM_PACKAGE",
+      "actual_reason_codes": [
+        "MANDATORY_ARTIFACT_ABSENT_FROM_PACKAGE"
+      ],
+      "control": "C03-01-required-omitted-from-manifest",
+      "expected_reason_code": "MANDATORY_ARTIFACT_ABSENT_FROM_PACKAGE",
+      "failed_at_named_predicate": true,
+      "group": "C03",
+      "note": "the file is present but the manifest omits it, so a manifest-defined population would never compare it",
+      "refused": true
+    },
+    {
+      "actual_reason_code": "ARTIFACT_ABSENT_FROM_FETCHED_REMOTE",
+      "actual_reason_codes": [
+        "ARTIFACT_ABSENT_FROM_FETCHED_REMOTE"
+      ],
+      "control": "C03-02-missing-remote-artifact",
+      "expected_reason_code": "ARTIFACT_ABSENT_FROM_FETCHED_REMOTE",
+      "failed_at_named_predicate": true,
+      "group": "C03",
+      "note": "the committed tree lacks an object the local package still has",
+      "refused": true
+    },
+    {
+      "actual_reason_code": "FETCHED_REMOTE_ARTIFACT_SIZE_MISMATCH",
+      "actual_reason_codes": [
+        "FETCHED_REMOTE_ARTIFACT_SIZE_MISMATCH"
+      ],
+      "control": "C03-03-wrong-remote-size",
+      "expected_reason_code": "FETCHED_REMOTE_ARTIFACT_SIZE_MISMATCH",
+      "failed_at_named_predicate": true,
+      "group": "C03",
+      "note": "one byte string yields both a size and a digest, so the size predicate is reported alongside the digest one",
+      "refused": true
+    },
+    {
+      "actual_reason_code": "EVIDENCE_BOUNDARY_IS_NOT_THE_DECLARED_IMMUTABLE_BOUNDARY",
+      "actual_reason_codes": [
+        "EVIDENCE_BOUNDARY_IS_NOT_THE_DECLARED_IMMUTABLE_BOUNDARY"
+      ],
+      "control": "C03-04-wrong-valid-boundary",
+      "expected_reason_code": "EVIDENCE_BOUNDARY_IS_NOT_THE_DECLARED_IMMUTABLE_BOUNDARY",
+      "failed_at_named_predicate": true,
+      "group": "C03",
+      "note": "a real commit 174c4345 with tree d1ffcc96 (which is ea4b84c0's tree) substituted for the declared boundary",
+      "refused": true
+    },
+    {
+      "actual_reason_code": null,
+      "actual_reason_codes": [],
+      "control": "C03-05-declared-boundary-with-later-head",
+      "expected_reason_code": null,
+      "failed_at_named_predicate": true,
+      "group": "C03",
+      "note": "declared boundary 38139c4b verified although the branch advanced to e27551d6",
+      "refused": false
+    }
+  ],
+  "evidence_class": "DETERMINISTIC FIXTURE",
+  "failed": [],
+  "passed": 6,
+  "schema": "a7-g02-c03-controls/1",
+  "total": 6
+}

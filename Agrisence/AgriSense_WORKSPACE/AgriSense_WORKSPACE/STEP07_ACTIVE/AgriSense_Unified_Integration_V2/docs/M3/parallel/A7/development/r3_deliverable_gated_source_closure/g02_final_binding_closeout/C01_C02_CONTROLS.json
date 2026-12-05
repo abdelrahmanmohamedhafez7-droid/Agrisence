@@ -1,0 +1,138 @@
+{
+  "controls": [
+    {
+      "actual_reason_code": null,
+      "actual_reason_codes": [],
+      "control": "C01-01-external-termination-observed",
+      "expected_reason_code": null,
+      "failed_at_named_predicate": true,
+      "group": "C01",
+      "note": "parent observed the real exit 7 after the child was reaped",
+      "refused": false
+    },
+    {
+      "actual_reason_code": null,
+      "actual_reason_codes": [],
+      "control": "C01-02-signal-termination-distinguished",
+      "expected_reason_code": null,
+      "failed_at_named_predicate": true,
+      "group": "C01",
+      "note": "a killed child is reported as signalled, not as an exit code",
+      "refused": false
+    },
+    {
+      "actual_reason_code": "OBSERVATION_DERIVED_FROM_LEDGER",
+      "actual_reason_codes": [
+        "OBSERVATION_DERIVED_FROM_LEDGER"
+      ],
+      "control": "C01-03-producer-ledger-substitution",
+      "expected_reason_code": "OBSERVATION_DERIVED_FROM_LEDGER",
+      "failed_at_named_predicate": true,
+      "group": "C01",
+      "note": "a ledger-derived value relabelled as external",
+      "refused": true
+    },
+    {
+      "actual_reason_code": "MISSING_EXTERNAL_TERMINATION_OBSERVATION",
+      "actual_reason_codes": [
+        "MISSING_EXTERNAL_TERMINATION_OBSERVATION"
+      ],
+      "control": "C01-04-missing-external-observation",
+      "expected_reason_code": "MISSING_EXTERNAL_TERMINATION_OBSERVATION",
+      "failed_at_named_predicate": true,
+      "group": "C01",
+      "note": "",
+      "refused": true
+    },
+    {
+      "actual_reason_code": "CONTRADICTS_TECHNICAL_OUTCOME",
+      "actual_reason_codes": [
+        "CONTRADICTS_TECHNICAL_OUTCOME"
+      ],
+      "control": "C01-05-contradictory-exit",
+      "expected_reason_code": "CONTRADICTS_TECHNICAL_OUTCOME",
+      "failed_at_named_predicate": true,
+      "group": "C01",
+      "note": "a nonzero observed exit for a record claiming all stages passed",
+      "refused": true
+    },
+    {
+      "actual_reason_code": null,
+      "actual_reason_codes": [],
+      "control": "C02-01-absent-env-cannot-remove-authority",
+      "expected_reason_code": null,
+      "failed_at_named_predicate": true,
+      "group": "C02",
+      "note": "with no environment assignment the fixed literals still govern",
+      "refused": false
+    },
+    {
+      "actual_reason_code": "PUBLICATION_ORIGIN_IS_NOT_THE_ASSIGNED_ORIGIN",
+      "actual_reason_codes": [
+        "PUBLICATION_ORIGIN_IS_NOT_THE_ASSIGNED_ORIGIN"
+      ],
+      "control": "C02-02-wrong-caller-origin",
+      "expected_reason_code": "PUBLICATION_ORIGIN_IS_NOT_THE_ASSIGNED_ORIGIN",
+      "failed_at_named_predicate": true,
+      "group": "C02",
+      "note": "a caller value that disagrees with the fixed literal",
+      "refused": true
+    },
+    {
+      "actual_reason_code": "PUBLICATION_TARGET_IS_NOT_THE_ASSIGNED_REF",
+      "actual_reason_codes": [
+        "PUBLICATION_TARGET_IS_NOT_THE_ASSIGNED_REF"
+      ],
+      "control": "C02-03-wrong-caller-target",
+      "expected_reason_code": "PUBLICATION_TARGET_IS_NOT_THE_ASSIGNED_REF",
+      "failed_at_named_predicate": true,
+      "group": "C02",
+      "note": "a caller value that disagrees with the fixed literal",
+      "refused": true
+    },
+    {
+      "actual_reason_code": "PUBLICATION_ORIGIN_IS_NOT_THE_ASSIGNED_ORIGIN",
+      "actual_reason_codes": [
+        "PUBLICATION_ORIGIN_IS_NOT_THE_ASSIGNED_ORIGIN"
+      ],
+      "control": "C02-04-matching-but-wrong-caller",
+      "expected_reason_code": "PUBLICATION_ORIGIN_IS_NOT_THE_ASSIGNED_ORIGIN",
+      "failed_at_named_predicate": true,
+      "group": "C02",
+      "note": "two untrusted caller values agreeing is not authority",
+      "refused": true
+    },
+    {
+      "actual_reason_code": "FIXTURE_AUTHORITY_CANNOT_ACTIVATE_REAL_PUBLICATION",
+      "actual_reason_codes": [
+        "FIXTURE_AUTHORITY_CANNOT_ACTIVATE_REAL_PUBLICATION"
+      ],
+      "control": "C02-05-fixture-cannot-activate-real",
+      "expected_reason_code": "FIXTURE_AUTHORITY_CANNOT_ACTIVATE_REAL_PUBLICATION",
+      "failed_at_named_predicate": true,
+      "group": "C02",
+      "note": "a fixture grant naming the real repository is refused",
+      "refused": true
+    },
+    {
+      "actual_reason_code": null,
+      "actual_reason_codes": [],
+      "control": "C02-06-fixture-scoped-to-its-own-literal",
+      "expected_reason_code": null,
+      "failed_at_named_predicate": true,
+      "group": "C02",
+      "measured": {
+        "certification_disposition": "DISPOSABLE_FIXTURE_ONLY",
+        "isolated": true,
+        "mode": "fixture"
+      },
+      "note": "a disposable fixture inside its own assigned root is authorised, is not real publication, and is never a certification",
+      "refused": false
+    }
+  ],
+  "evidence_class": "DETERMINISTIC FIXTURE",
+  "failed": [],
+  "passed": 11,
+  "schema": "a7-g02-finite-controls/1",
+  "total": 11
+}
