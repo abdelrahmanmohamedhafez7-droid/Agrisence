@@ -4,6 +4,7 @@
   "entry_tree": "f2dfe4a6f479f4c7627aa291d5bbd0c6e256bb06",
   "executed_candidate_head": "b8002c23e2547243abc4f2ccd49c0226b1ec9c4e",
   "executed_candidate_tree": "6fe0920b18399ef3157496350fbfb9df869c57bd",
+  "manifest_parent_head": "eda2c847453f9ea821cffc5b0b5a97356b59b7c7",
   "file_count": 12,
   "files": [
     {
@@ -18,8 +19,8 @@
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r3-final-boundary-closure/04-SECTION-14-COORDINATION-PACKET.md",
-      "bytes": 12434,
-      "sha256": "e66bc9edccd36d4aefdbd64d853bedca09326196c141165910c3a04a848c85e0"
+      "bytes": 12684,
+      "sha256": "d28cf6661701b8d134b446a43beeaa8e15accd481503908a4d7a8341c3e459f4"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r3-final-boundary-closure/05_attributed_execution.py",
@@ -67,5 +68,5 @@
       "sha256": "715a1786284cdfcc84def758ac6d8d929275495563260d35fac1fb5157c820da"
     }
   ],
-  "note": "Paths are repository-root-relative and were resolved from freshly fetched committed objects at the published ref, not from the worktree. This file is intentionally not listed in itself."
+  "note": "Paths are repository-root-relative and were resolved from freshly fetched committed objects at manifest_parent_head, not from the worktree. This file is intentionally not listed in itself."
 }
