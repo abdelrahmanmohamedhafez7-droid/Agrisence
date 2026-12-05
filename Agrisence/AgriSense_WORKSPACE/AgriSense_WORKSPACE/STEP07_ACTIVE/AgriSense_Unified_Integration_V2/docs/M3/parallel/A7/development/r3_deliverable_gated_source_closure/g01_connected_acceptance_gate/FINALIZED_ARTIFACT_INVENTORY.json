@@ -1,8 +1,8 @@
 {
  "schema": "a7-finalized-artifact-inventory/1",
  "boundary": {
-  "head": "1325f4d5b6721c0ce747625bc98568e3f82c207a",
-  "tree": "b724c33db0165e4928b75b9b40afd3df8e0124de",
+  "head": "02d926e240a667b80a0f0d3ae46b08d4d4675094",
+  "tree": "a8b5dcd83f8c35b9427652751cef4ce054006093",
   "note": "the immutable evidence commit and tree these expectations were taken at"
  },
  "artifacts": {
