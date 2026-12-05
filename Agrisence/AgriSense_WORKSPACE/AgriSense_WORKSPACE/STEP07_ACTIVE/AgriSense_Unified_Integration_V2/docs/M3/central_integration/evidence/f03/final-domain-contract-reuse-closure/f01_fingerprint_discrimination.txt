@@ -1,0 +1,3 @@
+issued wire bytes    same-row-count rewrite detected = True   (rows=1)
+authority session    same-row-count rewrite detected = True   (rows=1)
+outbox state         same-row-count rewrite detected = True   (rows=1)

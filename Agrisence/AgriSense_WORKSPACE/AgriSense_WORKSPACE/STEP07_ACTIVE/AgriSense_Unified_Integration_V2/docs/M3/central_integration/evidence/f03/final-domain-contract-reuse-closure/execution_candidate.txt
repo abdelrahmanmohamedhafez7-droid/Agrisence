@@ -1,0 +1,5 @@
+EXECUTION CANDIDATE = 46c1e0ee79811c8fe35a147845918268c1d77d76 (source)
+GUARD COMMIT = d077b5df728b019d4a6d3fa814a7e5f83adf9a46 (evidence allowlist only; no executable difference)
+
+Files changed by the guard commit: 1 (guard_publish.py only)
+Executable difference between the two: 0 files

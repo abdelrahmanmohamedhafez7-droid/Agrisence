@@ -1,0 +1,13 @@
+F01 lifetime ownership
+  while held      : active
+  after clean close: released
+F03-A preparation
+  domain operation: sim-f03-c5f2bbedea7e46cec7f97cd4d72151d5
+  wire runtime    : 85.7 (from the service)
+  operation status: command_created (record, NOT sent)
+  durable intent  : prepared sim-f03-c5f2bbedea7e 85.7
+F03-B connected stop
+  after start     : simulated_running
+  after stop      : awaiting_confirmation
+  operation count : 1
+  delivered_ml    : 0.0

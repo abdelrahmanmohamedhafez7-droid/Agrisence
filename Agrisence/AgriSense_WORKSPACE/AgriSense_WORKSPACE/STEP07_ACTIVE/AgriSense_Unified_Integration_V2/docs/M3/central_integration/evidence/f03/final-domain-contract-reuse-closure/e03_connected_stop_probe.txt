@@ -1,0 +1,4 @@
+E03_STOP_PROBE command.operation_id      = op-probe2 (F03 submission identity)
+E03_STOP_PROBE domain.operation_id       = sim-f03-f1da348365e40f140f79074f349546fb (service identity)
+E03_STOP_PROBE identities_are_distinct   = True
+E03_STOP_PROBE resolution_now_available  = the durable domain link supplies the domain id+version

@@ -1,0 +1,9 @@
+F01-lifetime-lock: KILLED (test_FINAL_F01_owned_handle_holds_the_lease_for_the_whole_span)
+F01-total-fingerprint: KILLED (test_FINAL_F01_same_count_content_mutation_is_refused)
+F01-corrupt-record: KILLED (test_FINAL_F01_corrupt_or_interrupted_record_is_not_a_clean_baseline)
+F02-bind-once: KILLED (test_FINAL_F02_same_content_rebind_under_replacement_authority_is_refused)
+F03A-consume-prepared: KILLED (test_FINAL_F03A_wire_runtime_equals_operation_authority_exactly)
+F03B-stop-target: KILLED (test_FINAL_F03B_unresolved_foreign_or_stale_target_is_refused)
+F03C-cancel-state-guard: KILLED (test_FINAL_F03C_possibly_started_operation_is_not_auto_disposed)
+
+7/7 mutants killed

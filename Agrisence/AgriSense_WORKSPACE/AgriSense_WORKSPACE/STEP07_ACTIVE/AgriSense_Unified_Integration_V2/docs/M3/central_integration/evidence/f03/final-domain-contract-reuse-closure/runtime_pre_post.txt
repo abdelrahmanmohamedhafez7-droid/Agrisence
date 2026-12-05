@@ -1,0 +1,16 @@
+PYTHON=Python 3.11.2
+SQLITE=3.40.1
+OPENSSL=3.0.20
+ZLIB=1.2.13
+IMPLEMENTATION=cpython 3.11.2
+EXECUTABLE=/home/user/pr311/bin/python
+QUALIFIED_RUNTIME_PRESENT=NO (/home/user/agrisence-a3/runtime ABSENT; /home/user/.cache/agrisence-r3/runtime ABSENT)
+ADDITIONAL_RUNTIME_RECONSTRUCTIONS=0
+RUNTIME_IDENTITY_CONTROL=SKIP (skipped by name; NOT a pass)
+
+PRE == POST (same dev runtime used for every run in this checkpoint).
+No additional network reconstruction attempted. Qualification target unchanged:
+  CPython 3.12.12 / SQLite 3.50.4 / OpenSSL 3.0.20 / zlib 1.3.1 / GLVND 1.6.0 / 123 packages
+  PACKAGE_FREEZE_SHA256=75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597
+  BUILD_TOOLS_FREEZE_SHA256=60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2
+  PTH_SHA256=2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224
