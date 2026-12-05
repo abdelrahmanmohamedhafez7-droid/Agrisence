@@ -110,6 +110,10 @@ GROUP_F03_CP03_EVIDENCE = (
     # same reason the two above are separate: a checkpoint that measures a different set of
     # predicates should not be able to absorb or be absorbed by another's evidence.
     'docs/M3/central_integration/evidence/f03/cp03-connected-boundary-closeout/',
+    # The finite D01-D03 closeout and its runtime handoff. A third root rather than an
+    # addition to the previous one, for the same reason each round has its own: evidence that
+    # answers a different set of predicates should be readable on its own.
+    'docs/M3/central_integration/evidence/f03/final-connected-admission-runtime-handoff/',
 )
 
 GROUP_F04_PREPARATION = (
