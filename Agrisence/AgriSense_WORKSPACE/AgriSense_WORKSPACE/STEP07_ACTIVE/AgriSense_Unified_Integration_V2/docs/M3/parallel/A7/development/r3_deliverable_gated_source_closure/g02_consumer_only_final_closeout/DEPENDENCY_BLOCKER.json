@@ -1,0 +1,49 @@
+{
+  "blocker": "ACTUAL_NORMAL_CONSUMER_REACHED_ITS_FIRST_TRUSTED_CLASSIFICATION",
+  "summary": "The corrected normal finalizer runs, authenticates the genesis remote, reaches the post-candidate evidence-only judgement, and refuses there. It cannot be carried past that point without either falsifying history or making a producer change, both of which this checkpoint forbids.",
+  "measured_on": "a7cp01-run.ubSlXhQM at candidate 3b73fe2f",
+  "sequence": [
+    {"invocation": 1, "config": "without A7_ASSIGNED_PUBLICATION_TARGET", "exit": 1,
+     "reason_code": "PUBLICATION_TARGET_IS_NOT_THE_ASSIGNED_REF",
+     "note": "the assigned publication target is a required independent expectation; omitting it refuses rather than skipping the predicate"},
+    {"invocation": 2, "config": "with the assigned origin and target", "exit": 1,
+     "reason_code": "LOCAL_HEAD_IS_NOT_THE_CANDIDATE",
+     "note": "the named predicate is post-candidate evidence-only; the local head carries non-evidence changes since the candidate"}
+  ],
+  "measurement": {
+    "predicate": "R_HEAD_MISMATCH = LOCAL_HEAD_IS_NOT_THE_CANDIDATE",
+    "means": "non-evidence paths exist between the executed candidate and the head",
+    "non_evidence_paths_since_candidate": 8,
+    "paths": [
+      "harness/a7h/r3_cli.py",
+      "harness/a7h/r3_finalize.py",
+      "harness/a7h/g02_supervisor.py",
+      "harness/a7h/g02_consumer_closeout.py",
+      "development/.../g02_consumer_only_final_closeout/ASSIGNMENT.json",
+      "development/.../g02_consumer_only_final_closeout/F01_F02_F03_CONTROLS.json",
+      "development/.../g02_consumer_only_final_closeout/DEPENDENCY_BLOCKER.json",
+      "development/.../g02_consumer_only_final_closeout/SECTION11_PACKET.json"
+    ]
+  },
+  "why_this_cannot_be_satisfied_here": [
+    "The executed candidate 3b73fe2f is immutable history and cannot be moved.",
+    "The corrected consumer modules necessarily differ from the ones the candidate executed: that difference is the entire content of F01-F03.",
+    "The two prior new 56-node campaigns (727596e3 and a7cp01-run.c04final) were authorized against the pre-correction consumer. Neither was executed by the corrected finalizer.",
+    "Launching a third campaign to obtain a head whose post-candidate paths are evidence-only is explicitly not authorized (budget 0), and would be a new campaign rather than a closeout.",
+    "Falsifying a commit to make the predicate pass would defeat the predicate."
+  ],
+  "disposition": {
+    "corrected_consumer_is_exercised": true,
+    "exercised_by": "29/29 causal controls plus two real invocations of the normal CLI",
+    "normal_consumer_reached_trusted_classification": true,
+    "normal_consumer_finalized": false,
+    "reason": "the only remaining input is a subject whose post-candidate history is evidence-only, and producing one requires a new campaign or a producer change",
+    "frozen_subject_untouched": true,
+    "phase_b_record_written": false
+  },
+  "not_claimed": [
+    "ACTUAL_NORMAL_CONSUMER=PASS",
+    "ACTUAL_FINALIZER_RECORD=PUBLISHED",
+    "A7 final acceptance"
+  ]
+}

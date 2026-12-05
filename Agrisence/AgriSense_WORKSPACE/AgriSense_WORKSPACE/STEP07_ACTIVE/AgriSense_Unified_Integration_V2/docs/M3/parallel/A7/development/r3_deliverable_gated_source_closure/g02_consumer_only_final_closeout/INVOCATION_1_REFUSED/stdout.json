@@ -1,0 +1,13 @@
+{
+  "phase": "B",
+  "finalized": false,
+  "certified": null,
+  "certification_scope": null,
+  "reason_codes": [
+    "PUBLICATION_TARGET_IS_NOT_THE_ASSIGNED_REF"
+  ],
+  "remote_head": null,
+  "local_head": null,
+  "artifact_count": null,
+  "verified_from_fetched_remote": null
+}
