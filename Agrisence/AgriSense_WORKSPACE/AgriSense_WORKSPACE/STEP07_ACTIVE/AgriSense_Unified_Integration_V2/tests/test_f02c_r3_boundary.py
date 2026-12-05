@@ -15,6 +15,7 @@ import sqlite3
 import pytest
 
 from iot.f02_managed_database import ManagedSimulation
+import iot.f02c_contracts as contracts
 from iot.f02_registry import Registry, SyntheticAdministrator
 from iot.f02c_read import (
     ReadScope,
@@ -369,14 +370,24 @@ def test_D1_changed_thresholds_under_one_identity_are_refused(tmp_path):
 
 
 def test_D1_unregistered_identity_is_refused(tmp_path):
+    """An identity with no durable registration cannot be enforced.
+
+    R4/A04 moved this refusal from a process-local dict to the durable registry: a
+    worker cycle given an identity that was never adopted durably is refused, and the
+    refusal names the identity. The in-process check remains for identities this build
+    pins, but it is the durable row that decides.
+    """
     from iot.f02c_contracts import FreshnessPolicy, PolicyError
 
+    root = _seeded(tmp_path)
     stray = FreshnessPolicy(
         policy_id='f02c-never-registered', version=7, approved=True,
         qualification='synthetic_simulation', online_seconds=60,
         degraded_seconds=180, channel_seconds={'*': 240})
-    with pytest.raises(PolicyError, match='not registered'):
-        stray.require_registered_identity()
+    with ManagedSimulation(root, environment=ENVIRONMENT) as lease:
+        conn = lease.extension_connection(require_extension=True)
+        with pytest.raises(PolicyError, match='not durably registered'):
+            contracts.verify_policy_identity_durable(conn, stray)
 
 
 def test_D1_registry_is_read_only_to_callers(tmp_path):

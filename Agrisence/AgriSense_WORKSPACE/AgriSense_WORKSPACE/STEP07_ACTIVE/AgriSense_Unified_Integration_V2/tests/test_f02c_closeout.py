@@ -1232,7 +1232,17 @@ def test_R04_older_projection_does_not_survive_a_policy_change(tmp_path):
         degraded_seconds=T.SYNTHETIC_TEST_POLICY.degraded_seconds,
         channel_seconds={'air_temperature': 1, '*': 1})
     # R3/D: changed thresholds need a new registered identity, explicitly.
-    contracts.register_policy_identity(tighter)
+    # R4/A04: and that registration must be durable, not merely in-process.
+    with ManagedSimulation(root, environment=T.ENVIRONMENT) as lease:
+        conn = lease.extension_connection(require_extension=True)
+        conn.execute('BEGIN IMMEDIATE')
+        try:
+            contracts.register_policy_identity_durable(
+                conn, tighter, registered_at_utc='2026-12-04T00:00:10.000Z')
+            lease._commit()
+        except BaseException:
+            lease._rollback()
+            raise
     T.project(root, now='2026-12-04T00:00:10.500Z', policy=tighter)
     after = T.scalar(root,
         "SELECT policy_id, policy_version, freshness FROM f02c_channel_freshness")[0]

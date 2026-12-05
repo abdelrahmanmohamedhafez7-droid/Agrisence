@@ -133,14 +133,12 @@ class FreshnessPolicy:
         key = (self.policy_id, self.version)
         expected = REGISTERED_POLICY_DIGESTS.get(key)
         actual = self.configuration_digest
-        if expected is None:
-            raise PolicyError(
-                'policy identity is not registered: '
-                f'{self.policy_id}/{self.version}')
-        if actual != expected:
+        if expected is not None and actual != expected:
             raise PolicyError(
                 'policy configuration does not match its registered identity: '
                 f'{self.policy_id}/{self.version}')
+        # R4/A04: when this build does not pin the identity, the durable registry is
+        # the authority. A build that pins it can never drift from the pin.
         return actual
 
     @property
@@ -219,6 +217,97 @@ def register_policy_identity(policy) -> str:
             f'{policy.policy_id}/{policy.version}')
     _REGISTERED_POLICY_DIGESTS[key] = digest
     return digest
+
+# --------------------------------------------------------------------------- #
+# F02-C R4/A04 -- durable effective-policy identity
+# --------------------------------------------------------------------------- #
+#
+# ``_REGISTERED_POLICY_DIGESTS`` above is the *reviewable seed*: it is the only place
+# the effective configuration of an identity is stated in source, and changing it is an
+# explicit, reviewed edit. It is not, on its own, proof.
+#
+# The proof is ``f02c_policy_registry``. An identity is adopted by writing its digest
+# there exactly once, and every worker cycle re-reads the stored digest and compares it
+# with the configuration it is about to enforce. A process that starts from a different
+# source file cannot silently enforce different thresholds under an existing identity:
+# either it does not find the identity (and refuses to project with it) or its computed
+# digest disagrees with the durable row (and it is refused).
+#
+# ``f02c_policy_registry`` is simulation-only, like every table in this extension.
+
+def expected_digest(policy_id: str, version: int) -> str | None:
+    """The digest this build expects for an identity, or ``None`` if unregistered."""
+    return REGISTERED_POLICY_DIGESTS.get((policy_id, int(version)))
+
+
+def durable_registry_row(conn, policy_id: str, version: int):
+    """Read the durable registration for an identity, if any."""
+    return conn.execute(
+        "SELECT configuration_digest, qualification, approved "
+        "FROM f02c_policy_registry WHERE policy_id=? AND version=?",
+        (policy_id, int(version))).fetchone()
+
+
+def register_policy_identity_durable(conn, policy, *, registered_at_utc: str) -> str:
+    """Adopt a policy identity durably. Idempotent for an identical configuration.
+
+    The write is a plain INSERT: SQLite's primary key on ``(policy_id, version)`` is
+    what refuses a second, conflicting registration. Callers must own the transaction.
+    """
+    if not policy.usable:
+        raise PolicyError('an unusable policy has no effective configuration to register')
+    digest = policy.configuration_digest
+    # The code-level seed is a *pin*, not the sole authority. When this build states an
+    # expected digest for the identity it must agree; when it does not, the durable row
+    # is what decides. That keeps new identities registrable without editing source,
+    # while any identity this build does pin can never drift from it.
+    seeded = expected_digest(policy.policy_id, policy.version)
+    if seeded is not None and seeded != digest:
+        raise PolicyError(
+            'policy configuration does not match its reviewed identity: '
+            f'{policy.policy_id}/{policy.version}')
+    existing = durable_registry_row(conn, policy.policy_id, policy.version)
+    if existing is not None:
+        if existing[0] != digest:
+            raise PolicyError(
+                'durable registration conflicts with this configuration: '
+                f'{policy.policy_id}/{policy.version}')
+        return digest
+    conn.execute(
+        "INSERT INTO f02c_policy_registry "
+        "(policy_id, version, configuration_digest, qualification, approved, "
+        " registered_at_utc) VALUES (?,?,?,?,?,?)",
+        (policy.policy_id, int(policy.version), digest, policy.qualification,
+         1 if policy.approved else 0, registered_at_utc))
+    return digest
+
+
+def verify_policy_identity_durable(conn, policy) -> str:
+    """Refuse a policy whose configuration disagrees with its durable registration.
+
+    This is the check a worker cycle makes before it projects anything. It is a *read*
+    of durable state, so two processes started from different sources cannot both claim
+    the same identity: the second one is refused here.
+    """
+    if not policy.usable:
+        raise PolicyError('unusable policy cannot be enforced')
+    digest = policy.configuration_digest
+    row = durable_registry_row(conn, policy.policy_id, policy.version)
+    if row is None:
+        raise PolicyError(
+            'policy identity is not durably registered: '
+            f'{policy.policy_id}/{policy.version}')
+    stored, qualification, approved = row
+    if stored != digest:
+        raise PolicyError(
+            'durable registration holds a different configuration for this identity: '
+            f'{policy.policy_id}/{policy.version}')
+    if qualification != policy.qualification or bool(approved) != bool(policy.approved):
+        raise PolicyError(
+            'durable registration qualification/approval does not match: '
+            f'{policy.policy_id}/{policy.version}')
+    return digest
+
 
 SYNTHETIC_TEST_POLICY = FreshnessPolicy(
     policy_id='f02c-synthetic-simulation',

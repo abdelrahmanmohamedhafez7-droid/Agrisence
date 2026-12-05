@@ -209,25 +209,6 @@ def eligible_node_liveness_evidence(conn: sqlite3.Connection, *, environment: st
     # to carry an active ``telemetry_channel`` grant, and to sit on an active plot. An
     # older accepted telemetry event must not keep establishing current liveness after
     # the grant behind it was withdrawn.
-    #
-    # The applicable predicate is taken from that ingress, not invented here. If the
-    # event carries no channel scope there is no telemetry authority to resolve, so the
-    # candidate is not applicable.
-    if stream == 'telemetry':
-        gates = conn.execute(
-            "SELECT COUNT(*) FROM iot_channel_revision ch "
-            "JOIN iot_channel_grant g ON (g.mode,g.environment,g.node_id,"
-            "     g.binding_revision,g.channel_id,g.grant_kind)=(ch.mode,ch.environment,"
-            "     ch.node_id,ch.binding_revision,ch.channel_id,'telemetry_channel') "
-            "JOIN iot_plot p ON p.mode=ch.mode AND p.environment=ch.environment "
-            "  AND p.tenant_id=ch.tenant_id AND p.farm_key=ch.farm_key "
-            "  AND p.plot_key=ch.plot_key "
-            "WHERE ch.mode=? AND ch.environment=? AND ch.node_id=? "
-            "  AND ch.binding_revision=? AND ch.status='enabled' "
-            "  AND g.status='active' AND p.status='active'",
-            (MODE, environment, node_id, authority.binding_revision)).fetchone()
-        if not gates or gates[0] == 0:
-            return None
     rows = conn.execute(
         "SELECT received_at_utc, event_id, boot_id, stream, sequence, session_id, "
         "       credential_version, binding_revision "
@@ -240,11 +221,85 @@ def eligible_node_liveness_evidence(conn: sqlite3.Connection, *, environment: st
          authority.binding_revision)).fetchall()
     if not rows:
         return None
+    # F02-C R4/A01: per-event authority, not subject-level authority.
+    #
+    # R3/C resolved "is some channel under this node currently granted" once, for the
+    # whole node, and then selected the newest receipt from a pool that carried no
+    # channel identity at all. Two consequences made the answer wrong:
+    #
+    #   1. An unrelated channel that is still granted satisfied the gate for every
+    #      candidate, so a telemetry stream whose only observation came from a channel
+    #      whose grant was withdrawn continued to establish liveness.
+    #   2. Because selection happened after the gate, the newest receipt could be one
+    #      whose *own* originating channel was no longer authorized, while an older,
+    #      still-authorized receipt existed.
+    #
+    # The fix resolves each candidate's own originating observations and asks the
+    # frozen B4 ingress predicate about those channels, before any selection. An event
+    # is eligible only when at least one of its own observations still satisfies the
+    # ingress channel-authority predicate.
+    if stream == 'telemetry':
+        rows = [r for r in rows if _event_telemetry_authority(
+            conn, environment=environment, node_id=node_id, event=r)]
+        if not rows:
+            return None
     # Parsed comparison only: accepted receipt text is not fixed width.
     best = max(rows, key=lambda r: (parse_instant(r[0]), r[2], r[3], r[4]))
     return {'received_at_utc': best[0], 'event_id': best[1], 'boot_id': best[2],
             'stream': best[3], 'sequence': best[4], 'session_id': best[5],
             'credential_version': best[6], 'binding_revision': best[7]}
+
+
+def _event_telemetry_authority(conn: sqlite3.Connection, *, environment: str,
+                               node_id: str, event) -> bool:
+    """Does this telemetry event still hold the channel authority that admitted it?
+
+    ``event`` is a row of ``(received_at_utc, event_id, boot_id, stream, sequence,
+    session_id, credential_version, binding_revision)``. The originating observations
+    are the immutable ``iot_observation`` rows keyed by that event identity
+    ``(mode, environment, node_id, boot_id, stream, sequence)`` -- the event id is not
+    repeated on the observation, so the key tuple is the exact link.
+
+    Multi-observation rule: an event may carry several channel readings in one frame.
+    The frame is admissible while **at least one** of its own observations still
+    satisfies the B4 ingress predicate. It is not admissible merely because some
+    *other* channel on the node is granted -- that was the R3/C defect -- and it is not
+    refused when a co-reported channel has been withdrawn, because the frozen ingress
+    admitted the frame on the strength of each reading separately.
+
+    The predicate is copied from ``f02_ingest._channel_scope`` (frozen B4): channel
+    enabled, an active ``telemetry_channel`` grant on the same binding revision, and an
+    active plot in the channel's own tenant/farm/plot scope. It is applied per
+    originating channel, so the resource scope stays channel-scoped.
+    """
+    observations = conn.execute(
+        "SELECT o.channel_id, o.tenant_id, o.farm_key, o.plot_key "
+        "FROM iot_observation o "
+        "WHERE o.mode=? AND o.environment=? AND o.node_id=? AND o.boot_id=? "
+        "  AND o.stream=? AND o.sequence=?",
+        (MODE, environment, node_id, event[2], event[3], event[4])).fetchall()
+    if not observations:
+        # A telemetry event with no observation carries no telemetry authority to
+        # resolve. It cannot establish liveness on the strength of the node alone.
+        return False
+    for channel_id, tenant_id, farm_key, plot_key in observations:
+        gates = conn.execute(
+            "SELECT COUNT(*) FROM iot_channel_revision ch "
+            "JOIN iot_channel_grant g ON (g.mode,g.environment,g.node_id,"
+            "     g.binding_revision,g.channel_id,g.grant_kind)=(ch.mode,ch.environment,"
+            "     ch.node_id,ch.binding_revision,ch.channel_id,'telemetry_channel') "
+            "JOIN iot_plot p ON p.mode=ch.mode AND p.environment=ch.environment "
+            "  AND p.tenant_id=ch.tenant_id AND p.farm_key=ch.farm_key "
+            "  AND p.plot_key=ch.plot_key "
+            "WHERE ch.mode=? AND ch.environment=? AND ch.node_id=? "
+            "  AND ch.binding_revision=? AND ch.channel_id=? "
+            "  AND ch.tenant_id=? AND ch.farm_key=? AND ch.plot_key=? "
+            "  AND ch.status='enabled' AND g.status='active' AND p.status='active'",
+            (MODE, environment, node_id, event[7], channel_id,
+             tenant_id, farm_key, plot_key)).fetchone()
+        if gates and gates[0] > 0:
+            return True
+    return False
 
 
 LIVENESS_STREAMS = ('telemetry', 'heartbeat')
@@ -517,6 +572,7 @@ _FRESHNESS_COLS = (
     'selected_profile_version', 'current_available',
     'last_known_observed_at_utc',
     'last_known_normalized_value', 'last_known_normalized_unit',
+    'last_known_boot_id', 'last_known_sequence',
     'last_attempt_normalization', 'last_attempt_received_at_utc',
     'policy_id', 'policy_version',
 )

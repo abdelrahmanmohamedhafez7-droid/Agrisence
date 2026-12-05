@@ -214,9 +214,15 @@ def test_extension_is_five_objects_in_its_own_namespace(tmp_path):
         names = sorted(r[0] for r in lease._conn.execute(
             "SELECT name FROM sqlite_schema "
             "WHERE lower(name) GLOB 'f02c_*' AND type='table'").fetchall())
+        # R4/A04 added the durable policy-identity registry as a sixth, additive
+        # object in the same disjoint namespace.
         assert names == ['f02c_channel_freshness', 'f02c_device_claim',
                          'f02c_evaluation_cycle', 'f02c_node_liveness',
-                         'f02c_projection_meta']
+                         'f02c_policy_registry', 'f02c_projection_meta']
+        # The reviewed synthetic identity is registered durably, atomically with the DDL.
+        assert lease._conn.execute(
+            "SELECT policy_id, version, qualification FROM f02c_policy_registry"
+        ).fetchall() == [('f02c-synthetic-simulation', 1, 'synthetic_simulation')]
         # The accepted iot_ inventory is untouched: the new namespace is disjoint.
         assert lease._conn.execute(
             "SELECT count(*) FROM sqlite_schema "
@@ -738,7 +744,18 @@ def test_policy_change_permits_transition_on_unchanged_evidence(tmp_path):
     # R3/D: a legitimate policy change is an explicit, reviewable registration of a new
     # immutable identity. It is not a silent side effect of constructing an object, and
     # it cannot reuse version 1's identity with different thresholds.
-    contracts.register_policy_identity(tighter)
+    # R4/A04: a new identity must be adopted *durably*; an in-process registration is
+    # no longer sufficient, which is the point of the correction.
+    with ManagedSimulation(root, environment=ENVIRONMENT) as lease:
+        conn = lease.extension_connection(require_extension=True)
+        conn.execute('BEGIN IMMEDIATE')
+        try:
+            contracts.register_policy_identity_durable(
+                conn, tighter, registered_at_utc='2026-12-04T00:00:10.000Z')
+            lease._commit()
+        except BaseException:
+            lease._rollback()
+            raise
     with WorkerClock('2026-12-04T00:00:10.000Z'):
         worker.evaluate_once(root=root, environment=ENVIRONMENT, policy=tighter)
     state, reason = liveness_of(root)

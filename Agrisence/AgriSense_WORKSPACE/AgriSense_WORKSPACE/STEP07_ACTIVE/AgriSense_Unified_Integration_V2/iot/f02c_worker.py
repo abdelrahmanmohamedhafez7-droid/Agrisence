@@ -25,6 +25,8 @@ from iot.f02_b1_preflight import SnapshotRejected, _private_sandbox
 from iot.f02_database import DB_NAME, ProvisioningError, _readonly
 from iot.f02_managed_database import ManagedSimulation
 from iot.f02c_contracts import (
+    PolicyError,
+    verify_policy_identity_durable,
     SYNTHETIC_TEST_POLICY, FreshnessPolicy, canonical_instant, parse_instant,
     project_freshness, project_liveness,
 )
@@ -143,6 +145,23 @@ def _resolve_policy(policy: FreshnessPolicy | None) -> FreshnessPolicy | None:
     return policy
 
 
+def _durable_identity_refusal(root, environment: str, policy) -> str | None:
+    """Return a bounded refusal reason, or ``None`` when the identity is durable.
+
+    Uses its own lease so the cycle's transaction is untouched either way.
+    """
+    try:
+        with ManagedSimulation(root, environment=environment,
+                               require_b23=True) as managed:
+            conn = managed.extension_connection(require_extension=True)
+            verify_policy_identity_durable(conn, policy)
+    except ProvisioningError as exc:
+        return f'OWNERSHIP: {exc}'
+    except PolicyError as exc:
+        return f'{exc.__class__.__name__}: {exc}'
+    return None
+
+
 def evaluate_once(*, root, environment: str,
                   policy: FreshnessPolicy | None = None) -> dict:
     """One complete cycle inside one managed transaction.
@@ -164,6 +183,22 @@ def evaluate_once(*, root, environment: str,
     if refusal is not None:
         summary.update(outcome='refused', reason=refusal)
         return summary
+
+    # F02-C R4/A04: bind the effective configuration to its durable identity before
+    # anything is projected. The in-process mapping in ``f02c_contracts`` is a reviewed
+    # seed, not proof: the check that two differently-sourced processes cannot enforce
+    # different thresholds under one identity is a comparison against the durable row.
+    #
+    # The check runs on its own short-lived lease, before the cycle's transaction is
+    # opened. A refusal therefore leaves runtime ownership clean -- returning from
+    # inside the cycle's ``with`` block would tear the lease down with the exception
+    # still active and mark ownership uncertain, which is a real operational hazard and
+    # not an acceptable way to report "wrong thresholds".
+    if policy is not None and policy.usable:
+        reason = _durable_identity_refusal(root, environment, policy)
+        if reason is not None:
+            summary.update(outcome='refused', reason=reason)
+            return summary
 
     try:
         # C05: require the accepted B2.3 history-validation authority at admission,
@@ -372,6 +407,10 @@ def _evaluate_node(conn, *, environment, node_id, policy, now, regressed, summar
             'last_known_observed_at_utc': known.observed_at_utc if known else None,
             'last_known_normalized_value': known.normalized_value if known else None,
             'last_known_normalized_unit': known.normalized_unit if known else None,
+            # R4/A02: record *which* observation produced the retained value, so the
+            # historical read can resolve an exact origin instead of matching instants.
+            'last_known_boot_id': known.boot_id if known else None,
+            'last_known_sequence': known.sequence if known else None,
             'last_attempt_normalization': attempt.normalization_status if attempt else None,
             'last_attempt_received_at_utc': attempt.received_at_utc if attempt else None,
             'policy_id': policy.policy_id if policy else 'none',

@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import sqlite3
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 4
 PREFIX = 'f02c_'
 
 MEASUREMENT_KINDS = "'supported','raw_only','unsupported','unknown'"
@@ -35,7 +35,7 @@ def _objects(conn: sqlite3.Connection, schema: str = 'main') -> tuple:
 DDL: list[str] = [
     """CREATE TABLE f02c_projection_meta (
   component TEXT NOT NULL CHECK(component='f02c_projection'),
-  version INTEGER NOT NULL CHECK(typeof(version)='integer' AND version=2),
+  version INTEGER NOT NULL CHECK(typeof(version)='integer' AND version=4),
   installed_at_utc TEXT NOT NULL,
   clock_high_water_utc TEXT,
   PRIMARY KEY (component)
@@ -91,6 +91,12 @@ DDL: list[str] = [
   last_known_observed_at_utc TEXT,
   last_known_normalized_value REAL,
   last_known_normalized_unit TEXT,
+    -- R4/A02: the exact originating observation of the retained value, recorded by
+    -- the same cycle that wrote last_known_*. Without it the retained value could only
+    -- be attributed by matching observed instants, which is not unique in general.
+    -- Mirrors the accepted f02c_device_claim.source_* convention.
+    last_known_boot_id TEXT,
+    last_known_sequence INTEGER,
   last_attempt_normalization TEXT CHECK(last_attempt_normalization IS NULL
       OR last_attempt_normalization IN ('supported','raw_only','unsupported','unknown')),
   last_attempt_received_at_utc TEXT,
@@ -135,6 +141,30 @@ DDL: list[str] = [
   policy_version INTEGER,
   PRIMARY KEY (mode,environment,cycle_id)
 )""",
+
+    # F02-C R4/A04: the durable effective-policy identity.
+    #
+    # Before this table the only record binding a (policy_id, version) to its effective
+    # configuration was a mutable module-level dict in ``f02c_contracts``. That is a
+    # process-local fact: a second process -- or the same process restarted -- could run
+    # from a different source file and silently enforce different thresholds under the
+    # same identity. Nothing in the database disagreed, because the database had never
+    # been told what that identity meant.
+    #
+    # The binding is durable now. ``configuration_digest`` is the RFC 8785 digest of the
+    # effective configuration, written once and never updated: a conflicting
+    # registration is refused by the primary key rather than overwriting it. The primary
+    # key is what makes "one identity, one configuration" a database constraint instead
+    # of a process-local convention.
+    """CREATE TABLE f02c_policy_registry (
+  policy_id TEXT NOT NULL CHECK(typeof(policy_id)='text' AND length(policy_id) BETWEEN 1 AND 128 AND instr(policy_id,char(0))=0),
+  version INTEGER NOT NULL CHECK(typeof(version)='integer' AND version BETWEEN 1 AND 1000000),
+  configuration_digest TEXT NOT NULL CHECK(typeof(configuration_digest)='text' AND length(configuration_digest)=64 AND configuration_digest NOT GLOB '*[^0-9a-f]*'),
+  qualification TEXT NOT NULL CHECK(qualification IN ('synthetic_simulation')),
+  approved INTEGER NOT NULL CHECK(approved IN (0,1)),
+  registered_at_utc TEXT NOT NULL,
+  PRIMARY KEY (policy_id, version)
+)""",
 ]
 
 
@@ -159,6 +189,23 @@ def extension_present(conn: sqlite3.Connection) -> bool:
     lost part of it is *present but invalid* and is refused, not ignored.
     """
     return bool(_objects(conn, 'main'))
+
+
+def _seed_policy_registry(conn, installed_at_utc: str) -> None:
+    """Write the reviewed synthetic policy identities into the durable registry.
+
+    Runs inside ``install_extension``'s transaction, so the DDL, the version marker and
+    the policy registration are one atomic act: a database either has the extension with
+    its policy identities adopted, or has none of it.
+    """
+    import iot.f02c_contracts as contracts
+    for (policy_id, version), digest in contracts.REGISTERED_POLICY_DIGESTS.items():
+        conn.execute(
+            "INSERT INTO f02c_policy_registry "
+            "(policy_id, version, configuration_digest, qualification, approved, "
+            " registered_at_utc) VALUES (?,?,?,?,?,?)",
+            (policy_id, int(version), digest, 'synthetic_simulation', 1,
+             installed_at_utc))
 
 
 def validate_extension(conn: sqlite3.Connection, *, required: bool = False) -> bool:
@@ -203,10 +250,14 @@ def install_extension(conn: sqlite3.Connection, *, installed_at_utc: str,
                 raise RuntimeError('synthetic extension fault')
         conn.execute(
             "INSERT INTO main.f02c_projection_meta "
-            "(component,version,installed_at_utc) VALUES ('f02c_projection',2,?)",
-            (installed_at_utc,))
+              "(component,version,installed_at_utc) VALUES ('f02c_projection',?,?)",
+              (SCHEMA_VERSION, installed_at_utc))
         if _fail_at == 'marker':
             raise RuntimeError('synthetic extension fault')
+        # F02-C R4/A04: adopt the reviewed synthetic identity durably, in the same
+        # transaction as the DDL. The registry is the authoritative record; the
+        # in-process mapping in ``f02c_contracts`` is only the reviewed seed.
+        _seed_policy_registry(conn, installed_at_utc)
         validate_extension(conn, required=True)
         commit()
     except BaseException:

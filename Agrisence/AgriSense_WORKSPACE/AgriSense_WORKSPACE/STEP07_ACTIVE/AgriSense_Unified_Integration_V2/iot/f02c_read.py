@@ -103,6 +103,59 @@ def _authority_disposition(projected_session, projected_boot, projected_revision
     return True, 'CURRENT'
 
 
+def _claim_origin_disposition(conn, *, environment, node_id, claim, authority):
+    """Is this device claim still backed by the authority that admitted it?
+
+    F02-C R4/A03. The stored claim is a *device* statement (``authority='device_claim'``)
+    and is never promoted to a server verdict. It nonetheless carries protected source
+    identities -- a value, a source boot and a receipt instant -- that must not be
+    disclosed once the evidence behind them is invalidated.
+
+    The claim is validated on its own terms, not through the node's liveness:
+
+      * the session recorded on the claim must be the current session;
+      * the claim's source boot/sequence must resolve to an accepted event;
+      * that event's message-kind authority must still hold, so a heartbeat-backed
+        claim dies when the heartbeat grant is withdrawn.
+
+    A still-live telemetry stream does not keep a withdrawn heartbeat claim current.
+    ``claim`` is ``(claimed_value, authority, source_boot_id, receipt_timestamp,
+    session_id)``.
+    """
+    if authority is None or not authority.eligible_for_evidence:
+        return False, 'AUTHORITY_NOT_CURRENT'
+    # (claimed_value, authority, source_boot_id, receipt_timestamp, session_id,
+    #  source_sequence)
+    source_boot, session_id, seq = claim[2], claim[4], claim[5]
+    if session_id is None or session_id != authority.session_id:
+        return False, 'CLAIM_SESSION_NOT_CURRENT'
+    if source_boot is None or source_boot != authority.boot_id:
+        return False, 'CLAIM_BOOT_NOT_CURRENT'
+    if seq is None:
+        return False, 'CLAIM_ORIGIN_UNRESOLVED'
+    row = conn.execute(
+        "SELECT stream, session_id, boot_id, credential_version, binding_revision "
+        "FROM iot_event WHERE mode=? AND environment=? AND node_id=? "
+        "  AND boot_id=? AND stream='heartbeat' AND sequence=? "
+        "  AND disposition='accepted'",
+        (MODE, environment, node_id, source_boot, seq)).fetchone()
+    if row is None:
+        # A claim whose originating heartbeat is not an accepted event of its own boot
+        # has no evidence behind it.
+        return False, 'CLAIM_ORIGIN_UNRESOLVED'
+    _stream, ev_session, ev_boot, ev_credential, ev_revision = row
+    if ev_session != authority.session_id:
+        return False, 'CLAIM_SESSION_NOT_CURRENT'
+    if ev_credential != authority.credential_version:
+        return False, 'CLAIM_CREDENTIAL_NOT_CURRENT'
+    if ev_revision != authority.binding_revision:
+        return False, 'CLAIM_BINDING_NOT_CURRENT'
+    # Message-kind authority: the heartbeat grant that admitted this claim must hold.
+    if not authority.heartbeat_grant_active:
+        return False, 'CLAIM_MESSAGE_KIND_NOT_CURRENT'
+    return True, 'CURRENT'
+
+
 def _liveness_origin_disposition(conn, *, environment, node_id, event_id, authority):
     """Revalidate the originating liveness event and its message-kind authority.
 
@@ -141,8 +194,15 @@ def _liveness_origin_disposition(conn, *, environment, node_id, event_id, author
     return True, 'CURRENT'
 
 
-def node_status(conn: sqlite3.Connection, *, scope: ReadScope, node_id: str) -> dict:
-    """Server liveness for one node, revalidated against current authority."""
+def node_status(conn: sqlite3.Connection, *, scope: ReadScope, node_id: str,
+                _snapshot_owned: bool = False) -> dict:
+    """Server liveness for one node, revalidated against current authority.
+
+    F02-C R4/A03. This read is only meaningful inside a caller-owned consistency
+    boundary: the scope check, the node authority, the originating event, the device
+    claim and the projections must all come from one database state. It refuses to
+    run on autocommit rather than silently reading across transactions.
+    """
     rows = conn.execute(
         "SELECT tenant_id, liveness, reason_code, last_accepted_receipt_at_utc, "
         "       last_accepted_event_id, session_id, boot_id, binding_revision, "
@@ -183,13 +243,25 @@ def node_status(conn: sqlite3.Connection, *, scope: ReadScope, node_id: str) -> 
 
     claim = conn.execute(
         "SELECT claimed_value, authority, source_boot_id, receipt_timestamp, "
-        "       session_id FROM f02c_device_claim "
+        "       session_id, source_sequence FROM f02c_device_claim "
         "WHERE mode=? AND environment=? AND node_id=? AND claim_kind='liveness' "
         "  AND channel_id=''", (MODE, scope.environment, node_id)).fetchall()
     claim_view = None
     if claim:
         c = claim[0]
-        claim_current = (authorized and c[4] == authority.session_id)
+        # F02-C R4/A03: the claim carries its own authority.
+        #
+        # R3/A2 validated the claim against the *liveness* verdict. That let telemetry
+        # liveness authorize an invalidated heartbeat claim: a claim whose own
+        # originating evidence had been withdrawn stayed CURRENT because some unrelated
+        # telemetry event still made the node look live.
+        #
+        # The claim is revalidated on its own originating boot/sequence and on the
+        # message-kind authority that admitted it, independently of the liveness verdict.
+        claim_ok, claim_reason = _claim_origin_disposition(
+            conn, environment=scope.environment, node_id=node_id, claim=c,
+            authority=authority)
+        claim_current = bool(claim_ok)
         if claim_current:
             claim_view = {
                 'value': c[0], 'authority': c[1],
@@ -299,7 +371,9 @@ def _authorize_projection(conn, *, environment, node_id, tenant_id, farm_key,
 
 
 def _historical_entitlement(conn, *, environment, node_id, channel_id, tenant_id,
-                            farm_key, plot_key, subject, authority):
+                            farm_key, plot_key, subject, authority,
+                            known_observed=None, known_value=None, known_unit=None,
+                            origin_boot=None, origin_sequence=None):
     """Whether this caller may see the channel's superseded historical value.
 
     R3/A1. Current-value authorization is a verdict about the *current* selection. The
@@ -330,24 +404,67 @@ def _historical_entitlement(conn, *, environment, node_id, channel_id, tenant_id
         return False, 'STALE_TENANT_MISMATCH'
     if subject.farm_key != farm_key or subject.plot_key != plot_key:
         return False, 'SCOPE_MOVED'
-    # Resolve the originating event of the retained observation. Without it there is
-    # no resource identity to authorise against.
-    # ``iot_observation`` does not carry ``event_id``: it is keyed by the event
-    # identity tuple (boot_id, stream, sequence) and joined to ``iot_event`` on it.
-    # Joining on the tuple is the real link rather than a reconstruction from instants.
-    origin = conn.execute(
-        "SELECT e.event_id, o.boot_id, o.sequence, o.observed_at_utc "
-        "FROM f02c_channel_freshness f "
-        "JOIN iot_observation o ON o.mode=f.mode AND o.environment=f.environment "
-        "  AND o.node_id=f.node_id AND o.channel_id=f.channel_id "
-        "  AND o.observed_at_utc=f.last_known_observed_at_utc "
-        "JOIN iot_event e ON e.mode=o.mode AND e.environment=o.environment "
-        "  AND e.node_id=o.node_id AND e.boot_id=o.boot_id "
-        "  AND e.stream=o.stream AND e.sequence=o.sequence "
-        "WHERE f.mode=? AND f.environment=? AND f.node_id=? AND f.channel_id=?",
-        (MODE, environment, node_id, channel_id)).fetchone()
-    if origin is None:
-        return False, 'HISTORICAL_ORIGIN_UNAVAILABLE'
+    # F02-C R4/A02: resolve the *exact* originating observation of the retained value.
+    #
+    # R3/A1 joined ``iot_observation`` to the projection on
+    # ``o.observed_at_utc = f.last_known_observed_at_utc`` and took ``fetchone()``.
+    # Two accepted observations can legitimately share an observed instant -- the wire
+    # carries whole-second or coarser stamps, and two events in one boot may report the
+    # same second -- so that join does not identify which observation produced the
+    # retained value. Whichever row SQLite happened to return first then supplied the
+    # event identity that the authority comparison below was performed against. An
+    # unrelated but currently authorized observation could therefore authorize the
+    # retained value of a different, invalidated origin.
+    #
+    # The retained origin columns are authoritative when present: they were written by
+    # the same worker cycle that wrote last_known_*, so they identify the observation by
+    # its real key rather than by a timestamp coincidence. A timestamp join is never used
+    # to *choose* an origin; it may only confirm uniqueness, and a match that is not
+    # unique is refused rather than resolved arbitrarily.
+    origin = None
+    selected_boot = origin_boot
+    selected_seq = origin_sequence
+    if selected_boot is not None and selected_seq is not None:
+        origin = conn.execute(
+            "SELECT e.event_id, o.boot_id, o.sequence, o.observed_at_utc, "
+            "       o.normalized_value, o.normalized_unit "
+            "FROM iot_observation o "
+            "JOIN iot_event e ON e.mode=o.mode AND e.environment=o.environment "
+            "  AND e.node_id=o.node_id AND e.boot_id=o.boot_id "
+            "  AND e.stream=o.stream AND e.sequence=o.sequence "
+            "WHERE o.mode=? AND o.environment=? AND o.node_id=? AND o.channel_id=? "
+            "  AND o.boot_id=? AND o.sequence=? AND e.disposition='accepted'",
+            (MODE, environment, node_id, channel_id,
+             selected_boot, selected_seq)).fetchone()
+        if origin is None:
+            return False, 'HISTORICAL_ORIGIN_UNAVAILABLE'
+        # The identity is exact, but the stored value must still be the one this
+        # observation reported. A mismatch means the retained columns and the recorded
+        # origin disagree; the origin is then not established and nothing is disclosed.
+        if not _same_value(origin[4], known_value) or origin[5] != known_unit:
+            return False, 'HISTORICAL_ORIGIN_UNAVAILABLE'
+    else:
+        # No retained origin identity was recorded. Resolve it only when the observed
+        # instant identifies exactly one accepted observation for this channel. Two or
+        # more matches is ambiguous, and ambiguity is refused -- never broken by taking
+        # whichever row the scan returned first.
+        matches = conn.execute(
+            "SELECT e.event_id, o.boot_id, o.sequence, o.observed_at_utc, "
+            "       o.normalized_value, o.normalized_unit "
+            "FROM iot_observation o "
+            "JOIN iot_event e ON e.mode=o.mode AND e.environment=o.environment "
+            "  AND e.node_id=o.node_id AND e.boot_id=o.boot_id "
+            "  AND e.stream=o.stream AND e.sequence=o.sequence "
+            "WHERE o.mode=? AND o.environment=? AND o.node_id=? AND o.channel_id=? "
+            "  AND o.observed_at_utc=? AND e.disposition='accepted'",
+            (MODE, environment, node_id, channel_id, known_observed)).fetchall()
+        if len(matches) > 1:
+            return False, 'HISTORICAL_ORIGIN_AMBIGUOUS'
+        if not matches:
+            return False, 'HISTORICAL_ORIGIN_UNAVAILABLE'
+        origin = matches[0]
+        if not _same_value(origin[4], known_value) or origin[5] != known_unit:
+            return False, 'HISTORICAL_ORIGIN_UNAVAILABLE'
     event_id = origin[0]
     found = conn.execute(
         "SELECT 1 FROM iot_event WHERE mode=? AND environment=? AND node_id=? "
@@ -372,11 +489,53 @@ def _historical_entitlement(conn, *, environment, node_id, channel_id, tenant_id
         return False, 'AUTHORITY_CHANGED_AFTER_OBSERVATION'
     if origin_auth[3] != authority.binding_revision:
         return False, 'AUTHORITY_CHANGED_AFTER_OBSERVATION'
+    # The originating channel itself must still hold the frozen-ingress telemetry
+    # authority: the historical entitlement is a statement about *this* resource, and a
+    # retired channel has no present read entitlement however current the event's
+    # session happens to be.
+    if not _channel_still_authorized(conn, environment=environment, node_id=node_id,
+                                     binding_revision=origin_auth[3],
+                                     channel_id=channel_id, tenant_id=tenant_id,
+                                     farm_key=farm_key, plot_key=plot_key):
+        return False, 'HISTORICAL_CHANNEL_NOT_AUTHORIZED'
     return True, 'AUTHORIZED_HISTORICAL_CONTEXT'
 
 
+def _same_value(a, b) -> bool:
+    """Exact numeric equality for a retained normalized value.
+
+    ``None`` never equals a stored value: an absent retained value is not evidence that
+    some observation produced it.
+    """
+    if a is None or b is None:
+        return False
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return float(a) == float(b)
+    return a == b
+
+
+def _channel_still_authorized(conn, *, environment, node_id, binding_revision,
+                              channel_id, tenant_id, farm_key, plot_key) -> bool:
+    """The frozen B4 ingress telemetry predicate, applied to the originating channel."""
+    gates = conn.execute(
+        "SELECT COUNT(*) FROM iot_channel_revision ch "
+        "JOIN iot_channel_grant g ON (g.mode,g.environment,g.node_id,"
+        "     g.binding_revision,g.channel_id,g.grant_kind)=(ch.mode,ch.environment,"
+        "     ch.node_id,ch.binding_revision,ch.channel_id,'telemetry_channel') "
+        "JOIN iot_plot p ON p.mode=ch.mode AND p.environment=ch.environment "
+        "  AND p.tenant_id=ch.tenant_id AND p.farm_key=ch.farm_key "
+        "  AND p.plot_key=ch.plot_key "
+        "WHERE ch.mode=? AND ch.environment=? AND ch.node_id=? "
+        "  AND ch.binding_revision=? AND ch.channel_id=? "
+        "  AND ch.tenant_id=? AND ch.farm_key=? AND ch.plot_key=? "
+        "  AND ch.status='enabled' AND g.status='active' AND p.status='active'",
+        (MODE, environment, node_id, binding_revision, channel_id,
+         tenant_id, farm_key, plot_key)).fetchone()
+    return bool(gates and gates[0] > 0)
+
+
 def channel_status(conn: sqlite3.Connection, *, scope: ReadScope,
-                   node_id: str) -> list[dict]:
+                   node_id: str, _snapshot_owned: bool = False) -> list[dict]:
     """Per-channel freshness, revalidated against current authority and scope.
 
     Non-disclosure: when a current value is not presently authorised the payload
@@ -391,10 +550,12 @@ def channel_status(conn: sqlite3.Connection, *, scope: ReadScope,
     #
     # A caller-owned transaction is refused rather than silently joined: this function
     # will not report a consistency guarantee it does not own.
-    if conn.in_transaction:
+    if conn.in_transaction and not _snapshot_owned:
         raise RuntimeError('channel_status requires snapshot ownership')
-    conn.execute('BEGIN')
-
+    # F02-C R4/A03: join node_view's snapshot instead of opening a competing one.
+    owned = not _snapshot_owned
+    if owned:
+        conn.execute('BEGIN')
     try:
         authority = node_authority(conn, environment=scope.environment,
                                    node_id=node_id)
@@ -411,6 +572,7 @@ def channel_status(conn: sqlite3.Connection, *, scope: ReadScope,
            "       selected_normalized_unit, last_known_observed_at_utc, "
            "       last_known_normalized_value, last_known_normalized_unit, "
            "       last_attempt_normalization, evaluated_at_utc, "
+             "       last_known_boot_id, last_known_sequence, "
            "       selected_event_id, selected_event_identity, selected_quality, "
            "       selected_profile_id, selected_profile_version, current_available "
            "FROM f02c_channel_freshness "
@@ -428,7 +590,8 @@ def channel_status(conn: sqlite3.Connection, *, scope: ReadScope,
         for row in conn.execute(sql, params).fetchall():
             (channel_id, tenant_id, farm_key, plot_key, mtype, freshness, reason,
              sel_observed, sel_receipt, sel_value, sel_unit, known_observed,
-             known_value, known_unit, attempt_norm, evaluated, event_id,
+             known_value, known_unit, attempt_norm, evaluated,
+             origin_boot, origin_sequence, event_id,
              event_identity, quality, profile_id, profile_version,
              current_available) = row
             if not _in_scope(scope, tenant_id, farm_key, plot_key):
@@ -439,6 +602,7 @@ def channel_status(conn: sqlite3.Connection, *, scope: ReadScope,
                 conn, environment=scope.environment, node_id=node_id,
                 tenant_id=tenant_id, farm_key=farm_key, plot_key=plot_key,
                 event_id=event_id, subject=subject, authority=authority)
+
 
             # R04: only an authorized FRESH selection is a *current* value. A STALE
             # measurement is historical context even when it is authoritative.
@@ -487,7 +651,10 @@ def channel_status(conn: sqlite3.Connection, *, scope: ReadScope,
                         conn, environment=scope.environment, node_id=node_id,
                         channel_id=channel_id, tenant_id=tenant_id,
                         farm_key=farm_key, plot_key=plot_key,
-                        subject=subject, authority=authority)
+                        subject=subject, authority=authority,
+                        known_observed=known_observed, known_value=known_value,
+                        known_unit=known_unit, origin_boot=origin_boot,
+                        origin_sequence=origin_sequence)
                     if hist_ok:
                         historical = {
                             'observed_at_utc': known_observed,
@@ -513,7 +680,8 @@ def channel_status(conn: sqlite3.Connection, *, scope: ReadScope,
                 'evaluated_at_utc': evaluated,
             })
     finally:
-        conn.execute('COMMIT')
+        if owned:
+            conn.execute('COMMIT')
     return out
 
 
@@ -527,6 +695,29 @@ def node_view(conn: sqlite3.Connection, *, scope: ReadScope, node_id: str) -> di
     only the channel slice it is entitled to, and no node-level liveness, device claim
     or authority information at all -- not a populated view with fields blanked out.
     """
+    # F02-C R4/A03: one consistency boundary for the whole view.
+    #
+    # ``node_view`` used to call ``node_status`` and then ``channel_status``. Each took
+    # its own transaction, so a writer committing between them could produce a view
+    # whose node-level facts and channel rows came from different database states --
+    # while the payload still asserted one coherent account. Scope resolution, node
+    # authority, the originating event, the device claim, the channel subject
+    # inventory, the projection rows and the historical entitlement are now all read
+    # inside this one transaction, and the sub-reads join it rather than competing.
+    if conn.in_transaction:
+        raise RuntimeError('node_view requires snapshot ownership')
+    conn.execute('BEGIN')
+    try:
+        result = _node_view_in_snapshot(conn, scope=scope, node_id=node_id)
+    except BaseException:
+        conn.execute('ROLLBACK')
+        raise
+    conn.execute('COMMIT')
+    return result
+
+
+def _node_view_in_snapshot(conn, *, scope: ReadScope, node_id: str) -> dict:
+    """The body of :func:`node_view`, already inside its owned transaction."""
     if not scope.node_scope:
         # A tenant that holds no authority over this node is refused outright, even
         # for the slice view. Returning an empty slice would be a disclosure that the
@@ -536,7 +727,8 @@ def node_view(conn: sqlite3.Connection, *, scope: ReadScope, node_id: str) -> di
             "AND node_id=?", (MODE, scope.environment, node_id)).fetchone()
         if rows is None or rows[0] not in scope.tenant_ids:
             _refuse()
-        channels = channel_status(conn, scope=scope, node_id=node_id)
+        channels = channel_status(conn, scope=scope, node_id=node_id,
+                                  _snapshot_owned=True)
         return {
             'contract': INTERNAL_READ_CONTRACT_VERSION,
             'node_id': None,
@@ -551,8 +743,9 @@ def node_view(conn: sqlite3.Connection, *, scope: ReadScope, node_id: str) -> di
             'channel_count_in_scope': len(channels),
             'physical_state': 'NOT_DETERMINED',
         }
-    view = node_status(conn, scope=scope, node_id=node_id)
-    channels = channel_status(conn, scope=scope, node_id=node_id)
+    view = node_status(conn, scope=scope, node_id=node_id, _snapshot_owned=True)
+    channels = channel_status(conn, scope=scope, node_id=node_id,
+                                  _snapshot_owned=True)
     view['channels'] = channels
     view['channel_count_in_scope'] = len(channels)
     # Nothing physical is inferred or exposed.

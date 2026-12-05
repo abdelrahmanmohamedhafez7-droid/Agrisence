@@ -1,0 +1,79 @@
+{
+  "checkpoint": "F02_C_CP02_R4_ACCEPTANCE_PREREQUISITES",
+  "entry_head": "d434a1328521425a8d2be0de4591e35424f041f9",
+  "entry_tree": "91f247621da9ec7ab10feadc6e16acf87964bba0",
+  "entry_parent": "eda2c847453f9ea821cffc5b0b5a97356b59b7c7",
+  "superseded_published_head": "b8002c23e2547243abc4f2ccd49c0226b1ec9c4e",
+  "executable_source_changes": 5,
+  "measured_counts": {
+    "pre_correction_f02c": "170 passed",
+    "post_correction_f02c": "185 passed",
+    "shared_b4_boundary": "176 passed"
+  },
+  "frozen_blobs": {
+    "iot/f02_ingest.py": "8d42790ced6b202bf4705d02aaa2d951c66239d1",
+    "iot/f02_b23_executor.py": "0e5c803facfc721f442f9ce03438d8a3cf6f5197",
+    "iot/f02_b23_validation.py": "2b903ade4d8c38eb22248600f7573d428f75543c"
+  },
+  "production_thresholds": "NOT_AUTHORIZED",
+  "physical_operation": "NOT_AUTHORIZED",
+  "file_count": 11,
+  "files": [
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r4-acceptance-prerequisites/00_README.md",
+      "bytes": 5559,
+      "sha256": "ce179c42805fc25d8e9c4e1ccae09b48f465445c17bc5610a8486b2d42886cca"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r4-acceptance-prerequisites/01_RUNTIME_QUALIFICATION.md",
+      "bytes": 4329,
+      "sha256": "0b34f5ee63ea25e6c52917d13b55cea1dd5aa4d9111c897477c9a0e857f93f39"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r4-acceptance-prerequisites/02_A05_RECONCILIATION.md",
+      "bytes": 7860,
+      "sha256": "9182c6f426b92417e6e8b0140b4fd9be9d15e8ade1f6a1a97a45e21daa2f36d6"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r4-acceptance-prerequisites/03_CORRECTION_A01_EVENT_SPECIFIC_AUTHORITY.md",
+      "bytes": 5650,
+      "sha256": "37fa0f49ed1b122ffef808ed16e5b5379ad9186091600a81ba22e35a149f1f5e"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r4-acceptance-prerequisites/04_CORRECTION_A02_EXACT_HISTORICAL_ORIGIN.md",
+      "bytes": 5864,
+      "sha256": "1ba8960324dfa52475bcd39577d851c68d1f4c98e060d448c70358e5d517c029"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r4-acceptance-prerequisites/05_CORRECTION_A03_SNAPSHOT_AND_CLAIM.md",
+      "bytes": 5415,
+      "sha256": "fbbdc7c811a95fab0d2d510daed6a50d9f15d628575ad55d8f655a397e3043a5"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r4-acceptance-prerequisites/06_CORRECTION_A04_DURABLE_POLICY_IDENTITY.md",
+      "bytes": 8151,
+      "sha256": "31042516ecaabe0e9ac967d0d3224e2c5b02a0bd96b8161114c1408fb6fb4f21"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r4-acceptance-prerequisites/07_DISCRIMINATION_RECORD.md",
+      "bytes": 3661,
+      "sha256": "04150264f58cb676e76bb718c586a6e8aefd0c40458b91ff91036acca25584eb"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r4-acceptance-prerequisites/execution/post-correction-r4.junit.xml",
+      "bytes": 23197,
+      "sha256": "30f780c3a265d12c2179ee4363c299f30f2018a2caac224b747b09497d86842d"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r4-acceptance-prerequisites/execution/pre-correction-r3.junit.xml",
+      "bytes": 21223,
+      "sha256": "ba506b43dcb94f10089346f05777af02bdac92f7594fcc6579bef7ed6f3de623"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r4-acceptance-prerequisites/execution/shared_b4_boundary.junit.xml",
+      "bytes": 23221,
+      "sha256": "24949c1d667bdf25b0ee1b54771bb6799de98a0c7b2ebc20fabcb6985753a3c1"
+    }
+  ],
+  "note": "Package A: executable F02-C corrections A01-A04 plus additive A05 reconciliation. Paths are repository-root-relative and were read from the worktree at the time of writing. This file is intentionally not listed in itself. The R3 packet under f02-c/cp02-r3-final-boundary-closure/ is not rewritten by this package; A05 records its supersession additively in 02_A05_RECONCILIATION.md."
+}
