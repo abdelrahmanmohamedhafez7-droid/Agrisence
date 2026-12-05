@@ -25,6 +25,33 @@ PUBLICATION_MECHANISM=EXISTING_GUARD_EXTENDED (single literal destination)
 POST_PUBLICATION_VERIFICATION=REMOTE_HEAD_EQUALS_CANDIDATE
 ```
 
+### On `PUBLISHED_HEAD` and this packet's own commit
+
+`PUBLISHED_HEAD` above is the head reached by the two substantive commits -- the last
+tree this packet *describes*. The commit that adds the packet text necessarily comes after
+it, so `PUBLISHED_HEAD` can never equal the branch head at the moment you read this. That
+is a self-reference, not a discrepancy, and the same thing happened to the R3 packet
+(stated `b8002c23`, later superseded by `d434a132`, recorded additively in
+`02_A05_RECONCILIATION.md` rather than by rewriting it).
+
+The authoritative check is therefore not the literal above but a measurement:
+
+```text
+git ls-remote origin refs/heads/arena/b7904c38-agrisence
+git log --format='%H %s' -4
+```
+
+Three commits follow `d434a132`, in this order, and all three are authorized:
+
+```text
+1  F02-C CP02-R4: executable acceptance prerequisites (A01-A04) + A05 reconciliation
+2  F03 CP01: command ledger design (design only, 0 executable changes)
+3  F02-C CP02-R4: section 23 coordination packet      <-- + this clarification commit
+```
+
+`PUBLICATION_1_HEAD` and `PUBLICATION_2_HEAD` remain exactly true and are unaffected --
+they are the substantive content, and neither is rewritten by anything that follows.
+
 ## Commits — published separately, as instructed
 
 ```text
