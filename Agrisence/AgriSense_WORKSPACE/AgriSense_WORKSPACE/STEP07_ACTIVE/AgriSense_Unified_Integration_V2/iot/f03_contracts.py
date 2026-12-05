@@ -47,7 +47,7 @@ SIMULATION_MODE = 'simulation'
 #: durable column, so an old ledger is *not* silently usable: ``open_existing`` refuses a
 #: version mismatch rather than adding the column to a database whose state nobody
 #: designed for it.
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 LEDGER_CONTRACT = 'f03-command-ledger/1'
 
@@ -114,6 +114,14 @@ class F03StateError(F03Error):
 
 class F03ScopeError(F03Error):
     """A scope, resource or device binding was refused."""
+
+
+class F03ClockError(F03StateError):
+    """A supplied instant is behind the durable trusted-time high-water.
+
+    Subclasses ``F03StateError`` because it is a state refusal, not a malformed value:
+    the instant may be perfectly well formed and still be inadmissible.
+    """
 
 
 class F03SchemaError(F03Error):
@@ -367,11 +375,36 @@ class AcknowledgementIdentity:
     command_id: str
     command_sha256: str
     status: str
+    #: The device/node/boot that asserted this acknowledgement. Defaulted to None for the
+    #: fixture-era constructor; the connected path always supplies it, and
+    #: ``stable_receipt_id`` treats the absent case as its own distinct source.
+    source_id: str | None = None
 
     def __post_init__(self):
         require_sha256_hex(self.command_sha256, name='ack.command_sha256')
         if not isinstance(self.status, str) or not self.status:
             raise F03ContractError('ack.status must be a non-empty string')
+
+    @property
+    def stable_receipt_id(self) -> str:
+        """The receipt identity that is conserved across *mutable content*.
+
+        A03 requires receipt identity to be bound separately from receipt content. The
+        receipt_id already excludes the verdict so a contradiction cannot become two
+        receipts, but it still mixes in ``command_sha256``, so it is a *content-derived*
+        identity: two messages differing only in the claimed command digest are different
+        receipts by construction, and a contradiction between them is never observable.
+
+        This identity is built from the durable correlation triple only -- kind, the
+        command identity the receipt is *about*, and the source that asserted it. The
+        reported status and the claimed digest are content: they are compared against the
+        expected authority after the receipt has been identified, so a receipt that
+        contradicts what the ledger knows is refused as a conflicting receipt rather than
+        admitted as a second, unrelated one.
+        """
+        return 'ack-stable:' + content_digest({
+            'kind': 'ack', 'command_id': self.command_id,
+            'source': self.source_id or ''})
 
     @property
     def receipt_id(self) -> str:

@@ -26,6 +26,7 @@ import sqlite3
 from dataclasses import dataclass, field
 
 from iot.f03_contracts import compare_instants, require_utc_instant
+from iot import f03_clock as _clock
 from iot.f03_ledger import CommandRecord, get_command, transaction
 
 
@@ -62,7 +63,6 @@ def reconcile(conn: sqlite3.Connection, *, now_utc: str,
     one" option: re-dispatching a possibly-sent command is not a recovery action, it is
     a new decision that must be taken knowingly.
     """
-    require_utc_instant(now_utc, name='now_utc')
     expired: list[str] = []
     abandoned: list[tuple[str, int]] = []
     uncertain: list[tuple[str, int]] = []
@@ -70,6 +70,11 @@ def reconcile(conn: sqlite3.Connection, *, now_utc: str,
     sent: list[tuple[str, int]] = []
 
     with transaction(conn):
+        # A02: reconciliation computes expiry from the supplied instant, so the instant
+        # is admitted before any expiry decision. A regressed clock could otherwise
+        # *revive* a command by making its expiry look unlapsed -- and reconciliation is
+        # exactly where that comparison is made in bulk.
+        _clock.admit(conn, now_utc, operation='reconcile')
         # 1. Expiry first. Abandon-before-dispatch ordering matters: a reconnect burst
         #    must not deliver a command that expired while the process was away.
         live = conn.execute(
@@ -144,7 +149,13 @@ def reconcile(conn: sqlite3.Connection, *, now_utc: str,
 
 
 def pending_commands(conn: sqlite3.Connection, *, now_utc: str) -> list[CommandRecord]:
-    """Commands that may still be dispatched. Excludes anything expired right now."""
+    """Commands that may still be dispatched. Excludes anything expired right now.
+
+    Read-only: this is a *view* of what is dispatchable, so it does not admit the clock.
+    The admission happens at ``dispatch``, which is the boundary that actually acts on the
+    answer. Advancing the high-water on a read would let a query change what later
+    operations are allowed to do.
+    """
     from iot.f03_contracts import compare_instants as _cmp
     out = []
     for (command_id,) in conn.execute(

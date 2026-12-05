@@ -33,9 +33,11 @@ import sqlite3
 from dataclasses import dataclass
 
 from iot.f03_contracts import (
-    AcknowledgementIdentity, F03IdentityError, ResultEvidenceIdentity,
+    AcknowledgementIdentity, F03ContractError, F03IdentityError,
+    ResultEvidenceIdentity,
     content_digest, require_utc_instant,
 )
+from iot import f03_clock as _clock
 from iot.f03_ledger import CommandRecord, get_command, transaction
 
 
@@ -134,16 +136,43 @@ def _verify_correlation(conn: sqlite3.Connection, *, command_id: str,
 # ACK
 # --------------------------------------------------------------------------- #
 
+#: The F01 wire verdicts for an acknowledgement. ``received`` says the device took the
+#: message; ``rejected`` says it refused it. Nothing else is a verdict.
+ACK_RECEIVED = 'received'
+ACK_REJECTED = 'rejected'
+
+
 def apply_ack(conn: sqlite3.Connection, ack: AcknowledgementIdentity, *,
               now_utc: str) -> Applied:
-    """Record an acknowledgement. Idempotent; never completes a command."""
-    _now(now_utc)
+    """Record an acknowledgement. Idempotent; never completes a command.
+
+    A03: the verdict decides the classification. CP03 returned ``ACKNOWLEDGED`` for any
+    live acknowledgement, so a ``rejected`` ACK -- the device explicitly refusing the
+    command -- was recorded as a successful acknowledgement. That inverts the meaning of
+    the only negative signal in the protocol: an operator reading the ledger would see the
+    device confirm the command it had just declined.
+
+    ``received`` -> ACKNOWLEDGED (receipt only; still not physical completion)
+    ``rejected`` -> ACK_REJECTED     (a refusal observation, never success)
+
+    Neither claims the operation happened. And a refusal does not cancel the command
+    either: an ACK is evidence about the device's handling of the message, not about the
+    physical resource, so the ledger records it and leaves the disposition alone.
+    """
     receipt_id = ack.receipt_id
     payload = {
         'kind': 'ack', 'command_id': ack.command_id,
         'command_sha256': ack.command_sha256, 'status': ack.status,
+        'stable_receipt_id': ack.stable_receipt_id,
     }
+    if ack.status not in (ACK_RECEIVED, ACK_REJECTED):
+        raise F03ContractError(
+            f'ack.status {ack.status!r} is not an F01 acknowledgement verdict')
     with transaction(conn):
+        # A02: receipt classification compares the instant against expiry, so the
+        # instant must be admitted first. Otherwise a regressed clock could classify
+        # evidence against authority the ledger has already moved past.
+        _clock.admit(conn, now_utc, operation='ack')
         prior = _existing(conn, receipt_id)
         if prior is not None:
             stored = json.loads(prior[3])
@@ -167,10 +196,22 @@ def apply_ack(conn: sqlite3.Connection, ack: AcknowledgementIdentity, *,
                command_id=ack.command_id, command_sha256=ack.command_sha256,
                payload=payload, now_utc=now_utc, applied=live)
         if not live:
-            return Applied(receipt_id, 'ack', 'recorded_historical',
-                           authority, ack.command_id)
-        return Applied(receipt_id, 'ack', 'applied', 'ACKNOWLEDGED',
-                       ack.command_id)
+            # Historical evidence keeps its own verdict: a late *rejection* is still a
+            # rejection. A late receipt is never a live acknowledgement either way, which
+            # is what ``recorded_historical`` already says -- so only the negative verdict
+            # needs a distinguishing suffix, and the historical reason for an ordinary
+            # late ACK stays exactly what CP02 published.
+            reason = (authority if ack.status == ACK_RECEIVED
+                      else f'{authority}_{_verdict_outcome(ack.status)}')
+            return Applied(receipt_id, 'ack', 'recorded_historical', reason,
+                           ack.command_id)
+        return Applied(receipt_id, 'ack', 'applied',
+                       _verdict_outcome(ack.status), ack.command_id)
+
+
+def _verdict_outcome(status: str) -> str:
+    """Map a verdict to the ledger outcome word, keeping refusals visibly refusals."""
+    return 'ACKNOWLEDGED' if status == ACK_RECEIVED else 'ACK_REJECTED'
 
 
 # --------------------------------------------------------------------------- #
@@ -197,10 +238,10 @@ def apply_result(conn: sqlite3.Connection, result: ResultEvidenceIdentity, *,
     lose evidence the device genuinely produced -- but the ledger's disposition is not
     advanced past AUTHORIZED on result evidence alone.
     """
-    _now(now_utc)
     receipt_id = result.receipt_id
     payload = _result_payload(result)
     with transaction(conn):
+        _clock.admit(conn, now_utc, operation='result')
         prior = _existing(conn, receipt_id)
         if prior is not None:
             stored = json.loads(prior[3])

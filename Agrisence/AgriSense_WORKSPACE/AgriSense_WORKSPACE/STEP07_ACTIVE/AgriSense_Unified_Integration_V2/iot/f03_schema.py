@@ -31,6 +31,7 @@ a refusal that is not recorded is indistinguishable from an attempt never made.
 from __future__ import annotations
 
 import sqlite3
+from dataclasses import dataclass
 from pathlib import Path
 
 from iot.f03_contracts import SCHEMA_VERSION, F03SchemaError
@@ -49,6 +50,18 @@ DDL: list[str] = [
   schema_version INTEGER NOT NULL CHECK(typeof(schema_version)='integer'
                                         AND schema_version BETWEEN 1 AND 1000000),
   installed_at_utc TEXT NOT NULL CHECK(length(installed_at_utc) > 0),
+  -- A04: the environment this ledger IS, recorded at provision time. An
+  -- assignment carries the environment it expects; a ledger provisioned for
+  -- 'sim' opened as 'greenhouse' is a foreign database, however valid its
+  -- schema. Kept in the ledger because the file, not the caller, is the
+  -- authority on which environment it belongs to.
+  environment TEXT NOT NULL CHECK(length(environment) > 0),
+  -- A02: the durable trusted-time high-water. NULL means no instant has been
+  -- admitted yet. It lives in the ledger rather than in process memory because a
+  -- high-water that dies with the process is not a high-water: the whole point is
+  -- that a restart cannot forget the latest time it has already admitted.
+  trusted_high_water_utc TEXT CHECK(trusted_high_water_utc IS NULL
+                                    OR length(trusted_high_water_utc) > 0),
   PRIMARY KEY (component)
 )""",
 
@@ -303,6 +316,110 @@ def ledger_identity(root) -> str:
     return f'{st.st_dev}:{st.st_ino}'
 
 
+@dataclass(frozen=True)
+class LedgerAssignment:
+    """An explicit, complete simulation-database assignment.
+
+    A04's remaining requirement is that the connected path cannot *omit* its identity or
+    *substitute* another environment's valid ledger. Both are impossible to express as an
+    optional argument on an open function -- an omitted argument is the default, and the
+    default was "trust whatever is at this path" -- so the assignment is a value that must
+    be constructed, and the connected admission takes one and nothing else.
+
+    ``identity`` is the ``dev:ino`` observed when the assignment was made. It is a claim
+    about the file, and ``admit`` verifies it *after* the connection is open, against the
+    actually-opened file descriptor, because a pre-open stat describes a path rather than
+    the database the connection ended up using.
+    """
+
+    root: Path
+    identity: str
+    environment: str
+    schema_version: int = SCHEMA_VERSION
+
+    def __post_init__(self):
+        if not self.identity:
+            raise F03SchemaError('an assignment requires a file identity')
+        if not self.environment:
+            raise F03SchemaError('an assignment requires an environment')
+        if self.environment == FIXTURE_ENVIRONMENT:
+            raise F03SchemaError(
+                'the fixture environment is a development convenience and cannot be '
+                'assigned to the connected path')
+        if self.schema_version != SCHEMA_VERSION:
+            raise F03SchemaError(
+                f'assignment schema_version {self.schema_version!r} is not the current '
+                f'{SCHEMA_VERSION!r}')
+
+
+def assign(root, *, environment: str) -> LedgerAssignment:
+    """Make an assignment against an existing ledger, refusing if it is not there.
+
+    This is the development-side way to obtain an assignment. It reads the identity now;
+    ``admit`` re-verifies it later, so a file replaced in between is still refused.
+    """
+    if not environment:
+        raise F03SchemaError('an assignment requires an environment')
+    identity = ledger_identity(root)   # mode=rw: refuses an absent ledger
+    return LedgerAssignment(root=Path(root), identity=identity, environment=environment)
+
+
+def admit(assignment: LedgerAssignment) -> sqlite3.Connection:
+    """Admit the connected path to its assigned database, or refuse.
+
+    Order matters. The connection is opened first, then the identity is re-measured from
+    the open connection, then the environment is read from the ledger itself. Checking the
+    path before opening would be the same check-then-act race A04 already removed once: the
+    file can be swapped between the stat and the connect, and the connection is the thing
+    that decides which database is actually in use.
+    """
+    if not isinstance(assignment, LedgerAssignment):
+        raise F03SchemaError('the connected path requires an explicit assignment')
+    if assignment.environment == FIXTURE_ENVIRONMENT:
+        raise F03SchemaError('the fixture environment cannot be admitted')
+
+    conn = open_existing(assignment.root,
+                         expected_schema_version=assignment.schema_version)
+    try:
+        # Identity of the file the connection ACTUALLY opened, not of the path.
+        opened = _identity_of_open_connection(conn)
+        if opened != assignment.identity:
+            raise F03SchemaError(
+                'the opened database is not the assigned one '
+                f'(opened {opened!r}, assigned {assignment.identity!r})')
+        recorded = conn.execute(
+            'SELECT environment FROM f03_ledger_meta '
+            "WHERE component='f03_command_ledger'").fetchone()
+        if recorded is None:
+            raise F03SchemaError('ledger does not record its environment')
+        if recorded[0] != assignment.environment:
+            raise F03SchemaError(
+                f'ledger is assigned to environment {recorded[0]!r} but the assignment '
+                f'declares {assignment.environment!r}; refusing a foreign environment')
+    except BaseException:
+        conn.close()
+        raise
+    return conn
+
+
+def _identity_of_open_connection(conn: sqlite3.Connection) -> str:
+    """``dev:ino`` of the database file behind an open connection.
+
+    Uses SQLite's own ``PRAGMA database_list`` to learn which path the connection is
+    using, then states that path. The pragma is the connection's own answer, so a URI,
+    a symlink or a replaced directory entry cannot make this disagree with reality.
+    """
+    row = conn.execute('PRAGMA database_list').fetchall()
+    for entry in row:
+        if entry[1] == 'main':
+            path = entry[2]
+            if not path:
+                raise F03SchemaError('the connection has no file-backed main database')
+            st = Path(path).stat()
+            return f'{st.st_dev}:{st.st_ino}'
+    raise F03SchemaError('the connection has no main database')
+
+
 def open_existing(root, *, expected_schema_version: int = SCHEMA_VERSION,
                   expected_identity: str | None = None) -> sqlite3.Connection:
     """Open an existing ledger without ever creating one.
@@ -352,12 +469,23 @@ def open_existing(root, *, expected_schema_version: int = SCHEMA_VERSION,
     return conn
 
 
-def provision(root, *, installed_at_utc: str) -> sqlite3.Connection:
+#: Default environment recorded by fixture-era provisioning. Named, not inlined, so the
+#: connected path can see that it is the *development convenience* and not an assignment.
+FIXTURE_ENVIRONMENT = 'fixture'
+
+
+def provision(root, *, installed_at_utc: str,
+              environment: str = FIXTURE_ENVIRONMENT) -> sqlite3.Connection:
     """Create the ledger atomically at an explicitly assigned root.
 
     Idempotent in the only safe sense: an existing F03 ledger at this version is
     opened and validated; anything else -- a non-empty directory entry, a file that is
     not an F03 ledger, a different version -- is refused rather than overwritten.
+
+    ``environment`` is recorded IN the ledger at provision time. The default is the
+    explicit development value rather than the caller's environment, because a convenience
+    default that silently adopts whatever the process happens to be running in is exactly
+    how a foreign database gets admitted.
     """
     from iot.f03_contracts import require_utc_instant
     require_utc_instant(installed_at_utc, name='installed_at_utc')
@@ -378,8 +506,9 @@ def provision(root, *, installed_at_utc: str) -> sqlite3.Connection:
                 conn.execute(statement)
             conn.execute(
                 f'INSERT INTO {META_TABLE} '
-                '(component, schema_version, installed_at_utc) VALUES (?,?,?)',
-                ('f03_command_ledger', SCHEMA_VERSION, installed_at_utc))
+                '(component, schema_version, installed_at_utc, environment) '
+                'VALUES (?,?,?,?)',
+                ('f03_command_ledger', SCHEMA_VERSION, installed_at_utc, environment))
             conn.execute('COMMIT')
         except BaseException:
             conn.execute('ROLLBACK')

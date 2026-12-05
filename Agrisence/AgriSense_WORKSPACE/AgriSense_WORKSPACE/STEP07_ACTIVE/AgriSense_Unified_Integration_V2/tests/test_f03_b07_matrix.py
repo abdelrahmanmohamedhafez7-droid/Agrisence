@@ -151,7 +151,7 @@ def sent_command(db, **kw):
     return result.command
 
 
-def ack_for(command, status='accepted'):
+def ack_for(command, status='received'):
     return AcknowledgementIdentity(command_id=command.command_id,
                                    command_sha256=command.command_sha256,
                                    status=status)
@@ -588,7 +588,8 @@ def test_B07_R14_no_actuation_or_network_symbol_exists():
     # CP02 had seven. CP03 adds ``f03_wire``, the A03 bridge to the accepted F01
     # contracts. The set is pinned rather than counted so a future module cannot join it
     # without someone deciding that it should.
-    expected = {'f03_authority.py', 'f03_contracts.py', 'f03_inbox.py',
+    expected = {'f03_authority.py', 'f03_clock.py', 'f03_connected.py',
+                'f03_contracts.py', 'f03_inbox.py',
                 'f03_ledger.py', 'f03_outbox.py', 'f03_reconciliation.py',
                 'f03_schema.py', 'f03_wire.py'}
     assert {m.name for m in modules} == expected, (

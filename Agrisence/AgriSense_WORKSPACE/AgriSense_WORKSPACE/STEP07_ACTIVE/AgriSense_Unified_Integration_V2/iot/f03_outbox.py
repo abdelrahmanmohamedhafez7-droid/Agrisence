@@ -34,6 +34,7 @@ from dataclasses import dataclass
 from iot.f03_contracts import (
     F03StateError, compare_instants, require_utc_instant,
 )
+from iot import f03_clock as _clock
 from iot.f03_ledger import CommandRecord, get_command, transaction
 
 
@@ -124,10 +125,10 @@ def claim_next(conn: sqlite3.Connection, *, owner_token: str, now_utc: str
     serialise and the loser's ``rowcount`` is 0 -- it observes "someone else got it"
     rather than claiming the same row twice.
     """
-    require_utc_instant(now_utc, name='now_utc')
     if not owner_token:
         raise ValueError('owner_token is required')
     with transaction(conn):
+        _clock.admit(conn, now_utc, operation='claim')
         row = conn.execute(
             "SELECT command_id, attempt_no FROM f03_command_outbox "
             "WHERE state='PENDING' ORDER BY command_id, attempt_no LIMIT 1"
@@ -233,6 +234,11 @@ def _reserve_for_send(conn: sqlite3.Connection, claim: Claim, now_utc: str
             command_id, attempt_no, 'refused', reason))
 
     with transaction(conn):
+        # A02: the dispatch instant is admitted before any check runs, so a regressed
+        # clock cannot make an expired command look current at the moment of sending.
+        # It is inside this transaction, so the high-water advances atomically with the
+        # reservation -- a rolled-back dispatch does not move the clock either.
+        _clock.admit(conn, now_utc, operation='dispatch')
         fresh = get_command(conn, command_id)
         if fresh is None:
             return refuse('UNKNOWN_COMMAND')
@@ -397,8 +403,8 @@ def retry_attempt(conn: sqlite3.Connection, command_id: str, *, now_utc: str,
     attempt, and queueing a second send without resolving it is exactly how an
     irreversible effect happens twice. The reconciler must decide, explicitly.
     """
-    require_utc_instant(now_utc, name='now_utc')
     with transaction(conn):
+        _clock.admit(conn, now_utc, operation='retry')
         command = get_command(conn, command_id)
         if command is None:
             raise F03StateError(f'unknown command: {command_id!r}')

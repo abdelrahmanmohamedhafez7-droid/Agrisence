@@ -432,7 +432,7 @@ def _sent_command(db, **kw):
     return result.command
 
 
-def _ack(command, status='accepted'):
+def _ack(command, status='received'):
     return AcknowledgementIdentity(command_id=command.command_id,
                                    command_sha256=command.command_sha256,
                                    status=status)
@@ -458,18 +458,18 @@ def test_B04_duplicate_ack_is_idempotent(db):
 
 def test_B04_conflicting_ack_is_refused_and_original_preserved(db):
     command = _sent_command(db)
-    inbox.apply_ack(db, _ack(command, status='accepted'), now_utc=NOW)
-    conflict = inbox.apply_ack(db, _ack(command, status='failed'), now_utc=LATER)
+    inbox.apply_ack(db, _ack(command, status='received'), now_utc=NOW)
+    conflict = inbox.apply_ack(db, _ack(command, status='rejected'), now_utc=LATER)
     assert conflict.outcome == 'conflict'
     assert inbox.receipt_count(db, command.command_id) == 1
     stored = inbox.receipts_for(db, command.command_id)[0]
-    assert json.loads(stored[3])['status'] == 'accepted'
+    assert json.loads(stored[3])['status'] == 'received'
 
 
 def test_B04_ack_for_wrong_digest_is_refused(db):
     command = _sent_command(db)
     forged = AcknowledgementIdentity(command_id=command.command_id,
-                                     command_sha256='0' * 64, status='accepted')
+                                     command_sha256='0' * 64, status='received')
     with pytest.raises(C.F03IdentityError, match='digest'):
         inbox.apply_ack(db, forged, now_utc=NOW)
 

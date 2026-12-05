@@ -29,6 +29,7 @@ import sqlite3
 import uuid
 from dataclasses import dataclass
 
+from iot import f03_clock as _clock
 from iot.f03_contracts import (
     DISPOSITIONS, F03IdentityError, F03ScopeError, F03StateError,
     TERMINAL_DISPOSITIONS, CommandSubmission, LedgerScope, command_digest,
@@ -226,10 +227,14 @@ def submit(conn: sqlite3.Connection, submission: CommandSubmission, *,
     content, and that the submission is not already expired -- an expired command is
     recorded as EXPIRED with no dispatch intent, never as AUTHORIZED.
     """
-    require_utc_instant(now_utc, name='now_utc')
     digest = submission.request_digest()
 
     with transaction(conn):
+        # A02: submission admits the instant before anything is recorded against it, so a
+        # regressed clock is refused here rather than silently becoming the basis for an
+        # expiry comparison. Inside the transaction, so the high-water moves atomically
+        # with the command it timestamps.
+        _clock.admit(conn, now_utc, operation='submit')
         existing = find_by_request(conn, submission.scope, submission.request_id)
         if existing is not None:
             if existing.request_digest != digest:

@@ -101,20 +101,33 @@ def build_wire_command(*, command_id: str, operation_id: str, operation_version:
                        parameters: dict, expires_at_utc: str, node_id: str,
                        boot_id: str, session_id: str, mode: str, environment: str,
                        sequence: int, event_id: str, binding_revision: int,
-                       sent_at_utc: str) -> dict:
-    """Assemble a complete F01 v2 command message (wrapper + content).
+                       sent_at_utc: str,
+                       protocol_version: str = F01.PROTOCOL_VERSION_V3) -> dict:
+    """Assemble a complete F01 command message (wrapper + content).
+
+    Defaults to **v3**, the controlling accepted integration contract. CP03 built v2 here,
+    and Central's correction is right: v2 compatibility evidence is real but it is not v3
+    integration, and a bridge defaulting to the older version silently pins every caller
+    to it.
+
+    The command bodies are byte-identical between v2 and v3 (``_body_v3`` delegates to
+    ``_body_v2`` for ``kind='command'``), so what differs is the selected contract --
+    which is exactly why the selection must be explicit and default to the controlling
+    one rather than to whichever version happened to be written first.
 
     The wire intent comes from :data:`INTENT_TO_WIRE`, so an F03 intent that has no wire
     equivalent is refused here instead of being written as an unknown string that F01
     would later reject for a reason nobody can read.
     """
+    if protocol_version not in (F01.PROTOCOL_VERSION_V2, F01.PROTOCOL_VERSION_V3):
+        _reject(f'protocol_version {protocol_version!r} has no F01 command body')
     if intent not in INTENT_TO_WIRE:
         _reject(f'intent {intent!r} has no F01 wire equivalent')
     wire_type, wire_intent = INTENT_TO_WIRE[intent]
     if wire_type != resource_type:
         _reject(f'intent {intent!r} targets {wire_type}, not {resource_type!r}')
     content = {
-        'protocol_version': F01.PROTOCOL_VERSION_V2,
+        'protocol_version': protocol_version,
         'mode': mode,
         'environment': environment,
         'node_id': node_id,
@@ -172,7 +185,7 @@ class WireBinding:
 def bind_wire_command(raw: str | bytes, *, expected_deployment: F01.Deployment,
                       expected_session_id: str, expected_boot_id: str,
                       expected_node_id: str,
-                      expected_protocol_version: str = F01.PROTOCOL_VERSION_V2
+                      expected_protocol_version: str = F01.PROTOCOL_VERSION_V3
                       ) -> WireBinding:
     """Validate one F01 command and bind it to the identities F03 requires.
 
@@ -218,7 +231,7 @@ def bind_wire_command(raw: str | bytes, *, expected_deployment: F01.Deployment,
 
 def correlate_wire_ack(command_raw: str | bytes, ack_raw: str | bytes, *,
                        expected_deployment: F01.Deployment,
-                       expected_protocol_version: str = F01.PROTOCOL_VERSION_V2
+                       expected_protocol_version: str = F01.PROTOCOL_VERSION_V3
                        ) -> tuple[str, str, bool]:
     """Correlate an ACK to its command using F01's own validator.
 
@@ -248,7 +261,7 @@ def correlate_wire_ack(command_raw: str | bytes, ack_raw: str | bytes, *,
 
 def correlate_wire_result(command_raw: str | bytes, result_raw: str | bytes, *,
                           expected_deployment: F01.Deployment,
-                          expected_protocol_version: str = F01.PROTOCOL_VERSION_V2
+                          expected_protocol_version: str = F01.PROTOCOL_VERSION_V3
                           ) -> tuple[str, str, str]:
     """Correlate a result to its command using F01's own validator.
 
