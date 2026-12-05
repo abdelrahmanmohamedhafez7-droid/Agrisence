@@ -589,7 +589,7 @@ def test_B07_R14_no_actuation_or_network_symbol_exists():
     # contracts. The set is pinned rather than counted so a future module cannot join it
     # without someone deciding that it should.
     expected = {'f03_authority.py', 'f03_clock.py', 'f03_connected.py',
-                'f03_contracts.py', 'f03_inbox.py',
+                'f03_contracts.py', 'f03_domain.py', 'f03_inbox.py',
                 'f03_ledger.py', 'f03_outbox.py', 'f03_reconciliation.py',
                 'f03_schema.py', 'f03_wire.py'}
     assert {m.name for m in modules} == expected, (
