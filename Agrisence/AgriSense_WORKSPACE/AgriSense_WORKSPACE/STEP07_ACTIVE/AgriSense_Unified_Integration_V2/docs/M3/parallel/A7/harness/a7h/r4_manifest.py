@@ -80,6 +80,8 @@ ARTIFACTS: tuple[tuple[str, str], ...] = (
      "GATEE_REGRESSION_CONTROLS.json", "json"),
     ("development/r3_deliverable_gated_source_closure/g01_connected_acceptance_gate/"
      "GATEE_REGRESSION_SESSION.json", "json"),
+    ("development/r3_deliverable_gated_source_closure/g01_connected_acceptance_gate/"
+     "GATE_1_CONNECTED_ACCEPTANCE_REPORT.md", "markdown"),
     # -- the enforcement surfaces this checkpoint changed ------------------------------
     # r2_authority and test_04_tls are already listed above; listing them twice made the
     # "unique artifacts" count disagree with the number of entries.
