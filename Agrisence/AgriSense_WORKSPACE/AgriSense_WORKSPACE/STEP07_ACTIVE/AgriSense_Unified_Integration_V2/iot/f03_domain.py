@@ -174,6 +174,49 @@ class DomainLinkStore:
             (operation_id, 1 if duplicate else 0, now_utc, command_id))
 
 
+# --------------------------------------------------------------------------- #
+# C02: exact resource and intent reconciliation, before any domain effect
+# --------------------------------------------------------------------------- #
+
+def _refusal_before_effect(message: str):
+  """A refusal raised BEFORE anything durable happened.
+
+  Distinct from a domain refusal on purpose: this one is F03 declining to ask the
+  domain a question about somebody else's resource, so there is no domain operation to
+  resolve afterwards and retrying with corrected wiring cannot duplicate anything.
+  """
+  from iot.f03_outbox import DispatchFailure
+  return DispatchFailure(f'resource refused: {message}')
+
+
+def _check_command_resource(command, *, expected_type: str, expected_key: str,
+                          farm: str, plot: str) -> None:
+  """Refuse a command whose durable resource is not this adapter's resource.
+
+  Central's finding was exact: the adapter used its own ``farm``/``plot``/``window``
+  when creating the domain operation, and nothing reconciled that against the command.
+  Two adapters for two windows made cross-routing less likely, not impossible.
+
+  The identity that decides is the command's ``resource_key``, which the ledger
+  CHECK-constrained at submit time. The adapter's own fields are a claim about itself,
+  and they are compared against it rather than trusted.
+
+  Runs before ``record_intent``, so a refusal leaves no F03 link and no domain effect.
+  """
+  if command.resource_type != expected_type:
+      raise _refusal_before_effect(
+          f'command resource_type {command.resource_type!r} is not {expected_type!r}')
+  if command.resource_key != expected_key:
+      raise _refusal_before_effect(
+          f'command resource_key {command.resource_key!r} is not this adapter\'s '
+          f'{expected_key!r}')
+  if (command.farm, command.plot) != (farm, plot):
+      raise _refusal_before_effect(
+          f'command scope {command.farm!r}/{command.plot!r} is not this adapter\'s '
+          f'{farm!r}/{plot!r}')
+
+
+
 @dataclass
 class ConnectedIrrigationAdapter:
     """Drives the accepted pump simulation service from an F03 command.
@@ -194,12 +237,23 @@ class ConnectedIrrigationAdapter:
     calls: list = field(default_factory=list)
 
     def send(self, *, command, attempt_no: int, now_utc: str) -> None:
+        from iot.f03_contracts import command_resource_key
+        # C02: the durable command decides the resource, not this instance's fields.
+        _check_command_resource(
+            command, expected_type='pump',
+            expected_key=command_resource_key(resource_type='pump',
+                                              farm=self.farm, plot=self.plot),
+            farm=self.farm, plot=self.plot)
+        if command.intent not in ('pump_run', 'pump_stop'):
+            raise _refusal_before_effect(
+                f'intent {command.intent!r} is not an irrigation intent')
+
         event_id = correlation_event_id(command.command_id)
+        self.calls.append({'command_id': command.command_id, 'event_id': event_id,
+                           'attempt_no': attempt_no})
         self.links.record_intent(command_id=command.command_id,
                                  resource_key=command.resource_key,
                                  event_id=event_id, now_utc=now_utc)
-        self.calls.append({'command_id': command.command_id, 'event_id': event_id,
-                           'attempt_no': attempt_no})
         try:
             result = self.pump.create_operation(
                 event_id=event_id, farm=self.farm, plot=self.plot,
@@ -207,9 +261,14 @@ class ConnectedIrrigationAdapter:
                 irrigation=self._inputs_at(_domain_now(now_utc)),
                 simulation=True, simulation_confirmed=True, now=_domain_now(now_utc))
         except Exception as exc:
-            # The domain refused. That refusal is the authority -- it is not translated
-            # into a transport error and not retried with different inputs.
-            raise _domain_refusal(exc) from exc
+            # C03: a domain exception is not automatically proof that nothing happened.
+            # The accepted services raise their own *Error types from validation that runs
+            # BEFORE their transaction opens, so those establish non-execution. Anything
+            # else is an unknown outcome, and an unknown outcome must not become a
+            # safe-retry reason just because it arrived as an exception.
+            if _is_known_refusal(exc):
+                raise _domain_refusal(exc) from exc
+            raise _domain_uncertain(exc) from exc
         self.links.record_resolution(
             command_id=command.command_id,
             operation_id=result['operation_id'],
@@ -240,6 +299,28 @@ class ConnectedIrrigationAdapter:
     def _row(self, operation_id: str):
         with self.pump.store._connect() as conn:
             return self.pump._dict(self.pump._row(conn, operation_id))
+
+    def resolve_by_event_id(self, command_id: str):
+        """Ask the DOMAIN whether this command already has an operation.
+
+        This is the resolution path for an uncertain dispatch. It reads the domain's own
+        durable record rather than guessing, and it is keyed on the deterministic
+        ``event_id`` -- the one value that survives a restart precisely so that this
+        question can be asked afterwards.
+
+        Returns the operation dict, or ``None`` when the domain holds nothing for this
+        command. ``None`` is the only basis on which "not executed" may be concluded.
+        """
+        event_id = correlation_event_id(command_id)
+        resource = self.pump_resource_key()
+        for record in self.pump.list_operations(resource):
+            if record.get('created_by_event_id') == event_id:
+                return record
+        return None
+
+    def pump_resource_key(self) -> str:
+        from iot.f03_contracts import command_resource_key
+        return command_resource_key(resource_type='pump', farm=self.farm, plot=self.plot)
 
 
 @dataclass
@@ -288,12 +369,23 @@ class ConnectedWindowAdapter:
         return self.inputs
 
     def send(self, *, command, attempt_no: int, now_utc: str) -> None:
+        # C02: this adapter holds one lane, and the durable command must be for exactly
+        # that lane. The comparison is against resource_key rather than the window letter
+        # because resource_key is the identity the ledger constrained at submit time; the
+        # window letter here is a claim about the instance.
+        _check_command_resource(
+            command, expected_type='window', expected_key=self.resource_key,
+            farm=self.farm, plot=self.plot)
+        if command.intent != 'window_state':
+            raise _refusal_before_effect(
+                f'intent {command.intent!r} is not a window intent')
+
         event_id = correlation_event_id(command.command_id)
+        self.calls.append({'command_id': command.command_id, 'event_id': event_id,
+                           'window': self.window, 'attempt_no': attempt_no})
         self.links.record_intent(command_id=command.command_id,
                                  resource_key=command.resource_key,
                                  event_id=event_id, now_utc=now_utc)
-        self.calls.append({'command_id': command.command_id, 'event_id': event_id,
-                           'window': self.window, 'attempt_no': attempt_no})
         try:
             fields = self._inputs_at(_domain_now(now_utc))
             result = self.vent.create_operation(
@@ -307,7 +399,9 @@ class ConnectedWindowAdapter:
                 window=self.window,
                 now=_domain_now(now_utc), simulation=True, simulation_confirmed=True)
         except Exception as exc:
-            raise _domain_refusal(exc) from exc
+            if _is_known_refusal(exc):
+                raise _domain_refusal(exc) from exc
+            raise _domain_uncertain(exc) from exc
         self.links.record_resolution(
             command_id=command.command_id,
             operation_id=result['operation_id'],
@@ -319,6 +413,35 @@ def _compact(parts) -> str:
     """The accepted compact resource-key encoding (matches F01's canonical check)."""
     import json
     return json.dumps(parts, ensure_ascii=False, separators=(',', ':'))
+
+
+def _is_known_refusal(exc: Exception) -> bool:
+    """Whether the domain's own validation refused, i.e. nothing durable happened.
+
+    The accepted services raise ``PumpSimulationError`` / ``VentSimulationError`` from
+    argument validation and from their pre-transaction gates. Those establish
+    non-execution. A different exception type -- an encoding error, a driver error, a
+    transport-ish failure -- proves nothing about whether a commit happened, so it must
+    not be classified as a refusal.
+    """
+    from services.pump_simulation import PumpSimulationError
+    from services.vent_simulation import VentSimulationError
+    return isinstance(exc, (PumpSimulationError, VentSimulationError))
+
+
+def _domain_uncertain(exc: Exception):
+    """An exception that does not establish non-execution.
+
+    ``DispatchFailure`` would be recorded as TRANSPORT_REFUSED, which is in
+    ``SAFE_RETRY_REASONS`` -- so wrapping an unknown exception that way asserts "the
+    domain definitely did not run", which is exactly what an unknown exception fails to
+    establish. This subclass carries its own durable code so retry eligibility is decided
+    from the uncertainty rather than from the transport classification.
+    """
+    from iot.f03_outbox import DispatchFailure
+    failure = DispatchFailure(f'domain outcome unknown: {exc}')
+    failure.reason_code = 'DOMAIN_OUTCOME_UNKNOWN'
+    return failure
 
 
 def _domain_refusal(exc: Exception):

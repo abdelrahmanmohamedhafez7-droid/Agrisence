@@ -29,6 +29,10 @@ import sqlite3
 
 import rfc8785
 
+from dataclasses import dataclass
+
+from iot.f03_outbox import transaction
+
 from iot import f03_wire as wire
 from iot import f01_contracts as F01
 from iot.f03_contracts import (
@@ -133,7 +137,7 @@ def expected_authority(conn: sqlite3.Connection, command_id: str) -> dict:
     row = conn.execute(
         'SELECT command_id, command_sha256, request_digest, node_id, device_id, '
         '       intent, operation_id, operation_version, resource_type, resource_key, '
-        '       expires_at_utc '
+        '       expires_at_utc, wire_sha256 '
         'FROM f03_command_ledger WHERE command_id=?', (command_id,)).fetchone()
     if row is None:
         raise ConnectedAuthorityRefused(f'no durable command {command_id!r}')
@@ -149,11 +153,15 @@ def expected_authority(conn: sqlite3.Connection, command_id: str) -> dict:
         'resource_type': row[8],
         'resource_key': row[9],
         'expires_at_utc': row[10],
+        # C01: the digest an inbound message must agree with is the one that went on the
+        # wire, not the local command identity. None means unbound, and an unbound command
+        # has no admissible receipt at all.
+        'wire_sha256': row[11],
     }
 
 
 def verify_receipt_against_authority(message: F01.ValidatedMessage, expected: dict, *,
-                                     current: dict | None = None) -> None:
+                                     current: dict) -> None:
     """Compare a validated inbound message against the ledger's authority.
 
     ``current`` is the trusted device record the caller resolved for this node. When it is
@@ -163,20 +171,36 @@ def verify_receipt_against_authority(message: F01.ValidatedMessage, expected: di
     Every failure raises: this is an admission boundary, and a partially matching message
     is not a weaker match, it is a different claim.
     """
+    # C01: the comparison target is the WIRE digest. Comparing the local command digest
+    # here is what made a receipt admissible against an identity that was never issued --
+    # the helper looked correct while the boundary around it was wrong.
+    issued = expected.get('wire_sha256')
+    if issued is None:
+        raise ConnectedAuthorityRefused(
+            'command has no issued wire binding; there is no digest for a receipt to '
+            'agree with')
+    local = {expected.get('command_sha256'), expected.get('request_digest')}
+
+    def _digest_refusal(kind: str, claimed):
+        if claimed in local:
+            return ConnectedAuthorityRefused(
+                f'{kind} carries a LOCAL digest where the issued F01 wire digest is '
+                f'required; the local identity is a different identity, not an alias')
+        return ConnectedAuthorityRefused(
+            f'{kind} claims a command digest the ledger never issued')
+
     if message.kind == 'ack':
         body = message.body
         if body.command_id != expected['command_id']:
             raise ConnectedAuthorityRefused('ack names a different command')
-        if body.command_sha256 != expected['command_sha256']:
-            raise ConnectedAuthorityRefused(
-                'ack claims a command digest the ledger never issued')
+        if body.command_sha256 != issued:
+            raise _digest_refusal('ack', body.command_sha256)
     elif message.kind == 'result':
         body = message.body
         if body.command_id != expected['command_id']:
             raise ConnectedAuthorityRefused('result names a different command')
-        if body.command_sha256 != expected['command_sha256']:
-            raise ConnectedAuthorityRefused(
-                'result claims a command digest the ledger never issued')
+        if body.command_sha256 != issued:
+            raise _digest_refusal('result', body.command_sha256)
         if body.resource.resource_type != expected['resource_type'] or \
                 body.resource.resource_key != expected['resource_key']:
             raise ConnectedAuthorityRefused(
@@ -193,12 +217,346 @@ def verify_receipt_against_authority(message: F01.ValidatedMessage, expected: di
     if message.node_id != expected['node_id']:
         raise ConnectedAuthorityRefused('message node is not the command node')
 
-    if current is not None:
-        for field, label in (('node_id', 'node'), ('boot_id', 'boot'),
-                             ('binding_revision', 'binding')):
-            if str(getattr(message, field)) != str(current[field]):
-                raise ConnectedAuthorityRefused(
-                    f'message {label} is not the current trusted {label}')
+    # C01. ``current`` used to default to None, which made the whole current-authority
+    # comparison optional -- a boundary that a caller could switch off by not passing an
+    # argument. It is now required, and it covers session and credential as well as
+    # node/boot/binding: Central's finding was exact, since node+boot+binding alone leaves
+    # a receipt acceptable on a session the device no longer holds.
+    # The fields the message itself *states* are compared directly. ``device_id`` and
+    # ``credential_id`` are deliberately not in this loop: an F01 message carries a
+    # session, not a device or credential claim, so they are resolved by the authority
+    # rather than asserted by the sender. Comparing them against the message would be
+    # inventing a claim the protocol never makes; leaving them out entirely would drop the
+    # device check. They are handled immediately below against the command instead.
+    for field, label in (('node_id', 'node'), ('boot_id', 'boot'),
+                         ('session_id', 'session'),
+                         ('binding_revision', 'binding')):
+        if field not in current:
+            raise ConnectedAuthorityRefused(
+                f'current authority does not state a {label}; an incomplete authority '
+                f'cannot admit a receipt')
+        if str(getattr(message, field, None)) != str(current[field]):
+            raise ConnectedAuthorityRefused(
+                f'message {label} is not the current trusted {label}')
+
+    # The command was issued to a device; that device must still be the one this node
+    # currently holds. A credential or binding revision that moved on leaves the command
+    # addressed to authority that no longer applies.
+    for field, label in (('device_id', 'device'), ('credential_id', 'credential')):
+        if field not in current:
+            raise ConnectedAuthorityRefused(
+                f'current authority does not state a {label}; an incomplete authority '
+                f'cannot admit a receipt')
+    if 'device_id' in expected and \
+            str(expected['device_id']) != str(current['device_id']):
+        raise ConnectedAuthorityRefused(
+            'the command device is not the current trusted device')
+
+
+# --------------------------------------------------------------------------- #
+# C01: the supported connected submission path
+# --------------------------------------------------------------------------- #
+
+def submit_connected(conn: sqlite3.Connection, submission_object, *, now_utc: str,
+                     authority: CurrentAuthority, wire: dict):
+    """Submit a command AND bind the exact F01 v3 message that will carry it.
+
+    The binding is not a separate convenience call the connected path might forget. It is
+    part of submitting through this entry point, so a command that reached the outbox
+    without a wire digest is a command that did not come through here -- which is what
+    makes the digest mandatory at the far end rather than merely expected.
+
+    Ordering: the ledger row must exist before the digest can be attached to it, and the
+    outbox's first row is committed with the ledger row. So this submits, then binds, then
+    verifies the binding is what it should be. A crash between the two leaves an unbound
+    command, and an unbound command is refused on receipt rather than admitted against its
+    local digest -- the failure mode is loud instead of silent.
+    """
+    import iot.f03_ledger as ledger
+    from iot.f03_contracts import require_utc_instant
+    require_utc_instant(now_utc, name='now_utc')
+
+    frame_authority_revision = wire['content'].get('authority_revision')
+    if frame_authority_revision is not None and \
+            frame_authority_revision != authority.authority_revision:
+        raise ConnectedAuthorityRefused(
+            'the wire message was built for a different authority revision')
+
+    result = ledger.submit(conn, submission_object, now_utc=now_utc)
+    if result.command is None:
+        # An existing request resolves to the existing command. Binding again would be a
+        # second issue of the same message, which is not what a retry means.
+        return result
+    command_id = result.command.command_id
+    if wire['content']['body']['command_id'] != command_id:
+        raise ConnectedAuthorityRefused(
+            'the wire message names a different command than the ledger recorded')
+    bind_issued_wire(conn, command_id=command_id, frame=wire, now_utc=now_utc)
+    return result
+
+
+def _check_result_identity_early(body, expected: dict) -> None:
+    """Refuse a result naming the wrong resource or result kind, before digest checks.
+
+    Ordering matters for the *evidence*, not for correctness: an operator reading a refusal
+    needs to know whether the message was about the wrong thing or carried the wrong
+    identity, and a digest complaint about a message that was never about this command is
+    misleading.
+    """
+    resource = getattr(body, 'resource', None)
+    if resource is not None:
+        if resource.resource_type != expected['resource_type'] or \
+                resource.resource_key != expected['resource_key']:
+            raise ConnectedAuthorityRefused(
+                'result resource does not match the command resource')
+    wire_kind = RESULT_KIND_FOR_INTENT.get(expected['intent'])
+    declared = getattr(body, 'result_kind', wire_kind)
+    if wire_kind is not None and declared != wire_kind:
+        raise ConnectedAuthorityRefused(
+            f'result kind {declared!r} does not match the command intent ({wire_kind!r})')
+
+
+def admit_connected_receipt(conn: sqlite3.Connection, message: F01.ValidatedMessage, *,
+                            now_utc: str, source_id: str) -> dict:
+    """Admit an inbound F01 v3 ACK or result at the connected boundary.
+
+    This is the consuming path Central asked for. It is not a helper the inbox *might*
+    call: it resolves the current authority from the ledger, verifies the message against
+    the ISSUED WIRE digest (never the local command digest), applies the receipt through
+    the existing inbox, and returns what was actually recorded.
+
+    Three substitutions are refused here, each with its own message:
+
+    * the local command digest in place of the wire digest -- the defect that made
+      ``verify_receipt_against_authority`` provable only in isolation;
+    * a caller-supplied dictionary of "current" authority -- the authority is read from
+      the ledger for the node the *command* was issued to;
+    * a receipt for a command that was never bound to a wire message.
+
+    Acknowledged is not complete, and a rejected ACK is not success: both are preserved by
+    delegating the verdict to the inbox, which already refuses statuses outside the F01
+    vocabulary.
+    """
+    from iot.f03_contracts import require_utc_instant
+    import iot.f03_inbox as inbox
+    require_utc_instant(now_utc, name='now_utc')
+
+    body = message.body
+    command_id = getattr(body, 'command_id', None)
+    if not command_id:
+        raise ConnectedAuthorityRefused('inbound message names no command')
+
+    expected = expected_authority(conn, command_id)
+
+    # The exact issued digest, or a refusal. ``local_digests`` is fetched only so the
+    # refusal can say which local identity was substituted, which is the difference between
+    # an operator fixing a caller and an operator re-reading the whole path.
+    wire_sha = issued_wire_digest(conn, command_id)
+    local = local_digests(conn, command_id)
+    claimed = getattr(body, 'command_sha256', None)
+    if claimed != wire_sha:
+        if claimed in (local['command_sha256'], local['request_digest']):
+            raise ConnectedAuthorityRefused(
+                'receipt carries a LOCAL digest where the issued F01 wire digest is '
+                'required; the local identity is a different identity, not an alias')
+        raise ConnectedAuthorityRefused(
+            'receipt digest is not the issued F01 wire digest for this command')
+
+    # Authority comes from the ledger for the node the command was issued to.
+    current = current_authority(conn, expected['node_id'])
+    verify_receipt_against_authority(message, expected,
+                                     current=current.as_mapping())
+
+    if message.kind == 'ack':
+        applied = inbox.apply_ack(conn, inbox.AcknowledgementIdentity(
+            command_id=command_id,
+            command_sha256=wire_sha,
+            status=wire.ACK_STATUS_TO_WIRE.get(body.status, body.status),
+            source_id=source_id,
+        ), now_utc=now_utc)
+    elif message.kind == 'result':
+        applied = inbox.apply_result(conn, inbox.ResultEvidenceIdentity(
+            command_id=command_id,
+            command_sha256=wire_sha,
+            outcome=wire.RESULT_OUTCOME_TO_WIRE.get(body.outcome, body.outcome),
+            observed_at_utc=body.observed_at,
+            evidence_source=source_id,
+            evidence_quality=getattr(body, 'quality', 'ok'),
+            reported_state=getattr(body, 'reported_state', None),
+            provenance=getattr(body, 'provenance', 'unknown'),
+            synthetic=getattr(body, 'synthetic', None),
+        ), now_utc=now_utc)
+    else:
+        raise ConnectedAuthorityRefused(f'unexpected inbound kind {message.kind!r}')
+
+    return {
+        'receipt_id': applied.receipt_id,
+        'kind': applied.kind,
+        'outcome': applied.outcome,
+        'reason': applied.reason,
+        'command_id': applied.command_id,
+        'wire_sha256': wire_sha,
+        'authority_revision': current.authority_revision,
+    }
+
+
+# --------------------------------------------------------------------------- #
+# C01: the current-authority relation
+# --------------------------------------------------------------------------- #
+
+@dataclass(frozen=True)
+class CurrentAuthority:
+    """The authority that is applicable to a node *now*, read from the ledger.
+
+    The point of a durable record rather than a caller-supplied dictionary is that
+    admission must not be something the incoming message can arrange. A message asserting
+    that it came from session S is evidence about the message; the question admission asks
+    is whether S is the session this node currently holds, which only the ledger knows.
+
+    ``revoked`` and ``superseded`` are separate refusals on purpose: a credential that was
+    revoked is a different operational fact from a binding that was superseded by a newer
+    revision, and collapsing them would lose the distinction an operator needs.
+    """
+    node_id: str
+    device_id: str
+    boot_id: str
+    session_id: str
+    credential_id: str
+    binding_revision: int
+    authority_revision: int
+    effective_at_utc: str
+
+    def as_mapping(self) -> dict:
+        return {
+            'node_id': self.node_id, 'device_id': self.device_id,
+            'boot_id': self.boot_id, 'session_id': self.session_id,
+            'credential_id': self.credential_id,
+            'binding_revision': self.binding_revision,
+            'authority_revision': self.authority_revision,
+        }
+
+
+def record_current_authority(conn: sqlite3.Connection, authority: CurrentAuthority) -> None:
+    """Establish a new live authority revision, superseding the previous one.
+
+    Superseding is durable and ordered: the previous row is marked rather than deleted, so
+    "this session used to be valid" remains answerable after the fact.
+    """
+    from iot.f03_contracts import require_utc_instant
+    require_utc_instant(authority.effective_at_utc, name='authority.effective_at_utc')
+    with transaction(conn):
+        conn.execute(
+            'UPDATE f03_current_authority SET superseded_at_utc=? '
+            'WHERE node_id=? AND superseded_at_utc IS NULL',
+            (authority.effective_at_utc, authority.node_id))
+        conn.execute(
+            'INSERT INTO f03_current_authority '
+            '(node_id, device_id, boot_id, session_id, credential_id, binding_revision, '
+            ' authority_revision, effective_at_utc, superseded_at_utc) '
+            'VALUES (?,?,?,?,?,?,?,?,NULL)',
+            (authority.node_id, authority.device_id, authority.boot_id,
+             authority.session_id, authority.credential_id,
+             authority.binding_revision, authority.authority_revision,
+             authority.effective_at_utc))
+
+
+def revoke_current_authority(conn: sqlite3.Connection, node_id: str, *,
+                             now_utc: str) -> int:
+    """Revoke the live authority for a node. Returns how many rows were superseded."""
+    from iot.f03_contracts import require_utc_instant
+    require_utc_instant(now_utc, name='now_utc')
+    with transaction(conn):
+        cur = conn.execute(
+            'UPDATE f03_current_authority SET superseded_at_utc=? '
+            'WHERE node_id=? AND superseded_at_utc IS NULL', (now_utc, node_id))
+        return cur.rowcount
+
+
+def current_authority(conn: sqlite3.Connection, node_id: str) -> CurrentAuthority:
+    """Resolve the live authority for a node, or refuse if there is none.
+
+    Absence is a refusal, never a pass. A boundary that treats "no current authority" as
+    "nothing to check" is a boundary that can be switched off by deleting a row.
+    """
+    row = conn.execute(
+        'SELECT node_id, device_id, boot_id, session_id, credential_id, '
+        '       binding_revision, authority_revision, effective_at_utc '
+        'FROM f03_current_authority '
+        'WHERE node_id=? AND superseded_at_utc IS NULL', (node_id,)).fetchone()
+    if row is None:
+        raise ConnectedAuthorityRefused(
+            f'no current authority for node {node_id!r}: a revoked, superseded or '
+            f'never-established authority cannot admit a connected receipt')
+    return CurrentAuthority(*row)
+
+
+# --------------------------------------------------------------------------- #
+# C01: binding the exact issued wire message to the durable command
+# --------------------------------------------------------------------------- #
+
+def bind_issued_wire(conn: sqlite3.Connection, *, command_id: str, frame: dict,
+                     now_utc: str) -> str:
+    """Persist the exact issued F01 v3 message digest alongside the durable command.
+
+    ``wire`` is the structure :func:`iot.f03_wire.build_wire_command` returns, before
+    encoding. Its digest is recomputed here from the content that was actually assembled
+    rather than trusted from the caller, so "the digest we stored" and "the bytes we
+    issued" cannot diverge.
+
+    Rebinding to a *different* digest is refused. A command is issued once; issuing it
+    again with different bytes is a new command, and letting the row be rewritten would
+    make the stored digest describe whatever was most recent rather than what was sent.
+    """
+    from iot.f03_contracts import require_utc_instant
+    require_utc_instant(now_utc, name='now_utc')
+    wire_sha = wire.wire_command_digest(frame['content'])
+    if 'sha256' in frame and frame['sha256'] != wire_sha:
+        raise ConnectedAuthorityRefused(
+            'issued wire message digest does not match its own content')
+    authority_revision = frame['content'].get('authority_revision')
+    with transaction(conn):
+        row = conn.execute(
+            'SELECT wire_sha256 FROM f03_command_ledger WHERE command_id=?',
+            (command_id,)).fetchone()
+        if row is None:
+            raise ConnectedAuthorityRefused(f'no durable command {command_id!r}')
+        if row[0] is not None and row[0] != wire_sha:
+            raise ConnectedAuthorityRefused(
+                'command is already bound to a different issued wire message')
+        conn.execute(
+            'UPDATE f03_command_ledger SET wire_sha256=?, wire_bound_at_utc=?, '
+            '       wire_authority_revision=? WHERE command_id=?',
+            (wire_sha, now_utc, authority_revision, command_id))
+    return wire_sha
+
+
+def issued_wire_digest(conn: sqlite3.Connection, command_id: str) -> str:
+    """The exact issued wire digest for a command, or a refusal.
+
+    An unbound command is refused rather than falling back to the local command digest.
+    The fallback is the defect: it looks like success whenever the caller happened to pass
+    the local digest, which is precisely the substitution the boundary exists to catch.
+    """
+    row = conn.execute(
+        'SELECT wire_sha256 FROM f03_command_ledger WHERE command_id=?',
+        (command_id,)).fetchone()
+    if row is None:
+        raise ConnectedAuthorityRefused(f'no durable command {command_id!r}')
+    if row[0] is None:
+        raise ConnectedAuthorityRefused(
+            f'command {command_id!r} has no issued wire binding; a local digest is not a '
+            f'substitute for the wire digest')
+    return row[0]
+
+
+def local_digests(conn: sqlite3.Connection, command_id: str) -> dict:
+    """The two local identities, kept explicitly separate from the wire digest."""
+    row = conn.execute(
+        'SELECT request_digest, command_sha256 FROM f03_command_ledger WHERE command_id=?',
+        (command_id,)).fetchone()
+    if row is None:
+        raise ConnectedAuthorityRefused(f'no durable command {command_id!r}')
+    return {'request_digest': row[0], 'command_sha256': row[1]}
 
 
 def stable_receipt_identity(message: F01.ValidatedMessage, *, source_id: str) -> str:

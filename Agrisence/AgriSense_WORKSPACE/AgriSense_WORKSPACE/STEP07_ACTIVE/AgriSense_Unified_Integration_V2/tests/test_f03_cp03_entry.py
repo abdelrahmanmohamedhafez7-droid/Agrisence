@@ -739,7 +739,7 @@ def test_A04_wrong_component_and_wrong_version_are_refused(tmp_path):
     other = tmp_path / 'v1'
     other.mkdir()
     c = schema.provision(other, installed_at_utc=NOW)
-    c.execute('UPDATE f03_ledger_meta SET schema_version=1')
+    c.execute('UPDATE f03_ledger_meta SET schema_version=1')  # not current
     c.close()
     with pytest.raises(C.F03SchemaError):
         schema.open_existing(other)
@@ -1183,35 +1183,63 @@ def _validated_inbound(kind, *, body, boot_id='boot-1', sequence=9):
         expected_protocol_version=F01.PROTOCOL_VERSION_V3)
 
 
+# C01 made ``current`` mandatory, so the A03 admission controls state the full current
+# authority explicitly rather than relying on an omission. device_id/credential_id are
+# resolved by the authority: an F01 message states a session, not a device or credential.
+_CURRENT = {
+    'node_id': 'n', 'device_id': 'dev-1', 'boot_id': 'boot-1',
+    'session_id': 'session-1', 'credential_id': 'cred-1', 'binding_revision': 1,
+}
+
+
+def _bind_wire(db, command_id):
+    """Bind the exact issued wire message, as the connected path does.
+
+    C01 made the wire digest the comparison target at the admission boundary, so a control
+    that asserts anything about admission must first issue the message. An unbound command
+    has no digest for a receipt to agree with, which is itself a refusal.
+    """
+    command = ledger.get_command(db, command_id)
+    return connected.bind_issued_wire(
+        db, command_id=command_id,
+        frame=connected.build_connected_command(
+            command=command, command_boot_id='boot-1', session_id='session-1',
+            sequence=1, event_id=f'ev-out-{command_id}', binding_revision=1,
+            mode='simulation', environment='sim', sent_at_utc=NOW),
+        now_utc=NOW)
+
+
 def test_A03_wrong_current_device_is_refused(db):
     """Expected authority comes from the ledger, not from the message's own claims."""
     result = ledger.submit(db, submission(), now_utc=NOW)
     command = ledger.get_command(db, result.command.command_id)
+    wire_sha = _bind_wire(db, command.command_id)
     expected = connected.expected_authority(db, command.command_id)
 
     frame = _v3_inbound('ack', body={'command_id': command.command_id,
-                                     'command_sha256': command.command_sha256,
+                                     'command_sha256': wire_sha,
                                      'status': 'received'})
     validated = F01.validate_message(
         rfc8785.dumps(frame), expected_deployment=F01.Deployment('simulation', 'sim'),
         expected_protocol_version=F01.PROTOCOL_VERSION_V3)
     # Correct message against correct authority is admitted...
-    connected.verify_receipt_against_authority(validated, expected)
+    connected.verify_receipt_against_authority(validated, expected, current=_CURRENT)
     # ...and a message from a different node is not, even though it is well formed.
     other = dict(expected, node_id='a-different-node')
     with pytest.raises(connected.ConnectedAuthorityRefused, match='node'):
-        connected.verify_receipt_against_authority(validated, other)
+        connected.verify_receipt_against_authority(validated, other, current=_CURRENT)
 
 
 def test_A03_wrong_binding_session_boot_is_refused(db):
     result = ledger.submit(db, submission(), now_utc=NOW)
     command = ledger.get_command(db, result.command.command_id)
+    wire_sha = _bind_wire(db, command.command_id)
     expected = connected.expected_authority(db, command.command_id)
 
     validated = _validated_inbound('ack', body={
-        'command_id': command.command_id, 'command_sha256': command.command_sha256,
+        'command_id': command.command_id, 'command_sha256': wire_sha,
         'status': 'received'})
-    current = {'node_id': 'n', 'boot_id': 'boot-1', 'binding_revision': 1}
+    current = dict(_CURRENT)
     connected.verify_receipt_against_authority(validated, expected, current=current)
 
     for field, bad in (('boot_id', 'boot-old'), ('binding_revision', 99),
@@ -1225,23 +1253,25 @@ def test_A03_forged_command_digest_is_refused_by_the_ledger_authority(db):
     """A structurally perfect ACK claiming a digest nobody issued is refused."""
     result = ledger.submit(db, submission(), now_utc=NOW)
     command = ledger.get_command(db, result.command.command_id)
+    _bind_wire(db, command.command_id)
     expected = connected.expected_authority(db, command.command_id)
 
     forged = _validated_inbound('ack', body={
         'command_id': command.command_id, 'command_sha256': 'a' * 64,
         'status': 'received'})
     with pytest.raises(connected.ConnectedAuthorityRefused, match='never issued'):
-        connected.verify_receipt_against_authority(forged, expected)
+        connected.verify_receipt_against_authority(forged, expected, current=_CURRENT)
 
 
 def test_A03_wrong_resource_and_result_kind_are_refused(db):
     """Resource and result-kind correlate against the command, not the message."""
     result = ledger.submit(db, submission(), now_utc=NOW)
     command = ledger.get_command(db, result.command.command_id)
+    wire_sha = _bind_wire(db, command.command_id)
     expected = connected.expected_authority(db, command.command_id)
 
     wrong_resource = _validated_inbound('result', body={
-        'command_id': command.command_id, 'command_sha256': command.command_sha256,
+        'command_id': command.command_id, 'command_sha256': wire_sha,
         'resource_type': 'window', 'resource_key': 'vent_v1:["farm","plot","a"]',
         'outcome': 'completed', 'observed_at': NOW,
         'evidence': {'source': 'sim', 'quality': 'ok', 'reported_state': 'open',
@@ -1249,7 +1279,8 @@ def test_A03_wrong_resource_and_result_kind_are_refused(db):
                      'provenance': 'synthetic_fixture'},
         'result_kind': 'window_set_state'})
     with pytest.raises(connected.ConnectedAuthorityRefused, match='resource'):
-        connected.verify_receipt_against_authority(wrong_resource, expected)
+        connected.verify_receipt_against_authority(wrong_resource, expected,
+                                                  current=_CURRENT)
 
     # A result declaring `pump_stop` while reporting `running` is internally
     # contradictory, and F01's own validator refuses it before F03 sees it. That is the
@@ -1257,7 +1288,7 @@ def test_A03_wrong_resource_and_result_kind_are_refused(db):
     # to correlate the claims that survive.
     with pytest.raises(F01.ContractRejected, match='reported_state/result_kind mismatch'):
         _validated_inbound('result', body={
-            'command_id': command.command_id, 'command_sha256': command.command_sha256,
+            'command_id': command.command_id, 'command_sha256': wire_sha,
             'resource_type': 'pump', 'resource_key': command.resource_key,
             'outcome': 'completed', 'observed_at': NOW,
             'evidence': {'source': 'sim', 'quality': 'ok',
@@ -1268,7 +1299,7 @@ def test_A03_wrong_resource_and_result_kind_are_refused(db):
     # A result that is well formed but describes a DIFFERENT operation than the command
     # is caught by F03's correlation, which is the authority the message must agree with.
     wrong_kind = _validated_inbound('result', body={
-        'command_id': command.command_id, 'command_sha256': command.command_sha256,
+        'command_id': command.command_id, 'command_sha256': wire_sha,
         'resource_type': 'pump', 'resource_key': command.resource_key,
         'outcome': 'completed', 'observed_at': NOW,
         'evidence': {'source': 'sim', 'quality': 'ok',
@@ -1276,7 +1307,8 @@ def test_A03_wrong_resource_and_result_kind_are_refused(db):
                      'provenance': 'synthetic_fixture', 'synthetic': True},
         'result_kind': 'pump_stop'})
     with pytest.raises(connected.ConnectedAuthorityRefused, match='result kind'):
-        connected.verify_receipt_against_authority(wrong_kind, expected)
+        connected.verify_receipt_against_authority(wrong_kind, expected,
+                                                  current=_CURRENT)
 
 
 def test_A03_late_receipt_does_not_resurrect(tmp_path):
@@ -1412,14 +1444,30 @@ def test_A04_substituted_ledger_is_refused_after_open(tmp_path):
 
 
 def test_A04_rejected_database_is_not_mutated_before_admission(tmp_path):
-    """A foreign-environment refusal must not reconfigure the file on the way in."""
-    schema.provision(tmp_path, installed_at_utc=NOW, environment='greenhouse')
-    path = tmp_path / schema.LEDGER_FILENAME
-    before = path.read_bytes()
+    """A refused database is left byte-identical, even while another writer holds it.
 
-    wrong = schema.LedgerAssignment(root=Path(tmp_path),
-                                    identity=schema.ledger_identity(tmp_path),
-                                    environment='sim')
-    with pytest.raises(C.F03SchemaError):
-        schema.admit(wrong)
-    assert path.read_bytes() == before, 'the refused database was modified'
+    The concurrent connection is the point. A refused database that some *other* live
+    connection is holding is exactly when a stray journal switch here would checkpoint that
+    connection's WAL into the main file and rewrite bytes nobody asked this process to
+    touch. Deciding on a read-only connection means this refusal cannot write at all, so the
+    control measures the refusal rather than a race.
+    """
+    seed = schema.provision(tmp_path, installed_at_utc=NOW, environment='greenhouse')
+    seed.close()
+    path = tmp_path / schema.LEDGER_FILENAME
+
+    # A second, independent live connection to the same file.
+    holder = sqlite3.connect(str(path), isolation_level=None)
+    try:
+        holder.execute('PRAGMA journal_mode = WAL')
+        before = path.read_bytes()
+
+        wrong = schema.LedgerAssignment(root=Path(tmp_path),
+                                        identity=schema.ledger_identity(tmp_path),
+                                        environment='sim')
+        with pytest.raises(C.F03SchemaError):
+            schema.admit(wrong)
+        assert path.read_bytes() == before, 'the refused database was modified'
+    finally:
+        holder.close()
+
