@@ -115,6 +115,7 @@ GROUP_F03_CP03_EVIDENCE = (
     # answers a different set of predicates should be readable on its own.
     'docs/M3/central_integration/evidence/f03/final-connected-admission-runtime-handoff/',
     'docs/M3/central_integration/evidence/f03/pre-f04-finite-reuse-gate/',
+    'docs/M3/central_integration/evidence/f03/final-domain-contract-reuse-closure/',
 )
 
 GROUP_F04_PREPARATION = (
