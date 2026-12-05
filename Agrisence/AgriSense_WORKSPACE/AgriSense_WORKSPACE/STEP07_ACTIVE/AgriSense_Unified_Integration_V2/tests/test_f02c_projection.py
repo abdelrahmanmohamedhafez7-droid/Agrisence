@@ -782,7 +782,8 @@ def test_scope_read_returns_labelled_view(tmp_path):
     project(root, now='2026-12-04T00:00:10.000Z')
     with ManagedSimulation(root, environment=ENVIRONMENT) as lease:
         view = node_view(lease._conn, scope=ReadScope(
-            tenant_ids=frozenset({'t'}), environment=ENVIRONMENT), node_id='n')
+            tenant_ids=frozenset({'t'}), environment=ENVIRONMENT,
+            node_scope=True), node_id='n')
     assert view['liveness']['state'] == 'ONLINE'
     assert view['physical_state'] == 'NOT_DETERMINED'
     assert view['policy']['production_thresholds_approved'] is False

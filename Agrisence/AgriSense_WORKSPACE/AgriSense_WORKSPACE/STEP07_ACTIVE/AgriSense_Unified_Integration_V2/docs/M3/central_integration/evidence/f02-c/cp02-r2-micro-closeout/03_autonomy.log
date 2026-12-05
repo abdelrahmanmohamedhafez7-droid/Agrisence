@@ -1,0 +1,14 @@
+  A. one process, three unattended cycles via --interval
+     pid-family exit=0 cycles=3 outcomes=['completed', 'completed', 'completed']
+  B. two further independent one-shot processes
+     exit=0 outcome=completed
+     exit=0 outcome=completed
+     durable cycles recorded: 5 (expected 5)
+  C. six concurrent processes racing for one exclusive lease
+     attempted=7 completed=2 refused=5
+  D. exact count audit
+     PROCESSES_LAUNCHED=9
+     ATTEMPTS=12
+     durable cycles=7
+     subject rows=[(1,)]
+  PASS

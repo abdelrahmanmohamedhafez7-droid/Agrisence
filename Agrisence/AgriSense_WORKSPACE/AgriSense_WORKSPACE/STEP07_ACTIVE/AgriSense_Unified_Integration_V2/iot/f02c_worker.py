@@ -30,10 +30,29 @@ from iot.f02c_contracts import (
 )
 from iot.f02c_repository import (
     advance_clock_high_water, channel_subjects, eligible_node_liveness_evidence,
+    select_liveness_evidence, withdraw_channel,
     measurement_candidates, node_authority, read_clock_high_water, withdraw_absent_subjects,
     write_claim, write_cycle, write_freshness, write_liveness,
 )
 import iot.f02c_schema as ext
+
+# R05 test seam. When set to a durable constraint name, the worker installs a
+# deferred foreign key against it inside its own projection transaction, so the
+# statements succeed and SQLite itself refuses the COMMIT. This exercises the real
+# ``managed._commit()`` path rather than a stand-in table pair. It is only ever set
+# by a test; the CLI has no way to arm it.
+_COMMIT_REFUSAL_PROBE: str | None = None
+
+
+def _arm_commit_refusal(parent_table: str) -> None:
+    global _COMMIT_REFUSAL_PROBE
+    _COMMIT_REFUSAL_PROBE = parent_table
+
+
+def _disarm_commit_refusal() -> None:
+    global _COMMIT_REFUSAL_PROBE
+    _COMMIT_REFUSAL_PROBE = None
+
 
 PRECONDITION_EXTENSION_ABSENT = (
     'PRECONDITION_NOT_MET: F02-C projection extension is not installed; '
@@ -178,6 +197,18 @@ def evaluate_once(*, root, environment: str,
                     'policy_version': policy.version if policy else None})
                 if not regressed:
                     advance_clock_high_water(conn, now)
+                if _COMMIT_REFUSAL_PROBE is not None:
+                    # Deferred: the INSERT succeeds now and SQLite refuses at COMMIT.
+                    # The probe lives in the main schema because a TEMP table cannot
+                    # reference a main-schema parent. It is created inside this same
+                    # transaction, so a refused commit discards it with everything
+                    # else and a successful commit never publishes it (the rollback
+                    # path drops it explicitly).
+                    conn.execute(
+                        f'CREATE TABLE IF NOT EXISTS _r05_probe '
+                        f'(audit_id TEXT REFERENCES {_COMMIT_REFUSAL_PROBE}(audit_id) '
+                        f'DEFERRABLE INITIALLY DEFERRED)')
+                    conn.execute("INSERT INTO _r05_probe VALUES ('no-such-audit-r05')")
                 managed._commit()
             except BaseException:
                 try:
@@ -197,16 +228,11 @@ def _evaluate_node(conn, *, environment, node_id, policy, now, regressed, summar
     authority = node_authority(conn, environment=environment, node_id=node_id)
 
     # C01: eligibility is per current chain, not per node.
-    evidence = eligible_node_liveness_evidence(
-        conn, environment=environment, node_id=node_id,
-        authority=authority, stream='telemetry')
-    if evidence is None:
-        hb = eligible_node_liveness_evidence(
-            conn, environment=environment, node_id=node_id,
-            authority=authority, stream='heartbeat')
-        if hb is not None and (evidence is None or parse_instant(
-                hb['received_at_utc']) > parse_instant(evidence['received_at_utc'])):
-            evidence = hb
+    # R01: both streams are resolved independently and the latest eligible receipt
+    # wins, so an older telemetry receipt cannot suppress a newer heartbeat. Stream
+    # authority is applied per candidate before selection.
+    evidence = select_liveness_evidence(
+        conn, environment=environment, node_id=node_id, authority=authority)
 
     if regressed:
         # C03: explicit anomaly disposition. The regressed instant is not
@@ -235,13 +261,30 @@ def _evaluate_node(conn, *, environment, node_id, policy, now, regressed, summar
         'evaluated_at_utc': now})
     summary['nodes'] += 1
 
-    # Device claim: attributed to the originating session, never to a dead one.
-    claim = conn.execute(
-        "SELECT status, received_at_utc, boot_id, sequence "
-        "FROM iot_heartbeat WHERE mode='simulation' AND environment=? AND node_id=? "
-        "  AND boot_id=? AND binding_revision=?",
-        (environment, node_id, authority.boot_id,
-         authority.binding_revision)).fetchall() if authority.eligible_for_evidence else []
+    # Device claim: attributed to the *originating* event, never to a dead one.
+    # R01: the claim's session and credential version are read from the iot_event row
+    # that produced it. Stamping the current session onto a heartbeat merely because
+    # its boot and binding happened to match would let a superseded device claim be
+    # presented as current.
+    claim = []
+    if authority.eligible_for_evidence:
+        claim = conn.execute(
+            "SELECT h.status, h.received_at_utc, h.boot_id, h.sequence, "
+            "       e.event_id, e.session_id, e.credential_version "
+            "FROM iot_heartbeat h "
+            "JOIN iot_event e "
+            "  ON e.mode=h.mode AND e.environment=h.environment "
+            " AND e.node_id=h.node_id AND e.boot_id=h.boot_id "
+            " AND e.stream=h.stream AND e.sequence=h.sequence "
+            "WHERE h.mode='simulation' AND h.environment=? AND h.node_id=? "
+            "  AND h.boot_id=? AND h.binding_revision=? "
+            "  AND e.disposition='accepted' "
+            "  AND e.session_id=? AND e.credential_version=? "
+            "  AND e.binding_revision=?",
+            (environment, node_id, authority.boot_id,
+             authority.binding_revision, authority.session_id,
+             authority.credential_version,
+             authority.binding_revision)).fetchall()
     if claim:
         latest = max(claim, key=lambda r: (parse_instant(r[1]), r[2], r[3]))
         write_claim(conn, {
@@ -249,14 +292,43 @@ def _evaluate_node(conn, *, environment, node_id, policy, now, regressed, summar
             'claimed_value': latest[0], 'source_boot_id': latest[2],
             'source_sequence': latest[3], 'source_timestamp': None,
             'receipt_timestamp': latest[1],
-            'session_id': authority.session_id,
-            'credential_version': authority.credential_version})
+            # The originating event's identity, not the currently active one.
+            'session_id': latest[5],
+            'credential_version': latest[6]})
 
     present: list[str] = []
     for subject in channel_subjects(conn, environment=environment, node_id=node_id):
         if subject.eligible:
             present.append(subject.channel_id)
+        if not (authority.eligible_for_evidence and subject.eligible):
+            # R02: authority withdrawal is never postponed because the clock is odd.
+            # It is evaluated first and stated plainly, so a regressed clock cannot
+            # mask a revocation behind an anomaly label.
+            withdraw_channel(conn, environment=environment, node_id=node_id,
+                             channel_id=subject.channel_id,
+                             reason='AUTHORITY_NOT_ACTIVE',
+                             state='UNAVAILABLE')
+            summary['channels'] += 1
+            continue
         if regressed:
+            # R02: a consistent node verdict of UNKNOWN is not enough. A channel row
+            # materialised before the clock went backwards would otherwise keep
+            # asserting FRESH and currently-available while the very time base that
+            # justified it is unknown. During the anomaly the channel is explicitly
+            # non-permissive.
+            #
+            # What is deliberately *not* done here:
+            #   * the high-water mark is not advanced (the caller does that only when
+            #     the clock is consistent);
+            #   * no receipt instant is refreshed and no source timestamp rewritten;
+            #   * historical evidence is not erased -- the last-known value stays in
+            #     its own columns and remains distinguishable from "current";
+            #   * nothing is frozen permanently: this is a per-cycle disposition, so a
+            #     recovered clock simply re-evaluates from the same evidence.
+            withdraw_channel(conn, environment=environment, node_id=node_id,
+                             channel_id=subject.channel_id,
+                             reason='CLOCK_REGRESSION')
+            summary['channels'] += 1
             continue
         candidates = measurement_candidates(
             conn, environment=environment, node_id=node_id,

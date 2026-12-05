@@ -503,6 +503,10 @@ def project_freshness(*, policy: FreshnessPolicy | None,
                                 selected=current, last_known=last_known,
                                 latest_attempt=latest_attempt,
                                 current_available=True)
+    # R04: CP02-R2 resolves the ambiguity R1 left open. A STALE measurement is
+    # historical context only. It remains ``selected`` so it is still reachable as
+    # authorized history, and ``last_known`` keeps it after it ages out entirely --
+    # but it is never presently available.
     return FreshnessVerdict('STALE', 'MEASUREMENT_EXPIRED', selected=current,
                             last_known=last_known, latest_attempt=latest_attempt,
-                            current_available=True)
+                            current_available=False)

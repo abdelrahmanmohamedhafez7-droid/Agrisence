@@ -128,7 +128,7 @@ SELECT n.node_id, n.tenant_id, n.lifecycle, n.node_role,
        (SELECT status FROM iot_node_grant g
          WHERE g.mode=n.mode AND g.environment=n.environment
            AND g.node_id=n.node_id AND g.grant_kind='heartbeat_node'
-         ORDER BY g.binding_revision DESC LIMIT 1)
+           AND g.binding_revision = s.binding_revision)
 FROM iot_node n
 JOIN iot_deployment d
   ON d.mode = n.mode AND d.environment = n.environment
@@ -220,6 +220,87 @@ def eligible_node_liveness_evidence(conn: sqlite3.Connection, *, environment: st
     return {'received_at_utc': best[0], 'event_id': best[1], 'boot_id': best[2],
             'stream': best[3], 'sequence': best[4], 'session_id': best[5],
             'credential_version': best[6], 'binding_revision': best[7]}
+
+
+LIVENESS_STREAMS = ('telemetry', 'heartbeat')
+
+
+@dataclass(frozen=True)
+class ProjectionOrigin:
+    """The authority an existing projection row was actually produced under.
+
+    R03. Read back from the *originating* ``iot_event`` rather than from the row's
+    denormalised copies, so a projection cannot be re-scoped by editing a display
+    column. ``None`` fields mean "no originating evidence to compare", which is not
+    the same as "current".
+    """
+    found: bool
+    event_id: str | None
+    session_id: str | None
+    boot_id: str | None
+    credential_version: int | None
+    binding_revision: int | None
+    tenant_id: str | None
+    farm_key: str | None
+    plot_key: str | None
+    stream: str | None
+
+
+def projection_origin(conn: sqlite3.Connection, *, environment: str, node_id: str,
+                      event_id: str | None) -> ProjectionOrigin:
+    """Resolve the originating event of a stored projection selection."""
+    empty = ProjectionOrigin(False, event_id, None, None, None, None, None, None,
+                             None, None)
+    if not event_id:
+        return empty
+    row = conn.execute(
+        "SELECT event_id, session_id, boot_id, credential_version, "
+        "       binding_revision, tenant_id, farm_key, plot_key, stream "
+        "FROM iot_event WHERE mode=? AND environment=? AND node_id=? AND event_id=?",
+        (MODE, environment, node_id, event_id)).fetchone()
+    if row is None:
+        return empty
+    return ProjectionOrigin(True, *row)
+
+
+def select_liveness_evidence(conn: sqlite3.Connection, *, environment: str,
+                             node_id: str, authority: NodeAuthority) -> dict | None:
+    """Latest eligible receipt across *both* liveness streams.
+
+    R01 correction. The previous worker asked for telemetry first and only consulted
+    heartbeat when telemetry was entirely absent, so an older telemetry receipt could
+    suppress a newer heartbeat indefinitely. Both streams are now resolved
+    independently and compared.
+
+    Ordering is by parsed ``received_at_utc`` only. ``sequence`` is a per-boot counter
+    and is never used to imply chronology, least of all across two streams. Ties on the
+    receipt instant are broken deterministically by content that does not encode time:
+    the stream name, then the event's own identity. That keeps the result independent of
+    SQLite row order and of which stream happened to be queried first.
+
+    Message-kind authority is applied per candidate before selection: a stream whose
+    current grant is withdrawn contributes nothing, so it can neither be selected nor
+    win a tie. This is authority applied *before* selection, not a filter applied to a
+    winner chosen without it.
+    """
+    if not authority.eligible_for_evidence:
+        return None
+    candidates = []
+    for stream in LIVENESS_STREAMS:
+        if stream == 'heartbeat' and not authority.heartbeat_grant_active:
+            continue
+        evidence = eligible_node_liveness_evidence(
+            conn, environment=environment, node_id=node_id,
+            authority=authority, stream=stream)
+        if evidence is not None:
+            candidates.append(evidence)
+    if not candidates:
+        return None
+    # Deterministic, order-independent maximum. max() would otherwise depend on the
+    # scan order for exact ties.
+    return max(candidates,
+               key=lambda e: (parse_instant(e['received_at_utc']),
+                              e['stream'], e['event_id']))
 
 
 def latest_accepted_receipt(conn: sqlite3.Connection, *, environment: str,
@@ -523,6 +604,42 @@ def write_freshness(conn: sqlite3.Connection, row: dict) -> str:
             + (row['evaluated_at_utc'], row['mode'], row['environment'],
                row['node_id'], row['channel_id']))
     return effect
+
+
+def withdraw_channel(conn: sqlite3.Connection, *, environment: str, node_id: str,
+                     channel_id: str, reason: str,
+                     state: str = 'UNKNOWN') -> int:
+    """Make one channel row explicitly non-permissive, keeping its history.
+
+    R02. Used when trusted time itself is inconsistent: the channel cannot be
+    presented as currently available, but nothing about the measurement is known to
+    be wrong. The selected value stays in its own columns and is re-derived from
+    durable evidence when the clock recovers -- this function never edits a source
+    timestamp or invents a new receipt.
+
+    ``current_available`` is cleared and the disposition is recorded. ``last_known_*``
+    is untouched precisely so historical context survives.
+    """
+    if state not in ('UNKNOWN', 'UNAVAILABLE'):
+        raise ValueError('withdrawal state must be UNKNOWN or UNAVAILABLE')
+    # The *current* selection columns are cleared, because a withdrawn channel must
+    # not carry a value that a reader could present as current. ``last_known_*`` is
+    # deliberately untouched: that is the historical record, and it is what makes a
+    # legitimate recovery possible once authority or time is trustworthy again.
+    cursor = conn.execute(
+        "UPDATE f02c_channel_freshness SET freshness=?, reason_code=?, "
+        " current_available=0, "
+        " selected_event_id=NULL, selected_observed_at_utc=NULL, "
+        " selected_received_at_utc=NULL, selected_normalized_value=NULL, "
+        " selected_normalized_unit=NULL, selected_boot_id=NULL, "
+        " selected_sequence=NULL, selected_binding_revision=NULL, "
+        " selected_event_identity=NULL, selected_quality=NULL, "
+        " selected_verification_status=NULL, selected_profile_id=NULL, "
+        " selected_profile_version=NULL "
+        "WHERE mode=? AND environment=? AND node_id=? AND channel_id=? "
+        "  AND NOT (freshness=? AND reason_code=?)",
+        (state, reason, MODE, environment, node_id, channel_id, state, reason))
+    return cursor.rowcount
 
 
 def withdraw_absent_subjects(conn: sqlite3.Connection, *, environment: str,
