@@ -1,0 +1,83 @@
+{
+  "generated_utc": "2026-12-05T00:48:09.724740Z",
+  "candidate": null,
+  "candidate_tree": null,
+  "run_id": "a7g1-r03.genuine.20261205T004809Z",
+  "invocation_id": null,
+  "control_count": 1,
+  "status_counts": {
+    "PASS": 1
+  },
+  "controls": [
+    {
+      "control_id": "A7-R3R1-G04-CASES",
+      "node": "tests/test_21_r3r1_connected_corrections.py::test_r3r1_g04_parameter_case_substitution_is_detected",
+      "candidate_head": null,
+      "candidate_tree": null,
+      "run_id": "a7g1-r03.genuine.20261205T004809Z",
+      "invocation_id": null,
+      "parameter_case": null,
+      "family": "semantic_verifier",
+      "title": "a parameter case substitution with an unchanged count is rejected",
+      "expected": "exact collection reconciliation rejects a substituted case identity",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "good": {
+          "ok": true,
+          "exit_code": 0,
+          "checked_controls": 1,
+          "checked_control_ids": [],
+          "checked_evidence": 0,
+          "checked_artifact_checks": 0,
+          "content_scope": {},
+          "reasons": [],
+          "violations": []
+        },
+        "swapped": {
+          "ok": false,
+          "exit_code": 1,
+          "checked_controls": 1,
+          "checked_control_ids": [],
+          "checked_evidence": 0,
+          "checked_artifact_checks": 0,
+          "content_scope": {},
+          "reasons": [
+            "MISSING_REQUIRED_TEST",
+            "UNEXPECTED_TEST_NODE"
+          ],
+          "violations": [
+            {
+              "code": "MISSING_REQUIRED_TEST",
+              "subject": "tests/test_x.py::test_case[B-2]",
+              "detail": "required parameter case was not collected",
+              "evidence": {}
+            },
+            {
+              "code": "UNEXPECTED_TEST_NODE",
+              "subject": "tests/test_x.py::test_case[C-3]",
+              "detail": "collected parameter case is not authorized by the manifest",
+              "evidence": {}
+            }
+          ]
+        },
+        "good_nodes": [
+          "tests/test_x.py::test_case[A-1]",
+          "tests/test_x.py::test_case[B-2]"
+        ],
+        "swapped_nodes": [
+          "tests/test_x.py::test_case[A-1]",
+          "tests/test_x.py::test_case[C-3]"
+        ]
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-05T00:48:09.721464Z",
+      "finished_utc": "2026-12-05T00:48:09.724724Z",
+      "duration_s": 0.0033
+    }
+  ]
+}
