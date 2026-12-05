@@ -360,10 +360,17 @@ def phase_b_eligibility(mandatory_outcomes: dict[str, Any], *, mode: str = "read
     """
     required = prepublication_stages_for(mode)
     missing = [s for s in required if s not in mandatory_outcomes]
+    # Judged over the stages this decision is *about*. A post-Phase-A outcome (the supervisor's exit,
+    # the committed-object result) is not a failure of the prepublication requirement: it is decided
+    # later, by or against a different party, and Phase B judges it directly. Counting it here is what
+    # made every first run ineligible. It is reported separately rather than discarded.
     failed = [s for s, outcome in mandatory_outcomes.items()
-              if s not in MANDATORY_STAGE_EXCLUSIONS["all"]
+              if s in set(required)
+              and s not in MANDATORY_STAGE_EXCLUSIONS["all"]
               and not (isinstance(outcome, dict) and outcome.get("attempted")
                        and outcome.get("ok") is True)]
+    post_phase_a = {s: dict(v) for s, v in mandatory_outcomes.items()
+                    if s in POST_PHASE_A_STAGES and isinstance(v, dict)}
     eligible = not missing and not failed
     return {
         "eligible": eligible,
@@ -377,6 +384,8 @@ def phase_b_eligibility(mandatory_outcomes: dict[str, Any], *, mode: str = "read
         "stage_source": "a7h.r3_runner stage definitions for this mode",
         "missing_stages": missing,
         "unsuccessful_stages": failed,
+        "post_phase_a_outcomes": post_phase_a,
+        "post_phase_a_judged_here": False,
         "derived_from": "actual recorded mandatory stage outcomes",
         "unconditional_literal": False,
     }
