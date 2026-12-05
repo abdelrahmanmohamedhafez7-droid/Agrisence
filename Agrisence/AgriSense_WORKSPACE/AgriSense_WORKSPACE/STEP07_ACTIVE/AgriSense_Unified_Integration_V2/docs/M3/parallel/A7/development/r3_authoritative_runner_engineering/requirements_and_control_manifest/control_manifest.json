@@ -6445,6 +6445,23 @@
           {
             "field": "admitted",
             "rule": "non_admission"
+          },
+          {
+            "attribution_fields": {
+              "attempted_connection": "send plaintext MQTT to a TLS-only listener",
+              "broker_attribution": "wrong version number",
+              "broker_identity": "envelope_tls",
+              "listener_index": 0,
+              "listener_kind": "tls"
+            },
+            "forbidden_text": [
+              "certificate verify failed",
+              "peer did not return a certificate"
+            ],
+            "lines_field": "evidence.broker_lines",
+            "minimum_lines": 1,
+            "required_text": "wrong version number",
+            "rule": "tls_diagnostic_content"
           }
         ]
       }
@@ -6540,6 +6557,23 @@
           {
             "field": "broker_required_client_certificate",
             "rule": "observed_true"
+          },
+          {
+            "attribution_fields": {
+              "attempted_connection": "connect to an mTLS listener presenting no client certificate",
+              "broker_attribution": "peer did not return a certificate",
+              "broker_identity": "envelope_tls",
+              "listener_index": 3,
+              "listener_kind": "mtls"
+            },
+            "forbidden_text": [
+              "certificate verify failed",
+              "wrong version number"
+            ],
+            "lines_field": "evidence.broker_lines",
+            "minimum_lines": 1,
+            "required_text": "peer did not return a certificate",
+            "rule": "tls_diagnostic_content"
           }
         ]
       }
@@ -6603,6 +6637,23 @@
           {
             "field": "broker_rejected_untrusted_client_ca",
             "rule": "observed_true"
+          },
+          {
+            "attribution_fields": {
+              "attempted_connection": "connect to an mTLS listener presenting a certificate from an untrusted CA",
+              "broker_attribution": "certificate verify failed",
+              "broker_identity": "envelope_tls",
+              "listener_index": 3,
+              "listener_kind": "mtls"
+            },
+            "forbidden_text": [
+              "peer did not return a certificate",
+              "wrong version number"
+            ],
+            "lines_field": "evidence.broker_lines",
+            "minimum_lines": 1,
+            "required_text": "certificate verify failed",
+            "rule": "tls_diagnostic_content"
           }
         ]
       }

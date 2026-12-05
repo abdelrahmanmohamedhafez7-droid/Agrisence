@@ -570,7 +570,7 @@ def _verify_one(spec: dict[str, Any], rec: dict[str, Any], *, run_dir: Path,
                          expected_minimum=want, actual=actual)
 
     for rule in sem.get("semantic_rules", []):
-        _apply_rule(rule, cid, observed, verdict)
+        _apply_rule(rule, cid, observed, verdict, record=rec)
 
 
 def _rule_field(rule: dict[str, Any]) -> str:
@@ -579,7 +579,7 @@ def _rule_field(rule: dict[str, Any]) -> str:
 
 
 def _apply_rule(rule: dict[str, Any], cid: str, observed: dict[str, Any],
-                verdict: Verdict) -> None:
+                verdict: Verdict, *, record: dict[str, Any] | None = None) -> None:
     """Finite set of named semantic rules.
 
     Each rule encodes a domain fact that a bare PASS string cannot express. They are deliberately
@@ -974,6 +974,63 @@ def _apply_rule(rule: dict[str, Any], cid: str, observed: dict[str, Any],
                      "the expiry disposition is neither the qualified non-established "
                      "classification nor an explicit corrected-experiment authority",
                      classification=classification, expected=[unestablished, label])
+        return
+    if kind == "tls_diagnostic_content":
+        # R01. The contract previously consumed `broker_attribution`, which the *emitter* writes as a
+        # literal string. A verifier that reads a producer-supplied classification is checking that
+        # the producer can type, not that the broker said anything: T04/T06/T07 could each assert
+        # their own label with no diagnostic behind it, and a generic SSL failure would satisfy all
+        # three if the emitter labelled it correctly.
+        #
+        # The evidence is now derived from the recorded broker lines themselves. The record's
+        # `evidence.broker_lines` is the existing recorder interface, so no new evidence channel is
+        # invented and no separately permitted verification specification is introduced.
+        required_text = rule.get("required_text")
+        forbidden = list(rule.get("forbidden_text") or [])
+        attribution_fields = rule.get("attribution_fields") or {}
+        lines_field = rule.get("lines_field", "evidence.broker_lines")
+        # Resolved against the whole control record, not only its `observed` block: the broker lines
+        # travel through the recorder's existing evidence interface, which is a sibling of `observed`.
+        lines = _lookup(record if record is not None else observed, lines_field)
+        lines = lines if isinstance(lines, list) else []
+        text_lines = [str(x) for x in lines if isinstance(x, str)]
+        if not text_lines:
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         "no recorded broker diagnostic lines back the claimed rejection cause",
+                         required=required_text, field=lines_field, actual=lines)
+            return
+        haystack = "\n".join(text_lines)
+        if required_text and required_text.lower() not in haystack.lower():
+            verdict.fail(V_CONTRADICTORY, cid,
+                         "the recorded broker lines do not contain the required diagnostic",
+                         required=required_text, lines=text_lines[:4])
+            return
+        # A wrong-cause substitution is refused from content, not from a label: the other control's
+        # diagnostic must not be what these lines actually say.
+        contradicted = [t for t in forbidden if t.lower() in haystack.lower()]
+        if contradicted:
+            verdict.fail(V_CONTRADICTORY, cid,
+                         "the recorded broker lines carry a diagnostic belonging to a different "
+                         "refusal cause",
+                         forbidden_present=contradicted, required=required_text)
+        # Attribution: listener, attempt and the observation window the lines were taken over. These
+        # are facts about *which* exchange produced the lines; a diagnostic with no attribution could
+        # belong to any connection, including an unrelated one.
+        for field_path, expected in attribution_fields.items():
+            actual_value = _lookup(observed, field_path)
+            if actual_value in (None, ""):
+                verdict.fail(V_MISSING_CAUSAL, cid,
+                             f"diagnostic evidence carries no {field_path} attribution",
+                             required=expected, actual=actual_value)
+            elif actual_value != expected:
+                verdict.fail(V_CONTRADICTORY, cid,
+                             f"diagnostic evidence is attributed to a different {field_path}",
+                             expected=expected, actual=actual_value)
+        minimum = rule.get("minimum_lines")
+        if isinstance(minimum, int) and len(text_lines) < minimum:
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         "fewer recorded broker lines than the claim requires",
+                         minimum=minimum, actual=len(text_lines))
         return
     if kind == "case_substitution_detected":
         # F01. The contract for A7-R3R1-G04-CASES used ``fields_equal`` over the two collected

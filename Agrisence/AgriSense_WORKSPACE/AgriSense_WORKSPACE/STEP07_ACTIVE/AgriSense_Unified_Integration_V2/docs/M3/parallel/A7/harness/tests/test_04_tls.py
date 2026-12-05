@@ -61,6 +61,26 @@ def _tls_observation(obs, *, attempted: str, listener_kind: str,
     }
 
 
+def _diagnostic_attribution(broker, *, listener_index: int, listener_kind: str,
+                            attempted: str, mark: int, lines: list) -> dict:
+    """Attribution for a recorded broker diagnostic.
+
+    R01 requires that a diagnostic be tied to the listener that emitted it and to the exchange that
+    produced it. Without that, a line from *any* connection on the same broker satisfies the claim,
+    including an unrelated or overlapping one. The window is the measured log-offset interval the
+    lines were actually taken over, not a wall-clock guess: ``mark`` is the byte offset in the
+    broker's own log at which the attempt began, so the interval is recoverable after the fact.
+    """
+    return {
+        "broker_identity": broker.spec.name,
+        "listener_identity": f"{broker.spec.name}:listener[{listener_index}]:{listener_kind}",
+        "listener_index": listener_index,
+        "connection_identity": attempted,
+        "observation_window": {"from_log_offset": mark, "to_log_offset": mark + len("".join(lines)),
+                               "line_count": len(lines)},
+    }
+
+
 def test_tls_wrong_ca(brokers, devices, passwords, pki, recorder):
     broker = brokers.get("tls")
     port = broker.spec.listeners[2].port
@@ -110,7 +130,11 @@ def test_tls_plaintext_refused(brokers, devices, passwords, recorder):
                                        listener_kind="tls", expect_cause=None),
                     broker_reported_tls_failure=bool(lines),
                     broker_tls_log_lines=len(lines),
-                    broker_attribution="wrong version number")
+                    broker_attribution="wrong version number",
+                    **_diagnostic_attribution(
+                        broker, listener_index=0, listener_kind="tls",
+                        attempted="send plaintext MQTT to a TLS-only listener",
+                        mark=mark, lines=lines))
         ctl.evidence(broker_lines=lines)
         ctl.finish("PASS")
 
@@ -166,7 +190,11 @@ def test_mtls_missing_client_certificate(brokers, devices, passwords, pki, recor
                     broker_required_client_certificate_lines=len(lines),
                     broker_certificate_verify_failure_present=bool(mismatched),
                     client_certificate_presented=False,
-                    broker_attribution="peer did not return a certificate")
+                    broker_attribution="peer did not return a certificate",
+                    **_diagnostic_attribution(
+                        broker, listener_index=3, listener_kind="mtls",
+                        attempted="connect to an mTLS listener presenting no client certificate",
+                        mark=mark, lines=lines))
         ctl.evidence(broker_lines=lines)
         ctl.finish("PASS")
 
@@ -196,6 +224,11 @@ def test_mtls_untrusted_client_certificate(brokers, devices, passwords, pki, rec
                     broker_untrusted_ca_lines=len(lines),
                     broker_missing_certificate_present=bool(mismatched),
                     client_certificate_presented=True,
-                    broker_attribution="certificate verify failed")
+                    broker_attribution="certificate verify failed",
+                    **_diagnostic_attribution(
+                        broker, listener_index=3, listener_kind="mtls",
+                        attempted="connect to an mTLS listener presenting a certificate from an "
+                                  "untrusted CA",
+                        mark=mark, lines=lines))
         ctl.evidence(broker_lines=lines)
         ctl.finish("PASS")

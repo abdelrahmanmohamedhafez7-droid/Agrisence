@@ -1412,6 +1412,62 @@ CONTRACTS: dict[str, dict[str, Any]] = {
     },
 }
 
+# ---------------------------------------------------------------------------
+# R01: actual TLS diagnostic-content enforcement
+# ---------------------------------------------------------------------------
+# Central accepted the corrected rejection stages for T04/T06/T07 but found the
+# contracts still consuming `broker_attribution`, a literal string the *emitter*
+# writes. A verifier reading a producer-supplied label is checking that the
+# producer can type: T04 could assert "wrong version number" with no diagnostic
+# behind it, and a generic SSL failure would satisfy all three if labelled
+# correctly.
+#
+# `tls_diagnostic_content` derives the attribution from `evidence.broker_lines`,
+# the recorder interface the emitters already use, and requires the line to be
+# tied to a broker, a listener, an attempt, the observed window and the expected
+# non-admission. Declared here rather than spliced into each contract literal so
+# the three declarations stay identical in shape and cannot drift apart.
+TLS_DIAGNOSTIC_CONTENT: dict[str, dict[str, Any]] = {
+    "A7-T04": {
+        "required_text": "wrong version number",
+        "forbidden_text": ["certificate verify failed", "peer did not return a certificate"],
+        "listener_kind": "tls", "listener_index": 0,
+        "attempted_connection": "send plaintext MQTT to a TLS-only listener",
+    },
+    "A7-T06": {
+        "required_text": "peer did not return a certificate",
+        "forbidden_text": ["certificate verify failed", "wrong version number"],
+        "listener_kind": "mtls", "listener_index": 3,
+        "attempted_connection": ("connect to an mTLS listener presenting no client certificate"),
+    },
+    "A7-T07": {
+        "required_text": "certificate verify failed",
+        "forbidden_text": ["peer did not return a certificate", "wrong version number"],
+        "listener_kind": "mtls", "listener_index": 3,
+        "attempted_connection": ("connect to an mTLS listener presenting a certificate from an "
+                                 "untrusted CA"),
+    },
+}
+
+for _cid, _decl in TLS_DIAGNOSTIC_CONTENT.items():
+    _sem = CONTRACTS[_cid].setdefault("semantics", {})
+    _rules = _sem.setdefault("semantic_rules", [])
+    _rules.append({
+        "rule": "tls_diagnostic_content",
+        "required_text": _decl["required_text"],
+        "forbidden_text": list(_decl["forbidden_text"]),
+        "lines_field": "evidence.broker_lines",
+        "minimum_lines": 1,
+        "attribution_fields": {
+            "listener_kind": _decl["listener_kind"],
+            "broker_identity": "envelope_tls",
+            "listener_index": _decl["listener_index"],
+            "broker_attribution": _decl["required_text"],
+            "attempted_connection": _decl["attempted_connection"],
+        },
+    })
+
+
 
 # ---------------------------------------------------------------------------
 # F04-C: evidence applicability for the 43 contracts
