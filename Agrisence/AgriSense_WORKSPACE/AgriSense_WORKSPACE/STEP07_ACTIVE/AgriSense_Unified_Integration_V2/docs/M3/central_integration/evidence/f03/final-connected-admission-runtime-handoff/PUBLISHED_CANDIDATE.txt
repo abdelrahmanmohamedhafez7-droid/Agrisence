@@ -1,0 +1,14 @@
+ENTRY_HEAD              d53cdb5e207820f68b01b9dacb7d817919f6131d
+ENTRY_TREE              3648fa9702efcf804a89c7d694db29b42c619396
+ENTRY_PARENT            ca24910a49fea21c61def6d6e48fd118603a8b8f
+EXECUTED_CANDIDATE_HEAD 2326e76a8332b3924a4e334ca1b2346c79bf93df
+EXECUTED_CANDIDATE_TREE 9f528c0bedeca4ae5d87a59fab3157f051eb0fa7
+EXECUTED_CANDIDATE_PARENT 24e574164d2df58a4b9492e899aa8379546a58a6
+BRANCH                  refs/heads/arena/b7904c38-agrisence
+
+Source commits published BEFORE the attributed execution:
+  6e1a7d02221fb8a24d894b728cd7ac45dc1a35bf F03 D01/D02: an admitted ledger that can be used, and a dispatch gate on the issued message
+  d8432d1d5b46604b31dc9be95d232d3203e87a26 F03 D02: bind_issued_wire persists the exact canonical bytes
+  647130e6ac642535af53c9f6cd8b70417bcfa1d9 F03 D03: a resolver may only settle a link on THIS command's operation
+  24e574164d2df58a4b9492e899aa8379546a58a6 F03 D03: the durable command decides the intent the domain performs
+  2326e76a8332b3924a4e334ca1b2346c79bf93df F03 D01/D02/D03: thirteen discriminators, and every dispatchable command now bound

@@ -1,0 +1,18 @@
+PASSED   test_D01_admitted_ledger_accepts_a_real_connected_cycle
+PASSED   test_D01_assignment_continuity_across_reopen
+PASSED   test_D01_content_rewrite_on_the_same_file_is_not_detected_and_is_documented
+PASSED   test_D01_rejected_assignment_writes_nothing
+PASSED   test_D02_exact_validated_bytes_are_persisted
+PASSED   test_D02_incomplete_binding_cannot_dispatch_across_restart
+PASSED   test_D02_legacy_fixture_entry_cannot_dispatch_a_connected_command
+PASSED   test_D02_revoked_authority_refuses_before_the_adapter
+PASSED   test_D03_mismatched_parameters_refuse_before_effect
+PASSED   test_D03_pump_stop_cannot_create_a_run
+PASSED   test_D03_resolver_cannot_settle_on_an_unrelated_operation
+PASSED   test_D03_uncertainty_is_conserved_when_resolution_proves_nothing
+PASSED   test_D03_window_desired_state_must_match_the_command
+
+13 PASSED / 13 D01-D03 controls
+
+SKIPPED NODES:
+  tests.test_f03_cp03_entry::test_A06_runtime_identity_is_the_qualified_one  qualified runtime not present in this environment

@@ -1,0 +1,23 @@
+D02 dispatch skips the issued-wire gate: KILLED  [3 failed, 46 passed in 1.38s]
+D02 dispatch skips the current-authority check: KILLED  [1 failed, 48 passed in 1.36s]
+D02 wire payload not persisted: KILLED  [17 failed, 32 passed in 1.79s]
+D01 admission keeps the read-only handle: KILLED  [1 failed, 48 passed in 1.34s]
+D03 stop is accepted as a run: KILLED  [1 failed, 48 passed in 1.33s]
+D03 window takes desired_state from inputs: SURVIVED  [49 passed in 1.27s]
+D03 resolver accepts any operation: KILLED  [1 failed, 48 passed in 1.35s]
+==> 6 KILLED / 1 SURVIVED
+
+--------------------------------------------------------------------------------
+SURVIVOR READING
+--------------------------------------------------------------------------------
+"D03 window takes desired_state from inputs: SURVIVED" is a redundancy, not a gap.
+
+The adapter refuses in two places: the inputs-disagreement check (fires before the service
+call) and the argument actually passed to ``create_operation``. The disagreement check runs
+first, so reverting only the argument still refuses -- correct behaviour, one guard earlier.
+The control therefore cannot distinguish the two, and this is recorded rather than repaired
+by deleting the earlier check to make the mutant look lethal.
+
+The check that IS discriminated is the disagreement refusal itself; the "D03 stop is
+accepted as a run" and "D03 resolver accepts any operation" mutants are killed by their
+controls, so the surrounding intent binding is load-bearing.

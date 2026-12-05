@@ -1,0 +1,9 @@
+dispatch outcome      = dispatched / SENT
+command rows          = 1
+outbox rows           = 1
+outbox state          = SENT
+dispatch_attempt rows = 1
+wire_payload present  = True
+wire_sha256 present   = True
+after reopen commands = 1
+after reopen payload  = True
