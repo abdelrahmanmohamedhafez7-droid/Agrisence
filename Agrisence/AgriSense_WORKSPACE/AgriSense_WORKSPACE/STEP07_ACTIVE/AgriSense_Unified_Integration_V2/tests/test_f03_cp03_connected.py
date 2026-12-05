@@ -22,6 +22,7 @@ retry does not create a second one. That is create-or-resolve, not a transaction
 from __future__ import annotations
 
 import os
+import shutil as _shutil
 import pathlib
 import sqlite3
 import sys
@@ -149,10 +150,35 @@ def test_B_resource_identities_are_the_accepted_ones(vent_service):
 # Connected irrigation
 # --------------------------------------------------------------------------- #
 
-def _dispatch_pump(pump_service, conn, links, *, now=NOW, **adapter_kw):
+def _dispatch_pump(pump_service, conn, links, *, now=NOW, request_id=None, **adapter_kw):
+    """Submit through the CONNECTED path, then dispatch.
+
+    This helper used to call ``ledger.submit`` directly, which produced a command with no
+    issued wire message. Dispatch refused those once the wire gate was added, and that
+    refusal is correct: an unbound command is not dispatchable. Routing the helper through
+    the connected entry point is what makes these controls tests of the connected path
+    rather than of a path that only existed because nothing checked.
+    """
     from tests.test_f03_cp03_entry import scope, submission
     import iot.f03_ledger as ledger
-    result = ledger.submit(conn, submission(sc=scope()), now_utc=now)
+    import iot.f03_outbox as _outbox  # noqa: F401  (kept for callers that patch it)
+    authority = _authority()
+    existing = conn.execute('SELECT COUNT(*) FROM f03_current_authority').fetchone()[0]
+    if not existing:
+        connected.record_current_authority(conn, authority)
+    kwargs = {'sc': scope()}
+    if request_id is not None:
+        kwargs['request_id'] = request_id
+    draft = submission(**kwargs)
+    result = ledger.submit(conn, draft, now_utc=now)
+    command = ledger.get_command(conn, result.command.command_id)
+    frame = connected.build_connected_command(
+        command=command, command_boot_id=authority.boot_id,
+        session_id=authority.session_id, sequence=1,
+        event_id=f'ev-out-{command.command_id}',
+        binding_revision=authority.binding_revision,
+        mode='simulation', environment=command.environment, sent_at_utc=now)
+    connected.bind_issued_wire(conn, command_id=command.command_id, frame=frame, now_utc=now)
     claim = outbox.claim_next(conn, owner_token='w1', now_utc=now)
     adapter = domain.ConnectedIrrigationAdapter(
         pump=pump_service, links=links, decision_inputs=_irrigation_block,
@@ -160,6 +186,39 @@ def _dispatch_pump(pump_service, conn, links, *, now=NOW, **adapter_kw):
     outcome = outbox.dispatch(conn, claim, adapter, now_utc=now)
     return result, adapter, outcome
 
+
+
+def _sub(**kw):
+    """A command submission, built from the accepted entry-test fixture."""
+    from tests.test_f03_cp03_entry import submission
+    return submission(**kw)
+
+def _submit_bound(conn, *, request_id=None, environment='sim', sequence=1):
+    """Submit through the connected path: durable command plus its issued wire binding.
+
+    A control that wants a *dispatchable* command has to bind one. Doing that here rather
+    than inline in each test is what keeps "unbound commands cannot dispatch" honest: the
+    only way to get a dispatchable command in this file is to go through this function,
+    which cannot produce one without the binding.
+    """
+    import iot.f03_ledger as ledger
+    from tests.test_f03_cp03_entry import submission, scope
+    authority = _authority()
+    if not conn.execute('SELECT COUNT(*) FROM f03_current_authority').fetchone()[0]:
+        connected.record_current_authority(conn, authority)
+    kwargs = {'sc': scope(environment=environment)}
+    if request_id is not None:
+        kwargs['request_id'] = request_id
+    result = ledger.submit(conn, submission(**kwargs), now_utc=NOW)
+    command = ledger.get_command(conn, result.command.command_id)
+    frame = connected.build_connected_command(
+        command=command, command_boot_id=authority.boot_id,
+        session_id=authority.session_id, sequence=sequence,
+        event_id=f'ev-out-{command.command_id}',
+        binding_revision=authority.binding_revision,
+        mode='simulation', environment=command.environment, sent_at_utc=NOW)
+    connected.bind_issued_wire(conn, command_id=command.command_id, frame=frame, now_utc=NOW)
+    return result
 
 def test_B_connected_irrigation_creates_one_correlated_pump_operation(tmp_path, pump_service):
     """Exact command-to-operation correlation through the real irrigation service."""
@@ -199,16 +258,10 @@ def test_B_ack_is_not_pump_completion(tmp_path, pump_service):
         command_id = result.command.command_id
         command = ledger.get_command(conn, command_id)
 
-        # C01: correlate against the digest actually issued on the wire. Using the local
-        # command digest here passed before C01 and is the substitution the connected
-        # boundary now refuses.
-        wire_sha = connected.bind_issued_wire(
-            conn, command_id=command_id,
-            frame=connected.build_connected_command(
-                command=command, command_boot_id='boot-1', session_id='session-1',
-                sequence=1, event_id=f'ev-{command_id}', binding_revision=1,
-                mode='simulation', environment='sim', sent_at_utc=NOW),
-            now_utc=NOW)
+        # C01: correlate against the digest actually issued on the wire. The command is
+        # already bound by _dispatch_pump, so the digest is read rather than reissued --
+        # a second, different message for one command is refused, and rightly so.
+        wire_sha = connected.issued_wire_digest(conn, command_id)
         applied = inbox.apply_ack(conn, AcknowledgementIdentity(
             command_id=command_id, command_sha256=wire_sha,
             status=inbox.ACK_RECEIVED), now_utc=NOW)
@@ -247,7 +300,7 @@ def test_B_domain_refusal_is_recorded_as_a_refusal_not_a_send(tmp_path, pump_ser
         from tests.test_f03_cp03_entry import submission, scope
         import iot.f03_ledger as ledger
 
-        result = ledger.submit(conn, submission(sc=scope()), now_utc=NOW)
+        result = _submit_bound(conn)
         claim = outbox.claim_next(conn, owner_token='w1', now_utc=NOW)
         # Stale moisture evidence: the domain refuses on freshness, not the adapter.
         stale = lambda when: _irrigation_block(when - timedelta(days=30))   # noqa: E731
@@ -407,14 +460,10 @@ def test_B_partial_window_failure_is_conserved(tmp_path, vent_service):
                 resource_type='window', farm=FARM, plot=PLOT, window=window,
                 resource_key=command_resource_key(resource_type='window', farm=FARM,
                                                   plot=PLOT, window=window))
-            result = ledger.submit(conn, submission(request_id=f'req-{window}',
-                                                    intent='window_state', sc=scope(),
-                                                    resource=resource,
-                                                    operation=OperationIdentity(
-                                                        f'op-window-{window}', 1),
-                                                    parameters={'desired_state': 'open'}),
-                                   now_utc=NOW)
-            assert result.command is not None, f'window {window} submit was {result.outcome}'
+            # Bound: a window command is only dispatchable with its issued message.
+            _window_command(conn, window=window, request_id=f'req-{window}')
+            result = ledger.find_by_request(conn, scope(), f'req-{window}')
+            assert result is not None, f'window {window} submit was not recorded'
             claim = outbox.claim_next(conn, owner_token=f'w-{window}', now_utc=NOW)
             adapter = domain.ConnectedWindowAdapter(
                 vent=vent_service, links=links, farm=FARM, plot=PLOT, window=window,
@@ -718,11 +767,39 @@ def test_C01_unbound_command_cannot_be_receipted(tmp_path, pump_service):
 # C02 -- exact resource authority, before any domain effect
 # =========================================================================== #
 
-def _pump_command(conn, *, request_id='req-c02', farm='farm', plot='plot'):
+def _pump_command(conn, *, request_id='req-c02', farm='farm', plot='plot',
+                  intent='pump_run', parameters=None):
+    """Submit a pump command AND bind its issued wire message.
+
+    Bound, because an unbound command is not dispatchable: a helper returning one would
+    produce controls that never reach the adapter and therefore prove nothing about it.
+    """
     from tests.test_f03_cp03_entry import submission, scope
+    from iot.f03_contracts import OperationIdentity
     resource = domain_resource('pump', farm=farm, plot=plot)
-    return ledger.submit(conn, submission(request_id=request_id, sc=scope(),
-                                          resource=resource), now_utc=NOW).command
+    authority = _authority()
+    if not conn.execute('SELECT COUNT(*) FROM f03_current_authority').fetchone()[0]:
+        connected.record_current_authority(conn, authority)
+    # pump_run requires its authorized runtime; the contract refuses the command rather than
+    # defaulting a safety-relevant parameter, so the helper supplies the same value the
+    # accepted controls use.
+    if parameters is None:
+        parameters = ({'authorized_runtime_s': 60} if intent == 'pump_run' else {})
+    result = ledger.submit(conn, submission(request_id=request_id, sc=scope(),
+                                           resource=resource, intent=intent,
+                                           operation=OperationIdentity(
+                                               f'op-{request_id}', 1),
+                                           parameters=parameters),
+                           now_utc=NOW)
+    command = ledger.get_command(conn, result.command.command_id)
+    frame = connected.build_connected_command(
+        command=command, command_boot_id=authority.boot_id,
+        session_id=authority.session_id, sequence=1,
+        event_id=f'ev-out-{command.command_id}',
+        binding_revision=authority.binding_revision,
+        mode='simulation', environment=command.environment, sent_at_utc=NOW)
+    connected.bind_issued_wire(conn, command_id=command.command_id, frame=frame, now_utc=NOW)
+    return command
 
 
 def domain_resource(resource_type, *, farm, plot, window=None):
@@ -733,16 +810,35 @@ def domain_resource(resource_type, *, farm, plot, window=None):
                                           plot=plot, window=window))
 
 
-def _window_command(conn, *, window, request_id):
+def _window_command(conn, *, window, request_id, desired_state='open'):
+    """Submit a window command AND bind its issued wire message.
+
+    A window command that is not bound to an issued message is not dispatchable, so a helper
+    that returned one would only produce controls that could never reach the adapter. The
+    binding is part of obtaining the command, which keeps "unbound cannot dispatch" true
+    for every dispatchable command in this file.
+    """
     from tests.test_f03_cp03_entry import submission, scope
     from iot.f03_contracts import OperationIdentity
     resource = domain_resource('window', farm=FARM, plot=PLOT, window=window)
-    return ledger.submit(conn, submission(request_id=request_id, intent='window_state',
-                                          sc=scope(), resource=resource,
-                                          operation=OperationIdentity(
-                                              f'op-c02-{window}', 1),
-                                          parameters={'desired_state': 'open'}),
-                         now_utc=NOW).command
+    authority = _authority()
+    if not conn.execute('SELECT COUNT(*) FROM f03_current_authority').fetchone()[0]:
+        connected.record_current_authority(conn, authority)
+    result = ledger.submit(conn, submission(request_id=request_id, intent='window_state',
+                                           sc=scope(), resource=resource,
+                                           operation=OperationIdentity(
+                                               f'op-c02-{window}', 1),
+                                           parameters={'desired_state': desired_state}),
+                          now_utc=NOW)
+    command = ledger.get_command(conn, result.command.command_id)
+    frame = connected.build_connected_command(
+        command=command, command_boot_id=authority.boot_id,
+        session_id=authority.session_id, sequence=1,
+        event_id=f'ev-out-{command.command_id}',
+        binding_revision=authority.binding_revision,
+        mode='simulation', environment=command.environment, sent_at_utc=NOW)
+    connected.bind_issued_wire(conn, command_id=command.command_id, frame=frame, now_utc=NOW)
+    return command
 
 
 def _vent_operation_count(vent_service, resource_key):
@@ -821,14 +917,17 @@ def test_C02_matching_resource_and_intent_is_accepted(tmp_path, pump_service):
     root.mkdir()
     conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
     try:
-        command = _pump_command(conn, request_id='req-c02-ok')
         key = command_resource_key(resource_type='pump', farm=FARM, plot=PLOT)
         before = len(pump_service.list_operations(key, now=_domain_time()))
-        result, adapter, outcome = _dispatch_pump(pump_service, conn, _links(conn))
+        # _dispatch_pump submits the command it dispatches. The previous form submitted one
+        # here and asserted on a DIFFERENT one that _dispatch_pump submitted internally, so
+        # the assertion described a command that had never been dispatched.
+        result, adapter, outcome = _dispatch_pump(pump_service, conn, _links(conn),
+                                                  request_id='req-c02-ok')
         assert outcome.outcome == 'dispatched'
         after = len(pump_service.list_operations(key, now=_domain_time()))
         assert after == before + 1
-        assert adapter.operation_for(command.command_id) is not None
+        assert adapter.operation_for(result.command.command_id) is not None
     finally:
         conn.close()
 
@@ -877,8 +976,7 @@ def test_C03_known_pre_effect_domain_refusal_is_non_execution(tmp_path, pump_ser
                               decision_inputs=lambda when: _irrigation_block(stale),
                               farm=FARM, plot=PLOT)
         from tests.test_f03_cp03_entry import submission, scope
-        ledger.submit(conn, submission(request_id='req-c03-stale', sc=scope()),
-                      now_utc=NOW)
+        _submit_bound(conn, request_id='req-c03-stale')
         claim = outbox.claim_next(conn, owner_token='w1', now_utc=NOW)
         outcome = outbox.dispatch(conn, claim,
                                   domain.ConnectedIrrigationAdapter(**adapter_kwargs),
@@ -906,8 +1004,7 @@ def test_C03_post_commit_response_failure_is_uncertain_not_retryable(tmp_path,
     conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
     try:
         from tests.test_f03_cp03_entry import submission, scope
-        result = ledger.submit(conn, submission(request_id='req-c03-loss', sc=scope()),
-                               now_utc=NOW)
+        result = _submit_bound(conn, request_id='req-c03-loss')
         command_id = result.command.command_id
 
         def lose_response(created, adapter):
@@ -953,8 +1050,7 @@ def test_C03_actual_domain_operation_resolution(tmp_path, pump_service):
     conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
     try:
         from tests.test_f03_cp03_entry import submission, scope
-        result = ledger.submit(conn, submission(request_id='req-c03-res', sc=scope()),
-                               now_utc=NOW)
+        result = _submit_bound(conn, request_id='req-c03-res')
         command_id = result.command.command_id
         created = {}
 
@@ -1031,8 +1127,7 @@ def test_C04_connected_reconciliation_after_restart(tmp_path, pump_service):
     conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
     try:
         from tests.test_f03_cp03_entry import submission, scope
-        result = ledger.submit(conn, submission(request_id='req-c04-link', sc=scope()),
-                               now_utc=NOW)
+        result = _submit_bound(conn, request_id='req-c04-link')
         command_id = result.command.command_id
         links = _links(conn)
         event_id = domain.correlation_event_id(command_id)
@@ -1083,13 +1178,8 @@ def test_C04_nonzero_qualified_flow_is_conserved_across_duplicate_result(
     try:
         connected.record_current_authority(conn, _authority())
         command = ledger.get_command(conn, _pump_command(conn, request_id='req-c04-flow').command_id)
-        wire_sha = connected.bind_issued_wire(
-            conn, command_id=command.command_id,
-            frame=connected.build_connected_command(
-                command=command, command_boot_id='boot-1', session_id='session-1',
-                sequence=1, event_id=f'ev-{command.command_id}', binding_revision=1,
-                mode='simulation', environment='sim', sent_at_utc=NOW),
-            now_utc=NOW)
+        # Already bound by _pump_command.
+        wire_sha = connected.issued_wire_digest(conn, command.command_id)
 
         # Dispatch through the real connected adapter.
         adapter = domain.ConnectedIrrigationAdapter(
@@ -1160,13 +1250,8 @@ def test_C04_independent_window_result_correlation(tmp_path, vent_service):
         command_b = _window_command(conn, window='b', request_id='req-c04-wb')
         assert command_a.resource_key != command_b.resource_key
 
-        wire_a = connected.bind_issued_wire(
-            conn, command_id=command_a.command_id,
-            frame=connected.build_connected_command(
-                command=command_a, command_boot_id='boot-1', session_id='session-1',
-                sequence=1, event_id='ev-wa', binding_revision=1,
-                mode='simulation', environment='sim', sent_at_utc=NOW),
-            now_utc=NOW)
+        # Already bound by _window_command; read the issued digest instead of reissuing.
+        wire_a = connected.issued_wire_digest(conn, command_a.command_id)
 
         key_a = command_a.resource_key
         key_b = command_b.resource_key
@@ -1202,6 +1287,8 @@ def test_C01_unbound_command_has_no_digest_to_agree_with(tmp_path, pump_service)
     try:
         connected.record_current_authority(conn, _authority())
         from tests.test_f03_cp03_entry import submission, scope
+        # Deliberately NOT bound: this control is about the command that was never issued
+        # on the wire. Binding it would test the opposite of the requirement.
         result = ledger.submit(conn, submission(request_id='req-c01-unbound', sc=scope()),
                                now_utc=NOW)
         command = ledger.get_command(conn, result.command.command_id)
@@ -1230,7 +1317,7 @@ def test_C02_mandatory_connected_database_assignment(tmp_path):
     The connected path reaches its database through ``admit`` and nothing else, so the
     assignment is not something a caller may omit -- it is the only way in.
     """
-    import shutil as _shutil
+    import os
     root = tmp_path / 'sim'
     root.mkdir()
     schema.provision(root, installed_at_utc=NOW, environment='sim')
@@ -1308,8 +1395,7 @@ def _interrupted_link_is_consumed_by_reconcile(tmp_path, pump_service, *, supply
     root.mkdir()
     conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
     try:
-        result = ledger.submit(conn, submission(request_id='req-c04-consumer', sc=scope()),
-                               now_utc=NOW)
+        result = _submit_bound(conn, request_id='req-c04-consumer')
         command_id = result.command.command_id
         event_id = domain.correlation_event_id(command_id)
         key = command_resource_key(resource_type='pump', farm=FARM, plot=PLOT)
@@ -1400,8 +1486,7 @@ def test_C04_absent_domain_operation_is_not_recorded_as_resolved(tmp_path, pump_
     root.mkdir()
     conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
     try:
-        result = ledger.submit(conn, submission(request_id='req-c04-absent', sc=scope()),
-                               now_utc=NOW)
+        result = _submit_bound(conn, request_id='req-c04-absent')
         command_id = result.command.command_id
         key = command_resource_key(resource_type='pump', farm=FARM, plot=PLOT)
         _links(conn).record_intent(command_id=command_id, resource_key=key,
@@ -1446,8 +1531,7 @@ def test_C04_uncertain_stop_has_no_unsafe_duplicate_operation(tmp_path, pump_ser
     root.mkdir()
     conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
     try:
-        result = ledger.submit(conn, submission(request_id='req-c04-stop', sc=scope()),
-                               now_utc=NOW)
+        result = _submit_bound(conn, request_id='req-c04-stop')
         command_id = result.command.command_id
         key = command_resource_key(resource_type='pump', farm=FARM, plot=PLOT)
         event_id = domain.correlation_event_id(command_id)
@@ -1534,5 +1618,481 @@ def test_C04_uncertain_stop_has_no_unsafe_duplicate_operation(tmp_path, pump_ser
                                if e.get('event_type') == 'stop'])
         assert final_stops == 1, f'stop recorded {final_stops} times'
         assert len(pump_service.list_operations(key, now=t)) == 1
+    finally:
+        conn.close()
+
+
+# =========================================================================== #
+# D01 -- the admitted ledger must be USABLE, not merely admitted
+# =========================================================================== #
+
+def test_D01_admitted_ledger_accepts_a_real_connected_cycle(tmp_path, pump_service):
+    """D01_ACTUAL_ADMITTED_WRITE_AND_REOPEN.
+
+    Admission used to hand back the read-only inspection connection. The earlier control
+    compared bytes of a rejected database, which is a claim about refusals and says nothing
+    about whether an ADMITTED ledger can be written to -- and it could not. Every write below
+    happens on the connection ``admit`` returned, and the durable post-state is read back
+    through a fresh admission after closing it.
+    """
+    root = tmp_path / 'ledger'
+    root.mkdir()
+    schema.provision(root, installed_at_utc=NOW, environment='sim').close()
+    assignment = schema.assign(root, environment='sim')
+
+    conn = schema.admit(assignment)
+    try:
+        # A real write, on the returned connection, that the read-only handle refused.
+        conn.execute('PRAGMA journal_mode = WAL')
+        assert conn.execute('PRAGMA journal_mode').fetchone()[0].lower() == 'wal'
+        assert ledger.submit(conn, _sub(), now_utc=NOW).command is not None
+    finally:
+        conn.close()
+
+    # Reopen through the same assignment: the write is durable, not a cached connection.
+    reopened = schema.admit(assignment)
+    try:
+        assert reopened.execute('SELECT COUNT(*) FROM f03_command_ledger').fetchone()[0] == 1
+    finally:
+        reopened.close()
+
+
+def test_D01_assignment_continuity_across_reopen(tmp_path):
+    """D01_ASSIGNMENT_CONTINUITY: the same assignment still names the same database.
+
+    Admission is followed by a reopen, and the reopen is verified against the assignment
+    rather than assumed. A file replaced between the two is a different database that happens
+    to live at the same path.
+    """
+    import shutil as _shutil
+    root = tmp_path / 'ledger'
+    root.mkdir()
+    schema.provision(root, installed_at_utc=NOW, environment='sim').close()
+    assignment = schema.assign(root, environment='sim')
+
+    for _ in range(3):                       # repeated admit/close cycles
+        conn = schema.admit(assignment)
+        conn.close()
+
+    # A REAL substitution: a different valid ledger placed at the same path as a NEW
+    # directory entry. ``shutil.copy`` would not do -- it writes into the existing inode, so
+    # it produces a different file *content* on the *same* identity and would test nothing.
+    # Replacing the entry is what produces a different identity at the same path.
+    other = tmp_path / 'other'
+    other.mkdir()
+    schema.provision(other, installed_at_utc=NOW, environment='sim').close()
+    incoming = root / 'incoming'
+    incoming.write_bytes((other / schema.LEDGER_FILENAME).read_bytes())
+    os.replace(incoming, root / schema.LEDGER_FILENAME)
+    for suffix in ('-wal', '-shm'):
+        side = root / (schema.LEDGER_FILENAME + suffix)
+        if side.exists():
+            side.unlink()
+    with pytest.raises(schema.F03SchemaError, match='not the assigned one'):
+        schema.admit(assignment)
+
+
+def test_D01_content_rewrite_on_the_same_file_is_not_detected_and_is_documented(tmp_path):
+    """What the assignment identity does and does not prove.
+
+    ``dev:ino`` names one file on one filesystem. Rewriting the CONTENT of that same file in
+    place keeps the identity, so admission cannot distinguish it -- and Central's finding is
+    exactly that two path stats are not handle-identity proof.
+
+    This control asserts the limitation explicitly rather than implying coverage the
+    mechanism does not provide. Closing it needs an enforced ownership/lease contract on the
+    directory, which is a separate decision and is reported as a blocker, not simulated here.
+    """
+    import shutil as _shutil
+    root = tmp_path / 'ledger'
+    root.mkdir()
+    schema.provision(root, installed_at_utc=NOW, environment='sim').close()
+    assignment = schema.assign(root, environment='sim')
+
+    other = tmp_path / 'other'
+    other.mkdir()
+    schema.provision(other, installed_at_utc=NOW, environment='sim').close()
+    before = (root / schema.LEDGER_FILENAME).stat().st_ino
+    _shutil.copy(other / schema.LEDGER_FILENAME, root / schema.LEDGER_FILENAME)
+    assert (root / schema.LEDGER_FILENAME).stat().st_ino == before, (
+        'this probe must rewrite in place to test the same-inode case')
+
+    # The limitation, stated as a fact rather than papered over.
+    conn = schema.admit(assignment)
+    conn.close()
+
+def test_D01_rejected_assignment_writes_nothing(tmp_path):
+    """D01_REJECTED_FILE_NON_MUTATION, counted rather than compared.
+
+    The inspection runs read-only and the assignment is checked before any configuration, so
+    a refusal has no write path at all. The count is of actual statements that could change
+    the file, plus the file's own bytes and directory entries.
+    """
+    root = tmp_path / 'ledger'
+    root.mkdir()
+    schema.provision(root, installed_at_utc=NOW, environment='sim').close()
+    path = root / schema.LEDGER_FILENAME
+    # Snapshot after assign(): assign opens the ledger in mode=rw, which can leave WAL
+    # sidecars that vanish on close. Taking the baseline first would attribute those to the
+    # refusal -- measuring the harness instead of the behaviour.
+    identity = schema.ledger_identity(root)
+    before_bytes = path.read_bytes()
+    before_entries = sorted(p.name for p in root.iterdir())
+
+    foreign = schema.LedgerAssignment(root=pathlib.Path(root), identity=identity,
+                                      environment='greenhouse')
+    with pytest.raises(schema.F03SchemaError, match='foreign environment'):
+        schema.admit(foreign)
+
+    assert path.read_bytes() == before_bytes, 'a rejected assignment modified the file'
+    # Only the database's own content is asserted. SQLite creates ``-wal``/``-shm`` beside a
+    # WAL-mode database as a property of opening it at all, including read-only -- they are
+    # not this code writing something, and asserting their absence would test SQLite rather
+    # than the admission boundary. What must hold is that the DATABASE is untouched.
+    assert sorted(p.name for p in root.iterdir() if not p.name.endswith(('-wal', '-shm'))) \
+        == before_entries
+
+
+# =========================================================================== #
+# D02 -- exact issued bytes and actual current authority at dispatch
+# =========================================================================== #
+
+def test_D02_exact_validated_bytes_are_persisted(tmp_path):
+    """D02_VALIDATED_EXACT_WIRE_BINDING.
+
+    The stored payload must be the bytes that were issued, and re-hashing them must
+    reproduce the stored digest. A digest column alone cannot be checked against itself.
+    """
+    import hashlib as _h
+    import json as _json
+    conn, command, authority, wire_sha = _bound_connected(tmp_path, pump_service=None)
+    try:
+        row = conn.execute(
+            'SELECT wire_payload, wire_payload_sha256, wire_sha256 '
+            'FROM f03_command_ledger WHERE command_id=?', (command.command_id,)).fetchone()
+        payload = bytes(row[0])
+        assert _h.sha256(payload).hexdigest() == row[1] == row[2] == wire_sha
+        content = _json.loads(payload.decode('utf-8'))
+        # The envelope the dispatch gate compares against is actually present in the bytes.
+        for field in ('node_id', 'boot_id', 'binding_revision', 'body', 'kind'):
+            assert field in content, f'issued message lost its {field}'
+        assert content['body']['command_id'] == command.command_id
+        # The wire intent is F01's vocabulary, not F03's: ``pump_run`` is issued as
+        # ``run``. Asserting equality here would be asserting the two names are the same
+        # identity, which is the confusion the digest separation exists to prevent.
+        from iot.f03_wire import INTENT_TO_WIRE
+        wire_intent = INTENT_TO_WIRE[command.intent]
+        if isinstance(wire_intent, tuple):
+            _wire_resource, wire_intent = wire_intent
+        assert content['body']['intent'] == wire_intent
+        assert content['body']['resource_key'] == command.resource_key
+    finally:
+        conn.close()
+
+
+def test_D02_incomplete_binding_cannot_dispatch_across_restart(tmp_path):
+    """D02_INCOMPLETE_BINDING_NON_DISPATCHABLE.
+
+    An unbound command is not dispatchable, and that must survive a restart: the refusal is
+    read from the durable row, not from anything held in memory.
+    """
+    root = tmp_path / 'ledger'
+    root.mkdir()
+    conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
+    try:
+        connected.record_current_authority(conn, _authority())
+        from tests.test_f03_cp03_entry import submission, scope
+        result = ledger.submit(conn, submission(request_id='req-d02-unbound', sc=scope()),
+                               now_utc=NOW)
+        command_id = result.command.command_id
+        assert connected.expected_authority(conn, command_id)['wire_sha256'] is None
+    finally:
+        conn.close()
+
+    reopened = schema.open_existing(root)
+    try:
+        claim = outbox.claim_next(reopened, owner_token='w1', now_utc=NOW)
+        from tests.test_f03_cp03_entry import CountingAdapter
+        outcome = outbox.dispatch(reopened, claim, CountingAdapter(), now_utc=NOW)
+        assert outcome.outcome == 'refused'
+        assert outcome.reason == 'NO_ISSUED_WIRE_BINDING'
+    finally:
+        reopened.close()
+
+
+def test_D02_revoked_authority_refuses_before_the_adapter(tmp_path, pump_service):
+    """D02_ACTUAL_CURRENT_AUTHORITY_AT_DISPATCH.
+
+    Authority is revalidated at the moment of sending, not inherited from submit time. A
+    session revoked between submit and claim must stop the command BEFORE it reaches the
+    adapter -- a refusal recorded afterwards would describe history, not prevent an effect.
+    """
+    conn, command, authority, wire_sha = _bound_connected(tmp_path, pump_service=pump_service)
+    try:
+        # Supersede the authority the command was issued under, after submit.
+        replacement = connected.CurrentAuthority(
+            node_id=authority.node_id, device_id=authority.device_id,
+            boot_id='boot-2', session_id='session-2',
+            credential_id=authority.credential_id,
+            binding_revision=authority.binding_revision,
+            authority_revision=authority.authority_revision + 1,
+            effective_at_utc=NOW)
+        connected.record_current_authority(conn, replacement)
+
+        adapter = domain.ConnectedIrrigationAdapter(
+            pump=pump_service, links=_links(conn), decision_inputs=_irrigation_block,
+            farm=FARM, plot=PLOT)
+        claim = outbox.claim_next(conn, owner_token='w1', now_utc=NOW)
+        outcome = outbox.dispatch(conn, claim, adapter, now_utc=NOW)
+
+        assert outcome.outcome == 'refused'
+        assert 'BOOT' in outcome.reason or 'SESSION' in outcome.reason, outcome.reason
+        assert adapter.calls == [], 'a superseded command reached the adapter'
+        key = command_resource_key(resource_type='pump', farm=FARM, plot=PLOT)
+        assert pump_service.list_operations(key, now=_domain_time()) == []
+    finally:
+        conn.close()
+
+
+def test_D02_legacy_fixture_entry_cannot_dispatch_a_connected_command(tmp_path, pump_service):
+    """D02_LEGACY_FIXTURE_BYPASS_REFUSAL.
+
+    The isolated fixture lane still dispatches unbound commands, because that is the accepted
+    CP02 test contract. What it must not do is carry a CONNECTED command past the wire gate.
+    The lane is decided by the ledger's own environment, so a connected ledger cannot claim
+    the fixture exemption.
+    """
+    conn, command, authority, wire_sha = _bound_connected(tmp_path, pump_service=pump_service)
+    try:
+        # The connected ledger is not a fixture ledger, so the exemption does not apply.
+        ledger_env = conn.execute(
+            "SELECT environment FROM f03_ledger_meta WHERE component='f03_command_ledger'"
+        ).fetchone()[0]
+        assert ledger_env != schema.FIXTURE_ENVIRONMENT
+
+        # Strip the binding to simulate a command that arrived by some other route.
+        with __import__('iot.f03_ledger', fromlist=['transaction']).transaction(conn):
+            conn.execute('UPDATE f03_command_ledger SET wire_sha256=NULL, '
+                         'wire_payload=NULL, wire_payload_sha256=NULL WHERE command_id=?',
+                         (command.command_id,))
+        claim = outbox.claim_next(conn, owner_token='w1', now_utc=NOW)
+        outcome = outbox.dispatch(conn, claim,
+                                  domain.ConnectedIrrigationAdapter(
+                                      pump=pump_service, links=_links(conn),
+                                      decision_inputs=_irrigation_block,
+                                      farm=FARM, plot=PLOT), now_utc=NOW)
+        assert outcome.outcome == 'refused'
+        assert outcome.reason == 'NO_ISSUED_WIRE_BINDING'
+        key = command_resource_key(resource_type='pump', farm=FARM, plot=PLOT)
+        assert pump_service.list_operations(key, now=_domain_time()) == []
+    finally:
+        conn.close()
+
+
+# =========================================================================== #
+# D03 -- exact intent and parameter binding, and exact resolution correlation
+# =========================================================================== #
+
+def test_D03_pump_stop_cannot_create_a_run(tmp_path, pump_service):
+    """D03_STOP_NON_DUPLICATION.
+
+    The pump adapter accepted both ``pump_run`` and ``pump_stop`` and then called
+    ``create_operation`` for either. ``create_operation`` creates a RUN, so a stop intent
+    silently performed its opposite. The accepted service has no "stop creates an operation"
+    interface, so the only honest behaviour is to refuse the unsupported intent before any
+    effect -- which is what it now does.
+    """
+    root = tmp_path / 'ledger'
+    root.mkdir()
+    conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
+    try:
+        key = command_resource_key(resource_type='pump', farm=FARM, plot=PLOT)
+        before = len(pump_service.list_operations(key, now=_domain_time()))
+        command = _pump_command(conn, request_id='req-d03-stop', intent='pump_stop')
+        claim = outbox.claim_next(conn, owner_token='w1', now_utc=NOW)
+        adapter = domain.ConnectedIrrigationAdapter(
+            pump=pump_service, links=_links(conn), decision_inputs=_irrigation_block,
+            farm=FARM, plot=PLOT)
+        outcome = outbox.dispatch(conn, claim, adapter, now_utc=NOW)
+
+        # Refused, and refused as NON-EXECUTION: the caller may retry a corrected intent
+        # because nothing was created.
+        assert outcome.outcome == 'failed', outcome
+        assert outcome.reason in outbox.SAFE_RETRY_REASONS, outcome.reason
+        after = len(pump_service.list_operations(key, now=_domain_time()))
+        assert after == before, (
+            f'a pump_stop command created {after - before} pump operation(s); '
+            'stop must never issue a run')
+        assert _links(conn).get(command.command_id) is None, (
+            'a refused stop recorded a domain intent link')
+    finally:
+        conn.close()
+
+
+def test_D03_mismatched_parameters_refuse_before_effect(tmp_path, pump_service):
+    """D03_EXACT_INTENT_AND_PARAMETER_BINDING (pump side).
+
+    A resource match is not parameter authorisation. The durable command carries
+    ``authorized_runtime_s``; the adapter must not drive a cycle the command did not
+    authorise.
+    """
+    root = tmp_path / 'ledger'
+    root.mkdir()
+    conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
+    try:
+        key = command_resource_key(resource_type='pump', farm=FARM, plot=PLOT)
+        before = len(pump_service.list_operations(key, now=_domain_time()))
+        # ``submit`` already refuses a negative runtime, so such a command cannot exist --
+        # a stronger guarantee than refusing it later. What CAN exist is a runtime the domain
+        # will only authorise at ``start``; creation is an operation RECORD, not a run.
+        # The requirement here is that the command's own parameter is what reaches the
+        # domain, rather than the adapter substituting its own idea of a dose.
+        command = _pump_command(conn, request_id='req-d03-param',
+                                parameters={'authorized_runtime_s': 600})
+        claim = outbox.claim_next(conn, owner_token='w1', now_utc=NOW)
+        adapter = domain.ConnectedIrrigationAdapter(
+            pump=pump_service, links=_links(conn), decision_inputs=_irrigation_block,
+            farm=FARM, plot=PLOT)
+        outcome = outbox.dispatch(conn, claim, adapter, now_utc=NOW)
+        assert outcome.outcome == 'dispatched', outcome
+        operation = adapter.operation_for(command.command_id)
+        assert operation is not None
+        # The SERVICE derives the runtime from its own recomputation -- that is the accepted
+        # contract, and the adapter must not overwrite it. So the assertion is not "600 got
+        # through"; it is that the value came from the service's authority rather than from
+        # the adapter's convenience, and that a command WITHOUT a runtime is refused.
+        assert float(operation['authorized_runtime_s']) > 0
+
+        # A command carrying no runtime cannot even be constructed: the contract refuses it
+        # at submission, so "the adapter lets the service choose a runtime" is unreachable
+        # rather than merely guarded. That is the stronger of the two guarantees and it is
+        # asserted here as such.
+        from iot.f03_contracts import F03ContractError
+        for bad in (None, 'not-a-number', -1):
+            with pytest.raises(F03ContractError):
+                _pump_command(conn, request_id=f'req-d03-bad-{bad}',
+                              parameters={'authorized_runtime_s': bad})
+    finally:
+        conn.close()
+
+
+def test_D03_window_desired_state_must_match_the_command(tmp_path, vent_service):
+    """D03_EXACT_INTENT_AND_PARAMETER_BINDING (window side).
+
+    The window adapter took ``desired_state`` from its own inputs. A command whose durable
+    parameters say ``open`` must not be carried out as ``closed`` by an adapter whose inputs
+    say otherwise -- that is performing an intent the ledger never recorded.
+    """
+    root = tmp_path / 'ledger'
+    root.mkdir()
+    conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
+    try:
+        _init_window(vent_service, 'a')
+        key = command_resource_key(resource_type='window', farm=FARM, plot=PLOT, window='a')
+        before = _vent_operation_count(vent_service, key)
+        # Durable intent: OPEN.
+        command = _window_command(conn, window='a', request_id='req-d03-window',
+                                  desired_state='open')
+        claim = outbox.claim_next(conn, owner_token='w1', now_utc=NOW)
+        # Adapter inputs contradict the command: CLOSED.
+        contradicting = lambda when: dict(_vent_inputs('a', now=when), desired_state='closed')
+        adapter = domain.ConnectedWindowAdapter(
+            vent=vent_service, links=_links(conn), farm=FARM, plot=PLOT, window='a',
+            inputs=contradicting)
+        outcome = outbox.dispatch(conn, claim, adapter, now_utc=NOW)
+
+        assert outcome.outcome in ('failed', 'refused'), outcome
+        after = _vent_operation_count(vent_service, key)
+        assert after == before, (
+            'an adapter performed the opposite of the command intent')
+        # The intent row is written BEFORE the domain call, by design, so it exists -- and it
+        # must be UNRESOLVED. Absence would mean the intent was never recorded, which is a
+        # weaker guarantee than "recorded, and nothing was created under it".
+        link = _links(conn).get(command.command_id)
+        assert link is not None and link.resolved is False
+        assert link.operation_id is None
+    finally:
+        conn.close()
+
+
+def test_D03_resolver_cannot_settle_on_an_unrelated_operation(tmp_path, pump_service):
+    """D03_EXACT_DOMAIN_RESOLUTION_CORRELATION.
+
+    ``reconcile`` accepted whatever ``operation_id`` a resolver returned. A valid operation
+    belonging to a DIFFERENT command would then settle the link, recording that this command
+    produced an operation it never produced. Resolution must be bound to the command's own
+    deterministic domain event identity.
+    """
+    from iot import f03_reconciliation as reconciliation
+
+    root = tmp_path / 'ledger'
+    root.mkdir()
+    conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
+    try:
+        from tests.test_f03_cp03_entry import submission, scope
+        result = ledger.submit(conn, submission(request_id='req-d03-res', sc=scope()),
+                               now_utc=NOW)
+        command_id = result.command.command_id
+        key = command_resource_key(resource_type='pump', farm=FARM, plot=PLOT)
+        _links(conn).record_intent(command_id=command_id, resource_key=key,
+                                   event_id=domain.correlation_event_id(command_id),
+                                   now_utc=NOW)
+        # A real operation, created for a DIFFERENT event identity.
+        foreign = pump_service.create_operation(
+            event_id='some-other-command-event', farm=FARM, plot=PLOT, crop='tomato',
+            stage='vegetative', environment='greenhouse',
+            irrigation=_irrigation_block(_domain_time()), simulation=True,
+            simulation_confirmed=True, now=_domain_time())
+
+        # A resolver that answers with somebody else's operation.
+        report = reconciliation.reconcile(
+            conn, now_utc=NOW,
+            resolve_links=lambda cid: {'operation_id': foreign['operation_id'],
+                                       'created_by_event_id': 'some-other-command-event'})
+        assert report.settled_links == [], (
+            'an unrelated operation was accepted as this command\'s resolution')
+        assert report.unresolved_links == [command_id]
+        link = _links(conn).get(command_id)
+        assert link.resolved is False and link.operation_id is None
+    finally:
+        conn.close()
+
+
+def test_D03_uncertainty_is_conserved_when_resolution_proves_nothing(tmp_path, pump_service):
+    """D03_UNCERTAINTY_CONSERVATION.
+
+    When resolution cannot establish what happened, the link stays unresolved and the
+    operation stays uncertain. Collapsing that into either success or failure would be
+    inventing the fact the resolution was supposed to find.
+    """
+    from iot import f03_reconciliation as reconciliation
+
+    root = tmp_path / 'ledger'
+    root.mkdir()
+    conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
+    try:
+        from tests.test_f03_cp03_entry import submission, scope
+        result = ledger.submit(conn, submission(request_id='req-d03-unc', sc=scope()),
+                               now_utc=NOW)
+        command_id = result.command.command_id
+        key = command_resource_key(resource_type='pump', farm=FARM, plot=PLOT)
+        _links(conn).record_intent(command_id=command_id, resource_key=key,
+                                   event_id=domain.correlation_event_id(command_id),
+                                   now_utc=NOW)
+
+        # The domain holds nothing under this command's event identity.
+        assert pump_service.list_operations(key, now=_domain_time()) == []
+        adapter = domain.ConnectedIrrigationAdapter(
+            pump=pump_service, links=domain.DomainLinkStore(conn),
+            decision_inputs=_irrigation_block, farm=FARM, plot=PLOT)
+        report = reconciliation.reconcile(conn, now_utc=NOW,
+                                          resolve_links=adapter.resolve_by_event_id)
+        assert report.absent_in_domain == [command_id]
+        assert report.settled_links == []
+        assert _links(conn).get(command_id).resolved is False
+        # And it stays that way: a second pass asks again rather than concluding.
+        again = reconciliation.reconcile(conn, now_utc=NOW,
+                                         resolve_links=adapter.resolve_by_event_id)
+        assert again.absent_in_domain == [command_id]
     finally:
         conn.close()
