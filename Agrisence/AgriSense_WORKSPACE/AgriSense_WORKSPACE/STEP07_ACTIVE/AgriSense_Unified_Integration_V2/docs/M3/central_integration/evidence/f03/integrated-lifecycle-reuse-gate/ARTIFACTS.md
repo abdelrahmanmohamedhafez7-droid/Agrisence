@@ -7,7 +7,7 @@ repository-relative path                                                        
 ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f03/integrated-lifecycle-reuse-gate/01_CORRESPONDENCE.md                       5582  2dc7aac5bf4a3ee8dca7cb74558242848328c9ce315254eca00808819c333c6a
 Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f03/integrated-lifecycle-reuse-gate/02_REMAINING_BLOCKERS.md                   2481  ef3514bd023642fe5d323d8f5d48eaa428be36d5f0aa30241622afeafd1f43de
-Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f03/integrated-lifecycle-reuse-gate/03_SECTION10_PACKET.md                     2226  c5f1da859f795c67f82e2dc3ffd928a8de75ff1e4505ca2646f1998344521cc5
+Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f03/integrated-lifecycle-reuse-gate/03_SECTION10_PACKET.md                     2382  00c6b1499a2f4ae632678d9723668a70f34164259627107423031e244d54daba
 Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f03/integrated-lifecycle-reuse-gate/executable_scope.txt                        851  c2062f86e19fce6a6a09fb91faedfd79d9f863c8be140411887883b5d1b053ea
 Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f03/integrated-lifecycle-reuse-gate/execution_candidate.txt                     340  db761b97bc73235fa207f1822bd9a3805e058348ddc5c1ae844a0e5c611ee333
 Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f03/integrated-lifecycle-reuse-gate/f03_collection_ids.txt                    17313  1ad3985b4fa3ed933fbf6fd68f9b86e86370aeeb419c9ba054ba28f8ccee1c9d
@@ -22,9 +22,9 @@ Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unifie
 Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f03/integrated-lifecycle-reuse-gate/targeted_mutation_result.txt                505  3ca4b43a27643bf39162b2d5bfeb19a2119123424ad923ab5d1f45263f5e3f5f
 Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f03/integrated-lifecycle-reuse-gate/targeted_mutation_sweep.py                 3869  23f50e042f8bdd80db330c79dfb8ef01fe3ed986bb2c02781c17061a162021c4
 ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-16 artifacts, 177230 bytes total
+16 artifacts, 177386 bytes total
 
 Each digest was computed from the file in this directory and then re-verified against
 the bytes as committed, by reading them back out of the commit rather than the
-worktree. The verification result is published separately in VERIFICATION.md, at a
-later commit, so that the verdict cannot be part of what it judges.
+worktree. The verification result is published separately in VERIFICATION.md at a
+later commit, so the verdict is not part of what it judges.
