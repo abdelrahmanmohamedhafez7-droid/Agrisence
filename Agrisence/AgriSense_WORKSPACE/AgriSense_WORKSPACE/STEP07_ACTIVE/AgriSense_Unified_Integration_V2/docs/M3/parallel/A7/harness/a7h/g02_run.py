@@ -43,6 +43,10 @@ def main(argv: list[str] | None = None) -> int:
         "candidate_tree": git("rev-parse", "HEAD^{tree}"),
         "candidate_parent": git("rev-parse", "HEAD^"),
         "run_id": a.run_id,
+        # The keys the verifier compares by. The producer invocation is the identity the run record
+        # carries; the supervisor invocation is recorded separately, because it is a *different*
+        # process and conflating the two would make the supervisor's identity unverifiable.
+        "invocation_id": f"{a.run_id}-producer-1",
         "producer_invocation_id": f"{a.run_id}-producer-1",
         "supervisor_invocation_id": a.supervisor_invocation,
         "mode": a.mode,
@@ -51,7 +55,7 @@ def main(argv: list[str] | None = None) -> int:
     env = {**os.environ,
            "A7_REPO_ROOT": str(repo),
            "A7_RUN_ROOT": str(run_root),
-           "A7_INVOCATION_ID": assignment["producer_invocation_id"],
+           "A7_INVOCATION_ID": assignment["invocation_id"],
            "PYTHONPATH": f"{harness}:{os.environ.get('A7_PYLIB', '/tmp/a7pylib')}"}
 
     observation = sup.supervise(
