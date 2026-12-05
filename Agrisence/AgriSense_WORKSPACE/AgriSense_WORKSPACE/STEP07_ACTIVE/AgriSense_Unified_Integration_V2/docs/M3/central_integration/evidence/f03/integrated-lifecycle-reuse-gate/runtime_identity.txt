@@ -1,0 +1,17 @@
+RUNTIME IDENTITY — dev runtime, NOT qualified
+==============================================
+CPython      3.11.2
+SQLite       3.40.1
+OpenSSL      0x30000140 -> OpenSSL 3.0.20 7 Apr 2026
+zlib         1.2.13
+executable   /home/user/pr311/bin/python
+
+QUALIFIED RUNTIME — ABSENT in this sandbox
+  canonical: CPython 3.12.12 / SQLite 3.50.4 / OpenSSL 3.0.20
+  PACKAGE_FREEZE_SHA256=75d305cf...339597
+  BUILD_TOOLS_FREEZE_SHA256=60a5bf7f...d6ec8dd2
+  PTH_SHA256=2638ce9e...f5d224
+
+  The runtime above is the DEVELOPMENT runtime. No result in this evidence root is
+  labelled qualified. The named A06 runtime control SKIPPED by design in an
+  unqualified environment; it is not reported as a pass.

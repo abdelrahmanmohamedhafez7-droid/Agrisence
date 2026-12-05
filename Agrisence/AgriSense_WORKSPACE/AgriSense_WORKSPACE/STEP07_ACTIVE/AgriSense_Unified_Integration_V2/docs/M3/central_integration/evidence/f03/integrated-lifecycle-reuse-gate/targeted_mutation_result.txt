@@ -1,0 +1,10 @@
+  M1_release_before_record: KILLED  [test_I01_release_publishes]
+  M2_absence_is_fresh: KILLED  [test_I01_missing_baseline]
+  M3_lookup_failure_falls_back: KILLED  [test_I02_lookup_failure]
+  M4_command_link_ignored: KILLED  [test_I02_preparation_authorises]
+  M5_stop_selects_by_status: KILLED  [test_I03]
+  M6_r2_disposes_linked: KILLED  [test_R5_linked_intent]
+  M7_r2_no_dispatch_proof: KILLED  [test_R5_consumed]
+  M8_wire_body_not_verified: KILLED  [test_I02_issued_wire_body]
+
+  8/8 mutants killed

@@ -1,0 +1,7 @@
+EXECUTION CANDIDATE
+==================
+commit          81ae54661433049b6bd4ef1f6b0fa7232e788491
+tree            ee5b70cda40d56a9ed330ca6fe940feecb4016bc
+parent          3cbbfdade31fa213b10eed61b13c5a2ac398bd04
+executed at     this worktree, clean except the evidence root
+everything here was produced at and after this published candidate.

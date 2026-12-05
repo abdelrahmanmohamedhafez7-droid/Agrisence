@@ -1,0 +1,32 @@
+F03 NODE-ID CONSERVATION — additive only
+========================================================================
+execution candidate: 81ae54661433049b6bd4ef1f6b0fa7232e788491
+prior published collection (final-domain-contract-reuse-closure): 200
+this checkpoint collection (integrated-lifecycle-reuse-gate):      215
+prior node IDs MISSING from this collection: 0
+nodes ADDED by this checkpoint: 15
+
+DISCLOSURE: the population GREW (200 -> 215 collected; 214 passed + 1 named
+environment skip). Historical evidence was NOT rewritten. The prior figures are
+carried additively, not restated or recomputed.
+
+ADDED NODE IDs:
+  + test_f03_cp03_connected::test_I01_missing_baseline_on_provisioned_assignment_is_refused
+  + test_f03_cp03_connected::test_I01_raw_connection_carries_no_connected_authority
+  + test_f03_cp03_connected::test_I01_release_publishes_before_the_lease_is_free
+  + test_f03_cp03_connected::test_I01_two_independent_holders_cannot_both_admit
+  + test_f03_cp03_connected::test_I02_issued_wire_body_must_describe_the_durable_command
+  + test_f03_cp03_connected::test_I02_lookup_failure_refuses_instead_of_creating
+  + test_f03_cp03_connected::test_I02_preparation_authorises_exactly_one_command
+  + test_f03_cp03_connected::test_I03_normal_stop_command_travels_the_outbox_into_a_transition
+  + test_f03_cp03_connected::test_I03_stale_target_version_is_refused
+  + test_f03_cp03_connected::test_I03_stop_without_exact_target_is_refused_before_effect
+  + test_f03_cp03_connected::test_R2_expired_never_dispatched_preparation_is_cancelled_conservatively
+  + test_f03_cp03_connected::test_R2_reconciliation_is_idempotent_and_non_creating
+  + test_f03_cp03_connected::test_R5_consumed_but_unlinked_preparation_is_not_disposed
+  + test_f03_cp03_connected::test_R5_linked_intent_without_a_command_is_still_not_disposed
+  + test_f03_cp03_connected::test_R5_linked_or_started_residue_is_not_disposed
+
+SKIP (named, environment-qualified):
+  ~ test_f03_cp03_entry::test_A06_runtime_identity_is_the_qualified_one
+    reason: qualified runtime not present in this environment

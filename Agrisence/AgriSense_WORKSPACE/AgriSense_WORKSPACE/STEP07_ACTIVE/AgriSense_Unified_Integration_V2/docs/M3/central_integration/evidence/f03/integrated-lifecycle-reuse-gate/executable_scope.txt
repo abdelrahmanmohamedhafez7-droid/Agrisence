@@ -1,0 +1,18 @@
+EXECUTABLE SCOPE CHANGED BY THIS CHECKPOINT
+===========================================
+SCHEMA_VERSION: 7 -> 8 (f03_preparation_intent gains command_id)
+
+Files changed (executable group):
+   .../iot/f03_connected.py                           |  49 +++++++++
+   .../iot/f03_contracts.py                           |  18 +++-
+   .../iot/f03_domain.py                              |  64 +++++++++--
+   .../iot/f03_prepare.py                             | 111 +++++++++++++++++--
+   .../iot/f03_schema.py                              | 120 ++++++++++++++-------
+   5 files changed, 308 insertions(+), 54 deletions(-)
+
+Files changed (test group):
+   .../tests/test_f03_cp03_connected.py               | 567 ++++++++++++++++++++-
+   1 file changed, 551 insertions(+), 16 deletions(-)
+
+F01 / F02 accepted sources: unchanged
+  (empty above means none touched)

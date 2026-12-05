@@ -1,0 +1,26 @@
+R1 ACCOUNTING PROJECTION — measured from the accepted service
+==============================================================================
+before cancel              reserved_dose_ml=150.0    reservation_ml=150.0    delivered_ml=0.0      uncertain_ml=0.0      status=command_created
+after cancel               reserved_dose_ml=150.0    reservation_ml=0.0      delivered_ml=0.0      uncertain_ml=150.0    status=cancelled
+after repeat cancel        refused: PumpSimulationError: event_id 'r1-cancel' is already recorded with a different payload; refusing to overwrite inconsistent transition data
+after repeat cancel        reserved_dose_ml=150.0    reservation_ml=0.0      delivered_ml=0.0      uncertain_ml=150.0    status=cancelled
+
+reopened with a fresh service instance on the same database:
+reopened                   reserved_dose_ml=150.0    reservation_ml=0.0      delivered_ml=0.0      uncertain_ml=150.0    status=cancelled
+
+MEASURED FACTS (stated, not interpreted):
+  reserved_dose_ml  150.0 -> 150.0
+  reservation_ml    150.0 -> 0.0   (the live hold IS released to 0)
+  delivered_ml      0.0 -> 0.0
+  uncertain_ml      0.0 -> 150.0   (the old reservation moves here)
+
+INTERPRETATION — bounded, as required:
+  * reservation_ml is released (150 -> 0); reserved_dose_ml is retained (150 -> 150).
+    These are two DIFFERENT fields and must not be described by one sentence.
+  * The released volume is NOT returned to available budget by any rule this
+    checkpoint introduces: no budget-release rule exists. Whether the service treats
+    the cancellation as freeing capacity is a property of the ACCEPTED service, not
+    of F03, and is not claimed here.
+  * No physical delivery is claimed from uncertain volume: delivered_ml is 0 and the
+    status is never confirmed by this path.
+  * Uncertainty is never zeroed to admit another request.
