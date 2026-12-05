@@ -97,6 +97,19 @@ DDL: list[str] = [
                                           AND operation_version >= 1),
   command_sha256 TEXT NOT NULL CHECK(length(command_sha256)=64
                                      AND command_sha256 NOT GLOB '*[^0-9a-f]*'),
+  -- C01: the EXACT issued F01 v3 canonical message digest, bound to the command at bind
+  -- time. command_sha256 is F03's local command identity and request_digest is the local
+  -- request identity; neither is the wire digest, and substituting one for the other must
+  -- be refused rather than silently accepted. NULL means this command has not been bound
+  -- to a wire message yet, which is a different fact from "bound to nothing".
+  wire_sha256 TEXT CHECK(wire_sha256 IS NULL
+                         OR (length(wire_sha256)=64
+                             AND wire_sha256 NOT GLOB '*[^0-9a-f]*')),
+  wire_bound_at_utc TEXT,
+  -- The authority revision in force when the message was issued. A receipt is admitted
+  -- against the CURRENT authority, not against the one that happened to be current when
+  -- the message was built, so this value is evidence of issuance, not of admission.
+  wire_authority_revision INTEGER,
   expires_at_utc TEXT NOT NULL,
   authorized_at_utc TEXT,
   authorization_provenance TEXT NOT NULL CHECK(authorization_provenance='fixture'),
@@ -170,6 +183,34 @@ DDL: list[str] = [
   FOREIGN KEY (command_id, attempt_no)
     REFERENCES f03_command_outbox(command_id, attempt_no)
 )""",
+
+    # C01: the current applicable authority for a connected node. One live row per node,
+    # so "the current authority" is a fact the ledger holds rather than a dictionary a
+    # caller passes in. ``session_id`` and ``credential_id`` are here because Central's
+    # finding was exact: node/boot/binding alone do not establish session and credential
+    # admission, and a receipt naming a session the authority does not currently hold must
+    # be refused.
+    #
+    # ``superseded_at_utc`` makes revocation durable and historical rather than a delete:
+    # a revoked authority must still be recognisable AS revoked.
+    """CREATE TABLE f03_current_authority (
+  node_id TEXT NOT NULL CHECK(length(node_id) BETWEEN 1 AND 128),
+  device_id TEXT NOT NULL CHECK(length(device_id) BETWEEN 1 AND 128),
+  boot_id TEXT NOT NULL CHECK(length(boot_id) BETWEEN 1 AND 128),
+  session_id TEXT NOT NULL CHECK(length(session_id) BETWEEN 1 AND 128),
+  credential_id TEXT NOT NULL CHECK(length(credential_id) BETWEEN 1 AND 128),
+  binding_revision INTEGER NOT NULL CHECK(typeof(binding_revision)='integer'
+                                           AND binding_revision >= 1),
+  authority_revision INTEGER NOT NULL CHECK(typeof(authority_revision)='integer'
+                                            AND authority_revision >= 1),
+  effective_at_utc TEXT NOT NULL,
+  superseded_at_utc TEXT,
+  PRIMARY KEY (node_id, authority_revision),
+  CHECK(superseded_at_utc IS NULL OR length(superseded_at_utc) > 0)
+)""",
+
+    """CREATE INDEX f03_current_authority_live
+  ON f03_current_authority(node_id) WHERE superseded_at_utc IS NULL""",
 
     # Durable inbox. The receipt_id primary key is the QoS1 duplicate defence; a
     # conflicting receipt under the same identity is refused by the comparison in
@@ -287,6 +328,19 @@ def ledger_path(root) -> Path:
     return Path(root) / LEDGER_FILENAME
 
 
+def _connect_read_only(path: Path) -> sqlite3.Connection:
+    """Open an existing database for inspection only, with no write path at all.
+
+    ``mode=ro`` is the strongest available form of "look but do not touch": SQLite will
+    not open the file for writing, so there is no journal to switch and no checkpoint to
+    happen later. ``admit`` uses this to decide whether a database may be admitted, which
+    is what makes "no mutation before admission" a property of the file rather than a
+    promise about the code path.
+    """
+    uri = f'{path.as_uri()}?mode=ro'
+    return sqlite3.connect(uri, uri=True, isolation_level=None)
+
+
 def _connect_non_creating(path: Path) -> sqlite3.Connection:
     """Open an existing database without the ability to create one.
 
@@ -383,7 +437,8 @@ def admit(assignment: LedgerAssignment) -> sqlite3.Connection:
         raise F03SchemaError('the fixture environment cannot be admitted')
 
     conn = open_existing(assignment.root,
-                         expected_schema_version=assignment.schema_version)
+                         expected_schema_version=assignment.schema_version,
+                         configure_journal=False)
     try:
         # Identity of the file the connection ACTUALLY opened, not of the path.
         opened = _identity_of_open_connection(conn)
@@ -403,6 +458,11 @@ def admit(assignment: LedgerAssignment) -> sqlite3.Connection:
     except BaseException:
         conn.close()
         raise
+    # Accepted. Only now is the file reconfigured; a refused database is left exactly as
+    # found, which is what makes "no mutation before admission" true rather than merely
+    # intended.
+    conn.execute('PRAGMA journal_mode = WAL')
+    conn.execute('PRAGMA synchronous = FULL')
     return conn
 
 
@@ -424,8 +484,10 @@ def _identity_of_open_connection(conn: sqlite3.Connection) -> str:
     raise F03SchemaError('the connection has no main database')
 
 
+
 def open_existing(root, *, expected_schema_version: int = SCHEMA_VERSION,
-                  expected_identity: str | None = None) -> sqlite3.Connection:
+                  expected_identity: str | None = None,
+                  configure_journal: bool = True) -> sqlite3.Connection:
     """Open an existing ledger without ever creating one.
 
     Three separate things are established, in this order, because each one guards a
@@ -455,7 +517,12 @@ def open_existing(root, *, expected_schema_version: int = SCHEMA_VERSION,
                 f'ledger at {path} is not the assigned database '
                 f'(identity {actual!r}, expected {expected_identity!r})')
     try:
-        conn = _connect_non_creating(path)
+        # C02: when the caller does not intend to write, open READ-ONLY. ``admit`` decides
+        # whether to accept the database through this path, so a read-write connection here
+        # gives the refusal a write path it must then be careful not to use -- and
+        # "careful" is not the same as "unable". mode=ro makes it unable.
+        conn = (_connect_non_creating(path) if configure_journal
+                else _connect_read_only(path))
     except sqlite3.OperationalError as exc:
         raise F03SchemaError(
             f'no F03 ledger at {path}; F03 does not create a database implicitly') from exc
@@ -464,9 +531,17 @@ def open_existing(root, *, expected_schema_version: int = SCHEMA_VERSION,
         conn.execute('PRAGMA foreign_keys = ON')
         # Validate BEFORE touching journal configuration: the shape check must run
         # against the file as found, not against a file this process has modified.
+        #
+        # ``configure_journal=False`` is the C02 correction. ``admit`` opens the assigned
+        # database through here and only then decides whether to accept it, so switching
+        # the journal from here would reconfigure -- and therefore rewrite a header byte of
+        # -- a database that is about to be refused. "No mutation before admission" is not
+        # satisfiable while admission is decided after a write. The journal is configured
+        # by ``admit`` once the file has been accepted.
         validate(conn, expected_schema_version=expected_schema_version)
-        conn.execute('PRAGMA journal_mode = WAL')
-        conn.execute('PRAGMA synchronous = FULL')
+        if configure_journal:
+            conn.execute('PRAGMA journal_mode = WAL')
+            conn.execute('PRAGMA synchronous = FULL')
     except BaseException:
         conn.close()
         raise

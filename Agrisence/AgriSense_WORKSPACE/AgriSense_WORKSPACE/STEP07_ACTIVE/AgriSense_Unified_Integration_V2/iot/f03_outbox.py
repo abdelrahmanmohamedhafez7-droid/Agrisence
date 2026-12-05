@@ -336,17 +336,20 @@ def dispatch(conn: sqlite3.Connection, claim: Claim, adapter, *, now_utc: str
         # The durable reason is the CATEGORY, not the exception text. Retry eligibility
         # is decided from this value, so it must be a code that means exactly one thing;
         # free-form prose is for the operator, and it lives in the dispatch history.
+        # C03: an adapter may report that the outcome is UNKNOWN rather than refused. A
+        # refusal positively establishes that nothing was transmitted; an unknown outcome
+        # does not, so it must not inherit the refusal's retry eligibility by being
+        # written under the refusal's reason code.
+        reason = getattr(exc, 'reason_code', 'TRANSPORT_REFUSED')
         with transaction(conn):
             conn.execute(
                 "UPDATE f03_command_outbox SET state='ABANDONED', "
-                "failure_reason='TRANSPORT_REFUSED' WHERE command_id=? AND attempt_no=? "
+                "failure_reason=? WHERE command_id=? AND attempt_no=? "
                 "AND state='CLAIMED'",
-                (fresh.command_id, claim.attempt_no))
+                (reason, fresh.command_id, claim.attempt_no))
             _record_decision(conn, fresh.command_id, claim.attempt_no, now_utc,
-                             'ABANDONED', 'TRANSPORT_REFUSED',
-                             history=f'TRANSPORT_REFUSED: {exc}')
-        return DispatchOutcome(fresh.command_id, claim.attempt_no, 'failed',
-                               'TRANSPORT_REFUSED')
+                             'ABANDONED', reason, history=f'{reason}: {exc}')
+        return DispatchOutcome(fresh.command_id, claim.attempt_no, 'failed', reason)
 
     # Adapter returned. Only now is SENT durable.
     with transaction(conn):
@@ -393,6 +396,12 @@ def _expire_and_abandon(conn, command_id, attempt_no, now_utc):
 #: removal reason, including the reconciler's ``UNCERTAIN_RESOLVED_AS_ABANDONED``, is an
 #: administrative close and proves nothing about delivery, so it is not eligible.
 SAFE_RETRY_REASONS = frozenset({'TRANSPORT_REFUSED'})
+
+#: Reasons an attempt was abandoned while its DOMAIN outcome is unresolved. These are
+#: deliberately disjoint from ``SAFE_RETRY_REASONS``: a retry re-dispatches, and
+#: re-dispatching a possibly-committed domain operation is the duplicate this whole path
+#: exists to prevent. Resolution reads the domain's own durable event identity instead.
+UNRESOLVED_REASONS = frozenset({'DOMAIN_OUTCOME_UNKNOWN'})
 
 
 def retry_attempt(conn: sqlite3.Connection, command_id: str, *, now_utc: str,

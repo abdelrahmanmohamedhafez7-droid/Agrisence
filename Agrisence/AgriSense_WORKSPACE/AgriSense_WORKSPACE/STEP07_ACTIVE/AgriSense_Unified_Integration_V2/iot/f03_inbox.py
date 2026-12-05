@@ -126,9 +126,34 @@ def _verify_correlation(conn: sqlite3.Connection, *, command_id: str,
     command = get_command(conn, command_id)
     if command is None:
         raise F03IdentityError(f'receipt references an unknown command: {command_id!r}')
-    if command.command_sha256 != command_sha256:
+
+    # C01: when a command has been issued on the wire, the identity a receipt is
+    # correlated against is the digest that actually went on the wire. Correlating against
+    # ``command.command_sha256`` alone was the substitution the connected boundary exists to
+    # refuse: the local command identity is a different identity, and a receipt carrying it
+    # must not be accepted merely because both sides are F03's own.
+    #
+    # A command with NO wire binding is the fixture path that CP02's accepted isolated
+    # controls use. It stays available -- deliberately, and only here -- so those controls
+    # keep their meaning. It cannot be used to reach the connected boundary, because
+    # ``f03_connected.admit_connected_receipt`` refuses an unbound command before the inbox
+    # is involved at all. The distinction is therefore structural rather than a flag.
+    issued = conn.execute(
+        'SELECT wire_sha256 FROM f03_command_ledger WHERE command_id=?',
+        (command_id,)).fetchone()
+    bound = None if issued is None else issued[0]
+    if bound is None:
+        if command.command_sha256 != command_sha256:
+            raise F03IdentityError(
+                'receipt digest does not match the command it claims to be about')
+        return command
+    if bound != command_sha256:
+        if command_sha256 in (command.command_sha256, command.request_digest):
+            raise F03IdentityError(
+                'receipt carries a LOCAL digest where the issued F01 wire digest is '
+                'required; the local identity is a different identity, not an alias')
         raise F03IdentityError(
-            'receipt digest does not match the command it claims to be about')
+            'receipt digest does not match the issued wire message it claims to be about')
     return command
 
 

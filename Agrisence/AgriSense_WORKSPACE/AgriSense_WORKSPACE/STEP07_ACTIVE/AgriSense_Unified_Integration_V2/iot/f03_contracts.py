@@ -47,7 +47,10 @@ SIMULATION_MODE = 'simulation'
 #: durable column, so an old ledger is *not* silently usable: ``open_existing`` refuses a
 #: version mismatch rather than adding the column to a database whose state nobody
 #: designed for it.
-SCHEMA_VERSION = 3
+# 4: C01 binds the exact issued F01 v3 wire digest to the durable command and adds the
+#    current-authority relation the connected boundary reads. Both are new tables/
+#    columns on NEWLY PROVISIONED ledgers; no historical ledger is migrated.
+SCHEMA_VERSION = 4
 
 LEDGER_CONTRACT = 'f03-command-ledger/1'
 
