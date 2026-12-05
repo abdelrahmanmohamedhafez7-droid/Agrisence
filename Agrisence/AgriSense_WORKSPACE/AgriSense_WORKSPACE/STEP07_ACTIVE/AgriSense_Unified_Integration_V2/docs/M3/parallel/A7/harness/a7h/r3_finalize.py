@@ -1533,8 +1533,42 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         result["post_candidate_offenders"] = offenders[:40]
         return result
     # --- 3. the evidence manifest must exist and describe real files ------------------
+    # The manifest that governs this verification is the one *committed at the evidence boundary*,
+    # not the copy sitting in the local working directory. Reading it locally meant a package could
+    # present one manifest to the operator and another to the remote, and the population the finalizer
+    # then demanded was the local one's.
     try:
-        entries = _read_manifest(evidence_dir)
+        boundary_manifest_scratch, boundary_manifest_why = _fetch_commit_into_scratch(
+            origin, expected_boundary[0]) if expected_boundary else (None, "no boundary")
+        if boundary_manifest_scratch is None:
+            reasons.append(R_REMOTE_UNREACHABLE)
+            result["manifest_commit_error"] = boundary_manifest_why
+            return result
+        try:
+            rel_evidence = evidence_dir.resolve().relative_to(repo.resolve()).as_posix()
+            proc = subprocess.run(
+                ["git", "-C", str(boundary_manifest_scratch), "cat-file", "blob",
+                 f"{expected_boundary[0]}:{rel_evidence}/MANIFEST.sha256"],
+                capture_output=True, timeout=300)
+            if proc.returncode != 0:
+                reasons.append(R_MANIFEST_ABSENT)
+                result["manifest_commit_error"] = (
+                    f"no MANIFEST.sha256 at {expected_boundary[0]}:{rel_evidence}")
+                return result
+            committed_manifest_text = proc.stdout.decode("utf-8")
+        finally:
+            shutil.rmtree(boundary_manifest_scratch, ignore_errors=True)
+        local_manifest_text = ((evidence_dir / "MANIFEST.sha256").read_text(encoding="utf-8")
+                               if (evidence_dir / "MANIFEST.sha256").is_file() else None)
+        result["manifest_source"] = "the committed object at the evidence boundary"
+        result["manifest_agrees_with_working_copy"] = (local_manifest_text
+                                                      == committed_manifest_text)
+        from . import r3_evidence  # noqa: PLC0415 - the manifest parser lives with the evidence module
+        parsed_entries, _ = r3_evidence.parse_manifest(committed_manifest_text)
+        entries = {str(e["path"]): str(e["sha256"]) for e in parsed_entries}
+        if not entries:
+            reasons.append(R_MANIFEST_ABSENT)
+            return result
     except ValueError as exc:
         reasons.append(R_MANIFEST_UNREADABLE)
         result["manifest_error"] = str(exc)
@@ -1543,6 +1577,15 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
     if not entries:
         reasons.append(R_MANIFEST_ABSENT)
         return result
+    # Sizes come from the same committed rows, so the size predicate describes the published object
+    # rather than whatever the local copy happens to weigh.
+    sizes_from_boundary: dict[str, int] = {}
+    for line in committed_manifest_text.splitlines():
+        if line.strip():
+            _h, _size, _rel = line.split("  ", 2)
+            if _size.isdigit():
+                sizes_from_boundary[_rel] = int(_size)
+    declared_sizes.update(sizes_from_boundary)
     local_digest_mismatch = []
     local_size_mismatch = []
     for rel, want in entries.items():
@@ -1721,6 +1764,16 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         finally:
             if cand_scratch is not None:
                 shutil.rmtree(cand_scratch, ignore_errors=True)
+        # Conservation, stated separately from the boundary verification above so the two are not
+        # confused: the boundary is *what is verified*, and this asserts the boundary commit is
+        # actually published on the assigned ref.
+        result["evidence_boundary_is_published"] = _git(
+            repo, "merge-base", "--is-ancestor", expected_boundary[0], remote_sha)[0] == 0
+        if not result["evidence_boundary_is_published"]:
+            reasons.append(R_BOUNDARY_MISMATCH)
+            result["boundary_publication_problem"] = {
+                "boundary": expected_boundary[0], "publication_head": remote_sha}
+            return result
         result["fetched_remote_candidate_tree"] = candidate_tree_remote
         result["remote_holds_the_candidate"] = candidate_tree_remote is not None
         if candidate_tree_remote is None:
