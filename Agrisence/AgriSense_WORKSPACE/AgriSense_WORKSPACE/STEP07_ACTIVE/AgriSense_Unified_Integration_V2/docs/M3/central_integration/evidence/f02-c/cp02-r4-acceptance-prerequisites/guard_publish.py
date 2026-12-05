@@ -96,6 +96,8 @@ GROUP_F03_CP03_EXECUTABLE = (
     'iot/f03_clock.py',        # A02 durable trusted-time high-water
     'iot/f03_connected.py',    # A03 connected F01 v3 authority
     'iot/f03_domain.py',       # Package B connected domain simulation adapter
+    'iot/f03_prepare.py',      # F03-A domain-authoritative preparation (Central-authorised
+                                # minimum new F03-owned adapter module, FINAL checkpoint)
     'iot/f03_wire.py',
     'tests/test_f03_cp03_connected.py',
     'tests/test_f03_cp03_entry.py',
