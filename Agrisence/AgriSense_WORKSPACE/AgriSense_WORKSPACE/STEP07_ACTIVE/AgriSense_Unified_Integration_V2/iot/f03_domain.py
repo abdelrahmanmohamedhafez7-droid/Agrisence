@@ -246,12 +246,34 @@ class ConnectedIrrigationAdapter:
             raise _refusal_before_effect(
                 f'intent {command.intent!r} is not an irrigation intent')
 
+        # D03. ``create_operation`` creates a RUN. Accepting ``pump_stop`` here and calling
+        # it anyway performed the opposite of the command: the durable intent said stop and
+        # the domain started watering. The accepted service has no "a stop creates an
+        # operation" interface -- stopping is a transition on an existing operation -- so a
+        # stop arriving at this adapter is an unsupported intent and is refused before any
+        # effect rather than silently reinterpreted.
+        if command.intent != 'pump_run':
+            raise _refusal_before_effect(
+                f'intent {command.intent!r} cannot create an irrigation operation; '
+                'stopping is a transition on an existing operation, not a new one')
+
         event_id = correlation_event_id(command.command_id)
         self.calls.append({'command_id': command.command_id, 'event_id': event_id,
                            'attempt_no': attempt_no})
         self.links.record_intent(command_id=command.command_id,
                                  resource_key=command.resource_key,
                                  event_id=event_id, now_utc=now_utc)
+        # D03. The accepted service DERIVES the runtime from its own recomputation of the
+        # decision; ``create_operation`` takes no runtime argument and must not, because
+        # "the operation is never created from caller-supplied dose, limits, runtime, flow or
+        # tolerance". So the adapter cannot impose the command's runtime on the service, and
+        # attempting to would be re-implementing the service's authority. What the adapter
+        # can and does do is refuse a command that carries no runtime at all, so a command
+        # with missing authority is never dispatched into a service that would invent one.
+        if (command.parameters or {}).get('authorized_runtime_s') is None:
+            raise _refusal_before_effect(
+                'the command does not authorise a runtime; refusing to let the domain '
+                'choose one on its behalf')
         try:
             result = self.pump.create_operation(
                 event_id=event_id, farm=self.farm, plot=self.plot,
@@ -378,6 +400,16 @@ class ConnectedWindowAdapter:
             raise _refusal_before_effect(
                 f'intent {command.intent!r} is not a window intent')
 
+        # D03. The durable command states the desired state; the adapter's inputs are
+        # evidence about the world, not a second opinion about the intent. Taking
+        # ``desired_state`` from the inputs meant a command recorded as ``open`` could be
+        # performed as ``closed`` -- the resource matched and the intent did not, and only
+        # the resource was compared.
+        recorded = (command.parameters or {}).get('desired_state')
+        if recorded is None:
+            raise _refusal_before_effect(
+                'the command does not record a desired_state; the adapter will not choose '
+                'one on its behalf')
         event_id = correlation_event_id(command.command_id)
         self.calls.append({'command_id': command.command_id, 'event_id': event_id,
                            'window': self.window, 'attempt_no': attempt_no})
@@ -386,6 +418,13 @@ class ConnectedWindowAdapter:
                                  event_id=event_id, now_utc=now_utc)
         try:
             fields = self._inputs_at(_domain_now(now_utc))
+            # The command decides; the inputs may only disagree, and disagreement is a
+            # refusal rather than something to reconcile in the adapter's favour.
+            supplied = fields.get('desired_state')
+            if supplied is not None and str(supplied) != str(recorded):
+                raise _refusal_before_effect(
+                    f'adapter inputs desire {supplied!r} but the command records '
+                    f'{recorded!r}; the command decides the intent')
             result = self.vent.create_operation(
                 event_id=event_id, farm=self.farm, plot=self.plot,
                 crop=self.crop, stage=self.stage, environment=self.environment,
@@ -393,7 +432,7 @@ class ConnectedWindowAdapter:
                 air_t=fields['air_t'], air_rh=fields['air_rh'],
                 outside_t=fields.get('outside_t'),
                 outside_rh=fields.get('outside_rh'),
-                desired_state=fields.get('desired_state'),
+                desired_state=recorded,
                 window=self.window,
                 now=_domain_now(now_utc), simulation=True, simulation_confirmed=True)
         except Exception as exc:
