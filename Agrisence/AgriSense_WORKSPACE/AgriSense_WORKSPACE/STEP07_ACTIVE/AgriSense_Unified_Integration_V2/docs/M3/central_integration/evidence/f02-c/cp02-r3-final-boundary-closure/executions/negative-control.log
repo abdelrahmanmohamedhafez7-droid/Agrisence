@@ -1,0 +1,22 @@
+  FAIL: f02-c: executed 1, required 143
+  FAIL: f02-c: required set unavailable: required node set absent: /home/user/r2-worktree/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r3-final-boundary-closure/executions/required-f02c-nodes.txt
+  FAIL: f02-c: producer exit 1
+  FAIL: f02-c: executed 1, required 143
+  FAIL: f02-c: required set unavailable: required node set absent: /home/user/r2-worktree/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r3-final-boundary-closure/executions/required-f02c-nodes.txt
+  FAIL: f02-c: executed 1, required 143
+  FAIL: f02-c: required set unavailable: required node set absent: /home/user/r2-worktree/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r3-final-boundary-closure/executions/required-f02c-nodes.txt
+  FAIL: worker: exit 3
+  FAIL: f02-c: executed 1, required 143
+  FAIL: f02-c: required set unavailable: required node set absent: /home/user/r2-worktree/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r3-final-boundary-closure/executions/required-f02c-nodes.txt
+  FAIL: worker: post-state authority not eligible
+  FAIL: f02-c: executed 1, required 143
+  FAIL: f02-c: required set unavailable: required node set absent: /home/user/r2-worktree/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r3-final-boundary-closure/executions/required-f02c-nodes.txt
+  FAIL: worker: mandatory post state absent (no liveness row)
+  (the single-node control record is expected NOT to certify on count)
+  measure: ['f02-c: executed 1, required 143', 'f02-c: required set unavailable: required node set absent: /home/user/r2-worktree/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r3-final-boundary-closure/executions/required-f02c-nodes.txt']
+  failed mandatory producer                    AS EXPECTED  ['f02-c: producer exit 1', 'f02-c: executed 1, required 143', 'f02-c: required set unavailable: required node set absent: /home/user/r2-worktree/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r3-final-boundary-closure/executions/required-f02c-nodes.txt']
+  failed standalone worker                     AS EXPECTED  ['f02-c: executed 1, required 143', 'f02-c: required set unavailable: required node set absent: /home/user/r2-worktree/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r3-final-boundary-closure/executions/required-f02c-nodes.txt', 'worker: exit 3']
+  invalid mandatory post state                 AS EXPECTED  ['f02-c: executed 1, required 143', 'f02-c: required set unavailable: required node set absent: /home/user/r2-worktree/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r3-final-boundary-closure/executions/required-f02c-nodes.txt', 'worker: post-state authority not eligible']
+  missing mandatory post state                 AS EXPECTED  ['f02-c: executed 1, required 143', 'f02-c: required set unavailable: required node set absent: /home/user/r2-worktree/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f02-c/cp02-r3-final-boundary-closure/executions/required-f02c-nodes.txt', 'worker: mandatory post state absent (no liveness row)']
+  enclosing process exit on failure            AS EXPECTED  exit=1
+  negative control PASS: every mandatory failure produces a nonzero result

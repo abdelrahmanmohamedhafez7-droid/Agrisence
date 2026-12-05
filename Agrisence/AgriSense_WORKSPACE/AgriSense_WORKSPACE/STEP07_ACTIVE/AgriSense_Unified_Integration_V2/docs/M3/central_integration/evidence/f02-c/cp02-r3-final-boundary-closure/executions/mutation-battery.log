@@ -1,0 +1,16 @@
+  baseline: 170 passed in 33.19s
+  N01 CAUGHT   historical flag alone discloses history again  [3 failed, 167 passed in 31.80s]
+  N02 CAUGHT   read boundary ignores the historical entitlement verdict  [3 failed, 167 passed in 32.63s]
+  N04 CAUGHT   invalidated projection still exposes its event identity  [2 failed, 168 passed in 33.85s]
+  N05 CAUGHT   invalidated claim still carries its value  [1 failed, 169 passed in 32.40s]
+  N06 CAUGHT   heartbeat message-kind authority ignored  [1 failed, 169 passed in 33.21s]
+  N07 CAUGHT   authority read outside the snapshot  [1 failed, 169 passed in 33.01s]
+  N08 CAUGHT   caller-owned transaction silently joined  [1 failed, 169 passed in 31.67s]
+  N09 CAUGHT   telemetry candidates ignore applicable channel authority  [1 failed, 169 passed in 31.94s]
+  N11 CAUGHT   policy identity not enforced before projection  [1 failed, 169 passed in 32.82s]
+  N12 CAUGHT   changed thresholds accepted under one identity  [1 failed, 169 passed in 32.54s]
+  N13 CAUGHT   history discarded when the current window expires  [1 failed, 169 passed in 32.73s]
+  N14 CAUGHT   retention uses present-time validity instead of intrinsic  [1 failed, 169 passed in 33.21s]
+  restored baseline: 170 passed in 32.30s
+  all 12 mutants caught by assertion failures
+EXIT=0
