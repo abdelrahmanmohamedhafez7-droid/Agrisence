@@ -1,0 +1,16 @@
+RUNTIME IDENTITY — development environment, NOT qualified
+=======================================================
+CPython      3.11.2
+SQLite       3.40.1
+OpenSSL      OpenSSL 3.0.20 7 Apr 2026
+zlib         1.2.13
+executable   /home/user/pr311/bin/python
+
+QUALIFIED RUNTIME — ABSENT (no reconstruction attempted, per assignment)
+  CPython 3.12.12 / SQLite 3.50.4 / OpenSSL 3.0.20 / zlib 1.3.1 / GLVND 1.6.0
+  PACKAGE_FREEZE=123 SHA256 75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597
+  BUILD_TOOLS_SHA256 60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2
+  PTH_SHA256 2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224
+
+  A06 remains a future obligation on the qualified runtime. The A06 control in this
+  collection SKIPPED by design here and is reported as a skip, never as a pass.

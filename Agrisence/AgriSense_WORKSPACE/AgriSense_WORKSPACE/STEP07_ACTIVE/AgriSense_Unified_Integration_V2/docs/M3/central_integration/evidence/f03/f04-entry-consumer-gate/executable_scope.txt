@@ -1,0 +1,28 @@
+EXECUTABLE SCOPE CHANGED BY THIS CHECKPOINT
+===========================================
+SCHEMA_VERSION: 8 -> 9 (preparation intent gains expires_at_utc, abandoned_at_utc)
+
+Executable modules:
+   .../iot/f03_connected.py                           |  9 +++
+   .../iot/f03_contracts.py                           | 11 ++-
+   .../iot/f03_domain.py                              | 83 ++++++++++++++++++----
+   .../iot/f03_prepare.py                             | 48 +++++++++++--
+   .../iot/f03_schema.py                              | 74 +++++++++++++++++++
+   5 files changed, 205 insertions(+), 20 deletions(-)
+
+Tests:
+   .../tests/test_f03_cp03_connected.py               | 694 +++++++++++++++------
+   .../tests/test_f03_cp03_entry.py                   |  67 +-
+   2 files changed, 562 insertions(+), 199 deletions(-)
+
+F01 / F02 / services / GreenhouseStore:
+  changed files matching those prefixes: 0
+
+Full changed-path list for this increment:
+  Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_connected.py
+  Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_contracts.py
+  Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_domain.py
+  Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_prepare.py
+  Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_schema.py
+  Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f03_cp03_connected.py
+  Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f03_cp03_entry.py

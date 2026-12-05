@@ -1,0 +1,9 @@
+EXECUTION CANDIDATE
+==================
+commit          c3beeee04821c22389a6091e29dbb9678f87d689
+tree            42d09764d168f498b0b67b7709d440e693409d1a
+parent          35ad78c82a8830a0ab33633d16028fc8d3d7a36d
+entry head      35ad78c82a8830a0ab33633d16028fc8d3d7a36d
+
+All measurements in this directory were produced AT OR AFTER this published
+candidate. The executable was published before the attributed run.

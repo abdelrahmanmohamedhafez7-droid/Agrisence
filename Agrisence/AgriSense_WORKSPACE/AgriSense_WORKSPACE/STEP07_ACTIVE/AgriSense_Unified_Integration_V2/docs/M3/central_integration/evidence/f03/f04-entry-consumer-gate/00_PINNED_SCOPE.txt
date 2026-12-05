@@ -1,0 +1,39 @@
+PINNED FINITE CHANGED-PATH SET — pinned BEFORE edits
+====================================================
+entry HEAD  35ad78c82a8830a0ab33633d16028fc8d3d7a36d
+entry TREE  574b2e21a2adc055f19bbf5fc2cf791c79d43ed6
+
+F03 executable modules (maximum):
+  iot/f03_schema.py      live-lease probe on AdmittedLedger; no new lock framework
+  iot/f03_prepare.py     P2 preparation identity, explicit abandonment/expiry (P3)
+  iot/f03_domain.py      P2 original-run stop correlation; connected refusal of fallback
+  iot/f03_connected.py   P1 owned-handle guard at public consumer boundaries
+
+F03 affected tests (maximum):
+  tests/test_f03_cp03_connected.py
+
+Coordination:
+  .../evidence/f02-c/cp02-r4-acceptance-prerequisites/guard_publish.py  (allowlist)
+
+New evidence root:
+  docs/M3/central_integration/evidence/f03/f04-entry-consumer-gate/
+
+EXPLICITLY OUT OF SCOPE: services/, iot/f01*, iot/f02*, GreenhouseStore,
+production schemas, Rule 4 / any scientific equation, A7 source, second ledger,
+second state machine, second lock framework, new architecture package.
+
+CAUSAL CONTROL INVENTORY (small, targeted; existing controls reused where sufficient)
+  C1 owned consumer positive ......................... reuse (38 admit_owned uses)
+  C2 raw handle refused at consumer BEFORE effect .... NEW discriminator
+  C3 closed handle refused BEFORE effect ............. NEW
+  C4 foreign-assignment handle refused ............... NEW
+  C5 missing/unusable preparation refused ............ extend existing
+  C6 exact linked replay resolves same op ............ extend existing
+  C7 interrupted prepared-link resolution ............ extend existing
+  C8 normal stop success ............................. reuse test_I03_normal_stop
+  C9 same-scope unrelated stop target refused ........ NEW
+  C10 stop replay after version moved ................ NEW
+  C11 fresh preparation cancellation refused ......... NEW
+  C12 explicit abandoned/expired eligible cancel ..... NEW
+  C13 repeat/reopen with uncertainty preserved ....... extend test_R2
+  C14 possibly-dispatched residue not cleaned ........ reuse test_R5*

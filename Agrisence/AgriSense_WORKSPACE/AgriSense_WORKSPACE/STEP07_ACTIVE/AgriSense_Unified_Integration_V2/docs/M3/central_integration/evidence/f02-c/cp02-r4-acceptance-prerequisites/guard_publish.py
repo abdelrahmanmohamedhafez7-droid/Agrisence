@@ -122,6 +122,9 @@ GROUP_F03_CP03_EVIDENCE = (
     # predicate set: one lifecycle boundary exercised through a normal command-consuming
     # path, plus the I01/I02/I03 reuse guards.
     'docs/M3/central_integration/evidence/f03/integrated-lifecycle-reuse-gate/',
+    # The F04 entry consumer gate. Its own root: a different predicate set again -- the
+    # live owned consumer, run-correlated stop and explicit abandonment eligibility.
+    'docs/M3/central_integration/evidence/f03/f04-entry-consumer-gate/',
 )
 
 GROUP_F04_PREPARATION = (

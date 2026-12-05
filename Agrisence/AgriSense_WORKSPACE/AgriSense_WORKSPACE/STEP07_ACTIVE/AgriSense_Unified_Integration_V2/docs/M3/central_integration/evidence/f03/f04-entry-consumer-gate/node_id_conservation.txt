@@ -1,0 +1,26 @@
+F03 NODE-ID CONSERVATION — additive only
+========================================================================
+execution candidate: c3beeee04821c22389a6091e29dbb9678f87d689
+prior measured baseline (integrated-lifecycle-reuse-gate): 215
+this checkpoint collection (f04-entry-consumer-gate):      225
+prior node IDs MISSING: 0
+nodes ADDED: 10
+
+DISCLOSURE: the 215-node baseline is preserved as HISTORICAL measured evidence.
+It is not a new run of changed source. Historical JUnit was not modified.
+
+ADDED NODE IDs:
+  + test_f03_cp03_connected::test_P1_closed_handle_refused_before_domain_effect
+  + test_f03_cp03_connected::test_P1_foreign_assignment_handle_refused
+  + test_f03_cp03_connected::test_P1_impostor_handle_without_the_lease_is_refused
+  + test_f03_cp03_connected::test_P1_raw_connection_refused_before_domain_effect
+  + test_f03_cp03_connected::test_P2_same_scope_unrelated_stop_target_is_refused
+  + test_f03_cp03_connected::test_P2_stop_naming_a_run_never_dispatched_is_refused
+  + test_f03_cp03_connected::test_P2_stop_replay_after_version_move_resolves_the_original_event
+  + test_f03_cp03_connected::test_P3_cancel_replay_and_reopen_preserve_uncertainty
+  + test_f03_cp03_connected::test_P3_explicit_abandonment_authorises_cancellation
+  + test_f03_cp03_connected::test_P3_fresh_preparation_without_abandonment_cannot_be_cancelled
+
+SKIP (named, environment-qualified):
+  ~ test_f03_cp03_entry::test_A06_runtime_identity_is_the_qualified_one
+    reason: qualified runtime not present in this environment

@@ -1,0 +1,8 @@
+  M1_no_live_lease_probe: KILLED  [test_P1_]
+  M2_raw_conn_accepted: KILLED  [test_P1_raw_connection]
+  M3_stop_trusts_caller_target: KILLED  [test_P2_same_scope]
+  M4_stop_skips_run_link: KILLED  [test_P2_stop_naming_a_run]
+  M5_version_veto_before_replay: KILLED  [test_P2_stop_replay]
+  M6_no_abandonment_gate: KILLED  [test_P3_fresh]
+
+  6/6 mutants killed

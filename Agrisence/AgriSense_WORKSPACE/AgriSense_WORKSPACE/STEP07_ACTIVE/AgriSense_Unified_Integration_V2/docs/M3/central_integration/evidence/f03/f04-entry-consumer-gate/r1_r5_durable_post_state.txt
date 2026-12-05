@@ -1,0 +1,21 @@
+R1 / R5 DURABLE POST-STATE — measured
+================================================================================================
+before cancel                reserved_dose_ml=150.0   reservation_ml=150.0   delivered_ml=0.0    uncertain_ml=0.0     status=command_created
+after cancel                 reserved_dose_ml=150.0   reservation_ml=0.0     delivered_ml=0.0    uncertain_ml=150.0   status=cancelled
+repeat cancel                refused: PumpSimulationError
+after repeat cancel          reserved_dose_ml=150.0   reservation_ml=0.0     delivered_ml=0.0    uncertain_ml=150.0   status=cancelled
+
+reopened with a fresh service instance on the same database:
+reopened                     reserved_dose_ml=150.0   reservation_ml=0.0     delivered_ml=0.0    uncertain_ml=150.0   status=cancelled
+
+MEASURED FACTS (stated, not interpreted):
+  reserved_dose_ml  150.0 -> 150.0  (historical authorisation, RETAINED)
+  reservation_ml    150.0 -> 0.0  (the live hold IS released)
+  delivered_ml      0.0 -> 0.0  (no delivery claimed)
+  uncertain_ml      0.0 -> 150.0  (the old hold moves here)
+  repeat cancel     version 2 -> 2 (no second transition)
+  after reopen      identical accounting, status cancelled
+
+BOUND: uncertain volume is NOT returned to available budget and is NOT counted as
+physical delivery. RUNTIME_AUTHORITY_MISMATCH and DOMAIN_OUTCOME_UNKNOWN remain
+non-retryable. No timer, no reaper, no deletion.
