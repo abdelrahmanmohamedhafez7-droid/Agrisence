@@ -1,0 +1,21 @@
+{
+ "NEW_SOURCE_DERIVED_CONTRACTS": 43,
+ "NEW_EXTERNAL_ARTIFACT_REQUIRED": 7,
+ "NEW_STRUCTURED_RECORD_SUFFICIENT": 36,
+ "PREEXISTING_ARTIFACT_BEARING_CONTROL": "A7-N28",
+ "TOTAL_ARTIFACT_BEARING_CONTROLS": 8,
+ "reconciliation": "7 + 36 = 43 accounts for the new contracts. The eighth artifact-bearing control is the preexisting N28 requirement, which is not one of the 43.",
+ "corrected_reporting": "The previous bundle described 8 + 36, which does not partition 43. That was a reporting error, corrected here without any new transport experiment.",
+ "artifact_bearing_within_43": [
+  "A7-R2-C",
+  "A7-R2-D:identity",
+  "A7-R2-D:lifecycle",
+  "A7-R2-E",
+  "A7-R2R1-G03B",
+  "A7-R2R1-G03C",
+  "A7-R2R1-G04"
+ ],
+ "artifact_bearing_preexisting": [
+  "A7-N28"
+ ]
+}
