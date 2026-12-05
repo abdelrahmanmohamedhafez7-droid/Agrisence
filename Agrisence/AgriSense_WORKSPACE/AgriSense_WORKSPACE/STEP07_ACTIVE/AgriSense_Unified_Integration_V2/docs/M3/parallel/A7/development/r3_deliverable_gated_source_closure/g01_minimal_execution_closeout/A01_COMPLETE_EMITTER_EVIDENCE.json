@@ -1,0 +1,71 @@
+{
+  "all_passed": true,
+  "cases": {
+    "A7-T04": {
+      "callsite_source_exercised": "ctl.observe(**_tls_observation(obs, attempted=\"send plaintext MQTT to a TLS-only listener\",\n                                       listener_kind=\"tls\", expect_cause=None),\n                    broker_reported_tls_failure=bool(lines),\n                    broker_tls_log_lines=len(lines),\n                    broker_attribution=\"wrong version number\",\n                    **_diagnostic_attribution(\n                        broker, listener_index=0, listener_kind=\"tls\",\n                        attempted=\"send plaintext MQTT to a TLS-only listener\",\n                        client_id=\"a7-tls-plaintext\", mark=mark, lines=lines,\n                        line_offsets=offsets),\n                    # `_tls_observation()` already supplies `connected` and `admitted` from the\n                    # measured observation. Re-supplying them here meant the call could never run at\n                    # all: expanding the helper produced them once and naming them again raised\n                    # `TypeError: got multiple values for keyword argument 'admitted'`. The measured\n                    # values now travel unmodified from the helper.\n                    )",
+      "control_id": "A7-T04",
+      "duplicate_keyword_exception": null,
+      "evidence_channels": [
+        "broker_lines",
+        "diagnostic_line_offsets"
+      ],
+      "fixture_evidence_kind": "DETERMINISTIC_FIXTURE (not live broker evidence)",
+      "measured_observation": {
+        "admitted": false,
+        "connected": false
+      },
+      "node": "tests/test_04_tls.py::test_tls_plaintext_refused",
+      "passed": true,
+      "verifier": {
+        "ok": true,
+        "reasons": [],
+        "violations": []
+      }
+    },
+    "A7-T06": {
+      "callsite_source_exercised": "ctl.observe(**_tls_observation(obs, attempted=\"connect to an mTLS listener presenting no client certificate\",\n                                       listener_kind=\"mtls\", expect_cause=None),\n                    broker_required_client_certificate=bool(lines),\n                    broker_required_client_certificate_lines=len(lines),\n                    broker_certificate_verify_failure_present=bool(mismatched),\n                    client_certificate_presented=False,\n                    broker_attribution=\"peer did not return a certificate\",\n                    **_diagnostic_attribution(\n                        broker, listener_index=3, listener_kind=\"mtls\",\n                        attempted=\"connect to an mTLS listener presenting no client certificate\",\n                        client_id=\"a7-mtls-no-cert\", mark=mark, lines=lines, line_offsets=offsets),\n                    # `_tls_observation()` already supplies `connected` and `admitted` from the\n                    # measured observation. Re-supplying them here meant the call could never run at\n                    # all: expanding the helper produced them once and naming them again raised\n                    # `TypeError: got multiple values for keyword argument 'admitted'`. The measured\n                    # values now travel unmodified from the helper.\n                    )",
+      "control_id": "A7-T06",
+      "duplicate_keyword_exception": null,
+      "evidence_channels": [
+        "broker_lines",
+        "diagnostic_line_offsets"
+      ],
+      "fixture_evidence_kind": "DETERMINISTIC_FIXTURE (not live broker evidence)",
+      "measured_observation": {
+        "admitted": false,
+        "connected": false
+      },
+      "node": "tests/test_04_tls.py::test_mtls_missing_client_certificate",
+      "passed": true,
+      "verifier": {
+        "ok": true,
+        "reasons": [],
+        "violations": []
+      }
+    },
+    "A7-T07": {
+      "callsite_source_exercised": "ctl.observe(**_tls_observation(obs, attempted=\"connect to an mTLS listener presenting a certificate from an untrusted CA\",\n                                       listener_kind=\"mtls\", expect_cause=None),\n                    broker_rejected_untrusted_client_ca=bool(lines),\n                    broker_untrusted_ca_lines=len(lines),\n                    broker_missing_certificate_present=bool(mismatched),\n                    client_certificate_presented=True,\n                    broker_attribution=\"certificate verify failed\",\n                    **_diagnostic_attribution(\n                        broker, listener_index=3, listener_kind=\"mtls\",\n                        attempted=\"connect to an mTLS listener presenting a certificate from an \"\n                                  \"untrusted CA\",\n                        client_id=\"a7-mtls-untrusted\", mark=mark, lines=lines,\n                        line_offsets=offsets),\n                    # `_tls_observation()` already supplies `connected` and `admitted` from the\n                    # measured observation. Re-supplying them here meant the call could never run at\n                    # all: expanding the helper produced them once and naming them again raised\n                    # `TypeError: got multiple values for keyword argument 'admitted'`. The measured\n                    # values now travel unmodified from the helper.\n                    )",
+      "control_id": "A7-T07",
+      "duplicate_keyword_exception": null,
+      "evidence_channels": [
+        "broker_lines",
+        "diagnostic_line_offsets"
+      ],
+      "fixture_evidence_kind": "DETERMINISTIC_FIXTURE (not live broker evidence)",
+      "measured_observation": {
+        "admitted": false,
+        "connected": false
+      },
+      "node": "tests/test_04_tls.py::test_mtls_untrusted_client_certificate",
+      "passed": true,
+      "verifier": {
+        "ok": true,
+        "reasons": [],
+        "violations": []
+      }
+    }
+  },
+  "failed": [],
+  "fixture_disclaimer": "Deterministic fixture connection and recorder. No live broker, no Mosquitto, no qualified runtime reconstruction. Live correlation calibration remains deferred.",
+  "manifest_path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/requirements_and_control_manifest/control_manifest.json"
+}

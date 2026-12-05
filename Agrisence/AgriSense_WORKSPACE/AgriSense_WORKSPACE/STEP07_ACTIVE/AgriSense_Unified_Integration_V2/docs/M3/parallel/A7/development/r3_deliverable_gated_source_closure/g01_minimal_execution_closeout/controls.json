@@ -1,0 +1,83 @@
+{
+  "generated_utc": "2026-12-05T12:40:57.187510Z",
+  "candidate": "4372202cd78d24f38e9035a04e440d2222c30b17",
+  "candidate_tree": "85370a47bd5568b46482fd87b0a6c378a2b68683",
+  "run_id": "a7-gatec-g04cases-fallback.20261205T124010Z",
+  "invocation_id": "a7-gatec-g04cases-fallback-producer-1",
+  "control_count": 1,
+  "status_counts": {
+    "PASS": 1
+  },
+  "controls": [
+    {
+      "control_id": "A7-R3R1-G04-CASES",
+      "node": "tests/test_21_r3r1_connected_corrections.py::test_r3r1_g04_parameter_case_substitution_is_detected",
+      "candidate_head": "4372202cd78d24f38e9035a04e440d2222c30b17",
+      "candidate_tree": "85370a47bd5568b46482fd87b0a6c378a2b68683",
+      "run_id": "a7-gatec-g04cases-fallback.20261205T124010Z",
+      "invocation_id": "a7-gatec-g04cases-fallback-producer-1",
+      "parameter_case": null,
+      "family": "semantic_verifier",
+      "title": "a parameter case substitution with an unchanged count is rejected",
+      "expected": "exact collection reconciliation rejects a substituted case identity",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "good": {
+          "ok": true,
+          "exit_code": 0,
+          "checked_controls": 1,
+          "checked_control_ids": [],
+          "checked_evidence": 0,
+          "checked_artifact_checks": 0,
+          "content_scope": {},
+          "reasons": [],
+          "violations": []
+        },
+        "swapped": {
+          "ok": false,
+          "exit_code": 1,
+          "checked_controls": 1,
+          "checked_control_ids": [],
+          "checked_evidence": 0,
+          "checked_artifact_checks": 0,
+          "content_scope": {},
+          "reasons": [
+            "MISSING_REQUIRED_TEST",
+            "UNEXPECTED_TEST_NODE"
+          ],
+          "violations": [
+            {
+              "code": "MISSING_REQUIRED_TEST",
+              "subject": "tests/test_x.py::test_case[B-2]",
+              "detail": "required parameter case was not collected",
+              "evidence": {}
+            },
+            {
+              "code": "UNEXPECTED_TEST_NODE",
+              "subject": "tests/test_x.py::test_case[C-3]",
+              "detail": "collected parameter case is not authorized by the manifest",
+              "evidence": {}
+            }
+          ]
+        },
+        "good_nodes": [
+          "tests/test_x.py::test_case[A-1]",
+          "tests/test_x.py::test_case[B-2]"
+        ],
+        "swapped_nodes": [
+          "tests/test_x.py::test_case[A-1]",
+          "tests/test_x.py::test_case[C-3]"
+        ]
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-05T12:40:57.184819Z",
+      "finished_utc": "2026-12-05T12:40:57.187491Z",
+      "duration_s": 0.0027
+    }
+  ]
+}

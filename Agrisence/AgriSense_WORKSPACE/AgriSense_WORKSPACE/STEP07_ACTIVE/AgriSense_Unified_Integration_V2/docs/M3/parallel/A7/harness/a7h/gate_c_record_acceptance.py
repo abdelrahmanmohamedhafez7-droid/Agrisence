@@ -34,12 +34,30 @@ CONTROL_ID = "A7-R3R1-G04-CASES"
 #: The candidate is 6ac63f8a/c6fa3c39, the actual emitting candidate. An earlier packet stated
 #: f2792c7/8de4b160 here; those belong to the separate 55-control Gate E regression execution and are
 #: *not* this record's identity. The raw record is untouched: this corrects the assignment only.
-ASSIGNED_IDENTITY = {
-    "candidate_head": "6ac63f8ad27e27709054d283e394d303d187c395",
-    "candidate_tree": "c6fa3c3938bc5cd6de5b4d9c9fb3bef3a08c4c1f",
-    "run_id": "a7-gatec-g04cases.20261205T112030Z",
-    "invocation_id": "a7-gatec-g04cases-producer-1",
-}
+#: The preserved pre-execution assignment for the fallback execution. The assignment was written and
+#: published *before* the node ran; this loader reads that file rather than a constant restated here,
+#: so what the record is judged against is the artifact that already existed, not a copy of the
+#: record's own contents typed in afterwards.
+ASSIGNMENT_PATH = (Path(__file__).resolve().parents[2] / "development" /
+                   "r3_deliverable_gated_source_closure" / "g01_minimal_execution_closeout" /
+                   "C01_INDEPENDENT_ASSIGNMENT.json")
+
+
+def load_assignment(path: Path | None = None) -> dict:
+    """The independent assignment, refusing if it is absent or incomplete."""
+    source = Path(path) if path else ASSIGNMENT_PATH
+    if not source.is_file():
+        raise SystemExit(f"{R_IDENTITY_UNASSIGNED}: no independent assignment at {source}")
+    doc = json.loads(source.read_text())
+    expected = {k: doc.get(k) for k in
+                ("candidate_head", "candidate_tree", "run_id", "invocation_id")}
+    missing = [k for k, v in expected.items() if not v]
+    if missing:
+        raise SystemExit(f"{R_IDENTITY_UNASSIGNED}: assignment lacks {missing}")
+    return {"expected": expected, "source": str(source),
+            "created_utc": doc.get("created_utc"), "assigned_utc": doc.get("assigned_utc"),
+            "published_before_execution": doc.get("published_before_execution")}
+
 
 #: Why an assignment exists at all, stated where a reader looks for it.
 EXPECTED_IDENTITY_SOURCE = "INDEPENDENT_ASSIGNMENT"
@@ -81,15 +99,15 @@ def _verify(spec: dict, record: dict, run_dir: Path, expected: dict) -> dict:
         shutil.rmtree(scratch, ignore_errors=True)
 
 
-def run(manifest_path: Path, run_dir: Path) -> dict:
+def run(manifest_path: Path, run_dir: Path, assignment_path: Path | None = None) -> dict:
     spec = _load(manifest_path)
     emitted = json.loads((Path(run_dir) / "controls.json").read_text())
     record = emitted["controls"][0]
     # The expected identity is the independent assignment. It is never read from `record`: doing so
     # made the record the authority for its own identity.
-    if not ASSIGNED_IDENTITY:
-        raise SystemExit(f"{R_IDENTITY_UNASSIGNED}: no trusted identity assignment is available")
-    expected = dict(ASSIGNED_IDENTITY)
+    # The expected identity comes from the preserved pre-execution assignment, never from `record`.
+    assignment = load_assignment(assignment_path)
+    expected = assignment["expected"]
     assignment_matches_record = all(record.get(k) == v for k, v in expected.items())
 
     cases: dict[str, dict] = {}
@@ -226,6 +244,9 @@ def run(manifest_path: Path, run_dir: Path) -> dict:
         "expected_identities": expected,
         "expected_identity_source": EXPECTED_IDENTITY_SOURCE,
         "assignment_matches_record": assignment_matches_record,
+        "assignment_source": assignment["source"],
+        "assignment_created_utc": assignment["created_utc"],
+        "assignment_published_before_execution": assignment["published_before_execution"],
         "cases": cases,
         "all_passed": all(c["passed"] for c in cases.values()),
         "failed": [k for k, c in cases.items() if not c["passed"]],

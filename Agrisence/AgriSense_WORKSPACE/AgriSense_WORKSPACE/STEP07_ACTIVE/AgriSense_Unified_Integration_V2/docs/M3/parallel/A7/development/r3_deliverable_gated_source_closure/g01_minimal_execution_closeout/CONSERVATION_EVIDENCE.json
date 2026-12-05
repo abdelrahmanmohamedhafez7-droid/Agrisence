@@ -1,0 +1,56 @@
+{
+  "accepted_executions_not_reattributed": {
+    "regression_55": {
+      "candidate": "f2792c7447e86419b186e6fc92a2056b1856a53d",
+      "run": "a7-gatee-regression.20261205T112558Z",
+      "untouched": true
+    },
+    "witness_56": {
+      "candidate": "eea2e505fb21eae2dde5fbf79817208d096db404",
+      "run": "a7cp01-run.m06",
+      "untouched": true
+    }
+  },
+  "artifact_bearing_controls": {
+    "all_present": true,
+    "expected": [
+      "A7-T04",
+      "A7-T06",
+      "A7-T07",
+      "A7-R2R1-G03C",
+      "A7-R3R1-G04-CASES",
+      "A7-R3R1-G04-RUNID",
+      "A7-T02",
+      "A7-T03"
+    ],
+    "missing": []
+  },
+  "consumed_manifest": {
+    "duplicate_identifiers": 0,
+    "identical_to_entry": true,
+    "mandatory_control_count": 165,
+    "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/requirements_and_control_manifest/control_manifest.json",
+    "sha256_at_entry": "aa971c455d125a2f65d5932a4a4b308be4e227df498464d1eb7adc056121e5fd",
+    "sha256_on_disk": "aa971c455d125a2f65d5932a4a4b308be4e227df498464d1eb7adc056121e5fd",
+    "unique_identifiers": 165
+  },
+  "gate_d_source_unchanged": true,
+  "historical_inventory_preserved": {
+    "boundary_head": "3c78ac70b3db94f405035407e316cc9a62d42150",
+    "boundary_tree": "7859eaa6e5263ff368bbf071922474e732db7426",
+    "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_deliverable_gated_source_closure/g01_finite_boundary_closure/FINALIZED_ARTIFACT_INVENTORY.json",
+    "sha256": "0bb3e49d31675c8df0ad95839bf5988c68a52059c6979330d036cbf527ea8f94",
+    "unchanged_by_this_checkpoint": true,
+    "unique_artifacts": 39,
+    "verification_operations": 117
+  },
+  "identifier_conservation": {
+    "added": [],
+    "at_entry": 165,
+    "now": 165,
+    "removed": []
+  },
+  "phase_orchestration_unchanged": true,
+  "reason": "Shared source changed (three TLS emitting calls, two acceptance proofs). Rather than re-running the 165-control population, conservation is established precisely: the consumed manifest is byte-identical to the entry identity, so every control definition it carries is unchanged.",
+  "schema": "a7-conservation-evidence/1"
+}
