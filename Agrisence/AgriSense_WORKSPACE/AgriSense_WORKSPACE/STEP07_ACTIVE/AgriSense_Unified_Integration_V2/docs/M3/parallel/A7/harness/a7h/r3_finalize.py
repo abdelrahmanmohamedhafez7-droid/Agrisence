@@ -1332,7 +1332,12 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
     # *derived requirement*, not the manifest's own list: every mandatory applicable artifact must
     # appear in the manifest, in the committed tree and in the fetched-object comparison.
     manifest_members = set(entries)
-    omitted_from_manifest = [name for name in required_artifacts
+    # A manifest cannot list itself: its own digest would have to be taken after it was written, and
+    # any self-referential row is unsatisfiable. The manifest is therefore required to describe every
+    # required artifact *other than itself*, and it is still required to exist (MANIFEST.sha256 is in
+    # ALWAYS_REQUIRED_ARTIFACTS and is checked for presence above).
+    non_manifest_required = [n for n in required_artifacts if n != "MANIFEST.sha256"]
+    omitted_from_manifest = [name for name in non_manifest_required
                              if (evidence_dir / name).is_file() and name not in manifest_members]
     result["required_artifact_population"] = {
         "mode": mode,
@@ -1341,6 +1346,7 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         "omitted_from_manifest": omitted_from_manifest,
         "manifest_member_count": len(manifest_members),
         "required_all_in_manifest": not omitted_from_manifest,
+        "self_reference_excluded": "MANIFEST.sha256",
         "completeness_source": "derived from the mode's mandatory stages, not from the manifest",
         "manifest_defines_own_completeness": False,
         "judged_independently_of_digests": True,
