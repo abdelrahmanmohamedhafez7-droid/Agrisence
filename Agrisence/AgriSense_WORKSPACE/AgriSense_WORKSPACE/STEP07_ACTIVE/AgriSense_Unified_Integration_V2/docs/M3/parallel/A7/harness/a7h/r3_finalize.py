@@ -790,6 +790,13 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         reasons.append(R_MODE_UNDEFINED)
         result["mode_error"] = str(exc)
         return result
+    # The enclosing outcome is checked for *presence* before the general field sweep, so its absence
+    # is reported as the condition it is. PHASE_A_RECORD_INCOMPLETE is true but not the cause, and an
+    # operator told "the record is incomplete" has no reason to look at the supervisor.
+    if "enclosing_exit" not in phase_a or phase_a.get("enclosing_exit") is None:
+        reasons.append(R_EXIT_UNBOUND)
+        result["enclosing_exit_missing"] = True
+        return result
     _mandatory = phase_a.get("mandatory_stage_outcomes")
     if isinstance(_mandatory, dict) and _mandatory:
         # Judged against the mode the record names. It previously defaulted to "readiness", so a
@@ -1265,8 +1272,10 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         # whose bytes arrived over the authenticated connection - not of paths that resolved locally.
         result["verified_from_fetched_remote"] = len(entries) - len(missing) - len(wrong)
         result["fetched_remote_is_independent_object_store"] = True
-        if result["verified_from_fetched_remote"] != len(entries):
-            reasons.append(R_REMOTE_ARTIFACT_MISSING)
+        # An artifact that is present but wrong is a *digest* failure, and saying it is also absent
+        # made the digest predicate unobservable: the first reason code was always "absent", so an
+        # operator was sent to look for a missing file that was right there. Absence is appended only
+        # for genuinely missing artifacts, and the digest mismatch speaks for the rest.
         if missing:
             reasons.append(R_REMOTE_ARTIFACT_MISSING)
             result["remote_missing"] = missing[:40]

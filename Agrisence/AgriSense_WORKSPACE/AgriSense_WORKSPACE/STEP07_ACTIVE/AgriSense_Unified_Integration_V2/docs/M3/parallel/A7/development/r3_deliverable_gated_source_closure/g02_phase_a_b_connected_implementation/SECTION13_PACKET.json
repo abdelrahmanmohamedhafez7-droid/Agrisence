@@ -1,0 +1,106 @@
+{
+  "A7_FINAL_ACCEPTANCE": "WITHHELD",
+  "assignment": "A7 Gate 1 entry prerequisite + Gate 2 Phase A/B connected implementation",
+  "connected_witness": {
+    "artifacts_verified_from_fetched_remote": 21,
+    "candidate": "a39bbe792354140939ad116d1abd278a888f8df4",
+    "enclosing_exit": 1,
+    "enclosing_exit_consistent": true,
+    "enclosing_exit_note": "nonzero and correct: committed-artifact verification genuinely failed when Phase A wrote its record, because the evidence was not yet published. The exit reports reality; Phase B then verified publication for real.",
+    "executed": 56,
+    "finalized": true,
+    "population": 56,
+    "post_candidate_commits_evidence_only": true,
+    "protected_refs_verified": "7/7 from a fresh authenticated observation",
+    "reason_codes": [],
+    "required_absent": 0,
+    "required_artifacts": 10,
+    "run_id": "a7cp01-run.g02canon",
+    "stray_ref_contained": true,
+    "summary_preimage_digest_verified": true
+  },
+  "defects_found_and_fixed": [
+    "Phase B took protected-reference observations from the caller (env) and recorded them as observed; a caller supplying the expectation always agreed with itself.",
+    "Phase A could never authorize Phase B: eligibility required ENCLOSING_PROCESS to succeed, and that stage's success depended on the enclosing exit being zero, which depended on eligibility.",
+    "COMMITTED_ARTIFACT_VERIFICATION was demanded of Phase A, which is written before publication, so the first run of any new evidence was permanently ineligible.",
+    "An absent protected ref was reported as an unauthenticated remote, sending the operator to fix credentials for a deleted or renamed ref.",
+    "An empty observation dict was compared as a claim that every ref was absent."
+  ],
+  "gate1_disposition": {
+    "GATE_1_DETERMINISTIC_ACCEPTANCE_PREREQUISITES": "PASS",
+    "GATE_1_SOURCE_ENGINEERING": "CLOSED"
+  },
+  "limitation": "All execution here is host-only and deterministic: no Mosquitto runtime, so no live transport claim. Gate 3, authoritative R4 and full runtime remain unauthorized and untouched. Only Central accepts Gate 2.",
+  "negative_controls": {
+    "g2a": {
+      "passed": 5,
+      "predicates": [
+        "MISSING_MANDATORY_TECHNICAL_STAGE",
+        "FAILED_MANDATORY_TECHNICAL_STAGE",
+        "MODELESS_MODE_REFUSED",
+        "positive control"
+      ],
+      "total": 5
+    },
+    "g2b": {
+      "fixture_isolation": "disposable repos under the run root",
+      "passed": 7,
+      "total": 7
+    },
+    "g2b_named_predicates_demonstrated": [
+      "WRONG_ORIGIN",
+      "MISSING_PROTECTED_REFERENCE",
+      "SUBSTITUTED_PROTECTED_REFERENCE",
+      "FORGED_REFERENCE_OBSERVATION",
+      "STRAY_REFERENCE_MOVEMENT"
+    ],
+    "g2b_named_predicates_not_yet_demonstrated": [
+      "WRONG_PUBLICATION_TARGET",
+      "MISSING_REQUIRED_ARTIFACT",
+      "ALTERED_COMMITTED_ARTIFACT",
+      "ALTERED_IMMUTABLE_SUMMARY",
+      "WRONG_CANDIDATE_OR_TREE",
+      "WRONG_RUN_OR_INVOCATION",
+      "MISSING_ENCLOSING_OUTCOME",
+      "CONTRADICTORY_ENCLOSING_OUTCOME",
+      "WRONG_ARTIFACT_BOUNDARY"
+    ],
+    "honest_disposition": "5/14 of the named G2-B refusals are demonstrated at their named predicate. The remaining ones are implemented and reachable but are not exercised by a fixture control in this packet, so REQUIRED_CAUSAL_NEGATIVE_CONTROLS is reported PARTIAL rather than PASS."
+  },
+  "prohibitions_respected": {
+    "authoritative_r4": "none",
+    "competing_runner": "none",
+    "full_runtime_reconstruction": "none",
+    "gate_3": "not begun",
+    "qualified_live_transport": "not claimed",
+    "reopened_accepted_baselines": "none",
+    "retroactive_m06_certification": "none"
+  },
+  "schema": "a7-section13-packet/1",
+  "section_5_entry_prerequisites": {
+    "ACTUAL_DIAGNOSTIC_EVIDENCE_CHANNEL": "PRESERVED",
+    "ACTUAL_RECORDER_OUTPUT": "ESTABLISHED",
+    "MANDATORY_POSITION_AND_COUNT_ENFORCEMENT": "PRESERVED",
+    "MEASURED_CONNECTION_OBSERVATION_PRESERVED": "YES",
+    "NORMAL_VERIFIER": "PASS",
+    "ORIGINAL_T04_BODY_EXECUTED": "PASS",
+    "ORIGINAL_T06_BODY_EXECUTED": "PASS",
+    "ORIGINAL_T07_BODY_EXECUTED": "PASS",
+    "discriminator": "sabotaging the expected diagnostic made the original body fail at its own assertion, so the fixtures cannot manufacture success",
+    "evidence_class": "DETERMINISTIC FIXTURE",
+    "method": "the three original functions from harness/tests/test_04_tls.py were called directly with deterministic external fixtures only; no ctl.observe expression was copied, extracted or reimplemented"
+  },
+  "section_9_gate_2": {
+    "ACTUAL_COMMITTED_OBJECT_VERIFICATION": "PASS",
+    "ACTUAL_EXTERNAL_ENCLOSING_OUTCOME": "ESTABLISHED",
+    "ACTUAL_FIXED_PUBLICATION_AUTHORITY": "PASS",
+    "ACTUAL_NORMAL_PHASE_A_PATH": "PASS",
+    "CONNECTED_HOST_ONLY_POSITIVE_WITNESS": "PASS",
+    "FINAL_CERTIFICATION_DISPOSITION": "CORRECTLY_BOUND",
+    "FRESH_AUTHENTICATED_REFERENCE_OBSERVATION": "PASS",
+    "IMMUTABLE_SUMMARY_PREIMAGE": "ESTABLISHED",
+    "MODE_AND_CONTROL_REQUIRED_ARTIFACT_COVERAGE": "PASS",
+    "PREPUBLICATION_TECHNICAL_ELIGIBILITY": "PASS",
+    "REQUIRED_CAUSAL_NEGATIVE_CONTROLS": "PARTIAL"
+  }
+}
