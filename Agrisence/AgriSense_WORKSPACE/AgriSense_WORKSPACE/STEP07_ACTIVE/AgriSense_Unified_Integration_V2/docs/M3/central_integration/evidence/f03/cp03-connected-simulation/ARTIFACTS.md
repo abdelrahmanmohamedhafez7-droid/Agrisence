@@ -40,3 +40,12 @@ rather than silently skipped.
 
 The candidate was published and remote-verified before the attributed run; the run was made
 on a clean tree at that head.
+
+## Verification result
+
+Every digest above was recomputed from the committed bytes in the working tree:
+
+    FULL_COMMITTED_ARTIFACT_VERIFICATION=PASS   8_OF_8_IDENTICAL
+
+The packet defers this to this file rather than asserting it inline, because the packet's own
+digest is one of the eight and a document cannot certify itself.
