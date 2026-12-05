@@ -269,8 +269,37 @@ def verify_observation(observation: dict[str, Any], *, expected: dict[str, str],
     if term.get("reaped") is not True:
         problems.append("TERMINATION_NOT_OBSERVED")
     exit_value = term.get("returncode")
-    if not isinstance(exit_value, int):
+    # ``isinstance(True, int)`` is True in Python, so a boolean returncode passed every previous
+    # check: the observation could say ``true`` and be read as exit 1. The type test has to exclude
+    # bool explicitly, and the other three fields have to be tested at all - only ``reaped`` was.
+    if isinstance(exit_value, bool) or not isinstance(exit_value, int):
         problems.append("TERMINATION_STATUS_ABSENT")
+    for field in ("reaped", "signalled", "succeeded"):
+        if not isinstance(term.get(field), bool):
+            problems.append(f"TERMINATION_FIELD_NOT_BOOLEAN:{field}")
+    # The three fields describe one event, so they have to agree with each other and with the code.
+    if isinstance(exit_value, int) and not isinstance(exit_value, bool):
+        signalled = term.get("signalled")
+        succeeded = term.get("succeeded")
+        code_signal = term.get("signal")
+        if signalled is False:
+            # A normal exit has no signal number, and a nonzero code is not a signal.
+            if code_signal is not None:
+                problems.append("TERMINATION_SIGNAL_PRESENT_WITHOUT_SIGNAL_FLAG")
+            if exit_value < 0:
+                problems.append("TERMINATION_NEGATIVE_CODE_WITHOUT_SIGNAL_FLAG")
+        elif signalled is True:
+            # A signalled process reports a negative returncode and a positive signal number, and it
+            # cannot have succeeded.
+            if isinstance(code_signal, bool) or not isinstance(code_signal, int) or code_signal <= 0:
+                problems.append("TERMINATION_SIGNAL_VALUE_INVALID")
+            if exit_value >= 0:
+                problems.append("TERMINATION_SIGNAL_WITHOUT_NEGATIVE_CODE")
+            if succeeded is True:
+                problems.append("TERMINATION_SIGNALLED_BUT_SUCCEEDED")
+        if isinstance(succeeded, bool) and not isinstance(exit_value, bool):
+            if succeeded != (exit_value == 0):
+                problems.append("TERMINATION_SUCCEEDED_DISAGREES_WITH_CODE")
 
     assigned = observation.get("assignment") or {}
     identity_problems = {k: {"expected": v, "observed": assigned.get(k)}

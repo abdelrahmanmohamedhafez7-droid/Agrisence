@@ -1863,7 +1863,40 @@ def finalize_run(run_id: str) -> int:
                                      f"{assignment_path}; the identities Phase B compares must come "
                                      "from a document written before the run")}, indent=2))
         return 65
-    expected_assignment_sha256 = os.environ.get("A7_EXPECTED_ASSIGNMENT_SHA256") or None
+    # The RAW BYTES are what the pin covers. Reading them once and passing both the bytes and the
+    # parsed document keeps the digest tied to the file that was actually consumed: a re-serialisation
+    # of the dictionary hashes identically after the file has been restyled, which is how the previous
+    # check could pass while the document on disk had changed.
+    assignment_raw_bytes = assignment_path.read_bytes()
+
+    # --- mandatory independent expectations ------------------------------------------------
+    # Every value here was an optional parameter, and an omitted one silently disabled the predicate
+    # it guards. A finalizer that cannot state what it expects cannot detect a substitution, so these
+    # are required rather than best-effort. They come from the independent assignment record, never
+    # from the Phase A record being judged.
+    pin_required = {
+        "A7_EXPECTED_ASSIGNMENT_SHA256": os.environ.get("A7_EXPECTED_ASSIGNMENT_SHA256", "").strip(),
+        "A7_EXPECTED_PARENT": os.environ.get("A7_EXPECTED_PARENT", "").strip(),
+        "A7_EXPECTED_SUPERVISOR_INVOCATION":
+            os.environ.get("A7_EXPECTED_SUPERVISOR_INVOCATION", "").strip(),
+        "A7_EXPECTED_MODE": os.environ.get("A7_EXPECTED_MODE", "").strip(),
+        "A7_EXPECTED_INVENTORY_SHA256":
+            os.environ.get("A7_EXPECTED_INVENTORY_SHA256", "").strip(),
+        "A7_EXPECTED_INVENTORY_COMMIT":
+            os.environ.get("A7_EXPECTED_INVENTORY_COMMIT", "").strip(),
+        "A7_EXPECTED_INVENTORY_RELPATH":
+            os.environ.get("A7_EXPECTED_INVENTORY_RELPATH", "").strip(),
+    }
+    missing_pins = sorted(k for k, v in pin_required.items() if not v)
+    if missing_pins:
+        print(json.dumps({"run_id": run_id, "finalized": False,
+                          "reason_codes": [r3_finalize.R_EXPECTED_IDENTITY_MISSING],
+                          "missing": missing_pins,
+                          "detail": ("these independent expectations are mandatory; without them the "
+                                     "corresponding check is skipped rather than failed, which is the "
+                                     "defect this invocation exists to remove")}, indent=2))
+        return 65
+    expected_assignment_sha256 = pin_required["A7_EXPECTED_ASSIGNMENT_SHA256"]
 
     # The inventory is published before this comparison. Its location is part of the assignment, not a
     # choice made at finalization time.
@@ -1885,23 +1918,34 @@ def finalize_run(run_id: str) -> int:
         observed_stray_head=os.environ.get("A7_OBSERVED_STRAY_HEAD", ""),
         # The assignment's own values, so Phase B compares the caller's authority against the
         # document that authorized the run instead of trusting whatever was passed in.
-        expected_mode=os.environ.get("A7_EXPECTED_MODE") or None,
+        expected_mode=pin_required["A7_EXPECTED_MODE"],
         assigned_origin=os.environ.get("A7_ASSIGNED_ORIGIN") or None,
         assigned_publication_target=(os.environ.get("A7_ASSIGNED_PUBLICATION_TARGET") or None),
         external_observation=external_observation,
         expected_boundary=expected_boundary,
-        expected_parent=(os.environ.get("A7_EXPECTED_PARENT") or None),
-        expected_supervisor_invocation=(os.environ.get("A7_EXPECTED_SUPERVISOR_INVOCATION") or None),
+        expected_parent=pin_required["A7_EXPECTED_PARENT"],
+        expected_supervisor_invocation=pin_required["A7_EXPECTED_SUPERVISOR_INVOCATION"],
         assignment=assignment,
+        assignment_raw_bytes=assignment_raw_bytes,
         expected_assignment_sha256=expected_assignment_sha256,
         independent_inventory_path=independent_inventory_path,
         control_manifest_path=CONTROL_MANIFEST_PATH,
         assigned_control_ids=list(((assignment.get("assigned_population") or {})
-                                   .get("control_ids") or [])))
+                                   .get("control_ids") or [])),
+        # The assigned mapping is the *assignment's*, so the finalizer can compare the independent
+        # derivation against it. Passing only the key list let the run's own record define the
+        # population it was then checked for.
+        assigned_selector_mapping=dict(((assignment.get("assigned_population") or {})
+                                        .get("control_to_selector") or {})),
+        expected_inventory_sha256=pin_required["A7_EXPECTED_INVENTORY_SHA256"],
+        expected_inventory_commit=pin_required["A7_EXPECTED_INVENTORY_COMMIT"],
+        expected_inventory_tree=(os.environ.get("A7_EXPECTED_INVENTORY_TREE") or None),
+        expected_inventory_repo_relpath=pin_required["A7_EXPECTED_INVENTORY_RELPATH"])
     r3_finalize.write_phase_b(target, result)
     print(json.dumps({k: result.get(k) for k in
-                      ("phase", "finalized", "reason_codes", "remote_head", "local_head",
-                       "artifact_count", "verified_from_fetched_remote")}, indent=2))
+                      ("phase", "finalized", "certified", "certification_scope", "reason_codes",
+                       "remote_head", "local_head", "artifact_count",
+                       "verified_from_fetched_remote")}, indent=2))
     return 0 if result.get("finalized") else 1
 
 

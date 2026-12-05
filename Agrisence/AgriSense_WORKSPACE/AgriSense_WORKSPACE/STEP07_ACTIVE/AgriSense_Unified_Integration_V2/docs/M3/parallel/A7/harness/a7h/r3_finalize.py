@@ -621,6 +621,13 @@ R_PROTECTED_REFERENCE_MISSING = "MISSING_PROTECTED_REFERENCE"
 R_BOUNDARY_REQUIRED = "MANDATORY_INDEPENDENT_EVIDENCE_BOUNDARY_ABSENT"
 R_ASSIGNMENT_MISSING = "MISSING_INDEPENDENT_PREEXECUTION_ASSIGNMENT"
 R_ASSIGNMENT_MISMATCH = "INDEPENDENT_ASSIGNMENT_DISAGREES_WITH_THE_RUN"
+R_ASSIGNMENT_DIGEST_REQUIRED = "MISSING_PINNED_ASSIGNMENT_DIGEST"
+R_INVENTORY_UNPINNED = "INVENTORY_IS_NOT_AUTHENTICATED_AT_A_PINNED_COMMIT"
+R_INVENTORY_DIGEST = "PINNED_INVENTORY_DIGEST_DOES_NOT_MATCH_THE_FETCHED_BYTES"
+R_INVENTORY_UNREQUIRED_FIELD = "PINNED_INVENTORY_IS_MISSING_A_REQUIRED_FIELD"
+R_INVENTORY_PATH_NOT_CANONICAL = "INVENTORY_ROW_PATH_IS_NOT_CANONICAL"
+R_INVENTORY_ROW_UNMEASURED = "INVENTORY_ROW_LACKS_A_FINALIZED_SIZE_OR_DIGEST"
+R_SELECTOR_POPULATION = "SELECTOR_POPULATION_IS_NOT_THE_INDEPENDENTLY_ASSIGNED_ONE"
 R_POPULATION_NOT_ASSIGNED = "POPULATION_IS_NOT_THE_INDEPENDENTLY_ASSIGNED_ONE"
 R_EXTERNAL_OBSERVATION_MISSING = "MISSING_EXTERNAL_TERMINATION_OBSERVATION"
 R_EXTERNAL_OBSERVATION_INVALID = "EXTERNAL_TERMINATION_OBSERVATION_INVALID"
@@ -990,8 +997,14 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
              expected_parent: str | None = None,
              expected_supervisor_invocation: str | None = None,
              assignment: dict[str, Any] | None = None,
+             assignment_raw_bytes: bytes | None = None,
              expected_assignment_sha256: str | None = None,
              independent_inventory_path: Path | None = None,
+             expected_inventory_sha256: str | None = None,
+             expected_inventory_commit: str | None = None,
+             expected_inventory_tree: str | None = None,
+             expected_inventory_repo_relpath: str | None = None,
+             assigned_selector_mapping: dict[str, str] | None = None,
              control_manifest_path: Path | None = None,
              assigned_control_ids: list[str] | None = None) -> dict[str, Any]:
     """Phase B. Verify the *published* artifacts, then and only then record finalization.
@@ -1090,12 +1103,47 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         result["assignment_error"] = ("Phase B requires the assignment written before the run; the "
                                       "identities it compares are otherwise a claim with no author")
         return result
-    if expected_assignment_sha256:
-        got_digest = hashlib.sha256(
-            json.dumps(assignment, indent=2, sort_keys=True).encode("utf-8") + b"\n").hexdigest()
-        result["assignment_digest"] = got_digest
-        result["assignment_digest_expected"] = expected_assignment_sha256
-        result["assignment_digest_agrees"] = (got_digest == expected_assignment_sha256)
+    # --- 0d. the assignment is bound by RAW BYTES, and the binding is mandatory ---------------
+    # Three separate defects lived here. The digest was taken over a *re-serialisation* of the parsed
+    # dictionary, so a document restyled on disk hashed identically and the check never saw the file.
+    # Disagreement was recorded and then ignored, so a wrong assignment still finalized. And the whole
+    # block was skipped when the caller omitted the expected value, which made the strongest binding
+    # in the sequence optional - the same shape as the optional boundary removed earlier.
+    if not expected_assignment_sha256:
+        reasons.append(R_ASSIGNMENT_DIGEST_REQUIRED)
+        result["assignment_digest_error"] = (
+            "Phase B requires the independently pinned SHA-256 of the assignment document; an "
+            "unpinned assignment can be swapped for one that agrees with whatever is being certified")
+        return result
+    assignment_bytes = assignment_raw_bytes if assignment_raw_bytes is not None else b""
+    got_digest = hashlib.sha256(assignment_bytes).hexdigest()
+    result["assignment_digest"] = got_digest
+    result["assignment_digest_expected"] = expected_assignment_sha256
+    result["assignment_digest_agrees"] = (got_digest == expected_assignment_sha256)
+    if got_digest != expected_assignment_sha256:
+        reasons.append(R_ASSIGNMENT_MISMATCH)
+        result["assignment_digest_problem"] = {
+            "expected": expected_assignment_sha256, "actual": got_digest,
+            "why": ("the bytes on disk are not the bytes the independent expectation pins; a "
+                    "restyled or substituted document is refused rather than re-serialised into "
+                    "agreement")}
+        return result
+    # The observation attests the digest of the assignment as it stood *before the child existed*.
+    # Requiring equality between that attestation and the independently pinned digest is what ties
+    # the document being read now to the process that actually ran.
+    attested = (external_observation or {}).get("assignment_sha256_before_spawn")
+    result["assignment_digest_attested_before_spawn"] = attested
+    if not attested:
+        reasons.append(R_EXTERNAL_OBSERVATION_INVALID)
+        result["assignment_attestation_problem"] = (
+            "the external observation carries no assignment_sha256_before_spawn, so nothing ties the "
+            "pinned assignment to the process that ran")
+        return result
+    if attested != expected_assignment_sha256:
+        reasons.append(R_ASSIGNMENT_MISMATCH)
+        result["assignment_attestation_problem"] = {
+            "pinned": expected_assignment_sha256, "attested_in_observation": attested}
+        return result
 
     # --- 1. Phase A must exist, be intact, and actually ask for finalization -----------
     phase_a_path = run_dir / PHASE_A_NAME
@@ -1668,6 +1716,59 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
             reasons.append(R_POPULATION_NOT_ASSIGNED)
             result["consumed_manifest_problem"] = result["consumed_control_manifest"]
             return result
+    # --- 3b-ii. the exact selector population, independently derived ----------------------
+    # Comparing the assignment's control ids against a list copied out of the assignment is the
+    # self-satisfying shape again. The population is re-derived here from the selector authority over
+    # the consumed frozen manifest at the executed candidate, and compared against the assignment.
+    # Count alone is not enough: 56 correct labels with a wrong mapping is a different population.
+    derived_selectors: dict[str, Any] = {}
+    try:
+        from . import r3_cli as _cli  # noqa: PLC0415 - the selector authority lives there
+        if control_manifest_path and Path(control_manifest_path).is_file():
+            spec = _cli.selector_specification(mode, manifest_path=Path(control_manifest_path))
+            derived_selectors = {
+                "control_to_selector": dict(spec["control_to_selector"]),
+                "control_count": spec["control_count"],
+                "selector_count": spec["selector_count"],
+                "manifest_sha256": spec["manifest_sha256"],
+                "modules": list(spec["module_membership"]),
+                "source": "a7h.r3_cli.selector_specification over the consumed frozen manifest",
+            }
+    except (ValueError, ImportError) as exc:
+        result["selector_derivation_error"] = str(exc)
+    result["derived_selector_population"] = {
+        "control_count": derived_selectors.get("control_count"),
+        "selector_count": derived_selectors.get("selector_count"),
+        "manifest_sha256": derived_selectors.get("manifest_sha256"),
+        "modules": derived_selectors.get("modules"),
+        "source": derived_selectors.get("source")}
+    assigned_map = dict(assigned_selector_mapping or {})
+    derived_map = dict(derived_selectors.get("control_to_selector") or {})
+    if not derived_map:
+        reasons.append(R_SELECTOR_POPULATION)
+        result["selector_problem"] = (
+            "the exact selector population could not be independently derived from the consumption "
+            "authority, so the assigned population cannot be checked against anything")
+        return result
+    assigned_ids_final = set(assigned_selector_mapping or {}) or assigned_ids
+    if assigned_ids_final != set(derived_map):
+        reasons.append(R_SELECTOR_POPULATION)
+        result["selector_problem"] = {
+            "assigned_control_count": len(assigned_ids_final),
+            "derived_control_count": len(derived_map),
+            "only_assigned": sorted(assigned_ids_final - set(derived_map))[:20],
+            "only_derived": sorted(set(derived_map) - assigned_ids_final)[:20]}
+        return result
+    # The mapping itself, not only its key set.
+    wrong_mapping = {cid: {"assigned": assigned_map.get(cid), "derived": derived_map[cid]}
+                     for cid in derived_map
+                     if cid in assigned_map and assigned_map[cid] != derived_map[cid]}
+    result["selector_mapping_agreement"] = {
+        "compared": len(derived_map), "disagreements": dict(list(wrong_mapping.items())[:20]),
+        "agree": not wrong_mapping}
+    if wrong_mapping:
+        reasons.append(R_SELECTOR_POPULATION)
+        return result
     required_artifacts = tuple(required_artifacts) + tuple(
         rel for rel in selected_population["selected_control_artifact_population"]
         if rel not in required_artifacts)
@@ -1842,22 +1943,89 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         # The manifest is written by the same party that would benefit from omitting a row, so a
         # population defined by it is a population the package chose. ``inventory.json`` is published
         # separately, before this comparison, and is the authority for what must be present.
-        if not independent_inventory_path or not Path(independent_inventory_path).is_file():
-            reasons.append(R_REQUIRED_ARTIFACT_ABSENT)
+        # --- 4a. the inventory is an authenticated pinned object, not a caller's local file -------
+        # Reading it from whatever path the caller named let the expectation be redefined at
+        # finalization time: a caller could point at a file it had just written. The pinned commit,
+        # tree and digest are now required, the bytes are fetched from the authenticated object store
+        # at that commit, and only then is any row compared.
+        if not (expected_inventory_sha256 and expected_inventory_commit
+                and expected_inventory_repo_relpath):
+            reasons.append(R_INVENTORY_UNPINNED)
             result["inventory_error"] = (
-                "no independent expected inventory was supplied; a population read from the manifest "
-                "cannot establish that the manifest is complete")
+                "the expected inventory must be pinned by commit, repository-relative path and "
+                "SHA-256; an unpinned local file can be rewritten to match whatever is being judged")
+            result["inventory_pinning"] = {
+                "commit": expected_inventory_commit, "sha256": expected_inventory_sha256,
+                "repo_relative_path": expected_inventory_repo_relpath,
+                "tree": expected_inventory_tree}
             return result
-        inventory_bytes = Path(independent_inventory_path).read_bytes()
-        inventory = json.loads(inventory_bytes.decode("utf-8"))
+        inv_scratch, inv_why = _fetch_commit_into_scratch(origin, expected_inventory_commit)
+        if inv_scratch is None:
+            reasons.append(R_REMOTE_UNREACHABLE)
+            result["inventory_fetch_error"] = {"commit": expected_inventory_commit, "error": inv_why}
+            return result
+        try:
+            if expected_inventory_tree:
+                published_inv_tree, _ = _tree_of_commit(inv_scratch, expected_inventory_commit)
+                if published_inv_tree != expected_inventory_tree:
+                    reasons.append(R_INVENTORY_DIGEST)
+                    result["inventory_tree_problem"] = {
+                        "commit": expected_inventory_commit,
+                        "expected_tree": expected_inventory_tree,
+                        "actual_tree": published_inv_tree}
+                    return result
+            inv_proc = subprocess.run(
+                ["git", "-C", str(inv_scratch), "cat-file", "blob",
+                 f"{expected_inventory_commit}:{expected_inventory_repo_relpath}"],
+                capture_output=True, timeout=300)
+            if inv_proc.returncode != 0:
+                reasons.append(R_REQUIRED_ARTIFACT_ABSENT)
+                result["inventory_error"] = (
+                    f"the pinned inventory is not present at {expected_inventory_commit}:"
+                    f"{expected_inventory_repo_relpath}")
+                return result
+            inventory_bytes = inv_proc.stdout
+        finally:
+            shutil.rmtree(inv_scratch, ignore_errors=True)
+        pinned_digest = hashlib.sha256(inventory_bytes).hexdigest()
         result["independent_inventory"] = {
-            "path": str(independent_inventory_path),
-            "sha256": hashlib.sha256(inventory_bytes).hexdigest(),
+            "pinned_commit": expected_inventory_commit,
+            "pinned_tree": expected_inventory_tree,
+            "repo_relative_path": expected_inventory_repo_relpath,
+            "sha256": pinned_digest,
+            "expected_sha256": expected_inventory_sha256,
             "byte_size": len(inventory_bytes),
+            "fetched_from_authenticated_object_store": True,
+            "byte_identical_to_pinned": pinned_digest == expected_inventory_sha256,
+        }
+        if pinned_digest != expected_inventory_sha256:
+            reasons.append(R_INVENTORY_DIGEST)
+            result["inventory_digest_problem"] = {
+                "expected": expected_inventory_sha256, "fetched": pinned_digest}
+            return result
+        # A pinned object that does not describe *this* subject is not this subject's expectation.
+        inventory = json.loads(inventory_bytes.decode("utf-8"))
+        missing_fields = [f for f in ("run_id", "evidence_boundary", "artifacts", "required_artifact_names")
+                          if not inventory.get(f)]
+        if missing_fields:
+            reasons.append(R_INVENTORY_UNREQUIRED_FIELD)
+            result["inventory_missing_fields"] = missing_fields
+            return result
+        if str(inventory.get("run_id")) != str(expected_run_id or ""):
+            reasons.append(R_INVENTORY_UNREQUIRED_FIELD)
+            result["inventory_subject_problem"] = {
+                "inventory_run_id": inventory.get("run_id"), "expected_run_id": expected_run_id}
+            return result
+        if (inventory.get("execution_candidate")
+                and expected_candidate and inventory["execution_candidate"] != expected_candidate):
+            reasons.append(R_INVENTORY_UNREQUIRED_FIELD)
+            result["inventory_candidate_problem"] = {
+                "inventory": inventory["execution_candidate"], "expected": expected_candidate}
+            return result
+        result["independent_inventory"].update({
             "artifact_count": len(inventory.get("artifacts") or []),
             "published_boundary": inventory.get("evidence_boundary"),
-            "population_rule": inventory.get("population_rule"),
-        }
+            "population_rule": inventory.get("population_rule")})
         # The inventory names the boundary it describes. If it describes a different boundary than the
         # one being verified, its expectations are about a different subject.
         inv_boundary = inventory.get("evidence_boundary") or {}
@@ -1869,14 +2037,47 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
                 "expected": {"commit": expected_boundary[0], "tree": expected_boundary[1]}}
             return result
 
-        expected_rows = {}
+        # --- 4c. canonical repository-relative identity, not a bare basename -------------------
+        # Rows were keyed by ``Path(p).name``, so an inventory row for ``elsewhere/screening.json``
+        # would satisfy the requirement for the evidence root's ``screening.json``. Every row now has
+        # to state its full repository-relative path, and that path has to be the canonical one for
+        # this evidence root, with no traversal and no duplicate basenames.
+        expected_rows: dict[str, dict[str, Any]] = {}
+        path_problems: list[str] = []
+        seen_names: dict[str, str] = {}
         for row in inventory.get("artifacts") or []:
-            expected_rows[str(row.get("path"))] = row
+            rel = str(row.get("path") or "")
+            repo_rel = str(row.get("repo_relative_path") or "")
+            if not rel or not repo_rel:
+                path_problems.append(f"row without both path and repo_relative_path: {row.get('path')!r}")
+                continue
+            if ".." in Path(repo_rel).parts or repo_rel.startswith("/"):
+                path_problems.append(f"traversal or absolute path: {repo_rel!r}")
+                continue
+            canonical = f"{repo_relative_root}/{rel}"
+            if repo_rel.replace("//", "/") != canonical:
+                path_problems.append(f"row {rel!r} declares {repo_rel!r}, canonical is {canonical!r}")
+                continue
+            if rel in expected_rows:
+                path_problems.append(f"duplicate row for {rel!r}")
+                continue
+            if rel in seen_names:
+                path_problems.append(f"basename alias: {rel!r} already used")
+                continue
+            seen_names[rel] = repo_rel
+            expected_rows[rel] = row
+        result["inventory_path_identity"] = {
+            "rows": len(expected_rows), "problems": path_problems[:20],
+            "evidence_root_repo_relative": repo_relative_root,
+            "canonical": not path_problems}
+        if path_problems:
+            reasons.append(R_INVENTORY_PATH_NOT_CANONICAL)
+            return result
         # Every *required* artifact must appear in the expected inventory. Otherwise the inventory can
         # quietly shrink the population while the package stays complete, and the comparison reports a
         # clean pass over the rows it chose to keep. Presence on disk is not membership in the expected
         # population, for the same reason a manifest cannot define its own completeness.
-        inventory_names = {Path(p).name for p in expected_rows}
+        inventory_names = set(expected_rows)
         required_missing_from_inventory = [name for name in required_artifacts
                                            if name not in inventory_names]
         result["required_membership_in_inventory"] = {
@@ -1895,10 +2096,28 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
 
         # Every inventory row must state a size. A missing size is a refusal rather than a skipped
         # comparison: "we did not know how big it should be" is not a pass.
-        no_size = sorted(p for p, row in expected_rows.items() if row.get("byte_size") is None)
+        # A row without a finalised size, or with a malformed digest, is not an expectation. Both are
+        # required for every compared object: "we did not know how big it should be" is not a pass,
+        # and a digest that is not a full SHA-256 cannot be compared at all.
+        no_size, bad_digest = [], []
+        for p, row in expected_rows.items():
+            size = row.get("byte_size")
+            if isinstance(size, bool) or not isinstance(size, int) or size < 0:
+                no_size.append(p)
+            digest = str(row.get("sha256") or "")
+            if not _SHA256_RE.match(digest):
+                bad_digest.append(p)
+        result["inventory_row_completeness"] = {
+            "rows": len(expected_rows), "without_size": no_size[:20],
+            "without_valid_digest": bad_digest[:20],
+            "all_measured": not no_size and not bad_digest}
         if no_size:
             reasons.append(R_REMOTE_ARTIFACT_SIZE)
             result["inventory_rows_without_size"] = no_size[:40]
+            return result
+        if bad_digest:
+            reasons.append(R_INVENTORY_ROW_UNMEASURED)
+            result["inventory_rows_without_digest"] = bad_digest[:40]
             return result
 
         # The boundary commit is what every blob is read at. Reading ``remote_sha`` here was the defect:
@@ -2009,12 +2228,39 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
 
     if reasons:
         return result
+
+    # --- 6. mode vs certification: a fixture is never a real certification -----------------
+    # The verification above is real work, but *what it proves* depends on the authority it ran
+    # under. A disposable fixture can legitimately finalize inside its own scope; it can never report
+    # real certification, because nothing it verified is a real publication. Deciding this at the
+    # top-level result - rather than only inside nested authority metadata - is the point: a consumer
+    # reads ``certified``, and that is the field that must not lie.
+    mode_of_authority = authority.get("mode")
     result["finalized"] = True
-    result["certified"] = True
-    result["note"] = (
-        "every manifest-listed artifact was hashed out of a tree fetched from the authenticated "
-        "remote at the candidate commit; the digests do not come from the producer's local objects"
-    )
+    if mode_of_authority == "real":
+        result["certified"] = True
+        result["certification_scope"] = "REAL_FIXED_AUTHORITY"
+        result["note"] = (
+            "every required artifact was hashed out of a tree fetched from the authenticated remote "
+            "at the assigned evidence boundary, and the publication authority is the fixed approved "
+            "literal; the digests do not come from the producer's local objects")
+    elif mode_of_authority == "fixture":
+        # Finalized within the fixture, explicitly not certified.
+        result["certified"] = False
+        result["certification_scope"] = "DISPOSABLE_FIXTURE_ONLY"
+        result["real_publication"] = False
+        result["certification_withheld_reason"] = (
+            "the evidence was verified against a disposable local fixture, which cannot establish real "
+            "publication, authoritative execution or a real final certification")
+        result["note"] = (
+            "fixture scope: the object comparison ran and passed, and nothing here is a certification")
+    else:
+        # An authority this code does not recognise is not a licence to certify.
+        result["certified"] = False
+        result["certification_scope"] = "REFUSED_UNRECOGNISED_AUTHORITY"
+        result["real_publication"] = False
+        result["certification_withheld_reason"] = (
+            f"publication authority mode {mode_of_authority!r} is not a recognised certification basis")
     return result
 
 
