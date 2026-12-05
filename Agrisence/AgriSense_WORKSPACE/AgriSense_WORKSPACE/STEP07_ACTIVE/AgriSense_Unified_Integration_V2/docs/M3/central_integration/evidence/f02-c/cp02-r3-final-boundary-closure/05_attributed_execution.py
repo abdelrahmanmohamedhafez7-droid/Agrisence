@@ -36,7 +36,10 @@ ACCEPTED_B4_JUNIT = (ROOT / 'docs/M3/central_integration/evidence/f02-b4/'
 
 # The required F02-C node set, pinned in the committed expectation file. Reading it
 # from the junit this run just produced would be circular and would certify nothing.
-REQUIRED_F02C = OUT / 'required-f02c-nodes.txt'
+# Committed with the candidate, not copied in afterwards: an input that only exists
+# in the runner's working tree cannot be attributed to the published object.
+REQUIRED_F02C = (Path(__file__).resolve().parent / 'expected' /
+                 'required-f02c-nodes.txt')
 
 
 def _junit_node_ids(path):
