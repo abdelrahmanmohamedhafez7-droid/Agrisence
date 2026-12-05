@@ -264,6 +264,41 @@ def run_controls(template: Path, root: Path) -> list[dict[str, Any]]:
         p.write_text(json.dumps(d, indent=2, sort_keys=True) + "\n")
         return lf
 
+    # F10: the artifact boundary. The evidence directory must resolve *inside* the repository, because
+    # the published objects are located relative to it. A package outside the tree has no boundary to
+    # publish into, and the predicate that says so is R_MANIFEST_ABSENT at the relative-path step.
+    def outside_tree():
+        case = root / "G2B-F10-wrong-artifact-boundary"
+        if case.exists():
+            shutil.rmtree(case)
+        case.mkdir(parents=True)
+        remote = seed_fixture_remote(case)
+        work = build_work_tree(case, template, ident["candidate"], ident["tree"])
+        # The real package, published normally...
+        inside = (work / "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/"
+                  "AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/"
+                  f"r3_authoritative_runner_engineering/bounded_readiness/{ident['run_id']}")
+        inside.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(template, inside)
+        if fin.PHASE_B_NAME not in _manifest_names(inside):
+            (inside / fin.PHASE_B_NAME).unlink(missing_ok=True)
+        publish_evidence(work, ident["run_id"],
+                         {q.name: q for q in inside.iterdir() if q.is_file()}, remote)
+        # ...and claimed from a directory that is not inside the repository at all.
+        stray = case / "outside-package"
+        shutil.copytree(inside, stray)
+        result = _finalize(work, remote, stray, ident)
+        codes = result.get("reason_codes") or []
+        return {"control": "G2B-F10-wrong-artifact-boundary", "group": "G2-B",
+                "expected_reason_code": fin.R_MANIFEST_ABSENT,
+                "actual_reason_codes": codes,
+                "actual_reason_code": codes[0] if codes else None,
+                "refused": bool(codes),
+                "failed_at_named_predicate": codes[:1] == [fin.R_MANIFEST_ABSENT],
+                "note": "a package claimed from outside the repository has no artifact boundary"}
+
+    out.append(outside_tree())
+
     control("G2B-F09-contradictory-enclosing-outcome", fin.R_EXIT_UNBOUND,
             mutate=contradict_enclosing,
             note="a zero exit claimed for a run whose own stage failed")

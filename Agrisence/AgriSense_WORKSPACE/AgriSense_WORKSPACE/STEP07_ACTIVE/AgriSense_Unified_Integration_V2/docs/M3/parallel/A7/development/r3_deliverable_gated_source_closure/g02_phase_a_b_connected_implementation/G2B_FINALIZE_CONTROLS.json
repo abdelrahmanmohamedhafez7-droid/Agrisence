@@ -107,6 +107,18 @@
       "refused": true
     },
     {
+      "actual_reason_code": "EVIDENCE_MANIFEST_ABSENT",
+      "actual_reason_codes": [
+        "EVIDENCE_MANIFEST_ABSENT"
+      ],
+      "control": "G2B-F10-wrong-artifact-boundary",
+      "expected_reason_code": "EVIDENCE_MANIFEST_ABSENT",
+      "failed_at_named_predicate": true,
+      "group": "G2-B",
+      "note": "a package claimed from outside the repository has no artifact boundary",
+      "refused": true
+    },
+    {
       "actual_reason_code": "ENCLOSING_EXIT_NOT_BOUND_TO_PHASE_A",
       "actual_reason_codes": [
         "ENCLOSING_EXIT_NOT_BOUND_TO_PHASE_A"
@@ -123,7 +135,7 @@
   "exercises": "a7h.r3_finalize.finalize() with a real package",
   "failed": [],
   "fixture_remote": "local bare repo seeded with the real protected refs by a local push; no network reference was moved",
-  "passed": 10,
+  "passed": 11,
   "schema": "a7-g02b-finalize-controls/1",
-  "total": 10
+  "total": 11
 }

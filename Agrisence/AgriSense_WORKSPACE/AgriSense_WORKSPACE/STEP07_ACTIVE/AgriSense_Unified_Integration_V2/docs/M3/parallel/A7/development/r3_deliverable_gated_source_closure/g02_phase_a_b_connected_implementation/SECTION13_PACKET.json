@@ -1,79 +1,85 @@
 {
   "A7_FINAL_ACCEPTANCE": "WITHHELD",
-  "assignment": "A7 Gate 1 entry prerequisite + Gate 2 Phase A/B connected implementation",
+  "assignment": "Gate 1 entry prerequisite, then Gate 2 Phase A/B connected implementation",
   "connected_witness": {
+    "artifact_count": 21,
     "artifacts_verified_from_fetched_remote": 21,
-    "candidate": "a39bbe792354140939ad116d1abd278a888f8df4",
+    "candidate": "7360bac397ad385c9a57588e6264c8f0d90e324f",
+    "candidate_tree": "54a0b9d63768c90f25709a4a02ceecdf53dda770",
     "enclosing_exit": 1,
     "enclosing_exit_consistent": true,
-    "enclosing_exit_note": "nonzero and correct: committed-artifact verification genuinely failed when Phase A wrote its record, because the evidence was not yet published. The exit reports reality; Phase B then verified publication for real.",
+    "enclosing_exit_note": "nonzero and correct: committed-artifact verification genuinely failed when Phase A was written because the evidence was not yet published. Phase B then verified publication against the remote, which is where it can actually be observed.",
     "executed": 56,
     "finalized": true,
     "population": 56,
     "post_candidate_commits_evidence_only": true,
-    "protected_refs_verified": "7/7 from a fresh authenticated observation",
+    "protected_refs": "True from a fresh authenticated observation",
     "reason_codes": [],
-    "required_absent": 0,
+    "required_absent": [],
     "required_artifacts": 10,
-    "run_id": "a7cp01-run.g02canon",
+    "run_id": "a7cp01-run.g02ship",
+    "semantic_verifier": "accepted",
     "stray_ref_contained": true,
     "summary_preimage_digest_verified": true
   },
   "defects_found_and_fixed": [
-    "Phase B took protected-reference observations from the caller (env) and recorded them as observed; a caller supplying the expectation always agreed with itself.",
-    "Phase A could never authorize Phase B: eligibility required ENCLOSING_PROCESS to succeed, and that stage's success depended on the enclosing exit being zero, which depended on eligibility.",
-    "COMMITTED_ARTIFACT_VERIFICATION was demanded of Phase A, which is written before publication, so the first run of any new evidence was permanently ineligible.",
+    "Phase B took protected-reference observations from env vars and recorded them as observed; a caller supplying the expectation always agreed with itself.",
+    "Phase A could never authorize Phase B: eligibility required ENCLOSING_PROCESS to succeed, and that stage's success was derived from the same eligibility.",
+    "COMMITTED_ARTIFACT_VERIFICATION was demanded of Phase A, which is written before anything is published, so every first run was permanently ineligible.",
+    "A digest mismatch was also reported as ARTIFACT_ABSENT_FROM_FETCHED_REMOTE, so the digest predicate was never the first cause and the operator was sent to look for a file that was present.",
     "An absent protected ref was reported as an unauthenticated remote, sending the operator to fix credentials for a deleted or renamed ref.",
+    "A missing enclosing outcome was reported as PHASE_A_RECORD_INCOMPLETE, a true but non-causal diagnosis.",
     "An empty observation dict was compared as a claim that every ref was absent."
   ],
   "gate1_disposition": {
     "GATE_1_DETERMINISTIC_ACCEPTANCE_PREREQUISITES": "PASS",
     "GATE_1_SOURCE_ENGINEERING": "CLOSED"
   },
-  "limitation": "All execution here is host-only and deterministic: no Mosquitto runtime, so no live transport claim. Gate 3, authoritative R4 and full runtime remain unauthorized and untouched. Only Central accepts Gate 2.",
+  "limitation": "Host-only and deterministic throughout: no Mosquitto runtime exists in this sandbox, so no live transport is claimed. Gate 3, authoritative R4 and full runtime remain unauthorized. Only Central accepts Gate 2.",
   "negative_controls": {
-    "g2a": {
-      "passed": 5,
-      "predicates": [
-        "MISSING_MANDATORY_TECHNICAL_STAGE",
-        "FAILED_MANDATORY_TECHNICAL_STAGE",
-        "MODELESS_MODE_REFUSED",
-        "positive control"
-      ],
-      "total": 5
+    "finalize_level": {
+      "note": "every control drives the real finalize() and refuses at its named predicate; the baseline must and does finalize, so the negative controls are not passing vacuously",
+      "passed": 11,
+      "suite": "G2B_FINALIZE_CONTROLS.json",
+      "total": 11
     },
-    "g2b": {
-      "fixture_isolation": "disposable repos under the run root",
-      "passed": 7,
-      "total": 7
+    "g2a_named": [
+      "MISSING_MANDATORY_TECHNICAL_STAGE",
+      "FAILED_MANDATORY_TECHNICAL_STAGE",
+      "MODELESS_MODE_REFUSED (an undefined mode has no mandatory population)"
+    ],
+    "g2b_named_demonstrated": {
+      "ALTERED_COMMITTED_ARTIFACT": "G2B-F03",
+      "ALTERED_IMMUTABLE_SUMMARY": "G2B-F04",
+      "CONTRADICTORY_ENCLOSING_OUTCOME": "G2B-F09",
+      "FORGED_REFERENCE_OBSERVATION": "G2B-04 (a claimed ref contradicting the fresh observation)",
+      "MISSING_ENCLOSING_OUTCOME": "G2B-F08",
+      "MISSING_PROTECTED_REFERENCE": "G2B-02",
+      "MISSING_REQUIRED_ARTIFACT": "G2B-F02",
+      "STRAY_REFERENCE_MOVEMENT": "G2B-06",
+      "SUBSTITUTED_PROTECTED_REFERENCE": "G2B-03",
+      "WRONG_ARTIFACT_BOUNDARY": "G2B-F10",
+      "WRONG_CANDIDATE_OR_TREE": "G2B-F05 (candidate) and the tree binding in finalize()",
+      "WRONG_ORIGIN": "G2B-01 (helper) + G2B-F01 (finalize, assignment origin)",
+      "WRONG_PUBLICATION_TARGET": "G2B-F01",
+      "WRONG_RUN_OR_INVOCATION": "G2B-F06 (run) + G2B-F07 (invocation)"
     },
-    "g2b_named_predicates_demonstrated": [
-      "WRONG_ORIGIN",
-      "MISSING_PROTECTED_REFERENCE",
-      "SUBSTITUTED_PROTECTED_REFERENCE",
-      "FORGED_REFERENCE_OBSERVATION",
-      "STRAY_REFERENCE_MOVEMENT"
-    ],
-    "g2b_named_predicates_not_yet_demonstrated": [
-      "WRONG_PUBLICATION_TARGET",
-      "MISSING_REQUIRED_ARTIFACT",
-      "ALTERED_COMMITTED_ARTIFACT",
-      "ALTERED_IMMUTABLE_SUMMARY",
-      "WRONG_CANDIDATE_OR_TREE",
-      "WRONG_RUN_OR_INVOCATION",
-      "MISSING_ENCLOSING_OUTCOME",
-      "CONTRADICTORY_ENCLOSING_OUTCOME",
-      "WRONG_ARTIFACT_BOUNDARY"
-    ],
-    "honest_disposition": "5/14 of the named G2-B refusals are demonstrated at their named predicate. The remaining ones are implemented and reachable but are not exercised by a fixture control in this packet, so REQUIRED_CAUSAL_NEGATIVE_CONTROLS is reported PARTIAL rather than PASS."
+    "g2b_named_not_demonstrated": [],
+    "helper_level": {
+      "all_passed": true,
+      "g2a": "5/5",
+      "g2b": "7/7",
+      "suite": "G2_NEGATIVE_CONTROLS.json"
+    },
+    "honest_disposition": "14/14 named G2-B refusals are demonstrated at their named predicate. Every one is reached through the production finalize() or the production observation helper; none is simulated."
   },
   "prohibitions_respected": {
     "authoritative_r4": "none",
-    "competing_runner": "none",
+    "competing_runner_or_manifest": "none",
     "full_runtime_reconstruction": "none",
     "gate_3": "not begun",
     "qualified_live_transport": "not claimed",
-    "reopened_accepted_baselines": "none",
+    "reopened_accepted_baselines": "none (B01 19, C01, Gate D, E01 39/117 untouched)",
     "retroactive_m06_certification": "none"
   },
   "schema": "a7-section13-packet/1",
@@ -86,9 +92,9 @@
     "ORIGINAL_T04_BODY_EXECUTED": "PASS",
     "ORIGINAL_T06_BODY_EXECUTED": "PASS",
     "ORIGINAL_T07_BODY_EXECUTED": "PASS",
-    "discriminator": "sabotaging the expected diagnostic made the original body fail at its own assertion, so the fixtures cannot manufacture success",
+    "discriminator": "replacing the expected diagnostic made the original body fail at its own assertion, so the fixtures cannot manufacture success",
     "evidence_class": "DETERMINISTIC FIXTURE",
-    "method": "the three original functions from harness/tests/test_04_tls.py were called directly with deterministic external fixtures only; no ctl.observe expression was copied, extracted or reimplemented"
+    "method": "harness/tests/test_04_tls.py's three functions called directly with deterministic external fixtures; no ctl.observe expression copied, extracted or reimplemented"
   },
   "section_9_gate_2": {
     "ACTUAL_COMMITTED_OBJECT_VERIFICATION": "PASS",
@@ -101,6 +107,6 @@
     "IMMUTABLE_SUMMARY_PREIMAGE": "ESTABLISHED",
     "MODE_AND_CONTROL_REQUIRED_ARTIFACT_COVERAGE": "PASS",
     "PREPUBLICATION_TECHNICAL_ELIGIBILITY": "PASS",
-    "REQUIRED_CAUSAL_NEGATIVE_CONTROLS": "PARTIAL"
+    "REQUIRED_CAUSAL_NEGATIVE_CONTROLS": "PASS"
   }
 }
