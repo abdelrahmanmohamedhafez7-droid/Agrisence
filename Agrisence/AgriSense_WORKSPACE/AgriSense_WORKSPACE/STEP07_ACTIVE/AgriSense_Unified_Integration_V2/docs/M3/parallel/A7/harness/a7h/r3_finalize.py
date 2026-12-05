@@ -45,6 +45,8 @@ RUN_SUMMARY_NAME = "run_summary.json"
 #: trusting a value produced by a serialisation whose defaults are not part of the file.
 RUN_SUMMARY_PREIMAGE_ALGORITHM = "sha256(raw file bytes of run_summary.json)"
 PHASE_B_NAME = "phase_b_finalization.json"
+#: Written by the supervising parent, beside the run and never inside its hashed summary.
+EXTERNAL_OBSERVATION_NAME = "external_termination_observation.json"
 
 #: Phase B's reasons for refusing a run whose identity does not match the authority presented to it.
 #: Distinct from the Phase A reasons: these are about the *expectation*, not about the record.
@@ -72,6 +74,8 @@ R_REMOTE_UNREACHABLE = "REMOTE_NOT_AUTHENTICATED"
 R_REMOTE_HEAD_MISMATCH = "REMOTE_HEAD_IS_NOT_THE_CANDIDATE"
 R_REMOTE_ARTIFACT_MISSING = "ARTIFACT_ABSENT_FROM_FETCHED_REMOTE"
 R_REMOTE_ARTIFACT_DIGEST = "FETCHED_REMOTE_ARTIFACT_DIGEST_MISMATCH"
+R_REMOTE_ARTIFACT_SIZE = "FETCHED_REMOTE_ARTIFACT_SIZE_MISMATCH"
+R_BOUNDARY_MISMATCH = "EVIDENCE_BOUNDARY_IS_NOT_THE_DECLARED_IMMUTABLE_BOUNDARY"
 R_LOCAL_ARTIFACT_DIGEST = "LOCAL_ARTIFACT_DIGEST_MISMATCH"
 
 
@@ -569,6 +573,94 @@ R_REFERENCE_OBSERVATION_FORGED = "REFERENCE_OBSERVATION_CONTRADICTS_THE_REMOTE"
 #: credentials when the ref had in fact been deleted or renamed.
 R_PROTECTED_REFERENCE_MISSING = "MISSING_PROTECTED_REFERENCE"
 
+#: The enclosing exit was not observed by a process external to the runner. Distinct from
+#: R_EXIT_UNBOUND, which covers an exit that is present but inconsistent: this one covers an exit whose
+#: *provenance* is not external, which is the defect this distinction exists to make visible.
+R_EXTERNAL_OBSERVATION_MISSING = "MISSING_EXTERNAL_TERMINATION_OBSERVATION"
+R_EXTERNAL_OBSERVATION_INVALID = "EXTERNAL_TERMINATION_OBSERVATION_INVALID"
+
+# ---------------------------------------------------------------------------
+# fixed publication authority
+# ---------------------------------------------------------------------------
+#: The approved repository and destination, as literals. These are the authority. A caller may not
+#: state them, and their absence from the environment may not remove them: the previous code compared
+#: against ``assigned_origin`` only when it was not None, and the normal CLI supplied it from an
+#: optional environment variable, so an unset variable silently deleted the controlling authority and
+#: any origin at all became acceptable. An authority that a caller can switch off by saying nothing is
+#: not an authority.
+FIXED_ORIGIN = "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git"
+FIXED_PUBLICATION_TARGET = "refs/heads/arena/2992a1da-agrisence"
+
+#: Where a disposable fixture is *explicitly* declared. Fixture authority is confined to this mode and
+#: cannot reach real publication or authoritative execution: the flag is checked against the literal
+#: it was granted for, and a fixture run never reports itself as published authority.
+FIXTURE_AUTHORITY_ENV = "A7_FIXTURE_AUTHORITY"
+R_FIXTURE_AUTHORITY_MISUSE = "FIXTURE_AUTHORITY_CANNOT_ACTIVATE_REAL_PUBLICATION"
+
+
+def resolve_publication_authority(*, origin: str | None, publication_target: str | None,
+                                  caller_origin: str | None = None,
+                                  caller_target: str | None = None,
+                                  fixture_root: str | None = None) -> dict[str, Any]:
+    """Decide the publication authority, from the literals, for this call.
+
+    Two modes exist and they are never mixed:
+
+    * **real** -- the default. The authority is ``FIXED_ORIGIN`` / ``FIXED_PUBLICATION_TARGET`` and
+      nothing else. A caller value that disagrees is a refusal, not a preference.
+    * **fixture** -- only when ``A7_FIXTURE_AUTHORITY`` explicitly grants it *and* the origin is the
+      one that grant names. A fixture grant is scoped to its own literal, so it cannot be widened to
+      the real repository, and a real-path call cannot borrow fixture tolerance.
+
+    The return value states which mode applied, so the caller cannot be mistaken about what it got.
+    """
+    granted = os.environ.get(FIXTURE_AUTHORITY_ENV, "").strip()
+    if granted:
+        # A fixture grant authorises exactly the repository it names. Anything else -- including the
+        # real origin -- still has to satisfy the real authority.
+        if origin is not None and origin.rstrip("/") == granted.rstrip("/") \
+                and granted.rstrip("/") != FIXED_ORIGIN.rstrip("/"):
+            return {"mode": "fixture", "authorised_origin": granted,
+                    "authorised_target": publication_target,
+                    "real_publication": False, "fixture_root": fixture_root,
+                    "source": "explicit disposable fixture grant"}
+        reasons = []
+        if granted.rstrip("/") == FIXED_ORIGIN.rstrip("/"):
+            reasons.append("FIXTURE_GRANT_NAMES_THE_REAL_REPOSITORY")
+        else:
+            reasons.append("FIXTURE_GRANT_DOES_NOT_MATCH_THE_REQUESTED_ORIGIN")
+        return {"mode": "refused", "reasons": reasons, "real_publication": False,
+                "fixture_root": fixture_root}
+
+    problems = []
+    want_origin = FIXED_ORIGIN.rstrip("/")
+    if origin is not None and origin.rstrip("/") != want_origin:
+        problems.append("ORIGIN_IS_NOT_THE_FIXED_APPROVED_ORIGIN")
+    if publication_target is not None:
+        got = (publication_target if publication_target.startswith("refs/")
+               else f"refs/heads/{publication_target}")
+        if got != FIXED_PUBLICATION_TARGET:
+            problems.append("TARGET_IS_NOT_THE_FIXED_APPROVED_REF")
+    # Caller-supplied "assignments" are advisory at most. Agreement between two caller values is not
+    # authority: two untrusted parties agreeing is not evidence.
+    advisory_disagreement = {}
+    if caller_origin is not None and caller_origin.rstrip("/") != want_origin:
+        advisory_disagreement["origin"] = {"caller": caller_origin, "authority": FIXED_ORIGIN}
+    if caller_target is not None:
+        ct = (caller_target if caller_target.startswith("refs/")
+              else f"refs/heads/{caller_target}")
+        if ct != FIXED_PUBLICATION_TARGET:
+            advisory_disagreement["publication_target"] = {"caller": caller_target,
+                                                           "authority": FIXED_PUBLICATION_TARGET}
+    return {"mode": "real", "authorised_origin": FIXED_ORIGIN,
+            "authorised_target": FIXED_PUBLICATION_TARGET,
+            "real_publication": not problems,
+            "problems": problems,
+            "caller_values_are_advisory_only": True,
+            "caller_disagreement": advisory_disagreement,
+            "authority_source": "fixed approved literals in the A7 disposition",
+            "source": "fixed approved literals"}
+
 #: The stray ref whose head is frozen as the containment literal.
 _STRAY_CONTAINMENT_REF = "refs/heads/arena/2992a1da-agrisense"
 
@@ -688,6 +780,20 @@ def _tree_of_commit(scratch: Path, sha: str) -> tuple[str | None, str]:
     return proc.stdout.strip(), ""
 
 
+def _blob_bytes_and_digest(scratch: Path, sha: str, repo_relpath: str):
+    """The fetched object's byte length and SHA-256, read once from the fetched tree.
+
+    Size and digest are taken from the same bytes, so they cannot describe different content. The
+    remote size is compared against the *independently finalized* expected size, never against a size
+    derived from the fetched object itself -- a comparison against itself always agrees.
+    """
+    proc = subprocess.run(["git", "-C", str(scratch), "cat-file", "blob", f"{sha}:{repo_relpath}"],
+                          capture_output=True, timeout=300)
+    if proc.returncode != 0:
+        return None, None, proc.stderr.decode("utf-8", "replace")[:300]
+    return len(proc.stdout), hashlib.sha256(proc.stdout).hexdigest(), ""
+
+
 def _blob_digest(scratch: Path, sha: str, repo_relpath: str) -> tuple[str | None, str]:
     proc = subprocess.run(["git", "-C", str(scratch), "cat-file", "blob", f"{sha}:{repo_relpath}"],
                           capture_output=True, timeout=300)
@@ -706,7 +812,9 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
              observed_stray_head: str | None = None,
              expected_mode: str | None = None,
              assigned_origin: str | None = None,
-             assigned_publication_target: str | None = None) -> dict[str, Any]:
+             assigned_publication_target: str | None = None,
+             external_observation: dict[str, Any] | None = None,
+             expected_boundary: tuple[str, str] | None = None) -> dict[str, Any]:
     """Phase B. Verify the *published* artifacts, then and only then record finalization.
 
     The four expected identities and the two reference identities are supplied *from outside* this
@@ -751,20 +859,27 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
     # one outcome that cannot be undone by re-running.
     result["assigned_origin"] = assigned_origin
     result["assigned_publication_target"] = assigned_publication_target
-    if assigned_origin is not None and origin != assigned_origin:
-        reasons.append(R_ORIGIN_NOT_FIXED)
-        result["origin_problem"] = {"assigned": assigned_origin, "supplied": origin}
+    # The authority is resolved from the fixed literals, not from whether the caller happened to
+    # supply an assignment. An unset optional environment variable used to remove the check entirely.
+    authority = resolve_publication_authority(
+        origin=origin, publication_target=publication_target,
+        caller_origin=assigned_origin, caller_target=assigned_publication_target,
+        fixture_root=(str(repo) if os.environ.get(FIXTURE_AUTHORITY_ENV) else None))
+    result["publication_authority"] = authority
+    if authority["mode"] == "refused":
+        reasons.append(R_FIXTURE_AUTHORITY_MISUSE)
         return result
-    if assigned_publication_target is not None:
-        want_ref = (assigned_publication_target
-                    if assigned_publication_target.startswith("refs/")
-                    else f"refs/heads/{assigned_publication_target}")
-        got_ref = (publication_target if publication_target.startswith("refs/")
-                   else f"refs/heads/{publication_target}")
-        if got_ref != want_ref:
-            reasons.append(R_TARGET_NOT_FIXED)
-            result["publication_target_problem"] = {"assigned": want_ref, "supplied": got_ref}
-            return result
+    if authority["mode"] == "real" and authority["problems"]:
+        for problem in authority["problems"]:
+            reasons.append(R_ORIGIN_NOT_FIXED if "ORIGIN" in problem else R_TARGET_NOT_FIXED)
+        result["authority_problems"] = authority["problems"]
+        return result
+    if authority["mode"] == "real" and authority.get("caller_disagreement"):
+        # The caller's values do not decide anything, but a caller asserting a different origin or
+        # destination is misdescribing the authority, and that is refused rather than ignored.
+        reasons.append(R_ORIGIN_NOT_FIXED)
+        result["caller_authority_disagreement"] = authority["caller_disagreement"]
+        return result
 
     # --- 1. Phase A must exist, be intact, and actually ask for finalization -----------
     phase_a_path = run_dir / PHASE_A_NAME
@@ -885,13 +1000,49 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
     # An exit that is recorded but unchecked is decoration. A run that failed a mandatory stage must
     # have a nonzero enclosing exit and one that succeeded must have zero, or the exit is describing
     # a different execution than the record is.
-    exit_recorded = phase_a.get("enclosing_exit")
-    enclosing = phase_a.get("enclosing_process") or {}
-    if exit_recorded is None:
-        exit_recorded = enclosing.get("enclosing_exit") if isinstance(enclosing, dict) else None
-    if exit_recorded is None:
-        exit_recorded = (phase_a.get("post_stage_dispositions") or {}).get(
-            "ENCLOSING_PROCESS", {}).get("observed", {}).get("enclosing_exit")
+    # The exit is taken from the *external* observation, which is the only record that can honestly
+    # state how the runner terminated. The value in the Phase A record is the runner's own proposal,
+    # computed from its own ledger before it exited; it is read below for comparison and never
+    # accepted as the observation. The previous code did the opposite: it read the internal value and
+    # reported derived_from_producer_ledger: False, so the provenance claim was false even when the
+    # number happened to be right.
+    from . import g02_supervisor  # noqa: PLC0415 - the observer owns its own schema
+
+    technical_pre = {str(k): v for k, v in (phase_a.get("mandatory_stage_outcomes") or {}).items()
+                     if str(k) != "ENCLOSING_PROCESS" and isinstance(v, dict)}
+    technical_ok = not [k for k, v in technical_pre.items() if v.get("ok") is not True]
+
+    if external_observation is None:
+        reasons.append(R_EXTERNAL_OBSERVATION_MISSING)
+        result["external_observation_missing"] = True
+        result["internal_proposed_exit"] = phase_a.get("enclosing_exit")
+        result["why"] = ("the enclosing exit must be observed by a process external to the runner; "
+                         "the runner's own value is a proposal, not an observation")
+        return result
+
+    judgement = g02_supervisor.verify_observation(
+        external_observation,
+        expected={"candidate_head": str(phase_a.get("candidate") or ""),
+                  "candidate_tree": str(phase_a.get("candidate_tree") or ""),
+                  "run_id": str(phase_a.get("run_id") or ""),
+                  "invocation_id": str(phase_a.get("invocation_id") or "")},
+        phase_a=phase_a, technical_successful=technical_ok)
+    result["external_observation_judgement"] = judgement
+    if judgement["problems"]:
+        reasons.append(R_EXTERNAL_OBSERVATION_INVALID)
+        return result
+    if judgement["identity_problems"]:
+        reasons.append(R_EXPECTED_IDENTITY_MISMATCH)
+        result["observation_identity_problems"] = judgement["identity_problems"]
+        return result
+    if judgement["contradicts_technical_outcome"]:
+        reasons.append(R_EXIT_UNBOUND)
+        result["contradiction"] = {
+            "observed_exit": judgement["observed_exit"],
+            "technical_stages_all_succeeded": technical_ok}
+        return result
+
+    exit_recorded = judgement["observed_exit"]
     # The reference is the *technical* outcome: did every prepublication stage that Phase A is
     # responsible for succeed? It must not be "did every stage in the record succeed", because the
     # record contains the stage that reports this very exit. Deriving the expectation from
@@ -911,8 +1062,11 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
     successful = not unsuccessful_technical
     result["enclosing_exit_binding"] = {
         "recorded": exit_recorded,
-        "source": "the enclosing process's own exit, recorded in the run summary",
+        "source": "independently observed termination of the runner process, by its parent",
+        "observed_by": external_observation.get("observed_by"),
         "derived_from_producer_ledger": False,
+        "internal_proposed_exit": judgement["internal_proposed_exit"],
+        "agrees_with_internal_proposal": judgement["agrees_with_internal"],
         "successful_by_technical_stage_outcomes": successful,
         "unsuccessful_technical_stages": unsuccessful_technical,
         "consistent": (exit_recorded == 0) if successful else (exit_recorded != 0),
@@ -1172,10 +1326,23 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         return result
     absent_required = [name for name in required_artifacts
                        if not (evidence_dir / name).is_file()]
+    # Presence on disk is not membership in the published population. A file can sit in the package,
+    # verify against nothing, and never be committed -- and the manifest is written by the same party
+    # that would benefit from omitting it. The set verified against the remote is therefore the
+    # *derived requirement*, not the manifest's own list: every mandatory applicable artifact must
+    # appear in the manifest, in the committed tree and in the fetched-object comparison.
+    manifest_members = set(entries)
+    omitted_from_manifest = [name for name in required_artifacts
+                             if (evidence_dir / name).is_file() and name not in manifest_members]
     result["required_artifact_population"] = {
         "mode": mode,
         "required": list(required_artifacts),
         "absent": absent_required,
+        "omitted_from_manifest": omitted_from_manifest,
+        "manifest_member_count": len(manifest_members),
+        "required_all_in_manifest": not omitted_from_manifest,
+        "completeness_source": "derived from the mode's mandatory stages, not from the manifest",
+        "manifest_defines_own_completeness": False,
         "judged_independently_of_digests": True,
         "source": "a7h.r3_runner stage definitions for this mode",
     }
@@ -1183,6 +1350,19 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         reasons.append(R_REQUIRED_ARTIFACT_ABSENT)
         result["mandatory_artifacts_absent"] = absent_required
         return result
+    if omitted_from_manifest:
+        # A required artifact the manifest does not list would never be compared against the remote:
+        # it is invisible to a population defined by the manifest itself.
+        reasons.append(R_REQUIRED_ARTIFACT_ABSENT)
+        result["required_artifacts_omitted_from_manifest"] = omitted_from_manifest
+        return result
+
+    # Every required artifact must also be in the comparison population below, so the remote loop asks
+    # about it explicitly rather than only about what the manifest happened to mention.
+    verification_population = dict(entries)
+    for name in required_artifacts:
+        if name not in verification_population and (evidence_dir / name).is_file():
+            verification_population[name] = _sha256_file(evidence_dir / name)
 
     # --- 4. ask the authenticated remote what it holds --------------------------------
     # The assignment may give either a short branch name or a fully qualified ref. Prefixing
@@ -1252,6 +1432,40 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
                                                      "tree": candidate_tree_remote,
                                                      "expected": expected_tree}
             return result
+        # The immutable *evidence boundary* is the commit the artifacts were published at. It is
+        # distinct from the later publication head: the branch advances as further evidence is added,
+        # and the earlier boundary must keep verifying rather than being dragged along with HEAD. The
+        # previous implementation only bound the *candidate* tree, so a package could be verified
+        # against any commit that happened to descend from that candidate.
+        if expected_boundary is not None:
+            boundary_head, boundary_tree = expected_boundary
+            bound_scratch, bound_why = _fetch_commit_into_scratch(origin, boundary_head)
+            try:
+                if bound_scratch is None:
+                    reasons.append(R_REMOTE_UNREACHABLE)
+                    result["boundary_problem"] = {"boundary": boundary_head, "error": bound_why}
+                    return result
+                actual_boundary_tree, _ = _tree_of_commit(bound_scratch, boundary_head)
+            finally:
+                if bound_scratch is not None:
+                    shutil.rmtree(bound_scratch, ignore_errors=True)
+            result["evidence_boundary"] = {
+                "declared_head": boundary_head, "declared_tree": boundary_tree,
+                "actual_tree": actual_boundary_tree,
+                "verified": (actual_boundary_tree == boundary_tree),
+                "distinct_from_publication_head": boundary_head != remote_sha,
+                "publication_head": remote_sha,
+            }
+            if actual_boundary_tree != boundary_tree:
+                # A different but perfectly valid commit/tree pair, substituted for the declared
+                # boundary. It exists, it is reachable, and it is not the boundary that was fixed:
+                # accepting it would verify artifacts against a tree nobody declared.
+                reasons.append(R_BOUNDARY_MISMATCH)
+                return result
+            if _git(repo, "merge-base", "--is-ancestor", boundary_head, remote_sha)[0] != 0:
+                reasons.append(R_BOUNDARY_MISMATCH)
+                result["boundary_not_ancestor_of_publication"] = True
+                return result
         repo_relative_root = None
         try:
             repo_relative_root = evidence_dir.resolve().relative_to(repo.resolve()).as_posix()
@@ -1260,17 +1474,27 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
             return result
         missing: list[str] = []
         wrong: list[str] = []
-        for rel, want in sorted(entries.items()):
+        wrong_size: list[dict[str, Any]] = []
+        for rel, want in sorted(verification_population.items()):
             remote_path = f"{repo_relative_root}/{rel}"
-            got, why = _blob_digest(scratch, remote_sha, remote_path)
+            got_size, got, why = _blob_bytes_and_digest(scratch, remote_sha, remote_path)
             if got is None:
                 missing.append(remote_path)
-            elif got != want:
+                continue
+            # The expected size is the *finalized* one available locally, never the fetched size.
+            expected_size = declared_sizes.get(rel)
+            if expected_size is not None and got_size != expected_size:
+                wrong_size.append({"path": remote_path, "expected": expected_size,
+                                   "fetched": got_size})
+            if got != want:
                 wrong.append({"path": remote_path, "expected": want, "fetched": got})
         # The fetched tree must actually contain the bytes, not merely a matching object id. The blob
         # is read out of the scratch object store and re-hashed, so the count below is of artifacts
         # whose bytes arrived over the authenticated connection - not of paths that resolved locally.
-        result["verified_from_fetched_remote"] = len(entries) - len(missing) - len(wrong)
+        result["verified_from_fetched_remote"] = len(verification_population) - len(missing) - len(wrong)
+        result["verification_population_size"] = len(verification_population)
+        result["verification_population_source"] = (
+            "manifest entries union the independently derived required artifacts")
         result["fetched_remote_is_independent_object_store"] = True
         # An artifact that is present but wrong is a *digest* failure, and saying it is also absent
         # made the digest predicate unobservable: the first reason code was always "absent", so an
@@ -1279,10 +1503,13 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         if missing:
             reasons.append(R_REMOTE_ARTIFACT_MISSING)
             result["remote_missing"] = missing[:40]
+        if wrong_size:
+            reasons.append(R_REMOTE_ARTIFACT_SIZE)
+            result["remote_size_mismatch"] = wrong_size[:20]
         if wrong:
             reasons.append(R_REMOTE_ARTIFACT_DIGEST)
             result["remote_digest_mismatch"] = wrong[:20]
-        if missing or wrong:
+        if missing or wrong or wrong_size:
             return result
     finally:
         shutil.rmtree(scratch, ignore_errors=True)

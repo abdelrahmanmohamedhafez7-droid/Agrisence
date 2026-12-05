@@ -1820,6 +1820,16 @@ def finalize_run(run_id: str) -> int:
     # itself, and a supplied value that contradicts that observation is a refusal
     # (REFERENCE_OBSERVATION_CONTRADICTS_THE_REMOTE), never a substitute for it.
     observed_protected = json.loads(os.environ.get("A7_OBSERVED_PROTECTED_REFS") or "{}")
+    # The external observation lives beside the run, written by the supervising parent after the
+    # runner terminated. It is never inside the hashed summary: a later observation cannot be part of
+    # a preimage that was fixed before the observation existed.
+    observation_path = target / r3_finalize.EXTERNAL_OBSERVATION_NAME
+    external_observation = None
+    if observation_path.is_file():
+        try:
+            external_observation = json.loads(observation_path.read_text(encoding="utf-8"))
+        except ValueError:
+            external_observation = None
     result = r3_finalize.finalize(
         run_dir=target, evidence_dir=target, repo=repo, origin=origin,
         publication_target=publication_target,
@@ -1837,7 +1847,8 @@ def finalize_run(run_id: str) -> int:
         # document that authorized the run instead of trusting whatever was passed in.
         expected_mode=os.environ.get("A7_EXPECTED_MODE") or None,
         assigned_origin=os.environ.get("A7_ASSIGNED_ORIGIN") or None,
-        assigned_publication_target=(os.environ.get("A7_ASSIGNED_PUBLICATION_TARGET") or None))
+        assigned_publication_target=(os.environ.get("A7_ASSIGNED_PUBLICATION_TARGET") or None),
+        external_observation=external_observation)
     r3_finalize.write_phase_b(target, result)
     print(json.dumps({k: result.get(k) for k in
                       ("phase", "finalized", "reason_codes", "remote_head", "local_head",
