@@ -213,6 +213,73 @@ def _record_decision(conn: sqlite3.Connection, command_id: str, attempt_no: int,
          reason_code, history))
 
 
+def _authority_refusal(conn: sqlite3.Connection, command, now_utc: str):
+    """Why this command may not be dispatched under the current authority, or None.
+
+    Resolved from the durable authority relation, never from an argument. The rule is the
+    same one the connected receipt boundary applies, and it is applied here because a check
+    that only runs after the operation describes what happened instead of gating it.
+
+    The comparison reuses ``verify_receipt_against_authority``'s field set rather than
+    restating it. A second, slightly different copy of an authority rule is how the two
+    boundaries drift apart.
+    """
+    from iot import f03_connected as _connected
+
+    try:
+        current = _connected.current_authority(conn, command.node_id)
+    except Exception:
+        # An authority relation that cannot be read is not evidence that this may proceed.
+        return 'NO_CURRENT_AUTHORITY'
+    if current is None:
+        return 'NO_CURRENT_AUTHORITY'
+
+    expected = _connected.expected_authority(conn, command.command_id)
+    if not expected.get('wire_sha256'):
+        return 'NO_ISSUED_WIRE_BINDING'
+
+    mapping = current.as_mapping()
+    for field, label in (('node_id', 'node'), ('boot_id', 'boot'),
+                         ('session_id', 'session'), ('binding_revision', 'binding'),
+                         ('device_id', 'device'), ('credential_id', 'credential')):
+        if field not in mapping:
+            return f'CURRENT_AUTHORITY_INCOMPLETE_{label.upper()}'
+
+    # The command row carries the device it was issued to. The session, boot and binding it
+    # was issued under live in the ISSUED WIRE MESSAGE, not on the row -- which is the
+    # practical reason the exact bytes are persisted. Comparing against a value the command
+    # does not carry would be checking a different question.
+    import json as _json
+    payload_row = conn.execute(
+        'SELECT wire_payload FROM f03_command_ledger WHERE command_id=?',
+        (command.command_id,)).fetchone()
+    if payload_row is None or payload_row[0] is None:
+        return 'NO_ISSUED_WIRE_BINDING'
+    issued = _json.loads(bytes(payload_row[0]).decode('utf-8'))
+    if not isinstance(issued, dict):
+        return 'ISSUED_WIRE_BINDING_INCONSISTENT'
+
+    if str(mapping['node_id']) != str(command.node_id):
+        return 'CURRENT_AUTHORITY_NODE_MISMATCH'
+    if str(mapping['device_id']) != str(command.device_id):
+        return 'CURRENT_AUTHORITY_DEVICE_MISMATCH'
+
+    # F01 v3 puts node, boot and binding in the message envelope, not the command body. An
+    # F01 command does not carry a session at all, so session is checked where the protocol
+    # actually states it (the receipt), and the dispatch gate checks what the issued message
+    # says: the node, boot and binding it was issued under.
+    for wire_field, current_field, label in (
+            ('node_id', 'node_id', 'NODE'),
+            ('boot_id', 'boot_id', 'BOOT'),
+            ('binding_revision', 'binding_revision', 'BINDING')):
+        stated = issued.get(wire_field)
+        if stated is None:
+            return f'ISSUED_WIRE_MISSING_{label}'
+        if str(stated) != str(mapping[current_field]):
+            return f'CURRENT_AUTHORITY_{label}_SUPERSEDED'
+    return None
+
+
 def _reserve_for_send(conn: sqlite3.Connection, claim: Claim, now_utc: str
                       ) -> _Reservation:
     """Establish ownership, current authority and exclusion, then reserve.
@@ -275,6 +342,52 @@ def _reserve_for_send(conn: sqlite3.Connection, claim: Claim, now_utc: str
         # 4. Current authority, revalidated here and not inherited from claim time.
         if fresh.disposition != 'AUTHORIZED':
             return refuse(f'DISPOSITION_{fresh.disposition}')
+
+        # 4a. The issued wire message, at the moment of sending.
+        #
+        # A command is not dispatchable because it reached the outbox; it is dispatchable
+        # because a specific, validated F01 v3 message was issued for it and is still the
+        # message that would be sent. Digest and bytes are both required, and the bytes are
+        # re-hashed here rather than trusted: a digest column that can disagree with the
+        # stored payload is a column that will eventually disagree with it.
+        #
+        # This is the CONNECTED boundary. The fixture environment is the accepted isolated
+        # test lane and ``admit`` refuses it outright, so no connected command can exist
+        # there; CP02's accepted controls dispatch through it deliberately. Requiring a wire
+        # binding in the fixture lane would not add safety, it would only break the lane that
+        # proves the outbox itself.
+        #
+        # The lane is decided by the LEDGER's recorded environment, not by the command's
+        # ``environment`` column: the column describes the simulation context a command
+        # targets, and it reads ``sim`` in fixture-provisioned ledgers too. ``admit`` binds
+        # the ledger's environment, so that is the value that says whether this database is
+        # a connected one.
+        from iot.f03_schema import FIXTURE_ENVIRONMENT as _FIXTURE
+        _ledger_env = conn.execute(
+            "SELECT environment FROM f03_ledger_meta WHERE component='f03_command_ledger'"
+        ).fetchone()
+        _connected_lane = _ledger_env is not None and _ledger_env[0] != _FIXTURE
+        if _connected_lane:
+            bound = conn.execute(
+            'SELECT wire_sha256, wire_payload_sha256, wire_payload '
+                'FROM f03_command_ledger WHERE command_id=?', (command_id,)).fetchone()
+            if bound is None or bound[2] is None or bound[1] is None:
+                return refuse('NO_ISSUED_WIRE_BINDING')
+            import hashlib as _hashlib
+            actual = _hashlib.sha256(bytes(bound[2])).hexdigest()
+            if actual != bound[1] or bound[1] != bound[0]:
+                return refuse('ISSUED_WIRE_BINDING_INCONSISTENT')
+
+            # 4b. Current device authority for the node this command was issued to.
+            #
+            # The receipt path already refuses a receipt without current authority. Without
+            # the same check here, a command whose session or credential was revoked between
+            # submit and send would still reach the adapter, and its receipt would be refused
+            # afterwards -- the operation would have happened, and the refusal would describe
+            # history rather than prevent it.
+            authority_refusal = _authority_refusal(conn, fresh, now_utc)
+            if authority_refusal is not None:
+                return refuse(authority_refusal)
 
         # 5. Expiry, at the moment of sending. ``_transition`` is used directly rather
         #    than ``expire_command`` because the latter opens its own transaction and

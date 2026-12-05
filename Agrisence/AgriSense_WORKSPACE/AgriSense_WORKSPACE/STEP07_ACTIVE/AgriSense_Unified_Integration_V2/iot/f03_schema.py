@@ -105,6 +105,13 @@ DDL: list[str] = [
   wire_sha256 TEXT CHECK(wire_sha256 IS NULL
                          OR (length(wire_sha256)=64
                              AND wire_sha256 NOT GLOB '*[^0-9a-f]*')),
+  -- The exact canonical bytes that were issued, not only their digest. A digest proves
+  -- agreement with something; storing the bytes means the thing agreed with can be re-read,
+  -- re-validated and compared field by field after a restart. A digest alone cannot do that.
+  wire_payload BLOB,
+  wire_payload_sha256 TEXT CHECK(wire_payload_sha256 IS NULL
+                                 OR (length(wire_payload_sha256)=64
+                                     AND wire_payload_sha256 NOT GLOB '*[^0-9a-f]*')),
   wire_bound_at_utc TEXT,
   -- The authority revision in force when the message was issued. A receipt is admitted
   -- against the CURRENT authority, not against the one that happened to be current when
@@ -460,8 +467,16 @@ def admit(assignment: LedgerAssignment) -> sqlite3.Connection:
                          expected_schema_version=assignment.schema_version,
                          configure_journal=False)
     try:
-        # Identity of the file the connection ACTUALLY opened, not of the path.
-        opened = _identity_of_open_connection(conn)
+        try:
+            # Identity of the file the connection ACTUALLY opened, not of the path.
+            opened = _identity_of_open_connection(conn)
+        except sqlite3.OperationalError:
+            # ``database_list`` can report an empty path on a read-only connection, in which
+            # case the connection cannot testify about itself and the assignment cannot be
+            # verified. Failing closed is the only honest response.
+            raise F03SchemaError(
+                'the opened database did not report its own path; '
+                'assignment cannot be verified') from None
         if opened != assignment.identity:
             raise F03SchemaError(
                 'the opened database is not the assigned one '
@@ -478,11 +493,42 @@ def admit(assignment: LedgerAssignment) -> sqlite3.Connection:
     except BaseException:
         conn.close()
         raise
-    # Accepted. Only now is the file reconfigured; a refused database is left exactly as
-    # found, which is what makes "no mutation before admission" true rather than merely
-    # intended.
-    conn.execute('PRAGMA journal_mode = WAL')
-    conn.execute('PRAGMA synchronous = FULL')
+    # Accepted. Everything above ran on a read-only connection, so a refused database is
+    # left exactly as found -- that is what makes "no mutation before admission" true rather
+    # than merely intended.
+    #
+    # But admission must hand back a ledger the connected path can actually USE. The
+    # inspection connection is ``mode=ro``; issuing the journal pragma on it either fails or,
+    # worse, returns a connection that cannot write. So the connection is replaced here,
+    # after the checks, by a write-capable one opened on the SAME assignment -- and the
+    # replacement is re-verified rather than trusted, because reopening is exactly the window
+    # in which the file could be swapped.
+    conn.close()
+    conn = _connect_non_creating(assignment.root / LEDGER_FILENAME)
+    try:
+        conn.row_factory = sqlite3.Row
+        conn.execute('PRAGMA foreign_keys = ON')
+        reopened = _identity_of_open_connection(conn)
+        if reopened != assignment.identity:
+            raise F03SchemaError(
+                'the database changed identity between inspection and admission '
+                f'(opened {reopened!r}, assigned {assignment.identity!r})')
+        conn.execute('PRAGMA journal_mode = WAL')
+        conn.execute('PRAGMA synchronous = FULL')
+        # The write capability is asserted rather than assumed: a journal switch that
+        # silently did nothing on a read-only handle was the original defect, so the mode is
+        # read back and a write path is exercised inside a transaction that is rolled back.
+        mode = conn.execute('PRAGMA journal_mode').fetchone()[0]
+        if str(mode).lower() != 'wal':
+            raise F03SchemaError(
+                f'admitted connection is not write-configured (journal_mode={mode!r})')
+        conn.execute('BEGIN IMMEDIATE')
+        conn.execute('UPDATE f03_ledger_meta SET installed_at_utc=installed_at_utc '
+                     "WHERE component='f03_command_ledger'")
+        conn.execute('ROLLBACK')
+    except BaseException:
+        conn.close()
+        raise
     return conn
 
 
