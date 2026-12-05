@@ -95,6 +95,48 @@ R_MODE_BOUND_POPULATION = "POPULATION_NOT_BOUND_TO_THE_MODE"
 ALWAYS_REQUIRED_ARTIFACTS: tuple[str, ...] = ("MANIFEST.sha256", PHASE_A_NAME, RUN_SUMMARY_NAME)
 
 
+#: The modes whose *selected controls* can declare evidence artifacts. Only these can be asked for a
+#: selected-control contribution, and only when the assignment names a population.
+def selected_control_artifacts(*, manifest_path, assigned_control_ids) -> dict[str, Any]:
+    """The evidence artifacts the *assigned* selected controls oblige the package to carry.
+
+    Required membership has to come from the assignment's population, not from the package that is
+    being judged. Reading it from the manifest rows in the evidence directory would let a package
+    define its own completeness; reading it from the assignment is reading it from the document that
+    authorised the run.
+
+    The control manifest declares ``required_evidence_artifacts`` per control. Eight of the 165
+    controls declare at least one. Those are the artifact-bearing contracts, and a mode that selects
+    one of them must carry that artifact - a stage-only success is not proof of transport coverage.
+    """
+    from . import r3_verify  # noqa: PLC0415 - the manifest loader lives with the verifier
+
+    if not manifest_path or not Path(manifest_path).is_file():
+        raise ValueError("CONTROL_MANIFEST_ABSENT")
+    manifest = r3_verify.load_manifest(Path(manifest_path))
+    wanted = set(assigned_control_ids or [])
+    declared: dict[str, list[str]] = {}
+    for control in manifest["controls"]:
+        artifacts = list(control.get("required_evidence_artifacts") or [])
+        if artifacts and control["control_id"] in wanted:
+            declared[control["control_id"]] = artifacts
+    union: list[str] = []
+    for artifacts in declared.values():
+        for rel in artifacts:
+            if rel not in union:
+                union.append(rel)
+    in_manifest = sum(1 for c in manifest["controls"]
+                      if list(c.get("required_evidence_artifacts") or []))
+    return {
+        "assigned_control_count": len(wanted),
+        "artifact_bearing_controls_in_manifest": in_manifest,
+        "artifact_bearing_controls_selected": dict(sorted(declared.items())),
+        "selected_control_artifact_population": sorted(union),
+        "source": ("the assignment's exact selected control ids joined against the consumed control "
+                   "manifest's required_evidence_artifacts"),
+    }
+
+
 def mode_required_artifacts(mode: str) -> tuple[str, ...]:
     """The artifacts a package must contain for ``mode``, derived from the runner's stage list.
 
@@ -576,6 +618,10 @@ R_PROTECTED_REFERENCE_MISSING = "MISSING_PROTECTED_REFERENCE"
 #: The enclosing exit was not observed by a process external to the runner. Distinct from
 #: R_EXIT_UNBOUND, which covers an exit that is present but inconsistent: this one covers an exit whose
 #: *provenance* is not external, which is the defect this distinction exists to make visible.
+R_BOUNDARY_REQUIRED = "MANDATORY_INDEPENDENT_EVIDENCE_BOUNDARY_ABSENT"
+R_ASSIGNMENT_MISSING = "MISSING_INDEPENDENT_PREEXECUTION_ASSIGNMENT"
+R_ASSIGNMENT_MISMATCH = "INDEPENDENT_ASSIGNMENT_DISAGREES_WITH_THE_RUN"
+R_POPULATION_NOT_ASSIGNED = "POPULATION_IS_NOT_THE_INDEPENDENTLY_ASSIGNED_ONE"
 R_EXTERNAL_OBSERVATION_MISSING = "MISSING_EXTERNAL_TERMINATION_OBSERVATION"
 R_EXTERNAL_OBSERVATION_INVALID = "EXTERNAL_TERMINATION_OBSERVATION_INVALID"
 
@@ -596,6 +642,109 @@ FIXED_PUBLICATION_TARGET = "refs/heads/arena/2992a1da-agrisence"
 #: it was granted for, and a fixture run never reports itself as published authority.
 FIXTURE_AUTHORITY_ENV = "A7_FIXTURE_AUTHORITY"
 R_FIXTURE_AUTHORITY_MISUSE = "FIXTURE_AUTHORITY_CANNOT_ACTIVATE_REAL_PUBLICATION"
+
+
+#: Transport prefixes that reach a network repository. A disposable fixture is a local object store;
+#: a grant that points at anything in this set is a grant to publish over the network under a
+#: different name, which is the one thing fixture authority may never become.
+_NONLOCAL_TRANSPORT_PREFIXES = ("http://", "https://", "ssh://", "git://", "ftp://", "rsync://")
+
+
+def fixture_isolation(*, origin: str | None, fixture_grant: str, fixture_root: str | None) -> dict:
+    """Establish that a fixture grant names a disposable local repository and nothing else.
+
+    The previous fixture path compared the requested origin against the granted string and stopped
+    there, so ``fixture_root`` was recorded but never enforced: a grant naming any local directory
+    matched, and a grant naming a *different* local directory matched as long as the caller passed the
+    same one back. This decides the isolation question instead of restating the grant:
+
+    * the origin must be local, with no network transport of any kind;
+    * the canonical path must lie inside the explicitly assigned fixture root;
+    * resolving symlinks must not move it outside that root;
+    * it must not be the real repository, by canonical path or by its own configured remote.
+
+    Only four observations - no probe writes anything. The caller runs this *before* any Git operation
+    that could have an effect, which is what makes it isolation rather than a post-hoc description.
+    """
+    problems: list[str] = []
+    evidence: dict = {"granted": fixture_grant, "requested_origin": origin,
+                      "assigned_fixture_root": fixture_root}
+
+    if not origin:
+        return {"isolated": False, "problems": ["FIXTURE_ORIGIN_ABSENT"], "evidence": evidence}
+
+    lowered = origin.lower()
+    for prefix in _NONLOCAL_TRANSPORT_PREFIXES:
+        if lowered.startswith(prefix):
+            problems.append("FIXTURE_ORIGIN_USES_A_NONLOCAL_TRANSPORT")
+            break
+    # A scp-style remote (``host:path``) has no scheme, so it has to be excluded separately.
+    if "://" not in origin and ":" in origin.split("/")[0]:
+        problems.append("FIXTURE_ORIGIN_USES_A_NONLOCAL_TRANSPORT")
+    # An alias of the real repository is still the real repository.
+    stripped = origin.rstrip("/")
+    real_forms = {FIXED_ORIGIN.rstrip("/"),
+                  FIXED_ORIGIN.rstrip("/")[:-4] if FIXED_ORIGIN.rstrip("/").endswith(".git") else "",
+                  "github.com/abdelrahmanmohamedhafez7-droid/Agrisence"}
+    if stripped in real_forms or stripped.endswith("abdelrahmanmohamedhafez7-droid/Agrisence"):
+        problems.append("FIXTURE_ORIGIN_IS_AN_ALIAS_OF_THE_REAL_REPOSITORY")
+
+    raw_path = origin
+    if raw_path.startswith("file://"):
+        raw_path = raw_path[len("file://"):]
+    path = Path(raw_path)
+    try:
+        canonical = path.resolve(strict=True)
+    except OSError:
+        canonical = path.resolve()
+        problems.append("FIXTURE_ORIGIN_DOES_NOT_EXIST")
+    evidence["canonical_origin_path"] = str(canonical)
+
+    if not fixture_root:
+        problems.append("FIXTURE_ROOT_NOT_ASSIGNED")
+    else:
+        try:
+            root_canonical = Path(fixture_root).resolve(strict=True)
+        except OSError:
+            root_canonical = Path(fixture_root).resolve()
+            problems.append("FIXTURE_ROOT_DOES_NOT_EXIST")
+        evidence["canonical_fixture_root"] = str(root_canonical)
+        # ``..`` segments are removed by resolve() above, so a path that climbed out of the root is
+        # outside it here even though its literal prefix looked right.
+        if root_canonical not in canonical.parents and canonical != root_canonical:
+            problems.append("FIXTURE_ORIGIN_ESCAPES_THE_ASSIGNED_FIXTURE_ROOT")
+        # A symlink pointing out of the root resolves outside it; comparing the literal path would
+        # have missed exactly that.
+        if canonical.is_symlink() or (canonical != path.resolve() and canonical != path):
+            evidence["symlink_observed"] = True
+
+    # The real repository cannot be a disposable fixture, however it is spelled.
+    real_repo = Path(os.environ.get("A7_REPO_ROOT") or "/home/user/Agrisence").resolve()
+    evidence["real_repository"] = str(real_repo)
+    if canonical == real_repo or real_repo in canonical.parents:
+        problems.append("FIXTURE_ORIGIN_IS_THE_REAL_REPOSITORY")
+    # If the candidate fixture has a configured origin naming the real repository, it is a clone of
+    # the real thing wearing a local path.
+    try:
+        configured = subprocess.run(["git", "-C", str(canonical), "remote", "get-url", "origin"],
+                                    capture_output=True, text=True, timeout=20).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        configured = ""
+    if configured:
+        evidence["fixture_configured_origin"] = configured
+        if configured.rstrip("/") in real_forms:
+            problems.append("FIXTURE_REPOSITORY_PUBLISHES_TO_THE_REAL_ORIGIN")
+
+    return {
+        "isolated": not problems,
+        "problems": problems,
+        "evidence": evidence,
+        # Stated explicitly so no reader can take an isolated fixture for a certification.
+        "certification_disposition": ("DISPOSABLE_FIXTURE_ONLY" if not problems
+                                      else "REFUSED_NOT_A_FIXTURE"),
+        "may_activate_real_publication": False,
+        "may_activate_authoritative_execution": False,
+    }
 
 
 def resolve_publication_authority(*, origin: str | None, publication_target: str | None,
@@ -620,10 +769,26 @@ def resolve_publication_authority(*, origin: str | None, publication_target: str
         # real origin -- still has to satisfy the real authority.
         if origin is not None and origin.rstrip("/") == granted.rstrip("/") \
                 and granted.rstrip("/") != FIXED_ORIGIN.rstrip("/"):
+            # Naming a disposable repository is not the same as *being* one. The isolation question is
+            # decided here, before any Git operation could run, rather than assumed from the fact that
+            # the grant and the request happen to agree.
+            isolation = fixture_isolation(origin=origin, fixture_grant=granted,
+                                          fixture_root=fixture_root)
+            if not isolation["isolated"]:
+                return {"mode": "refused", "reasons": isolation["problems"],
+                        "isolation": isolation, "real_publication": False,
+                        "fixture_root": fixture_root,
+                        "certification_disposition": "REFUSED_NOT_A_FIXTURE"}
             return {"mode": "fixture", "authorised_origin": granted,
                     "authorised_target": publication_target,
                     "real_publication": False, "fixture_root": fixture_root,
-                    "source": "explicit disposable fixture grant"}
+                    "isolation": isolation,
+                    "fixture_root_enforced": True,
+                    # A fixture is never a certification, whatever it proves locally.
+                    "certification_disposition": "DISPOSABLE_FIXTURE_ONLY",
+                    "may_activate_real_publication": False,
+                    "may_activate_authoritative_execution": False,
+                    "source": "explicit disposable fixture grant, isolation verified"}
         reasons = []
         if granted.rstrip("/") == FIXED_ORIGIN.rstrip("/"):
             reasons.append("FIXTURE_GRANT_NAMES_THE_REAL_REPOSITORY")
@@ -814,7 +979,14 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
              assigned_origin: str | None = None,
              assigned_publication_target: str | None = None,
              external_observation: dict[str, Any] | None = None,
-             expected_boundary: tuple[str, str] | None = None) -> dict[str, Any]:
+             expected_boundary: tuple[str, str] | None = None,
+             expected_parent: str | None = None,
+             expected_supervisor_invocation: str | None = None,
+             assignment: dict[str, Any] | None = None,
+             expected_assignment_sha256: str | None = None,
+             independent_inventory_path: Path | None = None,
+             control_manifest_path: Path | None = None,
+             assigned_control_ids: list[str] | None = None) -> dict[str, Any]:
     """Phase B. Verify the *published* artifacts, then and only then record finalization.
 
     The four expected identities and the two reference identities are supplied *from outside* this
@@ -839,6 +1011,20 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         "recorded_utc": _utc(),
     }
     reasons: list[str] = result["reason_codes"]
+
+    # --- 0a. the immutable evidence boundary is mandatory, and it is not optional --------------
+    # ``expected_boundary`` was an optional parameter that the normal CLI never supplied, so the
+    # boundary check - the one that decides *which commit the artifacts are read at* - was dead code
+    # on the real path. A verification that reads whatever the publication head happens to be is not
+    # a verification of a fixed subject: the branch moves, and the subject moves with it.
+    result["expected_boundary"] = ({"commit": expected_boundary[0], "tree": expected_boundary[1]}
+                                   if expected_boundary else None)
+    if not expected_boundary or not all(expected_boundary):
+        reasons.append(R_BOUNDARY_REQUIRED)
+        result["boundary_error"] = ("Phase B requires the independently established evidence boundary "
+                                    "commit AND tree; a finalizer that reads the publication head "
+                                    "instead is verifying whatever the branch happens to hold")
+        return result
 
     # --- 0. the expectation itself must be complete --------------------------------
     absent = [name for name, value in (("candidate_head", expected_candidate),
@@ -880,6 +1066,25 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         reasons.append(R_ORIGIN_NOT_FIXED)
         result["caller_authority_disagreement"] = authority["caller_disagreement"]
         return result
+
+    # --- 0c. the run must have been assigned before it existed ---------------------------
+    # The identities above arrive from the caller. Without a pre-execution assignment they are a
+    # statement about a run nobody assigned: Phase A could carry any candidate/tree/run it liked and
+    # the four expected values would simply be compared against that record, which is the
+    # self-satisfying shape this checkpoint exists to remove.
+    from a7h import g02_supervisor as _supervisor  # noqa: PLC0415
+    result["assignment_supplied"] = bool(assignment)
+    if not assignment:
+        reasons.append(R_ASSIGNMENT_MISSING)
+        result["assignment_error"] = ("Phase B requires the assignment written before the run; the "
+                                      "identities it compares are otherwise a claim with no author")
+        return result
+    if expected_assignment_sha256:
+        got_digest = hashlib.sha256(
+            json.dumps(assignment, indent=2, sort_keys=True).encode("utf-8") + b"\n").hexdigest()
+        result["assignment_digest"] = got_digest
+        result["assignment_digest_expected"] = expected_assignment_sha256
+        result["assignment_digest_agrees"] = (got_digest == expected_assignment_sha256)
 
     # --- 1. Phase A must exist, be intact, and actually ask for finalization -----------
     phase_a_path = run_dir / PHASE_A_NAME
@@ -959,6 +1164,51 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
     # population at all - which is a refusal, not an empty requirement.
     mode = str(phase_a.get("mode") or "")
     result["mode"] = mode
+
+    # --- 2a-v. the assignment predates the run, and describes *this* run -------------------
+    # Compared against the observation the parent wrote after reaping, and against Phase A. The three
+    # records were produced by three different parties at three different times; agreement between
+    # them is the only thing that makes the identities meaningful.
+    # Every expected value here comes from the caller or from the run, never from the assignment
+    # being judged. Reading an expectation out of the document under test is what makes a check
+    # decorative: the assignment would always agree with itself.
+    assignment_expectation = {
+        "candidate_head": expected_candidate,
+        "candidate_tree": expected_tree or "",
+        "run_id": str(expected_run_id or ""),
+        "invocation_id": str(expected_invocation_id or ""),
+    }
+    if expected_parent:
+        assignment_expectation["candidate_parent"] = expected_parent
+    if expected_supervisor_invocation:
+        assignment_expectation["supervisor_invocation_id"] = expected_supervisor_invocation
+    if expected_mode:
+        assignment_expectation["mode"] = expected_mode
+    result["assignment_expectation_source"] = (
+        "the caller's independently fixed identities; no field is read from the assignment itself")
+    assignment_judgement = _supervisor.verify_assignment(
+        assignment,
+        expected=assignment_expectation,
+        observation=external_observation,
+        phase_a=phase_a)
+    result["assignment_judgement"] = assignment_judgement
+    if assignment_judgement["problems"]:
+        reasons.append(R_ASSIGNMENT_MISSING)
+        result["assignment_problems"] = assignment_judgement["problems"]
+        return result
+    if (assignment_judgement["identity_problems"]
+            or assignment_judgement["observation_problems"]
+            or assignment_judgement["phase_a_problems"]):
+        reasons.append(R_ASSIGNMENT_MISMATCH)
+        return result
+    # The assignment's own mode and population are the authority. A run that assigned host-only cannot
+    # be finalized as something else merely because its Phase A says so.
+    assigned_mode = str((assignment or {}).get("mode") or "")
+    if assigned_mode and mode and assigned_mode != mode:
+        reasons.append(R_MODE_BOUND_POPULATION)
+        result["assigned_mode_problem"] = {"assignment": assigned_mode, "record": mode}
+        return result
+    result["assigned_mode"] = assigned_mode
     if expected_mode is not None and mode != expected_mode:
         reasons.append(R_MODE_UNDEFINED if not mode else R_MODE_BOUND_POPULATION)
         result["mode_problem"] = {"expected": expected_mode, "recorded": mode}
@@ -1324,6 +1574,51 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         reasons.append(R_REQUIRED_ARTIFACT_ABSENT)
         result["required_artifact_error"] = str(exc)
         return result
+    # --- 3b-i. selected-control artifact membership, derived from the ASSIGNMENT ------------
+    # A mode's mandatory stages are only half of the population. The other half is the evidence the
+    # *assigned controls* obliged the package to carry: eight controls in the consumed manifest declare
+    # a required_evidence_artifact, and a package that ran them but dropped their evidence would
+    # otherwise look complete. The set is measured from the assignment's control ids, so a package
+    # cannot define its own completeness.
+    try:
+        selected_population = selected_control_artifacts(
+            manifest_path=control_manifest_path,
+            assigned_control_ids=assigned_control_ids)
+    except ValueError as exc:
+        reasons.append(R_POPULATION_NOT_ASSIGNED)
+        result["selected_population_error"] = str(exc)
+        return result
+    result["required_selected_control_population"] = selected_population
+    # The assignment must be the population's author. A caller that supplies control ids the
+    # assignment never selected is describing a different run.
+    assigned_ids = set(((assignment or {}).get("assigned_population") or {}).get("control_ids") or [])
+    if assigned_ids and set(assigned_control_ids or []) != assigned_ids:
+        reasons.append(R_POPULATION_NOT_ASSIGNED)
+        result["population_author_problem"] = {
+            "assignment": len(assigned_ids),
+            "supplied": len(set(assigned_control_ids or [])),
+            "only_in_supplied": sorted(set(assigned_control_ids or []) - assigned_ids)[:20],
+            "only_in_assignment": sorted(assigned_ids - set(assigned_control_ids or []))[:20],
+        }
+        return result
+    # The assignment also fixed which manifest it measured against. A different manifest means a
+    # different control population wearing the same ids.
+    assigned_manifest = (((assignment or {}).get("assigned_population") or {})
+                         .get("consumed_manifest_sha256"))
+    if assigned_manifest and control_manifest_path and Path(control_manifest_path).is_file():
+        consumed = hashlib.sha256(Path(control_manifest_path).read_bytes()).hexdigest()
+        result["consumed_control_manifest"] = {
+            "assigned": assigned_manifest, "consumed": consumed,
+            "agrees": consumed == assigned_manifest}
+        if consumed != assigned_manifest:
+            reasons.append(R_POPULATION_NOT_ASSIGNED)
+            result["consumed_manifest_problem"] = result["consumed_control_manifest"]
+            return result
+    required_artifacts = tuple(required_artifacts) + tuple(
+        rel for rel in selected_population["selected_control_artifact_population"]
+        if rel not in required_artifacts)
+    result["required_artifact_population"]["selected_control_artifacts"] = list(
+        selected_population["selected_control_artifact_population"])
     absent_required = [name for name in required_artifacts
                        if not (evidence_dir / name).is_file()]
     # Presence on disk is not membership in the published population. A file can sit in the package,
@@ -1478,29 +1773,131 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         except ValueError:
             reasons.append(R_MANIFEST_ABSENT)
             return result
+        # --- 4b. the comparison population is the independently fixed one, not the manifest's -----
+        # The manifest is written by the same party that would benefit from omitting a row, so a
+        # population defined by it is a population the package chose. ``inventory.json`` is published
+        # separately, before this comparison, and is the authority for what must be present.
+        if not independent_inventory_path or not Path(independent_inventory_path).is_file():
+            reasons.append(R_REQUIRED_ARTIFACT_ABSENT)
+            result["inventory_error"] = (
+                "no independent expected inventory was supplied; a population read from the manifest "
+                "cannot establish that the manifest is complete")
+            return result
+        inventory_bytes = Path(independent_inventory_path).read_bytes()
+        inventory = json.loads(inventory_bytes.decode("utf-8"))
+        result["independent_inventory"] = {
+            "path": str(independent_inventory_path),
+            "sha256": hashlib.sha256(inventory_bytes).hexdigest(),
+            "byte_size": len(inventory_bytes),
+            "artifact_count": len(inventory.get("artifacts") or []),
+            "published_boundary": inventory.get("evidence_boundary"),
+            "population_rule": inventory.get("population_rule"),
+        }
+        # The inventory names the boundary it describes. If it describes a different boundary than the
+        # one being verified, its expectations are about a different subject.
+        inv_boundary = inventory.get("evidence_boundary") or {}
+        if inv_boundary and (inv_boundary.get("commit") != expected_boundary[0]
+                             or inv_boundary.get("tree") != expected_boundary[1]):
+            reasons.append(R_BOUNDARY_MISMATCH)
+            result["inventory_boundary_problem"] = {
+                "inventory": inv_boundary,
+                "expected": {"commit": expected_boundary[0], "tree": expected_boundary[1]}}
+            return result
+
+        expected_rows = {}
+        for row in inventory.get("artifacts") or []:
+            expected_rows[str(row.get("path"))] = row
+        # Every inventory row must state a size. A missing size is a refusal rather than a skipped
+        # comparison: "we did not know how big it should be" is not a pass.
+        no_size = sorted(p for p, row in expected_rows.items() if row.get("byte_size") is None)
+        if no_size:
+            reasons.append(R_REMOTE_ARTIFACT_SIZE)
+            result["inventory_rows_without_size"] = no_size[:40]
+            return result
+
+        # The boundary commit is what every blob is read at. Reading ``remote_sha`` here was the defect:
+        # the branch advances as further evidence lands, and a moving head is not the fixed subject
+        # that was published and then described.
+        read_at = expected_boundary[0]
+        result["evidence_boundary_blob_read_identity"] = {
+            "commit": read_at,
+            "is_the_assigned_boundary": True,
+            "distinct_from_publication_head": read_at != remote_sha,
+            "publication_head": remote_sha,
+        }
+        # A second scratch store, fetched at the boundary commit, so the blobs come from that commit's
+        # tree rather than from the publication head's.
+        boundary_scratch, boundary_why = _fetch_commit_into_scratch(origin, read_at)
+        if boundary_scratch is None:
+            reasons.append(R_REMOTE_UNREACHABLE)
+            result["boundary_fetch_error"] = {"boundary": read_at, "error": boundary_why}
+            return result
+
         missing: list[str] = []
         wrong: list[str] = []
         wrong_size: list[dict[str, Any]] = []
-        for rel, want in sorted(verification_population.items()):
-            remote_path = f"{repo_relative_root}/{rel}"
-            got_size, got, why = _blob_bytes_and_digest(scratch, remote_sha, remote_path)
+        per_object: list[dict[str, Any]] = []
+        # The population compared is the union: what the inventory requires AND what the mode plus the
+        # assigned controls require. An artifact the inventory omits but the mode requires is still
+        # required, and vice versa.
+        comparison = dict(verification_population)
+        for rel, row in expected_rows.items():
+            comparison.setdefault(rel, row.get("sha256"))
+        for rel, want in sorted(comparison.items()):
+            remote_path = (rel if rel.startswith(repo_relative_root + "/")
+                           else f"{repo_relative_root}/{rel}".replace("//", "/"))
+            row = expected_rows.get(rel) or expected_rows.get(remote_path) or {}
+            want_digest = row.get("sha256") or want
+            got_size, got, why = _blob_bytes_and_digest(boundary_scratch, read_at, remote_path)
+            row_record = {
+                "path": remote_path,
+                "expected_present": True,
+                "expected_byte_size": row.get("byte_size"),
+                "expected_sha256": want_digest,
+                "actual_present": got is not None,
+                "actual_byte_size": got_size,
+                "actual_sha256": got,
+            }
             if got is None:
+                row_record["disposition"] = "ABSENT_AT_THE_EVIDENCE_BOUNDARY"
+                per_object.append(row_record)
                 missing.append(remote_path)
                 continue
-            # The expected size is the *finalized* one available locally, never the fetched size.
-            expected_size = declared_sizes.get(rel)
+            # The expected size is the independently finalized one, never the fetched size. When the
+            # inventory did not state one, the locally declared size is used. Exactly one disposition
+            # per row, decided in order: absent, then size, then digest. Folding these together made
+            # the size predicate unobservable, which is the same defect the reason codes below fixed.
+            expected_size = row.get("byte_size")
+            if expected_size is None:
+                expected_size = declared_sizes.get(rel)
             if expected_size is not None and got_size != expected_size:
+                row_record["disposition"] = "SIZE_MISMATCH"
+                per_object.append(row_record)
                 wrong_size.append({"path": remote_path, "expected": expected_size,
                                    "fetched": got_size})
-            if got != want:
-                wrong.append({"path": remote_path, "expected": want, "fetched": got})
+                continue
+            if got != want_digest:
+                row_record["disposition"] = "DIGEST_MISMATCH"
+                per_object.append(row_record)
+                wrong.append({"path": remote_path, "expected": want_digest, "fetched": got})
+                continue
+            # A row whose expected size nobody stated is verified for presence and digest, and says so
+            # rather than quietly counting as fully measured.
+            row_record["disposition"] = "VERIFIED" if expected_size is not None else "SIZE_UNMEASURED"
+            per_object.append(row_record)
+        result["per_object_expected_actual"] = per_object
         # The fetched tree must actually contain the bytes, not merely a matching object id. The blob
         # is read out of the scratch object store and re-hashed, so the count below is of artifacts
         # whose bytes arrived over the authenticated connection - not of paths that resolved locally.
-        result["verified_from_fetched_remote"] = len(verification_population) - len(missing) - len(wrong)
-        result["verification_population_size"] = len(verification_population)
+        verified_ok = [r for r in per_object if r["disposition"] == "VERIFIED"]
+        result["verified_from_fetched_remote"] = len(verified_ok)
+        result["verification_population_size"] = len(comparison)
         result["verification_population_source"] = (
-            "manifest entries union the independently derived required artifacts")
+            "the independent expected inventory union the required mode/selected-control artifacts")
+        result["required_unique_artifacts"] = len(comparison)
+        result["verified_unique_artifacts"] = len(verified_ok)
+        result["verification_operations"] = len(per_object)
+        result["reads_at_the_assigned_boundary"] = True
         result["fetched_remote_is_independent_object_store"] = True
         # An artifact that is present but wrong is a *digest* failure, and saying it is also absent
         # made the digest predicate unobservable: the first reason code was always "absent", so an
@@ -1519,6 +1916,10 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
             return result
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
+        try:
+            shutil.rmtree(boundary_scratch, ignore_errors=True)  # noqa: F821
+        except NameError:
+            pass
 
     if reasons:
         return result

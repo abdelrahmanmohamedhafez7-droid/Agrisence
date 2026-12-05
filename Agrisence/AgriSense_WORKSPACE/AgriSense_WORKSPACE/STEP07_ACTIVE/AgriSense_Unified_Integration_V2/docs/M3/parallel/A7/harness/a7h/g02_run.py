@@ -1,11 +1,21 @@
-"""G2-C04: run the normal runner under an independent supervisor and record how it terminated.
+"""G2 final binding A: assign the execution before spawning it, and observe how it terminated.
 
 This is the entry the connected sequence uses. It does not reimplement the runner: it spawns
 ``python -m a7h.r3_cli --mode host-only`` exactly as an operator would, waits for it to be reaped, and
 writes the external termination observation beside the run.
 
-The identities (run, producer invocation, supervisor invocation) are assigned *before* the child is
-started, so the observation cannot be re-pointed at a different execution after the exit is known.
+Two records are produced, and the difference between them is the whole point of this module:
+
+  * ``assignment.json`` -- what this run *will be*, written durably to the run root before the child
+    exists. It names the candidate head/tree/parent, the run, both invocations, the mode, the exact
+    command line, the execution boundary and the exact selected population. Nothing in it depends on
+    the exit or on anything the child produces.
+  * ``external_termination_observation.json`` -- what actually happened, written only after the child
+    is reaped.
+
+The assignment is the authority Phase B compares against. Reconstructing it later from the
+observation would make the check self-satisfying: a record that derives its expectation from the
+thing it is judging can always agree with it.
 """
 
 from __future__ import annotations
@@ -32,13 +42,38 @@ def main(argv: list[str] | None = None) -> int:
     repo = Path(os.environ.get("A7_REPO_ROOT") or "/home/user/Agrisence")
     run_root = Path(a.run_root)
 
+    # A run root that already holds a package is not a fresh run. Refusing rather than clearing keeps
+    # this from silently destroying historical evidence - the caller must use a unique path.
+    assignment_path = run_root / sup.ASSIGNMENT_NAME
+    if assignment_path.exists():
+        print(json.dumps({"assigned": False,
+                          "reason": "RUN_ROOT_ALREADY_ASSIGNED",
+                          "assignment_path": str(assignment_path),
+                          "detail": ("an assignment already exists here; a new execution needs a "
+                                     "unique run root so it cannot overwrite a preserved one")},
+                         indent=2))
+        return 65
+
     # Assigned before execution, from the checkout as it stands. These are the identities the
     # observation will carry, and they are not read back out of the child's own output.
     def git(*args: str) -> str:
         return subprocess.run(["git", "-C", str(repo), *args],
                               capture_output=True, text=True).stdout.strip()
 
+    # The exact population is *measured* from the selector authority, not declared here. A run that
+    # named its own population could name one it happens to satisfy; this one names the controls the
+    # mode's declaring modules actually contribute in the consumed manifest.
+    from . import r3_cli  # noqa: PLC0415 - same package, imported for the selector authority
+    manifest_path = r3_cli.CONTROL_MANIFEST_PATH
+    spec = r3_cli.selector_specification(a.mode, manifest_path=manifest_path)
+
+    argv = [sys.executable, "-m", "a7h.r3_cli", "--mode", a.mode]
     assignment = {
+        "schema": sup.ASSIGNMENT_SCHEMA,
+        "assignment_class": "INDEPENDENT_PREEXECUTION",
+        "assigned_by": "a7h.g02_run.main (parent process, before spawn)",
+        "derived_from_observation": False,
+        "derived_from_phase_a": False,
         "candidate_head": git("rev-parse", "HEAD"),
         "candidate_tree": git("rev-parse", "HEAD^{tree}"),
         "candidate_parent": git("rev-parse", "HEAD^"),
@@ -50,16 +85,36 @@ def main(argv: list[str] | None = None) -> int:
         "producer_invocation_id": f"{a.run_id}-producer-1",
         "supervisor_invocation_id": a.supervisor_invocation,
         "mode": a.mode,
+        "command": list(argv),
+        "execution_boundary": {"cwd": str(harness), "run_root": str(run_root)},
+        "assigned_population": {
+            "control_count": spec["control_count"],
+            "selector_count": spec["selector_count"],
+            "module_membership": list(spec["module_membership"]),
+            "control_ids": sorted(spec["control_to_selector"]),
+            "control_to_selector": dict(spec["control_to_selector"]),
+            "consumed_manifest_sha256": spec["manifest_sha256"],
+            "consumed_manifest_path": str(manifest_path),
+            "source": ("a7h.r3_cli.selector_specification for this mode over the consumed "
+                       "control manifest; measured, not declared"),
+        },
+        "assignment_path": str(assignment_path),
+        "assigned_utc": sup._utc(),
     }
+    # Written to disk *now*, before the child exists. From here on the assignment is an immutable
+    # fact rather than an intention: the observation below cannot retroactively change it, and Phase B
+    # can compare the run against a document that predates the run.
+    sup.write_assignment(assignment, assignment_path)
 
     env = {**os.environ,
            "A7_REPO_ROOT": str(repo),
            "A7_RUN_ROOT": str(run_root),
            "A7_INVOCATION_ID": assignment["invocation_id"],
+           "A7_ASSIGNMENT_PATH": str(assignment_path),
            "PYTHONPATH": f"{harness}:{os.environ.get('A7_PYLIB', '/tmp/a7pylib')}"}
 
     observation = sup.supervise(
-        argv=[sys.executable, "-m", "a7h.r3_cli", "--mode", a.mode],
+        argv=argv,
         cwd=harness, env=env, run_root=run_root, assignment=assignment)
 
     # The observation is written only now, after the child is gone.
@@ -73,6 +128,7 @@ def main(argv: list[str] | None = None) -> int:
         "signalled": observation["actual_termination"]["signalled"],
         "reaped": observation["actual_termination"]["reaped"],
         "observation_path": str(target),
+        "assignment_path": str(assignment_path),
         "assignment": assignment,
         "runner_stdout_tail": (observation.get("_stdout") or "").strip().splitlines()[-6:],
     }, indent=2))

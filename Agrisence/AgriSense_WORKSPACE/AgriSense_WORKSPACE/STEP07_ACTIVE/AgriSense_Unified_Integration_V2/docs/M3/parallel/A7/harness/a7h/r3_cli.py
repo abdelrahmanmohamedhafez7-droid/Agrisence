@@ -34,7 +34,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from . import ns_worker, r3_evidence, r3_finalize, r3_gate, r3_runner, r3_verify
+from . import g02_supervisor, ns_worker, r3_evidence, r3_finalize, r3_gate, r3_runner, r3_verify
 
 HARNESS = Path(__file__).resolve().parent.parent
 A7_ROOT = HARNESS.parent
@@ -45,6 +45,13 @@ A7_ROOT = HARNESS.parent
 #: which turns a hermetic test into a self-inflicted failure.
 EVIDENCE_ROOT = Path(os.environ.get(
     "A7_EVIDENCE_ROOT", str(A7_ROOT / "development" / "r3_authoritative_runner_engineering")))
+
+#: The committed control manifest the runner consumes, resolved the same way ``main`` resolves an
+#: assignment that does not name one explicitly. An assignment has to be written before the run, so
+#: it has to be able to say *which* manifest its population was measured against; that needs the path
+#: to be reachable without an assignment already existing.
+CONTROL_MANIFEST_PATH = (EVIDENCE_ROOT / "requirements_and_control_manifest"
+                         / "control_manifest.json")
 
 #: The finite control population executed by the bounded readiness path.
 #:
@@ -1830,6 +1837,39 @@ def finalize_run(run_id: str) -> int:
             external_observation = json.loads(observation_path.read_text(encoding="utf-8"))
         except ValueError:
             external_observation = None
+
+    # --- the three mandatory inputs the normal path used to omit --------------------------
+    # Each of these was an optional parameter that this callsite never supplied, so on the real path
+    # the assignment check, the mandatory boundary and the independent inventory were all skipped
+    # while the code that implements them sat unexercised. A predicate that cannot fire is not a
+    # predicate.
+    boundary_env = os.environ.get("A7_EXPECTED_BOUNDARY") or ""          # "<commit>:<tree>"
+    if not boundary_env:
+        print(json.dumps({"run_id": run_id, "finalized": False,
+                          "reason_codes": [r3_finalize.R_BOUNDARY_REQUIRED],
+                          "detail": ("A7_EXPECTED_BOUNDARY=<commit>:<tree> is required; the finalizer "
+                                     "verifies objects at a fixed evidence boundary, not at whatever "
+                                     "the publication head happens to hold")}, indent=2))
+        return 65
+    _commit, _, _tree = boundary_env.partition(":")
+    expected_boundary = (_commit.strip(), _tree.strip())
+
+    assignment_path = target / g02_supervisor.ASSIGNMENT_NAME
+    assignment = g02_supervisor.load_assignment(assignment_path)
+    if not assignment:
+        print(json.dumps({"run_id": run_id, "finalized": False,
+                          "reason_codes": [r3_finalize.R_ASSIGNMENT_MISSING],
+                          "detail": ("no pre-execution assignment at "
+                                     f"{assignment_path}; the identities Phase B compares must come "
+                                     "from a document written before the run")}, indent=2))
+        return 65
+    expected_assignment_sha256 = os.environ.get("A7_EXPECTED_ASSIGNMENT_SHA256") or None
+
+    # The inventory is published before this comparison. Its location is part of the assignment, not a
+    # choice made at finalization time.
+    inventory_env = os.environ.get("A7_INDEPENDENT_INVENTORY") or ""
+    independent_inventory_path = Path(inventory_env) if inventory_env else None
+
     result = r3_finalize.finalize(
         run_dir=target, evidence_dir=target, repo=repo, origin=origin,
         publication_target=publication_target,
@@ -1848,7 +1888,16 @@ def finalize_run(run_id: str) -> int:
         expected_mode=os.environ.get("A7_EXPECTED_MODE") or None,
         assigned_origin=os.environ.get("A7_ASSIGNED_ORIGIN") or None,
         assigned_publication_target=(os.environ.get("A7_ASSIGNED_PUBLICATION_TARGET") or None),
-        external_observation=external_observation)
+        external_observation=external_observation,
+        expected_boundary=expected_boundary,
+        expected_parent=(os.environ.get("A7_EXPECTED_PARENT") or None),
+        expected_supervisor_invocation=(os.environ.get("A7_EXPECTED_SUPERVISOR_INVOCATION") or None),
+        assignment=assignment,
+        expected_assignment_sha256=expected_assignment_sha256,
+        independent_inventory_path=independent_inventory_path,
+        control_manifest_path=CONTROL_MANIFEST_PATH,
+        assigned_control_ids=list(((assignment.get("assigned_population") or {})
+                                   .get("control_ids") or [])))
     r3_finalize.write_phase_b(target, result)
     print(json.dumps({k: result.get(k) for k in
                       ("phase", "finalized", "reason_codes", "remote_head", "local_head",

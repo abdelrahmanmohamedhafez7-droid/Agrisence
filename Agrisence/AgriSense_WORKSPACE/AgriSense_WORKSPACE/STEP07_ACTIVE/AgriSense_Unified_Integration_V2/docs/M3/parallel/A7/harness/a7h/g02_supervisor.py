@@ -21,6 +21,11 @@ arose:
 The external record is written after termination and is never inserted into the immutable summary that
 the child has already hashed. Rewriting a published preimage to include a later observation would make
 the digest describe a document that did not exist when it was signed.
+
+``assignment.json`` is the fifth thing, and it is written *before* the child exists. Without it the
+only durable record of what the run was supposed to be would be inside the observation that reports
+what happened - so a run could never be checked against anything but itself. ``verify_assignment`` is
+the consumer: it judges a run against a document that predates it.
 """
 
 from __future__ import annotations
@@ -37,6 +42,12 @@ from typing import Any
 
 OBSERVATION_SCHEMA = "a7-external-termination-observation/1"
 OBSERVATION_NAME = "external_termination_observation.json"
+
+#: The pre-execution assignment. Its schema is distinct from the observation's on purpose: the two
+#: records have opposite temporal relationships to the run, and a reader that could confuse them
+#: would defeat the reason the assignment exists.
+ASSIGNMENT_SCHEMA = "a7-preexecution-assignment/1"
+ASSIGNMENT_NAME = "assignment.json"
 
 
 def _utc() -> str:
@@ -88,7 +99,10 @@ def supervise(*, argv: list[str], cwd: Path, env: dict[str, str], run_root: Path
             "reaped": True,
         },
         # -- the binding, fixed before the exit was known ----------------------------
+        # This is a *copy* of the identities the assignment already fixed on disk. It is carried so
+        # the observation is self-describing, never so it can serve as the assignment.
         "assignment": dict(assignment),
+        "assignment_path": assignment.get("assignment_path"),
         "command": list(argv),
         "execution_boundary": {"cwd": str(cwd), "run_root": str(run_root)},
         "runner_stdout_sha256": _sha256_text(stdout or ""),
@@ -107,6 +121,126 @@ def write_observation(observation: dict[str, Any], target: Path) -> Path:
     payload = {k: v for k, v in observation.items() if not k.startswith("_")}
     target.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return target
+
+
+def write_assignment(assignment: dict[str, Any], target: Path) -> Path:
+    """Persist the assignment durably, before the child is spawned.
+
+    Writes to a temporary name and then renames, so a crash during assignment cannot leave a partial
+    document that a later reader would treat as the authority for a run that did happen.
+    """
+    target.parent.mkdir(parents=True, exist_ok=True)
+    payload = json.dumps(assignment, indent=2, sort_keys=True) + "\n"
+    scratch = target.with_suffix(".json.partial")
+    scratch.write_text(payload, encoding="utf-8")
+    os.replace(scratch, target)
+    return target
+
+
+def load_assignment(path: Path) -> dict[str, Any] | None:
+    """Read an assignment, or None when it is absent or unreadable.
+
+    Absence is returned rather than raised: the caller decides whether a missing assignment is a
+    refusal, and it always is on the real path.
+    """
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def verify_assignment(assignment: dict[str, Any] | None, *, expected: dict[str, str],
+                      observation: dict[str, Any] | None = None,
+                      phase_a: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Judge a run against an assignment that was written before the run existed.
+
+    ``expected`` carries the identities the *caller* of Phase B fixed independently - the candidate,
+    tree, parent, run, both invocations and mode. The assignment must agree with all of them, must
+    describe itself as a pre-execution record, and must be the same document the observation was
+    launched under. Any disagreement is a refusal, not a preference: an assignment that can be
+    re-pointed after the exit is known is not an assignment.
+    """
+    problems: list[str] = []
+
+    if not assignment:
+        return {"problems": ["ASSIGNMENT_MISSING"], "identity_problems": {},
+                "acceptable": False, "checked_fields": []}
+
+    if assignment.get("schema") != ASSIGNMENT_SCHEMA:
+        problems.append("ASSIGNMENT_SCHEMA_UNRECOGNISED")
+    if assignment.get("assignment_class") != "INDEPENDENT_PREEXECUTION":
+        problems.append("ASSIGNMENT_IS_NOT_PREEXECUTION")
+    # An assignment derived from the observation or from Phase A is a later record wearing an earlier
+    # date. Both flags exist so that claim is checkable rather than assumed.
+    if assignment.get("derived_from_observation") is not False:
+        problems.append("ASSIGNMENT_DERIVED_FROM_OBSERVATION")
+    if assignment.get("derived_from_phase_a") is not False:
+        problems.append("ASSIGNMENT_DERIVED_FROM_PHASE_A")
+
+    # Every identity the caller fixed must be present here. A field the assignment omits is a field
+    # nobody assigned, so it is reported as missing rather than skipped.
+    identity_problems: dict[str, dict[str, Any]] = {}
+    for field, want in expected.items():
+        got = assignment.get(field)
+        if got != want:
+            identity_problems[field] = {"expected": want, "assigned": got}
+
+    # The exact population is part of the assignment, not a property read off the package later.
+    population = assignment.get("assigned_population") or {}
+    if not population.get("control_ids"):
+        problems.append("ASSIGNMENT_HAS_NO_POPULATION")
+    if not population.get("consumed_manifest_sha256"):
+        problems.append("ASSIGNMENT_HAS_NO_CONSUMED_MANIFEST")
+    if not assignment.get("command"):
+        problems.append("ASSIGNMENT_HAS_NO_COMMAND")
+    boundary = assignment.get("execution_boundary") or {}
+    if not boundary.get("cwd") or not boundary.get("run_root"):
+        problems.append("ASSIGNMENT_HAS_NO_EXECUTION_BOUNDARY")
+
+    # The observation was spawned with this assignment. Comparing the two is what ties the document
+    # that predates the run to the process that actually ran: an observation carrying different
+    # identities describes a different execution.
+    observation_problems: dict[str, dict[str, Any]] = {}
+    if observation is not None:
+        carried = observation.get("assignment") or {}
+        for field in ("candidate_head", "candidate_tree", "candidate_parent", "run_id",
+                      "invocation_id", "producer_invocation_id", "supervisor_invocation_id",
+                      "mode"):
+            if carried.get(field) != assignment.get(field):
+                observation_problems[field] = {"assignment": assignment.get(field),
+                                               "observation": carried.get(field)}
+        if (observation.get("command") or []) != (assignment.get("command") or []):
+            observation_problems["command"] = {"assignment": assignment.get("command"),
+                                               "observation": observation.get("command")}
+        if (observation.get("execution_boundary") or {}) != boundary:
+            observation_problems["execution_boundary"] = {
+                "assignment": boundary, "observation": observation.get("execution_boundary")}
+
+    # Phase A must describe the run the assignment named, if a record is supplied.
+    phase_a_problems: dict[str, dict[str, Any]] = {}
+    if phase_a is not None:
+        for field, key in (("candidate", "candidate_head"),
+                           ("candidate_tree", "candidate_tree"),
+                           ("run_id", "run_id"),
+                           ("invocation_id", "producer_invocation_id"),
+                           ("mode", "mode")):
+            if phase_a.get(field) != assignment.get(key):
+                phase_a_problems[field] = {"assignment": assignment.get(key),
+                                           "record": phase_a.get(field)}
+
+    return {
+        "problems": problems,
+        "identity_problems": identity_problems,
+        "observation_problems": observation_problems,
+        "phase_a_problems": phase_a_problems,
+        "checked_fields": sorted(expected),
+        "assignment_path": assignment.get("assignment_path"),
+        "assigned_utc": assignment.get("assigned_utc"),
+        "population_control_count": len(population.get("control_ids") or []),
+        "consumed_manifest_sha256": population.get("consumed_manifest_sha256"),
+        "acceptable": not problems and not identity_problems and not observation_problems
+        and not phase_a_problems,
+    }
 
 
 def verify_observation(observation: dict[str, Any], *, expected: dict[str, str],
