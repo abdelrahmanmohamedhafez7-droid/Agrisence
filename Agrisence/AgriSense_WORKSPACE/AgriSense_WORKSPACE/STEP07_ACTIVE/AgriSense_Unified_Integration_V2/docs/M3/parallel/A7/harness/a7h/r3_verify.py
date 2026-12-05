@@ -1024,13 +1024,44 @@ def _apply_rule(rule: dict[str, Any], cid: str, observed: dict[str, Any],
             verdict.fail(V_CONTRADICTORY, cid,
                          "the substituted collection was not refused", actual=refused)
         elif refused_reason:
-            reasons = [v.get("code") for v in (refused.get("violations") or [])
-                       if isinstance(v, dict)]
+            violations = [v for v in (refused.get("violations") or []) if isinstance(v, dict)]
+            reasons = [v.get("code") for v in violations]
             if refused_reason not in reasons:
                 verdict.fail(V_MISSING_CAUSAL, cid,
                              "the substituted collection was refused for a reason other than the "
                              "substituted case identity",
                              expected=refused_reason, actual=reasons)
+            # M05-B. Naming the right reason code is not enough: a refusal that says
+            # MISSING_REQUIRED_TEST while naming the *wrong* case satisfies every check above and
+            # still attributes the defect to an identity that was never missing. The reported
+            # missing/unexpected identities are reconciled against the exact set difference, which
+            # is derivable from the two collections the record itself published.
+            left_set, right_set = set(left), set(right)
+            # A case the control declares but the substituted set omits must be reported missing.
+            expected_reported_missing = {i for i in left_set - right_set}
+            # A case present only by substitution was never declared, so it is unexpected, not
+            # missing. Reporting it as missing would silently relabel a substitution.
+            expected_reported_unexpected = {i for i in right_set - left_set}
+            reported_missing = {v.get("subject") for v in violations
+                                if v.get("code") == V_MISSING_REQUIRED_TEST}
+            reported_unexpected = {v.get("subject") for v in violations
+                                   if v.get("code") == V_UNEXPECTED_TEST}
+            if expected_reported_missing:
+                if reported_missing != expected_reported_missing:
+                    verdict.fail(V_CONTRADICTORY, cid,
+                                 "the refusal does not name exactly the missing case identities",
+                                 expected=sorted(expected_reported_missing),
+                                 actual=sorted(m for m in reported_missing if m))
+            elif reported_missing - set(left_set):
+                # Nothing was actually missing, so any missing claim names an unrelated identity.
+                verdict.fail(V_CONTRADICTORY, cid,
+                             "the refusal names missing identities unrelated to the substitution",
+                             actual=sorted(reported_missing))
+            if reported_unexpected != expected_reported_unexpected:
+                verdict.fail(V_CONTRADICTORY, cid,
+                             "the refusal does not name exactly the unexpected case identities",
+                             expected=sorted(expected_reported_unexpected),
+                             actual=sorted(u for u in reported_unexpected if u))
         return
     if kind == "collection_is_sorted":
         if not isinstance(value, list) or not value:
