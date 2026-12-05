@@ -32,7 +32,9 @@ recommended, and no new architecture package was produced.
 | `r1_accounting_projection.txt` | R1 measured before/after/repeat/reopen |
 | `runtime_identity.txt` | dev runtime; qualified runtime absent |
 | `executable_scope.txt` | exact files changed; F01/F02/services untouched |
-| `ARTIFACTS.md` | independent inventory with sizes and SHA256 |
+| `execution_candidate.txt` | the commit/tree this was executed at |
+| `ARTIFACTS.md` | independent inventory: repo-relative paths, bytes, SHA256 |
+| `VERIFICATION.md` | separately published verdict over that inventory |
 
 ## Arithmetic (additive only)
 
