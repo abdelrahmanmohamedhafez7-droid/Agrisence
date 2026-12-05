@@ -1,0 +1,7 @@
+PYTHON=Python 3.11.2
+SQLITE=3.40.1
+OPENSSL=3.0.20
+ZLIB=1.2.13
+EXECUTABLE=/home/user/pr311/bin/python
+IMPLEMENTATION=cpython 3.11.2
+QUALIFIED_RUNTIME_PRESENT=NO (/home/user/agrisence-a3/runtime ABSENT; /home/user/.cache/agrisence-r3/runtime ABSENT)

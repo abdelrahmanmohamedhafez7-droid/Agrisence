@@ -1,0 +1,12 @@
+E01 accepted assignment
+  ownership record state     : released
+  reopen after clean release : OK
+E02 issued-authority snapshot
+  session/credential/device  : session-1 / cred-1 / dev-1
+  issuer node / revision     : n / 1
+E03 exact correspondence
+  dispatch outcome           : dispatched SENT
+  command runtime            : 85.7
+  operation authorized runtime: 85.7
+  exact match                : True
+  operation status           : command_created

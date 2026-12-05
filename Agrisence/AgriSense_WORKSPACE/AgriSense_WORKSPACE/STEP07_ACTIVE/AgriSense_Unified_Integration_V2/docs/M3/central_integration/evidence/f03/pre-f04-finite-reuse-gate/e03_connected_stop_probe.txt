@@ -1,0 +1,6 @@
+E03_STOP_PROBE command.operation_id       = op-stopq
+E03_STOP_PROBE domain.operation_id        = sim-f03-a7384e892e961a78c19cc7f110aeacf2
+E03_STOP_PROBE identities_are_distinct    = True
+E03_STOP_PROBE command.operation_version  = 1
+E03_STOP_PROBE domain.version             = 1
+E03_STOP_PROBE domain.status              = command_created

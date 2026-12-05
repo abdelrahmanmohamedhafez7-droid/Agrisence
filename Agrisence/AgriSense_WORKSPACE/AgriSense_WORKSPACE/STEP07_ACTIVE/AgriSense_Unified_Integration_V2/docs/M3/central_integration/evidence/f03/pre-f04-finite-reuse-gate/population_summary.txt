@@ -1,0 +1,32 @@
+POPULATION SUMMARY
+
+F03 (tests/test_f03_cp02_isolated.py + test_f03_b07_matrix.py +
+     test_f03_cp03_entry.py + test_f03_cp03_connected.py)
+  182 passed, 1 skipped   [exit 0]
+  40 + 17 + 67 + 58 = 182   (was 40 + 17 + 68 + 49 = 174; -1 from entry, +9 connected)
+  Retained node identities: all 174 originals still present; 8 added.
+  The single skip is the runtime-identity control, skipped by name. NOT a pass.
+
+F02 B1-B3.1 canonical dependency subset
+  785 passed   [exit 0]   (unchanged by this gate; no F02 source touched)
+
+F02-C (192) and domain (161)
+  NOT RE-RUN, by the standing rule that forbids auto-repeating those populations absent
+  dependency changes. Justification recorded:
+    - B4 frozen blobs unchanged: 8d42790c / 0e5c803f / 2b903ade
+    - protected files modified: 0
+    - services/pump_simulation.py, services/vent_simulation.py, services/persistence.py,
+      rules/rule4_dynamic.py: unchanged
+    - no test_f02_* module imports F03 (verified by grep)
+  Prior recorded results therefore stand: F02-C 192, domain 161.
+
+PRE-EXISTING F02 SUITE FAILURES (disclosed, not attributable to this gate)
+  Blanket "pytest tests/test_f02_*.py" => 2007 failed, 2068 passed, 25 collection errors.
+  Cause: 25 modules require fastapi/httpx/starlette, absent from this dev runtime.
+  Stash-controlled attribution on test_f02_b3_2_s1_r4.py + test_f02_b3_2_s1_r5.py:
+    AT ENTRY bb6698b : 10 failed, 76 passed
+    WITH CHANGES     : 10 failed, 76 passed   (identical)
+  Not repaired here; repairing them is not this gate's scope.
+
+MUTATION CONTROLS
+  4/4 mutants killed (E01 fingerprint, E01 own-directory, E02 snapshot, E03 runtime).

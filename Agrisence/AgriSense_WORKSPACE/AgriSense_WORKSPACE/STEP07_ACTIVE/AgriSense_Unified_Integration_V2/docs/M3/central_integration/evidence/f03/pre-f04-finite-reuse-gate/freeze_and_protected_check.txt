@@ -1,0 +1,19 @@
+B4 FROZEN SOURCE DIGESTS (blob ids; must equal the frozen values)
+  f02_ingest.py              8d42790ced6b202bf4705d02aaa2d951c66239d1
+  f02_b23_executor.py        0e5c803facfc721f442f9ce03438d8a3cf6f5197
+  f02_b23_validation.py      2b903ade4d8c38eb22248600f7573d428f75543c
+  expected: 8d42790c... / 0e5c803f... / 2b903ade...
+
+PROTECTED PATH CHANGES
+  modified protected files: 0
+
+CHANGED FILES IN THIS GATE
+  docs/M3/central_integration/evidence/f02-c/cp02-r4-acceptance-prerequisites/guard_publish.py
+  iot/f03_connected.py
+  iot/f03_contracts.py
+  iot/f03_domain.py
+  iot/f03_outbox.py
+  iot/f03_schema.py
+  tests/test_f03_cp03_connected.py
+  tests/test_f03_cp03_entry.py
+  docs/M3/central_integration/evidence/f03/pre-f04-finite-reuse-gate/

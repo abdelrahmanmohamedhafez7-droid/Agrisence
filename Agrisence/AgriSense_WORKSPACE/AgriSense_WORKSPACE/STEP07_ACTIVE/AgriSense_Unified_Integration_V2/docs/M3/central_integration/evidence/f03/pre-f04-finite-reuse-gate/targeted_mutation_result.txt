@@ -1,0 +1,6 @@
+E01-fingerprint: KILLED (test_E01_same_inode_rewrite_is_detected_by_the_ownership_fingerprint)
+E01-own-dir: KILLED (test_E01_unowned_directory_is_refused_before_the_ledger_is_opened)
+E02-snapshot: KILLED (test_E02_replacement_authority_cannot_inherit_an_issued_command)
+E03-runtime: KILLED (test_D03_mismatched_parameters_refuse_before_effect)
+
+4/4 mutants killed
