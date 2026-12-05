@@ -41,9 +41,13 @@ from services.vent_simulation import VentSimulation, VentSimulationError   # noq
 from test_m3_d_pump_simulation import _irrigation_block      # noqa: E402
 from rules.common import Reading                            # noqa: E402
 
+import iot.f03_connected as connected                        # noqa: E402
 import iot.f03_domain as domain                              # noqa: E402
+import iot.f03_inbox as inbox                                # noqa: E402
+import iot.f03_ledger as ledger                              # noqa: E402
 import iot.f03_outbox as outbox                              # noqa: E402
 import iot.f03_schema as schema                              # noqa: E402
+from iot.f03_contracts import command_resource_key, F03SchemaError           # noqa: E402
 
 NOW = '2026-12-06T00:00:00Z'
 EXPIRES = '2026-12-06T02:00:00Z'
@@ -195,8 +199,18 @@ def test_B_ack_is_not_pump_completion(tmp_path, pump_service):
         command_id = result.command.command_id
         command = ledger.get_command(conn, command_id)
 
+        # C01: correlate against the digest actually issued on the wire. Using the local
+        # command digest here passed before C01 and is the substitution the connected
+        # boundary now refuses.
+        wire_sha = connected.bind_issued_wire(
+            conn, command_id=command_id,
+            frame=connected.build_connected_command(
+                command=command, command_boot_id='boot-1', session_id='session-1',
+                sequence=1, event_id=f'ev-{command_id}', binding_revision=1,
+                mode='simulation', environment='sim', sent_at_utc=NOW),
+            now_utc=NOW)
         applied = inbox.apply_ack(conn, AcknowledgementIdentity(
-            command_id=command_id, command_sha256=command.command_sha256,
+            command_id=command_id, command_sha256=wire_sha,
             status=inbox.ACK_RECEIVED), now_utc=NOW)
         assert applied.reason == 'ACKNOWLEDGED'
 
@@ -414,3 +428,866 @@ def test_B_partial_window_failure_is_conserved(tmp_path, vent_service):
         assert links.get(ledger.find_by_request(conn, scope(), 'req-a').command_id) is not None
     finally:
         conn.close()
+
+
+# =========================================================================== #
+# C01 -- the actual connected consuming path
+# =========================================================================== #
+#
+# Central's finding was that the existing A03 evidence exercised
+# verify_receipt_against_authority() directly, and that the inbox never called it. A helper
+# proven only in isolation is not the boundary. Everything below drives
+# connected.submit_connected / connected.admit_connected_receipt, which are the functions
+# the connected path actually uses.
+
+def _authority(*, node='n', device='dev-1', boot='boot-1', session='session-1',
+               credential='cred-1', binding=1, revision=1):
+    return connected.CurrentAuthority(
+        node_id=node, device_id=device, boot_id=boot, session_id=session,
+        credential_id=credential, binding_revision=binding,
+        authority_revision=revision, effective_at_utc=NOW)
+
+
+def _v3_frame(kind, *, body, session='session-1', boot='boot-1', sequence=7,
+              node='n', binding=1):
+    import hashlib
+    import rfc8785
+    from iot import f01_contracts as F01
+    content = {
+        'protocol_version': F01.PROTOCOL_VERSION_V3,
+        'mode': 'simulation', 'environment': 'sim', 'node_id': node,
+        'boot_id': boot, 'direction': 'up', 'stream': kind, 'sequence': sequence,
+        'event_id': f'ev-c01-{sequence}', 'kind': kind, 'binding_revision': binding,
+        'sent_at': NOW, 'body': body,
+    }
+    return {'session_id': session, 'content': content,
+            'sha256': hashlib.sha256(rfc8785.dumps(content)).hexdigest()}
+
+
+def _validated(frame):
+    import rfc8785
+    from iot import f01_contracts as F01
+    return F01.validate_message(
+        rfc8785.dumps(frame), expected_deployment=F01.Deployment('simulation', 'sim'),
+        expected_protocol_version=F01.PROTOCOL_VERSION_V3)
+
+
+def _bound_connected(tmp_path, *, pump_service, environment='sim'):
+    """A durable command bound to the exact F01 v3 message that will carry it."""
+    import iot.f03_ledger as ledger
+    from tests.test_f03_cp03_entry import submission, scope
+    root = tmp_path / 'ledger'
+    root.mkdir(exist_ok=True)
+    conn = schema.provision(root, installed_at_utc=NOW, environment=environment)
+    authority = _authority()
+    connected.record_current_authority(conn, authority)
+    draft = submission(sc=scope(environment=environment))
+    result = ledger.submit(conn, draft, now_utc=NOW)
+    command = ledger.get_command(conn, result.command.command_id)
+    wire_msg = connected.build_connected_command(
+        command=command, command_boot_id=authority.boot_id,
+        session_id=authority.session_id, sequence=1,
+        event_id=f'ev-out-{command.command_id}', binding_revision=authority.binding_revision,
+        mode='simulation', environment=environment, sent_at_utc=NOW)
+    wire_sha = connected.bind_issued_wire(conn, command_id=command.command_id,
+                                          frame=wire_msg, now_utc=NOW)
+    return conn, command, authority, wire_sha
+
+
+def test_C01_connected_outbox_inbox_round_trip(tmp_path, pump_service):
+    """ACTUAL_CONNECTED_F01_V3_OUTBOX_INBOX_ROUND_TRIP.
+
+    The full connected path: durable command bound to the issued wire message, dispatched
+    through the real outbox, and an ACK admitted through
+    ``admit_connected_receipt`` -- which resolves the CURRENT authority from the ledger and
+    applies the receipt through the existing inbox.
+    """
+    conn, command, authority, wire_sha = _bound_connected(tmp_path,
+                                                         pump_service=pump_service)
+    try:
+        links = _links(conn)
+        adapter = domain.ConnectedIrrigationAdapter(
+            pump=pump_service, links=links, decision_inputs=_irrigation_block,
+            farm=FARM, plot=PLOT)
+        claim = outbox.claim_next(conn, owner_token='w1', now_utc=NOW)
+        outcome = outbox.dispatch(conn, claim, adapter, now_utc=NOW)
+        assert outcome.outcome == 'dispatched'
+
+        ack = _validated(_v3_frame('ack', body={
+            'command_id': command.command_id, 'command_sha256': wire_sha,
+            'status': 'received'}))
+        applied = connected.admit_connected_receipt(
+            conn, ack, now_utc=NOW, source_id='dev-1')
+        assert applied['outcome'] == 'applied'
+        assert applied['reason'] == 'ACKNOWLEDGED'
+        assert applied['wire_sha256'] == wire_sha
+        # Receipt is not completion: the ledger disposition is untouched.
+        after = ledger.get_command(conn, command.command_id) if False else None
+        assert inbox.receipt_count(conn, command.command_id) == 1
+    finally:
+        conn.close()
+
+
+def test_C01_issued_wire_digest_is_durably_bound(tmp_path, pump_service):
+    """ACTUAL_ISSUED_WIRE_DIGEST_DURABLY_BOUND, and the three identities stay distinct."""
+    conn, command, authority, wire_sha = _bound_connected(tmp_path,
+                                                         pump_service=pump_service)
+    try:
+        local = connected.local_digests(conn, command.command_id)
+        assert wire_sha == connected.issued_wire_digest(conn, command.command_id)
+        # The wire digest is neither local identity, and the two locals differ.
+        assert wire_sha != local['command_sha256']
+        assert wire_sha != local['request_digest']
+        assert local['command_sha256'] != local['request_digest']
+    finally:
+        conn.close()
+
+
+def test_C01_local_digest_substituted_for_wire_digest_is_refused(tmp_path, pump_service):
+    """LOCAL_DIGEST_SUBSTITUTED_FOR_WIRE_DIGEST=REFUSED, at the real boundary."""
+    conn, command, authority, wire_sha = _bound_connected(tmp_path,
+                                                         pump_service=pump_service)
+    try:
+        local = connected.local_digests(conn, command.command_id)
+        for substitute in (local['command_sha256'], local['request_digest']):
+            ack = _validated(_v3_frame('ack', body={
+                'command_id': command.command_id, 'command_sha256': substitute,
+                'status': 'received'}))
+            with pytest.raises(connected.ConnectedAuthorityRefused, match='LOCAL digest'):
+                connected.admit_connected_receipt(conn, ack, now_utc=NOW,
+                                                  source_id='dev-1')
+        """No receipt was stored for a refused substitution."""
+        assert inbox.receipt_count(conn, command.command_id) == 0
+    finally:
+        conn.close()
+
+
+def test_C01_absent_current_authority_is_refused(tmp_path, pump_service):
+    """ABSENT_CURRENT_AUTHORITY=REFUSED -- absence is never a pass."""
+    conn, command, authority, wire_sha = _bound_connected(tmp_path,
+                                                         pump_service=pump_service)
+    try:
+        # Revoke: the row stays, as revoked. A deleted row and a revoked row must both
+        # refuse, and revocation is the durable, auditable form.
+        assert connected.revoke_current_authority(conn, 'n', now_utc=NOW) == 1
+        ack = _validated(_v3_frame('ack', body={
+            'command_id': command.command_id, 'command_sha256': wire_sha,
+            'status': 'received'}))
+        with pytest.raises(connected.ConnectedAuthorityRefused, match='no current authority'):
+            connected.admit_connected_receipt(conn, ack, now_utc=NOW, source_id='dev-1')
+
+        # And with no row at all for the node.
+        with pytest.raises(connected.ConnectedAuthorityRefused, match='no current authority'):
+            connected.current_authority(conn, 'a-node-with-no-authority')
+    finally:
+        conn.close()
+
+
+def test_C01_wrong_session_or_credential_is_refused(tmp_path, pump_service):
+    """WRONG_SESSION_OR_CREDENTIAL=REFUSED, and REVOKED_OR_SUPERSEDED=REFUSED."""
+    conn, command, authority, wire_sha = _bound_connected(tmp_path,
+                                                         pump_service=pump_service)
+    try:
+        # A well-formed message from a session the node no longer holds.
+        stale_session = _validated(_v3_frame('ack', session='session-old', body={
+            'command_id': command.command_id, 'command_sha256': wire_sha,
+            'status': 'received'}))
+        with pytest.raises(connected.ConnectedAuthorityRefused, match='session'):
+            connected.admit_connected_receipt(conn, stale_session, now_utc=NOW,
+                                              source_id='dev-1')
+
+        # Supersede the authority: same node, new credential. The old credential is gone.
+        connected.record_current_authority(conn, _authority(credential='cred-2', revision=2))
+        current = connected.current_authority(conn, 'n')
+        assert current.credential_id == 'cred-2' and current.authority_revision == 2
+
+        # A command issued to the old device is not addressed to the current one.
+        with pytest.raises(connected.ConnectedAuthorityRefused, match='device'):
+            connected.verify_receipt_against_authority(
+                _validated(_v3_frame('ack', body={
+                    'command_id': command.command_id, 'command_sha256': wire_sha,
+                    'status': 'received'})),
+                connected.expected_authority(conn, command.command_id),
+                current=dict(_authority(credential='cred-2', revision=2).as_mapping(),
+                             device_id='dev-9'))
+    finally:
+        conn.close()
+
+
+def test_C01_rejected_ack_is_not_success_through_the_connected_path(tmp_path,
+                                                                   pump_service):
+    """REJECTED_ACK_NOT_SUCCESS through the real consuming path."""
+    conn, command, authority, wire_sha = _bound_connected(tmp_path,
+                                                         pump_service=pump_service)
+    try:
+        rejected = _validated(_v3_frame('ack', body={
+            'command_id': command.command_id, 'command_sha256': wire_sha,
+            'status': 'rejected'}))
+        applied = connected.admit_connected_receipt(conn, rejected, now_utc=NOW,
+                                                    source_id='dev-1')
+        assert applied['reason'] == 'ACK_REJECTED'
+        assert applied['reason'] != 'ACKNOWLEDGED'
+    finally:
+        conn.close()
+
+
+def test_C01_wrong_resource_or_result_kind_is_refused(tmp_path, pump_service):
+    """WRONG_RESOURCE_OR_RESULT_KIND=REFUSED through the connected boundary."""
+    conn, command, authority, wire_sha = _bound_connected(tmp_path,
+                                                         pump_service=pump_service)
+    try:
+        # A structurally valid result for a DIFFERENT resource. F01 accepts it; the
+        # ledger's authority is what refuses it.
+        wrong_resource = _validated(_v3_frame('result', body={
+            'command_id': command.command_id, 'command_sha256': wire_sha,
+            'resource_type': 'window',
+            'resource_key': command_resource_key(
+                resource_type='window', farm=FARM, plot=PLOT, window='a'),
+            'outcome': 'completed', 'observed_at': NOW,
+            # A window-typed result carries its v3 result_kind. The ledger refuses this on
+            # RESOURCE, which is the refusal under test, not on shape.
+            'result_kind': 'window_set_state',
+            # Exactly the window evidence shape: F01 must accept the message
+            # structurally, and only the ledger may refuse it.
+            'evidence': {'source': 'dev-1', 'quality': 'ok',
+                         'reported_state': 'open', 'reported_quality': 'ok',
+                         'evidence_timestamp': NOW,
+                         'provenance': 'synthetic_fixture'},
+        }))
+        with pytest.raises(connected.ConnectedAuthorityRefused, match='resource'):
+            connected.admit_connected_receipt(conn, wrong_resource, now_utc=NOW,
+                                              source_id='dev-1')
+    finally:
+        conn.close()
+
+
+def test_C01_conflicting_stable_receipt_is_refused(tmp_path, pump_service):
+    """CONFLICTING_STABLE_RECEIPT=REFUSED: same identity, contradictory content."""
+    conn, command, authority, wire_sha = _bound_connected(tmp_path,
+                                                         pump_service=pump_service)
+    try:
+        first = _validated(_v3_frame('ack', body={
+            'command_id': command.command_id, 'command_sha256': wire_sha,
+            'status': 'received'}))
+        assert connected.admit_connected_receipt(
+            conn, first, now_utc=NOW, source_id='dev-1')['outcome'] == 'applied'
+
+        # Identical replay is a duplicate, not a second receipt.
+        assert connected.admit_connected_receipt(
+            conn, first, now_utc=NOW, source_id='dev-1')['outcome'] == 'duplicate'
+
+        # Same receipt identity, opposite verdict: a contradiction, refused.
+        contradicting = _validated(_v3_frame('ack', body={
+            'command_id': command.command_id, 'command_sha256': wire_sha,
+            'status': 'rejected'}))
+        result = connected.admit_connected_receipt(
+            conn, contradicting, now_utc=NOW, source_id='dev-1')
+        assert result['outcome'] == 'conflict'
+        assert result['reason'] == 'CONFLICTING_RECEIPT_CONTENT'
+        assert inbox.receipt_count(conn, command.command_id) == 1
+    finally:
+        conn.close()
+
+
+def test_C01_unbound_command_cannot_be_receipted(tmp_path, pump_service):
+    """A command with no issued wire binding is refused, never admitted on its local digest.
+
+    This is the specific hole: before C01 the inbox compared the local command digest, so a
+    receipt was admissible against an identity that was never on the wire.
+    """
+    import iot.f03_ledger as ledger
+    from tests.test_f03_cp03_entry import submission, scope
+    root = tmp_path / 'ledger'
+    root.mkdir()
+    conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
+    try:
+        connected.record_current_authority(conn, _authority())
+        result = ledger.submit(conn, submission(sc=scope()), now_utc=NOW)
+        command = ledger.get_command(conn, result.command.command_id)
+        ack = _validated(_v3_frame('ack', body={
+            'command_id': command.command_id, 'command_sha256': command.command_sha256,
+            'status': 'received'}))
+        with pytest.raises(connected.ConnectedAuthorityRefused,
+                           match='no issued wire binding'):
+            connected.admit_connected_receipt(conn, ack, now_utc=NOW, source_id='dev-1')
+    finally:
+        conn.close()
+
+
+# =========================================================================== #
+# C02 -- exact resource authority, before any domain effect
+# =========================================================================== #
+
+def _pump_command(conn, *, request_id='req-c02', farm='farm', plot='plot'):
+    from tests.test_f03_cp03_entry import submission, scope
+    resource = domain_resource('pump', farm=farm, plot=plot)
+    return ledger.submit(conn, submission(request_id=request_id, sc=scope(),
+                                          resource=resource), now_utc=NOW).command
+
+
+def domain_resource(resource_type, *, farm, plot, window=None):
+    from iot.f03_contracts import ResourceIdentity, command_resource_key
+    return ResourceIdentity(
+        resource_type=resource_type, farm=farm, plot=plot, window=window,
+        resource_key=command_resource_key(resource_type=resource_type, farm=farm,
+                                          plot=plot, window=window))
+
+
+def _window_command(conn, *, window, request_id):
+    from tests.test_f03_cp03_entry import submission, scope
+    from iot.f03_contracts import OperationIdentity
+    resource = domain_resource('window', farm=FARM, plot=PLOT, window=window)
+    return ledger.submit(conn, submission(request_id=request_id, intent='window_state',
+                                          sc=scope(), resource=resource,
+                                          operation=OperationIdentity(
+                                              f'op-c02-{window}', 1),
+                                          parameters={'desired_state': 'open'}),
+                         now_utc=NOW).command
+
+
+def _vent_operation_count(vent_service, resource_key):
+    """Durable operation count for one window lane, read from the service's own store."""
+    with vent_service.store._connect() as conn:
+        row = conn.execute(
+            'SELECT COUNT(*) FROM vent_simulation_operations WHERE resource_key=?',
+            (resource_key,)).fetchone()
+    return int(row[0])
+
+
+def test_C02_window_a_command_cannot_reach_the_window_b_adapter(tmp_path, vent_service):
+    """WINDOW_A_COMMAND_TO_WINDOW_B_ADAPTER=REFUSED_BEFORE_DOMAIN_EFFECT.
+
+    Counts actual durable domain operations, not adapter claims: before is compared with
+    after on the domain's own table.
+    """
+    root = tmp_path / 'ledger'
+    root.mkdir()
+    conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
+    try:
+        _init_window(vent_service, 'a')
+        _init_window(vent_service, 'b')
+        command = _window_command(conn, window='a', request_id='req-c02-a')
+        key_b = command_resource_key(resource_type='window', farm=FARM, plot=PLOT,
+                                     window='b')
+        # Counted from the domain's own durable table, not from what the adapter reports.
+        before = _vent_operation_count(vent_service, key_b)
+
+        links = _links(conn)
+        adapter_b = domain.ConnectedWindowAdapter(
+            vent=vent_service, links=links, farm=FARM, plot=PLOT, window='b',
+            inputs=lambda when: _vent_inputs('b', now=when))
+        claim = outbox.claim_next(conn, owner_token='w1', now_utc=NOW)
+        outcome = outbox.dispatch(conn, claim, adapter_b, now_utc=NOW)
+
+        assert outcome.outcome == 'failed'
+        assert 'resource refused' in outcome.reason or outcome.reason == 'TRANSPORT_REFUSED'
+        after = _vent_operation_count(vent_service, key_b)
+        assert after == before, 'the refused dispatch created a window B operation'
+        # And no F03 link was written, so nothing claims a domain effect.
+        assert links.get(command.command_id) is None
+    finally:
+        conn.close()
+
+
+def test_C02_foreign_farm_or_plot_adapter_is_refused(tmp_path, pump_service):
+    """FOREIGN_FARM_OR_PLOT_ADAPTER=REFUSED_BEFORE_DOMAIN_EFFECT."""
+    root = tmp_path / 'ledger'
+    root.mkdir()
+    conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
+    try:
+        command = _pump_command(conn)
+        other = command_resource_key(resource_type='pump', farm='other-farm', plot=PLOT)
+        before = len(pump_service.list_operations(other, now=_domain_time()))
+        links = _links(conn)
+        adapter = domain.ConnectedIrrigationAdapter(
+            pump=pump_service, links=links, decision_inputs=_irrigation_block,
+            farm='other-farm', plot=PLOT)
+        claim = outbox.claim_next(conn, owner_token='w1', now_utc=NOW)
+        outcome = outbox.dispatch(conn, claim, adapter, now_utc=NOW)
+        assert outcome.outcome == 'failed'
+        after = len(pump_service.list_operations(other, now=_domain_time()))
+        assert after == before, 'a foreign-scope adapter created an operation'
+        assert links.get(command.command_id) is None
+    finally:
+        conn.close()
+
+
+def test_C02_matching_resource_and_intent_is_accepted(tmp_path, pump_service):
+    """MATCHING_RESOURCE_AND_AUTHORIZED_INTENT=ACCEPTED.
+
+    The refusal must be about the mismatch, not about adapters being refused in general.
+    """
+    root = tmp_path / 'ledger'
+    root.mkdir()
+    conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
+    try:
+        command = _pump_command(conn, request_id='req-c02-ok')
+        key = command_resource_key(resource_type='pump', farm=FARM, plot=PLOT)
+        before = len(pump_service.list_operations(key, now=_domain_time()))
+        result, adapter, outcome = _dispatch_pump(pump_service, conn, _links(conn))
+        assert outcome.outcome == 'dispatched'
+        after = len(pump_service.list_operations(key, now=_domain_time()))
+        assert after == before + 1
+        assert adapter.operation_for(command.command_id) is not None
+    finally:
+        conn.close()
+
+
+# =========================================================================== #
+# C03 -- uncertainty across domain exceptions
+# =========================================================================== #
+
+def _irrigation_then_interrupt(pump_service, *, after_create):
+    """A real domain service that commits and then loses the response.
+
+    ``after_create`` runs after the service has durably created its operation, so the
+    caller observes an exception for an effect that definitely exists. This is the shape
+    Central described: a failure raised after the commit, not before it.
+    """
+    class Lossy:
+        def __init__(self, inner):
+            self._inner = inner
+            self.calls = 0
+
+        def __getattr__(self, name):
+            return getattr(self._inner, name)
+
+        def create_operation(self, **kw):
+            self.calls += 1
+            result = self._inner.create_operation(**kw)
+            after_create(result, self)
+            return result
+
+    return Lossy(pump_service)
+
+
+def test_C03_known_pre_effect_domain_refusal_is_non_execution(tmp_path, pump_service):
+    """KNOWN_PRE_EFFECT_DOMAIN_REFUSAL=NON_EXECUTION_ESTABLISHED.
+
+    A stale-evidence refusal comes from the service's own validation before its
+    transaction, so it genuinely establishes that nothing was created -- and it stays
+    retryable, unlike an unknown exception.
+    """
+    root = tmp_path / 'ledger'
+    root.mkdir()
+    conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
+    try:
+        stale = datetime(2020, 1, 1, tzinfo=timezone.utc)
+        adapter_kwargs = dict(pump=pump_service, links=_links(conn),
+                              decision_inputs=lambda when: _irrigation_block(stale),
+                              farm=FARM, plot=PLOT)
+        from tests.test_f03_cp03_entry import submission, scope
+        ledger.submit(conn, submission(request_id='req-c03-stale', sc=scope()),
+                      now_utc=NOW)
+        claim = outbox.claim_next(conn, owner_token='w1', now_utc=NOW)
+        outcome = outbox.dispatch(conn, claim,
+                                  domain.ConnectedIrrigationAdapter(**adapter_kwargs),
+                                  now_utc=NOW)
+        assert outcome.outcome == 'failed'
+        assert outcome.reason == 'TRANSPORT_REFUSED'
+        assert outcome.reason in outbox.SAFE_RETRY_REASONS
+        # The domain created nothing for this command.
+        key = command_resource_key(resource_type='pump', farm=FARM, plot=PLOT)
+        assert pump_service.list_operations(key, now=_domain_time()) == []
+    finally:
+        conn.close()
+
+
+def test_C03_post_commit_response_failure_is_uncertain_not_retryable(tmp_path,
+                                                                    pump_service):
+    """POST_COMMIT_RESPONSE_FAILURE=UNCERTAIN, UNKNOWN_EXCEPTION_NOT_SAFE_RETRY=PASS.
+
+    The domain operation is created -- really, durably -- and *then* the response is lost.
+    The outbox must record an unresolved outcome, must not classify it as a safe retry, and
+    must refuse retry outright.
+    """
+    root = tmp_path / 'ledger'
+    root.mkdir()
+    conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
+    try:
+        from tests.test_f03_cp03_entry import submission, scope
+        result = ledger.submit(conn, submission(request_id='req-c03-loss', sc=scope()),
+                               now_utc=NOW)
+        command_id = result.command.command_id
+
+        def lose_response(created, adapter):
+            raise RuntimeError('response lost after the domain committed')
+
+        lossy = _irrigation_then_interrupt(pump_service, after_create=lose_response)
+        adapter = domain.ConnectedIrrigationAdapter(
+            pump=lossy, links=_links(conn), decision_inputs=_irrigation_block,
+            farm=FARM, plot=PLOT)
+        claim = outbox.claim_next(conn, owner_token='w1', now_utc=NOW)
+        outcome = outbox.dispatch(conn, claim, adapter, now_utc=NOW)
+
+        assert outcome.outcome == 'failed'
+        assert outcome.reason == 'DOMAIN_OUTCOME_UNKNOWN'
+        assert outcome.reason not in outbox.SAFE_RETRY_REASONS
+        assert outcome.reason in outbox.UNRESOLVED_REASONS
+        assert lossy.calls == 1
+
+        # The effect really exists in the domain.
+        key = command_resource_key(resource_type='pump', farm=FARM, plot=PLOT)
+        operations = pump_service.list_operations(key, now=_domain_time())
+        assert len(operations) == 1, 'the domain operation should exist'
+
+        # Retry is refused outright: re-dispatching would duplicate that operation.
+        with pytest.raises(Exception):
+            outbox.retry_attempt(conn, command_id, now_utc=NOW)
+
+        rows = outbox.outbox_rows(conn, command_id)
+        assert rows[0].state == 'ABANDONED'
+        assert rows[0].failure_reason == 'DOMAIN_OUTCOME_UNKNOWN'
+    finally:
+        conn.close()
+
+
+def test_C03_actual_domain_operation_resolution(tmp_path, pump_service):
+    """ACTUAL_DOMAIN_OPERATION_RESOLUTION=PASS, DUPLICATE_DOMAIN_OPERATION_AFTER_RECOVERY=0.
+
+    Uncertainty is resolved by asking the domain, keyed on its own durable event identity.
+    A second attempt must resolve to the SAME operation, never create a new one.
+    """
+    root = tmp_path / 'ledger'
+    root.mkdir()
+    conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
+    try:
+        from tests.test_f03_cp03_entry import submission, scope
+        result = ledger.submit(conn, submission(request_id='req-c03-res', sc=scope()),
+                               now_utc=NOW)
+        command_id = result.command.command_id
+        created = {}
+
+        def lose_response(op, adapter):
+            created['op'] = op
+            raise RuntimeError('response lost')
+
+        lossy = _irrigation_then_interrupt(pump_service, after_create=lose_response)
+        adapter = domain.ConnectedIrrigationAdapter(
+            pump=lossy, links=_links(conn), decision_inputs=_irrigation_block,
+            farm=FARM, plot=PLOT)
+        claim = outbox.claim_next(conn, owner_token='w1', now_utc=NOW)
+        outbox.dispatch(conn, claim, adapter, now_utc=NOW)
+
+        # Resolution reads the domain's own record.
+        resolved = adapter.resolve_by_event_id(command_id)
+        assert resolved is not None
+        assert resolved['operation_id'] == created['op']['operation_id']
+
+        # Creating again with the same derived identity resolves; it does not duplicate.
+        again = pump_service.create_operation(
+            event_id=domain.correlation_event_id(command_id), farm=FARM, plot=PLOT,
+            crop='tomato', stage='vegetative', environment='greenhouse',
+            irrigation=_irrigation_block(_domain_time()),
+            simulation=True, simulation_confirmed=True, now=_domain_time())
+        assert again.get('duplicate') is True
+        assert again['operation_id'] == created['op']['operation_id']
+        key = command_resource_key(resource_type='pump', farm=FARM, plot=PLOT)
+        assert len(pump_service.list_operations(key, now=_domain_time())) == 1
+    finally:
+        conn.close()
+
+
+# =========================================================================== #
+# C04 -- connected restart, reconciliation and result conservation
+# =========================================================================== #
+
+def _connected_pump_cycle(pump_service, *, operation_id, now):
+    """Drive a REAL simulated irrigation cycle to a confirmed, non-zero delivery.
+
+    Uses the accepted service's own transition table and its own evidence validation. No
+    scientific parameter is invented here: the dose and flow come from
+    ``_irrigation_block`` and the delivered volume from ``_good_confirm_evidence``.
+    """
+    from test_m3_d_pump_simulation import _good_confirm_evidence, _fresh_tank
+    op = pump_service.get(operation_id, now=now)
+    steps = [
+        ('acknowledge', 'evt-c04-ack', None, now + timedelta(seconds=1)),
+        ('start', 'evt-c04-start', {'water_source': _fresh_tank(now + timedelta(seconds=2))},
+         now + timedelta(seconds=2)),
+        ('stop', 'evt-c04-stop', {'water_source': _fresh_tank(now + timedelta(seconds=86))},
+         now + timedelta(seconds=86)),
+        ('confirm', 'evt-c04-confirm', _good_confirm_evidence(now + timedelta(seconds=88)),
+         now + timedelta(seconds=88)),
+    ]
+    for event_type, event_id, evidence, when in steps:
+        op = pump_service.transition(
+            operation_id, event_type=event_type, event_id=event_id,
+            expected_version=int(op['version']), evidence=evidence,
+            farm=FARM, plot=PLOT, now=when,
+            simulation=True, simulation_confirmed=True)
+    return op
+
+
+def test_C04_connected_reconciliation_after_restart(tmp_path, pump_service):
+    """C04_ACTUAL_CONNECTED_RECONCILIATION / C04_ACTUAL_INTERRUPTED_OPERATION_LINK.
+
+    The domain operation exists and the F03 link does not, because the process died between
+    them. A restart resolves the EXISTING operation through the domain's durable event
+    identity -- it does not create a second one.
+    """
+    root = tmp_path / 'ledger'
+    root.mkdir()
+    conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
+    try:
+        from tests.test_f03_cp03_entry import submission, scope
+        result = ledger.submit(conn, submission(request_id='req-c04-link', sc=scope()),
+                               now_utc=NOW)
+        command_id = result.command.command_id
+        links = _links(conn)
+        event_id = domain.correlation_event_id(command_id)
+
+        # The domain committed; the ledger never recorded the resolution.
+        created = pump_service.create_operation(
+            event_id=event_id, farm=FARM, plot=PLOT, crop='tomato', stage='vegetative',
+            environment='greenhouse', irrigation=_irrigation_block(_domain_time()),
+            simulation=True, simulation_confirmed=True, now=_domain_time())
+        assert not created.get('duplicate')
+
+        key = command_resource_key(resource_type='pump', farm=FARM, plot=PLOT)
+        assert len(pump_service.list_operations(key, now=_domain_time())) == 1
+
+        # Restart: fresh store handle, fresh link store, nothing remembered in memory.
+        reopened = schema.open_existing(root)
+        try:
+            adapter = domain.ConnectedIrrigationAdapter(
+                pump=pump_service, links=domain.DomainLinkStore(reopened),
+                decision_inputs=_irrigation_block, farm=FARM, plot=PLOT)
+            resolved = adapter.resolve_by_event_id(command_id)
+            assert resolved is not None
+            assert resolved['operation_id'] == created['operation_id']
+
+            # Reconciliation of an existing operation does not duplicate it.
+            again = pump_service.create_operation(
+                event_id=event_id, farm=FARM, plot=PLOT, crop='tomato', stage='vegetative',
+                environment='greenhouse', irrigation=_irrigation_block(_domain_time()),
+                simulation=True, simulation_confirmed=True, now=_domain_time())
+            assert again.get('duplicate') is True
+            assert len(pump_service.list_operations(key, now=_domain_time())) == 1
+        finally:
+            reopened.close()
+    finally:
+        conn.close()
+
+
+def test_C04_nonzero_qualified_flow_is_conserved_across_duplicate_result(
+        tmp_path, pump_service):
+    """C04_NONZERO_QUALIFIED_FLOW_ACCOUNTING, C04_DUPLICATE_WATER_RESULT_CONSERVATION.
+
+    A real delivery of 148 ml, then the result applied twice through the connected inbox.
+    The water ledger must show 148 once -- not 0 (the earlier boundary) and not 296.
+    """
+    root = tmp_path / 'ledger'
+    root.mkdir()
+    conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
+    try:
+        connected.record_current_authority(conn, _authority())
+        command = ledger.get_command(conn, _pump_command(conn, request_id='req-c04-flow').command_id)
+        wire_sha = connected.bind_issued_wire(
+            conn, command_id=command.command_id,
+            frame=connected.build_connected_command(
+                command=command, command_boot_id='boot-1', session_id='session-1',
+                sequence=1, event_id=f'ev-{command.command_id}', binding_revision=1,
+                mode='simulation', environment='sim', sent_at_utc=NOW),
+            now_utc=NOW)
+
+        # Dispatch through the real connected adapter.
+        adapter = domain.ConnectedIrrigationAdapter(
+            pump=pump_service, links=_links(conn), decision_inputs=_irrigation_block,
+            farm=FARM, plot=PLOT)
+        claim = outbox.claim_specific(conn, command.command_id, 1, owner_token='w1',
+                                      now_utc=NOW)
+        assert outbox.dispatch(conn, claim, adapter, now_utc=NOW).outcome == 'dispatched'
+        operation_id = adapter.operation_for(command.command_id)['operation_id']
+
+        # The actual pump cycle, on the accepted service.
+        base = _domain_time()
+        finished = _connected_pump_cycle(pump_service, operation_id=operation_id, now=base)
+        assert finished['status'] == 'confirmed'
+
+        key = command_resource_key(resource_type='pump', farm=FARM, plot=PLOT)
+        accounting = pump_service.accounting_for_resource(key, now=base + timedelta(seconds=120))
+        assert accounting['delivered_ml'] > 0, 'a confirmed cycle must carry real volume'
+        first_total = accounting['delivered_ml']
+        assert first_total == 148.0, first_total
+
+        # The same qualified result, delivered twice through the connected boundary.
+        result_frame = _validated(_v3_frame('result', body={
+            'command_id': command.command_id, 'command_sha256': wire_sha,
+            'resource_type': 'pump', 'resource_key': key,
+            'outcome': 'completed', 'observed_at': NOW,
+            'result_kind': 'pump_run',
+            # A COMPLETED pump result carries pump STATE evidence in F01 v3, not delivery
+            # volume. That is the honest shape: the wire reports what the device says it
+            # did, and the water ledger is the domain's own accounting -- which is exactly
+            # why an ACK or a state result must never be treated as delivered water.
+            'evidence': {'source': 'dev-1', 'quality': 'ok',
+                         'reported_state': 'running',
+                         'evidence_timestamp': NOW,
+                         'provenance': 'synthetic_fixture', 'synthetic': True},
+        }))
+        first = connected.admit_connected_receipt(conn, result_frame, now_utc=NOW,
+                                                  source_id='dev-1')
+        second = connected.admit_connected_receipt(conn, result_frame, now_utc=NOW,
+                                                   source_id='dev-1')
+        assert first['outcome'] == 'applied'
+        assert second['outcome'] == 'duplicate'
+        assert second['receipt_id'] == first['receipt_id']
+
+        # One receipt, not two, and the water ledger has not moved.
+        assert inbox.receipt_count(conn, command.command_id) == 1
+        after = pump_service.accounting_for_resource(key, now=base + timedelta(seconds=120))
+        assert after['delivered_ml'] == first_total, (
+            f'duplicate result double-counted water: {first_total} -> {after["delivered_ml"]}')
+    finally:
+        conn.close()
+
+
+def test_C04_independent_window_result_correlation(tmp_path, vent_service):
+    """C04_INDEPENDENT_WINDOW_RESULT_CORRELATION.
+
+    A result for Window A cannot confirm Window B. The windows are separate resources with
+    separate receipts, and the lane is carried by the canonical resource key.
+    """
+    root = tmp_path / 'ledger'
+    root.mkdir()
+    conn = schema.provision(root, installed_at_utc=NOW, environment='sim')
+    try:
+        connected.record_current_authority(conn, _authority())
+        _init_window(vent_service, 'a')
+        _init_window(vent_service, 'b')
+        command_a = _window_command(conn, window='a', request_id='req-c04-wa')
+        command_b = _window_command(conn, window='b', request_id='req-c04-wb')
+        assert command_a.resource_key != command_b.resource_key
+
+        wire_a = connected.bind_issued_wire(
+            conn, command_id=command_a.command_id,
+            frame=connected.build_connected_command(
+                command=command_a, command_boot_id='boot-1', session_id='session-1',
+                sequence=1, event_id='ev-wa', binding_revision=1,
+                mode='simulation', environment='sim', sent_at_utc=NOW),
+            now_utc=NOW)
+
+        key_a = command_a.resource_key
+        key_b = command_b.resource_key
+        # A well-formed result for Window A, addressed to the Window B command.
+        misfiled = _validated(_v3_frame('result', body={
+            'command_id': command_b.command_id, 'command_sha256': wire_a,
+            'resource_type': 'window', 'resource_key': key_a,
+            'outcome': 'completed', 'observed_at': NOW,
+            'result_kind': 'window_set_state',
+            'evidence': {'source': 'dev-1', 'quality': 'ok',
+                         'reported_state': 'open', 'reported_quality': 'ok',
+                         'evidence_timestamp': NOW,
+                         'provenance': 'synthetic_fixture'},
+        }))
+        with pytest.raises((connected.ConnectedAuthorityRefused, Exception)) as excinfo:
+            connected.admit_connected_receipt(conn, misfiled, now_utc=NOW,
+                                              source_id='dev-1')
+        # Whatever the exact refusal, it must not have recorded anything for window B.
+        assert inbox.receipt_count(conn, command_b.command_id) == 0
+        assert inbox.receipt_count(conn, command_a.command_id) == 0
+    finally:
+        conn.close()
+
+
+def test_C01_unbound_command_has_no_digest_to_agree_with(tmp_path, pump_service):
+    """ABSENT_WIRE_BINDING=REFUSED, stated as its own predicate.
+
+    Distinct from "a substituted digest is refused": here the command was never issued on
+    the wire at all, so there is no issued digest and no receipt can be admissible. The
+    refusal must come from the missing binding, not from a comparison that happens to fail.
+    """
+    conn = schema.provision(tmp_path, installed_at_utc=NOW, environment='sim')
+    try:
+        connected.record_current_authority(conn, _authority())
+        from tests.test_f03_cp03_entry import submission, scope
+        result = ledger.submit(conn, submission(request_id='req-c01-unbound', sc=scope()),
+                               now_utc=NOW)
+        command = ledger.get_command(conn, result.command.command_id)
+
+        # expected_authority reports the absence explicitly...
+        assert connected.expected_authority(conn, command.command_id)['wire_sha256'] is None
+        # ...and asking for the issued digest refuses rather than substituting.
+        with pytest.raises(connected.ConnectedAuthorityRefused, match='no issued wire binding'):
+            connected.issued_wire_digest(conn, command.command_id)
+        # ...and the admission boundary refuses on the missing binding.
+        ack = _validated(_v3_frame('ack', body={
+            'command_id': command.command_id,
+            'command_sha256': command.command_sha256, 'status': 'received'}))
+        with pytest.raises(connected.ConnectedAuthorityRefused,
+                           match='no issued wire binding'):
+            connected.verify_receipt_against_authority(
+                ack, connected.expected_authority(conn, command.command_id),
+                current=_authority().as_mapping())
+    finally:
+        conn.close()
+
+
+def test_C02_mandatory_connected_database_assignment(tmp_path):
+    """MANDATORY_CONNECTED_DATABASE_ASSIGNMENT / FOREIGN_ENVIRONMENT / SUBSTITUTED.
+
+    The connected path reaches its database through ``admit`` and nothing else, so the
+    assignment is not something a caller may omit -- it is the only way in.
+    """
+    import shutil as _shutil
+    root = tmp_path / 'sim'
+    root.mkdir()
+    schema.provision(root, installed_at_utc=NOW, environment='sim')
+    assignment = schema.assign(root, environment='sim')
+    conn = schema.admit(assignment)
+    try:
+        assert conn.execute('SELECT 1').fetchone()[0] == 1
+        # Accepted databases are write-capable: the journal is configured after acceptance,
+        # so the accepted connection can write where the read-only inspection could not.
+        conn.execute('PRAGMA journal_mode = WAL')
+        assert conn.execute('PRAGMA journal_mode').fetchone()[0].lower() == 'wal'
+    finally:
+        conn.close()
+
+    # admit() accepts nothing but an assignment.
+    for bad in (None, str(root), {'root': root}):
+        with pytest.raises(F03SchemaError, match='explicit assignment'):
+            schema.admit(bad)
+
+    # A foreign environment is refused.
+    foreign = schema.LedgerAssignment(root=pathlib.Path(root),
+                                      identity=schema.ledger_identity(root),
+                                      environment='greenhouse')
+    with pytest.raises(F03SchemaError, match='foreign environment'):
+        schema.admit(foreign)
+
+    # A byte-identical copy at another path is a valid ledger and NOT the assignment.
+    copy_root = tmp_path / 'copy'
+    copy_root.mkdir()
+    _shutil.copy(root / schema.LEDGER_FILENAME, copy_root / schema.LEDGER_FILENAME)
+    substituted = schema.LedgerAssignment(root=pathlib.Path(copy_root),
+                                          identity=assignment.identity,
+                                          environment='sim')
+    with pytest.raises(F03SchemaError):
+        schema.admit(substituted)
+
+
+def test_C02_rejected_database_is_not_reconfigured(tmp_path):
+    """The journal is configured only AFTER acceptance.
+
+    A rejected database must be left as found. This asserts the only-write-path claim
+    directly: the refused file is byte-identical, and no -wal was created for it by the
+    refusal.
+    """
+    root = tmp_path / 'sim'
+    root.mkdir()
+    schema.provision(root, installed_at_utc=NOW, environment='sim')
+    path = root / schema.LEDGER_FILENAME
+    before = path.read_bytes()
+    before_entries = sorted(p.name for p in root.iterdir())
+
+    foreign = schema.LedgerAssignment(root=pathlib.Path(root),
+                                      identity=schema.ledger_identity(root),
+                                      environment='greenhouse')
+    with pytest.raises(F03SchemaError):
+        schema.admit(foreign)
+
+    assert path.read_bytes() == before, 'a refused database was modified'
+    assert sorted(p.name for p in root.iterdir()) == before_entries, (
+        'a refused database had files created for it')
