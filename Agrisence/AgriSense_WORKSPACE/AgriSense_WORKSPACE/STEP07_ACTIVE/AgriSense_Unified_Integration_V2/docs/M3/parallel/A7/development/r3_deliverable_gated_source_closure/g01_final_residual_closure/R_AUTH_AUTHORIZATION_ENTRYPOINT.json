@@ -1,0 +1,47 @@
+{
+ "fixture": "isolated disposable manifest on a fixture-only identity set, anchored to a real in-scope module; authority constructed by the real r3_cli.ExactPopulation; baseline passes before any mutation is judged",
+ "entrypoint": "r3_cli._verifier_stage",
+ "real_mode_populations": {
+  "host-only": 56,
+  "readiness": 99,
+  "authoritative": 165
+ },
+ "note": "Mode populations unchanged. This qualifies the authorization decision only.",
+ "cases": {
+  "BASELINE_EXACT_AUTHORIZED_POPULATION": {
+   "ok": true,
+   "refused": false,
+   "reason": "OK"
+  },
+  "PARAMETER_CASE_SUBSTITUTION": {
+   "ok": false,
+   "refused": true,
+   "reason": "MISSING_REQUIRED_TEST,UNEXPECTED_TEST_NODE"
+  },
+  "REQUIRED_SELECTOR_REMOVAL": {
+   "ok": false,
+   "refused": true,
+   "reason": "MISSING_REQUIRED_TEST"
+  },
+  "UNAUTHORIZED_SELECTOR_ADDITION": {
+   "ok": false,
+   "refused": true,
+   "reason": "UNEXPECTED_TEST_NODE"
+  },
+  "EQUAL_CARDINALITY_IDENTITY_SUBSTITUTION": {
+   "ok": false,
+   "refused": true,
+   "reason": "MISSING_REQUIRED_TEST,UNEXPECTED_TEST_NODE"
+  },
+  "EMPTY_REQUIRED_POPULATION": {
+   "ok": false,
+   "refused": true,
+   "reason": "MISSING_REQUIRED_CONTROL,MISSING_REQUIRED_TEST"
+  },
+  "AUTHORITY_POPULATION_DISAGREEMENT": {
+   "ok": false,
+   "refused": true,
+   "reason": "VERIFIER_POPULATION_DISAGREEMENT"
+  }
+ }
+}
