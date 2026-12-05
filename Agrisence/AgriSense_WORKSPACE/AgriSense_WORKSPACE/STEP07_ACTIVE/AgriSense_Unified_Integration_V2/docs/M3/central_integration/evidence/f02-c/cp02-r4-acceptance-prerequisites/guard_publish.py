@@ -87,6 +87,23 @@ GROUP_F03_EXECUTABLE = (
     'docs/M3/central_integration/evidence/f03/cp02-isolated-implementation/',
 )
 
+GROUP_F03_CP03_EXECUTABLE = (
+    # CP03 Package A. Only the files CP03 *introduces* are listed here. The seven CP02
+    # modules are corrected in place, and their paths already belong to F03_EXECUTABLE --
+    # an earlier version of this list re-declared them, which made the CP02 commit
+    # 1a8c4b5b classify as a mixture of two groups because the CP03 prefix matched first.
+    # Group membership is a property of the path, not of the checkpoint that touched it.
+    'iot/f03_wire.py',
+    'tests/test_f03_cp03_entry.py',
+)
+
+GROUP_F03_CP03_EVIDENCE = (
+    # Package A entry qualification and Package B connected simulation evidence live in
+    # separate roots so neither can absorb the other's files.
+    'docs/M3/central_integration/evidence/f03/cp03-entry-qualification/',
+    'docs/M3/central_integration/evidence/f03/cp03-connected-simulation/',
+)
+
 GROUP_COORDINATION_EVIDENCE = (
     # The R5 attribution record covers the F02-C population and the F03 CP02 population in
     # ONE run, because they were measured together against one published candidate. A
@@ -100,14 +117,17 @@ GROUP_COORDINATION_EVIDENCE = (
 )
 
 ALLOWED_PATH_PREFIXES = (GROUP_F02C_EXECUTABLE + GROUP_F03_DESIGN
-                         + GROUP_F03_EXECUTABLE + GROUP_COORDINATION_EVIDENCE)
+                         + GROUP_F03_EXECUTABLE + GROUP_COORDINATION_EVIDENCE
+                         + GROUP_F03_CP03_EXECUTABLE + GROUP_F03_CP03_EVIDENCE)
 
 # Prefix -> group name, for the per-commit separation proof.
 # Order matters: the first matching prefix wins, so the most specific groups are listed
 # first. Without this, the broader F02-C prefix 'evidence/f02-c/' would claim the R5
 # coordination evidence that lives under it, and the R5 commit would be judged a mixture.
 GROUP_OF_PREFIX = (
-    [(p, 'COORDINATION_EVIDENCE') for p in GROUP_COORDINATION_EVIDENCE]
+    [(p, 'F03_CP03_EVIDENCE') for p in GROUP_F03_CP03_EVIDENCE]
+    + [(p, 'F03_CP03_EXECUTABLE') for p in GROUP_F03_CP03_EXECUTABLE]
+    + [(p, 'COORDINATION_EVIDENCE') for p in GROUP_COORDINATION_EVIDENCE]
     + [(p, 'F03_EXECUTABLE') for p in GROUP_F03_EXECUTABLE]
     + [(p, 'F02C_EXECUTABLE') for p in GROUP_F02C_EXECUTABLE]
     + [(p, 'F03_DESIGN') for p in GROUP_F03_DESIGN]
