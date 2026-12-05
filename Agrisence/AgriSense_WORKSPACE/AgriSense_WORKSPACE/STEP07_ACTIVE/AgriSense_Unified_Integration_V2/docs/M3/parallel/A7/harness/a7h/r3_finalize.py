@@ -827,11 +827,20 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         result["mode_error"] = str(exc)
         return result
     recorded_stages = set((phase_a.get("mandatory_stage_outcomes") or {}).keys())
+    # Phase A is written before the enclosure exists and before the evidence is published, so those
+    # two stages cannot be *in* its record. Demanding them here repeated, one level deeper, the same
+    # impossibility that was just removed from the eligibility decision: no valid record could carry
+    # a stage that is by definition produced after the record. They are required of the *package*, and
+    # Phase B judges them from the dispositions it reads alongside this record.
+    in_phase_a = [s for s in required_stages if s not in POST_PHASE_A_STAGES]
+    after_phase_a = [s for s in required_stages if s in POST_PHASE_A_STAGES]
     bound = {
         "mode": mode,
         "required": list(required_stages),
+        "required_in_phase_a_record": in_phase_a,
+        "required_after_phase_a": after_phase_a,
         "recorded": sorted(recorded_stages),
-        "missing_from_record": sorted(set(required_stages) - recorded_stages),
+        "missing_from_record": sorted(set(in_phase_a) - recorded_stages),
         "unexpected_in_record": sorted(recorded_stages - set(required_stages)
                                        - {s for s in recorded_stages
                                           if s in ("EVIDENCE_COPY", "MANIFEST_COMPLETENESS",
@@ -861,9 +870,15 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
     # ``phase_b_authorized`` or from the whole outcome map made the predicate circular -- the record
     # could only ever be consistent with itself, and an early failure in the run made the exit look
     # contradictory rather than merely unsuccessful.
+    # Every recorded outcome the exit is supposed to summarise -- that is, every stage that ran --
+    # except the stage that *reports* the exit. Excluding only that one stage is what removes the
+    # circularity while keeping the exit's full meaning: a failed committed-artifact verification is
+    # genuinely an unsuccessful run, so the enclosure must report nonzero, and it does.
+    # Only ENCLOSING_PROCESS is excluded: it is the stage that reports this very exit. Every other
+    # recorded stage -- including COMMITTED_ARTIFACT_VERIFICATION -- really did run, and its failure
+    # must be visible in the exit the enclosure reports.
     technical = {str(k): v for k, v in (phase_a.get("mandatory_stage_outcomes") or {}).items()
-                 if str(k) in set(required_stages)
-                 and str(k) not in POST_PHASE_A_STAGES and isinstance(v, dict)}
+                 if str(k) != "ENCLOSING_PROCESS" and isinstance(v, dict)}
     unsuccessful_technical = sorted(k for k, v in technical.items() if v.get("ok") is not True)
     successful = not unsuccessful_technical
     result["enclosing_exit_binding"] = {
@@ -989,17 +1004,22 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
     observed_refs = fresh["observed"]
     mismatched = {name: {"expected": want, "observed": observed_refs.get(name)}
                   for name, want in protected_refs.items() if observed_refs.get(name) != want}
+    # An *absent* observation is not a claim. Only a non-empty mapping states something about the
+    # remote, and only a statement can contradict it. Treating ``{}`` as "every ref is missing" would
+    # report a forged observation for a caller who simply supplied none, which is the ordinary case.
+    supplied_claimed = bool(observed_protected_refs)
     supplied_disagrees = {name: {"supplied": (observed_protected_refs or {}).get(name),
                                  "fresh": observed_refs.get(name)}
                           for name in protected_refs
-                          if observed_protected_refs is not None
+                          if supplied_claimed
                           and (observed_protected_refs or {}).get(name) != observed_refs.get(name)}
     result["protected_reference_disposition"] = {
         "expected": dict(protected_refs), "mismatched": mismatched,
         "all_verified": not mismatched,
         "source": "fresh authenticated observation of the remote",
         "caller_supplied_values_are_authoritative": False,
-        "supplied_corroborates_fresh_observation": not supplied_disagrees,
+        "caller_supplied_any_observation": supplied_claimed,
+        "supplied_corroborates_fresh_observation": (not supplied_disagrees) if supplied_claimed else None,
         "supplied_disagreements": supplied_disagrees}
     if mismatched:
         reasons.append(R_PROTECTED_REFERENCE_UNVERIFIED)
