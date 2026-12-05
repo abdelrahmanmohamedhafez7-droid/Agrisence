@@ -176,6 +176,20 @@ class DomainLinkStore:
 # C02: exact resource and intent reconciliation, before any domain effect
 # --------------------------------------------------------------------------- #
 
+def _runtime_authority_refusal(message: str):
+    """The command's runtime and the operation's authority disagree.
+
+    Distinct from ``_refusal_before_effect``: by the time this is raised the domain has
+    already created an operation record, so the resource is held even though nothing was
+    transmitted. Reporting it as a transport refusal would advertise a safe retry that the
+    held operation makes false.
+    """
+    from iot.f03_outbox import DispatchFailure, RUNTIME_AUTHORITY_MISMATCH
+    failure = DispatchFailure(f'runtime authority refused: {message}')
+    failure.reason_code = RUNTIME_AUTHORITY_MISMATCH
+    return failure
+
+
 def _refusal_before_effect(message: str):
   """A refusal raised BEFORE anything durable happened.
 
@@ -270,7 +284,8 @@ class ConnectedIrrigationAdapter:
         # attempting to would be re-implementing the service's authority. What the adapter
         # can and does do is refuse a command that carries no runtime at all, so a command
         # with missing authority is never dispatched into a service that would invent one.
-        if (command.parameters or {}).get('authorized_runtime_s') is None:
+        commanded_runtime = (command.parameters or {}).get('authorized_runtime_s')
+        if commanded_runtime is None:
             raise _refusal_before_effect(
                 'the command does not authorise a runtime; refusing to let the domain '
                 'choose one on its behalf')
@@ -289,6 +304,30 @@ class ConnectedIrrigationAdapter:
             if _is_known_refusal(exc):
                 raise _domain_refusal(exc) from exc
             raise _domain_uncertain(exc) from exc
+        # E03. EXACT RUNTIME CORRESPONDENCE, before the command can be recorded as SENT.
+        #
+        # The service derives the operation's runtime from its own recomputation; the command
+        # carries the runtime it authorised. Those are two different authorities, and the
+        # adapter used to check only that the command HAD one. So a command authorising 600 s
+        # was recorded SENT against an operation the service had authorised for 85.7 s -- an
+        # intent recorded as executed that was never the intent performed.
+        #
+        # The comparison is exact. There is no tolerance on purpose: inventing one would be
+        # widening the command's authority, which is the thing that must not happen.
+        # Disagreement refuses BEFORE the run, and is safe to retry because a created
+        # operation RECORD is not a run (creation reserves; start actuates).
+        prepared = self._row(result['operation_id']) if result.get('operation_id') else None
+        if prepared is not None:
+            derived = prepared.get('authorized_runtime_s')
+            if derived is None:
+                raise _runtime_authority_refusal(
+                    'the domain operation carries no authorised runtime; there is nothing '
+                    'to compare the command against')
+            if float(derived) != float(commanded_runtime):
+                raise _runtime_authority_refusal(
+                    f'the command authorises a runtime of {float(commanded_runtime):g}s but '
+                    f'the operation authority is {float(derived):g}s; refusing to record an '
+                    'intent the domain did not authorise (no substitution, no widening)')
         self.links.record_resolution(
             command_id=command.command_id,
             operation_id=result['operation_id'],
