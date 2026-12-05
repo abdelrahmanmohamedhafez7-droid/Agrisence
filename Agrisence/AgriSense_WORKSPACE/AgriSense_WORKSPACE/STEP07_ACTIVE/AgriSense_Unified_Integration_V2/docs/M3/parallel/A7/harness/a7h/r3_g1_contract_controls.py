@@ -170,6 +170,12 @@ def satisfying_record(cid: str) -> dict:
             _put(obs, rule.get("disposition_field", "disposition"), {
                 "expiring_class_delivered_live": True,
                 "causal_isolation_achieved": False,
+                # M04. The two qualification flags are separate observations on the record now, not
+                # only a label inside the rule, so the builder declares them too. A builder that
+                # emitted a record the contract would reject is a broken fixture, not a defect in
+                # the contract.
+                "SAME_TOPIC_OVERWRITE_CONFOUNDING": True,
+                "CAUSAL_BROKER_EXPIRY_NOT_ESTABLISHED_BY_THIS_EXPERIMENT": True,
                 "classification": rule.get("unestablished"),
                 "reason": ("only the latest retained envelope per rewritten topic is stored, so a "
                            "later publish supersedes the expiring one"),
@@ -181,8 +187,14 @@ def satisfying_record(cid: str) -> dict:
             _put(obs, rule.get("left_field", "good_nodes"), ["tests/x.py::t[A-1]", "tests/x.py::t[B-2]"])
             _put(obs, rule.get("right_field", "swapped_nodes"), ["tests/x.py::t[A-1]", "tests/x.py::t[C-3]"])
             _put(obs, rule.get("accepted_verdict_field", "good"), {"ok": True, "violations": []})
+            # M05-B. The refusal must name exactly the identities that differ. The builder emitted a
+            # single subjectless violation, which the corrected reconciliation correctly rejects as
+            # "the refusal does not name exactly the missing case identities".
             _put(obs, rule.get("refused_verdict_field", "swapped"),
-                 {"ok": False, "violations": [{"code": rule.get("refused_reason")}]})
+                 {"ok": False, "violations": [
+                     {"code": rule.get("refused_reason"),
+                      "subject": "tests/x.py::t[B-2]"},
+                     {"code": "UNEXPECTED_TEST_NODE", "subject": "tests/x.py::t[C-3]"}]})
     for key in sem.get("required_present") or []:
         _fill(obs, key, "present")
     for key in sem.get("required_absent") or []:
