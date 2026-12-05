@@ -2554,13 +2554,36 @@ def _authoritative_authorized(*, assignment: r3_gate.Assignment, manifest_path: 
             problems.append(f"{label}: no expected value is available to bind against")
         elif got != want:
             problems.append(f"{label} ({field}) does not bind what is present")
+    # The permitted population is derived from the exact selector specification for the reviewed
+    # mode -- the same authority the dispatch consumes -- and NOT from the assignment itself.
+    #
+    # Comparing the record against the assignment's own population made the two mutually
+    # self-authorizing: a mutated record and a correspondingly mutated assignment agree with each
+    # other and the gate authorizes them. Measured on the fixture: an entirely unauthorized
+    # population was AUTHORIZED because both sides had been changed together. The assignment is a
+    # claim; the selector specification is the authority, so the assignment is checked against it.
     pop_recorded = record.get("population")
+    try:
+        permitted = list(selector_specification(mode, manifest_path=manifest_path)["selectors"])
+        authority_error = None
+    except Exception as exc:  # an authority that cannot be computed authorizes nothing
+        permitted = []
+        authority_error = f"{type(exc).__name__}: {exc}"
     if population:
-        bound["population"] = {"expected": sorted(population),
+        bound["population"] = {"expected": sorted(permitted),
                               "recorded": sorted(pop_recorded or []),
-                              "source": "assignment"}
-        if sorted(pop_recorded or []) != sorted(population):
-            problems.append("exact population does not bind the assignment's population")
+                              "assignment_population": sorted(population),
+                              "source": "selector_specification (the authority), not the assignment"}
+        if authority_error:
+            problems.append(f"exact population: the selector authority could not be computed "
+                            f"({authority_error}), so nothing can be bound")
+        else:
+            if sorted(population) != sorted(permitted):
+                problems.append("the assignment's population is not the mode's permitted exact "
+                                "population")
+            if sorted(pop_recorded or []) != sorted(permitted):
+                problems.append("the authorization record's population is not the mode's "
+                                "permitted exact population")
     else:
         problems.append("exact population: the assignment states none, so nothing can be bound")
     result = {"problems": problems, "bindings": bound, "inventory_observed": inventory_observed,
