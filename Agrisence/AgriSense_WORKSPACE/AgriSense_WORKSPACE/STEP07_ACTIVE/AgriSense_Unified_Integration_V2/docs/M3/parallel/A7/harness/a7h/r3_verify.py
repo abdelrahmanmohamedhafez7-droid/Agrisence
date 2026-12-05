@@ -380,17 +380,25 @@ def verify_controls(
         # The exact parameter case is part of the attribution: a node can be parameterised over many
         # controls, so the node alone does not establish which case produced this record.
         case = rec.get("parameter_case")
+        # The expected case is derived from the manifest's own node identity. `parameter_case` is
+        # declared explicitly on nothing in the consumed manifest; the case lives inside the node id
+        # as ``::test_x[CASE]``. Comparing only against an explicit `parameter_case` field therefore
+        # compared against None for the entire 165-control population and checked nothing. Both
+        # representations are honoured, so this stays correct whichever one a manifest uses.
+        node_id = str(spec.get("pytest_node_id") or "")
+        embedded_case = node_id.split("[", 1)[1].rstrip("]") if "[" in node_id else None
         declared_case = spec.get("parameter_case")
-        if declared_case is not None:
+        expected_case = declared_case if declared_case is not None else embedded_case
+        if expected_case is not None:
             if case in (None, ""):
                 verdict.fail(V_CONTROL_CASE_UNBOUND, cid,
                              "control record does not carry the parameter case that produced it",
-                             expected=declared_case, actual=case)
-            elif case != declared_case:
+                             expected=expected_case, actual=case)
+            elif case != expected_case:
                 verdict.fail(V_CONTROL_CASE_MISMATCH, cid,
                              "control record was produced by a different parameter case than the "
                              "manifest assigns to this control",
-                             expected=declared_case, actual=case)
+                             expected=expected_case, actual=case)
         elif case not in (None, ""):
             # The converse, which was previously unchecked. A control the manifest declares as a
             # bare node runs exactly one function with no parameter case, so a record that claims a
