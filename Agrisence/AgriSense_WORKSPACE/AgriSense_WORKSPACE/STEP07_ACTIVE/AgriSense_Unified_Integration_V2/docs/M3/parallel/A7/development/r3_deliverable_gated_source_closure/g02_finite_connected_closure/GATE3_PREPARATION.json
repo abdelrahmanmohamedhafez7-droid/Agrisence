@@ -1,0 +1,47 @@
+{
+  "gate3_not_entered": true,
+  "kind": "PREPARATION RECORD ONLY - no Gate 3 executable was edited, created or executed",
+  "population_expectation": {
+    "artifact_count_reported": 21,
+    "consistent": true,
+    "reconciliation": "21 manifest rows + MANIFEST.sha256 (required, cannot list itself) = 22",
+    "source_field": "manifest entries union the independently derived required artifacts",
+    "verification_population_size": 22
+  },
+  "preserved_overclaim_boundaries": [
+    "no Gate 3 verdict is asserted or implied here",
+    "the connection result concerns this specific supervised execution, not general runner certification",
+    "final certification remains Central's",
+    "no Gate 1 or Gate D condition is reopened"
+  ],
+  "recovery_preparation": {
+    "assets": [
+      "committed evidence packages",
+      "the authenticated remote as a second copy",
+      "the finalization record as a separate, post-hoc object"
+    ],
+    "property_to_preserve": "an interrupted finalization must be re-derivable from the fetched remote, never by re-running against locally believed state",
+    "reference": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_finite_integration_closeout/g05_final_authority/durable_recovery_reference.json",
+    "requirement": "bounded and honest; no manufacture of certification after interruption"
+  },
+  "schema": "a7-gate3-preparation/1",
+  "temporal_requirement": {
+    "consuming_entrypoint": "absent; Gate 3 owns it",
+    "entry_artifacts_already_in_place": [
+      {
+        "artifact": "a7cp01-run.c04final/external_termination_observation.json",
+        "why": "written by the parent process at reap time, before publication existed"
+      },
+      {
+        "artifact": "a7cp01-run.c04final/MANIFEST.sha256",
+        "why": "hash of the target tree, written before the three post-copy stage outputs; it is the preimage the record later cites"
+      },
+      {
+        "artifact": "a7cp01-run.c04final/phase_b_finalization.json",
+        "why": "written only after the remote fetch; it cites prior bytes and is not inside its own preimage"
+      }
+    ],
+    "gap": "A machine-checkable timeline binding C04's observation, manifest and finalization into one ordered, non-retrofitted sequence does not yet exist.",
+    "requirement": "Gate 3 must demonstrate the accepted outcome was already true before any attempt to describe it."
+  }
+}

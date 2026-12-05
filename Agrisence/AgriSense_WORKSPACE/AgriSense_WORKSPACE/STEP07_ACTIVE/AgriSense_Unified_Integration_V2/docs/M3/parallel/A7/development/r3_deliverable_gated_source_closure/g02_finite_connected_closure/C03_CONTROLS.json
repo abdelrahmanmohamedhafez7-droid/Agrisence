@@ -56,7 +56,7 @@
       "expected_reason_code": "EVIDENCE_BOUNDARY_IS_NOT_THE_DECLARED_IMMUTABLE_BOUNDARY",
       "failed_at_named_predicate": true,
       "group": "C03",
-      "note": "a real commit 5777ee02 with a valid tree 2739c9ce substituted for the declared boundary",
+      "note": "a real commit f2f92c70 with a valid tree 18ae6e8f substituted for the declared boundary",
       "refused": true
     },
     {
@@ -66,7 +66,7 @@
       "expected_reason_code": null,
       "failed_at_named_predicate": true,
       "group": "C03",
-      "note": "declared boundary bc77d2e4 verified although the branch advanced to 735ddd09",
+      "note": "declared boundary 0c7440af verified although the branch advanced to b75da1e4",
       "refused": false
     }
   ],

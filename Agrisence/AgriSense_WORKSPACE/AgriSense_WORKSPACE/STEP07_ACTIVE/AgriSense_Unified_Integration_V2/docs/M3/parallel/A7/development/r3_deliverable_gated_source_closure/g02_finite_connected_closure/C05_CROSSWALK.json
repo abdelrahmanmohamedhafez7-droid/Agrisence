@@ -1,0 +1,284 @@
+{
+  "new_controls": 15,
+  "note": "Crosswalk of the required Gate 2 negative matrix against the actual consuming entrypoints. 'retained' means an existing published control already establishes the predicate; 'new' means this checkpoint added it. Positive controls are counted separately and are not described as hostile refusals.",
+  "positive_controls_not_counted_as_refusals": [
+    "G2A-POS",
+    "G2B-POS",
+    "G2B-F00-baseline",
+    "C02-01",
+    "C02-06",
+    "C03-00-baseline",
+    "C03-05-declared-boundary-with-later-head",
+    "C01-01",
+    "C01-02"
+  ],
+  "retained_controls": 20,
+  "rows": [
+    {
+      "consumer": "r3_finalize.phase_b_eligibility",
+      "control": "G2A-01",
+      "new": false,
+      "note": "",
+      "predicate": "MISSING_MANDATORY_TECHNICAL_STAGE",
+      "retained": true
+    },
+    {
+      "consumer": "r3_finalize.phase_b_eligibility",
+      "control": "G2A-02 / G2A-03",
+      "new": false,
+      "note": "",
+      "predicate": "FAILED_MANDATORY_TECHNICAL_STAGE",
+      "retained": true
+    },
+    {
+      "consumer": "r3_finalize.finalize",
+      "control": "G2B-F05",
+      "new": false,
+      "note": "",
+      "predicate": "WRONG_CANDIDATE_OR_TREE",
+      "retained": true
+    },
+    {
+      "consumer": "r3_finalize.finalize",
+      "control": "G2B-F06 / G2B-F07",
+      "new": false,
+      "note": "",
+      "predicate": "WRONG_RUN_OR_INVOCATION",
+      "retained": true
+    },
+    {
+      "consumer": "mandatory_stages_for (undefined mode has no population)",
+      "control": "G2A-04",
+      "new": false,
+      "note": "",
+      "predicate": "WRONG_POPULATION",
+      "retained": true
+    },
+    {
+      "consumer": "r3_finalize.finalize + g02_supervisor",
+      "control": "C01-04 / C01-05 + G2B-F08 / G2B-F09",
+      "new": true,
+      "note": "presence/contradiction retained at finalizer; provenance now adds the external-observation predicate",
+      "predicate": "MISSING_OR_CONTRADICTORY_ENCLOSING_EXIT",
+      "retained": true
+    },
+    {
+      "consumer": "r3_finalize.finalize",
+      "control": "C03-F04-equivalent (G2B-F04)",
+      "new": false,
+      "note": "",
+      "predicate": "ALTERED_SUMMARY_PREIMAGE",
+      "retained": true
+    },
+    {
+      "consumer": "r3_finalize.phase_b_eligibility",
+      "control": "G2A-03",
+      "new": false,
+      "note": "",
+      "predicate": "CONTRADICTORY_STAGE_OUTCOME",
+      "retained": true
+    },
+    {
+      "consumer": "resolve_publication_authority",
+      "control": "C02-02 / C02-04",
+      "new": true,
+      "note": "",
+      "predicate": "WRONG_ORIGIN",
+      "retained": true
+    },
+    {
+      "consumer": "resolve_publication_authority",
+      "control": "C02-03",
+      "new": true,
+      "note": "",
+      "predicate": "WRONG_PUBLICATION_TARGET",
+      "retained": true
+    },
+    {
+      "consumer": "observe_remote_refs",
+      "control": "G2B-02",
+      "new": false,
+      "note": "",
+      "predicate": "MISSING_PROTECTED_REFERENCE",
+      "retained": true
+    },
+    {
+      "consumer": "observe_remote_refs",
+      "control": "G2B-03",
+      "new": false,
+      "note": "",
+      "predicate": "SUBSTITUTED_PROTECTED_REFERENCE",
+      "retained": true
+    },
+    {
+      "consumer": "observe_remote_refs vs caller claim",
+      "control": "G2B-04",
+      "new": false,
+      "note": "",
+      "predicate": "FORGED_REFERENCE_OBSERVATION",
+      "retained": true
+    },
+    {
+      "consumer": "observe_remote_head",
+      "control": "G2B-06",
+      "new": false,
+      "note": "",
+      "predicate": "STRAY_REFERENCE_MOVEMENT",
+      "retained": true
+    },
+    {
+      "consumer": "r3_finalize.finalize",
+      "control": "C03-01 / C03-02",
+      "new": true,
+      "note": "membership now derived, not manifest-defined",
+      "predicate": "MISSING_REQUIRED_ARTIFACT",
+      "retained": true
+    },
+    {
+      "consumer": "r3_finalize.finalize",
+      "control": "G2B-F03",
+      "new": false,
+      "note": "",
+      "predicate": "ALTERED_COMMITTED_ARTIFACT",
+      "retained": true
+    },
+    {
+      "consumer": "r3_finalize.finalize",
+      "control": "G2B-F04",
+      "new": false,
+      "note": "",
+      "predicate": "ALTERED_IMMUTABLE_SUMMARY",
+      "retained": true
+    },
+    {
+      "consumer": "r3_finalize.finalize",
+      "control": "G2B-F08",
+      "new": false,
+      "note": "",
+      "predicate": "MISSING_ENCLOSING_OUTCOME",
+      "retained": true
+    },
+    {
+      "consumer": "r3_finalize.finalize",
+      "control": "G2B-F09",
+      "new": false,
+      "note": "",
+      "predicate": "CONTRADICTORY_ENCLOSING_OUTCOME",
+      "retained": true
+    },
+    {
+      "consumer": "r3_finalize.finalize",
+      "control": "G2B-F10",
+      "new": false,
+      "note": "",
+      "predicate": "WRONG_ARTIFACT_BOUNDARY",
+      "retained": true
+    },
+    {
+      "consumer": "r3_finalize.finalize",
+      "control": "C01-04",
+      "new": true,
+      "note": "C01",
+      "predicate": "MISSING_EXTERNAL_TERMINATION_OBSERVATION",
+      "retained": false
+    },
+    {
+      "consumer": "g02_supervisor.verify_observation",
+      "control": "C01-03",
+      "new": true,
+      "note": "C01",
+      "predicate": "PRODUCER_LEDGER_VALUE_SUBSTITUTION",
+      "retained": false
+    },
+    {
+      "consumer": "g02_supervisor.verify_observation",
+      "control": "C01-05",
+      "new": true,
+      "note": "C01",
+      "predicate": "NONZERO_EXTERNAL_EXIT_CONTRADICTION",
+      "retained": false
+    },
+    {
+      "consumer": "g02_supervisor.supervise",
+      "control": "C01-02",
+      "new": true,
+      "note": "C01",
+      "predicate": "SIGNAL_TERMINATION_DISTINGUISHED",
+      "retained": false
+    },
+    {
+      "consumer": "resolve_publication_authority",
+      "control": "C02-01",
+      "new": true,
+      "note": "C02",
+      "predicate": "ABSENT_ENV_CANNOT_REMOVE_AUTHORITY",
+      "retained": false
+    },
+    {
+      "consumer": "resolve_publication_authority",
+      "control": "C02-05 / C02-06",
+      "new": true,
+      "note": "C02",
+      "predicate": "FIXTURE_CANNOT_ACTIVATE_REAL_PUBLICATION",
+      "retained": false
+    },
+    {
+      "consumer": "r3_finalize.finalize",
+      "control": "C03-01",
+      "new": true,
+      "note": "C03",
+      "predicate": "REQUIRED_LOCAL_FILE_OMITTED_FROM_MANIFEST",
+      "retained": false
+    },
+    {
+      "consumer": "r3_finalize.finalize",
+      "control": "C03-02",
+      "new": true,
+      "note": "C03",
+      "predicate": "MISSING_REQUIRED_REMOTE_ARTIFACT",
+      "retained": false
+    },
+    {
+      "consumer": "r3_finalize.finalize",
+      "control": "C03-03",
+      "new": true,
+      "note": "C03",
+      "predicate": "WRONG_REMOTE_ARTIFACT_SIZE",
+      "retained": false
+    },
+    {
+      "consumer": "r3_finalize.finalize",
+      "control": "C03-04",
+      "new": true,
+      "note": "C03",
+      "predicate": "VALID_BUT_WRONG_COMMIT_TREE_BOUNDARY",
+      "retained": false
+    },
+    {
+      "consumer": "r3_finalize.finalize",
+      "control": "C03-05",
+      "new": true,
+      "note": "C03",
+      "predicate": "CORRECT_DECLARED_BOUNDARY_WITH_LATER_HEAD",
+      "retained": false
+    }
+  ],
+  "schema": "a7-c05-finite-crosswalk/1",
+  "suites": {
+    "c01_c02": {
+      "passed": "11/11"
+    },
+    "c03": {
+      "passed": "6/6"
+    },
+    "g2a_previous": {
+      "passed": "5/5",
+      "suite": "g02_phase_a_b_connected_implementation/G2_NEGATIVE_CONTROLS.json"
+    },
+    "g2b_previous": {
+      "passed": "11/11",
+      "suite": ".../G2B_FINALIZE_CONTROLS.json"
+    }
+  },
+  "unestablished": []
+}
