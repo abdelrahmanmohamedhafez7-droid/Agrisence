@@ -59,7 +59,8 @@ def _sha256_text(text: str) -> str:
 
 
 def supervise(*, argv: list[str], cwd: Path, env: dict[str, str], run_root: Path,
-              assignment: dict[str, str]) -> dict[str, Any]:
+              assignment: dict[str, str],
+              assignment_sha256: str | None = None) -> dict[str, Any]:
     """Run ``argv`` as a child and record how it actually terminated.
 
     ``assignment`` carries the identities that were *assigned before* execution. They are recorded
@@ -103,6 +104,11 @@ def supervise(*, argv: list[str], cwd: Path, env: dict[str, str], run_root: Path
         # the observation is self-describing, never so it can serve as the assignment.
         "assignment": dict(assignment),
         "assignment_path": assignment.get("assignment_path"),
+        # The digest of the exact bytes of the assignment file as they stood *before the child was
+        # spawned*. This is what makes the published assignment provable: the observation attests to
+        # a document that already existed, and re-hashing the published copy must reproduce this
+        # value. Without it, a reader has only the file's word for its own age.
+        "assignment_sha256_before_spawn": assignment_sha256,
         "command": list(argv),
         "execution_boundary": {"cwd": str(cwd), "run_root": str(run_root)},
         "runner_stdout_sha256": _sha256_text(stdout or ""),

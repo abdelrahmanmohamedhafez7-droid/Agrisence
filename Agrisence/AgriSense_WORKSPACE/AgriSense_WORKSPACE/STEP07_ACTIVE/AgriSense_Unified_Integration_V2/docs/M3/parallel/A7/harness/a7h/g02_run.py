@@ -20,6 +20,7 @@ thing it is judging can always agree with it.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import subprocess
@@ -122,6 +123,9 @@ def main(argv: list[str] | None = None) -> int:
     # fact rather than an intention: the observation below cannot retroactively change it, and Phase B
     # can compare the run against a document that predates the run.
     sup.write_assignment(assignment, assignment_path)
+    # Fixed now, over the bytes just written and before the child exists. The observation carries it,
+    # so the published assignment can be checked against a value that predates the run.
+    assignment_sha256 = hashlib.sha256(assignment_path.read_bytes()).hexdigest()
 
     env = {**os.environ,
            "A7_REPO_ROOT": str(repo),
@@ -132,7 +136,8 @@ def main(argv: list[str] | None = None) -> int:
 
     observation = sup.supervise(
         argv=argv,
-        cwd=harness, env=env, run_root=run_root, assignment=assignment)
+        cwd=harness, env=env, run_root=run_root, assignment=assignment,
+        assignment_sha256=assignment_sha256)
 
     # The observation is written only now, after the child is gone.
     target = run_root / sup.OBSERVATION_NAME
@@ -146,6 +151,7 @@ def main(argv: list[str] | None = None) -> int:
         "reaped": observation["actual_termination"]["reaped"],
         "observation_path": str(target),
         "assignment_path": str(assignment_path),
+        "assignment_sha256_before_spawn": assignment_sha256,
         "assignment": assignment,
         "runner_stdout_tail": (observation.get("_stdout") or "").strip().splitlines()[-6:],
     }, indent=2))
