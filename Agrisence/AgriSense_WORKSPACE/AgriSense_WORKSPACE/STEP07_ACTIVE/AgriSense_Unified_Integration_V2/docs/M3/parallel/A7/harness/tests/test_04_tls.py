@@ -162,7 +162,12 @@ def test_tls_plaintext_refused(brokers, devices, passwords, recorder):
                         attempted="send plaintext MQTT to a TLS-only listener",
                         client_id="a7-tls-plaintext", mark=mark, lines=lines,
                         line_offsets=offsets),
-                    admitted=False, connected=False)
+                    # `_tls_observation()` already supplies `connected` and `admitted` from the
+                    # measured observation. Re-supplying them here meant the call could never run at
+                    # all: expanding the helper produced them once and naming them again raised
+                    # `TypeError: got multiple values for keyword argument 'admitted'`. The measured
+                    # values now travel unmodified from the helper.
+                    )
         # The positions travel with the lines they describe. They were previously published inside
         # `observed` while the consumed contract resolves `evidence.diagnostic_line_offsets`, so the
         # verifier's containment check never received them and silently passed. One reviewed location,
@@ -230,7 +235,12 @@ def test_mtls_missing_client_certificate(brokers, devices, passwords, pki, recor
                         broker, listener_index=3, listener_kind="mtls",
                         attempted="connect to an mTLS listener presenting no client certificate",
                         client_id="a7-mtls-no-cert", mark=mark, lines=lines, line_offsets=offsets),
-                    admitted=False, connected=False)
+                    # `_tls_observation()` already supplies `connected` and `admitted` from the
+                    # measured observation. Re-supplying them here meant the call could never run at
+                    # all: expanding the helper produced them once and naming them again raised
+                    # `TypeError: got multiple values for keyword argument 'admitted'`. The measured
+                    # values now travel unmodified from the helper.
+                    )
         # The positions travel with the lines they describe. They were previously published inside
         # `observed` while the consumed contract resolves `evidence.diagnostic_line_offsets`, so the
         # verifier's containment check never received them and silently passed. One reviewed location,
@@ -273,7 +283,12 @@ def test_mtls_untrusted_client_certificate(brokers, devices, passwords, pki, rec
                                   "untrusted CA",
                         client_id="a7-mtls-untrusted", mark=mark, lines=lines,
                         line_offsets=offsets),
-                    admitted=False, connected=False)
+                    # `_tls_observation()` already supplies `connected` and `admitted` from the
+                    # measured observation. Re-supplying them here meant the call could never run at
+                    # all: expanding the helper produced them once and naming them again raised
+                    # `TypeError: got multiple values for keyword argument 'admitted'`. The measured
+                    # values now travel unmodified from the helper.
+                    )
         # The positions travel with the lines they describe. They were previously published inside
         # `observed` while the consumed contract resolves `evidence.diagnostic_line_offsets`, so the
         # verifier's containment check never received them and silently passed. One reviewed location,

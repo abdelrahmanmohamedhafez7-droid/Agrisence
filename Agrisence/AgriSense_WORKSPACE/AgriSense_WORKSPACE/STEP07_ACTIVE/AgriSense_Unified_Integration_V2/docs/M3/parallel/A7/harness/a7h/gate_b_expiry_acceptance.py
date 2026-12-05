@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 import shutil
 import tempfile
 from pathlib import Path
@@ -85,8 +86,21 @@ def _baseline(contract: dict, authority_ref) -> dict:
     return record
 
 
-def _verify(contract: dict, record: dict, evidence_root: Path) -> dict:
+def _verify(contract: dict, record: dict, evidence_root: Path, *,
+            foreign_cwd: bool = False, unmodified: bool = True) -> dict:
+    """Judge one record with the normal full verifier.
+
+    ``foreign_cwd`` enters an unrelated working directory *before* the verifier is invoked and stays
+    there for the whole invocation, so any cwd-relative resolution inside the verifier happens in the
+    foreign directory. Computing a resolved path outside and then changing directory would prove
+    nothing about the code under test.
+
+    ``unmodified`` keeps the published contract exactly as consumed; the evidence root is not
+    injected, so what is exercised is the shipped resolution path.
+    """
     run_dir = Path(tempfile.mkdtemp(prefix="gate-b-"))
+    cwd_before = os.getcwd()
+    foreign_dir = None
     try:
         journal = run_dir / JOURNAL_PATH
         journal.parent.mkdir(parents=True, exist_ok=True)
@@ -96,8 +110,12 @@ def _verify(contract: dict, record: dict, evidence_root: Path) -> dict:
         contract = copy.deepcopy(contract)
         rule = next(r for r in contract["semantics"]["semantic_rules"]
                     if r["rule"] == "expiry_qualification_preserved")
-        rule["authority_evidence_base"] = str(evidence_root.parent)
-        rule["authority_evidence_root"] = evidence_root.name
+        if not unmodified:
+            rule["authority_evidence_base"] = str(evidence_root.parent)
+            rule["authority_evidence_root"] = evidence_root.name
+        if foreign_cwd:
+            foreign_dir = tempfile.mkdtemp(prefix="gate-b-foreign-cwd-")
+            os.chdir(foreign_dir)
         verdict = r3_verify.verify_controls(
             manifest={"schema": "a7-r3-control-manifest/1", "controls": [contract]},
             controls_json={"controls": [record]},
@@ -114,9 +132,13 @@ def _verify(contract: dict, record: dict, evidence_root: Path) -> dict:
                                        for v in verdict.violations
                                        if v.evidence.get("authority_refusal")],
                 "authority_scope": [s for s in verdict.content_scope.get(CONTRACT_ID, [])
-                                    if "corrected_expiry_authority" in str(s)]}
+                                    if "corrected_expiry_authority" in str(s)],
+                "cwd_during_verification": os.getcwd()}
     finally:
+        os.chdir(cwd_before)
         shutil.rmtree(run_dir, ignore_errors=True)
+        if foreign_dir:
+            shutil.rmtree(foreign_dir, ignore_errors=True)
 
 
 def run(manifest_path: Path, evidence_root: Path) -> dict:
@@ -127,7 +149,7 @@ def run(manifest_path: Path, evidence_root: Path) -> dict:
     accepted_ref = r2_authority.accepted_reference()
 
     def case(name, record, expect_refusal, expect_reason=None):
-        result = _verify(contract, record, Path(evidence_root))
+        result = _verify(contract, record, Path(evidence_root), unmodified=False)
         result["expectation"] = "REFUSED" if expect_refusal else "ACCEPTED"
         result["expected_reason"] = expect_reason
         result["observed_refusal"] = (result["authority_refusals"][0]
@@ -197,73 +219,49 @@ def run(manifest_path: Path, evidence_root: Path) -> dict:
          expect_reason="MISSING_REQUIRED_CAUSAL_OBSERVATION")
 
     # -- B01: the trusted repository anchor, proven through the unmodified manifest ----
-    # The earlier cases inject ``authority_evidence_base``. These do not: they drive the contract
-    # exactly as it is published, so what is proven is the resolution path that ships.
-    from a7h import r3_verify as _rv
-    unmodified = _find_contract(manifest, CONTRACT_ID)
-    raw_rule = next(r for r in unmodified["semantics"]["semantic_rules"]
-                    if r["rule"] == "expiry_qualification_preserved")
-    resolved = _rv._authority_root(raw_rule)
-
+    # These cases do not inject ``authority_evidence_base``. They drive the contract exactly as it is
+    # published, and they do NOT call the authority helper directly: a helper-only invocation proves
+    # the helper. What has to hold is that the *normal full verifier* resolves the authority, because
+    # that is the path a real record travels. The earlier version of this block called
+    # ``retrieve_expiry_authority`` itself, and computed ``resolved`` before entering the foreign
+    # working directory, so the directory change could not have affected resolution even in principle.
     def unmodified_case(name, reference, expect_refusal, expect_reason=None, *, foreign_cwd=False):
-        """Resolve against the unmodified rule, optionally from an unrelated working directory."""
-        import os as _os
-        cwd = _os.getcwd()
-        if foreign_cwd:
-            _os.chdir(tempfile.mkdtemp(prefix="gate-b-foreign-cwd-"))
-        try:
-            authority = r2_authority.retrieve_expiry_authority(resolved, reference)
-        finally:
-            if foreign_cwd:
-                _os.chdir(cwd)
-        result = {
-            "expectation": "REFUSED" if expect_refusal else "ACCEPTED",
-            "expected_reason": expect_reason,
-            "resolved_root": str(resolved),
-            "foreign_cwd": foreign_cwd,
-            "refused": authority.refuse(),
-            "ok": not authority.refuse(),
-            "observed_refusal": authority.reason if authority.refuse() else None,
-            "reason": authority.reason,
-            "reasons": [] if not authority.refuse() else [authority.reason],
-            "authority_refusals": [authority.reason] if authority.refuse() else [],
-            "authority_scope": [] if authority.refuse() else
-                               [f"corrected_expiry_authority: {authority.reason}"],
-            "violations": [] if not authority.refuse() else
-                          [f"{authority.reason}: {authority.detail}"],
-        }
+        """Judge a record with the full verifier, optionally from an unrelated working directory."""
+        contract_u = _find_contract(manifest, CONTRACT_ID)
+        record = _baseline(contract_u, reference)
+        result = _verify(contract_u, record, Path(evidence_root), foreign_cwd=foreign_cwd)
+        result["expectation"] = "REFUSED" if expect_refusal else "ACCEPTED"
+        result["expected_reason"] = expect_reason
+        result["foreign_cwd"] = foreign_cwd
+        result["cwd_during_verification"] = result.get("cwd_during_verification")
+        result["observed_refusal"] = (result["authority_refusals"][0]
+                                      if result["authority_refusals"] else
+                                      (result["reasons"][0] if result["reasons"] else None))
         if expect_refusal:
-            result["passed"] = bool(authority.refuse() and expect_reason is not None
-                                    and expect_reason == authority.reason)
+            # a refusal counts only when the predicate Central named is the one that fired
+            result["passed"] = bool(result["refused"] and expect_reason is not None
+                                    and expect_reason in str(result["observed_refusal"]))
         else:
-            result["passed"] = not authority.refuse()
+            result["passed"] = bool(result["ok"])
         cases[name] = result
 
     unmodified_case("VALID_CORRECTED_AUTHORITY", accepted_ref, expect_refusal=False)
+    unmodified_case("VALID_AUTHORITY_FROM_FOREIGN_WORKING_DIRECTORY", accepted_ref,
+                    expect_refusal=False, foreign_cwd=True)
     unmodified_case("VALID_AUTHORITY_FROM_DIFFERENT_WORKING_DIRECTORY", accepted_ref,
                     expect_refusal=False, foreign_cwd=True)
 
     no_identity = dict(accepted_ref)
     for key in ("candidate", "tree", "parent", "publication", "run_id", "control_id", "node"):
         no_identity.pop(key, None)
-    # a reference carrying no authority at all is refused at the first identity it is missing
     unmodified_case("MISSING_REQUIRED_AUTHORITY", no_identity, expect_refusal=True,
                     expect_reason="WRONG_CANDIDATE")
 
-    # full publication identity: altering any one component must refuse
-    for name, field, value in (
-        ("WRONG_FULL_PUBLICATION_IDENTITY", "publication",
-         "0000000000000000000000000000000000000000"),
-        ("WRONG_FULL_PUBLICATION_IDENTITY", "parent",
-         "1111111111111111111111111111111111111111"),
-    ):
+    for field, value in (("publication", "0" * 40), ("parent", "1" * 40),
+                         ("publication", "b06ff9c")):
         altered = dict(accepted_ref, **{field: value})
-        unmodified_case(f"{name}__{field}", altered, expect_refusal=True,
-                        expect_reason="WRONG_RUN_OR_CONTROL")
-
-    short_prefix = dict(accepted_ref, publication="b06ff9c")
-    unmodified_case("WRONG_FULL_PUBLICATION_IDENTITY__SHORT_PREFIX", short_prefix,
-                    expect_refusal=True, expect_reason="WRONG_RUN_OR_CONTROL")
+        unmodified_case(f"WRONG_FULL_PUBLICATION_IDENTITY__{field}__{value[:7]}", altered,
+                        expect_refusal=True, expect_reason="WRONG_RUN_OR_CONTROL")
 
     wrong_digest_b01 = dict(accepted_ref)
     wrong_digest_b01["evidence_digests"] = dict(accepted_ref["evidence_digests"])
@@ -274,7 +272,8 @@ def run(manifest_path: Path, evidence_root: Path) -> dict:
     # -- a missing evidence root cannot resolve an authority ---------------------
     missing_root = Path(tempfile.mkdtemp(prefix="gate-b-empty-"))
     try:
-        result = _verify(contract, _baseline(contract, accepted_ref), missing_root)
+        result = _verify(contract, _baseline(contract, accepted_ref), missing_root,
+                         unmodified=False)
         result["expectation"] = "REFUSED"
         result["expected_reason"] = "EXPIRY_EVIDENCE_ROOT_ABSENT"
         refusals = [v.evidence.get("authority_refusal") for v in []
