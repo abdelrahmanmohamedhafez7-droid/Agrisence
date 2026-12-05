@@ -1,0 +1,19 @@
+{
+  "gate": "evidence_screening",
+  "ok": true,
+  "exit_code": 0,
+  "checks": 16,
+  "reason_codes": [],
+  "findings": [],
+  "observed": {
+    "root": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.g02cycle3",
+    "files_screened": 16,
+    "patterns_checked": [
+      "aws_access_key",
+      "github_token",
+      "mosquitto_password_hash",
+      "private_key_block",
+      "synthetic_password_value"
+    ]
+  }
+}
