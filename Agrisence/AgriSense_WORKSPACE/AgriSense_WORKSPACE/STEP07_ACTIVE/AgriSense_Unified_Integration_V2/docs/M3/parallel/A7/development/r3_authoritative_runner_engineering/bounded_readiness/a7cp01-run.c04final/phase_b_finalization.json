@@ -1,0 +1,240 @@
+{
+  "phase": "B",
+  "finalized": true,
+  "reason_codes": [],
+  "origin": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+  "publication_target": "refs/heads/arena/2992a1da-agrisence",
+  "expected_candidate": "459d22a345ad66e30f52a157fefe3a12c8011044",
+  "expected_identities": {
+    "candidate_head": "459d22a345ad66e30f52a157fefe3a12c8011044",
+    "candidate_tree": "f592dcd52e9f1ebf12c8dfb13e95bb271e2fc6e5",
+    "run_id": "a7cp01-run.c04final",
+    "invocation_id": "a7cp01-run.c04final-producer-1"
+  },
+  "identity_source": "supplied by the finalizer's caller, not read from the Phase A record",
+  "recorded_utc": "2026-12-05T14:45:54Z",
+  "assigned_origin": null,
+  "assigned_publication_target": null,
+  "publication_authority": {
+    "mode": "real",
+    "authorised_origin": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+    "authorised_target": "refs/heads/arena/2992a1da-agrisence",
+    "real_publication": true,
+    "problems": [],
+    "caller_values_are_advisory_only": true,
+    "caller_disagreement": {},
+    "authority_source": "fixed approved literals in the A7 disposition",
+    "source": "fixed approved literals"
+  },
+  "phase_a_outcome": "EXECUTED_NOT_CERTIFIED",
+  "eligibility_recomputed": {
+    "eligible": true,
+    "basis": "every prepublication technical stage attempted and succeeded",
+    "mode": "host-only",
+    "required_stages": [
+      "ENTRY_GATE",
+      "TEST_COLLECTION",
+      "TEST_PRODUCER",
+      "SEMANTIC_VERIFIER",
+      "EVIDENCE_SCREENING",
+      "EVIDENCE_COPY",
+      "MANIFEST_COMPLETENESS"
+    ],
+    "post_phase_a_stages": [
+      "ENCLOSING_PROCESS"
+    ],
+    "stage_source": "a7h.r3_runner stage definitions for this mode",
+    "missing_stages": [],
+    "unsuccessful_stages": [],
+    "post_phase_a_outcomes": {
+      "COMMITTED_ARTIFACT_VERIFICATION": {
+        "attempted": true,
+        "exit_code": 1,
+        "ok": false,
+        "reason": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE,ARTIFACT_STAGED_BUT_NOT_COMMITTED"
+      }
+    },
+    "post_phase_a_judged_here": false,
+    "derived_from": "actual recorded mandatory stage outcomes",
+    "unconditional_literal": false
+  },
+  "phase_a_observations": {
+    "stated_digest": "ef950d5b1cab5911a8fca1e0be3824a6c96ac52c301c90c8fe15281389a742f8",
+    "recomputed": "ef950d5b1cab5911a8fca1e0be3824a6c96ac52c301c90c8fe15281389a742f8",
+    "stated_algorithm": "sha256(raw file bytes of run_summary.json)",
+    "summary_bytes": 40937
+  },
+  "phase_a_complete": true,
+  "candidate_tree": "f592dcd52e9f1ebf12c8dfb13e95bb271e2fc6e5",
+  "run_summary_digest_verified": true,
+  "mode": "host-only",
+  "population_bound_to_mode": {
+    "mode": "host-only",
+    "required": [
+      "ENTRY_GATE",
+      "TEST_COLLECTION",
+      "TEST_PRODUCER",
+      "SEMANTIC_VERIFIER",
+      "EVIDENCE_SCREENING",
+      "EVIDENCE_COPY",
+      "MANIFEST_COMPLETENESS",
+      "ENCLOSING_PROCESS"
+    ],
+    "required_in_phase_a_record": [
+      "ENTRY_GATE",
+      "TEST_COLLECTION",
+      "TEST_PRODUCER",
+      "SEMANTIC_VERIFIER",
+      "EVIDENCE_SCREENING",
+      "EVIDENCE_COPY",
+      "MANIFEST_COMPLETENESS"
+    ],
+    "required_after_phase_a": [
+      "ENCLOSING_PROCESS"
+    ],
+    "recorded": [
+      "COMMITTED_ARTIFACT_VERIFICATION",
+      "ENTRY_GATE",
+      "EVIDENCE_COPY",
+      "EVIDENCE_SCREENING",
+      "LOGGER",
+      "MANIFEST_COMPLETENESS",
+      "POST_EXECUTION_REPOSITORY_INTEGRITY",
+      "PROCESS_CLEANUP",
+      "PRODUCER_WRAPPER",
+      "SEMANTIC_VERIFIER",
+      "TEST_COLLECTION",
+      "TEST_PRODUCER"
+    ],
+    "missing_from_record": [],
+    "unexpected_in_record": [
+      "LOGGER",
+      "POST_EXECUTION_REPOSITORY_INTEGRITY",
+      "PROCESS_CLEANUP",
+      "PRODUCER_WRAPPER"
+    ],
+    "source": "a7h.r3_runner stage definitions for this mode"
+  },
+  "external_observation_judgement": {
+    "problems": [],
+    "identity_problems": {},
+    "observed_exit": 1,
+    "internal_proposed_exit": 1,
+    "agrees_with_internal": true,
+    "contradicts_technical_outcome": false,
+    "acceptable": true
+  },
+  "enclosing_exit_binding": {
+    "recorded": 1,
+    "source": "independently observed termination of the runner process, by its parent",
+    "observed_by": "a7h.g02_supervisor.supervise (parent process)",
+    "derived_from_producer_ledger": false,
+    "internal_proposed_exit": 1,
+    "agrees_with_internal_proposal": true,
+    "successful_by_technical_stage_outcomes": false,
+    "unsuccessful_technical_stages": [
+      "COMMITTED_ARTIFACT_VERIFICATION"
+    ],
+    "consistent": true
+  },
+  "phase_a_identity_agreement": true,
+  "summary_bytes_recomputed": "ef950d5b1cab5911a8fca1e0be3824a6c96ac52c301c90c8fe15281389a742f8",
+  "protected_reference_expectation": {
+    "source": "a7h.r3_gate.FROZEN_PROTECTED_REFS",
+    "count": 7,
+    "compared": {
+      "missing_from_expectation": [],
+      "unexpected_in_expectation": [],
+      "value_disagreement": {}
+    },
+    "is_the_frozen_literal": true
+  },
+  "reference_observation": {
+    "method": "git ls-remote against the authenticated origin, one ref at a time",
+    "authenticated": true,
+    "origin": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+    "per_ref_errors": {},
+    "absent": {},
+    "observed": {
+      "arena/39adb68d-agrisence": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+      "arena/33eb9825-agrisence": "73075c2952d1fc4d42a82735e09a883f5443d150",
+      "arena/eb780cb6-agrisence": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+      "arena/ab4efc72-agrisence": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "parallel/a5-offline-tooling": "40e6eb71f4ffa1e720a82bcff31dd6ed13ae07dd",
+      "arena/797cdd6a-agrisence": "0b811b56c9562f3ae88758ce0630d3b4ad4f0a7c",
+      "parallel/a7-secure-transport": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    }
+  },
+  "protected_reference_disposition": {
+    "expected": {
+      "arena/39adb68d-agrisence": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+      "arena/33eb9825-agrisence": "73075c2952d1fc4d42a82735e09a883f5443d150",
+      "arena/eb780cb6-agrisence": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+      "arena/ab4efc72-agrisence": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "parallel/a5-offline-tooling": "40e6eb71f4ffa1e720a82bcff31dd6ed13ae07dd",
+      "arena/797cdd6a-agrisence": "0b811b56c9562f3ae88758ce0630d3b4ad4f0a7c",
+      "parallel/a7-secure-transport": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    "mismatched": {},
+    "all_verified": true,
+    "source": "fresh authenticated observation of the remote",
+    "caller_supplied_values_are_authoritative": false,
+    "caller_supplied_any_observation": false,
+    "supplied_corroborates_fresh_observation": null,
+    "supplied_disagreements": {}
+  },
+  "stray_containment_disposition": {
+    "ref": "refs/heads/arena/2992a1da-agrisense",
+    "expected": "515f0fbefed8ac73712fab764aeb4423a0e54f83",
+    "observed": "515f0fbefed8ac73712fab764aeb4423a0e54f83",
+    "verified": true,
+    "source": "fresh authenticated observation of the remote",
+    "observation_error": "",
+    "caller_supplied_values_are_authoritative": false
+  },
+  "local_head": "e5292380e1b120363286b15170d4eece9e4348ae",
+  "candidate_is_ancestor_of_head": true,
+  "candidate_tree_of_commit": "f592dcd52e9f1ebf12c8dfb13e95bb271e2fc6e5",
+  "evidence_roots_used": [
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.c04final/",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/"
+  ],
+  "post_candidate_evidence_only": true,
+  "artifact_count": 21,
+  "required_artifact_population": {
+    "mode": "host-only",
+    "required": [
+      "entry_gate.json",
+      "collection.txt",
+      "producer_execution.json",
+      "semantic_verifier.json",
+      "screening.json",
+      "evidence_exclusions.json",
+      "manifest_gate.json",
+      "phase_a_outcome.json",
+      "MANIFEST.sha256",
+      "run_summary.json"
+    ],
+    "absent": [],
+    "omitted_from_manifest": [],
+    "manifest_member_count": 21,
+    "required_all_in_manifest": true,
+    "self_reference_excluded": "MANIFEST.sha256",
+    "completeness_source": "derived from the mode's mandatory stages, not from the manifest",
+    "manifest_defines_own_completeness": false,
+    "judged_independently_of_digests": true,
+    "source": "a7h.r3_runner stage definitions for this mode"
+  },
+  "remote_head": "e5292380e1b120363286b15170d4eece9e4348ae",
+  "remote_post_candidate_evidence_only": true,
+  "fetched_remote_head_tree": "18ae6e8f30d7c5cbd8e3d38e35b2ad24dc3e2c25",
+  "fetched_remote_candidate_tree": "f592dcd52e9f1ebf12c8dfb13e95bb271e2fc6e5",
+  "remote_holds_the_candidate": true,
+  "verified_from_fetched_remote": 22,
+  "verification_population_size": 22,
+  "verification_population_source": "manifest entries union the independently derived required artifacts",
+  "fetched_remote_is_independent_object_store": true,
+  "certified": true,
+  "note": "every manifest-listed artifact was hashed out of a tree fetched from the authenticated remote at the candidate commit; the digests do not come from the producer's local objects"
+}
