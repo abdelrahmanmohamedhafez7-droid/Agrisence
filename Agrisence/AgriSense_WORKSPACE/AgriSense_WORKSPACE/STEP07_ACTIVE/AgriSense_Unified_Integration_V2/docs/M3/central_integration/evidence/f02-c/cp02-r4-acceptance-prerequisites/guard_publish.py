@@ -95,7 +95,9 @@ GROUP_F03_CP03_EXECUTABLE = (
     # that touched it.
     'iot/f03_clock.py',        # A02 durable trusted-time high-water
     'iot/f03_connected.py',    # A03 connected F01 v3 authority
+    'iot/f03_domain.py',       # Package B connected domain simulation adapter
     'iot/f03_wire.py',
+    'tests/test_f03_cp03_connected.py',
     'tests/test_f03_cp03_entry.py',
 )
 
