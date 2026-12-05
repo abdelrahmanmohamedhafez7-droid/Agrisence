@@ -25,6 +25,29 @@ from a7h import r3_verify
 
 CONTROL_ID = "A7-R3R1-G04-CASES"
 
+#: The genuine record's execution identity, taken from the trusted assignment rather than from the
+#: record. The record under test is *evidence about* an execution; if its own contents supplied the
+#: identities it is checked against, then any self-consistent forgery -- invented candidate, invented
+#: tree, invented run, invented producer, consistent throughout -- would authorise itself, and the
+#: identity mutations below would only prove that a record still equals itself.
+#:
+#: The candidate is 6ac63f8a/c6fa3c39, the actual emitting candidate. An earlier packet stated
+#: f2792c7/8de4b160 here; those belong to the separate 55-control Gate E regression execution and are
+#: *not* this record's identity. The raw record is untouched: this corrects the assignment only.
+ASSIGNED_IDENTITY = {
+    "candidate_head": "6ac63f8ad27e27709054d283e394d303d187c395",
+    "candidate_tree": "c6fa3c3938bc5cd6de5b4d9c9fb3bef3a08c4c1f",
+    "run_id": "a7-gatec-g04cases.20261205T112030Z",
+    "invocation_id": "a7-gatec-g04cases-producer-1",
+}
+
+#: Why an assignment exists at all, stated where a reader looks for it.
+EXPECTED_IDENTITY_SOURCE = "INDEPENDENT_ASSIGNMENT"
+
+#: Refusal used when no trusted assignment is available. Published identity must not be inferred from
+#: the artifact it is supposed to constrain.
+R_IDENTITY_UNASSIGNED = "EXPECTED_IDENTITY_UNASSIGNED"
+
 
 def _load(manifest_path: Path) -> dict:
     manifest = json.loads(Path(manifest_path).read_text())
@@ -62,12 +85,12 @@ def run(manifest_path: Path, run_dir: Path) -> dict:
     spec = _load(manifest_path)
     emitted = json.loads((Path(run_dir) / "controls.json").read_text())
     record = emitted["controls"][0]
-    expected = {
-        "candidate_head": record["candidate_head"],
-        "candidate_tree": record["candidate_tree"],
-        "run_id": record["run_id"],
-        "invocation_id": record["invocation_id"],
-    }
+    # The expected identity is the independent assignment. It is never read from `record`: doing so
+    # made the record the authority for its own identity.
+    if not ASSIGNED_IDENTITY:
+        raise SystemExit(f"{R_IDENTITY_UNASSIGNED}: no trusted identity assignment is available")
+    expected = dict(ASSIGNED_IDENTITY)
+    assignment_matches_record = all(record.get(k) == v for k, v in expected.items())
 
     cases: dict[str, dict] = {}
 
@@ -109,6 +132,22 @@ def run(manifest_path: Path, run_dir: Path) -> dict:
          lambda r: r.__setitem__("run_id", "some-other-run"), "WRONG_EXECUTION_IDENTITY")
     case("WRONG_INVOCATION_ID",
          lambda r: r.__setitem__("invocation_id", "some-other-producer"), "WRONG_EXECUTION_IDENTITY")
+
+    # -- self-authorship: a fully self-consistent forgery must not authorise itself --------
+    def self_consistent_forgery(r):
+        """Rewrite the whole record to a different, internally consistent execution.
+
+        Every identity field is replaced together and nothing is left internally inconsistent, so
+        nothing inside the record contradicts anything else. Under the previous implementation this
+        case *passed*: the expected identities were read from the record under test, so the record
+        validated itself. It can only be refused by an authority outside the record.
+        """
+        r["candidate_head"] = "9" * 40
+        r["candidate_tree"] = "8" * 40
+        r["run_id"] = "some-other-run.20261206T000000Z"
+        r["invocation_id"] = "some-other-producer"
+
+    case("SELF_CONSISTENT_FORGERY", self_consistent_forgery, "WRONG_EXECUTION_IDENTITY")
 
     # -- case attribution ---------------------------------------------------------
     observed = record["observed"]
@@ -185,6 +224,8 @@ def run(manifest_path: Path, run_dir: Path) -> dict:
         "control_id": CONTROL_ID,
         "record": record,
         "expected_identities": expected,
+        "expected_identity_source": EXPECTED_IDENTITY_SOURCE,
+        "assignment_matches_record": assignment_matches_record,
         "cases": cases,
         "all_passed": all(c["passed"] for c in cases.values()),
         "failed": [k for k, c in cases.items() if not c["passed"]],

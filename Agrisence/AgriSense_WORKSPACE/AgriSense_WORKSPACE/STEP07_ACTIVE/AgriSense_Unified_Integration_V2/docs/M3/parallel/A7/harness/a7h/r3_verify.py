@@ -573,6 +573,22 @@ def _verify_one(spec: dict[str, Any], rec: dict[str, Any], *, run_dir: Path,
         _apply_rule(rule, cid, observed, verdict, record=rec)
 
 
+def _authority_root(rule: dict[str, Any]) -> Path:
+    """The corrected-authority evidence root, anchored to this repository's A7 tree.
+
+    When the contract supplies ``authority_evidence_base`` that base is used. When it does not, the
+    root is resolved against the A7 directory this module lives in -- the trusted repository anchor --
+    and never against the process working directory. `Path(evidence_root)` looked equivalent but made
+    the result depend on where the verifier was invoked from: from an unrelated cwd the same record
+    silently failed to resolve, and from a cwd containing a look-alike tree it could resolve against
+    the wrong bytes.
+    """
+    evidence_root = rule.get("authority_evidence_root", "development/r2_r2_final_narrow_closure")
+    base = rule.get("authority_evidence_base")
+    if base:
+        return Path(base) / evidence_root
+    return Path(__file__).resolve().parents[2] / evidence_root
+
 def _rule_field(rule: dict[str, Any]) -> str:
     """The field a rule reads. Kept as one accessor so no rule silently defaults to the wrong path."""
     return rule.get("field") or ""
@@ -972,11 +988,7 @@ def _apply_rule(rule: dict[str, Any], cid: str, observed: dict[str, Any],
             # depend on where the verifier happened to be invoked from.
             evidence_root = rule.get("authority_evidence_root",
                                      "development/r2_r2_final_narrow_closure")
-            base = rule.get("authority_evidence_base")
-            if base:
-                resolve_root = Path(base) / evidence_root
-            else:
-                resolve_root = Path(evidence_root)
+            resolve_root = _authority_root(rule)
             authority = r2_authority.retrieve_expiry_authority(resolve_root, reference)
             if authority.refuse():
                 # The *historical* record stays non-causal whatever the reference says: a valid
@@ -1005,8 +1017,7 @@ def _apply_rule(rule: dict[str, Any], cid: str, observed: dict[str, Any],
 
             evidence_root = rule.get("authority_evidence_root",
                                      "development/r2_r2_final_narrow_closure")
-            base = rule.get("authority_evidence_base")
-            resolve_root = Path(base) / evidence_root if base else Path(evidence_root)
+            resolve_root = _authority_root(rule)
             supplied_authority = _r2_authority.retrieve_expiry_authority(resolve_root,
                                                                         supplied_reference)
             if supplied_authority.refuse():
@@ -1141,21 +1152,56 @@ def _apply_rule(rule: dict[str, Any], cid: str, observed: dict[str, Any],
                                       window_lines=window.get("line_count"),
                                       recorded_lines=len(text_lines))
 
-        # The recorded lines must lie inside the window they claim. An offset range that does not
-        # contain the evidence it attributes is an interval for some other observation.
+        # Positions are REQUIRED, and their absence is a refusal rather than a skipped check.
+        #
+        # The previous implementation only validated when the resolved value already happened to be a
+        # list. Combined with the emitter publishing positions at `observed.diagnostic_line_offsets`
+        # while this contract resolves `evidence.diagnostic_line_offsets`, the containment check
+        # received nothing and passed silently: every real record bypassed the position requirement.
+        # A check that disappears when its input is absent is not a check.
         offsets = rule.get("line_offsets_field")
-        if offsets and isinstance(_lookup(record if record is not None else observed, offsets), list):
-            recorded_offsets = _lookup(record if record is not None else observed, offsets)
+        if offsets:
+            source = record if record is not None else observed
+            recorded_offsets = _lookup(source, offsets)
             window = _lookup(observed, window_path) if window_path else None
-            if isinstance(window, dict) and isinstance(window.get("from_log_offset"), int) \
-                    and isinstance(window.get("to_log_offset"), int):
-                lo, hi = window["from_log_offset"], window["to_log_offset"]
-                outside = [o for o in recorded_offsets if not isinstance(o, int) or not (lo <= o < hi)]
-                if outside:
-                    _attribution_fail("window", V_CONTRADICTORY,
-                                      "recorded diagnostic line offsets fall outside the claimed "
-                                      "observation window",
-                                      outside=outside[:5], window=[lo, hi])
+            if recorded_offsets in (None, "", [], {}):
+                _attribution_fail("positions", V_MISSING_CAUSAL,
+                                  "diagnostic evidence carries no measured line positions",
+                                  required=offsets, actual=recorded_offsets)
+            elif not isinstance(recorded_offsets, list):
+                _attribution_fail("positions", V_MALFORMED_CONTROL,
+                                  "diagnostic line positions are not a list of measured offsets",
+                                  required=offsets, actual=type(recorded_offsets).__name__)
+            else:
+                # strictly typed: a position is a non-negative integer, and `True` is not 1
+                bad_types = [o for o in recorded_offsets
+                             if not isinstance(o, int) or isinstance(o, bool) or o < 0]
+                if bad_types:
+                    _attribution_fail("positions", V_MALFORMED_CONTROL,
+                                      "diagnostic line positions are not strictly typed "
+                                      "non-negative integers",
+                                      offending=bad_types[:5])
+                # one attributable position per diagnostic line
+                elif len(recorded_offsets) != len(text_lines):
+                    _attribution_fail("positions", V_CONTRADICTORY,
+                                      "the number of measured positions does not equal the number "
+                                      "of diagnostic lines it must attribute",
+                                      positions=len(recorded_offsets), lines=len(text_lines))
+                elif not isinstance(window, dict) \
+                        or not isinstance(window.get("from_log_offset"), int) \
+                        or not isinstance(window.get("to_log_offset"), int):
+                    # containment is unprovable without a measured window, so it is a refusal
+                    _attribution_fail("positions", V_MISSING_CAUSAL,
+                                      "line positions cannot be checked against a window that is "
+                                      "not measured", window=window)
+                else:
+                    lo, hi = window["from_log_offset"], window["to_log_offset"]
+                    outside = [o for o in recorded_offsets if not (lo <= o < hi)]
+                    if outside:
+                        _attribution_fail("positions", V_CONTRADICTORY,
+                                          "measured diagnostic line positions fall outside the "
+                                          "claimed observation window",
+                                          outside=outside[:5], window=[lo, hi])
 
         # Exact count: an equality, not a floor. A stale or duplicated record carrying more lines
         # than the claim describes is as wrong as one carrying fewer.

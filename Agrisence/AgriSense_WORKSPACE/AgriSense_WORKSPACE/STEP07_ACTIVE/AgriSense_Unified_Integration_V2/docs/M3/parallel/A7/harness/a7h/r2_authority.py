@@ -40,7 +40,9 @@ R_UNSUPPORTED_CAUSAL_ISOLATION_CLAIM = "UNSUPPORTED_G03C_CAUSAL_ISOLATION_CLAIM"
 ACCEPTED_CANDIDATE = "196838422483c7360e7959bc8a801877cbbf9418"
 ACCEPTED_TREE = "17d75ef9b1ae352be4dccfd98baff4c541ff8dd6"
 ACCEPTED_PARENT = "2dc0b61473451fa5d92007384dd263d5fbff4d97"
-ACCEPTED_PUBLICATION = "b06ff9c"
+#: The full publication commit, not the 7-character abbreviation. A short prefix cannot express
+#: publication identity: it compares equal to any commit that merely shares those seven characters.
+ACCEPTED_PUBLICATION = "b06ff9c91de4f5544bd4597b1124d764e60aebd9"
 
 #: The control that carries the causal expiry claim.
 ACCEPTED_CONTROL_ID = "A7-R2R2-G03C"
@@ -147,6 +149,17 @@ def retrieve_expiry_authority(root: Path, reference: dict[str, Any]) -> Authorit
     if not reference.get("node"):
         return AuthorityResult(False, R_MISSING_REFERENCE_IDENTITY,
                                "reference carries no executable node identity")
+    # Parent and publication are part of the full publication identity, and were previously reported
+    # in the bound result without ever being checked against the reference: a reference could name
+    # the accepted candidate yet a different publication of it and still resolve.
+    if reference.get("parent") != ACCEPTED_PARENT:
+        return AuthorityResult(False, R_WRONG_RUN_OR_CONTROL,
+                               f"reference parent {reference.get('parent')!r} is not {ACCEPTED_PARENT}")
+    if reference.get("publication") != ACCEPTED_PUBLICATION:
+        return AuthorityResult(
+            False, R_WRONG_RUN_OR_CONTROL,
+            f"reference publication {reference.get('publication')!r} is not {ACCEPTED_PUBLICATION}")
+
     if reference.get("node") != ACCEPTED_NODE:
         return AuthorityResult(False, R_WRONG_RUN_OR_CONTROL,
                                f"reference node {reference.get('node')!r} is not the accepted node")
@@ -245,6 +258,7 @@ def accepted_reference() -> dict[str, Any]:
         "run_id": ACCEPTED_RUN_ID,
         "control_id": ACCEPTED_CONTROL_ID,
         "node": ACCEPTED_NODE,
+        "parent": ACCEPTED_PARENT,
         "publication": ACCEPTED_PUBLICATION,
         "evidence_digests": dict(ACCEPTED_EVIDENCE),
     }

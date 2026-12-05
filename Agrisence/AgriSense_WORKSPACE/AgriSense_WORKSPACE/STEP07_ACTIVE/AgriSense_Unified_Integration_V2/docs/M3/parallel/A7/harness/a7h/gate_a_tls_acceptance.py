@@ -41,6 +41,39 @@ RECORDED = {
 }
 
 
+def _real_emitter_identity(attribution: dict) -> dict:
+    """Identities exactly as the shipped emitter produces them for this listener.
+
+    Calls ``test_04_tls._diagnostic_attribution`` with a broker named the way conftest builds the
+    broker these controls connect to. Nothing here is asserted by hand: if the emitter changes its
+    identity format, this follows it.
+    """
+    import sys
+    from pathlib import Path
+    from a7h.infra import BrokerSpec, ListenerSpec
+
+    harness = Path(__file__).resolve().parents[1]
+    for extra in (harness, harness / "tests"):
+        if str(extra) not in sys.path:
+            sys.path.insert(0, str(extra))
+    import test_04_tls
+
+    spec = BrokerSpec(name="tls", listeners=(ListenerSpec(port=1, kind="tls"),),
+                      password_file=None, acl_file=Path("/dev/null"))
+    broker = type("_EmittedBroker", (), {"spec": spec})()
+    emitted = test_04_tls._diagnostic_attribution(
+        broker, listener_index=attribution["listener_index"],
+        listener_kind=attribution["listener_kind"], attempted="shape probe", client_id="shape-probe",
+        mark=0, lines=["probe"], line_offsets=[0])
+    # the emitter echoes back only the identity strings it composes; index/kind are its inputs
+    for key in ("broker_identity", "listener_identity"):
+        if emitted[key] != attribution.get(key):
+            raise SystemExit(
+                f"emitter/manifest disagreement on {key}: emitter={emitted[key]!r} "
+                f"manifest={attribution.get(key)!r}")
+    return emitted
+
+
 def _baseline_record(cid: str, contract: dict) -> dict:
     """A record that satisfies the shipped contract, with genuinely consistent measured offsets."""
     attribution = _tls_rule(contract)["attribution_fields"]
@@ -50,12 +83,17 @@ def _baseline_record(cid: str, contract: dict) -> dict:
     window = {"from_log_offset": start, "to_log_offset": start + len(line),
               "byte_span": len(line), "line_count": 1,
               "offset_units": "character offsets in the broker log"}
+    # Derive broker/listener identity from the *real* emitter rather than restating it here. When
+    # this dict was hand-written, the harness agreed with the manifest about a broker name
+    # ("envelope_tls") that no emitter can produce, and both were wrong together.
+    _emitted = _real_emitter_identity(attribution)
     observed = {
         "listener_kind": attribution["listener_kind"],
-        "broker_identity": attribution["broker_identity"],
+        "broker_identity": _emitted["broker_identity"],
         "listener_index": attribution["listener_index"],
         "broker_attribution": attribution["broker_attribution"],
         "connection_identity": attribution["connection_identity"],
+        "listener_identity": _emitted["listener_identity"],
         "attempt_description": "the attempt this identity belongs to",
         "observation_window": window,
         "connected": False,
@@ -91,6 +129,7 @@ def _baseline_record(cid: str, contract: dict) -> dict:
         "invocation_id": "gate-a-producer-1",
         "causal_stage": contract["expected_causal_rejection_stage"],
         "observed": observed,
+        # the ACTUAL emitter shape: positions travel with the lines, in the evidence channel
         "evidence": {"broker_lines": [line], "diagnostic_line_offsets": [start]},
     }
 
@@ -156,11 +195,22 @@ def run(manifest_path: Path) -> dict:
         case("VALID_ATTRIBUTED_DIAGNOSTIC", lambda r: None,
              expect_predicate="ACCEPTED", expect_refusal=False)
 
-        # -- listener identity: change the listener, keep the diagnostic intact -----
+        # -- listener identity ONLY: the index and kind are untouched, so the refusal cannot be
+        #    explained by a changed index or a changed listener kind.
         def wrong_listener(r):
-            r["observed"]["listener_identity"] = "envelope_tls:listener[9]:tls"
-            r["observed"]["listener_index"] = 9
-        case("WRONG_LISTENER_IDENTITY", wrong_listener,
+            # a genuinely different identity string, while the index and kind stay correct. The
+            # first attempt rebuilt the identity from the unchanged index and kind, which reproduced
+            # the original string exactly -- a no-op that would have "passed" as a refusal had an
+            # unrelated predicate been failing.
+            idx, kind = r["observed"]["listener_index"], r["observed"]["listener_kind"]
+            # a different listener, built in the emitter's own format rather than an invented one
+            r["observed"]["listener_identity"] = (
+                f"{r['observed']['broker_identity']}:listener[{idx + 1}]:{kind}")
+            # assert the mutation is identity-only: if it also moved the index or the kind, a refusal
+            # could be earned by the wrong causal predicate and this case would prove nothing.
+            assert r["observed"]["listener_index"] == idx, "index must not move"
+            assert r["observed"]["listener_kind"] == kind, "kind must not move"
+        case("WRONG_LISTENER_IDENTITY_ONLY", wrong_listener,
              expect_predicate="REFUSED_FOR_LISTENER_IDENTITY")
 
         # -- connection identity: a different attempt's identity, same diagnostic ---
@@ -170,15 +220,16 @@ def run(manifest_path: Path) -> dict:
 
         # -- window: valid diagnostic text, window moved off the recorded lines -----
         def outside_window(r):
+            # the diagnostic content AND its measured positions stay exactly as emitted; only the
+            # window moves away from them. Deleting the content here (as an earlier version did)
+            # would demonstrate content refusal and be recorded as a window refusal.
             start = 900_000
             r["observed"]["observation_window"] = {
                 "from_log_offset": start, "to_log_offset": start + len(RECORDED[cid]),
                 "byte_span": len(RECORDED[cid]), "line_count": 1,
                 "offset_units": "character offsets in the broker log"}
-            # offsets now fall outside the window; the diagnostic TEXT is untouched
-            r["evidence"]["diagnostic_line_offsets"] = [start + 50_000]
         case("VALID_DIAGNOSTIC_OUTSIDE_WINDOW", outside_window,
-             expect_predicate="REFUSED_FOR_WINDOW")
+             expect_predicate="REFUSED_FOR_POSITIONS")
 
         # -- count: a duplicated line, content and window otherwise valid -----------
         def wrong_count(r):
@@ -212,6 +263,24 @@ def run(manifest_path: Path) -> dict:
             r["evidence"]["diagnostic_line_offsets"] = []
         case("MISSING_DIAGNOSTIC", missing,
              expect_predicate="REFUSED_FOR_MISSING_EVIDENCE")
+
+        # -- A01: positions are REQUIRED, strictly typed, complete and contained ----
+        case("MISSING_DIAGNOSTIC_POSITIONS",
+             lambda r: r["evidence"].pop("diagnostic_line_offsets", None),
+             expect_predicate="REFUSED_FOR_POSITIONS")
+
+        case("WRONG_POSITION_FIELD_LOCATION",
+             lambda r: (r["evidence"].pop("diagnostic_line_offsets", None),
+                        r["observed"].__setitem__("diagnostic_line_offsets", [4096])),
+             expect_predicate="REFUSED_FOR_POSITIONS")
+
+        case("INVALID_POSITION_TYPE",
+             lambda r: r["evidence"].__setitem__("diagnostic_line_offsets", ["4096"]),
+             expect_predicate="REFUSED_FOR_POSITIONS")
+
+        case("POSITION_COUNT_MISMATCH",
+             lambda r: r["evidence"].__setitem__("diagnostic_line_offsets", [4096, 4097]),
+             expect_predicate="REFUSED_FOR_POSITIONS")
 
     summary = {
         "manifest_path": str(manifest_path),

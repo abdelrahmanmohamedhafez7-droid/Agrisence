@@ -102,7 +102,6 @@ def _diagnostic_attribution(broker, *, listener_index: int, listener_kind: str,
             "offset_units": "character offsets in the broker log (utf-8, errors=replace), the same "
                             "decoding log_text uses; not byte offsets",
         },
-        "diagnostic_line_offsets": list(line_offsets),
     }
 
 
@@ -164,7 +163,11 @@ def test_tls_plaintext_refused(brokers, devices, passwords, recorder):
                         client_id="a7-tls-plaintext", mark=mark, lines=lines,
                         line_offsets=offsets),
                     admitted=False, connected=False)
-        ctl.evidence(broker_lines=lines)
+        # The positions travel with the lines they describe. They were previously published inside
+        # `observed` while the consumed contract resolves `evidence.diagnostic_line_offsets`, so the
+        # verifier's containment check never received them and silently passed. One reviewed location,
+        # and the same channel as the lines, so a record cannot carry evidence without its positions.
+        ctl.evidence(broker_lines=lines, diagnostic_line_offsets=offsets)
         ctl.finish("PASS")
 
 
@@ -228,7 +231,11 @@ def test_mtls_missing_client_certificate(brokers, devices, passwords, pki, recor
                         attempted="connect to an mTLS listener presenting no client certificate",
                         client_id="a7-mtls-no-cert", mark=mark, lines=lines, line_offsets=offsets),
                     admitted=False, connected=False)
-        ctl.evidence(broker_lines=lines)
+        # The positions travel with the lines they describe. They were previously published inside
+        # `observed` while the consumed contract resolves `evidence.diagnostic_line_offsets`, so the
+        # verifier's containment check never received them and silently passed. One reviewed location,
+        # and the same channel as the lines, so a record cannot carry evidence without its positions.
+        ctl.evidence(broker_lines=lines, diagnostic_line_offsets=offsets)
         ctl.finish("PASS")
 
 
@@ -267,5 +274,9 @@ def test_mtls_untrusted_client_certificate(brokers, devices, passwords, pki, rec
                         client_id="a7-mtls-untrusted", mark=mark, lines=lines,
                         line_offsets=offsets),
                     admitted=False, connected=False)
-        ctl.evidence(broker_lines=lines)
+        # The positions travel with the lines they describe. They were previously published inside
+        # `observed` while the consumed contract resolves `evidence.diagnostic_line_offsets`, so the
+        # verifier's containment check never received them and silently passed. One reviewed location,
+        # and the same channel as the lines, so a record cannot carry evidence without its positions.
+        ctl.evidence(broker_lines=lines, diagnostic_line_offsets=offsets)
         ctl.finish("PASS")

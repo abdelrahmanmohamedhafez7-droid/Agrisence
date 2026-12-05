@@ -1,0 +1,120 @@
+{
+  "A01": {
+    "ACTUAL_EMITTER_SHAPE": "ACCEPTED",
+    "correction": "emitter and contract now agree on one reviewed location; positions are mandatory, strictly typed (non-negative int, bool excluded) and must match the line count and the measured window",
+    "defect": "the emitter recorded diagnostic offsets under `observed`, while the contract resolved `evidence.diagnostic_line_offsets`; the verifier guarded the field with `isinstance(..., list)`, so an absent field skipped the check instead of failing it",
+    "extra_finding": "the contract demanded broker_identity 'envelope_tls'. No such broker exists \u2014 the real BrokerSpec is named 'tls' and the emitter writes it straight through. Real emitted evidence would have been refused. Corrected, and the acceptance harness now derives the identity by calling the real emitter and aborts on any disagreement.",
+    "no_live_tls": "no live TLS was run; content is the previously recorded diagnostics",
+    "pending": "overlapping-live-exchange correlation remains explicitly pending"
+  },
+  "B01": {
+    "EXPECTED_IDENTITY_SOURCE": "trusted A7 anchor",
+    "correction": "resolved against the trusted A7 anchor (the module's own repository location); base still honoured when declared",
+    "defect": "without authority_evidence_base the root fell back to Path(evidence_root), which is cwd-relative, contradicting its own comment",
+    "manifest": "unmodified \u2014 no fixture-only manifest modification",
+    "proof": "from /tmp the old path does not exist and the new anchor resolves and accepts",
+    "publication": "reference now binds parent and full 40-hex publication; the 7-char prefix was widened because a prefix cannot express identity"
+  },
+  "C01": {
+    "EXPECTED_IDENTITY_SOURCE": "INDEPENDENT_ASSIGNMENT",
+    "correction": "identity taken from an independent assignment; the record is never the authority for its own identity",
+    "defect": "run() took the expected identity from the record under test, so a self-consistent forgery authorised itself",
+    "identity_correction": "the record's real identity is candidate 6ac63f8a/tree c6fa3c39. An earlier packet stated f2792c7/8de4b160, which belong to the separate 55-control Gate E regression execution. Corrected additively; the raw record was not modified (sha256 114b7b9b\u2026 unchanged).",
+    "proof": "the self-consistent forgery is ACCEPTED under the old logic and REFUSED now"
+  },
+  "E01": {
+    "HEAD_DIFFERENT_FROM_DECLARED_BOUNDARY": "CORRECT_BOUNDARY_USED \u2014 proven on the one object that differs between HEAD and the boundary (8178 bytes at the boundary vs 8429 at HEAD); a HEAD-reading implementation refuses that object, this one accepts it",
+    "correction": "bytes resolve from the declared boundary commit; its measured tree must equal the declared tree or the run refuses; the generator also reads the boundary it names",
+    "coverage": "mandatory coverage is derived independently of the supplied inventory, and includes the m06 committed-verification object and r4_manifest.py",
+    "defect": "committed_bytes used `git show HEAD:` while the inventory declares a separate immutable boundary; the generator did the same",
+    "domains": "37 artifacts / 111 operations preserved as a subset; the 21/63 m06 domain kept distinct",
+    "final_manifest_digest": "aa971c455d125a2f65d5932a4a4b308be4e227df498464d1eb7adc056121e5fd",
+    "generator_agreement": "regenerating twice is byte-identical; the identity file matches the disk digest",
+    "previous_manifest_digest": "54c268683913dafb (preserved, and what the boundary tree contains)"
+  },
+  "GENERAL_GATE_1_REIMPLEMENTATION": "PROHIBITED",
+  "artifacts": [
+    {
+      "bytes": 18813,
+      "path": "development/r3_deliverable_gated_source_closure/g01_finite_boundary_closure/A01_TLS_DIAGNOSTIC_POSITIONS.json",
+      "sha256": "818dfbe073d86515d6ff7ec11ec2a286a1399d74586eaa7e61042ac082562526"
+    },
+    {
+      "bytes": 12179,
+      "path": "development/r3_deliverable_gated_source_closure/g01_finite_boundary_closure/B01_EXPIRY_AUTHORITY_ANCHOR.json",
+      "sha256": "ea69f631ae44ac1a5debcc4a7160915a0b3e3b0a13aef2c3f2d765acdec36d15"
+    },
+    {
+      "bytes": 11323,
+      "path": "development/r3_deliverable_gated_source_closure/g01_finite_boundary_closure/C01_RECORD_IDENTITY_ASSIGNMENT.json",
+      "sha256": "6081c2c58cd462298692ccc7386e7a58082b5c1b779a3a50a05b8d474afab45b"
+    },
+    {
+      "bytes": 3860,
+      "path": "development/r3_deliverable_gated_source_closure/g01_finite_boundary_closure/D01_AUTHORIZATION_UNCHANGED.json",
+      "sha256": "a8ea784362d4c9e4a36af3c7b8c67c836305b869b48328216068ab075843fa34"
+    },
+    {
+      "bytes": 3396,
+      "path": "development/r3_deliverable_gated_source_closure/g01_finite_boundary_closure/E01_IMMUTABLE_BOUNDARY.json",
+      "sha256": "8be6a87c4f924e26388d98cae1eb2f90c4459ea42107c03b7344e4e084bd5c3f"
+    },
+    {
+      "bytes": 9935,
+      "path": "development/r3_deliverable_gated_source_closure/g01_finite_boundary_closure/FINALIZED_ARTIFACT_INVENTORY.json",
+      "sha256": "0bb3e49d31675c8df0ad95839bf5988c68a52059c6979330d036cbf527ea8f94"
+    },
+    {
+      "bytes": 6638,
+      "path": "development/r3_deliverable_gated_source_closure/g01_finite_boundary_closure/GATE2_PACKAGE_B_SOURCE_MAP.json",
+      "sha256": "06004ddc2354ca25a7fcd8889d2cb4014124333683df02ebf028e25b6e7da091"
+    }
+  ],
+  "checkpoint": "A7_GATE_1_FINITE_BOUNDARY_CLOSURE",
+  "constraints": {
+    "agrisence_spelling_preserved": true,
+    "no_competing_framework": true,
+    "no_live_measurements_fabricated": true,
+    "writes_within": "docs/M3/parallel/A7/"
+  },
+  "gate_counts": {
+    "A": {
+      "all_passed": true,
+      "cases": 33
+    },
+    "B": {
+      "all_passed": true,
+      "cases": 18
+    },
+    "C": {
+      "all_passed": true,
+      "cases": 14
+    },
+    "D": {
+      "all_passed": true,
+      "cases": 10
+    },
+    "E": {
+      "all_passed": true,
+      "cases": 7
+    }
+  },
+  "gate_d": "FROZEN \u2014 not reimplemented, not modified; executed unchanged",
+  "package_B": {
+    "APPENDIX_1": "REFERENCE ONLY",
+    "GATE_2_EXECUTABLE_CHANGES": 0,
+    "GATE_2_EXECUTION": "NOT_RUN",
+    "type": "read-only source-callsite and execution-dependency map"
+  },
+  "preserved": {
+    "PHASE_A": "EXECUTED_NOT_CERTIFIED",
+    "PHASE_A_CERTIFIED": false,
+    "PHASE_B_ELIGIBLE": false,
+    "enclosing_process_exit": 1,
+    "gate_d_frozen_modified": false,
+    "orchestration_modified": false
+  },
+  "schema": "a7-gate1-finite-boundary-closure/1",
+  "scope": "four finite corrections (A01, B01, C01, E01) plus documentation-only Package B",
+  "total_cases": 82
+}

@@ -196,6 +196,81 @@ def run(manifest_path: Path, evidence_root: Path) -> dict:
     case("HISTORICAL_CAUSAL_ISOLATION_CLAIM", confounded, expect_refusal=True,
          expect_reason="MISSING_REQUIRED_CAUSAL_OBSERVATION")
 
+    # -- B01: the trusted repository anchor, proven through the unmodified manifest ----
+    # The earlier cases inject ``authority_evidence_base``. These do not: they drive the contract
+    # exactly as it is published, so what is proven is the resolution path that ships.
+    from a7h import r3_verify as _rv
+    unmodified = _find_contract(manifest, CONTRACT_ID)
+    raw_rule = next(r for r in unmodified["semantics"]["semantic_rules"]
+                    if r["rule"] == "expiry_qualification_preserved")
+    resolved = _rv._authority_root(raw_rule)
+
+    def unmodified_case(name, reference, expect_refusal, expect_reason=None, *, foreign_cwd=False):
+        """Resolve against the unmodified rule, optionally from an unrelated working directory."""
+        import os as _os
+        cwd = _os.getcwd()
+        if foreign_cwd:
+            _os.chdir(tempfile.mkdtemp(prefix="gate-b-foreign-cwd-"))
+        try:
+            authority = r2_authority.retrieve_expiry_authority(resolved, reference)
+        finally:
+            if foreign_cwd:
+                _os.chdir(cwd)
+        result = {
+            "expectation": "REFUSED" if expect_refusal else "ACCEPTED",
+            "expected_reason": expect_reason,
+            "resolved_root": str(resolved),
+            "foreign_cwd": foreign_cwd,
+            "refused": authority.refuse(),
+            "ok": not authority.refuse(),
+            "observed_refusal": authority.reason if authority.refuse() else None,
+            "reason": authority.reason,
+            "reasons": [] if not authority.refuse() else [authority.reason],
+            "authority_refusals": [authority.reason] if authority.refuse() else [],
+            "authority_scope": [] if authority.refuse() else
+                               [f"corrected_expiry_authority: {authority.reason}"],
+            "violations": [] if not authority.refuse() else
+                          [f"{authority.reason}: {authority.detail}"],
+        }
+        if expect_refusal:
+            result["passed"] = bool(authority.refuse() and expect_reason is not None
+                                    and expect_reason == authority.reason)
+        else:
+            result["passed"] = not authority.refuse()
+        cases[name] = result
+
+    unmodified_case("VALID_CORRECTED_AUTHORITY", accepted_ref, expect_refusal=False)
+    unmodified_case("VALID_AUTHORITY_FROM_DIFFERENT_WORKING_DIRECTORY", accepted_ref,
+                    expect_refusal=False, foreign_cwd=True)
+
+    no_identity = dict(accepted_ref)
+    for key in ("candidate", "tree", "parent", "publication", "run_id", "control_id", "node"):
+        no_identity.pop(key, None)
+    # a reference carrying no authority at all is refused at the first identity it is missing
+    unmodified_case("MISSING_REQUIRED_AUTHORITY", no_identity, expect_refusal=True,
+                    expect_reason="WRONG_CANDIDATE")
+
+    # full publication identity: altering any one component must refuse
+    for name, field, value in (
+        ("WRONG_FULL_PUBLICATION_IDENTITY", "publication",
+         "0000000000000000000000000000000000000000"),
+        ("WRONG_FULL_PUBLICATION_IDENTITY", "parent",
+         "1111111111111111111111111111111111111111"),
+    ):
+        altered = dict(accepted_ref, **{field: value})
+        unmodified_case(f"{name}__{field}", altered, expect_refusal=True,
+                        expect_reason="WRONG_RUN_OR_CONTROL")
+
+    short_prefix = dict(accepted_ref, publication="b06ff9c")
+    unmodified_case("WRONG_FULL_PUBLICATION_IDENTITY__SHORT_PREFIX", short_prefix,
+                    expect_refusal=True, expect_reason="WRONG_RUN_OR_CONTROL")
+
+    wrong_digest_b01 = dict(accepted_ref)
+    wrong_digest_b01["evidence_digests"] = dict(accepted_ref["evidence_digests"])
+    wrong_digest_b01["evidence_digests"]["focused_execution/controls.json"] = "f" * 64
+    unmodified_case("WRONG_EVIDENCE_DIGEST__UNMODIFIED_MANIFEST", wrong_digest_b01,
+                    expect_refusal=True, expect_reason="EVIDENCE_DIGEST_MISMATCH")
+
     # -- a missing evidence root cannot resolve an authority ---------------------
     missing_root = Path(tempfile.mkdtemp(prefix="gate-b-empty-"))
     try:

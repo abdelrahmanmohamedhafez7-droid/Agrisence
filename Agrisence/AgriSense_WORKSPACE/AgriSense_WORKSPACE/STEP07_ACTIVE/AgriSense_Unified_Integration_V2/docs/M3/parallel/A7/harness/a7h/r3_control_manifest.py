@@ -1434,22 +1434,22 @@ TLS_DIAGNOSTIC_CONTENT: dict[str, dict[str, Any]] = {
     "A7-T04": {
         "required_text": "wrong version number",
         "forbidden_text": ["certificate verify failed", "peer did not return a certificate"],
-        "listener_kind": "tls", "listener_index": 0,
-        "connection_identity": "a7-tls-plaintext",
+        "listener_kind": "tls", "listener_index": 0,        "connection_identity": "a7-tls-plaintext",
+        "listener_identity": "tls:listener[0]:tls",
         "attempted_connection": "send plaintext MQTT to a TLS-only listener",
     },
     "A7-T06": {
         "required_text": "peer did not return a certificate",
         "forbidden_text": ["certificate verify failed", "wrong version number"],
-        "listener_kind": "mtls", "listener_index": 3,
-        "connection_identity": "a7-mtls-no-cert",
+        "listener_kind": "mtls", "listener_index": 3,        "connection_identity": "a7-mtls-no-cert",
+        "listener_identity": "tls:listener[3]:mtls",
         "attempted_connection": ("connect to an mTLS listener presenting no client certificate"),
     },
     "A7-T07": {
         "required_text": "certificate verify failed",
         "forbidden_text": ["peer did not return a certificate", "wrong version number"],
-        "listener_kind": "mtls", "listener_index": 3,
-        "connection_identity": "a7-mtls-untrusted",
+        "listener_kind": "mtls", "listener_index": 3,        "connection_identity": "a7-mtls-untrusted",
+        "listener_identity": "tls:listener[3]:mtls",
         "attempted_connection": ("connect to an mTLS listener presenting a certificate from an "
                                  "untrusted CA"),
     },
@@ -1467,8 +1467,12 @@ for _cid, _decl in TLS_DIAGNOSTIC_CONTENT.items():
         # one carrying fewer, and a floor lets a duplicated or stale line through.
         "expected_line_count": 1,
         "attribution_fields": {
+            # the actual listener identity string is required, not merely derivable from index+kind.
+            # Without it, a record could name the right index and kind while describing a different
+            # listener, and nothing would notice.
+            "listener_identity": _decl["listener_identity"],
             "listener_kind": _decl["listener_kind"],
-            "broker_identity": "envelope_tls",
+            "broker_identity": "tls",
             "listener_index": _decl["listener_index"],
             "broker_attribution": _decl["required_text"],
             # the attempt's own client identity, which is unique per attempt and is what the
@@ -1484,13 +1488,15 @@ for _cid, _decl in TLS_DIAGNOSTIC_CONTENT.items():
         # each refusal reports the predicate it refused on, so a mutation is provably refused for
         # the predicate it changed rather than merely refused somewhere
         "predicate_codes": {
+            "listener_identity": "REFUSED_FOR_LISTENER_IDENTITY",
             "listener_kind": "REFUSED_FOR_LISTENER_IDENTITY",
             "listener_index": "REFUSED_FOR_LISTENER_IDENTITY",
             "broker_identity": "REFUSED_FOR_LISTENER_IDENTITY",
             "connection_identity": "REFUSED_FOR_CONNECTION_IDENTITY",
             "window": "REFUSED_FOR_WINDOW",
             "observation_window": "REFUSED_FOR_WINDOW",
-            "diagnostic_line_offsets": "REFUSED_FOR_WINDOW",
+            "diagnostic_line_offsets": "REFUSED_FOR_POSITIONS",
+            "positions": "REFUSED_FOR_POSITIONS",
             "count": "REFUSED_FOR_COUNT",
             "expected_line_count": "REFUSED_FOR_COUNT",
             "required_text": "REFUSED_FOR_CAUSE",

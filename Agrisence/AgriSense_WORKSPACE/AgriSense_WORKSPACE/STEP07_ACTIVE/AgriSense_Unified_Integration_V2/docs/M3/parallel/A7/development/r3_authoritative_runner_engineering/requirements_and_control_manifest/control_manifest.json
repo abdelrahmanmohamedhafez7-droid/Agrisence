@@ -6450,8 +6450,9 @@
           {
             "attribution_fields": {
               "broker_attribution": "wrong version number",
-              "broker_identity": "envelope_tls",
+              "broker_identity": "tls",
               "connection_identity": "a7-tls-plaintext",
+              "listener_identity": "tls:listener[0]:tls",
               "listener_index": 0,
               "listener_kind": "tls"
             },
@@ -6471,13 +6472,15 @@
               "broker_identity": "REFUSED_FOR_LISTENER_IDENTITY",
               "connection_identity": "REFUSED_FOR_CONNECTION_IDENTITY",
               "count": "REFUSED_FOR_COUNT",
-              "diagnostic_line_offsets": "REFUSED_FOR_WINDOW",
+              "diagnostic_line_offsets": "REFUSED_FOR_POSITIONS",
               "expected_line_count": "REFUSED_FOR_COUNT",
               "forbidden_text": "REFUSED_FOR_CAUSE",
+              "listener_identity": "REFUSED_FOR_LISTENER_IDENTITY",
               "listener_index": "REFUSED_FOR_LISTENER_IDENTITY",
               "listener_kind": "REFUSED_FOR_LISTENER_IDENTITY",
               "missing_evidence": "REFUSED_FOR_MISSING_EVIDENCE",
               "observation_window": "REFUSED_FOR_WINDOW",
+              "positions": "REFUSED_FOR_POSITIONS",
               "required_text": "REFUSED_FOR_CAUSE",
               "window": "REFUSED_FOR_WINDOW"
             },
@@ -6583,8 +6586,9 @@
           {
             "attribution_fields": {
               "broker_attribution": "peer did not return a certificate",
-              "broker_identity": "envelope_tls",
+              "broker_identity": "tls",
               "connection_identity": "a7-mtls-no-cert",
+              "listener_identity": "tls:listener[3]:mtls",
               "listener_index": 3,
               "listener_kind": "mtls"
             },
@@ -6604,13 +6608,15 @@
               "broker_identity": "REFUSED_FOR_LISTENER_IDENTITY",
               "connection_identity": "REFUSED_FOR_CONNECTION_IDENTITY",
               "count": "REFUSED_FOR_COUNT",
-              "diagnostic_line_offsets": "REFUSED_FOR_WINDOW",
+              "diagnostic_line_offsets": "REFUSED_FOR_POSITIONS",
               "expected_line_count": "REFUSED_FOR_COUNT",
               "forbidden_text": "REFUSED_FOR_CAUSE",
+              "listener_identity": "REFUSED_FOR_LISTENER_IDENTITY",
               "listener_index": "REFUSED_FOR_LISTENER_IDENTITY",
               "listener_kind": "REFUSED_FOR_LISTENER_IDENTITY",
               "missing_evidence": "REFUSED_FOR_MISSING_EVIDENCE",
               "observation_window": "REFUSED_FOR_WINDOW",
+              "positions": "REFUSED_FOR_POSITIONS",
               "required_text": "REFUSED_FOR_CAUSE",
               "window": "REFUSED_FOR_WINDOW"
             },
@@ -6684,8 +6690,9 @@
           {
             "attribution_fields": {
               "broker_attribution": "certificate verify failed",
-              "broker_identity": "envelope_tls",
+              "broker_identity": "tls",
               "connection_identity": "a7-mtls-untrusted",
+              "listener_identity": "tls:listener[3]:mtls",
               "listener_index": 3,
               "listener_kind": "mtls"
             },
@@ -6705,13 +6712,15 @@
               "broker_identity": "REFUSED_FOR_LISTENER_IDENTITY",
               "connection_identity": "REFUSED_FOR_CONNECTION_IDENTITY",
               "count": "REFUSED_FOR_COUNT",
-              "diagnostic_line_offsets": "REFUSED_FOR_WINDOW",
+              "diagnostic_line_offsets": "REFUSED_FOR_POSITIONS",
               "expected_line_count": "REFUSED_FOR_COUNT",
               "forbidden_text": "REFUSED_FOR_CAUSE",
+              "listener_identity": "REFUSED_FOR_LISTENER_IDENTITY",
               "listener_index": "REFUSED_FOR_LISTENER_IDENTITY",
               "listener_kind": "REFUSED_FOR_LISTENER_IDENTITY",
               "missing_evidence": "REFUSED_FOR_MISSING_EVIDENCE",
               "observation_window": "REFUSED_FOR_WINDOW",
+              "positions": "REFUSED_FOR_POSITIONS",
               "required_text": "REFUSED_FOR_CAUSE",
               "window": "REFUSED_FOR_WINDOW"
             },
