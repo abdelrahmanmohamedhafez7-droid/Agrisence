@@ -1,0 +1,349 @@
+"""F03 isolated command-ledger storage: exact schema, provisioning and validation.
+
+One dedicated SQLite file, explicitly assigned, never inferred. This module owns the
+file's *shape* and nothing about commands: no identity rules, no lifecycle, no dispatch.
+
+Three properties are worth stating because each is a way to get this wrong:
+
+  * **No silent fallback.** There is no default path, no environment lookup and no
+    "if absent, create here". A caller names a root; if it is not an F03 database this
+    module refuses instead of creating one beside the real database. The worst possible
+    behaviour here is quietly writing dispatch history somewhere nobody backs up.
+
+  * **Exact shape validation.** ``CREATE TABLE IF NOT EXISTS`` is not validation -- it
+    happily accepts a pre-existing table of a different shape. The stored DDL is
+    compared verbatim against a freshly built reference, so a partially created or
+    semantically different database is refused by name rather than failing later inside
+    a transaction.
+
+  * **The schema is created once, atomically, with its version marker.** A database
+    either is an F03 ledger at exactly ``SCHEMA_VERSION`` or it is not an F03 database.
+    There is no migration path in this checkpoint because there is no older F03
+    database to migrate; inventing one would be inventing history.
+
+Immutability is structural where it matters. Command and receipt rows are insert-only
+(enforced by triggers), because a ledger whose history can be edited is not evidence of
+anything. Mutable state is confined to the outbox delivery columns and the command's
+own disposition, both of which are *current state* rather than history, and the
+append-only ``f03_dispatch_attempt`` table records every decision including refusals --
+a refusal that is not recorded is indistinguishable from an attempt never made.
+"""
+from __future__ import annotations
+
+import sqlite3
+from pathlib import Path
+
+from iot.f03_contracts import SCHEMA_VERSION, F03SchemaError
+
+#: Filename inside the explicitly assigned root. Never searched for; always joined to
+#: a root the caller supplied.
+LEDGER_FILENAME = 'f03_ledger.sqlite3'
+
+#: Marker table, so a plain SQLite file can be told apart from an F03 ledger by one
+#: query rather than by guessing from table names.
+META_TABLE = 'f03_ledger_meta'
+
+DDL: list[str] = [
+    f"""CREATE TABLE {META_TABLE} (
+  component TEXT NOT NULL CHECK(component='f03_command_ledger'),
+  schema_version INTEGER NOT NULL CHECK(typeof(schema_version)='integer'
+                                        AND schema_version BETWEEN 1 AND 1000000),
+  installed_at_utc TEXT NOT NULL CHECK(length(installed_at_utc) > 0),
+  PRIMARY KEY (component)
+)""",
+
+    # The command ledger. One row per command identity.
+    #
+    # ``request_id`` is UNIQUE per scope: that is what makes a client retry resolve to
+    # the existing command instead of minting a second one (D2). It is scoped rather
+    # than global because two tenants may legitimately pick the same request string.
+    #
+    # ``authorization_provenance`` records 'fixture' in CP02 and is CHECK-constrained
+    # to it, so a row can never claim connected authority it does not have.
+    """CREATE TABLE f03_command_ledger (
+  command_id TEXT NOT NULL CHECK(length(command_id) BETWEEN 1 AND 128
+                                 AND instr(command_id, char(0)) = 0),
+  request_id TEXT NOT NULL CHECK(length(request_id) BETWEEN 1 AND 128
+                                 AND instr(request_id, char(0)) = 0),
+  request_digest TEXT NOT NULL CHECK(length(request_digest)=64
+                                     AND request_digest NOT GLOB '*[^0-9a-f]*'),
+  mode TEXT NOT NULL CHECK(mode='simulation'),
+  environment TEXT NOT NULL,
+  tenant_id TEXT NOT NULL,
+  farm TEXT NOT NULL,
+  plot TEXT NOT NULL,
+  node_id TEXT NOT NULL,
+  device_id TEXT NOT NULL,
+  resource_type TEXT NOT NULL CHECK(resource_type IN ('pump','window')),
+  resource_key TEXT NOT NULL,
+  window_id TEXT CHECK(window_id IS NULL OR window_id IN ('a','b')),
+  intent TEXT NOT NULL CHECK(intent IN ('pump_run','pump_stop','window_state')),
+  parameters_json TEXT NOT NULL,
+  operation_id TEXT NOT NULL,
+  operation_version INTEGER NOT NULL CHECK(typeof(operation_version)='integer'
+                                          AND operation_version >= 1),
+  command_sha256 TEXT NOT NULL CHECK(length(command_sha256)=64
+                                     AND command_sha256 NOT GLOB '*[^0-9a-f]*'),
+  expires_at_utc TEXT NOT NULL,
+  authorized_at_utc TEXT,
+  authorization_provenance TEXT NOT NULL CHECK(authorization_provenance='fixture'),
+  authorization_reference TEXT NOT NULL,
+  disposition TEXT NOT NULL CHECK(disposition IN ('DESIRED','AUTHORIZED','EXPIRED',
+                                                  'REFUSED','CANCELLED','SUPERSEDED')),
+  created_at_utc TEXT NOT NULL,
+  PRIMARY KEY (command_id),
+  UNIQUE (mode, environment, tenant_id, farm, plot, request_id),
+  CHECK((resource_type='pump' AND window_id IS NULL)
+        OR (resource_type='window' AND window_id IN ('a','b'))),
+  CHECK((resource_type='pump' AND intent IN ('pump_run','pump_stop'))
+        OR (resource_type='window' AND intent='window_state')),
+  CHECK((disposition IN ('EXPIRED','REFUSED','CANCELLED','SUPERSEDED'))
+        = (disposition <> 'AUTHORIZED' AND disposition <> 'DESIRED'))
+)""",
+
+    # The transactional outbox. The first row is committed in the SAME transaction as
+    # the ledger row (B03); later attempts are separate, idempotent inserts.
+    #
+    # ``state`` is delivery intent, not device state: SENT means handed to the
+    # transport. ``attempt_no`` is the natural idempotency key, so a re-claimed attempt
+    # is a distinct durable fact rather than an overwrite.
+    """CREATE TABLE f03_command_outbox (
+  command_id TEXT NOT NULL,
+  attempt_no INTEGER NOT NULL CHECK(typeof(attempt_no)='integer' AND attempt_no >= 1),
+  state TEXT NOT NULL CHECK(state IN ('PENDING','CLAIMED','SENT','ABANDONED')),
+  claimed_at_utc TEXT,
+  sent_at_utc TEXT,
+  failure_reason TEXT,
+  owner_token TEXT,
+  PRIMARY KEY (command_id, attempt_no),
+  FOREIGN KEY (command_id) REFERENCES f03_command_ledger(command_id),
+  -- Implications, not biconditionals: a row that WAS claimed keeps its claim instant
+  -- after it is abandoned or sent. Demanding claimed_at_utc IS NULL for a non-CLAIMED
+  -- state would erase the very history this table exists to keep.
+  CHECK(state <> 'CLAIMED' OR claimed_at_utc IS NOT NULL),
+  CHECK(state <> 'SENT' OR sent_at_utc IS NOT NULL),
+  -- A SENT row must have been claimed first: nothing reaches a device without a claim.
+  CHECK(state <> 'SENT' OR claimed_at_utc IS NOT NULL)
+)""",
+
+    # Append-only dispatch history, including refusals.
+    """CREATE TABLE f03_dispatch_attempt (
+  command_id TEXT NOT NULL,
+  attempt_no INTEGER NOT NULL,
+  decided_at_utc TEXT NOT NULL,
+  decision TEXT NOT NULL CHECK(decision IN ('DISPATCH','REFUSED','ABANDONED')),
+  reason_code TEXT NOT NULL,
+  PRIMARY KEY (command_id, attempt_no, decided_at_utc),
+  FOREIGN KEY (command_id, attempt_no)
+    REFERENCES f03_command_outbox(command_id, attempt_no)
+)""",
+
+    # Durable inbox. The receipt_id primary key is the QoS1 duplicate defence; a
+    # conflicting receipt under the same identity is refused by the comparison in
+    # f03_inbox, because the PK alone would make the second insert a silent no-op and
+    # silently ignoring a contradiction is worse than accepting a duplicate.
+    """CREATE TABLE f03_operation_inbox (
+  receipt_id TEXT NOT NULL CHECK(length(receipt_id) BETWEEN 1 AND 256),
+  kind TEXT NOT NULL CHECK(kind IN ('ack','result')),
+  command_id TEXT NOT NULL,
+  command_sha256 TEXT NOT NULL CHECK(length(command_sha256)=64
+                                     AND command_sha256 NOT GLOB '*[^0-9a-f]*'),
+  payload_json TEXT NOT NULL,
+  payload_sha256 TEXT NOT NULL CHECK(length(payload_sha256)=64
+                                     AND payload_sha256 NOT GLOB '*[^0-9a-f]*'),
+  received_at_utc TEXT NOT NULL,
+  applied INTEGER NOT NULL CHECK(applied IN (0,1)),
+  PRIMARY KEY (receipt_id),
+  FOREIGN KEY (command_id) REFERENCES f03_command_ledger(command_id)
+)""",
+
+    # Command history is evidence. Editing it makes it not-evidence.
+    """
+CREATE TRIGGER f03_command_ledger_identity_immutable
+BEFORE UPDATE OF command_id, request_id, request_digest, mode, environment,
+                 tenant_id, farm, plot, node_id, device_id, resource_type,
+                 resource_key, window_id, intent, parameters_json, operation_id,
+                 operation_version, command_sha256, expires_at_utc,
+                 authorization_provenance, authorization_reference, created_at_utc
+ON f03_command_ledger
+BEGIN
+  SELECT RAISE(ABORT, 'f03 command identity is immutable');
+END
+""",
+    """
+CREATE TRIGGER f03_command_ledger_no_delete
+BEFORE DELETE ON f03_command_ledger
+BEGIN
+  SELECT RAISE(ABORT, 'f03 command history is immutable');
+END
+""",
+    """
+CREATE TRIGGER f03_operation_inbox_immutable
+BEFORE UPDATE ON f03_operation_inbox
+BEGIN
+  SELECT RAISE(ABORT, 'f03 receipt evidence is immutable');
+END
+""",
+    """
+CREATE TRIGGER f03_operation_inbox_no_delete
+BEFORE DELETE ON f03_operation_inbox
+BEGIN
+  SELECT RAISE(ABORT, 'f03 receipt evidence is immutable');
+END
+""",
+    """
+CREATE TRIGGER f03_dispatch_attempt_immutable
+BEFORE UPDATE ON f03_dispatch_attempt
+BEGIN
+  SELECT RAISE(ABORT, 'f03 dispatch history is immutable');
+END
+""",
+    """
+CREATE TRIGGER f03_dispatch_attempt_no_delete
+BEFORE DELETE ON f03_dispatch_attempt
+BEGIN
+  SELECT RAISE(ABORT, 'f03 dispatch history is immutable');
+END
+""",
+]
+
+
+# --------------------------------------------------------------------------- #
+# Reference shape
+# --------------------------------------------------------------------------- #
+
+def _objects(conn: sqlite3.Connection, schema: str = 'main') -> tuple:
+    """Stored DDL of every F03 object, for exact comparison.
+
+    Ordered and complete, including triggers and indexes, so a database cannot pass
+    validation by having the right table *names* with the wrong constraints.
+    """
+    if schema not in ('main', 'temp'):
+        raise ValueError('invalid schema')
+    rows = conn.execute(
+        f"SELECT type,name,tbl_name,sql FROM {schema}.sqlite_schema "
+        "WHERE sql IS NOT NULL AND lower(name) GLOB 'f03_*'").fetchall()
+    return tuple(sorted(tuple(r) for r in rows))
+
+
+def _reference() -> tuple:
+    ref = sqlite3.connect(':memory:')
+    try:
+        for statement in DDL:
+            ref.execute(statement)
+        return _objects(ref, 'main')
+    finally:
+        ref.close()
+
+
+REFERENCE = _reference()
+
+
+# --------------------------------------------------------------------------- #
+# Connection discipline
+# --------------------------------------------------------------------------- #
+
+def ledger_path(root) -> Path:
+    """Resolve an explicitly assigned root to the ledger file path.
+
+    ``root`` must be given. There is intentionally no default: a caller that does not
+    know which database it is writing to is a caller that should not write.
+    """
+    if root is None:
+        raise F03SchemaError('an explicit ledger root is required')
+    return Path(root) / LEDGER_FILENAME
+
+
+def open_existing(root, *, expected_schema_version: int = SCHEMA_VERSION
+                  ) -> sqlite3.Connection:
+    """Open an existing ledger without ever creating one.
+
+    ``sqlite3.connect`` creates a file when absent, which is exactly the silent
+    fallback this module refuses. The file is therefore checked first, and the shape is
+    validated before the connection is handed out.
+    """
+    path = ledger_path(root)
+    if not path.exists():
+        raise F03SchemaError(
+            f'no F03 ledger at {path}; F03 does not create a database implicitly')
+    conn = sqlite3.connect(path, isolation_level=None)
+    try:
+        conn.row_factory = sqlite3.Row
+        conn.execute('PRAGMA foreign_keys = ON')
+        conn.execute('PRAGMA journal_mode = WAL')
+        conn.execute('PRAGMA synchronous = FULL')
+        validate(conn, expected_schema_version=expected_schema_version)
+    except BaseException:
+        conn.close()
+        raise
+    return conn
+
+
+def provision(root, *, installed_at_utc: str) -> sqlite3.Connection:
+    """Create the ledger atomically at an explicitly assigned root.
+
+    Idempotent in the only safe sense: an existing F03 ledger at this version is
+    opened and validated; anything else -- a non-empty directory entry, a file that is
+    not an F03 ledger, a different version -- is refused rather than overwritten.
+    """
+    from iot.f03_contracts import require_utc_instant
+    require_utc_instant(installed_at_utc, name='installed_at_utc')
+
+    path = ledger_path(root)
+    if path.exists():
+        return open_existing(root)
+
+    conn = sqlite3.connect(path, isolation_level=None)
+    try:
+        conn.row_factory = sqlite3.Row
+        conn.execute('PRAGMA foreign_keys = ON')
+        conn.execute('PRAGMA journal_mode = WAL')
+        conn.execute('PRAGMA synchronous = FULL')
+        conn.execute('BEGIN IMMEDIATE')
+        try:
+            for statement in DDL:
+                conn.execute(statement)
+            conn.execute(
+                f'INSERT INTO {META_TABLE} '
+                '(component, schema_version, installed_at_utc) VALUES (?,?,?)',
+                ('f03_command_ledger', SCHEMA_VERSION, installed_at_utc))
+            conn.execute('COMMIT')
+        except BaseException:
+            conn.execute('ROLLBACK')
+            raise
+        validate(conn)
+    except BaseException:
+        conn.close()
+        raise
+    return conn
+
+
+def validate(conn: sqlite3.Connection, *,
+             expected_schema_version: int = SCHEMA_VERSION) -> None:
+    """Exact shape check: marker, version and verbatim stored DDL."""
+    try:
+        meta = conn.execute(
+            f'SELECT component, schema_version FROM {META_TABLE}').fetchall()
+    except sqlite3.DatabaseError as exc:
+        raise F03SchemaError('not an F03 ledger: marker table absent') from exc
+    if len(meta) != 1:
+        raise F03SchemaError('not an F03 ledger: marker row absent or duplicated')
+    component, version = meta[0][0], meta[0][1]
+    if component != 'f03_command_ledger':
+        raise F03SchemaError(f'unexpected ledger component: {component!r}')
+    if version != expected_schema_version:
+        raise F03SchemaError(
+            f'ledger schema version {version} != expected {expected_schema_version}')
+    present = _objects(conn, 'main')
+    if present != REFERENCE:
+        missing = [r[1] for r in REFERENCE if r not in present]
+        extra = [r[1] for r in present if r not in REFERENCE]
+        changed = [r[1] for r in present
+                   if r in REFERENCE and r not in present]
+        raise F03SchemaError(
+            'F03 schema shape mismatch; '
+            f'missing={missing} extra={extra} altered={changed}')
+
+
+def object_names(conn: sqlite3.Connection) -> tuple:
+    return tuple(r[1] for r in _objects(conn, 'main'))

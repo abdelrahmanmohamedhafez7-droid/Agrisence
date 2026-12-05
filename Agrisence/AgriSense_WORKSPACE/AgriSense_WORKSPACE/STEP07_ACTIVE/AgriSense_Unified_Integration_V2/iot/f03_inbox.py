@@ -1,0 +1,268 @@
+"""F03 durable inbox: idempotent, order-independent receipt of ACK and result evidence.
+
+The inbox is where the transport's weaknesses stop being F03's problem. MQTT gives
+at-least-once, so duplicates are expected; it does not guarantee ordering across
+commands, so late and early receipts are expected too. Neither may change the ledger's
+answer.
+
+The rules, and why each is not merely defensive:
+
+  **Duplicate identification is by content, not by arrival.** ``receipt_id`` is derived
+  from what the receipt *says* (command, digest, status/outcome) rather than from when
+  it arrived. Two identical redeliveries are one receipt; a second receipt that says
+  something *different* about the same command is a contradiction, and treating it as a
+  duplicate would silently discard the contradiction.
+
+  **Conflicting content is refused, and the original is preserved.** The primary key
+  alone would make a conflicting insert a no-op -- quietly keeping the first answer and
+  reporting success. That is the wrong outcome: a device that reports ``failed`` after
+  reporting ``accepted`` is a fact an operator needs, not an insert to ignore.
+
+  **Late ACK never resurrects.** An ACK that arrives after the command expired is
+  retained as historical evidence and changes nothing. There is no code path from the
+  inbox back to a dispatch decision.
+
+  **ACK is receipt, never completion.** ``apply_ack`` records that the device received
+  the command. Physical outcome comes only from qualified result evidence, and even
+  then the ledger records the *reported* state -- it never asserts the window moved.
+"""
+from __future__ import annotations
+
+import json
+import sqlite3
+from dataclasses import dataclass
+
+from iot.f03_contracts import (
+    AcknowledgementIdentity, F03IdentityError, ResultEvidenceIdentity,
+    content_digest, require_utc_instant,
+)
+from iot.f03_ledger import CommandRecord, get_command, transaction
+
+
+# --------------------------------------------------------------------------- #
+# Result application
+# --------------------------------------------------------------------------- #
+
+#: Ledger-visible result verdicts. Deliberately *not* 'CONFIRMED': the ledger records
+#: what the evidence said. Whether that constitutes physical confirmation is a
+#: connected-domain question this checkpoint cannot answer.
+RESULT_VERDICTS = ('REPORTED_SUCCEEDED', 'REPORTED_FAILED', 'REPORTED_UNKNOWN')
+
+
+@dataclass(frozen=True)
+class Applied:
+    """Outcome of ingesting one receipt.
+
+    ``duplicate``    identical receipt already present; nothing changed
+    ``conflict``     same receipt identity, different content; original preserved
+    ``applied``      recorded and applied
+    ``recorded_historical``
+                     recorded but intentionally did not change current state
+                     (late ACK after expiry, or result for a terminal command)
+    """
+    receipt_id: str
+    kind: str
+    outcome: str
+    reason: str
+    command_id: str
+
+
+def _now(now_utc: str) -> str:
+    return require_utc_instant(now_utc, name='now_utc')
+
+
+def _store(conn: sqlite3.Connection, *, receipt_id: str, kind: str,
+           command_id: str, command_sha256: str, payload: dict,
+           now_utc: str, applied: bool) -> None:
+    body = json.dumps(payload, sort_keys=True, separators=(',', ':'))
+    conn.execute(
+        'INSERT INTO f03_operation_inbox '
+        '(receipt_id, kind, command_id, command_sha256, payload_json, '
+        ' payload_sha256, received_at_utc, applied) VALUES (?,?,?,?,?,?,?,?)',
+        (receipt_id, kind, command_id, command_sha256, body,
+         content_digest(payload), now_utc, 1 if applied else 0))
+
+
+def _existing(conn: sqlite3.Connection, receipt_id: str):
+    return conn.execute(
+        'SELECT kind, command_id, command_sha256, payload_json, applied '
+        'FROM f03_operation_inbox WHERE receipt_id=?', (receipt_id,)).fetchone()
+
+
+def _verify_correlation(conn: sqlite3.Connection, *, command_id: str,
+                        command_sha256: str) -> CommandRecord:
+    """Resolve the command and check the receipt is about *that* command.
+
+    The digest check is what stops a receipt for a superseded or unrelated payload
+    being applied to the current one. Two commands can share an operation; they cannot
+    share a digest unless they are byte-identically the same command, which the
+    request-identity rule makes impossible.
+    """
+    command = get_command(conn, command_id)
+    if command is None:
+        raise F03IdentityError(f'receipt references an unknown command: {command_id!r}')
+    if command.command_sha256 != command_sha256:
+        raise F03IdentityError(
+            'receipt digest does not match the command it claims to be about')
+    return command
+
+
+# --------------------------------------------------------------------------- #
+# ACK
+# --------------------------------------------------------------------------- #
+
+def apply_ack(conn: sqlite3.Connection, ack: AcknowledgementIdentity, *,
+              now_utc: str) -> Applied:
+    """Record an acknowledgement. Idempotent; never completes a command."""
+    _now(now_utc)
+    receipt_id = ack.receipt_id
+    payload = {
+        'kind': 'ack', 'command_id': ack.command_id,
+        'command_sha256': ack.command_sha256, 'status': ack.status,
+    }
+    with transaction(conn):
+        prior = _existing(conn, receipt_id)
+        if prior is not None:
+            stored = json.loads(prior[3])
+            if stored != payload:
+                return Applied(receipt_id, 'ack', 'conflict',
+                               'CONFLICTING_RECEIPT_CONTENT', ack.command_id)
+            return Applied(receipt_id, 'ack', 'duplicate',
+                           'IDENTICAL_REPLAY', ack.command_id)
+
+        command = _verify_correlation(
+            conn, command_id=ack.command_id,
+            command_sha256=ack.command_sha256)
+
+        # A receipt for a command that is already terminal is still evidence -- it
+        # simply must not change anything. In particular an expired command stays
+        # expired; this is the "late ACK must not resurrect" rule.
+        live = command.disposition in ('AUTHORIZED', 'DESIRED')
+        _store(conn, receipt_id=receipt_id, kind='ack',
+               command_id=ack.command_id, command_sha256=ack.command_sha256,
+               payload=payload, now_utc=now_utc, applied=live)
+        if not live:
+            return Applied(receipt_id, 'ack', 'recorded_historical',
+                           f'COMMAND_{command.disposition}', ack.command_id)
+        return Applied(receipt_id, 'ack', 'applied', 'ACKNOWLEDGED',
+                       ack.command_id)
+
+
+# --------------------------------------------------------------------------- #
+# Result evidence
+# --------------------------------------------------------------------------- #
+
+def _result_payload(result: ResultEvidenceIdentity) -> dict:
+    return {
+        'kind': 'result', 'command_id': result.command_id,
+        'command_sha256': result.command_sha256, 'outcome': result.outcome,
+        'observed_at_utc': result.observed_at_utc,
+        'source': result.evidence_source, 'quality': result.evidence_quality,
+        'reported_state': result.reported_state,
+        'provenance': result.provenance, 'synthetic': result.synthetic,
+    }
+
+
+def apply_result(conn: sqlite3.Connection, result: ResultEvidenceIdentity, *,
+                 now_utc: str) -> Applied:
+    """Record qualified result evidence. Idempotent; records, does not confirm.
+
+    Ordering: a result may arrive before its ACK, because the transport does not order
+    across messages. It is accepted and recorded in that case -- refusing it would
+    lose evidence the device genuinely produced -- but the ledger's disposition is not
+    advanced past AUTHORIZED on result evidence alone.
+    """
+    _now(now_utc)
+    receipt_id = result.receipt_id
+    payload = _result_payload(result)
+    with transaction(conn):
+        prior = _existing(conn, receipt_id)
+        if prior is not None:
+            stored = json.loads(prior[3])
+            if stored != payload:
+                return Applied(receipt_id, 'result', 'conflict',
+                               'CONFLICTING_RECEIPT_CONTENT', result.command_id)
+            return Applied(receipt_id, 'result', 'duplicate',
+                           'IDENTICAL_REPLAY', result.command_id)
+
+        command = _verify_correlation(
+            conn, command_id=result.command_id,
+            command_sha256=result.command_sha256)
+
+        live = command.disposition in ('AUTHORIZED', 'DESIRED')
+        _store(conn, receipt_id=receipt_id, kind='result',
+               command_id=result.command_id,
+               command_sha256=result.command_sha256,
+               payload=payload, now_utc=now_utc, applied=live)
+        if not live:
+            return Applied(receipt_id, 'result', 'recorded_historical',
+                           f'COMMAND_{command.disposition}', result.command_id)
+        return Applied(receipt_id, 'result', 'applied',
+                       _verdict_for(result), result.command_id)
+
+
+def _verdict_for(result: ResultEvidenceIdentity) -> str:
+    """Map a reported outcome to a ledger verdict without overclaiming.
+
+    ``reported_state`` is echoed, never inferred. An evidence quality that does not
+    qualify as independent leaves the verdict at REPORTED_UNKNOWN even when the device
+    claims success -- CP01/D03's rule that an unqualified result is not promotion.
+    """
+    if result.evidence_quality != 'qualified':
+        return 'REPORTED_UNKNOWN'
+    if result.outcome == 'succeeded':
+        return 'REPORTED_SUCCEEDED'
+    if result.outcome == 'failed':
+        return 'REPORTED_FAILED'
+    return 'REPORTED_UNKNOWN'
+
+
+# --------------------------------------------------------------------------- #
+# Reads
+# --------------------------------------------------------------------------- #
+
+def receipts_for(conn: sqlite3.Connection, command_id: str) -> list[tuple]:
+    return [tuple(r) for r in conn.execute(
+        'SELECT receipt_id, kind, command_sha256, payload_json, received_at_utc, '
+        '       applied FROM f03_operation_inbox WHERE command_id=? '
+        'ORDER BY kind, receipt_id', (command_id,)).fetchall()]
+
+
+def receipt_count(conn: sqlite3.Connection, command_id: str) -> int:
+    return int(conn.execute(
+        'SELECT COUNT(*) FROM f03_operation_inbox WHERE command_id=?',
+        (command_id,)).fetchone()[0])
+
+
+def has_ack(conn: sqlite3.Connection, command_id: str) -> bool:
+    return bool(conn.execute(
+        "SELECT 1 FROM f03_operation_inbox WHERE command_id=? AND kind='ack' "
+        "LIMIT 1", (command_id,)).fetchone())
+
+
+def latest_result_verdict(conn: sqlite3.Connection, command_id: str) -> str | None:
+    """Most recent applied result verdict, by observed instant.
+
+    Deliberately by ``observed_at_utc`` from the payload rather than by arrival: a
+    stale result that the transport delivered late must not override a newer
+    observation, which is the same ordering error A02 fixed in the F02-C read path.
+    """
+    rows = conn.execute(
+        "SELECT payload_json FROM f03_operation_inbox "
+        "WHERE command_id=? AND kind='result' AND applied=1", (command_id,)).fetchall()
+    if not rows:
+        return None
+    from iot.f03_contracts import instant_sort_key
+    best = None
+    for (body,) in rows:
+        payload = json.loads(body)
+        key = instant_sort_key(payload['observed_at_utc'])
+        if best is None or key > best[0]:
+            best = (key, payload)
+    result = ResultEvidenceIdentity(
+        command_id=best[1]['command_id'], command_sha256=best[1]['command_sha256'],
+        outcome=best[1]['outcome'], observed_at_utc=best[1]['observed_at_utc'],
+        evidence_source=best[1]['source'], evidence_quality=best[1]['quality'],
+        reported_state=best[1].get('reported_state'),
+        provenance=best[1]['provenance'], synthetic=best[1].get('synthetic'))
+    return _verdict_for(result)
