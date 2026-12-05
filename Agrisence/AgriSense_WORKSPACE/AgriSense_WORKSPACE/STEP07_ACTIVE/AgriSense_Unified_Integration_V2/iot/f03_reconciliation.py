@@ -42,6 +42,12 @@ class ReconciliationReport:
     uncertain: list[tuple[str, int]] = field(default_factory=list)
     still_pending: list[tuple[str, int]] = field(default_factory=list)
     sent_awaiting_receipt: list[tuple[str, int]] = field(default_factory=list)
+    # Domain links whose intent was recorded and whose resolution never was. Reported
+    # whether or not a resolver was supplied, so a caller can see the uncertainty even
+    # when this pass is not asked to act on it.
+    unresolved_links: list[str] = field(default_factory=list)
+    settled_links: list[tuple[str, str]] = field(default_factory=list)
+    absent_in_domain: list[str] = field(default_factory=list)
 
     def as_dict(self) -> dict:
         return {
@@ -50,11 +56,15 @@ class ReconciliationReport:
             'uncertain': [list(x) for x in self.uncertain],
             'still_pending': [list(x) for x in self.still_pending],
             'sent_awaiting_receipt': [list(x) for x in self.sent_awaiting_receipt],
+            'unresolved_links': list(self.unresolved_links),
+            'settled_links': [list(x) for x in self.settled_links],
+            'absent_in_domain': list(self.absent_in_domain),
         }
 
 
 def reconcile(conn: sqlite3.Connection, *, now_utc: str,
-              resolve_uncertain: bool = False) -> ReconciliationReport:
+              resolve_uncertain: bool = False,
+              resolve_links=None) -> ReconciliationReport:
     """Bring the ledger back to a state that is safe to continue from.
 
     ``resolve_uncertain`` defaults to False, which means uncertain attempts are
@@ -62,12 +72,25 @@ def reconcile(conn: sqlite3.Connection, *, now_utc: str,
     decision, recorded with its reason. There is deliberately no "retry the uncertain
     one" option: re-dispatching a possibly-sent command is not a recovery action, it is
     a new decision that must be taken knowingly.
+    ``resolve_links`` is the domain resolver for interrupted domain calls: a callable
+    taking a command id and returning the domain's own operation record, or ``None``. It
+    is how a link whose intent was committed and whose resolution was not gets settled
+    after a restart. Without it the links are only reported -- the same posture as
+    ``resolve_uncertain``, because deciding an interrupted domain call is an explicit
+    decision and not something a restart should perform silently.
+
+    A resolver returning ``None`` means the domain holds nothing for that command, and the
+    link is reported as absent rather than resolved: absence is the domain's answer, and
+    writing ``resolved=1`` for it would record a resolution that does not exist.
     """
     expired: list[str] = []
     abandoned: list[tuple[str, int]] = []
     uncertain: list[tuple[str, int]] = []
     pending: list[tuple[str, int]] = []
     sent: list[tuple[str, int]] = []
+    unresolved: list[str] = []
+    settled: list[tuple[str, str]] = []
+    absent: list[str] = []
 
     with transaction(conn):
         # A02: reconciliation computes expiry from the supplied instant, so the instant
@@ -143,9 +166,35 @@ def reconcile(conn: sqlite3.Connection, *, now_utc: str,
                     "WHERE command_id=? AND disposition='AUTHORIZED'",
                     (command_id,))
 
+        # 4. Interrupted domain calls. ``record_intent`` commits before the domain is
+        #    called and ``record_resolution`` after it returns, so a crash in between
+        #    leaves a row saying "an operation may or may not exist". That is the one
+        #    piece of durable state that can answer the question, and the domain is the
+        #    only thing that can answer it.
+        if conn.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' "
+                "AND name='f03_domain_link'").fetchone():
+            for command_id, in conn.execute(
+                    'SELECT command_id FROM f03_domain_link WHERE resolved=0 '
+                    'ORDER BY command_id').fetchall():
+                unresolved.append(command_id)
+                if resolve_links is None:
+                    continue
+                record = resolve_links(command_id)
+                if record is None:
+                    absent.append(command_id)
+                    continue
+                settled_value = record['operation_id']
+                conn.execute(
+                    'UPDATE f03_domain_link SET operation_id=?, resolved=1, duplicate=0, '
+                    'linked_at_utc=? WHERE command_id=? AND resolved=0',
+                    (settled_value, now_utc, command_id))
+                settled.append((command_id, settled_value))
+
     return ReconciliationReport(expired=expired, abandoned_pending=abandoned,
                                 uncertain=uncertain, still_pending=pending,
-                                sent_awaiting_receipt=sent)
+                                sent_awaiting_receipt=sent, unresolved_links=unresolved,
+                                settled_links=settled, absent_in_domain=absent)
 
 
 def pending_commands(conn: sqlite3.Connection, *, now_utc: str) -> list[CommandRecord]:
