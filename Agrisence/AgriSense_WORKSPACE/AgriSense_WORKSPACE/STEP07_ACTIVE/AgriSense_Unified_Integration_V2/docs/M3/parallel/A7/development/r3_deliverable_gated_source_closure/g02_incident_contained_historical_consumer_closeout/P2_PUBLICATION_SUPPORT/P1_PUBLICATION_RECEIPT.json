@@ -1,0 +1,89 @@
+{
+  "scope": "EXACT_REVIEWED_SOURCE_ONLY",
+  "candidate": "97f7bb0340bd536047764ccb7320f68586b71838",
+  "tree": "573cf60b37a1e7aa49dbc1f9369be89cb932fcde",
+  "parent": "f9351a1fba63b0171fa66ad5ce572be7c94a1224",
+  "origin": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+  "target": "refs/heads/arena/2992a1da-agrisence",
+  "status": "P1_SOURCE_PUBLICATION_VERIFIED",
+  "push_attempted": true,
+  "real_finalizer_invocations": 0,
+  "producer_runs": 0,
+  "new_tests": 0,
+  "gate_2_accepted": false,
+  "bundle": {
+    "path": "E:\\AgriSense_A7_Recovery\\20261206_022330\\A7_P1_20261206T120249_762493Z\\A7_97f7bb03.bundle",
+    "bytes": 12866,
+    "sha256": "b10f77dc48c1297e7479a22e56de7a1dd02753ff32ce728e896e188f0c488cf7"
+  },
+  "source_checks": [
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/r3_cli.py",
+      "mode": "100644",
+      "blob": "87142d07761a563b033697989af31f7278460db2",
+      "bytes": 188924,
+      "sha256": "2039691f14f996f70a3a2748f045b01c24416baa360cf51e10ec411ed03ceb76"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/r3_finalize.py",
+      "mode": "100644",
+      "blob": "efd760e620a89d9d34ea84a63a92a62e05c9c695",
+      "bytes": 165608,
+      "sha256": "d6731c72323583a6391672e54f771d744a55d50705aac05e9ae1264408c4b265"
+    }
+  ],
+  "historical_subject_tree": "124d846bcdd964a44da4c08ad7fbc088c0b19cf7",
+  "historical_inventory_sha256": "d1afa93bb3d5a7637f10370bf6cb4dc53db4caf9bbfdcd0f169f2ee3094bc07b",
+  "local_backup_ref": "refs/a7-local/p1-20261206T120249_762493Z",
+  "before": {
+    "refs": {
+      "refs/heads/arena/2992a1da-agrisence": "f9351a1fba63b0171fa66ad5ce572be7c94a1224",
+      "refs/heads/arena/2992a1da-agrisense": "515f0fbefed8ac73712fab764aeb4423a0e54f83",
+      "refs/heads/arena/33eb9825-agrisence": "73075c2952d1fc4d42a82735e09a883f5443d150",
+      "refs/heads/arena/39adb68d-agrisence": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+      "refs/heads/arena/797cdd6a-agrisence": "0b811b56c9562f3ae88758ce0630d3b4ad4f0a7c",
+      "refs/heads/arena/ab4efc72-agrisence": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "refs/heads/arena/b7904c38-agrisence": "a3d19838a21d3171170545d561fcf727a41a894f",
+      "refs/heads/arena/eb780cb6-agrisence": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+      "refs/heads/parallel/a5-offline-tooling": "40e6eb71f4ffa1e720a82bcff31dd6ed13ae07dd",
+      "refs/heads/parallel/a7-secure-transport": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    "tags": {}
+  },
+  "push_argv": [
+    "git",
+    "-C",
+    "E:\\AgriSense_A7_Recovery\\20261206_022330\\Agrisence",
+    "-c",
+    "core.hooksPath=E:\\AgriSense_A7_Recovery\\20261206_022330\\A7_P1_20261206T120249_762493Z\\empty-hooks",
+    "-c",
+    "push.default=nothing",
+    "-c",
+    "push.followTags=false",
+    "-c",
+    "push.recurseSubmodules=no",
+    "push",
+    "--porcelain",
+    "--no-follow-tags",
+    "--recurse-submodules=no",
+    "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+    "97f7bb0340bd536047764ccb7320f68586b71838:refs/heads/arena/2992a1da-agrisence"
+  ],
+  "push_exit": 0,
+  "push_outcome": "EXIT_ZERO",
+  "after": {
+    "refs": {
+      "refs/heads/arena/2992a1da-agrisence": "97f7bb0340bd536047764ccb7320f68586b71838",
+      "refs/heads/arena/2992a1da-agrisense": "515f0fbefed8ac73712fab764aeb4423a0e54f83",
+      "refs/heads/arena/33eb9825-agrisence": "73075c2952d1fc4d42a82735e09a883f5443d150",
+      "refs/heads/arena/39adb68d-agrisence": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+      "refs/heads/arena/797cdd6a-agrisence": "0b811b56c9562f3ae88758ce0630d3b4ad4f0a7c",
+      "refs/heads/arena/ab4efc72-agrisence": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "refs/heads/arena/b7904c38-agrisence": "a3d19838a21d3171170545d561fcf727a41a894f",
+      "refs/heads/arena/eb780cb6-agrisence": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+      "refs/heads/parallel/a5-offline-tooling": "40e6eb71f4ffa1e720a82bcff31dd6ed13ae07dd",
+      "refs/heads/parallel/a7-secure-transport": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    "tags": {}
+  }
+}
