@@ -1781,7 +1781,7 @@ def verify_committed(run_id: str) -> int:
     return 0 if result.ok else 1
 
 
-def finalize_run(run_id: str) -> int:
+def _finalize_run_result(run_id: str) -> dict[str, Any]:
     """Phase B: verify the published artifacts, then and only then record finalization.
 
     This is a separate process from the run on purpose. It reads the Phase A record the run left
@@ -1797,30 +1797,28 @@ def finalize_run(run_id: str) -> int:
     publication_target = os.environ.get("A7_PUBLICATION_TARGET", "")
     expected_candidate = os.environ.get("A7_EXPECTED_CANDIDATE", "")
     if not publication_target or not expected_candidate:
-        print(json.dumps({"run_id": run_id, "finalized": False,
+        return {"run_id": run_id, "finalized": False,
                           "reason_codes": ["FINALIZATION_NOT_ASSIGNED"],
                           "detail": "A7_PUBLICATION_TARGET and A7_EXPECTED_CANDIDATE are required; "
                                     "a finalizer that infers the branch it publishes to cannot "
-                                    "detect publishing to the wrong one"}, indent=2))
-        return 65
+                                    "detect publishing to the wrong one"}
     # The four expected identities and the two reference identities come from the *assignment*, the
     # same trusted document that authorized the run. They are not read out of the Phase A record: an
     # expectation that is read from the thing being certified can always be satisfied by it.
     expected = {
         "expected_candidate": expected_candidate,
         "expected_tree": os.environ.get("A7_EXPECTED_CANDIDATE_TREE", ""),
-        "expected_run_id": os.environ.get("A7_EXPECTED_RUN_ID", run_id),
+        "expected_run_id": os.environ.get("A7_EXPECTED_RUN_ID", ""),
         "expected_invocation_id": os.environ.get("A7_EXPECTED_INVOCATION_ID", ""),
     }
     absent = [k for k, v in expected.items() if not v]
     if absent:
-        print(json.dumps({"run_id": run_id, "finalized": False,
+        return {"run_id": run_id, "finalized": False,
                           "reason_codes": [r3_finalize.R_EXPECTED_IDENTITY_MISSING],
                           "missing": absent,
                           "detail": ("Phase B requires all four expected identities from the "
                                      "assignment; a finalizer that cannot state what it expects "
-                                     "cannot detect a mismatched publication")}, indent=2))
-        return 65
+                                     "cannot detect a mismatched publication")}
     protected = json.loads(os.environ.get("A7_EXPECTED_PROTECTED_REFS") or "{}")
     # Read for reporting only. Central's requirement is that a caller-supplied observation must not
     # be authoritative, so these values no longer decide anything: finalize() observes the remote
@@ -1832,11 +1830,10 @@ def finalize_run(run_id: str) -> int:
     # a preimage that was fixed before the observation existed.
     observation_path = target / r3_finalize.EXTERNAL_OBSERVATION_NAME
     external_observation = None
+    observation_raw_bytes = None
     if observation_path.is_file():
-        try:
-            external_observation = json.loads(observation_path.read_text(encoding="utf-8"))
-        except ValueError:
-            external_observation = None
+        observation_raw_bytes = observation_path.read_bytes()
+        external_observation = r3_finalize._strict_json(observation_raw_bytes)
 
     # --- the three mandatory inputs the normal path used to omit --------------------------
     # Each of these was an optional parameter that this callsite never supplied, so on the real path
@@ -1845,29 +1842,27 @@ def finalize_run(run_id: str) -> int:
     # predicate.
     boundary_env = os.environ.get("A7_EXPECTED_BOUNDARY") or ""          # "<commit>:<tree>"
     if not boundary_env:
-        print(json.dumps({"run_id": run_id, "finalized": False,
+        return {"run_id": run_id, "finalized": False,
                           "reason_codes": [r3_finalize.R_BOUNDARY_REQUIRED],
                           "detail": ("A7_EXPECTED_BOUNDARY=<commit>:<tree> is required; the finalizer "
                                      "verifies objects at a fixed evidence boundary, not at whatever "
-                                     "the publication head happens to hold")}, indent=2))
-        return 65
+                                     "the publication head happens to hold")}
     _commit, _, _tree = boundary_env.partition(":")
     expected_boundary = (_commit.strip(), _tree.strip())
 
     assignment_path = target / g02_supervisor.ASSIGNMENT_NAME
-    assignment = g02_supervisor.load_assignment(assignment_path)
+    assignment_raw_bytes = assignment_path.read_bytes() if assignment_path.is_file() else None
+    assignment = r3_finalize._strict_json(assignment_raw_bytes) if assignment_raw_bytes is not None else None
     if not assignment:
-        print(json.dumps({"run_id": run_id, "finalized": False,
+        return {"run_id": run_id, "finalized": False,
                           "reason_codes": [r3_finalize.R_ASSIGNMENT_MISSING],
                           "detail": ("no pre-execution assignment at "
                                      f"{assignment_path}; the identities Phase B compares must come "
-                                     "from a document written before the run")}, indent=2))
-        return 65
+                                     "from a document written before the run")}
     # The RAW BYTES are what the pin covers. Reading them once and passing both the bytes and the
     # parsed document keeps the digest tied to the file that was actually consumed: a re-serialisation
     # of the dictionary hashes identically after the file has been restyled, which is how the previous
     # check could pass while the document on disk had changed.
-    assignment_raw_bytes = assignment_path.read_bytes()
 
     # --- mandatory independent expectations ------------------------------------------------
     # Every value here was an optional parameter, and an omitted one silently disabled the predicate
@@ -1876,6 +1871,8 @@ def finalize_run(run_id: str) -> int:
     # from the Phase A record being judged.
     pin_required = {
         "A7_EXPECTED_ASSIGNMENT_SHA256": os.environ.get("A7_EXPECTED_ASSIGNMENT_SHA256", "").strip(),
+        "A7_EXPECTED_OBSERVATION_SHA256": os.environ.get("A7_EXPECTED_OBSERVATION_SHA256", ""),
+        "A7_EXPECTED_INVENTORY_TREE": os.environ.get("A7_EXPECTED_INVENTORY_TREE", ""),
         "A7_EXPECTED_PARENT": os.environ.get("A7_EXPECTED_PARENT", "").strip(),
         "A7_EXPECTED_SUPERVISOR_INVOCATION":
             os.environ.get("A7_EXPECTED_SUPERVISOR_INVOCATION", "").strip(),
@@ -1889,13 +1886,12 @@ def finalize_run(run_id: str) -> int:
     }
     missing_pins = sorted(k for k, v in pin_required.items() if not v)
     if missing_pins:
-        print(json.dumps({"run_id": run_id, "finalized": False,
+        return {"run_id": run_id, "finalized": False,
                           "reason_codes": [r3_finalize.R_EXPECTED_IDENTITY_MISSING],
                           "missing": missing_pins,
                           "detail": ("these independent expectations are mandatory; without them the "
                                      "corresponding check is skipped rather than failed, which is the "
-                                     "defect this invocation exists to remove")}, indent=2))
-        return 65
+                                     "defect this invocation exists to remove")}
     expected_assignment_sha256 = pin_required["A7_EXPECTED_ASSIGNMENT_SHA256"]
 
     # The inventory is published before this comparison. Its location is part of the assignment, not a
@@ -1903,6 +1899,12 @@ def finalize_run(run_id: str) -> int:
     inventory_env = os.environ.get("A7_INDEPENDENT_INVENTORY") or ""
     independent_inventory_path = Path(inventory_env) if inventory_env else None
 
+    consumer_pins = tuple(os.environ.get(k, "") for k in ("A7_EXPECTED_CONSUMER_HEAD", "A7_EXPECTED_CONSUMER_TREE", "A7_EXPECTED_CONSUMER_PARENT"))
+    expected_consumer = consumer_pins if any(consumer_pins) else None
+    if run_id == r3_finalize.HISTORICAL_RUN and not all(consumer_pins):
+        return {"run_id": run_id, "finalized": False,
+                "reason_codes": [r3_finalize.R_EXPECTED_IDENTITY_MISSING],
+                "detail": "the assigned historical consumer requires its independent head/tree/parent"}
     result = r3_finalize.finalize(
         run_dir=target, evidence_dir=target, repo=repo, origin=origin,
         publication_target=publication_target,
@@ -1939,13 +1941,65 @@ def finalize_run(run_id: str) -> int:
                                         .get("control_to_selector") or {})),
         expected_inventory_sha256=pin_required["A7_EXPECTED_INVENTORY_SHA256"],
         expected_inventory_commit=pin_required["A7_EXPECTED_INVENTORY_COMMIT"],
-        expected_inventory_tree=(os.environ.get("A7_EXPECTED_INVENTORY_TREE") or None),
-        expected_inventory_repo_relpath=pin_required["A7_EXPECTED_INVENTORY_RELPATH"])
-    r3_finalize.write_phase_b(target, result)
-    print(json.dumps({k: result.get(k) for k in
-                      ("phase", "finalized", "certified", "certification_scope", "reason_codes",
-                       "remote_head", "local_head", "artifact_count",
-                       "verified_from_fetched_remote")}, indent=2))
+        expected_inventory_tree=pin_required["A7_EXPECTED_INVENTORY_TREE"],
+        expected_inventory_repo_relpath=pin_required["A7_EXPECTED_INVENTORY_RELPATH"],
+        expected_consumer=expected_consumer,
+        observation_raw_bytes=observation_raw_bytes,
+        expected_observation_sha256=pin_required["A7_EXPECTED_OBSERVATION_SHA256"])
+    return result
+
+
+
+def finalize_run(run_id: str) -> int:
+    """The normal CLI always emits its complete disposition outside the frozen subject."""
+    repo = Path(os.environ.get("A7_REPO_ROOT") or HARNESS).absolute()
+    output = os.environ.get("A7_FINALIZER_RESULT_PATH", "")
+    target = EVIDENCE_ROOT / "bounded_readiness" / run_id
+    fixture = os.environ.get(r3_finalize.FIXTURE_AUTHORITY_ENV)
+    fixture_root = os.environ.get(r3_finalize.FIXTURE_ROOT_ENV) if fixture else None
+    # Validate output assignment before reading a subject. A refusal still reaches stdout when
+    # no safe assigned file exists; never attempt an alternative destination or retry a write.
+    expected_output = (Path(fixture_root) / "ACTUAL_FINALIZER_RESULT.json" if fixture_root
+                       else repo / r3_finalize.CLOSEOUT_RESULT_REL)
+    if (not r3_finalize._canonical_rel(run_id) or "/" in run_id or output != str(expected_output)
+            or not expected_output.is_absolute() or (fixture and not fixture_root)):
+        print(json.dumps({"phase": "B", "finalized": False, "certified": False,
+                          "reason_codes": ["FINALIZER_OUTPUT_NOT_ASSIGNED"]}, indent=2))
+        return 65
+    try:
+        r3_finalize._phase_b_output_path(target, repo=repo, output_path=output, fixture_root=fixture_root)
+        if fixture:
+            authority = r3_finalize.resolve_publication_authority(
+                origin=os.environ.get("A7_PUBLICATION_ORIGIN"),
+                publication_target=os.environ.get("A7_PUBLICATION_TARGET"),
+                fixture_root=fixture_root)
+            if authority.get("mode") != "fixture":
+                raise ValueError("output fixture authority not established")
+    except (OSError, ValueError) as exc:
+        print(json.dumps({"phase": "B", "finalized": False, "certified": False,
+                          "reason_codes": ["FINALIZER_RESULT_WRITE_REFUSED"],
+                          "output_error": str(exc)}, indent=2))
+        return 65
+    try:
+        result = _finalize_run_result(run_id)
+    except Exception as exc:
+        result = {"phase": "B", "finalized": False, "certified": False,
+                  "reason_codes": ["FINALIZER_INPUT_OR_EXECUTION_ERROR"],
+                  "error_type": type(exc).__name__, "detail": str(exc)}
+    result.setdefault("phase", "B")
+    result.setdefault("finalized", False)
+    result.setdefault("certified", False)
+    result.setdefault("run_id", run_id)
+    try:
+        r3_finalize.write_phase_b(target, result, repo=repo, output_path=output, fixture_root=fixture_root)
+    except (OSError, ValueError) as exc:
+        result["finalized"] = False
+        result["certified"] = False
+        result.setdefault("reason_codes", []).append("FINALIZER_RESULT_WRITE_REFUSED")
+        result["output_error"] = str(exc)
+        print(json.dumps(result, indent=2))
+        return 65
+    print(json.dumps(result, indent=2))
     return 0 if result.get("finalized") else 1
 
 

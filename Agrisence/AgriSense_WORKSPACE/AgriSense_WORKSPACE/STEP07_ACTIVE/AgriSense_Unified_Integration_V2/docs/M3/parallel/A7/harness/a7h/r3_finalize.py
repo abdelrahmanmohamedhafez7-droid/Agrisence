@@ -600,10 +600,13 @@ def _ls_remote(origin: str, ref: str) -> tuple[str | None, str]:
                           capture_output=True, text=True, timeout=180)
     if proc.returncode != 0:
         return None, proc.stderr.strip()[:400]
-    lines = [ln for ln in proc.stdout.splitlines() if ln.strip()]
-    if not lines:
-        return None, "ref is absent from the remote"
-    return lines[0].split()[0], ""
+    lines = proc.stdout.splitlines()
+    if len(lines) != 1:
+        return None, "expected exactly one remote ref row"
+    parts = lines[0].split("\t")
+    if len(parts) != 2 or parts[1] != ref or not re.fullmatch(r"[0-9a-f]{40}", parts[0]):
+        return None, "noncanonical or unrelated remote ref row"
+    return parts[0], ""
 
 
 
@@ -865,12 +868,13 @@ def observe_remote_refs(origin: str, refs) -> dict[str, Any]:
         proc = subprocess.run(["git", "ls-remote", "--exit-code", origin, ref],
                               capture_output=True, text=True, timeout=180)
         if proc.returncode == 0:
-            lines = [ln for ln in proc.stdout.splitlines() if ln.strip()]
-            if lines:
-                observed[name] = lines[0].split()[0]
+            lines = proc.stdout.splitlines()
+            parts = lines[0].split("\t") if len(lines) == 1 else []
+            if len(parts) == 2 and parts[1] == ref and re.fullmatch(r"[0-9a-f]{40}", parts[0]):
+                observed[name] = parts[0]
             else:
                 observed[name] = None
-                absent[name] = proc.stdout.strip()[:200]
+                errors[name] = "noncanonical or incomplete exact ref response"
         elif proc.returncode == 2:
             # ``--exit-code`` returns 2 for "no matching refs": the remote answered, and the answer
             # was that this ref does not exist. That is a missing reference, not a failed
@@ -981,6 +985,188 @@ def _blob_digest(scratch: Path, sha: str, repo_relpath: str) -> tuple[str | None
     return hashlib.sha256(proc.stdout).hexdigest(), ""
 
 
+# Historical closeout: only the consumer is newer than the immutable subject.
+# The ordinary finalizer retains its candidate-to-head evidence-only rule.
+HISTORICAL_CANDIDATE = "3b73fe2f83ed0e94a993cdeae040e8587eb407a6"
+HISTORICAL_TREE = "b54fc46ca2953b62564851bad666cf77390ac303"
+HISTORICAL_PARENT = "969fde276d6350343a048cd94bbca1a352690440"
+HISTORICAL_BOUNDARY = ("205704c31802261fcb21931b60e9e76ad3451465",
+                       "d1ffcc96c3a3c1a762fac677d3ef724e6816a95b")
+HISTORICAL_INVENTORY = ("cc7b6b5d08eb000f5a7e9ee4e69320836260b407",
+                        "1f79323523d74c94f63ffc62dceca61a03085735",
+                        "d1afa93bb3d5a7637f10370bf6cb4dc53db4caf9bbfdcd0f169f2ee3094bc07b")
+HISTORICAL_RUN = "a7cp01-run.ubSlXhQM"
+HISTORICAL_ASSIGNMENT_SHA = "1a44e7d4ab78cc07d0308deae6d930f31791ab7edff5c1048834440a50c7c22e"
+HISTORICAL_OBSERVATION_SHA = "c14c1c855e979de661b4208d8411dcb4767cc3cc5eebf56d3a9909b3fe30c4f8"
+_A7_REPO_REL = EVIDENCE_ROOTS[0].removesuffix("development/")
+HISTORICAL_RUN_REL = (_A7_REPO_REL + "development/r3_authoritative_runner_engineering/"
+                      "bounded_readiness/" + HISTORICAL_RUN)
+HISTORICAL_INVENTORY_REL = (_A7_REPO_REL + "development/r3_deliverable_gated_source_closure/"
+                            "g02_final_binding_closeout/EXPECTED_INVENTORY.json")
+CLOSEOUT_RESULT_REL = (_A7_REPO_REL + "development/r3_deliverable_gated_source_closure/"
+                       "g02_incident_contained_historical_consumer_closeout/ACTUAL_FINALIZER_RESULT.json")
+R_CONSUMER_IDENTITY = "CORRECTED_CONSUMER_IDENTITY_MISMATCH"
+R_CONSUMED_BYTES = "CONSUMED_RECORD_BYTES_NOT_AUTHENTICATED"
+R_STAGE_COHERENCE = "STAGE_ATTEMPT_OK_EXIT_CONTRADICTION"
+
+
+def _canonical_rel(value: Any) -> bool:
+    return (isinstance(value, str) and bool(value) and "\\" not in value
+            and not any(ord(ch) < 32 or ord(ch) == 127 for ch in value)
+            and all(p not in ("", ".", "..") for p in value.split("/"))
+            and not any(p != p.strip() for p in value.split("/")))
+
+
+def _strict_json(raw: bytes) -> dict[str, Any]:
+    def pairs(values):
+        obj = {}
+        for k, v in values:
+            if k in obj:
+                raise ValueError("duplicate JSON key: " + k)
+            obj[k] = v
+        return obj
+    def bad_constant(value):
+        raise ValueError("nonfinite JSON value: " + value)
+    value = json.loads(raw.decode("utf-8"), object_pairs_hook=pairs, parse_constant=bad_constant)
+    if not isinstance(value, dict):
+        raise ValueError("expected JSON object")
+    return value
+
+
+def _same_json(left, right):
+    # Unlike Python dict equality, this distinguishes true from 1.
+    return json.dumps(left, sort_keys=True, allow_nan=False) == json.dumps(right, sort_keys=True, allow_nan=False)
+
+
+def _raw_blob(repo: Path, commit: str, path: str) -> bytes:
+    if not re.fullmatch(r"[0-9a-f]{40}", commit) or not _canonical_rel(path):
+        raise ValueError("noncanonical blob identity")
+    proc = subprocess.run(["git", "-C", str(repo), "cat-file", "blob", f"{commit}:{path}"],
+                          capture_output=True, timeout=300)
+    if proc.returncode != 0:
+        raise ValueError("missing committed object: " + path)
+    return proc.stdout
+
+
+def _commit_identity(repo: Path, sha: str):
+    if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha):
+        raise ValueError("noncanonical commit pin")
+    rc, out, _ = _git(repo, "show", "-s", "--format=%H%n%T%n%P", sha)
+    lines = out.splitlines()
+    if rc or len(lines) != 3 or lines[0] != sha or len(lines[2].split()) != 1:
+        raise ValueError("commit is absent or not single-parent: " + sha)
+    return tuple(lines)
+
+
+def _historical_interval(repo, candidate, candidate_tree, candidate_parent, boundary,
+                         inventory_commit, inventory_tree, consumer, roots):
+    """Two exact historical commits; the later consumer is a different, pinned subject."""
+    if _commit_identity(repo, candidate) != (candidate, candidate_tree, candidate_parent):
+        raise ValueError("historical candidate identity")
+    if _commit_identity(repo, boundary[0]) != (boundary[0], boundary[1], candidate):
+        raise ValueError("evidence boundary not direct child of historical candidate")
+    if _commit_identity(repo, inventory_commit) != (inventory_commit, inventory_tree, boundary[0]):
+        raise ValueError("inventory not direct child of boundary")
+    if _commit_identity(repo, consumer[0]) != tuple(consumer):
+        raise ValueError("consumer commit/tree/parent mismatch")
+    for a, b in ((candidate, boundary[0]), (boundary[0], inventory_commit)):
+        ok, offenders = _evidence_only_since(repo, a, b, roots)
+        if not ok:
+            raise ValueError("historical interval includes non-evidence paths: " + repr(offenders))
+    if _git(repo, "merge-base", "--is-ancestor", inventory_commit, consumer[0])[0]:
+        raise ValueError("historical inventory is not reachable from consumer")
+
+
+def _executing_consumer_identity(repo: Path, consumer):
+    from . import r3_cli
+    if _git(repo, "rev-parse", "HEAD")[1].strip() != consumer[0]:
+        raise ValueError("executing HEAD is not assigned consumer")
+    rc, dirty, _ = _git(repo, "status", "--porcelain", "--untracked-files=all")
+    if rc or dirty.strip():
+        raise ValueError("consumer checkout not clean")
+    for module, name in ((r3_cli, "r3_cli.py"), (None, "r3_finalize.py")):
+        source = Path(module.__file__ if module is not None else __file__)
+        expected = repo / (_A7_REPO_REL + "harness/a7h/" + name)
+        if source.absolute() != expected.absolute() or source.resolve() != expected.absolute():
+            raise ValueError("consumer source is not the assigned checkout: " + name)
+        if source.read_bytes() != _raw_blob(repo, consumer[0], expected.relative_to(repo).as_posix()):
+            raise ValueError("executing consumer source differs from assigned committed bytes: " + name)
+
+
+def _stage_coherence(phase_a, observation, *, historical=False, prepublication_witness=False):
+    stages = phase_a.get("mandatory_stage_outcomes")
+    if not isinstance(stages, dict) or not stages:
+        raise ValueError("missing stage outcomes")
+    required = set(mandatory_stages_for(phase_a.get("mode"))) - {"ENCLOSING_PROCESS"}
+    if historical and not required.issubset(stages):
+        raise ValueError("missing mandatory historical stages")
+    failed = []
+    for name, row in stages.items():
+        if not isinstance(row, dict) or type(row.get("attempted")) is not bool or type(row.get("ok")) is not bool:
+            raise ValueError("stage boolean fields invalid: " + name)
+        code = row.get("exit_code")
+        if row["attempted"]:
+            if type(code) is not int or row["ok"] != (code == 0):
+                raise ValueError("stage exit disagrees with ok: " + name)
+        elif row["ok"] or code is not None:
+            raise ValueError("unattempted stage claims result: " + name)
+        if name != "ENCLOSING_PROCESS" and not row["ok"]:
+            failed.append(name)
+    exit_code = observation.get("actual_termination", {}).get("returncode")
+    if type(exit_code) is not int or type(phase_a.get("enclosing_exit")) is not int or exit_code != phase_a["enclosing_exit"]:
+        raise ValueError("observed and internal exit disagree")
+    if prepublication_witness:
+        if failed != ["COMMITTED_ARTIFACT_VERIFICATION"] or exit_code != 1:
+            raise ValueError("historical nonzero exit is not the assigned prepublication-only refusal")
+        row = stages["COMMITTED_ARTIFACT_VERIFICATION"]
+        if row.get("reason") != "ARTIFACT_EXCLUDED_BY_IGNORE_RULE,ARTIFACT_STAGED_BUT_NOT_COMMITTED":
+            raise ValueError("historical prepublication refusal cause mismatch")
+    return failed
+
+
+def _reconcile_recorded_population(evidence_dir, phase_a, summary, derived_map):
+    from . import r3_verify
+    ids = set(derived_map)
+    nodes = set(derived_map.values())
+    for owner, record, fields, expected in (
+        ("Phase A", phase_a, ("executed_controls", "executed_population"), ids),
+        ("summary", summary, ("executed_controls", "executed_population"), ids),
+        ("Phase A", phase_a, ("candidate_population",), nodes),
+        ("summary", summary, ("selected_population", "population"), nodes)):
+        for field in fields:
+            actual = record.get(field)
+            if not isinstance(actual, list) or len(actual) != len(expected) or set(actual) != expected:
+                raise ValueError(f"{owner} {field} differs from assigned selectors")
+    records = r3_verify._as_records(json.loads((evidence_dir / "controls.json").read_bytes()))
+    if len(records) != len(ids) or {r.get("control_id") for r in records} != ids:
+        raise ValueError("actual emitted control population mismatch")
+    for row in records:
+        if (row.get("node") != derived_map[row["control_id"]]
+                or row.get("status") != "PASS"
+                or row.get("candidate_head") != phase_a.get("candidate")
+                or row.get("candidate_tree") != phase_a.get("candidate_tree")
+                or row.get("run_id") != phase_a.get("run_id")
+                or row.get("invocation_id") != phase_a.get("invocation_id")):
+            raise ValueError("actual control attribution/outcome mismatch: " + row["control_id"])
+    collection = r3_verify.parse_collection_identities((evidence_dir / "collection.txt").read_text(encoding="utf-8"))
+    if len(collection) != len(nodes) or set(collection) != nodes:
+        raise ValueError("actual collected node population mismatch")
+    semantic = _strict_json((evidence_dir / "semantic_verifier.json").read_bytes())
+    if not _same_json(semantic, summary.get("semantic_verification")) or not _same_json(semantic, phase_a.get("semantic_verification")):
+        raise ValueError("consumed semantic result disagrees with bound record")
+    final = semantic.get("final", {})
+    if (semantic.get("candidate") != phase_a.get("candidate")
+            or semantic.get("run_id") != phase_a.get("run_id")
+            or semantic.get("expected_nodes") != len(nodes)
+            or semantic.get("collected_nodes") != len(nodes)
+            or final.get("ok") is not True or type(final.get("exit_code")) is not int
+            or final.get("exit_code") != 0
+            or len(final.get("checked_control_ids", [])) != len(ids)
+            or set(final.get("checked_control_ids", [])) != ids):
+        raise ValueError("semantic result does not establish assigned control population")
+    return {"control_count": len(ids), "node_count": len(nodes), "semantic_ok": True}
+
+
 def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
              publication_target: str, expected_candidate: str,
              expected_tree: str | None = None, expected_run_id: str | None = None,
@@ -1006,7 +1192,53 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
              expected_inventory_repo_relpath: str | None = None,
              assigned_selector_mapping: dict[str, str] | None = None,
              control_manifest_path: Path | None = None,
-             assigned_control_ids: list[str] | None = None) -> dict[str, Any]:
+             assigned_control_ids: list[str] | None = None,
+             expected_consumer: tuple[str, str, str] | None = None,
+             expected_observation_sha256: str | None = None,
+             observation_raw_bytes: bytes | None = None) -> dict[str, Any]:
+    """Finalize with a private, independently fetched object store for an assigned historical subject."""
+    arguments = dict(locals())
+    if expected_consumer is None:
+        return _finalize_impl(**arguments)
+    with tempfile.TemporaryDirectory(prefix="a7-historical-consumer-") as directory:
+        try:
+            return _finalize_impl(**arguments, _historical_store=Path(directory) / "objects.git")
+        except (ValueError, OSError, TypeError, KeyError, AttributeError, subprocess.SubprocessError) as exc:
+            return {"phase": "B", "finalized": False, "certified": False,
+                    "reason_codes": ["FINALIZER_INPUT_OR_EXECUTION_ERROR"],
+                    "error_type": type(exc).__name__, "detail": str(exc)}
+
+
+def _finalize_impl(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
+             publication_target: str, expected_candidate: str,
+             expected_tree: str | None = None, expected_run_id: str | None = None,
+             expected_invocation_id: str | None = None,
+             protected_refs: dict[str, str] | None = None,
+             stray_containment_head: str | None = None,
+             observed_protected_refs: dict[str, str] | None = None,
+             observed_stray_head: str | None = None,
+             expected_mode: str | None = None,
+             assigned_origin: str | None = None,
+             assigned_publication_target: str | None = None,
+             external_observation: dict[str, Any] | None = None,
+             expected_boundary: tuple[str, str] | None = None,
+             expected_parent: str | None = None,
+             expected_supervisor_invocation: str | None = None,
+             assignment: dict[str, Any] | None = None,
+             assignment_raw_bytes: bytes | None = None,
+             expected_assignment_sha256: str | None = None,
+             independent_inventory_path: Path | None = None,
+             expected_inventory_sha256: str | None = None,
+             expected_inventory_commit: str | None = None,
+             expected_inventory_tree: str | None = None,
+             expected_inventory_repo_relpath: str | None = None,
+             assigned_selector_mapping: dict[str, str] | None = None,
+             control_manifest_path: Path | None = None,
+             assigned_control_ids: list[str] | None = None,
+             expected_consumer: tuple[str, str, str] | None = None,
+             expected_observation_sha256: str | None = None,
+             observation_raw_bytes: bytes | None = None,
+             _historical_store: Path | None = None) -> dict[str, Any]:
     """Phase B. Verify the *published* artifacts, then and only then record finalization.
 
     The four expected identities and the two reference identities are supplied *from outside* this
@@ -1091,6 +1323,153 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         result["caller_authority_disagreement"] = authority["caller_disagreement"]
         return result
 
+    strict = authority["mode"] == "real" or expected_consumer is not None or expected_observation_sha256 is not None
+    historical = expected_consumer is not None
+    bound_phase_a_bytes = None
+    bound_summary_bytes = None
+    result["historical_consumer_mode"] = historical
+
+    def fetch_commit(assigned_commit):
+        if not historical:
+            return _fetch_commit_into_scratch(origin, assigned_commit)
+        if (_historical_store is None or _git(_historical_store, "merge-base", "--is-ancestor",
+                                              assigned_commit, expected_consumer[0])[0]):
+            return None, "assigned object not reachable in independently fetched publication"
+        return _historical_store, ""
+
+    def fetch_head(assigned_ref, assigned_sha):
+        if not historical:
+            return _fetch_into_scratch(origin, assigned_ref, assigned_sha)
+        if assigned_sha != expected_consumer[0]:
+            return None, "publication moved from independently assigned consumer"
+        return _historical_store, ""
+
+    def discard(store):
+        if store is not None and store != _historical_store:
+            shutil.rmtree(store, ignore_errors=True)
+
+    if strict:
+        required_pins = {"parent": expected_parent, "supervisor": expected_supervisor_invocation,
+                         "mode": expected_mode, "assignment_sha256": expected_assignment_sha256,
+                         "observation_sha256": expected_observation_sha256,
+                         "inventory_commit": expected_inventory_commit,
+                         "inventory_tree": expected_inventory_tree,
+                         "inventory_path": expected_inventory_repo_relpath,
+                         "inventory_sha256": expected_inventory_sha256}
+        missing = [name for name, value in required_pins.items() if not value]
+        if missing:
+            reasons.append(R_EXPECTED_IDENTITY_MISSING)
+            result["missing_consumer_pins"] = missing
+            return result
+        try:
+            if not isinstance(assignment_raw_bytes, bytes) or not isinstance(observation_raw_bytes, bytes):
+                raise ValueError("both consumed raw records are mandatory")
+            if hashlib.sha256(assignment_raw_bytes).hexdigest() != expected_assignment_sha256:
+                raise ValueError("assignment raw bytes mismatch")
+            if hashlib.sha256(observation_raw_bytes).hexdigest() != expected_observation_sha256:
+                raise ValueError("observation raw bytes mismatch")
+            parsed_assignment = _strict_json(assignment_raw_bytes)
+            parsed_observation = _strict_json(observation_raw_bytes)
+            if not _same_json(parsed_assignment, assignment) or not _same_json(parsed_observation, external_observation):
+                raise ValueError("supplied dictionary differs from parsed pinned bytes")
+        except (ValueError, TypeError, AttributeError) as exc:
+            reasons.append(R_CONSUMED_BYTES)
+            result["consumed_record_problem"] = str(exc)
+            return result
+        for key, expected in (("candidate_parent", expected_parent),
+                              ("supervisor_invocation_id", expected_supervisor_invocation),
+                              ("mode", expected_mode)):
+            if parsed_assignment.get(key) != expected:
+                reasons.append(R_ASSIGNMENT_MISMATCH)
+                result["assignment_pin_problem"] = {"field": key, "expected": expected,
+                                                    "actual": parsed_assignment.get(key)}
+                return result
+        if historical:
+            try:
+                if len(expected_consumer) != 3 or not all(re.fullmatch(r"[0-9a-f]{40}", x) for x in expected_consumer):
+                    raise ValueError("missing/noncanonical consumer commit/tree/parent")
+                if authority["mode"] == "real":
+                    if ((expected_candidate, expected_tree, expected_parent) !=
+                            (HISTORICAL_CANDIDATE, HISTORICAL_TREE, HISTORICAL_PARENT)
+                            or tuple(expected_boundary) != HISTORICAL_BOUNDARY
+                            or (expected_inventory_commit, expected_inventory_tree, expected_inventory_sha256) != HISTORICAL_INVENTORY
+                            or expected_inventory_repo_relpath != HISTORICAL_INVENTORY_REL
+                            or expected_run_id != HISTORICAL_RUN or expected_mode != "host-only"
+                            or expected_assignment_sha256 != HISTORICAL_ASSIGNMENT_SHA
+                            or expected_observation_sha256 != HISTORICAL_OBSERVATION_SHA
+                            or expected_invocation_id != HISTORICAL_RUN + "-producer-1"
+                            or expected_supervisor_invocation != HISTORICAL_RUN + "-supervisor-1"
+                            or evidence_dir.relative_to(repo).as_posix() != HISTORICAL_RUN_REL):
+                        raise ValueError("real historical subject outside the fixed Central assignment")
+                _historical_interval(repo, expected_candidate, expected_tree, expected_parent,
+                                     expected_boundary, expected_inventory_commit, expected_inventory_tree,
+                                     expected_consumer, _evidence_roots_for(repo, evidence_dir))
+                _executing_consumer_identity(repo, expected_consumer)
+                result["consumer_identity"] = dict(zip(("head", "tree", "parent"), expected_consumer))
+                # Authenticate the fixed publication, then prove the same complete ancestry in
+                # a new object store. Never use a producer alternate or shallow fetch here.
+                ref = publication_target if publication_target.startswith("refs/") else "refs/heads/" + publication_target
+                remote_head, why = _ls_remote(origin, ref)
+                if remote_head != expected_consumer[0]:
+                    raise ValueError("assigned consumer not published on fixed ref: " + str(why))
+                if _historical_store is None:
+                    raise ValueError("no independent historical object store")
+                for argv in (["git", "init", "--bare", "-q", str(_historical_store)],
+                             ["git", "-C", str(_historical_store), "fetch", "--no-tags", origin,
+                              ref + ":refs/a7/fetched", "--no-write-fetch-head"]):
+                    proc = subprocess.run(argv, capture_output=True, text=True, timeout=900)
+                    if proc.returncode:
+                        raise ValueError("independent publication fetch failed: " + proc.stderr[:300])
+                if _git(_historical_store, "rev-parse", "refs/a7/fetched")[1].strip() != expected_consumer[0]:
+                    raise ValueError("publication moved during independent fetch")
+                if _git(_historical_store, "rev-parse", "--is-shallow-repository")[1].strip() != "false":
+                    raise ValueError("independent historical store is shallow")
+                _historical_interval(_historical_store, expected_candidate, expected_tree, expected_parent,
+                                     expected_boundary, expected_inventory_commit, expected_inventory_tree,
+                                     expected_consumer, _evidence_roots_for(repo, evidence_dir))
+                # Both the subject and actual consumer source must be reachable from fetched HEAD.
+                for name in ("r3_finalize.py", "r3_cli.py"):
+                    rel = _A7_REPO_REL + "harness/a7h/" + name
+                    if _raw_blob(_historical_store, expected_consumer[0], rel) != _raw_blob(repo, expected_consumer[0], rel):
+                        raise ValueError("fetched consumer source mismatch: " + name)
+                result["historical_subject_and_consumer_fetched"] = True
+            except (ValueError, OSError, TypeError, subprocess.SubprocessError) as exc:
+                reasons.append(R_CONSUMER_IDENTITY)
+                result["consumer_identity_problem"] = str(exc)
+                return result
+        try:
+            # Read the actual boundary objects independently, not from the local producer store.
+            subject_scratch, why = fetch_commit(expected_boundary[0])
+            if subject_scratch is None:
+                raise ValueError("boundary fetch failed: " + why)
+            try:
+                if _tree_of_commit(subject_scratch, expected_boundary[0])[0] != expected_boundary[1]:
+                    raise ValueError("boundary tree mismatch")
+                relroot = evidence_dir.resolve().relative_to(repo.resolve()).as_posix()
+                if run_dir.resolve() != evidence_dir.resolve():
+                    raise ValueError("run and evidence directory identity disagree")
+                def read_record(name):
+                    raw = _raw_blob(subject_scratch, expected_boundary[0], relroot + "/" + name)
+                    if (evidence_dir / name).read_bytes() != raw:
+                        raise ValueError("local consumed bytes differ from boundary: " + name)
+                    return raw
+                if read_record("assignment.json") != assignment_raw_bytes or read_record(EXTERNAL_OBSERVATION_NAME) != observation_raw_bytes:
+                    raise ValueError("consumed raw record differs from authenticated boundary")
+                bound_phase_a_bytes = read_record(PHASE_A_NAME)
+                bound_summary_bytes = read_record(RUN_SUMMARY_NAME)
+                for name in ("controls.json", "collection.txt", "semantic_verifier.json", "MANIFEST.sha256"):
+                    read_record(name)
+                if historical:
+                    read_record("committed_verification.json")
+            finally:
+                discard(subject_scratch)
+            assignment, external_observation = parsed_assignment, parsed_observation
+            result["consumed_records_authenticated"] = True
+        except (ValueError, OSError, TypeError, subprocess.SubprocessError) as exc:
+            reasons.append(R_CONSUMED_BYTES)
+            result["consumed_record_problem"] = str(exc)
+            return result
+
     # --- 0c. the run must have been assigned before it existed ---------------------------
     # The identities above arrive from the caller. Without a pre-execution assignment they are a
     # statement about a run nobody assigned: Phase A could carry any candidate/tree/run it liked and
@@ -1150,7 +1529,7 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
     if not phase_a_path.is_file():
         reasons.append(R_NO_PHASE_A)
         return result
-    phase_a = json.loads(phase_a_path.read_text(encoding="utf-8"))
+    phase_a = (_strict_json(bound_phase_a_bytes) if strict else json.loads(phase_a_path.read_text(encoding="utf-8")))
     result["phase_a_outcome"] = phase_a.get("outcome")
     if phase_a.get("outcome_digest") != phase_a_digest(phase_a):
         reasons.append(R_PHASE_A_TAMPERED)
@@ -1205,7 +1584,7 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         reasons.append(R_PHASE_A_INCOMPLETE)
         result["missing_run_summary"] = str(summary_path)
         return result
-    summary_bytes = summary_path.read_bytes()
+    summary_bytes = bound_summary_bytes if strict else summary_path.read_bytes()
     incomplete, phase_a_observations = phase_a_problems(phase_a, summary_bytes)
     result["phase_a_observations"] = phase_a_observations
     if incomplete:
@@ -1317,6 +1696,15 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
     # number happened to be right.
     from . import g02_supervisor  # noqa: PLC0415 - the observer owns its own schema
 
+    if strict:
+        try:
+            result["stage_coherence_failures"] = _stage_coherence(
+                phase_a, external_observation, historical=historical,
+                prepublication_witness=historical and expected_run_id == HISTORICAL_RUN)
+        except (ValueError, TypeError, AttributeError) as exc:
+            reasons.append(R_STAGE_COHERENCE)
+            result["stage_coherence_problem"] = str(exc)
+            return result
     technical_pre = {str(k): v for k, v in (phase_a.get("mandatory_stage_outcomes") or {}).items()
                      if str(k) != "ENCLOSING_PROCESS" and isinstance(v, dict)}
     technical_ok = not [k for k, v in technical_pre.items() if v.get("ok") is not True]
@@ -1395,6 +1783,9 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         got = phase_a.get(field)
         if got != want:
             identity_problems.append({"field": field, "expected": want, "actual": got})
+    if strict and phase_a.get("candidate_parent") != expected_parent:
+        identity_problems.append({"field": "candidate_parent", "expected": expected_parent,
+                                  "actual": phase_a.get("candidate_parent")})
     result["phase_a_identity_agreement"] = not identity_problems
     if identity_problems:
         reasons.append(R_EXPECTED_IDENTITY_MISMATCH)
@@ -1547,6 +1938,14 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         reasons.append(R_REFERENCE_OBSERVATION_FORGED)
         return result
 
+    if historical:
+        central_head, central_error = observe_remote_head(origin, "refs/heads/arena/b7904c38-agrisence")
+        result["central_protected_reference"] = {"observed": central_head, "error": central_error,
+            "expected": "a3d19838a21d3171170545d561fcf727a41a894f"}
+        if central_head != "a3d19838a21d3171170545d561fcf727a41a894f":
+            reasons.append(R_PROTECTED_REFERENCE_UNVERIFIED)
+            return result
+
     # --- 2. the local tree must be the published candidate, and clean -----------------
     rc, out, _ = _git(repo, "status", "--porcelain")
     # Phase B writes its own record, and committed-artifact verification writes its own, both inside
@@ -1585,7 +1984,9 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         return result
     roots = _evidence_roots_for(repo, evidence_dir)
     result["evidence_roots_used"] = list(roots)
-    evidence_only, offenders = _evidence_only_since(repo, expected_candidate, head, roots)
+    evidence_only, offenders = _evidence_only_since(
+        repo, expected_candidate, expected_inventory_commit if historical else head, roots)
+    result["historical_interval_end" if historical else "post_candidate_interval_end"] = expected_inventory_commit if historical else head
     result["post_candidate_evidence_only"] = evidence_only
     if not evidence_only:
         reasons.append(R_HEAD_MISMATCH)
@@ -1597,8 +1998,7 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
     # present one manifest to the operator and another to the remote, and the population the finalizer
     # then demanded was the local one's.
     try:
-        boundary_manifest_scratch, boundary_manifest_why = _fetch_commit_into_scratch(
-            origin, expected_boundary[0]) if expected_boundary else (None, "no boundary")
+        boundary_manifest_scratch, boundary_manifest_why = fetch_commit(expected_boundary[0]) if expected_boundary else (None, "no boundary")
         if boundary_manifest_scratch is None:
             reasons.append(R_REMOTE_UNREACHABLE)
             result["manifest_commit_error"] = boundary_manifest_why
@@ -1616,14 +2016,17 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
                 return result
             committed_manifest_text = proc.stdout.decode("utf-8")
         finally:
-            shutil.rmtree(boundary_manifest_scratch, ignore_errors=True)
+            discard(boundary_manifest_scratch)
         local_manifest_text = ((evidence_dir / "MANIFEST.sha256").read_text(encoding="utf-8")
                                if (evidence_dir / "MANIFEST.sha256").is_file() else None)
         result["manifest_source"] = "the committed object at the evidence boundary"
         result["manifest_agrees_with_working_copy"] = (local_manifest_text
                                                       == committed_manifest_text)
         from . import r3_evidence  # noqa: PLC0415 - the manifest parser lives with the evidence module
-        parsed_entries, _ = r3_evidence.parse_manifest(committed_manifest_text)
+        parsed_entries, manifest_verdict = r3_evidence.parse_manifest(committed_manifest_text)
+        if not manifest_verdict.ok or any(not _canonical_rel(e["path"]) for e in parsed_entries):
+            reasons.append(R_MANIFEST_UNREADABLE)
+            return result
         entries = {str(e["path"]): str(e["sha256"]) for e in parsed_entries}
         if not entries:
             reasons.append(R_MANIFEST_ABSENT)
@@ -1672,6 +2075,9 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
     # mandatory artifact refuses the finalization even when nothing is wrong with any digest.
     try:
         required_artifacts = mode_required_artifacts(mode)
+        if strict:
+            required_artifacts = tuple(dict.fromkeys((*required_artifacts, "assignment.json",
+                                                     EXTERNAL_OBSERVATION_NAME, "controls.json")))
     except ValueError as exc:
         reasons.append(R_REQUIRED_ARTIFACT_ABSENT)
         result["required_artifact_error"] = str(exc)
@@ -1750,6 +2156,11 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
             "the exact selector population could not be independently derived from the consumption "
             "authority, so the assigned population cannot be checked against anything")
         return result
+    if strict and (assigned_map != derived_map or assigned_ids != set(derived_map)
+                   or not _same_json(assigned_map, assignment.get("assigned_population", {}).get("control_to_selector"))):
+        reasons.append(R_SELECTOR_POPULATION)
+        result["selector_problem"] = "strict assigned ID and mapping correspondence failed"
+        return result
     assigned_ids_final = set(assigned_selector_mapping or {}) or assigned_ids
     # A document that states two different populations is refused rather than resolved in favour of
     # whichever one happens to agree: the id list and the mapping are two statements of one fact.
@@ -1826,6 +2237,21 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         result["required_artifacts_omitted_from_manifest"] = omitted_from_manifest
         return result
 
+    if strict:
+        try:
+            if historical and expected_run_id == HISTORICAL_RUN:
+                committed = _strict_json((evidence_dir / "committed_verification.json").read_bytes())
+                if (committed.get("ok") is not False or type(committed.get("exit_code")) is not int
+                        or committed.get("exit_code") != 1 or set(committed.get("reason_codes", [])) !=
+                        {"ARTIFACT_EXCLUDED_BY_IGNORE_RULE", "ARTIFACT_STAGED_BUT_NOT_COMMITTED"}):
+                    raise ValueError("historical committed-artifact refusal not established")
+            result["recorded_population_reconciliation"] = _reconcile_recorded_population(
+                evidence_dir, phase_a, _strict_json(summary_bytes), derived_map)
+        except (ValueError, OSError, TypeError, KeyError, AttributeError) as exc:
+            reasons.append(R_SELECTOR_POPULATION)
+            result["recorded_population_problem"] = str(exc)
+            return result
+
     # Every required artifact must also be in the comparison population below, so the remote loop asks
     # about it explicitly rather than only about what the manifest happened to mention.
     verification_population = dict(entries)
@@ -1845,8 +2271,14 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         reasons.append(R_REMOTE_UNREACHABLE)
         result["remote_error"] = why
         return result
-    remote_ok, remote_offenders = _evidence_only_since(repo, expected_candidate, remote_sha, roots) \
-        if remote_sha else (False, ["remote head unknown"])
+    if historical:
+        remote_ok = remote_sha == expected_consumer[0] and all(
+            _git(repo, "merge-base", "--is-ancestor", x, remote_sha)[0] == 0
+            for x in (expected_candidate, expected_boundary[0], expected_inventory_commit))
+        remote_offenders = [] if remote_ok else ["fixed ref does not publish assigned consumer and historical subjects"]
+    else:
+        remote_ok, remote_offenders = _evidence_only_since(repo, expected_candidate, remote_sha, roots) \
+            if remote_sha else (False, ["remote head unknown"])
     result["remote_post_candidate_evidence_only"] = remote_ok
     if not remote_ok:
         reasons.append(R_REMOTE_HEAD_MISMATCH)
@@ -1854,7 +2286,7 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         return result
 
     # --- 5. fetch the published tree and hash the artifacts out of it ------------------
-    scratch, why = _fetch_into_scratch(origin, ref, remote_sha)
+    scratch, why = fetch_head(ref, remote_sha)
     if scratch is None:
         reasons.append(R_REMOTE_UNREACHABLE)
         result["fetch_error"] = why
@@ -1871,12 +2303,15 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         # on every run by construction, because the head is an evidence-only descendant.
         fetched_tree, tree_why = _tree_of_commit(scratch, remote_sha)
         result["fetched_remote_head_tree"] = fetched_tree
+        if historical and fetched_tree != expected_consumer[1]:
+            reasons.append(R_CONSUMER_IDENTITY)
+            return result
         if fetched_tree is None:
             reasons.append(R_REMOTE_UNREACHABLE)
             result["fetched_tree_error"] = tree_why
             return result
         # Asked of a separate fetch, because the head fetch is depth-limited and does not carry it.
-        cand_scratch, cand_why = _fetch_commit_into_scratch(origin, expected_candidate)
+        cand_scratch, cand_why = fetch_commit(expected_candidate)
         try:
             if cand_scratch is None:
                 reasons.append(R_REMOTE_TREE_MISMATCH)
@@ -1887,7 +2322,7 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
             candidate_tree_remote, cand_why = _tree_of_commit(cand_scratch, expected_candidate)
         finally:
             if cand_scratch is not None:
-                shutil.rmtree(cand_scratch, ignore_errors=True)
+                discard(cand_scratch)
         # Conservation, stated separately from the boundary verification above so the two are not
         # confused: the boundary is *what is verified*, and this asserts the boundary commit is
         # actually published on the assigned ref.
@@ -1918,7 +2353,7 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         # against any commit that happened to descend from that candidate.
         if expected_boundary is not None:
             boundary_head, boundary_tree = expected_boundary
-            bound_scratch, bound_why = _fetch_commit_into_scratch(origin, boundary_head)
+            bound_scratch, bound_why = fetch_commit(boundary_head)
             try:
                 if bound_scratch is None:
                     reasons.append(R_REMOTE_UNREACHABLE)
@@ -1927,7 +2362,7 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
                 actual_boundary_tree, _ = _tree_of_commit(bound_scratch, boundary_head)
             finally:
                 if bound_scratch is not None:
-                    shutil.rmtree(bound_scratch, ignore_errors=True)
+                    discard(bound_scratch)
             result["evidence_boundary"] = {
                 "declared_head": boundary_head, "declared_tree": boundary_tree,
                 "actual_tree": actual_boundary_tree,
@@ -1961,7 +2396,8 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         # tree and digest are now required, the bytes are fetched from the authenticated object store
         # at that commit, and only then is any row compared.
         if not (expected_inventory_sha256 and expected_inventory_commit
-                and expected_inventory_repo_relpath):
+                and _canonical_rel(expected_inventory_repo_relpath)
+                and (expected_inventory_tree or not strict)):
             reasons.append(R_INVENTORY_UNPINNED)
             result["inventory_error"] = (
                 "the expected inventory must be pinned by commit, repository-relative path and "
@@ -1971,7 +2407,12 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
                 "repo_relative_path": expected_inventory_repo_relpath,
                 "tree": expected_inventory_tree}
             return result
-        inv_scratch, inv_why = _fetch_commit_into_scratch(origin, expected_inventory_commit)
+        if (_git(repo, "merge-base", "--is-ancestor", expected_boundary[0], expected_inventory_commit)[0]
+                or _git(repo, "merge-base", "--is-ancestor", expected_inventory_commit, remote_sha)[0]):
+            reasons.append(R_BOUNDARY_MISMATCH)
+            result["inventory_error"] = "pinned inventory not on the boundary-to-publication ancestry"
+            return result
+        inv_scratch, inv_why = fetch_commit(expected_inventory_commit)
         if inv_scratch is None:
             reasons.append(R_REMOTE_UNREACHABLE)
             result["inventory_fetch_error"] = {"commit": expected_inventory_commit, "error": inv_why}
@@ -1998,7 +2439,7 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
                 return result
             inventory_bytes = inv_proc.stdout
         finally:
-            shutil.rmtree(inv_scratch, ignore_errors=True)
+            discard(inv_scratch)
         pinned_digest = hashlib.sha256(inventory_bytes).hexdigest()
         result["independent_inventory"] = {
             "pinned_commit": expected_inventory_commit,
@@ -2016,8 +2457,8 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
                 "expected": expected_inventory_sha256, "fetched": pinned_digest}
             return result
         # A pinned object that does not describe *this* subject is not this subject's expectation.
-        inventory = json.loads(inventory_bytes.decode("utf-8"))
-        missing_fields = [f for f in ("run_id", "evidence_boundary", "artifacts", "required_artifact_names")
+        inventory = _strict_json(inventory_bytes)
+        missing_fields = [f for f in ("run_id", "execution_candidate", "evidence_boundary", "artifacts", "required_artifact_names")
                           if not inventory.get(f)]
         if missing_fields:
             reasons.append(R_INVENTORY_UNREQUIRED_FIELD)
@@ -2028,8 +2469,7 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
             result["inventory_subject_problem"] = {
                 "inventory_run_id": inventory.get("run_id"), "expected_run_id": expected_run_id}
             return result
-        if (inventory.get("execution_candidate")
-                and expected_candidate and inventory["execution_candidate"] != expected_candidate):
+        if inventory.get("execution_candidate") != expected_candidate:
             reasons.append(R_INVENTORY_UNREQUIRED_FIELD)
             result["inventory_candidate_problem"] = {
                 "inventory": inventory["execution_candidate"], "expected": expected_candidate}
@@ -2058,16 +2498,19 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         path_problems: list[str] = []
         seen_names: dict[str, str] = {}
         for row in inventory.get("artifacts") or []:
-            rel = str(row.get("path") or "")
-            repo_rel = str(row.get("repo_relative_path") or "")
-            if not rel or not repo_rel:
+            if not isinstance(row, dict):
+                path_problems.append("non-object inventory row")
+                continue
+            rel = row.get("path")
+            repo_rel = row.get("repo_relative_path")
+            if not _canonical_rel(rel) or not _canonical_rel(repo_rel):
                 path_problems.append(f"row without both path and repo_relative_path: {row.get('path')!r}")
                 continue
             if ".." in Path(repo_rel).parts or repo_rel.startswith("/"):
                 path_problems.append(f"traversal or absolute path: {repo_rel!r}")
                 continue
             canonical = f"{repo_relative_root}/{rel}"
-            if repo_rel.replace("//", "/") != canonical:
+            if repo_rel != canonical:
                 path_problems.append(f"row {rel!r} declares {repo_rel!r}, canonical is {canonical!r}")
                 continue
             if rel in expected_rows:
@@ -2090,11 +2533,11 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         # clean pass over the rows it chose to keep. Presence on disk is not membership in the expected
         # population, for the same reason a manifest cannot define its own completeness.
         inventory_names = set(expected_rows)
-        required_missing_from_inventory = [name for name in required_artifacts
-                                           if name not in inventory_names]
+        comparison_required = set(verification_population) | set(required_artifacts)
+        required_missing_from_inventory = sorted(comparison_required - inventory_names)
         result["required_membership_in_inventory"] = {
-            "required": len(required_artifacts),
-            "present_in_inventory": len(required_artifacts) - len(required_missing_from_inventory),
+            "required": len(comparison_required),
+            "present_in_inventory": len(comparison_required) - len(required_missing_from_inventory),
             "missing": required_missing_from_inventory,
         }
         if required_missing_from_inventory:
@@ -2106,6 +2549,60 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
                 "them rather than measuring them")
             return result
 
+        if strict:
+            required_names = inventory.get("required_artifact_names")
+            if (not isinstance(required_names, list) or not all(_canonical_rel(n) for n in required_names)
+                    or len(set(required_names)) != len(required_names)
+                    or type(inventory.get("required_count")) is not int
+                    or inventory["required_count"] != len(required_names)
+                    or not set(required_names).issubset(inventory_names)
+                    or not (set(required_artifacts) - {"controls.json"}).issubset(required_names)):
+                reasons.append(R_INVENTORY_UNREQUIRED_FIELD)
+                result["inventory_required_names_problem"] = True
+                return result
+            if (inventory.get("schema") != "a7-independent-expected-inventory/1"
+                    or inventory.get("inventory_class") != "INDEPENDENT_EXPECTED"
+                    or inventory.get("evidence_root_repo_relative") != repo_relative_root
+                    or type(inventory.get("artifact_count")) is not int
+                    or inventory["artifact_count"] != len(expected_rows)
+                    or inventory_names != comparison_required):
+                reasons.append(R_INVENTORY_UNREQUIRED_FIELD)
+                result["inventory_population_problem"] = "inventory subject/count/population mismatch"
+                return result
+            if historical and authority["mode"] == "real" and len(expected_rows) != 24:
+                reasons.append(R_INVENTORY_UNREQUIRED_FIELD)
+                return result
+            population_store, population_error = fetch_commit(expected_boundary[0])
+            if population_store is None:
+                reasons.append(R_REMOTE_UNREACHABLE)
+                result["inventory_tree_population_error"] = population_error
+                return result
+            try:
+                listing = subprocess.run(["git", "-C", str(population_store), "ls-tree", "-r", "-z",
+                                          expected_boundary[0], "--", repo_relative_root + "/"],
+                                         capture_output=True, timeout=300)
+                actual_names = set()
+                if listing.returncode:
+                    raise ValueError("boundary tree population unavailable")
+                for item in listing.stdout.split(b"\0"):
+                    if not item:
+                        continue
+                    metadata, path_bytes = item.split(b"\t", 1)
+                    mode_bytes, kind, _oid = metadata.split(b" ")
+                    full_path = path_bytes.decode("utf-8")
+                    prefix = repo_relative_root + "/"
+                    if (mode_bytes != b"100644" or kind != b"blob" or not full_path.startswith(prefix)
+                            or not _canonical_rel(full_path[len(prefix):])):
+                        raise ValueError("unexpected noncanonical/nonregular boundary entry")
+                    actual_names.add(full_path[len(prefix):])
+                if actual_names != inventory_names:
+                    raise ValueError("committed package population differs from independent rows")
+            except (ValueError, OSError, UnicodeError) as exc:
+                reasons.append(R_INVENTORY_UNREQUIRED_FIELD)
+                result["inventory_tree_population_error"] = str(exc)
+                return result
+            finally:
+                discard(population_store)
         # Every inventory row must state a size. A missing size is a refusal rather than a skipped
         # comparison: "we did not know how big it should be" is not a pass.
         # A row without a finalised size, or with a malformed digest, is not an expectation. Both are
@@ -2116,8 +2613,8 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
             size = row.get("byte_size")
             if isinstance(size, bool) or not isinstance(size, int) or size < 0:
                 no_size.append(p)
-            digest = str(row.get("sha256") or "")
-            if not _SHA256_RE.match(digest):
+            digest = row.get("sha256")
+            if not isinstance(digest, str) or not _SHA256_RE.fullmatch(digest):
                 bad_digest.append(p)
         result["inventory_row_completeness"] = {
             "rows": len(expected_rows), "without_size": no_size[:20],
@@ -2144,7 +2641,7 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         }
         # A second scratch store, fetched at the boundary commit, so the blobs come from that commit's
         # tree rather than from the publication head's.
-        boundary_scratch, boundary_why = _fetch_commit_into_scratch(origin, read_at)
+        boundary_scratch, boundary_why = fetch_commit(read_at)
         if boundary_scratch is None:
             reasons.append(R_REMOTE_UNREACHABLE)
             result["boundary_fetch_error"] = {"boundary": read_at, "error": boundary_why}
@@ -2161,10 +2658,9 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         for rel, row in expected_rows.items():
             comparison.setdefault(rel, row.get("sha256"))
         for rel, want in sorted(comparison.items()):
-            remote_path = (rel if rel.startswith(repo_relative_root + "/")
-                           else f"{repo_relative_root}/{rel}".replace("//", "/"))
-            row = expected_rows.get(rel) or expected_rows.get(remote_path) or {}
-            want_digest = row.get("sha256") or want
+            remote_path = f"{repo_relative_root}/{rel}"
+            row = expected_rows[rel]
+            want_digest = row["sha256"]
             got_size, got, why = _blob_bytes_and_digest(boundary_scratch, read_at, remote_path)
             row_record = {
                 "path": remote_path,
@@ -2184,10 +2680,8 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
             # inventory did not state one, the locally declared size is used. Exactly one disposition
             # per row, decided in order: absent, then size, then digest. Folding these together made
             # the size predicate unobservable, which is the same defect the reason codes below fixed.
-            expected_size = row.get("byte_size")
-            if expected_size is None:
-                expected_size = declared_sizes.get(rel)
-            if expected_size is not None and got_size != expected_size:
+            expected_size = row["byte_size"]
+            if got_size != expected_size:
                 row_record["disposition"] = "SIZE_MISMATCH"
                 per_object.append(row_record)
                 wrong_size.append({"path": remote_path, "expected": expected_size,
@@ -2200,7 +2694,7 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
                 continue
             # A row whose expected size nobody stated is verified for presence and digest, and says so
             # rather than quietly counting as fully measured.
-            row_record["disposition"] = "VERIFIED" if expected_size is not None else "SIZE_UNMEASURED"
+            row_record["disposition"] = "VERIFIED"
             per_object.append(row_record)
         result["per_object_expected_actual"] = per_object
         # The fetched tree must actually contain the bytes, not merely a matching object id. The blob
@@ -2229,12 +2723,12 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
         if wrong:
             reasons.append(R_REMOTE_ARTIFACT_DIGEST)
             result["remote_digest_mismatch"] = wrong[:20]
-        if missing or wrong or wrong_size:
+        if missing or wrong or wrong_size or len(verified_ok) != len(comparison):
             return result
     finally:
-        shutil.rmtree(scratch, ignore_errors=True)
+        discard(scratch)
         try:
-            shutil.rmtree(boundary_scratch, ignore_errors=True)  # noqa: F821
+            discard(boundary_scratch)  # noqa: F821
         except NameError:
             pass
 
@@ -2276,5 +2770,50 @@ def finalize(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str,
     return result
 
 
-def write_phase_b(run_dir: Path, result: dict[str, Any]) -> None:
-    (run_dir / PHASE_B_NAME).write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+def _phase_b_output_path(run_dir: Path, *, repo: Path, output_path: str,
+                         fixture_root: str | None = None) -> Path:
+    if os.name != "posix" or not all(hasattr(os, n) for n in ("O_NOFOLLOW", "O_DIRECTORY")):
+        raise OSError("exclusive no-follow output requires a POSIX filesystem")
+    if fixture_root is not None:
+        # The fixture path must be outside the subject and the checkout, inside its private root.
+        expected = Path(fixture_root) / "ACTUAL_FINALIZER_RESULT.json"
+    else:
+        if run_dir.relative_to(repo).as_posix() != HISTORICAL_RUN_REL:
+            raise ValueError("no additive output assignment for this real subject")
+        expected = repo / CLOSEOUT_RESULT_REL
+    if not expected.is_absolute() or output_path != str(expected) or expected.resolve() != expected:
+        raise ValueError("output is not the canonical assigned additive path")
+    if run_dir.resolve() in expected.parents or expected == run_dir.resolve():
+        raise ValueError("output escapes the historical-subject boundary")
+    if fixture_root is not None and repo.resolve() in expected.parents:
+        raise ValueError("fixture output must not dirty the consumer checkout")
+    if not expected.parent.is_dir() or expected.is_symlink() or expected.exists():
+        raise ValueError("assigned output is occupied, symbolic, or has no prepared parent")
+    return expected
+
+
+def write_phase_b(run_dir: Path, result: dict[str, Any], *, repo: Path,
+                  output_path: str, fixture_root: str | None = None) -> Path:
+    """Write only the independently assigned new result. Never follow or overwrite a link.
+
+    The caller prepares a private, trusted parent directory. Directory descriptors anchor every
+    component of the write; a concurrent privileged writer is outside the cooperating model.
+    """
+    expected = _phase_b_output_path(run_dir, repo=repo, output_path=output_path, fixture_root=fixture_root)
+    raw = (json.dumps(result, indent=2, allow_nan=False) + "\n").encode("utf-8")
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    directory = os.open("/", flags)
+    try:
+        for part in expected.parts[1:-1]:
+            new = os.open(part, flags, dir_fd=directory)
+            os.close(directory)
+            directory = new
+        fd = os.open(expected.name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+                     0o600, dir_fd=directory)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(raw)
+            stream.flush()
+            os.fsync(stream.fileno())
+    finally:
+        os.close(directory)
+    return expected
