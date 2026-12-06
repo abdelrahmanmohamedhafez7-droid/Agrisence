@@ -1,0 +1,69 @@
+{
+  "after": {
+    "arena/2992a1da-agrisence": "99775ab7b01c4d358cc207a3f11dd6f07a3d66ec",
+    "arena/2992a1da-agrisense": "515f0fbefed8ac73712fab764aeb4423a0e54f83",
+    "arena/33eb9825-agrisence": "73075c2952d1fc4d42a82735e09a883f5443d150",
+    "arena/39adb68d-agrisence": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+    "arena/797cdd6a-agrisence": "0b811b56c9562f3ae88758ce0630d3b4ad4f0a7c",
+    "arena/ab4efc72-agrisence": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+    "arena/b7904c38-agrisence": "a3d19838a21d3171170545d561fcf727a41a894f",
+    "arena/eb780cb6-agrisence": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+    "parallel/a5-offline-tooling": "40e6eb71f4ffa1e720a82bcff31dd6ed13ae07dd",
+    "parallel/a7-secure-transport": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+  },
+  "before": {
+    "arena/2992a1da-agrisence": "99775ab7b01c4d358cc207a3f11dd6f07a3d66ec",
+    "arena/2992a1da-agrisense": "515f0fbefed8ac73712fab764aeb4423a0e54f83",
+    "arena/33eb9825-agrisence": "73075c2952d1fc4d42a82735e09a883f5443d150",
+    "arena/39adb68d-agrisence": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+    "arena/797cdd6a-agrisence": "0b811b56c9562f3ae88758ce0630d3b4ad4f0a7c",
+    "arena/ab4efc72-agrisence": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+    "arena/b7904c38-agrisence": "a3d19838a21d3171170545d561fcf727a41a894f",
+    "arena/eb780cb6-agrisence": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+    "parallel/a5-offline-tooling": "40e6eb71f4ffa1e720a82bcff31dd6ed13ae07dd",
+    "parallel/a7-secure-transport": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+  },
+  "entry": "99775ab7b01c4d358cc207a3f11dd6f07a3d66ec",
+  "frozen_dependencies_modified": 0,
+  "historical_and_source_inputs_unchanged": true,
+  "historical_input_receipt": "external proof/conservation.json",
+  "protected_refs_match": true,
+  "qualified_runtime_reconstruction": 0,
+  "r2_tree": "138aaecd29d1380343f5ce7bd45b20b8fee334c0",
+  "source_after": {
+    "gate3_consumer.py": {
+      "bytes": 119823,
+      "sha256": "914151bad52ecb9821107c0ab54994b60c894dec19a85930188d87301eaa61c3"
+    },
+    "gate3_consumer_controls.py": {
+      "bytes": 82643,
+      "sha256": "c7949a66872922bdb34c7af4db61796b6f163c1d9e38849d162c2055450a8ea6"
+    },
+    "r3_finalize.py": {
+      "bytes": 165608,
+      "sha256": "d6731c72323583a6391672e54f771d744a55d50705aac05e9ae1264408c4b265"
+    },
+    "r3_runner.py": {
+      "bytes": 16638,
+      "sha256": "3a9af69054ef47f345b49b33eb376aecab6e46068d21a56894a98388c09dd930"
+    }
+  },
+  "source_before": {
+    "gate3_consumer.py": {
+      "bytes": 119823,
+      "sha256": "914151bad52ecb9821107c0ab54994b60c894dec19a85930188d87301eaa61c3"
+    },
+    "gate3_consumer_controls.py": {
+      "bytes": 82643,
+      "sha256": "c7949a66872922bdb34c7af4db61796b6f163c1d9e38849d162c2055450a8ea6"
+    },
+    "r3_finalize.py": {
+      "bytes": 165608,
+      "sha256": "d6731c72323583a6391672e54f771d744a55d50705aac05e9ae1264408c4b265"
+    },
+    "r3_runner.py": {
+      "bytes": 16638,
+      "sha256": "3a9af69054ef47f345b49b33eb376aecab6e46068d21a56894a98388c09dd930"
+    }
+  }
+}
