@@ -3014,9 +3014,14 @@ def main(argv: list[str] | None = None) -> int:
 
     worker_holder: dict[str, Any] = {}
     execution = ProducerExecution()
-    runner = r3_runner.Runner(mode=args.mode, run_id=run_dir.name,
-                              candidate=assignment.candidate_head, run_dir=run_dir,
-                              fault=args.fault)
+    if args.mode == "authoritative":
+        runner = r3_runner.Runner.from_authoritative_assignment(
+            assignment=assignment, manifest_path=manifest_path,
+            run_dir=run_dir, fault=args.fault)
+    else:
+        runner = r3_runner.Runner(mode=args.mode, run_id=run_dir.name,
+                                  candidate=assignment.candidate_head, run_dir=run_dir,
+                                  fault=args.fault)
     # The trusted assignment's tree, carried on the runner so every stage that binds identity reads
     # the same value rather than reaching for an attribute that was never set.
     runner.candidate_tree = assignment.candidate_tree

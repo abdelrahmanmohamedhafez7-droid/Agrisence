@@ -264,25 +264,113 @@ class RunLedger:
         path.write_text(json.dumps(self.as_dict(), indent=2) + "\n", encoding="utf-8")
 
 
+# Internal construction capability. The trusted factory is the only production issuer.
+# This is an integration boundary, not a defence against arbitrary Python code execution.
+_EVALUATED_AUTHORITY_SEAL = object()
+
+
+@dataclass(frozen=True)
+class _EvaluatedAuthoritativeConstruction:
+    seal: object
+    candidate: str
+    tree: str
+    run_id: str
+    run_dir: Path
+    manifest_sha256: str
+    inventory_sha256: str
+    population: tuple[str, ...]
+
+
 class Runner:
     """Runs an ordered stage list under mandatory-failure enforcement."""
 
+    @classmethod
+    def from_authoritative_assignment(cls, *, assignment, manifest_path: Path,
+                                      run_dir: Path, fault: str = "NONE") -> "Runner":
+        """Construct only from the actual existing authority and live preconditions.
+
+        No caller-supplied decision, callback or Boolean can grant this capability.
+        Re-evaluate at the construction boundary, using the existing trusted CLI
+        predicates. The separate entry gate and stages remain unchanged.
+        """
+        from . import r3_cli, private_root, r3_gate
+        import hashlib
+
+        if fault != "NONE":
+            raise ValueError("fault injection is not permitted in authoritative mode")
+        if (type(assignment) is not r3_gate.Assignment
+                or assignment.mode != "authoritative"
+                or assignment.approved_execution_mode != "authoritative"
+                or assignment.derived):
+            raise PermissionError("authoritative construction requires explicit authoritative assignment")
+        run_dir = Path(run_dir)
+        if os.environ.get("A7_REPO_ROOT") != assignment.repository:
+            raise PermissionError("authoritative construction repository binding mismatch")
+        if (str(run_dir) != assignment.fresh_run_assignment
+                or run_dir.name != assignment.run_id
+                or os.environ.get("A7_RUN_ROOT") != str(run_dir)
+                or os.environ.get("A7_TOOLCHAIN_ROOT") != assignment.private_runtime_assignment):
+            raise PermissionError("authoritative construction run/runtime binding mismatch")
+        private_root.validate_root(str(run_dir), "run")
+        private_root.validate_root(assignment.private_runtime_assignment, "toolchain")
+        manifest_path = Path(manifest_path)
+        manifest_digest = hashlib.sha256(manifest_path.read_bytes()).hexdigest()
+        if manifest_digest != assignment.control_manifest_sha256:
+            raise PermissionError("authoritative construction manifest binding mismatch")
+        selectors = tuple(r3_cli.selector_specification(
+            "authoritative", manifest_path=manifest_path)["selectors"])
+        if not selectors or tuple(assignment.population) != selectors:
+            raise PermissionError("authoritative construction selector binding mismatch")
+        allowed, reason, detail = r3_cli._authoritative_authorized(
+            assignment=assignment, manifest_path=manifest_path)
+        if allowed is not True or reason != "AUTHORIZED" or detail.get("problems"):
+            raise PermissionError("authoritative construction authorization refused: " + reason)
+        preconditions = r3_cli._authoritative_preconditions(
+            assignment=assignment, manifest_path=manifest_path)
+        checks = preconditions.get("checks") or {}
+        if (preconditions.get("authorized") is not True
+                or preconditions.get("decision") != "AUTHORIZED"
+                or preconditions.get("unconditional_literal") is not False
+                or preconditions.get("decided_by") != "evaluated mandatory preconditions"
+                or preconditions.get("failed") != []
+                or len(checks) != preconditions.get("mandatory_check_count")
+                or not checks or any(c.get("ok") is not True for c in checks.values())):
+            raise PermissionError("authoritative construction mandatory preconditions refused")
+        observed = detail.get("inventory_observed") or {}
+        inventory_digest = observed.get("inventory_sha256")
+        if (not inventory_digest or observed.get("candidate_head") != assignment.candidate_head
+                or observed.get("candidate_tree") != assignment.candidate_tree):
+            raise PermissionError("authoritative construction authority inventory binding mismatch")
+        context = _EvaluatedAuthoritativeConstruction(
+            _EVALUATED_AUTHORITY_SEAL, assignment.candidate_head, assignment.candidate_tree,
+            assignment.run_id, run_dir, manifest_digest, inventory_digest, selectors)
+        return cls(mode="authoritative", run_id=assignment.run_id,
+                   candidate=assignment.candidate_head, run_dir=run_dir, fault=fault,
+                   _evaluated_authority=context)
+
     def __init__(self, *, mode: str, run_id: str, candidate: str, run_dir: Path,
-                 fault: str = "NONE", faults_enabled: bool = True):
+                 fault: str = "NONE", faults_enabled: bool = True,
+                 _evaluated_authority: _EvaluatedAuthoritativeConstruction | None = None):
         if fault not in FAULTS:
             raise ValueError(f"unknown finite fault {fault!r}")
         if mode == "authoritative" and fault not in ("NONE",):
             raise ValueError("fault injection is not permitted in authoritative mode")
         if mode == "authoritative":
-            raise PermissionError(
-                "authoritative mode requires explicit Central R4 authorization and is fail closed "
-                "during R3")
+            if (type(_evaluated_authority) is not _EvaluatedAuthoritativeConstruction
+                    or _evaluated_authority.seal is not _EVALUATED_AUTHORITY_SEAL
+                    or _evaluated_authority.candidate != candidate
+                    or _evaluated_authority.run_id != run_id
+                    or _evaluated_authority.run_dir != Path(run_dir)):
+                raise PermissionError(
+                    "authoritative mode requires explicit Central R4 authorization and is fail closed "
+                    "during R3")
+            self._evaluated_authority = _evaluated_authority
         self.mode = mode
         self.run_dir = run_dir
         #: The candidate identity stages attribute their observations to. Exposed directly because a
         #: stage must be able to hand it to a child process without reaching into the ledger.
         self.candidate = candidate
-        self.candidate_tree = ""
+        self.candidate_tree = (_evaluated_authority.tree if mode == "authoritative" else "")
         self.ledger = RunLedger(mode=mode, run_id=run_id, fault=fault, candidate=candidate)
         self._fault = fault
         self._faults_enabled = faults_enabled
