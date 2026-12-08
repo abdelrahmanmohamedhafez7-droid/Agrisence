@@ -337,6 +337,10 @@ def _worker_main(sock_path: str, ready_path: str, log_path: str) -> int:
                                             "ready_utc": _utc()}), encoding="utf-8")
 
     children: dict[int, dict[str, Any]] = {}
+    # Retain the Popen handles until the worker's one waitpid owner observes status.
+    # Otherwise subprocess._active cleanup can reap an owned child without updating
+    # our ownership ledger, especially after a later observer subprocess is launched.
+    child_processes: dict[int, subprocess.Popen] = {}
 
     def reap() -> None:
         while True:
@@ -350,6 +354,11 @@ def _worker_main(sock_path: str, ready_path: str, log_path: str) -> int:
             if info is not None:
                 info["exit"] = os.waitstatus_to_exitcode(status)
                 info["exited_utc"] = _utc()
+                handle = child_processes.pop(pid, None)
+                if handle is not None:
+                    handle.returncode = info["exit"]
+                    if handle.stdout is not None:
+                        handle.stdout.close()
             emit("child_exit", pid=pid, exit=os.waitstatus_to_exitcode(status))
 
     def observe() -> dict[str, Any]:
@@ -387,6 +396,7 @@ def _worker_main(sock_path: str, ready_path: str, log_path: str) -> int:
             proc = subprocess.Popen(argv, cwd=cwd, env=env or None,
                                     stdout=subprocess.PIPE if not stdout_path else open(stdout_path, "wb"),
                                     stderr=subprocess.STDOUT if not stdout_path else subprocess.STDOUT)
+            child_processes[proc.pid] = proc
             children[proc.pid] = {"argv": argv, "command": authorized["command"],
                                   "started_utc": _utc(), "exit": None,
                                   "stdout_path": stdout_path}
@@ -401,8 +411,11 @@ def _worker_main(sock_path: str, ready_path: str, log_path: str) -> int:
             return {"ok": True, "children": {str(k): v for k, v in children.items()}}
         if op == OP_SIGNAL:
             pid = int(req.get("pid") or 0)
+            reap()
             if pid not in children:
                 return {"ok": False, "reason": "PID_NOT_OWNED", "pid": pid}
+            if children[pid]["exit"] is not None:
+                return {"ok": True, "already_exited": True, "pid": pid}
             sig = int(req.get("signal") or signal.SIGTERM)
             try:
                 os.kill(pid, sig)
@@ -477,11 +490,20 @@ def _worker_main(sock_path: str, ready_path: str, log_path: str) -> int:
                 reap()
                 client.sendall((json.dumps(resp) + "\n").encode())
     finally:
-        for pid in list(children):
+        reap()
+        for pid, info in list(children.items()):
+            if info["exit"] is not None:
+                continue
             try:
                 os.kill(pid, signal.SIGKILL)
             except ProcessLookupError:
                 pass
+        deadline = time.monotonic() + 2.0
+        while child_processes and time.monotonic() < deadline:
+            reap()
+            if child_processes:
+                time.sleep(0.05)
+        reap()
         server.close()
         try:
             os.unlink(sock_path)
@@ -693,7 +715,13 @@ class NamespaceWorker:
         return pid
 
     def list_children(self) -> dict[str, Any]:
-        return self.request({"op": OP_LIST}).get("children", {})
+        response = self.request({"op": OP_LIST})
+        children = response.get("children")
+        if response.get("ok") is not True or not isinstance(children, dict):
+            raise NamespaceError("OWNED_CHILD_STATUS_UNOBSERVED")
+        if not set(map(str, self.spawned)).issubset(children):
+            raise NamespaceError("OWNED_CHILD_RECORD_MISSING")
+        return children
 
     def signal_child(self, pid: int, sig: int = signal.SIGTERM) -> dict[str, Any]:
         return self.request({"op": OP_SIGNAL, "pid": pid, "signal": sig})
@@ -722,13 +750,21 @@ class NamespaceWorker:
             for pid in self.alive_owned():
                 self.signal_child(pid, signal.SIGTERM)
                 report["terminated"].append(pid)
-            deadline = time.time() + timeout
-            while time.time() < deadline and self.alive_owned():
+            deadline = time.monotonic() + timeout
+            while time.monotonic() < deadline and self.alive_owned():
                 time.sleep(0.05)
             for pid in self.alive_owned():
                 self.signal_child(pid, signal.SIGKILL)
                 report["killed"].append(pid)
-            report["unreaped"] = self.alive_owned()
+            # SIGKILL delivery is not observed terminal status. Allow the sole
+            # waitpid owner to collect the status before adjudicating cleanup.
+            kill_deadline = time.monotonic() + min(5.0, max(2.0, timeout))
+            while time.monotonic() < kill_deadline and self.alive_owned():
+                time.sleep(0.05)
+            final = self.list_children()
+            report["terminal_statuses"] = {pid: info.get("exit") for pid, info in final.items()}
+            report["unreaped"] = sorted(int(pid) for pid, info in final.items()
+                                        if info.get("exit") is None)
         except (NamespaceError, OSError) as exc:
             report["error"] = f"{type(exc).__name__}: {exc}"
         try:

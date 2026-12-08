@@ -328,7 +328,7 @@ def build_rows(f01, registry, *, candidate: str,
         row["ACTUAL_EXPERIMENTAL_TOPIC"] = row["ACTUAL_REWRITTEN_TRUSTED_RECEIVER_TOPIC"]
         row["ACTUAL_EXECUTION_CANDIDATE"] = (primary or {}).get("candidate")
         row["ACTUAL_EXECUTION_CONTROL_ID"] = (primary or {}).get("observation_source")
-        row["ACTUAL_EVIDENCE_REFERENCE"] = _evidence_ref(primary)
+        row["ACTUAL_EVIDENCE_REFERENCE"] = _evidence_ref(primary, candidate=candidate)
         row["ACTUAL_OBSERVED_OUTCOME"] = _outcome_text(primary)
         row["ACTUAL_BROKER_OUTCOME"] = _broker_text(primary)
         row["ACTUAL_BOUNDARY_OUTCOME"] = (primary or {}).get("stage")
@@ -336,16 +336,19 @@ def build_rows(f01, registry, *, candidate: str,
         row["ACTUAL_REJECTION_STAGE"] = (primary or {}).get("stage")
         row["ACTUAL_REJECTION_REASON"] = (primary or {}).get("reason")
         row["RECONCILIATION_STATUS"] = (
-            "CORRECTIVE_CANDIDATE_OBSERVATION"
-            if (primary or {}).get("candidate") == candidate else "REUSED_PRIOR_OBSERVATION")
+            "NOT_RUN" if primary is None else
+            "CORRECTIVE_CANDIDATE_OBSERVATION" if primary.get("candidate") == candidate else
+            "REUSED_PRIOR_OBSERVATION")
         row["OBSERVATION_RECORD_COUNT"] = len(records)
         row["OBSERVATION_SOURCES"] = sorted({r["observation_source"] for r in records})
     return base
 
 
-def _evidence_ref(rec: dict | None) -> str | None:
+def _evidence_ref(rec: dict | None, *, candidate: str) -> str | None:
     if not rec:
         return None
+    if rec.get("candidate") == candidate:
+        return "controls.json#" + rec["observation_source"]
     table = {
         "A7-R2-B:live": ("development/r2_end_to_end_residual_policy/"
                          "candidate_a5e26bba_execution/controls.json"),

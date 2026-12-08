@@ -70,6 +70,15 @@ def test_r2r2_g02_emitted_fields(run_root, f01, registry, recorder):
         payload = json.loads(cpath.read_text(encoding="utf-8"))
         controls = {c["control_id"]: c for c in payload.get("controls", [])}
 
+    # Finite negative discriminator: with no actual observation source, none
+    # of the canonical predictions may masquerade as a reused observation.
+    missing = m2.build_rows(f01, registry, candidate=candidate,
+                            previous_controls_path=None, controls={}, previous_evidence_dir=None)
+    assert len(missing) == 51
+    assert all(row["RECONCILIATION_STATUS"] == "NOT_RUN"
+               and row["OBSERVATION_RECORD_COUNT"] == 0
+               and row["ACTUAL_EVIDENCE_REFERENCE"] is None for row in missing)
+    assert m2.summary(missing)["reconciliation_status"]["NOT_RUN"] == 51
     preserved_evidence = _a7_root() / _PRESERVED_EVIDENCE_REL
     assert preserved_evidence.exists(), preserved_evidence
     m2.emit(out, f01, registry, candidate=candidate,
@@ -154,8 +163,15 @@ def test_r2r2_g02_emitted_fields(run_root, f01, registry, recorder):
             row = by[vid]
             sources = row["OBSERVATION_SOURCES"]
             recs = row["OBSERVATION_RECORDS"]
-            new = [r for r in recs if r["observation_source"] == "A7-R2R2-G06"]
-            historical = [r for r in recs if r["observation_source"] != "A7-R2R2-G06"]
+            new = [r for r in recs if r["observation_source"] == "A7-R2R2-G06"
+                   and r["candidate"] == candidate]
+            historical = [r for r in recs if r["candidate"] != candidate]
+            # Current G01/G01b can also occur in a full campaign. Do not classify
+            # those as historical merely because their control ID is not G06.
+            current_other = [r for r in recs if r["candidate"] == candidate
+                             and r["observation_source"] != "A7-R2R2-G06"]
+            assert all(r["observation_source"] in ("A7-R2R1-G01", "A7-R2R1-G01b")
+                       for r in current_other), vid
             assert new, (vid, sources)
             assert new[0]["principal"] == m2.CAMERA_PRINCIPAL, (vid, new[0]["principal"])
             assert new[0]["principal_scope"] == "camera principal", vid
@@ -278,8 +294,14 @@ def test_r2r2_g04_temporal_attribution(run_root, f01, registry, recorder):
 
         # ---- accepted vectors establish validity, rejected-on-other-field do not -----
         assert summary["timestamp_syntax_valid"] == summary["actual_f01_accept"] == 33
-        assert summary["timestamp_syntax_invalid"] == 1
-        assert summary["timestamp_syntax_not_established"] == 17
+        # The accepted temporal correction expressly distinguishes range rejection
+        # from syntax rejection. Actual immutable F01 evaluation yields two range
+        # rejections, not a syntax finding. Retain the field-scoped boundary checks.
+        assert overflow["TIMESTAMP_SYNTAX_VALIDITY"] == "NOT_ESTABLISHED", overflow
+        assert summary["timestamp_syntax_invalid"] == 0
+        assert summary["timestamp_syntax_not_established"] == 18
+        assert summary["timestamp_range_utc_unrepresentable"] == 2
+        assert summary["range_rejections_are_not_syntax_findings"] is True
         assert summary["timestamp_syntax_valid"] + summary["timestamp_syntax_invalid"] \
             + summary["timestamp_syntax_not_established"] == 51
 
@@ -309,7 +331,8 @@ def test_r2r2_g04_temporal_attribution(run_root, f01, registry, recorder):
         }, inventory_ids - selected_ids
         for vid in ("capture_request", "image_receipt"):
             assert "downstream" in (by[vid]["APPLICATION_FRESHNESS_OWNER"] or ""), vid
-            assert by[vid]["COMMAND_DEADLINE_AUTHORITY"] != "NOT_APPLICABLE", vid
+        # A receipt is a correlation outcome, not a command with its own deadline.
+        assert by["image_receipt"]["COMMAND_DEADLINE_AUTHORITY"] == "NOT_APPLICABLE"
         assert by["heartbeat"]["COMMAND_DEADLINE_AUTHORITY"] == "NOT_APPLICABLE"
         assert by["capture_request"]["COMMAND_DEADLINE_AUTHORITY"] != "NOT_APPLICABLE"
         for vid in STRUCTURAL:

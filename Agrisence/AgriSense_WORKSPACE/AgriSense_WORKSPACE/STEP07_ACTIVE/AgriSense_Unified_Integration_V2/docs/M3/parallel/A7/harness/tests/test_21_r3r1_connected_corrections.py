@@ -23,16 +23,62 @@ from pathlib import Path
 
 import pytest
 
+from a7h import r3_gate, r3_cli
+
 HARNESS = Path(__file__).resolve().parent.parent
 A7_ROOT = HARNESS.parent
 EVIDENCE = A7_ROOT / "development" / "r3_r1_connected_runner_correction"
 RUNNER = HARNESS / "run_a7_r3.sh"
 
 
+def _connected_observation(fault: str):
+    import hashlib
+    index_path = Path(os.environ["A7_HOST_ONLY_OBSERVATION_INDEX"])
+    doc = json.loads(index_path.read_text(encoding="utf-8"))
+    assert doc["candidate"] == os.environ["A7_CANDIDATE_HEAD"]
+    assert doc["outer_run_id"] == os.environ["A7_RUN_ID"]
+    assert doc["host_netns"] == os.environ["A7_HOST_NETNS"]
+    # A focus-only fixture is accepted only by the external focused procedure, never
+    # by an authoritative producer. The parent runner replaces the inherited index.
+    if doc["fixture_only"]:
+        assert os.environ.get("A7_RESIDUAL_FOCUSED_FIXTURE") == "1"
+        assert not os.environ.get("A7_CENTRAL_R4_AUTHORIZATION")
+    case = doc["cases"][fault]
+    assert case["wait_reaped"] is True
+    root = index_path.parent / fault
+    for name, digest in case["files_sha256"].items():
+        assert Path(name).name == name
+        assert hashlib.sha256((root / name).read_bytes()).hexdigest() == digest, name
+    gate = json.loads((root / "entry_gate.json").read_text(encoding="utf-8"))
+    assert gate["allowed"] is True, gate
+    summary = json.loads((root / "run_summary.json").read_text(encoding="utf-8"))
+    assert summary["mode"] == "host-only" and summary["fault"] == fault, summary
+    assert summary["candidate"] == doc["candidate"], summary
+    return root, subprocess.CompletedProcess(case["argv"], case["exit"],
+        (root / "stdout.txt").read_text(encoding="utf-8", errors="replace"),
+        (root / "stderr.txt").read_text(encoding="utf-8", errors="replace"))
+
+
 def _run(mode: str, run_root: Path, *, extra_env: dict[str, str] | None = None,
          timeout: int = 1800) -> subprocess.CompletedProcess[str]:
     """Invoke the reviewed entrypoint as a real process and return its actual exit."""
+    parts = mode.split()
+    if parts[0] == "--host-only" and os.environ.get("A7_HOST_ONLY_OBSERVATION_INDEX"):
+        fault = parts[2] if len(parts) == 3 and parts[1] == "--fault" else "NONE"
+        observed_root, proc = _connected_observation(fault)
+        assert observed_root == run_root
+        return proc
     env = dict(os.environ)
+    for key in ("A7_CENTRAL_R4_AUTHORIZATION", "A7_REMOTE_HEAD", "A7_CANDIDATE_HEAD",
+                "A7_CANDIDATE_TREE", "A7_RUN_ID", "A7_INVOCATION_ID", "A7_R3_FAULT",
+                "A7_HOST_ONLY_OBSERVATION_INDEX", "A7_REFUSAL_RECORD_ROOT", "A7_EVIDENCE_ROOT"):
+        env.pop(key, None)
+    import tempfile
+    env["A7_EVIDENCE_ROOT"] = tempfile.mkdtemp(prefix="a7cp01-connected-evidence-", dir="/tmp")
+    env["A7_REFUSAL_RECORD_ROOT"] = str(Path(env["A7_EVIDENCE_ROOT"]) / "refusals")
+    if parts[0] == "--host-only":
+        assert os.readlink("/proc/self/ns/net") == env.get("A7_HOST_NETNS", os.readlink("/proc/self/ns/net")), (
+            "Host-only connected control requires a real enclosing-host observation")
     env["A7_RUN_ROOT"] = str(run_root)
     env.setdefault("A7_PORT_BASE", "19700")
     env.setdefault("A7_PYLIB", os.environ.get("PYTHONPATH", ""))
@@ -52,6 +98,8 @@ def _fresh_run_root(tmp_path: Path, name: str = "run") -> Path:
     """
     import tempfile
 
+    if os.environ.get("A7_HOST_ONLY_OBSERVATION_INDEX"):
+        return _connected_observation(name)[0]
     root = Path(tempfile.mkdtemp(prefix="a7cp01-run.", dir="/tmp"))
     root.chmod(0o700)
     return root
@@ -71,6 +119,9 @@ def _assignment_file(tmp_path: Path) -> Path:
                               text=True).stdout.strip()
 
     branch = g("symbolic-ref", "--short", "HEAD")
+    import tempfile
+    assigned_run = Path(tempfile.mkdtemp(prefix="a7cp01-run.g07-", dir="/tmp"))
+    runtime = r3_cli.runtime_probe(Path(os.environ["A7_TOOLCHAIN_ROOT"]))
     payload = {
         "repo_root": str(repo), "repository": str(repo),
         "origin": g("config", "--get", "remote.origin.url"), "branch": branch,
@@ -78,11 +129,22 @@ def _assignment_file(tmp_path: Path) -> Path:
         "candidate_head": g("rev-parse", "HEAD"), "candidate_tree": g("rev-parse", "HEAD^{tree}"),
         "candidate_parent": g("rev-parse", "HEAD^"),
         "write_scope": str(A7_ROOT.relative_to(repo)),
-        "protected_refs": {"parallel/a7-secure-transport":
-                           "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"},
+        "protected_refs": dict(r3_gate.FROZEN_PROTECTED_REFS),
         "stray_ref": r3_gate.STRAY_REFERENCE,
-        "stray_ref_head": "1cabc3467dbad731953261027defbb72712413ab",
-        "expected_runtime": {},
+        "stray_ref_head": r3_gate.STRAY_CONTAINMENT_HEAD,
+        "common_baseline": r3_gate.IMMUTABLE_COMMON_BASELINE,
+        "source_inventory_sha256": r3_gate.inventory_digest(
+            r3_gate.source_inventory(repo, str(A7_ROOT.relative_to(repo)))[1]),
+        "control_manifest_sha256": __import__("hashlib").sha256(
+            r3_cli.CONTROL_MANIFEST_PATH.read_bytes()).hexdigest(),
+        "control_manifest_path": str(r3_cli.CONTROL_MANIFEST_PATH),
+        "mode": "authoritative",
+        "approved_execution_mode": "authoritative",
+        "private_runtime_assignment": os.environ["A7_TOOLCHAIN_ROOT"],
+        "fresh_run_assignment": str(assigned_run),
+        "run_id": assigned_run.name,
+        "population": r3_cli.selector_specification("authoritative", manifest_path=r3_cli.CONTROL_MANIFEST_PATH)["selectors"],
+        "expected_runtime": {k: runtime[k] for k in r3_gate.RUNTIME_IDENTITY_DOMAINS},
     }
     path = tmp_path / "assignment.json"
     path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
@@ -102,7 +164,7 @@ def _stages(run_root: Path) -> dict[str, dict]:
 # ---------------------------------------------------------------------------
 def test_r3r1_g05_single_producer_and_reconciled_outcomes(tmp_path, recorder):
     """One producer invocation, with every outcome observed independently."""
-    run_root = _fresh_run_root(tmp_path)
+    run_root = _fresh_run_root(tmp_path, "NONE")
     with recorder.control(
         "A7-R3R1-G05-SINGLE", family="single_producer_execution",
         title="exactly one producer invocation is observed by a real wrapper process",
@@ -129,7 +191,7 @@ def test_r3r1_g05_successful_producer_failed_postcondition_connected(tmp_path, r
     zero, and the failure is a mandatory postcondition evaluated afterwards through the real
     connected path. The enclosing exit asserted here is the exit of an actual OS process.
     """
-    run_root = _fresh_run_root(tmp_path)
+    run_root = _fresh_run_root(tmp_path, "FAILED_MANDATORY_POSTCONDITION")
     with recorder.control(
         "A7-R3R1-G05-POSTCOND", family="single_producer_execution",
         title="real successful producer followed by a real failed postcondition",
@@ -165,7 +227,7 @@ def test_r3r1_g05_successful_producer_failed_postcondition_connected(tmp_path, r
 
 def test_r3r1_g05_missing_producer_log_is_causal(tmp_path, recorder):
     """A missing mandatory producer log fails the run through the real logger stage."""
-    run_root = _fresh_run_root(tmp_path)
+    run_root = _fresh_run_root(tmp_path, "MISSING_PRODUCER_LOG")
     with recorder.control(
         "A7-R3R1-G05-LOG", family="single_producer_execution",
         title="a missing mandatory producer log is a causal failure, not an empty summary",
@@ -345,8 +407,9 @@ def test_r3r1_g07_authoritative_default_deny(tmp_path, recorder):
         expected="no authorization record yields a specific refusal reason and a nonzero exit",
     ) as ctl:
         assignment = _assignment_file(tmp_path)
-        proc = _run(f"--authoritative {assignment}", tmp_path,
-                    extra_env={"A7_CENTRAL_R4_AUTHORIZATION": ""}, timeout=300)
+        raw = json.loads(assignment.read_text(encoding="utf-8"))
+        proc = _run(f"--authoritative {assignment}", Path(raw["fresh_run_assignment"]),
+                     extra_env={"A7_CENTRAL_R4_AUTHORIZATION": ""}, timeout=300)
         ctl.observe(enclosing_exit=proc.returncode, stdout=proc.stdout[-2000:])
         assert proc.returncode == 69, proc.returncode
         ctl.finish("PASS")
@@ -365,8 +428,9 @@ def test_r3r1_g07_authorization_record_must_bind_candidate(tmp_path, recorder):
             "candidate_head": "0" * 40, "candidate_tree": "0" * 40,
             "control_manifest_sha256": "0" * 64}), encoding="utf-8")
         assignment = _assignment_file(tmp_path)
-        proc = _run(f"--authoritative {assignment}", tmp_path,
-                    extra_env={"A7_CENTRAL_R4_AUTHORIZATION": str(record)}, timeout=300)
+        raw = json.loads(assignment.read_text(encoding="utf-8"))
+        proc = _run(f"--authoritative {assignment}", Path(raw["fresh_run_assignment"]),
+                     extra_env={"A7_CENTRAL_R4_AUTHORIZATION": str(record)}, timeout=300)
         ctl.observe(enclosing_exit=proc.returncode, stdout=proc.stdout[-2000:])
         assert proc.returncode == 69, proc.returncode
         # the shell pre-check reports on stderr; assert on the combined observation

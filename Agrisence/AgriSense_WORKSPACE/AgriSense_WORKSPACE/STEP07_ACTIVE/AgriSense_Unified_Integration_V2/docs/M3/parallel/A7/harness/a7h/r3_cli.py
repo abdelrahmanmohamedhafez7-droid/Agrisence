@@ -50,8 +50,8 @@ EVIDENCE_ROOT = Path(os.environ.get(
 #: assignment that does not name one explicitly. An assignment has to be written before the run, so
 #: it has to be able to say *which* manifest its population was measured against; that needs the path
 #: to be reachable without an assignment already existing.
-CONTROL_MANIFEST_PATH = (EVIDENCE_ROOT / "requirements_and_control_manifest"
-                         / "control_manifest.json")
+CONTROL_MANIFEST_PATH = (A7_ROOT / "development" / "r3_authoritative_runner_engineering"
+                         / "requirements_and_control_manifest" / "control_manifest.json")
 
 #: The finite control population executed by the bounded readiness path.
 #:
@@ -448,6 +448,112 @@ sys.exit(proc.returncode if proc.returncode is not None else 70)
 """
 
 
+
+# These three connected test cases are deliberately host-only. The experimental producer
+# has no remote route; performing Git entry checks there cannot observe GitHub. Execute
+# only the fixed host-only invocations from the enclosing host process and retain their
+# actual OS exit and raw evidence. No remote probe, gate, or stage is replaced.
+_CONNECTED_HOST_CASES = {
+    "test_r3r1_g05_single_producer_and_reconciled_outcomes": "NONE",
+    "test_r3r1_g05_successful_producer_failed_postcondition_connected": "FAILED_MANDATORY_POSTCONDITION",
+    "test_r3r1_g05_missing_producer_log_is_causal": "MISSING_PRODUCER_LOG",
+}
+
+
+def _observe_connected_host_cases(run_dir: Path, population, env: dict[str, str], *,
+                                  focused_fixture: Path | None = None) -> Path | None:
+    import hashlib
+    import tempfile
+    import shutil
+    import signal
+    import stat
+    names = {str(s).split("::")[-1].split("[")[0] for s in population}
+    module_selected = any(str(s).endswith("tests/test_21_r3r1_connected_corrections.py")
+                          for s in population)
+    cases = [fault for test, fault in _CONNECTED_HOST_CASES.items()
+             if module_selected or test in names]
+    if not cases:
+        return None
+    host_net = os.readlink("/proc/self/ns/net")
+    if env.get("A7_HOST_NETNS") != host_net:
+        raise RuntimeError("CONNECTED_HOST_CASES_REQUIRE_ENCLOSING_HOST")
+    # A focus-only fixture permits running the corrected CLI against a separate clean
+    # committed parent, before the one permitted private corrective commit exists.
+    # The normal runner call never supplies this argument. The fixture is never a
+    # substitute for authoritative candidate acceptance.
+    repo = Path(env["A7_REPO_ROOT"]).resolve()
+    if focused_fixture is not None:
+        repo = focused_fixture.resolve()
+    elif not HARNESS.resolve().is_relative_to(repo):
+        raise RuntimeError("CONNECTED_HOST_CASE_CHECKOUT_MISMATCH")
+    candidate = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"],
+                                        text=True).strip()
+    if candidate != env["A7_CANDIDATE_HEAD"]:
+        raise RuntimeError("CONNECTED_HOST_CASE_CANDIDATE_MISMATCH")
+    root = run_dir / "host_only_connected_observations"
+    root.mkdir(mode=0o700, exist_ok=False)
+    index = {"candidate": candidate, "outer_run_id": env["A7_RUN_ID"],
+             "host_netns": host_net, "fixture_only": focused_fixture is not None,
+             "cases": {}}
+    for fault in cases:
+        actual = Path(tempfile.mkdtemp(prefix="a7cp01-run.connected-", dir="/tmp"))
+        output = Path(tempfile.mkdtemp(prefix="a7cp01-connected-evidence-", dir="/tmp"))
+        if any(p.resolve() != p or p.stat().st_uid != os.geteuid()
+               or stat.S_IMODE(p.stat().st_mode) != 0o700 or any(p.iterdir())
+               for p in (actual, output)):
+            raise RuntimeError("CONNECTED_HOST_CASE_PRIVATE_ROOT_INVALID")
+        subenv = {k: v for k, v in env.items() if k not in {
+            "A7_CENTRAL_R4_AUTHORIZATION", "A7_REMOTE_HEAD", "A7_CANDIDATE_HEAD",
+            "A7_CANDIDATE_TREE", "A7_RUN_ID", "A7_INVOCATION_ID", "A7_R3_FAULT",
+            "A7_HOST_ONLY_OBSERVATION_INDEX", "A7_REFUSAL_RECORD_ROOT",
+            "A7_CORRECTIVE_CANDIDATE", "A7_NAMESPACE_SOCKET", "A7_RUN_ROOT",
+            "A7_EVIDENCE_ROOT"}}
+        subenv.update(A7_REPO_ROOT=str(repo), A7_RUN_ROOT=str(actual),
+                      A7_EVIDENCE_ROOT=str(output), A7_R3_FAULT=fault,
+                      A7_REFUSAL_RECORD_ROOT=str(output / "refusals"))
+        if focused_fixture is None:
+            argv = ["bash", str(HARNESS / "run_a7_r3.sh"), "--host-only", "--fault", fault]
+        else:
+            # Only the external focused procedure calls this branch: the actual corrected
+            # module runs with a clean parent fixture; no full authoritative dispatch.
+            argv = [sys.executable, "-m", "a7h.r3_cli", "--mode", "host-only", "--fault", fault]
+        case_dir = root / fault
+        case_dir.mkdir(mode=0o700)
+        started = _utc()
+        with (case_dir / "stdout.txt").open("wb") as out, (case_dir / "stderr.txt").open("wb") as err:
+            proc = subprocess.Popen(argv, cwd=str(HARNESS), env=subenv,
+                                    stdin=subprocess.DEVNULL, stdout=out, stderr=err,
+                                    start_new_session=True)
+            try:
+                code = proc.wait(timeout=1800)
+            except BaseException:
+                try:
+                    os.killpg(proc.pid, signal.SIGTERM)
+                    proc.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                    proc.wait()
+                except ProcessLookupError:
+                    proc.wait()
+                raise
+        completed = _utc()
+        for name in ("entry_gate.json", "run_summary.json", "phase_a_outcome.json",
+                     "producer_execution.json", "wrapper_reconciliation.json", "producer_observation.json",
+                     "post_package_dispositions.json", "process_cleanup.json"):
+            src = actual / name
+            if src.is_file() and not src.is_symlink():
+                shutil.copyfile(src, case_dir / name)
+        digests = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+                   for p in sorted(case_dir.iterdir()) if p.is_file()}
+        index["cases"][fault] = {"argv": argv, "pid": proc.pid, "exit": code,
+            "wait_reaped": proc.returncode is not None, "started_utc": started,
+            "completed_utc": completed, "raw_run_root": str(actual),
+            "private_evidence_root": str(output), "files_sha256": digests}
+        # Preserve the partial index even if a subsequent connected case fails.
+        (root / "index.json").write_text(json.dumps(index, indent=2) + "\n", encoding="utf-8")
+    return root / "index.json"
+
+
 def _producer_stage(population: tuple[str, ...], execution: "ProducerExecution",
                     worker_holder: dict[str, Any] | None = None) -> r3_runner.Stage:
     """Stage that performs the single actual producer invocation.
@@ -490,6 +596,14 @@ def _producer_stage(population: tuple[str, ...], execution: "ProducerExecution",
         invocation_id = f"{runner.run_dir.name}-producer-{execution.invocations}"
         execution.invocation_id = invocation_id
         env["A7_INVOCATION_ID"] = invocation_id
+        env.pop("A7_HOST_ONLY_OBSERVATION_INDEX", None)
+        env.pop("A7_RESIDUAL_FOCUSED_FIXTURE", None)
+        # Current evidence must carry the actual executing candidate identity.
+        env["A7_CORRECTIVE_CANDIDATE"] = runner.candidate
+        if namespace is not None:
+            connected_index = _observe_connected_host_cases(runner.run_dir, population, env)
+            if connected_index is not None:
+                env["A7_HOST_ONLY_OBSERVATION_INDEX"] = str(connected_index)
         record_import_environment(runner.run_dir, env)
         wrapper = runner.run_dir / "producer_wrapper.py"
         wrapper.write_text(_WRAPPER_SOURCE, encoding="utf-8")
@@ -1602,7 +1716,7 @@ def _cleanup_stage(worker_holder: dict[str, Any]) -> r3_runner.Stage:
         payload = {"owned_pids": before, "stop": stop, "remaining": remaining}
         (runner.run_dir / "process_cleanup.json").write_text(
             json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-        ok = not remaining and not stop.get("error")
+        ok = not remaining and not stop.get("error") and stop.get("worker_exit") == 0
         return r3_runner.StageOutcome(
             stage=r3_runner.ST_PROCESS_CLEANUP, attempted=True, exit_code=0 if ok else 1, ok=ok,
             reason="OK" if ok else "OWNED_PROCESSES_REMAIN", observed=payload)
@@ -2004,8 +2118,11 @@ def finalize_run(run_id: str) -> int:
 
 
 def commit_instructions(run_id: str) -> str:
-    rel = (EVIDENCE_ROOT / "bounded_readiness" / run_id).relative_to(
-        Path(os.environ.get("A7_REPO_ROOT") or HARNESS))
+    target = (EVIDENCE_ROOT / "bounded_readiness" / run_id).resolve()
+    repo = Path(os.environ.get("A7_REPO_ROOT") or HARNESS).resolve()
+    if not target.is_relative_to(repo):
+        return "Private connected-control evidence is outside the repository; no publication instructions."
+    rel = target.relative_to(repo)
     return (
         f"\nEvidence for run {run_id} is complete and screened but is NOT yet verified as\n"
         f"committed. That is the intended end state of an uncommitted run.\n\n"
@@ -2796,8 +2913,7 @@ def main(argv: list[str] | None = None) -> int:
     if raw.get("control_manifest_path"):
         manifest_path = Path(raw["control_manifest_path"])
     else:
-        evidence_root = Path(raw.get("evidence_root") or EVIDENCE_ROOT)
-        manifest_path = evidence_root / "requirements_and_control_manifest" / "control_manifest.json"
+        manifest_path = CONTROL_MANIFEST_PATH
     if not manifest_path.is_file():
         print(f"REFUSED: control manifest absent under the assigned evidence root: {manifest_path}",
               file=sys.stderr)
