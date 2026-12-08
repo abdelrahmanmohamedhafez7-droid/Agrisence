@@ -410,8 +410,16 @@ def test_r3r1_g07_authoritative_default_deny(tmp_path, recorder):
         raw = json.loads(assignment.read_text(encoding="utf-8"))
         proc = _run(f"--authoritative {assignment}", Path(raw["fresh_run_assignment"]),
                      extra_env={"A7_CENTRAL_R4_AUTHORIZATION": ""}, timeout=300)
-        ctl.observe(enclosing_exit=proc.returncode, stdout=proc.stdout[-2000:])
+        # The refusal is a structured record on stdout, so the exact cause and the no-dispatch
+        # proof are observed rather than inferred from a nonzero exit. stderr is retained too: a
+        # refusal that explains itself on one stream only is not fully recorded.
+        refusal = json.loads(proc.stdout)
+        ctl.observe(enclosing_exit=proc.returncode, stdout=proc.stdout, stderr=proc.stderr[-4000:],
+                    refusal=refusal)
         assert proc.returncode == 69, proc.returncode
+        assert refusal["reason_code"] == "FINAL_AUTHORITATIVE_POPULATION_RESERVED_FOR_R4", refusal
+        assert refusal["final_population_dispatched"] is False, refusal
+        assert refusal["dispatched_stages"] == [], refusal
         ctl.finish("PASS")
 
 
@@ -431,12 +439,16 @@ def test_r3r1_g07_authorization_record_must_bind_candidate(tmp_path, recorder):
         raw = json.loads(assignment.read_text(encoding="utf-8"))
         proc = _run(f"--authoritative {assignment}", Path(raw["fresh_run_assignment"]),
                      extra_env={"A7_CENTRAL_R4_AUTHORIZATION": str(record)}, timeout=300)
-        ctl.observe(enclosing_exit=proc.returncode, stdout=proc.stdout[-2000:])
+        refusal = json.loads(proc.stdout)
+        ctl.observe(enclosing_exit=proc.returncode, stdout=proc.stdout, stderr=proc.stderr[-4000:],
+                    refusal=refusal)
         assert proc.returncode == 69, proc.returncode
-        # the shell pre-check reports on stderr; assert on the combined observation
-        combined = proc.stdout + proc.stderr
-        assert ("AUTHORIZATION_RECORD_DOES_NOT_BIND_CANDIDATE" in combined
-                or "does not bind this candidate" in combined), combined
+        # The binding-specific reason is required: a bare nonzero exit cannot distinguish an
+        # unbound record from a missing one or an unrelated entry failure.
+        assert refusal["reason_code"] == "AUTHORIZATION_RECORD_DOES_NOT_BIND_CANDIDATE", refusal
+        assert refusal["final_population_dispatched"] is False, refusal
+        assert refusal["mismatched"]["candidate_head"]["recorded"] == "0" * 40, refusal
+        assert refusal["mismatched"]["control_manifest_sha256"]["recorded"] == "0" * 64, refusal
         ctl.finish("PASS")
 
 

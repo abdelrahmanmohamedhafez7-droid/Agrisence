@@ -56,9 +56,12 @@ OP_SHUTDOWN = "SHUTDOWN"
 #: Process listing is read-only and reports only what runs inside this namespace.
 OP_PROCESSES = "processes"
 
+#: Read-only listener inventory: socket identity, namespace, address, port, family, inode, owner.
+OP_LISTENERS = "LISTENERS"
+
 ALLOWED_OPERATIONS = frozenset({
     OP_OBSERVE, OP_SPAWN, OP_SPAWN_DETACHED, OP_SIGNAL, OP_LIST, OP_PROBE_CONNECT, OP_PING,
-    OP_PROCESSES, OP_SHUTDOWN,
+    OP_PROCESSES, OP_LISTENERS, OP_SHUTDOWN,
 })
 
 #: Commands the worker will execute for its own observation. Fixed; never caller-derived.
@@ -86,6 +89,86 @@ emit '---listen---'
 ss -ltn 2>&1 || emit "ERROR:ss failed rc=$?"
 emit '---end---'
 """
+
+
+def _hex_address(raw: str, family: str) -> str:
+    """Decode a ``/proc/net`` hexadecimal local address to its textual form."""
+    if family == "ipv4":
+        value = int(raw, 16)
+        return ".".join(str((value >> (8 * i)) & 0xFF) for i in range(4))
+    groups = []
+    for word_index in range(4):
+        word = int(raw[word_index * 8:word_index * 8 + 8], 16)
+        groups.append(f"{word & 0xFFFF:04x}:{word >> 16:04x}")
+    return ":".join(groups)
+
+
+def _listener_inventory() -> dict[str, Any]:
+    """Read-only inventory of listening sockets in *this* namespace, with inode and owner.
+
+    ``/proc/net`` reports a socket's inode but not the process holding it, so ownership is resolved
+    by scanning ``/proc/<pid>/fd`` for the matching ``socket:[inode]`` link. Nothing is signalled
+    and nothing is modified. A table that cannot be read is reported as a problem rather than as an
+    empty inventory: an unreadable table and a namespace with no listeners are different facts, and
+    only the second may support a claim of absence.
+    """
+    rows: list[dict[str, Any]] = []
+    problems: list[str] = []
+    inodes: dict[str, None] = {}
+    for proto, path, family in (("tcp", "/proc/net/tcp", "ipv4"),
+                                ("tcp6", "/proc/net/tcp6", "ipv6"),
+                                ("udp", "/proc/net/udp", "ipv4"),
+                                ("udp6", "/proc/net/udp6", "ipv6")):
+        try:
+            lines = Path(path).read_text(encoding="utf-8", errors="replace").splitlines()
+        except OSError as exc:
+            problems.append(f"{path}: {type(exc).__name__}: {exc}")
+            continue
+        for line in lines[1:]:
+            parts = line.split()
+            if len(parts) < 10:
+                continue
+            local, state, inode = parts[1], parts[3], parts[9]
+            # 0A is TCP_LISTEN; 07 is the bound/unconnected state of a UDP socket.
+            if proto.startswith("tcp") and state != "0A":
+                continue
+            if proto.startswith("udp") and state != "07":
+                continue
+            address_hex, _, port_hex = local.partition(":")
+            try:
+                port = int(port_hex, 16)
+            except ValueError:
+                problems.append(f"{path}: unparseable local address {local!r}")
+                continue
+            rows.append({"protocol": proto, "family": family,
+                         "address": _hex_address(address_hex, family), "port": port,
+                         "inode": inode, "state": state, "owner_pids": []})
+            inodes[inode] = None
+    for entry in sorted(os.listdir("/proc")):
+        if not entry.isdigit():
+            continue
+        fd_dir = f"/proc/{entry}/fd"
+        try:
+            names = os.listdir(fd_dir)
+        except OSError:
+            continue
+        for name in names:
+            try:
+                target = os.readlink(f"{fd_dir}/{name}")
+            except OSError:
+                continue
+            if not target.startswith("socket:["):
+                continue
+            inode = target[8:-1]
+            if inode in inodes:
+                for row in rows:
+                    if row["inode"] == inode and int(entry) not in row["owner_pids"]:
+                        row["owner_pids"].append(int(entry))
+    for row in rows:
+        row["owner_pids"] = sorted(row["owner_pids"])
+    return {"rows": rows, "problems": problems,
+            "netns": os.readlink("/proc/self/ns/net"),
+            "unreadable_tables_are_not_empty_inventories": True}
 
 
 class NamespaceError(RuntimeError):
@@ -448,6 +531,10 @@ def _worker_main(sock_path: str, ready_path: str, log_path: str) -> int:
                 listing.append({"pid": int(entry), "comm": comm, "cmdline": cmdline[:400],
                                 "plugin_maps": hits})
             return {"ok": True, "processes": listing, "netns": netns}
+        if op == OP_LISTENERS:
+            # Read-only: the inventory is computed inside the namespace, so it reports exactly the
+            # sockets the experimental population owns and nothing on the host.
+            return {"ok": True, "listeners": _listener_inventory(), "netns": netns}
         if op == OP_PROBE_CONNECT:
             host = str(req.get("host") or "")
             port = int(req.get("port") or 0)
@@ -729,6 +816,10 @@ class NamespaceWorker:
     def probe_connect(self, host: str, port: int, *, timeout: float = 3.0) -> dict[str, Any]:
         return self.request({"op": OP_PROBE_CONNECT, "host": host, "port": port,
                              "timeout": timeout})
+
+    def listeners(self) -> dict[str, Any]:
+        """Read-only listener inventory from inside the measured namespace."""
+        return self.request({"op": OP_LISTENERS})
 
     def owned_pids(self) -> list[int]:
         """Every process the worker accounts for — the ownership proof, not a global pgrep."""

@@ -821,8 +821,72 @@ def check_reconnect(doc: Any, spec: dict[str, Any]) -> list[str]:
     return problems
 
 
+def check_principal_set(doc: Any, spec: dict[str, Any]) -> list[str]:
+    """The journal's principal population must be exactly the declared one, per case.
+
+    A single ``expect`` principal is wrong for a journal that deliberately carries a second,
+    authenticated-but-wrong principal: it refused the very case the control exists to record. But
+    "any principal is fine" is equally wrong, so the exact multiset is declared and counted.
+    """
+    rows = select(doc, spec)
+    if not rows:
+        return ["journal holds no record of the declared type"]
+    field = spec.get("field", "decision.trusted.trusted_principal")
+    want = spec.get("expect_counts") or {}
+    counts: dict[str, int] = {}
+    for r in rows:
+        value = _walk(r, field)
+        if value in (None, ""):
+            return [f"record seq {r.get('seq')} carries no principal at {field}"]
+        counts[value] = counts.get(value, 0) + 1
+    if counts != want:
+        return [f"principal population {counts} != expected {want}"]
+    return []
+
+
+def check_retention_decision(doc: Any, spec: dict[str, Any]) -> list[str]:
+    """Retention must be decided from the broker-derived retain flag, with an attributable stage.
+
+    The generic ``retention`` check reads ``elapsed_s``/``limit_s``, which a policy-refusal journal
+    does not carry: a retained message refused by policy is not an expiry observation. What the
+    journal does carry is the decision, the stage and the broker's own retain flag, and those are
+    what this reads. A positive sentinel is required where the claim is that retention policy, not
+    transport failure, produced the refusal.
+    """
+    rows = select(doc, spec)
+    if not rows:
+        return ["journal holds no record of the declared type"]
+    admitted_field = spec.get("admitted_field", "decision.admitted")
+    stage_field = spec.get("stage_field", "decision.stage")
+    retain_field = spec.get("broker_retain_field", "decision.transport.broker_retain")
+    problems: list[str] = []
+    admitted_seen = False
+    for r in rows:
+        admitted = _walk(r, admitted_field)
+        stage = _walk(r, stage_field)
+        retain = _walk(r, retain_field)
+        if admitted is None:
+            problems.append(f"record seq {r.get('seq')} records no admission outcome")
+            continue
+        if admitted is True:
+            admitted_seen = True
+        if spec.get("require_broker_retain_boolean") and not isinstance(retain, bool):
+            problems.append(
+                f"record seq {r.get('seq')} carries no Boolean broker-derived retain flag "
+                f"at {retain_field}")
+        if admitted is False and stage == "trusted_context.transport_policy_retain" \
+                and retain is not True:
+            problems.append(
+                f"record seq {r.get('seq')} refuses at the retention-policy stage without a "
+                "broker-derived retained message")
+    if spec.get("require_positive_sentinel") and not admitted_seen:
+        problems.append("journal holds no admitted positive sentinel")
+    return problems
+
+
 CHECKS: dict[str, Callable[[Any, dict[str, Any]], list[str]]] = {
     "principal": check_principal,
+    "principal_set": check_principal_set,
     "topic_identity": check_topic_identity,
     "payload_identity": check_payload_identity,
     "boundary_decision": check_boundary_decision,
@@ -830,6 +894,7 @@ CHECKS: dict[str, Callable[[Any, dict[str, Any]], list[str]]] = {
     "puback": check_puback,
     "profile": check_profile,
     "retention": check_retention,
+    "retention_decision": check_retention_decision,
     "reconnect": check_reconnect,
 }
 

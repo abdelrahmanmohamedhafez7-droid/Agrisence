@@ -60,8 +60,18 @@ export A7_R3_FAULT="$FAULT"
 
 if [ "$MODE" = "authoritative" ] && [ -z "${ASSIGNMENT:-}" ]; then
     # An authoritative invocation must always name its assignment; the gate is not permitted to
-    # derive expected identities from the checkout it is supposed to be verifying.
-    echo "REFUSED: authoritative execution requires an explicit candidate-bound assignment" >&2
+    # derive expected identities from the checkout it is supposed to be verifying. The refusal is
+    # structured, so "no assignment" is distinguishable from "unbound record" and from "no
+    # authority" by the reason code rather than by the exit status alone.
+    python3 - <<'PY'
+import json, time
+print(json.dumps({
+    "mode": "authoritative", "status": "FAIL_CLOSED",
+    "reason_code": "AUTHORITATIVE_ASSIGNMENT_REQUIRED",
+    "detail": "authoritative execution requires an explicit candidate-bound assignment",
+    "final_population_dispatched": False, "dispatched_stages": [],
+    "recorded_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, indent=2))
+PY
     exit 64
 fi
 if [ -n "${ASSIGNMENT:-}" ] && [ ! -f "$ASSIGNMENT" ]; then
@@ -75,7 +85,33 @@ fi
 # authorization. The finite trust assumption is documented in R3_AUTHORIZATION.md.
 # ---------------------------------------------------------------------------
 if [ "$MODE" = "authoritative" ]; then
+    # The refusal is a structured record on stdout, not only a message on stderr. A test that
+    # observes the exit code alone cannot distinguish "refused for the reserved-authority reason"
+    # from "refused because the assignment was missing", and the two have different remedies. The
+    # exit code stays 69 and every check below stays fail-closed; only the observability changes.
+    if [ -z "${ASSIGNMENT:-}" ]; then
+        python3 - <<'PY'
+import json, time
+print(json.dumps({
+    "mode": "authoritative", "status": "FAIL_CLOSED",
+    "reason_code": "AUTHORITATIVE_ASSIGNMENT_REQUIRED",
+    "detail": "authoritative execution requires an explicit candidate-bound assignment",
+    "final_population_dispatched": False, "dispatched_stages": [],
+    "recorded_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, indent=2))
+PY
+        exit 64
+    fi
     if [ -z "${A7_CENTRAL_R4_AUTHORIZATION:-}" ]; then
+        python3 - <<'PY'
+import json, time
+print(json.dumps({
+    "mode": "authoritative", "status": "FAIL_CLOSED",
+    "reason_code": "FINAL_AUTHORITATIVE_POPULATION_RESERVED_FOR_R4",
+    "detail": ("no Central R4 authorization record was supplied; the final authoritative "
+               "population is reserved for R4 and is not dispatched"),
+    "final_population_dispatched": False, "dispatched_stages": [],
+    "recorded_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, indent=2))
+PY
         cat >&2 <<'MSG'
 Authoritative execution is FAIL CLOSED.
 
@@ -93,28 +129,53 @@ MSG
     fi
     AUTH_RECORD="$A7_CENTRAL_R4_AUTHORIZATION"
     if [ ! -f "$AUTH_RECORD" ]; then
-        echo "REFUSED: authorization record not found: $AUTH_RECORD" >&2; exit 69
+        python3 - "$AUTH_RECORD" <<'PY'
+import json, sys, time
+print(json.dumps({
+    "mode": "authoritative", "status": "FAIL_CLOSED",
+    "reason_code": "AUTHORIZATION_RECORD_NOT_FOUND",
+    "detail": f"authorization record not found: {sys.argv[1]}",
+    "final_population_dispatched": False, "dispatched_stages": [],
+    "recorded_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, indent=2))
+PY
+        exit 69
     fi
     # The record must name the candidate actually checked out and the manifest actually present.
     python3 - "$AUTH_RECORD" "$REPO_ROOT" "$HERE" <<'PY'
-import json, subprocess, sys, hashlib
+import json, subprocess, sys, hashlib, time
 from pathlib import Path
-record = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
-repo, harness = sys.argv[2], Path(sys.argv[3])
-head = subprocess.run(["git","-C",repo,"rev-parse","HEAD"],capture_output=True,text=True).stdout.strip()
-tree = subprocess.run(["git","-C",repo,"rev-parse","HEAD^{tree}"],capture_output=True,text=True).stdout.strip()
+record_path, repo, harness = Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3])
+def refuse(reason, detail, **extra):
+    print(json.dumps({"mode": "authoritative", "status": "FAIL_CLOSED",
+                      "reason_code": reason, "detail": detail,
+                      "final_population_dispatched": False, "dispatched_stages": [],
+                      "recorded_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                      **extra}, indent=2))
+    raise SystemExit(69)
+try:
+    record = json.loads(record_path.read_text(encoding="utf-8"))
+except (OSError, json.JSONDecodeError) as exc:
+    refuse("AUTHORIZATION_RECORD_MALFORMED", f"{type(exc).__name__}: {exc}")
+if not isinstance(record, dict):
+    refuse("AUTHORIZATION_RECORD_MALFORMED", "the authorization record is not a JSON object")
+head = subprocess.run(["git", "-C", repo, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+tree = subprocess.run(["git", "-C", repo, "rev-parse", "HEAD^{tree}"], capture_output=True, text=True).stdout.strip()
 manifest = harness.parent / "development/r3_authoritative_runner_engineering" / "requirements_and_control_manifest" / "control_manifest.json"
 mdig = hashlib.sha256(manifest.read_bytes()).hexdigest() if manifest.is_file() else None
-problems = []
-if record.get("candidate_head") != head: problems.append(f"candidate_head {record.get('candidate_head')} != {head}")
-if record.get("candidate_tree") != tree: problems.append(f"candidate_tree {record.get('candidate_tree')} != {tree}")
-if record.get("control_manifest_sha256") != mdig: problems.append("control manifest digest mismatch")
+mismatched = {}
+if record.get("candidate_head") != head:
+    mismatched["candidate_head"] = {"recorded": record.get("candidate_head"), "actual": head}
+if record.get("candidate_tree") != tree:
+    mismatched["candidate_tree"] = {"recorded": record.get("candidate_tree"), "actual": tree}
+if record.get("control_manifest_sha256") != mdig:
+    mismatched["control_manifest_sha256"] = {"recorded": record.get("control_manifest_sha256"), "actual": mdig}
 if record.get("authority") != "CENTRAL_ENGINEERING_R4_AUTHORIZATION":
-    problems.append("record is not a Central R4 authorization")
-if problems:
-    print("REFUSED: authorization record does not bind this candidate:", file=sys.stderr)
-    for p in problems: print("  " + p, file=sys.stderr)
-    raise SystemExit(69)
+    mismatched["authority"] = {"recorded": record.get("authority"),
+                               "actual": "CENTRAL_ENGINEERING_R4_AUTHORIZATION"}
+if mismatched:
+    refuse("AUTHORIZATION_RECORD_DOES_NOT_BIND_CANDIDATE",
+           "the authorization record does not bind this candidate and manifest",
+           mismatched=mismatched)
 print("authorization record accepted")
 PY
     AUTH_EXIT=$?

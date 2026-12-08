@@ -352,6 +352,35 @@ def _gate_stage(assignment: r3_gate.Assignment, *, repo: Path, toolchain_root: s
     return r3_runner.Stage(r3_runner.ST_ENTRY_GATE, action)
 
 
+def _gate_disposition(runner: "r3_runner.Runner", check_id: str, *, label: str) -> dict[str, Any]:
+    """Lift one checked disposition out of the entry gate's own result.
+
+    The gate result is a list of checks, not a mapping of observations. Reading
+    ``gate["protected_refs"]`` looked for a key that has never existed, so a fully successful
+    gate was summarised as ``NO_GATE_OBSERVATION`` and the summary claimed an absence that had
+    not happened. The observation is taken from the check that measured it, and only when that
+    check is present, successful and carries a populated observed value; anything else is
+    recorded as what it is rather than being replaced by a success-shaped object.
+    """
+    gate = runner.context.get("gate")
+    checks = gate.get("checks") if isinstance(gate, dict) else None
+    if isinstance(checks, list):
+        for check in checks:
+            if not isinstance(check, dict) or check.get("check_id") != check_id:
+                continue
+            if check.get("ok") is not True:
+                return {"observed": "GATE_CHECK_NOT_OK", "check_id": check_id,
+                        "ok": check.get("ok"),
+                        "note": f"the entry gate's {label} check did not succeed"}
+            observed = check.get("observed")
+            if not isinstance(observed, dict) or not observed:
+                return {"observed": "GATE_OBSERVATION_INCOMPLETE", "check_id": check_id,
+                        "note": f"the entry gate's {label} check recorded no observation"}
+            return dict(observed)
+    return {"observed": "NO_GATE_OBSERVATION",
+            "note": f"the entry gate did not record {label}"}
+
+
 def _collect_stage(population: tuple[str, ...]) -> r3_runner.Stage:
     def action(runner: r3_runner.Runner) -> r3_runner.StageOutcome:
         out = runner.run_dir / "collection.txt"
@@ -1178,10 +1207,10 @@ def _phase_a_stage(run_dir: Path) -> r3_runner.Stage:
                       "exit_code": o.exit_code}
             for o in runner.ledger.outcomes
         }
-        summary["protected_reference_disposition"] = (
-            (runner.context.get("gate") or {}).get("protected_refs") or {})
-        summary["stray_containment_disposition"] = (
-            (runner.context.get("gate") or {}).get("stray_ref") or {})
+        summary["protected_reference_disposition"] = _gate_disposition(
+            runner, "protected_refs", label="protected-reference observations")
+        summary["stray_containment_disposition"] = _gate_disposition(
+            runner, "stray_ref", label="stray-reference observation")
         # An absent verifier payload is recorded as absent. Substituting an empty dict made a
         # successful-but-unverified stage look like a verification that observed nothing, and the
         # completeness rule then rejected the record for the wrong reason.
@@ -1711,9 +1740,19 @@ def _cleanup_stage(worker_holder: dict[str, Any]) -> r3_runner.Stage:
                 reason="OK", detail="no measured namespace was created; nothing owned",
                 observed={"owned": []})
         before = worker.owned_pids()
+        # Captured while the namespace is still live, before any owned subject is stopped. After
+        # termination these sockets no longer exist, so an absence observed then would prove nothing;
+        # LISTENER_CLEANUP judges exactly the identities captured here, after termination.
+        listener_inventory = worker.listeners()
+        namespace_identity = worker.observe()
+        runner.context["listener_inventory"] = listener_inventory
+        runner.context["listener_namespace"] = namespace_identity.as_dict()
         stop = worker.stop()
         remaining = stop.get("unreaped", [])
-        payload = {"owned_pids": before, "stop": stop, "remaining": remaining}
+        payload = {"owned_pids": before, "stop": stop, "remaining": remaining,
+                   "listener_inventory": listener_inventory,
+                   "listener_namespace": namespace_identity.as_dict()}
+        runner.context["process_cleanup"] = payload
         (runner.run_dir / "process_cleanup.json").write_text(
             json.dumps(payload, indent=2) + "\n", encoding="utf-8")
         ok = not remaining and not stop.get("error") and stop.get("worker_exit") == 0
@@ -1721,6 +1760,112 @@ def _cleanup_stage(worker_holder: dict[str, Any]) -> r3_runner.Stage:
             stage=r3_runner.ST_PROCESS_CLEANUP, attempted=True, exit_code=0 if ok else 1, ok=ok,
             reason="OK" if ok else "OWNED_PROCESSES_REMAIN", observed=payload)
     return r3_runner.Stage(r3_runner.ST_PROCESS_CLEANUP, action)
+
+
+def _host_listening_ports() -> dict[str, Any]:
+    """Read-only host-side TCP listener table, used only as an independent conservation check.
+
+    A namespace listener does not appear in the host table, so this is not the primary absence
+    proof; it is the separately bound host-conservation observation the stage records beside it.
+    """
+    ports: set[int] = set()
+    problems: list[str] = []
+    for path in ("/proc/net/tcp", "/proc/net/tcp6"):
+        try:
+            lines = Path(path).read_text(encoding="utf-8", errors="replace").splitlines()
+        except OSError as exc:
+            problems.append(f"{path}: {type(exc).__name__}: {exc}")
+            continue
+        for line in lines[1:]:
+            parts = line.split()
+            if len(parts) < 10 or parts[3] != "0A":
+                continue
+            ports.add(int(parts[1].partition(":")[2], 16))
+    return {"ports": sorted(ports), "problems": problems,
+            "source": "host /proc/net/tcp{,6}, read-only"}
+
+
+def _listener_cleanup_stage(worker_holder: dict[str, Any]) -> r3_runner.Stage:
+    """Verify that the listeners this run owned are gone, and that the namespace is gone with them.
+
+    The inventory is captured by ``PROCESS_CLEANUP`` while the namespace is live; this stage runs
+    after termination and judges the *same* identities. An unreadable or unattributed inventory is a
+    failure here rather than an empty success: a stage that never measured the sockets cannot claim
+    they are absent. The absence evidence is the reaped worker, the unreachable namespace, the
+    surviving-socket scan and the independently bound host conservation table.
+    """
+
+    def action(runner: r3_runner.Runner) -> r3_runner.StageOutcome:
+        worker = worker_holder.get("worker")
+        if worker is None:
+            payload = {"state": "NOT_APPLICABLE", "reason": "NO_MEASURED_NAMESPACE",
+                       "owned_listeners": [], "note": "host-only mode creates no namespace"}
+            (runner.run_dir / "listener_cleanup.json").write_text(
+                json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+            return r3_runner.StageOutcome(
+                stage=r3_runner.ST_LISTENER_CLEANUP, attempted=True, exit_code=0, ok=True,
+                reason="NOT_APPLICABLE", detail="no measured namespace; nothing owned",
+                observed=payload)
+        inventory = runner.context.get("listener_inventory") or {}
+        entries = inventory.get("listeners") or {}
+        rows = entries.get("rows") or []
+        problems = list(entries.get("problems") or [])
+        namespace = runner.context.get("listener_namespace") or {}
+        cleanup = runner.context.get("process_cleanup") or {}
+        stop = cleanup.get("stop") or {}
+        remaining = cleanup.get("remaining") or stop.get("unreaped") or []
+        worker_reaped = (getattr(worker, "proc", None) is not None
+                         and getattr(worker.proc, "returncode", None) is not None)
+        # A live re-observe would mean the namespace survived its own teardown.
+        try:
+            worker.observe()
+            namespace_reachable_after = True
+        except Exception as exc:  # recorded, never hidden
+            namespace_reachable_after = False
+            namespace_after_error = f"{type(exc).__name__}: {exc}"
+        host = _host_listening_ports()
+        surviving = [r for r in rows if r.get("port") in set(host["ports"])]
+        unattributed = [r for r in rows if not r.get("owner_pids")]
+        if not rows:
+            problems.append("NO_OWNED_LISTENERS_WERE_CAPTURED: the inventory is empty, so the "
+                            "absence below is a statement about nothing")
+        if problems:
+            state, ok, reason = "INCOMPLETE_INVENTORY", False, "LISTENER_INVENTORY_UNREADABLE"
+        elif unattributed:
+            state, ok, reason = "UNATTRIBUTED_LISTENER", False, "LISTENER_OWNERSHIP_UNRESOLVED"
+        elif not worker_reaped or remaining:
+            state, ok, reason = "OWNER_NOT_REAPED", False, "OWNED_PROCESSES_REMAIN"
+        elif namespace_reachable_after:
+            state, ok, reason = "NAMESPACE_SURVIVED", False, "NAMESPACE_STILL_REACHABLE"
+        elif surviving:
+            state, ok, reason = "LISTENER_SURVIVED", False, "OWNED_LISTENER_STILL_PRESENT"
+        else:
+            state, ok, reason = "CLEAN", True, "OK"
+        payload = {
+            "state": state,
+            "captured_before_termination": bool(rows),
+            "namespace": namespace,
+            "owned_listeners": rows,
+            "unattributed_listeners": unattributed,
+            "post_termination": {
+                "worker_reaped": worker_reaped,
+                "worker_exit": stop.get("worker_exit"),
+                "remaining_owned_pids": remaining,
+                "namespace_reachable_after": namespace_reachable_after,
+                "namespace_after_error": namespace_after_error if not namespace_reachable_after else None,
+            },
+            "host_conservation": host,
+            "surviving_owned_listeners": surviving,
+            "problems": problems,
+            "note": ("the inventory was captured before termination and judged after it; an empty "
+                     "or unattributed inventory is a failure, not an absence claim"),
+        }
+        (runner.run_dir / "listener_cleanup.json").write_text(
+            json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+        return r3_runner.StageOutcome(
+            stage=r3_runner.ST_LISTENER_CLEANUP, attempted=True, exit_code=0 if ok else 1, ok=ok,
+            reason=reason, detail=state, observed=payload)
+    return r3_runner.Stage(r3_runner.ST_LISTENER_CLEANUP, action)
 
 
 def _adapter_stage(toolchain_root: str | None) -> r3_runner.Stage:
@@ -1843,6 +1988,9 @@ def _stages(assignment: r3_gate.Assignment, *, mode: str, run_dir: Path,
                         expected_candidate_tree=assignment.candidate_tree,
                         execution=execution),
         _cleanup_stage(worker_holder),
+        # Runs after PROCESS_CLEANUP, as the stage definitions require: the inventory was captured
+        # before termination, and this stage judges those exact identities once the namespace is gone.
+        _listener_cleanup_stage(worker_holder),
         # The package is assembled first and then screened, so screening judges exactly the bytes
         # that would be published. Screening the working directory instead would reject the helper
         # scripts that never ship and would say nothing about the package itself.
@@ -3199,18 +3347,17 @@ def main(argv: list[str] | None = None) -> int:
     # judged, the gate that observed the remote reference heads. None of them is a placeholder, and
     # none is inferred from an absent value: where a component genuinely did not run, the field says
     # so explicitly instead of being omitted or left empty.
-    gate_obs = (runner.context.get("gate") or {})
     summary["invocation_id"] = (getattr(execution, "invocation_id", None)
                                 or runner.context.get("invocation_id")
                                 or f"{run_dir.name}-no-producer-invocation")
-    summary["protected_reference_disposition"] = (
-        gate_obs.get("protected_refs") if isinstance(gate_obs, dict) else None) or {
-            "observed": "NO_GATE_OBSERVATION",
-            "note": "the entry gate did not record protected-reference observations"}
-    summary["stray_containment_disposition"] = (
-        gate_obs.get("stray_ref") if isinstance(gate_obs, dict) else None) or {
-            "observed": "NO_GATE_OBSERVATION",
-            "note": "the entry gate did not record a stray-reference observation"}
+    # Read from the gate's own checks, where the references were actually measured. The
+    # previous expression looked for these names as keys of the gate result, which holds a
+    # ``checks`` list, so both dispositions were recorded as NO_GATE_OBSERVATION on every
+    # successful run - an asserted absence that the gate had in fact contradicted.
+    summary["protected_reference_disposition"] = _gate_disposition(
+        runner, "protected_refs", label="protected-reference observations")
+    summary["stray_containment_disposition"] = _gate_disposition(
+        runner, "stray_ref", label="stray-reference observation")
     summary["semantic_verification"] = (
         runner.context.get("verifier") or {
             "skipped": "VERIFIER_DID_NOT_RUN",
@@ -3273,6 +3420,20 @@ def main(argv: list[str] | None = None) -> int:
                                             else vars(committed)),
         "summary_bytes_frozen_before_packaging": True,
         "phase_a_constructed_once": True,
+        # Digest-bound to the Phase A record and to the frozen summary bytes, so the terminal record
+        # cannot be read as the packaging outcome of a different run, candidate or summary. Phase B
+        # verifies these bindings rather than trusting the record's own claim to be terminal.
+        "binding": {
+            "phase_a_outcome_digest": phase_a.get("outcome_digest"),
+            "run_summary_digest": phase_a.get("run_summary_digest"),
+            "summary_sha256": hashlib.sha256(frozen_bytes).hexdigest(),
+            "candidate": phase_a.get("candidate"),
+            "candidate_tree": phase_a.get("candidate_tree"),
+            "run_id": phase_a.get("run_id"),
+            "invocation_id": phase_a.get("invocation_id"),
+            "mode": phase_a.get("mode"),
+            "manifest": str(manifest_path),
+        },
     }
     if enclosing_stage is not None:
         post_dispositions["ENCLOSING_PROCESS"] = (

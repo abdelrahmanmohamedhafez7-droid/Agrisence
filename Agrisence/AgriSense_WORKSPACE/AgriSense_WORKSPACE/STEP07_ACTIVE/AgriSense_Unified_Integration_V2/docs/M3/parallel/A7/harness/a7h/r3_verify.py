@@ -464,6 +464,7 @@ def _verify_one(spec: dict[str, Any], rec: dict[str, Any], *, run_dir: Path,
     # attributing a refusal stage to a control whose purpose is to establish a positive fact would be
     # relabelling the control.
     declared_stage = spec.get("expected_causal_rejection_stage")
+    declared_categories = spec.get("expected_causal_categories") or []
     recorded_stage = rec.get("causal_stage")
     nonapp = spec.get("permitted_nonapplicability") or {}
     stage_waived = isinstance(nonapp, dict) and "causal_rejection_stage" in nonapp
@@ -472,6 +473,16 @@ def _verify_one(spec: dict[str, Any], rec: dict[str, Any], *, run_dir: Path,
             verdict.fail(V_MISSING_CAUSAL, cid,
                          "record does not carry the causal stage its control declares",
                          expected=declared_stage, actual=recorded_stage)
+            return
+    elif declared_categories:
+        # A composite or positive control records the *category* of the experiment, not a
+        # single rejection boundary. The category is declared by the contract and checked
+        # here; the per-case rejection stages are enforced by the semantic rules, so a
+        # record cannot satisfy this by inventing one stage for a control that has none.
+        if recorded_stage not in declared_categories:
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         "record does not carry a causal category its control declares",
+                         expected=declared_categories, actual=recorded_stage)
             return
     elif stage_waived and recorded_stage not in (None, ""):
         verdict.fail(V_CONTRADICTORY, cid,
@@ -766,6 +777,13 @@ def _apply_rule(rule: dict[str, Any], cid: str, observed: dict[str, Any],
             claims_absence = isinstance(value, int) and not isinstance(value, bool) and value == 0
             wrong_type = not isinstance(value, int) or isinstance(value, bool)
             claim_text = "an integer occurrence count of zero"
+        elif representation == "asserted_absence_true":
+            # The field is an *assertion of absence*: True means "the thing was absent". Reading it
+            # as a presence flag inverted the claim, and reading it as boolean_absence required False
+            # and refused the only correct record.
+            claims_absence = value is True
+            wrong_type = value is not None and not isinstance(value, bool)
+            claim_text = "a Boolean true absence assertion"
         elif representation in ("boolean_absence", "presence_boolean"):
             claims_absence = value is False
             wrong_type = value is not None and not isinstance(value, bool)
@@ -1482,6 +1500,262 @@ def _apply_rule(rule: dict[str, Any], cid: str, observed: dict[str, Any],
             verdict.fail(V_MISSING_CAUSAL, cid,
                          f"printed record reports {rule.get('json_field')}={actual!r}",
                          expected=rule.get("want"), actual=actual)
+        return
+    if kind == "nonempty_string":
+        # A principal, topic or reason asserted as a string must actually be a non-empty string.
+        # Truthiness accepted 1 and True as "a principal"; this does not.
+        if not isinstance(value, str) or not value:
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         f"required observation {field_path} is not a non-empty string",
+                         actual=value, actual_type=type(value).__name__)
+        return
+    if kind == "observed_value_is":
+        # Exact value with the exact type. ``required_observations`` compares with ``!=``, under
+        # which True == 1; a stage, code or count asserted as a number must not be satisfiable by a
+        # Boolean, and a Boolean claim must not be satisfiable by 1.
+        want = rule.get("want")
+        if type(value) is not type(want) or value != want:
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         f"required observation {field_path} is not {want!r}",
+                         expected=want, actual=value,
+                         actual_type=type(value).__name__,
+                         expected_type=type(want).__name__)
+        return
+    if kind == "identity_object_is":
+        # A receiver-identity claim is an object with typed fields and a verified TLS state, not a
+        # Boolean. Reading ``worker.final_validation is True`` accepted any truthy value, including
+        # a string, so the identity the control is about was never actually checked.
+        obj = value
+        if not isinstance(obj, dict) or not obj:
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         f"{field_path} is not a populated identity object", actual=obj)
+            return
+        problems = []
+        for name, type_name in (rule.get("require_fields") or {}).items():
+            actual = obj.get(name)
+            py_type = {"int": int, "str": str, "bool": bool}.get(type_name)
+            if py_type is None:
+                verdict.fail(V_MANIFEST_MALFORMED, cid,
+                             f"unknown identity field type {type_name!r}")
+                return
+            if py_type is bool:
+                ok = isinstance(actual, bool)
+            elif py_type is int:
+                ok = isinstance(actual, int) and not isinstance(actual, bool)
+            else:
+                ok = isinstance(actual, str) and bool(actual)
+            if not ok:
+                problems.append(f"{name} is not a {type_name} (actual {actual!r})")
+        tls = obj.get("tls")
+        if not isinstance(tls, dict):
+            problems.append("tls is not an object")
+        else:
+            for key, want in (rule.get("tls_require") or {}).items():
+                if tls.get(key) != want:
+                    problems.append(f"tls.{key}={tls.get(key)!r} != {want!r}")
+        if problems:
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         f"{field_path} is not the required receiver identity",
+                         problems=problems)
+        return
+    if kind == "wiretap_retransmission":
+        # Q01. The retransmission claim is read from the ordered wiretap, not from two loose
+        # booleans a producer could type. Required, in order: an original client PUBLISH, a dropped
+        # server PUBACK for that packet id, a connection cut and a re-established session, then a
+        # client PUBLISH with DUP set on the *same* packet id and the *same* payload digest.
+        # The wiretap travels through the recorder's existing ``evidence`` interface, a sibling of
+        # ``observed``; reading only ``observed`` made a recorded tap look absent.
+        events = _lookup(record if record is not None else observed, field_path)
+        events = events if isinstance(events, list) else []
+        if not events:
+            verdict.fail(V_MISSING_CAUSAL, cid, "no wiretap events were recorded", actual=value)
+            return
+        ordered = [e for e in events if isinstance(e, dict)]
+        seq = [e.get("seq") for e in ordered]
+        if seq != sorted(x for x in seq if isinstance(x, int)):
+            verdict.fail(V_MISSING_CAUSAL, cid, "wiretap events are not in recorded order",
+                         seq=seq)
+            return
+
+        def _first(pred):
+            return next((e for e in ordered if pred(e)), None)
+
+        original = _first(lambda e: e.get("dir") == "c2s" and e.get("type") == "PUBLISH"
+                          and e.get("dup") is False)
+        if original is None:
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         "wiretap records no original non-DUP client PUBLISH")
+            return
+        dropped = _first(lambda e: e.get("dir") == "s2c" and e.get("type") == "PUBACK"
+                         and e.get("dropped") is True
+                         and e.get("mid") == original.get("mid"))
+        if dropped is None:
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         "wiretap records no dropped server PUBACK for the original packet id",
+                         mid=original.get("mid"))
+            return
+        if not any(e.get("event") == "client_connection_cut" for e in ordered):
+            verdict.fail(V_MISSING_CAUSAL, cid, "wiretap records no connection cut")
+            return
+        resumed = _first(lambda e: e.get("type") == "CONNACK"
+                         and e.get("session_present") is True)
+        if resumed is None:
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         "wiretap records no re-established session with session_present=true")
+            return
+        repeats = [e for e in ordered if e.get("dir") == "c2s"
+                   and e.get("type") == "PUBLISH" and e.get("dup") is True]
+        if not repeats:
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         "wiretap records no DUP client PUBLISH after the reconnect")
+            return
+        repeat = repeats[0]
+        if repeat.get("seq") is not None and resumed.get("seq") is not None \
+                and repeat["seq"] < resumed["seq"]:
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         "the DUP PUBLISH precedes the re-established session")
+            return
+        if repeat.get("mid") != original.get("mid"):
+            verdict.fail(V_CONTRADICTORY, cid,
+                         "the retransmitted publish uses a different packet id",
+                         original_mid=original.get("mid"), repeat_mid=repeat.get("mid"))
+            return
+        if repeat.get("payload_sha256") != original.get("payload_sha256"):
+            verdict.fail(V_CONTRADICTORY, cid,
+                         "the retransmitted publish carries different payload bytes",
+                         original_sha=original.get("payload_sha256"),
+                         repeat_sha=repeat.get("payload_sha256"))
+            return
+        return
+    if kind == "mapping_exact_keys":
+        # A fixed case population is a mapping with exactly the declared keys. An omitted case and
+        # an invented case are both refusals; a list would silently reorder and duplicate.
+        keys = list(rule.get("keys") or [])
+        if not isinstance(value, dict):
+            verdict.fail(V_MISSING_CAUSAL, cid, f"{field_path} is not a mapping", actual=value)
+            return
+        actual_keys = set(value)
+        if actual_keys != set(keys):
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         f"{field_path} does not carry exactly the declared case population",
+                         missing=sorted(set(keys) - actual_keys),
+                         unexpected=sorted(actual_keys - set(keys)))
+            return
+        if any(not isinstance(v, dict) or not v for v in value.values()):
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         f"{field_path} has a case that is not a populated record")
+            return
+        return
+    if kind == "mapping_entry_field_is":
+        key = rule.get("key")
+        row = value.get(key) if isinstance(value, dict) else None
+        if not isinstance(row, dict):
+            verdict.fail(V_MISSING_CAUSAL, cid, f"{field_path}.{key} is absent", actual=row)
+            return
+        row_field = rule.get("row_field")
+        want = rule.get("want")
+        actual = row.get(row_field)
+        if type(actual) is not type(want) or actual != want:
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         f"{field_path}.{key}.{row_field} is not {want!r}",
+                         expected=want, actual=actual,
+                         actual_type=type(actual).__name__,
+                         expected_type=type(want).__name__)
+        return
+    if kind == "denial_population":
+        # The exact denial population: each declared case refused with the declared broker code
+        # and not delivered. Code 16 is not a denial, and a delivered row is not a refusal.
+        keys = list(rule.get("keys") or [])
+        if not isinstance(value, dict):
+            verdict.fail(V_MISSING_CAUSAL, cid, f"{field_path} is not a mapping", actual=value)
+            return
+        actual_keys = set(value)
+        if actual_keys != set(keys):
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         "the denial population is not exactly the declared one",
+                         missing=sorted(set(keys) - actual_keys),
+                         unexpected=sorted(actual_keys - set(keys)))
+            return
+        code_field = rule.get("code_field", "puback_reason_code")
+        delivered_field = rule.get("delivered_field", "delivered")
+        want_code = rule.get("want_code")
+        problems = []
+        for key in keys:
+            row = value.get(key) or {}
+            code = row.get(code_field)
+            if code != want_code:
+                problems.append(f"{key} carries {code_field}={code!r}, expected {want_code!r}")
+            if row.get(delivered_field) is not False:
+                problems.append(f"{key} records {delivered_field}={row.get(delivered_field)!r}, "
+                                "expected a measured False")
+        if problems:
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         "the denial population is not entirely refused as declared",
+                         problems=problems)
+        return
+    if kind == "row_field_equals_field":
+        rows = value if isinstance(value, list) else []
+        if not rows:
+            verdict.fail(V_MISSING_CAUSAL, cid, f"{field_path} lists no rows to check")
+            return
+        a = rule.get("row_field_a")
+        b = rule.get("row_field_b")
+        for row in rows:
+            if not isinstance(row, dict):
+                verdict.fail(V_MANIFEST_MALFORMED, cid, "row is not an object")
+                return
+            left, right = _lookup(row, a), _lookup(row, b)
+            if left != right:
+                verdict.fail(V_CONTRADICTORY, cid,
+                             f"row {row.get('vector_id') or row.get('VECTOR_ID')!r} records "
+                             f"{a}={left!r} but {b}={right!r}",
+                             row=row.get("vector_id") or row.get("VECTOR_ID"))
+                return
+        return
+    if kind == "row_field_is_boolean":
+        rows = value if isinstance(value, list) else []
+        if not rows:
+            verdict.fail(V_MISSING_CAUSAL, cid, f"{field_path} lists no rows to check")
+            return
+        row_field = rule.get("row_field")
+        for row in rows:
+            if not isinstance(row, dict):
+                verdict.fail(V_MANIFEST_MALFORMED, cid, "row is not an object")
+                return
+            actual = _lookup(row, row_field)
+            if not isinstance(actual, bool):
+                verdict.fail(V_MISSING_CAUSAL, cid,
+                             f"row {row.get('vector_id') or row.get('VECTOR_ID')!r} records "
+                             f"{row_field} as {type(actual).__name__}, expected bool",
+                             row=row.get("vector_id") or row.get("VECTOR_ID"))
+                return
+        return
+    if kind == "row_field_is_string":
+        rows = value if isinstance(value, list) else []
+        if not rows:
+            verdict.fail(V_MISSING_CAUSAL, cid, f"{field_path} lists no rows to check")
+            return
+        row_field = rule.get("row_field")
+        for row in rows:
+            if not isinstance(row, dict):
+                verdict.fail(V_MANIFEST_MALFORMED, cid, "row is not an object")
+                return
+            actual = _lookup(row, row_field)
+            if not isinstance(actual, str) or not actual:
+                verdict.fail(V_MISSING_CAUSAL, cid,
+                             f"row {row.get('vector_id') or row.get('VECTOR_ID')!r} records "
+                             f"{row_field} as {type(actual).__name__}, expected a non-empty string",
+                             row=row.get("vector_id") or row.get("VECTOR_ID"))
+                return
+        return
+    if kind == "collection_equals":
+        # Exact ordered population. Distinct from ``empty_collection`` and from a subset check: a
+        # count, a membership flag or an unordered set cannot express "exactly these rows".
+        want = list(rule.get("values") or [])
+        if not isinstance(value, list) or list(value) != want:
+            verdict.fail(V_MISSING_CAUSAL, cid,
+                         f"{field_path} is not exactly the declared population",
+                         expected=want, actual=value)
         return
     verdict.fail(V_MANIFEST_MALFORMED, cid, f"unknown semantic rule {kind!r}")
 

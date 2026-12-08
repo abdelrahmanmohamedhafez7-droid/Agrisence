@@ -1566,14 +1566,17 @@
     {
       "adverse_observation_only": false,
       "applicable_transport_profile": "development_profiles",
-      "contract_source_path": null,
-      "contract_status": "UNCONTRACTED",
+      "contract_source_path": "harness/a7h/r3_control_manifest.py#CONTRACTS",
+      "contract_status": "SOURCE_DERIVED",
       "control_family": "qos_semantics",
       "control_id": "A7-Q01",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
       "evidence_applicability": "NOT_REVIEWED_HERE",
       "evidence_applicability_basis": null,
+      "expected_causal_categories": [
+        "mqtt_protocol"
+      ],
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -1586,12 +1589,39 @@
       "required_evidence_artifacts": [],
       "required_evidence_checks": {},
       "required_negative_observations": [],
-      "required_positive_observations": [],
-      "semantic_contract_strength": "LEGACY_TABLE",
+      "required_positive_observations": [
+        "packet_mid",
+        "received_repeat",
+        "dropped_puback",
+        "actual_protocol_retransmission",
+        "evidence.wiretap"
+      ],
+      "semantic_contract_strength": "PREDICATE_AND_OBSERVATION",
       "semantics": {
+        "required_observations": {
+          "actual_protocol_retransmission": true,
+          "dropped_puback": true,
+          "received_repeat": "identical_repeat"
+        },
+        "required_present": [
+          "packet_mid"
+        ],
         "semantic_rules": [
           {
-            "rule": "qos_retransmission_distinct_from_republish"
+            "field": "actual_protocol_retransmission",
+            "rule": "observed_true"
+          },
+          {
+            "field": "dropped_puback",
+            "rule": "observed_true"
+          },
+          {
+            "field": "received_repeat",
+            "rule": "nonempty_string"
+          },
+          {
+            "field": "evidence.wiretap",
+            "rule": "wiretap_retransmission"
           }
         ]
       }
@@ -2118,15 +2148,16 @@
       "downstream_dependencies": [],
       "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
       "evidence_applicability_basis": "the worker's own JSON result carries delivery identity and exit status",
+      "expected_causal_categories": [
+        "selected_receiver_process_identity"
+      ],
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
       "mandatory": true,
-      "nonapplicability_source_authority": "a7h.r3_control_manifest.CONTRACTS: the contract states a positive or structural purpose, so a rejection stage would be an invented claim",
+      "nonapplicability_source_authority": null,
       "parameterized_case_identities": [],
-      "permitted_nonapplicability": {
-        "causal_rejection_stage": "not applicable: this control establishes a positive or structural fact, so no rejection stage is claimed"
-      },
+      "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_14_g01_process_identity.py::test_g01_positive_selected_lifecycle",
       "required_evidence_artifacts": [],
@@ -2140,6 +2171,7 @@
         "worker.delivery_principal",
         "worker.initial_validation",
         "worker.final_validation",
+        "worker.receiver",
         "child_exit"
       ],
       "semantic_contract_strength": "PREDICATE_AND_OBSERVATION",
@@ -2153,29 +2185,72 @@
           "enclosing_exit": 0,
           "expected_negative_child_failure": false,
           "worker.delivery_exact": true,
-          "worker.final_validation": true,
           "worker.mode": "positive"
         },
+        "required_present": [
+          "worker.initial_validation",
+          "worker.final_validation",
+          "worker.delivery_principal",
+          "worker.receiver"
+        ],
         "semantic_rules": [
           {
             "field": "worker.delivery_exact",
             "rule": "observed_true"
           },
           {
-            "field": "worker.final_validation",
-            "rule": "observed_true"
+            "left_field": "child_exit",
+            "right_field": "enclosing_exit",
+            "rule": "fields_equal"
           },
           {
             "field": "worker.delivery_principal",
-            "rule": "observed_true"
+            "rule": "nonempty_string"
           },
           {
             "field": "worker.initial_validation",
-            "rule": "observed_true"
+            "require_fields": {
+              "receiver_netns": "str",
+              "receiver_pid": "int",
+              "receiver_username": "str"
+            },
+            "rule": "identity_object_is",
+            "tls_require": {
+              "check_hostname": true,
+              "verify_mode": "CERT_REQUIRED"
+            }
           },
           {
-            "left_field": "child_exit",
-            "right_field": "enclosing_exit",
+            "field": "worker.final_validation",
+            "require_fields": {
+              "receiver_netns": "str",
+              "receiver_pid": "int",
+              "receiver_username": "str"
+            },
+            "rule": "identity_object_is",
+            "tls_require": {
+              "check_hostname": true,
+              "verify_mode": "CERT_REQUIRED"
+            }
+          },
+          {
+            "left_field": "worker.initial_validation.receiver_pid",
+            "right_field": "worker.receiver.pid",
+            "rule": "fields_equal"
+          },
+          {
+            "left_field": "worker.final_validation.receiver_pid",
+            "right_field": "worker.receiver.pid",
+            "rule": "fields_equal"
+          },
+          {
+            "left_field": "worker.initial_validation.receiver_netns",
+            "right_field": "worker.receiver.netns",
+            "rule": "fields_equal"
+          },
+          {
+            "left_field": "worker.final_validation.receiver_netns",
+            "right_field": "worker.receiver.netns",
             "rule": "fields_equal"
           }
         ]
@@ -2192,8 +2267,11 @@
       "downstream_dependencies": [],
       "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
       "evidence_applicability_basis": "the per-vector publish outcome and refusal are recorded from the client's own PUBACK",
-      "expected_causal_reason_where_required": "trusted_context.raw_json_parse",
-      "expected_causal_rejection_stage": "trusted_context.raw_json_parse",
+      "expected_causal_categories": [
+        "nonapplicable_transport"
+      ],
+      "expected_causal_reason_where_required": null,
+      "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
@@ -2204,12 +2282,15 @@
       "required_evidence_artifacts": [],
       "required_evidence_checks": {},
       "required_negative_observations": [
-        "cases[].refused_before_boundary"
+        "cases[].delivered_to_boundary"
       ],
       "required_positive_observations": [
         "count",
         "cases[].vector_id",
-        "cases[].expected_authorization"
+        "cases[].expected_authorization",
+        "cases[].published",
+        "cases[].puback_reason_code",
+        "raw_parse_only"
       ],
       "semantic_contract_strength": "PREDICATE_AND_OBSERVATION",
       "semantics": {
@@ -2222,10 +2303,30 @@
             "rule": "nonempty_collection"
           },
           {
+            "field": "raw_parse_only",
+            "rule": "nonempty_collection"
+          },
+          {
             "field": "cases",
             "row_field": "refused_before_boundary",
             "rule": "every_row_field_is",
             "want": true,
+            "where_row_field": "expected_authorization",
+            "where_value": "denied_acl"
+          },
+          {
+            "field": "cases",
+            "row_field": "published",
+            "rule": "every_row_field_is",
+            "want": true,
+            "where_row_field": "expected_authorization",
+            "where_value": "denied_acl"
+          },
+          {
+            "field": "cases",
+            "row_field": "puback_reason_code",
+            "rule": "every_row_field_is",
+            "want": 135,
             "where_row_field": "expected_authorization",
             "where_value": "denied_acl"
           }
@@ -2243,8 +2344,11 @@
       "downstream_dependencies": [],
       "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
       "evidence_applicability_basis": "the admission counts come from the boundary decisions the test itself reads",
-      "expected_causal_reason_where_required": "trusted_context.f01_validation",
-      "expected_causal_rejection_stage": "trusted_context.f01_validation",
+      "expected_causal_categories": [
+        "selected_route_canonical_vector"
+      ],
+      "expected_causal_reason_where_required": null,
+      "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
@@ -2282,6 +2386,26 @@
             ],
             "rule": "declared_sum_matches_total",
             "total_field": "applicable"
+          },
+          {
+            "field": "cases",
+            "rule": "nonempty_collection"
+          },
+          {
+            "field": "cases",
+            "row_field_a": "expected_stage",
+            "row_field_b": "observed.decision_stage",
+            "rule": "row_field_equals_field"
+          },
+          {
+            "field": "cases",
+            "row_field": "observed.admitted",
+            "rule": "row_field_is_boolean"
+          },
+          {
+            "field": "cases",
+            "row_field": "observed.f01_outcome",
+            "rule": "row_field_is_string"
           }
         ]
       }
@@ -2297,15 +2421,16 @@
       "downstream_dependencies": [],
       "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
       "evidence_applicability_basis": "the matrix is a source-derived table; the claim is about its own rows",
+      "expected_causal_categories": [
+        "source_derived_applicability"
+      ],
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
       "mandatory": true,
-      "nonapplicability_source_authority": "a7h.r3_control_manifest.CONTRACTS: the contract states a positive or structural purpose, so a rejection stage would be an invented claim",
+      "nonapplicability_source_authority": null,
       "parameterized_case_identities": [],
-      "permitted_nonapplicability": {
-        "causal_rejection_stage": "not applicable: this control establishes a positive or structural fact, so no rejection stage is claimed"
-      },
+      "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_15_r2_end_to_end_policy.py::test_r2b_applicability_matrix",
       "required_evidence_artifacts": [],
@@ -2351,8 +2476,11 @@
       "downstream_dependencies": [],
       "evidence_applicability": "EXTERNAL_ARTIFACT_REQUIRED",
       "evidence_applicability_basis": "the claim depends on what a real receiver journal recorded, so the journal is required and content-checked",
-      "expected_causal_reason_where_required": "trusted_context.f01_validation",
-      "expected_causal_rejection_stage": "trusted_context.f01_validation",
+      "expected_causal_categories": [
+        "version_policy"
+      ],
+      "expected_causal_reason_where_required": null,
+      "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
@@ -2367,7 +2495,7 @@
         "boundaries/r1-r2c-version/journal.jsonl": [
           {
             "check": "journal_occurrence",
-            "expect_count": 5,
+            "expect_count": 6,
             "record_type": "message"
           },
           {
@@ -2385,7 +2513,8 @@
       ],
       "required_positive_observations": [
         "server_selected_version",
-        "cases.valid_selected_version"
+        "cases.valid_selected_version",
+        "cases.valid_later_message"
       ],
       "semantic_contract_strength": "PREDICATE_AND_OBSERVATION",
       "semantics": {
@@ -2396,7 +2525,9 @@
           "cases.missing_version",
           "cases.unsupported_version",
           "cases.downgrade_attempt",
-          "cases.version_manipulation"
+          "cases.version_manipulation",
+          "cases.valid_selected_version",
+          "cases.valid_later_message"
         ],
         "semantic_rules": [
           {
@@ -2406,7 +2537,12 @@
             "stage_field": "cases.valid_selected_version.stage"
           },
           {
-            "admission_field": "cases.missing_version.admitted",
+            "admission_field": "cases.valid_later_message.admitted",
+            "required_stage": "trusted_context.accepted",
+            "rule": "admitted_requires_stage",
+            "stage_field": "cases.valid_later_message.stage"
+          },
+          {
             "allowed_stages": [
               "trusted_context.f01_validation"
             ],
@@ -2423,8 +2559,20 @@
             "stage_field": "cases.unsupported_version.stage"
           },
           {
-            "field": "cases.unsupported_version.admitted",
-            "rule": "observed_false"
+            "allowed_stages": [
+              "trusted_context.f01_validation"
+            ],
+            "field": "cases.downgrade_attempt.admitted",
+            "rule": "rejection_requires_stage",
+            "stage_field": "cases.downgrade_attempt.stage"
+          },
+          {
+            "allowed_stages": [
+              "trusted_context.f01_validation"
+            ],
+            "field": "cases.version_manipulation.admitted",
+            "rule": "rejection_requires_stage",
+            "stage_field": "cases.version_manipulation.stage"
           }
         ]
       }
@@ -2440,8 +2588,11 @@
       "downstream_dependencies": [],
       "evidence_applicability": "EXTERNAL_ARTIFACT_REQUIRED",
       "evidence_applicability_basis": "the claim depends on what a real receiver journal recorded, so the journal is required and content-checked",
-      "expected_causal_reason_where_required": "trusted_context.identity_claim",
-      "expected_causal_rejection_stage": "trusted_context.identity_claim",
+      "expected_causal_categories": [
+        "identity_policy"
+      ],
+      "expected_causal_reason_where_required": null,
+      "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
@@ -2456,12 +2607,15 @@
         "boundaries/r1-r2d-identity/journal.jsonl": [
           {
             "check": "journal_occurrence",
-            "expect_count": 8,
+            "expect_count": 6,
             "record_type": "message"
           },
           {
-            "check": "principal",
-            "expect": "synth-principal-vec-main",
+            "check": "principal_set",
+            "expect_counts": {
+              "synth-principal-dev-b": 1,
+              "synth-principal-vec-main": 5
+            },
             "field": "decision.trusted.trusted_principal",
             "record_type": "message"
           },
@@ -2478,10 +2632,12 @@
         "cases.incorrect_tenant_route.admitted",
         "cases.missing_node_id.admitted",
         "cases.unmapped_principal.admitted",
-        "cases.revoked_principal.admitted"
+        "cases.revoked_principal.admitted",
+        "cases.contradictory_payload_principal.admitted"
       ],
       "required_positive_observations": [
-        "cases.current_context.admitted"
+        "cases.current_context.admitted",
+        "cases.wrong_authenticated_principal.trusted_principal"
       ],
       "semantic_contract_strength": "PREDICATE_AND_OBSERVATION",
       "semantics": {
@@ -2491,7 +2647,9 @@
           "cases.incorrect_node_claim",
           "cases.revoked_principal",
           "cases.unmapped_principal",
-          "cases.incorrect_tenant_route"
+          "cases.incorrect_tenant_route",
+          "cases.missing_node_id",
+          "cases.contradictory_payload_principal"
         ],
         "semantic_rules": [
           {
@@ -2501,30 +2659,74 @@
             "stage_field": "cases.current_context.stage"
           },
           {
+            "allowed_stages": [
+              "trusted_context.identity_claim"
+            ],
             "field": "cases.incorrect_node_claim.admitted",
-            "rule": "observed_false"
+            "rule": "rejection_requires_stage",
+            "stage_field": "cases.incorrect_node_claim.stage"
           },
           {
             "allowed_stages": [
-              "broker_authentication",
-              "trusted_context.source_topic_binding"
+              "trusted_context.identity_claim"
+            ],
+            "field": "cases.wrong_authenticated_principal.admitted",
+            "rule": "rejection_requires_stage",
+            "stage_field": "cases.wrong_authenticated_principal.stage"
+          },
+          {
+            "allowed_stages": [
+              "trusted_context.identity_claim"
+            ],
+            "field": "cases.contradictory_payload_principal.admitted",
+            "rule": "rejection_requires_stage",
+            "stage_field": "cases.contradictory_payload_principal.stage"
+          },
+          {
+            "allowed_stages": [
+              "BROKER_AUTHORIZATION"
             ],
             "field": "cases.incorrect_tenant_route.admitted",
             "rule": "rejection_requires_stage",
             "stage_field": "cases.incorrect_tenant_route.stage"
           },
           {
-            "field": "cases.missing_node_id.admitted",
-            "rule": "observed_false"
+            "field": "cases.incorrect_tenant_route.puback_reason_code",
+            "rule": "observed_value_is",
+            "want": 135
           },
           {
             "allowed_stages": [
-              "trusted_context.credential_lifecycle",
-              "trusted_context.principal_mapping"
+              "BROKER_AUTHORIZATION"
+            ],
+            "field": "cases.unmapped_principal.admitted",
+            "rule": "rejection_requires_stage",
+            "stage_field": "cases.unmapped_principal.stage"
+          },
+          {
+            "field": "cases.unmapped_principal.puback_reason_code",
+            "rule": "observed_value_is",
+            "want": 135
+          },
+          {
+            "allowed_stages": [
+              "trusted_context.credential_lifecycle"
             ],
             "field": "cases.revoked_principal.admitted",
             "rule": "rejection_requires_stage",
             "stage_field": "cases.revoked_principal.stage"
+          },
+          {
+            "allowed_stages": [
+              "trusted_context.f01_validation"
+            ],
+            "field": "cases.missing_node_id.admitted",
+            "rule": "rejection_requires_stage",
+            "stage_field": "cases.missing_node_id.stage"
+          },
+          {
+            "field": "cases.wrong_authenticated_principal.trusted_principal",
+            "rule": "nonempty_string"
           }
         ]
       }
@@ -2540,8 +2742,11 @@
       "downstream_dependencies": [],
       "evidence_applicability": "EXTERNAL_ARTIFACT_REQUIRED",
       "evidence_applicability_basis": "the claim depends on what a real receiver journal recorded, so the journal is required and content-checked",
-      "expected_causal_reason_where_required": "trusted_context.session_binding",
-      "expected_causal_rejection_stage": "trusted_context.session_binding",
+      "expected_causal_categories": [
+        "lifecycle_policy"
+      ],
+      "expected_causal_reason_where_required": null,
+      "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
@@ -2568,12 +2773,16 @@
       "required_negative_observations": [
         "cases.superseded_session.admitted",
         "cases.superseded_boot.admitted",
-        "cases.stale_binding_revision.admitted"
+        "cases.previous_session_after_rotation.admitted",
+        "cases.previous_boot_after_reboot.admitted",
+        "cases.stale_binding_revision.admitted",
+        "cases.superseded_session_after_mqtt_reconnect.admitted"
       ],
       "required_positive_observations": [
         "cases.current_binding_after_advance.admitted",
         "transition.new_boot",
-        "transition.new_session"
+        "transition.new_session",
+        "cases.duplicate_transport_delivery.deliveries"
       ],
       "semantic_contract_strength": "PREDICATE_AND_OBSERVATION",
       "semantics": {
@@ -2581,8 +2790,12 @@
           "cases.baseline_current",
           "cases.superseded_session",
           "cases.superseded_boot",
+          "cases.previous_session_after_rotation",
+          "cases.previous_boot_after_reboot",
           "cases.stale_binding_revision",
           "cases.current_binding_after_advance",
+          "cases.superseded_session_after_mqtt_reconnect",
+          "cases.duplicate_transport_delivery",
           "transition"
         ],
         "semantic_rules": [
@@ -2595,7 +2808,19 @@
             "rule": "observed_false"
           },
           {
+            "field": "cases.previous_session_after_rotation.admitted",
+            "rule": "observed_false"
+          },
+          {
+            "field": "cases.previous_boot_after_reboot.admitted",
+            "rule": "observed_false"
+          },
+          {
             "field": "cases.stale_binding_revision.admitted",
+            "rule": "observed_false"
+          },
+          {
+            "field": "cases.superseded_session_after_mqtt_reconnect.admitted",
             "rule": "observed_false"
           },
           {
@@ -2608,6 +2833,38 @@
           },
           {
             "allowed_stages": [
+              "trusted_context.session_binding"
+            ],
+            "field": "cases.previous_session_after_rotation.admitted",
+            "rule": "rejection_requires_stage",
+            "stage_field": "cases.previous_session_after_rotation.stage"
+          },
+          {
+            "allowed_stages": [
+              "trusted_context.session_binding"
+            ],
+            "field": "cases.superseded_session_after_mqtt_reconnect.admitted",
+            "rule": "rejection_requires_stage",
+            "stage_field": "cases.superseded_session_after_mqtt_reconnect.stage"
+          },
+          {
+            "allowed_stages": [
+              "trusted_context.boot_binding"
+            ],
+            "field": "cases.superseded_boot.admitted",
+            "rule": "rejection_requires_stage",
+            "stage_field": "cases.superseded_boot.stage"
+          },
+          {
+            "allowed_stages": [
+              "trusted_context.boot_binding"
+            ],
+            "field": "cases.previous_boot_after_reboot.admitted",
+            "rule": "rejection_requires_stage",
+            "stage_field": "cases.previous_boot_after_reboot.stage"
+          },
+          {
+            "allowed_stages": [
               "trusted_context.binding_revision"
             ],
             "field": "cases.stale_binding_revision.admitted",
@@ -2617,6 +2874,11 @@
           {
             "field": "cases.duplicate_transport_delivery",
             "rule": "observed_present"
+          },
+          {
+            "field": "cases.duplicate_transport_delivery.deliveries",
+            "rule": "observed_value_is",
+            "want": 2
           }
         ]
       }
@@ -2632,8 +2894,11 @@
       "downstream_dependencies": [],
       "evidence_applicability": "EXTERNAL_ARTIFACT_REQUIRED",
       "evidence_applicability_basis": "the claim depends on what a real receiver journal recorded, so the journal is required and content-checked",
-      "expected_causal_reason_where_required": "trusted_context.transport_policy_retain",
-      "expected_causal_rejection_stage": "trusted_context.transport_policy_retain",
+      "expected_causal_categories": [
+        "retention_policy"
+      ],
+      "expected_causal_reason_where_required": null,
+      "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
@@ -2647,8 +2912,10 @@
       "required_evidence_checks": {
         "boundaries/r1-r2e-retained/journal.jsonl": [
           {
-            "check": "retention",
-            "record_type": "message"
+            "check": "retention_decision",
+            "record_type": "message",
+            "require_broker_retain_boolean": true,
+            "require_positive_sentinel": true
           },
           {
             "check": "boundary_decision",
@@ -2660,10 +2927,14 @@
       "required_negative_observations": [
         "cases.prohibited_retained.admitted",
         "cases.superseded_session_retained.admitted",
-        "cases.broker_expired_absent.ever_delivered_to_boundary"
+        "cases.broker_expired_absent.ever_delivered_to_boundary",
+        "cases.late_subscriber_retained.admitted"
       ],
       "required_positive_observations": [
-        "cases.current_live.admitted"
+        "cases.current_live.admitted",
+        "cases.prohibited_retained.broker_derived_retain",
+        "cases.superseded_session_retained.broker_derived_retain",
+        "cases.inert_command_write.reason_code"
       ],
       "semantic_contract_strength": "PREDICATE_AND_OBSERVATION",
       "semantics": {
@@ -2672,32 +2943,52 @@
           "cases.prohibited_retained",
           "cases.superseded_session_retained",
           "cases.broker_expired_absent",
-          "cases.inert_command_write"
+          "cases.inert_command_write",
+          "cases.late_subscriber_retained"
         ],
         "semantic_rules": [
           {
-            "allowed_stages": [
-              "trusted_context.transport_policy_retain"
-            ],
-            "field": "cases.prohibited_retained.admitted",
-            "rule": "rejection_requires_stage",
-            "stage_field": "cases.prohibited_retained.stage"
+            "field": "cases.prohibited_retained.broker_derived_retain",
+            "rule": "observed_true"
           },
           {
-            "allowed_stages": [
-              "trusted_context.session_binding"
-            ],
-            "field": "cases.superseded_session_retained.admitted",
-            "rule": "rejection_requires_stage",
-            "stage_field": "cases.superseded_session_retained.stage"
+            "field": "cases.prohibited_retained.stage",
+            "rule": "observed_value_is",
+            "want": "trusted_context.transport_policy_retain"
+          },
+          {
+            "field": "cases.superseded_session_retained.broker_derived_retain",
+            "rule": "observed_true"
+          },
+          {
+            "field": "cases.superseded_session_retained.stage",
+            "rule": "observed_value_is",
+            "want": "trusted_context.session_binding"
+          },
+          {
+            "field": "cases.late_subscriber_retained.matched_prohibited_retained",
+            "rule": "observed_true"
           },
           {
             "field": "cases.broker_expired_absent.ever_delivered_to_boundary",
             "rule": "observed_false"
           },
           {
+            "field": "cases.broker_expired_absent.sentinel_admitted",
+            "rule": "observed_true"
+          },
+          {
             "field": "cases.inert_command_write.published",
-            "rule": "observed_false"
+            "rule": "observed_true"
+          },
+          {
+            "field": "cases.inert_command_write.reason_code",
+            "rule": "observed_value_is",
+            "want": 135
+          },
+          {
+            "field": "cases.current_live.admitted",
+            "rule": "observed_true"
           }
         ]
       }
@@ -2713,8 +3004,11 @@
       "downstream_dependencies": [],
       "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
       "evidence_applicability_basis": "the neighbour refusals are recorded from the client and the broker line attribution",
+      "expected_causal_categories": [
+        "accepted_regression_neighbour"
+      ],
       "expected_causal_reason_where_required": "SSLCertVerificationError",
-      "expected_causal_rejection_stage": "broker_authentication",
+      "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
@@ -2726,11 +3020,14 @@
       "required_evidence_checks": {},
       "required_negative_observations": [
         "plaintext_connected",
-        "trusted_namespace_write.published"
+        "trusted_namespace_write.delivered"
       ],
       "required_positive_observations": [
         "receiver_identity",
-        "property_mode_refused"
+        "property_mode_refused",
+        "wrong_ca_exception",
+        "trusted_namespace_write.published",
+        "trusted_namespace_write.reason_code"
       ],
       "semantic_contract_strength": "PREDICATE_AND_OBSERVATION",
       "semantics": {
@@ -2757,6 +3054,28 @@
           {
             "field": "plaintext_connected",
             "rule": "non_admission"
+          },
+          {
+            "field": "trusted_namespace_write.published",
+            "rule": "observed_true"
+          },
+          {
+            "field": "trusted_namespace_write.reason_code",
+            "rule": "observed_value_is",
+            "want": 135
+          },
+          {
+            "field": "receiver_identity",
+            "require_fields": {
+              "receiver_netns": "str",
+              "receiver_pid": "int",
+              "receiver_username": "str"
+            },
+            "rule": "identity_object_is",
+            "tls_require": {
+              "check_hostname": true,
+              "verify_mode": "CERT_REQUIRED"
+            }
           }
         ]
       }
@@ -2772,15 +3091,16 @@
       "downstream_dependencies": [],
       "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
       "evidence_applicability_basis": "the delivered bytes and wire digest are compared in-record from the receiver view",
+      "expected_causal_categories": [
+        "structural_ingress"
+      ],
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
       "mandatory": true,
-      "nonapplicability_source_authority": "a7h.r3_control_manifest.CONTRACTS: the contract states a positive or structural purpose, so a rejection stage would be an invented claim",
+      "nonapplicability_source_authority": null,
       "parameterized_case_identities": [],
-      "permitted_nonapplicability": {
-        "causal_rejection_stage": "not applicable: this control establishes a positive or structural fact, so no rejection stage is claimed"
-      },
+      "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_16_r2r1_residual_correction.py::test_r2r1_g01_structural_ingress",
       "required_evidence_artifacts": [],
@@ -2791,7 +3111,9 @@
       "required_positive_observations": [
         "publisher_principal",
         "publisher_authenticated",
-        "receiver_validated"
+        "receiver_validated",
+        "cases.valid_control",
+        "cases.liveness_sentinel"
       ],
       "semantic_contract_strength": "PREDICATE_AND_OBSERVATION",
       "semantics": {
@@ -2809,13 +3131,105 @@
         "semantic_rules": [
           {
             "field": "cases",
-            "rule": "nonempty_collection"
+            "keys": [
+              "duplicate_keys",
+              "liveness_sentinel",
+              "malformed",
+              "underflow",
+              "valid_control"
+            ],
+            "rule": "mapping_exact_keys"
           },
           {
             "field": "cases",
-            "row_field": "delivered_equals_canonical",
-            "rule": "every_row_field_is",
+            "key": "duplicate_keys",
+            "row_field": "admitted",
+            "rule": "mapping_entry_field_is",
+            "want": false
+          },
+          {
+            "field": "cases",
+            "key": "duplicate_keys",
+            "row_field": "boundary_stage",
+            "rule": "mapping_entry_field_is",
+            "want": "trusted_context.raw_json_parse"
+          },
+          {
+            "field": "cases",
+            "key": "duplicate_keys",
+            "row_field": "payload_preserved_byte_for_byte",
+            "rule": "mapping_entry_field_is",
             "want": true
+          },
+          {
+            "field": "cases",
+            "key": "underflow",
+            "row_field": "admitted",
+            "rule": "mapping_entry_field_is",
+            "want": false
+          },
+          {
+            "field": "cases",
+            "key": "underflow",
+            "row_field": "boundary_stage",
+            "rule": "mapping_entry_field_is",
+            "want": "trusted_context.raw_json_parse"
+          },
+          {
+            "field": "cases",
+            "key": "underflow",
+            "row_field": "payload_preserved_byte_for_byte",
+            "rule": "mapping_entry_field_is",
+            "want": true
+          },
+          {
+            "field": "cases",
+            "key": "malformed",
+            "row_field": "admitted",
+            "rule": "mapping_entry_field_is",
+            "want": false
+          },
+          {
+            "field": "cases",
+            "key": "malformed",
+            "row_field": "boundary_stage",
+            "rule": "mapping_entry_field_is",
+            "want": "trusted_context.raw_json_parse"
+          },
+          {
+            "field": "cases",
+            "key": "malformed",
+            "row_field": "payload_preserved_byte_for_byte",
+            "rule": "mapping_entry_field_is",
+            "want": true
+          },
+          {
+            "field": "cases",
+            "key": "valid_control",
+            "row_field": "admitted",
+            "rule": "mapping_entry_field_is",
+            "want": true
+          },
+          {
+            "field": "cases",
+            "key": "valid_control",
+            "row_field": "stage",
+            "rule": "mapping_entry_field_is",
+            "want": "trusted_context.accepted"
+          },
+          {
+            "field": "cases",
+            "key": "liveness_sentinel",
+            "row_field": "admitted",
+            "rule": "mapping_entry_field_is",
+            "want": true
+          },
+          {
+            "field": "cases",
+            "key": "liveness_sentinel",
+            "row_field": "stage",
+            "rule": "mapping_entry_field_is",
+            "want": "trusted_context.accepted"
           }
         ]
       }
@@ -2823,14 +3237,17 @@
     {
       "adverse_observation_only": false,
       "applicable_transport_profile": "selected_supported_tls",
-      "contract_source_path": null,
-      "contract_status": "UNCONTRACTED",
+      "contract_source_path": "harness/a7h/r3_control_manifest.py#CONTRACTS",
+      "contract_status": "SOURCE_DERIVED",
       "control_family": "residual_correction",
       "control_id": "A7-R2R1-G01b",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
       "evidence_applicability": "NOT_REVIEWED_HERE",
       "evidence_applicability_basis": null,
+      "expected_causal_categories": [
+        "broker_authorization"
+      ],
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -2842,14 +3259,55 @@
       "pytest_node_id": "tests/test_16_r2r1_residual_correction.py::test_r2r1_g01b_active_observer_absence",
       "required_evidence_artifacts": [],
       "required_evidence_checks": {},
-      "required_negative_observations": [],
-      "required_positive_observations": [],
-      "semantic_contract_strength": "LEGACY_TABLE",
+      "required_negative_observations": [
+        "cases[].delivered"
+      ],
+      "required_positive_observations": [
+        "denied_count",
+        "observer_live_positive.admitted",
+        "absence_window_s"
+      ],
+      "semantic_contract_strength": "PREDICATE_AND_OBSERVATION",
       "semantics": {
+        "required_observations": {
+          "denied_count": 12,
+          "observer_live_positive.admitted": true
+        },
+        "required_present": [
+          "cases",
+          "observer_live_positive",
+          "absence_window_s"
+        ],
         "semantic_rules": [
           {
-            "field": "puback_codes",
-            "rule": "puback_is_authorization_denial"
+            "code_field": "puback_reason_code",
+            "delivered_field": "delivered",
+            "field": "cases",
+            "keys": [
+              "capture_request",
+              "command_pump",
+              "command_pump_stop",
+              "command_window_a",
+              "command_window_b",
+              "image_receipt",
+              "image_receipt_0",
+              "image_receipt_1",
+              "image_receipt_15728640",
+              "image_receipt_15728641",
+              "noncanonical_scope",
+              "null_scope"
+            ],
+            "rule": "denial_population",
+            "want_code": 135
+          },
+          {
+            "field": "observer_live_positive.admitted",
+            "rule": "observed_true"
+          },
+          {
+            "field": "absence_window_s",
+            "minimum": 0.0,
+            "rule": "observed_minimum"
           }
         ]
       }
@@ -2865,15 +3323,16 @@
       "downstream_dependencies": [],
       "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
       "evidence_applicability_basis": "the emitted files and inventory completeness are the record's own subject",
+      "expected_causal_categories": [
+        "matrix_reconciliation"
+      ],
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
       "mandatory": true,
-      "nonapplicability_source_authority": "a7h.r3_control_manifest.CONTRACTS: the contract states a positive or structural purpose, so a rejection stage would be an invented claim",
+      "nonapplicability_source_authority": null,
       "parameterized_case_identities": [],
-      "permitted_nonapplicability": {
-        "causal_rejection_stage": "not applicable: this control establishes a positive or structural fact, so no rejection stage is claimed"
-      },
+      "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_17_r2r1_evidence_emission.py::test_r2r1_g02_emit_reconciled_matrix",
       "required_evidence_artifacts": [],
@@ -2891,10 +3350,13 @@
       "semantic_contract_strength": "PREDICATE_AND_OBSERVATION",
       "semantics": {
         "required_observations": {
+          "completeness.actual_rows": 51,
           "completeness.complete_distinct_inventory": true,
           "completeness.duplicate_ids": [],
+          "completeness.expected_rows": 51,
           "completeness.missing_ids": [],
-          "completeness.unexpected_ids": []
+          "completeness.unexpected_ids": [],
+          "population.selected_v3_vectors": 51
         },
         "required_present": [
           "corpus",
@@ -2907,6 +3369,10 @@
           {
             "field": "emitted_files",
             "rule": "nonempty_collection"
+          },
+          {
+            "field": "corpus.matches_expected",
+            "rule": "observed_true"
           }
         ]
       }
@@ -2922,8 +3388,11 @@
       "downstream_dependencies": [],
       "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
       "evidence_applicability_basis": "the connection state and application authority are read from the boundary decisions",
-      "expected_causal_reason_where_required": "trusted_context.session_binding",
-      "expected_causal_rejection_stage": "trusted_context.session_binding",
+      "expected_causal_categories": [
+        "publisher_reconnect"
+      ],
+      "expected_causal_reason_where_required": null,
+      "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
@@ -2934,11 +3403,14 @@
       "required_evidence_artifacts": [],
       "required_evidence_checks": {},
       "required_negative_observations": [
-        "application_authority.superseded_session_after.admitted"
+        "application_authority.superseded_session_after.admitted",
+        "application_authority.superseded_session_before.admitted",
+        "application_authority.previous_session_refusal.admitted"
       ],
       "required_positive_observations": [
         "mqtt_connection_state.after.connected",
-        "application_authority.current_context_after"
+        "application_authority.current_context_after",
+        "application_authority.current_context_before"
       ],
       "semantic_contract_strength": "PREDICATE_AND_OBSERVATION",
       "semantics": {
@@ -2947,12 +3419,57 @@
         },
         "required_present": [
           "mqtt_connection_state.before",
+          "mqtt_connection_state.after",
           "application_authority"
         ],
         "semantic_rules": [
           {
             "field": "application_authority.superseded_session_after.admitted",
             "rule": "observed_false"
+          },
+          {
+            "field": "application_authority.superseded_session_before.admitted",
+            "rule": "observed_false"
+          },
+          {
+            "field": "application_authority.previous_session_refusal.admitted",
+            "rule": "observed_false"
+          },
+          {
+            "allowed_stages": [
+              "trusted_context.session_binding"
+            ],
+            "field": "application_authority.superseded_session_after.admitted",
+            "rule": "rejection_requires_stage",
+            "stage_field": "application_authority.superseded_session_after.stage"
+          },
+          {
+            "allowed_stages": [
+              "trusted_context.session_binding"
+            ],
+            "field": "application_authority.superseded_session_before.admitted",
+            "rule": "rejection_requires_stage",
+            "stage_field": "application_authority.superseded_session_before.stage"
+          },
+          {
+            "allowed_stages": [
+              "trusted_context.session_binding"
+            ],
+            "field": "application_authority.previous_session_refusal.admitted",
+            "rule": "rejection_requires_stage",
+            "stage_field": "application_authority.previous_session_refusal.stage"
+          },
+          {
+            "admission_field": "application_authority.current_context_after.admitted",
+            "required_stage": "trusted_context.accepted",
+            "rule": "admitted_requires_stage",
+            "stage_field": "application_authority.current_context_after.stage"
+          },
+          {
+            "admission_field": "application_authority.current_context_before.admitted",
+            "required_stage": "trusted_context.accepted",
+            "rule": "admitted_requires_stage",
+            "stage_field": "application_authority.current_context_before.stage"
           }
         ]
       }
@@ -2968,8 +3485,11 @@
       "downstream_dependencies": [],
       "evidence_applicability": "EXTERNAL_ARTIFACT_REQUIRED",
       "evidence_applicability_basis": "the claim depends on what a real receiver journal recorded, so the journal is required and content-checked",
-      "expected_causal_reason_where_required": "trusted_context.session_binding",
-      "expected_causal_rejection_stage": "trusted_context.session_binding",
+      "expected_causal_categories": [
+        "retention_lifecycle"
+      ],
+      "expected_causal_reason_where_required": null,
+      "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
@@ -2983,23 +3503,27 @@
       "required_evidence_checks": {
         "boundaries/r1-r2r1-late/journal.jsonl": [
           {
-            "check": "retention",
-            "record_type": "message"
+            "check": "retention_decision",
+            "record_type": "message",
+            "require_broker_retain_boolean": true,
+            "require_positive_sentinel": true
           },
           {
             "check": "journal_occurrence",
-            "expect_count": 1,
+            "expect_count": 2,
             "record_type": "message"
           }
         ]
       },
       "required_negative_observations": [
         "cases.superseded_session_retained.admitted",
-        "cases.superseded_boot_retained.admitted"
+        "cases.superseded_boot_retained.admitted",
+        "cases.current_context_retained.admitted"
       ],
       "required_positive_observations": [
         "cases.valid_later_sentinel",
-        "cases.current_live_non_retained"
+        "cases.current_live_non_retained",
+        "late_receiver.validated"
       ],
       "semantic_contract_strength": "PREDICATE_AND_OBSERVATION",
       "semantics": {
@@ -3012,7 +3536,8 @@
           "cases.superseded_session_retained",
           "cases.superseded_boot_retained",
           "cases.valid_later_sentinel",
-          "late_receiver"
+          "late_receiver",
+          "payload_attribution"
         ],
         "semantic_rules": [
           {
@@ -3022,6 +3547,67 @@
           {
             "field": "cases.superseded_boot_retained.admitted",
             "rule": "observed_false"
+          },
+          {
+            "field": "cases.current_context_retained.admitted",
+            "rule": "observed_false"
+          },
+          {
+            "field": "cases.superseded_session_retained.broker_derived_retain",
+            "rule": "observed_true"
+          },
+          {
+            "field": "cases.superseded_boot_retained.broker_derived_retain",
+            "rule": "observed_true"
+          },
+          {
+            "field": "cases.current_context_retained.broker_derived_retain",
+            "rule": "observed_true"
+          },
+          {
+            "allowed_stages": [
+              "trusted_context.session_binding"
+            ],
+            "field": "cases.superseded_session_retained.admitted",
+            "rule": "rejection_requires_stage",
+            "stage_field": "cases.superseded_session_retained.stage"
+          },
+          {
+            "allowed_stages": [
+              "trusted_context.boot_binding"
+            ],
+            "field": "cases.superseded_boot_retained.admitted",
+            "rule": "rejection_requires_stage",
+            "stage_field": "cases.superseded_boot_retained.stage"
+          },
+          {
+            "allowed_stages": [
+              "trusted_context.transport_policy_retain"
+            ],
+            "field": "cases.current_context_retained.admitted",
+            "rule": "rejection_requires_stage",
+            "stage_field": "cases.current_context_retained.stage"
+          },
+          {
+            "field": "cases.valid_later_sentinel.admitted",
+            "rule": "observed_true"
+          },
+          {
+            "field": "cases.current_live_non_retained.admitted",
+            "rule": "observed_true"
+          },
+          {
+            "field": "late_receiver.validated",
+            "rule": "observed_true"
+          },
+          {
+            "field": "late_receiver.subscriber_visible_retain",
+            "rule": "observed_true"
+          },
+          {
+            "left_field": "late_receiver.retained_payload_sha256",
+            "right_field": "payload_attribution.superseded_boot_retained_sha256",
+            "rule": "fields_equal"
           }
         ]
       }
@@ -3037,15 +3623,16 @@
       "downstream_dependencies": [],
       "evidence_applicability": "EXTERNAL_ARTIFACT_REQUIRED",
       "evidence_applicability_basis": "the claim depends on what a real receiver journal recorded, so the journal is required and content-checked",
+      "expected_causal_categories": [
+        "expiry_causality"
+      ],
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
       "mandatory": true,
-      "nonapplicability_source_authority": "a7h.r3_control_manifest.CONTRACTS: the contract states a positive or structural purpose, so a rejection stage would be an invented claim",
+      "nonapplicability_source_authority": null,
       "parameterized_case_identities": [],
-      "permitted_nonapplicability": {
-        "causal_rejection_stage": "not applicable: this control establishes a positive or structural fact, so no rejection stage is claimed"
-      },
+      "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_16_r2r1_residual_correction.py::test_r2r1_g03c_expiry",
       "required_evidence_artifacts": [
@@ -3054,8 +3641,10 @@
       "required_evidence_checks": {
         "boundaries/r1-r2r1-exp-late/journal.jsonl": [
           {
-            "check": "retention",
-            "record_type": "message"
+            "check": "retention_decision",
+            "record_type": "message",
+            "require_broker_retain_boolean": true,
+            "require_positive_sentinel": false
           },
           {
             "check": "journal_occurrence",
@@ -3070,7 +3659,8 @@
       ],
       "required_positive_observations": [
         "early_delivery.stage",
-        "expiring_payload.raw_sha256"
+        "expiring_payload.raw_sha256",
+        "disposition.reason"
       ],
       "semantic_contract_strength": "PREDICATE_AND_OBSERVATION",
       "semantics": {
@@ -3122,8 +3712,11 @@
       "downstream_dependencies": [],
       "evidence_applicability": "EXTERNAL_ARTIFACT_REQUIRED",
       "evidence_applicability_basis": "the claim depends on what a real receiver journal recorded, so the journal is required and content-checked",
-      "expected_causal_reason_where_required": "trusted_context.session_binding",
-      "expected_causal_rejection_stage": "trusted_context.session_binding",
+      "expected_causal_categories": [
+        "policy_disposition"
+      ],
+      "expected_causal_reason_where_required": null,
+      "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
@@ -3137,8 +3730,10 @@
       "required_evidence_checks": {
         "boundaries/r1-r2r1-g04/journal.jsonl": [
           {
-            "check": "retention",
-            "record_type": "message"
+            "check": "retention_decision",
+            "record_type": "message",
+            "require_broker_retain_boolean": true,
+            "require_positive_sentinel": false
           },
           {
             "check": "boundary_decision",
@@ -3151,12 +3746,16 @@
         "temporal_summary.freshness_adjudicated_rows"
       ],
       "required_positive_observations": [
-        "admission_ordering.stage",
+        "admission_ordering.observed_retained_superseded_session_stage",
+        "admission_ordering.retention_stage",
         "retention_policy.stage"
       ],
       "semantic_contract_strength": "PREDICATE_AND_OBSERVATION",
       "semantics": {
         "required_observations": {
+          "admission_ordering.observed_retained_superseded_session_stage": "trusted_context.session_binding",
+          "admission_ordering.retention_stage": "trusted_context.transport_policy_retain",
+          "retention_policy.stage": "trusted_context.transport_policy_retain",
           "temporal_summary.A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
           "temporal_summary.freshness_adjudicated_rows": 0
         },
@@ -3164,16 +3763,49 @@
           "retention_policy",
           "admission_ordering",
           "version_policy",
-          "wrapper_version_applicability"
+          "wrapper_version_applicability",
+          "temporal_summary"
         ],
         "semantic_rules": [
           {
-            "allowed_stages": [
-              "trusted_context.session_binding"
-            ],
-            "field": "admission_ordering.admitted",
-            "rule": "rejection_requires_stage",
-            "stage_field": "admission_ordering.stage"
+            "field": "admission_ordering.code_ladder",
+            "rule": "collection_equals",
+            "values": [
+              "principal_present",
+              "principal_mapping",
+              "credential_lifecycle",
+              "source_topic_binding",
+              "raw_json_parse",
+              "f01_validation",
+              "identity_claim",
+              "session_binding",
+              "boot_binding",
+              "binding_revision",
+              "stream_capability",
+              "channel_capability",
+              "resource_capability",
+              "transport_policy_retain",
+              "accepted"
+            ]
+          },
+          {
+            "field": "version_policy.SELECTED_PROTOCOL_VERSION",
+            "rule": "observed_value_is",
+            "want": "f01-msg/3.0"
+          },
+          {
+            "field": "version_policy.SILENT_VERSION_DOWNGRADE",
+            "rule": "observed_value_is",
+            "want": "PROHIBITED"
+          },
+          {
+            "field": "wrapper_version_applicability.classification",
+            "rule": "observed_value_is",
+            "want": "WRAPPER_CONTENT_VERSION_CONTRADICTION_NOT_APPLICABLE"
+          },
+          {
+            "field": "wrapper_version_applicability.wrapper_version_field_present",
+            "rule": "observed_false"
           }
         ]
       }
@@ -3189,15 +3821,16 @@
       "downstream_dependencies": [],
       "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
       "evidence_applicability_basis": "the temporal inventory is source-derived and the reconciliation is recorded in full",
+      "expected_causal_categories": [
+        "temporal_inventory"
+      ],
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
       "mandatory": true,
-      "nonapplicability_source_authority": "a7h.r3_control_manifest.CONTRACTS: the contract states a positive or structural purpose, so a rejection stage would be an invented claim",
+      "nonapplicability_source_authority": null,
       "parameterized_case_identities": [],
-      "permitted_nonapplicability": {
-        "causal_rejection_stage": "not applicable: this control establishes a positive or structural fact, so no rejection stage is claimed"
-      },
+      "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_16_r2r1_residual_correction.py::test_r2r1_g04b_temporal_inventory",
       "required_evidence_artifacts": [],
@@ -3206,7 +3839,8 @@
         "summary.freshness_adjudicated_rows"
       ],
       "required_positive_observations": [
-        "reconciliation.source_vectors_carrying_sent_at"
+        "reconciliation.source_vectors_carrying_sent_at",
+        "reconciliation.source_vectors_carrying_sent_at_up"
       ],
       "semantic_contract_strength": "PREDICATE_AND_OBSERVATION",
       "semantics": {
@@ -3214,6 +3848,8 @@
           "reconciliation.source_vectors_carrying_sent_at": 6
         },
         "required_observations": {
+          "reconciliation.source_vectors_carrying_sent_at": 51,
+          "reconciliation.source_vectors_carrying_sent_at_up": 39,
           "summary.freshness_adjudicated_rows": 0
         },
         "semantic_rules": [
@@ -3240,15 +3876,16 @@
       "downstream_dependencies": [],
       "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
       "evidence_applicability_basis": "as A7-R2R1-G04b: the complete inventory and its reconciliation are in the record",
+      "expected_causal_categories": [
+        "temporal_inventory"
+      ],
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
       "mandatory": true,
-      "nonapplicability_source_authority": "a7h.r3_control_manifest.CONTRACTS: the contract states a positive or structural purpose, so a rejection stage would be an invented claim",
+      "nonapplicability_source_authority": null,
       "parameterized_case_identities": [],
-      "permitted_nonapplicability": {
-        "causal_rejection_stage": "not applicable: this control establishes a positive or structural fact, so no rejection stage is claimed"
-      },
+      "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_17_r2r1_evidence_emission.py::test_r2r1_g04c_temporal_inventory_complete",
       "required_evidence_artifacts": [],
@@ -3288,8 +3925,11 @@
       "downstream_dependencies": [],
       "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
       "evidence_applicability_basis": "the corrected matrix rows, CSV count and wire identities are recorded per row",
-      "expected_causal_reason_where_required": "trusted_context.resource_capability",
-      "expected_causal_rejection_stage": "trusted_context.resource_capability",
+      "expected_causal_categories": [
+        "matrix_reconciliation"
+      ],
+      "expected_causal_reason_where_required": null,
+      "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
       "mandatory": true,
       "nonapplicability_source_authority": null,
@@ -3305,13 +3945,19 @@
       ],
       "required_positive_observations": [
         "structural_rows_checked",
-        "csv_rows"
+        "csv_rows",
+        "camera_rows_checked",
+        "wire_identities_preserved"
       ],
       "semantic_contract_strength": "PREDICATE_AND_OBSERVATION",
       "semantics": {
         "required_observations": {
+          "camera_denied_attributed": 6,
+          "csv_rows": 51,
+          "expected_actual_separated": 48,
           "rows": 51,
-          "wire_identities_preserved": true
+          "summary.rows": 51,
+          "wire_identities_preserved": 51
         },
         "required_present": [
           "summary",
@@ -3322,20 +3968,28 @@
         "semantic_rules": [
           {
             "field": "camera_rows_checked",
-            "rule": "nonempty_collection"
+            "rule": "collection_equals",
+            "values": [
+              "image_upload",
+              "image_upload_0",
+              "image_upload_1",
+              "image_upload_15728640",
+              "image_upload_15728641"
+            ]
+          },
+          {
+            "field": "structural_rows_checked",
+            "rule": "collection_equals",
+            "values": [
+              "duplicate_keys",
+              "underflow",
+              "malformed"
+            ]
           },
           {
             "field": "csv_rows",
             "minimum": 1,
             "rule": "observed_minimum"
-          },
-          {
-            "field": "expected_actual_separated",
-            "rule": "observed_true"
-          },
-          {
-            "field": "camera_denied_attributed",
-            "rule": "observed_true"
           }
         ]
       }
@@ -3343,14 +3997,17 @@
     {
       "adverse_observation_only": false,
       "applicable_transport_profile": "selected_supported_tls",
-      "contract_source_path": null,
-      "contract_status": "UNCONTRACTED",
+      "contract_source_path": "harness/a7h/r3_control_manifest.py#CONTRACTS",
+      "contract_status": "SOURCE_DERIVED",
       "control_family": "final_narrow_closure",
       "control_id": "A7-R2R2-G03C",
       "control_id_derivation": "literal",
       "downstream_dependencies": [],
       "evidence_applicability": "NOT_REVIEWED_HERE",
       "evidence_applicability_basis": null,
+      "expected_causal_categories": [
+        "broker_expiry_causality"
+      ],
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
@@ -3362,17 +4019,32 @@
       "pytest_node_id": "tests/test_18_r2r2_final_narrow_closure.py::test_r2r2_g03c_causal_expiry",
       "required_evidence_artifacts": [],
       "required_evidence_checks": {},
-      "required_negative_observations": [],
-      "required_positive_observations": [],
-      "semantic_contract_strength": "LEGACY_TABLE",
+      "required_negative_observations": [
+        "causal_requirements.expiring_value_absent_late"
+      ],
+      "required_positive_observations": [
+        "causal_requirements.expiring_value_present_early",
+        "causal_requirements.comparison_value_present_late",
+        "causal_requirements.late_reader_positive_control",
+        "causal_requirements.late_receiver_admitted_sentinel",
+        "causal_requirements.no_intervening_publish",
+        "causal_disposition"
+      ],
+      "semantic_contract_strength": "PREDICATE_AND_OBSERVATION",
       "semantics": {
         "required_observations": {
-          "causal_disposition": "EXPIRY_CAUSAL_VERIFICATION_ESTABLISHED"
+          "causal_disposition": "EXPIRY_CAUSAL_VERIFICATION_ESTABLISHED",
+          "causal_requirements.comparison_value_present_late": true,
+          "causal_requirements.expiring_value_present_early": true,
+          "causal_requirements.late_reader_positive_control": true,
+          "causal_requirements.late_receiver_admitted_sentinel": true,
+          "causal_requirements.no_intervening_publish": true
         },
         "semantic_rules": [
           {
             "field": "causal_requirements.expiring_value_absent_late",
             "positive_control_field": "causal_requirements.late_reader_positive_control",
+            "representation": "asserted_absence_true",
             "rule": "absence_requires_positive_control"
           }
         ]
@@ -3389,21 +4061,23 @@
       "downstream_dependencies": [],
       "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
       "evidence_applicability_basis": "the 54-row temporal inventory and its per-field attribution are in the record",
+      "expected_causal_categories": [
+        "temporal_inventory"
+      ],
       "expected_causal_reason_where_required": null,
       "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
       "mandatory": true,
-      "nonapplicability_source_authority": "a7h.r3_control_manifest.CONTRACTS: the contract states a positive or structural purpose, so a rejection stage would be an invented claim",
+      "nonapplicability_source_authority": null,
       "parameterized_case_identities": [],
-      "permitted_nonapplicability": {
-        "causal_rejection_stage": "not applicable: this control establishes a positive or structural fact, so no rejection stage is claimed"
-      },
+      "permitted_nonapplicability": null,
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_19_r2r2_field_level.py::test_r2r2_g04_temporal_attribution",
       "required_evidence_artifacts": [],
       "required_evidence_checks": {},
       "required_negative_observations": [
-        "evidence_timestamp_case.syntax"
+        "evidence_timestamp_case.syntax",
+        "summary.freshness_adjudicated_rows"
       ],
       "required_positive_observations": [
         "utc_overflow.basis",
@@ -3420,7 +4094,7 @@
           "summary.timestamp_present": 51,
           "summary.timestamp_up_direction": 39,
           "utc_overflow.range": "INVALID",
-          "utc_overflow.syntax": "VALID"
+          "utc_overflow.syntax": "NOT_ESTABLISHED"
         },
         "semantic_rules": [
           {
@@ -5905,13 +6579,15 @@
       "downstream_dependencies": [],
       "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
       "evidence_applicability_basis": "the stage verdict and enclosing exit are recorded from a real subprocess",
-      "expected_causal_reason_where_required": "logger",
-      "expected_causal_rejection_stage": "logger",
+      "expected_causal_reason_where_required": null,
+      "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
       "mandatory": true,
-      "nonapplicability_source_authority": null,
+      "nonapplicability_source_authority": "a7h.r3_control_manifest.CONTRACTS: the contract states a positive or structural purpose, so a rejection stage would be an invented claim",
       "parameterized_case_identities": [],
-      "permitted_nonapplicability": null,
+      "permitted_nonapplicability": {
+        "causal_rejection_stage": "not applicable: this control establishes a positive or structural fact, so no rejection stage is claimed"
+      },
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_21_r3r1_connected_corrections.py::test_r3r1_g05_missing_producer_log_is_causal",
       "required_evidence_artifacts": [],
@@ -5921,7 +6597,8 @@
         "certified"
       ],
       "required_positive_observations": [
-        "logger.reason"
+        "logger.reason",
+        "enclosing_exit"
       ],
       "semantic_contract_strength": "PREDICATE_AND_OBSERVATION",
       "semantics": {
@@ -5933,7 +6610,7 @@
         "semantic_rules": [
           {
             "field": "enclosing_exit",
-            "rule": "exit_is_nonzero"
+            "rule": "exit_is_strictly_nonzero_integer"
           }
         ]
       }
@@ -6001,12 +6678,14 @@
       "evidence_applicability": "STRUCTURED_RECORD_SUFFICIENT",
       "evidence_applicability_basis": "the execution counts, stage outcomes and certification reason are recorded",
       "expected_causal_reason_where_required": "MANDATORY_STAGE_FAILED",
-      "expected_causal_rejection_stage": "post_execution_repository_integrity",
+      "expected_causal_rejection_stage": null,
       "expected_measured_outcome": "PASS",
       "mandatory": true,
-      "nonapplicability_source_authority": null,
+      "nonapplicability_source_authority": "a7h.r3_control_manifest.CONTRACTS: the contract states a positive or structural purpose, so a rejection stage would be an invented claim",
       "parameterized_case_identities": [],
-      "permitted_nonapplicability": null,
+      "permitted_nonapplicability": {
+        "causal_rejection_stage": "not applicable: this control establishes a positive or structural fact, so no rejection stage is claimed"
+      },
       "prerequisite_requirements": [],
       "pytest_node_id": "tests/test_21_r3r1_connected_corrections.py::test_r3r1_g05_successful_producer_failed_postcondition_connected",
       "required_evidence_artifacts": [],
@@ -6017,7 +6696,8 @@
       ],
       "required_positive_observations": [
         "execution.producer_invocations",
-        "execution.observer_exit"
+        "execution.observer_exit",
+        "certification_reason"
       ],
       "semantic_contract_strength": "PREDICATE_AND_OBSERVATION",
       "semantics": {
