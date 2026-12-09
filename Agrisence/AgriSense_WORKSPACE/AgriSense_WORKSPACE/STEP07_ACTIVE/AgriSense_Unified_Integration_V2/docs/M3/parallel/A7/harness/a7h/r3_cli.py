@@ -352,7 +352,37 @@ def _gate_stage(assignment: r3_gate.Assignment, *, repo: Path, toolchain_root: s
     return r3_runner.Stage(r3_runner.ST_ENTRY_GATE, action)
 
 
-def _gate_disposition(runner: "r3_runner.Runner", check_id: str, *, label: str) -> dict[str, Any]:
+def _complete_protected_refs(observed: dict[str, Any]) -> str | None:
+    """Why a protected-reference observation is incomplete, or ``None`` when it is complete.
+
+    A non-empty dictionary is not completeness. Every frozen internal reference must be present in
+    the observation and no mismatch may be recorded; otherwise the summary would state a disposition
+    the gate never actually measured.
+    """
+    inner = observed.get("observed")
+    if not isinstance(inner, dict) or not inner:
+        return "PROTECTED_REFERENCE_OBSERVATION_ABSENT"
+    missing = sorted(set(r3_gate.FROZEN_PROTECTED_REFS) - set(inner))
+    if missing:
+        return "PROTECTED_REFERENCE_IDENTITIES_MISSING"
+    if observed.get("mismatches"):
+        return "PROTECTED_REFERENCE_MISMATCH_PRESENT"
+    return None
+
+
+def _complete_stray(observed: dict[str, Any]) -> str | None:
+    """Why a stray-containment observation is incomplete, or ``None`` when it is complete."""
+    for key in ("ref", "expected", "actual"):
+        if not observed.get(key):
+            return "STRAY_OBSERVATION_INCOMPLETE"
+    if observed.get("fresh_authenticated_observation") is not True:
+        return "STRAY_OBSERVATION_NOT_FRESH"
+    return None
+
+
+def _gate_disposition(runner: "r3_runner.Runner", check_id: str, *, label: str,
+                      require: "Callable[[dict[str, Any]], str | None] | None" = None
+                      ) -> dict[str, Any]:
     """Lift one checked disposition out of the entry gate's own result.
 
     The gate result is a list of checks, not a mapping of observations. Reading
@@ -376,6 +406,11 @@ def _gate_disposition(runner: "r3_runner.Runner", check_id: str, *, label: str) 
             if not isinstance(observed, dict) or not observed:
                 return {"observed": "GATE_OBSERVATION_INCOMPLETE", "check_id": check_id,
                         "note": f"the entry gate's {label} check recorded no observation"}
+            if require is not None:
+                problem = require(observed)
+                if problem is not None:
+                    return {"observed": problem, "check_id": check_id,
+                            "note": f"the entry gate's {label} observation is incomplete: {problem}"}
             return dict(observed)
     return {"observed": "NO_GATE_OBSERVATION",
             "note": f"the entry gate did not record {label}"}
@@ -1208,9 +1243,10 @@ def _phase_a_stage(run_dir: Path) -> r3_runner.Stage:
             for o in runner.ledger.outcomes
         }
         summary["protected_reference_disposition"] = _gate_disposition(
-            runner, "protected_refs", label="protected-reference observations")
+            runner, "protected_refs", label="protected-reference observations",
+            require=_complete_protected_refs)
         summary["stray_containment_disposition"] = _gate_disposition(
-            runner, "stray_ref", label="stray-reference observation")
+            runner, "stray_ref", label="stray-reference observation", require=_complete_stray)
         # An absent verifier payload is recorded as absent. Substituting an empty dict made a
         # successful-but-unverified stage look like a verification that observed nothing, and the
         # completeness rule then rejected the record for the wrong reason.
@@ -1743,10 +1779,26 @@ def _cleanup_stage(worker_holder: dict[str, Any]) -> r3_runner.Stage:
         # Captured while the namespace is still live, before any owned subject is stopped. After
         # termination these sockets no longer exist, so an absence observed then would prove nothing;
         # LISTENER_CLEANUP judges exactly the identities captured here, after termination.
-        listener_inventory = worker.listeners()
-        namespace_identity = worker.observe()
+        # Best-effort by construction: a capture failure is recorded and judged by LISTENER_CLEANUP,
+        # and must never prevent the mandatory owned-process termination that follows.
+        try:
+            listener_inventory = worker.listeners()
+            namespace_identity = worker.observe()
+            namespace_population = worker.request({"op": ns_worker.OP_PROCESSES})
+            listener_capture_error = None
+        except Exception as exc:  # recorded, never hidden, never fatal here
+            listener_inventory, namespace_identity = {}, {}
+            namespace_population, listener_capture_error = {}, f"{type(exc).__name__}: {exc}"
         runner.context["listener_inventory"] = listener_inventory
-        runner.context["listener_namespace"] = namespace_identity.as_dict()
+        runner.context["listener_namespace"] = (namespace_identity.as_dict()
+                                                if hasattr(namespace_identity, "as_dict")
+                                                else dict(namespace_identity or {}))
+        runner.context["listener_namespace_population"] = {
+            "pids": sorted(int(x["pid"]) for x in (namespace_population.get("processes") or [])
+                           if str(x.get("pid", "")).isdigit()),
+            "processes": namespace_population.get("processes") or [],
+        }
+        runner.context["listener_capture_error"] = listener_capture_error
         stop = worker.stop()
         remaining = stop.get("unreaped", [])
         payload = {"owned_pids": before, "stop": stop, "remaining": remaining,
@@ -1762,15 +1814,34 @@ def _cleanup_stage(worker_holder: dict[str, Any]) -> r3_runner.Stage:
     return r3_runner.Stage(r3_runner.ST_PROCESS_CLEANUP, action)
 
 
-def _host_listening_ports() -> dict[str, Any]:
-    """Read-only host-side TCP listener table, used only as an independent conservation check.
+def _host_namespace_inodes() -> dict[str, Any]:
+    """Read-only scan of every process network-namespace inode visible from this PID namespace.
 
-    A namespace listener does not appear in the host table, so this is not the primary absence
-    proof; it is the separately bound host-conservation observation the stage records beside it.
+    This is the identity-bound absence check for the experimental namespace: the namespace inode
+    captured before termination must not be held by any process afterwards. A port number cannot
+    answer that question, because a host listener may share a port with a namespace listener and a
+    namespace socket is invisible in the host's ``/proc/net`` table.
     """
-    ports: set[int] = set()
+    found: dict[str, int] = {}
+    unreadable = 0
+    for entry in sorted(os.listdir("/proc")):
+        if not entry.isdigit():
+            continue
+        try:
+            target = os.readlink(f"/proc/{entry}/ns/net")
+        except OSError:
+            unreadable += 1
+            continue
+        found[target] = found.get(target, 0) + 1
+    return {"inodes": found, "unreadable_proc_entries": unreadable,
+            "source": "readlink /proc/<pid>/ns/net, read-only"}
+
+
+def _host_socket_inodes() -> dict[str, Any]:
+    """Read-only scan of every socket inode in this PID namespace's ``/proc/net`` tables."""
+    found: set[str] = set()
     problems: list[str] = []
-    for path in ("/proc/net/tcp", "/proc/net/tcp6"):
+    for path in ("/proc/net/tcp", "/proc/net/tcp6", "/proc/net/udp", "/proc/net/udp6"):
         try:
             lines = Path(path).read_text(encoding="utf-8", errors="replace").splitlines()
         except OSError as exc:
@@ -1778,24 +1849,26 @@ def _host_listening_ports() -> dict[str, Any]:
             continue
         for line in lines[1:]:
             parts = line.split()
-            if len(parts) < 10 or parts[3] != "0A":
-                continue
-            ports.add(int(parts[1].partition(":")[2], 16))
-    return {"ports": sorted(ports), "problems": problems,
-            "source": "host /proc/net/tcp{,6}, read-only"}
+            if len(parts) >= 10:
+                found.add(parts[9])
+    return {"inodes": sorted(found), "problems": problems,
+            "source": "host /proc/net/{tcp,tcp6,udp,udp6}, read-only"}
 
 
 def _listener_cleanup_stage(worker_holder: dict[str, Any]) -> r3_runner.Stage:
-    """Verify that the listeners this run owned are gone, and that the namespace is gone with them.
+    """Verify that the owned namespace and the listener sockets it owned are gone.
 
-    The inventory is captured by ``PROCESS_CLEANUP`` while the namespace is live; this stage runs
-    after termination and judges the *same* identities. An unreadable or unattributed inventory is a
-    failure here rather than an empty success: a stage that never measured the sockets cannot claim
-    they are absent. The absence evidence is the reaped worker, the unreachable namespace, the
-    surviving-socket scan and the independently bound host conservation table.
+    Two identities are judged, not port numbers: the network-namespace inode captured before
+    termination, and the socket inodes captured with it. The inventory is captured by
+    ``PROCESS_CLEANUP`` while the namespace is live, so a failure to capture it never prevents the
+    mandatory owned-process termination - the capture is best-effort and its failure is recorded,
+    then judged here as an unreadable observation rather than as an absence.
+
+    A listener is attributable only when its owning processes are part of the measured namespace
+    population captured at the same moment. A non-empty ``owner_pids`` list alone is not ownership.
     """
 
-    def action(runner: r3_runner.Runner) -> r3_runner.StageOutcome:
+    def action(runner: r3_runner.Runner) -> StageOutcome:
         worker = worker_holder.get("worker")
         if worker is None:
             payload = {"state": "NOT_APPLICABLE", "reason": "NO_MEASURED_NAMESPACE",
@@ -1806,59 +1879,88 @@ def _listener_cleanup_stage(worker_holder: dict[str, Any]) -> r3_runner.Stage:
                 stage=r3_runner.ST_LISTENER_CLEANUP, attempted=True, exit_code=0, ok=True,
                 reason="NOT_APPLICABLE", detail="no measured namespace; nothing owned",
                 observed=payload)
+        capture_error = runner.context.get("listener_capture_error")
         inventory = runner.context.get("listener_inventory") or {}
         entries = inventory.get("listeners") or {}
         rows = entries.get("rows") or []
         problems = list(entries.get("problems") or [])
         namespace = runner.context.get("listener_namespace") or {}
+        namespace_inode = namespace.get("netns")
+        owned_population = runner.context.get("listener_namespace_population") or {}
+        owned_pids = sorted(owned_population.get("pids") or [])
         cleanup = runner.context.get("process_cleanup") or {}
         stop = cleanup.get("stop") or {}
         remaining = cleanup.get("remaining") or stop.get("unreaped") or []
         worker_reaped = (getattr(worker, "proc", None) is not None
                          and getattr(worker.proc, "returncode", None) is not None)
-        # A live re-observe would mean the namespace survived its own teardown.
-        try:
-            worker.observe()
-            namespace_reachable_after = True
-        except Exception as exc:  # recorded, never hidden
-            namespace_reachable_after = False
-            namespace_after_error = f"{type(exc).__name__}: {exc}"
-        host = _host_listening_ports()
-        surviving = [r for r in rows if r.get("port") in set(host["ports"])]
-        unattributed = [r for r in rows if not r.get("owner_pids")]
-        if not rows:
-            problems.append("NO_OWNED_LISTENERS_WERE_CAPTURED: the inventory is empty, so the "
-                            "absence below is a statement about nothing")
-        if problems:
+
+        # Ownership is judged against the measured namespace population, not against the mere
+        # presence of an owner id.
+        unattributed = [r for r in rows
+                        if not r.get("owner_pids")
+                        or not set(r["owner_pids"]).issubset(set(owned_pids))]
+        external_owner = [r for r in rows
+                          if set(r.get("owner_pids") or []) - set(owned_pids)]
+
+        # Post-termination absence, by inode identity.
+        host_ns = _host_namespace_inodes()
+        ns_scan_unreadable = (host_ns["unreadable_proc_entries"] > 0
+                              and not host_ns["inodes"])
+        namespace_survived = namespace_inode in host_ns["inodes"]
+        host_sock = _host_socket_inodes()
+        captured_inodes = sorted({r.get("inode") for r in rows if r.get("inode")})
+        surviving_sockets = sorted(set(captured_inodes) & set(host_sock["inodes"]))
+
+        if capture_error:
+            state, ok, reason = "INVENTORY_NOT_CAPTURED", False, "LISTENER_INVENTORY_UNREADABLE"
+        elif problems:
             state, ok, reason = "INCOMPLETE_INVENTORY", False, "LISTENER_INVENTORY_UNREADABLE"
+        elif not namespace_inode:
+            state, ok, reason = "NAMESPACE_IDENTITY_MISSING", False, "LISTENER_INVENTORY_UNREADABLE"
+        elif not owned_pids:
+            state, ok, reason = "OWNED_POPULATION_UNREADABLE", False, "LISTENER_OWNERSHIP_UNRESOLVED"
         elif unattributed:
             state, ok, reason = "UNATTRIBUTED_LISTENER", False, "LISTENER_OWNERSHIP_UNRESOLVED"
         elif not worker_reaped or remaining:
             state, ok, reason = "OWNER_NOT_REAPED", False, "OWNED_PROCESSES_REMAIN"
-        elif namespace_reachable_after:
-            state, ok, reason = "NAMESPACE_SURVIVED", False, "NAMESPACE_STILL_REACHABLE"
-        elif surviving:
-            state, ok, reason = "LISTENER_SURVIVED", False, "OWNED_LISTENER_STILL_PRESENT"
+        elif ns_scan_unreadable:
+            state, ok, reason = "NAMESPACE_SCAN_UNREADABLE", False, "NAMESPACE_ABSENCE_UNPROVEN"
+        elif namespace_survived:
+            state, ok, reason = "NAMESPACE_SURVIVED", False, "OWNED_NAMESPACE_STILL_PRESENT"
+        elif host_sock["problems"]:
+            state, ok, reason = "SOCKET_SCAN_UNREADABLE", False, "SOCKET_ABSENCE_UNPROVEN"
+        elif surviving_sockets:
+            state, ok, reason = "SOCKET_SURVIVED", False, "OWNED_SOCKET_STILL_PRESENT"
+        elif not rows:
+            # A complete observation of zero listeners is not an incomplete inventory, but it is
+            # recorded as its own state rather than folded into the clean case.
+            state, ok, reason = "NO_OWNED_LISTENERS", True, "OK"
         else:
             state, ok, reason = "CLEAN", True, "OK"
         payload = {
             "state": state,
+            "capture_error": capture_error,
             "captured_before_termination": bool(rows),
-            "namespace": namespace,
+            "namespace_inode": namespace_inode,
             "owned_listeners": rows,
             "unattributed_listeners": unattributed,
+            "owners_outside_measured_population": external_owner,
+            "measured_namespace_population": owned_pids,
             "post_termination": {
                 "worker_reaped": worker_reaped,
                 "worker_exit": stop.get("worker_exit"),
                 "remaining_owned_pids": remaining,
-                "namespace_reachable_after": namespace_reachable_after,
-                "namespace_after_error": namespace_after_error if not namespace_reachable_after else None,
+                "namespace_inode_absent": not namespace_survived,
+                "namespace_scan": {"distinct_inodes": len(host_ns["inodes"]),
+                                   "unreadable_proc_entries": host_ns["unreadable_proc_entries"]},
+                "captured_socket_inodes": captured_inodes,
+                "surviving_socket_inodes": surviving_sockets,
+                "socket_scan_problems": host_sock["problems"],
             },
-            "host_conservation": host,
-            "surviving_owned_listeners": surviving,
             "problems": problems,
-            "note": ("the inventory was captured before termination and judged after it; an empty "
-                     "or unattributed inventory is a failure, not an absence claim"),
+            "note": ("identity-bound: the namespace inode and the captured socket inodes are "
+                     "judged, never a port number; an unreadable observation is a failure, not an "
+                     "absence"),
         }
         (runner.run_dir / "listener_cleanup.json").write_text(
             json.dumps(payload, indent=2) + "\n", encoding="utf-8")
@@ -3355,9 +3457,10 @@ def main(argv: list[str] | None = None) -> int:
     # ``checks`` list, so both dispositions were recorded as NO_GATE_OBSERVATION on every
     # successful run - an asserted absence that the gate had in fact contradicted.
     summary["protected_reference_disposition"] = _gate_disposition(
-        runner, "protected_refs", label="protected-reference observations")
+        runner, "protected_refs", label="protected-reference observations",
+        require=_complete_protected_refs)
     summary["stray_containment_disposition"] = _gate_disposition(
-        runner, "stray_ref", label="stray-reference observation")
+        runner, "stray_ref", label="stray-reference observation", require=_complete_stray)
     summary["semantic_verification"] = (
         runner.context.get("verifier") or {
             "skipped": "VERIFIER_DID_NOT_RUN",
@@ -3399,8 +3502,6 @@ def main(argv: list[str] | None = None) -> int:
     # not touch the summary, so the digest stays true across it.
     copied = _copy_stage(run_dir, evidence_target).action(runner)
     screened = _screening_stage(evidence_target).action(runner)
-    manifested = _manifest_stage(evidence_target).action(runner)
-    committed = _committed_verification_stage(evidence_target).action(runner)
     # ENCLOSING_PROCESS is the runner's own judgement of this process's exit, derived from the same
     # ledger that produced `certified` - not from a child that reports on its parent, which would let
     # a failing child describe the enclosing process as successful.
@@ -3410,20 +3511,11 @@ def main(argv: list[str] | None = None) -> int:
         reason=(reason if not certified else "OK"),
         observed={"enclosing_exit": runner.enclosing_exit(),
                   "source": "runner.enclosing_exit(), derived from the actual stage ledger"})
-    # Outcomes that happen after the summary was frozen are recorded beside the Phase A record, not
-    # inside it. This is the separation that keeps the preimage immutable.
-    post_dispositions = {
-        "EVIDENCE_COPY": copied.as_dict() if hasattr(copied, "as_dict") else vars(copied),
-        "EVIDENCE_SCREENING": screened.as_dict() if hasattr(screened, "as_dict") else vars(screened),
-        "MANIFEST_COMPLETENESS": manifested.as_dict() if hasattr(manifested, "as_dict") else vars(manifested),
-        "COMMITTED_ARTIFACT_VERIFICATION": (committed.as_dict() if hasattr(committed, "as_dict")
-                                            else vars(committed)),
-        "summary_bytes_frozen_before_packaging": True,
-        "phase_a_constructed_once": True,
-        # Digest-bound to the Phase A record and to the frozen summary bytes, so the terminal record
-        # cannot be read as the packaging outcome of a different run, candidate or summary. Phase B
-        # verifies these bindings rather than trusting the record's own claim to be terminal.
-        "binding": {
+    manifest_sha = _sha256(manifest_path) if Path(manifest_path).is_file() else None
+
+    def _terminal_binding() -> dict[str, Any]:
+        """The identities the terminal records are bound to. Read, never invented."""
+        return {
             "phase_a_outcome_digest": phase_a.get("outcome_digest"),
             "run_summary_digest": phase_a.get("run_summary_digest"),
             "summary_sha256": hashlib.sha256(frozen_bytes).hexdigest(),
@@ -3433,15 +3525,58 @@ def main(argv: list[str] | None = None) -> int:
             "invocation_id": phase_a.get("invocation_id"),
             "mode": phase_a.get("mode"),
             "manifest": str(manifest_path),
-        },
+            "manifest_sha256": manifest_sha,
+        }
+
+    # ---- terminal record, part 1: the stages already measured --------------------------
+    # Written BEFORE the manifest so the published manifest lists it. A terminal record written
+    # after the manifest would be an unlisted artifact, and the manifest gate refuses unlisted
+    # files. Stages not yet measured are recorded as explicitly pending, never as a success, and
+    # the completion record must supply them.
+    terminal_record = {
+        "EVIDENCE_COPY": copied.as_dict() if hasattr(copied, "as_dict") else vars(copied),
+        "EVIDENCE_SCREENING": screened.as_dict() if hasattr(screened, "as_dict") else vars(screened),
+        "MANIFEST_COMPLETENESS": {"attempted": False, "ok": False, "pending": True,
+                                   "reason": "NOT_YET_MEASURED"},
+        "COMMITTED_ARTIFACT_VERIFICATION": {"attempted": False, "ok": False, "pending": True,
+                                            "reason": "NOT_YET_MEASURED"},
+        "ENCLOSING_PROCESS": {"attempted": False, "ok": False, "pending": True,
+                              "reason": "NOT_YET_MEASURED"},
+        "summary_bytes_frozen_before_packaging": True,
+        "phase_a_constructed_once": True,
+        "binding": _terminal_binding(),
     }
-    if enclosing_stage is not None:
-        post_dispositions["ENCLOSING_PROCESS"] = (
-            enclosing_stage.as_dict() if hasattr(enclosing_stage, "as_dict")
-            else vars(enclosing_stage))
-    (run_dir / "post_package_dispositions.json").write_text(
-        json.dumps(post_dispositions, indent=2, sort_keys=True, default=str) + "\n",
+    terminal_path = run_dir / r3_finalize.TERMINAL_RECORD_NAME
+    terminal_path.write_text(
+        json.dumps(terminal_record, indent=2, sort_keys=True, default=str) + "\n",
         encoding="utf-8")
+    shutil.copyfile(terminal_path, evidence_target / terminal_path.name)
+
+    manifested = _manifest_stage(evidence_target).action(runner)
+    committed = _committed_verification_stage(evidence_target).action(runner)
+
+    # ---- terminal record, part 2: the stages measured after the manifest -----------------
+    # Bound to part 1 by its digest. Published by regenerating the manifest so both records are
+    # listed; Phase B verifies the published manifest and the committed objects itself, so the
+    # regeneration's own outcome is measured there rather than asserted here.
+    completion = {
+        "MANIFEST_COMPLETENESS": (manifested.as_dict() if hasattr(manifested, "as_dict")
+                                  else vars(manifested)),
+        "COMMITTED_ARTIFACT_VERIFICATION": (committed.as_dict() if hasattr(committed, "as_dict")
+                                            else vars(committed)),
+        "ENCLOSING_PROCESS": enclosing_stage.as_dict(),
+        "terminal_record_sha256": _sha256(terminal_path),
+        "binding": _terminal_binding(),
+    }
+    completion_path = run_dir / r3_finalize.TERMINAL_COMPLETION_NAME
+    completion_path.write_text(
+        json.dumps(completion, indent=2, sort_keys=True, default=str) + "\n",
+        encoding="utf-8")
+    shutil.copyfile(completion_path, evidence_target / completion_path.name)
+    # The final manifest lists both terminal records. Its own generation and the committed-object
+    # re-verification are measured by Phase B against the published bytes.
+    _manifest_stage(evidence_target).action(runner)
+    _committed_verification_stage(evidence_target).action(runner)
     # The packaged summary must be byte-identical to the one Phase A digested. Verifying it here is
     # what makes "the package carries the summary that was hashed" a measured fact rather than a hope.
     packaged = evidence_target / r3_finalize.RUN_SUMMARY_NAME

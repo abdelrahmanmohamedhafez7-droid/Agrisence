@@ -93,7 +93,37 @@ R_MODE_BOUND_POPULATION = "POPULATION_NOT_BOUND_TO_THE_MODE"
 
 
 #: Artifacts every package must carry regardless of mode, because Phase B acts on them directly.
-ALWAYS_REQUIRED_ARTIFACTS: tuple[str, ...] = ("MANIFEST.sha256", PHASE_A_NAME, RUN_SUMMARY_NAME)
+#: The post-package terminal record the runner writes after the evidence package is assembled.
+TERMINAL_RECORD_NAME = "post_package_dispositions.json"
+
+#: The second, append-only terminal record carrying the stages measured after the manifest was
+#: generated. It is bound to the first by the first record's digest, and both are listed in the
+#: published manifest, so neither is an unlisted post-manifest artifact.
+TERMINAL_COMPLETION_NAME = "terminal_completion.json"
+
+#: Stages decided after the Phase A record is written. They are carried by the terminal records
+#: rather than by Phase A, and Phase B judges them from there. They remain mandatory: a stage
+#: absent from every record is missing, and a stage that failed in any record is a failure.
+TERMINAL_STAGE_KEYS: tuple[str, ...] = (
+    "EVIDENCE_COPY",
+    "EVIDENCE_SCREENING",
+    "MANIFEST_COMPLETENESS",
+    "COMMITTED_ARTIFACT_VERIFICATION",
+    "ENCLOSING_PROCESS",
+)
+
+#: The only refusal reasons that make a first-run committed-artifact failure a prepublication
+#: qualification rather than a failure. A substring test would accept ``..._NOT_COMMITTED_AND_MORE``;
+#: the reason must be exactly one of these.
+PERMITTED_PREPUBLICATION_REASONS: frozenset[str] = frozenset({
+    "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+    "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+})
+
+
+ALWAYS_REQUIRED_ARTIFACTS: tuple[str, ...] = (
+    "MANIFEST.sha256", PHASE_A_NAME, RUN_SUMMARY_NAME,
+    TERMINAL_RECORD_NAME, TERMINAL_COMPLETION_NAME)
 
 
 #: The modes whose *selected controls* can declare evidence artifacts. Only these can be asked for a
@@ -438,19 +468,17 @@ def phase_b_eligibility(mandatory_outcomes: dict[str, Any], *, mode: str = "read
     }
 
 
-#: The post-package terminal record the runner writes after the evidence package is assembled.
-TERMINAL_RECORD_NAME = "post_package_dispositions.json"
-
-#: Stages decided after the Phase A record is written. They are carried by the terminal record
-#: rather than by Phase A, and Phase B judges them from there. They remain mandatory: a stage
-#: absent from both records is missing, and a stage that failed in either is a failure.
-TERMINAL_STAGE_KEYS: tuple[str, ...] = (
-    "EVIDENCE_COPY",
-    "EVIDENCE_SCREENING",
-    "MANIFEST_COMPLETENESS",
-    "COMMITTED_ARTIFACT_VERIFICATION",
-    "ENCLOSING_PROCESS",
-)
+def _validate_terminal_row(name: str, row: Any) -> dict[str, Any]:
+    """One terminal stage row, or a refusal naming why it is not a stage record at all."""
+    if not isinstance(row, dict):
+        raise ValueError(f"TERMINAL_STAGE_NOT_A_RECORD: {name}")
+    if row.get("pending") is True:
+        # Explicitly not yet measured. It is not a success and not a failure: it is a gap, and the
+        # completion record must supply the measurement.
+        return dict(row)
+    if type(row.get("attempted")) is not bool or type(row.get("ok")) is not bool:
+        raise ValueError(f"TERMINAL_STAGE_FIELDS_INVALID: {name}")
+    return dict(row)
 
 
 def read_terminal_record(run_dir: Path, *, phase_a: dict[str, Any],
@@ -458,8 +486,8 @@ def read_terminal_record(run_dir: Path, *, phase_a: dict[str, Any],
     """Read the terminal record and verify it is bound to *this* Phase A record and summary.
 
     The binding is the point: a terminal record that describes a different run, candidate, tree,
-    invocation or summary is not evidence about this one, and a record that carries no binding at
-    all is not a terminal record. Both are refused rather than read.
+    invocation, summary or manifest is not evidence about this one, and a record that carries no
+    binding at all is not a terminal record. Both are refused rather than read.
     """
     path = run_dir / TERMINAL_RECORD_NAME
     if not path.is_file():
@@ -482,60 +510,108 @@ def read_terminal_record(run_dir: Path, *, phase_a: dict[str, Any],
                   for key, value in expected.items() if binding.get(key) != value}
     if mismatched:
         raise ValueError(f"TERMINAL_RECORD_BINDING_MISMATCH: {sorted(mismatched)}")
+    for key in TERMINAL_STAGE_KEYS:
+        if key in record:
+            _validate_terminal_row(key, record[key])
     return record
 
 
-def terminal_stage_outcomes(terminal: dict[str, Any]) -> dict[str, dict[str, Any]]:
-    """The stage outcomes carried by the terminal record, and nothing else.
+def read_terminal_completion(run_dir: Path, *, terminal_record: dict[str, Any],
+                             terminal_bytes: bytes) -> dict[str, Any]:
+    """Read the append-only completion record and verify it continues *this* terminal record."""
+    path = run_dir / TERMINAL_COMPLETION_NAME
+    if not path.is_file():
+        raise ValueError(f"TERMINAL_COMPLETION_MISSING: {path}")
+    record = json.loads(path.read_text(encoding="utf-8"))
+    recorded = record.get("terminal_record_sha256")
+    actual = hashlib.sha256(terminal_bytes).hexdigest()
+    if recorded != actual:
+        raise ValueError("TERMINAL_COMPLETION_DOES_NOT_CONTINUE_THE_TERMINAL_RECORD")
+    for key in TERMINAL_STAGE_KEYS:
+        if key in record:
+            _validate_terminal_row(key, record[key])
+    return record
 
-    The record also carries booleans and a binding object; reading every key as a stage would let a
+
+def terminal_stage_outcomes(*records: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """The stage outcomes carried by the terminal records, and nothing else.
+
+    Records also carry booleans and binding objects; reading every key as a stage would let a
     non-stage key be judged as one, so the stage names are named here.
+
+    A later record may add a measurement, but it may not override a failure that an earlier record
+    already measured: a stage that failed once is a failure, and a second record cannot quietly
+    replace it with a success.
     """
-    return {str(key): dict(value) for key, value in terminal.items()
-            if str(key) in TERMINAL_STAGE_KEYS and isinstance(value, dict)}
+    outcomes: dict[str, dict[str, Any]] = {}
+    for record in records:
+        for key, value in record.items():
+            if str(key) not in TERMINAL_STAGE_KEYS or not isinstance(value, dict):
+                continue
+            row = _validate_terminal_row(str(key), value)
+            if row.get("pending") is True:
+                outcomes.setdefault(str(key), row)
+                continue
+            previous = outcomes.get(str(key))
+            if previous is None or previous.get("pending") is True:
+                outcomes[str(key)] = row
+            elif previous.get("ok") is False and row.get("ok") is True:
+                # A measured failure stands. The later success is recorded beside it as a
+                # disagreement rather than allowed to erase it.
+                merged = dict(previous)
+                merged["later_record_claims_success"] = True
+                merged["later_record"] = row
+                merged["disagreement"] = "A TERMINAL RECORD CANNOT OVERRIDE A MEASURED FAILURE"
+                outcomes[str(key)] = merged
+            else:
+                outcomes[str(key)] = row
+    return outcomes
 
 
 def terminal_eligibility(phase_a: dict[str, Any], terminal: dict[str, Any], *,
-                         mode: str) -> dict[str, Any]:
+                         mode: str, completion: dict[str, Any] | None = None) -> dict[str, Any]:
     """Terminal eligibility: Phase A's own stages plus the measured post-package outcomes.
 
     ``phase_b_eligibility`` alone cannot decide this. Phase A is written before the evidence
     package exists, so the packaging stages are necessarily absent from it; judging Phase A alone
     made the first run of any new evidence permanently ineligible, which is the defect this
-    replaces. The terminal record supplies exactly those outcomes, digest-bound to the Phase A
-    record and to the frozen summary bytes.
+    replaces. The terminal records supply exactly those outcomes, digest-bound to the Phase A
+    record, to the frozen summary bytes and to each other.
     """
-    # ENCLOSING_PROCESS is judged separately, from the independently observed termination; it is
-    # not part of the stage-eligibility decision. COMMITTED_ARTIFACT_VERIFICATION is included even
-    # though Phase A cannot carry it, because the terminal record can and Phase B judges it.
     required = tuple(dict.fromkeys(
         (*prepublication_stages_for(mode), "COMMITTED_ARTIFACT_VERIFICATION")))
     outcomes = {str(k): dict(v) for k, v in (phase_a.get("mandatory_stage_outcomes") or {}).items()}
-    outcomes.update(terminal_stage_outcomes(terminal))
+    outcomes.update(terminal_stage_outcomes(terminal, completion or {}))
     missing = [s for s in required if s not in outcomes]
+    pending = [s for s in required if s in outcomes and outcomes[s].get("pending") is True]
     unsuccessful = [s for s in required if s in outcomes
-                    and not (isinstance(outcomes[s], dict) and outcomes[s].get("attempted")
-                             and outcomes[s].get("ok") is True)]
+                    and outcomes[s].get("pending") is not True
+                    and not (outcomes[s].get("attempted") and outcomes[s].get("ok") is True)]
     # The one permitted qualification: a first run whose evidence is not yet published fails
-    # COMMITTED_ARTIFACT_VERIFICATION for exactly the prepublication reason. This is not a waiver -
-    # Phase B still verifies the published objects itself against the authenticated remote.
+    # COMMITTED_ARTIFACT_VERIFICATION for exactly a permitted prepublication reason. This is not a
+    # waiver - Phase B still verifies the published objects itself against the authenticated remote.
     permitted: list[str] = []
     remaining = list(unsuccessful)
     if remaining == ["COMMITTED_ARTIFACT_VERIFICATION"]:
-        reason = str(outcomes["COMMITTED_ARTIFACT_VERIFICATION"].get("reason") or "")
-        if ("ARTIFACT_EXCLUDED_BY_IGNORE_RULE" in reason
-                or "ARTIFACT_STAGED_BUT_NOT_COMMITTED" in reason):
+        row = outcomes["COMMITTED_ARTIFACT_VERIFICATION"]
+        tokens = [t for t in str(row.get("reason") or "").split(",") if t]
+        codes = [str(c) for c in (row.get("observed", {}).get("reason_codes") or [])]
+        if tokens and all(t in PERMITTED_PREPUBLICATION_REASONS for t in tokens) and (
+                not codes or all(c in PERMITTED_PREPUBLICATION_REASONS for c in codes)):
             permitted, remaining = remaining, []
-    eligible = not missing and not remaining
+    eligible = not missing and not pending and not remaining
     return {
         "eligible": eligible,
         "basis": ("every mandatory stage attempted and succeeded" if eligible
                   else "not eligible: " + "; ".join(
-                      [f"missing={missing}"] if missing else [] + [f"failed={remaining}"]).strip("; ")),
+                      [f"missing={missing}"] if missing else []
+                      + [f"pending={pending}"] if pending else []
+                      + [f"failed={remaining}"] if remaining else []).strip("; ")),
         "mode": mode,
         "required_stages": list(required),
-        "stage_source": "Phase A record plus the digest-bound terminal record",
+        "stage_source": "Phase A record plus the digest-bound terminal records",
         "missing_stages": missing,
+        "pending_stages": pending,
         "unsuccessful_stages": unsuccessful,
         "permitted_prepublication_stages": permitted,
         "derived_from": "actual recorded stage outcomes, pre- and post-package",
@@ -1689,18 +1765,35 @@ def _finalize_impl(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str
     # packaging stages it carries are part of the requirement. Without it the eligibility decision
     # would be made over a subset of the mandatory stages, and a run whose package failed could
     # still present itself as eligible.
-    try:
-        terminal = read_terminal_record(run_dir, phase_a=phase_a, summary_bytes=summary_bytes)
-    except (ValueError, OSError, json.JSONDecodeError) as exc:
-        reasons.append(R_TERMINAL_RECORD_MISSING)
-        result["terminal_record_error"] = str(exc)
-        return result
-    result["terminal_record"] = {
-        "stages": sorted(terminal_stage_outcomes(terminal)),
-        "binding_verified": True,
-        "source": TERMINAL_RECORD_NAME,
-    }
-    _elig = terminal_eligibility(phase_a, terminal, mode=str(phase_a.get("mode") or ""))
+    terminal: dict[str, Any] | None = None
+    completion: dict[str, Any] | None = None
+    if historical:
+        # The accepted historical records were produced before the terminal record existed. They are
+        # judged exactly as they always were; the new record is not retroactively required of them,
+        # and nothing about their historical verdict is reinterpreted.
+        result["terminal_record"] = {"required": False, "reason": "historical consumer record"}
+    else:
+        try:
+            terminal = read_terminal_record(run_dir, phase_a=phase_a, summary_bytes=summary_bytes)
+            terminal_bytes = (run_dir / TERMINAL_RECORD_NAME).read_bytes()
+            completion = read_terminal_completion(run_dir, terminal_record=terminal,
+                                                  terminal_bytes=terminal_bytes)
+        except (ValueError, OSError, json.JSONDecodeError) as exc:
+            reasons.append(R_TERMINAL_RECORD_MISSING)
+            result["terminal_record_error"] = str(exc)
+            return result
+        result["terminal_record"] = {
+            "stages": sorted(terminal_stage_outcomes(terminal, completion)),
+            "binding_verified": True,
+            "sources": [TERMINAL_RECORD_NAME, TERMINAL_COMPLETION_NAME],
+        }
+    if terminal is None:
+        # Historical path: Phase A alone, exactly as before the terminal record was introduced.
+        _elig = phase_b_eligibility({str(k): dict(v) for k, v in _mandatory.items()},
+                                    mode=str(phase_a.get("mode") or ""))
+    else:
+        _elig = terminal_eligibility(phase_a, terminal, mode=str(phase_a.get("mode") or ""),
+                                     completion=completion)
     result["eligibility_recomputed"] = _elig
     if not _elig["eligible"]:
         reasons.append(R_PHASE_B_NOT_ELIGIBLE)
@@ -1821,7 +1914,7 @@ def _finalize_impl(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str
             result["stage_coherence_failures"] = _stage_coherence(
                 phase_a, external_observation, historical=historical,
                 prepublication_witness=historical and expected_run_id == HISTORICAL_RUN,
-                terminal_outcomes=terminal)
+                terminal_outcomes=terminal_stage_outcomes(terminal or {}, completion or {}))
         except (ValueError, TypeError, AttributeError) as exc:
             reasons.append(R_STAGE_COHERENCE)
             result["stage_coherence_problem"] = str(exc)
@@ -1878,7 +1971,7 @@ def _finalize_impl(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str
                  if str(k) != "ENCLOSING_PROCESS" and isinstance(v, dict)}
     # The post-package stages really ran and their failure is a real failure of this run, so they
     # belong to the outcome the enclosing exit summarises.
-    for _name, _row in terminal_stage_outcomes(terminal).items():
+    for _name, _row in terminal_stage_outcomes(terminal or {}, completion or {}).items():
         if _name != "ENCLOSING_PROCESS" and isinstance(_row, dict):
             technical.setdefault(_name, _row)
     unsuccessful_technical = sorted(k for k, v in technical.items() if v.get("ok") is not True)
@@ -1937,8 +2030,13 @@ def _finalize_impl(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str
         reasons.append(R_PHASE_A_INCOMPLETE)
         result["mandatory_outcomes_error"] = "not a mapping"
         return result
-    eligibility = terminal_eligibility(phase_a, terminal,
-                                       mode=str(phase_a.get("mode") or ""))
+    if terminal is None:
+        eligibility = phase_b_eligibility({str(k): dict(v) for k, v in mandatory.items()},
+                                          mode=str(phase_a.get("mode") or ""))
+    else:
+        eligibility = terminal_eligibility(phase_a, terminal,
+                                           mode=str(phase_a.get("mode") or ""),
+                                           completion=completion)
     result["eligibility_recomputed"] = eligibility
     if not eligibility["eligible"]:
         reasons.append(R_PHASE_B_NOT_ELIGIBLE)
