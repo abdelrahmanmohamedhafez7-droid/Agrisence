@@ -28,11 +28,12 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from . import g02_supervisor, ns_worker, r3_evidence, r3_finalize, r3_gate, r3_runner, r3_verify
 
