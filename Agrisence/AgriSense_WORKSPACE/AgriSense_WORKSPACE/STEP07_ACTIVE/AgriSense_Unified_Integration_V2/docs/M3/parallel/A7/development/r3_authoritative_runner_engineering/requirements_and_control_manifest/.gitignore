@@ -1,0 +1,7 @@
+# A7 R4 owner-signed issuance: re-include the committed owner *public* key.
+#
+# The repository root ignores ``*.pem`` so that no private key can be committed by accident. The
+# owner public key is the one exception: it is the trust root the verifier pins, it is published
+# deliberately, and a public key cannot manufacture a signature. The re-inclusion is narrowed to this
+# one exact filename in this one directory.
+!a7_r4_owner_public_key.pem

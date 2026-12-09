@@ -116,12 +116,26 @@ def run(manifest_path: Path, repo_root: Path, mode: str = "authoritative") -> di
     permitted = list(assignment.population)
     record = _record_for(assignment, manifest_path, repo_root, permitted)
 
+    # The record under test is a binding claim; the issuance half is supplied by an isolated
+    # in-memory owner key so each case isolates exactly the binding it mutates. The key is generated
+    # here, in the sandbox, and never leaves it: it is a fixture, not the owner's key, and it is
+    # destroyed when the run finishes. A case that wants the *issuance* path to refuse clears the
+    # signature (see ``NO_ISSUANCE`` below).
+    from a7h import r4_issuance
+    runtime = r4_issuance.runtime_identity()
+    fixture = r4_issuance.fixture_signature(record, runtime=runtime)
+    signed = copy.deepcopy(fixture.record)
+
     cases: dict[str, dict] = {}
     scratch = Path(tempfile.mkdtemp(prefix="gate-d-"))
 
     def evaluate(name: str, *, mutate_record=None, mutate_assignment=None,
-                 expect_permitted: bool, env_pointed: bool = True) -> None:
-        rec = copy.deepcopy(record)
+                 expect_permitted: bool, env_pointed: bool = True,
+                 issuance: bool = True) -> None:
+        rec = copy.deepcopy(signed)
+        if not issuance:
+            rec.pop("signature_b64", None)
+            rec.pop("issuance", None)
         asg = assignment
         if mutate_record is not None:
             mutate_record(rec)
@@ -137,8 +151,9 @@ def run(manifest_path: Path, repo_root: Path, mode: str = "authoritative") -> di
         else:
             os.environ.pop(AUTHORIZATION_ENV, None)
         try:
-            permitted_result, code, detail = r3_cli._authoritative_authorized(
-                assignment=asg, manifest_path=manifest_path)
+            with fixture:
+                permitted_result, code, detail = r3_cli._authoritative_authorized(
+                    assignment=asg, manifest_path=manifest_path)
         finally:
             if previous is None:
                 os.environ.pop(AUTHORIZATION_ENV, None)
@@ -150,6 +165,7 @@ def run(manifest_path: Path, repo_root: Path, mode: str = "authoritative") -> di
             "unbound_count": detail.get("unbound_count"),
             "problems": detail.get("problems"),
             "expectation": "AUTHORIZED" if expect_permitted else "REFUSED",
+            "issuance": issuance,
             "passed": bool(permitted_result == expect_permitted),
         }
 
@@ -219,6 +235,11 @@ def run(manifest_path: Path, repo_root: Path, mode: str = "authoritative") -> di
 
     # -- no record at all ---------------------------------------------------------
     evaluate("NO_AUTHORIZATION_RECORD", env_pointed=False, expect_permitted=False)
+
+    # -- a fully bound record with no issuance signature --------------------------
+    # Bindings alone are a claim, not an authorization. This is the case the issuance half exists
+    # for, and it is isolated from the binding cases above by removing the signature entirely.
+    evaluate("NO_ISSUANCE", issuance=False, expect_permitted=False)
 
     return {
         "entrypoint": "r3_cli._authoritative_authorized",

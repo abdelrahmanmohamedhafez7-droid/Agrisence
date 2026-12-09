@@ -38,6 +38,7 @@ CANDIDATE_PARENT = "d2177da0b2cceceb37955cce70084fee246dc939"
 WRITE_SCOPE = ("Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/"
                "AgriSense_Unified_Integration_V2/docs/M3/parallel/A7")
 AUTHORITY_ENV = "A7_CENTRAL_R4_AUTHORIZATION"
+RUN_ID = "a7cp01-run.s04-fixture"
 
 
 class Controls:
@@ -88,16 +89,47 @@ def _cli_manifest_path() -> Path:
         "requirements_and_control_manifest" / "control_manifest.json"
 
 
-def _record(tmp: Path, manifest: Path, *, head: str = CANDIDATE_HEAD,
-            tree: str = CANDIDATE_TREE, manifest_sha: str | None = None) -> Path:
+def _fully_bound_record(tmp: Path, manifest: Path, *, head: str, tree: str,
+                        repo_root: Path, manifest_sha: str | None = None,
+                        run_id: str = RUN_ID) -> Path:
+    """Write a record that binds every authority the gate examines.
+
+    Every binding is taken from the objects present - the manifest file, the candidate's own
+    authority inventory and the real selector specification - never from the assignment, so the
+    record cannot be made to agree with a mutated assignment. A candidate that cannot be inventoried
+    gets an empty inventory identity, which is a mismatch rather than an unbound expectation.
+    """
+    from a7h import r3_cli, r3_gate  # noqa: PLC0415
+    digest = manifest_sha if manifest_sha is not None else hashlib.sha256(
+        manifest.read_bytes()).hexdigest()
+    try:
+        inv_sha = r3_gate.candidate_bound_authority_inventory(
+            repo_root, head, tree=tree)["INVENTORY_SHA256"]
+    except Exception:
+        inv_sha = "0" * 64
+    try:
+        population = list(r3_cli.selector_specification(
+            "authoritative", manifest_path=manifest)["selectors"])
+    except Exception:
+        population = []
     path = tmp / "authorization.json"
     path.write_text(json.dumps({
         "authority": "CENTRAL_ENGINEERING_R4_AUTHORIZATION",
-        "candidate_head": head, "candidate_tree": tree,
-        "control_manifest_sha256": manifest_sha or hashlib.sha256(
-            _cli_manifest_path().read_bytes()).hexdigest(),
+        "repository": str(repo_root),
+        "execution_ref": "refs/heads/arena/2992a1da-agrisence",
+        "candidate_head": head, "candidate_tree": tree, "run_id": run_id,
+        "manifest_identity": digest, "inventory_identity": inv_sha,
+        "control_manifest_sha256": digest, "inventory_sha256": inv_sha,
+        "mode": "authoritative", "population": population,
     }, indent=2) + "\n", encoding="utf-8")
     return path
+
+
+def _record(tmp: Path, manifest: Path, *, head: str = CANDIDATE_HEAD,
+            tree: str = CANDIDATE_TREE, manifest_sha: str | None = None,
+            repo_root: Path | None = None) -> Path:
+    return _fully_bound_record(tmp, manifest, head=head, tree=tree,
+                               repo_root=repo_root or _repo(), manifest_sha=manifest_sha)
 
 
 def main() -> int:
@@ -109,10 +141,27 @@ def main() -> int:
     def _drive(*, record: Path | None, boundary_records: list[dict[str, Any]],
                manifest: Path, env_extra: dict[str, str] | None = None,
                repo_root: Path | None = None, candidate: str = CANDIDATE_HEAD,
-               tree: str = CANDIDATE_TREE, parent: str = CANDIDATE_PARENT) -> dict[str, Any]:
+               tree: str = CANDIDATE_TREE, parent: str = CANDIDATE_PARENT,
+               issuance: bool = True) -> dict[str, Any]:
         """Run the real entry point in authoritative mode, capturing what it decided."""
         import io
         import contextlib
+
+        from a7h import r4_issuance  # noqa: PLC0415
+
+        # The record the caller pointed at is a *claim*; the issuance half is supplied by an isolated
+        # in-memory owner key that signs exactly those bytes. ``_drive`` owns that key so the fixture
+        # never touches the network and never creates anything on the owner's repository, and a control
+        # can still remove it (``issuance=False``) to demonstrate the gate refusing a binding-only
+        # record.
+        fixture = None
+        if record is not None and issuance:
+            payload = json.loads(Path(record).read_text(encoding="utf-8"))
+            if not any(payload.get(marker) is True for marker in r4_issuance.FIXTURE_MARKERS):
+                fixture = r4_issuance.fixture_signature(
+                    payload, runtime=r4_issuance.runtime_identity())
+                Path(record).write_text(
+                    json.dumps(fixture.record, indent=2) + "\n", encoding="utf-8")
 
         saved_env = {k: os.environ.get(k) for k in
                      (AUTHORITY_ENV, "A7_PUBLICATION_ORIGIN", "A7_REMOTE_HEAD",
@@ -142,7 +191,9 @@ def main() -> int:
             os.environ.update(env_extra or {})
             r3_cli._authoritative_dispatch_boundary = _instrumented_boundary
             out = io.StringIO()
-            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            import contextlib as _ctx
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()), \
+                    (fixture or _ctx.nullcontext()):
                 code = r3_cli.main(["--mode", "authoritative", "--assignment",
                                     str(_write_assignment(manifest, repo_root=repo_root or repo,
                                                           candidate=candidate, tree=tree,
@@ -175,7 +226,8 @@ def main() -> int:
             "publication_target": "refs/heads/arena/2992a1da-agrisence",
             "candidate_head": candidate, "candidate_tree": tree,
             "candidate_parent": parent, "write_scope": WRITE_SCOPE,
-            "mode": "authoritative", "common_baseline": r3_gate.IMMUTABLE_COMMON_BASELINE,
+            "mode": "authoritative", "run_id": RUN_ID,
+            "common_baseline": r3_gate.IMMUTABLE_COMMON_BASELINE,
             "stray_ref": "refs/heads/arena/2992a1da-agrisense",
             "stray_ref_head": "515f0fbefed8ac73712fab764aeb4423a0e54f83",
             "control_manifest_sha256": hashlib.sha256(resolved.read_bytes()).hexdigest(),
@@ -326,7 +378,7 @@ def main() -> int:
                                     capture_output=True, text=True, check=True).stdout.strip()
             assert loaded == head, (loaded, head)
             manifest = _manifest(tmp)
-            record = _record(tmp, manifest, head=head, tree=tree)
+            record = _record(tmp, manifest, head=head, tree=tree, repo_root=clone)
             reached: list[dict[str, Any]] = []
             obs = _drive(record=record, boundary_records=reached, manifest=manifest,
                          repo_root=clone,
@@ -390,6 +442,45 @@ def main() -> int:
                 "consumer_reads_explicit_decision": True}
 
     c.run("S04-6-DEFAULT_DENIAL", c6_default_denial,
+          classification="HOST_ONLY_CONNECTED_CALLSITE_EXECUTION")
+
+    # ------------------------------------------------ 7. bindings alone are not an authorization
+    def c7_bindings_without_issuance() -> dict[str, Any]:
+        """A fully bound record with no issuance signature is refused as a claim, not a grant.
+
+        This is the gap the issuance contract closes, demonstrated through the real callsite: the
+        record binds every authority - so every binding check passes - and the gate still refuses,
+        because nothing independent covers it. The refusal names the issuance half, which
+        distinguishes it from the binding refusals above.
+        """
+        from a7h import r4_issuance  # noqa: PLC0415
+        with tempfile.TemporaryDirectory(prefix="a7-s04-noiss-") as name:
+            tmp = Path(name)
+            manifest = _manifest(tmp)
+            head = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"],
+                                  capture_output=True, text=True, check=True).stdout.strip()
+            tree = subprocess.run(["git", "-C", str(repo), "rev-parse", f"{head}^{{tree}}"],
+                                  capture_output=True, text=True, check=True).stdout.strip()
+            parent = subprocess.run(["git", "-C", str(repo), "rev-parse", f"{head}^"],
+                                    capture_output=True, text=True, check=True).stdout.strip()
+            record = _record(tmp, manifest, head=head, tree=tree, repo_root=repo)
+            reached: list[dict[str, Any]] = []
+            obs = _drive(record=record, boundary_records=reached, manifest=manifest,
+                         candidate=head, tree=tree, parent=parent, issuance=False)
+        assert reached == [], f"the boundary was reached without an issuance signature: {reached}"
+        assert obs["exit_code"] != 0, obs["exit_code"]
+        record = obs["record"]
+        assert record.get("reason_code") in (r4_issuance.R_BLOCK_ABSENT,
+                                             r4_issuance.R_SIGNATURE_ABSENT), record
+        assert record.get("detail", {}).get("bindings_checked") == 13, \
+            ("the record must be refused for the missing signature, not for an unbound field",
+             record.get("detail", {}).get("problems"))
+        return {"exit_code": obs["exit_code"], "reason": r4_issuance.R_SIGNATURE_ABSENT,
+                "boundary_reached": False, "dispatched_stages": 0,
+                "bindings_checked": record.get("detail", {}).get("bindings_checked"),
+                "binding_problems": record.get("detail", {}).get("problems")}
+
+    c.run("S04-7-BINDINGS_WITHOUT_ISSUANCE", c7_bindings_without_issuance,
           classification="HOST_ONLY_CONNECTED_CALLSITE_EXECUTION")
 
     summary = c.summary()

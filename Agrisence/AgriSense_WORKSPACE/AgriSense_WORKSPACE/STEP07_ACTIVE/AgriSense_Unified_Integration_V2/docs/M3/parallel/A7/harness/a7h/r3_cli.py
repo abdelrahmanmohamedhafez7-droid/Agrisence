@@ -3027,6 +3027,17 @@ def _authoritative_authorized(*, assignment: r3_gate.Assignment, manifest_path: 
         record = json.loads(path.read_text(encoding="utf-8"))
     except Exception as exc:
         return False, "AUTHORIZATION_RECORD_MALFORMED", {"error": f"{type(exc).__name__}: {exc}"}
+    # Refused before any binding is evaluated. A record that declares itself *not* an authorization,
+    # or that is a schema-only placeholder, is not a partially valid authorization: admitting it to
+    # the binding comparison would let the record choose which fields are examined.
+    if record.get("NOT_AN_AUTHORIZATION") is True:
+        return False, "RECORD_SELF_DECLARES_NOT_AN_AUTHORIZATION", {
+            "checked": "NOT_AN_AUTHORIZATION", "record": str(path),
+            "note": "a record that declares itself not an authorization is refused before bindings"}
+    if record.get("SCHEMA_ONLY") is True:
+        return False, "RECORD_IS_SCHEMA_ONLY", {
+            "checked": "SCHEMA_ONLY", "record": str(path),
+            "note": "a schema-only placeholder carries no issuance and is refused before bindings"}
     # Every authority the record has to bind, named by the field that carries it. A record that
     # binds three of ten is not a partially valid authorization: the unbound seven are the ones an
     # executor would choose. The list is a literal so a new binding cannot be satisfied by omission.
@@ -3126,6 +3137,21 @@ def _authoritative_authorized(*, assignment: r3_gate.Assignment, manifest_path: 
                       "record itself"}
     if problems:
         return False, "AUTHORIZATION_RECORD_DOES_NOT_BIND_CANDIDATE", result
+    # The bindings above prove the record agrees with the candidate, the manifest, the inventory and
+    # the ordered population. They cannot prove *who issued it*: the record is a self-asserted file,
+    # so an executor able to write one satisfies every binding. The issuance signature is therefore
+    # checked as a separate half, after the bindings, so that a record which misbinds is still
+    # reported for the binding it broke rather than for the absence of a signature.
+    #
+    # A record with no signature is refused here. That is the intended behaviour: a binding-only
+    # record is a claim, not an authorization.
+    from . import r4_issuance
+    runtime = r4_issuance.runtime_identity()
+    issuance_ok, issuance_code, issuance_detail = r4_issuance.verify_issuance(record, runtime=runtime)
+    if not issuance_ok:
+        return False, issuance_code, {**issuance_detail, "bindings": bound,
+                                      "bindings_checked": len(bound),
+                                      "inventory_observed": inventory_observed}
     return True, "AUTHORIZED", result
 
 

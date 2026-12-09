@@ -13,6 +13,8 @@ Usage: python3 verify_authorization_binding.py [--json]
 from __future__ import annotations
 
 import argparse
+import contextlib
+import copy
 import hashlib
 import json
 import os
@@ -43,7 +45,11 @@ def assignment() -> r3_gate.Assignment:
         # Both are assignment-side authorities: the gate reads them from here, never from the
         # record being checked, so a record cannot supply its own answer to either.
         run_id="a7cp01-run.g04auth",
-        population=("A7-B01", "A7-C02", "A7-R2R1-G01"))
+        # The exact permitted population, taken from the real selector specification rather than
+        # from a hand-written list: the gate compares both the assignment and the record against
+        # that authority, so a shortened list here would make the positive case unbound.
+        population=tuple(r3_cli.selector_specification(
+            "authoritative", manifest_path=MANIFEST)["selectors"]))
     return a
 
 
@@ -64,16 +70,29 @@ def bound_record(a: r3_gate.Assignment, manifest_sha: str, inv_sha: str) -> dict
     }
 
 
-def run(record: dict, a: r3_gate.Assignment) -> dict:
+def run(record: dict, a: r3_gate.Assignment, *, sign: bool = True,
+        central_issuance: bool = False) -> dict:
     import tempfile
+    from a7h import r4_issuance
+    # The issuance half is supplied by an isolated in-memory owner key so each case isolates the one
+    # binding it breaks. The marker negatives are refused before bindings, and the field negatives
+    # are refused by the field they break, so neither is affected by the fixture key.
+    fixture = None
+    if sign:
+        fixture = r4_issuance.fixture_signature(
+            record, runtime=r4_issuance.runtime_identity(), central_issuance=central_issuance)
+        signed = copy.deepcopy(fixture.record)
+    else:
+        signed = copy.deepcopy(record)
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as fh:
-        json.dump(record, fh)
+        json.dump(signed, fh)
         path = fh.name
     old = os.environ.get(r3_cli.AUTHORITATIVE_AUTHORIZATION_ENV)
     os.environ[r3_cli.AUTHORITATIVE_AUTHORIZATION_ENV] = path
     try:
-        ok, reason, detail = r3_cli._authoritative_authorized(
-            assignment=a, manifest_path=MANIFEST)
+        with (fixture or contextlib.nullcontext()):
+            ok, reason, detail = r3_cli._authoritative_authorized(
+                assignment=a, manifest_path=MANIFEST)
     finally:
         if old is None:
             os.environ.pop(r3_cli.AUTHORITATIVE_AUTHORIZATION_ENV, None)
@@ -93,12 +112,24 @@ NEGATIVES = [
     ("manifest_identity_wrong", "manifest_identity", "3" * 64, "manifest identity"),
     ("inventory_identity_wrong", "inventory_identity", "4" * 64, "inventory identity"),
     ("control_manifest_digest_wrong", "control_manifest_sha256", "5" * 64, "control manifest digest"),
+    ("inventory_digest_wrong", "inventory_sha256", "6" * 64, "inventory digest"),
     ("mode_wrong", "mode", "readiness", "mode"),
     ("population_substituted", "population", ["A7-B01"], "exact population"),
 ]
 
+#: Issuance-half negatives. Each removes or breaks the issuance half rather than a binding, so the
+#: expected outcome is an issuance refusal rather than a binding problem.
+ISSUANCE_NEGATIVES = [
+    ("issuance_block_absent", "issuance", "AUTHORIZATION_ISSUANCE_BLOCK_ABSENT"),
+    ("signature_absent", "signature_b64", "AUTHORIZATION_SIGNATURE_ABSENT"),
+    ("central_issuance_claimed", "central_issuance", "CENTRAL_ISSUANCE_CLAIMED_NOT_ESTABLISHED"),
+    ("record_self_declares_not_an_authorization", "NOT_AN_AUTHORIZATION",
+     "RECORD_SELF_DECLARES_NOT_AN_AUTHORIZATION"),
+]
+
 
 def main() -> int:
+    from a7h import r4_issuance  # noqa: PLC0415
     parser = argparse.ArgumentParser()
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
@@ -123,6 +154,30 @@ def main() -> int:
                         "authorized": got["authorized"], "reason": got["reason"],
                         "problems": got["detail"].get("problems"),
                         "pass": got["authorized"] is False and label in problems})
+
+    for name, field, expected in ISSUANCE_NEGATIVES:
+        record = bound_record(a, manifest_sha, inv_sha)
+        kwargs: dict = {}
+        sign = True
+        if field == "issuance":
+            record.pop("issuance", None)
+            sign = False
+        elif field == "signature_b64":
+            # The issuance block must be present so the *signature* is what is missing; the record is
+            # signed first and only then stripped of its signature.
+            with r4_issuance.fixture_signature(
+                    record, runtime=r4_issuance.runtime_identity()) as built:
+                record = copy.deepcopy(built.record)
+            record.pop("signature_b64", None)
+            sign = False
+        elif field == "central_issuance":
+            kwargs["central_issuance"] = True
+        elif field == "NOT_AN_AUTHORIZATION":
+            record[field] = True
+        got = run(record, a, sign=sign, **kwargs)
+        results.append({"control": name, "field": field, "expected_reason": expected,
+                        "authorized": got["authorized"], "reason": got["reason"],
+                        "pass": got["authorized"] is False and got["reason"] == expected})
 
     if args.json:
         print(json.dumps({"controls": len(results),

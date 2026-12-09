@@ -1,0 +1,17 @@
+{
+  "schema": "a7-r4-owner-key-pin/1",
+  "signer_id": "owner-abdelrahman",
+  "algorithm": "rsa-pss-sha256",
+  "key_fingerprint": "aae67bd839ad07938bf87c39c0f7db545ace836b3a087c0df1d5d573f42710f4",
+  "pem_sha256": "f661a2db48374fdc263bebfffac06b1937983165a585a0474d5d1327a78c58df",
+  "der_sha256": "aae67bd839ad07938bf87c39c0f7db545ace836b3a087c0df1d5d573f42710f4",
+  "pinned_utc": "2026-12-09T23:30:00Z",
+  "pem_path": "a7_r4_owner_public_key.pem",
+  "key": {
+    "type": "RSA",
+    "bits": 3072,
+    "exponent": 65537,
+    "format": "SubjectPublicKeyInfo (SPKI), PEM with LF line endings and one terminal newline"
+  },
+  "note": "The public half of the owner issuance key. The private key was generated outside Arena, is stored only on the owner's local machine and is never requested, received, generated, accessed or stored here. A public key cannot manufacture a signature; it can only verify one."
+}
