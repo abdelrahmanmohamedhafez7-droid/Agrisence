@@ -40,7 +40,12 @@ RUN_ID = "a7cp01-run.S02CONTROL"
 INVOCATION_ID = f"{RUN_ID}-producer-0"
 WRONG_INVOCATION = f"{RUN_ID}-producer-9"
 WRONG_RUN_ID = "a7cp01-run.NOTTHERUN"
-NODE = "tests/test_s02_fixture.py::test_one[A7-N90]"
+#: The fixture control is declared in a module the host-only population actually selects. The
+#: verifier derives its exact population from the manifest through the same authority the dispatch
+#: uses, so a synthetic control in a module outside that population selects nothing and the stage
+#: refuses before any identity is examined.
+MODULE = "tests/test_20_r3_runner_engineering.py"
+NODE = f"{MODULE}::test_one[A7-N90]"
 
 
 class Controls:
@@ -127,7 +132,7 @@ def main() -> int:
         if execution is None and not build_before_invocation:
             exec_obj.invocation_id = INVOCATION_ID
         stage = r3_cli._verifier_stage(
-            manifest_path, ("tests/test_s02_fixture.py",), run_id=stage_run_id,
+            manifest_path, (NODE,), run_id=stage_run_id,
             expected_candidate_tree=stage_tree, execution=exec_obj)
         if build_before_invocation:
             # The stage list was built before the producer ran; only now does the identity exist.
@@ -186,7 +191,7 @@ def main() -> int:
             _populate(run_dir, _record())
             manifest_path = run_dir / "control_manifest.json"
             manifest_path.write_text(json.dumps(_manifest(), indent=2) + "\n", encoding="utf-8")
-            stage = r3_cli._verifier_stage(manifest_path, ("tests/test_s02_fixture.py",),
+            stage = r3_cli._verifier_stage(manifest_path, (NODE,),
                                            run_id=RUN_ID, expected_candidate_tree="",
                                            execution=r3_cli.ProducerExecution())
             runner = r3_runner.Runner(mode="host-only", run_id=RUN_ID,

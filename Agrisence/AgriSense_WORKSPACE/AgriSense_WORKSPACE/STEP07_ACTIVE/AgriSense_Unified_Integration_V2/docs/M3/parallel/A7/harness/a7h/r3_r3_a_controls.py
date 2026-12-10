@@ -118,8 +118,11 @@ def controls() -> list[dict[str, Any]]:
     def wrong_scope_root(raw: dict[str, Any]) -> None:
         raw["write_scope"] = raw["write_scope"] + "-evil"
 
-    def missing_baseline(raw: dict[str, Any]) -> None:
-        raw["common_baseline"] = ""
+    def substituted_baseline(raw: dict[str, Any]) -> None:
+        # The immutable common baseline is the one premise the ownership comparison may not move.
+        # An empty value is normalised to it; a *different* value is the substitution the gate
+        # exists to refuse, and it is refused while the assignment is constructed.
+        raw["common_baseline"] = "0" * 40
 
     def stray_assigned_as_contained(raw: dict[str, Any]) -> None:
         # The pre-correction defect: the contained ref was the publication target.
@@ -145,8 +148,8 @@ def controls() -> list[dict[str, Any]]:
                  "WRITE_SCOPE_ROOT_UNEXPECTED", stage="normal-path-entry"),
         _control("A2-ABSOLUTE_WRITE_SCOPE", "write_scope", absolute_scope,
                  "WRITE_SCOPE_ROOT_UNEXPECTED", stage="normal-path-entry"),
-        _control("A2-MISSING_BASELINE", "write_scope", missing_baseline,
-                 "INCOMPLETE_CHANGED_PATH_INVENTORY", stage="normal-path-entry"),
+        _control("A2-SUBSTITUTED_BASELINE", "write_scope", substituted_baseline,
+                 "BASELINE_SUBSTITUTED", stage="normal-path-entry"),
     ]
 
 
@@ -167,15 +170,18 @@ def _fixture_repo(base: Path, *, out_of_scope_change: bool) -> tuple[Path, str]:
     subprocess.run(["git", "init", "-q", "-b", "arena/2992a1da-agrisence", str(repo)], check=True)
     for key, value in (("user.email", "a7@example.invalid"), ("user.name", "A7 fixture")):
         subprocess.run(["git", "-C", str(repo), "config", key, value], check=True)
-    scope_dir = repo / r3_gate.A7_WRITE_ROOT
-    scope_dir.mkdir(parents=True)
-    (scope_dir / "in_scope.py").write_text("VALUE = 1\n")
-    (repo / "README").write_text("fixture\n")
-    subprocess.run(["git", "-C", str(repo), "add", "-A"], check=True)
-    subprocess.run(["git", "-C", str(repo), "commit", "-q", "-m", "baseline"], check=True)
-    baseline = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"],
-                              capture_output=True, text=True, check=True).stdout.strip()
+    # The ownership comparison is bound to the immutable common baseline, and the gate refuses a
+    # substituted one. The fixture therefore starts *at* that baseline rather than inventing a
+    # private root, so the only difference between the positive and negative sibling is the
+    # location of the changed path - which is the property under test.
+    subprocess.run(["git", "-C", str(repo), "fetch", "-q", str(REPO_ROOT),
+                    r3_gate.IMMUTABLE_COMMON_BASELINE], check=True)
+    subprocess.run(["git", "-C", str(repo), "reset", "-q", "--hard",
+                    r3_gate.IMMUTABLE_COMMON_BASELINE], check=True)
+    baseline = r3_gate.IMMUTABLE_COMMON_BASELINE
 
+    scope_dir = repo / r3_gate.A7_WRITE_ROOT
+    scope_dir.mkdir(parents=True, exist_ok=True)
     (scope_dir / "in_scope.py").write_text("VALUE = 2\n")
     if out_of_scope_change:
         # The defect being refused: a legitimate-looking A7 edit plus one write to production source.

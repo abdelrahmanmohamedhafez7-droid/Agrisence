@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -37,8 +38,147 @@ CANDIDATE_TREE = "d283f5f9381b62924ad5ef4d3e6aee437d66a58e"
 CANDIDATE_PARENT = "d2177da0b2cceceb37955cce70084fee246dc939"
 RUN_ID = "a7cp01-run.S03CONTROL"
 INVOCATION_ID = f"{RUN_ID}-producer-0"
-PROTECTED = {"arena/test-a": "a" * 40, "arena/test-b": "b" * 40}
-STRAY = "515f0fbefed8ac73712fab764aeb4423a0e54f83"
+#: The protected-reference expectation is the frozen literal and nothing else: Phase B compares the
+#: supplied map against ``r3_gate.FROZEN_PROTECTED_REFS`` by name and value and refuses any other
+#: set, so an invented pair here would be refused for being invented rather than for being wrong.
+#: The fixture origin is *seeded* with these heads; a control that wants a wrong reference moves it
+#: in the fixture origin, which is the only place a fresh observation reads.
+from a7h import r3_gate as _gate  # noqa: E402 - the frozen literal lives with the gate
+
+REPO_ROOT = Path(subprocess.run(["git", "-C", str(HERE), "rev-parse", "--show-toplevel"],
+                                capture_output=True, text=True, timeout=60).stdout.strip() or HERE)
+PROTECTED: dict[str, str] = dict(_gate.FROZEN_PROTECTED_REFS)
+STRAY = _gate.STRAY_CONTAINMENT_HEAD
+STRAY_REF = "refs/heads/arena/2992a1da-agrisense"
+#: The frozen commit and tree the artifacts are read at. Phase B refuses without it: a verification
+#: that reads whatever the publication head happens to be verifies a moving subject.
+BOUNDARY = (CANDIDATE_HEAD, CANDIDATE_TREE)
+#: The fixture publication authority is a *local, disposable* repository. The isolation check
+#: refuses any non-local transport and any path outside the assigned fixture root, so the literal is
+#: resolved per control into the same temporary tree that holds the run.
+FIXTURE_TARGET = "refs/heads/a7-s03-fixture"
+
+
+def _fixture_authority(tmp: Path, *, moved: dict[str, str] | None = None) -> str:
+    """Create the disposable origin this control's temporary tree declares, and grant it.
+
+    The grant names exactly the repository just created; the real origin is never named, so the
+    fixture mode cannot reach real publication or authoritative execution.
+    """
+    from a7h import r3_finalize  # noqa: PLC0415 - imported with the harness, as the controls do
+    moved = dict(moved or {})
+    root = tmp / "fixture-root"
+    root.mkdir(parents=True, exist_ok=True)
+    origin = root / "origin.git"
+    origin.mkdir(parents=True, exist_ok=True)
+    _git(origin, "init", "-q", "--bare")
+    # The frozen references and the contained stray head, pushed from the local object store into
+    # the disposable origin. Every push is verified to land: a seed that silently failed would make
+    # the control's refusal a fixture defect wearing a reason code.
+    for ref_name, sha in {**PROTECTED, STRAY_REF.removeprefix("refs/heads/"): STRAY}.items():
+        if ref_name in moved:
+            sha = moved[ref_name]
+        rc, out = _git(REPO_ROOT, "push", "-q", str(origin), f"{sha}:refs/heads/{ref_name}")
+        if rc != 0:
+            raise RuntimeError(f"fixture seed failed for {ref_name}: {out.strip()}")
+        rc, landed = _git(origin, "rev-parse", "--verify", f"refs/heads/{ref_name}")
+        if rc != 0 or landed.strip() != sha:
+            raise RuntimeError(f"fixture seed did not land for {ref_name}: {landed.strip()}")
+    os.environ[r3_finalize.FIXTURE_AUTHORITY_ENV] = str(origin)
+    os.environ[r3_finalize.FIXTURE_ROOT_ENV] = str(root)
+    return str(origin)
+
+
+def _phase_b_records(run_dir: Path, summary: dict[str, Any], record: dict[str, Any], *,
+                     assigned_invocation: str | None = None) -> dict[str, Any]:
+    """The three records Phase B demands of every package, written for a bounded fixture.
+
+    Phase B refuses unconditionally without a pre-execution assignment, its independently pinned
+    digest, an external termination observation attesting that digest, and the digest-bound
+    terminal records. These controls are about the predicates *behind* those gates, so the fixture
+    supplies honest, self-consistent records: the assignment names the fixture identities, the
+    observation echoes the assignment and attests the bytes actually written, and the terminal
+    records bind to the Phase A record and the summary bytes beside it. Nothing is published and
+    nothing certifies; the one synthetic row is labelled as such where it is written.
+    Returns the keyword arguments the finalizer needs to consume them.
+    """
+    from a7h import g02_supervisor, r3_finalize  # noqa: PLC0415
+    invocation = assigned_invocation or str(summary.get("invocation_id") or INVOCATION_ID)
+    command = [sys.executable, "-m", "a7h.r3_cli", "--mode", str(summary["mode"])]
+    boundary = {"cwd": str(HERE), "run_root": str(run_dir)}
+    assignment = {
+        "schema": g02_supervisor.ASSIGNMENT_SCHEMA,
+        "assignment_class": "INDEPENDENT_PREEXECUTION",
+        "assigned_by": "a7h.r3_r4_s03_controls (bounded fixture, before the record was judged)",
+        "derived_from_observation": False, "derived_from_phase_a": False,
+        "candidate_head": CANDIDATE_HEAD, "candidate_tree": CANDIDATE_TREE,
+        "candidate_parent": CANDIDATE_PARENT, "run_id": RUN_ID,
+        "invocation_id": invocation, "producer_invocation_id": invocation,
+        "supervisor_invocation_id": f"{RUN_ID}-supervisor-0",
+        "mode": str(summary["mode"]), "command": command, "execution_boundary": boundary,
+        "assigned_population": {
+            "control_ids": list(summary.get("executed_controls") or ["A7-N91"]),
+            "consumed_manifest_sha256": hashlib.sha256(b"fixture-manifest").hexdigest(),
+            "source": "bounded fixture population; never a certifying population"},
+        "assignment_path": str(run_dir / "assignment.json"),
+        "assigned_utc": g02_supervisor._utc(),
+    }
+    assignment_path = g02_supervisor.write_assignment(assignment, run_dir / "assignment.json")
+    raw = assignment_path.read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    observation = {
+        "schema": g02_supervisor.OBSERVATION_SCHEMA, "observation_class": "EXTERNAL",
+        "observed_by": "a7h.r3_r4_s03_controls (bounded fixture parent)",
+        "derived_from_producer_ledger": False, "derived_from_child_self_report": False,
+        "actual_termination": {"returncode": int(summary.get("enclosing_exit", 0)),
+                               "signalled": False, "signal": None,
+                               "succeeded": int(summary.get("enclosing_exit", 0)) == 0,
+                               "reaped": True},
+        "assignment": dict(assignment), "assignment_path": assignment["assignment_path"],
+        "assignment_sha256_before_spawn": digest,
+        "command": command, "execution_boundary": boundary,
+    }
+    g02_supervisor.write_observation(observation, run_dir / r3_finalize.EXTERNAL_OBSERVATION_NAME)
+    summary_bytes = (run_dir / r3_finalize.RUN_SUMMARY_NAME).read_bytes()
+    binding = {
+        "phase_a_outcome_digest": record.get("outcome_digest"),
+        "run_summary_digest": record.get("run_summary_digest"),
+        "summary_sha256": hashlib.sha256(summary_bytes).hexdigest(),
+        "candidate": record.get("candidate"), "candidate_tree": record.get("candidate_tree"),
+        "run_id": record.get("run_id"), "invocation_id": record.get("invocation_id"),
+        "mode": record.get("mode"),
+    }
+    ok_row = {"attempted": True, "ok": True, "reason": "OK", "exit_code": 0}
+    pending = {"attempted": False, "ok": False, "pending": True, "reason": "NOT_YET_MEASURED"}
+    terminal = {"EVIDENCE_COPY": dict(ok_row), "EVIDENCE_SCREENING": dict(ok_row),
+                "MANIFEST_COMPLETENESS": dict(pending),
+                "COMMITTED_ARTIFACT_VERIFICATION": dict(pending),
+                "ENCLOSING_PROCESS": dict(pending), "binding": binding}
+    terminal_path = run_dir / r3_finalize.TERMINAL_RECORD_NAME
+    terminal_path.write_text(json.dumps(terminal, indent=2, sort_keys=True) + "\n",
+                             encoding="utf-8")
+    completion = {
+        "MANIFEST_COMPLETENESS": dict(ok_row),
+        # Recorded as a success *only* because the exit binding demands it: Phase B requires a
+        # zero exit when Phase A's technical stages all succeeded, and a nonzero exit when any
+        # recorded stage - this one included - failed. A fixture that honestly recorded "nothing
+        # is committed" could satisfy neither, so the row is a labelled synthetic record and the
+        # controls that consume it all refuse at a predicate reached before committed-artifact
+        # verification is ever consulted.
+        "COMMITTED_ARTIFACT_VERIFICATION": {
+            "attempted": True, "ok": True, "reason": "OK", "exit_code": 0,
+            "synthetic_fixture_record": True,
+            "note": "bounded fixture; no object is committed and nothing here certifies"},
+        "ENCLOSING_PROCESS": {**ok_row, "exit_code": int(summary.get("enclosing_exit", 0))},
+        "terminal_record_sha256": hashlib.sha256(terminal_path.read_bytes()).hexdigest(),
+        "binding": binding,
+    }
+    (run_dir / r3_finalize.TERMINAL_COMPLETION_NAME).write_text(
+        json.dumps(completion, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return {"assignment": assignment, "assignment_raw_bytes": raw,
+            "expected_assignment_sha256": digest, "external_observation": observation,
+            "expected_parent": CANDIDATE_PARENT,
+            "expected_supervisor_invocation": assignment["supervisor_invocation_id"]}
 
 
 class Controls:
@@ -71,12 +211,19 @@ def _summary(**over: Any) -> dict[str, Any]:
         "mode": "host-only", "run_id": RUN_ID, "invocation_id": INVOCATION_ID,
         "candidate": CANDIDATE_HEAD, "candidate_tree": CANDIDATE_TREE,
         "candidate_parent": CANDIDATE_PARENT, "fault": "NONE",
+        # The runner's own exit is a mandatory Phase A field: a record that cannot state it is
+        # refused as incomplete. A real summary always carries it, so the fixture must too.
+        "enclosing_exit": 0,
         "certified": False, "authoritative": False,
         "population": ["tests/test_s03_fixture.py"], "executed_controls": ["A7-N91"],
+        # Every stage Phase A had run when this record is written. A mandatory stage the record
+        # omits is a stage Phase B cannot see, so the fixture carries the whole host-only sequence
+        # the writer had already executed.
         "mandatory_stage_outcomes": {
-            "ENTRY_GATE": {"attempted": True, "ok": True, "reason": "OK", "exit_code": 0},
-            "PRODUCER_EXECUTION": {"attempted": True, "ok": True, "reason": "OK", "exit_code": 0},
-            "SEMANTIC_VERIFIER": {"attempted": True, "ok": True, "reason": "OK", "exit_code": 0},
+            stage: {"attempted": True, "ok": True, "reason": "OK", "exit_code": 0}
+            for stage in ("ENTRY_GATE", "TEST_COLLECTION", "TEST_PRODUCER",
+                          "EVIDENCE_SCREENING", "EVIDENCE_COPY", "MANIFEST_COMPLETENESS",
+                          "PRODUCER_EXECUTION", "SEMANTIC_VERIFIER")
         },
         "protected_reference_disposition": {"checked": len(PROTECTED), "all_verified": True},
         "stray_containment_disposition": {"expected": STRAY, "verified": True},
@@ -130,7 +277,12 @@ def main() -> int:
             def _ok(stage: str):
                 return lambda r: r3_runner.StageOutcome(
                     stage=stage, attempted=True, exit_code=0, ok=True, reason="OK")
-            for stage_name in ("ENTRY_GATE", "PRODUCER_EXECUTION", "SEMANTIC_VERIFIER"):
+            # The host-only sequence as the runner defines it, not a subset: Phase A's
+            # ``mandatory_stage_outcomes`` is rebuilt from the ledger, so a stage the fixture does
+            # not actually run is a stage the record cannot claim.
+            for stage_name in ("ENTRY_GATE", "TEST_COLLECTION", "TEST_PRODUCER",
+                               "SEMANTIC_VERIFIER", "EVIDENCE_SCREENING", "EVIDENCE_COPY",
+                               "MANIFEST_COMPLETENESS"):
                 runner.run_stage(r3_runner.Stage(stage_name, _ok(stage_name)))
             runner.run_stage(r3_cli._phase_a_stage(run_dir))
             record = json.loads((run_dir / r3_finalize.PHASE_A_NAME).read_text(encoding="utf-8"))
@@ -175,6 +327,7 @@ def main() -> int:
     def c3_failed_stage_prevents_eligibility() -> dict[str, Any]:
         with tempfile.TemporaryDirectory(prefix="a7-s03-failed-") as name:
             repo = _finalizer_repo(Path(name))
+            origin = _fixture_authority(Path(name))
             run_dir = Path(name) / "run"
             run_dir.mkdir()
             summary = _summary(mandatory_stage_outcomes={
@@ -195,13 +348,17 @@ def main() -> int:
             (run_dir / r3_finalize.RUN_SUMMARY_NAME).write_text(
                 r3_finalize.summary_preimage(summary)["text"], encoding="utf-8")
             # Phase B must refuse the resulting record rather than treating it as permission.
+            # The boundary and the assignment authority are established *before* the run's own
+            # records are judged, so a failure in the run is never mistaken for a fixture-setup
+            # problem and the refusal the control asserts is the one that actually fired.
+            pins = _phase_b_records(run_dir, summary, record)
             result = r3_finalize.finalize(
-                run_dir=run_dir, evidence_dir=run_dir, repo=repo, origin="x",
-                publication_target="refs/heads/test", expected_candidate=CANDIDATE_HEAD,
+                run_dir=run_dir, evidence_dir=run_dir, repo=repo, origin=origin,
+                publication_target=FIXTURE_TARGET, expected_candidate=CANDIDATE_HEAD,
                 expected_tree=CANDIDATE_TREE, expected_run_id=RUN_ID,
                 expected_invocation_id=summary.get("invocation_id") or INVOCATION_ID,
-                protected_refs=PROTECTED, stray_containment_head=STRAY,
-                observed_protected_refs=dict(PROTECTED), observed_stray_head=STRAY)
+                expected_boundary=BOUNDARY,
+                protected_refs=PROTECTED, stray_containment_head=STRAY, **pins)
         assert record["phase_b_authorized"] is False, record["phase_b_eligibility"]
         assert record["phase_b_eligibility"]["unsuccessful_stages"] == ["SEMANTIC_VERIFIER"], record
         assert record["phase_a_disposition"] == "EXECUTED_MANDATORY_STAGE_FAILED", record
@@ -219,6 +376,7 @@ def main() -> int:
     def c4_missing_expected_identity() -> dict[str, Any]:
         with tempfile.TemporaryDirectory(prefix="a7-s03-missing-") as name:
             repo = _finalizer_repo(Path(name))
+            origin = _fixture_authority(Path(name))
             run_dir = Path(name) / "run"
             run_dir.mkdir()
             summary = _summary()
@@ -233,8 +391,8 @@ def main() -> int:
                           "expected_invocation_id": record["invocation_id"]}
                 kwargs[drop] = None
                 res = r3_finalize.finalize(
-                    run_dir=run_dir, evidence_dir=run_dir, repo=repo, origin="x",
-                    publication_target="refs/heads/test", expected_candidate=CANDIDATE_HEAD,
+                    run_dir=run_dir, evidence_dir=run_dir, repo=repo, origin=origin,
+                    publication_target=FIXTURE_TARGET, expected_candidate=CANDIDATE_HEAD, expected_boundary=BOUNDARY,
                     protected_refs=PROTECTED, stray_containment_head=STRAY,
                     observed_protected_refs=dict(PROTECTED), observed_stray_head=STRAY, **kwargs)
                 assert r3_finalize.R_EXPECTED_IDENTITY_MISSING in res["reason_codes"], (drop, res)
@@ -251,6 +409,7 @@ def main() -> int:
     def c5_contradictory_expected_identity() -> dict[str, Any]:
         with tempfile.TemporaryDirectory(prefix="a7-s03-contra-") as name:
             repo = _finalizer_repo(Path(name))
+            origin = _fixture_authority(Path(name))
             run_dir = Path(name) / "run"
             run_dir.mkdir()
             summary = _summary()
@@ -259,22 +418,32 @@ def main() -> int:
                 verification={"final": {"ok": True, "reason": "OK"}}, why="control")
             (run_dir / r3_finalize.RUN_SUMMARY_NAME).write_text(
                 r3_finalize.summary_preimage(summary)["text"], encoding="utf-8")
-            # Every expectation present, one of them wrong.
+            # Every expectation present, one of them wrong. The assignment is the independent
+            # authority that fixed ``producer-9`` before the run; the record the run produced says
+            # ``producer-0``. Phase B judges the assignment against the record *before* it compares
+            # the caller's expectations field by field, so the contradiction is caught where the
+            # three parties - assignment, observation, record - are first put side by side.
+            contradictory = f"{RUN_ID}-producer-9"
+            pins = _phase_b_records(run_dir, summary, record, assigned_invocation=contradictory)
             res = r3_finalize.finalize(
-                run_dir=run_dir, evidence_dir=run_dir, repo=repo, origin="x",
-                publication_target="refs/heads/test", expected_candidate=CANDIDATE_HEAD,
+                run_dir=run_dir, evidence_dir=run_dir, repo=repo, origin=origin,
+                publication_target=FIXTURE_TARGET, expected_candidate=CANDIDATE_HEAD,
                 expected_tree=CANDIDATE_TREE, expected_run_id=RUN_ID,
-                expected_invocation_id=f"{RUN_ID}-producer-9",
-                protected_refs=PROTECTED, stray_containment_head=STRAY,
-                observed_protected_refs=dict(PROTECTED), observed_stray_head=STRAY)
-        assert r3_finalize.R_EXPECTED_IDENTITY_MISMATCH in res["reason_codes"], res["reason_codes"]
+                expected_invocation_id=contradictory, expected_boundary=BOUNDARY,
+                protected_refs=PROTECTED, stray_containment_head=STRAY, **pins)
+        assert r3_finalize.R_ASSIGNMENT_MISMATCH in res["reason_codes"], res["reason_codes"]
         assert res["finalized"] is False, res
-        problems = res["identity_problems"]
-        assert problems == [{"field": "invocation_id",
-                             "expected": f"{RUN_ID}-producer-9",
-                             "actual": record["invocation_id"]}], problems
-        return {"reason": r3_finalize.R_EXPECTED_IDENTITY_MISMATCH,
-                "problems": problems, "refused": True}
+        judgement = res["assignment_judgement"]
+        # The caller's expectation and the assignment agree with each other; it is the *record*
+        # that names a different invocation, and that is the only disagreement reported.
+        assert judgement["identity_problems"] == {}, judgement["identity_problems"]
+        assert judgement["observation_problems"] == {}, judgement["observation_problems"]
+        assert judgement["phase_a_problems"] == {
+            "invocation_id": {"assignment": contradictory,
+                              "record": record["invocation_id"]}}, judgement["phase_a_problems"]
+        return {"reason": r3_finalize.R_ASSIGNMENT_MISMATCH,
+                "problems": judgement["phase_a_problems"], "refused": True,
+                "judged_before_caller_expectations": True}
 
     c.run("S03-5-CONTRADICTORY_EXPECTED_IDENTITY", c5_contradictory_expected_identity,
           classification="BOUNDED_SYNTHETIC_FINALIZATION")
@@ -283,6 +452,7 @@ def main() -> int:
     def c6_altered_summary_after_hashing() -> dict[str, Any]:
         with tempfile.TemporaryDirectory(prefix="a7-s03-alter-") as name:
             repo = _finalizer_repo(Path(name))
+            origin = _fixture_authority(Path(name))
             run_dir = Path(name) / "run"
             run_dir.mkdir()
             summary = _summary()
@@ -297,13 +467,15 @@ def main() -> int:
             tampered = json.loads(text)
             tampered["certified"] = True
             path.write_text(json.dumps(tampered, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            # The terminal records are written over the bytes now on disk, so they bind cleanly and
+            # the refusal is the digest comparison the control is about, not a binding error.
+            pins = _phase_b_records(run_dir, summary, record)
             res = r3_finalize.finalize(
-                run_dir=run_dir, evidence_dir=run_dir, repo=repo, origin="x",
-                publication_target="refs/heads/test", expected_candidate=CANDIDATE_HEAD,
+                run_dir=run_dir, evidence_dir=run_dir, repo=repo, origin=origin,
+                publication_target=FIXTURE_TARGET, expected_candidate=CANDIDATE_HEAD,
                 expected_tree=CANDIDATE_TREE, expected_run_id=RUN_ID,
-                expected_invocation_id=record["invocation_id"],
-                protected_refs=PROTECTED, stray_containment_head=STRAY,
-                observed_protected_refs=dict(PROTECTED), observed_stray_head=STRAY)
+                expected_invocation_id=record["invocation_id"], expected_boundary=BOUNDARY,
+                protected_refs=PROTECTED, stray_containment_head=STRAY, **pins)
         assert res["finalized"] is False, res
         # The digest check inside the completeness rule catches it first, which is the correct
         # order: the record is refused as incomplete *because* its digest does not describe the
@@ -325,6 +497,14 @@ def main() -> int:
     def c7_wrong_protected_reference() -> dict[str, Any]:
         with tempfile.TemporaryDirectory(prefix="a7-s03-pref-") as name:
             repo = _finalizer_repo(Path(name))
+            # One frozen reference sits at a different, real commit in the fixture origin. The
+            # caller supplies no observation of its own: Phase B asks the origin itself, and the
+            # origin answers with the wrong head. A caller-supplied map could only have contradicted
+            # the fresh observation (REFERENCE_OBSERVATION_FORGED), never replaced it.
+            wrong_name = sorted(PROTECTED)[0]
+            wrong_head = STRAY  # a real commit in the object store, and not the frozen head
+            assert wrong_head != PROTECTED[wrong_name], "the moved head must differ from the frozen one"
+            origin = _fixture_authority(Path(name), moved={wrong_name: wrong_head})
             run_dir = Path(name) / "run"
             run_dir.mkdir()
             summary = _summary()
@@ -333,21 +513,25 @@ def main() -> int:
                 verification={"final": {"ok": True, "reason": "OK"}}, why="control")
             (run_dir / r3_finalize.RUN_SUMMARY_NAME).write_text(
                 r3_finalize.summary_preimage(summary)["text"], encoding="utf-8")
-            observed = dict(PROTECTED)
-            observed["arena/test-a"] = "c" * 40
+            pins = _phase_b_records(run_dir, summary, record)
             res = r3_finalize.finalize(
-                run_dir=run_dir, evidence_dir=run_dir, repo=repo, origin="x",
-                publication_target="refs/heads/test", expected_candidate=CANDIDATE_HEAD,
+                run_dir=run_dir, evidence_dir=run_dir, repo=repo, origin=origin,
+                publication_target=FIXTURE_TARGET, expected_candidate=CANDIDATE_HEAD,
                 expected_tree=CANDIDATE_TREE, expected_run_id=RUN_ID,
-                expected_invocation_id=record["invocation_id"],
-                protected_refs=PROTECTED, stray_containment_head=STRAY,
-                observed_protected_refs=observed, observed_stray_head=STRAY)
+                expected_invocation_id=record["invocation_id"], expected_boundary=BOUNDARY,
+                protected_refs=PROTECTED, stray_containment_head=STRAY, **pins)
         assert r3_finalize.R_PROTECTED_REFERENCE_UNVERIFIED in res["reason_codes"], res
         assert res["finalized"] is False, res
-        mismatched = res["protected_reference_disposition"]["mismatched"]
-        assert list(mismatched) == ["arena/test-a"], mismatched
+        disposition = res["protected_reference_disposition"]
+        mismatched = disposition["mismatched"]
+        assert list(mismatched) == [wrong_name], mismatched
+        assert mismatched[wrong_name] == {"expected": PROTECTED[wrong_name],
+                                          "observed": wrong_head}, mismatched
+        assert disposition["source"] == "fresh authenticated observation of the remote", disposition
+        assert disposition["caller_supplied_values_are_authoritative"] is False, disposition
         return {"reason": r3_finalize.R_PROTECTED_REFERENCE_UNVERIFIED,
-                "mismatched": list(mismatched), "refused": True}
+                "mismatched": list(mismatched), "observed_from": disposition["source"],
+                "refused": True}
 
     c.run("S03-7-WRONG_PROTECTED_REFERENCE", c7_wrong_protected_reference,
           classification="BOUNDED_SYNTHETIC_FINALIZATION")
@@ -356,6 +540,13 @@ def main() -> int:
     def c8_wrong_stray_containment() -> dict[str, Any]:
         with tempfile.TemporaryDirectory(prefix="a7-s03-stray-") as name:
             repo = _finalizer_repo(Path(name))
+            # The stray reference is not contained: in the fixture origin it sits at a different,
+            # real commit. The expected containment head is the frozen literal and cannot be
+            # re-adopted; only the fresh observation of the origin decides, and it says "moved".
+            stray_name = STRAY_REF.removeprefix("refs/heads/")
+            moved_to = sorted(PROTECTED.values())[0]
+            assert moved_to != STRAY, "the moved stray head must differ from the containment head"
+            origin = _fixture_authority(Path(name), moved={stray_name: moved_to})
             run_dir = Path(name) / "run"
             run_dir.mkdir()
             summary = _summary()
@@ -364,18 +555,24 @@ def main() -> int:
                 verification={"final": {"ok": True, "reason": "OK"}}, why="control")
             (run_dir / r3_finalize.RUN_SUMMARY_NAME).write_text(
                 r3_finalize.summary_preimage(summary)["text"], encoding="utf-8")
+            pins = _phase_b_records(run_dir, summary, record)
             res = r3_finalize.finalize(
-                run_dir=run_dir, evidence_dir=run_dir, repo=repo, origin="x",
-                publication_target="refs/heads/test", expected_candidate=CANDIDATE_HEAD,
+                run_dir=run_dir, evidence_dir=run_dir, repo=repo, origin=origin,
+                publication_target=FIXTURE_TARGET, expected_candidate=CANDIDATE_HEAD,
                 expected_tree=CANDIDATE_TREE, expected_run_id=RUN_ID,
-                expected_invocation_id=record["invocation_id"],
-                protected_refs=PROTECTED, stray_containment_head=STRAY,
-                observed_protected_refs=dict(PROTECTED),
-                observed_stray_head="0" * 40)
+                expected_invocation_id=record["invocation_id"], expected_boundary=BOUNDARY,
+                protected_refs=PROTECTED, stray_containment_head=STRAY, **pins)
         assert r3_finalize.R_STRAY_CONTAINMENT_UNVERIFIED in res["reason_codes"], res
         assert res["finalized"] is False, res
+        disposition = res["stray_containment_disposition"]
+        assert disposition["verified"] is False, disposition
+        assert disposition["observed"] == moved_to, disposition
+        assert disposition["expected"] == STRAY, disposition
+        # Every protected reference verified first: the refusal is about the stray ref alone.
+        assert res["protected_reference_disposition"]["all_verified"] is True, res
         return {"reason": r3_finalize.R_STRAY_CONTAINMENT_UNVERIFIED,
-                "verified": res["stray_containment_disposition"]["verified"], "refused": True}
+                "verified": disposition["verified"], "observed": disposition["observed"],
+                "expected": disposition["expected"], "refused": True}
 
     c.run("S03-8-WRONG_STRAY_CONTAINMENT", c8_wrong_stray_containment,
           classification="BOUNDED_SYNTHETIC_FINALIZATION")
