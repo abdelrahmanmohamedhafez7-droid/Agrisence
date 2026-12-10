@@ -3014,6 +3014,38 @@ def population_digest(selectors) -> str:
                                      ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
+def _ordered_population_problems(label: str, actual: list, permitted: list) -> list[str]:
+    """Name every way ``actual`` differs from the ordered ``permitted`` specification.
+
+    Ordered equality is the acceptance condition; the named differences exist so a refusal says
+    *which* of duplicate / missing / extra / substituted / reordered occurred rather than only that
+    the lists differ. Each named problem implies ordered inequality; the converse check closes the
+    set, so no difference can pass unnamed.
+    """
+    problems: list[str] = []
+    if actual == permitted:
+        return problems
+    duplicates = sorted({item for item in actual if actual.count(item) > 1})
+    if duplicates:
+        problems.append(f"{label} repeats {len(duplicates)} selector(s): duplicate selectors are "
+                        f"refused")
+    missing = [item for item in permitted if item not in actual]
+    extra = [item for item in actual if item not in permitted]
+    if missing and extra:
+        problems.append(f"{label} substitutes {len(extra)} selector(s) for {len(missing)} "
+                        f"permitted one(s)")
+    elif missing:
+        problems.append(f"{label} omits {len(missing)} permitted selector(s)")
+    elif extra:
+        problems.append(f"{label} adds {len(extra)} selector(s) outside the permitted population")
+    if not missing and not extra and not duplicates and len(actual) == len(permitted):
+        first = next((i for i, (x, y) in enumerate(zip(actual, permitted)) if x != y), None)
+        problems.append(f"{label} is the permitted set in a different order (first divergence at "
+                        f"index {first}): the order is part of the binding")
+    problems.append(f"{label} is not the mode's permitted exact population (ordered equality)")
+    return problems
+
+
 def _authoritative_authorized(*, assignment: r3_gate.Assignment, manifest_path: Path) -> tuple[
         bool, str, dict[str, Any]]:
     """Evaluate the future authoritative authorization gate.
@@ -3034,8 +3066,12 @@ def _authoritative_authorized(*, assignment: r3_gate.Assignment, manifest_path: 
     path = Path(record_path)
     if not path.is_file():
         return False, "AUTHORIZATION_RECORD_MISSING", {"record": str(path)}
+    # Strict parse: a duplicated key anywhere in the record (top level or nested issuance metadata)
+    # would let one value be signed and another be bound, and ``json.loads`` keeps the last one
+    # silently. A top-level value that is not an object carries no bindings at all.
+    from . import r4_issuance
     try:
-        record = json.loads(path.read_text(encoding="utf-8"))
+        record = r4_issuance.strict_json_loads(path.read_text(encoding="utf-8"), require_object=True)
     except Exception as exc:
         return False, "AUTHORIZATION_RECORD_MALFORMED", {"error": f"{type(exc).__name__}: {exc}"}
     # Refused before any binding is evaluated. A record that declares itself *not* an authorization,
@@ -3132,21 +3168,46 @@ def _authoritative_authorized(*, assignment: r3_gate.Assignment, manifest_path: 
             problems.append(f"{label} ({field}) does not bind what is present")
     # The assignment's own population is checked against the same authority, and the record's
     # population against it too: agreement between two wrong things establishes nothing.
+    #
+    # The comparison is **ordered** equality against the exact selector specification. A sorted
+    # comparison would accept a reordered assignment or record, and the population digest - which
+    # hashes the ordered list - would then describe a population that is not the one dispatched.
+    # Duplicates, reorderings, omissions, additions and substitutions all fail ordered equality;
+    # each is also named explicitly so the refusal states what differed.
     if population:
-        bound["population"] = {"expected": sorted(permitted),
-                              "recorded": sorted(pop_recorded or []),
-                              "assignment_population": sorted(population),
+        recorded_list = list(pop_recorded) if isinstance(pop_recorded, list) else None
+        bound["population"] = {"expected": list(permitted),
+                              "recorded": recorded_list if recorded_list is not None else pop_recorded,
+                              "assignment_population": list(population),
+                              "comparison": "ordered equality against selector_specification",
                               "source": "selector_specification (the authority), not the assignment"}
         if authority_error:
             problems.append(f"exact population: the selector authority could not be computed "
                             f"({authority_error}), so nothing can be bound")
+        elif not permitted:
+            problems.append("exact population: the selector authority is empty, so nothing can be "
+                            "bound")
         else:
-            if sorted(population) != sorted(permitted):
-                problems.append("the assignment's population is not the mode's permitted exact "
-                                "population")
-            if sorted(pop_recorded or []) != sorted(permitted):
-                problems.append("the authorization record's population is not the mode's "
-                                "permitted exact population")
+            problems.extend(_ordered_population_problems(
+                "the assignment's population", list(population), permitted))
+            if recorded_list is None:
+                problems.append("the authorization record's population is not an ordered list")
+            elif not all(isinstance(item, str) for item in recorded_list):
+                problems.append("the authorization record's population is not a list of selector "
+                                "strings")
+            else:
+                problems.extend(_ordered_population_problems(
+                    "the authorization record's population", recorded_list, permitted))
+            # The digest must agree with the authority *and* with both ordered lists actually
+            # present, recomputed here from those lists. A digest that matched the authority while
+            # the lists differed would be a digest of something other than what is bound.
+            authority_digest = population_digest(permitted)
+            if population_digest(list(population)) != authority_digest:
+                problems.append("population digest: the assignment's ordered population does not "
+                                "hash to the authority's canonical digest")
+            if recorded_list is not None and population_digest(recorded_list) != authority_digest:
+                problems.append("population digest: the record's ordered population does not hash "
+                                "to the authority's canonical digest")
     else:
         problems.append("exact population: the assignment states none, so nothing can be bound")
     result = {"problems": problems, "bindings": bound, "inventory_observed": inventory_observed,

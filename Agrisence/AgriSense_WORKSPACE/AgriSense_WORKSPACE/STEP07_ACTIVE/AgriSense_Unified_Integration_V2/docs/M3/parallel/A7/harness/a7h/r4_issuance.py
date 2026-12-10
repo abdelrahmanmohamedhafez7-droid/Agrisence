@@ -29,11 +29,15 @@ SHA-256 hex of those bytes. The signature is a detached RSA-PSS signature over e
 
 Verification sequence
 ---------------------
-``verify_issuance`` refuses, in order: a fixture marker; a missing issuance block; a missing
-signature; a malformed or non-canonical base64 signature; an unexpected algorithm; a malformed
-signer; an unpinned runtime; a missing key pin; a key pin that disagrees with the committed key
-material; a signer key that is not the pinned owner key; an invalid signature; and a claimed Central
-issuance with no Central channel.
+``verify_issuance`` refuses, in order: a record that is not a JSON object; a fixture marker; a
+missing issuance block; a missing signature; a malformed or non-canonical base64 signature; an
+unexpected algorithm; a malformed signer; issuance metadata of the wrong type or absent; an unpinned
+runtime; a missing or incomplete key pin; a key pin that disagrees with the committed key material;
+a signer or signer key that is not the pinned owner; a verifier executable that is not the measured
+qualified one; an invalid signature; and a claimed Central issuance with no Central channel.
+
+Records are parsed with ``strict_json_loads``: duplicate keys at any nesting level and a non-object
+top level are refusals, never silently resolved.
 
 The key material readers are module-level names so a test can substitute an isolated in-memory key.
 The production reader is the only place that touches the committed key file, and it is read-only.
@@ -124,6 +128,57 @@ R_KEY_PIN_MISMATCH = "AUTHORIZATION_KEY_PIN_MISMATCH"
 R_SIGNER_KEY_MISMATCH = "AUTHORIZATION_SIGNER_KEY_MISMATCH"
 R_SIGNATURE_INVALID = "AUTHORIZATION_SIGNATURE_INVALID"
 R_CENTRAL_CLAIM = "CENTRAL_ISSUANCE_CLAIMED_NOT_ESTABLISHED"
+R_RECORD_MALFORMED = "AUTHORIZATION_RECORD_MALFORMED"
+R_ISSUANCE_MALFORMED = "AUTHORIZATION_ISSUANCE_METADATA_MALFORMED"
+R_KEY_PIN_INCOMPLETE = "AUTHORIZATION_KEY_PIN_INCOMPLETE"
+R_VERIFIER_UNMEASURED = "AUTHORIZATION_VERIFIER_EXECUTABLE_UNMEASURED"
+
+#: Every pin field the verifier compares. A pin that omits one is incomplete, not permissive: an
+#: absent recorded value used to pass ``recorded is not None and recorded != observed``, which let a
+#: pin with no fingerprint accept any key. Each is a required non-empty string.
+REQUIRED_PIN_FIELDS = ("schema", "signer_id", "algorithm", "key_fingerprint", "pem_sha256",
+                       "der_sha256")
+#: The exact Python type each issuance field must carry. ``bool`` is checked with ``is``-style
+#: identity below so ``"false"`` (a string) and ``0`` (an int) are refused rather than coerced.
+ISSUANCE_FIELD_TYPES = {
+    "signer_id": str,
+    "key_fingerprint": str,
+    "algorithm": str,
+    "issued_utc": str,
+    "delegated_by": str,
+    "central_issuance": bool,
+    "central_post_review_pending": bool,
+}
+_HEX64_RE = re.compile(r"\A[0-9a-f]{64}\Z")
+
+
+class DuplicateKeyError(ValueError):
+    """A JSON object repeated a key. ``json.loads`` keeps the last value silently."""
+
+
+def _reject_duplicate_keys(pairs: list) -> dict:
+    seen: set = set()
+    out: dict = {}
+    for key, value in pairs:
+        if key in seen:
+            raise DuplicateKeyError(f"DUPLICATE_KEY:{key}")
+        seen.add(key)
+        out[key] = value
+    return out
+
+
+def strict_json_loads(text: str, *, require_object: bool = True) -> Any:
+    """Parse JSON refusing duplicate keys at every nesting level.
+
+    ``json.loads`` resolves ``{"a":1,"a":2}`` to ``{"a":2}`` without complaint, so a record could
+    carry one value for the signer and another for the verifier. ``object_pairs_hook`` sees every
+    object - top level and nested issuance metadata alike - before it is reduced to a dict.
+    ``require_object`` additionally refuses a top-level value that is not a JSON object.
+    """
+    value = json.loads(text, object_pairs_hook=_reject_duplicate_keys)
+    if require_object and not isinstance(value, dict):
+        raise ValueError(f"TOP_LEVEL_NOT_OBJECT:{type(value).__name__}")
+    return value
 
 _PEM_RE = re.compile(
     r"-----BEGIN PUBLIC KEY-----\n([A-Za-z0-9+/=\n]+?)-----END PUBLIC KEY-----\n?\Z")
@@ -293,12 +348,29 @@ def load_pin(pin_path: pathlib.Path | None = None) -> tuple[dict[str, Any] | Non
     except OSError as exc:
         return None, f"{type(exc).__name__}: {exc}"
     try:
-        pin = json.loads(raw)
+        pin = strict_json_loads(raw, require_object=True)
     except Exception as exc:
         return None, f"{type(exc).__name__}: {exc}"
-    if not isinstance(pin, Mapping) or pin.get("schema") != PIN_SCHEMA:
+    if pin.get("schema") != PIN_SCHEMA:
         return None, f"pin schema is not {PIN_SCHEMA}"
+    incomplete = pin_incomplete(pin)
+    if incomplete:
+        return None, f"{R_KEY_PIN_INCOMPLETE}:{incomplete}"
     return dict(pin), None
+
+
+def pin_incomplete(pin: Mapping[str, Any] | None) -> str | None:
+    """Name the first required pin field that is absent or not a non-empty string, else ``None``."""
+    if not isinstance(pin, Mapping):
+        return "pin"
+    for field in REQUIRED_PIN_FIELDS:
+        value = pin.get(field)
+        if not isinstance(value, str) or not value.strip():
+            return field
+    for field in ("key_fingerprint", "pem_sha256", "der_sha256"):
+        if not _HEX64_RE.match(pin[field]):
+            return field
+    return None
 
 
 def production_pinned_key(pem_path: pathlib.Path | None = None,
@@ -329,13 +401,17 @@ def production_pinned_key(pem_path: pathlib.Path | None = None,
     pin, why = load_pin(pin_path)
     if pin is None:
         return None, why or R_KEY_PIN_ABSENT
+    incomplete = pin_incomplete(pin)
+    if incomplete:
+        return None, f"{R_KEY_PIN_INCOMPLETE}:{incomplete}"
+    # Strict equality. A recorded value that is absent is handled above as an incomplete pin; it is
+    # never read as "no constraint".
     for field, observed in (("pem_sha256", fingerprints["pem_sha256"]),
                             ("der_sha256", fingerprints["der_sha256"]),
                             ("key_fingerprint", fingerprints["der_sha256"])):
-        recorded = pin.get(field)
-        if recorded is not None and recorded != observed:
+        if pin.get(field) != observed:
             return None, f"KEY_PIN_MISMATCH:{field}"
-    if pin.get("algorithm") not in (None, ALGORITHM):
+    if pin.get("algorithm") != ALGORITHM:
         return None, "KEY_PIN_ALGORITHM_UNEXPECTED"
     return pem, None
 
@@ -401,6 +477,12 @@ def verify_issuance(record: Mapping[str, Any], *, runtime: Mapping[str, Any] | N
     def refuse(code: str, **detail: Any) -> tuple[bool, str, dict[str, Any]]:
         return False, code, detail
 
+    # A record is a JSON object. Anything else (a list, a string, ``None``) has no fields to bind
+    # and must not reach ``.get`` lookups that would read it as an empty, and therefore
+    # harmless-looking, record.
+    if not isinstance(record, Mapping):
+        return refuse(R_RECORD_MALFORMED, detail=f"TOP_LEVEL_NOT_OBJECT:{type(record).__name__}")
+
     for marker in FIXTURE_MARKERS:
         if record.get(marker) is True:
             return refuse(R_FIXTURE, marker=marker)
@@ -424,6 +506,27 @@ def verify_issuance(record: Mapping[str, Any], *, runtime: Mapping[str, Any] | N
     if not isinstance(signer_id, str) or not signer_id.strip():
         return refuse(R_SIGNER_MALFORMED, recorded=signer_id)
 
+    # Exact issuance metadata types. Every field in the signed issuance block must be present with
+    # the type the contract states; ``None`` is not a value of any of them, a string is not a bool,
+    # and an int is not a bool either (``bool`` is a subclass of ``int``, hence the explicit check).
+    for field, expected_type in ISSUANCE_FIELD_TYPES.items():
+        if field not in issuance:
+            return refuse(R_ISSUANCE_MALFORMED, field=field, problem="absent")
+        value = issuance[field]
+        if expected_type is bool:
+            if value is not True and value is not False:
+                return refuse(R_ISSUANCE_MALFORMED, field=field, problem="not a bool",
+                              recorded_type=type(value).__name__)
+        elif not isinstance(value, expected_type) or isinstance(value, bool):
+            return refuse(R_ISSUANCE_MALFORMED, field=field,
+                          problem=f"not a {expected_type.__name__}",
+                          recorded_type=type(value).__name__)
+        elif expected_type is str and not value.strip():
+            return refuse(R_ISSUANCE_MALFORMED, field=field, problem="empty")
+    recorded_key = issuance["key_fingerprint"]
+    if not _HEX64_RE.match(recorded_key):
+        return refuse(R_ISSUANCE_MALFORMED, field="key_fingerprint", problem="not a sha256 hex")
+
     observed_runtime = runtime if runtime is not None else runtime_identity(openssl=openssl)
     pinned, runtime_detail = runtime_is_pinned(observed_runtime)
     if not pinned:
@@ -432,30 +535,59 @@ def verify_issuance(record: Mapping[str, Any], *, runtime: Mapping[str, Any] | N
     pin, why = read_pin(pin_path)
     if pin is None:
         return refuse(R_KEY_PIN_ABSENT, detail=why)
-    if pin.get("algorithm") not in (None, ALGORITHM):
-        return refuse(R_KEY_PIN_MISMATCH, field="algorithm", recorded=pin.get("algorithm"))
+    incomplete = pin_incomplete(pin)
+    if incomplete:
+        return refuse(R_KEY_PIN_INCOMPLETE, field=incomplete)
+    if pin["algorithm"] != ALGORITHM:
+        return refuse(R_KEY_PIN_MISMATCH, field="algorithm", recorded=pin["algorithm"])
 
     pem, why = pinned_key(pem_path=pem_path, pin_path=pin_path)
     if pem is None:
         code = R_KEY_PIN_MISMATCH if str(why).startswith("KEY_PIN_MISMATCH") else (
-            R_KEY_PIN_ABSENT if why in (R_KEY_PIN_ABSENT, "KEY_PEM_ABSENT") else "KEY_MATERIAL_REFUSED")
+            R_KEY_PIN_INCOMPLETE if str(why).startswith(R_KEY_PIN_INCOMPLETE) else (
+                R_KEY_PIN_ABSENT if why in (R_KEY_PIN_ABSENT, "KEY_PEM_ABSENT")
+                else "KEY_MATERIAL_REFUSED"))
         return refuse(code, detail=why)
 
     fingerprints = pem_fingerprints(pem)
-    assert fingerprints is not None  # production_pinned_key already validated the PEM shape
-    if pin.get("key_fingerprint") not in (None, fingerprints["der_sha256"]):
-        return refuse(R_KEY_PIN_MISMATCH, field="key_fingerprint",
-                      recorded=pin.get("key_fingerprint"), observed=fingerprints["der_sha256"])
-    if pin.get("signer_id") not in (None, signer_id):
+    if fingerprints is None:
+        return refuse("KEY_MATERIAL_REFUSED", detail="KEY_PEM_MALFORMED")
+    # Required, present and equal - never "absent therefore satisfied".
+    for field, observed in (("key_fingerprint", fingerprints["der_sha256"]),
+                            ("der_sha256", fingerprints["der_sha256"]),
+                            ("pem_sha256", fingerprints["pem_sha256"])):
+        if pin[field] != observed:
+            return refuse(R_KEY_PIN_MISMATCH, field=field, recorded=pin[field], observed=observed)
+    if pin["signer_id"] != signer_id:
         return refuse(R_SIGNER_KEY_MISMATCH, field="signer_id",
-                      recorded=pin.get("signer_id"), signer=signer_id)
-    if issuance.get("key_fingerprint") not in (None, fingerprints["der_sha256"]):
+                      recorded=pin["signer_id"], signer=signer_id)
+    if recorded_key != fingerprints["der_sha256"]:
         return refuse(R_SIGNER_KEY_MISMATCH, field="key_fingerprint",
-                      recorded=issuance.get("key_fingerprint"), signer_key=fingerprints["der_sha256"])
+                      recorded=recorded_key, signer_key=fingerprints["der_sha256"])
+
+    # The executable that verifies the signature is the executable whose identity was measured:
+    # same path, and the same bytes now as when measured. A verifier that measured one binary and
+    # ran another would carry a pinned runtime identity that says nothing about the verification.
+    measured = (observed_runtime.get("openssl") or {}) if isinstance(observed_runtime, Mapping) else {}
+    exe = measured.get("path")
+    if not isinstance(exe, str) or not exe or not pathlib.Path(exe).is_file():
+        return refuse(R_VERIFIER_UNMEASURED, problem="measured runtime names no openssl executable",
+                      measured_path=exe)
+    if openssl is not None and os.path.realpath(openssl) != os.path.realpath(exe):
+        return refuse(R_VERIFIER_UNMEASURED, problem="requested verifier is not the measured one",
+                      requested=openssl, measured_path=exe)
+    try:
+        exe_now = hashlib.sha256(pathlib.Path(exe).read_bytes()).hexdigest()
+    except OSError as exc:
+        return refuse(R_VERIFIER_UNMEASURED, problem=f"{type(exc).__name__}: {exc}", measured_path=exe)
+    if exe_now != measured.get("sha256") or exe_now != QUALIFIED_OPENSSL_SHA256:
+        return refuse(R_VERIFIER_UNMEASURED, problem="verifier executable bytes differ from the "
+                      "measured qualified digest", measured_path=exe, measured_sha256=measured.get("sha256"),
+                      present_sha256=exe_now, qualified_sha256=QUALIFIED_OPENSSL_SHA256)
 
     digest = runtime_sha256(observed_runtime)
     payload = canonical_bytes(record, digest)
-    ok, detail = verify_signature(pem, signature, payload, openssl=openssl)
+    ok, detail = verify_signature(pem, signature, payload, openssl=exe)
     if not ok:
         return refuse(R_SIGNATURE_INVALID, **detail)
 
