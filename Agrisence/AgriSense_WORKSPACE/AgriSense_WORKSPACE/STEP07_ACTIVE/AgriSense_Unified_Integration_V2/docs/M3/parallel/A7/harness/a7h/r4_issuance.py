@@ -179,9 +179,12 @@ def openssl_path() -> str | None:
         return candidate
     toolchain = os.environ.get("A7_TOOLCHAIN_ROOT")
     if toolchain:
-        inner = pathlib.Path(toolchain) / "openssl" / "bin" / "openssl"
-        if inner.is_file():
-            return str(inner)
+        # Both the qualified-runtime layout (``<root>/toolchain/openssl``) and a bare layout are
+        # accepted; the qualified package is the former.
+        for inner in (pathlib.Path(toolchain) / "toolchain" / "openssl" / "bin" / "openssl",
+                      pathlib.Path(toolchain) / "openssl" / "bin" / "openssl"):
+            if inner.is_file():
+                return str(inner)
     return shutil.which("openssl")
 
 
