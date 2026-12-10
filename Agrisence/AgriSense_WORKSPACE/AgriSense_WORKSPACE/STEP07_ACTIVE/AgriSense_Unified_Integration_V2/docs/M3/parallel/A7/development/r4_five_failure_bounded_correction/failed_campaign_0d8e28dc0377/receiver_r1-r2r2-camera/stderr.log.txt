@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/tmp/a7exec/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/boundary.py", line 435, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/tmp/a7exec/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/boundary.py", line 428, in main
+    boundary.serve_control()
+  File "/tmp/a7exec/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/boundary.py", line 280, in serve_control
+    server.bind(str(self.control_path))
+OSError: AF_UNIX path too long

@@ -1,0 +1,13 @@
+#!/bin/bash
+# usage: run_driver.sh <assignment.json> <full|focused> <run_id> <out_prefix>
+set -u
+EX=/tmp/a7exec/Agrisence; A7=$EX/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7; TC=/tmp/a7cp01-runtime.exec-2dce0915
+ASG=$1; POP=$2; RID=$3; OUT=$4
+echo "START_UTC=$(date -u +%FT%T.%NZ)" > $OUT.timestamps.txt
+env -i PATH="$PATH" HOME="$HOME" LANG=C.UTF-8 PYTHONPATH=$A7/harness:$TC/pylib PYTHONDONTWRITEBYTECODE=1 \
+  A7_REPO_ROOT=$EX A7_HARNESS_ROOT=$A7/harness A7_TOOLCHAIN_ROOT=$TC A7_PYLIB=$TC/pylib A7_RUN_ROOT=/tmp/$RID \
+  A7_PUBLICATION_ORIGIN=https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git A7_REMOTE_HEAD=2dce09152fa9c261a6fdbf09cba4529df1d60eda A7_R3_FAULT=NONE \
+  python3 /tmp/a7eng/a7_engineering_rehearsal.py --assignment $ASG --population $POP > $OUT.stdout.txt 2> $OUT.stderr.txt
+RC=$?
+echo "DRIVER_EXIT=$RC" >> $OUT.timestamps.txt; echo "END_UTC=$(date -u +%FT%T.%NZ)" >> $OUT.timestamps.txt
+echo "DRIVER_EXIT=$RC"

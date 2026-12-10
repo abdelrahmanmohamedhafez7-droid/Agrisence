@@ -32,6 +32,7 @@ from .client import MqttClient, ObservedMessage
 from .f01reuse import F01Authorities
 from .synthetic import load_registry
 from .trusted_context import TrustedContextEvaluator
+from .unixaddr import exceeds_sun_path, unix_address
 
 
 def utc_now() -> str:
@@ -277,11 +278,18 @@ class Boundary:
         if self.control_path.exists():
             self.control_path.unlink()
         server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-        server.bind(str(self.control_path))
+        # The configured path can exceed sun_path (107 bytes) under an authoritative run root; a
+        # direct bind then raised "AF_UNIX path too long" and the receiver exited right after
+        # "ready". Address the same inode through its parent directory descriptor instead.
+        with unix_address(self.control_path) as address:
+            server.bind(address)
         os.chmod(self.control_path, 0o600)
         server.listen(8)
         server.settimeout(0.2)
-        self.record("control_listening", control_path=str(self.control_path))
+        self.record("control_listening", control_path=str(self.control_path),
+                    control_path_bytes=len(os.fsencode(str(self.control_path))),
+                    exceeds_sun_path=exceeds_sun_path(self.control_path),
+                    addressed_via="parent directory descriptor")
         try:
             while not self._stop.is_set():
                 try:

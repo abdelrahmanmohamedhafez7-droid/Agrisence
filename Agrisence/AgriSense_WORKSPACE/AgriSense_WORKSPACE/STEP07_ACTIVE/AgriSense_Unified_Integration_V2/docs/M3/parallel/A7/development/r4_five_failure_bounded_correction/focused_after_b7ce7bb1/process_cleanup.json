@@ -1,0 +1,42 @@
+{
+  "owned_pids": [
+    12,
+    13
+  ],
+  "stop": {
+    "terminated": [],
+    "killed": [],
+    "unreaped": [],
+    "terminal_statuses": {
+      "12": -15,
+      "13": 0
+    },
+    "worker_exit": 0
+  },
+  "remaining": [],
+  "listener_inventory": {
+    "ok": true,
+    "listeners": {
+      "rows": [],
+      "problems": [],
+      "netns": "net:[4026532087]",
+      "unreadable_tables_are_not_empty_inventories": true
+    },
+    "netns": "net:[4026532087]"
+  },
+  "listener_namespace": {
+    "netns": "net:[4026532087]",
+    "pidns": "pid:[4026532086]",
+    "interfaces": [
+      "lo"
+    ],
+    "addr4": [
+      "1: lo    inet 127.0.0.1/8 scope host lo\\       valid_lft forever preferred_lft forever"
+    ],
+    "route4": [],
+    "route6": [],
+    "listeners": [],
+    "observation_exit": 0,
+    "parse_errors": []
+  }
+}

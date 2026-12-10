@@ -1,0 +1,12 @@
+{
+  "mode": "host-only",
+  "certified": false,
+  "certification_reason": "MANDATORY_STAGE_FAILED:COMMITTED_ARTIFACT_VERIFICATION",
+  "candidate": "b7ce7bb1b329833a2404863ed3e98e619f249be5",
+  "fault": "NONE",
+  "enclosing_exit": 1,
+  "phase_a_outcome": "EXECUTED_NOT_CERTIFIED",
+  "phase_b_eligible": true,
+  "packaged_summary_equals_original": true,
+  "packaged_phase_a_equals_original": true
+}

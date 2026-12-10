@@ -1,0 +1,97 @@
+{
+  "causal_stage": "structural_ingress",
+  "control_id": "A7-R2R1-G01",
+  "duration_s": 0.1975,
+  "expected": "each of duplicate_keys/underflow/malformed crosses the selected TLS route byte-for-byte inside the adapter envelope, is delivered to the actual receiver, and is rejected by the accepted strict parser with no admission and no downstream synthetic effect; a valid message and a later sentinel are still admitted",
+  "notes": [
+    "A PUBACK establishes broker acknowledgement only. Delivery is established by the receiver journal record; admission by the decision. The inner payload is byte-for-byte the canonical vector, so the rejection is caused by the payload content and not by transport mutation."
+  ],
+  "observed": {
+    "acknowledgement_semantics": {
+      "PUBACK_REASON_0": "SUCCESS",
+      "PUBACK_REASON_135": "NOT_AUTHORIZED",
+      "PUBACK_REASON_16": "NO_MATCHING_SUBSCRIBERS"
+    },
+    "cases": {
+      "duplicate_keys": {
+        "admitted": false,
+        "boundary_reason": "accepted strict JSON parse rejected: duplicate JSON object key",
+        "boundary_stage": "trusted_context.raw_json_parse",
+        "canonical_len": 13,
+        "canonical_sha256": "d38245cfdb5d2239d67fe2a719312768b668a6928d8d97d04fbce83215e50b44",
+        "delivered": true,
+        "delivered_len": 13,
+        "derived_reason": "duplicate JSON object key",
+        "derived_stage": "trusted_context.raw_json_parse",
+        "downstream_synthetic_effect": false,
+        "envelope_payload_sha256": "d38245cfdb5d2239d67fe2a719312768b668a6928d8d97d04fbce83215e50b44",
+        "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/telemetry",
+        "payload_preserved_byte_for_byte": true,
+        "puback": {
+          "published": true,
+          "reason_code": 0
+        }
+      },
+      "liveness_sentinel": {
+        "admitted": true,
+        "raw_sha256": "944c7c8726ff867fbd5691f0c0e980250cad675767c59a66232284eab3bc76ed",
+        "stage": "trusted_context.accepted"
+      },
+      "malformed": {
+        "admitted": false,
+        "boundary_reason": "accepted strict JSON parse rejected: invalid JSON or Unicode",
+        "boundary_stage": "trusted_context.raw_json_parse",
+        "canonical_len": 5,
+        "canonical_sha256": "aced72cfd547c2dd97712b69b63ce653b7f867ca39c8f5d41723047bebb6a901",
+        "delivered": true,
+        "delivered_len": 5,
+        "derived_reason": "invalid JSON or Unicode",
+        "derived_stage": "trusted_context.raw_json_parse",
+        "downstream_synthetic_effect": false,
+        "envelope_payload_sha256": "aced72cfd547c2dd97712b69b63ce653b7f867ca39c8f5d41723047bebb6a901",
+        "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/telemetry",
+        "payload_preserved_byte_for_byte": true,
+        "puback": {
+          "published": true,
+          "reason_code": 0
+        }
+      },
+      "underflow": {
+        "admitted": false,
+        "boundary_reason": "accepted strict JSON parse rejected: JSON number outside finite binary64 range",
+        "boundary_stage": "trusted_context.raw_json_parse",
+        "canonical_len": 13,
+        "canonical_sha256": "380f95274444a34dbfe926a07d442c28460543bced3786173bce5e7b485c2979",
+        "delivered": true,
+        "delivered_len": 13,
+        "derived_reason": "JSON number outside finite binary64 range",
+        "derived_stage": "trusted_context.raw_json_parse",
+        "downstream_synthetic_effect": false,
+        "envelope_payload_sha256": "380f95274444a34dbfe926a07d442c28460543bced3786173bce5e7b485c2979",
+        "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/telemetry",
+        "payload_preserved_byte_for_byte": true,
+        "puback": {
+          "published": true,
+          "reason_code": 0
+        }
+      },
+      "valid_control": {
+        "admitted": true,
+        "raw_sha256": "637b16f6231850ac3d68c8d175dbacc1bd3fc76144d0e860bbf1da4619d8ab66",
+        "stage": "trusted_context.accepted"
+      }
+    },
+    "publisher_authenticated": true,
+    "publisher_principal": "synth-principal-vec-main",
+    "publisher_tls": {
+      "check_hostname": true,
+      "cipher": "TLS_AES_256_GCM_SHA384",
+      "cipher_protocol": "TLSv1.3",
+      "tls_version": "TLSv1.3",
+      "verify_mode": "CERT_REQUIRED"
+    },
+    "receiver_validated": true
+  },
+  "status": "PASS",
+  "title": "unparsable canonical vectors are delivered intact and rejected by the boundary"
+}

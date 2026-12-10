@@ -1,0 +1,761 @@
+{
+  "mode": "readiness",
+  "run_id": "a7cp01-run.ENGAFTER-b7ce7bb1-20261210T193926Z-f5fix000aft",
+  "candidate": "b7ce7bb1b329833a2404863ed3e98e619f249be5",
+  "candidate_tree": "a922f12bf441e914d3b7d63358fe8770fc4768db",
+  "candidate_parent": "2dce09152fa9c261a6fdbf09cba4529df1d60eda",
+  "fault": "NONE",
+  "certified": false,
+  "authoritative": false,
+  "engineering_rehearsal": true,
+  "population": [
+    "tests/test_16_r2r1_residual_correction.py::test_r2r1_g01_structural_ingress",
+    "tests/test_16_r2r1_residual_correction.py::test_r2r1_g01b_active_observer_absence",
+    "tests/test_16_r2r1_residual_correction.py::test_r2r1_g03a_publisher_reconnect",
+    "tests/test_16_r2r1_residual_correction.py::test_r2r1_g03b_retention_lifecycle",
+    "tests/test_16_r2r1_residual_correction.py::test_r2r1_g03c_expiry",
+    "tests/test_16_r2r1_residual_correction.py::test_r2r1_g04_policy_dispositions",
+    "tests/test_16_r2r1_residual_correction.py::test_r2r1_g04b_temporal_inventory",
+    "tests/test_17_r2r1_evidence_emission.py::test_r2r1_g02_emit_reconciled_matrix",
+    "tests/test_17_r2r1_evidence_emission.py::test_r2r1_g04c_temporal_inventory_complete",
+    "tests/test_18_r2r2_final_narrow_closure.py::test_r2r2_g03c_causal_expiry",
+    "tests/test_18_r2r2_final_narrow_closure.py::test_r2r2_g06_camera_acl",
+    "tests/test_19_r2r2_field_level.py::test_r2r2_g02_emitted_fields",
+    "tests/test_19_r2r2_field_level.py::test_r2r2_g04_temporal_attribution"
+  ],
+  "executed_controls": [],
+  "mandatory_stage_outcomes": {
+    "ENTRY_GATE": {
+      "attempted": true,
+      "ok": true,
+      "reason": "OK",
+      "exit_code": 0,
+      "detail": ""
+    },
+    "RUNTIME_QUALIFICATION": {
+      "attempted": true,
+      "ok": true,
+      "reason": "OK",
+      "exit_code": 0,
+      "detail": ""
+    },
+    "NAMESPACE_SETUP": {
+      "attempted": true,
+      "ok": true,
+      "reason": "OK",
+      "exit_code": 0,
+      "detail": ""
+    },
+    "ISOLATION_EVIDENCE": {
+      "attempted": true,
+      "ok": true,
+      "reason": "OK",
+      "exit_code": 0,
+      "detail": ""
+    },
+    "ADAPTER_BUILD": {
+      "attempted": true,
+      "ok": true,
+      "reason": "OK",
+      "exit_code": 0,
+      "detail": ""
+    },
+    "TEST_COLLECTION": {
+      "attempted": true,
+      "ok": true,
+      "reason": "OK",
+      "exit_code": 0,
+      "detail": ""
+    },
+    "TEST_PRODUCER": {
+      "attempted": true,
+      "ok": true,
+      "reason": "OK",
+      "exit_code": 0,
+      "detail": ""
+    },
+    "PRODUCER_WRAPPER": {
+      "attempted": true,
+      "ok": true,
+      "reason": "OK",
+      "exit_code": 0,
+      "detail": ""
+    },
+    "LOGGER": {
+      "attempted": true,
+      "ok": true,
+      "reason": "OK",
+      "exit_code": 0,
+      "detail": ""
+    },
+    "LOADED_ADAPTER_BINDING": {
+      "attempted": true,
+      "ok": true,
+      "reason": "OK",
+      "exit_code": 0,
+      "detail": ""
+    },
+    "POST_EXECUTION_REPOSITORY_INTEGRITY": {
+      "attempted": true,
+      "ok": true,
+      "reason": "OK",
+      "exit_code": 0,
+      "detail": ""
+    },
+    "POST_EXECUTION_RUNTIME_INTEGRITY": {
+      "attempted": true,
+      "ok": true,
+      "reason": "OK",
+      "exit_code": 0,
+      "detail": ""
+    },
+    "PROCESS_CLEANUP": {
+      "attempted": true,
+      "ok": true,
+      "reason": "OK",
+      "exit_code": 0,
+      "detail": ""
+    },
+    "LISTENER_CLEANUP": {
+      "attempted": true,
+      "ok": true,
+      "reason": "OK",
+      "exit_code": 0,
+      "detail": "NO_OWNED_LISTENERS"
+    }
+  },
+  "protected_reference_disposition": {},
+  "stray_containment_disposition": {},
+  "focused_pipeline_ok": true,
+  "focused_pipeline_reason": "OK",
+  "producer_execution": {
+    "invocation_id": "a7cp01-run.ENGAFTER-b7ce7bb1-20261210T193926Z-f5fix000aft-producer-1",
+    "producer_pid": 14,
+    "wrapper_pid": 13,
+    "producer_exit": 0,
+    "wrapper_exit": 0,
+    "child_written_exit": 0,
+    "observer_exit": 0,
+    "producer_invocations": 1
+  },
+  "enclosing_exit": 0,
+  "ledger": {
+    "mode": "readiness",
+    "run_id": "a7cp01-run.ENGAFTER-b7ce7bb1-20261210T193926Z-f5fix000aft",
+    "candidate": "b7ce7bb1b329833a2404863ed3e98e619f249be5",
+    "fault_injected": false,
+    "fault": "NONE",
+    "mandatory_ok": true,
+    "invoked_stages": [
+      "ENTRY_GATE",
+      "RUNTIME_QUALIFICATION",
+      "NAMESPACE_SETUP",
+      "ISOLATION_EVIDENCE",
+      "ADAPTER_BUILD",
+      "TEST_COLLECTION",
+      "TEST_PRODUCER",
+      "PRODUCER_WRAPPER",
+      "LOGGER",
+      "LOADED_ADAPTER_BINDING",
+      "POST_EXECUTION_REPOSITORY_INTEGRITY",
+      "POST_EXECUTION_RUNTIME_INTEGRITY",
+      "PROCESS_CLEANUP",
+      "LISTENER_CLEANUP"
+    ],
+    "prevented_stages": [],
+    "outcomes": [
+      {
+        "stage": "ENTRY_GATE",
+        "attempted": true,
+        "exit_code": 0,
+        "ok": true,
+        "reason": "OK",
+        "detail": "",
+        "child_exit": null,
+        "wrapper_exit": null,
+        "observed": {
+          "checks_passed": 15,
+          "source_inventory": {
+            "file_count": 2204,
+            "inventory_sha256": "7d7db2dd9038292fe4564fcd62fafd0c5d650b4f435d3d9d16c04d188f73810e",
+            "expected": "7d7db2dd9038292fe4564fcd62fafd0c5d650b4f435d3d9d16c04d188f73810e"
+          }
+        },
+        "invoked_utc": "2026-12-10T19:39:48Z"
+      },
+      {
+        "stage": "RUNTIME_QUALIFICATION",
+        "attempted": true,
+        "exit_code": 0,
+        "ok": true,
+        "reason": "OK",
+        "detail": "",
+        "child_exit": null,
+        "wrapper_exit": null,
+        "observed": {
+          "versions": {
+            "openssl": "OpenSSL 3.0.22 25 Aug 2026 (Library: OpenSSL 3.0.22 25 Aug 2026)",
+            "mosquitto": "mosquitto version 2.0.23\n\nmosquitto is an MQTT v5.0/v3.1.1/v3.1 broker.\n\nUsage: "
+          },
+          "problems": [],
+          "packages": {
+            "paho-mqtt": {
+              "version": "2.1.0",
+              "origin": "/tmp/a7cp01-runtime.exec-2dce0915/pylib"
+            },
+            "pytest": {
+              "version": "8.3.4",
+              "origin": "/tmp/a7cp01-runtime.exec-2dce0915/pylib"
+            },
+            "jsonschema": {
+              "version": "4.23.0",
+              "origin": "/tmp/a7cp01-runtime.exec-2dce0915/pylib"
+            },
+            "rfc8785": {
+              "version": "0.1.4",
+              "origin": "/tmp/a7cp01-runtime.exec-2dce0915/pylib"
+            }
+          }
+        },
+        "invoked_utc": "2026-12-10T19:39:48Z"
+      },
+      {
+        "stage": "NAMESPACE_SETUP",
+        "attempted": true,
+        "exit_code": 0,
+        "ok": true,
+        "reason": "OK",
+        "detail": "",
+        "child_exit": null,
+        "wrapper_exit": null,
+        "observed": {
+          "host_netns": "net:[4026531840]",
+          "experimental_netns": "net:[4026532087]",
+          "predicates_passed": 10,
+          "interfaces": [
+            "lo"
+          ],
+          "listeners": []
+        },
+        "invoked_utc": "2026-12-10T19:39:48Z"
+      },
+      {
+        "stage": "ISOLATION_EVIDENCE",
+        "attempted": true,
+        "exit_code": 0,
+        "ok": true,
+        "reason": "OK",
+        "detail": "",
+        "child_exit": null,
+        "wrapper_exit": null,
+        "observed": {
+          "owned_outside_resource": {
+            "kind": "executor-owned TCP listener on host loopback",
+            "owner": "this process (outside the measured namespace)",
+            "host": "127.0.0.1",
+            "port": 33597
+          },
+          "availability": true,
+          "denial": {
+            "host": "127.0.0.1",
+            "port": 33597,
+            "connected": false,
+            "error": "ConnectionRefusedError: [Errno 111] Connection refused",
+            "attempted_from": "inside the measured namespace"
+          },
+          "in_namespace_loopback_state": "MEASURED",
+          "in_namespace_loopback_established": true
+        },
+        "invoked_utc": "2026-12-10T19:39:48Z"
+      },
+      {
+        "stage": "ADAPTER_BUILD",
+        "attempted": true,
+        "exit_code": 0,
+        "ok": true,
+        "reason": "OK",
+        "detail": "",
+        "child_exit": null,
+        "wrapper_exit": null,
+        "observed": {
+          "build_exit": 0,
+          "committed_adapter_source": "/tmp/a7exec/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/plugin/a7_identity_forward.c",
+          "committed_adapter_source_sha256": "3c3801359ee97121c33c3bfd524cb1b97b9d08c682c0803d2f9a2a5a793c3502",
+          "compiled_adapter_sha256": "0ca6106eaf3408acca2e2c2aaee83afe7a83c1d7a695276a93896e89a9bce149",
+          "built_artifact": "/tmp/a7cp01-run.ENGAFTER-b7ce7bb1-20261210T193926Z-f5fix000aft/plugin/a7_identity_forward.so",
+          "build_equals_source_present": true,
+          "promoted_to": "/tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so",
+          "promoted_sha256": "0ca6106eaf3408acca2e2c2aaee83afe7a83c1d7a695276a93896e89a9bce149",
+          "subjects_load_this_build": true
+        },
+        "invoked_utc": "2026-12-10T19:39:48Z"
+      },
+      {
+        "stage": "TEST_COLLECTION",
+        "attempted": true,
+        "exit_code": 0,
+        "ok": true,
+        "reason": "OK",
+        "detail": "",
+        "child_exit": null,
+        "wrapper_exit": null,
+        "observed": {
+          "collected_lines": 13,
+          "output": "collection.txt"
+        },
+        "invoked_utc": "2026-12-10T19:39:49Z"
+      },
+      {
+        "stage": "TEST_PRODUCER",
+        "attempted": true,
+        "exit_code": 0,
+        "ok": true,
+        "reason": "OK",
+        "detail": "",
+        "child_exit": 0,
+        "wrapper_exit": 0,
+        "observed": {
+          "invocation_id": "a7cp01-run.ENGAFTER-b7ce7bb1-20261210T193926Z-f5fix000aft-producer-1",
+          "producer_pid": 14,
+          "wrapper_pid": 13,
+          "producer_exit": 0,
+          "wrapper_exit": 0,
+          "child_written_exit": 0,
+          "observer_exit": 0,
+          "producer_invocations": 1,
+          "elapsed_seconds": 31.0,
+          "namespace": "net:[4026532087]",
+          "observation": {
+            "wrapper_pid": 13,
+            "producer_pid": 14,
+            "producer_exit": 0,
+            "started_utc": "2026-12-10T19:39:49Z",
+            "finished_utc": "2026-12-10T19:40:20Z",
+            "wrapper_netns": "net:[4026532087]",
+            "wrapper_pidns": "pid:[4026532086]",
+            "producer_netns": "net:[4026532087]",
+            "host_netns_env": "net:[4026531840]",
+            "toolchain_env": {
+              "A7_MOSQ_PREFIX": "/tmp/a7cp01-runtime.exec-2dce0915/toolchain/mosquitto",
+              "A7_OPENSSL_PREFIX": "/tmp/a7cp01-runtime.exec-2dce0915/toolchain/openssl",
+              "A7_PLUGIN_SO": "/tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+            }
+          }
+        },
+        "invoked_utc": "2026-12-10T19:40:20Z"
+      },
+      {
+        "stage": "PRODUCER_WRAPPER",
+        "attempted": true,
+        "exit_code": 0,
+        "ok": true,
+        "reason": "OK",
+        "detail": "",
+        "child_exit": 0,
+        "wrapper_exit": 0,
+        "observed": {
+          "invocation_id": "a7cp01-run.ENGAFTER-b7ce7bb1-20261210T193926Z-f5fix000aft-producer-1",
+          "producer_pid": 14,
+          "wrapper_pid": 13,
+          "producer_exit": 0,
+          "wrapper_exit": 0,
+          "child_written_exit": 0,
+          "observer_exit": 0,
+          "producer_invocations": 1,
+          "problems": []
+        },
+        "invoked_utc": "2026-12-10T19:40:20Z"
+      },
+      {
+        "stage": "LOGGER",
+        "attempted": true,
+        "exit_code": 0,
+        "ok": true,
+        "reason": "OK",
+        "detail": "",
+        "child_exit": null,
+        "wrapper_exit": null,
+        "observed": {
+          "logger_exit": 0,
+          "summary": "logger_summary.json"
+        },
+        "invoked_utc": "2026-12-10T19:40:20Z"
+      },
+      {
+        "stage": "LOADED_ADAPTER_BINDING",
+        "attempted": true,
+        "exit_code": 0,
+        "ok": true,
+        "reason": "OK",
+        "detail": "",
+        "child_exit": null,
+        "wrapper_exit": null,
+        "observed": {
+          "build_exit": 0,
+          "committed_adapter_source": "/tmp/a7exec/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/plugin/a7_identity_forward.c",
+          "committed_adapter_source_sha256": "3c3801359ee97121c33c3bfd524cb1b97b9d08c682c0803d2f9a2a5a793c3502",
+          "compiled_adapter_sha256": "0ca6106eaf3408acca2e2c2aaee83afe7a83c1d7a695276a93896e89a9bce149",
+          "built_artifact": "/tmp/a7cp01-run.ENGAFTER-b7ce7bb1-20261210T193926Z-f5fix000aft/plugin/a7_identity_forward.so",
+          "build_equals_source_present": true,
+          "promoted_to": "/tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so",
+          "promoted_sha256": "0ca6106eaf3408acca2e2c2aaee83afe7a83c1d7a695276a93896e89a9bce149",
+          "subjects_load_this_build": true,
+          "loaded": true,
+          "probes": [
+            {
+              "pid": 102,
+              "comm": "mosquitto",
+              "maps_line": "7f3e38c1c000-7f3e38c1d000 r--p 00000000 fe:00 539541                     /tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+            },
+            {
+              "pid": 102,
+              "comm": "mosquitto",
+              "maps_line": "7f3e38c1d000-7f3e38c1f000 r-xp 00001000 fe:00 539541                     /tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+            },
+            {
+              "pid": 102,
+              "comm": "mosquitto",
+              "maps_line": "7f3e38c1f000-7f3e38c20000 r--p 00003000 fe:00 539541                     /tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+            },
+            {
+              "pid": 102,
+              "comm": "mosquitto",
+              "maps_line": "7f3e38c20000-7f3e38c21000 r--p 00003000 fe:00 539541                     /tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+            },
+            {
+              "pid": 102,
+              "comm": "mosquitto",
+              "maps_line": "7f3e38c21000-7f3e38c22000 rw-p 00004000 fe:00 539541                     /tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+            },
+            {
+              "pid": 131,
+              "comm": "mosquitto",
+              "maps_line": "7f75e4e0e000-7f75e4e0f000 r--p 00000000 fe:00 539541                     /tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+            },
+            {
+              "pid": 131,
+              "comm": "mosquitto",
+              "maps_line": "7f75e4e0f000-7f75e4e11000 r-xp 00001000 fe:00 539541                     /tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+            },
+            {
+              "pid": 131,
+              "comm": "mosquitto",
+              "maps_line": "7f75e4e11000-7f75e4e12000 r--p 00003000 fe:00 539541                     /tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+            },
+            {
+              "pid": 131,
+              "comm": "mosquitto",
+              "maps_line": "7f75e4e12000-7f75e4e13000 r--p 00003000 fe:00 539541                     /tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+            },
+            {
+              "pid": 131,
+              "comm": "mosquitto",
+              "maps_line": "7f75e4e13000-7f75e4e14000 rw-p 00004000 fe:00 539541                     /tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+            },
+            {
+              "pid": 157,
+              "comm": "mosquitto",
+              "maps_line": "7fbaa537c000-7fbaa537d000 r--p 00000000 fe:00 539541                     /tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+            },
+            {
+              "pid": 157,
+              "comm": "mosquitto",
+              "maps_line": "7fbaa537d000-7fbaa537f000 r-xp 00001000 fe:00 539541                     /tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+            },
+            {
+              "pid": 157,
+              "comm": "mosquitto",
+              "maps_line": "7fbaa537f000-7fbaa5380000 r--p 00003000 fe:00 539541                     /tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+            },
+            {
+              "pid": 157,
+              "comm": "mosquitto",
+              "maps_line": "7fbaa5380000-7fbaa5381000 r--p 00003000 fe:00 539541                     /tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+            },
+            {
+              "pid": 157,
+              "comm": "mosquitto",
+              "maps_line": "7fbaa5381000-7fbaa5382000 rw-p 00004000 fe:00 539541                     /tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+            },
+            {
+              "pid": 196,
+              "comm": "mosquitto",
+              "maps_line": "7fa6b5db1000-7fa6b5db2000 r--p 00000000 fe:00 539541                     /tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+            },
+            {
+              "pid": 196,
+              "comm": "mosquitto",
+              "maps_line": "7fa6b5db2000-7fa6b5db4000 r-xp 00001000 fe:00 539541                     /tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+            },
+            {
+              "pid": 196,
+              "comm": "mosquitto",
+              "maps_line": "7fa6b5db4000-7fa6b5db5000 r--p 00003000 fe:00 539541                     /tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+            },
+            {
+              "pid": 196,
+              "comm": "mosquitto",
+              "maps_line": "7fa6b5db5000-7fa6b5db6000 r--p 00003000 fe:00 539541                     /tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+            },
+            {
+              "pid": 196,
+              "comm": "mosquitto",
+              "maps_line": "7fa6b5db6000-7fa6b5db7000 rw-p 00004000 fe:00 539541                     /tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+            },
+            {
+              "pid": 259,
+              "comm": "mosquitto",
+              "maps_line": "7f2c34f57000-7f2c34f58000 r--p 00000000 fe:00 539541                     /tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+            },
+            {
+              "pid": 259,
+              "comm": "mosquitto",
+              "maps_line": "7f2c34f58000-7f2c34f5a000 r-xp 00001000 fe:00 539541                     /tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+            },
+            {
+              "pid": 259,
+              "comm": "mosquitto",
+              "maps_line": "7f2c34f5a000-7f2c34f5b000 r--p 00003000 fe:00 539541                     /tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+            },
+            {
+              "pid": 259,
+              "comm": "mosquitto",
+              "maps_line": "7f2c34f5b000-7f2c34f5c000 r--p 00003000 fe:00 539541                     /tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+            },
+            {
+              "pid": 259,
+              "comm": "mosquitto",
+              "maps_line": "7f2c34f5c000-7f2c34f5d000 rw-p 00004000 fe:00 539541                     /tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+            },
+            {
+              "pid": 39,
+              "comm": "mosquitto",
+              "maps_line": "7ff7fdeb7000-7ff7fdeb8000 r--p 00000000 fe:00 539541                     /tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+            },
+            {
+              "pid": 39,
+              "comm": "mosquitto",
+              "maps_line": "7ff7fdeb8000-7ff7fdeba000 r-xp 00001000 fe:00 539541                     /tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+            },
+            {
+              "pid": 39,
+              "comm": "mosquitto",
+              "maps_line": "7ff7fdeba000-7ff7fdebb000 r--p 00003000 fe:00 539541                     /tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+            },
+            {
+              "pid": 39,
+              "comm": "mosquitto",
+              "maps_line": "7ff7fdebb000-7ff7fdebc000 r--p 00003000 fe:00 539541                     /tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+            },
+            {
+              "pid": 39,
+              "comm": "mosquitto",
+              "maps_line": "7ff7fdebc000-7ff7fdebd000 rw-p 00004000 fe:00 539541                     /tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+            },
+            {
+              "pid": 60,
+              "comm": "mosquitto",
+              "maps_line": "7f2687da7000-7f2687da8000 r--p 00000000 fe:00 539541                     /tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+            },
+            {
+              "pid": 60,
+              "comm": "mosquitto",
+              "maps_line": "7f2687da8000-7f2687daa000 r-xp 00001000 fe:00 539541                     /tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+            },
+            {
+              "pid": 60,
+              "comm": "mosquitto",
+              "maps_line": "7f2687daa000-7f2687dab000 r--p 00003000 fe:00 539541                     /tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+            },
+            {
+              "pid": 60,
+              "comm": "mosquitto",
+              "maps_line": "7f2687dab000-7f2687dac000 r--p 00003000 fe:00 539541                     /tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+            },
+            {
+              "pid": 60,
+              "comm": "mosquitto",
+              "maps_line": "7f2687dac000-7f2687dad000 rw-p 00004000 fe:00 539541                     /tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+            },
+            {
+              "pid": 81,
+              "comm": "mosquitto",
+              "maps_line": "7f98e3473000-7f98e3474000 r--p 00000000 fe:00 539541                     /tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+            },
+            {
+              "pid": 81,
+              "comm": "mosquitto",
+              "maps_line": "7f98e3474000-7f98e3476000 r-xp 00001000 fe:00 539541                     /tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+            },
+            {
+              "pid": 81,
+              "comm": "mosquitto",
+              "maps_line": "7f98e3476000-7f98e3477000 r--p 00003000 fe:00 539541                     /tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+            },
+            {
+              "pid": 81,
+              "comm": "mosquitto",
+              "maps_line": "7f98e3477000-7f98e3478000 r--p 00003000 fe:00 539541                     /tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+            },
+            {
+              "pid": 81,
+              "comm": "mosquitto",
+              "maps_line": "7f98e3478000-7f98e3479000 rw-p 00004000 fe:00 539541                     /tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+            }
+          ],
+          "binary_present": true,
+          "observation_source": "producer session, while the experimental brokers were live",
+          "assigned_plugin": "/tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so",
+          "mapped_path": "/tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so",
+          "mapped_matches_assigned": true,
+          "namespace_processes_observed": 14,
+          "expected_compiled_sha256": "0ca6106eaf3408acca2e2c2aaee83afe7a83c1d7a695276a93896e89a9bce149",
+          "committed_source_sha256": "3c3801359ee97121c33c3bfd524cb1b97b9d08c682c0803d2f9a2a5a793c3502"
+        },
+        "invoked_utc": "2026-12-10T19:40:20Z"
+      },
+      {
+        "stage": "POST_EXECUTION_REPOSITORY_INTEGRITY",
+        "attempted": true,
+        "exit_code": 0,
+        "ok": true,
+        "reason": "OK",
+        "detail": "",
+        "child_exit": null,
+        "wrapper_exit": null,
+        "observed": {
+          "head": "b7ce7bb1b329833a2404863ed3e98e619f249be5",
+          "tree": "a922f12bf441e914d3b7d63358fe8770fc4768db",
+          "expected_head": "b7ce7bb1b329833a2404863ed3e98e619f249be5",
+          "expected_tree": "a922f12bf441e914d3b7d63358fe8770fc4768db",
+          "dirty_lines": 0
+        },
+        "invoked_utc": "2026-12-10T19:40:20Z"
+      },
+      {
+        "stage": "POST_EXECUTION_RUNTIME_INTEGRITY",
+        "attempted": true,
+        "exit_code": 0,
+        "ok": true,
+        "reason": "OK",
+        "detail": "",
+        "child_exit": null,
+        "wrapper_exit": null,
+        "observed": {
+          "pre": {
+            "mosquitto_sha256": "4b19e010897e295d372489bbda4a0cc1383718b4fba358f137d1cc9a183da6b2",
+            "openssl_sha256": "6d59436742ab03d5816ed80ab805829d0dd1233fede8f847f3b1961163023163",
+            "plugin_sha256": "0ca6106eaf3408acca2e2c2aaee83afe7a83c1d7a695276a93896e89a9bce149",
+            "mosquitto": "2.0.23",
+            "openssl": "3.0.22"
+          },
+          "post": {
+            "mosquitto_sha256": "4b19e010897e295d372489bbda4a0cc1383718b4fba358f137d1cc9a183da6b2",
+            "openssl_sha256": "6d59436742ab03d5816ed80ab805829d0dd1233fede8f847f3b1961163023163",
+            "plugin_sha256": "0ca6106eaf3408acca2e2c2aaee83afe7a83c1d7a695276a93896e89a9bce149",
+            "mosquitto": "2.0.23",
+            "openssl": "3.0.22"
+          },
+          "changed": {}
+        },
+        "invoked_utc": "2026-12-10T19:40:20Z"
+      },
+      {
+        "stage": "PROCESS_CLEANUP",
+        "attempted": true,
+        "exit_code": 0,
+        "ok": true,
+        "reason": "OK",
+        "detail": "",
+        "child_exit": null,
+        "wrapper_exit": null,
+        "observed": {
+          "owned_pids": [
+            12,
+            13
+          ],
+          "stop": {
+            "terminated": [],
+            "killed": [],
+            "unreaped": [],
+            "terminal_statuses": {
+              "12": -15,
+              "13": 0
+            },
+            "worker_exit": 0
+          },
+          "remaining": [],
+          "listener_inventory": {
+            "ok": true,
+            "listeners": {
+              "rows": [],
+              "problems": [],
+              "netns": "net:[4026532087]",
+              "unreadable_tables_are_not_empty_inventories": true
+            },
+            "netns": "net:[4026532087]"
+          },
+          "listener_namespace": {
+            "netns": "net:[4026532087]",
+            "pidns": "pid:[4026532086]",
+            "interfaces": [
+              "lo"
+            ],
+            "addr4": [
+              "1: lo    inet 127.0.0.1/8 scope host lo\\       valid_lft forever preferred_lft forever"
+            ],
+            "route4": [],
+            "route6": [],
+            "listeners": [],
+            "observation_exit": 0,
+            "parse_errors": []
+          }
+        },
+        "invoked_utc": "2026-12-10T19:40:20Z"
+      },
+      {
+        "stage": "LISTENER_CLEANUP",
+        "attempted": true,
+        "exit_code": 0,
+        "ok": true,
+        "reason": "OK",
+        "detail": "NO_OWNED_LISTENERS",
+        "child_exit": null,
+        "wrapper_exit": null,
+        "observed": {
+          "state": "NO_OWNED_LISTENERS",
+          "capture_error": null,
+          "captured_before_termination": false,
+          "namespace_inode": "net:[4026532087]",
+          "owned_listeners": [],
+          "unattributed_listeners": [],
+          "owners_outside_measured_population": [],
+          "measured_namespace_population": [
+            1,
+            206,
+            230,
+            269
+          ],
+          "post_termination": {
+            "worker_reaped": true,
+            "worker_exit": 0,
+            "remaining_owned_pids": [],
+            "namespace_inode_absent": true,
+            "namespace_scan": {
+              "distinct_inodes": 1,
+              "unreadable_proc_entries": 73
+            },
+            "captured_socket_inodes": [],
+            "surviving_socket_inodes": [],
+            "socket_scan_problems": []
+          },
+          "problems": [],
+          "note": "identity-bound: the namespace inode and the captured socket inodes are judged, never a port number; an unreadable observation is a failure, not an absence"
+        },
+        "invoked_utc": "2026-12-10T19:40:20Z"
+      }
+    ]
+  },
+  "finished_utc": "2026-12-10T19:40:20Z",
+  "note": "focused engineering run; not a readiness result and not a certification"
+}

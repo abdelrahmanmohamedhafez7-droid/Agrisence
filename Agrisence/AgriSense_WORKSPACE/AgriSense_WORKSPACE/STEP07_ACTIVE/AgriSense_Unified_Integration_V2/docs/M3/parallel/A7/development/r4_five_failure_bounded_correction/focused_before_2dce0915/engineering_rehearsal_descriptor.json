@@ -1,0 +1,16 @@
+{
+  "driver": "a7_engineering_rehearsal.py",
+  "driver_sha256": "1e64d9d7d53cfc71a4c5855a2f2cc2e9522aaae9613a2c501c5e0b99194c5cee",
+  "non_authoritative": true,
+  "non_certifying": true,
+  "runner_mode": "readiness",
+  "population_authority": "ExactPopulation('authoritative', control_manifest)",
+  "population_kind": "focused",
+  "population_count": 13,
+  "full_population_count": 165,
+  "population_sha256": "1b1a1ade44089799aad7d19e67a83530ec763f8c8aedfb8157ea2a8da845f013",
+  "full_population_sha256": "efd4222b17280cf726156c4b07794e5361508c0d4a0711a20be6b13b00a1de7f",
+  "authorization_env_present": false,
+  "started_utc": "2026-12-10T19:35:09Z",
+  "run_root": "/tmp/a7cp01-run.ENGBEFORE-2dce0915-20261210T193340Z-f5repro000001"
+}

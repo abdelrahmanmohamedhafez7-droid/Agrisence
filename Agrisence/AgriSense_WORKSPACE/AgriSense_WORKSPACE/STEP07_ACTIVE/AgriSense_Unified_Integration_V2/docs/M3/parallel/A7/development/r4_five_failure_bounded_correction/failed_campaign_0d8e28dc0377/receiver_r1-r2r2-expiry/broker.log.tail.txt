@@ -1,0 +1,18 @@
+2026-12-10T19:09:09: mosquitto version 2.0.23 starting
+2026-12-10T19:09:09: Config loaded from /tmp/a7cp01-run.R4-2dce0915-20261210T180340Z-0d8e28dc0377/subjects/g03c-expiry/brokers/envelope_supported_tls/mosquitto.conf.
+2026-12-10T19:09:09: Loading plugin: /tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so
+2026-12-10T19:09:09: A7-PLUGIN init mode=envelope trusted_prefix=a7/trusted/ source_patterns=1
+2026-12-10T19:09:09: Opening ipv4 listen socket on port 18889.
+2026-12-10T19:09:09: mosquitto version 2.0.23 running
+2026-12-10T19:09:09: Client connection from 127.0.0.1 failed: error:0A000126:SSL routines::unexpected eof while reading.
+2026-12-10T19:09:09: New connection from 127.0.0.1:48679 on port 18889.
+2026-12-10T19:09:09: New client connected from 127.0.0.1:48679 as a7-boundary-r1-r2r2-expiry (p5, c1, k30, u'synth-principal-boundary').
+2026-12-10T19:09:09: No will message specified.
+2026-12-10T19:09:09: Sending CONNACK to a7-boundary-r1-r2r2-expiry (0, 0)
+2026-12-10T19:09:09: Received SUBSCRIBE from a7-boundary-r1-r2r2-expiry
+2026-12-10T19:09:09: 	a7/trusted/# (QoS 1)
+2026-12-10T19:09:09: a7-boundary-r1-r2r2-expiry 1 a7/trusted/#
+2026-12-10T19:09:09: Sending SUBACK to a7-boundary-r1-r2r2-expiry
+2026-12-10T19:09:09: Received DISCONNECT from a7-boundary-r1-r2r2-expiry
+2026-12-10T19:09:09: Client a7-boundary-r1-r2r2-expiry disconnected.
+2026-12-10T19:09:09: mosquitto version 2.0.23 terminating

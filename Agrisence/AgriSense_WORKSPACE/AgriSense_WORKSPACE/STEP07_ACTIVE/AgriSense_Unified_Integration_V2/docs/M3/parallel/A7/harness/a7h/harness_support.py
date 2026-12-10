@@ -18,6 +18,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
 
+from a7h.unixaddr import unix_address
+
 HARNESS_ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -451,7 +453,9 @@ class BoundaryProcess:
     def command(self, timeout: float = 15.0, **payload: Any) -> dict[str, Any]:
         with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
             sock.settimeout(timeout)
-            sock.connect(str(self.control_path))
+            # Same length-independent addressing as the receiver's bind (a7h.unixaddr).
+            with unix_address(self.control_path) as address:
+                sock.connect(address)
             sock.sendall((json.dumps(payload) + "\n").encode("utf-8"))
             data = b""
             while b"\n" not in data:

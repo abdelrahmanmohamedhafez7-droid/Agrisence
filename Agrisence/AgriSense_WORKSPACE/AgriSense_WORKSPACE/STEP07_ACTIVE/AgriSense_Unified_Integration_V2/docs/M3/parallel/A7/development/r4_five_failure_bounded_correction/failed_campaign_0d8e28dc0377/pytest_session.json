@@ -1,0 +1,7 @@
+{
+  "pytest_exitstatus": 1,
+  "finished_utc": "2026-12-10T19:10:12Z",
+  "duration_s": 140.984,
+  "tests_collected": 165,
+  "tests_failed": 5
+}

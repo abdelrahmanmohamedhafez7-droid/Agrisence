@@ -1,0 +1,5 @@
+{
+ "control_path": "/tmp/a7cp01-run.R4-2dce0915-20261210T180340Z-0d8e28dc0377/subjects/g06-camera/boundaries/r1-r2r2-camera/control.sock",
+ "control_path_bytes": 116,
+ "note": "reduced from the receiver config.json: only the control socket path is relevant; credential-bearing fields omitted"
+}

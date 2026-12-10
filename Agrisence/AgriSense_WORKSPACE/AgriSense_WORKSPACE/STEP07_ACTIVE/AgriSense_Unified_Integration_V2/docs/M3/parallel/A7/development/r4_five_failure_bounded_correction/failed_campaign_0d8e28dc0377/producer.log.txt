@@ -1,0 +1,46 @@
+........................................................................ [ 43%]
+..............F.FFFF.................................................... [ 87%]
+.....................                                                    [100%]
+=================================== FAILURES ===================================
+_____________________ test_r2r1_g02_emit_reconciled_matrix _____________________
+tests/test_17_r2r1_evidence_emission.py:55: in test_r2r1_g02_emit_reconciled_matrix
+    assert status["REUSED_PRIOR_OBSERVATION"] >= 30, status
+E   AssertionError: {'CORRECTIVE_CANDIDATE_OBSERVATION': 15, 'NOT_RUN': 36, 'REUSED_PRIOR_OBSERVATION': 0}
+E   assert 0 >= 30
+_________________________ test_r2r2_g03c_causal_expiry _________________________
+tests/test_18_r2r2_final_narrow_closure.py:219: in test_r2r2_g03c_causal_expiry
+    boundary = _receiver(boundaries, broker, passwords, "r1-r2r2-expiry")
+tests/test_18_r2r2_final_narrow_closure.py:118: in _receiver
+    return start_supported_receiver(boundaries, broker, passwords, name=name)
+a7h/supported_receiver.py:100: in start_supported_receiver
+    verify_supported_receiver(broker, boundary)
+a7h/supported_receiver.py:53: in verify_supported_receiver
+    raise UnsupportedProfile("receiver is not running")
+E   a7h.supported_profile.UnsupportedProfile: receiver is not running
+___________________________ test_r2r2_g06_camera_acl ___________________________
+tests/test_18_r2r2_final_narrow_closure.py:437: in test_r2r2_g06_camera_acl
+    boundary = _receiver(boundaries, broker, passwords, "r1-r2r2-camera")
+tests/test_18_r2r2_final_narrow_closure.py:118: in _receiver
+    return start_supported_receiver(boundaries, broker, passwords, name=name)
+a7h/supported_receiver.py:100: in start_supported_receiver
+    verify_supported_receiver(broker, boundary)
+a7h/supported_receiver.py:53: in verify_supported_receiver
+    raise UnsupportedProfile("receiver is not running")
+E   a7h.supported_profile.UnsupportedProfile: receiver is not running
+_________________________ test_r2r2_g02_emitted_fields _________________________
+tests/test_19_r2r2_field_level.py:150: in test_r2r2_g02_emitted_fields
+    assert row["ACTUAL_EXPERIMENTAL_PRINCIPAL"] is not None, row["VECTOR_ID"]
+E   AssertionError: ack
+E   assert None is not None
+______________________ test_r2r2_g04_temporal_attribution ______________________
+tests/test_19_r2r2_field_level.py:343: in test_r2r2_g04_temporal_attribution
+    assert recon["previously_admitted_timestamp_bearing_observations"] == 20, recon
+E   AssertionError: {'admitted_detail': [], 'admitted_vector_ids': [], 'all_admitted_carry_sent_at': None, 'attribution_note': 'admission is a recorded observation from the accepted R2 candidate; it is never inferred from source timestamp presence', ...}
+E   assert 0 == 20
+=========================== short test summary info ============================
+FAILED tests/test_17_r2r1_evidence_emission.py::test_r2r1_g02_emit_reconciled_matrix
+FAILED tests/test_18_r2r2_final_narrow_closure.py::test_r2r2_g03c_causal_expiry
+FAILED tests/test_18_r2r2_final_narrow_closure.py::test_r2r2_g06_camera_acl
+FAILED tests/test_19_r2r2_field_level.py::test_r2r2_g02_emitted_fields - Asse...
+FAILED tests/test_19_r2r2_field_level.py::test_r2r2_g04_temporal_attribution
+5 failed, 160 passed in 140.98s (0:02:20)

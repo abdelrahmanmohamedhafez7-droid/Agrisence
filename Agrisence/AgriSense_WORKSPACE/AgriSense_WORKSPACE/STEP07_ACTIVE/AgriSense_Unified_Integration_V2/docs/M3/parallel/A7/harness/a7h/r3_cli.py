@@ -54,6 +54,58 @@ EVIDENCE_ROOT = Path(os.environ.get(
 CONTROL_MANIFEST_PATH = (A7_ROOT / "development" / "r3_authoritative_runner_engineering"
                          / "requirements_and_control_manifest" / "control_manifest.json")
 
+#: The accepted R2 live observations of candidate ``a5e26bba`` (A7-R2-B:live, 36 cases, 20 admitted).
+#: ``test_17`` and ``test_19`` reuse them *with their original attribution* and read the path from
+#: ``A7_PREVIOUS_CONTROLS_JSON``; the reconciled matrix records every reused row as
+#: ``REUSED_PRIOR_OBSERVATION`` attributed to ``a5e26bba``, never as evidence for the executing
+#: candidate. The producer supplies this input itself: from the committed candidate tree, only when
+#: the bytes are exactly the accepted ones, and never inherited from the caller's environment. The
+#: actual campaign ``a7cp01-run.R4-2dce0915-20261210T180340Z-0d8e28dc0377`` did not supply it, so all
+#: 36 reusable rows were NOT_RUN and A7-R2R1-G02, A7-R2R2-G02 and A7-R2R2-G04 failed.
+ACCEPTED_R2_CONTROLS_RELPATH = ("development/r2_end_to_end_residual_policy/"
+                                "candidate_a5e26bba_execution/controls.json")
+ACCEPTED_R2_CONTROLS_SHA256 = "a788bdd8ea4c9cc50ce7b6b78c9817ed39168b6c22c422dc9704b62a7d33a851"
+ACCEPTED_R2_CANDIDATE = "a5e26bbab77b85239baec0049af5759d0f5b05fa"
+PREVIOUS_CONTROLS_RESOLUTION_NAME = "previous_controls_resolution.json"
+
+
+def resolve_previous_controls(run_dir: Path) -> tuple[str | None, dict[str, Any]]:
+    """Resolve the accepted R2 controls the producer hands to ``test_17``/``test_19``.
+
+    Returns ``(path or None, record)``. The path is supplied only when the committed artifact is a
+    regular file whose SHA-256 equals the pinned accepted digest; otherwise nothing is supplied and the
+    tests record their rows as NOT_RUN exactly as before, so an absent or substituted artifact can
+    never be converted into reused evidence. The decision is written to the run root so the package
+    says where the reused observations came from.
+    """
+    path = A7_ROOT / ACCEPTED_R2_CONTROLS_RELPATH
+    record: dict[str, Any] = {
+        "variable": "A7_PREVIOUS_CONTROLS_JSON",
+        "relative_path": ACCEPTED_R2_CONTROLS_RELPATH,
+        "path": str(path),
+        "expected_sha256": ACCEPTED_R2_CONTROLS_SHA256,
+        "source_candidate": ACCEPTED_R2_CANDIDATE,
+        "attribution": ("reused accepted observations keep their original candidate attribution; "
+                        "they are never evidence for the executing candidate"),
+        "ambient_value_inherited": False,
+    }
+    try:
+        regular = (not path.is_symlink()) and path.is_file()
+        digest = hashlib.sha256(path.read_bytes()).hexdigest() if regular else None
+    except OSError as exc:
+        regular, digest = False, None
+        record["error"] = f"{type(exc).__name__}: {exc}"
+    record.update({"regular_file": regular, "actual_sha256": digest,
+                   "supplied": bool(regular and digest == ACCEPTED_R2_CONTROLS_SHA256)})
+    if not record["supplied"]:
+        record["disposition"] = ("NOT_SUPPLIED: the accepted artifact is absent or its bytes are not "
+                                 "the accepted ones; reusable rows stay NOT_RUN")
+    else:
+        record["disposition"] = "SUPPLIED_FROM_COMMITTED_CANDIDATE_TREE"
+    (run_dir / PREVIOUS_CONTROLS_RESOLUTION_NAME).write_text(
+        json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    return (str(path) if record["supplied"] else None), record
+
 #: The finite control population executed by the bounded readiness path.
 #:
 #: This is *not* the complete final authoritative population (that is R4's population, recorded in
@@ -665,6 +717,13 @@ def _producer_stage(population: tuple[str, ...], execution: "ProducerExecution",
         env.pop("A7_RESIDUAL_FOCUSED_FIXTURE", None)
         # Current evidence must carry the actual executing candidate identity.
         env["A7_CORRECTIVE_CANDIDATE"] = runner.candidate
+        # The reused accepted-R2 observations are a producer-supplied input: read from the committed
+        # candidate tree and pinned by digest, never inherited from the caller's environment. Left
+        # unsupplied, every reusable row is NOT_RUN and A7-R2R1-G02 / A7-R2R2-G02 / A7-R2R2-G04 fail.
+        env.pop("A7_PREVIOUS_CONTROLS_JSON", None)
+        previous_controls, _ = resolve_previous_controls(runner.run_dir)
+        if previous_controls is not None:
+            env["A7_PREVIOUS_CONTROLS_JSON"] = previous_controls
         if namespace is not None:
             connected_index = _observe_connected_host_cases(runner.run_dir, population, env)
             if connected_index is not None:

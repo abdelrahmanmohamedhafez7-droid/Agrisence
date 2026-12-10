@@ -1,0 +1,28 @@
+{
+  "invocation_id": "a7cp01-run.ENGBEFORE-2dce0915-20261210T193340Z-f5repro000001-producer-1",
+  "producer_pid": 14,
+  "wrapper_pid": 13,
+  "producer_exit": 1,
+  "wrapper_exit": 1,
+  "child_written_exit": 1,
+  "observer_exit": 1,
+  "producer_invocations": 1,
+  "elapsed_seconds": 15.66,
+  "namespace": "net:[4026532087]",
+  "observation": {
+    "wrapper_pid": 13,
+    "producer_pid": 14,
+    "producer_exit": 1,
+    "started_utc": "2026-12-10T19:35:28Z",
+    "finished_utc": "2026-12-10T19:35:43Z",
+    "wrapper_netns": "net:[4026532087]",
+    "wrapper_pidns": "pid:[4026532086]",
+    "producer_netns": "net:[4026532087]",
+    "host_netns_env": "net:[4026531840]",
+    "toolchain_env": {
+      "A7_MOSQ_PREFIX": "/tmp/a7cp01-runtime.exec-2dce0915/toolchain/mosquitto",
+      "A7_OPENSSL_PREFIX": "/tmp/a7cp01-runtime.exec-2dce0915/toolchain/openssl",
+      "A7_PLUGIN_SO": "/tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+    }
+  }
+}
