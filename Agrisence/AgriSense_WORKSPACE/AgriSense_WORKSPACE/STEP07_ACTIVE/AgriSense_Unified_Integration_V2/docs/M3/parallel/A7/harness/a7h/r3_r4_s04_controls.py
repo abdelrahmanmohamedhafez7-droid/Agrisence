@@ -121,6 +121,7 @@ def _fully_bound_record(tmp: Path, manifest: Path, *, head: str, tree: str,
         "manifest_identity": digest, "inventory_identity": inv_sha,
         "control_manifest_sha256": digest, "inventory_sha256": inv_sha,
         "mode": "authoritative", "population": population,
+        "population_sha256": r3_cli.population_digest(population),
     }, indent=2) + "\n", encoding="utf-8")
     return path
 

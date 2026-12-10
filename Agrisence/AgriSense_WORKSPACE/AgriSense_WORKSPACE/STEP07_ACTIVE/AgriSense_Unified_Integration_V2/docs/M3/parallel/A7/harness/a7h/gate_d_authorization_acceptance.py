@@ -106,6 +106,7 @@ def _record_for(assignment: r3_gate.Assignment, manifest_path: Path, repo_root: 
         "inventory_sha256": inventory_digest,
         "mode": assignment.mode,
         "population": list(population),
+        "population_sha256": r3_cli.population_digest(list(population)),
     }
 
 

@@ -67,6 +67,7 @@ def bound_record(a: r3_gate.Assignment, manifest_sha: str, inv_sha: str) -> dict
         "inventory_sha256": inv_sha,
         "mode": a.mode,
         "population": list(a.population),
+        "population_sha256": r3_cli.population_digest(list(a.population)),
     }
 
 

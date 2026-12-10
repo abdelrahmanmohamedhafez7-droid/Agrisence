@@ -3003,6 +3003,17 @@ def _authoritative_dispatch_boundary(request: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def population_digest(selectors) -> str:
+    """SHA-256 of the canonical JSON of the ordered selector population.
+
+    The order is part of the binding: the same set in a different order is a different population.
+    The value is derived from the selector specification, so an authorization record cannot state
+    its own.
+    """
+    return hashlib.sha256(json.dumps(list(selectors), separators=(",", ":"),
+                                     ensure_ascii=False).encode("utf-8")).hexdigest()
+
+
 def _authoritative_authorized(*, assignment: r3_gate.Assignment, manifest_path: Path) -> tuple[
         bool, str, dict[str, Any]]:
     """Evaluate the future authoritative authorization gate.
@@ -3069,6 +3080,22 @@ def _authoritative_authorized(*, assignment: r3_gate.Assignment, manifest_path: 
                                         capture_output=True, text=True).stdout.strip()
                          if repo_for_check else None) or None
 
+    # The permitted population is derived from the exact selector specification for the reviewed
+    # mode -- the same authority the dispatch consumes -- and NOT from the assignment itself.
+    #
+    # Comparing the record against the assignment's own population made the two mutually
+    # self-authorizing: a mutated record and a correspondingly mutated assignment agree with each
+    # other and the gate authorizes them. Measured on the fixture: an entirely unauthorized
+    # population was AUTHORIZED because both sides had been changed together. The assignment is a
+    # claim; the selector specification is the authority, so the assignment is checked against it.
+    pop_recorded = record.get("population")
+    try:
+        permitted = list(selector_specification(mode, manifest_path=manifest_path)["selectors"])
+        authority_error = None
+    except Exception as exc:  # an authority that cannot be computed authorizes nothing
+        permitted = []
+        authority_error = f"{type(exc).__name__}: {exc}"
+
     problems: list[str] = []
     bound: dict[str, Any] = {}
     for field, want, label in (
@@ -3085,32 +3112,26 @@ def _authoritative_authorized(*, assignment: r3_gate.Assignment, manifest_path: 
         ("control_manifest_sha256", digest, "control manifest digest"),
         ("inventory_sha256", inventory_digest, "inventory digest"),
         ("mode", mode, "mode"),
+        # The population digest is bound as an authority-derived value, not as a field the record may
+        # state: it is recomputed from the selector specification, so a record cannot choose a
+        # digest that agrees with a population it invented.
+        ("population_sha256", population_digest(permitted), "population digest"),
     ):
         got = record.get(field)
         bound[field] = {"expected": want, "recorded": got,
-                        "source": "assignment" if field not in
-                        ("control_manifest_sha256", "inventory_sha256") else "the objects present"}
+                        "source": ("selector_specification (the authority)"
+                                   if field == "population_sha256" else
+                                   ("assignment" if field not in
+                                    ("control_manifest_sha256", "inventory_sha256")
+                                    else "the objects present"))}
         if want is None:
             # Nothing to compare against is a refusal, not a pass: an unbound expectation would let
             # the record supply its own answer, which is the defect this gate exists to remove.
             problems.append(f"{label}: no expected value is available to bind against")
         elif got != want:
             problems.append(f"{label} ({field}) does not bind what is present")
-    # The permitted population is derived from the exact selector specification for the reviewed
-    # mode -- the same authority the dispatch consumes -- and NOT from the assignment itself.
-    #
-    # Comparing the record against the assignment's own population made the two mutually
-    # self-authorizing: a mutated record and a correspondingly mutated assignment agree with each
-    # other and the gate authorizes them. Measured on the fixture: an entirely unauthorized
-    # population was AUTHORIZED because both sides had been changed together. The assignment is a
-    # claim; the selector specification is the authority, so the assignment is checked against it.
-    pop_recorded = record.get("population")
-    try:
-        permitted = list(selector_specification(mode, manifest_path=manifest_path)["selectors"])
-        authority_error = None
-    except Exception as exc:  # an authority that cannot be computed authorizes nothing
-        permitted = []
-        authority_error = f"{type(exc).__name__}: {exc}"
+    # The assignment's own population is checked against the same authority, and the record's
+    # population against it too: agreement between two wrong things establishes nothing.
     if population:
         bound["population"] = {"expected": sorted(permitted),
                               "recorded": sorted(pop_recorded or []),
