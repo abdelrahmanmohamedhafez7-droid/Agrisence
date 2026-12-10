@@ -1,0 +1,89 @@
+{
+  "candidate": "546a1ddf769842c82fef30b0296b2b22abe8ff86",
+  "outer_run_id": "a7cp01-run.R4-546a1ddf-20261210T201558Z-50bf86f82ce2",
+  "host_netns": "net:[4026531840]",
+  "fixture_only": false,
+  "cases": {
+    "NONE": {
+      "argv": [
+        "bash",
+        "/tmp/a7exec/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/run_a7_r3.sh",
+        "--host-only",
+        "--fault",
+        "NONE"
+      ],
+      "pid": 271891,
+      "exit": 1,
+      "wait_reaped": true,
+      "started_utc": "2026-12-10T20:38:38Z",
+      "completed_utc": "2026-12-10T20:39:27Z",
+      "raw_run_root": "/tmp/a7cp01-run.connected-x32nu811",
+      "private_evidence_root": "/tmp/a7cp01-connected-evidence-cudrb6ba",
+      "files_sha256": {
+        "entry_gate.json": "3238e8473c08f1b3cd3991f6fdc4f4c6cda234252e0b751473af90cec6f384a8",
+        "phase_a_outcome.json": "29249cedbbb43243788e86aa9cc481ae5d51f370a197195cee045e785accec62",
+        "post_package_dispositions.json": "d1526d2e8dcb56b1227e4decfc1cfcf96e091ddaa36a1649852e162125b482c5",
+        "producer_execution.json": "b37542ed95c9b524a8c38bff8ccdae43e0558d098237c3de1b4a9e800b170f76",
+        "producer_observation.json": "dfe977e0b5858bbece6123a31d4f314d8ccaed13ce96c621fff6a0d0a8affe05",
+        "run_summary.json": "d81b7efb75e8d73bd3762c0003a5d07521c04acadec4aee12c333c405aa89396",
+        "stderr.txt": "d1dde106a131e895f11bbe81ecf1ef336be6abad3ef616a13c0c07193fcb48e4",
+        "stdout.txt": "7d3c2ec36cb5aa69965d17ec98e3ab5d010de49197121db3a644e748a1b2ba76",
+        "wrapper_reconciliation.json": "2002d0bc02e8d5c53de6a7c074a2ba90be8aa55512026f4c43db46f334bce12f"
+      }
+    },
+    "FAILED_MANDATORY_POSTCONDITION": {
+      "argv": [
+        "bash",
+        "/tmp/a7exec/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/run_a7_r3.sh",
+        "--host-only",
+        "--fault",
+        "FAILED_MANDATORY_POSTCONDITION"
+      ],
+      "pid": 290152,
+      "exit": 1,
+      "wait_reaped": true,
+      "started_utc": "2026-12-10T20:39:27Z",
+      "completed_utc": "2026-12-10T20:40:20Z",
+      "raw_run_root": "/tmp/a7cp01-run.connected-ee4of8qi",
+      "private_evidence_root": "/tmp/a7cp01-connected-evidence-294xz7no",
+      "files_sha256": {
+        "entry_gate.json": "10fc5c4898cf589447de5e781ce5e3acccdbfe1b58782b5ec8970c05324fdcea",
+        "phase_a_outcome.json": "f39d512f77e224205a98912a322392b0c592f25d4cb8f2917ff7634fcafdfd66",
+        "post_package_dispositions.json": "472b3d8c781c7c32d0fe6f64cf80d1fd9fa11b2bb421ed5e822e1a04514c5afe",
+        "producer_execution.json": "e67ace6185e30b1170dc068a8ccc5438157a10410f6744864800f71bfa69561e",
+        "producer_observation.json": "c3af8c32b36e0b9601845f976008706b6585afa688b8dfc1679270d1fde88050",
+        "run_summary.json": "9ef562e0bab393ad0cf2f8a55f490e8702642475923e1596401c7de75ac38dba",
+        "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.txt": "bf4908c41efb022b96448c41128c124eb8d82acfb638a0e887dfc3efcff91269",
+        "wrapper_reconciliation.json": "5b294adb23c4dd4e9cb97d8faa369246fd2f4a8758c4f8663d1bc8cf6aa5ebbb"
+      }
+    },
+    "MISSING_PRODUCER_LOG": {
+      "argv": [
+        "bash",
+        "/tmp/a7exec/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/run_a7_r3.sh",
+        "--host-only",
+        "--fault",
+        "MISSING_PRODUCER_LOG"
+      ],
+      "pid": 308416,
+      "exit": 1,
+      "wait_reaped": true,
+      "started_utc": "2026-12-10T20:40:20Z",
+      "completed_utc": "2026-12-10T20:41:12Z",
+      "raw_run_root": "/tmp/a7cp01-run.connected-986_3j58",
+      "private_evidence_root": "/tmp/a7cp01-connected-evidence-46m6aghq",
+      "files_sha256": {
+        "entry_gate.json": "1e0ecb4781aa63ee1da5e3200ff05772ee1e0ba84ac6e34cd61c8c6bb2b4c736",
+        "phase_a_outcome.json": "c14aa5a314fcbbb426860b84671cfc37539ae34f6dad5c1c3fb2a2997df2fd75",
+        "post_package_dispositions.json": "455c36cb32eb064bf5355c2bf0f2bf08a0ac7f09d59ac3a6fd754e9bed68cb32",
+        "producer_execution.json": "0c95bfe699ca279f489c8e89c907d7a610d0a7cc57232271d6f65b688a9983b3",
+        "producer_observation.json": "f293c91eeba4aa6786436061a9146612e6c386cb06cd2af8923d91257ec14769",
+        "run_summary.json": "3fccbdccce7e994af4c49b82510a61fe586f8651d56729ce0513ff0b35b1e8b5",
+        "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.txt": "06708f28211e17f247134f3901484c7ca77c380546dfc02d9a0e63590a65afac",
+        "wrapper_reconciliation.json": "c995794d3da3362f1673b82cc79c0f74860391eadcb0f0255ab2d6ca6862140c"
+      }
+    }
+  }
+}

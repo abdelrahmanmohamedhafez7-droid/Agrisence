@@ -1,0 +1,6 @@
+{"utc": "2026-12-10T20:38:37Z", "event": "worker_start", "netns": "net:[4026532087]", "pid": 1}
+{"utc": "2026-12-10T20:38:37Z", "event": "spawn", "pid": 12, "argv": ["/usr/bin/python3.11", "-c", "import json,os,socket,sys,time;srv=socket.socket(socket.AF_INET,socket.SOCK_STREAM);srv.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1);srv.bind(('127.0.0.1',0));srv.listen(8);open(sys.argv[1],'w').write(json.dumps({'port':srv.getsockname()[1],'pid':os.getpid(),'netns':os.readlink('/proc/self/ns/net')}));time.sleep(300)", "/tmp/a7cp01-run.R4-546a1ddf-20261210T201558Z-50bf86f82ce2/loopback_lifetime_probe.json"], "command": "loopback-lifetime-probe", "stdout_path": null}
+{"utc": "2026-12-10T20:41:13Z", "event": "spawn", "pid": 13, "argv": ["/usr/bin/python3.11", "/tmp/a7cp01-run.R4-546a1ddf-20261210T201558Z-50bf86f82ce2/producer_wrapper.py", "/tmp/a7cp01-run.R4-546a1ddf-20261210T201558Z-50bf86f82ce2/producer_spec.json"], "command": "producer-wrapper", "stdout_path": "/tmp/a7cp01-run.R4-546a1ddf-20261210T201558Z-50bf86f82ce2/wrapper.log.txt"}
+{"utc": "2026-12-10T20:41:13Z", "event": "child_exit", "pid": 12, "exit": -15}
+{"utc": "2026-12-10T20:43:41Z", "event": "child_exit", "pid": 13, "exit": 0}
+{"utc": "2026-12-10T20:43:42Z", "event": "worker_shutdown", "requested": true}

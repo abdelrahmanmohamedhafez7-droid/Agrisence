@@ -1,0 +1,30 @@
+{
+  "state": "NO_OWNED_LISTENERS",
+  "capture_error": null,
+  "captured_before_termination": false,
+  "namespace_inode": "net:[4026532087]",
+  "owned_listeners": [],
+  "unattributed_listeners": [],
+  "owners_outside_measured_population": [],
+  "measured_namespace_population": [
+    1,
+    631,
+    655,
+    694
+  ],
+  "post_termination": {
+    "worker_reaped": true,
+    "worker_exit": 0,
+    "remaining_owned_pids": [],
+    "namespace_inode_absent": true,
+    "namespace_scan": {
+      "distinct_inodes": 1,
+      "unreadable_proc_entries": 73
+    },
+    "captured_socket_inodes": [],
+    "surviving_socket_inodes": [],
+    "socket_scan_problems": []
+  },
+  "problems": [],
+  "note": "identity-bound: the namespace inode and the captured socket inodes are judged, never a port number; an unreadable observation is a failure, not an absence"
+}
