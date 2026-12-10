@@ -100,8 +100,12 @@ def _fully_bound_record(tmp: Path, manifest: Path, *, head: str, tree: str,
     gets an empty inventory identity, which is a mismatch rather than an unbound expectation.
     """
     from a7h import r3_cli, r3_gate  # noqa: PLC0415
+    # The gate reads the manifest the assignment names, which is the committed control manifest
+    # unless the assignment overrides it; these controls do not override it. The bindings therefore
+    # come from that committed manifest, not from the disposable one written beside the assignment.
+    committed = _cli_manifest_path()
     digest = manifest_sha if manifest_sha is not None else hashlib.sha256(
-        manifest.read_bytes()).hexdigest()
+        committed.read_bytes()).hexdigest()
     try:
         inv_sha = r3_gate.candidate_bound_authority_inventory(
             repo_root, head, tree=tree)["INVENTORY_SHA256"]
@@ -109,7 +113,7 @@ def _fully_bound_record(tmp: Path, manifest: Path, *, head: str, tree: str,
         inv_sha = "0" * 64
     try:
         population = list(r3_cli.selector_specification(
-            "authoritative", manifest_path=manifest)["selectors"])
+            "authoritative", manifest_path=committed)["selectors"])
     except Exception:
         population = []
     path = tmp / "authorization.json"
@@ -232,7 +236,10 @@ def main() -> int:
             "stray_ref": "refs/heads/arena/2992a1da-agrisense",
             "stray_ref_head": "515f0fbefed8ac73712fab764aeb4423a0e54f83",
             "control_manifest_sha256": hashlib.sha256(resolved.read_bytes()).hexdigest(),
-            "population": ["tests/test_x.py"],
+            # The exact permitted population, from the same authority the gate consults. A
+            # hand-written list here would make the assignment's own population unbound.
+            "population": list(r3_cli.selector_specification(
+                "authoritative", manifest_path=resolved)["selectors"]),
             "expected_runtime": {d: "fixture" for d in r3_gate.RUNTIME_IDENTITY_DOMAINS},
             "source_inventory_sha256": r3_gate.inventory_digest(
                 r3_gate.source_inventory(repo_root or repo, WRITE_SCOPE)[1]),
