@@ -9,6 +9,8 @@
 #   run_a7_r3.sh --host-only                     # host-only stage-1 controls, no runtime dispatch
 #   run_a7_r3.sh --readiness  <assignment.json>  # bounded R3 readiness against a qualified runtime
 #   run_a7_r3.sh --authoritative <assignment.json>  # refused until Central R4 authorization
+#   run_a7_r3.sh --rehearsal  <assignment.json>  # A7-R5: the authoritative exact population under
+#                                                # the readiness-grade gate; never certifies
 #
 # Every mode runs the same mandatory entry gate first. A refusal is fatal; there is no flag that
 # skips it.
@@ -22,7 +24,7 @@ REPO_ROOT="$(git -C "$A7_ROOT" rev-parse --show-toplevel 2>/dev/null)" || {
     echo "REFUSED: cannot resolve repository root" >&2; exit 65; }
 
 usage() {
-    echo "usage: $0 --host-only | --readiness <assignment.json> | --authoritative <assignment.json> | --verify-committed <run-id> | --finalize <run-id>" >&2
+    echo "usage: $0 --host-only | --readiness <assignment.json> | --authoritative <assignment.json> | --rehearsal <assignment.json> | --verify-committed <run-id> | --finalize <run-id>" >&2
     exit 64
 }
 
@@ -34,6 +36,7 @@ case "$MODE_ARG" in
     --host-only)     MODE="host-only" ;;
     --readiness)     MODE="readiness" ;;
     --authoritative) MODE="authoritative" ;;
+    --rehearsal)     MODE="rehearsal" ;;
     --verify-committed)
         shift
         exec python3 -m a7h.r3_cli --verify-committed "${1:?run id required}" ;;
@@ -76,6 +79,18 @@ PY
 fi
 if [ -n "${ASSIGNMENT:-}" ] && [ ! -f "$ASSIGNMENT" ]; then
     echo "REFUSED: assignment file not found: $ASSIGNMENT" >&2; exit 64
+fi
+if [ "$MODE" = "rehearsal" ]; then
+    # A rehearsal is an explicit, runtime-bound assignment like readiness, and it must never be
+    # reachable from an environment that carries an owner authorization record: the two must not be
+    # confusable, and a rehearsal is not permitted to consume or even observe an authorization.
+    if [ -z "${ASSIGNMENT:-}" ]; then
+        echo "REFUSED: rehearsal requires an explicit assignment" >&2; exit 64
+    fi
+    if [ -n "${A7_CENTRAL_R4_AUTHORIZATION:-}" ]; then
+        echo "REFUSED: rehearsal must not run with an authorization record in its environment" >&2
+        exit 64
+    fi
 fi
 
 # ---------------------------------------------------------------------------

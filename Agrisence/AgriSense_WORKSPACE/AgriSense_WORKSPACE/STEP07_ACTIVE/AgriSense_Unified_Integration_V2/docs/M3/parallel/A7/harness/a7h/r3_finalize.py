@@ -191,6 +191,52 @@ def mode_required_artifacts(mode: str) -> tuple[str, ...]:
     return tuple(required)
 
 
+#: The supervising parent's post-reap packaging record (A7-R5 B2). It is required of every subject
+#: that was produced by the corrected supervisor, i.e. every subject other than the fixed historical
+#: one, whose package predates the record and is pinned by its own frozen inventory.
+POST_REAP_PACKAGING_NAME = "post_reap_packaging.json"
+
+#: The records the strict (real-authority or pinned) path requires in addition to the mode's stage
+#: outputs. ``controls.json`` is the producer's control-record journal and is consumed by name by the
+#: finalizer's consumed-record authentication; a required set that omitted it let an inventory omit it
+#: too (A7-R4 Phase B finding), which is why the derivation is now one function used by both the
+#: inventory generator and the finalizer rather than two lists that have to agree by hand.
+STRICT_REQUIRED_RECORDS: tuple[str, ...] = (
+    "assignment.json", EXTERNAL_OBSERVATION_NAME, "controls.json")
+
+
+def required_artifact_names(mode: str, *, strict: bool, supervised_packaging: bool,
+                            manifest_path: Path | None = None,
+                            assigned_control_ids: list[str] | None = None) -> tuple[str, ...]:
+    """The complete ordered required-artifact population for a package, derived once.
+
+    * the mode's mandatory stage outputs plus the always-required artifacts
+      (``mode_required_artifacts``);
+    * the strict-path records (``STRICT_REQUIRED_RECORDS``) when ``strict``;
+    * the post-reap packaging record when the subject was produced by the corrected supervisor;
+    * the evidence artifacts the *assigned* selected controls oblige the package to carry, when a
+      manifest and the assignment's control ids are supplied.
+
+    Both the independent inventory generator (``a7h.r5_inventory``) and the finalizer call this with
+    the same arguments, so the two cannot disagree about what is required: the discriminator for an
+    inventory that omits a required name is the finalizer comparing against this same derivation.
+    """
+    required = list(mode_required_artifacts(mode))
+    if strict:
+        for name in STRICT_REQUIRED_RECORDS:
+            if name not in required:
+                required.append(name)
+    if supervised_packaging and POST_REAP_PACKAGING_NAME not in required:
+        required.append(POST_REAP_PACKAGING_NAME)
+    if manifest_path is not None and assigned_control_ids is not None:
+        selected = selected_control_artifacts(manifest_path=manifest_path,
+                                              assigned_control_ids=assigned_control_ids)
+        for rel in selected["selected_control_artifact_population"]:
+            if rel not in required:
+                required.append(rel)
+    return tuple(required)
+
+
 def _evidence_roots_for(repo: Path, evidence_dir: Path) -> tuple[str, ...]:
     """The evidence roots of *this* repository, as repo-relative prefixes.
 
@@ -421,6 +467,8 @@ def mandatory_stages_for(mode: str) -> tuple[str, ...]:
 
     ordered = {"readiness": r3_runner.READINESS_STAGES,
                "authoritative": r3_runner.READINESS_STAGES,
+               # A7-R5: the rehearsal runs the authoritative population through the same stages.
+               "rehearsal": r3_runner.READINESS_STAGES,
                "host-only": r3_runner.HOST_ONLY_STAGES}.get(mode)
     if not ordered:
         raise ValueError(f"MODE_HAS_NO_DEFINED_STAGE_SEQUENCE: {mode!r}")
@@ -1186,6 +1234,103 @@ HISTORICAL_INVENTORY_REL = (_A7_REPO_REL + "development/r3_deliverable_gated_sou
                             "g02_final_binding_closeout/EXPECTED_INVENTORY.json")
 CLOSEOUT_RESULT_REL = (_A7_REPO_REL + "development/r3_deliverable_gated_source_closure/"
                        "g02_incident_contained_historical_consumer_closeout/ACTUAL_FINALIZER_RESULT.json")
+#: A7-R5 B1. The evidence root every authoritative-capable run publishes under, and the root under
+#: which each such subject's *additive* finalizer result is assigned. The assignment is canonical and
+#: run-bound: it is derived from the subject's own evidence directory name and from nothing the caller
+#: supplies, it lies outside the evidence directory it describes, and the historical subject keeps its
+#: own literal path untouched. A subject that is not under the evidence root has no assigned output.
+AUTHORITATIVE_EVIDENCE_REL = (_A7_REPO_REL + "development/r3_authoritative_runner_engineering/"
+                              "bounded_readiness")
+ADDITIVE_RESULT_ROOT_REL = (_A7_REPO_REL + "development/r3_deliverable_gated_source_closure/"
+                            "authoritative_subject_closeouts")
+ADDITIVE_RESULT_NAME = "ACTUAL_FINALIZER_RESULT.json"
+EXPECTED_INVENTORY_NAME = "EXPECTED_INVENTORY.json"
+_RUN_ID_RE = re.compile(r"a7cp01-run\.[A-Za-z0-9][A-Za-z0-9._-]{0,120}")
+
+
+def canonical_run_id(run_id: Any) -> bool:
+    """A run id is a single canonical path component in the runner's own namespace."""
+    return isinstance(run_id, str) and bool(_RUN_ID_RE.fullmatch(run_id))
+
+
+def assigned_result_rel(run_rel: str) -> str | None:
+    """The assigned additive result path for a real subject, or None when none is assigned.
+
+    ``run_rel`` is the subject's repository-relative evidence directory. The historical subject maps
+    to its literal closeout path exactly as before. Any other subject directly under the authoritative
+    evidence root, named by a canonical run id, maps to
+    ``<ADDITIVE_RESULT_ROOT_REL>/<run_id>/ACTUAL_FINALIZER_RESULT.json``. Nothing else is assigned.
+    """
+    if not isinstance(run_rel, str) or not run_rel:
+        return None
+    if run_rel == HISTORICAL_RUN_REL:
+        return CLOSEOUT_RESULT_REL
+    prefix = AUTHORITATIVE_EVIDENCE_REL + "/"
+    if not run_rel.startswith(prefix):
+        return None
+    run_id = run_rel[len(prefix):]
+    if "/" in run_id or not _RUN_ID_RE.fullmatch(run_id) or run_id == HISTORICAL_RUN:
+        return None
+    return f"{ADDITIVE_RESULT_ROOT_REL}/{run_id}/{ADDITIVE_RESULT_NAME}"
+
+
+def assigned_inventory_rel(run_rel: str) -> str | None:
+    """Where a real subject's independent expected inventory is published (A7-R5 B4).
+
+    Beside the additive result, under the subject's own closeout directory: outside the evidence
+    boundary it describes, so publishing it never touches the boundary, and separate from the result
+    so the inventory commit precedes finalization. The historical subject keeps its literal path.
+    """
+    if run_rel == HISTORICAL_RUN_REL:
+        return HISTORICAL_INVENTORY_REL
+    result = assigned_result_rel(run_rel)
+    if result is None:
+        return None
+    return result.rsplit("/", 1)[0] + "/" + EXPECTED_INVENTORY_NAME
+
+
+R_REHEARSAL_NEVER_CERTIFIES = "REHEARSAL_MODE_CANNOT_BE_CERTIFIED_UNDER_REAL_AUTHORITY"
+#: A7-R5 acceptance (issue B). Under the real fixed authority, ``certified`` is a statement about an
+#: *authoritative* execution. A prospective (non-historical) subject whose consumed records say it ran
+#: as host-only, readiness or rehearsal may have its publication finalized, but it is never certified:
+#: the authoritative population executed under an owner authorization is the only thing the real
+#: certification scope names. The fixed historical subject keeps its separately assigned behaviour.
+R_NON_AUTHORITATIVE_NEVER_CERTIFIES = "NON_AUTHORITATIVE_EXECUTION_CANNOT_BE_CERTIFIED_UNDER_REAL_AUTHORITY"
+R_INVENTORY_NOT_SEPARATE = "INVENTORY_IS_NOT_PUBLISHED_SEPARATELY_FROM_THE_BOUNDARY"
+
+
+def authoritative_execution_provenance(*, phase_a_mode: Any, assigned_mode: Any, expected_mode: Any,
+                                       assignment: Any) -> dict[str, Any]:
+    """Whether the consumed records establish an authoritative execution (issue B).
+
+    Five values, no one of which the run can supply for itself: the digest-verified Phase A mode,
+    the mode in the pre-spawn assignment (bytes authenticated against the parent's pinned digest),
+    the caller's independent mode pin, the owner assignment's approved execution mode as the parent
+    recorded it before the spawn, and the parent's read-only authorization preflight. Every one must
+    say ``authoritative``; anything else is a finalized-but-uncertified subject under the real
+    authority. Pure, so the decision can be tested without a remote.
+    """
+    consumed = assignment if isinstance(assignment, dict) else {}
+    provenance = {
+        "phase_a_mode": phase_a_mode,
+        "assigned_mode": assigned_mode,
+        "expected_mode": expected_mode,
+        "approved_execution_mode": (consumed.get("explicit_assignment") or {}).get(
+            "approved_execution_mode"),
+        "authorization_preflight_record_accepted": (
+            (consumed.get("authorization_preflight") or {}).get("record_accepted")),
+    }
+    executed_authoritative = (
+        provenance["phase_a_mode"] == "authoritative"
+        and provenance["assigned_mode"] == "authoritative"
+        and provenance["expected_mode"] == "authoritative"
+        and provenance["approved_execution_mode"] == "authoritative"
+        and provenance["authorization_preflight_record_accepted"] is True)
+    return {**provenance, "executed_authoritative": executed_authoritative,
+            "source": ("digest-verified Phase A; pre-spawn assignment authenticated by the pinned "
+                       "digest; the caller's independent mode pin")}
+R_PACKAGING_RECORD = "POST_REAP_PACKAGING_RECORD_MISSING_OR_UNBOUND"
+R_ADDITIVE_RESULT_NOT_ASSIGNED = "ADDITIVE_RESULT_IS_NOT_THE_ASSIGNED_RUN_BOUND_PATH"
 R_CONSUMER_IDENTITY = "CORRECTED_CONSUMER_IDENTITY_MISMATCH"
 R_CONSUMED_BYTES = "CONSUMED_RECORD_BYTES_NOT_AUTHENTICATED"
 R_STAGE_COHERENCE = "STAGE_ATTEMPT_OK_EXIT_CONTRADICTION"
@@ -1567,6 +1712,57 @@ def _finalize_impl(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str
                 result["assignment_pin_problem"] = {"field": key, "expected": expected,
                                                     "actual": parsed_assignment.get(key)}
                 return result
+        # --- A7-R5: bindings every subject other than the fixed historical one must carry ------
+        # The historical subject is pinned by literal identities above. A newly assigned run is bound
+        # instead by derivations that the caller cannot choose: its additive result path is derived
+        # from its own evidence directory (B1) and must equal the path the supervising parent assigned
+        # before the run existed; its inventory must be published in a commit that is not the boundary
+        # and at a path outside the boundary (B4/B5); and a rehearsal can never be certified under the
+        # real authority, whatever else it satisfies.
+        try:
+            subject_rel = evidence_dir.resolve().relative_to(repo.resolve()).as_posix()
+        except ValueError:
+            subject_rel = ""
+        result["subject_repo_relative"] = subject_rel
+        if not historical:
+            if expected_mode == "rehearsal" and authority["mode"] == "real":
+                reasons.append(R_REHEARSAL_NEVER_CERTIFIES)
+                result["rehearsal_refusal"] = (
+                    "the assigned mode is rehearsal: the authoritative population executed without an "
+                    "owner authorization; it may finalize inside a disposable fixture and nowhere else")
+                return result
+            canonical_result = assigned_result_rel(subject_rel)
+            declared = (parsed_assignment.get("additive_result") or {})
+            result["additive_result_assignment"] = {
+                "canonical_repo_relative_path": canonical_result,
+                "assigned_before_spawn": declared.get("repo_relative_path"),
+                "assigned_by": declared.get("assigned_by"),
+            }
+            if (canonical_result is None or declared.get("repo_relative_path") != canonical_result
+                    or declared.get("outside_evidence_directory") is not True):
+                reasons.append(R_ADDITIVE_RESULT_NOT_ASSIGNED)
+                result["additive_result_problem"] = (
+                    "the pre-execution assignment must name the canonical run-bound additive result "
+                    "path for this subject, outside its evidence directory; a result location chosen "
+                    "at finalization time is a caller-supplied path authority")
+                return result
+            canonical_inventory = assigned_inventory_rel(subject_rel)
+            result["inventory_separation"] = {
+                "canonical_inventory_repo_relative_path": canonical_inventory,
+                "pinned_inventory_repo_relative_path": expected_inventory_repo_relpath,
+                "boundary_commit": expected_boundary[0],
+                "inventory_commit": expected_inventory_commit,
+            }
+            if (expected_inventory_commit == expected_boundary[0]
+                    or expected_inventory_repo_relpath != canonical_inventory
+                    or expected_inventory_repo_relpath.startswith(subject_rel + "/")):
+                reasons.append(R_INVENTORY_NOT_SEPARATE)
+                result["inventory_separation_problem"] = (
+                    "the independent inventory must be published in its own commit after the "
+                    "boundary, at the subject's assigned inventory path outside the evidence "
+                    "directory; an inventory inside the boundary commit is part of the package it "
+                    "claims to describe")
+                return result
         if historical:
             try:
                 if len(expected_consumer) != 3 or not all(re.fullmatch(r"[0-9a-f]{40}", x) for x in expected_consumer):
@@ -1644,6 +1840,25 @@ def _finalize_impl(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str
                     read_record(name)
                 if historical:
                     read_record("committed_verification.json")
+                else:
+                    # A7-R5 B2: the supervising parent's post-reap packaging record. It names the
+                    # exact bytes it added after the child was reaped and the manifest it replaced,
+                    # so the regenerated manifest is an explained step rather than a silent rewrite.
+                    packaging = _strict_json(read_record(POST_REAP_PACKAGING_NAME))
+                    added = {row.get("name"): row for row in (packaging.get("added") or [])
+                             if isinstance(row, dict)}
+                    if (packaging.get("schema") != "a7-post-reap-packaging/1"
+                            or packaging.get("packaged_by_child") is not False
+                            or packaging.get("run_id") != expected_run_id
+                            or packaging.get("supervisor_invocation_id") != expected_supervisor_invocation
+                            or not _SHA256_RE.fullmatch(str(packaging.get("manifest_sha256_before") or ""))
+                            or added.get("assignment.json", {}).get("sha256") != expected_assignment_sha256
+                            or added.get(EXTERNAL_OBSERVATION_NAME, {}).get("sha256") != expected_observation_sha256
+                            or (packaging.get("screening") or {}).get("ok") is not True):
+                        raise ValueError("post-reap packaging record does not bind the consumed records")
+                    result["post_reap_packaging"] = {
+                        "manifest_sha256_before": packaging.get("manifest_sha256_before"),
+                        "added": sorted(added), "sequence": packaging.get("sequence")}
             finally:
                 discard(subject_scratch)
             assignment, external_observation = parsed_assignment, parsed_observation
@@ -2189,6 +2404,28 @@ def _finalize_impl(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str
     rc, out, _ = _git(repo, "rev-parse", "HEAD")
     head = out.strip()
     result["local_head"] = head
+    if not historical:
+        # The finalizer's own executing source identity, measured and recorded as a separate identity
+        # from the candidate, the boundary and the inventory commit. It is not a pin: the invariant
+        # that protects it is the post-candidate evidence-only rule below, which is what guarantees
+        # the consumer source equals the candidate source. Recording it keeps the five identities
+        # distinguishable in the result rather than collapsed into "the branch".
+        try:
+            c_head, c_tree, c_parent = _commit_identity(repo, head)
+        except ValueError:
+            c_head, c_tree, c_parent = head, None, None
+        result["executing_consumer"] = {"head": c_head, "tree": c_tree, "parent": c_parent,
+                                        "pinned": False,
+                                        "bound_by": "post-candidate evidence-only interval"}
+        result["identity_separation"] = {
+            "executing_candidate": {"commit": expected_candidate, "tree": expected_tree},
+            "evidence_boundary": {"commit": expected_boundary[0], "tree": expected_boundary[1]},
+            "inventory_commit": {"commit": expected_inventory_commit,
+                                 "tree": expected_inventory_tree},
+            "finalizer_consumer": {"commit": c_head, "tree": c_tree},
+            "additive_result": (result.get("additive_result_assignment") or {}).get(
+                "canonical_repo_relative_path"),
+        }
     # "Every commit since the candidate is evidence-only" is satisfied by a candidate that was never
     # published at all: if HEAD does not contain it, the post-candidate walk is empty and passes
     # vacuously. The candidate must therefore be an ancestor of HEAD *and* produce its own tree.
@@ -2300,10 +2537,9 @@ def _finalize_impl(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str
     # missing the record of a mandatory stage. Presence is asked about separately, and a missing
     # mandatory artifact refuses the finalization even when nothing is wrong with any digest.
     try:
-        required_artifacts = mode_required_artifacts(mode)
-        if strict:
-            required_artifacts = tuple(dict.fromkeys((*required_artifacts, "assignment.json",
-                                                     EXTERNAL_OBSERVATION_NAME, "controls.json")))
+        # One derivation, shared with the independent inventory generator (A7-R5 B4).
+        required_artifacts = required_artifact_names(
+            mode, strict=strict, supervised_packaging=bool(strict and not historical))
     except ValueError as exc:
         reasons.append(R_REQUIRED_ARTIFACT_ABSENT)
         result["required_artifact_error"] = str(exc)
@@ -2782,7 +3018,12 @@ def _finalize_impl(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str
                     or type(inventory.get("required_count")) is not int
                     or inventory["required_count"] != len(required_names)
                     or not set(required_names).issubset(inventory_names)
-                    or not (set(required_artifacts) - {"controls.json"}).issubset(required_names)):
+                    # The fixed historical inventory predates the derivation and omits
+                    # ``controls.json`` from its required names; that is tolerated for it alone. Every
+                    # other subject's inventory must carry the complete derived required population,
+                    # which is the discriminator for the A7-R4 omission.
+                    or not (set(required_artifacts) - ({"controls.json"} if historical else set())
+                            ).issubset(required_names)):
                 reasons.append(R_INVENTORY_UNREQUIRED_FIELD)
                 result["inventory_required_names_problem"] = True
                 return result
@@ -2968,7 +3209,32 @@ def _finalize_impl(*, run_dir: Path, evidence_dir: Path, repo: Path, origin: str
     # top-level result - rather than only inside nested authority metadata - is the point: a consumer
     # reads ``certified``, and that is the field that must not lie.
     mode_of_authority = authority.get("mode")
+    if mode_of_authority == "real" and "rehearsal" in (mode, expected_mode):
+        # Defensive restatement of the strict-path refusal above, at the one place that decides
+        # ``certified``: a rehearsal subject is never a real certification, on any path.
+        reasons.append(R_REHEARSAL_NEVER_CERTIFIES)
+        result["certified"] = False
+        return result
     result["finalized"] = True
+    if mode_of_authority == "real" and not historical:
+        # The executed mode is read from three authenticated places that three different parties
+        # produced - the digest-verified Phase A/summary, the pre-spawn assignment whose bytes were
+        # authenticated against the parent's pinned digest, and the caller's independent pin - and
+        # all three must say ``authoritative``. The pre-spawn assignment must also carry the owner
+        # assignment's approved execution mode and the parent's read-only authorization preflight:
+        # those are written before the child exists and cannot be supplied by the run itself.
+        result["authoritative_execution_provenance"] = authoritative_execution_provenance(
+            phase_a_mode=mode, assigned_mode=assigned_mode, expected_mode=expected_mode,
+            assignment=assignment)
+        if not result["authoritative_execution_provenance"]["executed_authoritative"]:
+            result["certified"] = False
+            result["certification_scope"] = "REAL_FIXED_AUTHORITY_NON_AUTHORITATIVE_SUBJECT"
+            result["certification_withheld_code"] = R_NON_AUTHORITATIVE_NEVER_CERTIFIES
+            result["certification_withheld_reason"] = (
+                "the publication was verified against the real fixed authority, but the consumed "
+                "records do not establish an authoritative execution under an owner authorization; "
+                "host-only, readiness and rehearsal subjects are never a real certification")
+            return result
     if mode_of_authority == "real":
         result["certified"] = True
         result["certification_scope"] = "REAL_FIXED_AUTHORITY"
@@ -3004,9 +3270,13 @@ def _phase_b_output_path(run_dir: Path, *, repo: Path, output_path: str,
         # The fixture path must be outside the subject and the checkout, inside its private root.
         expected = Path(fixture_root) / "ACTUAL_FINALIZER_RESULT.json"
     else:
-        if run_dir.relative_to(repo).as_posix() != HISTORICAL_RUN_REL:
+        # A7-R5 B1: the assignment is derived from the subject, never taken from the caller. The
+        # historical subject keeps its literal path; a new run-bound subject gets its canonical one;
+        # anything else has none and is refused here, before any subject is read.
+        assigned = assigned_result_rel(run_dir.relative_to(repo).as_posix())
+        if assigned is None:
             raise ValueError("no additive output assignment for this real subject")
-        expected = repo / CLOSEOUT_RESULT_REL
+        expected = repo / assigned
     if not expected.is_absolute() or output_path != str(expected) or expected.resolve() != expected:
         raise ValueError("output is not the canonical assigned additive path")
     if run_dir.resolve() in expected.parents or expected == run_dir.resolve():

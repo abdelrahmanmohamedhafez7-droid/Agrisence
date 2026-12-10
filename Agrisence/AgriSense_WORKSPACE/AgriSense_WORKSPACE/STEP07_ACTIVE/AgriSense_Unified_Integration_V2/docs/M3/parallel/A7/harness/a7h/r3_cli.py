@@ -35,7 +35,8 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
-from . import g02_supervisor, ns_worker, r3_evidence, r3_finalize, r3_gate, r3_runner, r3_verify
+from . import (g02_supervisor, ns_worker, r3_evidence, r3_finalize, r3_finalize_stage_outputs,
+               r3_gate, r3_runner, r3_verify)
 
 HARNESS = Path(__file__).resolve().parent.parent
 A7_ROOT = HARNESS.parent
@@ -1358,6 +1359,26 @@ def _copy_stage(source: Path, target: Path) -> r3_runner.Stage:
     return r3_runner.Stage(r3_runner.ST_EVIDENCE_COPY, action)
 
 
+def write_package_manifest(target: Path) -> Path:
+    """Write ``MANIFEST.sha256`` for every regular file under ``target`` except itself.
+
+    One writer for the two parties that legitimately produce a package manifest: the runner's own
+    manifest stage, and the supervising parent that adds its pre-execution assignment and external
+    termination observation after the child is reaped (A7-R5 B2). Sharing the writer is what keeps
+    "the manifest format" from meaning two things. The manifest never lists itself: a self row would
+    have to be taken after the file was written and is unsatisfiable by construction.
+    """
+    manifest_path = target / r3_evidence.MANIFEST_SELF_NAME
+    rows = []
+    for path in sorted(target.rglob("*")):
+        if not path.is_file() or path.name == r3_evidence.MANIFEST_SELF_NAME:
+            continue
+        rows.append(f"{_sha256(path)}  {path.stat().st_size}  "
+                    f"{path.relative_to(target).as_posix()}")
+    manifest_path.write_text("\n".join(rows) + "\n", encoding="utf-8")
+    return manifest_path
+
+
 def _manifest_stage(target: Path) -> r3_runner.Stage:
     """Write the manifest and immediately verify it against the *staged* Git view."""
 
@@ -1390,13 +1411,7 @@ def _manifest_stage(target: Path) -> r3_runner.Stage:
             return r3_runner.StageOutcome(
                 stage=r3_runner.ST_MANIFEST_COMPLETENESS, attempted=True, exit_code=1, ok=False,
                 reason="NO_PACKAGE_TO_LIST", detail=str(target), observed=payload)
-        rows = []
-        for path in sorted(target.rglob("*")):
-            if not path.is_file() or path.name == r3_evidence.MANIFEST_SELF_NAME:
-                continue
-            rows.append(f"{_sha256(path)}  {path.stat().st_size}  "
-                        f"{path.relative_to(target).as_posix()}")
-        manifest_path.write_text("\n".join(rows) + "\n", encoding="utf-8")
+        write_package_manifest(target)
         entries, parsed = r3_evidence.parse_manifest(
             manifest_path.read_text(encoding="utf-8"))
         if runner.fault_is("MISSING_MANIFEST_LISTED_ARTIFACT"):
@@ -1808,7 +1823,7 @@ def _loaded_adapter_stage(worker_holder: dict[str, Any]) -> r3_runner.Stage:
         (runner.run_dir / "loaded_adapter_binding.json").write_text(
             json.dumps(payload, indent=2) + "\n", encoding="utf-8")
         runner.context["loaded_adapter"] = payload
-        if runner.mode in ("readiness", "authoritative"):
+        if runner.mode in RUNTIME_STAGE_MODES:
             if not identity.get("loaded"):
                 return r3_runner.StageOutcome(
                     stage=r3_runner.ST_LOADED_ADAPTER_BINDING, attempted=True, exit_code=1,
@@ -2049,15 +2064,74 @@ def _adapter_stage(toolchain_root: str | None) -> r3_runner.Stage:
         # "whatever was in the tree".
         committed_source = HARNESS / "plugin" / "a7_identity_forward.c"
         committed_source_sha = _sha256(committed_source) if committed_source.is_file() else None
-        proc = subprocess.run(["bash", str(script), str(src), str(out)],
-                              capture_output=True, text=True, timeout=900,
-                              env={**os.environ, "A7_MOSQ_PREFIX":
-                                   str(Path(toolchain_root) / "toolchain" / "mosquitto"),
-                                   "A7_PYLIB": str(Path(toolchain_root) / "pylib")})
+        build_argv = ["bash", str(script), str(src), str(out)]
+        build_env = {"A7_MOSQ_PREFIX": str(Path(toolchain_root) / "toolchain" / "mosquitto"),
+                     "A7_PYLIB": str(Path(toolchain_root) / "pylib")}
+        # The runtime's bundled plugin as it stood *before* this run promoted its own build, so the
+        # record can state what the brokers would otherwise have loaded. Measured, not recalled.
+        bundled_before = Path(toolchain_root) / "plugin" / "a7_identity_forward.so"
+        bundled_before_sha = _sha256(bundled_before) if bundled_before.is_file() else None
+        invoked_utc = _utc()
+        proc = subprocess.run(build_argv, capture_output=True, text=True, timeout=900,
+                              env={**os.environ, **build_env})
+        finished_utc = _utc()
         (runner.run_dir / "adapter_build.log").write_text(
             f"EXIT={proc.returncode}\n{proc.stdout}\n{proc.stderr}", encoding="utf-8")
         built_sha = _sha256(out) if out.is_file() else None
         ok = proc.returncode == 0 and out.is_file()
+        # A7-R5 B3: the stage's declared output file is ``adapter_build.json``
+        # (r3_finalize_stage_outputs); the ``.log`` above is working material that the evidence
+        # policy excludes by suffix, so until now the stage that ran left no publishable record of
+        # itself and every package was missing a mandatory artifact. The structured record is
+        # written by the stage that measured it, from the measured values, before the outcome is
+        # decided - never reconstructed later from a prediction.
+        build_record = {
+            "schema": "a7-adapter-build-record/1",
+            "stage": r3_runner.ST_ADAPTER_BUILD,
+            "run_id": runner.run_dir.name,
+            "candidate": runner.candidate,
+            "candidate_tree": getattr(runner, "candidate_tree", "") or None,
+            "command": build_argv,
+            "build_environment": build_env,
+            "build_script": str(script),
+            "build_script_sha256": _sha256(script) if script.is_file() else None,
+            "measured_status": {
+                "exit_code": proc.returncode,
+                "artifact_produced": out.is_file(),
+                "invoked_utc": invoked_utc,
+                "finished_utc": finished_utc,
+                "stdout_sha256": hashlib.sha256(proc.stdout.encode("utf-8")).hexdigest(),
+                "stdout_bytes": len(proc.stdout.encode("utf-8")),
+                "stderr_sha256": hashlib.sha256(proc.stderr.encode("utf-8")).hexdigest(),
+                "stderr_bytes": len(proc.stderr.encode("utf-8")),
+                "working_log": "adapter_build.log (excluded from the package by suffix policy)",
+            },
+            "binary_identities": {
+                "committed_adapter_source": str(committed_source),
+                "committed_adapter_source_sha256": committed_source_sha,
+                "built_artifact": str(out),
+                "built_artifact_sha256": built_sha,
+                "runtime_bundled_plugin_before_promotion": str(bundled_before),
+                "runtime_bundled_plugin_sha256_before_promotion": bundled_before_sha,
+            },
+            "runtime_provenance": {
+                "toolchain_root": str(toolchain_root),
+                "mosquitto_source": str(src),
+                # The qualification stage's own measured identities, carried by reference to the
+                # record it wrote (runtime_qualification.json) rather than re-measured here.
+                "runtime_qualification": {
+                    "ok": (runner.context.get("runtime") or {}).get("ok"),
+                    "toolchain_root": (runner.context.get("runtime") or {}).get("toolchain_root"),
+                    "native": ((runner.context.get("runtime") or {}).get("measurements") or {}
+                               ).get("native"),
+                    "archives": ((runner.context.get("runtime") or {}).get("measurements") or {}
+                                 ).get("archives"),
+                    "record": "runtime_qualification.json",
+                },
+            },
+            "derived_from_prediction": False,
+            "written_by": "a7h.r3_cli._adapter_stage, from the measured build",
+        }
         if ok:
             # Make the run's own build the artifact under test. Otherwise the brokers load the
             # runtime's bundled plugin and every claim about "the adapter this run built" is about a
@@ -2081,6 +2155,12 @@ def _adapter_stage(toolchain_root: str | None) -> r3_runner.Stage:
             **payload_extra,
         }
         runner.context["adapter"] = payload
+        build_record["promotion"] = dict(payload_extra)
+        build_record["compiled_adapter_sha256"] = built_sha
+        build_record["stage_ok"] = bool(ok and committed_source_sha)
+        (runner.run_dir / r3_finalize_stage_outputs.STAGE_OUTPUT_FILES[
+            r3_runner.ST_ADAPTER_BUILD]).write_text(
+            json.dumps(build_record, indent=2) + "\n", encoding="utf-8")
         if not committed_source_sha:
             return r3_runner.StageOutcome(
                 stage=r3_runner.ST_ADAPTER_BUILD, attempted=True, exit_code=1, ok=False,
@@ -2117,9 +2197,9 @@ def _stages(assignment: r3_gate.Assignment, *, mode: str, run_dir: Path,
     evidence_target = EVIDENCE_ROOT / "bounded_readiness" / run_id
     stages: list[r3_runner.Stage] = [
         _gate_stage(assignment, repo=repo, toolchain_root=toolchain_root, run_root=run_root,
-                    include_runtime=(mode in ("readiness", "authoritative"))),
+                    include_runtime=(mode in RUNTIME_STAGE_MODES)),
     ]
-    if mode in ("readiness", "authoritative"):
+    if mode in RUNTIME_STAGE_MODES:
         stages += [
             _qualification_stage(toolchain_root),
             _namespace_stage(worker_holder),
@@ -2135,7 +2215,7 @@ def _stages(assignment: r3_gate.Assignment, *, mode: str, run_dir: Path,
     # The loaded-adapter binding only means something where an adapter was built and a broker ran.
     # In host-only mode there is no adapter artefact, so requiring one would make the narrowest mode
     # fail for a reason that does not apply to it.
-    if mode in ("readiness", "authoritative"):
+    if mode in RUNTIME_STAGE_MODES:
         stages.append(_loaded_adapter_stage(worker_holder))
     # Post-execution integrity is mandatory in every mode. Omitting it in host-only would mean the
     # narrowest mode had the weakest postconditions, which is backwards: a host-only run still makes
@@ -2143,7 +2223,7 @@ def _stages(assignment: r3_gate.Assignment, *, mode: str, run_dir: Path,
     pre_runtime = runtime_probe(Path(toolchain_root)) if toolchain_root else {}
     stages.append(
         _repo_integrity_stage(repo, assignment.candidate_head, assignment.candidate_tree))
-    if mode in ("readiness", "authoritative"):
+    if mode in RUNTIME_STAGE_MODES:
         stages.append(_runtime_integrity_stage(toolchain_root or "", pre_runtime))
     stages += [
         _verifier_stage(manifest_path, population, run_id=run_id,
@@ -2383,9 +2463,24 @@ def finalize_run(run_id: str) -> int:
     fixture_root = os.environ.get(r3_finalize.FIXTURE_ROOT_ENV) if fixture else None
     # Validate output assignment before reading a subject. A refusal still reaches stdout when
     # no safe assigned file exists; never attempt an alternative destination or retry a write.
-    expected_output = (Path(fixture_root) / "ACTUAL_FINALIZER_RESULT.json" if fixture_root
-                       else repo / r3_finalize.CLOSEOUT_RESULT_REL)
-    if (not r3_finalize._canonical_rel(run_id) or "/" in run_id or output != str(expected_output)
+    # A7-R5 B1: the real-subject output is the canonical run-bound assignment derived from the
+    # subject's evidence directory by ``r3_finalize.assigned_result_rel`` - the same derivation the
+    # writer (``_phase_b_output_path``) enforces - so the CLI and the writer cannot name different
+    # files, and no caller-supplied path is ever an authority. A subject with no assignment keeps
+    # failing closed here with FINALIZER_OUTPUT_NOT_ASSIGNED before anything is read.
+    try:
+        subject_rel = target.absolute().relative_to(repo).as_posix()
+    except ValueError:
+        subject_rel = ""
+    assigned_rel = r3_finalize.assigned_result_rel(subject_rel)
+    if fixture_root:
+        expected_output: Path | None = Path(fixture_root) / r3_finalize.ADDITIVE_RESULT_NAME
+    elif assigned_rel is not None:
+        expected_output = repo / assigned_rel
+    else:
+        expected_output = None
+    if (expected_output is None or not r3_finalize._canonical_rel(run_id) or "/" in run_id
+            or output != str(expected_output)
             or not expected_output.is_absolute() or (fixture and not fixture_root)):
         print(json.dumps({"phase": "B", "finalized": False, "certified": False,
                           "reason_codes": ["FINALIZER_OUTPUT_NOT_ASSIGNED"]}, indent=2))
@@ -2566,7 +2661,13 @@ def _authoritative_preconditions(*, assignment: r3_gate.Assignment,
 #: The three mode names this runner recognises. An unrecognised or missing mode is refused rather
 #: than defaulted: ``--mode`` was optional, so a bare invocation fell through to the manifest-wide
 #: branch and dispatched the full population under no mode name at all.
-MODES: tuple[str, ...] = ("host-only", "readiness", "authoritative")
+MODES: tuple[str, ...] = ("host-only", "readiness", "authoritative", "rehearsal")
+#: Modes that dispatch against a qualified runtime: namespace, adapter build, loaded-adapter binding
+#: and runtime integrity are mandatory for all of them. ``rehearsal`` (A7-R5) is the authoritative
+#: exact population executed under the readiness-grade gate with no owner authorization; it exists so
+#: the complete production path can be exercised end to end without consuming an authorization, and
+#: it is non-certifying by construction (see ``r3_finalize.R_REHEARSAL_NEVER_CERTIFIES``).
+RUNTIME_STAGE_MODES: tuple[str, ...] = tuple(r3_gate.EXPLICIT_ASSIGNMENT_MODES)
 
 
 def declared_module_population(mode: str, *, manifest_path: Path | None = None) -> tuple[str, ...]:
@@ -2580,7 +2681,7 @@ def declared_module_population(mode: str, *, manifest_path: Path | None = None) 
         return HOST_ONLY_POPULATION
     if mode == "readiness":
         return READINESS_POPULATION
-    if mode == "authoritative":
+    if mode in ("authoritative", "rehearsal"):
         # The final authoritative population is *every module the manifest declares*. Returning the
         # legacy 7-module list here made ``authoritative`` select 99 controls while its own name and
         # the recorded population claim 165 - the mode would silently dispatch a bounded subset under
@@ -2647,7 +2748,7 @@ SELECTOR_BOUND_MODES: tuple[str, ...] = ("host-only", "readiness")
 #: Runtime modes. Membership is decided by the module list each mode declares; the *identity* of what
 #: runs is then bound to exact node selectors rather than to a module path that runs whatever happens
 #: to be collected.
-RUNTIME_MODES: tuple[str, ...] = ("host-only", "readiness", "authoritative")
+RUNTIME_MODES: tuple[str, ...] = ("host-only", "readiness", "authoritative", "rehearsal")
 
 
 def _selector_sort_key(selector: str) -> tuple[str, str]:
@@ -3298,7 +3399,7 @@ def _authoritative_authorized(*, assignment: r3_gate.Assignment, manifest_path: 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="a7h.r3_cli")
-    parser.add_argument("--mode", choices=("host-only", "readiness", "authoritative"))
+    parser.add_argument("--mode", choices=MODES)
     parser.add_argument("--verify-committed", metavar="RUN_ID")
     parser.add_argument("--finalize", metavar="RUN_ID",
                         help="Phase B: verify published artifacts on the authenticated remote")
@@ -3316,9 +3417,28 @@ def main(argv: list[str] | None = None) -> int:
     if args.fault not in r3_runner.FAULTS:
         print(f"REFUSED: unknown finite fault {args.fault!r}", file=sys.stderr)
         return 64
+    # A7-R5 acceptance (issue A): the direct CLI is the third entry point and must refuse exactly
+    # what the shell wrapper and the supervising parent refuse. A rehearsal executes the
+    # authoritative population *without* an owner authorization; one that can see an authorization
+    # record is not a rehearsal and must not get as far as the run root. Checked before the
+    # assignment is read and before anything is created or written.
+    if args.mode == "rehearsal" and os.environ.get(AUTHORITATIVE_AUTHORIZATION_ENV):
+        print(json.dumps({"mode": "rehearsal", "status": "REFUSED",
+                          "reason_code": "REHEARSAL_MUST_NOT_SEE_AN_AUTHORIZATION_RECORD",
+                          "detail": (f"{AUTHORITATIVE_AUTHORIZATION_ENV} is set; a rehearsal must "
+                                     "not run with an authorization record in its environment"),
+                          "final_population_dispatched": False}, indent=2))
+        return 65
 
     if args.assignment:
         raw = json.loads(Path(args.assignment).read_text(encoding="utf-8"))
+        # A7-R5: an explicit assignment states its own mode and the command line must agree with
+        # it. Overwriting the document's mode with the flag let a readiness assignment be executed
+        # as a rehearsal (or the reverse) while every later check read the overwritten value.
+        if raw.get("mode") and raw.get("mode") != args.mode:
+            print(f"REFUSED: ASSIGNMENT_MODE_MISMATCH: the assignment is for {raw.get('mode')!r}, "
+                  f"the invocation asked for {args.mode!r}", file=sys.stderr)
+            return 65
     else:
         raw = _derive_assignment(mode=args.mode)
     raw["mode"] = args.mode
@@ -3571,6 +3691,9 @@ def main(argv: list[str] | None = None) -> int:
         "candidate_tree": assignment.candidate_tree,
         "candidate_parent": assignment.candidate_parent,
         "fault": args.fault, "certified": False, "authoritative": False,
+        # A rehearsal says so in its own frozen summary: the population is the authoritative exact
+        # population, the authority is readiness-grade, and no finalizer may certify it.
+        "rehearsal": args.mode == "rehearsal",
         "population": list(population), "executed_controls": [],
         "mandatory_stage_outcomes": {},
         "protected_reference_disposition": {},

@@ -121,6 +121,132 @@ def supervise(*, argv: list[str], cwd: Path, env: dict[str, str], run_root: Path
     return observation
 
 
+PACKAGING_SCHEMA = "a7-post-reap-packaging/1"
+PACKAGING_NAME = "post_reap_packaging.json"
+CHILD_STDOUT_NAME = "supervisor_child_stdout.txt"
+CHILD_STDERR_NAME = "supervisor_child_stderr.txt"
+
+
+def _sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _place(target: Path, data: bytes) -> dict[str, Any]:
+    """Create ``target`` exclusively with ``data``. An existing file is a refusal, never overwritten."""
+    fd = os.open(str(target), os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644)
+    with os.fdopen(fd, "wb") as stream:
+        stream.write(data)
+    return {"name": target.name, "sha256": _sha256_bytes(data), "bytes": len(data)}
+
+
+def package_after_reap(*, run_root: Path, evidence_target: Path, repo: Path,
+                       assignment_path: Path, assignment_sha256: str,
+                       observation: dict[str, Any], run_id: str,
+                       supervisor_invocation: str) -> dict[str, Any]:
+    """The explicit post-reap packaging sequence (A7-R5 B2).
+
+    After the child is reaped - and only then - the supervising parent places into the run root and
+    into the child's screened package exactly four objects: the external termination observation,
+    a byte-identical copy of the pre-execution assignment (its digest was fixed before the spawn and
+    is re-verified here), and the child's captured stdout and stderr. It then screens the package,
+    records what it did in ``post_reap_packaging.json`` (naming the manifest it is about to replace
+    and the exact bytes it added), and regenerates ``MANIFEST.sha256`` with the runner's own writer.
+
+    Nothing already in the package is modified: every placement is an exclusive create, Phase A's
+    digests are untouched, and the manifest replacement is stated in a record that the new manifest
+    lists. A package the child never produced receives nothing; the records then stay in the run
+    root and the result says so.
+    """
+    sequence: list[str] = []
+    report: dict[str, Any] = {"ok": False, "run_root": str(run_root),
+                              "evidence_target": str(evidence_target), "sequence": sequence}
+    observation_payload = (json.dumps({k: v for k, v in observation.items()
+                                       if not k.startswith("_")}, indent=2, sort_keys=True)
+                           + "\n").encode("utf-8")
+    assignment_bytes = assignment_path.read_bytes()
+    if _sha256_bytes(assignment_bytes) != assignment_sha256:
+        report["error"] = "ASSIGNMENT_BYTES_CHANGED_SINCE_SPAWN"
+        return report
+    stdout_bytes = (observation.get("_stdout") or "").encode("utf-8")
+    stderr_bytes = (observation.get("_stderr") or "").encode("utf-8")
+    if (_sha256_bytes(stdout_bytes) != observation.get("runner_stdout_sha256")
+            or _sha256_bytes(stderr_bytes) != observation.get("runner_stderr_sha256")):
+        report["error"] = "CHILD_STREAMS_DO_NOT_MATCH_THE_OBSERVATION"
+        return report
+    placements = ((OBSERVATION_NAME, observation_payload, "observation_written"),
+                  (ASSIGNMENT_NAME, assignment_bytes, "assignment_copied"),
+                  (CHILD_STDOUT_NAME, stdout_bytes, "child_stdout_written"),
+                  (CHILD_STDERR_NAME, stderr_bytes, "child_stderr_written"))
+    try:
+        run_root.mkdir(parents=True, exist_ok=True)
+        for name, data, step in placements:
+            _place(run_root / name, data)
+            sequence.append(step)
+        report["run_root_records"] = {name: _sha256_bytes(data) for name, data, _ in placements}
+        if not evidence_target.is_dir():
+            report["packaged"] = False
+            report["note"] = ("the child produced no package; the records stay in the run root and "
+                              "no manifest was regenerated")
+            report["ok"] = True
+            return report
+        from . import r3_cli, r3_evidence  # noqa: PLC0415 - same package
+        manifest_path = evidence_target / r3_evidence.MANIFEST_SELF_NAME
+        manifest_before = (_sha256_bytes(manifest_path.read_bytes()) if manifest_path.is_file()
+                           else None)
+        added = []
+        for name, data, _step in placements:
+            added.append(_place(evidence_target / name, data))
+        sequence.append("records_placed_in_package")
+        screening = r3_evidence.screen_tree(evidence_target).as_dict()
+        sequence.append("screened")
+        record = {
+            "schema": PACKAGING_SCHEMA,
+            "run_id": run_id,
+            "supervisor_invocation_id": supervisor_invocation,
+            "packaged_by": "a7h.g02_supervisor.package_after_reap (parent process, after reap)",
+            "packaged_by_child": False,
+            "manifest_sha256_before": manifest_before,
+            "added": added,
+            "screening": {"ok": screening.get("ok"),
+                          "reason_codes": screening.get("reason_codes"),
+                          "checks": screening.get("checks")},
+            "phase_a_digests_untouched": True,
+            "sequence": list(sequence) + ["packaging_recorded", "manifest_regenerated"],
+            "recorded_utc": _utc(),
+        }
+        record_bytes = (json.dumps(record, indent=2, sort_keys=True) + "\n").encode("utf-8")
+        _place(run_root / PACKAGING_NAME, record_bytes)
+        _place(evidence_target / PACKAGING_NAME, record_bytes)
+        sequence.append("packaging_recorded")
+        r3_cli.write_package_manifest(evidence_target)
+        sequence.append("manifest_regenerated")
+        entries, parsed = r3_evidence.parse_manifest(manifest_path.read_text(encoding="utf-8"))
+        verification = r3_evidence.verify_manifest(
+            repo=repo, evidence_root=evidence_target, entries=entries,
+            require_staged=False, require_committed=False).as_dict()
+        report.update({
+            "packaged": True,
+            "manifest_sha256_before": manifest_before,
+            "manifest_sha256_after": _sha256_bytes(manifest_path.read_bytes()),
+            "added": added,
+            "screening_ok": screening.get("ok"),
+            "screening_reason_codes": screening.get("reason_codes"),
+            "manifest_verification_ok": bool(parsed.ok and verification.get("ok")),
+            "manifest_entries": len(entries),
+            "packaging_record_sha256": _sha256_bytes(record_bytes),
+        })
+        report["ok"] = bool(screening.get("ok") and parsed.ok and verification.get("ok"))
+        if not report["ok"]:
+            report["error"] = "PACKAGE_NOT_CLEAN_AFTER_PACKAGING"
+        return report
+    except FileExistsError as exc:
+        report["error"] = f"REFUSED_TO_OVERWRITE: {exc.filename}"
+        return report
+    except OSError as exc:
+        report["error"] = f"{type(exc).__name__}: {exc}"
+        return report
+
+
 def write_observation(observation: dict[str, Any], target: Path) -> Path:
     """Persist the external observation beside the run, not inside its hashed summary."""
     target.parent.mkdir(parents=True, exist_ok=True)

@@ -124,6 +124,13 @@ STRAY_REFERENCE = "refs/heads/arena/2992a1da-agrisense"
 #: ref would keep matching. Fresh authenticated observations are compared against this constant.
 STRAY_CONTAINMENT_HEAD = "515f0fbefed8ac73712fab764aeb4423a0e54f83"
 
+#: Modes whose assignment must be explicit, runtime-bound and checked against the complete frozen
+#: reference population. ``rehearsal`` (A7-R5) dispatches the authoritative exact population under the
+#: readiness-grade entry gate and never certifies; it is held to the same gate strictness so that a
+#: rehearsal cannot pass a weaker gate than the campaign it rehearses. ``host-only`` stays the one
+#: narrower, derivable, non-certifying development mode.
+EXPLICIT_ASSIGNMENT_MODES: tuple[str, ...] = ("readiness", "authoritative", "rehearsal")
+
 #: The approved ref's head before A7-CP01-R3 work began, retained only as historical context.
 APPROVED_PRE_PUBLICATION_HEAD = "bd833db1b1a46685fa0e51c746205e51267a751d"
 
@@ -308,12 +315,12 @@ class Assignment:
             raise ValueError(f"{R_ASSIGNMENT_MISSING}: {','.join(sorted(missing))}")
         mode = raw["mode"]
         derived = bool(raw.get("derived", False))
-        if mode in ("readiness", "authoritative") and derived:
+        if mode in EXPLICIT_ASSIGNMENT_MODES and derived:
             raise ValueError(
                 f"{R_ASSIGNMENT_NOT_EXPLICIT}: {mode} execution requires an explicit assignment "
                 "supplied from outside the checkout under evaluation; a derived assignment may "
                 "authorize non-certifying host-only development controls only")
-        if mode in ("readiness", "authoritative"):
+        if mode in EXPLICIT_ASSIGNMENT_MODES:
             # Decided before the generic list: otherwise the generic code subsumes the specific one
             # and the baseline reason can never be reported.
             if not raw.get("common_baseline"):
@@ -917,15 +924,15 @@ class EntryGate:
         # The complete frozen population is enforced for every certifying mode. Iterating only
         # ``assignment.protected_refs`` let a caller shrink the set of references it was checked
         # against, so an unlisted reference could move unobserved.
-        required = dict(FROZEN_PROTECTED_REFS) if self.assignment.mode in (
-            "readiness", "authoritative") else dict(self.assignment.protected_refs)
+        required = (dict(FROZEN_PROTECTED_REFS) if self.assignment.mode in EXPLICIT_ASSIGNMENT_MODES
+                    else dict(self.assignment.protected_refs))
         missing = sorted(set(FROZEN_PROTECTED_REFS) - set(required))
         for ref, expected in sorted(required.items()):
             actual = self.remote_probe(f"refs/heads/{ref}")
             observed[ref] = actual
             if actual != expected:
                 mismatches[ref] = {"expected": expected, "actual": actual}
-        certifying = self.assignment.mode in ("readiness", "authoritative")
+        certifying = self.assignment.mode in EXPLICIT_ASSIGNMENT_MODES
         obs = {"observed": observed, "mismatches": mismatches,
                "required_count": len(required),
                "enforced_complete_frozen_set": not missing,
@@ -1091,7 +1098,7 @@ class EntryGate:
         if count == 0:
             return CheckResult("source_inventory", R_MISSING_MANDATORY_SOURCE_RECORD, False, obs,
                                "committed executable source inventory is empty")
-        if self.assignment.mode in ("readiness", "authoritative") \
+        if self.assignment.mode in EXPLICIT_ASSIGNMENT_MODES \
                 and not self.assignment.source_inventory_sha256:
             return CheckResult("source_inventory", R_SOURCE_DIGEST_MISSING, False, obs,
                                "a certifying run must bind the expected executed-source digest; "
