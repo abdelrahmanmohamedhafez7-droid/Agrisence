@@ -1,0 +1,60 @@
+[
+  {
+    "mutant": "M1_bytes_carrier",
+    "file": "iot/f04_transport.py",
+    "status": "KILLED",
+    "exit_code": 1,
+    "summary": "4 failed, 69 passed in 3.02s"
+  },
+  {
+    "mutant": "M2_broker_claim",
+    "file": "iot/f04_principal.py",
+    "status": "KILLED",
+    "exit_code": 1,
+    "summary": "2 failed, 71 passed in 3.07s"
+  },
+  {
+    "mutant": "M3_sim_env_guard",
+    "file": "iot/f04_transport.py",
+    "status": "KILLED",
+    "exit_code": 1,
+    "summary": "2 failed, 71 passed in 3.12s"
+  },
+  {
+    "mutant": "M4_cwd_preflight",
+    "file": "iot/f04_gateway.py",
+    "status": "KILLED",
+    "exit_code": 1,
+    "summary": "2 failed, 71 passed in 3.12s"
+  },
+  {
+    "mutant": "M5_f01_precheck",
+    "file": "iot/f04_gateway.py",
+    "status": "KILLED",
+    "exit_code": 1,
+    "summary": "1 failed, 72 passed in 3.08s"
+  },
+  {
+    "mutant": "M6_dispatch_outcome",
+    "file": "iot/f04_gateway.py",
+    "status": "KILLED",
+    "exit_code": 1,
+    "summary": "1 failed, 72 passed in 3.00s"
+  },
+  {
+    "mutant": "M7_wrong_kind_routing",
+    "file": "iot/f04_gateway.py",
+    "status": "KILLED",
+    "exit_code": 1,
+    "summary": "1 failed, 72 passed in 3.01s"
+  },
+  {
+    "mutant": "M8_principal_environ",
+    "file": "iot/f04_principal.py",
+    "status": "KILLED",
+    "exit_code": 1,
+    "summary": "1 failed, 72 passed in 3.16s"
+  }
+]
+
+TOTAL=8 KILLED=8 SURVIVED=0 NOT_APPLIED=0

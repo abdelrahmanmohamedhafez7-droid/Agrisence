@@ -1,0 +1,35 @@
+F04 CP01 — SELECTED ALLOWLIST SUBSET, RECORDED BEFORE ANY EDIT
+==============================================================
+Recorded at entry HEAD 707770e34266013ded1527aa445a7dd9e883b6ac
+Recorded before the first production or test edit.
+
+SELECTED — new production modules (all four, all new files)
+  iot/f04_transport.py      stable transport interface; simulation-only test double
+  iot/f04_principal.py      server-owned principal derivation; F02 SyntheticPrincipal construction
+  iot/f04_stages.py         rejection-stage vocabulary for attributable refusals
+  iot/f04_gateway.py        gateway core; F02 ingress + F03 connected bridge
+
+SELECTED — new test modules (all four, all new files)
+  tests/test_f04_transport.py
+  tests/test_f04_principal.py        (authorized as tests/test_f04_authority.py)
+  tests/test_f04_gateway.py
+  tests/test_f04_causal_controls.py
+
+SELECTED — new test support (only if needed)
+  tests/f04_test_support.py          WILL be used: F02 provisioning + F03 assignment helpers
+
+SELECTED — new evidence directory
+  docs/M3/central_integration/evidence/f04/cp01-gateway-core/
+
+NOT SELECTED / NOT TOUCHED
+  Existing tests                  none modified
+  iot/f01_*, iot/f02_*, iot/f03_* frozen; protected blobs pinned
+  services/, rules/, api/, config/, contracts/   frozen
+  rules/common.py                 explicitly excluded
+  services/vent_controller.py     explicitly excluded
+  Any schema constant             no change; no new persistent F04 schema in CP01
+
+PROTECTED BLOB ASSERTIONS (verified at entry)
+  iot/f02_ingest.py         8d42790ced6b202bf4705d02aaa2d951c66239d1
+  iot/f02_b23_executor.py   0e5c803facfc721f442f9ce03438d8a3cf6f5197
+  iot/f02_b23_validation.py 2b903ade4d8c38eb22248600f7573d428f75543c
