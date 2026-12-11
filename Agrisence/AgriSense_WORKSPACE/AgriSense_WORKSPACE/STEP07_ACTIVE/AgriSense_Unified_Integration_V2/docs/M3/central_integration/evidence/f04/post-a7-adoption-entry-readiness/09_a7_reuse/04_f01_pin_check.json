@@ -1,0 +1,17 @@
+{
+  "iot/f01_contracts.py": {
+    "expected": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+    "actual": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+    "match": true
+  },
+  "contracts/f01/v3/message.schema.json": {
+    "expected": "5d3e43e992079c5cd21411bbde31c409578a9abb8a2e184677330332a9ba4648",
+    "actual": "5d3e43e992079c5cd21411bbde31c409578a9abb8a2e184677330332a9ba4648",
+    "match": true
+  },
+  "contracts/f01/vectors/v2/vectors.json": {
+    "expected": "2574c4c2128c9a9427952db2538d91d8b5d438e3acfd7f95547439284e215848",
+    "actual": "2574c4c2128c9a9427952db2538d91d8b5d438e3acfd7f95547439284e215848",
+    "match": true
+  }
+}

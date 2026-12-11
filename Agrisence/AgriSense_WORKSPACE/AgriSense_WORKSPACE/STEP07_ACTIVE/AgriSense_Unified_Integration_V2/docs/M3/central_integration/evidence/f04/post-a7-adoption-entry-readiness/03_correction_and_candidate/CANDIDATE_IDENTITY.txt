@@ -1,0 +1,32 @@
+TESTED CANDIDATE IDENTITY
+=========================
+branch            arena/803721a2-agrisense
+candidate HEAD    f34039cf440984422371b6031c602dc4bcd9b1a5
+candidate TREE    e43301876bf708d14a6bff29f6c8e33289e66e42
+candidate PARENT  a3d19838a21d3171170545d561fcf727a41a894f
+entry HEAD         a3d19838a21d3171170545d561fcf727a41a894f
+entry TREE         2b6bf1563c80b6a903e3032d729acbf7ef87dbe2
+
+changed paths (entire commit)
+  Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f03_cp03_connected.py
+
+changed-path count                                  1
+production paths changed (iot/services/rules/api/config/contracts)  0
+
+blob identity
+  old tests/test_f03_cp03_connected.py   89fdb136065df676f8ed61620d6fdb93f411ffc2
+  new tests/test_f03_cp03_connected.py   b253d4a0ca1926220807db961d5fb89c1db4df53
+
+protected production blobs at the candidate (must equal the pins)
+  iot/f02_ingest.py              8d42790ced6b202bf4705d02aaa2d951c66239d1
+  iot/f02_b23_executor.py        0e5c803facfc721f442f9ce03438d8a3cf6f5197
+  iot/f02_b23_validation.py      2b903ade4d8c38eb22248600f7573d428f75543c
+  iot/f02c_read.py               bd49046c25428c68000b8a4a0eb7e54a4c84f573
+  iot/f01_contracts.py           33b3d6330de56f6df14e97790a25e30c21a0f45f
+
+expected pins
+  iot/f02_ingest.py         8d42790c…
+  iot/f02_b23_executor.py   0e5c803f…
+  iot/f02_b23_validation.py 2b903ade…
+  iot/f02c_read.py          bd49046c…
+  iot/f01_contracts.py      33b3d633… (sha256 2798037d…)

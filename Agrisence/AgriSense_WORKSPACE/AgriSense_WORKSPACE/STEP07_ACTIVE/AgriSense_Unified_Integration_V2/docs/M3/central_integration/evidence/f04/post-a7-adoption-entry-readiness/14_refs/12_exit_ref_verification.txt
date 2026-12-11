@@ -1,0 +1,23 @@
+12_EXIT_REF_VERIFICATION — remote refs re-queried at exit
+==========================================================
+entry inventory scope   26 refs (refs/heads/*)
+exit  inventory scope   41 refs (refs/heads/* + refs/pull/* + HEAD)
+delta between scopes    15 refs, ALL of them refs/pull/* or HEAD — added by the wider exit query,
+                        none of them a head. NO head changed. NO ref deleted.
+
+FROZEN REFS — all 9 PRESERVED (prefix-verified against the long SHA):
+  refs/heads/main                          d80f903eb4d980c8e21d64447c31fc904f860a86   PRESERVED
+  refs/heads/arena/39adb68d-agrisence      41db190a46bd7427c0077035df8d13c0ceb34a22   PRESERVED
+  refs/heads/arena/33eb9825-agrisence      73075c2952d1fc4d42a82735e09a883f5443d150   PRESERVED
+  refs/heads/arena/eb780cb6-agrisence      2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4   PRESERVED
+  refs/heads/arena/ab4efc72-agrisence      40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9   PRESERVED
+  refs/heads/parallel/a5-offline-tooling   40e6eb71f4ffa1e720a82bcff31dd6ed13ae07dd   PRESERVED
+  refs/heads/arena/797cdd6a-agrisence      0b811b56c9562f3ae88758ce0630d3b4ad4f0a7c   PRESERVED
+  refs/heads/arena/2992a1da-agrisence      e6238be926f1ea35b73d4f76ea0bab2b3039a66e   PRESERVED
+  refs/heads/parallel/a7-secure-transport  d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d   PRESERVED
+
+LOCAL STATE AT EXIT
+  branch            arena/803721a2-agrisense
+  HEAD              a3d19838a21d3171170545d561fcf727a41a894f      (unchanged)
+  worktree          clean — 0 modified, 0 untracked, 0 deleted
+  branch operations none: no commit, no push, no merge, no branch creation, no reset, no clean

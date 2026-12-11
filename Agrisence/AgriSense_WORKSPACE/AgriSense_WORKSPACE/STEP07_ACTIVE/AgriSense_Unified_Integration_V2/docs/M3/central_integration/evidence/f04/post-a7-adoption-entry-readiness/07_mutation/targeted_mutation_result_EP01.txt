@@ -1,0 +1,21 @@
+TARGETED CAUSAL MUTANTS — re-executed on the QUALIFIED runtime (not the dev runtime)
+====================================================================================
+candidate           c3beeee04821c22389a6091e29dbb9678f87d689 (tree 42d09764d168f498b0b67b7709d440e693409d1a)
+execution copy      /tmp/cand (git archive of the candidate; repository worktree untouched)
+runtime             /home/user/agrisence-a3/runtime  CPython 3.12.12 / SQLite 3.50.4
+                    OpenSSL 3.0.20 / zlib 1.3.1 / GLVND 1.6.0
+
+  M1_no_live_lease_probe: KILLED  [test_P1_]
+  M2_raw_conn_accepted: KILLED  [test_P1_raw_connection]
+  M3_stop_trusts_caller_target: KILLED  [test_P2_same_scope]
+  M4_stop_skips_run_link: KILLED  [test_P2_stop_naming_a_run]
+  M5_version_veto_before_replay: KILLED  [test_P2_stop_replay]
+  M6_no_abandonment_gate: KILLED  [test_P3_fresh]
+
+  6/6 mutants killed
+
+Method note: the committed sweep pinned the development interpreter
+(/home/user/pr311/bin/python) and the development checkout (/home/user/V). Only those two
+constants were repointed; the six mutant bodies and selectors are byte-identical to the
+committed sweep. The scratch tree was restored to pristine candidate bytes after the run
+(verified by re-running the full connected file: 100 passed).

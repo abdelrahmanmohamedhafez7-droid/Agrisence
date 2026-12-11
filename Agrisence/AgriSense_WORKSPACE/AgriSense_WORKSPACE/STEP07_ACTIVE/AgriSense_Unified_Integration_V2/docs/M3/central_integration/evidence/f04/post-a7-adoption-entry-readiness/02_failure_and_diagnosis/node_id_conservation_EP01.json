@@ -1,0 +1,10 @@
+{
+  "historical_nodes": 225,
+  "this_run_nodes": 225,
+  "missing": [],
+  "added": [],
+  "failed": [
+    "tests.test_f03_cp03_connected::test_B_partial_window_failure_is_conserved"
+  ],
+  "skipped": []
+}

@@ -1,0 +1,29 @@
+diff --git a/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f03_cp03_connected.py b/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f03_cp03_connected.py
+index 89fdb136..b253d4a0 100644
+--- a/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f03_cp03_connected.py
++++ b/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f03_cp03_connected.py
+@@ -74,12 +74,22 @@ def vent_service(tmp_path):
+     return VentSimulation(GreenhouseStore(tmp_path / 'vent.sqlite'))
+ 
+ 
+-def _init_window(vent, window, *, state='closed', event='init'):
++def _init_window(vent, window, *, state='closed', event='init', now=None):
++    """Initialize a window lane at the instant the caller will actually work at.
++
++    The initialization is persisted as ``last_transition_at`` and the controller refuses a
++    ``last_transition_at`` that is in the future of its reference instant. Dispatching at the
++    frozen ``NOW`` therefore requires initializing at an instant at or before ``NOW`` -- deriving
++    it from the wall clock made the control depend on the current calendar date. ``now`` defaults
++    to ``NOW`` minus the interval this fixture has always used, so init and dispatch share one
++    clock while the established initialization lead -- and therefore every dwell gate the suite
++    already depends on -- is unchanged.
++    """
+     vent.initialize_state(
+         farm=FARM, plot=PLOT, window=window, state=state, quality='ok',
+         initialization_evidence={'provenance': 'synthetic_fixture', 'synthetic': True},
+         event_id=f'{event}-{window}', simulation=True, simulation_confirmed=True,
+-        now=_vent_clock() - timedelta(minutes=10))
++        now=(now if now is not None else _domain_time() - timedelta(minutes=10)))
+ 
+ 
+ def _vent_clock() -> datetime:

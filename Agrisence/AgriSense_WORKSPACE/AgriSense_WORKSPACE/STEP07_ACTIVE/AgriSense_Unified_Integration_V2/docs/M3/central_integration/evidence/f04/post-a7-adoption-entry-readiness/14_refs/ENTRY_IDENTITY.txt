@@ -1,0 +1,16 @@
+01_ENTRY_IDENTITY — CP CENTRAL_POST_A7_ADOPTION_AND_F04_ENTRY_READINESS
+captured_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+
+AUTHORIZED_BRANCH (packet)   arena/b7904c38-agrisence
+SESSION_BRANCH (Arena)       arena/803721a2-agrisence
+SAME_COMMIT                  a3d19838a21d3171170545d561fcf727a41a894f (both refs resolve here)
+
+HEAD                         a3d19838a21d3171170545d561fcf727a41a894f
+HEAD_TREE                    2b6bf1563c80b6a903e3032d729acbf7ef87dbe2
+HEAD_PARENT                  0b3c9bb5d05ae89ba8761d81ac19ae703a7485aa
+EXPECTED_HEAD                a3d19838a21d3171170545d561fcf727a41a894f
+EXPECTED_TREE                2b6bf1563c80b6a903e3032d729acbf7ef87dbe2
+EXPECTED_PARENT              0b3c9bb5d05ae89ba8761d81ac19ae703a7485aa
+WORKTREE_STATUS              '0 modified/untracked entries'
+ORIGIN                       https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git
+SHALLOW_AT_ENTRY             yes (grafted at a3d1983 and d80f903e; deepened this session: 401 commits)

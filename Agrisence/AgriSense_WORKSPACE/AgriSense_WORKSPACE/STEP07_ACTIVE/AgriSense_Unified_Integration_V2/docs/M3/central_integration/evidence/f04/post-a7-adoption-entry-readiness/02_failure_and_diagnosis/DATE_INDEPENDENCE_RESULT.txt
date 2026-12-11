@@ -1,0 +1,30 @@
+DATE-INDEPENDENCE PROOF — measured, scratch tree, system clock untouched
+======================================================================
+Method: the test module's own ``datetime`` symbol is replaced with a proxy whose ``now()``
+returns a pinned instant (mock.patch.object). Services receive a genuine datetime instance.
+Scratch tree = pristine ``git archive`` copy; no repository file was executed or modified.
+Store: disposable private temp dir per case.
+
+  PRE-FIX source (blob 89fdb136065df676f8ed61620d6fdb93f411ffc2)
+    wall clock 2026-12-05T12:00:00Z (historical PASS date) -> 1 failed
+    wall clock 2026-12-11T12:00:00Z (EP-01 failure date)   -> 1 failed
+    wall clock 2027-06-15T12:00:00Z                        -> 1 failed
+
+  CORRECTED source (blob b253d4a0ca1926220807db961d5fb89c1db4df53)
+    wall clock 2024-03-01T12:00:00Z                        -> 1 passed
+    wall clock 2026-12-05T12:00:00Z                        -> 1 passed
+    wall clock 2026-12-11T12:00:00Z                        -> 1 passed
+    wall clock 2027-06-15T12:00:00Z                        -> 1 passed
+
+INTERPRETATION
+  The pre-fix control does not merely fail "today": it fails whenever the real moment is not
+  within roughly ten minutes to eighteen hours of the frozen NOW, i.e. it is date-coupled in
+  principle and passed historically by coincidence of calendar.
+  The corrected control passes at every probed date, including dates before and after NOW.
+
+ISOLATED CAUSAL CONTROLS (disposable store each; see causal_controls.py)
+  C1 default init persists exactly NOW-10min            -> 2026-12-05T23:50:00+00:00  MATCH
+  C2 default init then dispatch at NOW                  -> AUTHORIZED (awaiting_ack)
+  C3 explicit now= instant honoured                     -> 2026-12-05T23:40:00+00:00  MATCH
+  C4 init = NOW+10min (future)                          -> REFUSED (future-timestamp guard intact)
+  C5 init = NOW (zero lead)                             -> REFUSED (min_closed_dwell_s intact)

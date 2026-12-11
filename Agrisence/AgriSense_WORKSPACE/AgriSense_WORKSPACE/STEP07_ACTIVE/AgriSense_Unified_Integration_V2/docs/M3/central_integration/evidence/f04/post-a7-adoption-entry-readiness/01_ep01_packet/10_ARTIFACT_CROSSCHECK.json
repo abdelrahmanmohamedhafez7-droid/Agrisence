@@ -1,0 +1,109 @@
+{
+  "verified_at_commit": "a3d19838a21d3171170545d561fcf727a41a894f",
+  "artifacts_checked": 17,
+  "all_byte_identical": true,
+  "artifacts": [
+    {
+      "artifact": "00_PINNED_SCOPE.txt",
+      "recorded_sha256": "783a5d4cbc015ddc938a5178caa6da5d6ce8bcfaff9c45b6bffa2e2c19fc93d4",
+      "bytes": 2091,
+      "present_identical": true
+    },
+    {
+      "artifact": "01_CORRESPONDENCE.md",
+      "recorded_sha256": "e210dcbf5740617678eb52227d34027abae7b2506609cec26508a2bcefafcb97",
+      "bytes": 5207,
+      "present_identical": true
+    },
+    {
+      "artifact": "02_REMAINING_BLOCKERS.md",
+      "recorded_sha256": "b826ed33f6d54018b2dc5ee56165c40a9307b197cb90f858c095ea90d1782dd0",
+      "bytes": 2381,
+      "present_identical": true
+    },
+    {
+      "artifact": "03_SECTION10_PACKET.md",
+      "recorded_sha256": "2b47527d8afc053a5988e86a233aa90ea890d48d162936fd8eb9c9def56df5ac",
+      "bytes": 2512,
+      "present_identical": true
+    },
+    {
+      "artifact": "executable_scope.txt",
+      "recorded_sha256": "40bbc33c7dd83210ec7b9d63424597ba69cfc0dca6b8ba02cc21045c6157caee",
+      "bytes": 1796,
+      "present_identical": true
+    },
+    {
+      "artifact": "execution_candidate.txt",
+      "recorded_sha256": "4418a736175b619209dee7d0c8d6d2ebb387b73c2aca7b1800244825e3a3b9bb",
+      "bytes": 411,
+      "present_identical": true
+    },
+    {
+      "artifact": "f03_collection_ids.txt",
+      "recorded_sha256": "85633889c24e49c59d9e9b2c49ba5da29a92481c9a8764711c83ac109741327a",
+      "bytes": 17462,
+      "present_identical": true
+    },
+    {
+      "artifact": "junit_f03_dependency_f02_subset.xml",
+      "recorded_sha256": "d67e8d91d508e8dde77491093df3e3bd8e6c1dff15bceecb395526e8148fa614",
+      "bytes": 106229,
+      "present_identical": true
+    },
+    {
+      "artifact": "junit_f03_f04_entry_gate.xml",
+      "recorded_sha256": "9b381094cb9cd9d00bcd277d5f59d2bcd63d11eba6b017edb1d8213ad0173244",
+      "bytes": 29054,
+      "present_identical": true
+    },
+    {
+      "artifact": "node_id_conservation.txt",
+      "recorded_sha256": "560685543098bffae7e4f17e2c78acae24eb139b1cf89e7a75710114ff9ccd0b",
+      "bytes": 1524,
+      "present_identical": true
+    },
+    {
+      "artifact": "probe_r1_r5_state.py",
+      "recorded_sha256": "f1d1d36c58a6b48126fd5c6b7e2468f1a19a04f3a89f76d449db6a54d06507b0",
+      "bytes": 3474,
+      "present_identical": true
+    },
+    {
+      "artifact": "pytest_f03_dependency_f02_subset.txt",
+      "recorded_sha256": "190b7e28a9b32a20b13b9d789ebc37927dcb6a22435758dd88f2e6f89dcc9619",
+      "bytes": 901,
+      "present_identical": true
+    },
+    {
+      "artifact": "pytest_f03_f04_entry_gate.txt",
+      "recorded_sha256": "6ef8b3d0e628f6f2658bc459f4e73e34523ba79be740a6d9a4f47f1d6d02b49a",
+      "bytes": 351,
+      "present_identical": true
+    },
+    {
+      "artifact": "r1_r5_durable_post_state.txt",
+      "recorded_sha256": "76b7a94081ed61206b2be23107f8aa353932b2c4130943246510bf5c7e753027",
+      "bytes": 1424,
+      "present_identical": true
+    },
+    {
+      "artifact": "runtime_identity.txt",
+      "recorded_sha256": "ed3b0e395871eef78a2e2d04af271a186df6d13f437bc0eb51a0e20f22f42dd0",
+      "bytes": 832,
+      "present_identical": true
+    },
+    {
+      "artifact": "targeted_mutation_result.txt",
+      "recorded_sha256": "3ce29cc0c1fcbcbde6e7dfca12f6de32765ddbc7c20a6c084fe4631e00f4db50",
+      "bytes": 360,
+      "present_identical": true
+    },
+    {
+      "artifact": "targeted_mutation_sweep.py",
+      "recorded_sha256": "76b2fd2c155a3d1f111c83362bea95c0c075b4ba3450a6a6ead24b87c8e6d371",
+      "bytes": 2389,
+      "present_identical": true
+    }
+  ]
+}

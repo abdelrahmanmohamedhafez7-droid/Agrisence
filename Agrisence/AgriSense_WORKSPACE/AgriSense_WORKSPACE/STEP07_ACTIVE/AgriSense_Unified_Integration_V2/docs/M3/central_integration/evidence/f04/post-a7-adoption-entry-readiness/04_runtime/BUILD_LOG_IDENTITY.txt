@@ -1,0 +1,12 @@
+RUNTIME BUILD LOG — IDENTITY AND REDACTION RECORD
+==================================================
+original_path      (session workspace) /home/user/central-f04-entry/evidence/runtime/runtime-build.log
+original_bytes     2708930
+original_sha256    748e15fe224e4d442a0e400054c1c105b8191b4b882f21cab3dfc60bd28c0a26
+
+Redaction: the committed copy (runtime-build.head-tail.log) contains the first 400 and last
+400 lines of the original, verbatim. It is NOT byte-equal to the original and is not claimed
+to be. The original was retained in the session workspace for the duration of the run; it is
+not published here because it exceeds the size appropriate for a repository evidence directory
+and contains no unique evidentiary content beyond the head/tail plus the freeze files that ARE
+committed in full (runtime-preflight-freeze.txt, build-tools-freeze.txt, qualification.json).

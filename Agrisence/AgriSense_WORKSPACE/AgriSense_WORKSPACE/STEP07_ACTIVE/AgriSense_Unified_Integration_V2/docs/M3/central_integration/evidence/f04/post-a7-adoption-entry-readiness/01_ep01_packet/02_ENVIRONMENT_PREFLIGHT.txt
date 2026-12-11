@@ -1,0 +1,17 @@
+02_ENVIRONMENT_PREFLIGHT — actual, at session start
+===============================================================
+os                  Debian GNU/Linux 12 (bookworm), kernel 6.1.158+ x86_64
+cpus                2        memory 3.9 GB        disk 21 GB (12 GB used)
+toolchain           gcc 12.2.0, make, curl, tar, sha256sum  present
+build tools         meson/ninja/pkg-config  ABSENT -> installed as a separate py3.11 venv
+                    (pinned set, freeze sha256 60a5bf7f… matches the canonical value)
+python interpreters /usr/bin/python3 = 3.11.2 ONLY; no 3.12 anywhere on the host
+libraries           libffi.so.8, liblzma.so.5, libX11.so.6, libXext.so.6  present
+system sqlite       3.40.1     system zlib 1.2.13     system OpenSSL 3.0.20
+outbound network    github.com 200, codeload.github.com 200, pypi.org 200
+                    python.org FTP unreachable (as recorded in the canonical procedure)
+python distributions on the mirror: cpython / python-build-standalone / python-standalone
+                    all 404 — a prebuilt 3.12 interpreter is NOT obtainable; source build required
+previous runtimes   ALL ABSENT (see 03_runtime_qualification.md)
+databases           AGRISENSE_DB_PATH unset; no owner database present; none created
+repository          clean worktree at entry; shallow clone (2 grafts) deepened this session
