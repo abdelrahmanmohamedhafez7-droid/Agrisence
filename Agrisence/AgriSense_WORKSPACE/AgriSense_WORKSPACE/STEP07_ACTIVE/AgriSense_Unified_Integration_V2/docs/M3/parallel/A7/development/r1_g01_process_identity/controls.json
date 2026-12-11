@@ -1,0 +1,30 @@
+{
+  "classification": "BLOCKED_STATIC_ONLY",
+  "controls": [
+    {
+      "id": "A7-R1-G01-negative",
+      "status": "NOT_RUN",
+      "reason": "assigned private runtime absent; no reconstruction authorized",
+      "initial_lifecycle": "NOT_RUN",
+      "process_identity_discrepancy": "NOT_RUN",
+      "validator_rejection": "NOT_RUN",
+      "bounded_child_exit": "NOT_RUN",
+      "enclosing_exit": "NOT_RUN",
+      "teardown": "NOT_RUN"
+    },
+    {
+      "id": "A7-R1-G01-positive",
+      "status": "NOT_RUN",
+      "reason": "assigned private runtime absent; no reconstruction authorized",
+      "selected_lifecycle": "NOT_RUN",
+      "bounded_child_exit": "NOT_RUN",
+      "enclosing_exit": "NOT_RUN",
+      "teardown": "NOT_RUN"
+    }
+  ],
+  "pytest_collected": "NOT_RUN",
+  "pytest_passed": "NOT_RUN",
+  "pytest_failed": "NOT_RUN",
+  "pytest_errors": "NOT_RUN",
+  "pytest_skipped": "NOT_RUN"
+}

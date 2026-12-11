@@ -1,0 +1,38 @@
+{
+  "completeness": {
+    "actual_rows": 51,
+    "complete_distinct_inventory": true,
+    "duplicate_ids": [],
+    "expected_rows": 51,
+    "missing_ids": [],
+    "unexpected_ids": []
+  },
+  "population": {
+    "selected_v3_vectors": 51,
+    "source_accept_expected": 32,
+    "source_reject_expected": 19,
+    "total_canonical_vectors": 54
+  },
+  "summary": {
+    "camera_https_caveat": "image_upload canonical transport is camera HTTPS. Every MQTT observation of an image_upload vector in this matrix is an adverse transport/capability probe and does not establish valid MQTT camera upload.",
+    "classification": {
+      "BROKER_AUTHORIZATION_DENIAL": 12,
+      "GENUINELY_NONAPPLICABLE_ROUTE": 0,
+      "NEGATIVE_MQTT_CAPABILITY_PROBE": 5,
+      "POSITIVE_SELECTED_ROUTE_APPLICABLE": 31,
+      "STRUCTURAL_INGRESS_EXPERIMENT": 3
+    },
+    "observation_sources": [
+      "A7-R2-B:live",
+      "A7-R2R1-G01",
+      "A7-R2R1-G01b",
+      "A7-R2R2-G06"
+    ],
+    "reconciliation_status": {
+      "CORRECTIVE_CANDIDATE_OBSERVATION": 6,
+      "NOT_RUN": 0,
+      "REUSED_PRIOR_OBSERVATION": 45
+    },
+    "rows": 51
+  }
+}

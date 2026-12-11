@@ -1,0 +1,112 @@
+{
+  "schema": "a7-r3-r3-residual-f-live-controls/1",
+  "environment": "live private namespace in this sandbox (unshare -Urnp --fork)",
+  "controls": [
+    {
+      "control": "F1-OWNED_RESOURCE_DENIED_FROM_INSIDE",
+      "ok": true,
+      "observed": {
+        "owned_resource": {
+          "kind": "executor-owned TCP listener on host loopback",
+          "owner": "this process (outside the measured namespace)",
+          "host": "127.0.0.1",
+          "port": 33275
+        },
+        "availability": true,
+        "denial_error": "ConnectionRefusedError: [Errno 111] Connection refused",
+        "classification": "DENIED"
+      },
+      "detail": ""
+    },
+    {
+      "control": "F2-IN_NAMESPACE_LOOPBACK_MEASURED",
+      "ok": true,
+      "observed": {
+        "bound_address": "127.0.0.1:41003",
+        "subject_netns_matches_measured_namespace": true,
+        "address_source": "reported by the subject from inside the namespace",
+        "state": "MEASURED",
+        "is_a_bound": true
+      },
+      "detail": ""
+    },
+    {
+      "control": "F2-PAIR_IS_INTERNALLY_CONSISTENT",
+      "ok": true,
+      "observed": {
+        "outside_port": 33275,
+        "inside_port": 41003,
+        "same_namespace": true
+      },
+      "detail": ""
+    },
+    {
+      "control": "F2-OLD_SHAPE_FAILS_IN_THE_SAME_ENVIRONMENT",
+      "ok": true,
+      "observed": {
+        "accepted_shape": {
+          "listeners": [],
+          "owned_pids": [],
+          "listener_count": 0
+        },
+        "state": "NOT_ESTABLISHED",
+        "contrast_with_measured": "MEASURED"
+      },
+      "detail": ""
+    }
+  ],
+  "total": 4,
+  "passed": 4,
+  "failed": [],
+  "ok": true,
+  "live_run": {
+    "netns": "net:[4026532087]",
+    "outside": {
+      "owned_outside_resource": {
+        "kind": "executor-owned TCP listener on host loopback",
+        "owner": "this process (outside the measured namespace)",
+        "host": "127.0.0.1",
+        "port": 33275
+      },
+      "availability": {
+        "host": "127.0.0.1",
+        "port": 33275,
+        "available": true,
+        "basis": "connected from the owning host context, which is outside the measured namespace"
+      },
+      "denial": {
+        "host": "127.0.0.1",
+        "port": 33275,
+        "connected": false,
+        "error": "ConnectionRefusedError: [Errno 111] Connection refused",
+        "attempted_from": "inside the measured namespace"
+      },
+      "ok": true,
+      "ordering": "availability established first, denial second",
+      "documentation_addresses_used_as_evidence": false,
+      "note": "an empty listener list or an unroutable address establishes nothing; the resource was shown reachable from its owner and only then refused from the measured namespace"
+    },
+    "lifetime": {
+      "established": true,
+      "state": "MEASURED",
+      "subject_pid": 3,
+      "subject_netns": "net:[4026532087]",
+      "bound_address": "127.0.0.1:41003",
+      "address_source": "reported by the subject from inside the namespace",
+      "live_connection_observed": true,
+      "connection_error": null,
+      "attempted_from": "inside the measured namespace",
+      "measured_listeners": [
+        "127.0.0.1:41003"
+      ]
+    },
+    "stop": {
+      "terminated": [
+        3
+      ],
+      "killed": [],
+      "unreaped": [],
+      "worker_exit": 0
+    }
+  }
+}

@@ -1,0 +1,518 @@
+{
+  "generated_utc": "2026-12-02T20:06:40.972490Z",
+  "control_count": 2,
+  "status_counts": {
+    "PASS": 2
+  },
+  "controls": [
+    {
+      "control_id": "A7-V01",
+      "family": "f01_vectors",
+      "title": "canonical v3-selected vector corpus",
+      "expected": "each source vector agrees with canonical F01 validation and accepted canonical bytes",
+      "status": "PASS",
+      "causal_stage": "canonical_f01",
+      "observed": {
+        "selected_version": "f01-msg/3.0",
+        "vector_count": 51,
+        "accepts": 32,
+        "rejects": 19,
+        "vectors": [
+          {
+            "id": "command_window_a",
+            "expected": "accept",
+            "observed": "accept",
+            "source_category": null,
+            "actual_reason": null,
+            "wire_sha256": "9100a4505e156c0d154cad40ec8e625ec4c819f03f7ad238c4a925f1e8696cc7",
+            "wire_len": 660
+          },
+          {
+            "id": "command_window_b",
+            "expected": "accept",
+            "observed": "accept",
+            "source_category": null,
+            "actual_reason": null,
+            "wire_sha256": "433bb7dfa9758ffe6a5a12550ccf240ac3aa9bd8571541b36f1b400eaeb7d969",
+            "wire_len": 662
+          },
+          {
+            "id": "command_pump",
+            "expected": "accept",
+            "observed": "accept",
+            "source_category": null,
+            "actual_reason": null,
+            "wire_sha256": "0f0e504e1b4021473787a9ef7fd2b79097b2103630eac37a6502b49617d78a6f",
+            "wire_len": 646
+          },
+          {
+            "id": "ack",
+            "expected": "accept",
+            "observed": "accept",
+            "source_category": null,
+            "actual_reason": null,
+            "wire_sha256": "58235afaaf3b498e4eb8fea65961f4be264702fa104f519a227f56d27135e323",
+            "wire_len": 515
+          },
+          {
+            "id": "result",
+            "expected": "accept",
+            "observed": "accept",
+            "source_category": null,
+            "actual_reason": null,
+            "wire_sha256": "3d5d5bedeaf911e1c565a2f079680c4ceded802c3af78508fb9bbf845fe98748",
+            "wire_len": 876
+          },
+          {
+            "id": "capture_request",
+            "expected": "accept",
+            "observed": "accept",
+            "source_category": null,
+            "actual_reason": null,
+            "wire_sha256": "a7f639d3d17deb0eb42a38ecf4f94f020219fef9a7122bf9494892374f462e7f",
+            "wire_len": 491
+          },
+          {
+            "id": "capture_status",
+            "expected": "accept",
+            "observed": "accept",
+            "source_category": null,
+            "actual_reason": null,
+            "wire_sha256": "e60a2f7001b7521a8664bb8182eebe4bbcf25f621e5f6e3fcbb4ea8cc54fb67a",
+            "wire_len": 470
+          },
+          {
+            "id": "image_upload",
+            "expected": "accept",
+            "observed": "accept",
+            "source_category": null,
+            "actual_reason": null,
+            "wire_sha256": "613b8c5347c3ee7a5d62f097bfcab1092a0d2d39bc836b697ebaf1397f7c990f",
+            "wire_len": 569
+          },
+          {
+            "id": "image_receipt",
+            "expected": "accept",
+            "observed": "accept",
+            "source_category": null,
+            "actual_reason": null,
+            "wire_sha256": "7aff012bc115a107a0065d5828237c33bb183e70bb959409d486508946142b01",
+            "wire_len": 622
+          },
+          {
+            "id": "command_pump_stop",
+            "expected": "accept",
+            "observed": "accept",
+            "source_category": null,
+            "actual_reason": null,
+            "wire_sha256": "5aab5bcf48b1d2b8b919bec7843cc048cb594d5dd40fc1037e44401cd708805c",
+            "wire_len": 625
+          },
+          {
+            "id": "result_pump",
+            "expected": "accept",
+            "observed": "accept",
+            "source_category": null,
+            "actual_reason": null,
+            "wire_sha256": "0c2f94481fae70a121884879581ffbc8456d0f8e95d90704390f979d190cc9fb",
+            "wire_len": 844
+          },
+          {
+            "id": "telemetry",
+            "expected": "accept",
+            "observed": "accept",
+            "source_category": null,
+            "actual_reason": null,
+            "wire_sha256": "637b16f6231850ac3d68c8d175dbacc1bd3fc76144d0e860bbf1da4619d8ab66",
+            "wire_len": 534
+          },
+          {
+            "id": "heartbeat",
+            "expected": "accept",
+            "observed": "accept",
+            "source_category": null,
+            "actual_reason": null,
+            "wire_sha256": "54d16cbf22a3a4126ed04098679b7364ee5cebfb36a6a9c80c2826db28c3cf1c",
+            "wire_len": 436
+          },
+          {
+            "id": "ack_window_b",
+            "expected": "accept",
+            "observed": "accept",
+            "source_category": null,
+            "actual_reason": null,
+            "wire_sha256": "9c7d4f88976b94409c889f0d251f7b3cb031e9e55663d3f0011c457e50388c3d",
+            "wire_len": 515
+          },
+          {
+            "id": "result_window_b",
+            "expected": "accept",
+            "observed": "accept",
+            "source_category": null,
+            "actual_reason": null,
+            "wire_sha256": "7743e7d559c91b6802dbe523b9fc79cb8b829973329b1390cf67fb6e6b7956db",
+            "wire_len": 878
+          },
+          {
+            "id": "result_pump_stop",
+            "expected": "accept",
+            "observed": "accept",
+            "source_category": null,
+            "actual_reason": null,
+            "wire_sha256": "dcc1d09331422ab35758c76a8e52ab92053b8be78a05c66501b5aed881d383ad",
+            "wire_len": 850
+          },
+          {
+            "id": "operation_evidence",
+            "expected": "accept",
+            "observed": "accept",
+            "source_category": null,
+            "actual_reason": null,
+            "wire_sha256": "8e15f7db9083cf480acdad1d1162ec0a99e380af07666cad4ef51ad7165096f2",
+            "wire_len": 820
+          },
+          {
+            "id": "result_pump_failed",
+            "expected": "accept",
+            "observed": "accept",
+            "source_category": null,
+            "actual_reason": null,
+            "wire_sha256": "df091ed9326253c6e2f2348f219cbd09a468f7efa89e4293adfd6daa65e181c0",
+            "wire_len": 709
+          },
+          {
+            "id": "result_pump_unknown",
+            "expected": "accept",
+            "observed": "accept",
+            "source_category": null,
+            "actual_reason": null,
+            "wire_sha256": "08d93761bd4aec6fb1fe351cd103846c5bc7e69c6e922980fa7e1b6e4b979012",
+            "wire_len": 710
+          },
+          {
+            "id": "result_pump_wrong_state",
+            "expected": "reject",
+            "observed": "reject",
+            "source_category": "body",
+            "actual_reason": "reported_state/result_kind mismatch",
+            "wire_sha256": "8fe39727b88e0fd083707e32e5a96ba551c7ce821c615c1efa5ad73854cf167c",
+            "wire_len": 844
+          },
+          {
+            "id": "result_pump_stop_failed",
+            "expected": "accept",
+            "observed": "accept",
+            "source_category": null,
+            "actual_reason": null,
+            "wire_sha256": "8cb4a8e7a19633f0d9f13ea15c43c7ab950bb46ca3265164ba17d304f713fd11",
+            "wire_len": 715
+          },
+          {
+            "id": "result_pump_stop_unknown",
+            "expected": "accept",
+            "observed": "accept",
+            "source_category": null,
+            "actual_reason": null,
+            "wire_sha256": "c0d0da2ce6fdbf7f301cf4540c74cf54f0913fd7be016f4867bb959b38e0871e",
+            "wire_len": 716
+          },
+          {
+            "id": "result_pump_stop_wrong_state",
+            "expected": "reject",
+            "observed": "reject",
+            "source_category": "body",
+            "actual_reason": "reported_state/result_kind mismatch",
+            "wire_sha256": "2e192d3d497c2c9256a4e1f1741eba37191674c16c4e46e6f3d1c3a1a6882829",
+            "wire_len": 850
+          },
+          {
+            "id": "operation_bad_delivered_ml",
+            "expected": "reject",
+            "observed": "reject",
+            "source_category": "body",
+            "actual_reason": "delivered_ml: finite positive number required",
+            "wire_sha256": "18d1210e66b62391deb7a5e84fbbf24ed6ec2070a382332cac5262a8c17df697",
+            "wire_len": 819
+          },
+          {
+            "id": "operation_bad_flow_ml_per_min",
+            "expected": "reject",
+            "observed": "reject",
+            "source_category": "body",
+            "actual_reason": "flow_ml_per_min: finite positive number required",
+            "wire_sha256": "7e8d125e7374cc093f5a66431b02f4e94b02348eddbc78be44a9934f5c72e810",
+            "wire_len": 818
+          },
+          {
+            "id": "operation_bad_quality",
+            "expected": "reject",
+            "observed": "reject",
+            "source_category": "body",
+            "actual_reason": "quality: unsupported value",
+            "wire_sha256": "2afec40e298a6c1f9f167d58decbef86a71bee1d871d522b394d1ef174109fd9",
+            "wire_len": 822
+          },
+          {
+            "id": "operation_bad_calibration_provenance",
+            "expected": "reject",
+            "observed": "reject",
+            "source_category": "body",
+            "actual_reason": "calibration_provenance: unsupported value",
+            "wire_sha256": "57b905ac8ccf435ded3bdc01f000cfd18ca9ab5d3ec3041834a03b68a58e825d",
+            "wire_len": 820
+          },
+          {
+            "id": "operation_bad_synthetic",
+            "expected": "reject",
+            "observed": "reject",
+            "source_category": "body",
+            "actual_reason": "synthetic_fixture requires synthetic=true",
+            "wire_sha256": "4880d4655816a72c3456e404378e13275720b7037336d49eff804088ff3e053b",
+            "wire_len": 821
+          },
+          {
+            "id": "operation_bad_evidence_timestamp",
+            "expected": "reject",
+            "observed": "reject",
+            "source_category": "body",
+            "actual_reason": "evidence_timestamp: invalid or UTC-unrepresentable timestamp",
+            "wire_sha256": "a414225b3de088c60576cdf90412d54b72c51ef3e40c17f0f83ca23d2f824d38",
+            "wire_len": 825
+          },
+          {
+            "id": "image_upload_0",
+            "expected": "reject",
+            "observed": "reject",
+            "source_category": "body",
+            "actual_reason": "byte_length: image must not be empty",
+            "wire_sha256": "5b24d15934cbcf4edc579d3bc2d42e55bb8c8c1908251f8d35ef1fa80b0a68b8",
+            "wire_len": 568
+          },
+          {
+            "id": "image_upload_1",
+            "expected": "accept",
+            "observed": "accept",
+            "source_category": null,
+            "actual_reason": null,
+            "wire_sha256": "e6d37bd5ddd05ddd2e7e33001e2dd8060d395e6c29cd1528f8fbdfb66010fe4e",
+            "wire_len": 568
+          },
+          {
+            "id": "image_upload_15728640",
+            "expected": "accept",
+            "observed": "accept",
+            "source_category": null,
+            "actual_reason": null,
+            "wire_sha256": "58459601b5a39cfecf2a57d41d545ec63c5338120f2264766557df310a227b80",
+            "wire_len": 575
+          },
+          {
+            "id": "image_upload_15728641",
+            "expected": "reject",
+            "observed": "reject",
+            "source_category": "body",
+            "actual_reason": "byte_length: exceeds v2 image limit",
+            "wire_sha256": "52e1eb9e92fcadb0ccaa794a1aa029aafd9fe43a0caec00becce00d4edf5b34f",
+            "wire_len": 575
+          },
+          {
+            "id": "image_receipt_0",
+            "expected": "reject",
+            "observed": "reject",
+            "source_category": "body",
+            "actual_reason": "byte_length: image must not be empty",
+            "wire_sha256": "7ee1dbe45d8756da65b369ff433e0595a3971760f12dec053471945d64f8b064",
+            "wire_len": 621
+          },
+          {
+            "id": "image_receipt_1",
+            "expected": "accept",
+            "observed": "accept",
+            "source_category": null,
+            "actual_reason": null,
+            "wire_sha256": "4078d5046917efbf44aef5738d9ff8a2d07d8d238683009389f08c68fe6aee97",
+            "wire_len": 621
+          },
+          {
+            "id": "image_receipt_15728640",
+            "expected": "accept",
+            "observed": "accept",
+            "source_category": null,
+            "actual_reason": null,
+            "wire_sha256": "30459fe666b8215736fe82ee4c8a71e47f3a2e3c11466da08215422737f65c48",
+            "wire_len": 628
+          },
+          {
+            "id": "image_receipt_15728641",
+            "expected": "reject",
+            "observed": "reject",
+            "source_category": "body",
+            "actual_reason": "byte_length: exceeds v2 image limit",
+            "wire_sha256": "0c43043477898e509a09f24fdd6a53e5343f2fe8b88697907057346f373c331e",
+            "wire_len": 628
+          },
+          {
+            "id": "utc_min",
+            "expected": "accept",
+            "observed": "accept",
+            "source_category": null,
+            "actual_reason": null,
+            "wire_sha256": "945ce9440857dc3d77ab7a630abb0b8f7e04c5b8a229842105da92fd3bf25021",
+            "wire_len": 436
+          },
+          {
+            "id": "utc_max",
+            "expected": "accept",
+            "observed": "accept",
+            "source_category": null,
+            "actual_reason": null,
+            "wire_sha256": "abd7ee5b693e7bc2fb583997bf9e3c4d709dd7c6e33d8d3a5cfd9e7be5668abd",
+            "wire_len": 436
+          },
+          {
+            "id": "utc_overflow",
+            "expected": "reject",
+            "observed": "reject",
+            "source_category": "timestamp",
+            "actual_reason": "sent_at: invalid or UTC-unrepresentable timestamp",
+            "wire_sha256": "ff05020cda3fe05593d97714bb94574d87694140490461b8544e4cf2a526305f",
+            "wire_len": 441
+          },
+          {
+            "id": "null_scope",
+            "expected": "reject",
+            "observed": "reject",
+            "source_category": "body",
+            "actual_reason": "resource_key: explicit farm and plot required",
+            "wire_sha256": "7b2f3a60a60dd19fc8b94aa083c6c57befc3a8314d4878f8d0fe70dfe8376fdc",
+            "wire_len": 632
+          },
+          {
+            "id": "noncanonical_scope",
+            "expected": "reject",
+            "observed": "reject",
+            "source_category": "body",
+            "actual_reason": "resource_key: noncanonical farm or plot",
+            "wire_sha256": "cfc05b5f19b1a978399e44224e28d33c90158790f2b833806190d43fde2d1885",
+            "wire_len": 636
+          },
+          {
+            "id": "negative_zero",
+            "expected": "accept",
+            "observed": "accept",
+            "source_category": null,
+            "actual_reason": null,
+            "wire_sha256": "c2afa5210f5d177569981db8a74cd0adeb147b39373e55a687e109c461e5696f",
+            "wire_len": 536
+          },
+          {
+            "id": "unicode_exponent_safe_integer",
+            "expected": "accept",
+            "observed": "accept",
+            "source_category": null,
+            "actual_reason": null,
+            "wire_sha256": "09d2699843b038fffdf97e49caa1f8531372b9da8d337f8a94e847e5b99bd8f0",
+            "wire_len": 543
+          },
+          {
+            "id": "new_session_same_content",
+            "expected": "accept",
+            "observed": "accept",
+            "source_category": null,
+            "actual_reason": null,
+            "wire_sha256": "4a1535ca2287871b693639808045be3729af3d6c297628fd855318f8a927256b",
+            "wire_len": 438
+          },
+          {
+            "id": "v2_not_v3",
+            "expected": "reject",
+            "observed": "reject",
+            "source_category": "version",
+            "actual_reason": "unsupported expected protocol_version for message",
+            "wire_sha256": "0a90c5526b6ce03713fcdb1939e2132ab8f18137309d19e28c7f7e8e12e601e6",
+            "wire_len": 436
+          },
+          {
+            "id": "duplicate_keys",
+            "expected": "reject",
+            "observed": "reject",
+            "source_category": "parser",
+            "actual_reason": "duplicate JSON object key",
+            "wire_sha256": "d38245cfdb5d2239d67fe2a719312768b668a6928d8d97d04fbce83215e50b44",
+            "wire_len": 13
+          },
+          {
+            "id": "underflow",
+            "expected": "reject",
+            "observed": "reject",
+            "source_category": "parser",
+            "actual_reason": "JSON number outside finite binary64 range",
+            "wire_sha256": "380f95274444a34dbfe926a07d442c28460543bced3786173bce5e7b485c2979",
+            "wire_len": 13
+          },
+          {
+            "id": "malformed",
+            "expected": "reject",
+            "observed": "reject",
+            "source_category": "parser",
+            "actual_reason": "invalid JSON or Unicode",
+            "wire_sha256": "aced72cfd547c2dd97712b69b63ce653b7f867ca39c8f5d41723047bebb6a901",
+            "wire_len": 5
+          },
+          {
+            "id": "run_result_for_stop",
+            "expected": "accept",
+            "observed": "accept",
+            "source_category": null,
+            "actual_reason": null,
+            "wire_sha256": "84f4806569e673027b5df46e671b1e6347112a8dcc65550efa8be951994bbc11",
+            "wire_len": 849
+          },
+          {
+            "id": "stop_result_for_run",
+            "expected": "accept",
+            "observed": "accept",
+            "source_category": null,
+            "actual_reason": null,
+            "wire_sha256": "d14956023783f7d8b1df438e16b29c4c8448871cf554949585fe1f7bcc9f66cf",
+            "wire_len": 845
+          }
+        ]
+      },
+      "evidence": {},
+      "notes": [
+        "Canonical-validator-only probe; raw bytes were not sent over MQTT by this control."
+      ],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-02T20:06:40.963999Z",
+      "finished_utc": "2026-12-02T20:06:40.970326Z",
+      "duration_s": 0.0063
+    },
+    {
+      "control_id": "A7-V02",
+      "family": "f01_vectors",
+      "title": "missing, unsupported and downgrade versions rejected",
+      "expected": "canonical validator requires server-selected f01-msg/3.0",
+      "status": "PASS",
+      "causal_stage": "canonical_f01",
+      "observed": {
+        "expected_version": "f01-msg/3.0",
+        "rejection_reasons": {
+          "missing": "content: missing or unknown fields",
+          "unsupported": "unsupported expected protocol_version for message",
+          "downgrade": "unsupported expected protocol_version for message"
+        }
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-02T20:06:40.972045Z",
+      "finished_utc": "2026-12-02T20:06:40.972481Z",
+      "duration_s": 0.0004
+    }
+  ]
+}

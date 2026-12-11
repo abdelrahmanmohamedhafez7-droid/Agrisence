@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/tmp/a7exec/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/g01_worker.py", line 143, in <module>
+    main(sys.argv[1])
+  File "/tmp/a7exec/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/g01_worker.py", line 108, in main
+    verify_supported_receiver(broker, boundary)
+  File "/tmp/a7exec/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/supported_receiver.py", line 57, in verify_supported_receiver
+    raise UnsupportedProfile("receiver process identity or namespace mismatch")
+a7h.supported_profile.UnsupportedProfile: receiver process identity or namespace mismatch

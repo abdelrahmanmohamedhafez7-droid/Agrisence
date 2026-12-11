@@ -1,0 +1,48 @@
+.....FFFF                                                                [100%]
+=================================== FAILURES ===================================
+______________________ test_r2r1_g04_policy_dispositions _______________________
+tests/test_16_r2r1_residual_correction.py:621: in test_r2r1_g04_policy_dispositions
+    temporal_summary = tp.summary(temporal_rows)
+a7h/r2r1_temporal.py:148: in summary
+    "rows_without_parsable_content": len([r for r in rows if not r["CONTENT_PARSED"]]),
+a7h/r2r1_temporal.py:148: in <listcomp>
+    "rows_without_parsable_content": len([r for r in rows if not r["CONTENT_PARSED"]]),
+E   KeyError: 'CONTENT_PARSED'
+______________________ test_r2r1_g04b_temporal_inventory _______________________
+tests/test_16_r2r1_residual_correction.py:697: in test_r2r1_g04b_temporal_inventory
+    summary = tp.summary(rows)
+a7h/r2r1_temporal.py:148: in summary
+    "rows_without_parsable_content": len([r for r in rows if not r["CONTENT_PARSED"]]),
+a7h/r2r1_temporal.py:148: in <listcomp>
+    "rows_without_parsable_content": len([r for r in rows if not r["CONTENT_PARSED"]]),
+E   KeyError: 'CONTENT_PARSED'
+_____________________ test_r2r1_g02_emit_reconciled_matrix _____________________
+tests/test_17_r2r1_evidence_emission.py:33: in test_r2r1_g02_emit_reconciled_matrix
+    produced = emit(run_root.base, f01, registry, candidate=CORRECTIVE_CANDIDATE,
+tests/r2r1_emit_evidence.py:152: in emit
+    "summary": tp.summary(trows),
+a7h/r2r1_temporal.py:148: in summary
+    "rows_without_parsable_content": len([r for r in rows if not r["CONTENT_PARSED"]]),
+a7h/r2r1_temporal.py:148: in <listcomp>
+    "rows_without_parsable_content": len([r for r in rows if not r["CONTENT_PARSED"]]),
+E   KeyError: 'CONTENT_PARSED'
+__________________ test_r2r1_g04c_temporal_inventory_complete __________________
+tests/test_17_r2r1_evidence_emission.py:79: in test_r2r1_g04c_temporal_inventory_complete
+    summary = tp.summary(rows)
+a7h/r2r1_temporal.py:148: in summary
+    "rows_without_parsable_content": len([r for r in rows if not r["CONTENT_PARSED"]]),
+a7h/r2r1_temporal.py:148: in <listcomp>
+    "rows_without_parsable_content": len([r for r in rows if not r["CONTENT_PARSED"]]),
+E   KeyError: 'CONTENT_PARSED'
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/test_16_r2r1_residual_correction.py::test_r2r1_g01_structural_ingress
+PASSED tests/test_16_r2r1_residual_correction.py::test_r2r1_g01b_active_observer_absence
+PASSED tests/test_16_r2r1_residual_correction.py::test_r2r1_g03a_publisher_reconnect
+PASSED tests/test_16_r2r1_residual_correction.py::test_r2r1_g03b_retention_lifecycle
+PASSED tests/test_16_r2r1_residual_correction.py::test_r2r1_g03c_expiry
+FAILED tests/test_16_r2r1_residual_correction.py::test_r2r1_g04_policy_dispositions
+FAILED tests/test_16_r2r1_residual_correction.py::test_r2r1_g04b_temporal_inventory
+FAILED tests/test_17_r2r1_evidence_emission.py::test_r2r1_g02_emit_reconciled_matrix
+FAILED tests/test_17_r2r1_evidence_emission.py::test_r2r1_g04c_temporal_inventory_complete
+4 failed, 5 passed in 10.77s

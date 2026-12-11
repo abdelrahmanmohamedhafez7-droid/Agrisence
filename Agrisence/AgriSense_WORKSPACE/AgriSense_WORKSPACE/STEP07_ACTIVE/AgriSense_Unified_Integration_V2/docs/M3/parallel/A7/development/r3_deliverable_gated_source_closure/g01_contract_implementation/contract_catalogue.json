@@ -1,0 +1,1504 @@
+{
+  "contract_count": 43,
+  "contracts": {
+    "A7-R1-G01-negative": {
+      "causal_purpose": "a live same-namespace, different-executable replacement of the selected receiver is refused by the process-identity validator, not by absence of a replacement",
+      "expected_causal_rejection_stage": "selected_receiver_process_identity",
+      "negative_observations": [
+        "worker.replacement is None (positive mode only)",
+        "worker.rejection_type is None (positive mode only)"
+      ],
+      "positive_observations": [
+        "worker.replacement.alive",
+        "worker.replacement_same_namespace",
+        "worker.replacement_executable_differs",
+        "worker.replacement_alive_at_validator_call",
+        "worker.replacement.exe"
+      ],
+      "predicate_count": 2,
+      "required_absent": [],
+      "required_minimum": {},
+      "required_observations": {
+        "expected_negative_child_failure": true,
+        "worker.mode": "negative",
+        "worker.rejection_type": "UnsupportedProfile",
+        "worker.replacement_alive_at_validator_call": true,
+        "worker.replacement_executable_differs": true,
+        "worker.replacement_same_namespace": true
+      },
+      "required_present": [],
+      "semantic_predicates": [
+        {
+          "field": "worker.replacement",
+          "rule": "observed_present"
+        },
+        {
+          "field": "child_exit",
+          "forbid": [
+            0
+          ],
+          "rule": "non_admission"
+        }
+      ]
+    },
+    "A7-R1-G01-positive": {
+      "causal_purpose": "the same selected TLS lifecycle without a reassignment delivers the original bytes, admits them and exits zero; this is the positive control that makes the negative mode's refusal attributable",
+      "expected_causal_rejection_stage": null,
+      "negative_observations": [
+        "worker.replacement is None",
+        "worker.replacement_exit is None"
+      ],
+      "positive_observations": [
+        "worker.delivery_exact",
+        "worker.delivery_principal",
+        "worker.initial_validation",
+        "worker.final_validation",
+        "child_exit"
+      ],
+      "predicate_count": 3,
+      "required_absent": [
+        "worker.replacement",
+        "worker.replacement_exit"
+      ],
+      "required_minimum": {},
+      "required_observations": {
+        "child_exit": 0,
+        "enclosing_exit": 0,
+        "expected_negative_child_failure": false,
+        "worker.delivery_exact": true,
+        "worker.final_validation": true,
+        "worker.mode": "positive"
+      },
+      "required_present": [],
+      "semantic_predicates": [
+        {
+          "field": "worker.delivery_exact",
+          "rule": "observed_true"
+        },
+        {
+          "field": "worker.final_validation",
+          "rule": "observed_true"
+        },
+        {
+          "left_field": "child_exit",
+          "right_field": "enclosing_exit",
+          "rule": "fields_equal"
+        }
+      ]
+    },
+    "A7-R2-A": {
+      "causal_purpose": "down-stream command/capture and image_receipt classes are refused by the broker ACL, and a structurally invalid vector on an authorized topic is refused at raw parsing; no non-applicable class is laundered through an inbound telemetry route",
+      "expected_causal_rejection_stage": "trusted_context.raw_json_parse",
+      "negative_observations": [
+        "cases[].refused_before_boundary"
+      ],
+      "positive_observations": [
+        "count",
+        "cases[].vector_id",
+        "cases[].expected_authorization"
+      ],
+      "predicate_count": 2,
+      "required_absent": [],
+      "required_minimum": {
+        "count": 1
+      },
+      "required_observations": {},
+      "required_present": [],
+      "semantic_predicates": [
+        {
+          "field": "cases",
+          "rule": "nonempty_collection"
+        },
+        {
+          "field": "cases",
+          "row_field": "refused_before_boundary",
+          "rule": "every_row_field_is",
+          "want": true,
+          "where_row_field": "expected_authorization",
+          "where_value": "denied_acl"
+        }
+      ]
+    },
+    "A7-R2-B:live": {
+      "causal_purpose": "the applicable canonical vectors are actually carried over the selected TLS route: the publisher is server-authenticated with hostname checking and every applicable vector is admitted, while the inadmissible ones are refused by policy rather than dropped",
+      "expected_causal_rejection_stage": "trusted_context.f01_validation",
+      "negative_observations": [
+        "refused_by_policy"
+      ],
+      "positive_observations": [
+        "applicable",
+        "admitted",
+        "publisher_tls.verify_mode",
+        "publisher_tls.check_hostname"
+      ],
+      "predicate_count": 1,
+      "required_absent": [],
+      "required_minimum": {
+        "admitted": 1,
+        "applicable": 1,
+        "refused_by_policy": 1
+      },
+      "required_observations": {
+        "publisher_tls.check_hostname": true,
+        "publisher_tls.verify_mode": "CERT_REQUIRED"
+      },
+      "required_present": [],
+      "semantic_predicates": [
+        {
+          "parts": [
+            "admitted",
+            "refused_by_policy"
+          ],
+          "rule": "declared_sum_matches_total",
+          "total_field": "applicable"
+        }
+      ]
+    },
+    "A7-R2-B:matrix": {
+      "causal_purpose": "the applicability matrix covers the whole selected v3 population with no id lost, duplicated or invented, and its F01 discrepancy list is empty",
+      "expected_causal_rejection_stage": null,
+      "negative_observations": [
+        "source_f01_discrepancies"
+      ],
+      "positive_observations": [
+        "coverage.v3_vectors",
+        "rows[].VECTOR_ID"
+      ],
+      "predicate_count": 2,
+      "required_absent": [],
+      "required_minimum": {
+        "coverage.v3_vectors": 1
+      },
+      "required_observations": {
+        "coverage.v3_accept_expected": 32,
+        "coverage.v3_reject_expected": 19,
+        "coverage.v3_vectors": 51
+      },
+      "required_present": [],
+      "semantic_predicates": [
+        {
+          "count_field": "coverage.v3_vectors",
+          "rows_field": "rows",
+          "rule": "row_count_equals_field"
+        },
+        {
+          "field": "source_f01_discrepancies",
+          "rule": "empty_collection"
+        }
+      ]
+    },
+    "A7-R2-C": {
+      "causal_purpose": "protocol version is server-owned: the selected version is admitted while missing, unsupported, downgraded and manipulated versions are each refused at F01 validation on the selected route",
+      "expected_causal_rejection_stage": "trusted_context.f01_validation",
+      "negative_observations": [
+        "cases.missing_version.admitted",
+        "cases.unsupported_version.admitted",
+        "cases.downgrade_attempt.admitted",
+        "cases.version_manipulation.admitted"
+      ],
+      "positive_observations": [
+        "server_selected_version",
+        "cases.valid_selected_version"
+      ],
+      "predicate_count": 4,
+      "required_absent": [],
+      "required_minimum": {},
+      "required_observations": {
+        "server_selected_version": "f01-msg/3.0"
+      },
+      "required_present": [
+        "cases.missing_version",
+        "cases.unsupported_version",
+        "cases.downgrade_attempt",
+        "cases.version_manipulation"
+      ],
+      "semantic_predicates": [
+        {
+          "admission_field": "cases.valid_selected_version.admitted",
+          "required_stage": "trusted_context.accepted",
+          "rule": "admitted_requires_stage",
+          "stage_field": "cases.valid_selected_version.stage"
+        },
+        {
+          "allowed_stages": [
+            "trusted_context.f01_validation"
+          ],
+          "field": "cases.missing_version.admitted",
+          "rule": "rejection_requires_stage",
+          "stage_field": "cases.missing_version.stage"
+        },
+        {
+          "allowed_stages": [
+            "trusted_context.f01_validation"
+          ],
+          "field": "cases.unsupported_version.admitted",
+          "rule": "rejection_requires_stage",
+          "stage_field": "cases.unsupported_version.stage"
+        },
+        {
+          "field": "cases.unsupported_version.admitted",
+          "rule": "observed_false"
+        }
+      ]
+    },
+    "A7-R2-D:identity": {
+      "causal_purpose": "application identity is derived from the authenticated principal, so a wrong principal, an incorrect tenant/node claim, a missing identity, an unknown and a revoked principal each reject at a distinct causal stage while a valid current context is admitted",
+      "expected_causal_rejection_stage": "trusted_context.identity_claim",
+      "negative_observations": [
+        "cases.wrong_authenticated_principal.admitted",
+        "cases.incorrect_node_claim.admitted",
+        "cases.incorrect_tenant_route.admitted",
+        "cases.missing_node_id.admitted",
+        "cases.unmapped_principal.admitted",
+        "cases.revoked_principal.admitted"
+      ],
+      "positive_observations": [
+        "cases.current_context.admitted"
+      ],
+      "predicate_count": 4,
+      "required_absent": [],
+      "required_minimum": {},
+      "required_observations": {},
+      "required_present": [
+        "cases.current_context",
+        "cases.wrong_authenticated_principal",
+        "cases.incorrect_node_claim",
+        "cases.revoked_principal",
+        "cases.unmapped_principal",
+        "cases.incorrect_tenant_route"
+      ],
+      "semantic_predicates": [
+        {
+          "admission_field": "cases.current_context.admitted",
+          "required_stage": "trusted_context.accepted",
+          "rule": "admitted_requires_stage",
+          "stage_field": "cases.current_context.stage"
+        },
+        {
+          "field": "cases.incorrect_node_claim.admitted",
+          "rule": "observed_false"
+        },
+        {
+          "allowed_stages": [
+            "broker_authentication",
+            "trusted_context.source_topic_binding"
+          ],
+          "field": "cases.incorrect_tenant_route.admitted",
+          "rule": "rejection_requires_stage",
+          "stage_field": "cases.incorrect_tenant_route.stage"
+        },
+        {
+          "allowed_stages": [
+            "trusted_context.credential_lifecycle",
+            "trusted_context.principal_mapping"
+          ],
+          "field": "cases.revoked_principal.admitted",
+          "rule": "rejection_requires_stage",
+          "stage_field": "cases.revoked_principal.stage"
+        }
+      ]
+    },
+    "A7-R2-D:lifecycle": {
+      "causal_purpose": "a rotated session, a rebooted boot id and a stale binding revision are each refused at their own stage on the selected route while the current binding after the server-owned advance is admitted, and a transport-level duplicate delivery is not counted as a second admission",
+      "expected_causal_rejection_stage": "trusted_context.session_binding",
+      "negative_observations": [
+        "cases.superseded_session.admitted",
+        "cases.superseded_boot.admitted",
+        "cases.stale_binding_revision.admitted"
+      ],
+      "positive_observations": [
+        "cases.current_binding_after_advance.admitted",
+        "transition.new_boot",
+        "transition.new_session"
+      ],
+      "predicate_count": 6,
+      "required_absent": [],
+      "required_minimum": {},
+      "required_observations": {},
+      "required_present": [
+        "cases.baseline_current",
+        "cases.superseded_session",
+        "cases.superseded_boot",
+        "cases.stale_binding_revision",
+        "cases.current_binding_after_advance",
+        "transition"
+      ],
+      "semantic_predicates": [
+        {
+          "field": "cases.superseded_session.admitted",
+          "rule": "observed_false"
+        },
+        {
+          "field": "cases.superseded_boot.admitted",
+          "rule": "observed_false"
+        },
+        {
+          "field": "cases.stale_binding_revision.admitted",
+          "rule": "observed_false"
+        },
+        {
+          "allowed_stages": [
+            "trusted_context.session_binding"
+          ],
+          "field": "cases.superseded_session.admitted",
+          "rule": "rejection_requires_stage",
+          "stage_field": "cases.superseded_session.stage"
+        },
+        {
+          "allowed_stages": [
+            "trusted_context.binding_revision"
+          ],
+          "field": "cases.stale_binding_revision.admitted",
+          "rule": "rejection_requires_stage",
+          "stage_field": "cases.stale_binding_revision.stage"
+        },
+        {
+          "field": "cases.duplicate_transport_delivery",
+          "rule": "observed_present"
+        }
+      ]
+    },
+    "A7-R2-E": {
+      "causal_purpose": "retained telemetry and a retained superseded-session message are refused by server-owned policy, a broker-expired retained message is absent with a positive live control, and a current live message is admitted",
+      "expected_causal_rejection_stage": "trusted_context.transport_policy_retain",
+      "negative_observations": [
+        "cases.prohibited_retained.admitted",
+        "cases.superseded_session_retained.admitted",
+        "cases.broker_expired_absent.ever_delivered_to_boundary"
+      ],
+      "positive_observations": [
+        "cases.current_live.admitted"
+      ],
+      "predicate_count": 4,
+      "required_absent": [],
+      "required_minimum": {},
+      "required_observations": {},
+      "required_present": [
+        "cases.current_live",
+        "cases.prohibited_retained",
+        "cases.superseded_session_retained",
+        "cases.broker_expired_absent",
+        "cases.inert_command_write"
+      ],
+      "semantic_predicates": [
+        {
+          "allowed_stages": [
+            "trusted_context.transport_policy_retain"
+          ],
+          "field": "cases.prohibited_retained.admitted",
+          "rule": "rejection_requires_stage",
+          "stage_field": "cases.prohibited_retained.stage"
+        },
+        {
+          "allowed_stages": [
+            "trusted_context.session_binding"
+          ],
+          "field": "cases.superseded_session_retained.admitted",
+          "rule": "rejection_requires_stage",
+          "stage_field": "cases.superseded_session_retained.stage"
+        },
+        {
+          "field": "cases.broker_expired_absent.ever_delivered_to_boundary",
+          "rule": "observed_false"
+        },
+        {
+          "field": "cases.inert_command_write.published",
+          "rule": "observed_false"
+        }
+      ]
+    },
+    "A7-R2-F": {
+      "causal_purpose": "the directly affected selected-route neighbours fail closed: plaintext cannot connect, an untrusted CA is refused by certificate verification, the boundary principal cannot write the trusted namespace and receiver identity is still validated",
+      "expected_causal_rejection_stage": "broker_authentication",
+      "negative_observations": [
+        "plaintext_connected",
+        "trusted_namespace_write.published"
+      ],
+      "positive_observations": [
+        "receiver_identity",
+        "property_mode_refused"
+      ],
+      "predicate_count": 2,
+      "required_absent": [],
+      "required_minimum": {},
+      "required_observations": {
+        "plaintext_connected": false,
+        "property_mode_refused": true,
+        "wrong_ca_exception": "SSLCertVerificationError"
+      },
+      "required_present": [
+        "receiver_identity",
+        "trusted_namespace_write"
+      ],
+      "semantic_predicates": [
+        {
+          "expect_type": "SSLCertVerificationError",
+          "field": "wrong_ca_exception",
+          "forbid_types": [
+            "TimeoutError",
+            "ConnectionRefusedError",
+            "OSError"
+          ],
+          "rule": "failure_is_the_expected_refusal"
+        },
+        {
+          "field": "plaintext_connected",
+          "rule": "non_admission"
+        }
+      ]
+    },
+    "A7-R2R1-G01": {
+      "causal_purpose": "the receiver validates the canonical bytes structurally: the delivered payload equals the canonical bytes, the envelope digest equals the wire digest, and the ACK reason codes carry their MQTT meanings rather than being interchangeable",
+      "expected_causal_rejection_stage": null,
+      "negative_observations": [
+        "cases[].delivered_equals_canonical"
+      ],
+      "positive_observations": [
+        "publisher_principal",
+        "publisher_authenticated",
+        "receiver_validated"
+      ],
+      "predicate_count": 2,
+      "required_absent": [],
+      "required_minimum": {},
+      "required_observations": {
+        "acknowledgement_semantics.PUBACK_REASON_135": "NOT_AUTHORIZED",
+        "acknowledgement_semantics.PUBACK_REASON_16": "NO_MATCHING_SUBSCRIBERS",
+        "publisher_authenticated": true,
+        "receiver_validated": true
+      },
+      "required_present": [
+        "publisher_tls",
+        "publisher_principal",
+        "cases"
+      ],
+      "semantic_predicates": [
+        {
+          "field": "cases",
+          "rule": "nonempty_collection"
+        },
+        {
+          "field": "cases",
+          "row_field": "delivered_equals_canonical",
+          "rule": "every_row_field_is",
+          "want": true
+        }
+      ]
+    },
+    "A7-R2R1-G02": {
+      "causal_purpose": "the reconciled matrix is a complete distinct inventory of the selected v3 population: nothing missing, duplicated or unexpected, and the emitted files are the ones the records describe",
+      "expected_causal_rejection_stage": null,
+      "negative_observations": [
+        "completeness.missing_ids",
+        "completeness.duplicate_ids",
+        "completeness.unexpected_ids"
+      ],
+      "positive_observations": [
+        "completeness.complete_distinct_inventory",
+        "candidate",
+        "emitted_files"
+      ],
+      "predicate_count": 1,
+      "required_absent": [],
+      "required_minimum": {},
+      "required_observations": {
+        "completeness.complete_distinct_inventory": true,
+        "completeness.duplicate_ids": [],
+        "completeness.missing_ids": [],
+        "completeness.unexpected_ids": []
+      },
+      "required_present": [
+        "corpus",
+        "population",
+        "summary",
+        "emitted_files",
+        "candidate"
+      ],
+      "semantic_predicates": [
+        {
+          "field": "emitted_files",
+          "rule": "nonempty_collection"
+        }
+      ]
+    },
+    "A7-R2R1-G03A": {
+      "causal_purpose": "an MQTT reconnect restores transport without advancing application authority: the superseded session stays superseded after the reconnect and the distinction is recorded rather than inferred from connectivity",
+      "expected_causal_rejection_stage": "trusted_context.session_binding",
+      "negative_observations": [
+        "application_authority.superseded_session_after.admitted"
+      ],
+      "positive_observations": [
+        "mqtt_connection_state.after.connected",
+        "application_authority.current_context_after"
+      ],
+      "predicate_count": 1,
+      "required_absent": [],
+      "required_minimum": {},
+      "required_observations": {
+        "mqtt_connection_state.after.connected": true
+      },
+      "required_present": [
+        "mqtt_connection_state.before",
+        "application_authority"
+      ],
+      "semantic_predicates": [
+        {
+          "field": "application_authority.superseded_session_after.admitted",
+          "rule": "observed_false"
+        }
+      ]
+    },
+    "A7-R2R1-G03B": {
+      "causal_purpose": "retention does not replace session authority: a retained message from a superseded session and a retained message from a superseded boot are both refused by policy while a valid later sentinel is admitted, and the broker-derived retain flag is reported separately from the decision",
+      "expected_causal_rejection_stage": "trusted_context.session_binding",
+      "negative_observations": [
+        "cases.superseded_session_retained.admitted",
+        "cases.superseded_boot_retained.admitted"
+      ],
+      "positive_observations": [
+        "cases.valid_later_sentinel",
+        "cases.current_live_non_retained"
+      ],
+      "predicate_count": 2,
+      "required_absent": [],
+      "required_minimum": {},
+      "required_observations": {
+        "late_receiver.validated": true
+      },
+      "required_present": [
+        "cases.current_live_non_retained",
+        "cases.current_context_retained",
+        "cases.superseded_session_retained",
+        "cases.superseded_boot_retained",
+        "cases.valid_later_sentinel",
+        "late_receiver"
+      ],
+      "semantic_predicates": [
+        {
+          "field": "cases.superseded_session_retained.admitted",
+          "rule": "observed_false"
+        },
+        {
+          "field": "cases.superseded_boot_retained.admitted",
+          "rule": "observed_false"
+        }
+      ]
+    },
+    "A7-R2R1-G03C": {
+      "causal_purpose": "message expiry is separated from policy absence: the expiring class is delivered live before expiry, a fresh late receiver does not observe it afterwards while a non-expired comparison class is still delivered",
+      "expected_causal_rejection_stage": null,
+      "negative_observations": [
+        "late_observer.expiring_present_after_expiry"
+      ],
+      "positive_observations": [
+        "early_delivery.stage",
+        "expiring_payload.raw_sha256"
+      ],
+      "predicate_count": 1,
+      "required_absent": [],
+      "required_minimum": {},
+      "required_observations": {
+        "expiring_payload.message_expiry_interval": 3
+      },
+      "required_present": [
+        "early_delivery",
+        "late_observer",
+        "disposition"
+      ],
+      "semantic_predicates": [
+        {
+          "field": "late_observer.expiring_present_after_expiry",
+          "positive_control_field": "late_observer.control_present_after_expiry",
+          "rule": "absence_requires_positive_control"
+        }
+      ]
+    },
+    "A7-R2R1-G04": {
+      "causal_purpose": "policy dispositions are applied in the declared order: identity, boot, session and binding are decided before retention, version policy refuses non-selected versions, and the temporal inventory establishes no freshness authority on this route",
+      "expected_causal_rejection_stage": "trusted_context.session_binding",
+      "negative_observations": [
+        "temporal_summary.freshness_adjudicated_rows"
+      ],
+      "positive_observations": [
+        "admission_ordering.stage",
+        "retention_policy.stage"
+      ],
+      "predicate_count": 1,
+      "required_absent": [],
+      "required_minimum": {},
+      "required_observations": {
+        "temporal_summary.A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+        "temporal_summary.freshness_adjudicated_rows": 0
+      },
+      "required_present": [
+        "retention_policy",
+        "admission_ordering",
+        "version_policy",
+        "wrapper_version_applicability"
+      ],
+      "semantic_predicates": [
+        {
+          "allowed_stages": [
+            "trusted_context.session_binding"
+          ],
+          "field": "admission_ordering.admitted",
+          "rule": "rejection_requires_stage",
+          "stage_field": "admission_ordering.stage"
+        }
+      ]
+    },
+    "A7-R2R1-G04b": {
+      "causal_purpose": "the temporal inventory is reconciled against the source vectors: all 54 canonical rows are present and the reconciliation names how many source vectors carry sent_at, so freshness is never adjudicated implicitly",
+      "expected_causal_rejection_stage": null,
+      "negative_observations": [
+        "summary.freshness_adjudicated_rows"
+      ],
+      "positive_observations": [
+        "reconciliation.source_vectors_carrying_sent_at"
+      ],
+      "predicate_count": 2,
+      "required_absent": [],
+      "required_minimum": {
+        "reconciliation.source_vectors_carrying_sent_at": 6
+      },
+      "required_observations": {
+        "summary.freshness_adjudicated_rows": 0
+      },
+      "required_present": [],
+      "semantic_predicates": [
+        {
+          "field": "rows",
+          "rule": "nonempty_collection"
+        },
+        {
+          "field": "reconciliation.source_vectors_carrying_sent_at",
+          "right_field": "reconciliation.earlier_r2_annotated_count",
+          "rule": "reconciliation_names_both_sides"
+        }
+      ]
+    },
+    "A7-R2R1-G04c": {
+      "causal_purpose": "the complete temporal inventory covers all 54 canonical rows, attributes sent_at presence to 51 of them (39 up direction), and explicitly establishes no production freshness authority",
+      "expected_causal_rejection_stage": null,
+      "negative_observations": [
+        "summary.freshness_adjudicated_rows"
+      ],
+      "positive_observations": [
+        "reconciliation.source_vectors_carrying_sent_at",
+        "reconciliation.source_vectors_carrying_sent_at_up"
+      ],
+      "predicate_count": 1,
+      "required_absent": [],
+      "required_minimum": {},
+      "required_observations": {
+        "reconciliation.source_vectors_carrying_sent_at": 51,
+        "reconciliation.source_vectors_carrying_sent_at_up": 39,
+        "rows": 54,
+        "summary.A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+        "summary.freshness_adjudicated_rows": 0
+      },
+      "required_present": [],
+      "semantic_predicates": [
+        {
+          "field": "reconciliation",
+          "rule": "nonempty_record"
+        }
+      ]
+    },
+    "A7-R2R2-G02": {
+      "causal_purpose": "the corrected matrix still separates expected from actual for every field, preserves the wire identities of the 51 selected rows, and attributes the camera denials to the stage that produced them",
+      "expected_causal_rejection_stage": "trusted_context.resource_capability",
+      "negative_observations": [
+        "expected_actual_separated",
+        "camera_denied_attributed"
+      ],
+      "positive_observations": [
+        "structural_rows_checked",
+        "csv_rows"
+      ],
+      "predicate_count": 3,
+      "required_absent": [],
+      "required_minimum": {},
+      "required_observations": {
+        "rows": 51,
+        "wire_identities_preserved": true
+      },
+      "required_present": [
+        "summary",
+        "files",
+        "camera_rows_checked",
+        "structural_rows_checked"
+      ],
+      "semantic_predicates": [
+        {
+          "field": "camera_rows_checked",
+          "rule": "nonempty_collection"
+        },
+        {
+          "field": "expected_actual_separated",
+          "rule": "observed_true"
+        },
+        {
+          "field": "camera_denied_attributed",
+          "rule": "observed_true"
+        }
+      ]
+    },
+    "A7-R2R2-G04": {
+      "causal_purpose": "timestamp attribution is exact: the utc_overflow case is attributed to the sent_at range rule, a rejection on evidence_timestamp is not read as a sent_at verdict, and no row adjudicates freshness",
+      "expected_causal_rejection_stage": null,
+      "negative_observations": [
+        "evidence_timestamp_case.syntax"
+      ],
+      "positive_observations": [
+        "utc_overflow.basis",
+        "utc_overflow.range"
+      ],
+      "predicate_count": 2,
+      "required_absent": [],
+      "required_minimum": {},
+      "required_observations": {
+        "evidence_timestamp_case.rejected_field": "evidence_timestamp",
+        "evidence_timestamp_case.syntax": "NOT_ESTABLISHED",
+        "reconciliation_counts.admitted": 20,
+        "summary.freshness_adjudicated_rows": 0,
+        "summary.timestamp_absent": 3,
+        "summary.timestamp_present": 51,
+        "summary.timestamp_up_direction": 39,
+        "utc_overflow.range": "INVALID",
+        "utc_overflow.syntax": "VALID"
+      },
+      "required_present": [],
+      "semantic_predicates": [
+        {
+          "field": "utc_overflow.basis",
+          "names": "sent_at",
+          "rule": "text_names_field"
+        },
+        {
+          "field": "evidence_timestamp_case.rejected_field",
+          "names": "sent_at",
+          "rule": "text_does_not_name_field"
+        }
+      ]
+    },
+    "A7-R3R1-G01-PREREQ": {
+      "causal_purpose": "the provisioner prerequisites are read from the committed source rather than asserted: it uses make and openssl Configure, never cmake, and builds mosquitto without cJSON",
+      "expected_causal_rejection_stage": null,
+      "negative_observations": [
+        "uses_cmake"
+      ],
+      "positive_observations": [
+        "uses_make",
+        "uses_openssl_configure",
+        "with_cjson_no"
+      ],
+      "predicate_count": 1,
+      "required_absent": [],
+      "required_minimum": {},
+      "required_observations": {
+        "uses_cmake": false,
+        "uses_make": true,
+        "uses_openssl_configure": true,
+        "with_cjson_no": true
+      },
+      "required_present": [],
+      "semantic_predicates": [
+        {
+          "field": "callsites",
+          "rule": "nonempty_collection"
+        }
+      ]
+    },
+    "A7-R3R1-G02-ISOLATION": {
+      "causal_purpose": "the measurement namespace is isolated and the reachability probe is a real denial: only loopback exists, the probe cannot connect, and a documentation address is not used as evidence",
+      "expected_causal_rejection_stage": null,
+      "negative_observations": [
+        "reachability.denial.connected",
+        "reachability.documentation_addresses_used_as_evidence"
+      ],
+      "positive_observations": [
+        "isolation.ok",
+        "reachability.ok",
+        "reachability.availability.available"
+      ],
+      "predicate_count": 2,
+      "required_absent": [],
+      "required_minimum": {},
+      "required_observations": {
+        "isolation.ok": true,
+        "observation.interfaces": [
+          "lo"
+        ],
+        "reachability.availability.available": true,
+        "reachability.denial.connected": false,
+        "reachability.documentation_addresses_used_as_evidence": false,
+        "reachability.ok": true
+      },
+      "required_present": [],
+      "semantic_predicates": [
+        {
+          "field": "observation.interfaces",
+          "rule": "nonempty_collection"
+        },
+        {
+          "field": "reachability.denial.connected",
+          "rule": "non_admission"
+        }
+      ]
+    },
+    "A7-R3R1-G02-REFUSE": {
+      "causal_purpose": "a worker that is not the process it claims to be is refused, and a mismatched self-observation is refused for that specific reason rather than for failing to run",
+      "expected_causal_rejection_stage": null,
+      "negative_observations": [
+        "wrong_identity.ok",
+        "mismatched.ok"
+      ],
+      "positive_observations": [
+        "wrong_identity.failed"
+      ],
+      "predicate_count": 2,
+      "required_absent": [],
+      "required_minimum": {},
+      "required_observations": {
+        "mismatched.ok": false,
+        "wrong_identity.ok": false
+      },
+      "required_present": [],
+      "semantic_predicates": [
+        {
+          "field": "wrong_identity.ok",
+          "rule": "observed_false"
+        },
+        {
+          "field": "wrong_identity.failed",
+          "item": "worker_matches_self_observation",
+          "rule": "collection_contains"
+        }
+      ]
+    },
+    "A7-R3R1-G02-SUBJECT": {
+      "causal_purpose": "the measured subject really is inside the worker's namespace and not the host's, the worker accounts for the processes it owns, and cleanup leaves nothing unreaped",
+      "expected_causal_rejection_stage": null,
+      "negative_observations": [
+        "cleanup.unreaped"
+      ],
+      "positive_observations": [
+        "worker_netns",
+        "subject_netns",
+        "owned_pids"
+      ],
+      "predicate_count": 3,
+      "required_absent": [],
+      "required_minimum": {},
+      "required_observations": {
+        "cleanup.unreaped": []
+      },
+      "required_present": [
+        "worker_netns",
+        "subject_netns",
+        "host_netns",
+        "owned_pids",
+        "cleanup"
+      ],
+      "semantic_predicates": [
+        {
+          "field": "owned_pids",
+          "rule": "nonempty_collection"
+        },
+        {
+          "left_field": "subject_netns",
+          "right_field": "host_netns",
+          "rule": "fields_differ"
+        },
+        {
+          "left_field": "subject_netns",
+          "right_field": "worker_netns",
+          "rule": "fields_equal"
+        }
+      ]
+    },
+    "A7-R3R1-G02-UNMEASURED": {
+      "causal_purpose": "a missing measurement is refused as a refusal, not consumed as an empty observation: both a truncated section and a failed command produce a failed verdict that names the reason",
+      "expected_causal_rejection_stage": null,
+      "negative_observations": [
+        "truncated.ok",
+        "failed_command.ok"
+      ],
+      "positive_observations": [
+        "truncated.failed"
+      ],
+      "predicate_count": 1,
+      "required_absent": [],
+      "required_minimum": {},
+      "required_observations": {
+        "failed_command.ok": false,
+        "truncated.ok": false
+      },
+      "required_present": [],
+      "semantic_predicates": [
+        {
+          "field": "truncated.failed",
+          "item": "no_unmeasured_sections",
+          "rule": "collection_contains"
+        }
+      ]
+    },
+    "A7-R3R1-G03-ROOT": {
+      "causal_purpose": "an invalid run root is refused before anything is created: the process exits with the specific refusal code and the root does not exist afterwards",
+      "expected_causal_rejection_stage": null,
+      "negative_observations": [
+        "created"
+      ],
+      "positive_observations": [
+        "stdout",
+        "enclosing_exit"
+      ],
+      "predicate_count": 1,
+      "required_absent": [],
+      "required_minimum": {},
+      "required_observations": {
+        "created": false,
+        "enclosing_exit": 67
+      },
+      "required_present": [],
+      "semantic_predicates": [
+        {
+          "field": "stdout",
+          "names": "INVALID_RUN_ROOT",
+          "rule": "text_names_field"
+        }
+      ]
+    },
+    "A7-R3R1-G04-CASES": {
+      "causal_purpose": "parameter-case substitution is detected: swapping a case for another keeps the collected count identical, so only the identity comparison can refuse it - and it does",
+      "expected_causal_rejection_stage": null,
+      "negative_observations": [
+        "swapped.ok"
+      ],
+      "positive_observations": [
+        "good.ok"
+      ],
+      "predicate_count": 2,
+      "required_absent": [],
+      "required_minimum": {},
+      "required_observations": {
+        "good.ok": true,
+        "swapped.ok": false
+      },
+      "required_present": [],
+      "semantic_predicates": [
+        {
+          "left_field": "good_nodes",
+          "right_field": "swapped_nodes",
+          "rule": "fields_equal"
+        },
+        {
+          "field": "good_nodes",
+          "rule": "nonempty_collection"
+        }
+      ]
+    },
+    "A7-R3R1-G04-COMBINE": {
+      "causal_purpose": "collection and control reconciliation contribute independently: the combined defect is refused for both the missing-test and the missing-evidence reason, while the clean case is accepted",
+      "expected_causal_rejection_stage": null,
+      "negative_observations": [
+        "combined.ok"
+      ],
+      "positive_observations": [
+        "clean.ok"
+      ],
+      "predicate_count": 3,
+      "required_absent": [],
+      "required_minimum": {},
+      "required_observations": {
+        "clean.ok": true,
+        "combined.ok": false
+      },
+      "required_present": [],
+      "semantic_predicates": [
+        {
+          "field": "combined.reasons",
+          "item": "MISSING_REQUIRED_TEST",
+          "rule": "collection_contains"
+        },
+        {
+          "field": "combined.reasons",
+          "item": "MISSING_REQUIRED_EVIDENCE",
+          "rule": "collection_contains"
+        },
+        {
+          "field": "clean.violations",
+          "rule": "collection_empty"
+        }
+      ]
+    },
+    "A7-R3R1-G04-RUNID": {
+      "causal_purpose": "a record carrying the wrong execution identity is refused for the identity reason specifically, not for an unrelated defect",
+      "expected_causal_rejection_stage": null,
+      "negative_observations": [
+        "verdict.ok"
+      ],
+      "positive_observations": [
+        "verdict.reasons"
+      ],
+      "predicate_count": 1,
+      "required_absent": [],
+      "required_minimum": {},
+      "required_observations": {
+        "verdict.ok": false
+      },
+      "required_present": [],
+      "semantic_predicates": [
+        {
+          "field": "verdict.reasons",
+          "item": "WRONG_EXECUTION_IDENTITY",
+          "rule": "collection_contains"
+        }
+      ]
+    },
+    "A7-R3R1-G05-FAULTS": {
+      "causal_purpose": "the fault inventory is complete and every fault has an injection stage: an uninjectable fault would make its refusal unattributable",
+      "expected_causal_rejection_stage": null,
+      "negative_observations": [
+        "missing",
+        "no_injection_stage"
+      ],
+      "positive_observations": [
+        "faults"
+      ],
+      "predicate_count": 1,
+      "required_absent": [],
+      "required_minimum": {},
+      "required_observations": {
+        "missing": [],
+        "no_injection_stage": []
+      },
+      "required_present": [],
+      "semantic_predicates": [
+        {
+          "field": "faults",
+          "rule": "nonempty_collection"
+        }
+      ]
+    },
+    "A7-R3R1-G05-JOURNALDURABLE": {
+      "causal_purpose": "every journal record is on disk in order with no NUL bytes, and a journal truncated behind the writer's back is reported as damage rather than tolerated",
+      "expected_causal_rejection_stage": "boundary_journal_integrity",
+      "negative_observations": [
+        "gap_detected"
+      ],
+      "positive_observations": [
+        "records_written",
+        "sequences"
+      ],
+      "predicate_count": 2,
+      "required_absent": [],
+      "required_minimum": {},
+      "required_observations": {
+        "records_written": 25
+      },
+      "required_present": [],
+      "semantic_predicates": [
+        {
+          "field": "gap_detected",
+          "rule": "observed_present"
+        },
+        {
+          "field": "gap_detected",
+          "names": "records",
+          "rule": "text_names_field"
+        }
+      ]
+    },
+    "A7-R3R1-G05-LOG": {
+      "causal_purpose": "a producer run with no log is refused for the missing-producer-log reason specifically, and the enclosing process exits nonzero",
+      "expected_causal_rejection_stage": "logger",
+      "negative_observations": [
+        "logger.ok",
+        "certified"
+      ],
+      "positive_observations": [
+        "logger.reason"
+      ],
+      "predicate_count": 1,
+      "required_absent": [],
+      "required_minimum": {},
+      "required_observations": {
+        "certified": false,
+        "logger.ok": false,
+        "logger.reason": "MISSING_PRODUCER_LOG"
+      },
+      "required_present": [],
+      "semantic_predicates": [
+        {
+          "field": "enclosing_exit",
+          "rule": "exit_is_nonzero"
+        }
+      ]
+    },
+    "A7-R3R1-G05-NULJOURNAL": {
+      "causal_purpose": "a NUL-filled record is refused as structural damage, so a lost observation cannot be consumed as an ordinary malformed line - proven with a clean journal of the same shape still reading",
+      "expected_causal_rejection_stage": "boundary_journal_integrity",
+      "negative_observations": [
+        "corrupt_refused"
+      ],
+      "positive_observations": [
+        "clean_sequences",
+        "detail"
+      ],
+      "predicate_count": 2,
+      "required_absent": [],
+      "required_minimum": {},
+      "required_observations": {
+        "clean_sequences": [
+          1,
+          2,
+          3
+        ]
+      },
+      "required_present": [],
+      "semantic_predicates": [
+        {
+          "field": "corrupt_refused",
+          "rule": "observed_true"
+        },
+        {
+          "field": "detail",
+          "names": "NUL",
+          "rule": "text_names_field"
+        }
+      ]
+    },
+    "A7-R3R1-G05-POSTCOND": {
+      "causal_purpose": "a successful producer with a failed postcondition is not certified: one invocation, a zero observer exit, and a certification reason that names the failed mandatory stage",
+      "expected_causal_rejection_stage": "post_execution_repository_integrity",
+      "negative_observations": [
+        "stage_ok.POST_EXECUTION_REPOSITORY_INTEGRITY",
+        "certified"
+      ],
+      "positive_observations": [
+        "execution.producer_invocations",
+        "execution.observer_exit"
+      ],
+      "predicate_count": 2,
+      "required_absent": [],
+      "required_minimum": {},
+      "required_observations": {
+        "certified": false,
+        "execution.observer_exit": 0,
+        "execution.producer_invocations": 1,
+        "stage_ok.POST_EXECUTION_REPOSITORY_INTEGRITY": false
+      },
+      "required_present": [],
+      "semantic_predicates": [
+        {
+          "field": "certification_reason",
+          "prefix": "MANDATORY_STAGE_FAILED",
+          "rule": "text_starts_with"
+        },
+        {
+          "field": "stage_ok.TEST_PRODUCER",
+          "rule": "observed_true"
+        }
+      ]
+    },
+    "A7-R3R1-G05-SINGLE": {
+      "causal_purpose": "exactly one producer invocation produced an outcome that reconciles: the wrapper, child-written and producer exits agree and the reconciliation reports no problems",
+      "expected_causal_rejection_stage": null,
+      "negative_observations": [
+        "reconciliation.problems"
+      ],
+      "positive_observations": [
+        "execution.producer_invocations",
+        "execution.producer_exit",
+        "execution.child_written_exit"
+      ],
+      "predicate_count": 1,
+      "required_absent": [],
+      "required_minimum": {},
+      "required_observations": {
+        "execution.child_written_exit": 0,
+        "execution.producer_exit": 0,
+        "execution.producer_invocations": 1,
+        "reconciliation.problems": []
+      },
+      "required_present": [],
+      "semantic_predicates": [
+        {
+          "left_field": "execution.producer_exit",
+          "right_field": "execution.child_written_exit",
+          "rule": "fields_equal"
+        }
+      ]
+    },
+    "A7-R3R1-G07-BIND": {
+      "causal_purpose": "an authorization record that does not bind this candidate and manifest is refused with a binding-specific reason, not merely with a nonzero exit",
+      "expected_causal_rejection_stage": null,
+      "negative_observations": [
+        "enclosing_exit"
+      ],
+      "positive_observations": [
+        "stdout"
+      ],
+      "predicate_count": 1,
+      "required_absent": [],
+      "required_minimum": {},
+      "required_observations": {
+        "enclosing_exit": 69
+      },
+      "required_present": [],
+      "semantic_predicates": [
+        {
+          "field": "stdout",
+          "names": "AUTHORIZATION_RECORD_DOES_NOT_BIND_CANDIDATE",
+          "rule": "text_names_field"
+        }
+      ]
+    },
+    "A7-R3R1-G07-DENY": {
+      "causal_purpose": "authoritative execution is fail-closed: with no authorization record the run is refused with the reserved-authority reason and the final population is never dispatched",
+      "expected_causal_rejection_stage": null,
+      "negative_observations": [
+        "enclosing_exit"
+      ],
+      "positive_observations": [
+        "stdout"
+      ],
+      "predicate_count": 2,
+      "required_absent": [],
+      "required_minimum": {},
+      "required_observations": {
+        "enclosing_exit": 69
+      },
+      "required_present": [],
+      "semantic_predicates": [
+        {
+          "field": "stdout",
+          "names": "FINAL_AUTHORITATIVE_POPULATION_RESERVED_FOR_R4",
+          "rule": "text_names_field"
+        },
+        {
+          "field": "stdout",
+          "json_field": "final_population_dispatched",
+          "rule": "json_field_is",
+          "want": false
+        }
+      ]
+    },
+    "A7-R3R1-G07-SHARED": {
+      "causal_purpose": "readiness and authoritative execution share one stage architecture: the post-execution integrity stage runs after the producer stages in both, and the host-only population is a strict subset of the runtime one",
+      "expected_causal_rejection_stage": null,
+      "negative_observations": [
+        "host_only_population"
+      ],
+      "positive_observations": [
+        "stage_order",
+        "common",
+        "positions"
+      ],
+      "predicate_count": 3,
+      "required_absent": [],
+      "required_minimum": {},
+      "required_observations": {},
+      "required_present": [
+        "stage_order",
+        "common",
+        "positions",
+        "host_only_population",
+        "runtime_population"
+      ],
+      "semantic_predicates": [
+        {
+          "field": "stage_order",
+          "rule": "nonempty_collection"
+        },
+        {
+          "field": "positions",
+          "rule": "collection_is_sorted"
+        },
+        {
+          "field": "host_only_population",
+          "of_field": "runtime_population",
+          "rule": "collection_is_strict_subset"
+        }
+      ]
+    },
+    "A7-T02": {
+      "causal_purpose": "a server certificate signed by an untrusted CA is refused by TLS certificate verification, and the refusal is attributed to verification rather than to a timeout, a missing broker or an unrelated exception",
+      "expected_causal_rejection_stage": "tls_certificate_verification",
+      "negative_observations": [
+        "connected",
+        "admitted"
+      ],
+      "positive_observations": [
+        "attempted_connection",
+        "listener_kind",
+        "expected_failure_cause"
+      ],
+      "predicate_count": 2,
+      "required_absent": [],
+      "required_minimum": {},
+      "required_observations": {
+        "admitted": false,
+        "certificate_validation_refused": true,
+        "connected": false,
+        "expected_failure_cause": "SSLCertVerificationError",
+        "failure_cause": "SSLCertVerificationError",
+        "listener_kind": "tls",
+        "verification_failed": true
+      },
+      "required_present": [],
+      "semantic_predicates": [
+        {
+          "expect_type": "SSLCertVerificationError",
+          "field": "failure_cause",
+          "forbid_types": [
+            "TIMED_OUT",
+            "UNATTRIBUTED_FAILURE",
+            "ADMITTED",
+            "ConnectionRefusedError"
+          ],
+          "rule": "failure_is_the_expected_refusal"
+        },
+        {
+          "field": "admitted",
+          "rule": "non_admission"
+        }
+      ]
+    },
+    "A7-T03": {
+      "causal_purpose": "a certificate that does not name the presented host is refused by hostname verification, and the refusal names the mismatch",
+      "expected_causal_rejection_stage": "tls_hostname_verification",
+      "negative_observations": [
+        "connected",
+        "admitted"
+      ],
+      "positive_observations": [
+        "attempted_connection",
+        "listener_kind"
+      ],
+      "predicate_count": 2,
+      "required_absent": [],
+      "required_minimum": {},
+      "required_observations": {
+        "admitted": false,
+        "certificate_validation_refused": true,
+        "connected": false,
+        "failure_cause": "SSLCertVerificationError",
+        "hostname_mismatch_reported": true,
+        "listener_kind": "tls"
+      },
+      "required_present": [],
+      "semantic_predicates": [
+        {
+          "expect_type": "SSLCertVerificationError",
+          "field": "failure_cause",
+          "forbid_types": [
+            "TIMED_OUT",
+            "UNATTRIBUTED_FAILURE",
+            "ADMITTED"
+          ],
+          "rule": "failure_is_the_expected_refusal"
+        },
+        {
+          "field": "hostname_mismatch_reported",
+          "rule": "observed_true"
+        }
+      ]
+    },
+    "A7-T04": {
+      "causal_purpose": "plaintext MQTT cannot establish a session on a TLS-only listener and the broker reports the failure in its TLS layer, so the refusal is attributed to TLS rather than to nothing listening",
+      "expected_causal_rejection_stage": "tls_layer",
+      "negative_observations": [
+        "connected",
+        "admitted"
+      ],
+      "positive_observations": [
+        "broker_reported_tls_failure",
+        "broker_tls_log_lines"
+      ],
+      "predicate_count": 1,
+      "required_absent": [],
+      "required_minimum": {
+        "broker_tls_log_lines": 1
+      },
+      "required_observations": {
+        "admitted": false,
+        "broker_reported_tls_failure": true,
+        "connected": false,
+        "listener_kind": "tls"
+      },
+      "required_present": [],
+      "semantic_predicates": [
+        {
+          "field": "admitted",
+          "rule": "non_admission"
+        }
+      ]
+    },
+    "A7-T06": {
+      "causal_purpose": "an mTLS listener refuses a client that presents no certificate, and the broker log attributes the refusal to the missing client certificate",
+      "expected_causal_rejection_stage": "mtls_client_authentication",
+      "negative_observations": [
+        "connected",
+        "admitted"
+      ],
+      "positive_observations": [
+        "broker_required_client_certificate",
+        "broker_required_client_certificate_lines"
+      ],
+      "predicate_count": 1,
+      "required_absent": [],
+      "required_minimum": {
+        "broker_required_client_certificate_lines": 1
+      },
+      "required_observations": {
+        "admitted": false,
+        "broker_required_client_certificate": true,
+        "client_certificate_presented": false,
+        "connected": false,
+        "listener_kind": "mtls"
+      },
+      "required_present": [],
+      "semantic_predicates": [
+        {
+          "field": "admitted",
+          "rule": "non_admission"
+        }
+      ]
+    },
+    "A7-T07": {
+      "causal_purpose": "an mTLS listener refuses a client certificate signed by an untrusted CA, and the broker log attributes the refusal to client-certificate verification rather than to the absence of a certificate",
+      "expected_causal_rejection_stage": "mtls_client_certificate_verification",
+      "negative_observations": [
+        "connected",
+        "admitted"
+      ],
+      "positive_observations": [
+        "broker_rejected_untrusted_client_ca",
+        "broker_untrusted_ca_lines"
+      ],
+      "predicate_count": 1,
+      "required_absent": [],
+      "required_minimum": {
+        "broker_untrusted_ca_lines": 1
+      },
+      "required_observations": {
+        "admitted": false,
+        "broker_rejected_untrusted_client_ca": true,
+        "client_certificate_presented": true,
+        "connected": false,
+        "listener_kind": "mtls"
+      },
+      "required_present": [],
+      "semantic_predicates": [
+        {
+          "field": "admitted",
+          "rule": "non_admission"
+        }
+      ]
+    }
+  },
+  "schema": "a7-g1-contract-catalogue/1"
+}

@@ -1,0 +1,93 @@
+{
+  "causal_stage": "broker_authorization",
+  "control_id": "A7-R2R1-G01b",
+  "duration_s": 1.6093,
+  "expected": "a device principal publishing each down-stream canonical class is refused with PUBACK 0x87 while an active selected receiver is subscribed to the trusted namespace; the uniquely attributable payload never appears; a valid message is then admitted, proving the observer was live throughout",
+  "notes": [
+    "Absence is established against an active, validated receiver that demonstrably delivers during the same window. This is bounded absence, not proof of absence for all time."
+  ],
+  "observed": {
+    "absence_window_s": 1.5,
+    "cases": {
+      "capture_request": {
+        "delivered": false,
+        "puback_reason_code": 135,
+        "topic": "a7/v1/synth-tenant-vectors/sim-main-1/capture_request",
+        "wire_sha256": "a7f639d3d17deb0eb42a38ecf4f94f020219fef9a7122bf9494892374f462e7f"
+      },
+      "command_pump": {
+        "delivered": false,
+        "puback_reason_code": 135,
+        "topic": "a7/v1/synth-tenant-vectors/sim-main-1/command",
+        "wire_sha256": "0f0e504e1b4021473787a9ef7fd2b79097b2103630eac37a6502b49617d78a6f"
+      },
+      "command_pump_stop": {
+        "delivered": false,
+        "puback_reason_code": 135,
+        "topic": "a7/v1/synth-tenant-vectors/sim-main-1/command",
+        "wire_sha256": "5aab5bcf48b1d2b8b919bec7843cc048cb594d5dd40fc1037e44401cd708805c"
+      },
+      "command_window_a": {
+        "delivered": false,
+        "puback_reason_code": 135,
+        "topic": "a7/v1/synth-tenant-vectors/sim-main-1/command",
+        "wire_sha256": "9100a4505e156c0d154cad40ec8e625ec4c819f03f7ad238c4a925f1e8696cc7"
+      },
+      "command_window_b": {
+        "delivered": false,
+        "puback_reason_code": 135,
+        "topic": "a7/v1/synth-tenant-vectors/sim-main-1/command",
+        "wire_sha256": "433bb7dfa9758ffe6a5a12550ccf240ac3aa9bd8571541b36f1b400eaeb7d969"
+      },
+      "image_receipt": {
+        "delivered": false,
+        "puback_reason_code": 135,
+        "topic": "a7/v1/synth-tenant-vectors/sim-main-1/image_receipt",
+        "wire_sha256": "7aff012bc115a107a0065d5828237c33bb183e70bb959409d486508946142b01"
+      },
+      "image_receipt_0": {
+        "delivered": false,
+        "puback_reason_code": 135,
+        "topic": "a7/v1/synth-tenant-vectors/sim-main-1/image_receipt",
+        "wire_sha256": "7ee1dbe45d8756da65b369ff433e0595a3971760f12dec053471945d64f8b064"
+      },
+      "image_receipt_1": {
+        "delivered": false,
+        "puback_reason_code": 135,
+        "topic": "a7/v1/synth-tenant-vectors/sim-main-1/image_receipt",
+        "wire_sha256": "4078d5046917efbf44aef5738d9ff8a2d07d8d238683009389f08c68fe6aee97"
+      },
+      "image_receipt_15728640": {
+        "delivered": false,
+        "puback_reason_code": 135,
+        "topic": "a7/v1/synth-tenant-vectors/sim-main-1/image_receipt",
+        "wire_sha256": "30459fe666b8215736fe82ee4c8a71e47f3a2e3c11466da08215422737f65c48"
+      },
+      "image_receipt_15728641": {
+        "delivered": false,
+        "puback_reason_code": 135,
+        "topic": "a7/v1/synth-tenant-vectors/sim-main-1/image_receipt",
+        "wire_sha256": "0c43043477898e509a09f24fdd6a53e5343f2fe8b88697907057346f373c331e"
+      },
+      "noncanonical_scope": {
+        "delivered": false,
+        "puback_reason_code": 135,
+        "topic": "a7/v1/synth-tenant-vectors/sim-main-1/command",
+        "wire_sha256": "cfc05b5f19b1a978399e44224e28d33c90158790f2b833806190d43fde2d1885"
+      },
+      "null_scope": {
+        "delivered": false,
+        "puback_reason_code": 135,
+        "topic": "a7/v1/synth-tenant-vectors/sim-main-1/command",
+        "wire_sha256": "7b2f3a60a60dd19fc8b94aa083c6c57befc3a8314d4878f8d0fe70dfe8376fdc"
+      }
+    },
+    "denied_count": 12,
+    "observer_live_positive": {
+      "admitted": true,
+      "raw_sha256": "637b16f6231850ac3d68c8d175dbacc1bd3fc76144d0e860bbf1da4619d8ab66"
+    }
+  },
+  "status": "PASS",
+  "title": "ACL-denied down-stream classes are denied and never delivered to an active receiver"
+}

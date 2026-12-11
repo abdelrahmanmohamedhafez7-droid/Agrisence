@@ -1,0 +1,67 @@
+[
+  {
+    "name": "c02",
+    "journal_path": "/tmp/a7cp01-run.Dkqm8QRg/boundaries/c02/journal.jsonl",
+    "config_path": "/tmp/a7cp01-run.Dkqm8QRg/boundaries/c02/config.json",
+    "mode": "envelope",
+    "protocol": "v5",
+    "client_id": "a7-boundary-c02",
+    "username": "synth-principal-boundary",
+    "port": 19900,
+    "exit_code": 0,
+    "pid": 3451,
+    "network_namespace": "net:[4026532087]"
+  },
+  {
+    "name": "r1-positive",
+    "journal_path": "/tmp/a7cp01-run.Dkqm8QRg/boundaries/r1-positive/journal.jsonl",
+    "config_path": "/tmp/a7cp01-run.Dkqm8QRg/boundaries/r1-positive/config.json",
+    "mode": "envelope",
+    "protocol": "v5",
+    "client_id": "a7-boundary-r1-positive",
+    "username": "synth-principal-boundary",
+    "port": 19903,
+    "exit_code": 0,
+    "pid": 3467,
+    "network_namespace": "net:[4026532087]"
+  },
+  {
+    "name": "r1-trust-change",
+    "journal_path": "/tmp/a7cp01-run.Dkqm8QRg/boundaries/r1-trust-change/journal.jsonl",
+    "config_path": "/tmp/a7cp01-run.Dkqm8QRg/boundaries/r1-trust-change/config.json",
+    "mode": "envelope",
+    "protocol": "v5",
+    "client_id": "a7-boundary-r1-trust-change",
+    "username": "synth-principal-boundary",
+    "port": 19910,
+    "exit_code": 0,
+    "pid": 3501,
+    "network_namespace": "net:[4026532087]"
+  },
+  {
+    "name": "r1-extra-field",
+    "journal_path": "/tmp/a7cp01-run.Dkqm8QRg/boundaries/r1-extra-field/journal.jsonl",
+    "config_path": "/tmp/a7cp01-run.Dkqm8QRg/boundaries/r1-extra-field/config.json",
+    "mode": "envelope",
+    "protocol": "v5",
+    "client_id": "a7-boundary-r1-extra-field",
+    "username": "synth-principal-boundary",
+    "port": 19911,
+    "exit_code": 0,
+    "pid": 3519,
+    "network_namespace": "net:[4026532087]"
+  },
+  {
+    "name": "r1-unique",
+    "journal_path": "/tmp/a7cp01-run.Dkqm8QRg/boundaries/r1-unique/journal.jsonl",
+    "config_path": "/tmp/a7cp01-run.Dkqm8QRg/boundaries/r1-unique/config.json",
+    "mode": "envelope",
+    "protocol": "v5",
+    "client_id": "a7-boundary-r1-unique",
+    "username": "synth-principal-boundary",
+    "port": 19912,
+    "exit_code": 0,
+    "pid": 3537,
+    "network_namespace": "net:[4026532087]"
+  }
+]

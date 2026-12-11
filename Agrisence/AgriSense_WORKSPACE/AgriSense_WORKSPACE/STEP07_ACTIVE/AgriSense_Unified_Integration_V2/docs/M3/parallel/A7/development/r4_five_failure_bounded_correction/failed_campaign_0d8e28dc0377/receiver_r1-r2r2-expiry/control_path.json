@@ -1,0 +1,5 @@
+{
+ "control_path": "/tmp/a7cp01-run.R4-2dce0915-20261210T180340Z-0d8e28dc0377/subjects/g03c-expiry/boundaries/r1-r2r2-expiry/control.sock",
+ "control_path_bytes": 117,
+ "note": "reduced from the receiver config.json: only the control socket path is relevant; credential-bearing fields omitted"
+}

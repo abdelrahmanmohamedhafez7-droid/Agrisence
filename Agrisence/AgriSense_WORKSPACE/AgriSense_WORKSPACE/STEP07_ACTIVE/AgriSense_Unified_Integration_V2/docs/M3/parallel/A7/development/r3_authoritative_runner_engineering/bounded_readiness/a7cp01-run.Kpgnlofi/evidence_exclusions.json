@@ -1,0 +1,1296 @@
+{
+  "run_id": "a7cp01-run.Kpgnlofi",
+  "excluded_count": 215,
+  "excluded": [
+    {
+      "artifact": "acls/envelope.acl",
+      "reason": "unsupported artifact type '.acl'",
+      "sha256": "c5fece5e31d88371de2cc522c85f1a89cf2a85097945c29c84564f07f91a6294",
+      "bytes": 1349
+    },
+    {
+      "artifact": "acls/envelope_anon.acl",
+      "reason": "unsupported artifact type '.acl'",
+      "sha256": "8f6a15c22d9c7898f0dc5294af4ac12f10a7ce480a2569dc8245b0ab71350610",
+      "bytes": 1410
+    },
+    {
+      "artifact": "acls/envelope_broad.acl",
+      "reason": "unsupported artifact type '.acl'",
+      "sha256": "aaa10b4180fc21f242b605678286faac5e1c31475dae2a80e6f0e8a359bf70e3",
+      "bytes": 1498
+    },
+    {
+      "artifact": "acls/envelope_supported_tls.acl",
+      "reason": "unsupported artifact type '.acl'",
+      "sha256": "9060244d765cecbbac815a9cf18fd807a43275a3d16e916dfff40ca0cb9a4db0",
+      "bytes": 1402
+    },
+    {
+      "artifact": "acls/envelope_trustedwrite.acl",
+      "reason": "unsupported artifact type '.acl'",
+      "sha256": "8629f157c3f523167fbd6cd7a4d41be60c0edc014aeb1e7c59f2e60a587bfd2a",
+      "bytes": 1374
+    },
+    {
+      "artifact": "acls/envelope_verified.acl",
+      "reason": "unsupported artifact type '.acl'",
+      "sha256": "c5fece5e31d88371de2cc522c85f1a89cf2a85097945c29c84564f07f91a6294",
+      "bytes": 1349
+    },
+    {
+      "artifact": "acls/property_narrow.acl",
+      "reason": "unsupported artifact type '.acl'",
+      "sha256": "d3a991c68ff74d53e3d68a983044c1ab2e6e0035929d7111ac0ff607ff4958fd",
+      "bytes": 1468
+    },
+    {
+      "artifact": "acls/property_read_probe.acl",
+      "reason": "unsupported artifact type '.acl'",
+      "sha256": "a693c94e757fc0d80a1d3252d88838ac4ed6068f4d610c8efd53955234d8497d",
+      "bytes": 1427
+    },
+    {
+      "artifact": "adapter_build.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "962c321f2abfdf90b7904124dbf2ef223abc74aeb9efd0a9e41c8f0aada49d1f",
+      "bytes": 190
+    },
+    {
+      "artifact": "boundaries/c02/config.json",
+      "reason": "secret-shaped content (synthetic_password_value)",
+      "sha256": "3158d3d0fc72709e0de86cb3c290c45cb4bb8f53d3688b8ca81aa123f5fa2f46",
+      "bytes": 937
+    },
+    {
+      "artifact": "boundaries/c02/stderr.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/c02/stdout.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n04/config.json",
+      "reason": "secret-shaped content (synthetic_password_value)",
+      "sha256": "7e89c1c2e392bec61648e3e59ea797ec49a0a4239e2f8b93c5fe34a316ad793b",
+      "bytes": 891
+    },
+    {
+      "artifact": "boundaries/n04/stderr.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n04/stdout.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n05/config.json",
+      "reason": "secret-shaped content (synthetic_password_value)",
+      "sha256": "b2467275682c70fd63765ac928eabdd490a6ab3551fa0840711472a61778ebfc",
+      "bytes": 891
+    },
+    {
+      "artifact": "boundaries/n05/stderr.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n05/stdout.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n06/config.json",
+      "reason": "secret-shaped content (synthetic_password_value)",
+      "sha256": "f99ded82874000efcfe739ac873644a119336920ca697bf6f03be19b98f9fc33",
+      "bytes": 886
+    },
+    {
+      "artifact": "boundaries/n06/stderr.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n06/stdout.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n07/config.json",
+      "reason": "secret-shaped content (synthetic_password_value)",
+      "sha256": "c9f11d233dd14831fb37a4faabfd59cd3972ec4e833d63aa1987c904cb92f1d6",
+      "bytes": 891
+    },
+    {
+      "artifact": "boundaries/n07/stderr.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n07/stdout.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n08/config.json",
+      "reason": "secret-shaped content (synthetic_password_value)",
+      "sha256": "acc9af632370e4974dc530be34eb52c1a36b97e26b39335e0e0edec22a0b7788",
+      "bytes": 891
+    },
+    {
+      "artifact": "boundaries/n08/stderr.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n08/stdout.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n09/config.json",
+      "reason": "secret-shaped content (synthetic_password_value)",
+      "sha256": "08ea099f246d28e9d149e753e1d424c91057b8a97d4746c4a26d3bac4ab4c977",
+      "bytes": 891
+    },
+    {
+      "artifact": "boundaries/n09/stderr.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n09/stdout.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n10/config.json",
+      "reason": "secret-shaped content (synthetic_password_value)",
+      "sha256": "f1ad3ba584b70d74aa97d05841b1a3d4b41c5145cc59c5704a2afdf8b93ee7c7",
+      "bytes": 891
+    },
+    {
+      "artifact": "boundaries/n10/stderr.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n10/stdout.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n11/config.json",
+      "reason": "secret-shaped content (synthetic_password_value)",
+      "sha256": "809a61aa85b0b652f84a07fc90f093b8631df8adf0c07f232b3dd4c122f2c6d6",
+      "bytes": 891
+    },
+    {
+      "artifact": "boundaries/n11/stderr.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n11/stdout.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n12/config.json",
+      "reason": "secret-shaped content (synthetic_password_value)",
+      "sha256": "ff56dde4f92683cf0ee396999a2f67041bc1375820795ff9d38b30b98072f300",
+      "bytes": 891
+    },
+    {
+      "artifact": "boundaries/n12/stderr.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n12/stdout.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n13/config.json",
+      "reason": "secret-shaped content (synthetic_password_value)",
+      "sha256": "9bef6ed4046e86ac2a440c5f598041b8815e08256c573aa4443c1eb9a674a0fd",
+      "bytes": 891
+    },
+    {
+      "artifact": "boundaries/n13/stderr.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n13/stdout.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n14/config.json",
+      "reason": "secret-shaped content (synthetic_password_value)",
+      "sha256": "918202564bff6d0108e87b9877e5c0b16030ae202fb6fc6ef14308f09aae040f",
+      "bytes": 891
+    },
+    {
+      "artifact": "boundaries/n14/stderr.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n14/stdout.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n15/config.json",
+      "reason": "secret-shaped content (synthetic_password_value)",
+      "sha256": "2a217b7fe28ccbe2169dffb9eb0ea99f0a798d7f7e8f5322658d05020625ff53",
+      "bytes": 891
+    },
+    {
+      "artifact": "boundaries/n15/stderr.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n15/stdout.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n16/config.json",
+      "reason": "secret-shaped content (synthetic_password_value)",
+      "sha256": "066688801e78c297ccb7b12c5b7490bbbac66193a6383b02e90ff3f83f64ba61",
+      "bytes": 891
+    },
+    {
+      "artifact": "boundaries/n16/stderr.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n16/stdout.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n17/config.json",
+      "reason": "secret-shaped content (synthetic_password_value)",
+      "sha256": "3c871ae8cb8a0da2cef2a26e8ae44184570dc7f54dceec8836c117687eb942c0",
+      "bytes": 891
+    },
+    {
+      "artifact": "boundaries/n17/stderr.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n17/stdout.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n18/config.json",
+      "reason": "secret-shaped content (synthetic_password_value)",
+      "sha256": "65c60159aa7a9b27e40e58dc079554bf957b63340fba8bf35961807004e4cbb7",
+      "bytes": 891
+    },
+    {
+      "artifact": "boundaries/n18/stderr.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n18/stdout.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n19/config.json",
+      "reason": "secret-shaped content (synthetic_password_value)",
+      "sha256": "95c385dfc4046decf82e087d59ce4e26b1c04804d069b295791c55f8c8c9f027",
+      "bytes": 891
+    },
+    {
+      "artifact": "boundaries/n19/stderr.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n19/stdout.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n20/config.json",
+      "reason": "secret-shaped content (synthetic_password_value)",
+      "sha256": "eddc185718934eedb2c46eb778f997e5d4373a700417ea3191e8607c69d09a45",
+      "bytes": 891
+    },
+    {
+      "artifact": "boundaries/n20/stderr.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n20/stdout.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n21/config.json",
+      "reason": "secret-shaped content (synthetic_password_value)",
+      "sha256": "7db5f81b3f47a2c73fc738a0a8dc087d60bded1f1836db8c82d512d6ee0be1dc",
+      "bytes": 891
+    },
+    {
+      "artifact": "boundaries/n21/stderr.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n21/stdout.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n22/config.json",
+      "reason": "secret-shaped content (synthetic_password_value)",
+      "sha256": "970013ade5ea6e786e502f6025cc79da6e0a0e2159fb78b33349474559b2bc3b",
+      "bytes": 891
+    },
+    {
+      "artifact": "boundaries/n22/stderr.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n22/stdout.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n23/config.json",
+      "reason": "secret-shaped content (synthetic_password_value)",
+      "sha256": "601e13afe88c5027e6dc0c9e878f1b164f8296c888eccee06b86b53294c9aa69",
+      "bytes": 891
+    },
+    {
+      "artifact": "boundaries/n23/stderr.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n23/stdout.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n24/config.json",
+      "reason": "secret-shaped content (synthetic_password_value)",
+      "sha256": "aa58c6dc919dd44b3643fa917aa51a1469203462f5ab04fc1a01282f83d51ba2",
+      "bytes": 891
+    },
+    {
+      "artifact": "boundaries/n24/stderr.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n24/stdout.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n25/config.json",
+      "reason": "secret-shaped content (synthetic_password_value)",
+      "sha256": "d3de982686de67260f3ebc56949f9eb2a9692842f7264e99a529de2caa4f4221",
+      "bytes": 886
+    },
+    {
+      "artifact": "boundaries/n25/stderr.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n25/stdout.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n26/config.json",
+      "reason": "secret-shaped content (synthetic_password_value)",
+      "sha256": "ac16c73d1898aac161703d9f6e61d60f7cd1e7b09ac4ad3de30cc30fadd1cbf9",
+      "bytes": 886
+    },
+    {
+      "artifact": "boundaries/n26/stderr.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/n26/stdout.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/r1-extra-field/config.json",
+      "reason": "secret-shaped content (synthetic_password_value)",
+      "sha256": "edb6fcffa5d982d63f136e28f4bc690b6556a3a242fd6e532e93a816a305f73b",
+      "bytes": 921
+    },
+    {
+      "artifact": "boundaries/r1-extra-field/stderr.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/r1-extra-field/stdout.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/r1-positive/config.json",
+      "reason": "secret-shaped content (synthetic_password_value)",
+      "sha256": "190591832cdfac6691b7e43f82c30561153a90a4438835b40524205dc7ad528d",
+      "bytes": 976
+    },
+    {
+      "artifact": "boundaries/r1-positive/stderr.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/r1-positive/stdout.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/r1-trust-change/config.json",
+      "reason": "secret-shaped content (synthetic_password_value)",
+      "sha256": "26d88bf04c28f00f3dc789837ca503d5bbe205419ca7dac8f915c71ee39ebcce",
+      "bytes": 934
+    },
+    {
+      "artifact": "boundaries/r1-trust-change/stderr.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/r1-trust-change/stdout.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/r1-unique/config.json",
+      "reason": "secret-shaped content (synthetic_password_value)",
+      "sha256": "642f76bc4dcfe8d406e211013dbbf111a74d9c08cbb843889cc3e80c8e5c610b",
+      "bytes": 968
+    },
+    {
+      "artifact": "boundaries/r1-unique/stderr.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "boundaries/r1-unique/stdout.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "brokers/envelope/broker.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "a0dc9454c5f417c53a2f29f42b66dc8aa82c69637ed467a8f4171e8697395dbc",
+      "bytes": 56882
+    },
+    {
+      "artifact": "brokers/envelope/mosquitto.conf",
+      "reason": "unsupported artifact type '.conf'",
+      "sha256": "5faf0673bcf2085abde2fc1918ad4967829188f2cc164335f7b2455d5e2a9a3f",
+      "bytes": 559
+    },
+    {
+      "artifact": "brokers/envelope_anon/broker.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "25926478d86b10a00026b4b8d2df036f8ef602ea8987ad99f673be5a95f4b361",
+      "bytes": 2320
+    },
+    {
+      "artifact": "brokers/envelope_anon/mosquitto.conf",
+      "reason": "unsupported artifact type '.conf'",
+      "sha256": "7853d791022e0cbb52eefeba113885c296d31533efa7f506610f7341c63b1a33",
+      "bytes": 573
+    },
+    {
+      "artifact": "brokers/envelope_broad/broker.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "4ee1f3ede9b66356905552acffa8f30b7c45cb59ab5c6260fd297f5c0d10bafb",
+      "bytes": 4292
+    },
+    {
+      "artifact": "brokers/envelope_broad/mosquitto.conf",
+      "reason": "unsupported artifact type '.conf'",
+      "sha256": "7f6bf6cdd021836ccf3f9f75cf19ef35a8e72b8407ec31a1b1e9c4a91c3cf412",
+      "bytes": 577
+    },
+    {
+      "artifact": "brokers/envelope_supported_tls/broker.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "565029cf436b64d26b5faf144fd50de1195fc63712e87a176af6290b06d5c5a6",
+      "bytes": 656
+    },
+    {
+      "artifact": "brokers/envelope_supported_tls/mosquitto.conf",
+      "reason": "unsupported artifact type '.conf'",
+      "sha256": "a50ad54e0297b30218be1b331f30b322cfbba713e03c36fd851376cc8885796e",
+      "bytes": 761
+    },
+    {
+      "artifact": "brokers/envelope_trustedwrite/broker.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "fa9fc51047b3363b1506c2d69f795dfa1b33ab2cc9bbd7a36804554fcc84d8de",
+      "bytes": 2150
+    },
+    {
+      "artifact": "brokers/envelope_trustedwrite/mosquitto.conf",
+      "reason": "unsupported artifact type '.conf'",
+      "sha256": "cc23c9a2b390b99136d1a1b25e808bdb404e5e48a87c5f7a0a5de6b89537d0e2",
+      "bytes": 598
+    },
+    {
+      "artifact": "brokers/envelope_verified/broker.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "87dbc7767cd13c3e8cffc6dee3f81f7420c5567d35d38f8e22d731f47e04cfc2",
+      "bytes": 663
+    },
+    {
+      "artifact": "brokers/envelope_verified/mosquitto.conf",
+      "reason": "unsupported artifact type '.conf'",
+      "sha256": "c9189895cf8ab733ff5f0e12fc3c0066811b26c18681b327ccac64443e205a47",
+      "bytes": 612
+    },
+    {
+      "artifact": "brokers/property_narrow/broker.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "2368a6a1cb7b4f3d21c134882346ae9620b601063850398d14b9a2123843b7ff",
+      "bytes": 3771
+    },
+    {
+      "artifact": "brokers/property_narrow/mosquitto.conf",
+      "reason": "unsupported artifact type '.conf'",
+      "sha256": "b646c51b6a418b73e626f27eb2184b486e467f144aaf78c7202653bdc2db3ee9",
+      "bytes": 588
+    },
+    {
+      "artifact": "brokers/property_read_probe/broker.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "d004dc5acd0c8772ce1b0c6fd853c212bd2636545e24972085b77bd4595a0a9c",
+      "bytes": 4102
+    },
+    {
+      "artifact": "brokers/property_read_probe/mosquitto.conf",
+      "reason": "unsupported artifact type '.conf'",
+      "sha256": "ab542944ea11874db55a4a6861e0a99c19c27ad7af7005035b738023e8f94216",
+      "bytes": 592
+    },
+    {
+      "artifact": "pki/ca.crt",
+      "reason": "forbidden artifact type '.crt'",
+      "sha256": "2464482de66c8ed6e629678fcf67c79715f5549014d4e2624874cbb11c4693a7",
+      "bytes": 1168
+    },
+    {
+      "artifact": "pki/ca.key",
+      "reason": "forbidden artifact type '.key'",
+      "sha256": "5f5623c2f5b74e87d3ff62a53f0329ded9a5eb52883461bddf43214a3f6fec2d",
+      "bytes": 1704
+    },
+    {
+      "artifact": "pki/ca.srl",
+      "reason": "forbidden artifact type '.srl'",
+      "sha256": "319c454da271f5301cde48637e5d2cbf4b2c4cf99f78884307db9515d51f6aac",
+      "bytes": 41
+    },
+    {
+      "artifact": "pki/client-dev-a-untrusted.crt",
+      "reason": "forbidden artifact type '.crt'",
+      "sha256": "77c4cd12d2f340014a8163268102409ea0423b968a3115558bcadeb72d53082c",
+      "bytes": 1302
+    },
+    {
+      "artifact": "pki/client-dev-a-untrusted.csr",
+      "reason": "forbidden artifact type '.csr'",
+      "sha256": "25f56c31c6e932a8b031f79dd5165821e75ca7e3116b0b9e08a78209009c153f",
+      "bytes": 940
+    },
+    {
+      "artifact": "pki/client-dev-a-untrusted.ext",
+      "reason": "unsupported artifact type '.ext'",
+      "sha256": "54869214b236fa67421cb177cab3886de2cabdc2e7b2a4bb6b969b2259c068ce",
+      "bytes": 137
+    },
+    {
+      "artifact": "pki/client-dev-a-untrusted.key",
+      "reason": "forbidden artifact type '.key'",
+      "sha256": "c1758623a35c551f83d68df1b567c026e0ebe224eb6d25caa71bbf897233d2af",
+      "bytes": 1704
+    },
+    {
+      "artifact": "pki/client-dev-a.crt",
+      "reason": "forbidden artifact type '.crt'",
+      "sha256": "1fa341d2993bcc750488c9f33304011e50c3737455a3492a198eea12b9611f5a",
+      "bytes": 1285
+    },
+    {
+      "artifact": "pki/client-dev-a.csr",
+      "reason": "forbidden artifact type '.csr'",
+      "sha256": "abcbcf38939fa917cdbfc24b66066d3a256788ceb89362a6e30b9ac44f26c0de",
+      "bytes": 940
+    },
+    {
+      "artifact": "pki/client-dev-a.ext",
+      "reason": "unsupported artifact type '.ext'",
+      "sha256": "54869214b236fa67421cb177cab3886de2cabdc2e7b2a4bb6b969b2259c068ce",
+      "bytes": 137
+    },
+    {
+      "artifact": "pki/client-dev-a.key",
+      "reason": "forbidden artifact type '.key'",
+      "sha256": "1ee68a89ca56b94566ca6c3fec218cd25011ddf9e9d497a2cef9f26227b0c073",
+      "bytes": 1704
+    },
+    {
+      "artifact": "pki/openssl.cnf",
+      "reason": "unsupported artifact type '.cnf'",
+      "sha256": "8d12bee9eaacb3b7ea3c4332ed13dda91732de740fa8a98a1d4288bbfe56ef3c",
+      "bytes": 342
+    },
+    {
+      "artifact": "pki/server-untrusted.crt",
+      "reason": "forbidden artifact type '.crt'",
+      "sha256": "79aa46f409f9c92bb1d27c98fe2e0e970ce86263b97f5aeb0d97e215c3eaa59b",
+      "bytes": 1277
+    },
+    {
+      "artifact": "pki/server-untrusted.csr",
+      "reason": "forbidden artifact type '.csr'",
+      "sha256": "308220ab531d6b28df3831f7547e7d7afe9689451b0a87ff369ff6ca5931f278",
+      "bytes": 924
+    },
+    {
+      "artifact": "pki/server-untrusted.ext",
+      "reason": "unsupported artifact type '.ext'",
+      "sha256": "4836947f5aa394d56b21a362d500564a85f988432985651b1de858296e882e6f",
+      "bytes": 138
+    },
+    {
+      "artifact": "pki/server-untrusted.key",
+      "reason": "forbidden artifact type '.key'",
+      "sha256": "e24c5522d8336b71374e09644296dd72cffa9c2f5be26994a7d005ea22bbf3b7",
+      "bytes": 1704
+    },
+    {
+      "artifact": "pki/server-wronghost.crt",
+      "reason": "forbidden artifact type '.crt'",
+      "sha256": "0583d20100743e1a3e4bbecd9cddd6ef1cd31baf84d703a34ab5869e6eb3480d",
+      "bytes": 1273
+    },
+    {
+      "artifact": "pki/server-wronghost.csr",
+      "reason": "forbidden artifact type '.csr'",
+      "sha256": "aadf8d905da89da8ab29615821b9c8289da2fd5d7129691bcac3d44a0b8ab422",
+      "bytes": 932
+    },
+    {
+      "artifact": "pki/server-wronghost.ext",
+      "reason": "unsupported artifact type '.ext'",
+      "sha256": "a50243b4df8ffde11c70cf7558dbbd0465af055caa45a0f277edef3bc8fbdf78",
+      "bytes": 132
+    },
+    {
+      "artifact": "pki/server-wronghost.key",
+      "reason": "forbidden artifact type '.key'",
+      "sha256": "fb0b60d659ee7be4c6486711371fc528529c4a12560493cb73b54f7bef398b32",
+      "bytes": 1704
+    },
+    {
+      "artifact": "pki/server.crt",
+      "reason": "forbidden artifact type '.crt'",
+      "sha256": "75ab73f06686258c5e489819f45decf8e1192b91603234ff60c93d7e15c17ccf",
+      "bytes": 1261
+    },
+    {
+      "artifact": "pki/server.csr",
+      "reason": "forbidden artifact type '.csr'",
+      "sha256": "99fb61cd2a6073aaf362be35f8553c458e3c2b6220dd0aca9ae191c6a11d2fd5",
+      "bytes": 924
+    },
+    {
+      "artifact": "pki/server.ext",
+      "reason": "unsupported artifact type '.ext'",
+      "sha256": "4836947f5aa394d56b21a362d500564a85f988432985651b1de858296e882e6f",
+      "bytes": 138
+    },
+    {
+      "artifact": "pki/server.key",
+      "reason": "forbidden artifact type '.key'",
+      "sha256": "a8ecf8661d782df54ebcfc48995b4e4fadde97a796df0634065d69a5ef61ca01",
+      "bytes": 1708
+    },
+    {
+      "artifact": "pki/untrusted-ca.crt",
+      "reason": "forbidden artifact type '.crt'",
+      "sha256": "eab045465e4655fdc201d13385390442d9702467e64ef9bcceb9e32383a1e0ff",
+      "bytes": 1196
+    },
+    {
+      "artifact": "pki/untrusted-ca.key",
+      "reason": "forbidden artifact type '.key'",
+      "sha256": "44bd7bd397a776ed6ce2c2b6d1190bcb7d7a7cc89eb41041bac797965ed19c91",
+      "bytes": 1708
+    },
+    {
+      "artifact": "pki/untrusted-ca.srl",
+      "reason": "forbidden artifact type '.srl'",
+      "sha256": "10f935bfbcb1609d3f1e6c33970fdc6c621c04901f965e7595932e5a8663d697",
+      "bytes": 41
+    },
+    {
+      "artifact": "plugin/a7_identity_forward.so",
+      "reason": "forbidden artifact type '.so'",
+      "sha256": "b8db46186c23eb8346cd6afa7cd6c61d3863215ecc8e469e5916179fa52efb3d",
+      "bytes": 21256
+    },
+    {
+      "artifact": "pw.txt",
+      "reason": "secret-shaped content (mosquitto_password_hash)",
+      "sha256": "763e596817d6ab583516f135e15996b2de1edd63592889c3c188cfbf98a95901",
+      "bytes": 1230
+    },
+    {
+      "artifact": "subjects/g03c-expiry/acls/envelope_supported_tls.acl",
+      "reason": "unsupported artifact type '.acl'",
+      "sha256": "c5fece5e31d88371de2cc522c85f1a89cf2a85097945c29c84564f07f91a6294",
+      "bytes": 1349
+    },
+    {
+      "artifact": "subjects/g03c-expiry/boundaries/r1-r2r2-expiry/config.json",
+      "reason": "secret-shaped content (synthetic_password_value)",
+      "sha256": "5e1ab1ea3107cc06c9696a8ada536859556e99343bec6ae055b96be8cf390026",
+      "bytes": 1051
+    },
+    {
+      "artifact": "subjects/g03c-expiry/boundaries/r1-r2r2-expiry/stderr.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "subjects/g03c-expiry/boundaries/r1-r2r2-expiry/stdout.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "subjects/g03c-expiry/boundaries/r1-r2r2-expiry-comparison/config.json",
+      "reason": "secret-shaped content (synthetic_password_value)",
+      "sha256": "7dd2c469aa0b9883e6c19c1427f7b899d373dc6726539bcfa5137ebadd4a45b9",
+      "bytes": 1095
+    },
+    {
+      "artifact": "subjects/g03c-expiry/boundaries/r1-r2r2-expiry-comparison/stderr.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "subjects/g03c-expiry/boundaries/r1-r2r2-expiry-comparison/stdout.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "subjects/g03c-expiry/boundaries/r1-r2r2-expiry-early/config.json",
+      "reason": "secret-shaped content (synthetic_password_value)",
+      "sha256": "39a80b666a416bc2cc47da30904c7911a510cf34eec8a86bc5b7067ba7c462e8",
+      "bytes": 1075
+    },
+    {
+      "artifact": "subjects/g03c-expiry/boundaries/r1-r2r2-expiry-early/stderr.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "subjects/g03c-expiry/boundaries/r1-r2r2-expiry-early/stdout.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "subjects/g03c-expiry/boundaries/r1-r2r2-expiry-late/config.json",
+      "reason": "secret-shaped content (synthetic_password_value)",
+      "sha256": "a1391c79f6dcf7534de204a42422264b461fddb68d255027b45a915a7735bcc2",
+      "bytes": 1071
+    },
+    {
+      "artifact": "subjects/g03c-expiry/boundaries/r1-r2r2-expiry-late/stderr.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "subjects/g03c-expiry/boundaries/r1-r2r2-expiry-late/stdout.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "subjects/g03c-expiry/brokers/envelope_supported_tls/broker.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "303b797899a122e2602a3d99e5ae9231dcc8715e693188b2135454b1cf1b0ade",
+      "bytes": 7553
+    },
+    {
+      "artifact": "subjects/g03c-expiry/brokers/envelope_supported_tls/mosquitto.conf",
+      "reason": "unsupported artifact type '.conf'",
+      "sha256": "210a5694d961898f4e40f14d158f7ee6d6485098a6ac29e3cccf6e446d9434ed",
+      "bytes": 887
+    },
+    {
+      "artifact": "subjects/g03c-expiry/pki/ca.crt",
+      "reason": "forbidden artifact type '.crt'",
+      "sha256": "236df03f1ce8070e23c05d8dd5483e27cbcaa31407fcee25fd40d7853c6b3f95",
+      "bytes": 1168
+    },
+    {
+      "artifact": "subjects/g03c-expiry/pki/ca.key",
+      "reason": "forbidden artifact type '.key'",
+      "sha256": "5044be9b8b328948901d933f8684a0313d0c0e3e333049cb0d5f7e58fabb90ea",
+      "bytes": 1704
+    },
+    {
+      "artifact": "subjects/g03c-expiry/pki/ca.srl",
+      "reason": "forbidden artifact type '.srl'",
+      "sha256": "63308d0dccdedb8d91ad3e1600c6991de49264b2d9b208b8068f284912667464",
+      "bytes": 41
+    },
+    {
+      "artifact": "subjects/g03c-expiry/pki/client-dev-a-untrusted.crt",
+      "reason": "forbidden artifact type '.crt'",
+      "sha256": "35728151833184bafc2e5b118957d9fcf8138a45fd09e8a006ee154a02a776a6",
+      "bytes": 1302
+    },
+    {
+      "artifact": "subjects/g03c-expiry/pki/client-dev-a-untrusted.csr",
+      "reason": "forbidden artifact type '.csr'",
+      "sha256": "1fd4cdf20af0142867eda3429d15cd1aec78d5b50ef86b630e15159bb495c31d",
+      "bytes": 940
+    },
+    {
+      "artifact": "subjects/g03c-expiry/pki/client-dev-a-untrusted.ext",
+      "reason": "unsupported artifact type '.ext'",
+      "sha256": "54869214b236fa67421cb177cab3886de2cabdc2e7b2a4bb6b969b2259c068ce",
+      "bytes": 137
+    },
+    {
+      "artifact": "subjects/g03c-expiry/pki/client-dev-a-untrusted.key",
+      "reason": "forbidden artifact type '.key'",
+      "sha256": "24804c1296df9d931b4aebc1c3628687bfa96d9f2c1b6f2e1e9c6441a11d408c",
+      "bytes": 1704
+    },
+    {
+      "artifact": "subjects/g03c-expiry/pki/client-dev-a.crt",
+      "reason": "forbidden artifact type '.crt'",
+      "sha256": "364cef52a5db1997dd36be2cc4c6d67773d3d40fa84ea86b2a64df87e33e1e34",
+      "bytes": 1285
+    },
+    {
+      "artifact": "subjects/g03c-expiry/pki/client-dev-a.csr",
+      "reason": "forbidden artifact type '.csr'",
+      "sha256": "0e52e97fa265e89ac57ae722cdaf4ebdee7bb494f6be52015612c7422804cefb",
+      "bytes": 940
+    },
+    {
+      "artifact": "subjects/g03c-expiry/pki/client-dev-a.ext",
+      "reason": "unsupported artifact type '.ext'",
+      "sha256": "54869214b236fa67421cb177cab3886de2cabdc2e7b2a4bb6b969b2259c068ce",
+      "bytes": 137
+    },
+    {
+      "artifact": "subjects/g03c-expiry/pki/client-dev-a.key",
+      "reason": "forbidden artifact type '.key'",
+      "sha256": "10fe39a399d3102183f195ecfaff48c99ec35dfd7f9c86aa907aa613301cffb7",
+      "bytes": 1704
+    },
+    {
+      "artifact": "subjects/g03c-expiry/pki/openssl.cnf",
+      "reason": "unsupported artifact type '.cnf'",
+      "sha256": "8d12bee9eaacb3b7ea3c4332ed13dda91732de740fa8a98a1d4288bbfe56ef3c",
+      "bytes": 342
+    },
+    {
+      "artifact": "subjects/g03c-expiry/pki/server-untrusted.crt",
+      "reason": "forbidden artifact type '.crt'",
+      "sha256": "74fd194a961be62d2b69ea66d85c04aad2e72596cce35c17f41abbc477db72c5",
+      "bytes": 1277
+    },
+    {
+      "artifact": "subjects/g03c-expiry/pki/server-untrusted.csr",
+      "reason": "forbidden artifact type '.csr'",
+      "sha256": "9e38d6034eb7f1dbf7e6ddacc3a7523460cb972b762274303c964ddcb7836cfd",
+      "bytes": 924
+    },
+    {
+      "artifact": "subjects/g03c-expiry/pki/server-untrusted.ext",
+      "reason": "unsupported artifact type '.ext'",
+      "sha256": "4836947f5aa394d56b21a362d500564a85f988432985651b1de858296e882e6f",
+      "bytes": 138
+    },
+    {
+      "artifact": "subjects/g03c-expiry/pki/server-untrusted.key",
+      "reason": "forbidden artifact type '.key'",
+      "sha256": "adf8b6102dcb9aec5a472e2ef89ef1c1a5b0a14c36b842b2e4c2d87b3a4f881b",
+      "bytes": 1704
+    },
+    {
+      "artifact": "subjects/g03c-expiry/pki/server-wronghost.crt",
+      "reason": "forbidden artifact type '.crt'",
+      "sha256": "ce6beb20e7b0d455f74d3dca4502d240aaae367515481ae9a178529c7749bd8e",
+      "bytes": 1273
+    },
+    {
+      "artifact": "subjects/g03c-expiry/pki/server-wronghost.csr",
+      "reason": "forbidden artifact type '.csr'",
+      "sha256": "5363753ae9ce38a635681aa16dd42fde76ede8892ac90dfcfb6378dd2f5bf9d7",
+      "bytes": 932
+    },
+    {
+      "artifact": "subjects/g03c-expiry/pki/server-wronghost.ext",
+      "reason": "unsupported artifact type '.ext'",
+      "sha256": "a50243b4df8ffde11c70cf7558dbbd0465af055caa45a0f277edef3bc8fbdf78",
+      "bytes": 132
+    },
+    {
+      "artifact": "subjects/g03c-expiry/pki/server-wronghost.key",
+      "reason": "forbidden artifact type '.key'",
+      "sha256": "93721cd7582ae6a76936efa3f9587fd1888eff5ca4f3a806d27e0f95c133f94f",
+      "bytes": 1704
+    },
+    {
+      "artifact": "subjects/g03c-expiry/pki/server.crt",
+      "reason": "forbidden artifact type '.crt'",
+      "sha256": "776cf231ffb3a5b19005267d3c16b1644950d876d01606a1875ec5ba47e87064",
+      "bytes": 1261
+    },
+    {
+      "artifact": "subjects/g03c-expiry/pki/server.csr",
+      "reason": "forbidden artifact type '.csr'",
+      "sha256": "7bf1797b72e566bcf09a0c943ae2f6fdec8b70b9e5cb6007f3a1926c72153acb",
+      "bytes": 924
+    },
+    {
+      "artifact": "subjects/g03c-expiry/pki/server.ext",
+      "reason": "unsupported artifact type '.ext'",
+      "sha256": "4836947f5aa394d56b21a362d500564a85f988432985651b1de858296e882e6f",
+      "bytes": 138
+    },
+    {
+      "artifact": "subjects/g03c-expiry/pki/server.key",
+      "reason": "forbidden artifact type '.key'",
+      "sha256": "58a4e4ba9bc60616cf4902e65de479d8ac3f3fd503ddc61b655e5a1e6b23313a",
+      "bytes": 1704
+    },
+    {
+      "artifact": "subjects/g03c-expiry/pki/untrusted-ca.crt",
+      "reason": "forbidden artifact type '.crt'",
+      "sha256": "07e4e6d486c6475a21baed366344227f8432c9e58fed39e96564e60ded36bb0a",
+      "bytes": 1196
+    },
+    {
+      "artifact": "subjects/g03c-expiry/pki/untrusted-ca.key",
+      "reason": "forbidden artifact type '.key'",
+      "sha256": "cfcc73d9895e6a68f5c74bdeee783c3392bbaa8c23fb27e691ce3e1347bcad4f",
+      "bytes": 1704
+    },
+    {
+      "artifact": "subjects/g03c-expiry/pki/untrusted-ca.srl",
+      "reason": "forbidden artifact type '.srl'",
+      "sha256": "118eb538cc6cff572ecc6b064b2c83aae8dac7741adc8d84f023072361a38a51",
+      "bytes": 41
+    },
+    {
+      "artifact": "subjects/g03c-expiry/pw.txt",
+      "reason": "secret-shaped content (mosquitto_password_hash)",
+      "sha256": "37b043715a25e2854d1fe26e9ba5ebc0a87168cfed1f3495272073bbbf3ba906",
+      "bytes": 1230
+    },
+    {
+      "artifact": "subjects/g06-camera/acls/envelope_supported_tls.acl",
+      "reason": "unsupported artifact type '.acl'",
+      "sha256": "c5fece5e31d88371de2cc522c85f1a89cf2a85097945c29c84564f07f91a6294",
+      "bytes": 1349
+    },
+    {
+      "artifact": "subjects/g06-camera/boundaries/r1-r2r2-camera/config.json",
+      "reason": "secret-shaped content (synthetic_password_value)",
+      "sha256": "bf131eaeadc88e114fc8aa78d773151ef98f429f14f972f18afd4ec13416fa52",
+      "bytes": 1048
+    },
+    {
+      "artifact": "subjects/g06-camera/boundaries/r1-r2r2-camera/stderr.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "subjects/g06-camera/boundaries/r1-r2r2-camera/stdout.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "subjects/g06-camera/brokers/envelope_supported_tls/broker.log",
+      "reason": "forbidden artifact type '.log'",
+      "sha256": "918cba62d81c827fccdfafb1bc94d891ab538de07471806968a463bd32e63ce6",
+      "bytes": 4889
+    },
+    {
+      "artifact": "subjects/g06-camera/brokers/envelope_supported_tls/mosquitto.conf",
+      "reason": "unsupported artifact type '.conf'",
+      "sha256": "fbdb2cf5d3025669d9bea1745691f8cae26dfd231d7bf1e764b8b2b57f645057",
+      "bytes": 881
+    },
+    {
+      "artifact": "subjects/g06-camera/pki/ca.crt",
+      "reason": "forbidden artifact type '.crt'",
+      "sha256": "8ceff6253de3286222569e3ea2e4f65c17b8634775edf40bd9c5631678f30878",
+      "bytes": 1168
+    },
+    {
+      "artifact": "subjects/g06-camera/pki/ca.key",
+      "reason": "forbidden artifact type '.key'",
+      "sha256": "65402b7c9dd2436e52f0bdcacff7ccda6440b240e6cc936b71155c447dffde23",
+      "bytes": 1704
+    },
+    {
+      "artifact": "subjects/g06-camera/pki/ca.srl",
+      "reason": "forbidden artifact type '.srl'",
+      "sha256": "6a6b9016cc8a89b58740433b093d4fbbd6a9e9d9f646da6d36b9f2234753c258",
+      "bytes": 41
+    },
+    {
+      "artifact": "subjects/g06-camera/pki/client-dev-a-untrusted.crt",
+      "reason": "forbidden artifact type '.crt'",
+      "sha256": "6393c1eb47000a1d2ace54e47f4e2495f4cfdcfe83d9a5551dc7f5e148371ce4",
+      "bytes": 1302
+    },
+    {
+      "artifact": "subjects/g06-camera/pki/client-dev-a-untrusted.csr",
+      "reason": "forbidden artifact type '.csr'",
+      "sha256": "734ed17a0de87a2864ad1d694964177ba0db4a75148a81d7d88dce5c56d7a821",
+      "bytes": 940
+    },
+    {
+      "artifact": "subjects/g06-camera/pki/client-dev-a-untrusted.ext",
+      "reason": "unsupported artifact type '.ext'",
+      "sha256": "54869214b236fa67421cb177cab3886de2cabdc2e7b2a4bb6b969b2259c068ce",
+      "bytes": 137
+    },
+    {
+      "artifact": "subjects/g06-camera/pki/client-dev-a-untrusted.key",
+      "reason": "forbidden artifact type '.key'",
+      "sha256": "02e33705bac60ed203bca3a37142a02f5b3c6f567a4d65c64758f1dd6f1a2c02",
+      "bytes": 1704
+    },
+    {
+      "artifact": "subjects/g06-camera/pki/client-dev-a.crt",
+      "reason": "forbidden artifact type '.crt'",
+      "sha256": "57d094f9be193f15ff68f86595f8fefd33ae7a3414f50ef229b091ab314f1662",
+      "bytes": 1285
+    },
+    {
+      "artifact": "subjects/g06-camera/pki/client-dev-a.csr",
+      "reason": "forbidden artifact type '.csr'",
+      "sha256": "cf3418eae4c604d1f2de57777adc3b66184017726c2c7c311d01ec0effde1265",
+      "bytes": 940
+    },
+    {
+      "artifact": "subjects/g06-camera/pki/client-dev-a.ext",
+      "reason": "unsupported artifact type '.ext'",
+      "sha256": "54869214b236fa67421cb177cab3886de2cabdc2e7b2a4bb6b969b2259c068ce",
+      "bytes": 137
+    },
+    {
+      "artifact": "subjects/g06-camera/pki/client-dev-a.key",
+      "reason": "forbidden artifact type '.key'",
+      "sha256": "61a2aec12bd622ed6d575676bd34d6fa817feb1a3491e13e58f40a7512850457",
+      "bytes": 1704
+    },
+    {
+      "artifact": "subjects/g06-camera/pki/openssl.cnf",
+      "reason": "unsupported artifact type '.cnf'",
+      "sha256": "8d12bee9eaacb3b7ea3c4332ed13dda91732de740fa8a98a1d4288bbfe56ef3c",
+      "bytes": 342
+    },
+    {
+      "artifact": "subjects/g06-camera/pki/server-untrusted.crt",
+      "reason": "forbidden artifact type '.crt'",
+      "sha256": "8114e1c5787084ba8937ee3062c55b7f0405abde16039e735b27f8c91639b640",
+      "bytes": 1277
+    },
+    {
+      "artifact": "subjects/g06-camera/pki/server-untrusted.csr",
+      "reason": "forbidden artifact type '.csr'",
+      "sha256": "4db17393a774b8a3afefc64abb1ec8f6c03046bc77a47c15469698c9a02ae32a",
+      "bytes": 924
+    },
+    {
+      "artifact": "subjects/g06-camera/pki/server-untrusted.ext",
+      "reason": "unsupported artifact type '.ext'",
+      "sha256": "4836947f5aa394d56b21a362d500564a85f988432985651b1de858296e882e6f",
+      "bytes": 138
+    },
+    {
+      "artifact": "subjects/g06-camera/pki/server-untrusted.key",
+      "reason": "forbidden artifact type '.key'",
+      "sha256": "aae378f73b37c9fba33b76f85fd98d10640f75241d2dcf4d693991b91405c9d1",
+      "bytes": 1704
+    },
+    {
+      "artifact": "subjects/g06-camera/pki/server-wronghost.crt",
+      "reason": "forbidden artifact type '.crt'",
+      "sha256": "e8db3ce39c283865d77f607669bd23ae196a19b83cc3c094c94a3643735f64d8",
+      "bytes": 1273
+    },
+    {
+      "artifact": "subjects/g06-camera/pki/server-wronghost.csr",
+      "reason": "forbidden artifact type '.csr'",
+      "sha256": "54305a48d6d5a1a46401912700aad4472be9769ef2b2cbd4e06bccee28644ff4",
+      "bytes": 932
+    },
+    {
+      "artifact": "subjects/g06-camera/pki/server-wronghost.ext",
+      "reason": "unsupported artifact type '.ext'",
+      "sha256": "a50243b4df8ffde11c70cf7558dbbd0465af055caa45a0f277edef3bc8fbdf78",
+      "bytes": 132
+    },
+    {
+      "artifact": "subjects/g06-camera/pki/server-wronghost.key",
+      "reason": "forbidden artifact type '.key'",
+      "sha256": "e21badb8a542ee9ce13e92ea60a30b53249beb2a373ed0a0677ee8e878f03db4",
+      "bytes": 1704
+    },
+    {
+      "artifact": "subjects/g06-camera/pki/server.crt",
+      "reason": "forbidden artifact type '.crt'",
+      "sha256": "4e94b259b5f3c1cb2eb097fd89283949a674eced81583091d75bc750017e220f",
+      "bytes": 1261
+    },
+    {
+      "artifact": "subjects/g06-camera/pki/server.csr",
+      "reason": "forbidden artifact type '.csr'",
+      "sha256": "cfc5daa262090a0e1059e2872e2580b308bb8dd5eb4547e2e335f65a96ea41fb",
+      "bytes": 924
+    },
+    {
+      "artifact": "subjects/g06-camera/pki/server.ext",
+      "reason": "unsupported artifact type '.ext'",
+      "sha256": "4836947f5aa394d56b21a362d500564a85f988432985651b1de858296e882e6f",
+      "bytes": 138
+    },
+    {
+      "artifact": "subjects/g06-camera/pki/server.key",
+      "reason": "forbidden artifact type '.key'",
+      "sha256": "b8b303c4a3dc3a5e0faf4133504425b4ce9a763ed757ab6ddc686f6c4a85f81e",
+      "bytes": 1704
+    },
+    {
+      "artifact": "subjects/g06-camera/pki/untrusted-ca.crt",
+      "reason": "forbidden artifact type '.crt'",
+      "sha256": "12fdbd9a357ba243bc6428c9e8ef48f4217454dbb7cc804466656ac562391e1c",
+      "bytes": 1196
+    },
+    {
+      "artifact": "subjects/g06-camera/pki/untrusted-ca.key",
+      "reason": "forbidden artifact type '.key'",
+      "sha256": "05716b7c6f039569f4ee8f6d47102eaf7cf9af2d350ea66e411f619bd649f15f",
+      "bytes": 1704
+    },
+    {
+      "artifact": "subjects/g06-camera/pki/untrusted-ca.srl",
+      "reason": "forbidden artifact type '.srl'",
+      "sha256": "cbff35235c48e787b5f1c959f401ed3c32c3b0eb33b87b52ddc596169f8254b5",
+      "bytes": 41
+    },
+    {
+      "artifact": "subjects/g06-camera/pw.txt",
+      "reason": "secret-shaped content (mosquitto_password_hash)",
+      "sha256": "5ec735a32948d6b833dba27bf71f7cd87991b00a84e8c41b1eab7335872466c4",
+      "bytes": 1230
+    }
+  ]
+}

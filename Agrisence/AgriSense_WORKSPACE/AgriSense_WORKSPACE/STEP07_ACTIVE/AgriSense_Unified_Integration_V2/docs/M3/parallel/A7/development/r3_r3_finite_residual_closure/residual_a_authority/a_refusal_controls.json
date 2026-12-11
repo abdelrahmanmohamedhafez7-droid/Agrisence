@@ -1,0 +1,220 @@
+{
+  "assignment_mode": "host-only",
+  "candidate_head": "717fe74918e6f324470cbfc9bd7b45587073ae08",
+  "candidate_tree": "502f04d614b78528dfcf4a092193e6657c635c46",
+  "control_count": 11,
+  "controls": [
+    {
+      "CHECK": "publication_target",
+      "CONTROL_ID": "A2-WRONG_PUBLICATION_DESTINATION",
+      "EXPECTED_REASON": "PUBLICATION_TARGET_UNEXPECTED",
+      "OBSERVATIONS": {
+        "approved": "refs/heads/arena/2992a1da-agrisence",
+        "branch": "arena/2992a1da-agrisence",
+        "stray": "refs/heads/arena/2992a1da-agrisense",
+        "target": "refs/heads/arena/2992a1da-agrisense"
+      },
+      "OBSERVED_REASON": "PUBLICATION_TARGET_UNEXPECTED",
+      "REFUSED": true,
+      "STAGE": "normal-path-entry"
+    },
+    {
+      "CHECK": "stray_ref",
+      "CONTROL_ID": "A1-CONTAINMENT_HEAD_SUBSTITUTED",
+      "EXPECTED_REASON": "ASSIGNMENT_CONTRADICTORY",
+      "OBSERVATIONS": {
+        "detail": "ASSIGNMENT_CONTRADICTORY: stray_ref_head must be the exact containment head '515f0fbefed8ac73712fab764aeb4423a0e54f83', not 'deadbeeffed8ac73712fab764aeb4423a0e54f83'",
+        "refused_at": "assignment_construction"
+      },
+      "OBSERVED_REASON": "ASSIGNMENT_CONTRADICTORY",
+      "REFUSED": true,
+      "STAGE": "normal-path-entry"
+    },
+    {
+      "CHECK": "stray_ref",
+      "CONTROL_ID": "A1-STRAY_ASSIGNED_AS_APPROVED",
+      "EXPECTED_REASON": "ASSIGNMENT_CONTRADICTORY",
+      "OBSERVATIONS": {
+        "detail": "ASSIGNMENT_CONTRADICTORY: stray_ref must be the literal 'refs/heads/arena/2992a1da-agrisense', not 'refs/heads/arena/2992a1da-agrisence'",
+        "refused_at": "assignment_construction"
+      },
+      "OBSERVED_REASON": "ASSIGNMENT_CONTRADICTORY",
+      "REFUSED": true,
+      "STAGE": "normal-path-entry"
+    },
+    {
+      "CHECK": "write_scope",
+      "CONTROL_ID": "A2-WRONG_WRITE_SCOPE_ROOT",
+      "EXPECTED_REASON": "WRITE_SCOPE_ROOT_UNEXPECTED",
+      "OBSERVATIONS": {
+        "fixed_root": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7",
+        "scope": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7-evil"
+      },
+      "OBSERVED_REASON": "WRITE_SCOPE_ROOT_UNEXPECTED",
+      "REFUSED": true,
+      "STAGE": "normal-path-entry"
+    },
+    {
+      "CHECK": "write_scope",
+      "CONTROL_ID": "A2-ABSOLUTE_WRITE_SCOPE",
+      "EXPECTED_REASON": "WRITE_SCOPE_ROOT_UNEXPECTED",
+      "OBSERVATIONS": {
+        "fixed_root": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7",
+        "scope": "/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7"
+      },
+      "OBSERVED_REASON": "WRITE_SCOPE_ROOT_UNEXPECTED",
+      "REFUSED": true,
+      "STAGE": "normal-path-entry"
+    },
+    {
+      "CHECK": "write_scope",
+      "CONTROL_ID": "A2-MISSING_BASELINE",
+      "EXPECTED_REASON": "INCOMPLETE_CHANGED_PATH_INVENTORY",
+      "OBSERVATIONS": {
+        "fixed_root": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7",
+        "scope": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7"
+      },
+      "OBSERVED_REASON": "INCOMPLETE_CHANGED_PATH_INVENTORY",
+      "REFUSED": true,
+      "STAGE": "normal-path-entry"
+    },
+    {
+      "CHECK": "write_scope",
+      "CONTROL_ID": "A2-OUT_OF_SCOPE_COMMITTED_PATH",
+      "EXPECTED_REASON": "OUT_OF_SCOPE_CANDIDATE_PATH",
+      "ISOLATED_FIXTURE": "/home/user/a7r3_recovery/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_r3_finite_residual_closure/residual_a_authority/fixtures/fixture-out",
+      "OBSERVATIONS": {
+        "baseline": "8a454457a0c9160f0021bdfc1204c81ac285aa27",
+        "changed_path_count": 2,
+        "changed_paths_sha256": "84e2de8c6af4427c3cdc28ee9a4495212fe5bcbed4563b03ef7db17b6db34c1d",
+        "fixed_root": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7",
+        "out_of_scope": [
+          "backend/app.py"
+        ],
+        "outside_repository": [],
+        "probe_failures": {},
+        "scope": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7",
+        "source_path_count": 2
+      },
+      "OBSERVED_REASON": "OUT_OF_SCOPE_CANDIDATE_PATH",
+      "REFUSED": true,
+      "STAGE": "normal-path-entry"
+    },
+    {
+      "CHECK": "write_scope",
+      "CONTROL_ID": "A2-IN_SCOPE_COMMITTED_PATH_POSITIVE",
+      "EXPECTED_REASON": "OK",
+      "ISOLATED_FIXTURE": "/home/user/a7r3_recovery/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_r3_finite_residual_closure/residual_a_authority/fixtures/fixture-in",
+      "OBSERVATIONS": {
+        "baseline": "8a454457a0c9160f0021bdfc1204c81ac285aa27",
+        "changed_path_count": 1,
+        "changed_paths_sha256": "23dc710bdfb09323751ab7f867d279e1d2cfffd6d7744142785b1d9ed1e38467",
+        "fixed_root": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7",
+        "out_of_scope": [],
+        "outside_repository": [],
+        "probe_failures": {},
+        "scope": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7",
+        "source_path_count": 1
+      },
+      "OBSERVED_REASON": "OK",
+      "REFUSED": false,
+      "STAGE": "normal-path-entry"
+    },
+    {
+      "CHECK": "authority_inventory",
+      "CONTROL_ID": "A3-SUBSTITUTED_READ_ONLY_AUTHORITY",
+      "EXPECTED_REASON": "AUTHORITY_DIGEST_MISMATCH",
+      "OBSERVATIONS": {
+        "absent": [],
+        "candidate_head": "717fe74918e6f324470cbfc9bd7b45587073ae08",
+        "candidate_tree": "502f04d614b78528dfcf4a092193e6657c635c46",
+        "file_count": 1598,
+        "inventory_sha256": "ec0861d6c0941f2dd021bbd864e00e3a97c0676015e767eaaaabc9132d4b3187",
+        "mismatches": {
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/contracts/f01/v3/message.schema.json": {
+            "actual": "5d3e43e992079c5cd21411bbde31c409578a9abb8a2e184677330332a9ba4648",
+            "pinned": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "read_only_count": 3,
+        "writable_count": 1595
+      },
+      "OBSERVED_REASON": "AUTHORITY_DIGEST_MISMATCH",
+      "REFUSED": true,
+      "STAGE": "normal-path-entry"
+    },
+    {
+      "CHECK": "authority_inventory",
+      "CONTROL_ID": "A3-MISSING_REQUIRED_AUTHORITY",
+      "EXPECTED_REASON": "MISSING_REQUIRED_AUTHORITY",
+      "OBSERVATIONS": {
+        "candidate_head": "717fe74918e6f324470cbfc9bd7b45587073ae08",
+        "candidate_tree": "502f04d614b78528dfcf4a092193e6657c635c46",
+        "extra_pins": [],
+        "missing_pins": [
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/contracts/f01/v3/message.schema.json"
+        ],
+        "required": [
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/contracts/f01/v3/message.schema.json",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/contracts/f01/vectors/v2/vectors.json",
+          "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py"
+        ]
+      },
+      "OBSERVED_REASON": "MISSING_REQUIRED_AUTHORITY",
+      "REFUSED": true,
+      "STAGE": "normal-path-entry"
+    },
+    {
+      "CHECK": "authority_inventory",
+      "CONTROL_ID": "A3-INVENTORY_UNBOUND_TO_CANDIDATE",
+      "EXPECTED_REASON": "AUTHORITY_INVENTORY_UNBOUND",
+      "OBSERVATIONS": {
+        "candidate_head": "717fe74918e6f324470cbfc9bd7b45587073ae08",
+        "candidate_tree": "502f04d614b78528dfcf4a092193e6657c635c46"
+      },
+      "OBSERVED_REASON": "AUTHORITY_INVENTORY_UNBOUND",
+      "REFUSED": true,
+      "STAGE": "normal-path-entry"
+    }
+  ],
+  "fixture_positive": [
+    {
+      "CHECK": "write_scope",
+      "CONTROL_ID": "A2-IN_SCOPE_COMMITTED_PATH_POSITIVE",
+      "EXPECTED_REASON": "OK",
+      "ISOLATED_FIXTURE": "/home/user/a7r3_recovery/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_r3_finite_residual_closure/residual_a_authority/fixtures/fixture-in",
+      "OBSERVATIONS": {
+        "baseline": "8a454457a0c9160f0021bdfc1204c81ac285aa27",
+        "changed_path_count": 1,
+        "changed_paths_sha256": "23dc710bdfb09323751ab7f867d279e1d2cfffd6d7744142785b1d9ed1e38467",
+        "fixed_root": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7",
+        "out_of_scope": [],
+        "outside_repository": [],
+        "probe_failures": {},
+        "scope": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7",
+        "source_path_count": 1
+      },
+      "OBSERVED_REASON": "OK",
+      "REFUSED": false,
+      "STAGE": "normal-path-entry"
+    }
+  ],
+  "fixture_positive_accepted": true,
+  "positive_accepted": true,
+  "positive_control": {
+    "BUILD_METADATA_COUNT": 3,
+    "CHANGED_PATHS_SHA256": "57b56a0acef83e54858a110c37d6726937ed7745c3edaa99824ff04c6ce8dd58",
+    "CHANGED_PATH_COUNT": 1604,
+    "CONTROL_ID": "A2-VALID_GATE_POSITIVE",
+    "OUTSIDE_REPOSITORY": [],
+    "OUT_OF_SCOPE": [],
+    "PUBLICATION_TARGET_OK": true,
+    "PUBLICATION_TARGET_REASON": "OK",
+    "SOURCE_PATH_COUNT": 1601,
+    "STAGE": "normal-path-entry",
+    "WRITE_SCOPE_OK": true,
+    "WRITE_SCOPE_REASON": "OK"
+  },
+  "refusal_count": 10,
+  "refused_count": 10
+}

@@ -1,0 +1,43 @@
+{
+  "outside_reachability": {
+    "owned_outside_resource": {
+      "kind": "executor-owned TCP listener on host loopback",
+      "owner": "this process (outside the measured namespace)",
+      "host": "127.0.0.1",
+      "port": 43573
+    },
+    "availability": {
+      "host": "127.0.0.1",
+      "port": 43573,
+      "available": true,
+      "basis": "connected from the owning host context, which is outside the measured namespace"
+    },
+    "denial": {
+      "host": "127.0.0.1",
+      "port": 43573,
+      "connected": false,
+      "error": "ConnectionRefusedError: [Errno 111] Connection refused",
+      "attempted_from": "inside the measured namespace"
+    },
+    "ok": true,
+    "ordering": "availability established first, denial second",
+    "documentation_addresses_used_as_evidence": false,
+    "note": "an empty listener list or an unroutable address establishes nothing; the resource was shown reachable from its owner and only then refused from the measured namespace"
+  },
+  "in_namespace_loopback": {
+    "established": true,
+    "state": "MEASURED",
+    "subject_pid": 12,
+    "subject_netns": "net:[4026532087]",
+    "bound_address": "127.0.0.1:43215",
+    "address_source": "reported by the subject from inside the namespace",
+    "live_connection_observed": true,
+    "connection_error": null,
+    "attempted_from": "inside the measured namespace",
+    "measured_listeners": [
+      "127.0.0.1:43215"
+    ]
+  },
+  "note": "a denial is recorded only after the same owned resource was observed reachable from outside the namespace; an absent listener is recorded as NOT_ESTABLISHED rather than as a bound on in-namespace activity",
+  "unroutable_documentation_addresses_used": false
+}

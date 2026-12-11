@@ -1,0 +1,116 @@
+{
+  "host_netns": "net:[4026531840]",
+  "worker": {
+    "netns": "net:[4026532087]",
+    "pid": 1,
+    "ready_utc": "2026-12-11T00:15:28Z"
+  },
+  "observation": {
+    "netns": "net:[4026532087]",
+    "pidns": "pid:[4026532086]",
+    "interfaces": [
+      "lo"
+    ],
+    "addr4": [
+      "1: lo    inet 127.0.0.1/8 scope host lo\\       valid_lft forever preferred_lft forever"
+    ],
+    "route4": [],
+    "route6": [],
+    "listeners": [],
+    "observation_exit": 0,
+    "parse_errors": []
+  },
+  "isolation": {
+    "ok": true,
+    "failed": [],
+    "predicates": [
+      {
+        "name": "observation_command_exit",
+        "ok": true,
+        "detail": "in-namespace observation exited 0",
+        "observed": {
+          "exit": 0
+        }
+      },
+      {
+        "name": "no_unmeasured_sections",
+        "ok": true,
+        "detail": "every measurement command produced a parseable result",
+        "observed": {
+          "parse_errors": []
+        }
+      },
+      {
+        "name": "namespace_identity_established",
+        "ok": true,
+        "detail": "namespaces reported their own identity",
+        "observed": {
+          "netns": "net:[4026532087]",
+          "pidns": "pid:[4026532086]"
+        }
+      },
+      {
+        "name": "host_and_experimental_distinct",
+        "ok": true,
+        "detail": "experimental network namespace differs from the host namespace",
+        "observed": {
+          "host": "net:[4026531840]",
+          "experimental": "net:[4026532087]"
+        }
+      },
+      {
+        "name": "worker_matches_self_observation",
+        "ok": true,
+        "detail": "the namespace that spawned subjects equals the namespace that was measured",
+        "observed": {
+          "worker": "net:[4026532087]",
+          "measured": "net:[4026532087]"
+        }
+      },
+      {
+        "name": "loopback_only_interfaces",
+        "ok": true,
+        "detail": "interfaces present: ['lo']",
+        "observed": {
+          "interfaces": [
+            "lo"
+          ]
+        }
+      },
+      {
+        "name": "no_non_loopback_addresses",
+        "ok": true,
+        "detail": "only loopback carries an address",
+        "observed": {
+          "addr4": [
+            "1: lo    inet 127.0.0.1/8 scope host lo\\       valid_lft forever preferred_lft forever"
+          ]
+        }
+      },
+      {
+        "name": "no_ipv4_default_route",
+        "ok": true,
+        "detail": "ipv4 routes: []",
+        "observed": {
+          "route4": []
+        }
+      },
+      {
+        "name": "no_ipv6_default_route",
+        "ok": true,
+        "detail": "ipv6 routes: []",
+        "observed": {
+          "route6": []
+        }
+      },
+      {
+        "name": "no_unexpected_initial_listener",
+        "ok": true,
+        "detail": "no non-loopback initial listener",
+        "observed": {
+          "listeners": []
+        }
+      }
+    ]
+  }
+}

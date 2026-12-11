@@ -1,0 +1,6 @@
+wrote /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/requirements_and_control_manifest/control_manifest.json
+control_count=165
+test_node_count=165
+manifest_sha256=ed8300f499b17d8faf5639eac8493370e8044afe31558e6001b88f466e8684a9
+controls_without_contract=0
+rendered_from=a7h.r3_control_manifest.build() at the writing checkout

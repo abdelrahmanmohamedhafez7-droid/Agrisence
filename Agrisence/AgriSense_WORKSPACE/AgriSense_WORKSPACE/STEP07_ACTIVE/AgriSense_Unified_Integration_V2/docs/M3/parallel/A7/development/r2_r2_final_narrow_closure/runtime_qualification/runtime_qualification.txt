@@ -1,0 +1,78 @@
+=== 1. runtime root
+mode=700 owner=user uid=1001
+realpath=<runtime_root>
+=== 2. versions
+OpenSSL 3.0.22 25 Aug 2026 (Library: OpenSSL 3.0.22 25 Aug 2026)
+mosquitto version 2.0.23
+Python 3.11.2
+=== 3. build commands and flags (verbatim from transcript)
+18
+2026-12-03T17:30:59Z CMD: ./Configure linux-x86_64 --prefix=<runtime_root>/toolchain/openssl --openssldir=<runtime_root>/toolchain/openssl/ssl --libdir=lib no-shared no-tests -O2
+2026-12-03T17:32:25Z CMD: make -C lib WITH_TLS=yes WITH_DOCS=no WITH_CJSON=no WITH_WEBSOCKETS=no WITH_SYSTEMD=no WITH_SRV=no CFLAGS=-Wall -O2 -I<runtime_root>/toolchain/openssl/include LDFLAGS=-L<runtime_root>/toolchain/openssl/lib prefix=<runtime_root>/toolchain/mosquitto -j2
+2026-12-03T17:32:29Z CMD: make -C src WITH_TLS=yes WITH_DOCS=no WITH_CJSON=no WITH_WEBSOCKETS=no WITH_SYSTEMD=no WITH_SRV=no CFLAGS=-Wall -O2 -I<runtime_root>/toolchain/openssl/include LDFLAGS=-L<runtime_root>/toolchain/openssl/lib prefix=<runtime_root>/toolchain/mosquitto -j2
+2026-12-03T17:32:35Z CMD: make -C client WITH_TLS=yes WITH_DOCS=no WITH_CJSON=no WITH_WEBSOCKETS=no WITH_SYSTEMD=no WITH_SRV=no CFLAGS=-Wall -O2 -I<runtime_root>/toolchain/openssl/include LDFLAGS=-L<runtime_root>/toolchain/openssl/lib prefix=<runtime_root>/toolchain/mosquitto -j2
+=== 4. native artifacts
+toolchain/openssl/bin/openssl  /bin/bash: line 20: file: command not found
+toolchain/mosquitto/sbin/mosquitto  /bin/bash: line 20: file: command not found
+toolchain/mosquitto/lib/libmosquitto.so.1  /bin/bash: line 20: file: command not found
+plugin/a7_identity_forward.so  /bin/bash: line 20: file: command not found
+=== 5. ELF and SONAME
+ Class: ELF64
+ Type: DYN (Position-Independent Executable file)
+ Machine: Advanced Micro Devices X86-64
+ 0x000000000000000e (SONAME) Library soname: [libmosquitto.so.1]
+=== 6. linkage
+ 0x0000000000000001 (NEEDED) Shared library: [libm.so.6]
+ 0x0000000000000001 (NEEDED) Shared library: [libc.so.6]
+-- plugin
+ 0x0000000000000001 (NEEDED) Shared library: [libmosquitto.so.1]
+ 0x0000000000000001 (NEEDED) Shared library: [libc.so.6]
+ 0x000000000000001d (RUNPATH) Library runpath: [<runtime_root>/src/mosquitto-2.0.23/lib]
+=== 7. private library resolution
+	linux-vdso.so.1 (0x00007ffe4dbab000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007fd197d20000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007fd197b3e000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007fd1982b5000)
+=== 8. complete python dependency inventory
+pylib_root=<runtime_root>/pylib
+direct_pin paho-mqtt==2.1.0 -> <pylib>
+direct_pin pytest==8.3.4 -> <pylib>
+direct_pin jsonschema==4.23.0 -> <pylib>
+direct_pin rfc8785==0.1.4 -> <pylib>
+dist_info_count 12
+  dist attrs-26.1.0.dist-info
+  dist iniconfig-2.3.1.dist-info
+  dist jsonschema-4.23.0.dist-info
+  dist jsonschema_specifications-2025.9.1.dist-info
+  dist packaging-26.4.dist-info
+  dist paho_mqtt-2.1.0.dist-info
+  dist pluggy-1.7.0.dist-info
+  dist pytest-8.3.4.dist-info
+  dist referencing-0.37.0.dist-info
+  dist rfc8785-0.1.4.dist-info
+  dist rpds_py-2026.9.1.dist-info
+  dist typing_extensions-4.16.0.dist-info
+import_ok paho.mqtt <pylib>/paho/mqtt
+import_ok pytest <pylib>/pytest
+import_ok jsonschema <pylib>/jsonschema
+import_ok rfc8785 <pylib>/rfc8785
+exit_of_inventory=0
+=== 9. broker TLS and adapter capability
+0
+mosquitto version %s running
+--- plugin loads against the private library (LD_LIBRARY_PATH on the installed prefix)
+	linux-vdso.so.1 (0x00007ffe6a9ea000)
+	libmosquitto.so.1 => <runtime_root>/toolchain/mosquitto/lib/libmosquitto.so.1 (0x00007f211be00000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f211bc1e000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f211c253000)
+=== 10. private namespace capability
+inner_netns=net:[4026532085]
+interfaces:
+lo
+addr:
+lo 127.0.0.1/8
+lo ::1/128
+host_netns=net:[4026531840]
+=== 11. compiler identity
+cc (Debian 12.2.0-14+deb12u1) 12.2.0
+GNU Make 4.3

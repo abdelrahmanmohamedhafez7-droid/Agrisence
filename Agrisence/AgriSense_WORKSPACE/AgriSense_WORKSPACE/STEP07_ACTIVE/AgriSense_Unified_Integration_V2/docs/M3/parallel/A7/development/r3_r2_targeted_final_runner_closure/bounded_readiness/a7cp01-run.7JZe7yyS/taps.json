@@ -1,0 +1,16 @@
+[
+  {
+    "name": "n06",
+    "listen_port": 19902,
+    "target_port": 19901,
+    "journal_path": "/tmp/a7cp01-run.7JZe7yyS/taps/n06.jsonl",
+    "event_count": 15
+  },
+  {
+    "name": "n08",
+    "listen_port": 19903,
+    "target_port": 19900,
+    "journal_path": "/tmp/a7cp01-run.7JZe7yyS/taps/n08.jsonl",
+    "event_count": 11
+  }
+]

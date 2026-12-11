@@ -1,0 +1,237 @@
+{
+  "GATE_2_EXECUTABLE_CHANGES": 0,
+  "GATE_2_EXECUTION": "NOT_RUN",
+  "appendix_1_status": "REFERENCE ONLY",
+  "authority": "A7_GATE_1_FINITE_BOUNDARY_CLOSURE",
+  "gate_2_steps_not_run": [
+    "phase_a_construction",
+    "immutable_summary_preimage",
+    "prepublication_eligibility",
+    "stages",
+    "protected_ref_observation",
+    "packaging_and_manifest_verification",
+    "fresh_committed_object_verification"
+  ],
+  "method": "Each surface is located by walking the real AST of the harness and resolving every call whose target is also defined in the harness. Function locations, call edges, line counts and file digests are computed from the files as they exist, not recalled.",
+  "mode": "READ_ONLY_SOURCE_AND_EXECUTION_DEPENDENCY_MAP",
+  "package": "B",
+  "schema": "a7-gate2-package-b-source-map/1",
+  "statement": "Documentation-only. This package records where the Phase A/B publication surfaces live and what they depend on. It changes no executable, adds no module, and executes no Gate 2 step. No Phase A/B orchestration was modified in this checkpoint.",
+  "surfaces": [
+    {
+      "functions": [
+        {
+          "callsite_dependencies": [
+            "dumps"
+          ],
+          "file": "harness/a7h/r3_finalize.py",
+          "line": 185,
+          "name": "phase_a_digest"
+        },
+        {
+          "callsite_dependencies": [
+            "_utc",
+            "dumps",
+            "get",
+            "phase_a_digest",
+            "phase_a_problems",
+            "phase_b_eligibility",
+            "summary_preimage"
+          ],
+          "file": "harness/a7h/r3_finalize.py",
+          "line": 363,
+          "name": "write_phase_a"
+        }
+      ],
+      "source_files": [
+        {
+          "lines": 1112,
+          "path": "harness/a7h/r3_finalize.py",
+          "sha256": "c8bee8525e2419789126642cb8903bf993f1985b6a9e6ca912faf2a6c9fe23d1"
+        }
+      ],
+      "surface": "phase_a_construction"
+    },
+    {
+      "functions": [
+        {
+          "callsite_dependencies": [
+            "dumps"
+          ],
+          "file": "harness/a7h/r3_finalize.py",
+          "line": 348,
+          "name": "summary_preimage"
+        }
+      ],
+      "source_files": [
+        {
+          "lines": 1112,
+          "path": "harness/a7h/r3_finalize.py",
+          "sha256": "c8bee8525e2419789126642cb8903bf993f1985b6a9e6ca912faf2a6c9fe23d1"
+        }
+      ],
+      "surface": "immutable_summary_preimage"
+    },
+    {
+      "functions": [
+        {
+          "callsite_dependencies": [
+            "get"
+          ],
+          "file": "harness/a7h/r3_finalize.py",
+          "line": 230,
+          "name": "phase_a_problems"
+        },
+        {
+          "callsite_dependencies": [
+            "get",
+            "mandatory_stages_for"
+          ],
+          "file": "harness/a7h/r3_finalize.py",
+          "line": 319,
+          "name": "phase_b_eligibility"
+        }
+      ],
+      "source_files": [
+        {
+          "lines": 1112,
+          "path": "harness/a7h/r3_finalize.py",
+          "sha256": "c8bee8525e2419789126642cb8903bf993f1985b6a9e6ca912faf2a6c9fe23d1"
+        }
+      ],
+      "surface": "prepublication_eligibility"
+    },
+    {
+      "functions": [
+        {
+          "callsite_dependencies": [
+            "get"
+          ],
+          "file": "harness/a7h/r3_finalize.py",
+          "line": 301,
+          "name": "mandatory_stages_for"
+        }
+      ],
+      "source_files": [
+        {
+          "lines": 1112,
+          "path": "harness/a7h/r3_finalize.py",
+          "sha256": "c8bee8525e2419789126642cb8903bf993f1985b6a9e6ca912faf2a6c9fe23d1"
+        }
+      ],
+      "surface": "stages"
+    },
+    {
+      "functions": [
+        {
+          "callsite_dependencies": [
+            "run"
+          ],
+          "file": "harness/a7h/r3_gate.py",
+          "line": 169,
+          "name": "observe_ref_head"
+        },
+        {
+          "callsite_dependencies": [],
+          "file": "harness/a7h/r3_gate.py",
+          "line": 192,
+          "name": "approved_publication_target_problem"
+        }
+      ],
+      "source_files": [
+        {
+          "lines": 1293,
+          "path": "harness/a7h/r3_gate.py",
+          "sha256": "ac9d6a7906d3d291d1edb3649ddc0473343189a7574cdcb9acfaf27c2c8fccdc"
+        }
+      ],
+      "surface": "protected_ref_observation"
+    },
+    {
+      "functions": [
+        {
+          "callsite_dependencies": [
+            "_run",
+            "authority_inventory",
+            "authority_inventory_digest"
+          ],
+          "file": "harness/a7h/r3_gate.py",
+          "line": 635,
+          "name": "candidate_bound_authority_inventory"
+        },
+        {
+          "callsite_dependencies": [
+            "boundary_commit",
+            "committed_bytes"
+          ],
+          "file": "harness/a7h/r4_manifest.py",
+          "line": 254,
+          "name": "finalize_inventory"
+        },
+        {
+          "callsite_dependencies": [
+            "boundary_commit",
+            "committed_bytes",
+            "get"
+          ],
+          "file": "harness/a7h/r4_manifest.py",
+          "line": 278,
+          "name": "verify_against_inventory"
+        },
+        {
+          "callsite_dependencies": [
+            "_git",
+            "get"
+          ],
+          "file": "harness/a7h/r4_manifest.py",
+          "line": 149,
+          "name": "boundary_commit"
+        }
+      ],
+      "source_files": [
+        {
+          "lines": 1293,
+          "path": "harness/a7h/r3_gate.py",
+          "sha256": "ac9d6a7906d3d291d1edb3649ddc0473343189a7574cdcb9acfaf27c2c8fccdc"
+        },
+        {
+          "lines": 358,
+          "path": "harness/a7h/r4_manifest.py",
+          "sha256": "bedab4019b886a3e633d02fa48b9e7388b5d56222be3a117883dcd181b920ab0"
+        }
+      ],
+      "surface": "packaging_and_manifest_verification"
+    },
+    {
+      "functions": [
+        {
+          "callsite_dependencies": [
+            "_repo_path",
+            "run"
+          ],
+          "file": "harness/a7h/r4_manifest.py",
+          "line": 170,
+          "name": "committed_bytes"
+        },
+        {
+          "callsite_dependencies": [
+            "boundary_commit",
+            "committed_bytes",
+            "get"
+          ],
+          "file": "harness/a7h/r4_manifest.py",
+          "line": 278,
+          "name": "verify_against_inventory"
+        }
+      ],
+      "source_files": [
+        {
+          "lines": 358,
+          "path": "harness/a7h/r4_manifest.py",
+          "sha256": "bedab4019b886a3e633d02fa48b9e7388b5d56222be3a117883dcd181b920ab0"
+        }
+      ],
+      "surface": "fresh_committed_object_verification"
+    }
+  ]
+}

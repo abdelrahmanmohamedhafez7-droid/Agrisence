@@ -1,0 +1,15 @@
+{
+  "gate": "manifest_completeness",
+  "ok": true,
+  "exit_code": 0,
+  "checks": 16,
+  "reason_codes": [],
+  "findings": [],
+  "observed": {
+    "listed": 16,
+    "require_staged": false,
+    "require_committed": false,
+    "require_remote": false,
+    "remote_ref": null
+  }
+}

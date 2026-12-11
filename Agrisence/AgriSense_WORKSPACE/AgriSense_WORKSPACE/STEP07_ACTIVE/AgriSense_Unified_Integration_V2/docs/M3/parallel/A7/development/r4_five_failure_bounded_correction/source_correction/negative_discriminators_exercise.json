@@ -1,0 +1,49 @@
+{
+  "resolution_positive": {
+    "variable": "A7_PREVIOUS_CONTROLS_JSON",
+    "relative_path": "development/r2_end_to_end_residual_policy/candidate_a5e26bba_execution/controls.json",
+    "path": "/tmp/a7exec/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r2_end_to_end_residual_policy/candidate_a5e26bba_execution/controls.json",
+    "expected_sha256": "a788bdd8ea4c9cc50ce7b6b78c9817ed39168b6c22c422dc9704b62a7d33a851",
+    "source_candidate": "a5e26bbab77b85239baec0049af5759d0f5b05fa",
+    "attribution": "reused accepted observations keep their original candidate attribution; they are never evidence for the executing candidate",
+    "ambient_value_inherited": false,
+    "regular_file": true,
+    "actual_sha256": "a788bdd8ea4c9cc50ce7b6b78c9817ed39168b6c22c422dc9704b62a7d33a851",
+    "supplied": true,
+    "disposition": "SUPPLIED_FROM_COMMITTED_CANDIDATE_TREE"
+  },
+  "resolution_tampered_pin": {
+    "variable": "A7_PREVIOUS_CONTROLS_JSON",
+    "relative_path": "development/r2_end_to_end_residual_policy/candidate_a5e26bba_execution/controls.json",
+    "path": "/tmp/a7exec/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r2_end_to_end_residual_policy/candidate_a5e26bba_execution/controls.json",
+    "expected_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "source_candidate": "a5e26bbab77b85239baec0049af5759d0f5b05fa",
+    "attribution": "reused accepted observations keep their original candidate attribution; they are never evidence for the executing candidate",
+    "ambient_value_inherited": false,
+    "regular_file": true,
+    "actual_sha256": "a788bdd8ea4c9cc50ce7b6b78c9817ed39168b6c22c422dc9704b62a7d33a851",
+    "supplied": false,
+    "disposition": "NOT_SUPPLIED: the accepted artifact is absent or its bytes are not the accepted ones; reusable rows stay NOT_RUN"
+  },
+  "resolution_absent_artifact": {
+    "variable": "A7_PREVIOUS_CONTROLS_JSON",
+    "relative_path": "development/does_not_exist/controls.json",
+    "path": "/tmp/a7exec/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/does_not_exist/controls.json",
+    "expected_sha256": "a788bdd8ea4c9cc50ce7b6b78c9817ed39168b6c22c422dc9704b62a7d33a851",
+    "source_candidate": "a5e26bbab77b85239baec0049af5759d0f5b05fa",
+    "attribution": "reused accepted observations keep their original candidate attribution; they are never evidence for the executing candidate",
+    "ambient_value_inherited": false,
+    "error": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/a7exec/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/does_not_exist/controls.json'",
+    "regular_file": false,
+    "actual_sha256": null,
+    "supplied": false,
+    "disposition": "NOT_SUPPLIED: the accepted artifact is absent or its bytes are not the accepted ones; reusable rows stay NOT_RUN"
+  },
+  "unixaddr": {
+    "path": "/tmp/a7disc-xuir996n/a7cp01-run.R4-2dce0915-20261210T180340Z-0d8e28dc0377/subjects/g03c-expiry/boundaries/r1-r2r2-expiry/control.sock",
+    "sun_path_bytes": 133,
+    "direct_bind": "AF_UNIX path too long",
+    "helper_bind_inode_at_configured_path": true,
+    "helper_connect_reply": "{\"ok\":true}\n"
+  }
+}

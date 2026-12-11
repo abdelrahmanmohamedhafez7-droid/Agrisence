@@ -1,0 +1,11 @@
+
+Evidence for run a7cp01-run.R4-f0ec82ad-20261210T234744Z-d3649f2ea63d is complete and screened but is NOT yet verified as
+committed. That is the intended end state of an uncommitted run.
+
+To establish committed evidence, run these and then re-verify. The force add is required
+because in-flight evidence lives behind the reviewed ignore rule; only committed evidence
+can pass the staged/committed/remote gates:
+  git add -f Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.R4-f0ec82ad-20261210T234744Z-d3649f2ea63d
+  git commit -m 'A7-CP01-R3: bounded readiness evidence a7cp01-run.R4-f0ec82ad-20261210T234744Z-d3649f2ea63d'
+  bash run_a7_r3.sh --verify-committed a7cp01-run.R4-f0ec82ad-20261210T234744Z-d3649f2ea63d
+

@@ -1,0 +1,41 @@
+{
+  "description": "Exact source that produced every connected observation below.",
+  "checkpoint": "A7_CP01_R3_R1",
+  "harness_files": [
+    "__init__.py",
+    "acl_preflight.py",
+    "boundary.py",
+    "client.py",
+    "f01reuse.py",
+    "harness_support.py",
+    "infra.py",
+    "ns_worker.py",
+    "private_root.py",
+    "r2_policy.py",
+    "r2r1_reconcile.py",
+    "r2r1_structural.py",
+    "r2r1_temporal.py",
+    "r2r2_matrix.py",
+    "r2r2_temporal.py",
+    "r3_cli.py",
+    "r3_control_manifest.py",
+    "r3_evidence.py",
+    "r3_gate.py",
+    "r3_runner.py",
+    "r3_verify.py",
+    "supported_profile.py",
+    "supported_receiver.py",
+    "synthetic.py",
+    "trusted_context.py",
+    "wiretap.py"
+  ],
+  "control_manifest": "development/r3_authoritative_runner_engineering/requirements_and_control_manifest/control_manifest.json",
+  "control_manifest_identity": [
+    "wrote /home/user/a7r3/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/requirements_and_control_manifest/control_manifest.json",
+    "control_count=164",
+    "test_node_count=132",
+    "manifest_sha256=b1eab6db493e9e16a8f29d5826919bf99d081bec526de43e912134f7abcd5e76"
+  ],
+  "runtime_root": "/tmp/a7cp01-toolchain.AWY8pWM6",
+  "note": "The runtime root is a disposable private prefix; its pinned archive digests and every native artifact digest are recorded under runtime_qualification/."
+}

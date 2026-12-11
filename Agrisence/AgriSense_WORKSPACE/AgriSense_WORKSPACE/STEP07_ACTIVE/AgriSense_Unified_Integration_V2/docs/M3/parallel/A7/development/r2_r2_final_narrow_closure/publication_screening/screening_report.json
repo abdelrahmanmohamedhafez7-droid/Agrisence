@@ -1,0 +1,24 @@
+{
+  "blocking_findings": 0,
+  "files_scanned": 222,
+  "files_skipped": 0,
+  "findings": [
+    {
+      "issue": "NUL_BYTES_BINARY",
+      "path": "historical_evidence_recovery/changed_paths.nul",
+      "severity": "review"
+    }
+  ],
+  "patterns_checked": [
+    "absolute_tmp_run_root",
+    "aws_key",
+    "generic_long_b64_secret",
+    "github_token",
+    "private_key_block"
+  ],
+  "report_sha256_self": "5217dfa582c73b46d034d94785e5382c934e59dacba24cae3b8350ba12cafb79",
+  "root": "r2_r2_final_narrow_closure",
+  "scope_limitation": "positive pattern screening only; not a proof that no secret of any form exists, and not a claim of comprehensive secret absence",
+  "tool": "a7-r2r2-screen/1",
+  "verdict": "PASS_NO_BLOCKING_FINDINGS"
+}

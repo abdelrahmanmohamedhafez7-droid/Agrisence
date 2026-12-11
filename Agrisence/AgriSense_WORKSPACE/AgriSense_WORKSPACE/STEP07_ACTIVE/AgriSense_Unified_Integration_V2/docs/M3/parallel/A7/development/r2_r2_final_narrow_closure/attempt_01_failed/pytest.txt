@@ -1,0 +1,42 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.2, pytest-8.3.4, pluggy-1.7.0 -- /usr/bin/python3
+rootdir: /home/user/a7r2r2/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness
+collecting ... collected 4 items
+
+tests/test_18_r2r2_final_narrow_closure.py::test_r2r2_g03c_causal_expiry FAILED [ 25%]
+tests/test_18_r2r2_final_narrow_closure.py::test_r2r2_g06_camera_acl FAILED [ 50%]
+tests/test_19_r2r2_field_level.py::test_r2r2_g02_emitted_fields FAILED   [ 75%]
+tests/test_19_r2r2_field_level.py::test_r2r2_g04_temporal_attribution FAILED [100%]
+
+=================================== FAILURES ===================================
+_________________________ test_r2r2_g03c_causal_expiry _________________________
+tests/test_18_r2r2_final_narrow_closure.py:138: in test_r2r2_g03c_causal_expiry
+    boundary = _receiver(boundaries, broker, passwords, "r2r2-expiry")
+tests/test_18_r2r2_final_narrow_closure.py:74: in _receiver
+    return start_supported_receiver(boundaries, broker, passwords, name=name)
+a7h/supported_receiver.py:90: in start_supported_receiver
+    raise UnsupportedProfile("invalid supported receiver assignment")
+E   a7h.supported_profile.UnsupportedProfile: invalid supported receiver assignment
+___________________________ test_r2r2_g06_camera_acl ___________________________
+tests/test_18_r2r2_final_narrow_closure.py:322: in test_r2r2_g06_camera_acl
+    boundary = _receiver(boundaries, broker, passwords, "r2r2-camera")
+tests/test_18_r2r2_final_narrow_closure.py:74: in _receiver
+    return start_supported_receiver(boundaries, broker, passwords, name=name)
+a7h/supported_receiver.py:90: in start_supported_receiver
+    raise UnsupportedProfile("invalid supported receiver assignment")
+E   a7h.supported_profile.UnsupportedProfile: invalid supported receiver assignment
+_________________________ test_r2r2_g02_emitted_fields _________________________
+tests/test_19_r2r2_field_level.py:105: in test_r2r2_g02_emitted_fields
+    assert row["ACTUAL_EXPERIMENTAL_TOPIC"], vid
+E   AssertionError: duplicate_keys
+E   assert None
+______________________ test_r2r2_g04_temporal_attribution ______________________
+tests/test_19_r2r2_field_level.py:267: in test_r2r2_g04_temporal_attribution
+    assert "downstream" in (by[vid]["APPLICATION_FRESHNESS_OWNER"] or ""), vid
+E   KeyError: 'command'
+=========================== short test summary info ============================
+FAILED tests/test_18_r2r2_final_narrow_closure.py::test_r2r2_g03c_causal_expiry
+FAILED tests/test_18_r2r2_final_narrow_closure.py::test_r2r2_g06_camera_acl
+FAILED tests/test_19_r2r2_field_level.py::test_r2r2_g02_emitted_fields - Asse...
+FAILED tests/test_19_r2r2_field_level.py::test_r2r2_g04_temporal_attribution
+============================== 4 failed in 2.90s ===============================

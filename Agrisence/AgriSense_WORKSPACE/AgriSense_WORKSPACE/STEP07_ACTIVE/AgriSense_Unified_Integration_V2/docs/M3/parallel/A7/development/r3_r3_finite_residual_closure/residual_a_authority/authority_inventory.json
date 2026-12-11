@@ -1,0 +1,43 @@
+{
+  "CANDIDATE_HEAD": "717fe74918e6f324470cbfc9bd7b45587073ae08",
+  "CANDIDATE_TREE": "502f04d614b78528dfcf4a092193e6657c635c46",
+  "ROLE_WRITABLE": "WRITABLE_A7_SOURCE",
+  "ROLE_READ_ONLY": "READ_ONLY_EXTERNAL_AUTHORITY",
+  "WRITABLE_COUNT": 1595,
+  "READ_ONLY_COUNT": 3,
+  "FILE_COUNT": 1598,
+  "INVENTORY_SHA256": "ec0861d6c0941f2dd021bbd864e00e3a97c0676015e767eaaaabc9132d4b3187",
+  "REQUIRED_AUTHORITY_PATHS": [
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/contracts/f01/v3/message.schema.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/contracts/f01/vectors/v2/vectors.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py"
+  ],
+  "READ_ONLY_ENTRIES": [
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/contracts/f01/v3/message.schema.json",
+      "role": "READ_ONLY_EXTERNAL_AUTHORITY",
+      "present_in_candidate": true,
+      "bytes": "35674",
+      "sha256": "5d3e43e992079c5cd21411bbde31c409578a9abb8a2e184677330332a9ba4648",
+      "pinned_sha256": "5d3e43e992079c5cd21411bbde31c409578a9abb8a2e184677330332a9ba4648"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/contracts/f01/vectors/v2/vectors.json",
+      "role": "READ_ONLY_EXTERNAL_AUTHORITY",
+      "present_in_candidate": true,
+      "bytes": "88387",
+      "sha256": "2574c4c2128c9a9427952db2538d91d8b5d438e3acfd7f95547439284e215848",
+      "pinned_sha256": "2574c4c2128c9a9427952db2538d91d8b5d438e3acfd7f95547439284e215848"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+      "role": "READ_ONLY_EXTERNAL_AUTHORITY",
+      "present_in_candidate": true,
+      "bytes": "32912",
+      "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+      "pinned_sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452"
+    }
+  ],
+  "ABSENT": [],
+  "PIN_MISMATCH": []
+}

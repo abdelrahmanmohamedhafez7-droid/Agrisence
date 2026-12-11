@@ -1,0 +1,296 @@
+{
+ "manifest_path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/requirements_and_control_manifest/control_manifest.json",
+ "run_dir": "/tmp/gatec-m35P",
+ "control_id": "A7-R3R1-G04-CASES",
+ "record": {
+  "control_id": "A7-R3R1-G04-CASES",
+  "node": "tests/test_21_r3r1_connected_corrections.py::test_r3r1_g04_parameter_case_substitution_is_detected",
+  "candidate_head": "6ac63f8ad27e27709054d283e394d303d187c395",
+  "candidate_tree": "c6fa3c3938bc5cd6de5b4d9c9fb3bef3a08c4c1f",
+  "run_id": "a7-gatec-g04cases.20261205T112030Z",
+  "invocation_id": "a7-gatec-g04cases-producer-1",
+  "parameter_case": null,
+  "family": "semantic_verifier",
+  "title": "a parameter case substitution with an unchanged count is rejected",
+  "expected": "exact collection reconciliation rejects a substituted case identity",
+  "status": "PASS",
+  "causal_stage": null,
+  "observed": {
+   "good": {
+    "ok": true,
+    "exit_code": 0,
+    "checked_controls": 1,
+    "checked_control_ids": [],
+    "checked_evidence": 0,
+    "checked_artifact_checks": 0,
+    "content_scope": {},
+    "reasons": [],
+    "violations": []
+   },
+   "swapped": {
+    "ok": false,
+    "exit_code": 1,
+    "checked_controls": 1,
+    "checked_control_ids": [],
+    "checked_evidence": 0,
+    "checked_artifact_checks": 0,
+    "content_scope": {},
+    "reasons": [
+     "MISSING_REQUIRED_TEST",
+     "UNEXPECTED_TEST_NODE"
+    ],
+    "violations": [
+     {
+      "code": "MISSING_REQUIRED_TEST",
+      "subject": "tests/test_x.py::test_case[B-2]",
+      "detail": "required parameter case was not collected",
+      "evidence": {}
+     },
+     {
+      "code": "UNEXPECTED_TEST_NODE",
+      "subject": "tests/test_x.py::test_case[C-3]",
+      "detail": "collected parameter case is not authorized by the manifest",
+      "evidence": {}
+     }
+    ]
+   },
+   "good_nodes": [
+    "tests/test_x.py::test_case[A-1]",
+    "tests/test_x.py::test_case[B-2]"
+   ],
+   "swapped_nodes": [
+    "tests/test_x.py::test_case[A-1]",
+    "tests/test_x.py::test_case[C-3]"
+   ]
+  },
+  "evidence": {},
+  "notes": [],
+  "error_type": null,
+  "error": null,
+  "traceback": null,
+  "started_utc": "2026-12-05T11:20:30.561669Z",
+  "finished_utc": "2026-12-05T11:20:30.564645Z",
+  "duration_s": 0.003
+ },
+ "expected_identities": {
+  "candidate_head": "6ac63f8ad27e27709054d283e394d303d187c395",
+  "candidate_tree": "c6fa3c3938bc5cd6de5b4d9c9fb3bef3a08c4c1f",
+  "run_id": "a7-gatec-g04cases.20261205T112030Z",
+  "invocation_id": "a7-gatec-g04cases-producer-1"
+ },
+ "cases": {
+  "GENUINE_RECORD_ACCEPTED": {
+   "ok": true,
+   "refused": false,
+   "reasons": [],
+   "violations": [],
+   "expectation": "ACCEPTED",
+   "expected_reason": null,
+   "expected_detail": null,
+   "observed_reason": "OK",
+   "genuine_no_op": false,
+   "passed": true
+  },
+  "WRONG_CANDIDATE_HEAD": {
+   "ok": false,
+   "refused": true,
+   "reasons": [
+    "WRONG_EXECUTION_IDENTITY"
+   ],
+   "violations": [
+    "WRONG_EXECUTION_IDENTITY: control record is attributed to a different candidate head"
+   ],
+   "expectation": "REFUSED",
+   "expected_reason": "WRONG_EXECUTION_IDENTITY",
+   "expected_detail": null,
+   "observed_reason": "WRONG_EXECUTION_IDENTITY",
+   "genuine_no_op": false,
+   "passed": true
+  },
+  "WRONG_CANDIDATE_TREE": {
+   "ok": false,
+   "refused": true,
+   "reasons": [
+    "WRONG_EXECUTION_IDENTITY"
+   ],
+   "violations": [
+    "WRONG_EXECUTION_IDENTITY: control record is attributed to a different candidate tree"
+   ],
+   "expectation": "REFUSED",
+   "expected_reason": "WRONG_EXECUTION_IDENTITY",
+   "expected_detail": null,
+   "observed_reason": "WRONG_EXECUTION_IDENTITY",
+   "genuine_no_op": false,
+   "passed": true
+  },
+  "WRONG_RUN_ID": {
+   "ok": false,
+   "refused": true,
+   "reasons": [
+    "WRONG_EXECUTION_IDENTITY"
+   ],
+   "violations": [
+    "WRONG_EXECUTION_IDENTITY: control record is attributed to a different run"
+   ],
+   "expectation": "REFUSED",
+   "expected_reason": "WRONG_EXECUTION_IDENTITY",
+   "expected_detail": null,
+   "observed_reason": "WRONG_EXECUTION_IDENTITY",
+   "genuine_no_op": false,
+   "passed": true
+  },
+  "WRONG_INVOCATION_ID": {
+   "ok": false,
+   "refused": true,
+   "reasons": [
+    "WRONG_EXECUTION_IDENTITY"
+   ],
+   "violations": [
+    "WRONG_EXECUTION_IDENTITY: control record is attributed to a different producer invocation"
+   ],
+   "expectation": "REFUSED",
+   "expected_reason": "WRONG_EXECUTION_IDENTITY",
+   "expected_detail": null,
+   "observed_reason": "WRONG_EXECUTION_IDENTITY",
+   "genuine_no_op": false,
+   "passed": true
+  },
+  "WRONG_CASE_COUNT": {
+   "ok": false,
+   "refused": true,
+   "reasons": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+   ],
+   "violations": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: the two collections must have equal cardinality, otherwise the count itself would detect the substitution and identity reconciliation is untested"
+   ],
+   "expectation": "REFUSED",
+   "expected_reason": "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT",
+   "expected_detail": null,
+   "observed_reason": "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT",
+   "genuine_no_op": false,
+   "passed": true
+  },
+  "WRONG_CASE_IDENTITY": {
+   "ok": false,
+   "refused": true,
+   "reasons": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+   ],
+   "violations": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: the refusal does not name exactly the unexpected case identities"
+   ],
+   "expectation": "REFUSED",
+   "expected_reason": "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT",
+   "expected_detail": null,
+   "observed_reason": "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT",
+   "genuine_no_op": false,
+   "passed": true
+  },
+  "WRONG_MISSING_CASE_ATTRIBUTION": {
+   "ok": false,
+   "refused": true,
+   "reasons": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT",
+    "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+   ],
+   "violations": [
+    "MISSING_REQUIRED_CAUSAL_OBSERVATION: the substituted collection was refused for a reason other than the substituted case identity",
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: the refusal does not name exactly the missing case identities"
+   ],
+   "expectation": "REFUSED",
+   "expected_reason": "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT",
+   "expected_detail": "exactly the missing case identities",
+   "observed_reason": "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT,MISSING_REQUIRED_CAUSAL_OBSERVATION",
+   "genuine_no_op": false,
+   "passed": true
+  },
+  "WRONG_UNEXPECTED_CASE_ATTRIBUTION": {
+   "ok": false,
+   "refused": true,
+   "reasons": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+   ],
+   "violations": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: the refusal does not name exactly the unexpected case identities"
+   ],
+   "expectation": "REFUSED",
+   "expected_reason": "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT",
+   "expected_detail": "exactly the unexpected case identities",
+   "observed_reason": "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT",
+   "genuine_no_op": false,
+   "passed": true
+  },
+  "WRONG_REQUIRED_REFUSAL_REASON": {
+   "ok": false,
+   "refused": true,
+   "reasons": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT",
+    "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+   ],
+   "violations": [
+    "MISSING_REQUIRED_CAUSAL_OBSERVATION: the substituted collection was refused for a reason other than the substituted case identity",
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: the refusal does not name exactly the missing case identities"
+   ],
+   "expectation": "REFUSED",
+   "expected_reason": "MISSING_REQUIRED_CAUSAL_OBSERVATION",
+   "expected_detail": null,
+   "observed_reason": "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT,MISSING_REQUIRED_CAUSAL_OBSERVATION",
+   "genuine_no_op": false,
+   "passed": true
+  },
+  "CONTRADICTORY_OUTCOME": {
+   "ok": false,
+   "refused": true,
+   "reasons": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT",
+    "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+   ],
+   "violations": [
+    "MISSING_REQUIRED_CAUSAL_OBSERVATION: required observation swapped.ok != False",
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: the substituted collection was not refused"
+   ],
+   "expectation": "REFUSED",
+   "expected_reason": "MISSING_REQUIRED_CAUSAL_OBSERVATION",
+   "expected_detail": null,
+   "observed_reason": "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT,MISSING_REQUIRED_CAUSAL_OBSERVATION",
+   "genuine_no_op": false,
+   "passed": true
+  },
+  "WRONG_EVIDENCE_TYPE": {
+   "ok": false,
+   "refused": true,
+   "reasons": [
+    "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+   ],
+   "violations": [
+    "MISSING_REQUIRED_CAUSAL_OBSERVATION: good_nodes is not a populated collection",
+    "MISSING_REQUIRED_CAUSAL_OBSERVATION: collection asserted as evidence is empty or not a collection"
+   ],
+   "expectation": "REFUSED",
+   "expected_reason": "MISSING_REQUIRED_CAUSAL_OBSERVATION",
+   "expected_detail": null,
+   "observed_reason": "MISSING_REQUIRED_CAUSAL_OBSERVATION",
+   "genuine_no_op": false,
+   "passed": true
+  },
+  "WRONG_APPLICABLE_STAGE": {
+   "ok": false,
+   "refused": true,
+   "reasons": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+   ],
+   "violations": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: control declares that it claims no rejection stage, but the record attributed its outcome to one"
+   ],
+   "expectation": "REFUSED",
+   "expected_reason": "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT",
+   "expected_detail": null,
+   "observed_reason": "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT",
+   "genuine_no_op": false,
+   "passed": true
+  }
+ },
+ "all_passed": true,
+ "failed": []
+}

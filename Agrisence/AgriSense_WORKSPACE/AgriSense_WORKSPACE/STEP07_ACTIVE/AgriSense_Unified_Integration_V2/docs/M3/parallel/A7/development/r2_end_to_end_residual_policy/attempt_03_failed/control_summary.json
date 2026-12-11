@@ -1,0 +1,132 @@
+{
+  "candidate": "800644d3d2bfb1da37afc3796f827dfc76d0265d",
+  "pytest_exit": 1,
+  "wrapper_exit": 1,
+  "status_counts": {
+    "PASS": 17,
+    "FAIL": 3
+  },
+  "collected_controls": 20,
+  "controls": [
+    {
+      "control_id": "A7-R2-B:matrix",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R2-B:live",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R2-A",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R2-C",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R2-D:identity",
+      "status": "FAIL",
+      "error_type": "AssertionError",
+      "error": "('wrong_authenticated_principal', 'trusted_context.f01_validation', 'trusted_context.identity_claim', 'accepted F01 validation rejected: deployment mismatch')\nassert 'trusted_cont...01_validation' == 'trusted_cont...dentity_claim'\n  \n  - trusted_context.identity_claim\n  + trusted_context.f01_validation"
+    },
+    {
+      "control_id": "A7-R2-D:lifecycle",
+      "status": "FAIL",
+      "error_type": "AssertionError",
+      "error": "('canonical_ack', 'trusted_context.stream_capability', \"payload stream 'ack' does not match source topic stream 'telemetry'\")\nassert 'trusted_cont...am_capability' == 'trusted_context.accepted'\n  \n  - trusted_context.accepted\n  + trusted_context.stream_capability"
+    },
+    {
+      "control_id": "A7-R2-E",
+      "status": "FAIL",
+      "error_type": "AssertionError",
+      "error": "assert (True and 16 == 0)\n +  where True = PubObservation(published=True, mid=5, reason_code=16, timed_out=False, exception_type=None, exception_text=None).published\n +  and   16 = PubObservation(published=True, mid=5, reason_code=16, timed_out=False, exception_type=None, exception_text=None).reason_code"
+    },
+    {
+      "control_id": "A7-R2-F",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-01",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-02",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-03",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-04",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-05",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-06",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-07",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-08",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-R1-09",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-C02",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-C03",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    },
+    {
+      "control_id": "A7-C04",
+      "status": "PASS",
+      "error_type": null,
+      "error": null
+    }
+  ]
+}

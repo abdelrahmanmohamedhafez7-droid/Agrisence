@@ -1,0 +1,13 @@
+{
+  "original_path": "<run_root>/controls.json",
+  "original_sha256": "d152ef8280acd808b0755437dba93445b48797a1025deec91d54c968e575b76b",
+  "published_sha256": "a788bdd8ea4c9cc50ce7b6b78c9817ed39168b6c22c422dc9704b62a7d33a851",
+  "transformations": [
+    "absolute paths under the private run root replaced by the placeholder <run_root>",
+    "synthetic password values (had any appeared) replaced by <redacted:synthetic-password>; none appeared",
+    "no row, case or control was removed"
+  ],
+  "password_values_replaced": false,
+  "private_key_material_present": false,
+  "row_or_case_count_preserved": true
+}

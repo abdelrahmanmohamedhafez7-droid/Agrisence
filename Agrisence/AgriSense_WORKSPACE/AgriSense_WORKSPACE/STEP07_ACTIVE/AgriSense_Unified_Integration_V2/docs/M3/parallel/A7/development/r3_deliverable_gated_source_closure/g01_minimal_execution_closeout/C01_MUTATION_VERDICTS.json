@@ -1,0 +1,325 @@
+{
+  "all_passed": true,
+  "assignment_created_utc": "2026-12-05T12:40:07.960474Z",
+  "assignment_matches_record": true,
+  "assignment_published_before_execution": {
+    "matches_candidate": true,
+    "remote": "origin",
+    "target": "refs/heads/arena/2992a1da-agrisence",
+    "verified_remote_head": "4372202cd78d24f38e9035a04e440d2222c30b17"
+  },
+  "assignment_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_deliverable_gated_source_closure/g01_minimal_execution_closeout/C01_INDEPENDENT_ASSIGNMENT.json",
+  "cases": {
+    "CONTRADICTORY_OUTCOME": {
+      "expectation": "REFUSED",
+      "expected_detail": null,
+      "expected_reason": "MISSING_REQUIRED_CAUSAL_OBSERVATION",
+      "genuine_no_op": false,
+      "observed_reason": "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT,MISSING_REQUIRED_CAUSAL_OBSERVATION",
+      "ok": false,
+      "passed": true,
+      "reasons": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT",
+        "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+      ],
+      "refused": true,
+      "violations": [
+        "MISSING_REQUIRED_CAUSAL_OBSERVATION: required observation swapped.ok != False",
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: the substituted collection was not refused"
+      ]
+    },
+    "GENUINE_RECORD_ACCEPTED": {
+      "expectation": "ACCEPTED",
+      "expected_detail": null,
+      "expected_reason": null,
+      "genuine_no_op": false,
+      "observed_reason": "OK",
+      "ok": true,
+      "passed": true,
+      "reasons": [],
+      "refused": false,
+      "violations": []
+    },
+    "SELF_CONSISTENT_FORGERY": {
+      "expectation": "REFUSED",
+      "expected_detail": null,
+      "expected_reason": "WRONG_EXECUTION_IDENTITY",
+      "genuine_no_op": false,
+      "observed_reason": "WRONG_EXECUTION_IDENTITY",
+      "ok": false,
+      "passed": true,
+      "reasons": [
+        "WRONG_EXECUTION_IDENTITY"
+      ],
+      "refused": true,
+      "violations": [
+        "WRONG_EXECUTION_IDENTITY: control record is attributed to a different candidate head",
+        "WRONG_EXECUTION_IDENTITY: control record is attributed to a different candidate tree",
+        "WRONG_EXECUTION_IDENTITY: control record is attributed to a different run",
+        "WRONG_EXECUTION_IDENTITY: control record is attributed to a different producer invocation"
+      ]
+    },
+    "WRONG_APPLICABLE_STAGE": {
+      "expectation": "REFUSED",
+      "expected_detail": null,
+      "expected_reason": "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT",
+      "genuine_no_op": false,
+      "observed_reason": "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT",
+      "ok": false,
+      "passed": true,
+      "reasons": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+      ],
+      "refused": true,
+      "violations": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: control declares that it claims no rejection stage, but the record attributed its outcome to one"
+      ]
+    },
+    "WRONG_CANDIDATE_HEAD": {
+      "expectation": "REFUSED",
+      "expected_detail": null,
+      "expected_reason": "WRONG_EXECUTION_IDENTITY",
+      "genuine_no_op": false,
+      "observed_reason": "WRONG_EXECUTION_IDENTITY",
+      "ok": false,
+      "passed": true,
+      "reasons": [
+        "WRONG_EXECUTION_IDENTITY"
+      ],
+      "refused": true,
+      "violations": [
+        "WRONG_EXECUTION_IDENTITY: control record is attributed to a different candidate head"
+      ]
+    },
+    "WRONG_CANDIDATE_TREE": {
+      "expectation": "REFUSED",
+      "expected_detail": null,
+      "expected_reason": "WRONG_EXECUTION_IDENTITY",
+      "genuine_no_op": false,
+      "observed_reason": "WRONG_EXECUTION_IDENTITY",
+      "ok": false,
+      "passed": true,
+      "reasons": [
+        "WRONG_EXECUTION_IDENTITY"
+      ],
+      "refused": true,
+      "violations": [
+        "WRONG_EXECUTION_IDENTITY: control record is attributed to a different candidate tree"
+      ]
+    },
+    "WRONG_CASE_COUNT": {
+      "expectation": "REFUSED",
+      "expected_detail": null,
+      "expected_reason": "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT",
+      "genuine_no_op": false,
+      "observed_reason": "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT",
+      "ok": false,
+      "passed": true,
+      "reasons": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+      ],
+      "refused": true,
+      "violations": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: the two collections must have equal cardinality, otherwise the count itself would detect the substitution and identity reconciliation is untested"
+      ]
+    },
+    "WRONG_CASE_IDENTITY": {
+      "expectation": "REFUSED",
+      "expected_detail": null,
+      "expected_reason": "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT",
+      "genuine_no_op": false,
+      "observed_reason": "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT",
+      "ok": false,
+      "passed": true,
+      "reasons": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+      ],
+      "refused": true,
+      "violations": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: the refusal does not name exactly the unexpected case identities"
+      ]
+    },
+    "WRONG_EVIDENCE_TYPE": {
+      "expectation": "REFUSED",
+      "expected_detail": null,
+      "expected_reason": "MISSING_REQUIRED_CAUSAL_OBSERVATION",
+      "genuine_no_op": false,
+      "observed_reason": "MISSING_REQUIRED_CAUSAL_OBSERVATION",
+      "ok": false,
+      "passed": true,
+      "reasons": [
+        "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+      ],
+      "refused": true,
+      "violations": [
+        "MISSING_REQUIRED_CAUSAL_OBSERVATION: good_nodes is not a populated collection",
+        "MISSING_REQUIRED_CAUSAL_OBSERVATION: collection asserted as evidence is empty or not a collection"
+      ]
+    },
+    "WRONG_INVOCATION_ID": {
+      "expectation": "REFUSED",
+      "expected_detail": null,
+      "expected_reason": "WRONG_EXECUTION_IDENTITY",
+      "genuine_no_op": false,
+      "observed_reason": "WRONG_EXECUTION_IDENTITY",
+      "ok": false,
+      "passed": true,
+      "reasons": [
+        "WRONG_EXECUTION_IDENTITY"
+      ],
+      "refused": true,
+      "violations": [
+        "WRONG_EXECUTION_IDENTITY: control record is attributed to a different producer invocation"
+      ]
+    },
+    "WRONG_MISSING_CASE_ATTRIBUTION": {
+      "expectation": "REFUSED",
+      "expected_detail": "exactly the missing case identities",
+      "expected_reason": "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT",
+      "genuine_no_op": false,
+      "observed_reason": "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT,MISSING_REQUIRED_CAUSAL_OBSERVATION",
+      "ok": false,
+      "passed": true,
+      "reasons": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT",
+        "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+      ],
+      "refused": true,
+      "violations": [
+        "MISSING_REQUIRED_CAUSAL_OBSERVATION: the substituted collection was refused for a reason other than the substituted case identity",
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: the refusal does not name exactly the missing case identities"
+      ]
+    },
+    "WRONG_REQUIRED_REFUSAL_REASON": {
+      "expectation": "REFUSED",
+      "expected_detail": null,
+      "expected_reason": "MISSING_REQUIRED_CAUSAL_OBSERVATION",
+      "genuine_no_op": false,
+      "observed_reason": "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT,MISSING_REQUIRED_CAUSAL_OBSERVATION",
+      "ok": false,
+      "passed": true,
+      "reasons": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT",
+        "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+      ],
+      "refused": true,
+      "violations": [
+        "MISSING_REQUIRED_CAUSAL_OBSERVATION: the substituted collection was refused for a reason other than the substituted case identity",
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: the refusal does not name exactly the missing case identities"
+      ]
+    },
+    "WRONG_RUN_ID": {
+      "expectation": "REFUSED",
+      "expected_detail": null,
+      "expected_reason": "WRONG_EXECUTION_IDENTITY",
+      "genuine_no_op": false,
+      "observed_reason": "WRONG_EXECUTION_IDENTITY",
+      "ok": false,
+      "passed": true,
+      "reasons": [
+        "WRONG_EXECUTION_IDENTITY"
+      ],
+      "refused": true,
+      "violations": [
+        "WRONG_EXECUTION_IDENTITY: control record is attributed to a different run"
+      ]
+    },
+    "WRONG_UNEXPECTED_CASE_ATTRIBUTION": {
+      "expectation": "REFUSED",
+      "expected_detail": "exactly the unexpected case identities",
+      "expected_reason": "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT",
+      "genuine_no_op": false,
+      "observed_reason": "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT",
+      "ok": false,
+      "passed": true,
+      "reasons": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+      ],
+      "refused": true,
+      "violations": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: the refusal does not name exactly the unexpected case identities"
+      ]
+    }
+  },
+  "control_id": "A7-R3R1-G04-CASES",
+  "expected_identities": {
+    "candidate_head": "4372202cd78d24f38e9035a04e440d2222c30b17",
+    "candidate_tree": "85370a47bd5568b46482fd87b0a6c378a2b68683",
+    "invocation_id": "a7-gatec-g04cases-fallback-producer-1",
+    "run_id": "a7-gatec-g04cases-fallback.20261205T124010Z"
+  },
+  "expected_identity_source": "INDEPENDENT_ASSIGNMENT",
+  "failed": [],
+  "manifest_path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/requirements_and_control_manifest/control_manifest.json",
+  "record": {
+    "candidate_head": "4372202cd78d24f38e9035a04e440d2222c30b17",
+    "candidate_tree": "85370a47bd5568b46482fd87b0a6c378a2b68683",
+    "causal_stage": null,
+    "control_id": "A7-R3R1-G04-CASES",
+    "duration_s": 0.0027,
+    "error": null,
+    "error_type": null,
+    "evidence": {},
+    "expected": "exact collection reconciliation rejects a substituted case identity",
+    "family": "semantic_verifier",
+    "finished_utc": "2026-12-05T12:40:57.187491Z",
+    "invocation_id": "a7-gatec-g04cases-fallback-producer-1",
+    "node": "tests/test_21_r3r1_connected_corrections.py::test_r3r1_g04_parameter_case_substitution_is_detected",
+    "notes": [],
+    "observed": {
+      "good": {
+        "checked_artifact_checks": 0,
+        "checked_control_ids": [],
+        "checked_controls": 1,
+        "checked_evidence": 0,
+        "content_scope": {},
+        "exit_code": 0,
+        "ok": true,
+        "reasons": [],
+        "violations": []
+      },
+      "good_nodes": [
+        "tests/test_x.py::test_case[A-1]",
+        "tests/test_x.py::test_case[B-2]"
+      ],
+      "swapped": {
+        "checked_artifact_checks": 0,
+        "checked_control_ids": [],
+        "checked_controls": 1,
+        "checked_evidence": 0,
+        "content_scope": {},
+        "exit_code": 1,
+        "ok": false,
+        "reasons": [
+          "MISSING_REQUIRED_TEST",
+          "UNEXPECTED_TEST_NODE"
+        ],
+        "violations": [
+          {
+            "code": "MISSING_REQUIRED_TEST",
+            "detail": "required parameter case was not collected",
+            "evidence": {},
+            "subject": "tests/test_x.py::test_case[B-2]"
+          },
+          {
+            "code": "UNEXPECTED_TEST_NODE",
+            "detail": "collected parameter case is not authorized by the manifest",
+            "evidence": {},
+            "subject": "tests/test_x.py::test_case[C-3]"
+          }
+        ]
+      },
+      "swapped_nodes": [
+        "tests/test_x.py::test_case[A-1]",
+        "tests/test_x.py::test_case[C-3]"
+      ]
+    },
+    "parameter_case": null,
+    "run_id": "a7-gatec-g04cases-fallback.20261205T124010Z",
+    "started_utc": "2026-12-05T12:40:57.184819Z",
+    "status": "PASS",
+    "title": "a parameter case substitution with an unchanged count is rejected",
+    "traceback": null
+  },
+  "run_dir": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_deliverable_gated_source_closure/g01_minimal_execution_closeout"
+}

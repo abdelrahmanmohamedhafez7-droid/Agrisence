@@ -1,0 +1,22 @@
+{
+  "disposition": "APPROVED_FROZEN_PRESERVED",
+  "gate_d_source_modified": false,
+  "note": "Carried forward unchanged. Gate D's accepted ten-control fixture campaign was NOT re-executed: no shared dependency it depends on changed in this checkpoint, and Central prohibits repeating it without a concrete changed shared dependency.",
+  "schema": "a7-gate-d-retained-proof/1",
+  "source_all_passed": true,
+  "source_artifact": "development/r3_deliverable_gated_source_closure/g01_finite_boundary_closure/D01_AUTHORIZATION_UNCHANGED.json",
+  "source_case_count": 10,
+  "source_cases": [
+    "ADDED_UNAUTHORIZED_SELECTOR",
+    "EMPTY_REQUIRED_POPULATION",
+    "EQUAL_CARDINALITY_SUBSTITUTION",
+    "EXACT_FIXTURE_POPULATION",
+    "MATCHING_BUT_UNAUTHORIZED_ASSIGNMENT_AND_RECORD",
+    "NO_AUTHORIZATION_RECORD",
+    "RECORD_BINDS_OTHER_CANDIDATE",
+    "REMOVED_REQUIRED_SELECTOR",
+    "SUBSTITUTED_PARAMETER_CASE",
+    "UNAUTHORIZED_POPULATION_NOT_THE_PERMITTED_SET"
+  ],
+  "source_sha256": "a8ea784362d4c9e4a36af3c7b8c67c836305b869b48328216068ab075843fa34"
+}

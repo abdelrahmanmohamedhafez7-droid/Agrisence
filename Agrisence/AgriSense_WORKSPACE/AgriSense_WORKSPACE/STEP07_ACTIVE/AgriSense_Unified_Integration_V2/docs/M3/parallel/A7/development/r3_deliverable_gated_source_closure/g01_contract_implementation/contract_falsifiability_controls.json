@@ -1,0 +1,1224 @@
+{
+  "contracts_checked": 43,
+  "control_count": 86,
+  "controls": [
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-R1-G01-negative",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-R1-G01-negative",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-R1-G01-negative",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-R1-G01-negative",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record",
+          "missing:expected_negative_child_failure",
+          "missing:worker.mode",
+          "missing:worker.rejection_type",
+          "missing:worker.replacement_same_namespace"
+        ],
+        "refused_count": 6
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-R1-G01-positive",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-R1-G01-positive",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-R1-G01-positive",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-R1-G01-positive",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record",
+          "missing:expected_negative_child_failure",
+          "missing:worker.mode",
+          "missing:child_exit",
+          "missing:enclosing_exit"
+        ],
+        "refused_count": 6
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-R2-A",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-R2-A",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-R2-A",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-R2-A",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record"
+        ],
+        "refused_count": 2
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-R2-B:live",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-R2-B:live",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-R2-B:live",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-R2-B:live",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record",
+          "missing:publisher_tls.verify_mode",
+          "missing:publisher_tls.check_hostname"
+        ],
+        "refused_count": 4
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-R2-B:matrix",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-R2-B:matrix",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-R2-B:matrix",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-R2-B:matrix",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record",
+          "missing:coverage.v3_vectors",
+          "missing:coverage.v3_accept_expected",
+          "missing:coverage.v3_reject_expected"
+        ],
+        "refused_count": 5
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-R2-C",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-R2-C",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-R2-C",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-R2-C",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record",
+          "missing:server_selected_version"
+        ],
+        "refused_count": 3
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-R2-D:identity",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-R2-D:identity",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-R2-D:identity",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-R2-D:identity",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record"
+        ],
+        "refused_count": 2
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-R2-D:lifecycle",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-R2-D:lifecycle",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-R2-D:lifecycle",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-R2-D:lifecycle",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record"
+        ],
+        "refused_count": 2
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-R2-E",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-R2-E",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-R2-E",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-R2-E",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record"
+        ],
+        "refused_count": 2
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-R2-F",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-R2-F",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-R2-F",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-R2-F",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record",
+          "missing:plaintext_connected",
+          "missing:wrong_ca_exception",
+          "missing:property_mode_refused"
+        ],
+        "refused_count": 5
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-R2R1-G01",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-R2R1-G01",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-R2R1-G01",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-R2R1-G01",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record",
+          "missing:publisher_authenticated",
+          "missing:receiver_validated",
+          "missing:acknowledgement_semantics.PUBACK_REASON_135",
+          "missing:acknowledgement_semantics.PUBACK_REASON_16"
+        ],
+        "refused_count": 6
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-R2R1-G02",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-R2R1-G02",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-R2R1-G02",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-R2R1-G02",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record",
+          "missing:completeness.complete_distinct_inventory",
+          "missing:completeness.missing_ids",
+          "missing:completeness.duplicate_ids",
+          "missing:completeness.unexpected_ids"
+        ],
+        "refused_count": 6
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-R2R1-G03A",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-R2R1-G03A",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-R2R1-G03A",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-R2R1-G03A",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record",
+          "missing:mqtt_connection_state.after.connected"
+        ],
+        "refused_count": 3
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-R2R1-G03B",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-R2R1-G03B",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-R2R1-G03B",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-R2R1-G03B",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record",
+          "missing:late_receiver.validated"
+        ],
+        "refused_count": 3
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-R2R1-G03C",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-R2R1-G03C",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-R2R1-G03C",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-R2R1-G03C",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record",
+          "missing:expiring_payload.message_expiry_interval"
+        ],
+        "refused_count": 3
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-R2R1-G04",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-R2R1-G04",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-R2R1-G04",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-R2R1-G04",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record",
+          "missing:temporal_summary.freshness_adjudicated_rows",
+          "missing:temporal_summary.A7_PRODUCTION_FRESHNESS_AUTHORITY"
+        ],
+        "refused_count": 4
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-R2R1-G04b",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-R2R1-G04b",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-R2R1-G04b",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-R2R1-G04b",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record",
+          "missing:summary.freshness_adjudicated_rows"
+        ],
+        "refused_count": 3
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-R2R1-G04c",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-R2R1-G04c",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-R2R1-G04c",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-R2R1-G04c",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record",
+          "missing:rows",
+          "missing:summary.freshness_adjudicated_rows",
+          "missing:summary.A7_PRODUCTION_FRESHNESS_AUTHORITY",
+          "missing:reconciliation.source_vectors_carrying_sent_at"
+        ],
+        "refused_count": 6
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-R2R2-G02",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-R2R2-G02",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-R2R2-G02",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-R2R2-G02",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record",
+          "missing:rows",
+          "missing:wire_identities_preserved"
+        ],
+        "refused_count": 4
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-R2R2-G04",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-R2R2-G04",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-R2R2-G04",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-R2R2-G04",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record",
+          "missing:summary.timestamp_present",
+          "missing:summary.timestamp_absent",
+          "missing:summary.timestamp_up_direction",
+          "missing:summary.freshness_adjudicated_rows"
+        ],
+        "refused_count": 6
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-R3R1-G01-PREREQ",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-R3R1-G01-PREREQ",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-R3R1-G01-PREREQ",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-R3R1-G01-PREREQ",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record",
+          "missing:uses_make",
+          "missing:uses_openssl_configure",
+          "missing:with_cjson_no",
+          "missing:uses_cmake"
+        ],
+        "refused_count": 6
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-R3R1-G02-ISOLATION",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-R3R1-G02-ISOLATION",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-R3R1-G02-ISOLATION",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-R3R1-G02-ISOLATION",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record",
+          "missing:isolation.ok",
+          "missing:observation.interfaces",
+          "missing:reachability.ok",
+          "missing:reachability.availability.available"
+        ],
+        "refused_count": 6
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-R3R1-G02-REFUSE",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-R3R1-G02-REFUSE",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-R3R1-G02-REFUSE",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-R3R1-G02-REFUSE",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record",
+          "missing:wrong_identity.ok",
+          "missing:mismatched.ok"
+        ],
+        "refused_count": 4
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-R3R1-G02-SUBJECT",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-R3R1-G02-SUBJECT",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-R3R1-G02-SUBJECT",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-R3R1-G02-SUBJECT",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record",
+          "missing:cleanup.unreaped"
+        ],
+        "refused_count": 3
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-R3R1-G02-UNMEASURED",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-R3R1-G02-UNMEASURED",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-R3R1-G02-UNMEASURED",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-R3R1-G02-UNMEASURED",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record",
+          "missing:truncated.ok",
+          "missing:failed_command.ok"
+        ],
+        "refused_count": 4
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-R3R1-G03-ROOT",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-R3R1-G03-ROOT",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-R3R1-G03-ROOT",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-R3R1-G03-ROOT",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record",
+          "missing:enclosing_exit",
+          "missing:created"
+        ],
+        "refused_count": 4
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-R3R1-G04-CASES",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-R3R1-G04-CASES",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-R3R1-G04-CASES",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-R3R1-G04-CASES",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record",
+          "missing:good.ok",
+          "missing:swapped.ok"
+        ],
+        "refused_count": 4
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-R3R1-G04-COMBINE",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-R3R1-G04-COMBINE",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-R3R1-G04-COMBINE",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-R3R1-G04-COMBINE",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record",
+          "missing:combined.ok",
+          "missing:clean.ok"
+        ],
+        "refused_count": 4
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-R3R1-G04-RUNID",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-R3R1-G04-RUNID",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-R3R1-G04-RUNID",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-R3R1-G04-RUNID",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record",
+          "missing:verdict.ok"
+        ],
+        "refused_count": 3
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-R3R1-G05-FAULTS",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-R3R1-G05-FAULTS",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-R3R1-G05-FAULTS",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-R3R1-G05-FAULTS",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record",
+          "missing:missing",
+          "missing:no_injection_stage"
+        ],
+        "refused_count": 4
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-R3R1-G05-JOURNALDURABLE",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-R3R1-G05-JOURNALDURABLE",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-R3R1-G05-JOURNALDURABLE",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-R3R1-G05-JOURNALDURABLE",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record",
+          "missing:records_written"
+        ],
+        "refused_count": 3
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-R3R1-G05-LOG",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-R3R1-G05-LOG",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-R3R1-G05-LOG",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-R3R1-G05-LOG",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record",
+          "missing:logger.ok",
+          "missing:logger.reason",
+          "missing:certified"
+        ],
+        "refused_count": 5
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-R3R1-G05-NULJOURNAL",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-R3R1-G05-NULJOURNAL",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-R3R1-G05-NULJOURNAL",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-R3R1-G05-NULJOURNAL",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record",
+          "missing:clean_sequences"
+        ],
+        "refused_count": 3
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-R3R1-G05-POSTCOND",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-R3R1-G05-POSTCOND",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-R3R1-G05-POSTCOND",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-R3R1-G05-POSTCOND",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record",
+          "missing:execution.producer_invocations",
+          "missing:execution.observer_exit",
+          "missing:stage_ok.POST_EXECUTION_REPOSITORY_INTEGRITY",
+          "missing:certified"
+        ],
+        "refused_count": 6
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-R3R1-G05-SINGLE",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-R3R1-G05-SINGLE",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-R3R1-G05-SINGLE",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-R3R1-G05-SINGLE",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record",
+          "missing:execution.producer_invocations",
+          "missing:execution.producer_exit",
+          "missing:execution.child_written_exit",
+          "missing:reconciliation.problems"
+        ],
+        "refused_count": 6
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-R3R1-G07-BIND",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-R3R1-G07-BIND",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-R3R1-G07-BIND",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-R3R1-G07-BIND",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record",
+          "missing:enclosing_exit"
+        ],
+        "refused_count": 3
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-R3R1-G07-DENY",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-R3R1-G07-DENY",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-R3R1-G07-DENY",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-R3R1-G07-DENY",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record",
+          "missing:enclosing_exit"
+        ],
+        "refused_count": 3
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-R3R1-G07-SHARED",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-R3R1-G07-SHARED",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-R3R1-G07-SHARED",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-R3R1-G07-SHARED",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record"
+        ],
+        "refused_count": 2
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-T02",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-T02",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-T02",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-T02",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record",
+          "missing:listener_kind",
+          "missing:connected",
+          "missing:admitted",
+          "missing:verification_failed"
+        ],
+        "refused_count": 6
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-T03",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-T03",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-T03",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-T03",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record",
+          "missing:listener_kind",
+          "missing:connected",
+          "missing:admitted",
+          "missing:certificate_validation_refused"
+        ],
+        "refused_count": 6
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-T04",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-T04",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-T04",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-T04",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record",
+          "missing:listener_kind",
+          "missing:connected",
+          "missing:admitted",
+          "missing:broker_reported_tls_failure"
+        ],
+        "refused_count": 6
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-T06",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-T06",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-T06",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-T06",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record",
+          "missing:listener_kind",
+          "missing:connected",
+          "missing:admitted",
+          "missing:client_certificate_presented"
+        ],
+        "refused_count": 6
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-SATISFIABLE::A7-T07",
+      "DETAIL": "a contract no honest record could satisfy would fail every real run",
+      "OBSERVATIONS": {
+        "contract": "A7-T07",
+        "expected": "an honest record is accepted",
+        "violation_codes": []
+      },
+      "PASSED": true
+    },
+    {
+      "CLASSIFICATION": "DETERMINISTIC_FIXTURE_PATH",
+      "CONTROL_ID": "G1-CONTRACT-REFUSES-FALSE-PASS::A7-T07",
+      "DETAIL": "a contract a PASS-shaped record satisfies is decoration, not a contract",
+      "OBSERVATIONS": {
+        "accepted": [],
+        "contract": "A7-T07",
+        "refused": [
+          "no_observations",
+          "unrelated_pass_shaped_record",
+          "missing:listener_kind",
+          "missing:connected",
+          "missing:admitted",
+          "missing:client_certificate_presented"
+        ],
+        "refused_count": 6
+      },
+      "PASSED": true
+    }
+  ],
+  "passed": 86,
+  "suite": "r3_g1_contract_controls"
+}

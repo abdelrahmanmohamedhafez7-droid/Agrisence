@@ -1,0 +1,132 @@
+{
+  "bindings": {
+    "A_independent_assignment_and_committed_observation": {
+      "controls": [
+        "C01-01",
+        "C01-02",
+        "C01-03",
+        "C01-04",
+        "C01-05",
+        "C06-00",
+        "C06-01",
+        "C06-06"
+      ],
+      "established": "5/5 C01 + the assignment refusals",
+      "identity_fields_compared": [
+        "candidate_head",
+        "candidate_tree",
+        "candidate_parent",
+        "run_id",
+        "invocation_id",
+        "supervisor_invocation_id",
+        "mode",
+        "command",
+        "execution_boundary"
+      ],
+      "observation_binding": "the observation carries assignment_sha256_before_spawn, and the published assignment re-hashes to it",
+      "refusals": [
+        "ASSIGNMENT_MISSING",
+        "ASSIGNMENT_DERIVED_FROM_OBSERVATION",
+        "ASSIGNMENT_DERIVED_FROM_PHASE_A",
+        "ASSIGNMENT_IS_NOT_PREEXECUTION",
+        "ASSIGNMENT_HAS_NO_POPULATION"
+      ]
+    },
+    "B_fixed_real_authority_and_fixture_isolation": {
+      "certification_disposition": "DISPOSABLE_FIXTURE_ONLY; real publication and authoritative execution both false",
+      "controls": [
+        "C02-01",
+        "C02-02",
+        "C02-03",
+        "C02-04",
+        "C02-05",
+        "C02-06"
+      ],
+      "established": "6/6",
+      "isolation_predicates": [
+        "local transport only",
+        "canonical path inside the declared root",
+        "no escape through .. or symlinks",
+        "not the real repository by path",
+        "not a repository publishing to the real origin"
+      ]
+    },
+    "C_immutable_boundary_and_complete_inventory": {
+      "blob_reads": "at the assigned boundary commit, from a scratch store fetched at that commit",
+      "boundary": {
+        "commit": "205704c31802261fcb21931b60e9e76ad3451465",
+        "tree": "d1ffcc96c3a3c1a762fac677d3ef724e6816a95b"
+      },
+      "controls": [
+        "C06-02",
+        "C06-03a",
+        "C06-03b",
+        "C06-03c",
+        "C06-05",
+        "C06-07",
+        "C06-08",
+        "C06-09",
+        "C06-10"
+      ],
+      "established": "every refusal predicate fired at its named reason code"
+    }
+  },
+  "checkpoint": "A7_GATE_2_FINAL_BINDING_CLOSEOUT",
+  "controls": {
+    "c01_c02": "11/11",
+    "c03": "6/6",
+    "c06_established": 12,
+    "c06_measurement_rows": 1,
+    "c06_rows": 13
+  },
+  "corrections_additive": [
+    {
+      "by": "C06-04",
+      "claim": "SELECTED_CONTROL_ARTIFACT_OMITTED=REFUSED",
+      "detail": "a control whose id is in the assigned population declares required_evidence_artifacts that the package does not carry; refused as MANDATORY_ARTIFACT_ABSENT_FROM_PACKAGE",
+      "entry_status": "NOT_ESTABLISHED",
+      "now": "ESTABLISHED"
+    },
+    {
+      "by": "C06-04 + population-author check",
+      "claim": "VALID_MODE_WRONG_POPULATION_REFUSAL",
+      "detail": "the assignment's control ids are the population's author; a caller supplying ids the assignment never selected refuses as POPULATION_IS_NOT_THE_INDEPENDENTLY_ASSIGNED_ONE. The undefined-mode case remains a separate, valid refusal and is not reused here",
+      "entry_status": "SURROGATE_ONLY (undefined mode)",
+      "now": "ESTABLISHED"
+    },
+    {
+      "by": "C01-05 + C06-00/C06-03a",
+      "claim": "CONTRADICTORY_STAGE_REFUSAL",
+      "detail": "a genuinely contradictory outcome refuses: an observed exit that disagrees with the record's technical outcome yields CONTRADICTS_TECHNICAL_OUTCOME, and an observation whose exit disagrees with the technical stages yields ENCLOSING_EXIT_NOT_BOUND_TO_PHASE_A",
+      "entry_status": "SURROGATE_ONLY (unattempted stage)",
+      "now": "ESTABLISHED"
+    }
+  ],
+  "inherited": {
+    "new_flags": 15,
+    "overlap_note": "retained and new are per-row flags and overlap; the row count is the case count",
+    "retained_flags": 20,
+    "rows": 31
+  },
+  "note": "The inherited crosswalk's 31 rows are retained as they were published. Its retained=20 and new=15 are overlapping flags over the same rows, not 35 cases. Three inherited claims are corrected additively below rather than restated: SELECTED_CONTROL_ARTIFACT_OMITTED was not established at entry, the undefined-mode wrong-population surrogate was not a valid-mode discriminator, and the unattempted-stage surrogate was not a contradictory outcome.",
+  "positives_not_counted_as_refusals": [
+    "C03-00",
+    "C03-05",
+    "C06-00",
+    "C06-03a",
+    "C02-06",
+    "C01-01",
+    "C01-02"
+  ],
+  "remaining_gaps": [
+    "The inventory membership predicate was added during this checkpoint, after a control found it missing. It is established now; it was not established at entry."
+  ],
+  "schema": "a7-c05-final-crosswalk/1",
+  "unestablished_predicates": [],
+  "verified_population": {
+    "manifest_rows": 23,
+    "reconciliation": "23 rows + MANIFEST.sha256 = 24",
+    "verification_population": 24,
+    "verified": 24
+  }
+}

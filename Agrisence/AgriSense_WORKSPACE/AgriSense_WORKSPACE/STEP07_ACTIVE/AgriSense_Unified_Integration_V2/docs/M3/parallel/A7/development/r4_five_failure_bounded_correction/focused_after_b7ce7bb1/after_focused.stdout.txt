@@ -1,0 +1,22 @@
+{
+  "population": 13,
+  "focused_pipeline_ok": true,
+  "reason": "OK",
+  "enclosing_exit": 0,
+  "stages": {
+    "ENTRY_GATE": "OK",
+    "RUNTIME_QUALIFICATION": "OK",
+    "NAMESPACE_SETUP": "OK",
+    "ISOLATION_EVIDENCE": "OK",
+    "ADAPTER_BUILD": "OK",
+    "TEST_COLLECTION": "OK",
+    "TEST_PRODUCER": "OK",
+    "PRODUCER_WRAPPER": "OK",
+    "LOGGER": "OK",
+    "LOADED_ADAPTER_BINDING": "OK",
+    "POST_EXECUTION_REPOSITORY_INTEGRITY": "OK",
+    "POST_EXECUTION_RUNTIME_INTEGRITY": "OK",
+    "PROCESS_CLEANUP": "OK",
+    "LISTENER_CLEANUP": "OK"
+  }
+}

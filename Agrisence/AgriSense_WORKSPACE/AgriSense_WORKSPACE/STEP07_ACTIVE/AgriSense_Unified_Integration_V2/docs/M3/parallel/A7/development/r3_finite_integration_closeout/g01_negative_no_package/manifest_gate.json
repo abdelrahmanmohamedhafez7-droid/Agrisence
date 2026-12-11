@@ -1,0 +1,5 @@
+{
+  "reason": "NO_PACKAGE_TO_LIST",
+  "target": "/home/user/a7r5/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.g01m6",
+  "note": "the evidence copy did not produce a package, so no manifest can describe one; this is the recorded failure, not a crash"
+}

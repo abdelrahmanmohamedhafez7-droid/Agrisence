@@ -1,0 +1,18 @@
+{
+  "phase": "B",
+  "finalized": true,
+  "reason_codes": [],
+  "origin": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+  "publication_target": "refs/heads/arena/2992a1da-agrisense",
+  "expected_candidate": "dd6d10b9299fa1f6922bbac4c9d5ffd8f26313d1",
+  "recorded_utc": "2026-12-03T23:41:29Z",
+  "phase_a_outcome": "EXECUTED_NOT_CERTIFIED",
+  "local_head": "6716b85254db920be65d6f72d2b19224c3e4d5df",
+  "post_candidate_evidence_only": true,
+  "artifact_count": 66,
+  "remote_head": "6716b85254db920be65d6f72d2b19224c3e4d5df",
+  "remote_post_candidate_evidence_only": true,
+  "verified_from_fetched_remote": 66,
+  "certified": true,
+  "note": "every manifest-listed artifact was hashed out of a tree fetched from the authenticated remote at the candidate commit; the digests do not come from the producer's local objects"
+}

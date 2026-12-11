@@ -1,0 +1,480 @@
+{
+  "generated_utc": "2026-12-03T16:47:29.271829Z",
+  "control_count": 7,
+  "status_counts": {
+    "PASS": 5,
+    "ERROR": 2
+  },
+  "controls": [
+    {
+      "control_id": "A7-R2R1-G01",
+      "family": "structural_ingress",
+      "title": "unparsable canonical vectors are delivered intact and rejected by the boundary",
+      "expected": "each of duplicate_keys/underflow/malformed crosses the selected TLS route byte-for-byte inside the adapter envelope, is delivered to the actual receiver, and is rejected by the accepted strict parser with no admission and no downstream synthetic effect; a valid message and a later sentinel are still admitted",
+      "status": "PASS",
+      "causal_stage": "structural_ingress",
+      "observed": {
+        "publisher_tls": {
+          "tls_version": "TLSv1.3",
+          "cipher": "TLS_AES_256_GCM_SHA384",
+          "cipher_protocol": "TLSv1.3",
+          "verify_mode": "CERT_REQUIRED",
+          "check_hostname": true
+        },
+        "publisher_principal": "synth-principal-vec-main",
+        "publisher_authenticated": true,
+        "cases": {
+          "duplicate_keys": {
+            "canonical_len": 13,
+            "canonical_sha256": "d38245cfdb5d2239d67fe2a719312768b668a6928d8d97d04fbce83215e50b44",
+            "derived_stage": "trusted_context.raw_json_parse",
+            "derived_reason": "duplicate JSON object key",
+            "puback": {
+              "published": true,
+              "reason_code": 0
+            },
+            "delivered": true,
+            "envelope_payload_sha256": "d38245cfdb5d2239d67fe2a719312768b668a6928d8d97d04fbce83215e50b44",
+            "delivered_len": 13,
+            "payload_preserved_byte_for_byte": true,
+            "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/telemetry",
+            "boundary_stage": "trusted_context.raw_json_parse",
+            "boundary_reason": "accepted strict JSON parse rejected: duplicate JSON object key",
+            "admitted": false,
+            "downstream_synthetic_effect": false
+          },
+          "underflow": {
+            "canonical_len": 13,
+            "canonical_sha256": "380f95274444a34dbfe926a07d442c28460543bced3786173bce5e7b485c2979",
+            "derived_stage": "trusted_context.raw_json_parse",
+            "derived_reason": "JSON number outside finite binary64 range",
+            "puback": {
+              "published": true,
+              "reason_code": 0
+            },
+            "delivered": true,
+            "envelope_payload_sha256": "380f95274444a34dbfe926a07d442c28460543bced3786173bce5e7b485c2979",
+            "delivered_len": 13,
+            "payload_preserved_byte_for_byte": true,
+            "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/telemetry",
+            "boundary_stage": "trusted_context.raw_json_parse",
+            "boundary_reason": "accepted strict JSON parse rejected: JSON number outside finite binary64 range",
+            "admitted": false,
+            "downstream_synthetic_effect": false
+          },
+          "malformed": {
+            "canonical_len": 5,
+            "canonical_sha256": "aced72cfd547c2dd97712b69b63ce653b7f867ca39c8f5d41723047bebb6a901",
+            "derived_stage": "trusted_context.raw_json_parse",
+            "derived_reason": "invalid JSON or Unicode",
+            "puback": {
+              "published": true,
+              "reason_code": 0
+            },
+            "delivered": true,
+            "envelope_payload_sha256": "aced72cfd547c2dd97712b69b63ce653b7f867ca39c8f5d41723047bebb6a901",
+            "delivered_len": 5,
+            "payload_preserved_byte_for_byte": true,
+            "observed_topic": "a7/trusted/a7/v1/synth-tenant-vectors/sim-main-1/telemetry",
+            "boundary_stage": "trusted_context.raw_json_parse",
+            "boundary_reason": "accepted strict JSON parse rejected: invalid JSON or Unicode",
+            "admitted": false,
+            "downstream_synthetic_effect": false
+          },
+          "valid_control": {
+            "stage": "trusted_context.accepted",
+            "admitted": true,
+            "raw_sha256": "637b16f6231850ac3d68c8d175dbacc1bd3fc76144d0e860bbf1da4619d8ab66"
+          },
+          "liveness_sentinel": {
+            "stage": "trusted_context.accepted",
+            "admitted": true,
+            "raw_sha256": "944c7c8726ff867fbd5691f0c0e980250cad675767c59a66232284eab3bc76ed"
+          }
+        },
+        "receiver_validated": true,
+        "acknowledgement_semantics": {
+          "PUBACK_REASON_0": "SUCCESS",
+          "PUBACK_REASON_16": "NO_MATCHING_SUBSCRIBERS",
+          "PUBACK_REASON_135": "NOT_AUTHORIZED"
+        }
+      },
+      "evidence": {},
+      "notes": [
+        "A PUBACK establishes broker acknowledgement only. Delivery is established by the receiver journal record; admission by the decision. The inner payload is byte-for-byte the canonical vector, so the rejection is caused by the payload content and not by transport mutation."
+      ],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T16:47:20.771110Z",
+      "finished_utc": "2026-12-03T16:47:20.001082Z",
+      "duration_s": 0.23
+    },
+    {
+      "control_id": "A7-R2R1-G01b",
+      "family": "broker_authorization",
+      "title": "ACL-denied down-stream classes are denied and never delivered to an active receiver",
+      "expected": "a device principal publishing each down-stream canonical class is refused with PUBACK 0x87 while an active selected receiver is subscribed to the trusted namespace; the uniquely attributable payload never appears; a valid message is then admitted, proving the observer was live throughout",
+      "status": "PASS",
+      "causal_stage": "broker_authorization",
+      "observed": {
+        "cases": {
+          "command_window_a": {
+            "puback_reason_code": 135,
+            "topic": "a7/v1/synth-tenant-vectors/sim-main-1/command",
+            "wire_sha256": "9100a4505e156c0d154cad40ec8e625ec4c819f03f7ad238c4a925f1e8696cc7",
+            "delivered": false
+          },
+          "command_window_b": {
+            "puback_reason_code": 135,
+            "topic": "a7/v1/synth-tenant-vectors/sim-main-1/command",
+            "wire_sha256": "433bb7dfa9758ffe6a5a12550ccf240ac3aa9bd8571541b36f1b400eaeb7d969",
+            "delivered": false
+          },
+          "command_pump": {
+            "puback_reason_code": 135,
+            "topic": "a7/v1/synth-tenant-vectors/sim-main-1/command",
+            "wire_sha256": "0f0e504e1b4021473787a9ef7fd2b79097b2103630eac37a6502b49617d78a6f",
+            "delivered": false
+          },
+          "capture_request": {
+            "puback_reason_code": 135,
+            "topic": "a7/v1/synth-tenant-vectors/sim-main-1/capture_request",
+            "wire_sha256": "a7f639d3d17deb0eb42a38ecf4f94f020219fef9a7122bf9494892374f462e7f",
+            "delivered": false
+          },
+          "image_receipt": {
+            "puback_reason_code": 135,
+            "topic": "a7/v1/synth-tenant-vectors/sim-main-1/image_receipt",
+            "wire_sha256": "7aff012bc115a107a0065d5828237c33bb183e70bb959409d486508946142b01",
+            "delivered": false
+          },
+          "command_pump_stop": {
+            "puback_reason_code": 135,
+            "topic": "a7/v1/synth-tenant-vectors/sim-main-1/command",
+            "wire_sha256": "5aab5bcf48b1d2b8b919bec7843cc048cb594d5dd40fc1037e44401cd708805c",
+            "delivered": false
+          },
+          "image_receipt_0": {
+            "puback_reason_code": 135,
+            "topic": "a7/v1/synth-tenant-vectors/sim-main-1/image_receipt",
+            "wire_sha256": "7ee1dbe45d8756da65b369ff433e0595a3971760f12dec053471945d64f8b064",
+            "delivered": false
+          },
+          "image_receipt_1": {
+            "puback_reason_code": 135,
+            "topic": "a7/v1/synth-tenant-vectors/sim-main-1/image_receipt",
+            "wire_sha256": "4078d5046917efbf44aef5738d9ff8a2d07d8d238683009389f08c68fe6aee97",
+            "delivered": false
+          },
+          "image_receipt_15728640": {
+            "puback_reason_code": 135,
+            "topic": "a7/v1/synth-tenant-vectors/sim-main-1/image_receipt",
+            "wire_sha256": "30459fe666b8215736fe82ee4c8a71e47f3a2e3c11466da08215422737f65c48",
+            "delivered": false
+          },
+          "image_receipt_15728641": {
+            "puback_reason_code": 135,
+            "topic": "a7/v1/synth-tenant-vectors/sim-main-1/image_receipt",
+            "wire_sha256": "0c43043477898e509a09f24fdd6a53e5343f2fe8b88697907057346f373c331e",
+            "delivered": false
+          },
+          "null_scope": {
+            "puback_reason_code": 135,
+            "topic": "a7/v1/synth-tenant-vectors/sim-main-1/command",
+            "wire_sha256": "7b2f3a60a60dd19fc8b94aa083c6c57befc3a8314d4878f8d0fe70dfe8376fdc",
+            "delivered": false
+          },
+          "noncanonical_scope": {
+            "puback_reason_code": 135,
+            "topic": "a7/v1/synth-tenant-vectors/sim-main-1/command",
+            "wire_sha256": "cfc05b5f19b1a978399e44224e28d33c90158790f2b833806190d43fde2d1885",
+            "delivered": false
+          }
+        },
+        "denied_count": 12,
+        "observer_live_positive": {
+          "raw_sha256": "637b16f6231850ac3d68c8d175dbacc1bd3fc76144d0e860bbf1da4619d8ab66",
+          "admitted": true
+        },
+        "absence_window_s": 1.5
+      },
+      "evidence": {},
+      "notes": [
+        "Absence is established against an active, validated receiver that demonstrably delivers during the same window. This is bounded absence, not proof of absence for all time."
+      ],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T16:47:21.291356Z",
+      "finished_utc": "2026-12-03T16:47:22.889840Z",
+      "duration_s": 1.5985
+    },
+    {
+      "control_id": "A7-R2R1-G03A",
+      "family": "lifecycle_policy",
+      "title": "originating-device reconnect: transport state is not application authority",
+      "expected": "the publisher's TLS/principal is re-established on reconnect; the current application context is admitted both before and after; a superseded application session stays refused across the reconnect; an authorized synthetic session transition is admitted and the previous one is not",
+      "status": "PASS",
+      "causal_stage": "publisher_reconnect",
+      "observed": {
+        "mqtt_connection_state": {
+          "before": {
+            "connected": true
+          },
+          "after": {
+            "connected": true,
+            "username": "synth-principal-vec-main",
+            "tls": {
+              "tls_version": "TLSv1.3",
+              "cipher": "TLS_AES_256_GCM_SHA384",
+              "cipher_protocol": "TLSv1.3",
+              "verify_mode": "CERT_REQUIRED",
+              "check_hostname": true
+            }
+          }
+        },
+        "application_authority": {
+          "current_context_before": {
+            "stage": "trusted_context.accepted",
+            "admitted": true,
+            "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied",
+            "raw_sha256": "1ba4018a789afba0c35c1544f741486416a7a4b1643b9883cf7c615511136bcc",
+            "occurrence": 0
+          },
+          "current_context_after": {
+            "stage": "trusted_context.accepted",
+            "admitted": true,
+            "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied",
+            "raw_sha256": "37198047820ebf482f7f91edd11a9df3fcedc796c734c523b2426734aabf966c",
+            "occurrence": 0
+          },
+          "superseded_session_before": {
+            "stage": "trusted_context.session_binding",
+            "admitted": false,
+            "reason": "payload session_id 'synth-session-old' is not the active server-owned session 'session-1'",
+            "raw_sha256": "af4554adb1b5a37d812ec00f186f9d0255e37217f39e52ff11589ba163b0d5e2",
+            "occurrence": 0
+          },
+          "superseded_session_after": {
+            "stage": "trusted_context.session_binding",
+            "admitted": false,
+            "reason": "payload session_id 'synth-session-old' is not the active server-owned session 'session-1'",
+            "raw_sha256": "5a4bfe8bddbba93efbcad6f2ae03894e0edb45055b5f7008718c1ee70b32a4e6",
+            "occurrence": 0
+          },
+          "authorized_new_session": {
+            "stage": "trusted_context.accepted",
+            "admitted": true,
+            "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied",
+            "raw_sha256": "ca36f139afb50682ac3c7fc332896d905b0e20c7d5547123709c22ecc8137c76",
+            "occurrence": 0
+          },
+          "previous_session_refusal": {
+            "stage": "trusted_context.session_binding",
+            "admitted": false,
+            "reason": "payload session_id 'session-1' is not the active server-owned session 'synth-session-a2'",
+            "raw_sha256": "26bf0c609b7a4f2e3c1c1cc7c3aa67c4075e6dcda51b931ff2f7e59c960634b1",
+            "occurrence": 0
+          }
+        },
+        "distinction": {
+          "MQTT_CONNECTION_STATE": "re-established by reconnect",
+          "MQTT_SESSION_STATE": "broker-side session continuation only",
+          "APPLICATION_SESSION_AUTHORITY": "server-owned; unchanged by reconnect"
+        }
+      },
+      "evidence": {},
+      "notes": [
+        "The publisher is the originating device here; the earlier R2 receiver-reconnect observation stays attributed to the receiver and is not relabelled."
+      ],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T16:47:23.189454Z",
+      "finished_utc": "2026-12-03T16:47:23.490065Z",
+      "duration_s": 0.3006
+    },
+    {
+      "control_id": "A7-R2R1-G03B",
+      "family": "retention_policy",
+      "title": "selected retention lifecycle: refusal, session/boot authority, late receiver",
+      "expected": "live non-retained admission; current-context retained refusal at the retention policy; superseded session and superseded boot retained payloads refused by their own authority; a freshly initialized selected late receiver observes the exact retained payload and does not admit it; a later live sentinel is admitted",
+      "status": "PASS",
+      "causal_stage": "retention_lifecycle",
+      "observed": {
+        "cases": {
+          "current_live_non_retained": {
+            "puback_reason_code": 0,
+            "raw_sha256": "c2b263f5d751424b5d5e64d3f0ab2d840f45cd7b3f9d92b7249ebad460743ab9",
+            "payload_len": 538,
+            "delivered": true,
+            "stage": "trusted_context.accepted",
+            "admitted": true,
+            "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied",
+            "subscriber_visible_retain": false,
+            "broker_derived_retain": false
+          },
+          "current_context_retained": {
+            "puback_reason_code": 0,
+            "raw_sha256": "1da6a01f605b79c19125210d84983ecc964ed63942d6a85ec9cd3a06101c2b03",
+            "payload_len": 538,
+            "delivered": true,
+            "stage": "trusted_context.transport_policy_retain",
+            "admitted": false,
+            "reason": "retained inbound delivery is refused: no accepted F01 or registry authority defines a retained upstream class, so retention is never treated as freshness",
+            "subscriber_visible_retain": false,
+            "broker_derived_retain": true
+          },
+          "superseded_session_retained": {
+            "puback_reason_code": 0,
+            "raw_sha256": "daa167fa2376c64868cc4e8dbaa92cf763cc651d31444f6cd54c22996152e397",
+            "payload_len": 546,
+            "delivered": true,
+            "stage": "trusted_context.session_binding",
+            "admitted": false,
+            "reason": "payload session_id 'synth-session-old' is not the active server-owned session 'session-1'",
+            "subscriber_visible_retain": false,
+            "broker_derived_retain": true
+          },
+          "superseded_boot_retained": {
+            "puback_reason_code": 0,
+            "raw_sha256": "6d140aa6305f5e8104a9c68f4b193df3feffd5720518b87af5bc39757f7f242f",
+            "payload_len": 546,
+            "delivered": true,
+            "stage": "trusted_context.boot_binding",
+            "admitted": false,
+            "reason": "payload boot_id 'synth-boot-old' is not the active server-owned boot 'boot-1'",
+            "subscriber_visible_retain": false,
+            "broker_derived_retain": true
+          },
+          "valid_later_sentinel": {
+            "puback_reason_code": 0,
+            "raw_sha256": "e872d9ffd98644bae220db55de7dd064a7da8d1471106cb4821bb92439b40190",
+            "payload_len": 538,
+            "delivered": true,
+            "stage": "trusted_context.accepted",
+            "admitted": true,
+            "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied",
+            "subscriber_visible_retain": false,
+            "broker_derived_retain": false
+          }
+        },
+        "late_receiver": {
+          "assignment": "r1-r2r1-late",
+          "validated": true,
+          "retained_payload_sha256": "6d140aa6305f5e8104a9c68f4b193df3feffd5720518b87af5bc39757f7f242f",
+          "envelope_payload_sha256": "6d140aa6305f5e8104a9c68f4b193df3feffd5720518b87af5bc39757f7f242f",
+          "matched_retained_case": [
+            "superseded_boot"
+          ],
+          "stage": "trusted_context.boot_binding",
+          "admitted": false,
+          "subscriber_visible_retain": true
+        },
+        "payload_attribution": {
+          "current_context_retained_sha256": "1da6a01f605b79c19125210d84983ecc964ed63942d6a85ec9cd3a06101c2b03",
+          "superseded_session_retained_sha256": "daa167fa2376c64868cc4e8dbaa92cf763cc651d31444f6cd54c22996152e397",
+          "superseded_boot_retained_sha256": "6d140aa6305f5e8104a9c68f4b193df3feffd5720518b87af5bc39757f7f242f",
+          "note": "the late receiver's retained value is attributed to the retained case it actually carried; the earlier R2 field named matched_prohibited_retained compared the superseded-session payload, which is corrected here"
+        }
+      },
+      "evidence": {},
+      "notes": [
+        "Each retained case has a distinct payload identity, so attribution cannot be confused. Rejection stage follows the existing admission ordering: boot/session authority precedes the retention-policy stage."
+      ],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T16:47:23.809856Z",
+      "finished_utc": "2026-12-03T16:47:24.230490Z",
+      "duration_s": 0.4207
+    },
+    {
+      "control_id": "A7-R2R1-G03C",
+      "family": "retention_policy",
+      "title": "expiry causal isolation attempt with source-derived disposition",
+      "expected": "an expiring retained class is delivered live before expiry; a later equivalent receiver observes absence after expiry while a non-expired class is still delivered; if the selected adapter makes causal isolation impossible, record the exact source-derived non-applicability instead of inferring expiry",
+      "status": "PASS",
+      "causal_stage": "expiry_causality",
+      "observed": {
+        "expiring_payload": {
+          "raw_sha256": "5877d0e33b2282724ad83e1339532636b53919d68a62f58e75d2c44f9a7bfd69",
+          "len": 434,
+          "message_expiry_interval": 3
+        },
+        "early_delivery": {
+          "stage": "trusted_context.transport_policy_retain",
+          "admitted": false,
+          "subscriber_visible_retain": false,
+          "broker_derived_retain": true
+        },
+        "late_observer": {
+          "retained_shas": [
+            "21853213fd296c38e358588ac16316e8d9507f6dfed563aebf3bd35fbe1894ce"
+          ],
+          "matched": [
+            "trusted_context.transport_policy_retain"
+          ]
+        },
+        "control_payload_sha256": "21853213fd296c38e358588ac16316e8d9507f6dfed563aebf3bd35fbe1894ce",
+        "disposition": {
+          "expiring_class_delivered_live": true,
+          "expiring_class_present_for_late_receiver": false,
+          "non_expired_class_present_for_late_receiver": true,
+          "causal_isolation_achieved": true,
+          "source_basis": {
+            "adapter": "harness/plugin/a7_identity_forward.c",
+            "behaviour": "a7_wrap_envelope rewrites topic to trusted_prefix+source and preserves MQTT_PROP_MESSAGE_EXPIRY_INTERVAL; the retained value the broker stores is therefore the rewritten envelope on the rewritten topic",
+            "consequence": "only the most recent retained publish per rewritten topic is stored, so a later publish to the same topic supersedes the earlier expiring one before expiry can be observed as absence"
+          },
+          "classification": "EXPIRY_CAUSAL_VERIFICATION_ESTABLISHED"
+        }
+      },
+      "evidence": {},
+      "notes": [
+        "The earlier historical broker-expiry development observation stays under its original identity. No staleness threshold is invented and importation of a freshness policy is out of scope; production freshness remains F02-C."
+      ],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T16:47:24.518990Z",
+      "finished_utc": "2026-12-03T16:47:28.899006Z",
+      "duration_s": 4.38
+    },
+    {
+      "control_id": "A7-R2R1-G04",
+      "family": "policy_disposition",
+      "title": "retention, version and temporal dispositions match the accepted source",
+      "expected": "retained inbound refusal is the adopted synthetic policy; the admission ordering observed is identity/boot/session/binding/capability before retention; version policy refuses non-selected versions with no forward authority; the temporal inventory establishes no freshness authority on this route",
+      "status": "ERROR",
+      "causal_stage": "policy_disposition",
+      "observed": {},
+      "evidence": {},
+      "notes": [],
+      "error_type": "KeyError",
+      "error": "'CONTENT_PARSED'",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/user/a7r2r1/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/test_16_r2r1_residual_correction.py\", line 621, in test_r2r1_g04_policy_dispositions\n    temporal_summary = tp.summary(temporal_rows)\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/user/a7r2r1/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/r2r1_temporal.py\", line 148, in summary\n    \"rows_without_parsable_content\": len([r for r in rows if not r[\"CONTENT_PARSED\"]]),\n                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/user/a7r2r1/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/r2r1_temporal.py\", line 148, in <listcomp>\n    \"rows_without_parsable_content\": len([r for r in rows if not r[\"CONTENT_PARSED\"]]),\n                                                                 ~^^^^^^^^^^^^^^^^^^\nKeyError: 'CONTENT_PARSED'\n",
+      "started_utc": "2026-12-03T16:47:29.240383Z",
+      "finished_utc": "2026-12-03T16:47:29.242016Z",
+      "duration_s": 0.0016
+    },
+    {
+      "control_id": "A7-R2R1-G04b",
+      "family": "temporal_analysis",
+      "title": "complete source-derived temporal-policy applicability inventory",
+      "expected": "every canonical vector is classified by timestamp presence and stream class; no vector is attributed a freshness adjudication the route does not perform",
+      "status": "ERROR",
+      "causal_stage": "temporal_inventory",
+      "observed": {},
+      "evidence": {},
+      "notes": [],
+      "error_type": "KeyError",
+      "error": "'CONTENT_PARSED'",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/user/a7r2r1/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/test_16_r2r1_residual_correction.py\", line 697, in test_r2r1_g04b_temporal_inventory\n    summary = tp.summary(rows)\n              ^^^^^^^^^^^^^^^^\n  File \"/home/user/a7r2r1/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/r2r1_temporal.py\", line 148, in summary\n    \"rows_without_parsable_content\": len([r for r in rows if not r[\"CONTENT_PARSED\"]]),\n                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/user/a7r2r1/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/r2r1_temporal.py\", line 148, in <listcomp>\n    \"rows_without_parsable_content\": len([r for r in rows if not r[\"CONTENT_PARSED\"]]),\n                                                                 ~^^^^^^^^^^^^^^^^^^\nKeyError: 'CONTENT_PARSED'\n",
+      "started_utc": "2026-12-03T16:47:29.270581Z",
+      "finished_utc": "2026-12-03T16:47:29.271819Z",
+      "duration_s": 0.0012
+    }
+  ]
+}

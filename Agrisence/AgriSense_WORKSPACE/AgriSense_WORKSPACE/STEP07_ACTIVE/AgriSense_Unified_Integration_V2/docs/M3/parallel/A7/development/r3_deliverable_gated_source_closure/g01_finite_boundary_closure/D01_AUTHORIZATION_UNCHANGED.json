@@ -1,0 +1,110 @@
+{
+  "all_passed": true,
+  "cases": {
+    "ADDED_UNAUTHORIZED_SELECTOR": {
+      "expectation": "REFUSED",
+      "passed": true,
+      "permitted": false,
+      "problems": [
+        "the authorization record's population is not the mode's permitted exact population"
+      ],
+      "reason_code": "AUTHORIZATION_RECORD_DOES_NOT_BIND_CANDIDATE",
+      "unbound_count": 1
+    },
+    "EMPTY_REQUIRED_POPULATION": {
+      "expectation": "REFUSED",
+      "passed": true,
+      "permitted": false,
+      "problems": [
+        "the authorization record's population is not the mode's permitted exact population"
+      ],
+      "reason_code": "AUTHORIZATION_RECORD_DOES_NOT_BIND_CANDIDATE",
+      "unbound_count": 1
+    },
+    "EQUAL_CARDINALITY_SUBSTITUTION": {
+      "expectation": "REFUSED",
+      "passed": true,
+      "permitted": false,
+      "problems": [
+        "the authorization record's population is not the mode's permitted exact population"
+      ],
+      "reason_code": "AUTHORIZATION_RECORD_DOES_NOT_BIND_CANDIDATE",
+      "unbound_count": 1
+    },
+    "EXACT_FIXTURE_POPULATION": {
+      "expectation": "AUTHORIZED",
+      "passed": true,
+      "permitted": true,
+      "problems": [],
+      "reason_code": "AUTHORIZED",
+      "unbound_count": 0
+    },
+    "MATCHING_BUT_UNAUTHORIZED_ASSIGNMENT_AND_RECORD": {
+      "expectation": "REFUSED",
+      "passed": true,
+      "permitted": false,
+      "problems": [
+        "the assignment's population is not the mode's permitted exact population",
+        "the authorization record's population is not the mode's permitted exact population"
+      ],
+      "reason_code": "AUTHORIZATION_RECORD_DOES_NOT_BIND_CANDIDATE",
+      "unbound_count": 2
+    },
+    "NO_AUTHORIZATION_RECORD": {
+      "expectation": "REFUSED",
+      "passed": true,
+      "permitted": false,
+      "problems": null,
+      "reason_code": "NO_AUTHORIZATION_RECORD",
+      "unbound_count": null
+    },
+    "RECORD_BINDS_OTHER_CANDIDATE": {
+      "expectation": "REFUSED",
+      "passed": true,
+      "permitted": false,
+      "problems": [
+        "candidate head (candidate_head) does not bind what is present"
+      ],
+      "reason_code": "AUTHORIZATION_RECORD_DOES_NOT_BIND_CANDIDATE",
+      "unbound_count": 1
+    },
+    "REMOVED_REQUIRED_SELECTOR": {
+      "expectation": "REFUSED",
+      "passed": true,
+      "permitted": false,
+      "problems": [
+        "the authorization record's population is not the mode's permitted exact population"
+      ],
+      "reason_code": "AUTHORIZATION_RECORD_DOES_NOT_BIND_CANDIDATE",
+      "unbound_count": 1
+    },
+    "SUBSTITUTED_PARAMETER_CASE": {
+      "expectation": "REFUSED",
+      "passed": true,
+      "permitted": false,
+      "problems": [
+        "the authorization record's population is not the mode's permitted exact population"
+      ],
+      "reason_code": "AUTHORIZATION_RECORD_DOES_NOT_BIND_CANDIDATE",
+      "unbound_count": 1
+    },
+    "UNAUTHORIZED_POPULATION_NOT_THE_PERMITTED_SET": {
+      "expectation": "REFUSED",
+      "passed": true,
+      "permitted": false,
+      "problems": [
+        "the authorization record's population is not the mode's permitted exact population"
+      ],
+      "reason_code": "AUTHORIZATION_RECORD_DOES_NOT_BIND_CANDIDATE",
+      "unbound_count": 1
+    }
+  },
+  "entrypoint": "r3_cli._authoritative_authorized",
+  "failed": [],
+  "isolated_fixture": "/tmp/gate-d-5h0jzh56",
+  "manifest_path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/requirements_and_control_manifest/control_manifest.json",
+  "mode": "authoritative",
+  "permitted_population_count": 165,
+  "permitted_population_source": "r3_cli.selector_specification (the real authority)",
+  "real_authoritative_dispatch": "NOT_RUN"
+}

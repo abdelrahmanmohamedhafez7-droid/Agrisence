@@ -1,0 +1,11 @@
+inner_netns=net:[4026532577]
+host_netns=net:[4026531840]
+interfaces:
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN mode DEFAULT group default qlen 1000\    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+addresses:
+1: lo    inet 127.0.0.1/8 scope host lo\       valid_lft forever preferred_lft forever
+1: lo    inet6 ::1/128 scope host \       valid_lft forever preferred_lft forever
+routes4:
+routes6:
+listeners_before:
+State Recv-Q Send-Q Local Address:Port Peer Address:PortProcess

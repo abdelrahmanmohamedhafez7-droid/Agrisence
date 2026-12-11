@@ -1,0 +1,71 @@
+{
+  "schema": "a7-r3-r3-residual-f-closure/1",
+  "residual": "F",
+  "defects": {
+    "F1": {
+      "claim": "outside reachability is denied",
+      "accepted_evidence": "4 TEST-NET/RFC2544 addresses, all OSError Errno 101",
+      "defect": "Errno 101 proves no route to an address nobody owns; it would be observed from any context and cannot be a denial",
+      "correction": "owned host-loopback listener, availability established from the owner first, then refusal observed from inside",
+      "classifier": "ns_worker.classify_connection_outcome",
+      "denial_requires": [
+        "target_owned",
+        "availability_established",
+        "attempted_from_namespace",
+        "failed"
+      ]
+    },
+    "F2": {
+      "claim": "in-namespace activity is bounded",
+      "accepted_evidence": "listeners [], owned_pids [], listener_count 0",
+      "defect": "an empty list is the absence of a measurement, not a measured bound",
+      "correction": "subject spawned inside the namespace publishes its own bound address; a live connection to it is observed",
+      "classifier": "r3_cli.classify_in_namespace_activity"
+    },
+    "F3": {
+      "claim": "allowlisted program text is fixed",
+      "defect": "_expand() applied str.format to the pattern, so braces in program text became format fields (WORKER_ERROR KeyError)",
+      "correction": "literal token substitution over ALLOWLIST_TOKENS only; worker errors now carry a traceback",
+      "discovered_while": "registering the F2 probe"
+    }
+  },
+  "controls": {
+    "static": {
+      "path": "f_static_controls.json",
+      "passed": 9,
+      "total": 9,
+      "failed": [],
+      "sha256": "3e4df8db2d771c4309fb08fcafe2d787c12228a77895748e4274c5478bd3c095"
+    },
+    "live": {
+      "path": "f_live_controls.json",
+      "passed": 4,
+      "total": 4,
+      "failed": [],
+      "sha256": "38cee3d952b74f09808fde0a9f04bb64245ea8fa627743037d88baec3a858e44",
+      "namespace": "net:[4026532087]",
+      "cleanup": {
+        "terminated": [
+          3
+        ],
+        "killed": [],
+        "unreaped": [],
+        "worker_exit": 0
+      }
+    }
+  },
+  "evidence": "Errno 111 (live resource refusing) vs Errno 101 (no route). Accepted artifact retained unchanged.",
+  "not_run": [
+    "end-to-end runner execution (rfc8785 missing; F01Authorities cannot load)",
+    "regeneration of matrix/temporal artifacts",
+    "overwrite of the accepted namespace_reachability.json"
+  ],
+  "source_sha256": {
+    "harness/a7h/ns_worker.py": "6a2c8ad701f454ad89e0d7a200783c31ff96bb957dc667ad9e3c7964f7d40212",
+    "harness/a7h/r3_cli.py": "4b1dd91b97668851f1aa5b58e2704c49e0ab649116a66e94914571b861753fcc",
+    "harness/a7h/r3_r3_f_controls.py": "abf011b5cdf16961da4e4b199dc0927e024b495830e676832089493cb7e6cc50",
+    "harness/a7h/r3_r3_f_live_controls.py": "810df4f48fab9365a3b8862749dfa99f3e8b302fb3e55bf18d95255e8244914d",
+    "harness/tests/test_21_r3r1_connected_corrections.py": "c2a5590e10bd07af2cf1b6b5b4d047a5c07c4ec6e734d8f30085012840a1b020"
+  },
+  "accepted_evidence_retained": true
+}

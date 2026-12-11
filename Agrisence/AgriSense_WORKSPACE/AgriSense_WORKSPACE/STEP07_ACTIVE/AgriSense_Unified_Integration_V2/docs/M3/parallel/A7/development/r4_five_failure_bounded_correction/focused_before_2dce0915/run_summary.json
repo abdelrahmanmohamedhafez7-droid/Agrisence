@@ -1,0 +1,408 @@
+{
+  "mode": "readiness",
+  "run_id": "a7cp01-run.ENGBEFORE-2dce0915-20261210T193340Z-f5repro000001",
+  "candidate": "2dce09152fa9c261a6fdbf09cba4529df1d60eda",
+  "candidate_tree": "468be9acd74c5dcb8f8c94edd50a3910969a6ef4",
+  "candidate_parent": "3582eefcd58e95711eb157429ddfc8508701cfe6",
+  "fault": "NONE",
+  "certified": false,
+  "authoritative": false,
+  "engineering_rehearsal": true,
+  "population": [
+    "tests/test_16_r2r1_residual_correction.py::test_r2r1_g01_structural_ingress",
+    "tests/test_16_r2r1_residual_correction.py::test_r2r1_g01b_active_observer_absence",
+    "tests/test_16_r2r1_residual_correction.py::test_r2r1_g03a_publisher_reconnect",
+    "tests/test_16_r2r1_residual_correction.py::test_r2r1_g03b_retention_lifecycle",
+    "tests/test_16_r2r1_residual_correction.py::test_r2r1_g03c_expiry",
+    "tests/test_16_r2r1_residual_correction.py::test_r2r1_g04_policy_dispositions",
+    "tests/test_16_r2r1_residual_correction.py::test_r2r1_g04b_temporal_inventory",
+    "tests/test_17_r2r1_evidence_emission.py::test_r2r1_g02_emit_reconciled_matrix",
+    "tests/test_17_r2r1_evidence_emission.py::test_r2r1_g04c_temporal_inventory_complete",
+    "tests/test_18_r2r2_final_narrow_closure.py::test_r2r2_g03c_causal_expiry",
+    "tests/test_18_r2r2_final_narrow_closure.py::test_r2r2_g06_camera_acl",
+    "tests/test_19_r2r2_field_level.py::test_r2r2_g02_emitted_fields",
+    "tests/test_19_r2r2_field_level.py::test_r2r2_g04_temporal_attribution"
+  ],
+  "executed_controls": [],
+  "mandatory_stage_outcomes": {
+    "ENTRY_GATE": {
+      "attempted": true,
+      "ok": true,
+      "reason": "OK",
+      "exit_code": 0,
+      "detail": ""
+    },
+    "RUNTIME_QUALIFICATION": {
+      "attempted": true,
+      "ok": true,
+      "reason": "OK",
+      "exit_code": 0,
+      "detail": ""
+    },
+    "NAMESPACE_SETUP": {
+      "attempted": true,
+      "ok": true,
+      "reason": "OK",
+      "exit_code": 0,
+      "detail": ""
+    },
+    "ISOLATION_EVIDENCE": {
+      "attempted": true,
+      "ok": true,
+      "reason": "OK",
+      "exit_code": 0,
+      "detail": ""
+    },
+    "ADAPTER_BUILD": {
+      "attempted": true,
+      "ok": true,
+      "reason": "OK",
+      "exit_code": 0,
+      "detail": ""
+    },
+    "TEST_COLLECTION": {
+      "attempted": true,
+      "ok": true,
+      "reason": "OK",
+      "exit_code": 0,
+      "detail": ""
+    },
+    "TEST_PRODUCER": {
+      "attempted": true,
+      "ok": false,
+      "reason": "TEST_PRODUCER_NONZERO",
+      "exit_code": 1,
+      "detail": ""
+    },
+    "PROCESS_CLEANUP": {
+      "attempted": true,
+      "ok": true,
+      "reason": "OK",
+      "exit_code": 0,
+      "detail": ""
+    },
+    "LISTENER_CLEANUP": {
+      "attempted": true,
+      "ok": true,
+      "reason": "OK",
+      "exit_code": 0,
+      "detail": "NO_OWNED_LISTENERS"
+    }
+  },
+  "protected_reference_disposition": {},
+  "stray_containment_disposition": {},
+  "focused_pipeline_ok": false,
+  "focused_pipeline_reason": "MANDATORY_STAGE_FAILED:TEST_PRODUCER",
+  "producer_execution": {
+    "invocation_id": "a7cp01-run.ENGBEFORE-2dce0915-20261210T193340Z-f5repro000001-producer-1",
+    "producer_pid": 14,
+    "wrapper_pid": 13,
+    "producer_exit": 1,
+    "wrapper_exit": 1,
+    "child_written_exit": 1,
+    "observer_exit": 1,
+    "producer_invocations": 1
+  },
+  "enclosing_exit": 1,
+  "ledger": {
+    "mode": "readiness",
+    "run_id": "a7cp01-run.ENGBEFORE-2dce0915-20261210T193340Z-f5repro000001",
+    "candidate": "2dce09152fa9c261a6fdbf09cba4529df1d60eda",
+    "fault_injected": false,
+    "fault": "NONE",
+    "mandatory_ok": false,
+    "invoked_stages": [
+      "ENTRY_GATE",
+      "RUNTIME_QUALIFICATION",
+      "NAMESPACE_SETUP",
+      "ISOLATION_EVIDENCE",
+      "ADAPTER_BUILD",
+      "TEST_COLLECTION",
+      "TEST_PRODUCER",
+      "PROCESS_CLEANUP",
+      "LISTENER_CLEANUP"
+    ],
+    "prevented_stages": [
+      "PRODUCER_WRAPPER",
+      "LOGGER",
+      "LOADED_ADAPTER_BINDING",
+      "POST_EXECUTION_REPOSITORY_INTEGRITY",
+      "POST_EXECUTION_RUNTIME_INTEGRITY"
+    ],
+    "outcomes": [
+      {
+        "stage": "ENTRY_GATE",
+        "attempted": true,
+        "exit_code": 0,
+        "ok": true,
+        "reason": "OK",
+        "detail": "",
+        "child_exit": null,
+        "wrapper_exit": null,
+        "observed": {
+          "checks_passed": 15,
+          "source_inventory": {
+            "file_count": 2203,
+            "inventory_sha256": "4ef38f3d2ca3a9eab1a688f757b10b674c7df8c81c345c528005e09035806bf1",
+            "expected": "4ef38f3d2ca3a9eab1a688f757b10b674c7df8c81c345c528005e09035806bf1"
+          }
+        },
+        "invoked_utc": "2026-12-10T19:35:27Z"
+      },
+      {
+        "stage": "RUNTIME_QUALIFICATION",
+        "attempted": true,
+        "exit_code": 0,
+        "ok": true,
+        "reason": "OK",
+        "detail": "",
+        "child_exit": null,
+        "wrapper_exit": null,
+        "observed": {
+          "versions": {
+            "openssl": "OpenSSL 3.0.22 25 Aug 2026 (Library: OpenSSL 3.0.22 25 Aug 2026)",
+            "mosquitto": "mosquitto version 2.0.23\n\nmosquitto is an MQTT v5.0/v3.1.1/v3.1 broker.\n\nUsage: "
+          },
+          "problems": [],
+          "packages": {
+            "paho-mqtt": {
+              "version": "2.1.0",
+              "origin": "/tmp/a7cp01-runtime.exec-2dce0915/pylib"
+            },
+            "pytest": {
+              "version": "8.3.4",
+              "origin": "/tmp/a7cp01-runtime.exec-2dce0915/pylib"
+            },
+            "jsonschema": {
+              "version": "4.23.0",
+              "origin": "/tmp/a7cp01-runtime.exec-2dce0915/pylib"
+            },
+            "rfc8785": {
+              "version": "0.1.4",
+              "origin": "/tmp/a7cp01-runtime.exec-2dce0915/pylib"
+            }
+          }
+        },
+        "invoked_utc": "2026-12-10T19:35:27Z"
+      },
+      {
+        "stage": "NAMESPACE_SETUP",
+        "attempted": true,
+        "exit_code": 0,
+        "ok": true,
+        "reason": "OK",
+        "detail": "",
+        "child_exit": null,
+        "wrapper_exit": null,
+        "observed": {
+          "host_netns": "net:[4026531840]",
+          "experimental_netns": "net:[4026532087]",
+          "predicates_passed": 10,
+          "interfaces": [
+            "lo"
+          ],
+          "listeners": []
+        },
+        "invoked_utc": "2026-12-10T19:35:27Z"
+      },
+      {
+        "stage": "ISOLATION_EVIDENCE",
+        "attempted": true,
+        "exit_code": 0,
+        "ok": true,
+        "reason": "OK",
+        "detail": "",
+        "child_exit": null,
+        "wrapper_exit": null,
+        "observed": {
+          "owned_outside_resource": {
+            "kind": "executor-owned TCP listener on host loopback",
+            "owner": "this process (outside the measured namespace)",
+            "host": "127.0.0.1",
+            "port": 35133
+          },
+          "availability": true,
+          "denial": {
+            "host": "127.0.0.1",
+            "port": 35133,
+            "connected": false,
+            "error": "ConnectionRefusedError: [Errno 111] Connection refused",
+            "attempted_from": "inside the measured namespace"
+          },
+          "in_namespace_loopback_state": "MEASURED",
+          "in_namespace_loopback_established": true
+        },
+        "invoked_utc": "2026-12-10T19:35:27Z"
+      },
+      {
+        "stage": "ADAPTER_BUILD",
+        "attempted": true,
+        "exit_code": 0,
+        "ok": true,
+        "reason": "OK",
+        "detail": "",
+        "child_exit": null,
+        "wrapper_exit": null,
+        "observed": {
+          "build_exit": 0,
+          "committed_adapter_source": "/tmp/a7exec/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/plugin/a7_identity_forward.c",
+          "committed_adapter_source_sha256": "3c3801359ee97121c33c3bfd524cb1b97b9d08c682c0803d2f9a2a5a793c3502",
+          "compiled_adapter_sha256": "0ca6106eaf3408acca2e2c2aaee83afe7a83c1d7a695276a93896e89a9bce149",
+          "built_artifact": "/tmp/a7cp01-run.ENGBEFORE-2dce0915-20261210T193340Z-f5repro000001/plugin/a7_identity_forward.so",
+          "build_equals_source_present": true,
+          "promoted_to": "/tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so",
+          "promoted_sha256": "0ca6106eaf3408acca2e2c2aaee83afe7a83c1d7a695276a93896e89a9bce149",
+          "subjects_load_this_build": true
+        },
+        "invoked_utc": "2026-12-10T19:35:27Z"
+      },
+      {
+        "stage": "TEST_COLLECTION",
+        "attempted": true,
+        "exit_code": 0,
+        "ok": true,
+        "reason": "OK",
+        "detail": "",
+        "child_exit": null,
+        "wrapper_exit": null,
+        "observed": {
+          "collected_lines": 13,
+          "output": "collection.txt"
+        },
+        "invoked_utc": "2026-12-10T19:35:28Z"
+      },
+      {
+        "stage": "TEST_PRODUCER",
+        "attempted": true,
+        "exit_code": 1,
+        "ok": false,
+        "reason": "TEST_PRODUCER_NONZERO",
+        "detail": "",
+        "child_exit": 1,
+        "wrapper_exit": 1,
+        "observed": {
+          "invocation_id": "a7cp01-run.ENGBEFORE-2dce0915-20261210T193340Z-f5repro000001-producer-1",
+          "producer_pid": 14,
+          "wrapper_pid": 13,
+          "producer_exit": 1,
+          "wrapper_exit": 1,
+          "child_written_exit": 1,
+          "observer_exit": 1,
+          "producer_invocations": 1,
+          "elapsed_seconds": 15.66,
+          "namespace": "net:[4026532087]",
+          "observation": {
+            "wrapper_pid": 13,
+            "producer_pid": 14,
+            "producer_exit": 1,
+            "started_utc": "2026-12-10T19:35:28Z",
+            "finished_utc": "2026-12-10T19:35:43Z",
+            "wrapper_netns": "net:[4026532087]",
+            "wrapper_pidns": "pid:[4026532086]",
+            "producer_netns": "net:[4026532087]",
+            "host_netns_env": "net:[4026531840]",
+            "toolchain_env": {
+              "A7_MOSQ_PREFIX": "/tmp/a7cp01-runtime.exec-2dce0915/toolchain/mosquitto",
+              "A7_OPENSSL_PREFIX": "/tmp/a7cp01-runtime.exec-2dce0915/toolchain/openssl",
+              "A7_PLUGIN_SO": "/tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+            }
+          }
+        },
+        "invoked_utc": "2026-12-10T19:35:44Z"
+      },
+      {
+        "stage": "PROCESS_CLEANUP",
+        "attempted": true,
+        "exit_code": 0,
+        "ok": true,
+        "reason": "OK",
+        "detail": "",
+        "child_exit": null,
+        "wrapper_exit": null,
+        "observed": {
+          "owned_pids": [
+            12,
+            13
+          ],
+          "stop": {
+            "terminated": [],
+            "killed": [],
+            "unreaped": [],
+            "terminal_statuses": {
+              "12": -15,
+              "13": 1
+            },
+            "worker_exit": 0
+          },
+          "remaining": [],
+          "listener_inventory": {
+            "ok": true,
+            "listeners": {
+              "rows": [],
+              "problems": [],
+              "netns": "net:[4026532087]",
+              "unreadable_tables_are_not_empty_inventories": true
+            },
+            "netns": "net:[4026532087]"
+          },
+          "listener_namespace": {
+            "netns": "net:[4026532087]",
+            "pidns": "pid:[4026532086]",
+            "interfaces": [
+              "lo"
+            ],
+            "addr4": [
+              "1: lo    inet 127.0.0.1/8 scope host lo\\       valid_lft forever preferred_lft forever"
+            ],
+            "route4": [],
+            "route6": [],
+            "listeners": [],
+            "observation_exit": 0,
+            "parse_errors": []
+          }
+        },
+        "invoked_utc": "2026-12-10T19:35:44Z"
+      },
+      {
+        "stage": "LISTENER_CLEANUP",
+        "attempted": true,
+        "exit_code": 0,
+        "ok": true,
+        "reason": "OK",
+        "detail": "NO_OWNED_LISTENERS",
+        "child_exit": null,
+        "wrapper_exit": null,
+        "observed": {
+          "state": "NO_OWNED_LISTENERS",
+          "capture_error": null,
+          "captured_before_termination": false,
+          "namespace_inode": "net:[4026532087]",
+          "owned_listeners": [],
+          "unattributed_listeners": [],
+          "owners_outside_measured_population": [],
+          "measured_namespace_population": [
+            1
+          ],
+          "post_termination": {
+            "worker_reaped": true,
+            "worker_exit": 0,
+            "remaining_owned_pids": [],
+            "namespace_inode_absent": true,
+            "namespace_scan": {
+              "distinct_inodes": 1,
+              "unreadable_proc_entries": 70
+            },
+            "captured_socket_inodes": [],
+            "surviving_socket_inodes": [],
+            "socket_scan_problems": []
+          },
+          "problems": [],
+          "note": "identity-bound: the namespace inode and the captured socket inodes are judged, never a port number; an unreadable observation is a failure, not an absence"
+        },
+        "invoked_utc": "2026-12-10T19:35:44Z"
+      }
+    ]
+  },
+  "finished_utc": "2026-12-10T19:35:44Z",
+  "note": "focused engineering run; not a readiness result and not a certification"
+}

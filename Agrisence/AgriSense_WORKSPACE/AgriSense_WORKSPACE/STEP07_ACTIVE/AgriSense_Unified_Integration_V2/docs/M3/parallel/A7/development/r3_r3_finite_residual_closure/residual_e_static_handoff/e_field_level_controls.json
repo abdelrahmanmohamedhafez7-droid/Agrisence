@@ -1,0 +1,94 @@
+{
+  "control_count": 8,
+  "controls": [
+    {
+      "CONTROL_ID": "E1-ORIGIN_AND_RECEIVER_ARE_DISTINCT_FIELDS",
+      "DETAIL": "",
+      "OBSERVATIONS": {
+        "originating": "a7/v1/t/n/telemetry",
+        "receiver": "a7/trusted/a7/v1/t/n/telemetry"
+      },
+      "PASSED": true,
+      "STAGE": "field-level"
+    },
+    {
+      "CONTROL_ID": "E1_UNRECORDED_ORIGIN_IS_NOT_INVENTED",
+      "DETAIL": "fabricating the origin from the receiver would manufacture the rewrite evidence",
+      "OBSERVATIONS": {
+        "result": null
+      },
+      "PASSED": true,
+      "STAGE": "field-level"
+    },
+    {
+      "CONTROL_ID": "E1-RECONCILE_EMITS_BOTH_TOPIC_FIELDS",
+      "DETAIL": "",
+      "OBSERVATIONS": {
+        "originating_field": true,
+        "receiver_field": true
+      },
+      "PASSED": true,
+      "STAGE": "field-level"
+    },
+    {
+      "CONTROL_ID": "E2-CANONICAL_UPLOAD_IS_HTTPS_NOT_MQTT",
+      "DETAIL": "",
+      "OBSERVATIONS": {
+        "canonical": "CAMERA_HTTPS_UPLOAD",
+        "mqtt_image_upload": "ADVERSE_CAPABILITY_PROBE"
+      },
+      "PASSED": true,
+      "STAGE": "field-level"
+    },
+    {
+      "CONTROL_ID": "E3-RANGE_AND_SYNTAX_VERDICTS_ARE_INDEPENDENT",
+      "DETAIL": "a range rejection must not be reported as a syntax finding, or vice versa",
+      "OBSERVATIONS": {
+        "range_reason": {
+          "range": "INVALID",
+          "syntax": "NOT_ESTABLISHED"
+        },
+        "syntax_reason": {
+          "range": "NOT_ESTABLISHED",
+          "syntax": "INVALID"
+        },
+        "unrelated": {
+          "range": "NOT_ESTABLISHED",
+          "syntax": "NOT_ESTABLISHED"
+        }
+      },
+      "PASSED": true,
+      "STAGE": "field-level"
+    },
+    {
+      "CONTROL_ID": "E3-QUALIFICATIONS_STATED",
+      "DETAIL": "",
+      "OBSERVATIONS": {
+        "TIMESTAMP_SYNTAX_INVALIDITY": "NOT_ESTABLISHED_BY_RANGE_REJECTION_ALONE",
+        "UTC_REPRESENTABLE_RANGE": "INVALID"
+      },
+      "PASSED": true,
+      "STAGE": "field-level"
+    },
+    {
+      "CONTROL_ID": "E3-EVERY_ROW_CARRIES_THE_QUALIFICATION",
+      "DETAIL": "",
+      "OBSERVATIONS": {
+        "row_fields_present": "both"
+      },
+      "PASSED": true,
+      "STAGE": "field-level"
+    },
+    {
+      "CONTROL_ID": "E5-VECTOR_AND_TEMPORAL_POPULATIONS_PRESERVED",
+      "DETAIL": "the accepted 51 vector identities and 54 temporal rows must be preserved",
+      "OBSERVATIONS": {
+        "matrix_rows": 51,
+        "temporal_rows": 54
+      },
+      "PASSED": true,
+      "STAGE": "field-level"
+    }
+  ],
+  "passed_count": 8
+}

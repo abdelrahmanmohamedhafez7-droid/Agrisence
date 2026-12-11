@@ -1,0 +1,159 @@
+{
+  "suite": "r3_r4_s05_controls",
+  "total": 8,
+  "passed": 8,
+  "failed": [],
+  "controls": [
+    {
+      "control": "S05-1-COMMITTED_MANIFEST_IS_GENERATED",
+      "ok": true,
+      "observed": {
+        "control_count": 165,
+        "test_node_count": 165,
+        "committed_sha256": "665ba0e76a1135655718e0018b25c3eb3966201a05d744e89355d3822c3e7442",
+        "identical": true
+      }
+    },
+    {
+      "control": "S05-2-STALE_MANIFEST_HAD_NO_EVIDENCE_CHANNEL",
+      "ok": true,
+      "observed": {
+        "stale_commit": "7385e8783d6aca4370278861e96d9e92349898ac",
+        "stale_control_count": 165,
+        "stale_required_evidence_entries": 0,
+        "stale_required_evidence_check_entries": 0,
+        "current_required_evidence_entries": [
+          "A7-N28"
+        ],
+        "generator_emits_evidence_for": [
+          "A7-N28"
+        ]
+      }
+    },
+    {
+      "control": "S05-3-NO_UNCHECKED_DECLARED_CONTROL",
+      "ok": true,
+      "observed": {
+        "control_count": 165,
+        "with_semantic_contract": 122,
+        "with_required_evidence": 1,
+        "without_contract": 43,
+        "without_contract_stated_in_manifest": true,
+        "previously_without_contract": 64,
+        "still_without_contract": [
+          "A7-R1-G01-negative",
+          "A7-R1-G01-positive",
+          "A7-R2-A",
+          "A7-R2-B:live",
+          "A7-R2-B:matrix",
+          "A7-R2-C",
+          "A7-R2-D:identity",
+          "A7-R2-D:lifecycle",
+          "A7-R2-E",
+          "A7-R2-F",
+          "A7-R2R1-G01",
+          "A7-R2R1-G02",
+          "A7-R2R1-G03A",
+          "A7-R2R1-G03B",
+          "A7-R2R1-G03C",
+          "A7-R2R1-G04",
+          "A7-R2R1-G04b",
+          "A7-R2R1-G04c",
+          "A7-R2R2-G02",
+          "A7-R2R2-G04",
+          "A7-R3R1-G01-PREREQ",
+          "A7-R3R1-G02-ISOLATION",
+          "A7-R3R1-G02-REFUSE",
+          "A7-R3R1-G02-SUBJECT",
+          "A7-R3R1-G02-UNMEASURED",
+          "A7-R3R1-G03-ROOT",
+          "A7-R3R1-G04-CASES",
+          "A7-R3R1-G04-COMBINE",
+          "A7-R3R1-G04-RUNID",
+          "A7-R3R1-G05-FAULTS",
+          "A7-R3R1-G05-JOURNALDURABLE",
+          "A7-R3R1-G05-LOG",
+          "A7-R3R1-G05-NULJOURNAL",
+          "A7-R3R1-G05-POSTCOND",
+          "A7-R3R1-G05-SINGLE",
+          "A7-R3R1-G07-BIND",
+          "A7-R3R1-G07-DENY",
+          "A7-R3R1-G07-SHARED",
+          "A7-T02",
+          "A7-T03",
+          "A7-T04",
+          "A7-T06",
+          "A7-T07"
+        ]
+      }
+    },
+    {
+      "control": "S05-4-RUNNER_POPULATION_IS_COMMITTED_POPULATION",
+      "ok": true,
+      "observed": {
+        "declared_modules": 21,
+        "readiness_modules": 21,
+        "authoritative_modules": 21,
+        "proposal_modules": 21,
+        "proposal_manifest_sha256": "665ba0e76a1135655718e0018b25c3eb3966201a05d744e89355d3822c3e7442",
+        "proposal_executed": false
+      }
+    },
+    {
+      "control": "S05-5-PROPOSED_INVOCATION_IS_CONSISTENT",
+      "ok": true,
+      "observed": {
+        "cwd": "/home/user/a7r4/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness",
+        "repo_root": "/home/user/a7r4",
+        "env_variables": [
+          "A7_CENTRAL_R4_AUTHORIZATION",
+          "A7_REPO_ROOT",
+          "A7_RUN_ROOT",
+          "A7_TOOLCHAIN_ROOT"
+        ],
+        "all_read_by_the_runner": true,
+        "cwd_exists": true,
+        "no_duplicated_harness_component": true
+      }
+    },
+    {
+      "control": "S05-6-UNCHECKED_CLAIM_IS_REFUSED",
+      "ok": true,
+      "observed": {
+        "target_control": "A7-B01",
+        "violation_codes_before": [
+          "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+        ],
+        "violation_codes_after": [
+          "UNCHECKED_CONTROL_CLAIM"
+        ],
+        "verdict_ok_before": false,
+        "verdict_ok_after": false,
+        "only_the_contract_was_removed": true
+      }
+    },
+    {
+      "control": "S05-7-POPULATION_SUBSTITUTION_IS_DETECTED",
+      "ok": true,
+      "observed": {
+        "declared": 21,
+        "substituted": 22,
+        "difference_detected": true,
+        "missing_from_runner": [
+          "tests/test_99_invented.py"
+        ]
+      }
+    },
+    {
+      "control": "S05-8-FULL_CHAIN_IN_CLEAN_CLONE",
+      "ok": true,
+      "observed": {
+        "clone_head": "1511b2ab4700d9711790803992feb6638aa21f7e",
+        "modules_dispatched": 0,
+        "brokers_started": 0,
+        "controls_executed": 0,
+        "classification": "NONEXECUTING_DISPATCH_FIXTURE"
+      }
+    }
+  ]
+}

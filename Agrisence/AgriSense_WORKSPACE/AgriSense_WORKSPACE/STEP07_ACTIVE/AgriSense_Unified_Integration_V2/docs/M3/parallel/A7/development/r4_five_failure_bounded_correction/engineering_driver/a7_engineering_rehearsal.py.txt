@@ -1,0 +1,322 @@
+#!/usr/bin/env python3
+"""A7 engineering rehearsal driver — NON-AUTHORITATIVE, NON-CERTIFYING.
+
+Purpose
+-------
+Exercise the committed producer path of ``a7h.r3_cli`` with the *full* 165-selector population (or an
+explicit focused subset) without an owner authorization. ``run_a7_r3.sh --readiness`` dispatches only
+the bounded readiness population (56 selectors); ``--authoritative`` requires a signed owner record and
+consumes it. Neither can rehearse the full population, so this driver assembles the stage list the
+same way ``r3_cli.main()`` does for a readiness run, but takes its population from the authoritative
+exact-population authority (``ExactPopulation("authoritative", manifest)``) — the same 165 ordered
+selectors a signed campaign dispatches.
+
+What it does NOT do
+-------------------
+* never reads or sets ``A7_CENTRAL_R4_AUTHORIZATION``;
+* never calls ``_authoritative_authorized``, ``_authoritative_preconditions`` or
+  ``_authoritative_dispatch_boundary``; never uses ``Runner.from_authoritative_assignment``;
+* never modifies any predicate of ``a7h``; it only imports and calls committed functions;
+* the runner mode is ``readiness``; ``certified`` can never mean authoritative certification.
+
+Every stage action executed (entry gate, runtime qualification, namespace, isolation evidence, adapter
+build, collection, producer, wrapper, logger, loaded adapter, repository/runtime integrity, semantic
+verifier, cleanup, listener cleanup, evidence copy, screening, manifest, committed verification) is the
+committed implementation in ``a7h/r3_cli.py`` / ``a7h/r3_runner.py``; the glue below mirrors
+``r3_cli.main()`` from the run-root validation onward.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import sys
+import time
+from pathlib import Path
+
+HARNESS = Path(os.environ["A7_HARNESS_ROOT"]).resolve()
+sys.path.insert(0, str(HARNESS))
+os.chdir(HARNESS)
+
+from a7h import r3_cli, r3_finalize, r3_gate, r3_runner  # noqa: E402
+
+FOCUSED_MODULES = (
+    "tests/test_16_r2r1_residual_correction.py",
+    "tests/test_17_r2r1_evidence_emission.py",
+    "tests/test_18_r2r2_final_narrow_closure.py",
+    "tests/test_19_r2r2_field_level.py",
+)
+
+
+def _utc() -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def _sha256(p: Path) -> str:
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def _outcome(o) -> dict:
+    return o.as_dict() if hasattr(o, "as_dict") else vars(o)
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(prog="a7_engineering_rehearsal")
+    ap.add_argument("--assignment", required=True, help="readiness engineering assignment json")
+    ap.add_argument("--population", choices=("full", "focused"), required=True)
+    ap.add_argument("--fault", default="NONE")
+    args = ap.parse_args(argv)
+    if "A7_CENTRAL_R4_AUTHORIZATION" in os.environ:
+        print("REFUSED: this driver must never run with an authorization record in its environment",
+              file=sys.stderr)
+        return 64
+    if args.fault != "NONE":
+        print("REFUSED: the rehearsal injects no fault", file=sys.stderr)
+        return 64
+
+    raw = json.loads(Path(args.assignment).read_text(encoding="utf-8"))
+    if raw.get("mode") != "readiness":
+        print("REFUSED: the engineering assignment must be a readiness assignment", file=sys.stderr)
+        return 65
+    manifest_path = Path(raw["control_manifest_path"])
+    assignment = r3_gate.Assignment.from_dict(raw)
+
+    run_dir, root_error = r3_cli._validate_fresh_run_root(os.environ.get("A7_RUN_ROOT"))
+    if run_dir is None:
+        print(json.dumps({"status": "REFUSED", "reason_code": "INVALID_RUN_ROOT",
+                          "detail": root_error}, indent=2))
+        return 67
+    toolchain_root = os.environ.get("A7_TOOLCHAIN_ROOT")
+    if not toolchain_root:
+        print("REFUSED: A7_TOOLCHAIN_ROOT required", file=sys.stderr)
+        return 66
+
+    # ---- population: the authoritative exact-population authority (165 ordered selectors) --------
+    exact_population = r3_cli.ExactPopulation("authoritative", manifest_path,
+                                              host_only=r3_cli.HOST_ONLY_POPULATION)
+    full_population = tuple(exact_population.dispatch_arguments())
+    if args.population == "full":
+        population = full_population
+    else:
+        population = tuple(s for s in full_population if s.split("::")[0] in FOCUSED_MODULES)
+    # Written beside the run root, never inside it: the entry gate requires an empty private root.
+    descriptor = run_dir.parent / f"{run_dir.name}.engineering_rehearsal.json"
+    descriptor.write_text(json.dumps({
+        "driver": "a7_engineering_rehearsal.py", "driver_sha256": _sha256(Path(__file__)),
+        "non_authoritative": True, "non_certifying": True, "runner_mode": "readiness",
+        "population_authority": "ExactPopulation('authoritative', control_manifest)",
+        "population_kind": args.population, "population_count": len(population),
+        "full_population_count": len(full_population),
+        "population_sha256": r3_cli.population_digest(population),
+        "full_population_sha256": r3_cli.population_digest(full_population),
+        "authorization_env_present": False, "started_utc": _utc(), "run_root": str(run_dir),
+    }, indent=2) + "\n", encoding="utf-8")
+
+    run_root = str(run_dir)
+    port_base = int(os.environ.get("A7_PORT_BASE", "18840"))
+    worker_holder: dict = {}
+    execution = r3_cli.ProducerExecution()
+    runner = r3_runner.Runner(mode="readiness", run_id=run_dir.name,
+                              candidate=assignment.candidate_head, run_dir=run_dir,
+                              fault="NONE")
+    runner.candidate_tree = assignment.candidate_tree
+    runner.exact_population = exact_population
+    runner.host_only_population = r3_cli.HOST_ONLY_POPULATION
+    summary: dict = {
+        "mode": "readiness", "run_id": run_dir.name,
+        "candidate": assignment.candidate_head,
+        "candidate_tree": assignment.candidate_tree,
+        "candidate_parent": assignment.candidate_parent,
+        "fault": "NONE", "certified": False, "authoritative": False,
+        "engineering_rehearsal": True,
+        "population": list(population), "executed_controls": [],
+        "mandatory_stage_outcomes": {},
+        "protected_reference_disposition": {},
+        "stray_containment_disposition": {},
+    }
+    runner.context["summary"] = summary
+    runner.context["authorization"] = None
+
+    if args.population == "focused":
+        # Focused reproduction / correction demonstration: the same connected producer path, without
+        # the package-bound stages (verifier/copy/screening/manifest/committed) whose contract is the
+        # complete population.
+        repo = Path(os.environ.get("A7_REPO_ROOT", str(HARNESS)))
+        pre_runtime = r3_cli.runtime_probe(Path(toolchain_root))
+        stages = [
+            r3_cli._gate_stage(assignment, repo=repo, toolchain_root=toolchain_root,
+                               run_root=run_root, include_runtime=True),
+            r3_cli._qualification_stage(toolchain_root),
+            r3_cli._namespace_stage(worker_holder),
+            r3_cli._isolation_evidence_stage(worker_holder),
+            r3_cli._adapter_stage(toolchain_root),
+            r3_cli._collect_stage(population),
+            r3_cli._producer_stage(population, execution, worker_holder),
+            r3_cli._wrapper_stage(execution),
+            r3_cli._logger_stage(),
+            r3_cli._loaded_adapter_stage(worker_holder),
+            r3_cli._repo_integrity_stage(repo, assignment.candidate_head, assignment.candidate_tree),
+            r3_cli._runtime_integrity_stage(toolchain_root, pre_runtime),
+            r3_cli._cleanup_stage(worker_holder),
+            r3_cli._listener_cleanup_stage(worker_holder),
+        ]
+        ledger = runner.run(stages)
+        certified, reason = runner.certify()
+        summary.update({
+            "certified": False, "focused_pipeline_ok": certified, "focused_pipeline_reason": reason,
+            "producer_execution": execution.as_dict(), "enclosing_exit": runner.enclosing_exit(),
+            "ledger": ledger.as_dict(), "finished_utc": _utc(),
+            "mandatory_stage_outcomes": {
+                o.stage: {"attempted": o.attempted, "ok": o.ok, "reason": o.reason,
+                          "exit_code": o.exit_code, "detail": o.detail}
+                for o in ledger.outcomes},
+            "note": "focused engineering run; not a readiness result and not a certification",
+        })
+        (run_dir / "run_summary.json").write_text(json.dumps(summary, indent=2, default=str) + "\n",
+                                                   encoding="utf-8")
+        print(json.dumps({"population": len(population), "focused_pipeline_ok": certified,
+                          "reason": reason, "enclosing_exit": runner.enclosing_exit(),
+                          "stages": {o.stage: o.reason for o in ledger.outcomes}}, indent=2))
+        return 0 if certified else 1
+
+    # ---- full population: identical glue to r3_cli.main() from the stage list onward -------------
+    stages = r3_cli._stages(assignment, mode="readiness", run_dir=run_dir,
+                            manifest_path=manifest_path, population=population,
+                            toolchain_root=toolchain_root, run_root=run_root, port_base=port_base,
+                            worker_holder=worker_holder, execution=execution, run_id=run_dir.name)
+    ledger = runner.run(stages)
+    certified, reason = runner.certify()
+    enclosing = runner.enclosing_exit()
+    summary.update({
+        "certified": certified,
+        "certification_reason": reason,
+        "producer_execution": execution.as_dict(),
+        "enclosing_exit": enclosing,
+        "ledger": ledger.as_dict(),
+        "finished_utc": _utc(),
+    })
+    summary["mandatory_stage_outcomes"] = {
+        o.stage: {"attempted": o.attempted, "ok": o.ok, "reason": o.reason, "exit_code": o.exit_code}
+        for o in ledger.outcomes
+    }
+    summary["executed_controls"] = sorted({c.get("control_id")
+                                           for c in (runner.context.get("control_records") or [])
+                                           if isinstance(c, dict) and c.get("control_id")})
+    summary["executed_population"] = list(population)
+    summary["actual_run_id"] = run_dir.name
+    summary["phase_a_constructed_after"] = [o.stage for o in ledger.outcomes]
+    summary["invocation_id"] = (getattr(execution, "invocation_id", None)
+                                or runner.context.get("invocation_id")
+                                or f"{run_dir.name}-no-producer-invocation")
+    summary["protected_reference_disposition"] = r3_cli._gate_disposition(
+        runner, "protected_refs", label="protected-reference observations",
+        require=r3_cli._complete_protected_refs)
+    summary["stray_containment_disposition"] = r3_cli._gate_disposition(
+        runner, "stray_ref", label="stray-reference observation", require=r3_cli._complete_stray)
+    summary["semantic_verification"] = (
+        runner.context.get("verifier") or {
+            "skipped": "VERIFIER_DID_NOT_RUN",
+            "blocking_stage": (ledger.first_failed.stage if ledger.first_failed else None),
+            "blocking_reason": (ledger.first_failed.reason if ledger.first_failed else None)})
+    judged = (runner.context.get("verifier") or {}).get("final") or {}
+    executed = sorted(judged.get("checked_control_ids") or [])
+    if (judged.get("checked_controls") or 0) and not executed:
+        raise SystemExit("VERDICT_NAMES_NO_POPULATION")
+    summary["selected_population"] = list(population)
+    summary["executed_controls"] = executed
+    summary["executed_population"] = list(executed)
+    frozen_bytes = r3_finalize.summary_preimage(summary)["text"].encode("utf-8")
+    frozen = json.loads(frozen_bytes.decode("utf-8"))
+    phase_a = r3_finalize.write_phase_a(
+        run_dir, summary=frozen, verification=runner.context.get("verifier") or {},
+        summary_bytes=frozen_bytes,
+        why=(f"producer pipeline reported {reason}; Phase A cannot verify publication"
+             if certified else f"mandatory stage failed: {reason}"))
+    runner.context["phase_a"] = phase_a
+    evidence_target = r3_cli.EVIDENCE_ROOT / "bounded_readiness" / run_dir.name
+    copied = r3_cli._copy_stage(run_dir, evidence_target).action(runner)
+    screened = r3_cli._screening_stage(evidence_target).action(runner)
+    enclosing_stage = r3_runner.StageOutcome(
+        stage=r3_runner.ST_ENCLOSING_PROCESS, attempted=True,
+        exit_code=runner.enclosing_exit(), ok=runner.enclosing_exit() == 0,
+        reason=(reason if not certified else "OK"),
+        observed={"enclosing_exit": runner.enclosing_exit(),
+                  "source": "runner.enclosing_exit(), derived from the actual stage ledger"})
+    manifest_sha = r3_cli._sha256(manifest_path) if Path(manifest_path).is_file() else None
+
+    def _terminal_binding() -> dict:
+        return {
+            "phase_a_outcome_digest": phase_a.get("outcome_digest"),
+            "run_summary_digest": phase_a.get("run_summary_digest"),
+            "summary_sha256": hashlib.sha256(frozen_bytes).hexdigest(),
+            "candidate": phase_a.get("candidate"),
+            "candidate_tree": phase_a.get("candidate_tree"),
+            "run_id": phase_a.get("run_id"),
+            "invocation_id": phase_a.get("invocation_id"),
+            "mode": phase_a.get("mode"),
+            "manifest": str(manifest_path),
+            "manifest_sha256": manifest_sha,
+        }
+
+    terminal_record = {
+        "EVIDENCE_COPY": _outcome(copied),
+        "EVIDENCE_SCREENING": _outcome(screened),
+        "MANIFEST_COMPLETENESS": {"attempted": False, "ok": False, "pending": True,
+                                   "reason": "NOT_YET_MEASURED"},
+        "COMMITTED_ARTIFACT_VERIFICATION": {"attempted": False, "ok": False, "pending": True,
+                                            "reason": "NOT_YET_MEASURED"},
+        "ENCLOSING_PROCESS": {"attempted": False, "ok": False, "pending": True,
+                              "reason": "NOT_YET_MEASURED"},
+        "summary_bytes_frozen_before_packaging": True,
+        "phase_a_constructed_once": True,
+        "binding": _terminal_binding(),
+    }
+    terminal_path = run_dir / r3_finalize.TERMINAL_RECORD_NAME
+    terminal_path.write_text(json.dumps(terminal_record, indent=2, sort_keys=True, default=str) + "\n",
+                             encoding="utf-8")
+    if evidence_target.is_dir():
+        shutil.copyfile(terminal_path, evidence_target / terminal_path.name)
+    manifested = r3_cli._manifest_stage(evidence_target).action(runner)
+    committed = r3_cli._committed_verification_stage(evidence_target).action(runner)
+    completion = {
+        "MANIFEST_COMPLETENESS": _outcome(manifested),
+        "COMMITTED_ARTIFACT_VERIFICATION": _outcome(committed),
+        "ENCLOSING_PROCESS": enclosing_stage.as_dict(),
+        "terminal_record_sha256": _sha256(terminal_path),
+        "binding": _terminal_binding(),
+    }
+    completion_path = run_dir / r3_finalize.TERMINAL_COMPLETION_NAME
+    completion_path.write_text(json.dumps(completion, indent=2, sort_keys=True, default=str) + "\n",
+                               encoding="utf-8")
+    if evidence_target.is_dir():
+        shutil.copyfile(completion_path, evidence_target / completion_path.name)
+        r3_cli._manifest_stage(evidence_target).action(runner)
+        r3_cli._committed_verification_stage(evidence_target).action(runner)
+    packaged = evidence_target / r3_finalize.RUN_SUMMARY_NAME
+    package_exists = evidence_target.is_dir() and packaged.is_file()
+    packaged_summary_matches = (package_exists and packaged.read_bytes() == frozen_bytes)
+    packaged_phase_a_matches = ((evidence_target / r3_finalize.PHASE_A_NAME).is_file()
+                                and (evidence_target / r3_finalize.PHASE_A_NAME).read_bytes()
+                                == (run_dir / r3_finalize.PHASE_A_NAME).read_bytes())
+    out = {
+        "mode": "readiness", "engineering_rehearsal": True, "certified": certified,
+        "certification_reason": reason, "candidate": assignment.candidate_head,
+        "enclosing_exit": enclosing, "phase_a_outcome": phase_a["outcome"],
+        "phase_a_disposition": phase_a["phase_a_disposition"],
+        "phase_b_eligible": phase_a["phase_b_authorized"],
+        "packaged_summary_equals_original": packaged_summary_matches,
+        "packaged_phase_a_equals_original": packaged_phase_a_matches,
+        "stages": {o.stage: o.reason for o in ledger.outcomes},
+        "post_stages": {"EVIDENCE_COPY": _outcome(copied).get("reason"),
+                        "EVIDENCE_SCREENING": _outcome(screened).get("reason"),
+                        "MANIFEST_COMPLETENESS": _outcome(manifested).get("reason"),
+                        "COMMITTED_ARTIFACT_VERIFICATION": _outcome(committed).get("reason")},
+    }
+    print(json.dumps(out, indent=2))
+    return 0 if certified else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

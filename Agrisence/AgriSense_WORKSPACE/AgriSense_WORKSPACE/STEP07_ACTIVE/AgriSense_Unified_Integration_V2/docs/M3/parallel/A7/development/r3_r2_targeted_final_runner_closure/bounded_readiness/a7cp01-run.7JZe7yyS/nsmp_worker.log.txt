@@ -1,0 +1,6 @@
+{"utc": "2026-12-04T00:00:22Z", "event": "worker_start", "netns": "net:[4026532087]", "pid": 1}
+{"utc": "2026-12-04T00:00:23Z", "event": "spawn", "pid": 21, "argv": ["/usr/bin/python3.11", "/tmp/a7cp01-run.7JZe7yyS/producer_wrapper.py", "/tmp/a7cp01-run.7JZe7yyS/producer_spec.json"], "command": "producer-wrapper", "stdout_path": "/tmp/a7cp01-run.7JZe7yyS/wrapper.log.txt"}
+{"utc": "2026-12-04T00:00:24Z", "event": "child_exit", "pid": 24, "exit": 128}
+{"utc": "2026-12-04T00:00:42Z", "event": "child_exit", "pid": 6307, "exit": 128}
+{"utc": "2026-12-04T00:01:19Z", "event": "child_exit", "pid": 21, "exit": 0}
+{"utc": "2026-12-04T00:01:20Z", "event": "worker_shutdown", "requested": true}

@@ -1,0 +1,5 @@
+{
+  "reason": "NO_MANIFEST_TO_VERIFY",
+  "target": "/home/user/a7r5/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.g01m6",
+  "note": "the package manifest does not exist, so no committed artifact verification is possible; recorded as a failed stage"
+}

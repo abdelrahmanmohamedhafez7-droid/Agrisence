@@ -1,0 +1,48 @@
+{
+  "evidence_manifests": {
+    "r1_g01_runtime_recovery": {
+      "listed": 8,
+      "mismatches": 0,
+      "manifest_sha256": "417234e469a751dfe599694228646d53f25d2b7d78a60f30f1be405dc12c0e8d"
+    },
+    "r1_g01_process_identity": {
+      "listed": 6,
+      "mismatches": 0,
+      "manifest_sha256": "27c3f83d4fe2a90413099e6d2c54319169d34a8b575c7059e9dda415c14dda64"
+    },
+    "r1_supported_configuration": {
+      "listed": 16,
+      "mismatches": 0,
+      "manifest_sha256": "1fd7d0cc993f127fcb0f515ea9f8ed4d61c1dfcfeeb44898396f967afd8b432f"
+    }
+  },
+  "source_files": {
+    "conftest.py": {
+      "manifest": "4271e633d8271594585e4953a4cac76f9b032732bd4cabb554d49e101d01249d",
+      "at_head": "4271e633d8271594585e4953a4cac76f9b032732bd4cabb554d49e101d01249d",
+      "at_g01_candidate": "4271e633d8271594585e4953a4cac76f9b032732bd4cabb554d49e101d01249d"
+    },
+    "g01_worker.py": {
+      "manifest": "8931289d2d2a55485a8f6ca48c4716bd51dfbb7a344f1ea36a191849f3104b88",
+      "at_head": "8931289d2d2a55485a8f6ca48c4716bd51dfbb7a344f1ea36a191849f3104b88",
+      "at_g01_candidate": "8931289d2d2a55485a8f6ca48c4716bd51dfbb7a344f1ea36a191849f3104b88"
+    },
+    "test_13_supported_tls.py": {
+      "manifest": "3bbc4c1d2a5bc2020eb85cef8ebf2b1f0461106c7ddf8b71a757de04c6f8337d",
+      "at_head": "3bbc4c1d2a5bc2020eb85cef8ebf2b1f0461106c7ddf8b71a757de04c6f8337d",
+      "at_g01_candidate": "3bbc4c1d2a5bc2020eb85cef8ebf2b1f0461106c7ddf8b71a757de04c6f8337d"
+    },
+    "test_14_g01_process_identity.py": {
+      "manifest": "f9b09c84b38547d5ef108c741e610aad980ef58d57358d92819dc29bd46fd60b",
+      "at_head": "f9b09c84b38547d5ef108c741e610aad980ef58d57358d92819dc29bd46fd60b",
+      "at_g01_candidate": "f9b09c84b38547d5ef108c741e610aad980ef58d57358d92819dc29bd46fd60b"
+    }
+  },
+  "source_integrity": true,
+  "source_manifest_candidate": {
+    "head": "4c5398939da5289c4ea621ca0f7b6a4d9618e901",
+    "parent": "d3f5fd2270ec14a76d995f78d11b06e65e311c78",
+    "tree": "a45cbe08feaf78cebff4849fb5dbb790aa09732e"
+  },
+  "source_manifest_candidate_matches_executed": true
+}

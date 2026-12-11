@@ -1,0 +1,17 @@
+{
+  "candidate_head": "0cb6b5edef1d4d147da9d373c03e5867b334ef62",
+  "candidate_tree": "2af6596274eb8a668428102dc545ed84d9339245",
+  "control_ids": [
+    "A7-T04",
+    "A7-T06",
+    "A7-T07"
+  ],
+  "evidence_class": "DETERMINISTIC FIXTURE",
+  "functions": [
+    "test_tls_plaintext_refused",
+    "test_mtls_missing_client_certificate",
+    "test_mtls_untrusted_client_certificate"
+  ],
+  "note": "candidate identity at assignment time. The proof candidate is published, then the attributed execution runs against this identity.",
+  "schema": "a7-a01-entry-assignment/1"
+}

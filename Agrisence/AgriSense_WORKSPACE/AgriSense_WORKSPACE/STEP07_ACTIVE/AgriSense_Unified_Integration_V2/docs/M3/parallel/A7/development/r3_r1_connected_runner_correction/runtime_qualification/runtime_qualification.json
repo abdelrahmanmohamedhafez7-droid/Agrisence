@@ -1,0 +1,127 @@
+{
+  "checkpoint": "A7_CP01_R3_R1",
+  "reconstruction_count": 1,
+  "toolchain_root": "/tmp/a7cp01-toolchain.AWY8pWM6",
+  "source_archives": {
+    "openssl": {
+      "tag": "openssl-3.0.22",
+      "sha256_expected": "3ece7b957a36cdbbe4dde080d96efe099dc46287bdb586687f277e4f20444c52"
+    },
+    "mosquitto": {
+      "tag": "v2.0.23",
+      "sha256_expected": "8edc7c2a7e71637795bb697367de08e9d7d00e21f7550adb983859428dafdf42"
+    }
+  },
+  "archive_bytes": {
+    "mosquitto-v2.0.23.tar.gz": {
+      "sha256": "8edc7c2a7e71637795bb697367de08e9d7d00e21f7550adb983859428dafdf42",
+      "bytes": 2172298
+    },
+    "openssl-openssl-3.0.22.tar.gz": {
+      "sha256": "3ece7b957a36cdbbe4dde080d96efe099dc46287bdb586687f277e4f20444c52",
+      "bytes": 15471731
+    }
+  },
+  "native_versions": {
+    "openssl": "OpenSSL 3.0.22 25 Aug 2026 (Library: OpenSSL 3.0.22 25 Aug 2026)",
+    "mosquitto": "mosquitto version 2.0.23\n\nmosquitto is an MQTT v5.0/v3.1.1/v"
+  },
+  "import_versions": {
+    "paho-mqtt": {
+      "exit": 0,
+      "version": "2.1.0",
+      "origin": "/tmp/a7cp01-toolchain.AWY8pWM6/pylib"
+    },
+    "pytest": {
+      "exit": 0,
+      "version": "8.3.4",
+      "origin": "/tmp/a7cp01-toolchain.AWY8pWM6/pylib"
+    },
+    "jsonschema": {
+      "exit": 0,
+      "version": "4.23.0",
+      "origin": "/tmp/a7cp01-toolchain.AWY8pWM6/pylib"
+    },
+    "rfc8785": {
+      "exit": 0,
+      "version": "0.1.4",
+      "origin": "/tmp/a7cp01-toolchain.AWY8pWM6/pylib"
+    }
+  },
+  "pylib_entries": [
+    "__pycache__",
+    "_pytest",
+    "attr",
+    "attrs",
+    "bin",
+    "iniconfig",
+    "jsonschema",
+    "jsonschema_specifications",
+    "packaging",
+    "paho",
+    "pluggy",
+    "pytest",
+    "referencing",
+    "rfc8785",
+    "rpds"
+  ],
+  "native_artifacts": {
+    "toolchain/openssl/bin/openssl": {
+      "exists": true,
+      "sha256": "210c1554a6d6227e1f517ab55a2b16fa517f55723395bba68a586aa2b4d4cecd",
+      "bytes": 6174944,
+      "elf": "ELF Header:\n  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 \n  Class:                             ELF64\n  Data:                              2's complement, little endian\n  Version:        "
+    },
+    "toolchain/mosquitto/sbin/mosquitto": {
+      "exists": true,
+      "sha256": "be410dcfdd2d37f94a187c44869a7113ecbc95fd79d027b3302e17f5f745de11",
+      "bytes": 5173032,
+      "elf": "ELF Header:\n  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 \n  Class:                             ELF64\n  Data:                              2's complement, little endian\n  Version:        "
+    },
+    "toolchain/mosquitto/bin/mosquitto_passwd": {
+      "exists": true,
+      "sha256": "a5050be8d7834572c2a50369db9d0f70fb32ca2f9d65dab514a665f3317fb42a",
+      "bytes": 4230136,
+      "elf": "ELF Header:\n  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 \n  Class:                             ELF64\n  Data:                              2's complement, little endian\n  Version:        "
+    },
+    "toolchain/mosquitto/bin/mosquitto_pub": {
+      "exists": true,
+      "sha256": "4ec0b8e18ffa9aff678b02fdc93c4c03903c5e389d619e1f35ab504cd0b47bd7",
+      "bytes": 63016,
+      "elf": "ELF Header:\n  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 \n  Class:                             ELF64\n  Data:                              2's complement, little endian\n  Version:        "
+    },
+    "toolchain/mosquitto/bin/mosquitto_sub": {
+      "exists": true,
+      "sha256": "f3c5c026fd3ba79f1a8a92f05b7a9103dfe03eb1e6fbec67e86708606c893602",
+      "bytes": 72064,
+      "elf": "ELF Header:\n  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 \n  Class:                             ELF64\n  Data:                              2's complement, little endian\n  Version:        "
+    },
+    "toolchain/mosquitto/lib/libmosquitto.so.1": {
+      "exists": true,
+      "sha256": "7749ae3d8d9daa4469df98ddef1977b7881a909fab5bcaeb6e916eed6df28f8d",
+      "bytes": 4977992,
+      "elf": "ELF Header:\n  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 \n  Class:                             ELF64\n  Data:                              2's complement, little endian\n  Version:        "
+    },
+    "plugin/a7_identity_forward.so": {
+      "exists": true,
+      "sha256": "b8db46186c23eb8346cd6afa7cd6c61d3863215ecc8e469e5916179fa52efb3d",
+      "bytes": 21256,
+      "elf": "ELF Header:\n  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 \n  Class:                             ELF64\n  Data:                              2's complement, little endian\n  Version:        "
+    }
+  },
+  "linkage": {
+    "plugin_ldd": "linux-vdso.so.1 (0x00007ffe71fe5000)\n\tlibmosquitto.so.1 => /tmp/a7cp01-toolchain.AWY8pWM6/src/mosquitto-2.0.23/lib/libmosquitto.so.1 (0x00007f6f53200000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f6f5301e000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007f6f5377e000)",
+    "mosquitto_soname": "Dynamic section at offset 0x413ce0 contains 27 entries:\n  Tag        Type                         Name/Value\n 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]\n 0x000000000000000e (SONAME)             Library soname: [libmosquitto.so.1]\n 0x000000000000000c (INIT)               0x71000\n 0x000000000000000d (FINI)               0x2d75a0\n 0x0000000000000019 (INIT_ARRAY)         0x3ba"
+  },
+  "capabilities": {
+    "tls": true,
+    "acl_file": true,
+    "password_file": true,
+    "plugin_api_v5": true,
+    "cjson": "NOT_PROVIDED_BY_DESIGN"
+  },
+  "python": {
+    "version": "Python 3.11.2"
+  },
+  "cc": "cc (Debian 12.2.0-14+deb12u1) 12.2.0\nCopyright (C) 2022 Free Software Foundation"
+}

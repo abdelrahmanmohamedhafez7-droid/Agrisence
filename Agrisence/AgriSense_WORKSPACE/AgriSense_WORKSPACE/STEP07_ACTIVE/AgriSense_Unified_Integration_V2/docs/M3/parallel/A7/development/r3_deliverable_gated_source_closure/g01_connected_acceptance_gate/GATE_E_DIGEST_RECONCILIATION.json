@@ -1,0 +1,15 @@
+{
+ "question": "the previous packet stated an abbreviated '17f7b8e9'; identify the exact object and domain",
+ "resolved_object": "development/r3_deliverable_gated_source_closure/g01_final_residual_closure/R04_EVIDENCE_MANIFEST.json",
+ "resolved_domain": "the EVIDENCE-MANIFEST domain: the SHA-256 of that manifest file's own bytes",
+ "full_value": "17f7b8e928a76cebba1f9add8356e3cbd6f29066bf20396370bfe164bba18e80",
+ "abbreviated_as_stated": "17f7b8e9",
+ "matches": true,
+ "domains_kept_distinct": {
+  "source_candidate_head": "0e49d7898076b9cee228fd718b58afdd15b0d68c",
+  "control_manifest_digest": "54c268683913dafb95576fef08c0c8bf4dfacda515a8518ac458c77562a15c72",
+  "evidence_manifest_digest": "17f7b8e928a76cebba1f9add8356e3cbd6f29066bf20396370bfe164bba18e80",
+  "git_object_ids": "the same bytes as a blob object in the repository"
+ },
+ "note": "these four are different domains and are never interchangeable. The entry control-manifest digest was e8dfee66 in the previous checkpoint; the current one is recomputed below and differs because the contracts changed in this checkpoint."
+}

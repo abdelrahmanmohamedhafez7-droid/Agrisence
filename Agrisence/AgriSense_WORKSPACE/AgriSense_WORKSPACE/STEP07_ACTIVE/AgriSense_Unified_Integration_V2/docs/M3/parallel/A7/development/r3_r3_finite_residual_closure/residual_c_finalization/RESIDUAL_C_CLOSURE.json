@@ -1,0 +1,164 @@
+{
+  "RESIDUAL": "C",
+  "STATUS": "ENFORCED_SOURCE_AND_CONTROLS",
+  "C1_PHASE_A": {
+    "REQUIRED_FIELDS": 17,
+    "FIELDS": [
+      "phase",
+      "outcome",
+      "certified",
+      "run_id",
+      "candidate",
+      "candidate_tree",
+      "candidate_parent",
+      "mode",
+      "population_count",
+      "executed_controls",
+      "why_not_certified",
+      "requires_finalization",
+      "phase_b_authorized",
+      "run_summary_digest",
+      "run_summary_sha256_preimage_algorithm",
+      "semantic_verification",
+      "recorded_utc"
+    ],
+    "PREIMAGE_ALGORITHM": "sha256(raw file bytes of run_summary.json)",
+    "OUTCOME": "EXECUTED_NOT_CERTIFIED",
+    "REFUSES_TO_WRITE_INCOMPLETE_RECORD": true
+  },
+  "ACCEPTED_RECORD_DEFECTS_MEASURED": {
+    "FIELDS_PRESENT": 13,
+    "FIELDS_REQUIRED": 17,
+    "ABSENT": [
+      "candidate_parent",
+      "executed_controls",
+      "population_count",
+      "run_summary_sha256_preimage_algorithm"
+    ],
+    "EMPTY": [
+      "candidate_tree"
+    ],
+    "RUN_SUMMARY_PRESENT_IN_EVIDENCE": false,
+    "CONSEQUENCE": "the stated digest covered a serialisation of an in-memory dict and the summary it claimed to digest was never published, so the value was reproducible by nobody"
+  },
+  "C2_PHASE_B": {
+    "RECOMPUTES_SUMMARY_DIGEST_FROM_BYTES": true,
+    "REFUSES_MISSING_OR_EMPTY_FIELD": true,
+    "UNIQUE_WELL_FORMED_MANIFEST_ROWS": true,
+    "BYTE_COUNT_VERIFIED": true,
+    "BYTE_LEVEL_REMOTE_FETCH": true,
+    "SEPARATE_OBJECT_STORE": true,
+    "EVIDENCE_ONLY_POST_CANDIDATE_ANCESTRY": true
+  },
+  "C3_CONTROLS": {
+    "CONTROL_COUNT": 12,
+    "REFUSAL_COUNT": 11,
+    "REFUSED_COUNT": 11,
+    "POSITIVE_FINALIZED": true,
+    "RESULTS": [
+      {
+        "CONTROL_ID": "C3-VALID_FIXTURE_FINALIZES",
+        "EXPECTED_REASON": "FINALIZED",
+        "OBSERVED_REASONS": [],
+        "REFUSED": true
+      },
+      {
+        "CONTROL_ID": "C3-NULL_CANDIDATE_TREE",
+        "EXPECTED_REASON": "PHASE_A_RECORD_INCOMPLETE",
+        "OBSERVED_REASONS": [
+          "PHASE_A_RECORD_INCOMPLETE"
+        ],
+        "REFUSED": true
+      },
+      {
+        "CONTROL_ID": "C3-MISSING_RUN_SUMMARY_DIGEST",
+        "EXPECTED_REASON": "PHASE_A_RECORD_INCOMPLETE",
+        "OBSERVED_REASONS": [
+          "PHASE_A_RECORD_INCOMPLETE"
+        ],
+        "REFUSED": true
+      },
+      {
+        "CONTROL_ID": "C3-MISSING_PREIMAGE_ALGORITHM",
+        "EXPECTED_REASON": "PHASE_A_RECORD_INCOMPLETE",
+        "OBSERVED_REASONS": [
+          "PHASE_A_RECORD_INCOMPLETE"
+        ],
+        "REFUSED": true
+      },
+      {
+        "CONTROL_ID": "C3-STALE_SUMMARY_DIGEST",
+        "EXPECTED_REASON": "PHASE_A_RECORD_INCOMPLETE",
+        "OBSERVED_REASONS": [
+          "PHASE_A_RECORD_INCOMPLETE"
+        ],
+        "REFUSED": true
+      },
+      {
+        "CONTROL_ID": "C3-MISSING_CANDIDATE_PARENT",
+        "EXPECTED_REASON": "PHASE_A_RECORD_INCOMPLETE",
+        "OBSERVED_REASONS": [
+          "PHASE_A_RECORD_INCOMPLETE"
+        ],
+        "REFUSED": true
+      },
+      {
+        "CONTROL_ID": "C3-PHASE_A_CLAIMS_CERTIFICATION",
+        "EXPECTED_REASON": "PHASE_A_DOES_NOT_REQUEST_FINALIZATION",
+        "OBSERVED_REASONS": [
+          "PHASE_A_DOES_NOT_REQUEST_FINALIZATION"
+        ],
+        "REFUSED": true
+      },
+      {
+        "CONTROL_ID": "C3-DUPLICATE_MANIFEST_ROW",
+        "EXPECTED_REASON": "EVIDENCE_MANIFEST_MALFORMED",
+        "OBSERVED_REASONS": [
+          "EVIDENCE_MANIFEST_MALFORMED"
+        ],
+        "REFUSED": true
+      },
+      {
+        "CONTROL_ID": "C3-MALFORMED_MANIFEST_ROW",
+        "EXPECTED_REASON": "EVIDENCE_MANIFEST_MALFORMED",
+        "OBSERVED_REASONS": [
+          "EVIDENCE_MANIFEST_MALFORMED"
+        ],
+        "REFUSED": true
+      },
+      {
+        "CONTROL_ID": "C3-MANIFEST_BYTE_COUNT_MISMATCH",
+        "EXPECTED_REASON": "LOCAL_ARTIFACT_DIGEST_MISMATCH",
+        "OBSERVED_REASONS": [
+          "LOCAL_ARTIFACT_DIGEST_MISMATCH"
+        ],
+        "REFUSED": true
+      },
+      {
+        "CONTROL_ID": "C3-LOCAL_ARTIFACT_ALTERED",
+        "EXPECTED_REASON": "LOCAL_ARTIFACT_DIGEST_MISMATCH",
+        "OBSERVED_REASONS": [
+          "LOCAL_ARTIFACT_DIGEST_MISMATCH"
+        ],
+        "REFUSED": true
+      },
+      {
+        "CONTROL_ID": "C3-PUBLISHED_BYTES_DIFFER",
+        "EXPECTED_REASON": "FETCHED_REMOTE_ARTIFACT_DIGEST_MISMATCH",
+        "OBSERVED_REASONS": [
+          "ARTIFACT_ABSENT_FROM_FETCHED_REMOTE",
+          "FETCHED_REMOTE_ARTIFACT_DIGEST_MISMATCH"
+        ],
+        "REFUSED": true
+      }
+    ],
+    "ISOLATED_FIXTURES_ONLY": true,
+    "REAL_REMOTE_UNTOUCHED": true
+  },
+  "VERIFICATION": {
+    "AST_PARSE": "ok",
+    "HARNESS_COMPILES": true,
+    "RUNTIME_PRESENT": false,
+    "RUNTIME_DEPENDENT_CONTROLS": "NOT_RUN: no runtime exists in this session"
+  }
+}

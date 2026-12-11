@@ -1,0 +1,6 @@
+{
+  "namespace": "private (unshare -Urn)",
+  "addresses": ["lo inet 127.0.0.1/8", "lo inet6 ::1/128"],
+  "routes": [],
+  "listeners_before": ["State Recv-Q Send-Q Local Address:Port Peer Address:PortProcess"]
+}

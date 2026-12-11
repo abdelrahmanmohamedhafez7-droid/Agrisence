@@ -1,0 +1,40 @@
+2026-12-02T20:19:20Z A7-CP01 runner mode=--dev
+2026-12-02T20:19:20Z repo_root=/home/user/Agrisence
+2026-12-02T20:19:20Z backend_root=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2
+2026-12-02T20:19:20Z a7_root=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7
+2026-12-02T20:19:20Z toolchain_root=/tmp/a7cp01-completion.3gE4dqKL
+2026-12-02T20:19:20Z run_root=/tmp/a7cp01-run.kyzhoqbt
+2026-12-02T20:19:20Z port_base=18840
+2026-12-02T20:19:20Z rebuilding broker-side adapter from committed source
+2026-12-02T20:19:20Z plugin build exit=0
+built /tmp/a7cp01-run.kyzhoqbt/plugin/a7_identity_forward.so
+9033fe02bc057d4a12f702c7ed7b2977b5ea7ce550ecf7ed5ad6ec64b980de9d  /tmp/a7cp01-run.kyzhoqbt/plugin/a7_identity_forward.so
+2026-12-02T20:19:20Z plugin_sha256=9033fe02bc057d4a12f702c7ed7b2977b5ea7ce550ecf7ed5ad6ec64b980de9d
+2026-12-02T20:19:20Z pre-run integrity captured
+2026-12-02T20:19:20Z entering private network namespace and running the control suite
+2026-12-02T20:19:49Z suite exit (unshare wrapper)=0
+=== inner: private network namespace ===
+2026-12-02T20:19:20Z
+--- addresses before ---
+inner_netns=net:[4026532085] host_netns=net:[4026531840] uid=0
+--- addresses after lo up ---
+1: lo    inet 127.0.0.1/8 scope host lo\       valid_lft forever preferred_lft forever
+1: lo    inet6 ::1/128 scope host \       valid_lft forever preferred_lft forever
+--- routes ---
+--- listeners before start ---
+State Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
+=== inner: pytest ===
+PYTEST_EXIT=0
+--- listeners after suite ---
+State Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
+2026-12-02T20:19:49Z pytest exit=0
+2026-12-02T20:19:49Z post-run integrity captured
+2026-12-02T20:19:49Z secret scan
+2026-12-02T20:19:49Z secret scan complete
+2026-12-02T20:19:49Z collecting evidence
+2026-12-02T20:19:49Z evidence manifest written
+2026-12-02T20:19:49Z development run: evidence preview at /tmp/a7cp01-run.kyzhoqbt/evidence_preview
+2026-12-02T20:19:49Z === summary ===
+2026-12-02T20:19:49Z run_root=/tmp/a7cp01-run.kyzhoqbt
+2026-12-02T20:19:49Z suite_exit=0 pytest_exit=0
+2026-12-02T20:19:49Z RUNNER_DONE

@@ -1,0 +1,25 @@
+{
+  "runs": [
+    {
+      "run_id": "a7cp01-run.ignZGcnn",
+      "host_netns": "net:[4026531840]",
+      "measured_netns": "net:[4026532087]",
+      "subject_netns": "net:[4026532087]",
+      "subject_in_measured_namespace": true,
+      "subject_differs_from_host": true,
+      "isolation_predicates": 10,
+      "isolation_failures": [],
+      "producer_invocations": 1,
+      "observer_exit": 0,
+      "producer_exit": 0,
+      "child_written_exit": 0,
+      "controls": 98,
+      "control_status": {
+        "PASS": 98
+      },
+      "pytest": {},
+      "verified_committed_artifacts": 186
+    }
+  ],
+  "interpretation": "This is bounded readiness, not authoritative acceptance. The subject executed inside the measured namespace (identity equality with the worker netns and inequality with the host), exactly one producer invocation occurred, and all 98 executed controls passed. The run still ends nonzero because its own evidence was not committed at the moment it finished; that gate was satisfied afterwards by committing the package, and --verify-committed then reported ok:true with zero reason codes over 186 artifacts."
+}

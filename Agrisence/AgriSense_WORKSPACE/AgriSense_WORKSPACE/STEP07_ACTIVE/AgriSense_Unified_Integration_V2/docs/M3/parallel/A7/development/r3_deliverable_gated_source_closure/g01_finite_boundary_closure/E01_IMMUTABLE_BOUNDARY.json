@@ -1,0 +1,85 @@
+{
+  "all_passed": true,
+  "boundary": {
+    "head": "3c78ac70b3db94f405035407e316cc9a62d42150",
+    "note": "the immutable evidence commit and tree these expectations were taken at",
+    "tree": "7859eaa6e5263ff368bbf071922474e732db7426"
+  },
+  "cases": {
+    "ALTERED_COMMITTED_ARTIFACT": {
+      "detail": [
+        "harness/a7h/r4_manifest.py: ALTERED_COMMITTED_ARTIFACT size 13881 != expected 1",
+        "harness/a7h/r4_manifest.py: ALTERED_COMMITTED_ARTIFACT digest 7489ed9fa0c20992ea709c4d9d833e03c6d3fc7ddbdc7070e9e9d7c839c4f4c5 != expected 0000000000000000000000000000000000000000000000000000000000000000"
+      ],
+      "expectation": "REFUSED",
+      "passed": true
+    },
+    "HEAD_DIFFERENT_FROM_DECLARED_BOUNDARY": {
+      "detail": {
+        "actual_sha256_is_boundary_digest": true,
+        "bytes_at_boundary": 8178,
+        "bytes_at_head": 8429,
+        "head_equals_boundary": false
+      },
+      "expectation": "CORRECT_BOUNDARY_USED",
+      "passed": true
+    },
+    "MISSING_REQUIRED_COMMITTED_ARTIFACT": {
+      "detail": [
+        "development/isolation_dev55/definitely_absent.json: MISSING_REQUIRED_COMMITTED_ARTIFACT at the committed boundary"
+      ],
+      "expectation": "REFUSED",
+      "passed": true
+    },
+    "MISSING_REQUIRED_INVENTORY_ENTRY": {
+      "detail": [
+        "development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.m06.committed_verification.json: MISSING_REQUIRED_INVENTORY_ENTRY (required coverage is independent of the supplied inventory)",
+        "harness/a7h/r4_manifest.py: MISSING_REQUIRED_INVENTORY_ENTRY (required coverage is independent of the supplied inventory)"
+      ],
+      "expectation": "REFUSED",
+      "passed": true
+    },
+    "REQUIRED_COVERAGE_INDEPENDENT_OF_INVENTORY": {
+      "detail": "OK",
+      "expectation": "PASS",
+      "passed": true
+    },
+    "VALID_IMMUTABLE_BOUNDARY": {
+      "detail": "OK",
+      "expectation": "PASS",
+      "passed": true
+    },
+    "WRONG_BOUNDARY_TREE": {
+      "detail": "declared boundary tree 0000000000000000000000000000000000000000 is not the tree of commit 3c78ac70b3db94f405035407e316cc9a62d42150 (actual 7859eaa6e5263ff368bbf071922474e732db7426)",
+      "expectation": "REFUSED",
+      "passed": true
+    }
+  },
+  "count_domains": {
+    "m06_domain": {
+      "note": "retained m06 domain, distinct from the coverage above",
+      "unique_artifacts": 21,
+      "verification_operations": 63
+    },
+    "operations_per_artifact": [
+      "presence",
+      "expected_size",
+      "expected_sha256"
+    ],
+    "preserved_previous_domain": {
+      "note": "the domain finalized by the previous checkpoint, preserved as a subset and not superseded",
+      "unique_artifacts": 37,
+      "verification_operations": 111
+    },
+    "required_coverage": [
+      "development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.m06.committed_verification.json",
+      "harness/a7h/r4_manifest.py"
+    ],
+    "unique_artifacts": 39,
+    "verification_operations": 117
+  },
+  "failed": [],
+  "head": "6002105f59cf8d6404e71cf2734d9afd58b11c29",
+  "head_differs_from_boundary": true,
+  "inventory_path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_deliverable_gated_source_closure/g01_finite_boundary_closure/FINALIZED_ARTIFACT_INVENTORY.json"
+}

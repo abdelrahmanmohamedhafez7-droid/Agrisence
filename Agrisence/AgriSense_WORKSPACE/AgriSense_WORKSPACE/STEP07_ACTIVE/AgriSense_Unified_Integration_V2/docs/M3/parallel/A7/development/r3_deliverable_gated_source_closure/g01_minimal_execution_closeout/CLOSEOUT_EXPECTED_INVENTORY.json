@@ -1,0 +1,107 @@
+{
+  "artifacts": {
+    "development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.m06.committed_verification.json": {
+      "bytes": 650,
+      "format": "json",
+      "repository_relative_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.m06.committed_verification.json",
+      "sha256": "77b3d93bf795d82aaada0e2a0dbb48a57dad3b35451caa9e8b8ac448fee3fb25"
+    },
+    "development/r3_authoritative_runner_engineering/requirements_and_control_manifest/control_manifest.json": {
+      "bytes": 273268,
+      "format": "json",
+      "repository_relative_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/requirements_and_control_manifest/control_manifest.json",
+      "sha256": "aa971c455d125a2f65d5932a4a4b308be4e227df498464d1eb7adc056121e5fd"
+    },
+    "development/r3_deliverable_gated_source_closure/g01_minimal_execution_closeout/A01_COMPLETE_EMITTER_EVIDENCE.json": {
+      "bytes": 6300,
+      "format": "json",
+      "repository_relative_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_deliverable_gated_source_closure/g01_minimal_execution_closeout/A01_COMPLETE_EMITTER_EVIDENCE.json",
+      "sha256": "50398b1e3c38724c16070b39cce946ce5051181b095710aa92760d9f460c69e7"
+    },
+    "development/r3_deliverable_gated_source_closure/g01_minimal_execution_closeout/B01_FULL_VERIFIER_EVIDENCE.json": {
+      "bytes": 14316,
+      "format": "json",
+      "repository_relative_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_deliverable_gated_source_closure/g01_minimal_execution_closeout/B01_FULL_VERIFIER_EVIDENCE.json",
+      "sha256": "3caec1c78d69bbff0f2ea6ea7fa6b2e586a1056b1bd47a4d13ee2320d29a07b0"
+    },
+    "development/r3_deliverable_gated_source_closure/g01_minimal_execution_closeout/C01_GENUINE_EMITTED_RECORD.json": {
+      "bytes": 2813,
+      "format": "json",
+      "repository_relative_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_deliverable_gated_source_closure/g01_minimal_execution_closeout/C01_GENUINE_EMITTED_RECORD.json",
+      "sha256": "cfc9c82c74d8ad7f61cb919d330a74d1bd2fb601dc6758bf9a034666e8e3ea31"
+    },
+    "development/r3_deliverable_gated_source_closure/g01_minimal_execution_closeout/C01_INDEPENDENT_ASSIGNMENT.json": {
+      "bytes": 1032,
+      "format": "json",
+      "repository_relative_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_deliverable_gated_source_closure/g01_minimal_execution_closeout/C01_INDEPENDENT_ASSIGNMENT.json",
+      "sha256": "daeaa0e9e2d0de6413f16a69fd0414fefb0efd46f3a4f730aa13a820a42ea515"
+    },
+    "development/r3_deliverable_gated_source_closure/g01_minimal_execution_closeout/C01_MUTATION_VERDICTS.json": {
+      "bytes": 12124,
+      "format": "json",
+      "repository_relative_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_deliverable_gated_source_closure/g01_minimal_execution_closeout/C01_MUTATION_VERDICTS.json",
+      "sha256": "82d001f5d5a3d81014852cec547531aa26d9a8106c44b82c51998605664723e7"
+    },
+    "development/r3_deliverable_gated_source_closure/g01_minimal_execution_closeout/CONSERVATION_EVIDENCE.json": {
+      "bytes": 2326,
+      "format": "json",
+      "repository_relative_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_deliverable_gated_source_closure/g01_minimal_execution_closeout/CONSERVATION_EVIDENCE.json",
+      "sha256": "25a744b38988c0f6d0f6ce78084bc116efe6d80bf6f8652067e06abf7858e4bc"
+    },
+    "development/r3_deliverable_gated_source_closure/g01_minimal_execution_closeout/GATE_D_RETAINED_PROOF.json": {
+      "bytes": 1058,
+      "format": "json",
+      "repository_relative_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_deliverable_gated_source_closure/g01_minimal_execution_closeout/GATE_D_RETAINED_PROOF.json",
+      "sha256": "3c8cf140dbbf41c502da0fe9ce591fe457e9412936beed2aa9b8592bbe5fa6a9"
+    },
+    "harness/a7h/a01_complete_emitter.py": {
+      "bytes": 12452,
+      "format": "python",
+      "repository_relative_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/a01_complete_emitter.py",
+      "sha256": "9992e40f287c03e7890a8693c4b10bf1e8dd4b2d04e63738a365ac5104c5f0da"
+    },
+    "harness/a7h/gate_b_expiry_acceptance.py": {
+      "bytes": 16000,
+      "format": "python",
+      "repository_relative_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/gate_b_expiry_acceptance.py",
+      "sha256": "a3850acb39066eda1b0523b2e399cea9de98dd890d171ad336a2b7c82eb395fa"
+    },
+    "harness/a7h/gate_c_record_acceptance.py": {
+      "bytes": 13450,
+      "format": "python",
+      "repository_relative_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/gate_c_record_acceptance.py",
+      "sha256": "e66b0a4f2ba78912937d25cbea7054d794b4689016833cb3053d25cdbd5098fd"
+    },
+    "harness/a7h/r4_manifest.py": {
+      "bytes": 19383,
+      "format": "python",
+      "repository_relative_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/r4_manifest.py",
+      "sha256": "d3171792789e21744b292f998fa09c6d5f9bf67341ff84eef55aefbdbcc254b8"
+    },
+    "harness/tests/test_04_tls.py": {
+      "bytes": 19862,
+      "format": "python",
+      "repository_relative_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/test_04_tls.py",
+      "sha256": "21a4a8f9f188ff531451627ed2a816c0a3552b810a77569c430fe8887913e6c1"
+    }
+  },
+  "boundary": {
+    "head": "8828b2fea89e4e7f5d894b2bcccf5c1e1f222d63",
+    "note": "the immutable evidence commit and measured tree this inventory was taken at",
+    "tree": "39c9950293d726120862c64841c47e5e6f776e74"
+  },
+  "candidate_head": "4372202cd78d24f38e9035a04e440d2222c30b17",
+  "count_domains": {
+    "operations_per_artifact": [
+      "presence",
+      "expected_size",
+      "expected_sha256"
+    ],
+    "unique_artifacts": 14,
+    "verification_operations": 42
+  },
+  "identities_distinct": true,
+  "required_coverage_source": "declared independently, before this inventory was generated",
+  "schema": "a7-closeout-artifact-inventory/1",
+  "self_reference": "this inventory and the verdict that judges it are intentionally absent from their own preimage; no self-reference is required"
+}

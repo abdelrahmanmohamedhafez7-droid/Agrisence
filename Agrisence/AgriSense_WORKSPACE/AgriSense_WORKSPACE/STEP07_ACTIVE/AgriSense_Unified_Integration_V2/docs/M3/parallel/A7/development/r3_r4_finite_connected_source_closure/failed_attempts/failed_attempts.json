@@ -1,0 +1,56 @@
+{
+  "kind": "failed attempts and corrections made during this closure",
+  "attempts": [
+    {
+      "what": "S04 dispatch-boundary control 5",
+      "failed": "asserted on the last 40 lines of stdout, which were truncated mid-JSON, so the assertion read a partial record and could not see the decision",
+      "correction": "the driver now parses the printed record and asserts on its fields"
+    },
+    {
+      "what": "S04 control 5 at a working checkout ahead of the candidate",
+      "failed": "the decision could never be AUTHORIZED on this checkout, because candidate_head_is_checked_out fails by construction",
+      "correction": "control 5 runs against a clean disposable clone at the committed candidate, and refuses to run at all while the worktree is dirty"
+    },
+    {
+      "what": "S04 refusal records",
+      "failed": "every refusal wrote an untracked file into the committed evidence tree, making the worktree dirty and failing the next refusal's own clean-worktree precondition",
+      "correction": "the record root is assigned by A7_REFUSAL_RECORD_ROOT; nothing is written when it is unset"
+    },
+    {
+      "what": "cleanup of refusal records deposited by earlier control runs",
+      "failed": "a glob deleted 17 committed evidence files, including two from 2026-12-03 that predate this closure",
+      "correction": "restored with git checkout from HEAD immediately and verified present; no committed record was left missing. The deletion was mine, not a control's, and is recorded rather than hidden"
+    },
+    {
+      "what": "S04 final_population_authorized",
+      "failed": "the named precondition was satisfied by A7_R4_AUTHORIZED == \"1\", an environment variable with no candidate binding, while its own note claimed no setting of that variable was honoured",
+      "correction": "the check now evaluates the authorization record, the same rule the enclosing gate applies; control 5 no longer sets any variable"
+    },
+    {
+      "what": "S05 manifest regeneration",
+      "failed": "the generator refused to run because the host had no pytest, paho, jsonschema or rfc8785",
+      "correction": "the four exact pins from provision_environment.sh were installed into a scratch target directory (/tmp/a7pylib); nothing was approximated, and rfc8785 0.1.4 in particular was installed rather than stubbed"
+    },
+    {
+      "what": "S05 unchecked controls",
+      "failed": "43 of 165 declared controls still carry no contract",
+      "correction": "none. No contract was invented. Their accepted evidence was never retained, and the manifest now states the gap and names the 43"
+    },
+    {
+      "what": "S06 asserted the corrected predicate in an existing test",
+      "failed": "tests/test_19_r2r2_field_level.py::test_r2r2_g04_temporal_attribution asserted CANONICAL_STREAM_IS_VALID_SELECTED_MQTT_ROUTE is False for image_upload, i.e. it demanded the defect",
+      "correction": "the assertion now checks the separated transport fields; the two nodes in that module that need a live broker remain PENDING_NOT_RUN"
+    },
+    {
+      "what": "S07 path resolution",
+      "failed": "a first inspection used a repository-root-relative path and reported both files as absent from HEAD",
+      "correction": "the correct path was resolved with git ls-files; both files are tracked, and the wrong intermediate reading produced no evidence"
+    },
+    {
+      "what": "S01 commit message",
+      "failed": "claims a placeholder import group was removed; no such change exists",
+      "correction": "disclosed in failed_attempts/commit_message_disclosure.json. History is not rewritten"
+    }
+  ],
+  "collected_utc": "2026-12-04T20:18:30Z"
+}

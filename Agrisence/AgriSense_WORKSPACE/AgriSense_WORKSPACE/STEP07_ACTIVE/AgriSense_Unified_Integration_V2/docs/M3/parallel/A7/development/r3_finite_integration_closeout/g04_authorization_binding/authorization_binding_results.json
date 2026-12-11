@@ -1,0 +1,134 @@
+{
+  "controls": 12,
+  "passed": 12,
+  "results": [
+    {
+      "control": "fully_bound_record_is_accepted",
+      "authorized": true,
+      "reason": "AUTHORIZED",
+      "bindings_checked": 12,
+      "pass": true
+    },
+    {
+      "control": "authority_label_wrong",
+      "field": "authority",
+      "expected_field_in_reason": "runtime authority",
+      "authorized": false,
+      "reason": "AUTHORIZATION_RECORD_DOES_NOT_BIND_CANDIDATE",
+      "problems": [
+        "runtime authority (authority) does not bind what is present"
+      ],
+      "pass": true
+    },
+    {
+      "control": "repository_wrong",
+      "field": "repository",
+      "expected_field_in_reason": "repository",
+      "authorized": false,
+      "reason": "AUTHORIZATION_RECORD_DOES_NOT_BIND_CANDIDATE",
+      "problems": [
+        "repository (repository) does not bind what is present"
+      ],
+      "pass": true
+    },
+    {
+      "control": "execution_ref_wrong",
+      "field": "execution_ref",
+      "expected_field_in_reason": "literal execution ref",
+      "authorized": false,
+      "reason": "AUTHORIZATION_RECORD_DOES_NOT_BIND_CANDIDATE",
+      "problems": [
+        "literal execution ref (execution_ref) does not bind what is present"
+      ],
+      "pass": true
+    },
+    {
+      "control": "candidate_head_wrong",
+      "field": "candidate_head",
+      "expected_field_in_reason": "candidate head",
+      "authorized": false,
+      "reason": "AUTHORIZATION_RECORD_DOES_NOT_BIND_CANDIDATE",
+      "problems": [
+        "candidate head (candidate_head) does not bind what is present"
+      ],
+      "pass": true
+    },
+    {
+      "control": "candidate_tree_wrong",
+      "field": "candidate_tree",
+      "expected_field_in_reason": "candidate tree",
+      "authorized": false,
+      "reason": "AUTHORIZATION_RECORD_DOES_NOT_BIND_CANDIDATE",
+      "problems": [
+        "candidate tree (candidate_tree) does not bind what is present"
+      ],
+      "pass": true
+    },
+    {
+      "control": "run_id_wrong",
+      "field": "run_id",
+      "expected_field_in_reason": "run id",
+      "authorized": false,
+      "reason": "AUTHORIZATION_RECORD_DOES_NOT_BIND_CANDIDATE",
+      "problems": [
+        "run id (run_id) does not bind what is present"
+      ],
+      "pass": true
+    },
+    {
+      "control": "manifest_identity_wrong",
+      "field": "manifest_identity",
+      "expected_field_in_reason": "manifest identity",
+      "authorized": false,
+      "reason": "AUTHORIZATION_RECORD_DOES_NOT_BIND_CANDIDATE",
+      "problems": [
+        "manifest identity (manifest_identity) does not bind what is present"
+      ],
+      "pass": true
+    },
+    {
+      "control": "inventory_identity_wrong",
+      "field": "inventory_identity",
+      "expected_field_in_reason": "inventory identity",
+      "authorized": false,
+      "reason": "AUTHORIZATION_RECORD_DOES_NOT_BIND_CANDIDATE",
+      "problems": [
+        "inventory identity (inventory_identity) does not bind what is present"
+      ],
+      "pass": true
+    },
+    {
+      "control": "control_manifest_digest_wrong",
+      "field": "control_manifest_sha256",
+      "expected_field_in_reason": "control manifest digest",
+      "authorized": false,
+      "reason": "AUTHORIZATION_RECORD_DOES_NOT_BIND_CANDIDATE",
+      "problems": [
+        "control manifest digest (control_manifest_sha256) does not bind what is present"
+      ],
+      "pass": true
+    },
+    {
+      "control": "mode_wrong",
+      "field": "mode",
+      "expected_field_in_reason": "mode",
+      "authorized": false,
+      "reason": "AUTHORIZATION_RECORD_DOES_NOT_BIND_CANDIDATE",
+      "problems": [
+        "mode (mode) does not bind what is present"
+      ],
+      "pass": true
+    },
+    {
+      "control": "population_substituted",
+      "field": "population",
+      "expected_field_in_reason": "exact population",
+      "authorized": false,
+      "reason": "AUTHORIZATION_RECORD_DOES_NOT_BIND_CANDIDATE",
+      "problems": [
+        "exact population does not bind the assignment's population"
+      ],
+      "pass": true
+    }
+  ]
+}

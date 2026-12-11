@@ -1,0 +1,134 @@
+[
+  {
+    "name": "r1-r2b-vectors",
+    "mode": "envelope",
+    "protocol": "v5",
+    "client_id": "a7-boundary-r1-r2b-vectors",
+    "username": "synth-principal-boundary",
+    "port": 18840,
+    "exit_code": 0,
+    "pid": 21273,
+    "network_namespace": "net:[4026532085]"
+  },
+  {
+    "name": "r1-r2c-version",
+    "mode": "envelope",
+    "protocol": "v5",
+    "client_id": "a7-boundary-r1-r2c-version",
+    "username": "synth-principal-boundary",
+    "port": 18842,
+    "exit_code": 0,
+    "pid": 21397,
+    "network_namespace": "net:[4026532085]"
+  },
+  {
+    "name": "r1-r2d-identity",
+    "mode": "envelope",
+    "protocol": "v5",
+    "client_id": "a7-boundary-r1-r2d-identity",
+    "username": "synth-principal-boundary",
+    "port": 18843,
+    "exit_code": 0,
+    "pid": 21415,
+    "network_namespace": "net:[4026532085]"
+  },
+  {
+    "name": "r1-r2d-lifecycle",
+    "mode": "envelope",
+    "protocol": "v5",
+    "client_id": "a7-boundary-r1-r2d-lifecycle",
+    "username": "synth-principal-boundary",
+    "port": 18844,
+    "exit_code": 0,
+    "pid": 21522,
+    "network_namespace": "net:[4026532085]"
+  },
+  {
+    "name": "r1-r2e-retained",
+    "mode": "envelope",
+    "protocol": "v5",
+    "client_id": "a7-boundary-r1-r2e-retained",
+    "username": "synth-principal-boundary",
+    "port": 18845,
+    "exit_code": 0,
+    "pid": 21630,
+    "network_namespace": "net:[4026532085]"
+  },
+  {
+    "name": "r1-r2e-late",
+    "mode": "envelope",
+    "protocol": "v5",
+    "client_id": "a7-boundary-r1-r2e-late",
+    "username": "synth-principal-boundary",
+    "port": 18845,
+    "exit_code": 0,
+    "pid": 21679,
+    "network_namespace": "net:[4026532085]"
+  },
+  {
+    "name": "r1-r2f-neighbours",
+    "mode": "envelope",
+    "protocol": "v5",
+    "client_id": "a7-boundary-r1-r2f-neighbours",
+    "username": "synth-principal-boundary",
+    "port": 18846,
+    "exit_code": 0,
+    "pid": 21870,
+    "network_namespace": "net:[4026532085]"
+  },
+  {
+    "name": "r1-positive",
+    "mode": "envelope",
+    "protocol": "v5",
+    "client_id": "a7-boundary-r1-positive",
+    "username": "synth-principal-boundary",
+    "port": 18848,
+    "exit_code": 0,
+    "pid": 22020,
+    "network_namespace": "net:[4026532085]"
+  },
+  {
+    "name": "r1-trust-change",
+    "mode": "envelope",
+    "protocol": "v5",
+    "client_id": "a7-boundary-r1-trust-change",
+    "username": "synth-principal-boundary",
+    "port": 18855,
+    "exit_code": 0,
+    "pid": 22183,
+    "network_namespace": "net:[4026532085]"
+  },
+  {
+    "name": "r1-extra-field",
+    "mode": "envelope",
+    "protocol": "v5",
+    "client_id": "a7-boundary-r1-extra-field",
+    "username": "synth-principal-boundary",
+    "port": 18856,
+    "exit_code": 0,
+    "pid": 22201,
+    "network_namespace": "net:[4026532085]"
+  },
+  {
+    "name": "r1-unique",
+    "mode": "envelope",
+    "protocol": "v5",
+    "client_id": "a7-boundary-r1-unique",
+    "username": "synth-principal-boundary",
+    "port": 18857,
+    "exit_code": 0,
+    "pid": 22262,
+    "network_namespace": "net:[4026532085]"
+  },
+  {
+    "name": "c02",
+    "mode": "envelope",
+    "protocol": "v5",
+    "client_id": "a7-boundary-c02",
+    "username": "synth-principal-boundary",
+    "port": 18860,
+    "exit_code": 0,
+    "pid": 22332,
+    "network_namespace": "net:[4026532085]"
+  }
+]

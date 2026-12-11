@@ -1,0 +1,83 @@
+{
+  "mode": "positive",
+  "replacement": null,
+  "replacement_exit": null,
+  "executor_pid": 302,
+  "executor_netns": "net:[4026532087]",
+  "validator": "a7h.supported_receiver.verify_supported_receiver",
+  "host_netns_exported": "net:[4026531840]",
+  "initial_validation": {
+    "receiver_pid": 313,
+    "receiver_netns": "net:[4026532087]",
+    "receiver_username": "synth-principal-boundary",
+    "receiver_subscription": "a7/trusted/#",
+    "tls": {
+      "tls_version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384",
+      "cipher_protocol": "TLSv1.3",
+      "verify_mode": "CERT_REQUIRED",
+      "check_hostname": true
+    }
+  },
+  "broker": {
+    "pid": 306,
+    "alive": true,
+    "executable": "/tmp/a7cp01-runtime.exec-2dce0915/toolchain/mosquitto/sbin/mosquitto",
+    "exe": "/tmp/a7cp01-runtime.exec-2dce0915/toolchain/mosquitto/sbin/mosquitto",
+    "argv": [
+      "/tmp/a7cp01-runtime.exec-2dce0915/toolchain/mosquitto/sbin/mosquitto",
+      "-c",
+      "/tmp/a7cp01-run.R4-f0ec82ad-20261210T234744Z-d3649f2ea63d/brokers/envelope_supported_tls/mosquitto.conf"
+    ],
+    "netns": "net:[4026532087]"
+  },
+  "receiver": {
+    "pid": 313,
+    "alive": true,
+    "executable": "/usr/bin/python3",
+    "exe": "/usr/bin/python3.11",
+    "argv": [
+      "/usr/bin/python3",
+      "-m",
+      "a7h.boundary",
+      "--config",
+      "/tmp/a7cp01-run.R4-f0ec82ad-20261210T234744Z-d3649f2ea63d/boundaries/r1-g01-positive/config.json"
+    ],
+    "netns": "net:[4026532087]"
+  },
+  "listeners": [
+    {
+      "port": 18874,
+      "address": "127.0.0.1",
+      "inode": "2530627",
+      "owned_by_this_broker": true,
+      "family": "ipv4"
+    }
+  ],
+  "delivery_exact": true,
+  "delivery_raw_sha256": "f2c7d648f512cda7c1017e9d6f7bd1a69b187888a6106b69bae47750af311730",
+  "publisher_tls": {
+    "tls_version": "TLSv1.3",
+    "cipher": "TLS_AES_256_GCM_SHA384",
+    "cipher_protocol": "TLSv1.3",
+    "verify_mode": "CERT_REQUIRED",
+    "check_hostname": true
+  },
+  "delivery_principal": "synth-principal-dev-a",
+  "final_validation": {
+    "receiver_pid": 313,
+    "receiver_netns": "net:[4026532087]",
+    "receiver_username": "synth-principal-boundary",
+    "receiver_subscription": "a7/trusted/#",
+    "tls": {
+      "tls_version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384",
+      "cipher_protocol": "TLSv1.3",
+      "verify_mode": "CERT_REQUIRED",
+      "check_hostname": true
+    }
+  },
+  "original_exit": 0,
+  "broker_exit": 0,
+  "listener_connect_ex_after": 111
+}

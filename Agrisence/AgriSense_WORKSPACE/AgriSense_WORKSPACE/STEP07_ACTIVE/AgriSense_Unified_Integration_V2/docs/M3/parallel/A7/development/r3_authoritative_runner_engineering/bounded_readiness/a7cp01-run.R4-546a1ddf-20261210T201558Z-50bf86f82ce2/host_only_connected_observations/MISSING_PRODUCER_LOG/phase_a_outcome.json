@@ -1,0 +1,188 @@
+{
+  "phase": "A",
+  "outcome": "EXECUTED_NOT_CERTIFIED",
+  "certified": false,
+  "run_id": "a7cp01-run.connected-986_3j58",
+  "invocation_id": "a7cp01-run.connected-986_3j58-producer-1",
+  "candidate": "546a1ddf769842c82fef30b0296b2b22abe8ff86",
+  "candidate_tree": "502403d3c2b567c5bae2e27aab98ff2a4ddbc9d2",
+  "candidate_parent": "2dce09152fa9c261a6fdbf09cba4529df1d60eda",
+  "mode": "host-only",
+  "population_count": 56,
+  "candidate_population": [
+    "tests/test_07_acl_preflight.py::test_acl_preflight_rejects_namespace_grant",
+    "tests/test_20_r3_runner_engineering.py::test_r3a_candidate_identity_controls[INCORRECT_CANDIDATE-candidate_head-CANDIDATE_MISMATCH]",
+    "tests/test_20_r3_runner_engineering.py::test_r3a_candidate_identity_controls[MISSING_MANDATORY_SOURCE_RECORD-candidate_parent-CANDIDATE_PARENT_MISMATCH]",
+    "tests/test_20_r3_runner_engineering.py::test_r3a_candidate_identity_controls[WRONG_BRANCH-branch-BRANCH_UNEXPECTED]",
+    "tests/test_20_r3_runner_engineering.py::test_r3a_candidate_identity_controls[WRONG_PARENT-candidate_parent-CANDIDATE_PARENT_MISMATCH]",
+    "tests/test_20_r3_runner_engineering.py::test_r3a_candidate_identity_controls[WRONG_TARGET-publication_target-PUBLICATION_TARGET_UNEXPECTED]",
+    "tests/test_20_r3_runner_engineering.py::test_r3a_candidate_identity_controls[WRONG_TREE-candidate_tree-CANDIDATE_TREE_MISMATCH]",
+    "tests/test_20_r3_runner_engineering.py::test_r3a_dirty_source_refused",
+    "tests/test_20_r3_runner_engineering.py::test_r3a_invalid_private_root_refused",
+    "tests/test_20_r3_runner_engineering.py::test_r3a_missing_assignment_field_is_refused",
+    "tests/test_20_r3_runner_engineering.py::test_r3a_protected_and_stray_reference_controls",
+    "tests/test_20_r3_runner_engineering.py::test_r3a_source_inventory_is_derived_from_committed_blobs",
+    "tests/test_20_r3_runner_engineering.py::test_r3a_valid_entry_gate_path",
+    "tests/test_20_r3_runner_engineering.py::test_r3a_wrong_runtime_identity_refused",
+    "tests/test_20_r3_runner_engineering.py::test_r3b_collection_reconciliation_rejects_substitution",
+    "tests/test_20_r3_runner_engineering.py::test_r3b_manifest_is_derived_from_source",
+    "tests/test_20_r3_runner_engineering.py::test_r3b_puback_semantics_are_not_interchangeable",
+    "tests/test_20_r3_runner_engineering.py::test_r3b_verifier_accepts_semantically_valid_record",
+    "tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_pass_without_observations",
+    "tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_specific_defect[DUPLICATE_CONTROL_RECORD-records4-None-DUPLICATE_CONTROL_RECORD]",
+    "tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_specific_defect[FAILED_CONTROL-records1-None-FAILED_CONTROL]",
+    "tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_specific_defect[MALFORMED_CONTROL_RECORD-records8-None-MALFORMED_CONTROL_RECORD]",
+    "tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_specific_defect[MANDATORY_CONTROL_NOT_EXECUTED-records2-None-MANDATORY_CONTROL_NOT_EXECUTED]",
+    "tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_specific_defect[MISSING_REQUIRED_CAUSAL_OBSERVATION-records9-manifest_extra9-MISSING_REQUIRED_CAUSAL_OBSERVATION]",
+    "tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_specific_defect[MISSING_REQUIRED_CONTROL-records0-None-MISSING_REQUIRED_CONTROL]",
+    "tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_specific_defect[MISSING_REQUIRED_EVIDENCE-records6-manifest_extra6-MISSING_REQUIRED_EVIDENCE]",
+    "tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_specific_defect[UNAPPROVED_SKIP-records3-None-UNAPPROVED_SKIP]",
+    "tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_specific_defect[UNEXPECTED_CONTROL_SUBSTITUTION-records5-None-UNEXPECTED_CONTROL_SUBSTITUTION]",
+    "tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_specific_defect[WRONG_EXECUTION_IDENTITY-records7-None-WRONG_EXECUTION_IDENTITY]",
+    "tests/test_20_r3_runner_engineering.py::test_r3b_zero_producer_exit_does_not_rescue_failed_semantics",
+    "tests/test_20_r3_runner_engineering.py::test_r3d_authoritative_mode_remains_fail_closed",
+    "tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[CONTRADICTORY_CHILD_AND_WRAPPER_RESULTS]",
+    "tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_ADAPTER_BUILD]",
+    "tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_CLEANUP]",
+    "tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_ENTRY_PREREQUISITE]",
+    "tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_EVIDENCE_COPY]",
+    "tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_MANDATORY_POSTCONDITION]",
+    "tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_NAMESPACE_SETUP]",
+    "tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_OR_MISSING_VERIFIER_RESULT]",
+    "tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_POST_RUN_INTEGRITY_CHECK]",
+    "tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_POST_RUN_RUNTIME_FREEZE]",
+    "tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_SCREENING]",
+    "tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_TEST_PRODUCER]",
+    "tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[ISOLATION_PREREQUISITE_MISSING]",
+    "tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[MISSING_COMMITTED_ARTIFACT]",
+    "tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[MISSING_MANIFEST_LISTED_ARTIFACT]",
+    "tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[MISSING_PRODUCER_LOG]",
+    "tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[MISSING_REQUIRED_CONTROL]",
+    "tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[MISSING_REQUIRED_CONTROL_EVIDENCE]",
+    "tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[UNCONTROLLED_IMPORT_PATH]",
+    "tests/test_20_r3_runner_engineering.py::test_r3d_successful_producer_failed_postcondition",
+    "tests/test_20_r3_runner_engineering.py::test_r3d_valid_bounded_readiness_path",
+    "tests/test_20_r3_runner_engineering.py::test_r3e_ignored_log_is_refused_as_evidence",
+    "tests/test_20_r3_runner_engineering.py::test_r3e_manifest_gate_rejects_missing_and_unlisted",
+    "tests/test_20_r3_runner_engineering.py::test_r3e_manifest_parses_paths_with_spaces",
+    "tests/test_20_r3_runner_engineering.py::test_r3e_screening_rejects_secret_shaped_and_forbidden_types"
+  ],
+  "executed_population": [],
+  "executed_controls": [],
+  "mandatory_stage_outcomes": {
+    "ENTRY_GATE": {
+      "attempted": true,
+      "exit_code": 0,
+      "ok": true,
+      "reason": "OK"
+    },
+    "LISTENER_CLEANUP": {
+      "attempted": true,
+      "exit_code": 0,
+      "ok": true,
+      "reason": "NOT_APPLICABLE"
+    },
+    "LOGGER": {
+      "attempted": true,
+      "exit_code": 1,
+      "ok": false,
+      "reason": "MISSING_PRODUCER_LOG"
+    },
+    "PROCESS_CLEANUP": {
+      "attempted": true,
+      "exit_code": 0,
+      "ok": true,
+      "reason": "OK"
+    },
+    "PRODUCER_WRAPPER": {
+      "attempted": true,
+      "exit_code": 0,
+      "ok": true,
+      "reason": "OK"
+    },
+    "TEST_COLLECTION": {
+      "attempted": true,
+      "exit_code": 0,
+      "ok": true,
+      "reason": "OK"
+    },
+    "TEST_PRODUCER": {
+      "attempted": true,
+      "exit_code": 0,
+      "ok": true,
+      "reason": "OK"
+    }
+  },
+  "enclosing_exit": 1,
+  "verification_outcome": null,
+  "protected_reference_disposition": {
+    "enforced_complete_frozen_set": true,
+    "mismatches": {},
+    "not_enforced": null,
+    "observed": {
+      "arena/33eb9825-agrisence": "73075c2952d1fc4d42a82735e09a883f5443d150",
+      "arena/39adb68d-agrisence": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+      "arena/797cdd6a-agrisence": "0b811b56c9562f3ae88758ce0630d3b4ad4f0a7c",
+      "arena/ab4efc72-agrisence": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "arena/eb780cb6-agrisence": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+      "parallel/a5-offline-tooling": "40e6eb71f4ffa1e720a82bcff31dd6ed13ae07dd",
+      "parallel/a7-secure-transport": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    "required_count": 7
+  },
+  "stray_containment_disposition": {
+    "actual": "515f0fbefed8ac73712fab764aeb4423a0e54f83",
+    "expected": "515f0fbefed8ac73712fab764aeb4423a0e54f83",
+    "fresh_authenticated_observation": true,
+    "ref": "refs/heads/arena/2992a1da-agrisense"
+  },
+  "why_not_certified": "mandatory stage failed: MANDATORY_STAGE_FAILED:LOGGER",
+  "requires_finalization": true,
+  "phase_b_authorized": false,
+  "phase_b_eligibility": {
+    "eligible": false,
+    "basis": "not eligible: missing=['SEMANTIC_VERIFIER', 'EVIDENCE_SCREENING', 'EVIDENCE_COPY', 'MANIFEST_COMPLETENESS']",
+    "mode": "host-only",
+    "required_stages": [
+      "ENTRY_GATE",
+      "TEST_COLLECTION",
+      "TEST_PRODUCER",
+      "SEMANTIC_VERIFIER",
+      "EVIDENCE_SCREENING",
+      "EVIDENCE_COPY",
+      "MANIFEST_COMPLETENESS"
+    ],
+    "post_phase_a_stages": [
+      "ENCLOSING_PROCESS"
+    ],
+    "stage_source": "a7h.r3_runner stage definitions for this mode",
+    "missing_stages": [
+      "SEMANTIC_VERIFIER",
+      "EVIDENCE_SCREENING",
+      "EVIDENCE_COPY",
+      "MANIFEST_COMPLETENESS"
+    ],
+    "unsuccessful_stages": [],
+    "post_phase_a_outcomes": {},
+    "post_phase_a_judged_here": false,
+    "derived_from": "actual recorded mandatory stage outcomes",
+    "unconditional_literal": false
+  },
+  "phase_a_disposition": "EXECUTED_MANDATORY_STAGE_FAILED",
+  "run_summary_digest": "3fccbdccce7e994af4c49b82510a61fe586f8651d56729ce0513ff0b35b1e8b5",
+  "run_summary_sha256_preimage_algorithm": "sha256(raw file bytes of run_summary.json)",
+  "summary_preimage": {
+    "algorithm": "sha256(raw file bytes of run_summary.json)",
+    "text": "{\n  \"actual_run_id\": \"a7cp01-run.connected-986_3j58\",\n  \"authoritative\": false,\n  \"candidate\": \"546a1ddf769842c82fef30b0296b2b22abe8ff86\",\n  \"candidate_parent\": \"2dce09152fa9c261a6fdbf09cba4529df1d60eda\",\n  \"candidate_tree\": \"502403d3c2b567c5bae2e27aab98ff2a4ddbc9d2\",\n  \"certification_reason\": \"MANDATORY_STAGE_FAILED:LOGGER\",\n  \"certified\": false,\n  \"enclosing_exit\": 1,\n  \"executed_controls\": [],\n  \"executed_population\": [],\n  \"fault\": \"MISSING_PRODUCER_LOG\",\n  \"finished_utc\": \"2026-12-10T20:41:12Z\",\n  \"invocation_id\": \"a7cp01-run.connected-986_3j58-producer-1\",\n  \"ledger\": {\n    \"candidate\": \"546a1ddf769842c82fef30b0296b2b22abe8ff86\",\n    \"fault\": \"MISSING_PRODUCER_LOG\",\n    \"fault_injected\": true,\n    \"invoked_stages\": [\n      \"ENTRY_GATE\",\n      \"TEST_COLLECTION\",\n      \"TEST_PRODUCER\",\n      \"PRODUCER_WRAPPER\",\n      \"LOGGER\",\n      \"PROCESS_CLEANUP\",\n      \"LISTENER_CLEANUP\"\n    ],\n    \"mandatory_ok\": false,\n    \"mode\": \"host-only\",\n    \"outcomes\": [\n      {\n        \"attempted\": true,\n        \"child_exit\": null,\n        \"detail\": \"\",\n        \"exit_code\": 0,\n        \"invoked_utc\": \"2026-12-10T20:40:36Z\",\n        \"observed\": {\n          \"checks_passed\": 14,\n          \"source_inventory\": {\n            \"expected\": null,\n            \"file_count\": 2453,\n            \"inventory_sha256\": \"5242c117ced55d0af06ab0dcc38ef22d637bb353f85d98c0d909a1ac9d0a155e\"\n          }\n        },\n        \"ok\": true,\n        \"reason\": \"OK\",\n        \"stage\": \"ENTRY_GATE\",\n        \"wrapper_exit\": null\n      },\n      {\n        \"attempted\": true,\n        \"child_exit\": null,\n        \"detail\": \"\",\n        \"exit_code\": 0,\n        \"invoked_utc\": \"2026-12-10T20:40:37Z\",\n        \"observed\": {\n          \"collected_lines\": 56,\n          \"output\": \"collection.txt\"\n        },\n        \"ok\": true,\n        \"reason\": \"OK\",\n        \"stage\": \"TEST_COLLECTION\",\n        \"wrapper_exit\": null\n      },\n      {\n        \"attempted\": true,\n        \"child_exit\": 0,\n        \"detail\": \"\",\n        \"exit_code\": 0,\n        \"invoked_utc\": \"2026-12-10T20:41:12Z\",\n        \"observed\": {\n          \"child_written_exit\": 0,\n          \"elapsed_seconds\": 35.4,\n          \"invocation_id\": \"a7cp01-run.connected-986_3j58-producer-1\",\n          \"namespace\": null,\n          \"observation\": {\n            \"finished_utc\": \"2026-12-10T20:41:12Z\",\n            \"host_netns_env\": \"net:[4026531840]\",\n            \"producer_exit\": 0,\n            \"producer_netns\": \"net:[4026531840]\",\n            \"producer_pid\": 313708,\n            \"started_utc\": \"2026-12-10T20:40:37Z\",\n            \"toolchain_env\": {\n              \"A7_MOSQ_PREFIX\": \"/tmp/a7cp01-runtime.exec-2dce0915/toolchain/mosquitto\",\n              \"A7_OPENSSL_PREFIX\": \"/tmp/a7cp01-runtime.exec-2dce0915/toolchain/openssl\",\n              \"A7_PLUGIN_SO\": \"/tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so\"\n            },\n            \"wrapper_netns\": \"net:[4026531840]\",\n            \"wrapper_pid\": 313707,\n            \"wrapper_pidns\": \"pid:[4026531836]\"\n          },\n          \"observer_exit\": 0,\n          \"producer_exit\": 0,\n          \"producer_invocations\": 1,\n          \"producer_pid\": 313708,\n          \"wrapper_exit\": 0,\n          \"wrapper_pid\": null\n        },\n        \"ok\": true,\n        \"reason\": \"OK\",\n        \"stage\": \"TEST_PRODUCER\",\n        \"wrapper_exit\": 0\n      },\n      {\n        \"attempted\": true,\n        \"child_exit\": 0,\n        \"detail\": \"\",\n        \"exit_code\": 0,\n        \"invoked_utc\": \"2026-12-10T20:41:12Z\",\n        \"observed\": {\n          \"child_written_exit\": 0,\n          \"invocation_id\": \"a7cp01-run.connected-986_3j58-producer-1\",\n          \"observer_exit\": 0,\n          \"problems\": [],\n          \"producer_exit\": 0,\n          \"producer_invocations\": 1,\n          \"producer_pid\": 313708,\n          \"wrapper_exit\": 0,\n          \"wrapper_pid\": null\n        },\n        \"ok\": true,\n        \"reason\": \"OK\",\n        \"stage\": \"PRODUCER_WRAPPER\",\n        \"wrapper_exit\": 0\n      },\n      {\n        \"attempted\": true,\n        \"child_exit\": null,\n        \"detail\": \"controlled: producer log absent\",\n        \"exit_code\": 1,\n        \"invoked_utc\": \"2026-12-10T20:41:12Z\",\n        \"observed\": {},\n        \"ok\": false,\n        \"reason\": \"MISSING_PRODUCER_LOG\",\n        \"stage\": \"LOGGER\",\n        \"wrapper_exit\": null\n      },\n      {\n        \"attempted\": true,\n        \"child_exit\": null,\n        \"detail\": \"no measured namespace was created; nothing owned\",\n        \"exit_code\": 0,\n        \"invoked_utc\": \"2026-12-10T20:41:12Z\",\n        \"observed\": {\n          \"owned\": []\n        },\n        \"ok\": true,\n        \"reason\": \"OK\",\n        \"stage\": \"PROCESS_CLEANUP\",\n        \"wrapper_exit\": null\n      },\n      {\n        \"attempted\": true,\n        \"child_exit\": null,\n        \"detail\": \"no measured namespace; nothing owned\",\n        \"exit_code\": 0,\n        \"invoked_utc\": \"2026-12-10T20:41:12Z\",\n        \"observed\": {\n          \"note\": \"host-only mode creates no namespace\",\n          \"owned_listeners\": [],\n          \"reason\": \"NO_MEASURED_NAMESPACE\",\n          \"state\": \"NOT_APPLICABLE\"\n        },\n        \"ok\": true,\n        \"reason\": \"NOT_APPLICABLE\",\n        \"stage\": \"LISTENER_CLEANUP\",\n        \"wrapper_exit\": null\n      }\n    ],\n    \"prevented_stages\": [\n      \"POST_EXECUTION_REPOSITORY_INTEGRITY\",\n      \"SEMANTIC_VERIFIER\",\n      \"EVIDENCE_COPY\",\n      \"EVIDENCE_SCREENING\",\n      \"MANIFEST_COMPLETENESS\",\n      \"COMMITTED_ARTIFACT_VERIFICATION\"\n    ],\n    \"run_id\": \"a7cp01-run.connected-986_3j58\"\n  },\n  \"mandatory_stage_outcomes\": {\n    \"ENTRY_GATE\": {\n      \"attempted\": true,\n      \"exit_code\": 0,\n      \"ok\": true,\n      \"reason\": \"OK\"\n    },\n    \"LISTENER_CLEANUP\": {\n      \"attempted\": true,\n      \"exit_code\": 0,\n      \"ok\": true,\n      \"reason\": \"NOT_APPLICABLE\"\n    },\n    \"LOGGER\": {\n      \"attempted\": true,\n      \"exit_code\": 1,\n      \"ok\": false,\n      \"reason\": \"MISSING_PRODUCER_LOG\"\n    },\n    \"PROCESS_CLEANUP\": {\n      \"attempted\": true,\n      \"exit_code\": 0,\n      \"ok\": true,\n      \"reason\": \"OK\"\n    },\n    \"PRODUCER_WRAPPER\": {\n      \"attempted\": true,\n      \"exit_code\": 0,\n      \"ok\": true,\n      \"reason\": \"OK\"\n    },\n    \"TEST_COLLECTION\": {\n      \"attempted\": true,\n      \"exit_code\": 0,\n      \"ok\": true,\n      \"reason\": \"OK\"\n    },\n    \"TEST_PRODUCER\": {\n      \"attempted\": true,\n      \"exit_code\": 0,\n      \"ok\": true,\n      \"reason\": \"OK\"\n    }\n  },\n  \"mode\": \"host-only\",\n  \"phase_a_constructed_after\": [\n    \"ENTRY_GATE\",\n    \"TEST_COLLECTION\",\n    \"TEST_PRODUCER\",\n    \"PRODUCER_WRAPPER\",\n    \"LOGGER\",\n    \"PROCESS_CLEANUP\",\n    \"LISTENER_CLEANUP\"\n  ],\n  \"population\": [\n    \"tests/test_07_acl_preflight.py::test_acl_preflight_rejects_namespace_grant\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3a_candidate_identity_controls[INCORRECT_CANDIDATE-candidate_head-CANDIDATE_MISMATCH]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3a_candidate_identity_controls[MISSING_MANDATORY_SOURCE_RECORD-candidate_parent-CANDIDATE_PARENT_MISMATCH]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3a_candidate_identity_controls[WRONG_BRANCH-branch-BRANCH_UNEXPECTED]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3a_candidate_identity_controls[WRONG_PARENT-candidate_parent-CANDIDATE_PARENT_MISMATCH]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3a_candidate_identity_controls[WRONG_TARGET-publication_target-PUBLICATION_TARGET_UNEXPECTED]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3a_candidate_identity_controls[WRONG_TREE-candidate_tree-CANDIDATE_TREE_MISMATCH]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3a_dirty_source_refused\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3a_invalid_private_root_refused\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3a_missing_assignment_field_is_refused\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3a_protected_and_stray_reference_controls\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3a_source_inventory_is_derived_from_committed_blobs\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3a_valid_entry_gate_path\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3a_wrong_runtime_identity_refused\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3b_collection_reconciliation_rejects_substitution\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3b_manifest_is_derived_from_source\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3b_puback_semantics_are_not_interchangeable\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3b_verifier_accepts_semantically_valid_record\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_pass_without_observations\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_specific_defect[DUPLICATE_CONTROL_RECORD-records4-None-DUPLICATE_CONTROL_RECORD]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_specific_defect[FAILED_CONTROL-records1-None-FAILED_CONTROL]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_specific_defect[MALFORMED_CONTROL_RECORD-records8-None-MALFORMED_CONTROL_RECORD]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_specific_defect[MANDATORY_CONTROL_NOT_EXECUTED-records2-None-MANDATORY_CONTROL_NOT_EXECUTED]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_specific_defect[MISSING_REQUIRED_CAUSAL_OBSERVATION-records9-manifest_extra9-MISSING_REQUIRED_CAUSAL_OBSERVATION]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_specific_defect[MISSING_REQUIRED_CONTROL-records0-None-MISSING_REQUIRED_CONTROL]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_specific_defect[MISSING_REQUIRED_EVIDENCE-records6-manifest_extra6-MISSING_REQUIRED_EVIDENCE]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_specific_defect[UNAPPROVED_SKIP-records3-None-UNAPPROVED_SKIP]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_specific_defect[UNEXPECTED_CONTROL_SUBSTITUTION-records5-None-UNEXPECTED_CONTROL_SUBSTITUTION]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_specific_defect[WRONG_EXECUTION_IDENTITY-records7-None-WRONG_EXECUTION_IDENTITY]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3b_zero_producer_exit_does_not_rescue_failed_semantics\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_authoritative_mode_remains_fail_closed\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[CONTRADICTORY_CHILD_AND_WRAPPER_RESULTS]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_ADAPTER_BUILD]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_CLEANUP]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_ENTRY_PREREQUISITE]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_EVIDENCE_COPY]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_MANDATORY_POSTCONDITION]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_NAMESPACE_SETUP]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_OR_MISSING_VERIFIER_RESULT]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_POST_RUN_INTEGRITY_CHECK]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_POST_RUN_RUNTIME_FREEZE]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_SCREENING]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_TEST_PRODUCER]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[ISOLATION_PREREQUISITE_MISSING]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[MISSING_COMMITTED_ARTIFACT]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[MISSING_MANIFEST_LISTED_ARTIFACT]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[MISSING_PRODUCER_LOG]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[MISSING_REQUIRED_CONTROL]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[MISSING_REQUIRED_CONTROL_EVIDENCE]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[UNCONTROLLED_IMPORT_PATH]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_successful_producer_failed_postcondition\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_valid_bounded_readiness_path\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3e_ignored_log_is_refused_as_evidence\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3e_manifest_gate_rejects_missing_and_unlisted\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3e_manifest_parses_paths_with_spaces\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3e_screening_rejects_secret_shaped_and_forbidden_types\"\n  ],\n  \"producer_execution\": {\n    \"child_written_exit\": 0,\n    \"invocation_id\": \"a7cp01-run.connected-986_3j58-producer-1\",\n    \"observer_exit\": 0,\n    \"producer_exit\": 0,\n    \"producer_invocations\": 1,\n    \"producer_pid\": 313708,\n    \"wrapper_exit\": 0,\n    \"wrapper_pid\": null\n  },\n  \"protected_reference_disposition\": {\n    \"enforced_complete_frozen_set\": true,\n    \"mismatches\": {},\n    \"not_enforced\": null,\n    \"observed\": {\n      \"arena/33eb9825-agrisence\": \"73075c2952d1fc4d42a82735e09a883f5443d150\",\n      \"arena/39adb68d-agrisence\": \"41db190a46bd7427c0077035df8d13c0ceb34a22\",\n      \"arena/797cdd6a-agrisence\": \"0b811b56c9562f3ae88758ce0630d3b4ad4f0a7c\",\n      \"arena/ab4efc72-agrisence\": \"40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9\",\n      \"arena/eb780cb6-agrisence\": \"2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4\",\n      \"parallel/a5-offline-tooling\": \"40e6eb71f4ffa1e720a82bcff31dd6ed13ae07dd\",\n      \"parallel/a7-secure-transport\": \"d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d\"\n    },\n    \"required_count\": 7\n  },\n  \"run_id\": \"a7cp01-run.connected-986_3j58\",\n  \"selected_population\": [\n    \"tests/test_07_acl_preflight.py::test_acl_preflight_rejects_namespace_grant\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3a_candidate_identity_controls[INCORRECT_CANDIDATE-candidate_head-CANDIDATE_MISMATCH]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3a_candidate_identity_controls[MISSING_MANDATORY_SOURCE_RECORD-candidate_parent-CANDIDATE_PARENT_MISMATCH]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3a_candidate_identity_controls[WRONG_BRANCH-branch-BRANCH_UNEXPECTED]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3a_candidate_identity_controls[WRONG_PARENT-candidate_parent-CANDIDATE_PARENT_MISMATCH]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3a_candidate_identity_controls[WRONG_TARGET-publication_target-PUBLICATION_TARGET_UNEXPECTED]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3a_candidate_identity_controls[WRONG_TREE-candidate_tree-CANDIDATE_TREE_MISMATCH]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3a_dirty_source_refused\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3a_invalid_private_root_refused\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3a_missing_assignment_field_is_refused\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3a_protected_and_stray_reference_controls\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3a_source_inventory_is_derived_from_committed_blobs\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3a_valid_entry_gate_path\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3a_wrong_runtime_identity_refused\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3b_collection_reconciliation_rejects_substitution\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3b_manifest_is_derived_from_source\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3b_puback_semantics_are_not_interchangeable\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3b_verifier_accepts_semantically_valid_record\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_pass_without_observations\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_specific_defect[DUPLICATE_CONTROL_RECORD-records4-None-DUPLICATE_CONTROL_RECORD]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_specific_defect[FAILED_CONTROL-records1-None-FAILED_CONTROL]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_specific_defect[MALFORMED_CONTROL_RECORD-records8-None-MALFORMED_CONTROL_RECORD]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_specific_defect[MANDATORY_CONTROL_NOT_EXECUTED-records2-None-MANDATORY_CONTROL_NOT_EXECUTED]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_specific_defect[MISSING_REQUIRED_CAUSAL_OBSERVATION-records9-manifest_extra9-MISSING_REQUIRED_CAUSAL_OBSERVATION]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_specific_defect[MISSING_REQUIRED_CONTROL-records0-None-MISSING_REQUIRED_CONTROL]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_specific_defect[MISSING_REQUIRED_EVIDENCE-records6-manifest_extra6-MISSING_REQUIRED_EVIDENCE]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_specific_defect[UNAPPROVED_SKIP-records3-None-UNAPPROVED_SKIP]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_specific_defect[UNEXPECTED_CONTROL_SUBSTITUTION-records5-None-UNEXPECTED_CONTROL_SUBSTITUTION]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3b_verifier_rejects_specific_defect[WRONG_EXECUTION_IDENTITY-records7-None-WRONG_EXECUTION_IDENTITY]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3b_zero_producer_exit_does_not_rescue_failed_semantics\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_authoritative_mode_remains_fail_closed\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[CONTRADICTORY_CHILD_AND_WRAPPER_RESULTS]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_ADAPTER_BUILD]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_CLEANUP]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_ENTRY_PREREQUISITE]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_EVIDENCE_COPY]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_MANDATORY_POSTCONDITION]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_NAMESPACE_SETUP]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_OR_MISSING_VERIFIER_RESULT]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_POST_RUN_INTEGRITY_CHECK]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_POST_RUN_RUNTIME_FREEZE]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_SCREENING]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[FAILED_TEST_PRODUCER]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[ISOLATION_PREREQUISITE_MISSING]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[MISSING_COMMITTED_ARTIFACT]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[MISSING_MANIFEST_LISTED_ARTIFACT]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[MISSING_PRODUCER_LOG]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[MISSING_REQUIRED_CONTROL]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[MISSING_REQUIRED_CONTROL_EVIDENCE]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_causal_failure_propagation[UNCONTROLLED_IMPORT_PATH]\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_successful_producer_failed_postcondition\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3d_valid_bounded_readiness_path\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3e_ignored_log_is_refused_as_evidence\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3e_manifest_gate_rejects_missing_and_unlisted\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3e_manifest_parses_paths_with_spaces\",\n    \"tests/test_20_r3_runner_engineering.py::test_r3e_screening_rejects_secret_shaped_and_forbidden_types\"\n  ],\n  \"semantic_verification\": {\n    \"blocking_reason\": \"MISSING_PRODUCER_LOG\",\n    \"blocking_stage\": \"LOGGER\",\n    \"note\": \"semantic verification is a finding about this run only if it ran; when a mandatory predecessor failed, that failure is what is recorded here\",\n    \"skipped\": \"VERIFIER_DID_NOT_RUN\"\n  },\n  \"stray_containment_disposition\": {\n    \"actual\": \"515f0fbefed8ac73712fab764aeb4423a0e54f83\",\n    \"expected\": \"515f0fbefed8ac73712fab764aeb4423a0e54f83\",\n    \"fresh_authenticated_observation\": true,\n    \"ref\": \"refs/heads/arena/2992a1da-agrisense\"\n  }\n}\n",
+    "sha256": "3fccbdccce7e994af4c49b82510a61fe586f8651d56729ce0513ff0b35b1e8b5",
+    "bytes": 21185
+  },
+  "semantic_verification": {
+    "skipped": "VERIFIER_DID_NOT_RUN",
+    "reason": "a mandatory stage failed before semantic verification"
+  },
+  "post_stage_dispositions": {},
+  "post_stage_dispositions_in_summary": false,
+  "recorded_utc": "2026-12-10T20:41:12Z",
+  "outcome_digest": "96d2aaf0aed49062e1302d5f59270aa66b05701091940852e9fec72284f75d7b"
+}

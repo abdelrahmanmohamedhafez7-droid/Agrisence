@@ -1,0 +1,67 @@
+{
+ "authority": "r3_cli.ExactPopulation",
+ "note": "Selector counts are INTENDED exact executable populations bound to committed identities, not measured live collection results.",
+ "populations": {
+  "host-only": {
+   "exact_selector_count": 56,
+   "authorized_manifest_controls": 56,
+   "module_membership": [
+    "tests/test_07_acl_preflight.py",
+    "tests/test_20_r3_runner_engineering.py"
+   ],
+   "shared_selectors": {},
+   "bare_node_controls": 21,
+   "case_bound_controls": 35
+  },
+  "readiness": {
+   "exact_selector_count": 99,
+   "authorized_manifest_controls": 99,
+   "module_membership": [
+    "tests/test_03_negatives.py",
+    "tests/test_06_private_root.py",
+    "tests/test_07_acl_preflight.py",
+    "tests/test_12_supported_profile.py",
+    "tests/test_13_supported_tls.py",
+    "tests/test_18_r2r2_final_narrow_closure.py",
+    "tests/test_20_r3_runner_engineering.py"
+   ],
+   "shared_selectors": {},
+   "bare_node_controls": 64,
+   "case_bound_controls": 35
+  },
+  "authoritative": {
+   "exact_selector_count": 165,
+   "authorized_manifest_controls": 165,
+   "module_membership": [
+    "tests/test_01_baseline.py",
+    "tests/test_02_propagation.py",
+    "tests/test_03_negatives.py",
+    "tests/test_04_tls.py",
+    "tests/test_05_property_faults.py",
+    "tests/test_06_private_root.py",
+    "tests/test_07_acl_preflight.py",
+    "tests/test_08_f01_vectors.py",
+    "tests/test_09_qos.py",
+    "tests/test_10_retention.py",
+    "tests/test_11_vector_transport.py",
+    "tests/test_12_supported_profile.py",
+    "tests/test_13_supported_tls.py",
+    "tests/test_14_g01_process_identity.py",
+    "tests/test_15_r2_end_to_end_policy.py",
+    "tests/test_16_r2r1_residual_correction.py",
+    "tests/test_17_r2r1_evidence_emission.py",
+    "tests/test_18_r2r2_final_narrow_closure.py",
+    "tests/test_19_r2r2_field_level.py",
+    "tests/test_20_r3_runner_engineering.py",
+    "tests/test_21_r3r1_connected_corrections.py"
+   ],
+   "shared_selectors": {},
+   "bare_node_controls": 130,
+   "case_bound_controls": 35
+  }
+ },
+ "total_mandatory_identifiers": 165,
+ "uncontracted": 0,
+ "committed_equals_generated": true,
+ "manifest_sha256": "7545b5aec350f8ae33fd6212ff6b11aa50e0ecf0baba5e4e89241d1898d2610b"
+}

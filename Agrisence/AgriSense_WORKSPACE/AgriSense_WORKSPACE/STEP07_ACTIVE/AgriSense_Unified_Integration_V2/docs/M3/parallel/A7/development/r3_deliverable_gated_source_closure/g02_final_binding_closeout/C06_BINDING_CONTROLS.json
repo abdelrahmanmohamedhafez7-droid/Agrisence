@@ -1,0 +1,171 @@
+[
+  {
+    "control": "C06-00-baseline-complete-package",
+    "expected_reason_code": null,
+    "actual_reason_codes": [],
+    "actual_reason_code": null,
+    "refused": false,
+    "finalized": true,
+    "failed_at_named_predicate": false,
+    "note": "the valid boundary plus the complete inventory is accepted"
+  },
+  {
+    "control": "C06-01-missing-mandatory-boundary",
+    "expected_reason_code": "MANDATORY_INDEPENDENT_EVIDENCE_BOUNDARY_ABSENT",
+    "actual_reason_codes": [
+      "MANDATORY_INDEPENDENT_EVIDENCE_BOUNDARY_ABSENT"
+    ],
+    "actual_reason_code": "MANDATORY_INDEPENDENT_EVIDENCE_BOUNDARY_ABSENT",
+    "refused": true,
+    "finalized": false,
+    "failed_at_named_predicate": true,
+    "note": "the normal path refuses when no independently fixed boundary is supplied"
+  },
+  {
+    "control": "C06-02-valid-but-wrong-commit-tree-pair",
+    "expected_reason_code": "EVIDENCE_BOUNDARY_IS_NOT_THE_DECLARED_IMMUTABLE_BOUNDARY",
+    "actual_reason_codes": [
+      "EVIDENCE_BOUNDARY_IS_NOT_THE_DECLARED_IMMUTABLE_BOUNDARY"
+    ],
+    "actual_reason_code": "EVIDENCE_BOUNDARY_IS_NOT_THE_DECLARED_IMMUTABLE_BOUNDARY",
+    "refused": true,
+    "finalized": false,
+    "failed_at_named_predicate": true,
+    "note": "the substitute commit exists, its declared tree IS its own tree, it descends from the candidate and it is still not the independently assigned boundary; the inventory names the assigned subject and the substitution contradicts it"
+  },
+  {
+    "control": "C06-03b-later-head-changed-the-artifact-bytes",
+    "expected_reason_code": null,
+    "actual_reason_codes": [],
+    "actual_reason_code": null,
+    "refused": false,
+    "finalized": false,
+    "failed_at_named_predicate": false,
+    "note": "reading the later head would compare against different bytes; the assigned boundary is unaffected because its own tree still holds the frozen bytes",
+    "measured": {
+      "later_head": "8ddf76d0299de167bad4c2bd6981bed033cbe58f",
+      "artifact": "collection.txt",
+      "expected_sha256": "23d183f4ca17bc88076d784e386c172ac9db30ece435b168caa95df453b9921d",
+      "later_head_sha256": "79943900113a5e53ca872709c861fb431959b539fc206ae0b82c9ee49715ef5f",
+      "bytes_differ": true
+    }
+  },
+  {
+    "control": "C06-03a-assigned-boundary-still-passes",
+    "expected_reason_code": null,
+    "actual_reason_codes": [],
+    "actual_reason_code": null,
+    "refused": false,
+    "finalized": true,
+    "failed_at_named_predicate": false,
+    "note": "a later evidence-only commit changed an artifact, and the earlier assigned boundary verifies unchanged"
+  },
+  {
+    "control": "C06-03c-later-head-is-not-the-assigned-boundary",
+    "expected_reason_code": "EVIDENCE_BOUNDARY_IS_NOT_THE_DECLARED_IMMUTABLE_BOUNDARY",
+    "actual_reason_codes": [
+      "EVIDENCE_BOUNDARY_IS_NOT_THE_DECLARED_IMMUTABLE_BOUNDARY"
+    ],
+    "actual_reason_code": "EVIDENCE_BOUNDARY_IS_NOT_THE_DECLARED_IMMUTABLE_BOUNDARY",
+    "refused": true,
+    "finalized": false,
+    "failed_at_named_predicate": true,
+    "note": "the branch advanced; the finalizer does not substitute the new head"
+  },
+  {
+    "control": "C06-04-selected-control-artifact-omitted",
+    "expected_reason_code": "MANDATORY_ARTIFACT_ABSENT_FROM_PACKAGE",
+    "actual_reason_codes": [
+      "MANDATORY_ARTIFACT_ABSENT_FROM_PACKAGE"
+    ],
+    "actual_reason_code": "MANDATORY_ARTIFACT_ABSENT_FROM_PACKAGE",
+    "refused": true,
+    "finalized": false,
+    "failed_at_named_predicate": true,
+    "note": "a control in the assigned population declares an artifact the package lacks"
+  },
+  {
+    "control": "C06-05-mode-required-file-present-but-omitted-from-inventory",
+    "expected_reason_code": "MANDATORY_ARTIFACT_ABSENT_FROM_PACKAGE",
+    "actual_reason_codes": [
+      "MANDATORY_ARTIFACT_ABSENT_FROM_PACKAGE"
+    ],
+    "actual_reason_code": "MANDATORY_ARTIFACT_ABSENT_FROM_PACKAGE",
+    "refused": true,
+    "finalized": false,
+    "failed_at_named_predicate": true,
+    "note": "the file is on disk and the mode requires it; the expected inventory omits it, so the comparison would have skipped it instead of measuring it. First run refused nothing here, the membership check was added, and the re-run refused at the named predicate.",
+    "measured": {
+      "file_present_on_disk": true,
+      "rows_before": 24,
+      "rows_after": 23,
+      "membership": {
+        "required": 10,
+        "present_in_inventory": 9,
+        "missing": [
+          "screening.json"
+        ]
+      }
+    }
+  },
+  {
+    "control": "C06-06-missing-independent-inventory",
+    "expected_reason_code": "MANDATORY_ARTIFACT_ABSENT_FROM_PACKAGE",
+    "actual_reason_codes": [
+      "MANDATORY_ARTIFACT_ABSENT_FROM_PACKAGE"
+    ],
+    "actual_reason_code": "MANDATORY_ARTIFACT_ABSENT_FROM_PACKAGE",
+    "refused": true,
+    "finalized": false,
+    "failed_at_named_predicate": true,
+    "note": "a population read from the manifest cannot establish the manifest"
+  },
+  {
+    "control": "C06-07-wrong-expected-size",
+    "expected_reason_code": "FETCHED_REMOTE_ARTIFACT_SIZE_MISMATCH",
+    "actual_reason_codes": [
+      "FETCHED_REMOTE_ARTIFACT_SIZE_MISMATCH"
+    ],
+    "actual_reason_code": "FETCHED_REMOTE_ARTIFACT_SIZE_MISMATCH",
+    "refused": true,
+    "finalized": false,
+    "failed_at_named_predicate": true,
+    "note": "the expected size is fixed by the inventory, not read from the fetched bytes"
+  },
+  {
+    "control": "C06-08-altered-expected-digest",
+    "expected_reason_code": "FETCHED_REMOTE_ARTIFACT_DIGEST_MISMATCH",
+    "actual_reason_codes": [
+      "FETCHED_REMOTE_ARTIFACT_DIGEST_MISMATCH"
+    ],
+    "actual_reason_code": "FETCHED_REMOTE_ARTIFACT_DIGEST_MISMATCH",
+    "refused": true,
+    "finalized": false,
+    "failed_at_named_predicate": true,
+    "note": ""
+  },
+  {
+    "control": "C06-09-remote-object-missing",
+    "expected_reason_code": "ARTIFACT_ABSENT_FROM_FETCHED_REMOTE",
+    "actual_reason_codes": [
+      "ARTIFACT_ABSENT_FROM_FETCHED_REMOTE"
+    ],
+    "actual_reason_code": "ARTIFACT_ABSENT_FROM_FETCHED_REMOTE",
+    "refused": true,
+    "finalized": false,
+    "failed_at_named_predicate": true,
+    "note": ""
+  },
+  {
+    "control": "C06-10-inventory-for-another-boundary",
+    "expected_reason_code": "EVIDENCE_BOUNDARY_IS_NOT_THE_DECLARED_IMMUTABLE_BOUNDARY",
+    "actual_reason_codes": [
+      "EVIDENCE_BOUNDARY_IS_NOT_THE_DECLARED_IMMUTABLE_BOUNDARY"
+    ],
+    "actual_reason_code": "EVIDENCE_BOUNDARY_IS_NOT_THE_DECLARED_IMMUTABLE_BOUNDARY",
+    "refused": true,
+    "finalized": false,
+    "failed_at_named_predicate": true,
+    "note": "expectations about a different subject"
+  }
+]

@@ -1,0 +1,15 @@
+assigned_root=<runtime_root>
+realpath=<runtime_root>
+symlink=no
+owner_uid=1001 euid=1001
+mode=700
+architecture=x86_64
+kernel=Linux 6.1.158+
+cpu_count=2
+memory_kb=4034452
+disk_avail_kb=18993892
+cc=cc (Debian 12.2.0-14+deb12u1) 12.2.0
+make=GNU Make 4.3
+python=Python 3.11.2
+unshare_net_ok=yes
+utc=2026-12-03T16:44:18Z

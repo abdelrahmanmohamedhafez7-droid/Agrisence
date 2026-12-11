@@ -1,0 +1,4434 @@
+{
+  "generated_utc": "2026-12-03T18:55:14.894058Z",
+  "control_count": 48,
+  "status_counts": {
+    "PASS": 48
+  },
+  "controls": [
+    {
+      "control_id": "A7-R3-A01",
+      "family": "runner_entry_gate",
+      "title": "valid assignment passes every mandatory entry check",
+      "expected": "the connected entry gate permits dispatch only after every mandatory precondition passes",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "allowed": true,
+        "exit_code": 0,
+        "failed_check": null,
+        "reason_code": "OK",
+        "dispatch_attempted": true,
+        "dispatch_permitted": true,
+        "checks": [
+          {
+            "check_id": "repository",
+            "ok": true,
+            "reason_code": "OK",
+            "detail": "",
+            "observed": {
+              "expected_root": "/home/user/a7r3/repo",
+              "actual_root": "/home/user/a7r3/repo"
+            }
+          },
+          {
+            "check_id": "origin",
+            "ok": true,
+            "reason_code": "OK",
+            "detail": "",
+            "observed": {
+              "expected": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+              "actual": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git"
+            }
+          },
+          {
+            "check_id": "branch",
+            "ok": true,
+            "reason_code": "OK",
+            "detail": "",
+            "observed": {
+              "expected": "arena/2992a1da-agrisence",
+              "actual": "arena/2992a1da-agrisence"
+            }
+          },
+          {
+            "check_id": "publication_target",
+            "ok": true,
+            "reason_code": "OK",
+            "detail": "",
+            "observed": {
+              "target": "refs/heads/arena/2992a1da-agrisence",
+              "allowed": [
+                "refs/heads/arena/2992a1da-agrisence"
+              ]
+            }
+          },
+          {
+            "check_id": "candidate",
+            "ok": true,
+            "reason_code": "OK",
+            "detail": "",
+            "observed": {
+              "expected_head": "692ff81c9037cfd8f2ef35f376ff9cae2969adb4",
+              "actual_head": "692ff81c9037cfd8f2ef35f376ff9cae2969adb4",
+              "expected_tree": "7dc2136ac97efe5ad4f69c738171345a879a69e5",
+              "actual_tree": "7dc2136ac97efe5ad4f69c738171345a879a69e5",
+              "expected_parent": "158e4b99e2a75cb9e67560789f695bbee67aaf30",
+              "actual_parent": "158e4b99e2a75cb9e67560789f695bbee67aaf30"
+            }
+          },
+          {
+            "check_id": "ancestry",
+            "ok": true,
+            "reason_code": "OK",
+            "detail": "",
+            "observed": {
+              "ancestor": "158e4b99e2a75cb9e67560789f695bbee67aaf30",
+              "exit": 0
+            }
+          },
+          {
+            "check_id": "write_scope",
+            "ok": true,
+            "reason_code": "OK",
+            "detail": "",
+            "observed": {
+              "scope": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7",
+              "absolute": "/home/user/a7r3/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7",
+              "inside_repository": true
+            }
+          },
+          {
+            "check_id": "protected_refs",
+            "ok": true,
+            "reason_code": "OK",
+            "detail": "",
+            "observed": {
+              "observed": {},
+              "mismatches": {}
+            }
+          },
+          {
+            "check_id": "stray_ref",
+            "ok": true,
+            "reason_code": "OK",
+            "detail": "",
+            "observed": {
+              "skipped": "no stray ref assigned"
+            }
+          },
+          {
+            "check_id": "source_integrity",
+            "ok": true,
+            "reason_code": "OK",
+            "detail": "",
+            "observed": {
+              "dirty_tracked": [],
+              "dirty_staged": [],
+              "untracked": [],
+              "ignored": [
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/__init__.cpython-311.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/acl_preflight.cpython-311.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/client.cpython-311.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/f01reuse.cpython-311.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/harness_support.cpython-311.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/infra.cpython-311.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/private_root.cpython-311.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r2_policy.cpython-311.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r2r1_reconcile.cpython-311.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r2r1_structural.cpython-311.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r2r1_temporal.cpython-311.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r2r2_matrix.cpython-311.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r3_cli.cpython-311.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r3_control_manifest.cpython-311.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r3_evidence.cpython-311.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r3_gate.cpython-311.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r3_runner.cpython-311.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r3_verify.cpython-311.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/supported_profile.cpython-311.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/supported_receiver.cpython-311.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/synthetic.cpython-311.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/wiretap.cpython-311.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/conftest.cpython-311-pytest-8.3.4.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/helpers.cpython-311.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/r2r1_emit_evidence.cpython-311.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_01_baseline.cpython-311-pytest-8.3.4.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_02_propagation.cpython-311-pytest-8.3.4.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_03_negatives.cpython-311-pytest-8.3.4.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_04_tls.cpython-311-pytest-8.3.4.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_05_property_faults.cpython-311-pytest-8.3.4.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_06_private_root.cpython-311-pytest-8.3.4.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_07_acl_preflight.cpython-311-pytest-8.3.4.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_08_f01_vectors.cpython-311-pytest-8.3.4.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_09_qos.cpython-311-pytest-8.3.4.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_10_retention.cpython-311-pytest-8.3.4.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_11_vector_transport.cpython-311-pytest-8.3.4.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_12_supported_profile.cpython-311-pytest-8.3.4.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_13_supported_tls.cpython-311-pytest-8.3.4.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_14_g01_process_identity.cpython-311-pytest-8.3.4.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_15_r2_end_to_end_policy.cpython-311-pytest-8.3.4.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_16_r2r1_residual_correction.cpython-311-pytest-8.3.4.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_17_r2r1_evidence_emission.cpython-311-pytest-8.3.4.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_18_r2r2_final_narrow_closure.cpython-311-pytest-8.3.4.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_19_r2r2_field_level.cpython-311-pytest-8.3.4.pyc",
+                "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_20_r3_runner_engineering.cpython-311-pytest-8.3.4.pyc"
+              ]
+            }
+          },
+          {
+            "check_id": "source_inventory",
+            "ok": true,
+            "reason_code": "OK",
+            "detail": "",
+            "observed": {
+              "file_count": 713,
+              "inventory_sha256": "fcda40aa721044f0381798f9f92f0a96fdcee13efcead70e5f99a82c80411897",
+              "expected": null
+            }
+          },
+          {
+            "check_id": "private_assignment",
+            "ok": true,
+            "reason_code": "OK",
+            "detail": "",
+            "observed": {
+              "run": "/tmp/a7cp01-run.yml9p8oo"
+            }
+          },
+          {
+            "check_id": "runtime_identity",
+            "ok": true,
+            "reason_code": "OK",
+            "detail": "",
+            "observed": {
+              "qualified": true
+            }
+          }
+        ]
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:07.977687Z",
+      "finished_utc": "2026-12-03T18:55:09.465829Z",
+      "duration_s": 1.4882
+    },
+    {
+      "control_id": "A7-R3-A02-INCORRECT_CANDIDATE",
+      "family": "runner_entry_gate",
+      "title": "entry gate refuses INCORRECT_CANDIDATE",
+      "expected": "a specific candidate-identity defect is refused with its own causal reason code and dispatch is not permitted",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "allowed": false,
+        "exit_code": 1,
+        "failed_check": "candidate_head",
+        "reason_code": "CANDIDATE_MISMATCH",
+        "dispatch_attempted": true,
+        "dispatch_permitted": false,
+        "checks": [
+          {
+            "check_id": "repository",
+            "ok": true,
+            "reason_code": "OK",
+            "detail": "",
+            "observed": {
+              "expected_root": "/home/user/a7r3/repo",
+              "actual_root": "/home/user/a7r3/repo"
+            }
+          },
+          {
+            "check_id": "origin",
+            "ok": true,
+            "reason_code": "OK",
+            "detail": "",
+            "observed": {
+              "expected": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+              "actual": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git"
+            }
+          },
+          {
+            "check_id": "branch",
+            "ok": true,
+            "reason_code": "OK",
+            "detail": "",
+            "observed": {
+              "expected": "arena/2992a1da-agrisence",
+              "actual": "arena/2992a1da-agrisence"
+            }
+          },
+          {
+            "check_id": "publication_target",
+            "ok": true,
+            "reason_code": "OK",
+            "detail": "",
+            "observed": {
+              "target": "refs/heads/arena/2992a1da-agrisence",
+              "allowed": [
+                "refs/heads/arena/2992a1da-agrisence"
+              ]
+            }
+          },
+          {
+            "check_id": "candidate_head",
+            "ok": false,
+            "reason_code": "CANDIDATE_MISMATCH",
+            "detail": "checked-out HEAD is not the explicit expected candidate",
+            "observed": {
+              "expected_head": "0000000000000000000000000000000000000000",
+              "actual_head": "692ff81c9037cfd8f2ef35f376ff9cae2969adb4",
+              "expected_tree": "7dc2136ac97efe5ad4f69c738171345a879a69e5",
+              "actual_tree": "7dc2136ac97efe5ad4f69c738171345a879a69e5",
+              "expected_parent": "158e4b99e2a75cb9e67560789f695bbee67aaf30",
+              "actual_parent": "158e4b99e2a75cb9e67560789f695bbee67aaf30"
+            }
+          }
+        ]
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:09.468086Z",
+      "finished_utc": "2026-12-03T18:55:09.487976Z",
+      "duration_s": 0.0199
+    },
+    {
+      "control_id": "A7-R3-A02-WRONG_TREE",
+      "family": "runner_entry_gate",
+      "title": "entry gate refuses WRONG_TREE",
+      "expected": "a specific candidate-identity defect is refused with its own causal reason code and dispatch is not permitted",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "allowed": false,
+        "exit_code": 1,
+        "failed_check": "candidate_tree",
+        "reason_code": "CANDIDATE_TREE_MISMATCH",
+        "dispatch_attempted": true,
+        "dispatch_permitted": false,
+        "checks": [
+          {
+            "check_id": "repository",
+            "ok": true,
+            "reason_code": "OK",
+            "detail": "",
+            "observed": {
+              "expected_root": "/home/user/a7r3/repo",
+              "actual_root": "/home/user/a7r3/repo"
+            }
+          },
+          {
+            "check_id": "origin",
+            "ok": true,
+            "reason_code": "OK",
+            "detail": "",
+            "observed": {
+              "expected": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+              "actual": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git"
+            }
+          },
+          {
+            "check_id": "branch",
+            "ok": true,
+            "reason_code": "OK",
+            "detail": "",
+            "observed": {
+              "expected": "arena/2992a1da-agrisence",
+              "actual": "arena/2992a1da-agrisence"
+            }
+          },
+          {
+            "check_id": "publication_target",
+            "ok": true,
+            "reason_code": "OK",
+            "detail": "",
+            "observed": {
+              "target": "refs/heads/arena/2992a1da-agrisence",
+              "allowed": [
+                "refs/heads/arena/2992a1da-agrisence"
+              ]
+            }
+          },
+          {
+            "check_id": "candidate_tree",
+            "ok": false,
+            "reason_code": "CANDIDATE_TREE_MISMATCH",
+            "detail": "candidate tree does not match the expected tree",
+            "observed": {
+              "expected_head": "692ff81c9037cfd8f2ef35f376ff9cae2969adb4",
+              "actual_head": "692ff81c9037cfd8f2ef35f376ff9cae2969adb4",
+              "expected_tree": "1111111111111111111111111111111111111111",
+              "actual_tree": "7dc2136ac97efe5ad4f69c738171345a879a69e5",
+              "expected_parent": "158e4b99e2a75cb9e67560789f695bbee67aaf30",
+              "actual_parent": "158e4b99e2a75cb9e67560789f695bbee67aaf30"
+            }
+          }
+        ]
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:09.490392Z",
+      "finished_utc": "2026-12-03T18:55:09.508000Z",
+      "duration_s": 0.0176
+    },
+    {
+      "control_id": "A7-R3-A02-WRONG_PARENT",
+      "family": "runner_entry_gate",
+      "title": "entry gate refuses WRONG_PARENT",
+      "expected": "a specific candidate-identity defect is refused with its own causal reason code and dispatch is not permitted",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "allowed": false,
+        "exit_code": 1,
+        "failed_check": "candidate_parent",
+        "reason_code": "CANDIDATE_PARENT_MISMATCH",
+        "dispatch_attempted": true,
+        "dispatch_permitted": false,
+        "checks": [
+          {
+            "check_id": "repository",
+            "ok": true,
+            "reason_code": "OK",
+            "detail": "",
+            "observed": {
+              "expected_root": "/home/user/a7r3/repo",
+              "actual_root": "/home/user/a7r3/repo"
+            }
+          },
+          {
+            "check_id": "origin",
+            "ok": true,
+            "reason_code": "OK",
+            "detail": "",
+            "observed": {
+              "expected": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+              "actual": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git"
+            }
+          },
+          {
+            "check_id": "branch",
+            "ok": true,
+            "reason_code": "OK",
+            "detail": "",
+            "observed": {
+              "expected": "arena/2992a1da-agrisence",
+              "actual": "arena/2992a1da-agrisence"
+            }
+          },
+          {
+            "check_id": "publication_target",
+            "ok": true,
+            "reason_code": "OK",
+            "detail": "",
+            "observed": {
+              "target": "refs/heads/arena/2992a1da-agrisence",
+              "allowed": [
+                "refs/heads/arena/2992a1da-agrisence"
+              ]
+            }
+          },
+          {
+            "check_id": "candidate_parent",
+            "ok": false,
+            "reason_code": "CANDIDATE_PARENT_MISMATCH",
+            "detail": "candidate parent does not match the expected parent",
+            "observed": {
+              "expected_head": "692ff81c9037cfd8f2ef35f376ff9cae2969adb4",
+              "actual_head": "692ff81c9037cfd8f2ef35f376ff9cae2969adb4",
+              "expected_tree": "7dc2136ac97efe5ad4f69c738171345a879a69e5",
+              "actual_tree": "7dc2136ac97efe5ad4f69c738171345a879a69e5",
+              "expected_parent": "2222222222222222222222222222222222222222",
+              "actual_parent": "158e4b99e2a75cb9e67560789f695bbee67aaf30"
+            }
+          }
+        ]
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:09.510329Z",
+      "finished_utc": "2026-12-03T18:55:09.527507Z",
+      "duration_s": 0.0172
+    },
+    {
+      "control_id": "A7-R3-A02-WRONG_BRANCH",
+      "family": "runner_entry_gate",
+      "title": "entry gate refuses WRONG_BRANCH",
+      "expected": "a specific candidate-identity defect is refused with its own causal reason code and dispatch is not permitted",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "allowed": false,
+        "exit_code": 1,
+        "failed_check": "branch",
+        "reason_code": "BRANCH_UNEXPECTED",
+        "dispatch_attempted": true,
+        "dispatch_permitted": false,
+        "checks": [
+          {
+            "check_id": "repository",
+            "ok": true,
+            "reason_code": "OK",
+            "detail": "",
+            "observed": {
+              "expected_root": "/home/user/a7r3/repo",
+              "actual_root": "/home/user/a7r3/repo"
+            }
+          },
+          {
+            "check_id": "origin",
+            "ok": true,
+            "reason_code": "OK",
+            "detail": "",
+            "observed": {
+              "expected": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+              "actual": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git"
+            }
+          },
+          {
+            "check_id": "branch",
+            "ok": false,
+            "reason_code": "BRANCH_UNEXPECTED",
+            "detail": "symbolic branch is not the assigned branch",
+            "observed": {
+              "expected": "arena/not-the-assigned-branch",
+              "actual": "arena/2992a1da-agrisence"
+            }
+          }
+        ]
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:09.530446Z",
+      "finished_utc": "2026-12-03T18:55:09.543361Z",
+      "duration_s": 0.0129
+    },
+    {
+      "control_id": "A7-R3-A02-WRONG_TARGET",
+      "family": "runner_entry_gate",
+      "title": "entry gate refuses WRONG_TARGET",
+      "expected": "a specific candidate-identity defect is refused with its own causal reason code and dispatch is not permitted",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "allowed": false,
+        "exit_code": 1,
+        "failed_check": "publication_target",
+        "reason_code": "PUBLICATION_TARGET_UNEXPECTED",
+        "dispatch_attempted": true,
+        "dispatch_permitted": false,
+        "checks": [
+          {
+            "check_id": "repository",
+            "ok": true,
+            "reason_code": "OK",
+            "detail": "",
+            "observed": {
+              "expected_root": "/home/user/a7r3/repo",
+              "actual_root": "/home/user/a7r3/repo"
+            }
+          },
+          {
+            "check_id": "origin",
+            "ok": true,
+            "reason_code": "OK",
+            "detail": "",
+            "observed": {
+              "expected": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+              "actual": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git"
+            }
+          },
+          {
+            "check_id": "branch",
+            "ok": true,
+            "reason_code": "OK",
+            "detail": "",
+            "observed": {
+              "expected": "arena/2992a1da-agrisence",
+              "actual": "arena/2992a1da-agrisence"
+            }
+          },
+          {
+            "check_id": "publication_target",
+            "ok": false,
+            "reason_code": "PUBLICATION_TARGET_UNEXPECTED",
+            "detail": "publication target is not the literal approved ref",
+            "observed": {
+              "target": "refs/heads/arena/2992a1da-agrisense",
+              "allowed": [
+                "refs/heads/arena/2992a1da-agrisence"
+              ]
+            }
+          }
+        ]
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:09.545783Z",
+      "finished_utc": "2026-12-03T18:55:09.558242Z",
+      "duration_s": 0.0125
+    },
+    {
+      "control_id": "A7-R3-A02-MISSING_MANDATORY_SOURCE_RECORD",
+      "family": "runner_entry_gate",
+      "title": "entry gate refuses MISSING_MANDATORY_SOURCE_RECORD",
+      "expected": "a specific candidate-identity defect is refused with its own causal reason code and dispatch is not permitted",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "allowed": false,
+        "exit_code": 1,
+        "failed_check": "candidate_parent",
+        "reason_code": "CANDIDATE_PARENT_MISMATCH",
+        "dispatch_attempted": true,
+        "dispatch_permitted": false,
+        "checks": [
+          {
+            "check_id": "repository",
+            "ok": true,
+            "reason_code": "OK",
+            "detail": "",
+            "observed": {
+              "expected_root": "/home/user/a7r3/repo",
+              "actual_root": "/home/user/a7r3/repo"
+            }
+          },
+          {
+            "check_id": "origin",
+            "ok": true,
+            "reason_code": "OK",
+            "detail": "",
+            "observed": {
+              "expected": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+              "actual": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git"
+            }
+          },
+          {
+            "check_id": "branch",
+            "ok": true,
+            "reason_code": "OK",
+            "detail": "",
+            "observed": {
+              "expected": "arena/2992a1da-agrisence",
+              "actual": "arena/2992a1da-agrisence"
+            }
+          },
+          {
+            "check_id": "publication_target",
+            "ok": true,
+            "reason_code": "OK",
+            "detail": "",
+            "observed": {
+              "target": "refs/heads/arena/2992a1da-agrisence",
+              "allowed": [
+                "refs/heads/arena/2992a1da-agrisence"
+              ]
+            }
+          },
+          {
+            "check_id": "candidate_parent",
+            "ok": false,
+            "reason_code": "CANDIDATE_PARENT_MISMATCH",
+            "detail": "candidate parent does not match the expected parent",
+            "observed": {
+              "expected_head": "692ff81c9037cfd8f2ef35f376ff9cae2969adb4",
+              "actual_head": "692ff81c9037cfd8f2ef35f376ff9cae2969adb4",
+              "expected_tree": "7dc2136ac97efe5ad4f69c738171345a879a69e5",
+              "actual_tree": "7dc2136ac97efe5ad4f69c738171345a879a69e5",
+              "expected_parent": "2222222222222222222222222222222222222222",
+              "actual_parent": "158e4b99e2a75cb9e67560789f695bbee67aaf30"
+            }
+          }
+        ]
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:09.560849Z",
+      "finished_utc": "2026-12-03T18:55:09.578528Z",
+      "duration_s": 0.0177
+    },
+    {
+      "control_id": "A7-R3-A03",
+      "family": "runner_entry_gate",
+      "title": "entry gate refuses an assignment with a missing mandatory expectation",
+      "expected": "the assignment loader rejects an incomplete assignment instead of defaulting the missing identity from the working tree",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "error": "ASSIGNMENT_MISSING: candidate_head"
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:09.580910Z",
+      "finished_utc": "2026-12-03T18:55:09.588922Z",
+      "duration_s": 0.008
+    },
+    {
+      "control_id": "A7-R3-A04",
+      "family": "runner_entry_gate",
+      "title": "entry gate refuses dirty source",
+      "expected": "staged or unstaged changes prevent dispatch with a specific reason code",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "baseline": {
+          "check_id": "source_integrity",
+          "ok": true,
+          "reason_code": "OK",
+          "detail": "",
+          "observed": {
+            "dirty_tracked": [],
+            "dirty_staged": [],
+            "untracked": [],
+            "ignored": [
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/__init__.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/acl_preflight.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/client.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/f01reuse.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/harness_support.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/infra.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/private_root.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r2_policy.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r2r1_reconcile.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r2r1_structural.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r2r1_temporal.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r2r2_matrix.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r3_cli.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r3_control_manifest.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r3_evidence.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r3_gate.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r3_runner.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r3_verify.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/supported_profile.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/supported_receiver.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/synthetic.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/wiretap.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/conftest.cpython-311-pytest-8.3.4.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/helpers.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/r2r1_emit_evidence.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_01_baseline.cpython-311-pytest-8.3.4.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_02_propagation.cpython-311-pytest-8.3.4.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_03_negatives.cpython-311-pytest-8.3.4.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_04_tls.cpython-311-pytest-8.3.4.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_05_property_faults.cpython-311-pytest-8.3.4.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_06_private_root.cpython-311-pytest-8.3.4.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_07_acl_preflight.cpython-311-pytest-8.3.4.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_08_f01_vectors.cpython-311-pytest-8.3.4.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_09_qos.cpython-311-pytest-8.3.4.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_10_retention.cpython-311-pytest-8.3.4.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_11_vector_transport.cpython-311-pytest-8.3.4.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_12_supported_profile.cpython-311-pytest-8.3.4.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_13_supported_tls.cpython-311-pytest-8.3.4.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_14_g01_process_identity.cpython-311-pytest-8.3.4.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_15_r2_end_to_end_policy.cpython-311-pytest-8.3.4.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_16_r2r1_residual_correction.cpython-311-pytest-8.3.4.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_17_r2r1_evidence_emission.cpython-311-pytest-8.3.4.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_18_r2r2_final_narrow_closure.cpython-311-pytest-8.3.4.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_19_r2r2_field_level.cpython-311-pytest-8.3.4.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_20_r3_runner_engineering.cpython-311-pytest-8.3.4.pyc"
+            ]
+          }
+        },
+        "after": {
+          "check_id": "source_integrity",
+          "ok": false,
+          "reason_code": "UNTRACKED_SOURCE_PRESENT",
+          "detail": "untracked source is present and is not part of the candidate",
+          "observed": {
+            "dirty_tracked": [],
+            "dirty_staged": [],
+            "untracked": [
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/_probe.txt"
+            ],
+            "ignored": [
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/__init__.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/acl_preflight.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/client.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/f01reuse.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/harness_support.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/infra.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/private_root.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r2_policy.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r2r1_reconcile.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r2r1_structural.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r2r1_temporal.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r2r2_matrix.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r3_cli.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r3_control_manifest.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r3_evidence.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r3_gate.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r3_runner.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/r3_verify.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/supported_profile.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/supported_receiver.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/synthetic.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/__pycache__/wiretap.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/conftest.cpython-311-pytest-8.3.4.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/helpers.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/r2r1_emit_evidence.cpython-311.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_01_baseline.cpython-311-pytest-8.3.4.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_02_propagation.cpython-311-pytest-8.3.4.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_03_negatives.cpython-311-pytest-8.3.4.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_04_tls.cpython-311-pytest-8.3.4.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_05_property_faults.cpython-311-pytest-8.3.4.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_06_private_root.cpython-311-pytest-8.3.4.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_07_acl_preflight.cpython-311-pytest-8.3.4.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_08_f01_vectors.cpython-311-pytest-8.3.4.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_09_qos.cpython-311-pytest-8.3.4.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_10_retention.cpython-311-pytest-8.3.4.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_11_vector_transport.cpython-311-pytest-8.3.4.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_12_supported_profile.cpython-311-pytest-8.3.4.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_13_supported_tls.cpython-311-pytest-8.3.4.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_14_g01_process_identity.cpython-311-pytest-8.3.4.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_15_r2_end_to_end_policy.cpython-311-pytest-8.3.4.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_16_r2r1_residual_correction.cpython-311-pytest-8.3.4.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_17_r2r1_evidence_emission.cpython-311-pytest-8.3.4.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_18_r2r2_final_narrow_closure.cpython-311-pytest-8.3.4.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_19_r2r2_field_level.cpython-311-pytest-8.3.4.pyc",
+              "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/__pycache__/test_20_r3_runner_engineering.cpython-311-pytest-8.3.4.pyc"
+            ]
+          }
+        }
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:09.591214Z",
+      "finished_utc": "2026-12-03T18:55:09.646929Z",
+      "duration_s": 0.0557
+    },
+    {
+      "control_id": "A7-R3-A05",
+      "family": "runner_entry_gate",
+      "title": "entry gate refuses invalid private root assignments",
+      "expected": "a reused run root, a pointer-file path, and an unowned root are each refused with INVALID_PRIVATE_ROOT",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "pointer_file": {
+          "check_id": "private_assignment",
+          "ok": false,
+          "reason_code": "INVALID_PRIVATE_ROOT",
+          "detail": "a pointer file is not execution authority",
+          "observed": {
+            "kind": "run",
+            "raw": "/tmp/a7cp01_root_path"
+          }
+        },
+        "reused_run_root": {
+          "check_id": "private_assignment",
+          "ok": false,
+          "reason_code": "INVALID_PRIVATE_ROOT",
+          "detail": "run root failed private-root validation",
+          "observed": {
+            "kind": "run",
+            "raw": "/tmp/a7cp01-run.vws1x07g",
+            "error": "UnsafeRoot: run root must be empty; existing data is never overwritten"
+          }
+        },
+        "missing_root": {
+          "check_id": "private_assignment",
+          "ok": false,
+          "reason_code": "INVALID_PRIVATE_ROOT",
+          "detail": "run root was not explicitly supplied",
+          "observed": {
+            "kind": "run",
+            "raw": null
+          }
+        }
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:09.649516Z",
+      "finished_utc": "2026-12-03T18:55:09.675234Z",
+      "duration_s": 0.0257
+    },
+    {
+      "control_id": "A7-R3-A06",
+      "family": "runner_entry_gate",
+      "title": "entry gate refuses a wrong runtime identity",
+      "expected": "runtime version mismatch and failed qualification are refused with distinct reason codes",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "unqualified": {
+          "check_id": "runtime_identity",
+          "ok": false,
+          "reason_code": "RUNTIME_QUALIFICATION_FAILED",
+          "detail": "runtime did not qualify",
+          "observed": {
+            "qualified": false,
+            "mosquitto": "2.0.23"
+          }
+        },
+        "wrong_version": {
+          "check_id": "runtime_identity",
+          "ok": false,
+          "reason_code": "RUNTIME_VERSION_MISMATCH",
+          "detail": "runtime version or identity differs from the assignment",
+          "observed": {
+            "qualified": true,
+            "mosquitto": "2.0.17",
+            "openssl": "3.0.22",
+            "mismatched_key": "mosquitto",
+            "expected": "2.0.23"
+          }
+        },
+        "good": {
+          "check_id": "runtime_identity",
+          "ok": true,
+          "reason_code": "OK",
+          "detail": "",
+          "observed": {
+            "qualified": true,
+            "mosquitto": "2.0.23",
+            "openssl": "3.0.22"
+          }
+        }
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:09.678003Z",
+      "finished_utc": "2026-12-03T18:55:09.688858Z",
+      "duration_s": 0.0109
+    },
+    {
+      "control_id": "A7-R3-A07",
+      "family": "runner_entry_gate",
+      "title": "entry gate refuses moved protected or stray references",
+      "expected": "a protected reference or stray reference that does not match its frozen identity is refused",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "good_protected": {
+          "check_id": "protected_refs",
+          "ok": true,
+          "reason_code": "OK",
+          "detail": "",
+          "observed": {
+            "observed": {
+              "parallel/a7-secure-transport": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+            },
+            "mismatches": {}
+          }
+        },
+        "good_stray": {
+          "check_id": "stray_ref",
+          "ok": true,
+          "reason_code": "OK",
+          "detail": "",
+          "observed": {
+            "ref": "refs/heads/arena/2992a1da-agrisense",
+            "expected": "1cabc3467dbad731953261027defbb72712413ab",
+            "actual": "1cabc3467dbad731953261027defbb72712413ab"
+          }
+        },
+        "bad_protected": {
+          "check_id": "protected_refs",
+          "ok": false,
+          "reason_code": "PROTECTED_REFERENCE_MISMATCH",
+          "detail": "a protected reference does not match its frozen identity",
+          "observed": {
+            "observed": {
+              "parallel/a7-secure-transport": "ffffffffffffffffffffffffffffffffffffffff"
+            },
+            "mismatches": {
+              "parallel/a7-secure-transport": {
+                "expected": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+                "actual": "ffffffffffffffffffffffffffffffffffffffff"
+              }
+            }
+          }
+        },
+        "bad_stray": {
+          "check_id": "stray_ref",
+          "ok": false,
+          "reason_code": "STRAY_REFERENCE_MISMATCH",
+          "detail": "stray reference moved; stopping rather than continuing",
+          "observed": {
+            "ref": "refs/heads/arena/2992a1da-agrisense",
+            "expected": "1cabc3467dbad731953261027defbb72712413ab",
+            "actual": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+          }
+        }
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:09.691387Z",
+      "finished_utc": "2026-12-03T18:55:09.700070Z",
+      "duration_s": 0.0087
+    },
+    {
+      "control_id": "A7-R3-A08",
+      "family": "runner_entry_gate",
+      "title": "committed source inventory is complete and worktree-independent",
+      "expected": "the inventory is produced from committed blobs with a stable digest, and an assignment binding a different digest is refused",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "first": {
+          "check_id": "source_inventory",
+          "ok": true,
+          "reason_code": "OK",
+          "detail": "",
+          "observed": {
+            "file_count": 713,
+            "inventory_sha256": "fcda40aa721044f0381798f9f92f0a96fdcee13efcead70e5f99a82c80411897",
+            "expected": null
+          }
+        },
+        "second": {
+          "check_id": "source_inventory",
+          "ok": true,
+          "reason_code": "OK",
+          "detail": "",
+          "observed": {
+            "file_count": 713,
+            "inventory_sha256": "fcda40aa721044f0381798f9f92f0a96fdcee13efcead70e5f99a82c80411897",
+            "expected": null
+          }
+        },
+        "mismatch": {
+          "check_id": "source_inventory",
+          "ok": false,
+          "reason_code": "SOURCE_INVENTORY_MISMATCH",
+          "detail": "committed source inventory digest does not match the assignment",
+          "observed": {
+            "file_count": 713,
+            "inventory_sha256": "fcda40aa721044f0381798f9f92f0a96fdcee13efcead70e5f99a82c80411897",
+            "expected": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        }
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:09.704772Z",
+      "finished_utc": "2026-12-03T18:55:14.296651Z",
+      "duration_s": 4.5919
+    },
+    {
+      "control_id": "A7-R3-D01-FAILED_ADAPTER_BUILD",
+      "family": "runner_failure_propagation",
+      "title": "controlled FAILED_ADAPTER_BUILD propagates to a nonzero enclosing exit",
+      "expected": "FAILED_ADAPTER_BUILD at ADAPTER_BUILD yields a specific reason, prevents later success stages, and makes the enclosing process nonzero",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "ledger": {
+          "mode": "readiness",
+          "run_id": "r3-neg-FAILED_ADAPTER_BUILD",
+          "candidate": "controlled-fixture",
+          "fault_injected": true,
+          "fault": "FAILED_ADAPTER_BUILD",
+          "mandatory_ok": false,
+          "invoked_stages": [
+            "ENTRY_GATE",
+            "RUNTIME_QUALIFICATION",
+            "ADAPTER_BUILD",
+            "PROCESS_CLEANUP",
+            "LISTENER_CLEANUP"
+          ],
+          "prevented_stages": [
+            "NAMESPACE_SETUP",
+            "TEST_COLLECTION",
+            "TEST_PRODUCER",
+            "PRODUCER_WRAPPER",
+            "LOGGER",
+            "POST_EXECUTION_REPOSITORY_INTEGRITY",
+            "POST_EXECUTION_RUNTIME_INTEGRITY",
+            "SEMANTIC_VERIFIER",
+            "EVIDENCE_SCREENING",
+            "EVIDENCE_COPY",
+            "MANIFEST_COMPLETENESS",
+            "COMMITTED_ARTIFACT_VERIFICATION",
+            "ENCLOSING_PROCESS"
+          ],
+          "outcomes": [
+            {
+              "stage": "ENTRY_GATE",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "RUNTIME_QUALIFICATION",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "ADAPTER_BUILD",
+              "attempted": true,
+              "exit_code": 3,
+              "ok": false,
+              "reason": "INJECTED_FAILED_ADAPTER_BUILD",
+              "detail": "controlled fault",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "PROCESS_CLEANUP",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "LISTENER_CLEANUP",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            }
+          ]
+        },
+        "certified": false,
+        "certification_reason": "MANDATORY_STAGE_FAILED:ADAPTER_BUILD",
+        "enclosing_exit": 1,
+        "failed_stage": "ADAPTER_BUILD",
+        "failed_reason": "INJECTED_FAILED_ADAPTER_BUILD",
+        "prevented_stages": [
+          "NAMESPACE_SETUP",
+          "TEST_COLLECTION",
+          "TEST_PRODUCER",
+          "PRODUCER_WRAPPER",
+          "LOGGER",
+          "POST_EXECUTION_REPOSITORY_INTEGRITY",
+          "POST_EXECUTION_RUNTIME_INTEGRITY",
+          "SEMANTIC_VERIFIER",
+          "EVIDENCE_SCREENING",
+          "EVIDENCE_COPY",
+          "MANIFEST_COMPLETENESS",
+          "COMMITTED_ARTIFACT_VERIFICATION",
+          "ENCLOSING_PROCESS"
+        ],
+        "downstream_stages_that_ran": []
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:14.299440Z",
+      "finished_utc": "2026-12-03T18:55:14.299762Z",
+      "duration_s": 0.0003
+    },
+    {
+      "control_id": "A7-R3-D01-FAILED_NAMESPACE_SETUP",
+      "family": "runner_failure_propagation",
+      "title": "controlled FAILED_NAMESPACE_SETUP propagates to a nonzero enclosing exit",
+      "expected": "FAILED_NAMESPACE_SETUP at NAMESPACE_SETUP yields a specific reason, prevents later success stages, and makes the enclosing process nonzero",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "ledger": {
+          "mode": "readiness",
+          "run_id": "r3-neg-FAILED_NAMESPACE_SETUP",
+          "candidate": "controlled-fixture",
+          "fault_injected": true,
+          "fault": "FAILED_NAMESPACE_SETUP",
+          "mandatory_ok": false,
+          "invoked_stages": [
+            "ENTRY_GATE",
+            "RUNTIME_QUALIFICATION",
+            "ADAPTER_BUILD",
+            "NAMESPACE_SETUP",
+            "PROCESS_CLEANUP",
+            "LISTENER_CLEANUP"
+          ],
+          "prevented_stages": [
+            "TEST_COLLECTION",
+            "TEST_PRODUCER",
+            "PRODUCER_WRAPPER",
+            "LOGGER",
+            "POST_EXECUTION_REPOSITORY_INTEGRITY",
+            "POST_EXECUTION_RUNTIME_INTEGRITY",
+            "SEMANTIC_VERIFIER",
+            "EVIDENCE_SCREENING",
+            "EVIDENCE_COPY",
+            "MANIFEST_COMPLETENESS",
+            "COMMITTED_ARTIFACT_VERIFICATION",
+            "ENCLOSING_PROCESS"
+          ],
+          "outcomes": [
+            {
+              "stage": "ENTRY_GATE",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "RUNTIME_QUALIFICATION",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "ADAPTER_BUILD",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "NAMESPACE_SETUP",
+              "attempted": true,
+              "exit_code": 3,
+              "ok": false,
+              "reason": "INJECTED_FAILED_NAMESPACE_SETUP",
+              "detail": "controlled fault",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "PROCESS_CLEANUP",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "LISTENER_CLEANUP",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            }
+          ]
+        },
+        "certified": false,
+        "certification_reason": "MANDATORY_STAGE_FAILED:NAMESPACE_SETUP",
+        "enclosing_exit": 1,
+        "failed_stage": "NAMESPACE_SETUP",
+        "failed_reason": "INJECTED_FAILED_NAMESPACE_SETUP",
+        "prevented_stages": [
+          "TEST_COLLECTION",
+          "TEST_PRODUCER",
+          "PRODUCER_WRAPPER",
+          "LOGGER",
+          "POST_EXECUTION_REPOSITORY_INTEGRITY",
+          "POST_EXECUTION_RUNTIME_INTEGRITY",
+          "SEMANTIC_VERIFIER",
+          "EVIDENCE_SCREENING",
+          "EVIDENCE_COPY",
+          "MANIFEST_COMPLETENESS",
+          "COMMITTED_ARTIFACT_VERIFICATION",
+          "ENCLOSING_PROCESS"
+        ],
+        "downstream_stages_that_ran": []
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:14.302317Z",
+      "finished_utc": "2026-12-03T18:55:14.302572Z",
+      "duration_s": 0.0003
+    },
+    {
+      "control_id": "A7-R3-D01-FAILED_TEST_PRODUCER",
+      "family": "runner_failure_propagation",
+      "title": "controlled FAILED_TEST_PRODUCER propagates to a nonzero enclosing exit",
+      "expected": "FAILED_TEST_PRODUCER at TEST_PRODUCER yields a specific reason, prevents later success stages, and makes the enclosing process nonzero",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "ledger": {
+          "mode": "readiness",
+          "run_id": "r3-neg-FAILED_TEST_PRODUCER",
+          "candidate": "controlled-fixture",
+          "fault_injected": true,
+          "fault": "FAILED_TEST_PRODUCER",
+          "mandatory_ok": false,
+          "invoked_stages": [
+            "ENTRY_GATE",
+            "RUNTIME_QUALIFICATION",
+            "ADAPTER_BUILD",
+            "NAMESPACE_SETUP",
+            "TEST_COLLECTION",
+            "TEST_PRODUCER",
+            "PROCESS_CLEANUP",
+            "LISTENER_CLEANUP"
+          ],
+          "prevented_stages": [
+            "PRODUCER_WRAPPER",
+            "LOGGER",
+            "POST_EXECUTION_REPOSITORY_INTEGRITY",
+            "POST_EXECUTION_RUNTIME_INTEGRITY",
+            "SEMANTIC_VERIFIER",
+            "EVIDENCE_SCREENING",
+            "EVIDENCE_COPY",
+            "MANIFEST_COMPLETENESS",
+            "COMMITTED_ARTIFACT_VERIFICATION",
+            "ENCLOSING_PROCESS"
+          ],
+          "outcomes": [
+            {
+              "stage": "ENTRY_GATE",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "RUNTIME_QUALIFICATION",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "ADAPTER_BUILD",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "NAMESPACE_SETUP",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "TEST_COLLECTION",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "TEST_PRODUCER",
+              "attempted": true,
+              "exit_code": 3,
+              "ok": false,
+              "reason": "INJECTED_FAILED_TEST_PRODUCER",
+              "detail": "controlled fault",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "PROCESS_CLEANUP",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "LISTENER_CLEANUP",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            }
+          ]
+        },
+        "certified": false,
+        "certification_reason": "MANDATORY_STAGE_FAILED:TEST_PRODUCER",
+        "enclosing_exit": 1,
+        "failed_stage": "TEST_PRODUCER",
+        "failed_reason": "INJECTED_FAILED_TEST_PRODUCER",
+        "prevented_stages": [
+          "PRODUCER_WRAPPER",
+          "LOGGER",
+          "POST_EXECUTION_REPOSITORY_INTEGRITY",
+          "POST_EXECUTION_RUNTIME_INTEGRITY",
+          "SEMANTIC_VERIFIER",
+          "EVIDENCE_SCREENING",
+          "EVIDENCE_COPY",
+          "MANIFEST_COMPLETENESS",
+          "COMMITTED_ARTIFACT_VERIFICATION",
+          "ENCLOSING_PROCESS"
+        ],
+        "downstream_stages_that_ran": []
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:14.305401Z",
+      "finished_utc": "2026-12-03T18:55:14.305702Z",
+      "duration_s": 0.0003
+    },
+    {
+      "control_id": "A7-R3-D01-FAILED_OR_MISSING_VERIFIER_RESULT",
+      "family": "runner_failure_propagation",
+      "title": "controlled FAILED_OR_MISSING_VERIFIER_RESULT propagates to a nonzero enclosing exit",
+      "expected": "FAILED_OR_MISSING_VERIFIER_RESULT at SEMANTIC_VERIFIER yields a specific reason, prevents later success stages, and makes the enclosing process nonzero",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "ledger": {
+          "mode": "readiness",
+          "run_id": "r3-neg-FAILED_OR_MISSING_VERIFIER_RESULT",
+          "candidate": "controlled-fixture",
+          "fault_injected": true,
+          "fault": "FAILED_OR_MISSING_VERIFIER_RESULT",
+          "mandatory_ok": false,
+          "invoked_stages": [
+            "ENTRY_GATE",
+            "RUNTIME_QUALIFICATION",
+            "ADAPTER_BUILD",
+            "NAMESPACE_SETUP",
+            "TEST_COLLECTION",
+            "TEST_PRODUCER",
+            "PRODUCER_WRAPPER",
+            "LOGGER",
+            "POST_EXECUTION_REPOSITORY_INTEGRITY",
+            "POST_EXECUTION_RUNTIME_INTEGRITY",
+            "SEMANTIC_VERIFIER",
+            "PROCESS_CLEANUP",
+            "LISTENER_CLEANUP"
+          ],
+          "prevented_stages": [
+            "EVIDENCE_SCREENING",
+            "EVIDENCE_COPY",
+            "MANIFEST_COMPLETENESS",
+            "COMMITTED_ARTIFACT_VERIFICATION",
+            "ENCLOSING_PROCESS"
+          ],
+          "outcomes": [
+            {
+              "stage": "ENTRY_GATE",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "RUNTIME_QUALIFICATION",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "ADAPTER_BUILD",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "NAMESPACE_SETUP",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "TEST_COLLECTION",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "TEST_PRODUCER",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "PRODUCER_WRAPPER",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": 0,
+              "wrapper_exit": 0,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "LOGGER",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "POST_EXECUTION_REPOSITORY_INTEGRITY",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "POST_EXECUTION_RUNTIME_INTEGRITY",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "SEMANTIC_VERIFIER",
+              "attempted": true,
+              "exit_code": 3,
+              "ok": false,
+              "reason": "INJECTED_FAILED_OR_MISSING_VERIFIER_RESULT",
+              "detail": "controlled fault",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "PROCESS_CLEANUP",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "LISTENER_CLEANUP",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            }
+          ]
+        },
+        "certified": false,
+        "certification_reason": "MANDATORY_STAGE_FAILED:SEMANTIC_VERIFIER",
+        "enclosing_exit": 1,
+        "failed_stage": "SEMANTIC_VERIFIER",
+        "failed_reason": "INJECTED_FAILED_OR_MISSING_VERIFIER_RESULT",
+        "prevented_stages": [
+          "EVIDENCE_SCREENING",
+          "EVIDENCE_COPY",
+          "MANIFEST_COMPLETENESS",
+          "COMMITTED_ARTIFACT_VERIFICATION",
+          "ENCLOSING_PROCESS"
+        ],
+        "downstream_stages_that_ran": []
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:14.308448Z",
+      "finished_utc": "2026-12-03T18:55:14.308775Z",
+      "duration_s": 0.0003
+    },
+    {
+      "control_id": "A7-R3-D01-MISSING_REQUIRED_CONTROL",
+      "family": "runner_failure_propagation",
+      "title": "controlled MISSING_REQUIRED_CONTROL propagates to a nonzero enclosing exit",
+      "expected": "MISSING_REQUIRED_CONTROL at SEMANTIC_VERIFIER yields a specific reason, prevents later success stages, and makes the enclosing process nonzero",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "ledger": {
+          "mode": "readiness",
+          "run_id": "r3-neg-MISSING_REQUIRED_CONTROL",
+          "candidate": "controlled-fixture",
+          "fault_injected": true,
+          "fault": "MISSING_REQUIRED_CONTROL",
+          "mandatory_ok": false,
+          "invoked_stages": [
+            "ENTRY_GATE",
+            "RUNTIME_QUALIFICATION",
+            "ADAPTER_BUILD",
+            "NAMESPACE_SETUP",
+            "TEST_COLLECTION",
+            "TEST_PRODUCER",
+            "PRODUCER_WRAPPER",
+            "LOGGER",
+            "POST_EXECUTION_REPOSITORY_INTEGRITY",
+            "POST_EXECUTION_RUNTIME_INTEGRITY",
+            "SEMANTIC_VERIFIER",
+            "PROCESS_CLEANUP",
+            "LISTENER_CLEANUP"
+          ],
+          "prevented_stages": [
+            "EVIDENCE_SCREENING",
+            "EVIDENCE_COPY",
+            "MANIFEST_COMPLETENESS",
+            "COMMITTED_ARTIFACT_VERIFICATION",
+            "ENCLOSING_PROCESS"
+          ],
+          "outcomes": [
+            {
+              "stage": "ENTRY_GATE",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "RUNTIME_QUALIFICATION",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "ADAPTER_BUILD",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "NAMESPACE_SETUP",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "TEST_COLLECTION",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "TEST_PRODUCER",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "PRODUCER_WRAPPER",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": 0,
+              "wrapper_exit": 0,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "LOGGER",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "POST_EXECUTION_REPOSITORY_INTEGRITY",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "POST_EXECUTION_RUNTIME_INTEGRITY",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "SEMANTIC_VERIFIER",
+              "attempted": true,
+              "exit_code": 3,
+              "ok": false,
+              "reason": "INJECTED_MISSING_REQUIRED_CONTROL",
+              "detail": "controlled fault",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "PROCESS_CLEANUP",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "LISTENER_CLEANUP",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            }
+          ]
+        },
+        "certified": false,
+        "certification_reason": "MANDATORY_STAGE_FAILED:SEMANTIC_VERIFIER",
+        "enclosing_exit": 1,
+        "failed_stage": "SEMANTIC_VERIFIER",
+        "failed_reason": "INJECTED_MISSING_REQUIRED_CONTROL",
+        "prevented_stages": [
+          "EVIDENCE_SCREENING",
+          "EVIDENCE_COPY",
+          "MANIFEST_COMPLETENESS",
+          "COMMITTED_ARTIFACT_VERIFICATION",
+          "ENCLOSING_PROCESS"
+        ],
+        "downstream_stages_that_ran": []
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:14.311610Z",
+      "finished_utc": "2026-12-03T18:55:14.311924Z",
+      "duration_s": 0.0003
+    },
+    {
+      "control_id": "A7-R3-D01-FAILED_POST_RUN_INTEGRITY_CHECK",
+      "family": "runner_failure_propagation",
+      "title": "controlled FAILED_POST_RUN_INTEGRITY_CHECK propagates to a nonzero enclosing exit",
+      "expected": "FAILED_POST_RUN_INTEGRITY_CHECK at POST_EXECUTION_REPOSITORY_INTEGRITY yields a specific reason, prevents later success stages, and makes the enclosing process nonzero",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "ledger": {
+          "mode": "readiness",
+          "run_id": "r3-neg-FAILED_POST_RUN_INTEGRITY_CHECK",
+          "candidate": "controlled-fixture",
+          "fault_injected": true,
+          "fault": "FAILED_POST_RUN_INTEGRITY_CHECK",
+          "mandatory_ok": false,
+          "invoked_stages": [
+            "ENTRY_GATE",
+            "RUNTIME_QUALIFICATION",
+            "ADAPTER_BUILD",
+            "NAMESPACE_SETUP",
+            "TEST_COLLECTION",
+            "TEST_PRODUCER",
+            "PRODUCER_WRAPPER",
+            "LOGGER",
+            "POST_EXECUTION_REPOSITORY_INTEGRITY",
+            "PROCESS_CLEANUP",
+            "LISTENER_CLEANUP"
+          ],
+          "prevented_stages": [
+            "POST_EXECUTION_RUNTIME_INTEGRITY",
+            "SEMANTIC_VERIFIER",
+            "EVIDENCE_SCREENING",
+            "EVIDENCE_COPY",
+            "MANIFEST_COMPLETENESS",
+            "COMMITTED_ARTIFACT_VERIFICATION",
+            "ENCLOSING_PROCESS"
+          ],
+          "outcomes": [
+            {
+              "stage": "ENTRY_GATE",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "RUNTIME_QUALIFICATION",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "ADAPTER_BUILD",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "NAMESPACE_SETUP",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "TEST_COLLECTION",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "TEST_PRODUCER",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "PRODUCER_WRAPPER",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": 0,
+              "wrapper_exit": 0,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "LOGGER",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "POST_EXECUTION_REPOSITORY_INTEGRITY",
+              "attempted": true,
+              "exit_code": 3,
+              "ok": false,
+              "reason": "INJECTED_FAILED_POST_RUN_INTEGRITY_CHECK",
+              "detail": "controlled fault",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "PROCESS_CLEANUP",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "LISTENER_CLEANUP",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            }
+          ]
+        },
+        "certified": false,
+        "certification_reason": "MANDATORY_STAGE_FAILED:POST_EXECUTION_REPOSITORY_INTEGRITY",
+        "enclosing_exit": 1,
+        "failed_stage": "POST_EXECUTION_REPOSITORY_INTEGRITY",
+        "failed_reason": "INJECTED_FAILED_POST_RUN_INTEGRITY_CHECK",
+        "prevented_stages": [
+          "POST_EXECUTION_RUNTIME_INTEGRITY",
+          "SEMANTIC_VERIFIER",
+          "EVIDENCE_SCREENING",
+          "EVIDENCE_COPY",
+          "MANIFEST_COMPLETENESS",
+          "COMMITTED_ARTIFACT_VERIFICATION",
+          "ENCLOSING_PROCESS"
+        ],
+        "downstream_stages_that_ran": []
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:14.314993Z",
+      "finished_utc": "2026-12-03T18:55:14.315348Z",
+      "duration_s": 0.0004
+    },
+    {
+      "control_id": "A7-R3-D01-FAILED_CLEANUP",
+      "family": "runner_failure_propagation",
+      "title": "controlled FAILED_CLEANUP propagates to a nonzero enclosing exit",
+      "expected": "FAILED_CLEANUP at PROCESS_CLEANUP yields a specific reason, prevents later success stages, and makes the enclosing process nonzero",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "ledger": {
+          "mode": "readiness",
+          "run_id": "r3-neg-FAILED_CLEANUP",
+          "candidate": "controlled-fixture",
+          "fault_injected": true,
+          "fault": "FAILED_CLEANUP",
+          "mandatory_ok": false,
+          "invoked_stages": [
+            "ENTRY_GATE",
+            "RUNTIME_QUALIFICATION",
+            "ADAPTER_BUILD",
+            "NAMESPACE_SETUP",
+            "TEST_COLLECTION",
+            "TEST_PRODUCER",
+            "PRODUCER_WRAPPER",
+            "LOGGER",
+            "POST_EXECUTION_REPOSITORY_INTEGRITY",
+            "POST_EXECUTION_RUNTIME_INTEGRITY",
+            "SEMANTIC_VERIFIER",
+            "PROCESS_CLEANUP",
+            "LISTENER_CLEANUP"
+          ],
+          "prevented_stages": [
+            "EVIDENCE_SCREENING",
+            "EVIDENCE_COPY",
+            "MANIFEST_COMPLETENESS",
+            "COMMITTED_ARTIFACT_VERIFICATION",
+            "ENCLOSING_PROCESS"
+          ],
+          "outcomes": [
+            {
+              "stage": "ENTRY_GATE",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "RUNTIME_QUALIFICATION",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "ADAPTER_BUILD",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "NAMESPACE_SETUP",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "TEST_COLLECTION",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "TEST_PRODUCER",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "PRODUCER_WRAPPER",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": 0,
+              "wrapper_exit": 0,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "LOGGER",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "POST_EXECUTION_REPOSITORY_INTEGRITY",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "POST_EXECUTION_RUNTIME_INTEGRITY",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "SEMANTIC_VERIFIER",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "PROCESS_CLEANUP",
+              "attempted": true,
+              "exit_code": 3,
+              "ok": false,
+              "reason": "INJECTED_FAILED_CLEANUP",
+              "detail": "controlled fault",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "LISTENER_CLEANUP",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            }
+          ]
+        },
+        "certified": false,
+        "certification_reason": "MANDATORY_STAGE_FAILED:PROCESS_CLEANUP",
+        "enclosing_exit": 1,
+        "failed_stage": "PROCESS_CLEANUP",
+        "failed_reason": "INJECTED_FAILED_CLEANUP",
+        "prevented_stages": [
+          "EVIDENCE_SCREENING",
+          "EVIDENCE_COPY",
+          "MANIFEST_COMPLETENESS",
+          "COMMITTED_ARTIFACT_VERIFICATION",
+          "ENCLOSING_PROCESS"
+        ],
+        "downstream_stages_that_ran": []
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:14.318992Z",
+      "finished_utc": "2026-12-03T18:55:14.319272Z",
+      "duration_s": 0.0003
+    },
+    {
+      "control_id": "A7-R3-D01-FAILED_SCREENING",
+      "family": "runner_failure_propagation",
+      "title": "controlled FAILED_SCREENING propagates to a nonzero enclosing exit",
+      "expected": "FAILED_SCREENING at EVIDENCE_SCREENING yields a specific reason, prevents later success stages, and makes the enclosing process nonzero",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "ledger": {
+          "mode": "readiness",
+          "run_id": "r3-neg-FAILED_SCREENING",
+          "candidate": "controlled-fixture",
+          "fault_injected": true,
+          "fault": "FAILED_SCREENING",
+          "mandatory_ok": false,
+          "invoked_stages": [
+            "ENTRY_GATE",
+            "RUNTIME_QUALIFICATION",
+            "ADAPTER_BUILD",
+            "NAMESPACE_SETUP",
+            "TEST_COLLECTION",
+            "TEST_PRODUCER",
+            "PRODUCER_WRAPPER",
+            "LOGGER",
+            "POST_EXECUTION_REPOSITORY_INTEGRITY",
+            "POST_EXECUTION_RUNTIME_INTEGRITY",
+            "SEMANTIC_VERIFIER",
+            "PROCESS_CLEANUP",
+            "LISTENER_CLEANUP",
+            "EVIDENCE_SCREENING"
+          ],
+          "prevented_stages": [
+            "EVIDENCE_COPY",
+            "MANIFEST_COMPLETENESS",
+            "COMMITTED_ARTIFACT_VERIFICATION",
+            "ENCLOSING_PROCESS"
+          ],
+          "outcomes": [
+            {
+              "stage": "ENTRY_GATE",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "RUNTIME_QUALIFICATION",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "ADAPTER_BUILD",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "NAMESPACE_SETUP",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "TEST_COLLECTION",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "TEST_PRODUCER",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "PRODUCER_WRAPPER",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": 0,
+              "wrapper_exit": 0,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "LOGGER",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "POST_EXECUTION_REPOSITORY_INTEGRITY",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "POST_EXECUTION_RUNTIME_INTEGRITY",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "SEMANTIC_VERIFIER",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "PROCESS_CLEANUP",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "LISTENER_CLEANUP",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "EVIDENCE_SCREENING",
+              "attempted": true,
+              "exit_code": 3,
+              "ok": false,
+              "reason": "INJECTED_FAILED_SCREENING",
+              "detail": "controlled fault",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            }
+          ]
+        },
+        "certified": false,
+        "certification_reason": "MANDATORY_STAGE_FAILED:EVIDENCE_SCREENING",
+        "enclosing_exit": 1,
+        "failed_stage": "EVIDENCE_SCREENING",
+        "failed_reason": "INJECTED_FAILED_SCREENING",
+        "prevented_stages": [
+          "EVIDENCE_COPY",
+          "MANIFEST_COMPLETENESS",
+          "COMMITTED_ARTIFACT_VERIFICATION",
+          "ENCLOSING_PROCESS"
+        ],
+        "downstream_stages_that_ran": []
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:14.322775Z",
+      "finished_utc": "2026-12-03T18:55:14.323069Z",
+      "duration_s": 0.0003
+    },
+    {
+      "control_id": "A7-R3-D01-FAILED_EVIDENCE_COPY",
+      "family": "runner_failure_propagation",
+      "title": "controlled FAILED_EVIDENCE_COPY propagates to a nonzero enclosing exit",
+      "expected": "FAILED_EVIDENCE_COPY at EVIDENCE_COPY yields a specific reason, prevents later success stages, and makes the enclosing process nonzero",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "ledger": {
+          "mode": "readiness",
+          "run_id": "r3-neg-FAILED_EVIDENCE_COPY",
+          "candidate": "controlled-fixture",
+          "fault_injected": true,
+          "fault": "FAILED_EVIDENCE_COPY",
+          "mandatory_ok": false,
+          "invoked_stages": [
+            "ENTRY_GATE",
+            "RUNTIME_QUALIFICATION",
+            "ADAPTER_BUILD",
+            "NAMESPACE_SETUP",
+            "TEST_COLLECTION",
+            "TEST_PRODUCER",
+            "PRODUCER_WRAPPER",
+            "LOGGER",
+            "POST_EXECUTION_REPOSITORY_INTEGRITY",
+            "POST_EXECUTION_RUNTIME_INTEGRITY",
+            "SEMANTIC_VERIFIER",
+            "PROCESS_CLEANUP",
+            "LISTENER_CLEANUP",
+            "EVIDENCE_SCREENING",
+            "EVIDENCE_COPY"
+          ],
+          "prevented_stages": [
+            "MANIFEST_COMPLETENESS",
+            "COMMITTED_ARTIFACT_VERIFICATION",
+            "ENCLOSING_PROCESS"
+          ],
+          "outcomes": [
+            {
+              "stage": "ENTRY_GATE",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "RUNTIME_QUALIFICATION",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "ADAPTER_BUILD",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "NAMESPACE_SETUP",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "TEST_COLLECTION",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "TEST_PRODUCER",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "PRODUCER_WRAPPER",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": 0,
+              "wrapper_exit": 0,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "LOGGER",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "POST_EXECUTION_REPOSITORY_INTEGRITY",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "POST_EXECUTION_RUNTIME_INTEGRITY",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "SEMANTIC_VERIFIER",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "PROCESS_CLEANUP",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "LISTENER_CLEANUP",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "EVIDENCE_SCREENING",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "EVIDENCE_COPY",
+              "attempted": true,
+              "exit_code": 3,
+              "ok": false,
+              "reason": "INJECTED_FAILED_EVIDENCE_COPY",
+              "detail": "controlled fault",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            }
+          ]
+        },
+        "certified": false,
+        "certification_reason": "MANDATORY_STAGE_FAILED:EVIDENCE_COPY",
+        "enclosing_exit": 1,
+        "failed_stage": "EVIDENCE_COPY",
+        "failed_reason": "INJECTED_FAILED_EVIDENCE_COPY",
+        "prevented_stages": [
+          "MANIFEST_COMPLETENESS",
+          "COMMITTED_ARTIFACT_VERIFICATION",
+          "ENCLOSING_PROCESS"
+        ],
+        "downstream_stages_that_ran": []
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:14.326661Z",
+      "finished_utc": "2026-12-03T18:55:14.327012Z",
+      "duration_s": 0.0004
+    },
+    {
+      "control_id": "A7-R3-D01-MISSING_MANIFEST_LISTED_ARTIFACT",
+      "family": "runner_failure_propagation",
+      "title": "controlled MISSING_MANIFEST_LISTED_ARTIFACT propagates to a nonzero enclosing exit",
+      "expected": "MISSING_MANIFEST_LISTED_ARTIFACT at MANIFEST_COMPLETENESS yields a specific reason, prevents later success stages, and makes the enclosing process nonzero",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "ledger": {
+          "mode": "readiness",
+          "run_id": "r3-neg-MISSING_MANIFEST_LISTED_ARTIFACT",
+          "candidate": "controlled-fixture",
+          "fault_injected": true,
+          "fault": "MISSING_MANIFEST_LISTED_ARTIFACT",
+          "mandatory_ok": false,
+          "invoked_stages": [
+            "ENTRY_GATE",
+            "RUNTIME_QUALIFICATION",
+            "ADAPTER_BUILD",
+            "NAMESPACE_SETUP",
+            "TEST_COLLECTION",
+            "TEST_PRODUCER",
+            "PRODUCER_WRAPPER",
+            "LOGGER",
+            "POST_EXECUTION_REPOSITORY_INTEGRITY",
+            "POST_EXECUTION_RUNTIME_INTEGRITY",
+            "SEMANTIC_VERIFIER",
+            "PROCESS_CLEANUP",
+            "LISTENER_CLEANUP",
+            "EVIDENCE_SCREENING",
+            "EVIDENCE_COPY",
+            "MANIFEST_COMPLETENESS"
+          ],
+          "prevented_stages": [
+            "COMMITTED_ARTIFACT_VERIFICATION",
+            "ENCLOSING_PROCESS"
+          ],
+          "outcomes": [
+            {
+              "stage": "ENTRY_GATE",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "RUNTIME_QUALIFICATION",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "ADAPTER_BUILD",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "NAMESPACE_SETUP",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "TEST_COLLECTION",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "TEST_PRODUCER",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "PRODUCER_WRAPPER",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": 0,
+              "wrapper_exit": 0,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "LOGGER",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "POST_EXECUTION_REPOSITORY_INTEGRITY",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "POST_EXECUTION_RUNTIME_INTEGRITY",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "SEMANTIC_VERIFIER",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "PROCESS_CLEANUP",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "LISTENER_CLEANUP",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "EVIDENCE_SCREENING",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "EVIDENCE_COPY",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "MANIFEST_COMPLETENESS",
+              "attempted": true,
+              "exit_code": 3,
+              "ok": false,
+              "reason": "INJECTED_MISSING_MANIFEST_LISTED_ARTIFACT",
+              "detail": "controlled fault",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            }
+          ]
+        },
+        "certified": false,
+        "certification_reason": "MANDATORY_STAGE_FAILED:MANIFEST_COMPLETENESS",
+        "enclosing_exit": 1,
+        "failed_stage": "MANIFEST_COMPLETENESS",
+        "failed_reason": "INJECTED_MISSING_MANIFEST_LISTED_ARTIFACT",
+        "prevented_stages": [
+          "COMMITTED_ARTIFACT_VERIFICATION",
+          "ENCLOSING_PROCESS"
+        ],
+        "downstream_stages_that_ran": []
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:14.330915Z",
+      "finished_utc": "2026-12-03T18:55:14.331207Z",
+      "duration_s": 0.0003
+    },
+    {
+      "control_id": "A7-R3-D01-CONTRADICTORY_CHILD_AND_WRAPPER_RESULTS",
+      "family": "runner_failure_propagation",
+      "title": "controlled CONTRADICTORY_CHILD_AND_WRAPPER_RESULTS propagates to a nonzero enclosing exit",
+      "expected": "CONTRADICTORY_CHILD_AND_WRAPPER_RESULTS at PRODUCER_WRAPPER yields a specific reason, prevents later success stages, and makes the enclosing process nonzero",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "ledger": {
+          "mode": "readiness",
+          "run_id": "r3-neg-CONTRADICTORY_CHILD_AND_WRAPPER_RESULTS",
+          "candidate": "controlled-fixture",
+          "fault_injected": true,
+          "fault": "CONTRADICTORY_CHILD_AND_WRAPPER_RESULTS",
+          "mandatory_ok": false,
+          "invoked_stages": [
+            "ENTRY_GATE",
+            "RUNTIME_QUALIFICATION",
+            "ADAPTER_BUILD",
+            "NAMESPACE_SETUP",
+            "TEST_COLLECTION",
+            "TEST_PRODUCER",
+            "PRODUCER_WRAPPER",
+            "PROCESS_CLEANUP",
+            "LISTENER_CLEANUP"
+          ],
+          "prevented_stages": [
+            "LOGGER",
+            "POST_EXECUTION_REPOSITORY_INTEGRITY",
+            "POST_EXECUTION_RUNTIME_INTEGRITY",
+            "SEMANTIC_VERIFIER",
+            "EVIDENCE_SCREENING",
+            "EVIDENCE_COPY",
+            "MANIFEST_COMPLETENESS",
+            "COMMITTED_ARTIFACT_VERIFICATION",
+            "ENCLOSING_PROCESS"
+          ],
+          "outcomes": [
+            {
+              "stage": "ENTRY_GATE",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "RUNTIME_QUALIFICATION",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "ADAPTER_BUILD",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "NAMESPACE_SETUP",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "TEST_COLLECTION",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "TEST_PRODUCER",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "PRODUCER_WRAPPER",
+              "attempted": true,
+              "exit_code": 1,
+              "ok": false,
+              "reason": "CONTRADICTORY_CHILD_AND_WRAPPER_RESULTS",
+              "detail": "child-written exit 3 != observed 0",
+              "child_exit": 0,
+              "wrapper_exit": 0,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "PROCESS_CLEANUP",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "LISTENER_CLEANUP",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            }
+          ]
+        },
+        "certified": false,
+        "certification_reason": "MANDATORY_STAGE_FAILED:PRODUCER_WRAPPER",
+        "enclosing_exit": 1,
+        "failed_stage": "PRODUCER_WRAPPER",
+        "failed_reason": "CONTRADICTORY_CHILD_AND_WRAPPER_RESULTS",
+        "prevented_stages": [
+          "LOGGER",
+          "POST_EXECUTION_REPOSITORY_INTEGRITY",
+          "POST_EXECUTION_RUNTIME_INTEGRITY",
+          "SEMANTIC_VERIFIER",
+          "EVIDENCE_SCREENING",
+          "EVIDENCE_COPY",
+          "MANIFEST_COMPLETENESS",
+          "COMMITTED_ARTIFACT_VERIFICATION",
+          "ENCLOSING_PROCESS"
+        ],
+        "downstream_stages_that_ran": []
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:14.335219Z",
+      "finished_utc": "2026-12-03T18:55:14.335508Z",
+      "duration_s": 0.0003
+    },
+    {
+      "control_id": "A7-R3-D02",
+      "family": "runner_failure_propagation",
+      "title": "successful producer plus failed mandatory postcondition yields nonzero enclosing exit",
+      "expected": "the producer exits 0, the post-run integrity postcondition fails, success certification is prevented and the enclosing process is nonzero",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "producer_exit": 0,
+        "producer_ok": true,
+        "wrapper_exit": 0,
+        "wrapper_child_exit": 0,
+        "postcondition_stage": "POST_EXECUTION_REPOSITORY_INTEGRITY",
+        "postcondition_exit": 3,
+        "postcondition_reason": "INJECTED_FAILED_POST_RUN_INTEGRITY_CHECK",
+        "verifier_attempted": false,
+        "certified": false,
+        "certification_reason": "MANDATORY_STAGE_FAILED:POST_EXECUTION_REPOSITORY_INTEGRITY",
+        "enclosing_exit": 1,
+        "prevented": [
+          "POST_EXECUTION_RUNTIME_INTEGRITY",
+          "SEMANTIC_VERIFIER",
+          "EVIDENCE_SCREENING",
+          "EVIDENCE_COPY",
+          "MANIFEST_COMPLETENESS",
+          "COMMITTED_ARTIFACT_VERIFICATION",
+          "ENCLOSING_PROCESS"
+        ]
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:14.339842Z",
+      "finished_utc": "2026-12-03T18:55:14.340018Z",
+      "duration_s": 0.0002
+    },
+    {
+      "control_id": "A7-R3-D03",
+      "family": "runner_failure_propagation",
+      "title": "valid bounded readiness path reaches a zero enclosing exit",
+      "expected": "with every mandatory stage successful the ledger certifies and the enclosing exit is zero while remaining explicitly non-authoritative",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "ledger": {
+          "mode": "readiness",
+          "run_id": "r3-positive",
+          "candidate": "fixture",
+          "fault_injected": false,
+          "fault": "NONE",
+          "mandatory_ok": true,
+          "invoked_stages": [
+            "ENTRY_GATE",
+            "RUNTIME_QUALIFICATION",
+            "ADAPTER_BUILD",
+            "NAMESPACE_SETUP",
+            "TEST_COLLECTION",
+            "TEST_PRODUCER",
+            "PRODUCER_WRAPPER",
+            "LOGGER",
+            "POST_EXECUTION_REPOSITORY_INTEGRITY",
+            "POST_EXECUTION_RUNTIME_INTEGRITY",
+            "SEMANTIC_VERIFIER",
+            "PROCESS_CLEANUP",
+            "LISTENER_CLEANUP",
+            "EVIDENCE_SCREENING",
+            "EVIDENCE_COPY",
+            "MANIFEST_COMPLETENESS",
+            "COMMITTED_ARTIFACT_VERIFICATION",
+            "ENCLOSING_PROCESS"
+          ],
+          "prevented_stages": [],
+          "outcomes": [
+            {
+              "stage": "ENTRY_GATE",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "RUNTIME_QUALIFICATION",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "ADAPTER_BUILD",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "NAMESPACE_SETUP",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "TEST_COLLECTION",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "TEST_PRODUCER",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "PRODUCER_WRAPPER",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": 0,
+              "wrapper_exit": 0,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "LOGGER",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "POST_EXECUTION_REPOSITORY_INTEGRITY",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "POST_EXECUTION_RUNTIME_INTEGRITY",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "SEMANTIC_VERIFIER",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "PROCESS_CLEANUP",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "LISTENER_CLEANUP",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "EVIDENCE_SCREENING",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "EVIDENCE_COPY",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "MANIFEST_COMPLETENESS",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "COMMITTED_ARTIFACT_VERIFICATION",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            },
+            {
+              "stage": "ENCLOSING_PROCESS",
+              "attempted": true,
+              "exit_code": 0,
+              "ok": true,
+              "reason": "OK",
+              "detail": "",
+              "child_exit": null,
+              "wrapper_exit": null,
+              "observed": {},
+              "invoked_utc": "2026-12-03T18:55:14Z"
+            }
+          ]
+        },
+        "certified": true,
+        "reason": "OK",
+        "enclosing_exit": 0
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:14.344274Z",
+      "finished_utc": "2026-12-03T18:55:14.344412Z",
+      "duration_s": 0.0001
+    },
+    {
+      "control_id": "A7-R3-D04",
+      "family": "runner_failure_propagation",
+      "title": "authoritative mode remains fail closed during R3",
+      "expected": "constructing an authoritative run raises rather than dispatching, and a caller-set boolean is not accepted as Central authorization",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "authoritative_construct": "REFUSED: authoritative mode requires explicit Central R4 authorization and is fail closed during R3",
+        "readiness_fault": "PERMITTED"
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:14.348979Z",
+      "finished_utc": "2026-12-03T18:55:14.348998Z",
+      "duration_s": 0.0
+    },
+    {
+      "control_id": "A7-R3-B01",
+      "family": "semantic_verifier",
+      "title": "semantic verifier accepts a control whose observations satisfy the manifest",
+      "expected": "a record with the required semantic observations verifies successfully",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "verdict": {
+          "ok": true,
+          "exit_code": 0,
+          "checked_controls": 1,
+          "checked_evidence": 1,
+          "reasons": [],
+          "violations": []
+        }
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:14.353596Z",
+      "finished_utc": "2026-12-03T18:55:14.353712Z",
+      "duration_s": 0.0002
+    },
+    {
+      "control_id": "A7-R3-B02-MISSING_REQUIRED_CONTROL",
+      "family": "semantic_verifier",
+      "title": "semantic verifier rejects MISSING_REQUIRED_CONTROL",
+      "expected": "the verifier refuses the record with the specific reason code even when the producer wrote PASS",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "verdict": {
+          "ok": false,
+          "exit_code": 1,
+          "checked_controls": 1,
+          "checked_evidence": 0,
+          "reasons": [
+            "MISSING_REQUIRED_CONTROL"
+          ],
+          "violations": [
+            {
+              "code": "MISSING_REQUIRED_CONTROL",
+              "subject": "A7-T-01",
+              "detail": "required control produced no record",
+              "evidence": {}
+            }
+          ]
+        },
+        "case": "MISSING_REQUIRED_CONTROL"
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:14.358449Z",
+      "finished_utc": "2026-12-03T18:55:14.358481Z",
+      "duration_s": 0.0
+    },
+    {
+      "control_id": "A7-R3-B02-FAILED_CONTROL",
+      "family": "semantic_verifier",
+      "title": "semantic verifier rejects FAILED_CONTROL",
+      "expected": "the verifier refuses the record with the specific reason code even when the producer wrote PASS",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "verdict": {
+          "ok": false,
+          "exit_code": 1,
+          "checked_controls": 1,
+          "checked_evidence": 0,
+          "reasons": [
+            "FAILED_CONTROL"
+          ],
+          "violations": [
+            {
+              "code": "FAILED_CONTROL",
+              "subject": "A7-T-01",
+              "detail": "control status is 'FAIL'",
+              "evidence": {
+                "status": "FAIL"
+              }
+            }
+          ]
+        },
+        "case": "FAILED_CONTROL"
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:14.363167Z",
+      "finished_utc": "2026-12-03T18:55:14.363202Z",
+      "duration_s": 0.0
+    },
+    {
+      "control_id": "A7-R3-B02-MANDATORY_CONTROL_NOT_EXECUTED",
+      "family": "semantic_verifier",
+      "title": "semantic verifier rejects MANDATORY_CONTROL_NOT_EXECUTED",
+      "expected": "the verifier refuses the record with the specific reason code even when the producer wrote PASS",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "verdict": {
+          "ok": false,
+          "exit_code": 1,
+          "checked_controls": 1,
+          "checked_evidence": 0,
+          "reasons": [
+            "MANDATORY_CONTROL_NOT_EXECUTED"
+          ],
+          "violations": [
+            {
+              "code": "MANDATORY_CONTROL_NOT_EXECUTED",
+              "subject": "A7-T-01",
+              "detail": "mandatory control was not executed",
+              "evidence": {}
+            }
+          ]
+        },
+        "case": "MANDATORY_CONTROL_NOT_EXECUTED"
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:14.368046Z",
+      "finished_utc": "2026-12-03T18:55:14.368077Z",
+      "duration_s": 0.0
+    },
+    {
+      "control_id": "A7-R3-B02-UNAPPROVED_SKIP",
+      "family": "semantic_verifier",
+      "title": "semantic verifier rejects UNAPPROVED_SKIP",
+      "expected": "the verifier refuses the record with the specific reason code even when the producer wrote PASS",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "verdict": {
+          "ok": false,
+          "exit_code": 1,
+          "checked_controls": 1,
+          "checked_evidence": 0,
+          "reasons": [
+            "UNAPPROVED_SKIP"
+          ],
+          "violations": [
+            {
+              "code": "UNAPPROVED_SKIP",
+              "subject": "A7-T-01",
+              "detail": "skip is not approved for this control",
+              "evidence": {}
+            }
+          ]
+        },
+        "case": "UNAPPROVED_SKIP"
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:14.372954Z",
+      "finished_utc": "2026-12-03T18:55:14.372982Z",
+      "duration_s": 0.0
+    },
+    {
+      "control_id": "A7-R3-B02-DUPLICATE_CONTROL_RECORD",
+      "family": "semantic_verifier",
+      "title": "semantic verifier rejects DUPLICATE_CONTROL_RECORD",
+      "expected": "the verifier refuses the record with the specific reason code even when the producer wrote PASS",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "verdict": {
+          "ok": false,
+          "exit_code": 1,
+          "checked_controls": 1,
+          "checked_evidence": 0,
+          "reasons": [
+            "DUPLICATE_CONTROL_RECORD"
+          ],
+          "violations": [
+            {
+              "code": "DUPLICATE_CONTROL_RECORD",
+              "subject": "A7-T-01",
+              "detail": "the same control was recorded more than once",
+              "evidence": {}
+            }
+          ]
+        },
+        "case": "DUPLICATE_CONTROL_RECORD"
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:14.377758Z",
+      "finished_utc": "2026-12-03T18:55:14.377787Z",
+      "duration_s": 0.0
+    },
+    {
+      "control_id": "A7-R3-B02-UNEXPECTED_CONTROL_SUBSTITUTION",
+      "family": "semantic_verifier",
+      "title": "semantic verifier rejects UNEXPECTED_CONTROL_SUBSTITUTION",
+      "expected": "the verifier refuses the record with the specific reason code even when the producer wrote PASS",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "verdict": {
+          "ok": false,
+          "exit_code": 1,
+          "checked_controls": 1,
+          "checked_evidence": 0,
+          "reasons": [
+            "UNEXPECTED_CONTROL_SUBSTITUTION"
+          ],
+          "violations": [
+            {
+              "code": "UNEXPECTED_CONTROL_SUBSTITUTION",
+              "subject": "A7-T-99",
+              "detail": "record is not authorized by the manifest",
+              "evidence": {}
+            }
+          ]
+        },
+        "case": "UNEXPECTED_CONTROL_SUBSTITUTION"
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:14.382582Z",
+      "finished_utc": "2026-12-03T18:55:14.382610Z",
+      "duration_s": 0.0
+    },
+    {
+      "control_id": "A7-R3-B02-MISSING_REQUIRED_EVIDENCE",
+      "family": "semantic_verifier",
+      "title": "semantic verifier rejects MISSING_REQUIRED_EVIDENCE",
+      "expected": "the verifier refuses the record with the specific reason code even when the producer wrote PASS",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "verdict": {
+          "ok": false,
+          "exit_code": 1,
+          "checked_controls": 1,
+          "checked_evidence": 0,
+          "reasons": [
+            "MISSING_REQUIRED_EVIDENCE"
+          ],
+          "violations": [
+            {
+              "code": "MISSING_REQUIRED_EVIDENCE",
+              "subject": "A7-T-01",
+              "detail": "required artifact absent: absent.json",
+              "evidence": {}
+            }
+          ]
+        },
+        "case": "MISSING_REQUIRED_EVIDENCE"
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:14.387998Z",
+      "finished_utc": "2026-12-03T18:55:14.388052Z",
+      "duration_s": 0.0001
+    },
+    {
+      "control_id": "A7-R3-B02-WRONG_EXECUTION_IDENTITY",
+      "family": "semantic_verifier",
+      "title": "semantic verifier rejects WRONG_EXECUTION_IDENTITY",
+      "expected": "the verifier refuses the record with the specific reason code even when the producer wrote PASS",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "verdict": {
+          "ok": false,
+          "exit_code": 1,
+          "checked_controls": 1,
+          "checked_evidence": 0,
+          "reasons": [
+            "WRONG_EXECUTION_IDENTITY"
+          ],
+          "violations": [
+            {
+              "code": "WRONG_EXECUTION_IDENTITY",
+              "subject": "A7-T-01",
+              "detail": "control record is attributed to a different candidate",
+              "evidence": {
+                "expected": "cand",
+                "actual": "other-candidate"
+              }
+            }
+          ]
+        },
+        "case": "WRONG_EXECUTION_IDENTITY"
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:14.393190Z",
+      "finished_utc": "2026-12-03T18:55:14.393217Z",
+      "duration_s": 0.0
+    },
+    {
+      "control_id": "A7-R3-B02-MALFORMED_CONTROL_RECORD",
+      "family": "semantic_verifier",
+      "title": "semantic verifier rejects MALFORMED_CONTROL_RECORD",
+      "expected": "the verifier refuses the record with the specific reason code even when the producer wrote PASS",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "verdict": {
+          "ok": false,
+          "exit_code": 1,
+          "checked_controls": 1,
+          "checked_evidence": 0,
+          "reasons": [
+            "MALFORMED_CONTROL_RECORD"
+          ],
+          "violations": [
+            {
+              "code": "MALFORMED_CONTROL_RECORD",
+              "subject": "A7-T-01",
+              "detail": "control has no status",
+              "evidence": {}
+            }
+          ]
+        },
+        "case": "MALFORMED_CONTROL_RECORD"
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:14.398207Z",
+      "finished_utc": "2026-12-03T18:55:14.398228Z",
+      "duration_s": 0.0
+    },
+    {
+      "control_id": "A7-R3-B02-MISSING_REQUIRED_CAUSAL_OBSERVATION",
+      "family": "semantic_verifier",
+      "title": "semantic verifier rejects MISSING_REQUIRED_CAUSAL_OBSERVATION",
+      "expected": "the verifier refuses the record with the specific reason code even when the producer wrote PASS",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "verdict": {
+          "ok": false,
+          "exit_code": 1,
+          "checked_controls": 1,
+          "checked_evidence": 0,
+          "reasons": [
+            "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+          ],
+          "violations": [
+            {
+              "code": "MISSING_REQUIRED_CAUSAL_OBSERVATION",
+              "subject": "A7-T-01",
+              "detail": "required observation needed != True",
+              "evidence": {
+                "expected": true,
+                "actual": null
+              }
+            }
+          ]
+        },
+        "case": "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:14.403179Z",
+      "finished_utc": "2026-12-03T18:55:14.403331Z",
+      "duration_s": 0.0002
+    },
+    {
+      "control_id": "A7-R3-B03",
+      "family": "semantic_verifier",
+      "title": "semantic verifier refuses a PASS record carrying no observations",
+      "expected": "a control that reports PASS but supplies no structured observations is rejected as MISSING_REQUIRED_CAUSAL_OBSERVATION",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "verdict": {
+          "ok": false,
+          "exit_code": 1,
+          "checked_controls": 1,
+          "checked_evidence": 0,
+          "reasons": [
+            "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+          ],
+          "violations": [
+            {
+              "code": "MISSING_REQUIRED_CAUSAL_OBSERVATION",
+              "subject": "A7-T-01",
+              "detail": "control recorded no structured observations",
+              "evidence": {}
+            }
+          ]
+        }
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:14.408269Z",
+      "finished_utc": "2026-12-03T18:55:14.408348Z",
+      "duration_s": 0.0001
+    },
+    {
+      "control_id": "A7-R3-B04",
+      "family": "semantic_verifier",
+      "title": "PUBACK codes are interpreted by meaning rather than by presence",
+      "expected": "135 satisfies an authorization-denial requirement, 16 does not, and PUBACK 0 is not read as application admission",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "v135": {
+          "ok": true,
+          "exit_code": 0,
+          "checked_controls": 1,
+          "checked_evidence": 0,
+          "reasons": [],
+          "violations": []
+        },
+        "v16": {
+          "ok": false,
+          "exit_code": 1,
+          "checked_controls": 1,
+          "checked_evidence": 0,
+          "reasons": [
+            "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+          ],
+          "violations": [
+            {
+              "code": "MISSING_REQUIRED_CAUSAL_OBSERVATION",
+              "subject": "A7-T-01",
+              "detail": "refusal codes are not authorization denial (135)",
+              "evidence": {
+                "actual": [
+                  16
+                ],
+                "offending": [
+                  16
+                ]
+              }
+            }
+          ]
+        },
+        "v_zero": {
+          "ok": false,
+          "exit_code": 1,
+          "checked_controls": 1,
+          "checked_evidence": 0,
+          "reasons": [
+            "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+          ],
+          "violations": [
+            {
+              "code": "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT",
+              "subject": "A7-T-01",
+              "detail": "PUBACK 0 was treated as application admission",
+              "evidence": {
+                "actual": 0
+              }
+            }
+          ]
+        }
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:14.413207Z",
+      "finished_utc": "2026-12-03T18:55:14.413363Z",
+      "duration_s": 0.0002
+    },
+    {
+      "control_id": "A7-R3-B05",
+      "family": "semantic_verifier",
+      "title": "collection reconciliation rejects missing and substituted test nodes",
+      "expected": "a required node absent from collection and an unauthorized node present are both refused, independently of the collected total",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "good": {
+          "ok": true,
+          "exit_code": 0,
+          "checked_controls": 2,
+          "checked_evidence": 0,
+          "reasons": [],
+          "violations": []
+        },
+        "bad": {
+          "ok": false,
+          "exit_code": 1,
+          "checked_controls": 2,
+          "checked_evidence": 0,
+          "reasons": [
+            "MISSING_REQUIRED_TEST",
+            "UNEXPECTED_TEST_NODE"
+          ],
+          "violations": [
+            {
+              "code": "MISSING_REQUIRED_TEST",
+              "subject": "tests/test_y.py::test_y",
+              "detail": "required test node was not collected",
+              "evidence": {}
+            },
+            {
+              "code": "UNEXPECTED_TEST_NODE",
+              "subject": "tests/test_evil.py::test_evil",
+              "detail": "collected node is not authorized by the manifest",
+              "evidence": {}
+            }
+          ]
+        }
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:14.418305Z",
+      "finished_utc": "2026-12-03T18:55:14.418346Z",
+      "duration_s": 0.0
+    },
+    {
+      "control_id": "A7-R3-B06",
+      "family": "semantic_verifier",
+      "title": "a zero producer exit cannot rescue a failed semantic check",
+      "expected": "the combined verdict is a failure when semantics fail even though the producer exited zero, and a disagreeing child exit file is itself a contradiction",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "combined": {
+          "ok": false,
+          "exit_code": 1,
+          "checked_controls": 0,
+          "checked_evidence": 0,
+          "reasons": [
+            "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT",
+            "FAILED_CONTROL"
+          ],
+          "violations": [
+            {
+              "code": "FAILED_CONTROL",
+              "subject": "A7-T-01",
+              "detail": "control failed",
+              "evidence": {}
+            },
+            {
+              "code": "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT",
+              "subject": "producer",
+              "detail": "child-written exit file disagrees with the independently observed exit",
+              "evidence": {
+                "observed": 0,
+                "child_written": "3"
+              }
+            }
+          ]
+        },
+        "clean": {
+          "ok": true,
+          "exit_code": 0,
+          "checked_controls": 0,
+          "checked_evidence": 0,
+          "reasons": [],
+          "violations": []
+        },
+        "path": ""
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:14.423297Z",
+      "finished_utc": "2026-12-03T18:55:14.423409Z",
+      "duration_s": 0.0001
+    },
+    {
+      "control_id": "A7-R3-B07",
+      "family": "semantic_verifier",
+      "title": "control manifest is derived from actual source with exact node coverage",
+      "expected": "the manifest maps every discovered test node to its control family and reports no duplicate control ids across nodes",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "control_count": 137,
+        "test_node_count": 113,
+        "families": [
+          "acl_preflight",
+          "authorization_and_identity_negatives",
+          "canonical_f01_vectors",
+          "canonical_vector_transport",
+          "end_to_end_policy",
+          "evidence_emission",
+          "field_level_attribution",
+          "final_narrow_closure",
+          "ordinary_path_baseline",
+          "private_root_assignment",
+          "process_identity_discrepancy",
+          "property_mode_fault_containment",
+          "publisher_principal_propagation",
+          "qos_semantics",
+          "residual_correction",
+          "retention_and_expiry",
+          "runner_engineering",
+          "selected_tls_lifecycle",
+          "supported_profile",
+          "tls_and_mtls_profiles"
+        ],
+        "duplicate_ids": [],
+        "manifest_sha256": "a6a592352694f75722ead8d0f72d05ab749810c94a4aa89f04e29b0272938128"
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:14.429657Z",
+      "finished_utc": "2026-12-03T18:55:14.829643Z",
+      "duration_s": 0.4
+    },
+    {
+      "control_id": "A7-R3-E01",
+      "family": "evidence_gate",
+      "title": "manifest gate rejects a listed artifact that is absent and an unlisted artifact",
+      "expected": "both MISSING_MANIFEST_LISTED_ARTIFACT and UNLISTED_ARTIFACT_PRESENT are reported against the real evidence root",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "result": {
+          "gate": "manifest_completeness",
+          "ok": false,
+          "exit_code": 1,
+          "checks": 1,
+          "reason_codes": [
+            "MISSING_MANIFEST_LISTED_ARTIFACT",
+            "UNLISTED_ARTIFACT_PRESENT"
+          ],
+          "findings": [
+            {
+              "code": "MISSING_MANIFEST_LISTED_ARTIFACT",
+              "subject": "missing.json",
+              "detail": "listed artifact does not exist locally",
+              "evidence": {}
+            },
+            {
+              "code": "UNLISTED_ARTIFACT_PRESENT",
+              "subject": "stowaway.json",
+              "detail": "artifact exists but is not listed in the manifest",
+              "evidence": {}
+            }
+          ],
+          "observed": {
+            "listed": 2,
+            "require_staged": false,
+            "require_committed": false,
+            "require_remote": false,
+            "remote_ref": null
+          }
+        }
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:14.835393Z",
+      "finished_utc": "2026-12-03T18:55:14.836052Z",
+      "duration_s": 0.0007
+    },
+    {
+      "control_id": "A7-R3-E02",
+      "family": "evidence_gate",
+      "title": "evidence gate refuses an artifact excluded by a repository ignore rule",
+      "expected": "a .log artifact that a repository ignore rule excludes is reported as ARTIFACT_EXCLUDED_BY_IGNORE_RULE rather than silently omitted",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "result": {
+          "gate": "manifest_completeness",
+          "ok": false,
+          "exit_code": 1,
+          "checks": 2,
+          "reason_codes": [
+            "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+            "ARTIFACT_PRESENT_BUT_NOT_STAGED"
+          ],
+          "findings": [
+            {
+              "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+              "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/_ignore_probe/broker.log",
+              "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+              "evidence": {}
+            },
+            {
+              "code": "ARTIFACT_PRESENT_BUT_NOT_STAGED",
+              "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/_ignore_probe/record.json",
+              "detail": "artifact is not staged",
+              "evidence": {}
+            }
+          ],
+          "observed": {
+            "listed": 2,
+            "require_staged": true,
+            "require_committed": false,
+            "require_remote": false,
+            "remote_ref": null
+          }
+        },
+        "reason_codes": [
+          "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+          "ARTIFACT_PRESENT_BUT_NOT_STAGED"
+        ]
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:14.841476Z",
+      "finished_utc": "2026-12-03T18:55:14.857292Z",
+      "duration_s": 0.0158
+    },
+    {
+      "control_id": "A7-R3-E03",
+      "family": "evidence_gate",
+      "title": "evidence screening refuses secret-shaped content and forbidden artifact types",
+      "expected": "a synthetic password-shaped string and a binary library type are both refused",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "result": {
+          "gate": "evidence_screening",
+          "ok": false,
+          "exit_code": 1,
+          "checks": 2,
+          "reason_codes": [
+            "SECRET_PATTERN_FOUND",
+            "UNSUPPORTED_ARTIFACT_TYPE"
+          ],
+          "findings": [
+            {
+              "code": "SECRET_PATTERN_FOUND",
+              "subject": "leak.txt",
+              "detail": "secret-shaped content: synthetic_password_value",
+              "evidence": {}
+            },
+            {
+              "code": "UNSUPPORTED_ARTIFACT_TYPE",
+              "subject": "lib.so",
+              "detail": "artifact type '.so' must not be published as evidence",
+              "evidence": {}
+            }
+          ],
+          "observed": {
+            "root": "/tmp/pytest-of-user/pytest-32/test_r3e_screening_rejects_sec0/evidence",
+            "files_screened": 2,
+            "patterns_checked": [
+              "aws_access_key",
+              "github_token",
+              "mosquitto_password_hash",
+              "private_key_block",
+              "synthetic_password_value"
+            ]
+          }
+        },
+        "reason_codes": [
+          "SECRET_PATTERN_FOUND",
+          "UNSUPPORTED_ARTIFACT_TYPE"
+        ]
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:14.862931Z",
+      "finished_utc": "2026-12-03T18:55:14.863342Z",
+      "duration_s": 0.0004
+    },
+    {
+      "control_id": "A7-R3-E04",
+      "family": "evidence_gate",
+      "title": "manifest parser handles spaced paths and rejects malformed rows explicitly",
+      "expected": "a path containing spaces is parsed intact and an unparseable row is reported rather than skipped",
+      "status": "PASS",
+      "causal_stage": null,
+      "observed": {
+        "paths": [
+          "dir/with space/file.json",
+          "other.txt"
+        ],
+        "result": {
+          "gate": "manifest_parse",
+          "ok": false,
+          "exit_code": 1,
+          "checks": 2,
+          "reason_codes": [
+            "MALFORMED_MANIFEST"
+          ],
+          "findings": [
+            {
+              "code": "MALFORMED_MANIFEST",
+              "subject": "line 3",
+              "detail": "row is not 'sha256  bytes  path'",
+              "evidence": {
+                "row": "not-a-row"
+              }
+            }
+          ],
+          "observed": {
+            "entry_count": 2,
+            "self_reference_rule": "MANIFEST.sha256 may omit or include itself; it is verified separately because a file cannot contain its own digest",
+            "self_rows_present": 0
+          }
+        }
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:14.868814Z",
+      "finished_utc": "2026-12-03T18:55:14.869006Z",
+      "duration_s": 0.0002
+    },
+    {
+      "control_id": "A7-C01",
+      "family": "configuration_preflight",
+      "title": "synthetic ACL rejects trusted namespace write deviations",
+      "expected": "baseline accepted; added trusted write, anonymous grant and pattern rule rejected",
+      "status": "PASS",
+      "causal_stage": "acl_preflight",
+      "observed": {
+        "baseline_sha256": "c5fece5e31d88371de2cc522c85f1a89cf2a85097945c29c84564f07f91a6294",
+        "rejected_mutations": 3
+      },
+      "evidence": {},
+      "notes": [
+        "ACL-only preflight; not yet bound to actual broker configuration or process."
+      ],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T18:55:14.893885Z",
+      "finished_utc": "2026-12-03T18:55:14.894046Z",
+      "duration_s": 0.0002
+    }
+  ]
+}

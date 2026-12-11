@@ -1,0 +1,336 @@
+{
+  "all_passed": true,
+  "cases": {
+    "ARBITRARY_TRUTHY_REFERENCE": {
+      "authority_refusals": [
+        "ARBITRARY_TRUTHY_REFERENCE_REFUSED"
+      ],
+      "authority_scope": [],
+      "expectation": "REFUSED",
+      "expected_reason": "ARBITRARY_TRUTHY_REFERENCE_REFUSED",
+      "observed_refusal": "ARBITRARY_TRUTHY_REFERENCE_REFUSED",
+      "ok": false,
+      "passed": true,
+      "reasons": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+      ],
+      "refused": true,
+      "violations": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: the record names a corrected-expiry authority that did not resolve to the accepted committed corrected experiment"
+      ]
+    },
+    "HISTORICAL_CAUSAL_ISOLATION_CLAIM": {
+      "authority_refusals": [],
+      "authority_scope": [
+        "corrected_expiry_authority: OK (A7-R2R2-G03C)"
+      ],
+      "expectation": "REFUSED",
+      "expected_reason": "MISSING_REQUIRED_CAUSAL_OBSERVATION",
+      "observed_refusal": "MISSING_REQUIRED_CAUSAL_OBSERVATION",
+      "ok": false,
+      "passed": true,
+      "reasons": [
+        "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+      ],
+      "refused": true,
+      "violations": [
+        "MISSING_REQUIRED_CAUSAL_OBSERVATION: required negative observation disposition.causal_isolation_achieved is not False"
+      ]
+    },
+    "MISSING_EVIDENCE_ROOT": {
+      "authority_refusals": [
+        "EXPIRY_EVIDENCE_ROOT_ABSENT"
+      ],
+      "authority_scope": [],
+      "expectation": "REFUSED",
+      "expected_reason": "EXPIRY_EVIDENCE_ROOT_ABSENT",
+      "observed_refusal": "EXPIRY_EVIDENCE_ROOT_ABSENT",
+      "ok": false,
+      "passed": true,
+      "reasons": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+      ],
+      "refused": true,
+      "violations": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: the record names a corrected-expiry authority that did not resolve to the accepted committed corrected experiment"
+      ]
+    },
+    "MISSING_REQUIRED_AUTHORITY": {
+      "authority_refusals": [
+        "WRONG_CANDIDATE"
+      ],
+      "authority_scope": [],
+      "expectation": "REFUSED",
+      "expected_reason": "WRONG_CANDIDATE",
+      "foreign_cwd": false,
+      "observed_refusal": "WRONG_CANDIDATE",
+      "ok": false,
+      "passed": true,
+      "reason": "WRONG_CANDIDATE",
+      "reasons": [
+        "WRONG_CANDIDATE"
+      ],
+      "refused": true,
+      "resolved_root": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r2_r2_final_narrow_closure",
+      "violations": [
+        "WRONG_CANDIDATE: reference candidate None is not the accepted corrected candidate 196838422483c7360e7959bc8a801877cbbf9418"
+      ]
+    },
+    "MISSING_REQUIRED_REFERENCE_IDENTITY": {
+      "authority_refusals": [
+        "MISSING_REQUIRED_REFERENCE_IDENTITY"
+      ],
+      "authority_scope": [],
+      "expectation": "REFUSED",
+      "expected_reason": "MISSING_REQUIRED_REFERENCE_IDENTITY",
+      "observed_refusal": "MISSING_REQUIRED_REFERENCE_IDENTITY",
+      "ok": false,
+      "passed": true,
+      "reasons": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+      ],
+      "refused": true,
+      "violations": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: the record names a corrected-expiry authority that did not resolve to the accepted committed corrected experiment"
+      ]
+    },
+    "QUALIFIED_HISTORICAL_RECORD": {
+      "authority_refusals": [],
+      "authority_scope": [],
+      "expectation": "ACCEPTED",
+      "expected_reason": null,
+      "observed_refusal": null,
+      "ok": true,
+      "passed": true,
+      "reasons": [],
+      "refused": false,
+      "violations": []
+    },
+    "VALID_AUTHORITY_FROM_DIFFERENT_WORKING_DIRECTORY": {
+      "authority_refusals": [],
+      "authority_scope": [
+        "corrected_expiry_authority: OK"
+      ],
+      "expectation": "ACCEPTED",
+      "expected_reason": null,
+      "foreign_cwd": true,
+      "observed_refusal": null,
+      "ok": true,
+      "passed": true,
+      "reason": "OK",
+      "reasons": [],
+      "refused": false,
+      "resolved_root": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r2_r2_final_narrow_closure",
+      "violations": []
+    },
+    "VALID_CORRECTED_AUTHORITY": {
+      "authority_refusals": [],
+      "authority_scope": [
+        "corrected_expiry_authority: OK"
+      ],
+      "expectation": "ACCEPTED",
+      "expected_reason": null,
+      "foreign_cwd": false,
+      "observed_refusal": null,
+      "ok": true,
+      "passed": true,
+      "reason": "OK",
+      "reasons": [],
+      "refused": false,
+      "resolved_root": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r2_r2_final_narrow_closure",
+      "violations": []
+    },
+    "VALID_SEPARATE_CORRECTED_AUTHORITY": {
+      "authority_refusals": [],
+      "authority_scope": [
+        "corrected_expiry_authority: OK"
+      ],
+      "expectation": "ACCEPTED",
+      "expected_reason": null,
+      "observed_refusal": null,
+      "ok": true,
+      "passed": true,
+      "reasons": [],
+      "refused": false,
+      "violations": []
+    },
+    "WRONG_CANDIDATE": {
+      "authority_refusals": [
+        "WRONG_CANDIDATE"
+      ],
+      "authority_scope": [],
+      "expectation": "REFUSED",
+      "expected_reason": "WRONG_CANDIDATE",
+      "observed_refusal": "WRONG_CANDIDATE",
+      "ok": false,
+      "passed": true,
+      "reasons": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+      ],
+      "refused": true,
+      "violations": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: the record names a corrected-expiry authority that did not resolve to the accepted committed corrected experiment"
+      ]
+    },
+    "WRONG_CONTROL": {
+      "authority_refusals": [
+        "WRONG_RUN_OR_CONTROL"
+      ],
+      "authority_scope": [],
+      "expectation": "REFUSED",
+      "expected_reason": "WRONG_RUN_OR_CONTROL",
+      "observed_refusal": "WRONG_RUN_OR_CONTROL",
+      "ok": false,
+      "passed": true,
+      "reasons": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+      ],
+      "refused": true,
+      "violations": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: the record names a corrected-expiry authority that did not resolve to the accepted committed corrected experiment"
+      ]
+    },
+    "WRONG_EVIDENCE_DIGEST": {
+      "authority_refusals": [
+        "EVIDENCE_DIGEST_MISMATCH"
+      ],
+      "authority_scope": [],
+      "expectation": "REFUSED",
+      "expected_reason": "EVIDENCE_DIGEST_MISMATCH",
+      "observed_refusal": "EVIDENCE_DIGEST_MISMATCH",
+      "ok": false,
+      "passed": true,
+      "reasons": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+      ],
+      "refused": true,
+      "violations": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: the record names a corrected-expiry authority that did not resolve to the accepted committed corrected experiment"
+      ]
+    },
+    "WRONG_EVIDENCE_DIGEST__UNMODIFIED_MANIFEST": {
+      "authority_refusals": [
+        "EVIDENCE_DIGEST_MISMATCH"
+      ],
+      "authority_scope": [],
+      "expectation": "REFUSED",
+      "expected_reason": "EVIDENCE_DIGEST_MISMATCH",
+      "foreign_cwd": false,
+      "observed_refusal": "EVIDENCE_DIGEST_MISMATCH",
+      "ok": false,
+      "passed": true,
+      "reason": "EVIDENCE_DIGEST_MISMATCH",
+      "reasons": [
+        "EVIDENCE_DIGEST_MISMATCH"
+      ],
+      "refused": true,
+      "resolved_root": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r2_r2_final_narrow_closure",
+      "violations": [
+        "EVIDENCE_DIGEST_MISMATCH: reference digest for focused_execution/controls.json is ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff, not the committed 8fe5c6727ee854e3c93d1c882d29817659c517e4d3a55be5b729c51fc7a18374"
+      ]
+    },
+    "WRONG_EVIDENCE_PATH_BINDING": {
+      "authority_refusals": [
+        "EVIDENCE_DIGEST_MISMATCH"
+      ],
+      "authority_scope": [],
+      "expectation": "REFUSED",
+      "expected_reason": "EVIDENCE_DIGEST_MISMATCH",
+      "observed_refusal": "EVIDENCE_DIGEST_MISMATCH",
+      "ok": false,
+      "passed": true,
+      "reasons": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+      ],
+      "refused": true,
+      "violations": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: the record names a corrected-expiry authority that did not resolve to the accepted committed corrected experiment"
+      ]
+    },
+    "WRONG_FULL_PUBLICATION_IDENTITY__SHORT_PREFIX": {
+      "authority_refusals": [
+        "WRONG_RUN_OR_CONTROL"
+      ],
+      "authority_scope": [],
+      "expectation": "REFUSED",
+      "expected_reason": "WRONG_RUN_OR_CONTROL",
+      "foreign_cwd": false,
+      "observed_refusal": "WRONG_RUN_OR_CONTROL",
+      "ok": false,
+      "passed": true,
+      "reason": "WRONG_RUN_OR_CONTROL",
+      "reasons": [
+        "WRONG_RUN_OR_CONTROL"
+      ],
+      "refused": true,
+      "resolved_root": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r2_r2_final_narrow_closure",
+      "violations": [
+        "WRONG_RUN_OR_CONTROL: reference publication 'b06ff9c' is not b06ff9c91de4f5544bd4597b1124d764e60aebd9"
+      ]
+    },
+    "WRONG_FULL_PUBLICATION_IDENTITY__parent": {
+      "authority_refusals": [
+        "WRONG_RUN_OR_CONTROL"
+      ],
+      "authority_scope": [],
+      "expectation": "REFUSED",
+      "expected_reason": "WRONG_RUN_OR_CONTROL",
+      "foreign_cwd": false,
+      "observed_refusal": "WRONG_RUN_OR_CONTROL",
+      "ok": false,
+      "passed": true,
+      "reason": "WRONG_RUN_OR_CONTROL",
+      "reasons": [
+        "WRONG_RUN_OR_CONTROL"
+      ],
+      "refused": true,
+      "resolved_root": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r2_r2_final_narrow_closure",
+      "violations": [
+        "WRONG_RUN_OR_CONTROL: reference parent '1111111111111111111111111111111111111111' is not 2dc0b61473451fa5d92007384dd263d5fbff4d97"
+      ]
+    },
+    "WRONG_FULL_PUBLICATION_IDENTITY__publication": {
+      "authority_refusals": [
+        "WRONG_RUN_OR_CONTROL"
+      ],
+      "authority_scope": [],
+      "expectation": "REFUSED",
+      "expected_reason": "WRONG_RUN_OR_CONTROL",
+      "foreign_cwd": false,
+      "observed_refusal": "WRONG_RUN_OR_CONTROL",
+      "ok": false,
+      "passed": true,
+      "reason": "WRONG_RUN_OR_CONTROL",
+      "reasons": [
+        "WRONG_RUN_OR_CONTROL"
+      ],
+      "refused": true,
+      "resolved_root": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r2_r2_final_narrow_closure",
+      "violations": [
+        "WRONG_RUN_OR_CONTROL: reference publication '0000000000000000000000000000000000000000' is not b06ff9c91de4f5544bd4597b1124d764e60aebd9"
+      ]
+    },
+    "WRONG_RUN": {
+      "authority_refusals": [
+        "WRONG_RUN_OR_CONTROL"
+      ],
+      "authority_scope": [],
+      "expectation": "REFUSED",
+      "expected_reason": "WRONG_RUN_OR_CONTROL",
+      "observed_refusal": "WRONG_RUN_OR_CONTROL",
+      "ok": false,
+      "passed": true,
+      "reasons": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+      ],
+      "refused": true,
+      "violations": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: the record names a corrected-expiry authority that did not resolve to the accepted committed corrected experiment"
+      ]
+    }
+  },
+  "consuming_path": "r3_verify._apply_rule::expiry_qualification_preserved -> r2_authority",
+  "contract": "A7-R2R1-G03C",
+  "evidence_root": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r2_r2_final_narrow_closure",
+  "failed": []
+}

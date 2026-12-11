@@ -1,0 +1,16 @@
+{
+  "wrapper_pid": 123679,
+  "producer_pid": 123680,
+  "producer_exit": 0,
+  "started_utc": "2026-12-05T13:53:48Z",
+  "finished_utc": "2026-12-05T13:54:18Z",
+  "wrapper_netns": "net:[4026531840]",
+  "wrapper_pidns": "pid:[4026531836]",
+  "producer_netns": "net:[4026531840]",
+  "host_netns_env": "net:[4026531840]",
+  "toolchain_env": {
+    "A7_MOSQ_PREFIX": null,
+    "A7_OPENSSL_PREFIX": null,
+    "A7_PLUGIN_SO": null
+  }
+}

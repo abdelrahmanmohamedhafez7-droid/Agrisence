@@ -1,0 +1,24 @@
+{
+  "run_id": "a7cp01-run.ux7JTjGQ",
+  "evidence_root": "/home/user/a7r3/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_r2_targeted_final_runner_closure/bounded_readiness/a7cp01-run.ux7JTjGQ",
+  "gate": "committed_artifact_verification",
+  "ok": true,
+  "exit_code": 0,
+  "checks": 195,
+  "reason_codes": [],
+  "findings": [],
+  "observed": {
+    "manifest_parse": {
+      "ok": true,
+      "checks": 65
+    },
+    "manifest_completeness": {
+      "ok": true,
+      "checks": 65
+    },
+    "committed_artifact_verification": {
+      "ok": true,
+      "checks": 65
+    }
+  }
+}

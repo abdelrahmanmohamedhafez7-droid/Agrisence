@@ -1,0 +1,61 @@
+{
+  "schema": "a7-r3-r4-entry-verification/1",
+  "checkpoint": "A7_CP01_R3_R4_FINITE_CONNECTED_SOURCE_CLOSURE",
+  "ENTRY_HEAD": "37cdf1f36078445e413ce0e4f85083f4f00fb9ad",
+  "ENTRY_TREE": "d283f5f9381b62924ad5ef4d3e6aee437d66a58e",
+  "ENTRY_PARENT": "d2177da0b2cceceb37955cce70084fee246dc939",
+  "remote_entry_head_observed": "37cdf1f36078445e413ce0e4f85083f4f00fb9ad",
+  "remote_origin_expected": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+  "remote_origin_observed": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+  "branch": "arena/2992a1da-agrisence",
+  "immutable_common_baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+  "immutable_common_baseline_tree_observed": "cf71d1ce232ab7dec89c947be0c9bf8dddb3f1d6",
+  "baseline_is_ancestor": true,
+  "previous_entry_head": "717fe74918e6f324470cbfc9bd7b45587073ae08",
+  "previous_increment": {
+    "commits": 8,
+    "changed_paths": 49,
+    "added": 34,
+    "modified": 15,
+    "deleted": 0,
+    "out_of_scope_paths": 0
+  },
+  "stray_containment": {
+    "ref": "refs/heads/arena/2992a1da-agrisense",
+    "expected": "515f0fbefed8ac73712fab764aeb4423a0e54f83",
+    "observed": "515f0fbefed8ac73712fab764aeb4423a0e54f83"
+  },
+  "protected_refs_observed": {
+    "arena/39adb68d-agrisence": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+    "arena/33eb9825-agrisence": "73075c2952d1fc4d42a82735e09a883f5443d150",
+    "arena/eb780cb6-agrisence": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+    "arena/ab4efc72-agrisence": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+    "parallel/a5-offline-tooling": "40e6eb71f4ffa1e720a82bcff31dd6ed13ae07dd",
+    "arena/797cdd6a-agrisence": "0b811b56c9562f3ae88758ce0630d3b4ad4f0a7c",
+    "parallel/a7-secure-transport": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+  },
+  "pr_7_state": {
+    "number": 7,
+    "state": "OPEN",
+    "merged": false,
+    "head": "arena/2992a1da-agrisence",
+    "base": "parallel/a7-secure-transport"
+  },
+  "environment_loss": {
+    "episodes": 3,
+    "lost_path": "/home/user/a7r3_recovery",
+    "observed_present": false,
+    "recovery_method": "fresh isolated clone of the approved ref",
+    "recovery_dir": "/home/user/a7r4",
+    "runtime_reconstructions_used": 0,
+    "surviving_unpublished_material": "/home/user/a7preserve3/surviving_baseline_a7 (87 files, baseline only, unmutated)"
+  },
+  "runtime_survival": {
+    "qualified_runtime_present": false,
+    "rfc8785": "ModuleNotFoundError",
+    "blocking_source": "iot/f01_contracts.py:20 via F01Authorities()",
+    "additional_reconstructions_authorized": 0
+  },
+  "untracked_before_entry": 1,
+  "entry_worktree_clean_after_clone": true
+}

@@ -1,0 +1,126 @@
+{
+  "all_passed": true,
+  "controls": [
+    {
+      "actual_reason_code": "MISSING_MANDATORY_TECHNICAL_STAGE",
+      "control": "G2A-01",
+      "expected_reason_code": "MISSING_MANDATORY_TECHNICAL_STAGE",
+      "failed_at_named_predicate": true,
+      "group": "G2-A",
+      "note": "missing=['TEST_PRODUCER']",
+      "refused": true
+    },
+    {
+      "actual_reason_code": "FAILED_MANDATORY_TECHNICAL_STAGE",
+      "control": "G2A-02",
+      "expected_reason_code": "FAILED_MANDATORY_TECHNICAL_STAGE",
+      "failed_at_named_predicate": true,
+      "group": "G2-A",
+      "note": "unsuccessful=['SEMANTIC_VERIFIER']",
+      "refused": true
+    },
+    {
+      "actual_reason_code": "FAILED_MANDATORY_TECHNICAL_STAGE",
+      "control": "G2A-03",
+      "expected_reason_code": "FAILED_MANDATORY_TECHNICAL_STAGE",
+      "failed_at_named_predicate": true,
+      "group": "G2-A",
+      "note": "an unattempted stage cannot authorize anything",
+      "refused": true
+    },
+    {
+      "actual_reason_code": "MODELESS_MODE_REFUSED",
+      "control": "G2A-04",
+      "expected_reason_code": "MODELESS_MODE_REFUSED",
+      "failed_at_named_predicate": true,
+      "group": "G2-A",
+      "note": "a mode the runner does not define cannot declare a population",
+      "refused": true
+    },
+    {
+      "actual_reason_code": null,
+      "control": "G2A-POS",
+      "expected_reason_code": null,
+      "failed_at_named_predicate": true,
+      "group": "G2-A",
+      "note": "positive control: a clean record must be eligible",
+      "refused": false
+    },
+    {
+      "actual_reason_code": "WRONG_ORIGIN",
+      "control": "G2B-01",
+      "expected_reason_code": "WRONG_ORIGIN",
+      "failed_at_named_predicate": true,
+      "group": "G2-B",
+      "note": "a different repository holding a different object",
+      "refused": true
+    },
+    {
+      "actual_reason_code": "MISSING_PROTECTED_REFERENCE",
+      "control": "G2B-02",
+      "expected_reason_code": "MISSING_PROTECTED_REFERENCE",
+      "failed_at_named_predicate": true,
+      "group": "G2-B",
+      "note": "absent=ref is absent from the remote; misreported_as_unreachable=False",
+      "refused": true
+    },
+    {
+      "actual_reason_code": "SUBSTITUTED_PROTECTED_REFERENCE",
+      "control": "G2B-03",
+      "expected_reason_code": "SUBSTITUTED_PROTECTED_REFERENCE",
+      "failed_at_named_predicate": true,
+      "group": "G2-B",
+      "note": "same ref name, different object",
+      "refused": true
+    },
+    {
+      "actual_reason_code": "REFERENCE_OBSERVATION_CONTRADICTS_THE_REMOTE",
+      "control": "G2B-04",
+      "expected_reason_code": "REFERENCE_OBSERVATION_CONTRADICTS_THE_REMOTE",
+      "failed_at_named_predicate": true,
+      "group": "G2-B",
+      "note": "the caller's claim is caught by the fresh observation",
+      "refused": true
+    },
+    {
+      "actual_reason_code": null,
+      "control": "G2B-05",
+      "expected_reason_code": null,
+      "failed_at_named_predicate": true,
+      "group": "G2-B",
+      "note": "an empty observation makes no claim, so it cannot be forged",
+      "refused": false
+    },
+    {
+      "actual_reason_code": "STRAY_CONTAINMENT_UNVERIFIED",
+      "control": "G2B-06",
+      "expected_reason_code": "STRAY_CONTAINMENT_UNVERIFIED",
+      "failed_at_named_predicate": true,
+      "group": "G2-B",
+      "note": "a disposable fixture stray, never the real one",
+      "refused": true
+    },
+    {
+      "actual_reason_code": null,
+      "control": "G2B-POS",
+      "expected_reason_code": null,
+      "failed_at_named_predicate": true,
+      "group": "G2-B",
+      "note": "positive control: the fixture's actual head is what is observed",
+      "refused": false
+    }
+  ],
+  "evidence_class": "DETERMINISTIC FIXTURE",
+  "failed": [],
+  "g2a": {
+    "passed": 5,
+    "total": 5
+  },
+  "g2b": {
+    "passed": 7,
+    "total": 7
+  },
+  "limitation": "G2-B controls run against disposable fixture repositories. They establish that each predicate refuses its named cause; they are not evidence about the live protected refs, which are observed separately by the production path.",
+  "not_live_transport": true,
+  "schema": "a7-g02-negative-controls/1"
+}

@@ -1,0 +1,11 @@
+{
+  "invocation_id": "a7cp01-run.g02cycle-producer-1",
+  "producer_pid": 28174,
+  "wrapper_pid": null,
+  "producer_exit": 0,
+  "wrapper_exit": 0,
+  "child_written_exit": 0,
+  "observer_exit": 0,
+  "producer_invocations": 1,
+  "problems": []
+}

@@ -1,0 +1,2866 @@
+{
+  "gate": "committed_artifact_verification",
+  "ok": false,
+  "exit_code": 1,
+  "checks": 158,
+  "reason_codes": [
+    "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+    "ARTIFACT_STAGED_BUT_NOT_COMMITTED"
+  ],
+  "findings": [
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/b01/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/b02/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/c02/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n04/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n05/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n06/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n07/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n08/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n09/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n10/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n11/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n12/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n13/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n14/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n15/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n16/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n17/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n18/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n19/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n20/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n21/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n22/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n23/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n24/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n25/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n26/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n27/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n28/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/p01/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/p02/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/p03/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/p04/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/p05/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/p06/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/p07/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/p08/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/p09/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/q01/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/q02/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r01/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r02-early/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r02/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r1-extra-field/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r1-g01-negative/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r1-g01-positive/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r1-positive/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r1-r2b-vectors/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r1-r2c-version/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r1-r2d-identity/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r1-r2d-lifecycle/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r1-r2e-late/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r1-r2e-retained/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r1-r2f-neighbours/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r1-r2r1-exp-late/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r1-r2r1-expiry/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r1-r2r1-g04/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r1-r2r1-late/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r1-r2r1-observer/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r1-r2r1-pubrecon/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r1-r2r1-retain/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r1-r2r1-struct/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r1-trust-change/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r1-unique/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/t01/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/t05/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/v03/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/brokers.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/collection.txt",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/controls.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/entry_gate.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/evidence/g01_structural_ingress.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/evidence/g01b_active_observer.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/evidence/g02_corrected_matrix.csv",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/evidence/g02_corrected_matrix.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/evidence/g02_corrected_summary.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/evidence/g02_reconciled_matrix.csv",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/evidence/g02_reconciled_matrix.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/evidence/g02_summary.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/evidence/g03_expiry.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/evidence/g03_publisher_reconnect.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/evidence/g03_retention_lifecycle.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/evidence/g04_corrected_temporal.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/evidence/g04_policy_disposition.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/evidence/g04_temporal_inventory.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/evidence/g04_temporal_summary.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/evidence_exclusions.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/fault_probe/property_fault_probe",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/g01-negative-child-exit.txt",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/g01-negative-stderr.txt",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/g01-negative-stdout.txt",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/g01-negative.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/g01-positive-child-exit.txt",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/g01-positive-stderr.txt",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/g01-positive-stdout.txt",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/g01-positive.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/FAILED_MANDATORY_POSTCONDITION/entry_gate.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/FAILED_MANDATORY_POSTCONDITION/phase_a_outcome.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/FAILED_MANDATORY_POSTCONDITION/post_package_dispositions.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/FAILED_MANDATORY_POSTCONDITION/producer_execution.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/FAILED_MANDATORY_POSTCONDITION/producer_observation.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/FAILED_MANDATORY_POSTCONDITION/run_summary.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/FAILED_MANDATORY_POSTCONDITION/stderr.txt",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/FAILED_MANDATORY_POSTCONDITION/stdout.txt",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/FAILED_MANDATORY_POSTCONDITION/wrapper_reconciliation.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/MISSING_PRODUCER_LOG/entry_gate.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/MISSING_PRODUCER_LOG/phase_a_outcome.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/MISSING_PRODUCER_LOG/post_package_dispositions.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/MISSING_PRODUCER_LOG/producer_execution.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/MISSING_PRODUCER_LOG/producer_observation.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/MISSING_PRODUCER_LOG/run_summary.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/MISSING_PRODUCER_LOG/stderr.txt",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/MISSING_PRODUCER_LOG/stdout.txt",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/MISSING_PRODUCER_LOG/wrapper_reconciliation.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/NONE/entry_gate.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/NONE/phase_a_outcome.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/NONE/post_package_dispositions.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/NONE/producer_execution.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/NONE/producer_observation.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/NONE/run_summary.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/NONE/stderr.txt",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/NONE/stdout.txt",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/NONE/wrapper_reconciliation.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/index.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/import_environment.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/listener_cleanup.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/loaded_adapter_binding.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/loaded_adapter_observation.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/logger_summary.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/loopback_lifetime_probe.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/namespace_reachability.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/namespace_setup.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/nsmp.ready.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/nsmp_worker.log.txt",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/previous_controls_resolution.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/process_cleanup.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/producer.log.txt",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/producer_execution.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/producer_observation.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/producer_spec.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/pytest_exit.txt",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/pytest_session.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/repository_post.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/runtime_post.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/runtime_qualification.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/semantic_verifier.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/subjects/g03c-expiry/boundaries/r1-r2r2-expiry-comparison/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/subjects/g03c-expiry/boundaries/r1-r2r2-expiry-early/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/subjects/g03c-expiry/boundaries/r1-r2r2-expiry-late/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/subjects/g03c-expiry/boundaries/r1-r2r2-expiry/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/subjects/g06-camera/boundaries/r1-r2r2-camera/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/taps.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/taps/n06.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/taps/n08.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/taps/q01.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/taps/q02.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/wrapper.log.txt",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/wrapper_reconciliation.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/b01/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/b02/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/c02/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n04/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n05/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n06/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n07/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n08/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n09/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n10/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n11/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n12/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n13/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n14/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n15/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n16/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n17/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n18/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n19/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n20/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n21/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n22/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n23/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n24/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n25/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n26/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n27/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/n28/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/p01/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/p02/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/p03/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/p04/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/p05/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/p06/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/p07/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/p08/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/p09/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/q01/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/q02/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r01/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r02-early/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r02/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r1-extra-field/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r1-g01-negative/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r1-g01-positive/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r1-positive/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r1-r2b-vectors/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r1-r2c-version/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r1-r2d-identity/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r1-r2d-lifecycle/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r1-r2e-late/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r1-r2e-retained/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r1-r2f-neighbours/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r1-r2r1-exp-late/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r1-r2r1-expiry/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r1-r2r1-g04/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r1-r2r1-late/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r1-r2r1-observer/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r1-r2r1-pubrecon/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r1-r2r1-retain/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r1-r2r1-struct/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r1-trust-change/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/r1-unique/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/t01/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/t05/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/boundaries/v03/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/brokers.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/collection.txt",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/controls.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/entry_gate.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/evidence/g01_structural_ingress.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/evidence/g01b_active_observer.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/evidence/g02_corrected_matrix.csv",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/evidence/g02_corrected_matrix.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/evidence/g02_corrected_summary.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/evidence/g02_reconciled_matrix.csv",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/evidence/g02_reconciled_matrix.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/evidence/g02_summary.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/evidence/g03_expiry.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/evidence/g03_publisher_reconnect.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/evidence/g03_retention_lifecycle.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/evidence/g04_corrected_temporal.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/evidence/g04_policy_disposition.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/evidence/g04_temporal_inventory.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/evidence/g04_temporal_summary.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/evidence_exclusions.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/fault_probe/property_fault_probe",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/g01-negative-child-exit.txt",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/g01-negative-stderr.txt",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/g01-negative-stdout.txt",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/g01-negative.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/g01-positive-child-exit.txt",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/g01-positive-stderr.txt",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/g01-positive-stdout.txt",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/g01-positive.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/FAILED_MANDATORY_POSTCONDITION/entry_gate.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/FAILED_MANDATORY_POSTCONDITION/phase_a_outcome.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/FAILED_MANDATORY_POSTCONDITION/post_package_dispositions.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/FAILED_MANDATORY_POSTCONDITION/producer_execution.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/FAILED_MANDATORY_POSTCONDITION/producer_observation.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/FAILED_MANDATORY_POSTCONDITION/run_summary.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/FAILED_MANDATORY_POSTCONDITION/stderr.txt",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/FAILED_MANDATORY_POSTCONDITION/stdout.txt",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/FAILED_MANDATORY_POSTCONDITION/wrapper_reconciliation.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/MISSING_PRODUCER_LOG/entry_gate.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/MISSING_PRODUCER_LOG/phase_a_outcome.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/MISSING_PRODUCER_LOG/post_package_dispositions.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/MISSING_PRODUCER_LOG/producer_execution.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/MISSING_PRODUCER_LOG/producer_observation.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/MISSING_PRODUCER_LOG/run_summary.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/MISSING_PRODUCER_LOG/stderr.txt",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/MISSING_PRODUCER_LOG/stdout.txt",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/MISSING_PRODUCER_LOG/wrapper_reconciliation.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/NONE/entry_gate.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/NONE/phase_a_outcome.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/NONE/post_package_dispositions.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/NONE/producer_execution.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/NONE/producer_observation.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/NONE/run_summary.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/NONE/stderr.txt",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/NONE/stdout.txt",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/NONE/wrapper_reconciliation.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/host_only_connected_observations/index.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/import_environment.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/listener_cleanup.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/loaded_adapter_binding.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/loaded_adapter_observation.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/logger_summary.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/loopback_lifetime_probe.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/namespace_reachability.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/namespace_setup.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/nsmp.ready.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/nsmp_worker.log.txt",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/previous_controls_resolution.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/process_cleanup.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/producer.log.txt",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/producer_execution.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/producer_observation.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/producer_spec.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/pytest_exit.txt",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/pytest_session.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/repository_post.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/runtime_post.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/runtime_qualification.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/semantic_verifier.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/subjects/g03c-expiry/boundaries/r1-r2r2-expiry-comparison/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/subjects/g03c-expiry/boundaries/r1-r2r2-expiry-early/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/subjects/g03c-expiry/boundaries/r1-r2r2-expiry-late/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/subjects/g03c-expiry/boundaries/r1-r2r2-expiry/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/subjects/g06-camera/boundaries/r1-r2r2-camera/journal.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/taps.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/taps/n06.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/taps/n08.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/taps/q01.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/taps/q02.jsonl",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/wrapper.log.txt",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+      "subject": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/wrapper_reconciliation.json",
+      "detail": "artifact is excluded by a repository ignore rule and cannot be published; publish a screened derivative instead",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/b01/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/b02/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/c02/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/n04/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/n05/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/n06/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/n07/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/n08/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/n09/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/n10/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/n11/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/n12/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/n13/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/n14/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/n15/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/n16/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/n17/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/n18/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/n19/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/n20/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/n21/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/n22/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/n23/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/n24/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/n25/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/n26/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/n27/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/n28/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/p01/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/p02/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/p03/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/p04/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/p05/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/p06/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/p07/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/p08/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/p09/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/q01/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/q02/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/r01/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/r02/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/r02-early/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/r1-extra-field/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/r1-g01-negative/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/r1-g01-positive/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/r1-positive/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/r1-r2b-vectors/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/r1-r2c-version/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/r1-r2d-identity/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/r1-r2d-lifecycle/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/r1-r2e-late/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/r1-r2e-retained/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/r1-r2f-neighbours/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/r1-r2r1-exp-late/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/r1-r2r1-expiry/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/r1-r2r1-g04/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/r1-r2r1-late/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/r1-r2r1-observer/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/r1-r2r1-pubrecon/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/r1-r2r1-retain/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/r1-r2r1-struct/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/r1-trust-change/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/r1-unique/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/t01/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/t05/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries/v03/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "boundaries.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "brokers.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "collection.txt",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "controls.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "entry_gate.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "evidence/g01_structural_ingress.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "evidence/g01b_active_observer.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "evidence/g02_corrected_matrix.csv",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "evidence/g02_corrected_matrix.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "evidence/g02_corrected_summary.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "evidence/g02_reconciled_matrix.csv",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "evidence/g02_reconciled_matrix.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "evidence/g02_summary.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "evidence/g03_expiry.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "evidence/g03_publisher_reconnect.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "evidence/g03_retention_lifecycle.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "evidence/g04_corrected_temporal.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "evidence/g04_policy_disposition.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "evidence/g04_temporal_inventory.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "evidence/g04_temporal_summary.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "evidence_exclusions.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "fault_probe/property_fault_probe",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "g01-negative-child-exit.txt",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "g01-negative-stderr.txt",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "g01-negative-stdout.txt",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "g01-negative.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "g01-positive-child-exit.txt",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "g01-positive-stderr.txt",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "g01-positive-stdout.txt",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "g01-positive.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "host_only_connected_observations/FAILED_MANDATORY_POSTCONDITION/entry_gate.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "host_only_connected_observations/FAILED_MANDATORY_POSTCONDITION/phase_a_outcome.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "host_only_connected_observations/FAILED_MANDATORY_POSTCONDITION/post_package_dispositions.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "host_only_connected_observations/FAILED_MANDATORY_POSTCONDITION/producer_execution.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "host_only_connected_observations/FAILED_MANDATORY_POSTCONDITION/producer_observation.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "host_only_connected_observations/FAILED_MANDATORY_POSTCONDITION/run_summary.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "host_only_connected_observations/FAILED_MANDATORY_POSTCONDITION/stderr.txt",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "host_only_connected_observations/FAILED_MANDATORY_POSTCONDITION/stdout.txt",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "host_only_connected_observations/FAILED_MANDATORY_POSTCONDITION/wrapper_reconciliation.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "host_only_connected_observations/MISSING_PRODUCER_LOG/entry_gate.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "host_only_connected_observations/MISSING_PRODUCER_LOG/phase_a_outcome.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "host_only_connected_observations/MISSING_PRODUCER_LOG/post_package_dispositions.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "host_only_connected_observations/MISSING_PRODUCER_LOG/producer_execution.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "host_only_connected_observations/MISSING_PRODUCER_LOG/producer_observation.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "host_only_connected_observations/MISSING_PRODUCER_LOG/run_summary.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "host_only_connected_observations/MISSING_PRODUCER_LOG/stderr.txt",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "host_only_connected_observations/MISSING_PRODUCER_LOG/stdout.txt",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "host_only_connected_observations/MISSING_PRODUCER_LOG/wrapper_reconciliation.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "host_only_connected_observations/NONE/entry_gate.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "host_only_connected_observations/NONE/phase_a_outcome.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "host_only_connected_observations/NONE/post_package_dispositions.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "host_only_connected_observations/NONE/producer_execution.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "host_only_connected_observations/NONE/producer_observation.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "host_only_connected_observations/NONE/run_summary.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "host_only_connected_observations/NONE/stderr.txt",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "host_only_connected_observations/NONE/stdout.txt",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "host_only_connected_observations/NONE/wrapper_reconciliation.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "host_only_connected_observations/index.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "import_environment.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "listener_cleanup.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "loaded_adapter_binding.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "loaded_adapter_observation.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "logger_summary.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "loopback_lifetime_probe.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "namespace_reachability.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "namespace_setup.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "nsmp.ready.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "nsmp_worker.log.txt",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "previous_controls_resolution.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "process_cleanup.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "producer.log.txt",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "producer_execution.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "producer_observation.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "producer_spec.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "pytest_exit.txt",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "pytest_session.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "repository_post.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "runtime_post.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "runtime_qualification.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "semantic_verifier.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "subjects/g03c-expiry/boundaries/r1-r2r2-expiry/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "subjects/g03c-expiry/boundaries/r1-r2r2-expiry-comparison/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "subjects/g03c-expiry/boundaries/r1-r2r2-expiry-early/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "subjects/g03c-expiry/boundaries/r1-r2r2-expiry-late/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "subjects/g06-camera/boundaries/r1-r2r2-camera/journal.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "taps/n06.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "taps/n08.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "taps/q01.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "taps/q02.jsonl",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "taps.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "wrapper.log.txt",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    },
+    {
+      "code": "ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+      "subject": "wrapper_reconciliation.json",
+      "detail": "artifact has no blob at HEAD",
+      "evidence": {}
+    }
+  ],
+  "observed": {
+    "manifest_completeness": {
+      "ok": false,
+      "checks": 158
+    },
+    "committed_artifact_verification": {
+      "ok": false,
+      "checks": 0
+    }
+  }
+}

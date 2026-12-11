@@ -1,0 +1,141 @@
+{
+  "controls": [
+    {
+      "actual_reason_code": null,
+      "actual_reason_codes": [],
+      "control": "G2B-F00-baseline",
+      "expected_reason_code": null,
+      "failed_at_named_predicate": true,
+      "group": "G2-B",
+      "note": "positive control: finalized=True",
+      "refused": false
+    },
+    {
+      "actual_reason_code": "PUBLICATION_TARGET_IS_NOT_THE_ASSIGNED_REF",
+      "actual_reason_codes": [
+        "PUBLICATION_TARGET_IS_NOT_THE_ASSIGNED_REF"
+      ],
+      "control": "G2B-F01-wrong-publication-target",
+      "expected_reason_code": "PUBLICATION_TARGET_IS_NOT_THE_ASSIGNED_REF",
+      "failed_at_named_predicate": true,
+      "group": "G2-B",
+      "note": "publishes somewhere other than the assignment names",
+      "refused": true
+    },
+    {
+      "actual_reason_code": "MANDATORY_ARTIFACT_ABSENT_FROM_PACKAGE",
+      "actual_reason_codes": [
+        "MANDATORY_ARTIFACT_ABSENT_FROM_PACKAGE"
+      ],
+      "control": "G2B-F02-missing-required-artifact",
+      "expected_reason_code": "MANDATORY_ARTIFACT_ABSENT_FROM_PACKAGE",
+      "failed_at_named_predicate": true,
+      "group": "G2-B",
+      "note": "a mandatory stage's result is absent from the package",
+      "refused": true
+    },
+    {
+      "actual_reason_code": "FETCHED_REMOTE_ARTIFACT_DIGEST_MISMATCH",
+      "actual_reason_codes": [
+        "FETCHED_REMOTE_ARTIFACT_DIGEST_MISMATCH"
+      ],
+      "control": "G2B-F03-altered-committed-artifact",
+      "expected_reason_code": "FETCHED_REMOTE_ARTIFACT_DIGEST_MISMATCH",
+      "failed_at_named_predicate": true,
+      "group": "G2-B",
+      "note": "the published object differs from the manifest; the local package is untouched",
+      "refused": true
+    },
+    {
+      "actual_reason_code": "PHASE_A_RECORD_INCOMPLETE",
+      "actual_reason_codes": [
+        "PHASE_A_RECORD_INCOMPLETE"
+      ],
+      "control": "G2B-F04-altered-immutable-summary",
+      "expected_reason_code": "PHASE_A_RECORD_INCOMPLETE",
+      "failed_at_named_predicate": true,
+      "group": "G2-B",
+      "note": "the summary bytes no longer recompute to the digest Phase A stated",
+      "refused": true
+    },
+    {
+      "actual_reason_code": "EXPECTED_IDENTITY_MISMATCH",
+      "actual_reason_codes": [
+        "EXPECTED_IDENTITY_MISMATCH"
+      ],
+      "control": "G2B-F05-wrong-candidate",
+      "expected_reason_code": "EXPECTED_IDENTITY_MISMATCH",
+      "failed_at_named_predicate": true,
+      "group": "G2-B",
+      "note": "a different candidate than the record names",
+      "refused": true
+    },
+    {
+      "actual_reason_code": "EXPECTED_IDENTITY_MISMATCH",
+      "actual_reason_codes": [
+        "EXPECTED_IDENTITY_MISMATCH"
+      ],
+      "control": "G2B-F06-wrong-run",
+      "expected_reason_code": "EXPECTED_IDENTITY_MISMATCH",
+      "failed_at_named_predicate": true,
+      "group": "G2-B",
+      "note": "a different run id than the record names",
+      "refused": true
+    },
+    {
+      "actual_reason_code": "EXPECTED_IDENTITY_MISMATCH",
+      "actual_reason_codes": [
+        "EXPECTED_IDENTITY_MISMATCH"
+      ],
+      "control": "G2B-F07-wrong-invocation",
+      "expected_reason_code": "EXPECTED_IDENTITY_MISMATCH",
+      "failed_at_named_predicate": true,
+      "group": "G2-B",
+      "note": "a different invocation than the record names",
+      "refused": true
+    },
+    {
+      "actual_reason_code": "ENCLOSING_EXIT_NOT_BOUND_TO_PHASE_A",
+      "actual_reason_codes": [
+        "ENCLOSING_EXIT_NOT_BOUND_TO_PHASE_A"
+      ],
+      "control": "G2B-F08-missing-enclosing-outcome",
+      "expected_reason_code": "ENCLOSING_EXIT_NOT_BOUND_TO_PHASE_A",
+      "failed_at_named_predicate": true,
+      "group": "G2-B",
+      "note": "the supervisor's own exit is absent from the record",
+      "refused": true
+    },
+    {
+      "actual_reason_code": "EVIDENCE_MANIFEST_ABSENT",
+      "actual_reason_codes": [
+        "EVIDENCE_MANIFEST_ABSENT"
+      ],
+      "control": "G2B-F10-wrong-artifact-boundary",
+      "expected_reason_code": "EVIDENCE_MANIFEST_ABSENT",
+      "failed_at_named_predicate": true,
+      "group": "G2-B",
+      "note": "a package claimed from outside the repository has no artifact boundary",
+      "refused": true
+    },
+    {
+      "actual_reason_code": "ENCLOSING_EXIT_NOT_BOUND_TO_PHASE_A",
+      "actual_reason_codes": [
+        "ENCLOSING_EXIT_NOT_BOUND_TO_PHASE_A"
+      ],
+      "control": "G2B-F09-contradictory-enclosing-outcome",
+      "expected_reason_code": "ENCLOSING_EXIT_NOT_BOUND_TO_PHASE_A",
+      "failed_at_named_predicate": true,
+      "group": "G2-B",
+      "note": "a zero exit claimed for a run whose own stage failed",
+      "refused": true
+    }
+  ],
+  "evidence_class": "DETERMINISTIC FIXTURE",
+  "exercises": "a7h.r3_finalize.finalize() with a real package",
+  "failed": [],
+  "fixture_remote": "local bare repo seeded with the real protected refs by a local push; no network reference was moved",
+  "passed": 11,
+  "schema": "a7-g02b-finalize-controls/1",
+  "total": 11
+}

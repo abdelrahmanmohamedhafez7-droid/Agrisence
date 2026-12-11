@@ -1,0 +1,55 @@
+..F..FFFF                                                                [100%]
+=================================== FAILURES ===================================
+______________________ test_r2r1_g03a_publisher_reconnect ______________________
+tests/test_16_r2r1_residual_correction.py:299: in test_r2r1_g03a_publisher_reconnect
+    superseded_before = send("superseded_session_before_reconnect",
+tests/test_16_r2r1_residual_correction.py:289: in send
+    assert rec is not None, label
+E   AssertionError: superseded_session_before_reconnect
+E   assert None is not None
+______________________ test_r2r1_g04_policy_dispositions _______________________
+tests/test_16_r2r1_residual_correction.py:618: in test_r2r1_g04_policy_dispositions
+    temporal_rows = tp.temporal_inventory(f01, registry)
+a7h/r2r1_temporal.py:80: in temporal_inventory
+    for item in sent_at_inventory(f01, registry):
+a7h/r2r1_temporal.py:51: in sent_at_inventory
+    for vector in f01.vectors():
+E   TypeError: 'tuple' object is not callable
+______________________ test_r2r1_g04b_temporal_inventory _______________________
+tests/test_16_r2r1_residual_correction.py:694: in test_r2r1_g04b_temporal_inventory
+    rows = tp.temporal_inventory(f01, registry)
+a7h/r2r1_temporal.py:80: in temporal_inventory
+    for item in sent_at_inventory(f01, registry):
+a7h/r2r1_temporal.py:51: in sent_at_inventory
+    for vector in f01.vectors():
+E   TypeError: 'tuple' object is not callable
+_____________________ test_r2r1_g02_emit_reconciled_matrix _____________________
+tests/test_17_r2r1_evidence_emission.py:33: in test_r2r1_g02_emit_reconciled_matrix
+    produced = emit(run_root.base, f01, registry, candidate=CORRECTIVE_CANDIDATE,
+tests/r2r1_emit_evidence.py:149: in emit
+    trows = tp.temporal_inventory(f01, registry)
+a7h/r2r1_temporal.py:80: in temporal_inventory
+    for item in sent_at_inventory(f01, registry):
+a7h/r2r1_temporal.py:51: in sent_at_inventory
+    for vector in f01.vectors():
+E   TypeError: 'tuple' object is not callable
+__________________ test_r2r1_g04c_temporal_inventory_complete __________________
+tests/test_17_r2r1_evidence_emission.py:78: in test_r2r1_g04c_temporal_inventory_complete
+    rows = tp.temporal_inventory(f01, registry)
+a7h/r2r1_temporal.py:80: in temporal_inventory
+    for item in sent_at_inventory(f01, registry):
+a7h/r2r1_temporal.py:51: in sent_at_inventory
+    for vector in f01.vectors():
+E   TypeError: 'tuple' object is not callable
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/test_16_r2r1_residual_correction.py::test_r2r1_g01_structural_ingress
+PASSED tests/test_16_r2r1_residual_correction.py::test_r2r1_g01b_active_observer_absence
+PASSED tests/test_16_r2r1_residual_correction.py::test_r2r1_g03b_retention_lifecycle
+PASSED tests/test_16_r2r1_residual_correction.py::test_r2r1_g03c_expiry
+FAILED tests/test_16_r2r1_residual_correction.py::test_r2r1_g03a_publisher_reconnect
+FAILED tests/test_16_r2r1_residual_correction.py::test_r2r1_g04_policy_dispositions
+FAILED tests/test_16_r2r1_residual_correction.py::test_r2r1_g04b_temporal_inventory
+FAILED tests/test_17_r2r1_evidence_emission.py::test_r2r1_g02_emit_reconciled_matrix
+FAILED tests/test_17_r2r1_evidence_emission.py::test_r2r1_g04c_temporal_inventory_complete
+5 failed, 4 passed in 16.91s

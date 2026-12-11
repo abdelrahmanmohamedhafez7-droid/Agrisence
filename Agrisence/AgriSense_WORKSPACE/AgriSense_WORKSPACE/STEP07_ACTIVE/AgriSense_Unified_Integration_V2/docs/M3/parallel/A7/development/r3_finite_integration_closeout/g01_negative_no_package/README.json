@@ -1,0 +1,13 @@
+{
+  "control": "A7-G01-N4",
+  "fault": "FAILED_EVIDENCE_COPY",
+  "run_id": "a7cp01-run.g01m6",
+  "why_this_directory": "The injected fault refuses the evidence copy, so this run deliberately produces no package and no MANIFEST.sha256 can describe one. Its run directory is the only record, and the run directory lives under /tmp, which is not durable. These five files are copied out verbatim so the refusal survives.",
+  "screening_status": "NOT_SCREENED_BY_THE_RUN",
+  "screening_disclosure": "The EVIDENCE_SCREENING stage never ran: the copy it screens was refused first. No secret-shaped content is expected in a run summary and a dispositions record, but 'not screened' is the accurate statement and is not rounded up to 'screened'.",
+  "files": ["run_summary.json", "post_package_dispositions.json", "manifest_gate.json",
+            "committed_verification.json", "semantic_verifier.json"],
+  "not_copied": ["producer.log.txt", "controls.json", "entry_gate.json", "boundaries.json",
+                 "logger.py", "producer_wrapper.py"],
+  "not_copied_reason": "Bulk and executable artifacts are deliberately excluded from this recovery copy. They remain in the run directory for the session; the refusal itself is fully described by the files that are here."
+}

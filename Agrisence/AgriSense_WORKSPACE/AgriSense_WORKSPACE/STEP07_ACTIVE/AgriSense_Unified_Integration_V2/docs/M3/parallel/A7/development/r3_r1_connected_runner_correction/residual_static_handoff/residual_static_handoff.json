@@ -1,0 +1,36 @@
+{
+  "resolved_during_this_stage": [
+    {
+      "defect": "boundary journals were read while an append was in flight",
+      "symptom": "one NUL-filled record (a7cp01-run.1C1fFglS) and one torn record (a7cp01-run.u6o7zfn7)",
+      "root_cause": "readers had no consistency condition; a record is only an observation once a newline terminates it",
+      "correction": "read_journal waits briefly for a terminating newline, refuses NUL bytes and invalid records instead of relabelling them, and the writer appends and fsyncs each encoded record",
+      "evidence": "/home/user/a7r3/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_r1_connected_runner_correction/failed_attempts/n24_journal_nul_hole.json"
+    },
+    {
+      "defect": "per-test boundaries were never finalised",
+      "symptom": "20 of 27 journals had no final record; two tests used the same boundary name",
+      "root_cause": "boundaries were session-scoped and only stopped at session end",
+      "correction": "BoundaryManager.finalise_test() plus an autouse fixture closes each test's boundaries before the next test runs; the boundary is only 'ready' once its subscription is granted"
+    },
+    {
+      "defect": "the declared camera controls were never executed",
+      "symptom": "A7-N23 and A7-R2R2-G06 were declared in the manifest but appeared in no population",
+      "correction": "test_03 and test_18 joined the runtime population"
+    },
+    {
+      "defect": "no camera admission positive existed anywhere",
+      "symptom": "every camera assertion was a denial, so a camera refused everything was indistinguishable from a correctly restricted camera",
+      "correction": "A7-N27 demonstrates the accepted capture_status vector being admitted at trusted_context.accepted (puback 0, admitted true)"
+    }
+  ],
+  "outstanding_for_r4": [
+    "R4 remains the authoritative acceptance run and is not authorised by this assignment.",
+    "The authoritative population (including test_19, which reads preserved R2 evidence) has not been executed under this checkpoint and is not claimed.",
+    "Storage authority, production clocks, replay defence and credential rotation are unchanged and untouched: all subjects are synthetic and non-production."
+  ],
+  "unchanged_claims": [
+    "transport remains server-authenticated TLS plus password-authenticated synthetic principal; it is not mutual TLS",
+    "property mode remains rejected"
+  ]
+}

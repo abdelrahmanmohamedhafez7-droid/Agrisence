@@ -1,0 +1,99 @@
+{
+  "GATE": "G1_MANDATORY_CONTRACT_IMPLEMENTATION",
+  "TOTAL_CONTROLS": 165,
+  "TOTAL_PRESERVED": true,
+  "MANDATORY": 165,
+  "NEW_CONTRACTED": 43,
+  "REMAINING_UNCONTRACTED": 0,
+  "WITH_SEMANTICS": 165,
+  "WITH_PREDICATE": 69,
+  "WITH_POSITIVE_OBSERVATIONS": 43,
+  "WITH_NEGATIVE_OBSERVATIONS": 43,
+  "GENERATOR_AND_CONSUMED_MANIFEST_AGREEMENT": {
+    "result": "PASS",
+    "differences": []
+  },
+  "MODE_POPULATION_DISPATCH_AGREEMENT": {
+    "result": "PASS",
+    "POPULATIONS": {
+      "HOST_ONLY_BOUNDED": {
+        "mode": "host-only",
+        "control_count": 56,
+        "module_count": 2
+      },
+      "BOUNDED_TRANSPORT_READINESS": {
+        "mode": "readiness",
+        "control_count": 99,
+        "module_count": 7
+      },
+      "AUTHORITATIVE_TRANSPORT": {
+        "mode": "authoritative",
+        "control_count": 165,
+        "module_count": 21
+      },
+      "MANDATORY_RUNNER_ENGINEERING": {
+        "mode": null,
+        "control_count": 55,
+        "module_count": 1,
+        "bare_node_control_count": 20,
+        "parameter_case_control_count": 35
+      }
+    },
+    "CONSISTENCY": {
+      "host_only_strict_subset_of_readiness": true,
+      "readiness_subset_of_authoritative": true,
+      "authoritative_equals_declared": true,
+      "declared_module_count": 21,
+      "declared_control_count": 165,
+      "unknown_modes_refused": true
+    }
+  },
+  "MEANINGFUL_SEMANTIC_COMPLETENESS": {
+    "result": "PASS",
+    "controls_with_semantics": 69,
+    "controls_named_in_observations": 69
+  },
+  "ARTIFACT_APPLICABILITY_VALIDATION": {
+    "result": "PASS",
+    "required_evidence_artifacts": 1,
+    "artifacts_without_content_check": [],
+    "note": "no contract in this batch declares an artifact, because none of these tests emits one; artifact-bearing controls are unchanged and each still carries a check"
+  },
+  "CONNECTED_VERIFIER_CAUSAL_CONTROLS": {
+    "contracts_declared": 43,
+    "contracts_in_consumed_manifest": 43,
+    "ids_match_expected_list": true,
+    "contracts_with_predicate": 43,
+    "governing_rules_in_verifier": [
+      "absence_requires_positive_control",
+      "admitted_requires_stage",
+      "collection_contains",
+      "collection_empty",
+      "collection_is_sorted",
+      "collection_is_strict_subset",
+      "declared_sum_matches_total",
+      "empty_collection",
+      "every_row_field_is",
+      "exit_is_nonzero",
+      "failure_is_the_expected_refusal",
+      "fields_differ",
+      "fields_equal",
+      "json_field_is",
+      "non_admission",
+      "nonempty_collection",
+      "nonempty_record",
+      "observed_false",
+      "observed_present",
+      "observed_true",
+      "reconciliation_names_both_sides",
+      "rejection_requires_stage",
+      "row_count_equals_field",
+      "text_does_not_name_field",
+      "text_names_field",
+      "text_starts_with"
+    ]
+  },
+  "MANIFEST_SHA256": "624429f409baac7488518905f8ec2800151e6b2078478af8873ef7e1570e8eef",
+  "MANIFEST_IDENTITY_SHA256": "624429f409baac7488518905f8ec2800151e6b2078478af8873ef7e1570e8eef",
+  "GATE_1_RESULT": "PASS"
+}

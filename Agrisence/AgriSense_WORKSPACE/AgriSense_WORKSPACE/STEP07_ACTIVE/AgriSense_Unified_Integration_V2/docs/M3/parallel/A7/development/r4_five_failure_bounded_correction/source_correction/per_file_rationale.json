@@ -1,0 +1,6 @@
+{
+  "harness/a7h/unixaddr.py": {"status": "added", "failures": ["F02", "F03"], "rationale": "Length-independent AF_UNIX addressing via an O_PATH parent-directory descriptor; the configured control_path is unchanged, only the bytes passed to bind()/connect() are shortened to /proc/self/fd/<n>/control.sock."},
+  "harness/a7h/boundary.py": {"status": "modified", "failures": ["F02", "F03"], "rationale": "serve_control bound str(control_path) directly and raised 'AF_UNIX path too long' after 'ready'; now binds through unix_address and records control_path_bytes/exceeds_sun_path in the journal so the condition is observable."},
+  "harness/a7h/harness_support.py": {"status": "modified", "failures": ["F02", "F03"], "rationale": "BoundaryProcess.command() connected to str(control_path) directly and would have failed identically from the test side; now connects through unix_address."},
+  "harness/a7h/r3_cli.py": {"status": "modified", "failures": ["F01", "F04", "F05"], "rationale": "The producer never supplied A7_PREVIOUS_CONTROLS_JSON. resolve_previous_controls() supplies the committed accepted R2 artifact only when its SHA-256 equals the pinned accepted digest, pops any ambient value, and records the decision in previous_controls_resolution.json inside the run root."}
+}

@@ -1,0 +1,13 @@
+{
+  "phase": "B",
+  "finalized": false,
+  "certified": null,
+  "certification_scope": null,
+  "reason_codes": [
+    "LOCAL_HEAD_IS_NOT_THE_CANDIDATE"
+  ],
+  "remote_head": null,
+  "local_head": "002fe480d5d2a8163bcebd54e452930a8030480f",
+  "artifact_count": null,
+  "verified_from_fetched_remote": null
+}

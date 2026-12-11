@@ -1,0 +1,466 @@
+[
+  {
+    "control": "F01-00-fixture-baseline-finalizes",
+    "expected_reason_code": null,
+    "actual_reason_codes": [],
+    "actual_reason_code": null,
+    "refused": false,
+    "finalized": true,
+    "certified": false,
+    "certification_scope": "DISPOSABLE_FIXTURE_ONLY",
+    "failed_at_named_predicate": true,
+    "note": "the unperturbed fixture finalizes inside fixture scope"
+  },
+  {
+    "control": "F01-a-missing-pinned-assignment-digest",
+    "expected_reason_code": "MISSING_PINNED_ASSIGNMENT_DIGEST",
+    "actual_reason_codes": [
+      "MISSING_PINNED_ASSIGNMENT_DIGEST"
+    ],
+    "actual_reason_code": "MISSING_PINNED_ASSIGNMENT_DIGEST",
+    "refused": true,
+    "finalized": false,
+    "certified": null,
+    "certification_scope": null,
+    "failed_at_named_predicate": true,
+    "note": "an absent pin refuses instead of disabling the predicate"
+  },
+  {
+    "control": "F01-b-wrong-pinned-assignment-digest",
+    "expected_reason_code": "INDEPENDENT_ASSIGNMENT_DISAGREES_WITH_THE_RUN",
+    "actual_reason_codes": [
+      "INDEPENDENT_ASSIGNMENT_DISAGREES_WITH_THE_RUN"
+    ],
+    "actual_reason_code": "INDEPENDENT_ASSIGNMENT_DISAGREES_WITH_THE_RUN",
+    "refused": true,
+    "finalized": false,
+    "certified": null,
+    "certification_scope": null,
+    "failed_at_named_predicate": true,
+    "note": ""
+  },
+  {
+    "control": "F01-c-restyled-assignment-refused-by-raw-bytes",
+    "expected_reason_code": "INDEPENDENT_ASSIGNMENT_DISAGREES_WITH_THE_RUN",
+    "actual_reason_codes": [
+      "INDEPENDENT_ASSIGNMENT_DISAGREES_WITH_THE_RUN"
+    ],
+    "actual_reason_code": "INDEPENDENT_ASSIGNMENT_DISAGREES_WITH_THE_RUN",
+    "refused": true,
+    "finalized": false,
+    "certified": null,
+    "certification_scope": null,
+    "failed_at_named_predicate": true,
+    "note": "the bytes changed while the canonical re-serialisation did not; the raw-byte binding refuses and the previous digest would have accepted",
+    "measured": {
+      "bytes_differ": true,
+      "reserialises_to_the_same_dict": true,
+      "raw_sha256_original": "1a44e7d4ab78cc07d0308deae6d930f31791ab7edff5c1048834440a50c7c22e",
+      "raw_sha256_restyled": "996dafd08dfdda7b733cd0bd96ffd916d0a63accf4ae0d95f53f3ad932673856"
+    }
+  },
+  {
+    "control": "F01-d-observation-lacks-prespawn-attestation",
+    "expected_reason_code": "EXTERNAL_TERMINATION_OBSERVATION_INVALID",
+    "actual_reason_codes": [
+      "EXTERNAL_TERMINATION_OBSERVATION_INVALID"
+    ],
+    "actual_reason_code": "EXTERNAL_TERMINATION_OBSERVATION_INVALID",
+    "refused": true,
+    "finalized": false,
+    "certified": null,
+    "certification_scope": null,
+    "failed_at_named_predicate": true,
+    "note": ""
+  },
+  {
+    "control": "F01-e-prespawn-attestation-disagrees-with-pin",
+    "expected_reason_code": "INDEPENDENT_ASSIGNMENT_DISAGREES_WITH_THE_RUN",
+    "actual_reason_codes": [
+      "INDEPENDENT_ASSIGNMENT_DISAGREES_WITH_THE_RUN"
+    ],
+    "actual_reason_code": "INDEPENDENT_ASSIGNMENT_DISAGREES_WITH_THE_RUN",
+    "refused": true,
+    "finalized": false,
+    "certified": null,
+    "certification_scope": null,
+    "failed_at_named_predicate": true,
+    "note": ""
+  },
+  {
+    "control": "F01-f-boolean-returncode-is-not-an-exit-code",
+    "injected": {
+      "returncode": true
+    },
+    "problems": [
+      "TERMINATION_STATUS_ABSENT"
+    ],
+    "expected_problem_any": [
+      "TERMINATION_STATUS_ABSENT"
+    ],
+    "found_expected": true,
+    "refused": true
+  },
+  {
+    "control": "F01-g-reaped-must-be-boolean",
+    "injected": {
+      "reaped": 1
+    },
+    "problems": [
+      "TERMINATION_NOT_OBSERVED",
+      "TERMINATION_FIELD_NOT_BOOLEAN:reaped"
+    ],
+    "expected_problem_any": [
+      "TERMINATION_FIELD_NOT_BOOLEAN:reaped"
+    ],
+    "found_expected": true,
+    "refused": true
+  },
+  {
+    "control": "F01-h-succeeded-must-be-boolean",
+    "injected": {
+      "succeeded": "no"
+    },
+    "problems": [
+      "TERMINATION_FIELD_NOT_BOOLEAN:succeeded"
+    ],
+    "expected_problem_any": [
+      "TERMINATION_FIELD_NOT_BOOLEAN:succeeded"
+    ],
+    "found_expected": true,
+    "refused": true
+  },
+  {
+    "control": "F01-i-signalled-needs-signal-and-negative-code",
+    "injected": {
+      "signalled": true
+    },
+    "problems": [
+      "TERMINATION_SIGNAL_VALUE_INVALID",
+      "TERMINATION_SIGNAL_WITHOUT_NEGATIVE_CODE"
+    ],
+    "expected_problem_any": [
+      "TERMINATION_SIGNAL_VALUE_INVALID"
+    ],
+    "found_expected": true,
+    "refused": true
+  },
+  {
+    "control": "F01-j-signal-present-while-not-signalled",
+    "injected": {
+      "signal": 9
+    },
+    "problems": [
+      "TERMINATION_SIGNAL_PRESENT_WITHOUT_SIGNAL_FLAG"
+    ],
+    "expected_problem_any": [
+      "TERMINATION_SIGNAL_PRESENT_WITHOUT_SIGNAL_FLAG"
+    ],
+    "found_expected": true,
+    "refused": true
+  },
+  {
+    "control": "F01-k-succeeded-disagrees-with-code",
+    "injected": {
+      "succeeded": true
+    },
+    "problems": [
+      "TERMINATION_SUCCEEDED_DISAGREES_WITH_CODE"
+    ],
+    "expected_problem_any": [
+      "TERMINATION_SUCCEEDED_DISAGREES_WITH_CODE"
+    ],
+    "found_expected": true,
+    "refused": true
+  },
+  {
+    "control": "F01-l-signalled-but-claims-succeeded",
+    "injected": {
+      "returncode": -15,
+      "signalled": true,
+      "signal": 15,
+      "succeeded": true
+    },
+    "problems": [
+      "TERMINATION_SIGNALLED_BUT_SUCCEEDED",
+      "TERMINATION_SUCCEEDED_DISAGREES_WITH_CODE"
+    ],
+    "expected_problem_any": [
+      "TERMINATION_SIGNALLED_BUT_SUCCEEDED"
+    ],
+    "found_expected": true,
+    "refused": true
+  },
+  {
+    "control": "F01-m-real-exit-1-is-still-accepted",
+    "expected_problem_any": [],
+    "found_expected": true,
+    "refused": false,
+    "problems": [],
+    "measured": {
+      "duration_seconds": 41.226,
+      "reaped": true,
+      "returncode": 1,
+      "signal": null,
+      "signalled": false,
+      "started_utc": "2026-12-05T16:43:35Z",
+      "succeeded": false,
+      "terminated_utc": "2026-12-05T16:44:17Z"
+    },
+    "note": "the accepted historical observation - returncode 1, reaped, not signalled, not succeeded - must not be refused by the stricter types"
+  },
+  {
+    "control": "F02-a-fixture-finalizes-without-certifying",
+    "expected_reason_code": null,
+    "actual_reason_codes": [],
+    "actual_reason_code": null,
+    "refused": false,
+    "finalized": true,
+    "certified": false,
+    "certification_scope": "DISPOSABLE_FIXTURE_ONLY",
+    "failed_at_named_predicate": true,
+    "note": "a disposable fixture may finalize in its own scope; certified must be false at the top-level result, not only in nested metadata",
+    "measured": {
+      "finalized": true,
+      "certified": false,
+      "certification_scope": "DISPOSABLE_FIXTURE_ONLY",
+      "real_publication": false
+    }
+  },
+  {
+    "control": "F02-b-authority-under-a-fixture-grant-is-fixture",
+    "measured": {
+      "mode": "fixture",
+      "authorised_origin": "/tmp/a7c9.cLNuNFfR/F02-00-fixture-scope/fixture-origin.git",
+      "authorised_target": "refs/heads/evidence",
+      "real_publication": false,
+      "fixture_root": "/tmp/a7c9.cLNuNFfR/F02-00-fixture-scope",
+      "isolation": {
+        "isolated": true,
+        "problems": [],
+        "evidence": {
+          "granted": "/tmp/a7c9.cLNuNFfR/F02-00-fixture-scope/fixture-origin.git",
+          "requested_origin": "/tmp/a7c9.cLNuNFfR/F02-00-fixture-scope/fixture-origin.git",
+          "assigned_fixture_root": "/tmp/a7c9.cLNuNFfR/F02-00-fixture-scope",
+          "canonical_origin_path": "/tmp/a7c9.cLNuNFfR/F02-00-fixture-scope/fixture-origin.git",
+          "canonical_fixture_root": "/tmp/a7c9.cLNuNFfR/F02-00-fixture-scope",
+          "real_repository": "/home/user/Agrisence"
+        },
+        "certification_disposition": "DISPOSABLE_FIXTURE_ONLY",
+        "may_activate_real_publication": false,
+        "may_activate_authoritative_execution": false
+      },
+      "fixture_root_enforced": true,
+      "certification_disposition": "DISPOSABLE_FIXTURE_ONLY",
+      "may_activate_real_publication": false,
+      "may_activate_authoritative_execution": false,
+      "source": "explicit disposable fixture grant, isolation verified"
+    },
+    "found_expected": true,
+    "note": "a fixture grant never yields real authority"
+  },
+  {
+    "control": "F03-00-pinned-inventory-accepted",
+    "expected_reason_code": null,
+    "actual_reason_codes": [],
+    "actual_reason_code": null,
+    "refused": false,
+    "finalized": true,
+    "certified": false,
+    "certification_scope": "DISPOSABLE_FIXTURE_ONLY",
+    "failed_at_named_predicate": true,
+    "note": "",
+    "measured": {
+      "pinned_commit": "68054060b3e48a3743fcbd7d07cfa504cc246448",
+      "pinned_tree": null,
+      "repo_relative_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ubSlXhQM/INVENTORY.json",
+      "sha256": "6171b4d294b44274f6a1cd58501da05fef440c3cf5c3da58e09b0919d7fd2e96",
+      "expected_sha256": "6171b4d294b44274f6a1cd58501da05fef440c3cf5c3da58e09b0919d7fd2e96",
+      "byte_size": 12347,
+      "fetched_from_authenticated_object_store": true,
+      "byte_identical_to_pinned": true,
+      "artifact_count": 24,
+      "published_boundary": {
+        "commit": "6857af7c0a20d45ca999c0097c153569a1cbefbc",
+        "tree": "d1ffcc96c3a3c1a762fac677d3ef724e6816a95b"
+      },
+      "population_rule": null
+    }
+  },
+  {
+    "control": "F03-a-inventory-unpinned",
+    "expected_reason_code": "INVENTORY_IS_NOT_AUTHENTICATED_AT_A_PINNED_COMMIT",
+    "actual_reason_codes": [
+      "INVENTORY_IS_NOT_AUTHENTICATED_AT_A_PINNED_COMMIT"
+    ],
+    "actual_reason_code": "INVENTORY_IS_NOT_AUTHENTICATED_AT_A_PINNED_COMMIT",
+    "refused": true,
+    "finalized": false,
+    "certified": null,
+    "certification_scope": null,
+    "failed_at_named_predicate": true,
+    "note": ""
+  },
+  {
+    "control": "F03-b-inventory-digest-disagrees-with-fetched-bytes",
+    "expected_reason_code": "PINNED_INVENTORY_DIGEST_DOES_NOT_MATCH_THE_FETCHED_BYTES",
+    "actual_reason_codes": [
+      "PINNED_INVENTORY_DIGEST_DOES_NOT_MATCH_THE_FETCHED_BYTES"
+    ],
+    "actual_reason_code": "PINNED_INVENTORY_DIGEST_DOES_NOT_MATCH_THE_FETCHED_BYTES",
+    "refused": true,
+    "finalized": false,
+    "certified": null,
+    "certification_scope": null,
+    "failed_at_named_predicate": true,
+    "note": ""
+  },
+  {
+    "control": "F03-c-inventory-commit-does-not-exist",
+    "expected_reason_code": null,
+    "actual_reason_codes": [
+      "REMOTE_NOT_AUTHENTICATED"
+    ],
+    "actual_reason_code": "REMOTE_NOT_AUTHENTICATED",
+    "refused": true,
+    "finalized": false,
+    "certified": null,
+    "certification_scope": null,
+    "failed_at_named_predicate": false,
+    "note": "the pin must name bytes that exist at that commit",
+    "found_expected": true
+  },
+  {
+    "control": "F03-d-basename-alias-row-refused",
+    "expected_reason_code": "INVENTORY_ROW_PATH_IS_NOT_CANONICAL",
+    "actual_reason_codes": [
+      "INVENTORY_ROW_PATH_IS_NOT_CANONICAL"
+    ],
+    "actual_reason_code": "INVENTORY_ROW_PATH_IS_NOT_CANONICAL",
+    "refused": true,
+    "finalized": false,
+    "certified": null,
+    "certification_scope": null,
+    "failed_at_named_predicate": true,
+    "note": "a same-basename row from another directory is not this file"
+  },
+  {
+    "control": "F03-e-traversal-path-refused",
+    "expected_reason_code": "INVENTORY_ROW_PATH_IS_NOT_CANONICAL",
+    "actual_reason_codes": [
+      "INVENTORY_ROW_PATH_IS_NOT_CANONICAL"
+    ],
+    "actual_reason_code": "INVENTORY_ROW_PATH_IS_NOT_CANONICAL",
+    "refused": true,
+    "finalized": false,
+    "certified": null,
+    "certification_scope": null,
+    "failed_at_named_predicate": true,
+    "note": ""
+  },
+  {
+    "control": "F03-f-row-without-finalised-size",
+    "expected_reason_code": "FETCHED_REMOTE_ARTIFACT_SIZE_MISMATCH",
+    "actual_reason_codes": [
+      "FETCHED_REMOTE_ARTIFACT_SIZE_MISMATCH"
+    ],
+    "actual_reason_code": "FETCHED_REMOTE_ARTIFACT_SIZE_MISMATCH",
+    "refused": true,
+    "finalized": false,
+    "certified": null,
+    "certification_scope": null,
+    "failed_at_named_predicate": true,
+    "note": ""
+  },
+  {
+    "control": "F03-g-boolean-size-is-not-a-measurement",
+    "expected_reason_code": "FETCHED_REMOTE_ARTIFACT_SIZE_MISMATCH",
+    "actual_reason_codes": [
+      "FETCHED_REMOTE_ARTIFACT_SIZE_MISMATCH"
+    ],
+    "actual_reason_code": "FETCHED_REMOTE_ARTIFACT_SIZE_MISMATCH",
+    "refused": true,
+    "finalized": false,
+    "certified": null,
+    "certification_scope": null,
+    "failed_at_named_predicate": true,
+    "note": "bool is an int subclass, so True looked like a measurement"
+  },
+  {
+    "control": "F03-h-row-without-valid-digest",
+    "expected_reason_code": "INVENTORY_ROW_LACKS_A_FINALIZED_SIZE_OR_DIGEST",
+    "actual_reason_codes": [
+      "INVENTORY_ROW_LACKS_A_FINALIZED_SIZE_OR_DIGEST"
+    ],
+    "actual_reason_code": "INVENTORY_ROW_LACKS_A_FINALIZED_SIZE_OR_DIGEST",
+    "refused": true,
+    "finalized": false,
+    "certified": null,
+    "certification_scope": null,
+    "failed_at_named_predicate": true,
+    "note": ""
+  },
+  {
+    "control": "F03-i-required-field-missing",
+    "expected_reason_code": "PINNED_INVENTORY_IS_MISSING_A_REQUIRED_FIELD",
+    "actual_reason_codes": [
+      "PINNED_INVENTORY_IS_MISSING_A_REQUIRED_FIELD"
+    ],
+    "actual_reason_code": "PINNED_INVENTORY_IS_MISSING_A_REQUIRED_FIELD",
+    "refused": true,
+    "finalized": false,
+    "certified": null,
+    "certification_scope": null,
+    "failed_at_named_predicate": true,
+    "note": ""
+  },
+  {
+    "control": "F03-j-inventory-describes-another-run",
+    "expected_reason_code": "PINNED_INVENTORY_IS_MISSING_A_REQUIRED_FIELD",
+    "actual_reason_codes": [
+      "PINNED_INVENTORY_IS_MISSING_A_REQUIRED_FIELD"
+    ],
+    "actual_reason_code": "PINNED_INVENTORY_IS_MISSING_A_REQUIRED_FIELD",
+    "refused": true,
+    "finalized": false,
+    "certified": null,
+    "certification_scope": null,
+    "failed_at_named_predicate": true,
+    "note": ""
+  },
+  {
+    "control": "F03-k-population-missing-one-identifier",
+    "expected_reason_code": "SELECTOR_POPULATION_IS_NOT_THE_INDEPENDENTLY_ASSIGNED_ONE",
+    "actual_reason_codes": [
+      "SELECTOR_POPULATION_IS_NOT_THE_INDEPENDENTLY_ASSIGNED_ONE"
+    ],
+    "actual_reason_code": "SELECTOR_POPULATION_IS_NOT_THE_INDEPENDENTLY_ASSIGNED_ONE",
+    "refused": true,
+    "finalized": false,
+    "certified": null,
+    "certification_scope": null,
+    "failed_at_named_predicate": true,
+    "note": "",
+    "measured": {
+      "assigned_count": 55
+    }
+  },
+  {
+    "control": "F03-l-same-count-wrong-mapping",
+    "expected_reason_code": "SELECTOR_POPULATION_IS_NOT_THE_INDEPENDENTLY_ASSIGNED_ONE",
+    "actual_reason_codes": [
+      "SELECTOR_POPULATION_IS_NOT_THE_INDEPENDENTLY_ASSIGNED_ONE"
+    ],
+    "actual_reason_code": "SELECTOR_POPULATION_IS_NOT_THE_INDEPENDENTLY_ASSIGNED_ONE",
+    "refused": true,
+    "finalized": false,
+    "certified": null,
+    "certification_scope": null,
+    "failed_at_named_predicate": true,
+    "note": "56 correct labels with one wrong mapping is a different population",
+    "measured": {
+      "count_unchanged": 56,
+      "altered": "A7-C01"
+    }
+  }
+]

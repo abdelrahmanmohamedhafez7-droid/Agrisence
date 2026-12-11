@@ -1,0 +1,13 @@
+{
+  "checkpoint": "A7_GATE_1_FINITE_BOUNDARY_CLOSURE",
+  "published_head": "25639890acacc25d673dc61c8f286a5f996d0b18",
+  "published_tree": "36d99c6500742ef9acf74404b958d7d8a95b9b04",
+  "parent": "6002105f59cf8d6404e71cf2734d9afd58b11c29",
+  "remote_head_after_push": "25639890acacc25d673dc61c8f286a5f996d0b18",
+  "destination": "refs/heads/arena/2992a1da-agrisence",
+  "force_push": false,
+  "protected_refs_exact": "7/7",
+  "pull_request": {"number": 7, "state": "OPEN", "merged": false},
+  "gates": {"A": 33, "B": 18, "C": 14, "D": 10, "E": 7, "total": 82, "all_passed": true},
+  "worktree_clean_after_push": true
+}

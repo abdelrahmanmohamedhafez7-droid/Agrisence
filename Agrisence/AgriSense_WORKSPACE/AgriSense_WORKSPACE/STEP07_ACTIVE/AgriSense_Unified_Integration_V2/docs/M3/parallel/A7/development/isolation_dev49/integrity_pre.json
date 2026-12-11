@@ -1,0 +1,10 @@
+{
+  "captured_utc": "2026-12-02T20:10:08Z",
+  "git_version": "git version 2.39.5",
+  "branch": "arena/2992a1da-agrisence",
+  "head": "6ea09e112594eb02403e0f986894a8e8bd189134",
+  "head_tree": "49934c4767298a8dfe0f70980cd122f777d01bbc",
+  "status_porcelain": [" M Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/harness_support.py", " M Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/infra.py", " M Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/run_a7_cp01.sh"],
+  "tracked_diff_names": ["Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/harness_support.py", "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/infra.py", "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/run_a7_cp01.sh"],
+  "a7_scope_prefix": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7"
+}

@@ -1,0 +1,16 @@
+{
+  "wrapper_pid": 774842,
+  "producer_pid": 774843,
+  "producer_exit": 0,
+  "started_utc": "2026-12-11T00:15:47Z",
+  "finished_utc": "2026-12-11T00:16:26Z",
+  "wrapper_netns": "net:[4026531840]",
+  "wrapper_pidns": "pid:[4026531836]",
+  "producer_netns": "net:[4026531840]",
+  "host_netns_env": "net:[4026531840]",
+  "toolchain_env": {
+    "A7_MOSQ_PREFIX": "/tmp/a7cp01-runtime.exec-2dce0915/toolchain/mosquitto",
+    "A7_OPENSSL_PREFIX": "/tmp/a7cp01-runtime.exec-2dce0915/toolchain/openssl",
+    "A7_PLUGIN_SO": "/tmp/a7cp01-runtime.exec-2dce0915/plugin/a7_identity_forward.so"
+  }
+}

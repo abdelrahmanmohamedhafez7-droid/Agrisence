@@ -1,0 +1,43 @@
+{
+  "RECOVERY": "SECOND_ENVIRONMENT_LOSS",
+  "WHAT_WAS_LOST": [
+    "/home/user/a7r3_recovery (whole checkout)",
+    "/tmp/a7r3b,/tmp/a7r3c fixture dirs",
+    "/tmp/a7preserve",
+    "all Residual E uncommitted edits"
+  ],
+  "WHAT_SURVIVED": {
+    "Agrisence_baseline_clone_at": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+    "surviving_tree": "87 untracked files under docs/M3/parallel/ (baseline A7 tree, NOT published work)",
+    "preserved_copy": "/home/user/a7preserve2/surviving_parallel_tree (87 files)",
+    "authenticated_remote": "all published commits intact"
+  },
+  "RECOVERED_BY": "non-destructive git clone --no-hardlinks --branch arena/2992a1da-agrisence",
+  "RECOVERED_HEAD": "c33f3392cc82fab12ad9238cfaa4415d993de4a8",
+  "RECOVERED_TREE": "fabf2789121b151d96efa48cf984583fafa085f8",
+  "RECOVERED_PARENT": "165f74b36dbe9afa4ae1f45a28b5b892cd86480e",
+  "PUBLISHED_RESIDUALS_PRESENT": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "PUBLISHED_COMMITS": [
+    "c33f3392cc82fab12ad9238cfaa4415d993de4a8",
+    "165f74b36dbe9afa4ae1f45a28b5b892cd86480e",
+    "00f49b7843e7e416ac2b5cb49c1f95a866ef6a53",
+    "19b510f552b94877964002a43bedefebbee23374",
+    "72d1da7dff3280252c5745b4126a1046645f9628"
+  ],
+  "WORKTREE_CLEAN": true,
+  "REFERENCE_VERIFICATION": {
+    "approved_publication_ref": "c33f3392cc82fab12ad9238cfaa4415d993de4a8",
+    "stray_containment_head": "515f0fbefed8ac73712fab764aeb4423a0e54f83",
+    "seven_protected_refs_verified": true,
+    "mismatches": 0
+  },
+  "INCIDENT_NOTE": "The stray reference was neither written nor observed to have moved. No remote reference was mutated during recovery; the clone is a read.",
+  "BASELINE_NOT_NORMALIZED": "the surviving Agrisence checkout was left untouched apart from being copied",
+  "RUNTIME_RECONSTRUCTIONS": 0,
+  "RUNTIME_PRESENT": false
+}

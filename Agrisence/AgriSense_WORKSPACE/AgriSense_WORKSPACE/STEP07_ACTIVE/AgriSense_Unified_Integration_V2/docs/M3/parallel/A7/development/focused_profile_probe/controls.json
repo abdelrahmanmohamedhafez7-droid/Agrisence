@@ -1,0 +1,104 @@
+{
+  "generated_utc": "2026-12-02T22:39:27.637966Z",
+  "control_count": 3,
+  "status_counts": {
+    "PASS": 3
+  },
+  "controls": [
+    {
+      "control_id": "A7-C02",
+      "family": "configuration_preflight",
+      "title": "finite envelope preflight around actual broker startup",
+      "expected": "actual validated profile denies direct trusted publication while broker forwarding succeeds",
+      "status": "PASS",
+      "causal_stage": "finite_profile_and_broker_acl",
+      "observed": {
+        "attestation": {
+          "config_sha256": "c9ba2c945e5806ad6530ac924752e9c0c3666050a6d30fc4e9e81979611a3ac2",
+          "acl_sha256": "c5fece5e31d88371de2cc522c85f1a89cf2a85097945c29c84564f07f91a6294",
+          "password_file_sha256": "bdd7c71901355f28bd409e2ef3113f3f7ac49886db31970cc6ddf54d8cd156f0",
+          "registry_sha256": "f9b5863033f4677c17cc1f522661d78702b706332804dec6d2d77cf03a8d48ac",
+          "broker_sha256": "80dfc3f397fabbe1372956dc56a34076ef08a2688eacc7ecac7dc07a2b8e34c3",
+          "adapter_sha256": "3fbff0c1c7d0ebc50201a0a6a0624a06f6cc1dd5852193b68d24557107cc6d6e",
+          "adapter_source_sha256": "3c3801359ee97121c33c3bfd524cb1b97b9d08c682c0803d2f9a2a5a793c3502"
+        },
+        "broker_pid": 14212,
+        "namespace": "net:[4026532085]",
+        "listener": [
+          {
+            "port": 18840,
+            "address": "127.0.0.1",
+            "inode": "25892",
+            "owned_by_this_broker": true,
+            "family": "ipv4"
+          }
+        ],
+        "unauthorized_puback": 135,
+        "legitimate_principal": "synth-principal-dev-a",
+        "legitimate_raw_sha256": "83883fa244998f4b327d4dfaa7070d72e704c3ee8deffeb42dfa0d2e9c8477dd",
+        "receiver_count": 1,
+        "broker_teardown_exit": 0
+      },
+      "evidence": {},
+      "notes": [
+        "Finite plaintext synthetic profile only. Pre/post file checks and PID/argv attribution do not prove resistance to same-UID substitution or complete authoritative enforcement."
+      ],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-02T22:39:27.106406Z",
+      "finished_utc": "2026-12-02T22:39:27.448332Z",
+      "duration_s": 0.3419
+    },
+    {
+      "control_id": "A7-C03",
+      "family": "configuration_preflight",
+      "title": "unsupported configuration refused before broker startup",
+      "expected": "finite profile rejects property mode, includes, anonymous auth and trusted write ACL",
+      "status": "PASS",
+      "causal_stage": "finite_profile_preflight",
+      "observed": {
+        "refused_before_start": [
+          "include",
+          "anonymous",
+          "trusted_namespace_write_acl",
+          "property_mode"
+        ],
+        "broker_started": false
+      },
+      "evidence": {},
+      "notes": [
+        "Property-mode refusal here applies to this optional finite development preflight only; authoritative runner remains disabled and is not yet bound to this profile."
+      ],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-02T22:39:27.450717Z",
+      "finished_utc": "2026-12-02T22:39:27.464446Z",
+      "duration_s": 0.0137
+    },
+    {
+      "control_id": "A7-C04",
+      "family": "configuration_preflight",
+      "title": "post-start configuration substitution stops the broker",
+      "expected": "startup preflight passes, changed configuration is refused after start and process is stopped",
+      "status": "PASS",
+      "causal_stage": "finite_profile_post_start",
+      "observed": {
+        "post_start_mutation_seen": true,
+        "broker_exited": true,
+        "broker_exit": 0
+      },
+      "evidence": {},
+      "notes": [
+        "This is a focused broker-profile failure injection, not the mandatory enclosing authoritative producer/postcondition control."
+      ],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-02T22:39:27.466138Z",
+      "finished_utc": "2026-12-02T22:39:27.637943Z",
+      "duration_s": 0.1718
+    }
+  ]
+}

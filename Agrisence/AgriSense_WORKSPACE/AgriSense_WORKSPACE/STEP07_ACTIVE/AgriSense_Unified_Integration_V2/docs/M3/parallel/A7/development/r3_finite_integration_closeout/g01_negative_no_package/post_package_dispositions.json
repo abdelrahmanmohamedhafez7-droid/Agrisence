@@ -1,0 +1,77 @@
+{
+  "COMMITTED_ARTIFACT_VERIFICATION": {
+    "attempted": true,
+    "child_exit": null,
+    "detail": "/home/user/a7r5/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.g01m6",
+    "exit_code": 1,
+    "invoked_utc": "",
+    "observed": {
+      "note": "the package manifest does not exist, so no committed artifact verification is possible; recorded as a failed stage",
+      "reason": "NO_MANIFEST_TO_VERIFY",
+      "target": "/home/user/a7r5/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.g01m6"
+    },
+    "ok": false,
+    "reason": "NO_MANIFEST_TO_VERIFY",
+    "stage": "COMMITTED_ARTIFACT_VERIFICATION",
+    "wrapper_exit": null
+  },
+  "ENCLOSING_PROCESS": {
+    "attempted": true,
+    "child_exit": null,
+    "detail": "",
+    "exit_code": 1,
+    "invoked_utc": "",
+    "observed": {
+      "enclosing_exit": 1,
+      "source": "runner.enclosing_exit(), derived from the actual stage ledger"
+    },
+    "ok": false,
+    "reason": "MANDATORY_STAGE_FAILED:EVIDENCE_COPY",
+    "stage": "ENCLOSING_PROCESS",
+    "wrapper_exit": null
+  },
+  "EVIDENCE_COPY": {
+    "attempted": true,
+    "child_exit": null,
+    "detail": "controlled copy failure",
+    "exit_code": 1,
+    "invoked_utc": "",
+    "observed": {},
+    "ok": false,
+    "reason": "INJECTED_FAILED_EVIDENCE_COPY",
+    "stage": "EVIDENCE_COPY",
+    "wrapper_exit": null
+  },
+  "EVIDENCE_SCREENING": {
+    "attempted": true,
+    "child_exit": null,
+    "detail": "",
+    "exit_code": 0,
+    "invoked_utc": "",
+    "observed": {
+      "files_screened": 0
+    },
+    "ok": true,
+    "reason": "OK",
+    "stage": "EVIDENCE_SCREENING",
+    "wrapper_exit": null
+  },
+  "MANIFEST_COMPLETENESS": {
+    "attempted": true,
+    "child_exit": null,
+    "detail": "/home/user/a7r5/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.g01m6",
+    "exit_code": 1,
+    "invoked_utc": "",
+    "observed": {
+      "note": "the evidence copy did not produce a package, so no manifest can describe one; this is the recorded failure, not a crash",
+      "reason": "NO_PACKAGE_TO_LIST",
+      "target": "/home/user/a7r5/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.g01m6"
+    },
+    "ok": false,
+    "reason": "NO_PACKAGE_TO_LIST",
+    "stage": "MANIFEST_COMPLETENESS",
+    "wrapper_exit": null
+  },
+  "phase_a_constructed_once": true,
+  "summary_bytes_frozen_before_packaging": true
+}

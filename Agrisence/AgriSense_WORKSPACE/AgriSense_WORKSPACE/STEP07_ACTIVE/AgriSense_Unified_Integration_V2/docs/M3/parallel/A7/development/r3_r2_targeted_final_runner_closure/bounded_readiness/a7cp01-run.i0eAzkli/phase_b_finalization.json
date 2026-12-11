@@ -1,0 +1,14 @@
+{
+  "phase": "B",
+  "finalized": false,
+  "reason_codes": [
+    "LOCAL_HEAD_IS_NOT_THE_CANDIDATE"
+  ],
+  "origin": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+  "publication_target": "refs/heads/arena/2992a1da-agrisense",
+  "expected_candidate": "0f6d8bc3eab10a216be47f6789475b6e7f81cad3",
+  "recorded_utc": "2026-12-03T23:31:56Z",
+  "phase_a_outcome": "EXECUTED_NOT_CERTIFIED",
+  "local_head": "0f6d8bc3eab10a216be47f6789475b6e7f81cad3",
+  "phase_a_candidate": "68bb3cfbe63995404abdff9fb46552824669e12a"
+}

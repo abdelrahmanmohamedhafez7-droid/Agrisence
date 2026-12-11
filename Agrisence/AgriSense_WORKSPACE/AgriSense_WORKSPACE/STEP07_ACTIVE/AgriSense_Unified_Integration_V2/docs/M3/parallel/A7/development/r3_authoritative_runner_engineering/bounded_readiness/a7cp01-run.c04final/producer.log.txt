@@ -1,0 +1,9 @@
+........................................................                 [100%]
+=============================== warnings summary ===============================
+../../../../../../../../../../../../../tmp/a7pylib/_pytest/config/__init__.py:1636
+  /tmp/a7pylib/_pytest/config/__init__.py:1636: PytestConfigWarning: Unknown config option: cache_dir
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+56 passed, 1 warning in 30.32s

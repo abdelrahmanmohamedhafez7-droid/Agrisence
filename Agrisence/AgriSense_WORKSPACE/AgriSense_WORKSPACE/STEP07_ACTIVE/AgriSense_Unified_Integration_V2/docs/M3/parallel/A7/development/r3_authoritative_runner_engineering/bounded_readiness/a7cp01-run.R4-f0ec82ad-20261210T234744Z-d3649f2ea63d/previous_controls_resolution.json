@@ -1,0 +1,13 @@
+{
+  "variable": "A7_PREVIOUS_CONTROLS_JSON",
+  "relative_path": "development/r2_end_to_end_residual_policy/candidate_a5e26bba_execution/controls.json",
+  "path": "/tmp/a7r5cp03/exec/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r2_end_to_end_residual_policy/candidate_a5e26bba_execution/controls.json",
+  "expected_sha256": "a788bdd8ea4c9cc50ce7b6b78c9817ed39168b6c22c422dc9704b62a7d33a851",
+  "source_candidate": "a5e26bbab77b85239baec0049af5759d0f5b05fa",
+  "attribution": "reused accepted observations keep their original candidate attribution; they are never evidence for the executing candidate",
+  "ambient_value_inherited": false,
+  "regular_file": true,
+  "actual_sha256": "a788bdd8ea4c9cc50ce7b6b78c9817ed39168b6c22c422dc9704b62a7d33a851",
+  "supplied": true,
+  "disposition": "SUPPLIED_FROM_COMMITTED_CANDIDATE_TREE"
+}

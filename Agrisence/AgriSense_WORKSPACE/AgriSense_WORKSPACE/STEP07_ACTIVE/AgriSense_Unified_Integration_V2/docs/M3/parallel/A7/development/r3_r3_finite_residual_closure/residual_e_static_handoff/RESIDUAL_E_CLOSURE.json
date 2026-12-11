@@ -1,0 +1,134 @@
+{
+  "RESIDUAL": "E",
+  "STATUS": "ENFORCED_SOURCE_AND_FIELD_LEVEL_CONTROLS",
+  "E1_TOPIC_IDENTITY": {
+    "FIELDS": [
+      "ACTUAL_ORIGINATING_PRINCIPAL",
+      "ACTUAL_ORIGINATING_SOURCE_TOPIC",
+      "ACTUAL_REWRITTEN_TRUSTED_RECEIVER_TOPIC",
+      "ACTUAL_TOPIC_REWRITE_WITNESSED"
+    ],
+    "SINGLE_FIELD_NO_LONGER_SERVES_BOTH": true,
+    "UNRECORDED_ORIGIN_LEFT_NONE": true,
+    "REAL_EVIDENCE_SUPPORTS_THE_DISTINCTION": {
+      "records_with_both_topics": 526,
+      "rewrite_witnessed_differ": 493,
+      "identical": 33
+    }
+  },
+  "E2_TRANSPORT": {
+    "CANONICAL_IMAGE_UPLOAD_TRANSPORT": "CAMERA_HTTPS_UPLOAD",
+    "MQTT_IMAGE_UPLOAD": "ADVERSE_CAPABILITY_PROBE",
+    "DISTINCT": true,
+    "EMITTED_ON_EVERY_ROW": true
+  },
+  "E3_TEMPORAL": {
+    "UTC_REPRESENTABLE_RANGE": "INVALID",
+    "TIMESTAMP_SYNTAX_INVALIDITY": "NOT_ESTABLISHED_BY_RANGE_REJECTION_ALONE",
+    "RANGE_AND_SYNTAX_INDEPENDENT": true,
+    "EVERY_ROW_CARRIES_BOTH_QUALIFICATIONS": true,
+    "DEFECT_FOUND_AND_FIXED": "a range rejection previously returned syntax=INVALID, converting a range finding into a syntax finding"
+  },
+  "E5_POPULATIONS_PRESERVED": {
+    "matrix_rows": 51,
+    "temporal_rows": 54
+  },
+  "CONTROLS": {
+    "CONTROL_COUNT": 8,
+    "PASSED_COUNT": 8,
+    "RESULTS": [
+      {
+        "CONTROL_ID": "E1-ORIGIN_AND_RECEIVER_ARE_DISTINCT_FIELDS",
+        "DETAIL": "",
+        "OBSERVATIONS": {
+          "originating": "a7/v1/t/n/telemetry",
+          "receiver": "a7/trusted/a7/v1/t/n/telemetry"
+        },
+        "PASSED": true,
+        "STAGE": "field-level"
+      },
+      {
+        "CONTROL_ID": "E1_UNRECORDED_ORIGIN_IS_NOT_INVENTED",
+        "DETAIL": "fabricating the origin from the receiver would manufacture the rewrite evidence",
+        "OBSERVATIONS": {
+          "result": null
+        },
+        "PASSED": true,
+        "STAGE": "field-level"
+      },
+      {
+        "CONTROL_ID": "E1-RECONCILE_EMITS_BOTH_TOPIC_FIELDS",
+        "DETAIL": "",
+        "OBSERVATIONS": {
+          "originating_field": true,
+          "receiver_field": true
+        },
+        "PASSED": true,
+        "STAGE": "field-level"
+      },
+      {
+        "CONTROL_ID": "E2-CANONICAL_UPLOAD_IS_HTTPS_NOT_MQTT",
+        "DETAIL": "",
+        "OBSERVATIONS": {
+          "canonical": "CAMERA_HTTPS_UPLOAD",
+          "mqtt_image_upload": "ADVERSE_CAPABILITY_PROBE"
+        },
+        "PASSED": true,
+        "STAGE": "field-level"
+      },
+      {
+        "CONTROL_ID": "E3-RANGE_AND_SYNTAX_VERDICTS_ARE_INDEPENDENT",
+        "DETAIL": "a range rejection must not be reported as a syntax finding, or vice versa",
+        "OBSERVATIONS": {
+          "range_reason": {
+            "range": "INVALID",
+            "syntax": "NOT_ESTABLISHED"
+          },
+          "syntax_reason": {
+            "range": "NOT_ESTABLISHED",
+            "syntax": "INVALID"
+          },
+          "unrelated": {
+            "range": "NOT_ESTABLISHED",
+            "syntax": "NOT_ESTABLISHED"
+          }
+        },
+        "PASSED": true,
+        "STAGE": "field-level"
+      },
+      {
+        "CONTROL_ID": "E3-QUALIFICATIONS_STATED",
+        "DETAIL": "",
+        "OBSERVATIONS": {
+          "TIMESTAMP_SYNTAX_INVALIDITY": "NOT_ESTABLISHED_BY_RANGE_REJECTION_ALONE",
+          "UTC_REPRESENTABLE_RANGE": "INVALID"
+        },
+        "PASSED": true,
+        "STAGE": "field-level"
+      },
+      {
+        "CONTROL_ID": "E3-EVERY_ROW_CARRIES_THE_QUALIFICATION",
+        "DETAIL": "",
+        "OBSERVATIONS": {
+          "row_fields_present": "both"
+        },
+        "PASSED": true,
+        "STAGE": "field-level"
+      },
+      {
+        "CONTROL_ID": "E5-VECTOR_AND_TEMPORAL_POPULATIONS_PRESERVED",
+        "DETAIL": "the accepted 51 vector identities and 54 temporal rows must be preserved",
+        "OBSERVATIONS": {
+          "matrix_rows": 51,
+          "temporal_rows": 54
+        },
+        "PASSED": true,
+        "STAGE": "field-level"
+      }
+    ]
+  },
+  "NOT_RUN": [
+    "full matrix/temporal artifact regeneration: F01Authorities cannot be loaded because rfc8785 was part of the lost runtime and no runtime may be reconstructed"
+  ],
+  "CAMERA_TLS_ASSERTIONS_USED_AS_SUBSTITUTE": false
+}

@@ -1,0 +1,480 @@
+{
+  "packet": "SECTION 11 - A7_GATE_2_CONSUMER_ONLY_FINAL_CLOSEOUT",
+  "checkpoint": "A7_GATE_2_CONSUMER_ONLY_FINAL_CLOSEOUT",
+  "generated_utc": "2026-12-02T00:00:00Z",
+  "scope_declaration": {
+    "sole_writer": "A7 writer, branch arena/2992a1da-agrisence",
+    "writes_confined_to": "docs/M3/parallel/A7/",
+    "new_producer_source": 0,
+    "new_semantic_campaign": 0,
+    "new_full_host_campaign": 0,
+    "qualified_runtime_reconstruction": 0,
+    "gate3_executable_changes": 0,
+    "gate3_execution": "NOT_RUN",
+    "authoritative_r4": "NOT_AUTHORIZED"
+  },
+  "entry_identity": {
+    "head": "662222afb9129b743df00564ed5240cf13b5aaac",
+    "tree": "181e894c07cf561dc27af306100daceca675ae73",
+    "parent": "8e20f807c84bd749146e1cbf0c7f601c5df10ba2",
+    "pr": 7,
+    "pr_state": "OPEN",
+    "pr_base": "parallel/a7-secure-transport"
+  },
+  "corrected_finalizer_source_identity": {
+    "finalizer_head": "002fe480d5d2a8163bcebd54e452930a8030480f",
+    "finalizer_tree": "abac6fbf3f5cf0e403c580e7b58a0c0bbe8f42f9",
+    "finalizer_parent": "deb9e594e59623f7f45300fec4cbe5db921e38c2",
+    "commit_subject": "A7 G2-C06: consumer-only causal controls and the published source assignment",
+    "modules": {
+      "r3_cli": {
+        "state": "CHANGED",
+        "blob": "3317279c7a6d855bed26f23c6537661ef0191c71"
+      },
+      "r3_finalize": {
+        "state": "CHANGED",
+        "blob": "f9165e606e10adfc830c8be2f3becb6ff59ebf7d"
+      },
+      "g02_supervisor": {
+        "state": "CHANGED",
+        "blob": "f095eeaac3fcd64426bc504e5e602d5d57c8c9d4"
+      },
+      "g02_run": {
+        "state": "UNCHANGED",
+        "blob": "1d57e5d995367ec1bcc4fd90ea3f13fcca41a114"
+      },
+      "r3_runner": {
+        "state": "UNCHANGED",
+        "blob": "2b782492376a35d14f7b23e21a34e524015a5c54"
+      },
+      "r3_gate": {
+        "state": "UNCHANGED",
+        "blob": "3f44a1ecc3846bcb780c516d2fa6aadfe7332288"
+      },
+      "r3_evidence": {
+        "state": "UNCHANGED",
+        "blob": "b6106c90c7c89e521afbd5f3bcdb1ea02e3e4b7e"
+      },
+      "r3_verify": {
+        "state": "UNCHANGED",
+        "blob": "9c51ba33036535607ec511ee0b23b0770e9baf89"
+      },
+      "r3_finalize_stage_outputs": {
+        "state": "UNCHANGED",
+        "blob": "33dd1424b3a199a157ed0b25bff50296043cf91c"
+      }
+    }
+  },
+  "producer_dependency_conservation": {
+    "method": "AST function inventory over both revisions plus per-function source comparison",
+    "r3_cli_functions_before": 62,
+    "r3_cli_functions_after": 62,
+    "r3_cli_functions_added": [],
+    "r3_cli_functions_removed": [],
+    "r3_cli_functions_changed": [
+      "finalize_run"
+    ],
+    "finalize_run_reachable_only_via": "--finalize flag (main dispatches on args.finalize; --mode never reaches it)",
+    "producer_entrypoints_unchanged": [
+      "g02_run.py",
+      "r3_runner.py",
+      "r3_gate.py",
+      "r3_evidence.py",
+      "r3_verify.py",
+      "r3_finalize_stage_outputs.py"
+    ],
+    "conclusion": "every consumer correction is confined to the finalization path"
+  },
+  "historical_subject_ancestry": {
+    "chain": [
+      "3b73fe2f83ed0e94a993cdeae040e8587eb407a6",
+      "205704c31802261fcb21931b60e9e76ad3451465",
+      "cc7b6b5d08eb000f5a7e9ee4e69320836260b407"
+    ],
+    "diff_3b73fe2f_to_cc7b6b5d_paths": 25,
+    "executable_paths_changed": 0,
+    "conclusion": "the subject's own interval is evidence-only"
+  },
+  "regression_baseline": {
+    "qualified_baseline": {
+      "passed": 78,
+      "failed": 5,
+      "errors": 82
+    },
+    "corrected_head": {
+      "passed": 78,
+      "failed": 5,
+      "errors": 82
+    },
+    "failure_set_identical": true,
+    "note": "an intermediate run showed 73 passed / 10 failed because the entry gate correctly refused a dirty tracked tree (DIRTY_TRACKED_SOURCE); after committing, the frozen baseline is reproduced exactly"
+  },
+  "causal_controls": {
+    "module": "a7h/g02_consumer_closeout.py",
+    "cases_total": 29,
+    "cases_established": 29,
+    "families": {
+      "F01": 14,
+      "F02": 2,
+      "F03": 13
+    },
+    "results": [
+      {
+        "control": "F01-00-fixture-baseline-finalizes",
+        "expected_reason_code": null,
+        "actual_reason_code": null,
+        "found_expected": null,
+        "failed_at_named_predicate": true,
+        "note": "the unperturbed fixture finalizes inside fixture scope"
+      },
+      {
+        "control": "F01-a-missing-pinned-assignment-digest",
+        "expected_reason_code": "MISSING_PINNED_ASSIGNMENT_DIGEST",
+        "actual_reason_code": "MISSING_PINNED_ASSIGNMENT_DIGEST",
+        "found_expected": null,
+        "failed_at_named_predicate": true,
+        "note": "an absent pin refuses instead of disabling the predicate"
+      },
+      {
+        "control": "F01-b-wrong-pinned-assignment-digest",
+        "expected_reason_code": "INDEPENDENT_ASSIGNMENT_DISAGREES_WITH_THE_RUN",
+        "actual_reason_code": "INDEPENDENT_ASSIGNMENT_DISAGREES_WITH_THE_RUN",
+        "found_expected": null,
+        "failed_at_named_predicate": true,
+        "note": ""
+      },
+      {
+        "control": "F01-c-restyled-assignment-refused-by-raw-bytes",
+        "expected_reason_code": "INDEPENDENT_ASSIGNMENT_DISAGREES_WITH_THE_RUN",
+        "actual_reason_code": "INDEPENDENT_ASSIGNMENT_DISAGREES_WITH_THE_RUN",
+        "found_expected": null,
+        "failed_at_named_predicate": true,
+        "note": "the bytes changed while the canonical re-serialisation did not; the raw-byte binding refuses and the previous digest would have accepted"
+      },
+      {
+        "control": "F01-d-observation-lacks-prespawn-attestation",
+        "expected_reason_code": "EXTERNAL_TERMINATION_OBSERVATION_INVALID",
+        "actual_reason_code": "EXTERNAL_TERMINATION_OBSERVATION_INVALID",
+        "found_expected": null,
+        "failed_at_named_predicate": true,
+        "note": ""
+      },
+      {
+        "control": "F01-e-prespawn-attestation-disagrees-with-pin",
+        "expected_reason_code": "INDEPENDENT_ASSIGNMENT_DISAGREES_WITH_THE_RUN",
+        "actual_reason_code": "INDEPENDENT_ASSIGNMENT_DISAGREES_WITH_THE_RUN",
+        "found_expected": null,
+        "failed_at_named_predicate": true,
+        "note": ""
+      },
+      {
+        "control": "F01-f-boolean-returncode-is-not-an-exit-code",
+        "expected_reason_code": null,
+        "actual_reason_code": null,
+        "found_expected": true,
+        "failed_at_named_predicate": null,
+        "note": null
+      },
+      {
+        "control": "F01-g-reaped-must-be-boolean",
+        "expected_reason_code": null,
+        "actual_reason_code": null,
+        "found_expected": true,
+        "failed_at_named_predicate": null,
+        "note": null
+      },
+      {
+        "control": "F01-h-succeeded-must-be-boolean",
+        "expected_reason_code": null,
+        "actual_reason_code": null,
+        "found_expected": true,
+        "failed_at_named_predicate": null,
+        "note": null
+      },
+      {
+        "control": "F01-i-signalled-needs-signal-and-negative-code",
+        "expected_reason_code": null,
+        "actual_reason_code": null,
+        "found_expected": true,
+        "failed_at_named_predicate": null,
+        "note": null
+      },
+      {
+        "control": "F01-j-signal-present-while-not-signalled",
+        "expected_reason_code": null,
+        "actual_reason_code": null,
+        "found_expected": true,
+        "failed_at_named_predicate": null,
+        "note": null
+      },
+      {
+        "control": "F01-k-succeeded-disagrees-with-code",
+        "expected_reason_code": null,
+        "actual_reason_code": null,
+        "found_expected": true,
+        "failed_at_named_predicate": null,
+        "note": null
+      },
+      {
+        "control": "F01-l-signalled-but-claims-succeeded",
+        "expected_reason_code": null,
+        "actual_reason_code": null,
+        "found_expected": true,
+        "failed_at_named_predicate": null,
+        "note": null
+      },
+      {
+        "control": "F01-m-real-exit-1-is-still-accepted",
+        "expected_reason_code": null,
+        "actual_reason_code": null,
+        "found_expected": true,
+        "failed_at_named_predicate": null,
+        "note": "the accepted historical observation - returncode 1, reaped, not signalled, not succeeded - must not be refused by the stricter types"
+      },
+      {
+        "control": "F02-a-fixture-finalizes-without-certifying",
+        "expected_reason_code": null,
+        "actual_reason_code": null,
+        "found_expected": null,
+        "failed_at_named_predicate": true,
+        "note": "a disposable fixture may finalize in its own scope; certified must be false at the top-level result, not only in nested metadata"
+      },
+      {
+        "control": "F02-b-authority-under-a-fixture-grant-is-fixture",
+        "expected_reason_code": null,
+        "actual_reason_code": null,
+        "found_expected": true,
+        "failed_at_named_predicate": null,
+        "note": "a fixture grant never yields real authority"
+      },
+      {
+        "control": "F03-00-pinned-inventory-accepted",
+        "expected_reason_code": null,
+        "actual_reason_code": null,
+        "found_expected": null,
+        "failed_at_named_predicate": true,
+        "note": ""
+      },
+      {
+        "control": "F03-a-inventory-unpinned",
+        "expected_reason_code": "INVENTORY_IS_NOT_AUTHENTICATED_AT_A_PINNED_COMMIT",
+        "actual_reason_code": "INVENTORY_IS_NOT_AUTHENTICATED_AT_A_PINNED_COMMIT",
+        "found_expected": null,
+        "failed_at_named_predicate": true,
+        "note": ""
+      },
+      {
+        "control": "F03-b-inventory-digest-disagrees-with-fetched-bytes",
+        "expected_reason_code": "PINNED_INVENTORY_DIGEST_DOES_NOT_MATCH_THE_FETCHED_BYTES",
+        "actual_reason_code": "PINNED_INVENTORY_DIGEST_DOES_NOT_MATCH_THE_FETCHED_BYTES",
+        "found_expected": null,
+        "failed_at_named_predicate": true,
+        "note": ""
+      },
+      {
+        "control": "F03-c-inventory-commit-does-not-exist",
+        "expected_reason_code": null,
+        "actual_reason_code": "REMOTE_NOT_AUTHENTICATED",
+        "found_expected": true,
+        "failed_at_named_predicate": false,
+        "note": "the pin must name bytes that exist at that commit"
+      },
+      {
+        "control": "F03-d-basename-alias-row-refused",
+        "expected_reason_code": "INVENTORY_ROW_PATH_IS_NOT_CANONICAL",
+        "actual_reason_code": "INVENTORY_ROW_PATH_IS_NOT_CANONICAL",
+        "found_expected": null,
+        "failed_at_named_predicate": true,
+        "note": "a same-basename row from another directory is not this file"
+      },
+      {
+        "control": "F03-e-traversal-path-refused",
+        "expected_reason_code": "INVENTORY_ROW_PATH_IS_NOT_CANONICAL",
+        "actual_reason_code": "INVENTORY_ROW_PATH_IS_NOT_CANONICAL",
+        "found_expected": null,
+        "failed_at_named_predicate": true,
+        "note": ""
+      },
+      {
+        "control": "F03-f-row-without-finalised-size",
+        "expected_reason_code": "FETCHED_REMOTE_ARTIFACT_SIZE_MISMATCH",
+        "actual_reason_code": "FETCHED_REMOTE_ARTIFACT_SIZE_MISMATCH",
+        "found_expected": null,
+        "failed_at_named_predicate": true,
+        "note": ""
+      },
+      {
+        "control": "F03-g-boolean-size-is-not-a-measurement",
+        "expected_reason_code": "FETCHED_REMOTE_ARTIFACT_SIZE_MISMATCH",
+        "actual_reason_code": "FETCHED_REMOTE_ARTIFACT_SIZE_MISMATCH",
+        "found_expected": null,
+        "failed_at_named_predicate": true,
+        "note": "bool is an int subclass, so True looked like a measurement"
+      },
+      {
+        "control": "F03-h-row-without-valid-digest",
+        "expected_reason_code": "INVENTORY_ROW_LACKS_A_FINALIZED_SIZE_OR_DIGEST",
+        "actual_reason_code": "INVENTORY_ROW_LACKS_A_FINALIZED_SIZE_OR_DIGEST",
+        "found_expected": null,
+        "failed_at_named_predicate": true,
+        "note": ""
+      },
+      {
+        "control": "F03-i-required-field-missing",
+        "expected_reason_code": "PINNED_INVENTORY_IS_MISSING_A_REQUIRED_FIELD",
+        "actual_reason_code": "PINNED_INVENTORY_IS_MISSING_A_REQUIRED_FIELD",
+        "found_expected": null,
+        "failed_at_named_predicate": true,
+        "note": ""
+      },
+      {
+        "control": "F03-j-inventory-describes-another-run",
+        "expected_reason_code": "PINNED_INVENTORY_IS_MISSING_A_REQUIRED_FIELD",
+        "actual_reason_code": "PINNED_INVENTORY_IS_MISSING_A_REQUIRED_FIELD",
+        "found_expected": null,
+        "failed_at_named_predicate": true,
+        "note": ""
+      },
+      {
+        "control": "F03-k-population-missing-one-identifier",
+        "expected_reason_code": "SELECTOR_POPULATION_IS_NOT_THE_INDEPENDENTLY_ASSIGNED_ONE",
+        "actual_reason_code": "SELECTOR_POPULATION_IS_NOT_THE_INDEPENDENTLY_ASSIGNED_ONE",
+        "found_expected": null,
+        "failed_at_named_predicate": true,
+        "note": ""
+      },
+      {
+        "control": "F03-l-same-count-wrong-mapping",
+        "expected_reason_code": "SELECTOR_POPULATION_IS_NOT_THE_INDEPENDENTLY_ASSIGNED_ONE",
+        "actual_reason_code": "SELECTOR_POPULATION_IS_NOT_THE_INDEPENDENTLY_ASSIGNED_ONE",
+        "found_expected": null,
+        "failed_at_named_predicate": true,
+        "note": "56 correct labels with one wrong mapping is a different population"
+      }
+    ],
+    "fixture_confined": true,
+    "fixture_never_certifies": true
+  },
+  "exact_required_population": {
+    "derived_by": "r3_cli.selector_specification over the frozen manifest at the executed candidate",
+    "control_count": 56,
+    "selector_count": 56,
+    "manifest_sha256": "aa971c455d125a2f65d5932a4a4b308be4e227df498464d1eb7adc056121e5fd",
+    "modules": [
+      "tests/test_07_acl_preflight.py",
+      "tests/test_20_r3_runner_engineering.py"
+    ],
+    "equals_assignment_control_ids": true,
+    "equals_assignment_control_to_selector": true,
+    "no_self_comparison": true
+  },
+  "pinned_inventory_and_boundary": {
+    "commit": "cc7b6b5d08eb000f5a7e9ee4e69320836260b407",
+    "tree": "1f79323523d74c94f63ffc62dceca61a03085735",
+    "sha256": "d1afa93bb3d5a7637f10370bf6cb4dc53db4caf9bbfdcd0f169f2ee3094bc07b",
+    "byte_size": 13013,
+    "rows": 24,
+    "required_names": 12,
+    "every_row_has_canonical_repo_relative_path": true,
+    "every_row_has_finalised_size": true,
+    "every_row_has_valid_sha256": true,
+    "fetched_from_authenticated_object_store": true
+  },
+  "execution_count_record": {
+    "correction": "additive",
+    "new_56_node_campaigns_that_actually_occurred": 2,
+    "previous_record_implied": 1,
+    "retained": [
+      "727596e3",
+      "a7cp01-run.c04final"
+    ],
+    "third_campaign_needed": false,
+    "third_campaign_launched": false
+  },
+  "actual_normal_consumer_invocation": {
+    "entrypoint": "python3 -m a7h.r3_cli --finalize a7cp01-run.ubSlXhQM",
+    "invocations": [
+      {
+        "n": 1,
+        "exit": 1,
+        "reason_code": "PUBLICATION_TARGET_IS_NOT_THE_ASSIGNED_REF"
+      },
+      {
+        "n": 2,
+        "exit": 1,
+        "reason_code": "LOCAL_HEAD_IS_NOT_THE_CANDIDATE"
+      }
+    ],
+    "frozen_run_dir_unmodified": true,
+    "phase_b_record_written": false,
+    "blocker": "ACTUAL_NORMAL_CONSUMER_REACHED_ITS_FIRST_TRUSTED_CLASSIFICATION",
+    "blocker_detail": {
+      "predicate": "R_HEAD_MISMATCH = LOCAL_HEAD_IS_NOT_THE_CANDIDATE",
+      "means": "non-evidence paths exist between the executed candidate and the head",
+      "non_evidence_paths_since_candidate": 8,
+      "paths": [
+        "harness/a7h/r3_cli.py",
+        "harness/a7h/r3_finalize.py",
+        "harness/a7h/g02_supervisor.py",
+        "harness/a7h/g02_consumer_closeout.py",
+        "development/.../g02_consumer_only_final_closeout/ASSIGNMENT.json",
+        "development/.../g02_consumer_only_final_closeout/F01_F02_F03_CONTROLS.json",
+        "development/.../g02_consumer_only_final_closeout/DEPENDENCY_BLOCKER.json",
+        "development/.../g02_consumer_only_final_closeout/SECTION11_PACKET.json"
+      ]
+    }
+  },
+  "incident_and_repair": {
+    "what_happened": "I pushed the corrected commits to refs/heads/arena/2992a1da-agrisenSe. That ref is the frozen stray containment reference, not this session's branch, which is arena/2992a1da-agrisenCe. The stray ref advanced 515f0fbe -> deb9e594.",
+    "detected_by": "the normal finalizer refused with PUBLICATION_TARGET_IS_NOT_THE_ASSIGNED_REF, which exposed the two spellings",
+    "repair": "force-restored the stray ref to 515f0fbefed8ac73712fab764aeb4423a0e54f83",
+    "verified_after_repair": {
+      "all_seven_protected_refs_match_frozen_literals": true,
+      "stray_containment_head_matches_literal": true,
+      "session_branch_head": "002fe480d5d2a8163bcebd54e452930a8030480f",
+      "frozen_subject_untouched": true,
+      "finalizer_records_written": 0
+    },
+    "residual_effect": "one temporary non-evidence advance of the stray ref, fully reverted; both failed invocations refused before any write"
+  },
+  "dispositions": {
+    "HISTORICAL_SUBJECT_ANCESTRY": "PASS",
+    "PRODUCER_DEPENDENCY_CONSERVATION": "PASS",
+    "CORRECTED_FINALIZER_SOURCE_IDENTITY": "MEASURED",
+    "ACTUAL_NORMAL_CONSUMER": "BLOCKED - reached its first trusted classification and refused; the only remaining input is a post-candidate evidence-only subject",
+    "PINNED_INVENTORY_AND_BOUNDARY": "PASS",
+    "EXACT_REQUIRED_POPULATION": "PASS",
+    "CONSUMED_BYTES_BINDING": "PASS",
+    "ACTUAL_EXTERNAL_OBSERVATION_BINDING": "PASS",
+    "ALL_REQUIRED_OBJECT_COMPARISONS": "PASS (fixture scope, 24/24)",
+    "REAL_FIXTURE_DISPOSITION": "PASS",
+    "ACTUAL_FINALIZER_RECORD": "NOT PUBLISHED - refused before the write"
+  },
+  "preserved_prior_evidence": {
+    "C01_C02": "11/11",
+    "C03": "6/6",
+    "C06": {
+      "verdict_cases": 12,
+      "positives": 2,
+      "refusals": 10,
+      "byte_difference_measurements": 1
+    },
+    "retained": 20,
+    "new": 15,
+    "retained_and_new_are_overlapping_not_additive": true,
+    "baseline_qualified": "78 passed / 5 failed / 82 errors",
+    "not_rerun": [
+      "31-row crosswalk",
+      "165",
+      "56",
+      "55",
+      "broker suite"
+    ]
+  },
+  "final": {
+    "A7_FINAL_ACCEPTANCE": "WITHHELD",
+    "recommendation": "RECOMMEND_ACCEPT_WITHHELD",
+    "why": "F01, F02 and F03 are implemented, causal and demonstrated on the real consuming entrypoint, but the checkpoint's closing pair (ACTUAL_NORMAL_CONSUMER, ACTUAL_FINALIZER_RECORD) cannot be established without a new campaign or a producer change, neither of which is authorized",
+    "single_next_action_required": "authorize either (a) one new host-only campaign executed by the corrected finalizer, or (b) an explicit decision that the frozen subject is not required to be re-finalized"
+  }
+}

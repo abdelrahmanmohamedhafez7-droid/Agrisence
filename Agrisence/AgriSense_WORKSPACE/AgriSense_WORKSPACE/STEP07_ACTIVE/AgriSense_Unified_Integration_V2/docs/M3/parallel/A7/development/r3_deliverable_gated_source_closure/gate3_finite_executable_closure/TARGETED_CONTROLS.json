@@ -1,0 +1,477 @@
+{
+  "all_passed": true,
+  "cases": [
+    {
+      "case": "A01_grounded_positive",
+      "detail": {
+        "exit": 0,
+        "reasons": [],
+        "reproduction": "PASS"
+      },
+      "expected": "normal CLI exit 0; independent full reader PASS; no certification",
+      "passed": true
+    },
+    {
+      "case": "A02_dangling_predecessor",
+      "detail": {
+        "exit": 1,
+        "predicate": {
+          "detail": {
+            "edges_required": 3,
+            "endpoints_resolved": 3,
+            "relations": [
+              {
+                "disposition": "PASS",
+                "edge": "None->termination",
+                "event": "termination",
+                "reason": null,
+                "silently_skipped": false,
+                "utc": "2026-12-05T16:43:35Z"
+              },
+              {
+                "disposition": "PASS",
+                "edge": "unlisted-required-predecessor->summary",
+                "event": "summary",
+                "reason": null,
+                "silently_skipped": false,
+                "utc": "2026-12-05T16:44:16Z"
+              },
+              {
+                "disposition": "PASS",
+                "edge": "summary->reap",
+                "event": "reap",
+                "reason": null,
+                "silently_skipped": false,
+                "utc": "2026-12-05T16:44:17Z"
+              },
+              {
+                "disposition": "NOT_OBSERVED",
+                "edge": "unlisted-required-predecessor->summary",
+                "missing_endpoints": [
+                  "unlisted-required-predecessor"
+                ],
+                "reason": "CAUSAL_RELATION_IS_UNSUPPORTED_BY_AN_ACTUAL_RECORD",
+                "silently_skipped": false
+              },
+              {
+                "disposition": "PASS",
+                "edge": "summary->reap",
+                "reason": null,
+                "values": [
+                  "2026-12-05T16:44:16Z",
+                  "2026-12-05T16:44:17Z"
+                ]
+              }
+            ],
+            "silently_skipped": false,
+            "why": "a required chronological fact is not established by any pinned record"
+          },
+          "disposition": "NOT_OBSERVED",
+          "predicate": "G3-TIME-event-binding",
+          "reason": "CAUSAL_RELATION_IS_UNSUPPORTED_BY_AN_ACTUAL_RECORD"
+        }
+      },
+      "expected": "specific unresolved endpoint; valid unchanged timestamps",
+      "passed": true
+    },
+    {
+      "case": "C01_identical",
+      "detail": {
+        "agree": true,
+        "compared_fields": [
+          "actual_live_observation_count",
+          "actual_operation_counts",
+          "authority",
+          "authority_model",
+          "certification_scope",
+          "consumer",
+          "dispositions",
+          "exit_ok",
+          "fixture_deterministic",
+          "fixture_observation_count",
+          "immutable_input_identities",
+          "observations",
+          "order",
+          "predicates",
+          "qualified_transport_certified",
+          "real_candidate_committed_verification",
+          "reason_codes",
+          "recovery",
+          "schema",
+          "stages",
+          "time",
+          "trusted_authority",
+          "unestablished_coverage"
+        ],
+        "differences": [],
+        "excluded_as_non_substantive": [
+          "interface",
+          "result_written",
+          "reproduction"
+        ],
+        "normalisation_applied": false
+      },
+      "expected": "identical actual result agrees",
+      "passed": true
+    },
+    {
+      "case": "C02_fixture_count",
+      "detail": {
+        "agree": false,
+        "compared_fields": [
+          "actual_live_observation_count",
+          "actual_operation_counts",
+          "authority",
+          "authority_model",
+          "certification_scope",
+          "consumer",
+          "dispositions",
+          "exit_ok",
+          "fixture_deterministic",
+          "fixture_observation_count",
+          "immutable_input_identities",
+          "observations",
+          "order",
+          "predicates",
+          "qualified_transport_certified",
+          "real_candidate_committed_verification",
+          "reason_codes",
+          "recovery",
+          "schema",
+          "stages",
+          "time",
+          "trusted_authority",
+          "unestablished_coverage"
+        ],
+        "differences": [
+          {
+            "field": "fixture_observation_count",
+            "independent_reader": 5,
+            "kind": "SUBSTANTIVE",
+            "primary": 4
+          }
+        ],
+        "excluded_as_non_substantive": [
+          "interface",
+          "result_written",
+          "reproduction"
+        ],
+        "normalisation_applied": false
+      },
+      "expected": "comparison refuses only changed substantive field",
+      "passed": true
+    },
+    {
+      "case": "C03_authority_profile",
+      "detail": {
+        "agree": false,
+        "compared_fields": [
+          "actual_live_observation_count",
+          "actual_operation_counts",
+          "authority",
+          "authority_model",
+          "certification_scope",
+          "consumer",
+          "dispositions",
+          "exit_ok",
+          "fixture_deterministic",
+          "fixture_observation_count",
+          "immutable_input_identities",
+          "observations",
+          "order",
+          "predicates",
+          "qualified_transport_certified",
+          "real_candidate_committed_verification",
+          "reason_codes",
+          "recovery",
+          "schema",
+          "stages",
+          "time",
+          "trusted_authority",
+          "unestablished_coverage"
+        ],
+        "differences": [
+          {
+            "field": "trusted_authority",
+            "independent_reader": {
+              "assignment_authority_claim_validated_not_selected": true,
+              "assignment_contributed_any_expectation": false,
+              "profile": "DIFFERENT_PROFILE",
+              "profile_sha256": "3990e200f3174a6bcdfe517745af96036b6dc683ea7db009bc0c517766dc831e",
+              "resolved_from": "the authorized invocation boundary (--trusted-authority)",
+              "scope": "DETERMINISTIC_FIXTURE"
+            },
+            "kind": "SUBSTANTIVE",
+            "primary": {
+              "assignment_authority_claim_validated_not_selected": true,
+              "assignment_contributed_any_expectation": false,
+              "profile": "FIXTURE_G3R2_LOCAL",
+              "profile_sha256": "3990e200f3174a6bcdfe517745af96036b6dc683ea7db009bc0c517766dc831e",
+              "resolved_from": "the authorized invocation boundary (--trusted-authority)",
+              "scope": "DETERMINISTIC_FIXTURE"
+            }
+          }
+        ],
+        "excluded_as_non_substantive": [
+          "interface",
+          "result_written",
+          "reproduction"
+        ],
+        "normalisation_applied": false
+      },
+      "expected": "comparison refuses only changed substantive field",
+      "passed": true
+    },
+    {
+      "case": "C04_live_count",
+      "detail": {
+        "agree": false,
+        "compared_fields": [
+          "actual_live_observation_count",
+          "actual_operation_counts",
+          "authority",
+          "authority_model",
+          "certification_scope",
+          "consumer",
+          "dispositions",
+          "exit_ok",
+          "fixture_deterministic",
+          "fixture_observation_count",
+          "immutable_input_identities",
+          "observations",
+          "order",
+          "predicates",
+          "qualified_transport_certified",
+          "real_candidate_committed_verification",
+          "reason_codes",
+          "recovery",
+          "schema",
+          "stages",
+          "time",
+          "trusted_authority",
+          "unestablished_coverage"
+        ],
+        "differences": [
+          {
+            "field": "actual_live_observation_count",
+            "independent_reader": 1,
+            "kind": "SUBSTANTIVE",
+            "primary": 0
+          }
+        ],
+        "excluded_as_non_substantive": [
+          "interface",
+          "result_written",
+          "reproduction"
+        ],
+        "normalisation_applied": false
+      },
+      "expected": "comparison refuses only changed substantive field",
+      "passed": true
+    },
+    {
+      "case": "A03_grounded_integrity",
+      "detail": null,
+      "expected": "fixture inputs conserved",
+      "passed": true
+    },
+    {
+      "case": "B01_valid_history",
+      "detail": {
+        "detail": {
+          "commits_inspected": 2,
+          "evidence_roots": [
+            "evidence/"
+          ],
+          "exact_evidence_paths": [],
+          "interval": [
+            "8bdb92817be14a17dcf3f36446e250742ae1d544",
+            "5b4412dfd516a427426039e0484016c0aa979c29",
+            "997b0338130e41cdb4852f9844b2196c23096309"
+          ],
+          "net_diff_paths": 2,
+          "net_diff_used_as_evidence": false,
+          "transitions": [
+            {
+              "changed_paths": 1,
+              "commit": "5b4412dfd516a427426039e0484016c0aa979c29",
+              "disposition": "PASS",
+              "parent": "8bdb92817be14a17dcf3f36446e250742ae1d544"
+            },
+            {
+              "changed_paths": 1,
+              "commit": "997b0338130e41cdb4852f9844b2196c23096309",
+              "disposition": "PASS",
+              "parent": "5b4412dfd516a427426039e0484016c0aa979c29"
+            }
+          ]
+        },
+        "disposition": "PASS",
+        "predicate": "G3-HIST-complete-interval",
+        "reason": null
+      },
+      "expected": "complete valid history passes",
+      "passed": true
+    },
+    {
+      "case": "B02_restored_intermediate",
+      "detail": {
+        "detail": {
+          "commits_inspected": 3,
+          "first_violation": {
+            "changed_paths": 1,
+            "commit": "e36fc052e1bf8658033ce83d2732d14c5b81a8fd",
+            "disposition": "FAILED",
+            "offenders": [
+              {
+                "new_mode": "100644",
+                "old_mode": ":100644",
+                "path": "protected.py",
+                "status": "M",
+                "why": "outside authorized regular evidence changes"
+              }
+            ],
+            "parent": "5b4412dfd516a427426039e0484016c0aa979c29",
+            "reason": "A_PROHIBITED_INTERMEDIATE_COMMIT_CHANGE_IS_PRESENT"
+          },
+          "net_diff_alone_would_have_passed": true,
+          "net_diff_paths": 2,
+          "why": "the net diff cannot conceal an intermediate violation, and here it was concealing one"
+        },
+        "disposition": "FAILED",
+        "predicate": "G3-HIST-complete-interval",
+        "reason": "A_PROHIBITED_INTERMEDIATE_COMMIT_CHANGE_IS_PRESENT"
+      },
+      "expected": "actual forbidden post-boundary transition refused despite evidence-only net diff",
+      "passed": true
+    },
+    {
+      "case": "D01_missing_trusted_acquisition",
+      "detail": {
+        "exit": 1,
+        "reasons": [
+          "THE_SELECTED_STORE_IS_NOT_THE_AUTHENTICATED_HISTORICAL_OBJECT_STORE"
+        ]
+      },
+      "expected": "missing trusted receipt refused",
+      "passed": true
+    },
+    {
+      "case": "D02_untrusted_store",
+      "detail": {
+        "exit": 1,
+        "reasons": [
+          "THE_SELECTED_STORE_IS_NOT_THE_AUTHENTICATED_HISTORICAL_OBJECT_STORE"
+        ]
+      },
+      "expected": "reviewed receipt cannot authenticate a different object store",
+      "passed": true
+    },
+    {
+      "case": "D03_historical_read_only",
+      "detail": {
+        "acquisition": "PASS",
+        "exit": 1,
+        "history": "PASS",
+        "inventory": {
+          "detail": {
+            "completeness_oracle": "the committed tree under the assigned root",
+            "operations": {
+              "digest_checks": 24,
+              "objects_verified": 24,
+              "presence_checks": 24,
+              "rows_examined": 24,
+              "size_checks": 24
+            },
+            "read_at": "205704c31802261fcb21931b60e9e76ad3451465",
+            "required_rows": 10,
+            "rows": 24
+          },
+          "disposition": "PASS",
+          "predicate": "G3-INV-exact-committed-population",
+          "reason": null
+        },
+        "reasons": [
+          "CAUSAL_RELATION_IS_UNSUPPORTED_BY_AN_ACTUAL_RECORD",
+          "MANDATORY_STAGE_OBSERVATION_IS_ABSENT",
+          "RECORDED_STAGE_OUTCOME_IS_A_FAILURE",
+          "TRANSPORT_OR_ADVERSE_CLAIM_HAS_NO_ATTRIBUTABLE_ACTUAL_RECORD"
+        ],
+        "reproduction": "PASS",
+        "stage_outcomes": {
+          "all_stages_recorded_and_evaluated": true,
+          "disposition": "FAILED",
+          "failed_outside_the_mandatory_population": [
+            "COMMITTED_ARTIFACT_VERIFICATION"
+          ],
+          "failed_stages": [
+            "COMMITTED_ARTIFACT_VERIFICATION"
+          ],
+          "primary_cause": {
+            "kind": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE"
+          },
+          "primary_stage": "COMMITTED_ARTIFACT_VERIFICATION",
+          "reason": "RECORDED_STAGE_OUTCOME_IS_A_FAILURE",
+          "run_level_used_as_stage_evidence": false,
+          "subsidiary_causes": [
+            {
+              "kind": "ARTIFACT_STAGED_BUT_NOT_COMMITTED"
+            }
+          ]
+        },
+        "time": "NOT_OBSERVED",
+        "unavailable": [
+          {
+            "disposition": "NOT_OBSERVED",
+            "reason": "CAUSAL_RELATION_IS_UNSUPPORTED_BY_AN_ACTUAL_RECORD",
+            "relationship": "mandatory ENCLOSING_PROCESS invocation/completion",
+            "silently_skipped": false,
+            "why": "missing historical stage record"
+          },
+          {
+            "disposition": "NOT_OBSERVED",
+            "reason": "CAUSAL_RELATION_IS_UNSUPPORTED_BY_AN_ACTUAL_RECORD",
+            "relationship": "individual stage completion ordering",
+            "silently_skipped": false,
+            "why": "invocation times do not establish all completion times"
+          },
+          {
+            "disposition": "NOT_OBSERVED",
+            "reason": "CAUSAL_RELATION_IS_UNSUPPORTED_BY_AN_ACTUAL_RECORD",
+            "relationship": "live transport observation timing",
+            "silently_skipped": false,
+            "why": "boundaries.json records an empty population"
+          },
+          {
+            "disposition": "NOT_OBSERVED",
+            "reason": "CAUSAL_RELATION_IS_UNSUPPORTED_BY_AN_ACTUAL_RECORD",
+            "relationship": "evidence publication UTC versus execution",
+            "silently_skipped": false,
+            "why": "Git ancestry is established separately; no independently established publication time"
+          },
+          {
+            "disposition": "NOT_OBSERVED",
+            "reason": "CAUSAL_RELATION_IS_UNSUPPORTED_BY_AN_ACTUAL_RECORD",
+            "relationship": "historical finalization UTC versus publication",
+            "silently_skipped": false,
+            "why": "no independently established event UTC; later Gate 2 success is not original runner success"
+          }
+        ]
+      },
+      "expected": "authenticated immutable history; exact historic failure preserved; unavailable facts explicit; independent reproduction agrees",
+      "passed": true
+    }
+  ],
+  "historical_reason_codes": [
+    "CAUSAL_RELATION_IS_UNSUPPORTED_BY_AN_ACTUAL_RECORD",
+    "MANDATORY_STAGE_OBSERVATION_IS_ABSENT",
+    "RECORDED_STAGE_OUTCOME_IS_A_FAILURE",
+    "TRANSPORT_OR_ADVERSE_CLAIM_HAS_NO_ATTRIBUTABLE_ACTUAL_RECORD"
+  ],
+  "note": "Exact raw outputs and fixture bundles in external proof ZIP. Prior R2 evidence retained unchanged.",
+  "schema": "a7-gate3-final-local-controls/1",
+  "source_sha256": {
+    "gate3_consumer.py": "914151bad52ecb9821107c0ab54994b60c894dec19a85930188d87301eaa61c3",
+    "gate3_consumer_controls.py": "c7949a66872922bdb34c7af4db61796b6f163c1d9e38849d162c2055450a8ea6"
+  }
+}

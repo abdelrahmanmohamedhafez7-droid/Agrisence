@@ -1,0 +1,179 @@
+{
+  "generated_utc": "2026-12-03T17:34:10.312751Z",
+  "control_count": 4,
+  "status_counts": {
+    "FAIL": 3,
+    "PASS": 1
+  },
+  "controls": [
+    {
+      "control_id": "A7-R2R2-G03C",
+      "family": "lifecycle_policy",
+      "title": "causal selected-route expiry without retained replacement",
+      "expected": "the expiring retained value is demonstrably present in the retained store before expiry and absent after it, while an equivalent independent non-expiring retained value stays present, with no intervening publish to the expiring topic and a live sentinel admitted by the same late receiver",
+      "status": "FAIL",
+      "causal_stage": "broker_expiry_causality",
+      "observed": {},
+      "evidence": {},
+      "notes": [],
+      "error_type": "AssertionError",
+      "error": "expiring value must be present in the retained store early\nassert None is not None",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/user/a7r2r2/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/test_18_r2r2_final_narrow_closure.py\", line 192, in test_r2r2_g03c_causal_expiry\n    assert early_retained is not None, \"expiring value must be present in the retained store early\"\nAssertionError: expiring value must be present in the retained store early\nassert None is not None\n",
+      "started_utc": "2026-12-03T17:34:02.074898Z",
+      "finished_utc": "2026-12-03T17:34:08.216763Z",
+      "duration_s": 6.1419
+    },
+    {
+      "control_id": "A7-R2R2-G06",
+      "family": "broker_authorization",
+      "title": "six camera-principal down-stream denials with an active observer and a permitted positive",
+      "expected": "each of the six camera vectors is published by the actual camera principal and denied by the broker ACL, the boundary is never reached, the exact denied payload is absent at an active observer, and a camera-principal image_upload positive is admitted",
+      "status": "PASS",
+      "causal_stage": "broker_authorization",
+      "observed": {
+        "actual_authenticated_principal": "synth-principal-vec-cam",
+        "camera_node": "sim-camera-1",
+        "acl_extra_write_streams": [
+          "image_upload"
+        ],
+        "cases": {
+          "capture_request": {
+            "wire_sha256": "a7f639d3d17deb0eb42a38ecf4f94f020219fef9a7122bf9494892374f462e7f",
+            "wire_len": 491,
+            "canonical_stream": "capture_request",
+            "canonical_topic": "a7/v1/synth-tenant-vectors/sim-camera-1/capture_request",
+            "actual_published_topic": "a7/v1/synth-tenant-vectors/sim-camera-1/capture_request",
+            "actual_publisher_principal": "synth-principal-vec-cam",
+            "puback_reason_code": 135,
+            "authorization_reason": "server-owned ACL grants the camera principal write permission on image_upload only, not on this down stream",
+            "delivered": false,
+            "boundary_records": 0
+          },
+          "image_receipt": {
+            "wire_sha256": "7aff012bc115a107a0065d5828237c33bb183e70bb959409d486508946142b01",
+            "wire_len": 622,
+            "canonical_stream": "image_receipt",
+            "canonical_topic": "a7/v1/synth-tenant-vectors/sim-camera-1/image_receipt",
+            "actual_published_topic": "a7/v1/synth-tenant-vectors/sim-camera-1/image_receipt",
+            "actual_publisher_principal": "synth-principal-vec-cam",
+            "puback_reason_code": 135,
+            "authorization_reason": "server-owned ACL grants the camera principal write permission on image_upload only, not on this down stream",
+            "delivered": false,
+            "boundary_records": 0
+          },
+          "image_receipt_0": {
+            "wire_sha256": "7ee1dbe45d8756da65b369ff433e0595a3971760f12dec053471945d64f8b064",
+            "wire_len": 621,
+            "canonical_stream": "image_receipt",
+            "canonical_topic": "a7/v1/synth-tenant-vectors/sim-camera-1/image_receipt",
+            "actual_published_topic": "a7/v1/synth-tenant-vectors/sim-camera-1/image_receipt",
+            "actual_publisher_principal": "synth-principal-vec-cam",
+            "puback_reason_code": 135,
+            "authorization_reason": "server-owned ACL grants the camera principal write permission on image_upload only, not on this down stream",
+            "delivered": false,
+            "boundary_records": 0
+          },
+          "image_receipt_1": {
+            "wire_sha256": "4078d5046917efbf44aef5738d9ff8a2d07d8d238683009389f08c68fe6aee97",
+            "wire_len": 621,
+            "canonical_stream": "image_receipt",
+            "canonical_topic": "a7/v1/synth-tenant-vectors/sim-camera-1/image_receipt",
+            "actual_published_topic": "a7/v1/synth-tenant-vectors/sim-camera-1/image_receipt",
+            "actual_publisher_principal": "synth-principal-vec-cam",
+            "puback_reason_code": 135,
+            "authorization_reason": "server-owned ACL grants the camera principal write permission on image_upload only, not on this down stream",
+            "delivered": false,
+            "boundary_records": 0
+          },
+          "image_receipt_15728640": {
+            "wire_sha256": "30459fe666b8215736fe82ee4c8a71e47f3a2e3c11466da08215422737f65c48",
+            "wire_len": 628,
+            "canonical_stream": "image_receipt",
+            "canonical_topic": "a7/v1/synth-tenant-vectors/sim-camera-1/image_receipt",
+            "actual_published_topic": "a7/v1/synth-tenant-vectors/sim-camera-1/image_receipt",
+            "actual_publisher_principal": "synth-principal-vec-cam",
+            "puback_reason_code": 135,
+            "authorization_reason": "server-owned ACL grants the camera principal write permission on image_upload only, not on this down stream",
+            "delivered": false,
+            "boundary_records": 0
+          },
+          "image_receipt_15728641": {
+            "wire_sha256": "0c43043477898e509a09f24fdd6a53e5343f2fe8b88697907057346f373c331e",
+            "wire_len": 628,
+            "canonical_stream": "image_receipt",
+            "canonical_topic": "a7/v1/synth-tenant-vectors/sim-camera-1/image_receipt",
+            "actual_published_topic": "a7/v1/synth-tenant-vectors/sim-camera-1/image_receipt",
+            "actual_publisher_principal": "synth-principal-vec-cam",
+            "puback_reason_code": 135,
+            "authorization_reason": "server-owned ACL grants the camera principal write permission on image_upload only, not on this down stream",
+            "delivered": false,
+            "boundary_records": 0
+          }
+        },
+        "denied_count": 6,
+        "puback_codes": [
+          135
+        ],
+        "permitted_positive": {
+          "wire_sha256": "613b8c5347c3ee7a5d62f097bfcab1092a0d2d39bc836b697ebaf1397f7c990f",
+          "wire_len": 569,
+          "topic": "a7/v1/synth-tenant-vectors/sim-camera-1/image_upload",
+          "principal": "synth-principal-vec-cam",
+          "puback_reason_code": 0,
+          "boundary_stage": "trusted_context.stream_capability",
+          "admitted": false,
+          "interpretation": "camera-principal route liveness established: the broker accepted the write the registry authorizes, and the selected boundary then refused MQTT image_upload at stream capability because camera upload is HTTPS"
+        },
+        "observer_liveness_after": {
+          "raw_sha256": "c87dc471b89836631d85be8bd65653f05d9040c22134d9f6ac8783410f50c552",
+          "stage": "trusted_context.accepted",
+          "admitted": true
+        }
+      },
+      "evidence": {},
+      "notes": [
+        "These are camera-principal observations. The previous main-principal active-observer denials are separate and are not relabelled by this control."
+      ],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-03T17:34:08.580924Z",
+      "finished_utc": "2026-12-03T17:34:10.247406Z",
+      "duration_s": 1.6665
+    },
+    {
+      "control_id": "A7-R2R2-G02",
+      "family": "reconciliation",
+      "title": "corrected 51-vector matrix: actual emitted fields, not just counts",
+      "expected": "the emitted artifacts describe camera upload as HTTPS with adverse MQTT probes, structurally invalid vectors as having no canonical transport, and keep expected canonical context separate from actual experimental context for every row",
+      "status": "FAIL",
+      "causal_stage": "matrix_reconciliation",
+      "observed": {},
+      "evidence": {},
+      "notes": [],
+      "error_type": "AssertionError",
+      "error": "duplicate_keys\nassert None",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/user/a7r2r2/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/test_19_r2r2_field_level.py\", line 105, in test_r2r2_g02_emitted_fields\n    assert row[\"ACTUAL_EXPERIMENTAL_TOPIC\"], vid\nAssertionError: duplicate_keys\nassert None\n",
+      "started_utc": "2026-12-03T17:34:10.291757Z",
+      "finished_utc": "2026-12-03T17:34:10.293227Z",
+      "duration_s": 0.0015
+    },
+    {
+      "control_id": "A7-R2R2-G04",
+      "family": "temporal_analysis",
+      "title": "attributable timestamp validation outcomes across all 54 canonical vectors",
+      "expected": "every vector separates timestamp presence from actual validation outcome; utc_overflow is attributed to the sent_at range rule; a rejection on another field is not read as a sent_at verdict; no freshness is adjudicated anywhere",
+      "status": "FAIL",
+      "causal_stage": "temporal_inventory",
+      "observed": {},
+      "evidence": {},
+      "notes": [],
+      "error_type": "AssertionError",
+      "error": "{'legacy_v2_compatible', 'legacy_v2_pump_result', 'v3_requires_explicit_selection'}\nassert {'legacy_v2_c...it_selection'} == {'command'}\n  \n  Extra items in the left set:\n  'v3_requires_explicit_selection'\n  'legacy_v2_pump_result'\n  'legacy_v2_compatible'\n  Extra items in the right set:\n  'command'...\n  \n  ...Full output truncated (8 lines hidden), use '-vv' to show",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/user/a7r2r2/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/tests/test_19_r2r2_field_level.py\", line 272, in test_r2r2_g04_temporal_attribution\n    assert inventory_ids - selected_ids == {\"command\"}, inventory_ids - selected_ids\nAssertionError: {'legacy_v2_compatible', 'legacy_v2_pump_result', 'v3_requires_explicit_selection'}\nassert {'legacy_v2_c...it_selection'} == {'command'}\n  \n  Extra items in the left set:\n  'v3_requires_explicit_selection'\n  'legacy_v2_pump_result'\n  'legacy_v2_compatible'\n  Extra items in the right set:\n  'command'...\n  \n  ...Full output truncated (8 lines hidden), use '-vv' to show\n",
+      "started_utc": "2026-12-03T17:34:10.311657Z",
+      "finished_utc": "2026-12-03T17:34:10.312735Z",
+      "duration_s": 0.0011
+    }
+  ]
+}

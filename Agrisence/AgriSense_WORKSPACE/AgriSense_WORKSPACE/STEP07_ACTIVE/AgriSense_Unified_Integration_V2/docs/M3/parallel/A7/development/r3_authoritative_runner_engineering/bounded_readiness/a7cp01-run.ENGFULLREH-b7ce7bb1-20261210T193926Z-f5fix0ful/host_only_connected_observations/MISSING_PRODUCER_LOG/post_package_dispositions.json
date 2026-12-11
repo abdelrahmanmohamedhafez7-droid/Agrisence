@@ -1,0 +1,85 @@
+{
+  "COMMITTED_ARTIFACT_VERIFICATION": {
+    "attempted": false,
+    "ok": false,
+    "pending": true,
+    "reason": "NOT_YET_MEASURED"
+  },
+  "ENCLOSING_PROCESS": {
+    "attempted": false,
+    "ok": false,
+    "pending": true,
+    "reason": "NOT_YET_MEASURED"
+  },
+  "EVIDENCE_COPY": {
+    "attempted": true,
+    "child_exit": null,
+    "detail": "",
+    "exit_code": 0,
+    "invoked_utc": "",
+    "observed": {
+      "excluded_count": 0,
+      "excluded_working_artifacts": [
+        "producer_wrapper.py"
+      ],
+      "files_copied": 16,
+      "inventory": [
+        "boundaries.json",
+        "collection.txt",
+        "controls.json",
+        "entry_gate.json",
+        "import_environment.json",
+        "listener_cleanup.json",
+        "phase_a_outcome.json",
+        "previous_controls_resolution.json",
+        "producer.log.txt",
+        "producer_execution.json",
+        "producer_observation.json",
+        "producer_spec.json",
+        "pytest_exit.txt",
+        "pytest_session.json",
+        "run_summary.json",
+        "wrapper_reconciliation.json"
+      ],
+      "target": "/tmp/a7cp01-connected-evidence-iceoycbj/bounded_readiness/a7cp01-run.connected-i7i3tfad"
+    },
+    "ok": true,
+    "reason": "OK",
+    "stage": "EVIDENCE_COPY",
+    "wrapper_exit": null
+  },
+  "EVIDENCE_SCREENING": {
+    "attempted": true,
+    "child_exit": null,
+    "detail": "",
+    "exit_code": 0,
+    "invoked_utc": "",
+    "observed": {
+      "files_screened": 17
+    },
+    "ok": true,
+    "reason": "OK",
+    "stage": "EVIDENCE_SCREENING",
+    "wrapper_exit": null
+  },
+  "MANIFEST_COMPLETENESS": {
+    "attempted": false,
+    "ok": false,
+    "pending": true,
+    "reason": "NOT_YET_MEASURED"
+  },
+  "binding": {
+    "candidate": "b7ce7bb1b329833a2404863ed3e98e619f249be5",
+    "candidate_tree": "a922f12bf441e914d3b7d63358fe8770fc4768db",
+    "invocation_id": "a7cp01-run.connected-i7i3tfad-producer-1",
+    "manifest": "/tmp/a7exec/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/requirements_and_control_manifest/control_manifest.json",
+    "manifest_sha256": "ed8300f499b17d8faf5639eac8493370e8044afe31558e6001b88f466e8684a9",
+    "mode": "host-only",
+    "phase_a_outcome_digest": "af841d1613c7164ac9b8e7ffb222d668b48e4b397a3b3c78d422e6167a7bbaf4",
+    "run_id": "a7cp01-run.connected-i7i3tfad",
+    "run_summary_digest": "9152c8f25c2753cfb3d36597b2389e26c7f246ce3310c390b73a8738c9318b68",
+    "summary_sha256": "9152c8f25c2753cfb3d36597b2389e26c7f246ce3310c390b73a8738c9318b68"
+  },
+  "phase_a_constructed_once": true,
+  "summary_bytes_frozen_before_packaging": true
+}

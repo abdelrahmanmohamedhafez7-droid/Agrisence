@@ -1,0 +1,92 @@
+{
+  "COMMITTED_ARTIFACT_VERIFICATION": {
+    "attempted": false,
+    "ok": false,
+    "pending": true,
+    "reason": "NOT_YET_MEASURED"
+  },
+  "ENCLOSING_PROCESS": {
+    "attempted": false,
+    "ok": false,
+    "pending": true,
+    "reason": "NOT_YET_MEASURED"
+  },
+  "EVIDENCE_COPY": {
+    "attempted": true,
+    "child_exit": null,
+    "detail": "",
+    "exit_code": 0,
+    "invoked_utc": "",
+    "observed": {
+      "excluded_count": 0,
+      "excluded_working_artifacts": [
+        "logger.py",
+        "producer_wrapper.py"
+      ],
+      "files_copied": 22,
+      "inventory": [
+        "boundaries.json",
+        "collection.txt",
+        "committed_verification.json",
+        "controls.json",
+        "entry_gate.json",
+        "import_environment.json",
+        "listener_cleanup.json",
+        "logger_summary.json",
+        "manifest_gate.json",
+        "phase_a_outcome.json",
+        "previous_controls_resolution.json",
+        "producer.log.txt",
+        "producer_execution.json",
+        "producer_observation.json",
+        "producer_spec.json",
+        "pytest_exit.txt",
+        "pytest_session.json",
+        "repository_post.json",
+        "run_summary.json",
+        "screening.json",
+        "semantic_verifier.json",
+        "wrapper_reconciliation.json"
+      ],
+      "target": "/tmp/a7cp01-connected-evidence-0pwtnqix/bounded_readiness/a7cp01-run.connected-_456egs5"
+    },
+    "ok": true,
+    "reason": "OK",
+    "stage": "EVIDENCE_COPY",
+    "wrapper_exit": null
+  },
+  "EVIDENCE_SCREENING": {
+    "attempted": true,
+    "child_exit": null,
+    "detail": "",
+    "exit_code": 0,
+    "invoked_utc": "",
+    "observed": {
+      "files_screened": 24
+    },
+    "ok": true,
+    "reason": "OK",
+    "stage": "EVIDENCE_SCREENING",
+    "wrapper_exit": null
+  },
+  "MANIFEST_COMPLETENESS": {
+    "attempted": false,
+    "ok": false,
+    "pending": true,
+    "reason": "NOT_YET_MEASURED"
+  },
+  "binding": {
+    "candidate": "f0ec82adf501d39b0ef71a9ae18cc9ab891f0599",
+    "candidate_tree": "a70c5fcdc7b9a133c53dd600ea491933be159c1d",
+    "invocation_id": "a7cp01-run.connected-_456egs5-producer-1",
+    "manifest": "/tmp/a7r5cp03/exec/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/requirements_and_control_manifest/control_manifest.json",
+    "manifest_sha256": "ed8300f499b17d8faf5639eac8493370e8044afe31558e6001b88f466e8684a9",
+    "mode": "host-only",
+    "phase_a_outcome_digest": "f2292b21bbaaa0e21e71f9f6e8b400e2661998216904f3aff3531be6834db071",
+    "run_id": "a7cp01-run.connected-_456egs5",
+    "run_summary_digest": "510a2dcdb64ae4635adbfc33dc7c1eabd275a5c254a1472c9bb9eb8d695880ab",
+    "summary_sha256": "510a2dcdb64ae4635adbfc33dc7c1eabd275a5c254a1472c9bb9eb8d695880ab"
+  },
+  "phase_a_constructed_once": true,
+  "summary_bytes_frozen_before_packaging": true
+}

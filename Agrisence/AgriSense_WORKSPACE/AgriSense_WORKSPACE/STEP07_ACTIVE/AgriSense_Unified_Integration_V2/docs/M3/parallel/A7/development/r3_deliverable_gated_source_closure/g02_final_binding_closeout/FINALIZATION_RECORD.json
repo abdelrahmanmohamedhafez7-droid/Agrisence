@@ -1,0 +1,555 @@
+{
+  "phase": "B",
+  "finalized": true,
+  "reason_codes": [],
+  "origin": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+  "publication_target": "refs/heads/arena/2992a1da-agrisence",
+  "expected_candidate": "3b73fe2f83ed0e94a993cdeae040e8587eb407a6",
+  "expected_identities": {
+    "candidate_head": "3b73fe2f83ed0e94a993cdeae040e8587eb407a6",
+    "candidate_tree": "b54fc46ca2953b62564851bad666cf77390ac303",
+    "run_id": "a7cp01-run.ubSlXhQM",
+    "invocation_id": "a7cp01-run.ubSlXhQM-producer-1"
+  },
+  "identity_source": "supplied by the finalizer's caller, not read from the Phase A record",
+  "recorded_utc": "2026-12-05T16:44:40Z",
+  "expected_boundary": {
+    "commit": "205704c31802261fcb21931b60e9e76ad3451465",
+    "tree": "d1ffcc96c3a3c1a762fac677d3ef724e6816a95b"
+  },
+  "assigned_origin": null,
+  "assigned_publication_target": null,
+  "publication_authority": {
+    "mode": "real",
+    "authorised_origin": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+    "authorised_target": "refs/heads/arena/2992a1da-agrisence",
+    "real_publication": true,
+    "problems": [],
+    "caller_values_are_advisory_only": true,
+    "caller_disagreement": {},
+    "authority_source": "fixed approved literals in the A7 disposition",
+    "source": "fixed approved literals"
+  },
+  "assignment_supplied": true,
+  "phase_a_outcome": "EXECUTED_NOT_CERTIFIED",
+  "eligibility_recomputed": {
+    "eligible": true,
+    "basis": "every prepublication technical stage attempted and succeeded",
+    "mode": "host-only",
+    "required_stages": [
+      "ENTRY_GATE",
+      "TEST_COLLECTION",
+      "TEST_PRODUCER",
+      "SEMANTIC_VERIFIER",
+      "EVIDENCE_SCREENING",
+      "EVIDENCE_COPY",
+      "MANIFEST_COMPLETENESS"
+    ],
+    "post_phase_a_stages": [
+      "ENCLOSING_PROCESS"
+    ],
+    "stage_source": "a7h.r3_runner stage definitions for this mode",
+    "missing_stages": [],
+    "unsuccessful_stages": [],
+    "post_phase_a_outcomes": {
+      "COMMITTED_ARTIFACT_VERIFICATION": {
+        "attempted": true,
+        "exit_code": 1,
+        "ok": false,
+        "reason": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE,ARTIFACT_STAGED_BUT_NOT_COMMITTED"
+      }
+    },
+    "post_phase_a_judged_here": false,
+    "derived_from": "actual recorded mandatory stage outcomes",
+    "unconditional_literal": false
+  },
+  "phase_a_observations": {
+    "stated_digest": "48a742cdb777bb33251cfcf6cdb0603a9f00bc2d0fd597266f25e4c2f35d07d3",
+    "recomputed": "48a742cdb777bb33251cfcf6cdb0603a9f00bc2d0fd597266f25e4c2f35d07d3",
+    "stated_algorithm": "sha256(raw file bytes of run_summary.json)",
+    "summary_bytes": 40937
+  },
+  "phase_a_complete": true,
+  "candidate_tree": "b54fc46ca2953b62564851bad666cf77390ac303",
+  "run_summary_digest_verified": true,
+  "mode": "host-only",
+  "assignment_expectation_source": "the caller's independently fixed identities; no field is read from the assignment itself",
+  "assignment_judgement": {
+    "problems": [],
+    "identity_problems": {},
+    "observation_problems": {},
+    "phase_a_problems": {},
+    "checked_fields": [
+      "candidate_head",
+      "candidate_parent",
+      "candidate_tree",
+      "invocation_id",
+      "mode",
+      "run_id",
+      "supervisor_invocation_id"
+    ],
+    "assignment_path": "/tmp/assign.a7cp01-run.ubSlXhQM.json",
+    "assigned_utc": "2026-12-05T16:43:35Z",
+    "population_control_count": 56,
+    "consumed_manifest_sha256": "aa971c455d125a2f65d5932a4a4b308be4e227df498464d1eb7adc056121e5fd",
+    "acceptable": true
+  },
+  "assigned_mode": "host-only",
+  "population_bound_to_mode": {
+    "mode": "host-only",
+    "required": [
+      "ENTRY_GATE",
+      "TEST_COLLECTION",
+      "TEST_PRODUCER",
+      "SEMANTIC_VERIFIER",
+      "EVIDENCE_SCREENING",
+      "EVIDENCE_COPY",
+      "MANIFEST_COMPLETENESS",
+      "ENCLOSING_PROCESS"
+    ],
+    "required_in_phase_a_record": [
+      "ENTRY_GATE",
+      "TEST_COLLECTION",
+      "TEST_PRODUCER",
+      "SEMANTIC_VERIFIER",
+      "EVIDENCE_SCREENING",
+      "EVIDENCE_COPY",
+      "MANIFEST_COMPLETENESS"
+    ],
+    "required_after_phase_a": [
+      "ENCLOSING_PROCESS"
+    ],
+    "recorded": [
+      "COMMITTED_ARTIFACT_VERIFICATION",
+      "ENTRY_GATE",
+      "EVIDENCE_COPY",
+      "EVIDENCE_SCREENING",
+      "LOGGER",
+      "MANIFEST_COMPLETENESS",
+      "POST_EXECUTION_REPOSITORY_INTEGRITY",
+      "PROCESS_CLEANUP",
+      "PRODUCER_WRAPPER",
+      "SEMANTIC_VERIFIER",
+      "TEST_COLLECTION",
+      "TEST_PRODUCER"
+    ],
+    "missing_from_record": [],
+    "unexpected_in_record": [
+      "LOGGER",
+      "POST_EXECUTION_REPOSITORY_INTEGRITY",
+      "PROCESS_CLEANUP",
+      "PRODUCER_WRAPPER"
+    ],
+    "source": "a7h.r3_runner stage definitions for this mode"
+  },
+  "external_observation_judgement": {
+    "problems": [],
+    "identity_problems": {},
+    "observed_exit": 1,
+    "internal_proposed_exit": 1,
+    "agrees_with_internal": true,
+    "contradicts_technical_outcome": false,
+    "acceptable": true
+  },
+  "enclosing_exit_binding": {
+    "recorded": 1,
+    "source": "independently observed termination of the runner process, by its parent",
+    "observed_by": "a7h.g02_supervisor.supervise (parent process)",
+    "derived_from_producer_ledger": false,
+    "internal_proposed_exit": 1,
+    "agrees_with_internal_proposal": true,
+    "successful_by_technical_stage_outcomes": false,
+    "unsuccessful_technical_stages": [
+      "COMMITTED_ARTIFACT_VERIFICATION"
+    ],
+    "consistent": true
+  },
+  "phase_a_identity_agreement": true,
+  "summary_bytes_recomputed": "48a742cdb777bb33251cfcf6cdb0603a9f00bc2d0fd597266f25e4c2f35d07d3",
+  "protected_reference_expectation": {
+    "source": "a7h.r3_gate.FROZEN_PROTECTED_REFS",
+    "count": 7,
+    "compared": {
+      "missing_from_expectation": [],
+      "unexpected_in_expectation": [],
+      "value_disagreement": {}
+    },
+    "is_the_frozen_literal": true
+  },
+  "reference_observation": {
+    "method": "git ls-remote against the authenticated origin, one ref at a time",
+    "authenticated": true,
+    "origin": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+    "per_ref_errors": {},
+    "absent": {},
+    "observed": {
+      "arena/39adb68d-agrisence": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+      "arena/33eb9825-agrisence": "73075c2952d1fc4d42a82735e09a883f5443d150",
+      "arena/eb780cb6-agrisence": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+      "arena/ab4efc72-agrisence": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "parallel/a5-offline-tooling": "40e6eb71f4ffa1e720a82bcff31dd6ed13ae07dd",
+      "arena/797cdd6a-agrisence": "0b811b56c9562f3ae88758ce0630d3b4ad4f0a7c",
+      "parallel/a7-secure-transport": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    }
+  },
+  "protected_reference_disposition": {
+    "expected": {
+      "arena/39adb68d-agrisence": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+      "arena/33eb9825-agrisence": "73075c2952d1fc4d42a82735e09a883f5443d150",
+      "arena/eb780cb6-agrisence": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+      "arena/ab4efc72-agrisence": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "parallel/a5-offline-tooling": "40e6eb71f4ffa1e720a82bcff31dd6ed13ae07dd",
+      "arena/797cdd6a-agrisence": "0b811b56c9562f3ae88758ce0630d3b4ad4f0a7c",
+      "parallel/a7-secure-transport": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    "mismatched": {},
+    "all_verified": true,
+    "source": "fresh authenticated observation of the remote",
+    "caller_supplied_values_are_authoritative": false,
+    "caller_supplied_any_observation": false,
+    "supplied_corroborates_fresh_observation": null,
+    "supplied_disagreements": {}
+  },
+  "stray_containment_disposition": {
+    "ref": "refs/heads/arena/2992a1da-agrisense",
+    "expected": "515f0fbefed8ac73712fab764aeb4423a0e54f83",
+    "observed": "515f0fbefed8ac73712fab764aeb4423a0e54f83",
+    "verified": true,
+    "source": "fresh authenticated observation of the remote",
+    "observation_error": "",
+    "caller_supplied_values_are_authoritative": false
+  },
+  "local_head": "cc7b6b5d08eb000f5a7e9ee4e69320836260b407",
+  "candidate_is_ancestor_of_head": true,
+  "candidate_tree_of_commit": "b54fc46ca2953b62564851bad666cf77390ac303",
+  "evidence_roots_used": [
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ubSlXhQM/",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/"
+  ],
+  "post_candidate_evidence_only": true,
+  "manifest_source": "the committed object at the evidence boundary",
+  "manifest_agrees_with_working_copy": true,
+  "artifact_count": 23,
+  "required_selected_control_population": {
+    "assigned_control_count": 56,
+    "artifact_bearing_controls_in_manifest": 8,
+    "artifact_bearing_controls_selected": {},
+    "selected_control_artifact_population": [],
+    "source": "the assignment's exact selected control ids joined against the consumed control manifest's required_evidence_artifacts"
+  },
+  "consumed_control_manifest": {
+    "assigned": "aa971c455d125a2f65d5932a4a4b308be4e227df498464d1eb7adc056121e5fd",
+    "consumed": "aa971c455d125a2f65d5932a4a4b308be4e227df498464d1eb7adc056121e5fd",
+    "agrees": true
+  },
+  "required_artifact_population": {
+    "mode": "host-only",
+    "required": [
+      "entry_gate.json",
+      "collection.txt",
+      "producer_execution.json",
+      "semantic_verifier.json",
+      "screening.json",
+      "evidence_exclusions.json",
+      "manifest_gate.json",
+      "phase_a_outcome.json",
+      "MANIFEST.sha256",
+      "run_summary.json"
+    ],
+    "absent": [],
+    "omitted_from_manifest": [],
+    "manifest_member_count": 23,
+    "required_all_in_manifest": true,
+    "self_reference_excluded": "MANIFEST.sha256",
+    "completeness_source": "derived from the mode's mandatory stages, not from the manifest",
+    "manifest_defines_own_completeness": false,
+    "judged_independently_of_digests": true,
+    "source": "a7h.r3_runner stage definitions for this mode",
+    "selected_control_artifacts": [],
+    "selected_control_source": "the assignment's exact selected control ids joined against the consumed control manifest's required_evidence_artifacts"
+  },
+  "remote_head": "cc7b6b5d08eb000f5a7e9ee4e69320836260b407",
+  "remote_post_candidate_evidence_only": true,
+  "fetched_remote_head_tree": "1f79323523d74c94f63ffc62dceca61a03085735",
+  "evidence_boundary_is_published": true,
+  "fetched_remote_candidate_tree": "b54fc46ca2953b62564851bad666cf77390ac303",
+  "remote_holds_the_candidate": true,
+  "evidence_boundary": {
+    "declared_head": "205704c31802261fcb21931b60e9e76ad3451465",
+    "declared_tree": "d1ffcc96c3a3c1a762fac677d3ef724e6816a95b",
+    "actual_tree": "d1ffcc96c3a3c1a762fac677d3ef724e6816a95b",
+    "verified": true,
+    "distinct_from_publication_head": true,
+    "publication_head": "cc7b6b5d08eb000f5a7e9ee4e69320836260b407"
+  },
+  "independent_inventory": {
+    "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_deliverable_gated_source_closure/g02_final_binding_closeout/EXPECTED_INVENTORY.json",
+    "sha256": "d1afa93bb3d5a7637f10370bf6cb4dc53db4caf9bbfdcd0f169f2ee3094bc07b",
+    "byte_size": 13013,
+    "artifact_count": 24,
+    "published_boundary": {
+      "commit": "205704c31802261fcb21931b60e9e76ad3451465",
+      "tree": "d1ffcc96c3a3c1a762fac677d3ef724e6816a95b"
+    },
+    "population_rule": "the mode's mandatory stage outputs plus the always-required artifacts plus the two records binding A requires (pre-execution assignment and external termination observation), unioned with every object the package carries so MANIFEST.sha256 - which cannot list its own hash - is still covered by a companion that can state its expected size and digest"
+  },
+  "evidence_boundary_blob_read_identity": {
+    "commit": "205704c31802261fcb21931b60e9e76ad3451465",
+    "is_the_assigned_boundary": true,
+    "distinct_from_publication_head": true,
+    "publication_head": "cc7b6b5d08eb000f5a7e9ee4e69320836260b407"
+  },
+  "per_object_expected_actual": [
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ubSlXhQM/MANIFEST.sha256",
+      "expected_present": true,
+      "expected_byte_size": 2128,
+      "expected_sha256": "529f9bc69fcd268628cff4f0fab6e3d75d13d99b5fcf82f7a6d20f740bb6f85b",
+      "actual_present": true,
+      "actual_byte_size": 2128,
+      "actual_sha256": "529f9bc69fcd268628cff4f0fab6e3d75d13d99b5fcf82f7a6d20f740bb6f85b",
+      "disposition": "VERIFIED"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ubSlXhQM/assignment.json",
+      "expected_present": true,
+      "expected_byte_size": 11984,
+      "expected_sha256": "1a44e7d4ab78cc07d0308deae6d930f31791ab7edff5c1048834440a50c7c22e",
+      "actual_present": true,
+      "actual_byte_size": 11984,
+      "actual_sha256": "1a44e7d4ab78cc07d0308deae6d930f31791ab7edff5c1048834440a50c7c22e",
+      "disposition": "VERIFIED"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ubSlXhQM/boundaries.json",
+      "expected_present": true,
+      "expected_byte_size": 3,
+      "expected_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "actual_present": true,
+      "actual_byte_size": 3,
+      "actual_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "disposition": "VERIFIED"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ubSlXhQM/collection.txt",
+      "expected_present": true,
+      "expected_byte_size": 6120,
+      "expected_sha256": "23d183f4ca17bc88076d784e386c172ac9db30ece435b168caa95df453b9921d",
+      "actual_present": true,
+      "actual_byte_size": 6120,
+      "actual_sha256": "23d183f4ca17bc88076d784e386c172ac9db30ece435b168caa95df453b9921d",
+      "disposition": "VERIFIED"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ubSlXhQM/committed_verification.json",
+      "expected_present": true,
+      "expected_byte_size": 17839,
+      "expected_sha256": "f1c0b1d2877a1ad5e3b666a3c2f000e3441ed4899d496e22ce2d43c467c45459",
+      "actual_present": true,
+      "actual_byte_size": 17839,
+      "actual_sha256": "f1c0b1d2877a1ad5e3b666a3c2f000e3441ed4899d496e22ce2d43c467c45459",
+      "disposition": "VERIFIED"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ubSlXhQM/controls.json",
+      "expected_present": true,
+      "expected_byte_size": 1614066,
+      "expected_sha256": "5506277f257278b43c9b9deeb30f338766dd25c8f213eab1a038f4e3822ee658",
+      "actual_present": true,
+      "actual_byte_size": 1614066,
+      "actual_sha256": "5506277f257278b43c9b9deeb30f338766dd25c8f213eab1a038f4e3822ee658",
+      "disposition": "VERIFIED"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ubSlXhQM/entry_gate.json",
+      "expected_present": true,
+      "expected_byte_size": 1132328,
+      "expected_sha256": "8b009bc6caef12f7517c49a9ff8a4825a39d5aa495eb45db9a2ea21a411cdcd8",
+      "actual_present": true,
+      "actual_byte_size": 1132328,
+      "actual_sha256": "8b009bc6caef12f7517c49a9ff8a4825a39d5aa495eb45db9a2ea21a411cdcd8",
+      "disposition": "VERIFIED"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ubSlXhQM/evidence_exclusions.json",
+      "expected_present": true,
+      "expected_byte_size": 79,
+      "expected_sha256": "3f250412db37fa2f00b5d8c1f0bb7c0f7321585711844916a4bba4d00fefe0f6",
+      "actual_present": true,
+      "actual_byte_size": 79,
+      "actual_sha256": "3f250412db37fa2f00b5d8c1f0bb7c0f7321585711844916a4bba4d00fefe0f6",
+      "disposition": "VERIFIED"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ubSlXhQM/external_termination_observation.json",
+      "expected_present": true,
+      "expected_byte_size": 13529,
+      "expected_sha256": "c14c1c855e979de661b4208d8411dcb4767cc3cc5eebf56d3a9909b3fe30c4f8",
+      "actual_present": true,
+      "actual_byte_size": 13529,
+      "actual_sha256": "c14c1c855e979de661b4208d8411dcb4767cc3cc5eebf56d3a9909b3fe30c4f8",
+      "disposition": "VERIFIED"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ubSlXhQM/import_environment.json",
+      "expected_present": true,
+      "expected_byte_size": 1243,
+      "expected_sha256": "8d18ee7ca9d0000348c0edc5a4751292f68e9f68e9f10fc6204d930a76537838",
+      "actual_present": true,
+      "actual_byte_size": 1243,
+      "actual_sha256": "8d18ee7ca9d0000348c0edc5a4751292f68e9f68e9f10fc6204d930a76537838",
+      "disposition": "VERIFIED"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ubSlXhQM/logger_summary.json",
+      "expected_present": true,
+      "expected_byte_size": 56,
+      "expected_sha256": "435897f976a098233af2a260ba1820273776a2fbebc1dc9299d91a11bbf0ef89",
+      "actual_present": true,
+      "actual_byte_size": 56,
+      "actual_sha256": "435897f976a098233af2a260ba1820273776a2fbebc1dc9299d91a11bbf0ef89",
+      "disposition": "VERIFIED"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ubSlXhQM/manifest_gate.json",
+      "expected_present": true,
+      "expected_byte_size": 278,
+      "expected_sha256": "c9f0f559d7185cbe260bc803a17baec64553a9ce02a247376809f5483f0754fd",
+      "actual_present": true,
+      "actual_byte_size": 278,
+      "actual_sha256": "c9f0f559d7185cbe260bc803a17baec64553a9ce02a247376809f5483f0754fd",
+      "disposition": "VERIFIED"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ubSlXhQM/phase_a_outcome.json",
+      "expected_present": true,
+      "expected_byte_size": 71072,
+      "expected_sha256": "0cf348798732d5e7dd77dfeb371cf1933b5a14df28eae1bcfce9ced05755bc53",
+      "actual_present": true,
+      "actual_byte_size": 71072,
+      "actual_sha256": "0cf348798732d5e7dd77dfeb371cf1933b5a14df28eae1bcfce9ced05755bc53",
+      "disposition": "VERIFIED"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ubSlXhQM/producer.log.txt",
+      "expected_present": true,
+      "expected_byte_size": 521,
+      "expected_sha256": "c791935498f29122e44c47a7b11ce8347c566f21a3dff00df8edc2160c152fac",
+      "actual_present": true,
+      "actual_byte_size": 521,
+      "actual_sha256": "c791935498f29122e44c47a7b11ce8347c566f21a3dff00df8edc2160c152fac",
+      "disposition": "VERIFIED"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ubSlXhQM/producer_execution.json",
+      "expected_present": true,
+      "expected_byte_size": 750,
+      "expected_sha256": "ebf7b8b93f57d23156194bf1206ae57aa3f0926c32ded82c1ccd916ccbe8146e",
+      "actual_present": true,
+      "actual_byte_size": 750,
+      "actual_sha256": "ebf7b8b93f57d23156194bf1206ae57aa3f0926c32ded82c1ccd916ccbe8146e",
+      "disposition": "VERIFIED"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ubSlXhQM/producer_observation.json",
+      "expected_present": true,
+      "expected_byte_size": 426,
+      "expected_sha256": "f1f3f22c216a48c65814ccd1fe5ec2d89c421f60c0facded017221f56f1e46fc",
+      "actual_present": true,
+      "actual_byte_size": 426,
+      "actual_sha256": "f1f3f22c216a48c65814ccd1fe5ec2d89c421f60c0facded017221f56f1e46fc",
+      "disposition": "VERIFIED"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ubSlXhQM/producer_spec.json",
+      "expected_present": true,
+      "expected_byte_size": 8444,
+      "expected_sha256": "e7cf78724f5874d74693b5f1e023a7a64dedc71169d26ee0816505a4dad252a7",
+      "actual_present": true,
+      "actual_byte_size": 8444,
+      "actual_sha256": "e7cf78724f5874d74693b5f1e023a7a64dedc71169d26ee0816505a4dad252a7",
+      "disposition": "VERIFIED"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ubSlXhQM/pytest_exit.txt",
+      "expected_present": true,
+      "expected_byte_size": 1,
+      "expected_sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+      "actual_present": true,
+      "actual_byte_size": 1,
+      "actual_sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+      "disposition": "VERIFIED"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ubSlXhQM/pytest_session.json",
+      "expected_present": true,
+      "expected_byte_size": 141,
+      "expected_sha256": "a3dba63d9b1258c5976a97655b05a327c31449b289008c13549739fe73fdf96b",
+      "actual_present": true,
+      "actual_byte_size": 141,
+      "actual_sha256": "a3dba63d9b1258c5976a97655b05a327c31449b289008c13549739fe73fdf96b",
+      "disposition": "VERIFIED"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ubSlXhQM/repository_post.json",
+      "expected_present": true,
+      "expected_byte_size": 257,
+      "expected_sha256": "41bd832e5ad95931205fed2f96cee30cc5d880d113d3adde4dbd96b5b69c9bbe",
+      "actual_present": true,
+      "actual_byte_size": 257,
+      "actual_sha256": "41bd832e5ad95931205fed2f96cee30cc5d880d113d3adde4dbd96b5b69c9bbe",
+      "disposition": "VERIFIED"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ubSlXhQM/run_summary.json",
+      "expected_present": true,
+      "expected_byte_size": 40937,
+      "expected_sha256": "48a742cdb777bb33251cfcf6cdb0603a9f00bc2d0fd597266f25e4c2f35d07d3",
+      "actual_present": true,
+      "actual_byte_size": 40937,
+      "actual_sha256": "48a742cdb777bb33251cfcf6cdb0603a9f00bc2d0fd597266f25e4c2f35d07d3",
+      "disposition": "VERIFIED"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ubSlXhQM/screening.json",
+      "expected_present": true,
+      "expected_byte_size": 580,
+      "expected_sha256": "1160d199b84932182e70fba37904551a7a3eb6cae9049be0eee1968be80f625d",
+      "actual_present": true,
+      "actual_byte_size": 580,
+      "actual_sha256": "1160d199b84932182e70fba37904551a7a3eb6cae9049be0eee1968be80f625d",
+      "disposition": "VERIFIED"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ubSlXhQM/semantic_verifier.json",
+      "expected_present": true,
+      "expected_byte_size": 12625,
+      "expected_sha256": "1086396e34c8cf866c6ea3c4ead7b7c244fcbfee0423ea1de814a7afe06286d5",
+      "actual_present": true,
+      "actual_byte_size": 12625,
+      "actual_sha256": "1086396e34c8cf866c6ea3c4ead7b7c244fcbfee0423ea1de814a7afe06286d5",
+      "disposition": "VERIFIED"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.ubSlXhQM/wrapper_reconciliation.json",
+      "expected_present": true,
+      "expected_byte_size": 244,
+      "expected_sha256": "34e2d74928e98f9f77cf53de34e29a6de3ead8d7c62b9cebb3ac861bb14bfdac",
+      "actual_present": true,
+      "actual_byte_size": 244,
+      "actual_sha256": "34e2d74928e98f9f77cf53de34e29a6de3ead8d7c62b9cebb3ac861bb14bfdac",
+      "disposition": "VERIFIED"
+    }
+  ],
+  "verified_from_fetched_remote": 24,
+  "verification_population_size": 24,
+  "verification_population_source": "the independent expected inventory union the required mode/selected-control artifacts",
+  "required_unique_artifacts": 24,
+  "verified_unique_artifacts": 24,
+  "verification_operations": 24,
+  "reads_at_the_assigned_boundary": true,
+  "fetched_remote_is_independent_object_store": true,
+  "certified": true,
+  "note": "every manifest-listed artifact was hashed out of a tree fetched from the authenticated remote at the candidate commit; the digests do not come from the producer's local objects"
+}

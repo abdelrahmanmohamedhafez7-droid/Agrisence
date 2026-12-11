@@ -1,0 +1,77 @@
+{
+  "phase": "A",
+  "outcome": "EXECUTED_NOT_CERTIFIED",
+  "certified": false,
+  "run_id": "a7cp01-run.i0eAzkli",
+  "candidate": "68bb3cfbe63995404abdff9fb46552824669e12a",
+  "candidate_tree": null,
+  "mode": "readiness",
+  "why_not_certified": "Phase A executes and records; it never certifies. Publication is verified in Phase B.",
+  "requires_finalization": true,
+  "phase_b_authorized": true,
+  "run_summary_digest": "6071f32b2c58a2156a6d231c3dd01d5bf0fa1182a05703ff2582b468e16e34b8",
+  "semantic_verification": {
+    "run_id": "a7cp01-run.i0eAzkli",
+    "candidate": "68bb3cfbe63995404abdff9fb46552824669e12a",
+    "collection": {
+      "ok": true,
+      "exit_code": 0,
+      "checked_controls": 99,
+      "checked_evidence": 0,
+      "reasons": [],
+      "violations": []
+    },
+    "controls": {
+      "ok": true,
+      "exit_code": 0,
+      "checked_controls": 99,
+      "checked_evidence": 0,
+      "reasons": [],
+      "violations": []
+    },
+    "evidence": {
+      "ok": true,
+      "exit_code": 0,
+      "checked_controls": 0,
+      "checked_evidence": 0,
+      "reasons": [],
+      "violations": []
+    },
+    "producer": {
+      "observer_exit": 0,
+      "child_written_exit": 0,
+      "invocation_id": "a7cp01-run.i0eAzkli-producer-1"
+    },
+    "final": {
+      "ok": true,
+      "exit_code": 0,
+      "checked_controls": 99,
+      "checked_evidence": 0,
+      "reasons": [],
+      "violations": []
+    },
+    "expected_nodes": 99,
+    "collected_nodes": 99,
+    "selection": {
+      "population": [
+        "tests/test_20_r3_runner_engineering.py",
+        "tests/test_07_acl_preflight.py",
+        "tests/test_03_negatives.py",
+        "tests/test_06_private_root.py",
+        "tests/test_12_supported_profile.py",
+        "tests/test_13_supported_tls.py",
+        "tests/test_18_r2r2_final_narrow_closure.py"
+      ],
+      "nodes": 99,
+      "controls": 99
+    },
+    "contributions": [
+      "collection",
+      "semantic_controls",
+      "producer",
+      "evidence"
+    ]
+  },
+  "recorded_utc": "2026-12-03T23:31:29Z",
+  "outcome_digest": "c40cf839f1c1134a57f0382daa5a4d54bcc964ec890ca7749b009c243ae35cfc"
+}

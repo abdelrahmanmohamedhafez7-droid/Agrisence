@@ -1,0 +1,44 @@
+{
+  "actual_finalizer_invocations": 1,
+  "candidate": "97f7bb0340bd536047764ccb7320f68586b71838",
+  "checkpoint": "A7_P2_ACTUAL_HISTORICAL_FINALIZER",
+  "dispatch_attempts": 1,
+  "finalizer_exit": 0,
+  "gate_2_accepted": false,
+  "historical_conserved": true,
+  "parent": "f9351a1fba63b0171fa66ad5ce572be7c94a1224",
+  "producer_runs": 0,
+  "remote_conserved": true,
+  "remote_writes": 0,
+  "result_sha256": "fd20236312d66800f2c82f0e935d9cd0601e0bc8fae219383f3dfda073472020",
+  "result_summary": {
+    "certification_scope": "REAL_FIXED_AUTHORITY",
+    "certified": true,
+    "consumer_identity": {
+      "head": "97f7bb0340bd536047764ccb7320f68586b71838",
+      "parent": "f9351a1fba63b0171fa66ad5ce572be7c94a1224",
+      "tree": "573cf60b37a1e7aa49dbc1f9369be89cb932fcde"
+    },
+    "enclosing_exit_binding": {
+      "agrees_with_internal_proposal": true,
+      "consistent": true,
+      "derived_from_producer_ledger": false,
+      "internal_proposed_exit": 1,
+      "observed_by": "a7h.g02_supervisor.supervise (parent process)",
+      "recorded": 1,
+      "source": "independently observed termination of the runner process, by its parent",
+      "successful_by_technical_stage_outcomes": false,
+      "unsuccessful_technical_stages": [
+        "COMMITTED_ARTIFACT_VERIFICATION"
+      ]
+    },
+    "finalized": true,
+    "reason_codes": [],
+    "required_unique_artifacts": 24,
+    "verified_from_fetched_remote": 24,
+    "verified_unique_artifacts": 24
+  },
+  "status": "REAL_RESULT_RECORDED_PENDING_CENTRAL",
+  "stdout_equals_result": true,
+  "tree": "573cf60b37a1e7aa49dbc1f9369be89cb932fcde"
+}

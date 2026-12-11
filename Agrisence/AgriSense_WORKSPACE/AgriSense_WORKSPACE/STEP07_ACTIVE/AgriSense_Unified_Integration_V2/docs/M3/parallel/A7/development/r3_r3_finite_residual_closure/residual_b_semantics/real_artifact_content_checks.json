@@ -1,0 +1,25 @@
+{
+  "PURPOSE": "apply the Residual B artifact content checks to the accepted R3-R2 run, unchanged",
+  "RUN_ID": "a7cp01-run.7JZe7yyS",
+  "CANDIDATE_HEAD": "805dda16",
+  "EVIDENCE_ROOT": "/home/user/a7r3_recovery/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_r2_targeted_final_runner_closure/bounded_readiness/a7cp01-run.7JZe7yyS",
+  "RESULTS": {
+    "boundaries/n28/journal.jsonl": {
+      "checks": 5,
+      "problems": [],
+      "unknown": []
+    }
+  },
+  "SCOPE": {
+    "payload_identity": "inner payload bytes recomputed from raw_b64 and matched against raw_sha256/raw_len; the wire bytes and their observed.payload_sha256/len are not retained by the artifact and are NOT recomputed",
+    "topic_identity": "originating and rewritten receiver topics read from the record and required to be present and distinct; the broker's rewrite itself is not re-executed",
+    "principal": "principal read from the accepted trusted context in the record",
+    "boundary_decision": "admission and stage read from the record's own decision",
+    "journal_occurrence": "occurrences counted in the artifact; absence is only meaningful where the journal was readable",
+    "puback": "reason code read from the record, not captured from the wire by this check",
+    "profile": "profile read from the record",
+    "retention": "elapsed/limit relation read from the record",
+    "reconnect": "session identities compared within the record"
+  },
+  "QUALIFICATION": "This re-reads accepted evidence; it does not re-execute the run and makes no new runtime claim. The wire-byte digests (observed.payload_sha256/len) are recorded by the boundary but the wire bytes are not retained, so those specific values are attested rather than recomputed."
+}

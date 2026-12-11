@@ -1,0 +1,58 @@
+[
+  {
+    "name": "envelope_supported_tls",
+    "conf_path": "<run_root>/subjects/g03c-expiry/brokers/envelope_supported_tls/mosquitto.conf",
+    "conf_sha256": "f8f07dbc675d5e34156d3feb050157f8ef0a7429d4b945543bd7339696e63745",
+    "log_path": "<run_root>/subjects/g03c-expiry/brokers/envelope_supported_tls/broker.log",
+    "plugin_mode": "envelope",
+    "allow_anonymous": false,
+    "listeners": [
+      {
+        "port": 18840,
+        "kind": "tls"
+      }
+    ],
+    "started_utc": "2026-12-03T17:37:15Z",
+    "stopped_utc": "2026-12-03T17:37:25Z",
+    "exit_code": 0,
+    "pid": 15737,
+    "network_namespace": "net:[4026532085]",
+    "attributed_listeners_at_start": [
+      {
+        "port": 18840,
+        "address": "127.0.0.1",
+        "inode": "30986",
+        "owned_by_this_broker": true,
+        "family": "ipv4"
+      }
+    ]
+  },
+  {
+    "name": "envelope_supported_tls",
+    "conf_path": "<run_root>/subjects/g06-camera/brokers/envelope_supported_tls/mosquitto.conf",
+    "conf_sha256": "ed9390c9cf7bd6e0971b52e589c52b9a5568a272b447b47e7725dd9757de2b23",
+    "log_path": "<run_root>/subjects/g06-camera/brokers/envelope_supported_tls/broker.log",
+    "plugin_mode": "envelope",
+    "allow_anonymous": false,
+    "listeners": [
+      {
+        "port": 18841,
+        "kind": "tls"
+      }
+    ],
+    "started_utc": "2026-12-03T17:37:23Z",
+    "stopped_utc": "2026-12-03T17:37:25Z",
+    "exit_code": 0,
+    "pid": 15916,
+    "network_namespace": "net:[4026532085]",
+    "attributed_listeners_at_start": [
+      {
+        "port": 18841,
+        "address": "127.0.0.1",
+        "inode": "31222",
+        "owned_by_this_broker": true,
+        "family": "ipv4"
+      }
+    ]
+  }
+]

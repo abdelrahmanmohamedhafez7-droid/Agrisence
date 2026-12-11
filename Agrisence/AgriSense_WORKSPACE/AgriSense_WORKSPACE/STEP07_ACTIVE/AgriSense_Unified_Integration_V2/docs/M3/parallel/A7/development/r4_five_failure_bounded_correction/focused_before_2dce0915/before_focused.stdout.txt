@@ -1,0 +1,17 @@
+{
+  "population": 13,
+  "focused_pipeline_ok": false,
+  "reason": "MANDATORY_STAGE_FAILED:TEST_PRODUCER",
+  "enclosing_exit": 1,
+  "stages": {
+    "ENTRY_GATE": "OK",
+    "RUNTIME_QUALIFICATION": "OK",
+    "NAMESPACE_SETUP": "OK",
+    "ISOLATION_EVIDENCE": "OK",
+    "ADAPTER_BUILD": "OK",
+    "TEST_COLLECTION": "OK",
+    "TEST_PRODUCER": "TEST_PRODUCER_NONZERO",
+    "PROCESS_CLEANUP": "OK",
+    "LISTENER_CLEANUP": "OK"
+  }
+}

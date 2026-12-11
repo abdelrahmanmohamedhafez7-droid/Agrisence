@@ -1,0 +1,34 @@
+{
+ "m06_committed_verification_summary_path": "development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.m06.committed_verification.json",
+ "m06_summary": {
+  "run_id": "a7cp01-run.m06",
+  "evidence_root": "/home/user/a7gc/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.m06",
+  "gate": "committed_artifact_verification",
+  "ok": true,
+  "exit_code": 0,
+  "checks": 63,
+  "reason_codes": [],
+  "findings": [],
+  "observed": {
+   "manifest_parse": {
+    "ok": true,
+    "checks": 21
+   },
+   "manifest_completeness": {
+    "ok": true,
+    "checks": 21
+   },
+   "committed_artifact_verification": {
+    "ok": true,
+    "checks": 21
+   }
+  }
+ },
+ "m01g_negative_controls": {
+  "candidate": "3f7e57273f9a68d3232bc43621c6b58b82768cc0",
+  "tree": "1342d34f9905adcff328738760868b7c940295e0",
+  "run_id": "a7cp01-run.m01g",
+  "control_count": 56,
+  "note": "retained under their actual identity. These are NOT re-attributed to the current candidate: they were produced by candidate 3f7e5727 on tree 1342d34f, a different candidate, and conservation is established against that difference rather than by copying them forward."
+ }
+}

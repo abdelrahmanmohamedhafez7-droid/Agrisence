@@ -1,0 +1,98 @@
+{
+  "schema": "a7-r3-r4-s04-controls/1",
+  "executed_candidate": {
+    "head": "37cdf1f36078445e413ce0e4f85083f4f00fb9ad",
+    "tree": "d283f5f9381b62924ad5ef4d3e6aee437d66a58e"
+  },
+  "controls": [
+    {
+      "control": "S04-1-ABSENT_AUTHORITY",
+      "ok": true,
+      "observed": {
+        "exit_code": 69,
+        "reason": "NO_AUTHORIZATION_RECORD",
+        "boundary_reached": false,
+        "assignment_written": true
+      },
+      "classification": "HOST_ONLY_CONNECTED_CALLSITE_EXECUTION"
+    },
+    {
+      "control": "S04-2-FAILED_MANDATORY_PRECONDITION",
+      "ok": true,
+      "observed": {
+        "exit_code": 69,
+        "status": "AUTHORIZED_BUT_HELD",
+        "failed_preconditions_observed": [
+          "candidate_head_is_checked_out",
+          "candidate_tree_matches"
+        ],
+        "boundary_reached": false,
+        "dispatched_stages": 0
+      },
+      "classification": "HOST_ONLY_CONNECTED_CALLSITE_EXECUTION"
+    },
+    {
+      "control": "S04-3-CONTRADICTORY_AUTHORITY",
+      "ok": true,
+      "observed": {
+        "exit_code": 69,
+        "reason": "AUTHORIZATION_RECORD_DOES_NOT_BIND_CANDIDATE",
+        "boundary_reached": false,
+        "problems": [
+          "candidate_head does not bind this candidate"
+        ]
+      },
+      "classification": "HOST_ONLY_CONNECTED_CALLSITE_EXECUTION"
+    },
+    {
+      "control": "S04-4-EXPIRED_AUTHORITY",
+      "ok": true,
+      "observed": {
+        "exit_code": 69,
+        "reason": "AUTHORIZATION_RECORD_DOES_NOT_BIND_CANDIDATE",
+        "binding": "control_manifest_sha256",
+        "boundary_reached": false
+      },
+      "classification": "HOST_ONLY_CONNECTED_CALLSITE_EXECUTION"
+    },
+    {
+      "control": "S04-5-VALID_SYNTHETIC_REACHES_BOUNDARY",
+      "ok": true,
+      "observed": {
+        "decision": "AUTHORIZED",
+        "failed_preconditions": [],
+        "boundary_reached": true,
+        "boundary_executed": false,
+        "final_population_dispatched": false,
+        "instrumentation": "module attribute replacement returning stop=True",
+        "exit_code": 0,
+        "preconditions_evaluated": 9,
+        "checkout": "clean disposable clone at the candidate commit",
+        "candidate_head": "2917430e84f5db86ca2c9143d4f5f921a242560e",
+        "candidate_tree": "cffe6296eb9f42f56c389b58300821798375c51c"
+      },
+      "classification": "NONEXECUTING_DISPATCH_FIXTURE"
+    },
+    {
+      "control": "S04-6-DEFAULT_DENIAL",
+      "ok": true,
+      "observed": {
+        "authorized": false,
+        "decision": "DENIED",
+        "failed": [
+          "candidate_head_is_checked_out",
+          "candidate_tree_matches",
+          "final_population_authorized"
+        ],
+        "failed_count": 5,
+        "mandatory_check_count": 9,
+        "consumer_reads_explicit_decision": true
+      },
+      "classification": "HOST_ONLY_CONNECTED_CALLSITE_EXECUTION"
+    }
+  ],
+  "total": 6,
+  "passed": 6,
+  "failed": [],
+  "ok": true
+}

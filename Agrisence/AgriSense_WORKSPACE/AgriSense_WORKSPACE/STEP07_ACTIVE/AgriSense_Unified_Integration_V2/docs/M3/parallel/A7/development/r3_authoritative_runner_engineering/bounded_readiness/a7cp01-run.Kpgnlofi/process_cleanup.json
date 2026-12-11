@@ -1,0 +1,12 @@
+{
+  "owned_pids": [
+    21
+  ],
+  "stop": {
+    "terminated": [],
+    "killed": [],
+    "unreaped": [],
+    "worker_exit": 0
+  },
+  "remaining": []
+}

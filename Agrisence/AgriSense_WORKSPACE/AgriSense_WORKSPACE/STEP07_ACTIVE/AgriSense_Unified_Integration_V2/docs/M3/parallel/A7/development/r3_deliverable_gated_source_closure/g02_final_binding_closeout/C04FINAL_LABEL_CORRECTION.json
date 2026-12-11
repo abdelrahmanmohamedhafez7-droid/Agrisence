@@ -1,0 +1,47 @@
+{
+  "c04final_actual_identities": {
+    "candidate": "459d22a345ad66e30f52a157fefe3a12c8011044",
+    "candidate_parent": "4727ba0e7cdc5280cd5cedb7046ed965236065f7",
+    "candidate_tree": "f592dcd52e9f1ebf12c8dfb13e95bb271e2fc6e5",
+    "execution_package_commit": "e5292380e1b120363286b15170d4eece9e4348ae",
+    "execution_package_tree": "18ae6e8f30d7c5cbd8e3d38e35b2ad24dc3e2c25",
+    "external_reaped": true,
+    "external_runner_return_code": 1,
+    "fail": 0,
+    "finalization_record_commit": "3df06facf7067951c3014959ca109a8db0315be7",
+    "finalization_record_tree": "ec267a9ba9d6cc518b3b411413464803e6936cfd",
+    "finalization_recorded": true,
+    "finalization_scope": "under the previous actual implementation, which read the publication head instead of a fixed boundary and compared the manifest's own population",
+    "manifest_rows": 21,
+    "mode": "host-only",
+    "pass": 56,
+    "phase_a": "EXECUTED_NOT_CERTIFIED",
+    "producer_invocation": "a7cp01-run.c04final-producer-1",
+    "pytest_exit": 0,
+    "recorded_controls": 56,
+    "reported_verified_objects": 22,
+    "run_id": "a7cp01-run.c04final",
+    "semantic_verifier": "PASS",
+    "summary_digest": "ef950d5b1cab5911a8fca1e0be3824a6c96ac52c301c90c8fe15281389a742f8",
+    "summary_preimage_bytes": 40937,
+    "supervisor_invocation": "a7cp01-run.c04final-supervisor-1"
+  },
+  "corrected_labels": {
+    "4727ba0e_actual_role": "working-artifact removal, committed before the re-run",
+    "finalization_record_commit": "3df06fac",
+    "package_commit": "e5292380 (CORRECT)"
+  },
+  "kind": "ADDITIVE CORRECTION OF HISTORICAL LABELS - no historical evidence is rewritten",
+  "preservation": {
+    "c04final_conservation_disposition": "CONSERVED AS HISTORICAL EXECUTION - not used as the new-run witness, because its independent pre-execution assignment does not exist: the only durable record of its assigned identities is inside the observation written after the process was reaped",
+    "g02ship_upgrade": "NOT_UPGRADED - its untracked evidence remains untracked evidence",
+    "historical_package_overwritten": false,
+    "historical_packet_edited": false
+  },
+  "previous_packet_labels": {
+    "finalization_record_commit": "3df06fac (CORRECT)",
+    "package_commit": "4727ba0e (INCORRECT)"
+  },
+  "schema": "a7-label-correction/1",
+  "why": "The Gate 2 finite connected closure packet reported the evidence package commit as 4727ba0e and the finalization-record commit as 3df06fac. The package was actually committed at e5292380 and the record at 3df06fac; 4727ba0e was the working-artifact removal that preceded the re-run. The correction is recorded here rather than edited into the earlier packet, because that packet is preserved as published."
+}

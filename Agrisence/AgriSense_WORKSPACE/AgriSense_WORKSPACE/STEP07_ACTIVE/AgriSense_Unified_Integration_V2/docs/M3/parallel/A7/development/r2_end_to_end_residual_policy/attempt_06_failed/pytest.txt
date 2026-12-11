@@ -1,0 +1,34 @@
+....F...............                                                     [100%]
+=================================== FAILURES ===================================
+____________________ test_r2d_identity_and_principal_policy ____________________
+tests/test_15_r2_end_to_end_policy.py:417: in test_r2d_identity_and_principal_policy
+    record = send("unmapped_principal", valid, client_u, topic, r2_policy.B_MAPPING)
+tests/test_15_r2_end_to_end_policy.py:348: in send
+    assert sent.published and sent.reason_code == 0, (label, sent.summary())
+E   AssertionError: ('unmapped_principal', {'exception_text': None, 'exception_type': None, 'mid': 1, 'published': True, ...})
+E   assert (True and 135 == 0)
+E    +  where True = PubObservation(published=True, mid=1, reason_code=135, timed_out=False, exception_type=None, exception_text=None).published
+E    +  and   135 = PubObservation(published=True, mid=1, reason_code=135, timed_out=False, exception_type=None, exception_text=None).reason_code
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/test_15_r2_end_to_end_policy.py::test_r2b_applicability_matrix
+PASSED tests/test_15_r2_end_to_end_policy.py::test_r2b_selected_route_executes_applicable_vectors
+PASSED tests/test_15_r2_end_to_end_policy.py::test_r2a_nonapplicable_transport_classes
+PASSED tests/test_15_r2_end_to_end_policy.py::test_r2c_version_policy
+PASSED tests/test_15_r2_end_to_end_policy.py::test_r2d_lifecycle_and_reconnect
+PASSED tests/test_15_r2_end_to_end_policy.py::test_r2e_retained_and_stale_policy
+PASSED tests/test_15_r2_end_to_end_policy.py::test_r2f_selected_route_neighbours
+PASSED tests/test_13_supported_tls.py::test_selected_tls_envelope_and_denials
+PASSED tests/test_13_supported_tls.py::test_selected_prelaunch_refusal
+PASSED tests/test_13_supported_tls.py::test_selected_lifecycle_failure_stops_broker
+PASSED tests/test_13_supported_tls.py::test_selected_receiver_mutation_stops_processes
+PASSED tests/test_13_supported_tls.py::test_selected_receiver_unlisted_field_change_is_refused
+PASSED tests/test_13_supported_tls.py::test_selected_receiver_reuse_is_refused_before_dispatch
+PASSED tests/test_13_supported_tls.py::test_selected_unexpected_owned_listener_observation_stops_broker
+PASSED tests/test_13_supported_tls.py::test_receiver_argv_requires_exact_module
+PASSED tests/test_13_supported_tls.py::test_selected_lifecycle_failure_has_nonzero_bounded_exit
+PASSED tests/test_12_supported_profile.py::test_supported_profile_actual_broker_and_namespace_deny
+PASSED tests/test_12_supported_profile.py::test_profile_rejects_configuration_mutations_before_launch
+PASSED tests/test_12_supported_profile.py::test_profile_post_start_substitution_stops_broker
+FAILED tests/test_15_r2_end_to_end_policy.py::test_r2d_identity_and_principal_policy
+1 failed, 19 passed in 23.91s

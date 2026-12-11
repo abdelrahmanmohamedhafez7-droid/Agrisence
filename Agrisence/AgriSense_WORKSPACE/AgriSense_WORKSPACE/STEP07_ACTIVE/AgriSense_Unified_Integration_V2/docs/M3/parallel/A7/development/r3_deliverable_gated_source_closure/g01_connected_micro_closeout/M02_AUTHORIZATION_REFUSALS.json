@@ -1,0 +1,77 @@
+{
+ "authority": "r3_cli.ExactPopulation exact node+case identity",
+ "note": "Authorization is bound to exact executable identities; module membership is descriptive only and is not sufficient authority. The substituted-case case leaves both module membership and cardinality unchanged and is still refused.",
+ "documented_non_proof": "Permuting two members of a set is identity-preserving and therefore proves nothing about identity binding; the meaningful count-preserving mutations are the case substitution and the out-of-scope replacement below. This is stated rather than silently dropped.",
+ "out_of_scope_example": [
+  "tests/test_01_baseline.py::test_b01_ordinary_subscriber_has_no_principal"
+ ],
+ "cases": {
+  "BASELINE_EXACT_AUTHORIZED_POPULATION": {
+   "authorized": true,
+   "refused": false,
+   "reasons": [],
+   "selector_count": 56,
+   "cardinality_unchanged": true,
+   "module_membership_unchanged": true,
+   "mutation": "none"
+  },
+  "ONE_PARAMETER_CASE_SUBSTITUTED": {
+   "authorized": false,
+   "refused": true,
+   "reasons": [
+    "SELECTED_IDENTITY_NOT_DECLARED",
+    "EXACT_AUTHORIZATION_MISMATCH"
+   ],
+   "selector_count": 56,
+   "cardinality_unchanged": true,
+   "module_membership_unchanged": true,
+   "mutation": "one case identity substituted; count and module membership unchanged"
+  },
+  "ONE_REQUIRED_SELECTOR_REMOVED": {
+   "authorized": false,
+   "refused": true,
+   "reasons": [
+    "EXACT_AUTHORIZATION_MISMATCH"
+   ],
+   "selector_count": 55,
+   "cardinality_unchanged": false,
+   "module_membership_unchanged": true,
+   "mutation": "one required selector removed"
+  },
+  "ONE_UNAUTHORIZED_SELECTOR_ADDED": {
+   "authorized": false,
+   "refused": true,
+   "reasons": [
+    "SELECTED_IDENTITY_NOT_DECLARED",
+    "EXACT_AUTHORIZATION_MISMATCH"
+   ],
+   "selector_count": 57,
+   "cardinality_unchanged": false,
+   "module_membership_unchanged": false,
+   "mutation": "one undeclared selector added"
+  },
+  "CARDINALITY_UNCHANGED_REPLACED_WITH_OUT_OF_SCOPE": {
+   "authorized": false,
+   "refused": true,
+   "reasons": [
+    "EXACT_AUTHORIZATION_MISMATCH"
+   ],
+   "selector_count": 56,
+   "cardinality_unchanged": true,
+   "module_membership_unchanged": false,
+   "mutation": "one in-scope selector replaced by a declared selector outside the host-only population; count unchanged"
+  },
+  "EMPTY_POPULATION": {
+   "authorized": false,
+   "refused": true,
+   "reasons": [
+    "EMPTY_REQUIRED_POPULATION",
+    "EXACT_AUTHORIZATION_MISMATCH"
+   ],
+   "selector_count": 0,
+   "cardinality_unchanged": false,
+   "module_membership_unchanged": false,
+   "mutation": "no selectors at all"
+  }
+ }
+}

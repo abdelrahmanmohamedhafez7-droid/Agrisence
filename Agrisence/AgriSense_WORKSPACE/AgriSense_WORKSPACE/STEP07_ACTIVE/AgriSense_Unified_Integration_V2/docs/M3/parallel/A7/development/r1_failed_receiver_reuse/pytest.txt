@@ -1,0 +1,32 @@
+.......F.........                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_selected_receiver_unlisted_field_change_is_refused ____________
+tests/test_13_supported_tls.py:153: in test_selected_receiver_unlisted_field_change_is_refused
+    boundary = start_supported_receiver(boundaries, broker, passwords)
+a7h/supported_receiver.py:82: in start_supported_receiver
+    boundary = manager.start(
+tests/conftest.py:307: in start
+    boundary.start()
+a7h/harness_support.py:287: in start
+    raise RuntimeError(f"boundary {self.name} startup failed: {json.dumps(ready)[:600]}")
+E   RuntimeError: boundary supported-tls startup failed: {"record": "startup_failed", "seq": 3, "utc": "2026-12-02T23:10:51.783973Z", "boundary": "supported-tls", "stage": "connect", "observation": {"connected": false, "reason_code": null, "reason_text": null, "exception_type": "SSLCertVerificationError", "exception_text": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:992)", "timed_out": false, "tls": null, "protocol": "v5", "client_id": "a7-boundary-supported-tls", "username": "synth-principal-boundary"}}
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/test_12_supported_profile.py::test_supported_profile_actual_broker_and_namespace_deny
+PASSED tests/test_12_supported_profile.py::test_profile_rejects_configuration_mutations_before_launch
+PASSED tests/test_12_supported_profile.py::test_profile_post_start_substitution_stops_broker
+PASSED tests/test_13_supported_tls.py::test_selected_tls_envelope_and_denials
+PASSED tests/test_13_supported_tls.py::test_selected_prelaunch_refusal
+PASSED tests/test_13_supported_tls.py::test_selected_lifecycle_failure_stops_broker
+PASSED tests/test_13_supported_tls.py::test_selected_receiver_mutation_stops_processes
+PASSED tests/test_04_tls.py::test_tls_positive_end_to_end
+PASSED tests/test_04_tls.py::test_tls_wrong_ca
+PASSED tests/test_04_tls.py::test_tls_wrong_hostname
+PASSED tests/test_04_tls.py::test_tls_plaintext_refused
+PASSED tests/test_04_tls.py::test_mtls_authenticated_publisher
+PASSED tests/test_04_tls.py::test_mtls_missing_client_certificate
+PASSED tests/test_04_tls.py::test_mtls_untrusted_client_certificate
+PASSED tests/test_07_acl_preflight.py::test_acl_preflight_rejects_namespace_grant
+PASSED tests/test_02_propagation.py::test_p01_envelope_dev_a
+FAILED tests/test_13_supported_tls.py::test_selected_receiver_unlisted_field_change_is_refused
+1 failed, 16 passed in 27.41s

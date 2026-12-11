@@ -1,0 +1,617 @@
+{
+  "all_passed": true,
+  "cases": {
+    "INCORRECT_DIAGNOSTIC_COUNT__A7-T04": {
+      "control": "A7-T04",
+      "expectation": "REFUSED",
+      "expected_predicate": "REFUSED_FOR_COUNT",
+      "genuine_no_op": false,
+      "ok": false,
+      "passed": true,
+      "predicate_satisfied": true,
+      "predicates": [
+        "REFUSED_FOR_COUNT"
+      ],
+      "reasons": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+      ],
+      "refused": true,
+      "violations": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: recorded broker diagnostic count does not equal the claimed count"
+      ]
+    },
+    "INCORRECT_DIAGNOSTIC_COUNT__A7-T06": {
+      "control": "A7-T06",
+      "expectation": "REFUSED",
+      "expected_predicate": "REFUSED_FOR_COUNT",
+      "genuine_no_op": false,
+      "ok": false,
+      "passed": true,
+      "predicate_satisfied": true,
+      "predicates": [
+        "REFUSED_FOR_COUNT"
+      ],
+      "reasons": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+      ],
+      "refused": true,
+      "violations": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: recorded broker diagnostic count does not equal the claimed count"
+      ]
+    },
+    "INCORRECT_DIAGNOSTIC_COUNT__A7-T07": {
+      "control": "A7-T07",
+      "expectation": "REFUSED",
+      "expected_predicate": "REFUSED_FOR_COUNT",
+      "genuine_no_op": false,
+      "ok": false,
+      "passed": true,
+      "predicate_satisfied": true,
+      "predicates": [
+        "REFUSED_FOR_COUNT"
+      ],
+      "reasons": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+      ],
+      "refused": true,
+      "violations": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: recorded broker diagnostic count does not equal the claimed count"
+      ]
+    },
+    "INVALID_POSITION_TYPE__A7-T04": {
+      "control": "A7-T04",
+      "expectation": "REFUSED",
+      "expected_predicate": "REFUSED_FOR_POSITIONS",
+      "genuine_no_op": false,
+      "ok": false,
+      "passed": true,
+      "predicate_satisfied": true,
+      "predicates": [
+        "REFUSED_FOR_POSITIONS"
+      ],
+      "reasons": [
+        "MALFORMED_CONTROL_RECORD"
+      ],
+      "refused": true,
+      "violations": [
+        "MALFORMED_CONTROL_RECORD: diagnostic line positions are not strictly typed non-negative integers"
+      ]
+    },
+    "INVALID_POSITION_TYPE__A7-T06": {
+      "control": "A7-T06",
+      "expectation": "REFUSED",
+      "expected_predicate": "REFUSED_FOR_POSITIONS",
+      "genuine_no_op": false,
+      "ok": false,
+      "passed": true,
+      "predicate_satisfied": true,
+      "predicates": [
+        "REFUSED_FOR_POSITIONS"
+      ],
+      "reasons": [
+        "MALFORMED_CONTROL_RECORD"
+      ],
+      "refused": true,
+      "violations": [
+        "MALFORMED_CONTROL_RECORD: diagnostic line positions are not strictly typed non-negative integers"
+      ]
+    },
+    "INVALID_POSITION_TYPE__A7-T07": {
+      "control": "A7-T07",
+      "expectation": "REFUSED",
+      "expected_predicate": "REFUSED_FOR_POSITIONS",
+      "genuine_no_op": false,
+      "ok": false,
+      "passed": true,
+      "predicate_satisfied": true,
+      "predicates": [
+        "REFUSED_FOR_POSITIONS"
+      ],
+      "reasons": [
+        "MALFORMED_CONTROL_RECORD"
+      ],
+      "refused": true,
+      "violations": [
+        "MALFORMED_CONTROL_RECORD: diagnostic line positions are not strictly typed non-negative integers"
+      ]
+    },
+    "MISSING_DIAGNOSTIC_POSITIONS__A7-T04": {
+      "control": "A7-T04",
+      "expectation": "REFUSED",
+      "expected_predicate": "REFUSED_FOR_POSITIONS",
+      "genuine_no_op": false,
+      "ok": false,
+      "passed": true,
+      "predicate_satisfied": true,
+      "predicates": [
+        "REFUSED_FOR_POSITIONS"
+      ],
+      "reasons": [
+        "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+      ],
+      "refused": true,
+      "violations": [
+        "MISSING_REQUIRED_CAUSAL_OBSERVATION: diagnostic evidence carries no measured line positions"
+      ]
+    },
+    "MISSING_DIAGNOSTIC_POSITIONS__A7-T06": {
+      "control": "A7-T06",
+      "expectation": "REFUSED",
+      "expected_predicate": "REFUSED_FOR_POSITIONS",
+      "genuine_no_op": false,
+      "ok": false,
+      "passed": true,
+      "predicate_satisfied": true,
+      "predicates": [
+        "REFUSED_FOR_POSITIONS"
+      ],
+      "reasons": [
+        "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+      ],
+      "refused": true,
+      "violations": [
+        "MISSING_REQUIRED_CAUSAL_OBSERVATION: diagnostic evidence carries no measured line positions"
+      ]
+    },
+    "MISSING_DIAGNOSTIC_POSITIONS__A7-T07": {
+      "control": "A7-T07",
+      "expectation": "REFUSED",
+      "expected_predicate": "REFUSED_FOR_POSITIONS",
+      "genuine_no_op": false,
+      "ok": false,
+      "passed": true,
+      "predicate_satisfied": true,
+      "predicates": [
+        "REFUSED_FOR_POSITIONS"
+      ],
+      "reasons": [
+        "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+      ],
+      "refused": true,
+      "violations": [
+        "MISSING_REQUIRED_CAUSAL_OBSERVATION: diagnostic evidence carries no measured line positions"
+      ]
+    },
+    "MISSING_DIAGNOSTIC__A7-T04": {
+      "control": "A7-T04",
+      "expectation": "REFUSED",
+      "expected_predicate": "REFUSED_FOR_MISSING_EVIDENCE",
+      "genuine_no_op": false,
+      "ok": false,
+      "passed": true,
+      "predicate_satisfied": true,
+      "predicates": [
+        "REFUSED_FOR_MISSING_EVIDENCE"
+      ],
+      "reasons": [
+        "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+      ],
+      "refused": true,
+      "violations": [
+        "MISSING_REQUIRED_CAUSAL_OBSERVATION: no recorded broker diagnostic lines back the claimed rejection cause"
+      ]
+    },
+    "MISSING_DIAGNOSTIC__A7-T06": {
+      "control": "A7-T06",
+      "expectation": "REFUSED",
+      "expected_predicate": "REFUSED_FOR_MISSING_EVIDENCE",
+      "genuine_no_op": false,
+      "ok": false,
+      "passed": true,
+      "predicate_satisfied": true,
+      "predicates": [
+        "REFUSED_FOR_MISSING_EVIDENCE"
+      ],
+      "reasons": [
+        "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+      ],
+      "refused": true,
+      "violations": [
+        "MISSING_REQUIRED_CAUSAL_OBSERVATION: no recorded broker diagnostic lines back the claimed rejection cause"
+      ]
+    },
+    "MISSING_DIAGNOSTIC__A7-T07": {
+      "control": "A7-T07",
+      "expectation": "REFUSED",
+      "expected_predicate": "REFUSED_FOR_MISSING_EVIDENCE",
+      "genuine_no_op": false,
+      "ok": false,
+      "passed": true,
+      "predicate_satisfied": true,
+      "predicates": [
+        "REFUSED_FOR_MISSING_EVIDENCE"
+      ],
+      "reasons": [
+        "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+      ],
+      "refused": true,
+      "violations": [
+        "MISSING_REQUIRED_CAUSAL_OBSERVATION: no recorded broker diagnostic lines back the claimed rejection cause"
+      ]
+    },
+    "POSITION_COUNT_MISMATCH__A7-T04": {
+      "control": "A7-T04",
+      "expectation": "REFUSED",
+      "expected_predicate": "REFUSED_FOR_POSITIONS",
+      "genuine_no_op": false,
+      "ok": false,
+      "passed": true,
+      "predicate_satisfied": true,
+      "predicates": [
+        "REFUSED_FOR_POSITIONS"
+      ],
+      "reasons": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+      ],
+      "refused": true,
+      "violations": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: the number of measured positions does not equal the number of diagnostic lines it must attribute"
+      ]
+    },
+    "POSITION_COUNT_MISMATCH__A7-T06": {
+      "control": "A7-T06",
+      "expectation": "REFUSED",
+      "expected_predicate": "REFUSED_FOR_POSITIONS",
+      "genuine_no_op": false,
+      "ok": false,
+      "passed": true,
+      "predicate_satisfied": true,
+      "predicates": [
+        "REFUSED_FOR_POSITIONS"
+      ],
+      "reasons": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+      ],
+      "refused": true,
+      "violations": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: the number of measured positions does not equal the number of diagnostic lines it must attribute"
+      ]
+    },
+    "POSITION_COUNT_MISMATCH__A7-T07": {
+      "control": "A7-T07",
+      "expectation": "REFUSED",
+      "expected_predicate": "REFUSED_FOR_POSITIONS",
+      "genuine_no_op": false,
+      "ok": false,
+      "passed": true,
+      "predicate_satisfied": true,
+      "predicates": [
+        "REFUSED_FOR_POSITIONS"
+      ],
+      "reasons": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+      ],
+      "refused": true,
+      "violations": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: the number of measured positions does not equal the number of diagnostic lines it must attribute"
+      ]
+    },
+    "VALID_ATTRIBUTED_DIAGNOSTIC__A7-T04": {
+      "control": "A7-T04",
+      "expectation": "ACCEPTED",
+      "expected_predicate": "ACCEPTED",
+      "genuine_no_op": false,
+      "ok": true,
+      "passed": true,
+      "predicate_satisfied": true,
+      "predicates": [],
+      "reasons": [],
+      "refused": false,
+      "violations": []
+    },
+    "VALID_ATTRIBUTED_DIAGNOSTIC__A7-T06": {
+      "control": "A7-T06",
+      "expectation": "ACCEPTED",
+      "expected_predicate": "ACCEPTED",
+      "genuine_no_op": false,
+      "ok": true,
+      "passed": true,
+      "predicate_satisfied": true,
+      "predicates": [],
+      "reasons": [],
+      "refused": false,
+      "violations": []
+    },
+    "VALID_ATTRIBUTED_DIAGNOSTIC__A7-T07": {
+      "control": "A7-T07",
+      "expectation": "ACCEPTED",
+      "expected_predicate": "ACCEPTED",
+      "genuine_no_op": false,
+      "ok": true,
+      "passed": true,
+      "predicate_satisfied": true,
+      "predicates": [],
+      "reasons": [],
+      "refused": false,
+      "violations": []
+    },
+    "VALID_DIAGNOSTIC_OUTSIDE_WINDOW__A7-T04": {
+      "control": "A7-T04",
+      "expectation": "REFUSED",
+      "expected_predicate": "REFUSED_FOR_POSITIONS",
+      "genuine_no_op": false,
+      "ok": false,
+      "passed": true,
+      "predicate_satisfied": true,
+      "predicates": [
+        "REFUSED_FOR_POSITIONS"
+      ],
+      "reasons": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+      ],
+      "refused": true,
+      "violations": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: measured diagnostic line positions fall outside the claimed observation window"
+      ]
+    },
+    "VALID_DIAGNOSTIC_OUTSIDE_WINDOW__A7-T06": {
+      "control": "A7-T06",
+      "expectation": "REFUSED",
+      "expected_predicate": "REFUSED_FOR_POSITIONS",
+      "genuine_no_op": false,
+      "ok": false,
+      "passed": true,
+      "predicate_satisfied": true,
+      "predicates": [
+        "REFUSED_FOR_POSITIONS"
+      ],
+      "reasons": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+      ],
+      "refused": true,
+      "violations": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: measured diagnostic line positions fall outside the claimed observation window"
+      ]
+    },
+    "VALID_DIAGNOSTIC_OUTSIDE_WINDOW__A7-T07": {
+      "control": "A7-T07",
+      "expectation": "REFUSED",
+      "expected_predicate": "REFUSED_FOR_POSITIONS",
+      "genuine_no_op": false,
+      "ok": false,
+      "passed": true,
+      "predicate_satisfied": true,
+      "predicates": [
+        "REFUSED_FOR_POSITIONS"
+      ],
+      "reasons": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+      ],
+      "refused": true,
+      "violations": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: measured diagnostic line positions fall outside the claimed observation window"
+      ]
+    },
+    "WRONG_CONNECTION_IDENTITY__A7-T04": {
+      "control": "A7-T04",
+      "expectation": "REFUSED",
+      "expected_predicate": "REFUSED_FOR_CONNECTION_IDENTITY",
+      "genuine_no_op": false,
+      "ok": false,
+      "passed": true,
+      "predicate_satisfied": true,
+      "predicates": [
+        "REFUSED_FOR_CONNECTION_IDENTITY"
+      ],
+      "reasons": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+      ],
+      "refused": true,
+      "violations": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: diagnostic evidence is attributed to a different connection_identity"
+      ]
+    },
+    "WRONG_CONNECTION_IDENTITY__A7-T06": {
+      "control": "A7-T06",
+      "expectation": "REFUSED",
+      "expected_predicate": "REFUSED_FOR_CONNECTION_IDENTITY",
+      "genuine_no_op": false,
+      "ok": false,
+      "passed": true,
+      "predicate_satisfied": true,
+      "predicates": [
+        "REFUSED_FOR_CONNECTION_IDENTITY"
+      ],
+      "reasons": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+      ],
+      "refused": true,
+      "violations": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: diagnostic evidence is attributed to a different connection_identity"
+      ]
+    },
+    "WRONG_CONNECTION_IDENTITY__A7-T07": {
+      "control": "A7-T07",
+      "expectation": "REFUSED",
+      "expected_predicate": "REFUSED_FOR_CONNECTION_IDENTITY",
+      "genuine_no_op": false,
+      "ok": false,
+      "passed": true,
+      "predicate_satisfied": true,
+      "predicates": [
+        "REFUSED_FOR_CONNECTION_IDENTITY"
+      ],
+      "reasons": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+      ],
+      "refused": true,
+      "violations": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: diagnostic evidence is attributed to a different connection_identity"
+      ]
+    },
+    "WRONG_DIAGNOSTIC_CAUSE__A7-T04": {
+      "control": "A7-T04",
+      "expectation": "REFUSED",
+      "expected_predicate": "REFUSED_FOR_CAUSE",
+      "genuine_no_op": false,
+      "ok": false,
+      "passed": true,
+      "predicate_satisfied": true,
+      "predicates": [
+        "REFUSED_FOR_CAUSE"
+      ],
+      "reasons": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+      ],
+      "refused": true,
+      "violations": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: the recorded broker lines do not contain the required diagnostic"
+      ]
+    },
+    "WRONG_DIAGNOSTIC_CAUSE__A7-T06": {
+      "control": "A7-T06",
+      "expectation": "REFUSED",
+      "expected_predicate": "REFUSED_FOR_CAUSE",
+      "genuine_no_op": false,
+      "ok": false,
+      "passed": true,
+      "predicate_satisfied": true,
+      "predicates": [
+        "REFUSED_FOR_CAUSE"
+      ],
+      "reasons": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+      ],
+      "refused": true,
+      "violations": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: the recorded broker lines do not contain the required diagnostic"
+      ]
+    },
+    "WRONG_DIAGNOSTIC_CAUSE__A7-T07": {
+      "control": "A7-T07",
+      "expectation": "REFUSED",
+      "expected_predicate": "REFUSED_FOR_CAUSE",
+      "genuine_no_op": false,
+      "ok": false,
+      "passed": true,
+      "predicate_satisfied": true,
+      "predicates": [
+        "REFUSED_FOR_CAUSE"
+      ],
+      "reasons": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+      ],
+      "refused": true,
+      "violations": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: the recorded broker lines do not contain the required diagnostic"
+      ]
+    },
+    "WRONG_LISTENER_IDENTITY_ONLY__A7-T04": {
+      "control": "A7-T04",
+      "expectation": "REFUSED",
+      "expected_predicate": "REFUSED_FOR_LISTENER_IDENTITY",
+      "genuine_no_op": false,
+      "ok": false,
+      "passed": true,
+      "predicate_satisfied": true,
+      "predicates": [
+        "REFUSED_FOR_LISTENER_IDENTITY"
+      ],
+      "reasons": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+      ],
+      "refused": true,
+      "violations": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: diagnostic evidence is attributed to a different listener_identity"
+      ]
+    },
+    "WRONG_LISTENER_IDENTITY_ONLY__A7-T06": {
+      "control": "A7-T06",
+      "expectation": "REFUSED",
+      "expected_predicate": "REFUSED_FOR_LISTENER_IDENTITY",
+      "genuine_no_op": false,
+      "ok": false,
+      "passed": true,
+      "predicate_satisfied": true,
+      "predicates": [
+        "REFUSED_FOR_LISTENER_IDENTITY"
+      ],
+      "reasons": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+      ],
+      "refused": true,
+      "violations": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: diagnostic evidence is attributed to a different listener_identity"
+      ]
+    },
+    "WRONG_LISTENER_IDENTITY_ONLY__A7-T07": {
+      "control": "A7-T07",
+      "expectation": "REFUSED",
+      "expected_predicate": "REFUSED_FOR_LISTENER_IDENTITY",
+      "genuine_no_op": false,
+      "ok": false,
+      "passed": true,
+      "predicate_satisfied": true,
+      "predicates": [
+        "REFUSED_FOR_LISTENER_IDENTITY"
+      ],
+      "reasons": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+      ],
+      "refused": true,
+      "violations": [
+        "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT: diagnostic evidence is attributed to a different listener_identity"
+      ]
+    },
+    "WRONG_POSITION_FIELD_LOCATION__A7-T04": {
+      "control": "A7-T04",
+      "expectation": "REFUSED",
+      "expected_predicate": "REFUSED_FOR_POSITIONS",
+      "genuine_no_op": false,
+      "ok": false,
+      "passed": true,
+      "predicate_satisfied": true,
+      "predicates": [
+        "REFUSED_FOR_POSITIONS"
+      ],
+      "reasons": [
+        "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+      ],
+      "refused": true,
+      "violations": [
+        "MISSING_REQUIRED_CAUSAL_OBSERVATION: diagnostic evidence carries no measured line positions"
+      ]
+    },
+    "WRONG_POSITION_FIELD_LOCATION__A7-T06": {
+      "control": "A7-T06",
+      "expectation": "REFUSED",
+      "expected_predicate": "REFUSED_FOR_POSITIONS",
+      "genuine_no_op": false,
+      "ok": false,
+      "passed": true,
+      "predicate_satisfied": true,
+      "predicates": [
+        "REFUSED_FOR_POSITIONS"
+      ],
+      "reasons": [
+        "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+      ],
+      "refused": true,
+      "violations": [
+        "MISSING_REQUIRED_CAUSAL_OBSERVATION: diagnostic evidence carries no measured line positions"
+      ]
+    },
+    "WRONG_POSITION_FIELD_LOCATION__A7-T07": {
+      "control": "A7-T07",
+      "expectation": "REFUSED",
+      "expected_predicate": "REFUSED_FOR_POSITIONS",
+      "genuine_no_op": false,
+      "ok": false,
+      "passed": true,
+      "predicate_satisfied": true,
+      "predicates": [
+        "REFUSED_FOR_POSITIONS"
+      ],
+      "reasons": [
+        "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+      ],
+      "refused": true,
+      "violations": [
+        "MISSING_REQUIRED_CAUSAL_OBSERVATION: diagnostic evidence carries no measured line positions"
+      ]
+    }
+  },
+  "consumed_rule": "r3_verify._apply_rule::tls_diagnostic_content",
+  "failed": [],
+  "manifest_path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/requirements_and_control_manifest/control_manifest.json"
+}

@@ -1,0 +1,108 @@
+{
+ "control": "A7-R2R1-G03C",
+ "emitter": "tests/test_16_r2r1_residual_correction.py::test_r2r1_g03c_expiry",
+ "manifest_sha256": "333912f9c2e6fa4023b3026c6664c7bc90deb53ac9450d0da5c618ee14a49e58",
+ "record_provenance": "BOUNDED SYNTHETIC fixture reproducing the corrected emitter's future output, plus a one-record message journal satisfying the declared retention + journal_occurrence checks. The historical live journal boundaries/r1-r2r1-exp-late/journal.jsonl is absent from this clone, so no live broker-backed execution is claimed.",
+ "real_emitter_change": "causal_isolation_achieved now hard False; SAME_TOPIC_OVERWRITE_CONFOUNDING and CAUSAL_BROKER_EXPIRY_NOT_ESTABLISHED_BY_THIS_EXPERIMENT recorded; ESTABLISHED branch removed. Measured presence/absence/timing/payload observations unchanged.",
+ "corrected_experiment_authority": "Causal authority for expiry remains with the separately accepted corrected experiment under its own immutable identity. The historical control keeps its limited disposition; an arbitrary truthy corrected_expiry_experiment does not make it causal proof. No corrected live expiry experiment was repeated.",
+ "cases": {
+  "QUALIFIED_FUTURE_RECORD_ACCEPTED": {
+   "accepted": true,
+   "refused": false,
+   "reasons": [],
+   "violations": []
+  },
+  "UNSUPPORTED_CAUSAL_ISOLATION_CLAIM": {
+   "accepted": false,
+   "refused": true,
+   "reasons": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT",
+    "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+   ],
+   "violations": [
+    "MISSING_REQUIRED_CAUSAL_OBSERVATION",
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+   ]
+  },
+  "CONTRADICTORY_CLASSIFICATION": {
+   "accepted": false,
+   "refused": true,
+   "reasons": [
+    "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+   ],
+   "violations": [
+    "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+   ]
+  },
+  "QUALIFICATION_WITHOUT_REASON": {
+   "accepted": false,
+   "refused": true,
+   "reasons": [
+    "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+   ],
+   "violations": [
+    "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+   ]
+  },
+  "CONFOUNDER_NOT_NAMED": {
+   "accepted": false,
+   "refused": true,
+   "reasons": [
+    "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+   ],
+   "violations": [
+    "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+   ]
+  },
+  "SAME_TOPIC_FLAG_DENIED": {
+   "accepted": false,
+   "refused": true,
+   "reasons": [
+    "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+   ],
+   "violations": [
+    "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+   ]
+  },
+  "QUALIFICATION_FLAG_ABSENT": {
+   "accepted": false,
+   "refused": true,
+   "reasons": [
+    "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+   ],
+   "violations": [
+    "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+   ]
+  },
+  "ARBITRARY_TRUTHY_CORRECTED_AUTHORITY": {
+   "accepted": false,
+   "refused": true,
+   "reasons": [
+    "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+   ],
+   "violations": [
+    "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+   ]
+  },
+  "NO_ARTIFACT_JOURNAL": {
+   "accepted": false,
+   "refused": true,
+   "reasons": [
+    "MISSING_REQUIRED_EVIDENCE"
+   ],
+   "violations": [
+    "MISSING_REQUIRED_EVIDENCE"
+   ]
+  },
+  "JOURNAL_WITH_WRONG_RECORDS": {
+   "accepted": false,
+   "refused": true,
+   "reasons": [
+    "EVIDENCE_CONTENT_UNSATISFIED"
+   ],
+   "violations": [
+    "EVIDENCE_CONTENT_UNSATISFIED"
+   ]
+  }
+ }
+}

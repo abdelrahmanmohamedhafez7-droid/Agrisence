@@ -1,0 +1,13 @@
+gate_started_utc=2026-12-03T16:49:07Z
+repository_root=/home/user/a7r2r1/repo
+origin_verified=https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git
+symbolic_branch=arena/2992a1da-agrisence
+destination_ref=refs/heads/arena/2992a1da-agrisence
+worktree_clean=true
+measured_approved_remote_head=3c97b7aff965891523c30e75c8a7ba626af25ca6
+measured_stray_remote_head=1cabc3467dbad731953261027defbb72712413ab
+head=96c705efe98dcbc111cdc2c3e58fa1834c48361e
+ahead_of_approved_remote=1
+changed_paths=25
+out_of_scope_paths=0
+GATE_PASSED

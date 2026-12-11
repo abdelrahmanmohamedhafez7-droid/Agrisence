@@ -1,0 +1,30 @@
+[
+  {
+    "name": "n06",
+    "listen_port": 18844,
+    "target_port": 18843,
+    "journal_path": "/tmp/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/taps/n06.jsonl",
+    "event_count": 15
+  },
+  {
+    "name": "n08",
+    "listen_port": 18845,
+    "target_port": 18841,
+    "journal_path": "/tmp/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/taps/n08.jsonl",
+    "event_count": 11
+  },
+  {
+    "name": "q02",
+    "listen_port": 18855,
+    "target_port": 18841,
+    "journal_path": "/tmp/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/taps/q02.jsonl",
+    "event_count": 11
+  },
+  {
+    "name": "q01",
+    "listen_port": 18856,
+    "target_port": 18841,
+    "journal_path": "/tmp/a7cp01-run.ENGFULLREH-b7ce7bb1-20261210T193926Z-f5fix0ful/taps/q01.jsonl",
+    "event_count": 16
+  }
+]

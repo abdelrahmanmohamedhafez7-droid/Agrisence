@@ -1,0 +1,28 @@
+{
+  "invocation_id": "a7cp01-run.g01m3-producer-1",
+  "producer_pid": 179309,
+  "wrapper_pid": null,
+  "producer_exit": 0,
+  "wrapper_exit": 0,
+  "child_written_exit": 0,
+  "observer_exit": 0,
+  "producer_invocations": 1,
+  "elapsed_seconds": 19.97,
+  "namespace": null,
+  "observation": {
+    "wrapper_pid": 179308,
+    "producer_pid": 179309,
+    "producer_exit": 0,
+    "started_utc": "2026-12-04T21:27:32Z",
+    "finished_utc": "2026-12-04T21:27:52Z",
+    "wrapper_netns": "net:[4026531840]",
+    "wrapper_pidns": "pid:[4026531836]",
+    "producer_netns": "net:[4026531840]",
+    "host_netns_env": "net:[4026531840]",
+    "toolchain_env": {
+      "A7_MOSQ_PREFIX": null,
+      "A7_OPENSSL_PREFIX": null,
+      "A7_PLUGIN_SO": null
+    }
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "schema": "a7-r3-r4-s01-controls/1",
+  "executed_candidate": {
+    "head": "37cdf1f36078445e413ce0e4f85083f4f00fb9ad",
+    "tree": "d283f5f9381b62924ad5ef4d3e6aee437d66a58e",
+    "parent": "d2177da0b2cceceb37955cce70084fee246dc939"
+  },
+  "immutable_common_baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+  "controls": [
+    {
+      "control": "S01-1-IMMUTABLE_BASELINE_AND_VALID_SCOPE",
+      "ok": true,
+      "observed": {
+        "reason_code": "INVALID_PRIVATE_ROOT",
+        "failed_check": "private_assignment",
+        "baseline_used_by_scope": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+        "changed_path_count": 1629,
+        "out_of_scope": []
+      },
+      "classification": "HOST_ONLY_CONNECTED_CALLSITE_EXECUTION",
+      "detail": ""
+    },
+    {
+      "control": "S01-2-MISSING_BASELINE_IDENTITY",
+      "ok": true,
+      "observed": {
+        "absent_baseline_stored_as": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+        "empty_baseline_stored_as": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+        "both_resolve_to_immutable": true,
+        "certifying_missing_reason": "ValueError: BASELINE_MISSING: common_baseline"
+      },
+      "classification": "HOST_ONLY_CONNECTED_CALLSITE_EXECUTION",
+      "detail": ""
+    },
+    {
+      "control": "S01-3-SUBSTITUTED_BASELINE_REFUSED",
+      "ok": true,
+      "observed": {
+        "constructor_reason": "ValueError: BASELINE_SUBSTITUTED: common baseline '37cdf1f36078445e413ce0e4f85083f4f00fb9ad' is not the immutable baseline 'd57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d'; a per-run baseline lets an out-of-scope change fall outside the comparison simply by moving the comparison",
+        "gate_reason_code": "BASELINE_SUBSTITUTED",
+        "gate_failed_check": "common_baseline",
+        "substituted_candidate_exists": true,
+        "substituted_is_ancestor": true,
+        "direction": "earlier_than_immutable_would_show_more",
+        "checks_run_after_refusal": 0,
+        "dispatch_permitted": false
+      },
+      "classification": "HOST_ONLY_CONNECTED_CALLSITE_EXECUTION",
+      "detail": ""
+    },
+    {
+      "control": "S01-4-CONTRADICTORY_BASELINE_AUTHORITY",
+      "ok": true,
+      "observed": {
+        "reason_code": "BASELINE_SUBSTITUTED",
+        "failed_check": "common_baseline",
+        "identity_roles": [
+          "IMMUTABLE_COMMON_BASELINE",
+          "CHECKPOINT_ENTRY_HEAD",
+          "EXECUTED_CANDIDATE_HEAD"
+        ],
+        "immutable_baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+        "declared_baseline": "37cdf1f36078445e413ce0e4f85083f4f00fb9ad",
+        "write_scope_reached": false
+      },
+      "classification": "HOST_ONLY_CONNECTED_CALLSITE_EXECUTION",
+      "detail": ""
+    },
+    {
+      "control": "S01-5-SUBSTITUTION_CANNOT_CONCEAL_OUT_OF_SCOPE",
+      "ok": true,
+      "observed": {
+        "concealing_baseline": "61d16430cbe53f939d73d8725c67c33b571be185",
+        "paths_under_concealing_baseline": [],
+        "paths_under_immutable_baseline_count": 1630,
+        "out_of_scope_path": "PRODUCTION_BACKEND_WRITE.txt",
+        "concealment_refused_reason": "BASELINE_SUBSTITUTED",
+        "factual_comparison_reason": "OUT_OF_SCOPE_CANDIDATE_PATH",
+        "factual_comparison_failed_check": "write_scope",
+        "dispatch_permitted": false
+      },
+      "classification": "HOST_ONLY_CONNECTED_CALLSITE_EXECUTION",
+      "detail": ""
+    },
+    {
+      "control": "S01-6-CANDIDATE_BOUND_AUTHORITY_INVENTORY",
+      "ok": true,
+      "observed": {
+        "candidate_head": "37cdf1f36078445e413ce0e4f85083f4f00fb9ad",
+        "candidate_tree": "d283f5f9381b62924ad5ef4d3e6aee437d66a58e",
+        "file_count": 1632,
+        "writable_count": 1629,
+        "read_only_count": 3,
+        "inventory_sha256": "71e8a12d4ff732290483119cb67748e6c0d0693e64f487c6dadc4d52a73aa1a5",
+        "binding_sha256": "fcdf0fedabc6d200ae3a03dc2e89d7775a6154bc315784478cdb35fff193673c",
+        "different_candidate_binding_differs": true
+      },
+      "classification": "HOST_ONLY_CONNECTED_CALLSITE_EXECUTION",
+      "detail": ""
+    }
+  ],
+  "total": 6,
+  "passed": 6,
+  "failed": [],
+  "ok": true
+}

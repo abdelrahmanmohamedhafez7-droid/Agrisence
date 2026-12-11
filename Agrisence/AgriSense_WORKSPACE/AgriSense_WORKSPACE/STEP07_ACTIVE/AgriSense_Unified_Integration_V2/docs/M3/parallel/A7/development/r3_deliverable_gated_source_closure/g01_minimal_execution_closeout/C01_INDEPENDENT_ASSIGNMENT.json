@@ -1,0 +1,20 @@
+{
+  "assigned_utc": "2026-12-05T12:40:10.672834Z",
+  "candidate_head": "4372202cd78d24f38e9035a04e440d2222c30b17",
+  "candidate_tree": "85370a47bd5568b46482fd87b0a6c378a2b68683",
+  "control_id": "A7-R3R1-G04-CASES",
+  "created_utc": "2026-12-05T12:40:07.960474Z",
+  "execution_status": "NOT_YET_EXECUTED",
+  "invocation_id": "a7-gatec-g04cases-fallback-producer-1",
+  "node": "tests/test_21_r3r1_connected_corrections.py::test_r3r1_g04_parameter_case_substitution_is_detected",
+  "parameter_case": null,
+  "published_before_execution": {
+    "matches_candidate": true,
+    "remote": "origin",
+    "target": "refs/heads/arena/2992a1da-agrisence",
+    "verified_remote_head": "4372202cd78d24f38e9035a04e440d2222c30b17"
+  },
+  "purpose": "Written BEFORE the single G04-CASES node executes. It is the authority the emitted record will be judged against; the record is never the source of its own expected identity.",
+  "run_id": "a7-gatec-g04cases-fallback.20261205T124010Z",
+  "schema": "a7-gatec-independent-execution-assignment/1"
+}

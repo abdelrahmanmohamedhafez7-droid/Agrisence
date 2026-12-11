@@ -1,0 +1,256 @@
+{
+  "mode": "readiness",
+  "fault_count": 19,
+  "causal_count": 19,
+  "baseline_failed_stages": [
+    "COMMITTED_ARTIFACT_VERIFICATION"
+  ],
+  "rows": [
+    {
+      "fault": "CONTRADICTORY_CHILD_AND_WRAPPER_RESULTS",
+      "causal": true,
+      "failed_stages": [
+        "PRODUCER_WRAPPER"
+      ],
+      "reason_codes": [
+        "CONTRADICTORY_CHILD_AND_WRAPPER_RESULTS"
+      ],
+      "enclosing_exit": 1,
+      "differs_from_baseline": true,
+      "failed_on_declared_stage": true
+    },
+    {
+      "fault": "FAILED_ADAPTER_BUILD",
+      "causal": true,
+      "failed_stages": [
+        "ADAPTER_BUILD"
+      ],
+      "reason_codes": [
+        "INJECTED_FAILED_ADAPTER_BUILD"
+      ],
+      "enclosing_exit": 1,
+      "differs_from_baseline": true,
+      "failed_on_declared_stage": true
+    },
+    {
+      "fault": "FAILED_CLEANUP",
+      "causal": true,
+      "failed_stages": [
+        "PROCESS_CLEANUP"
+      ],
+      "reason_codes": [],
+      "enclosing_exit": 1,
+      "differs_from_baseline": true,
+      "failed_on_declared_stage": true
+    },
+    {
+      "fault": "FAILED_ENTRY_PREREQUISITE",
+      "causal": true,
+      "failed_stages": [
+        "ENTRY_GATE"
+      ],
+      "reason_codes": [
+        "PREREQUISITE_UNAVAILABLE"
+      ],
+      "enclosing_exit": 1,
+      "differs_from_baseline": true,
+      "failed_on_declared_stage": true
+    },
+    {
+      "fault": "FAILED_EVIDENCE_COPY",
+      "causal": true,
+      "failed_stages": [
+        "EVIDENCE_COPY"
+      ],
+      "reason_codes": [
+        "INJECTED_FAILED_EVIDENCE_COPY"
+      ],
+      "enclosing_exit": 1,
+      "differs_from_baseline": true,
+      "failed_on_declared_stage": true
+    },
+    {
+      "fault": "FAILED_MANDATORY_POSTCONDITION",
+      "causal": true,
+      "failed_stages": [
+        "POST_EXECUTION_REPOSITORY_INTEGRITY"
+      ],
+      "reason_codes": [
+        "MANDATORY_POSTCONDITION_FAILED"
+      ],
+      "enclosing_exit": 1,
+      "differs_from_baseline": true,
+      "failed_on_declared_stage": true
+    },
+    {
+      "fault": "FAILED_NAMESPACE_SETUP",
+      "causal": true,
+      "failed_stages": [
+        "NAMESPACE_SETUP"
+      ],
+      "reason_codes": [
+        "INJECTED_FAILED_NAMESPACE_SETUP"
+      ],
+      "enclosing_exit": 1,
+      "differs_from_baseline": true,
+      "failed_on_declared_stage": true
+    },
+    {
+      "fault": "FAILED_OR_MISSING_VERIFIER_RESULT",
+      "causal": true,
+      "failed_stages": [
+        "SEMANTIC_VERIFIER"
+      ],
+      "reason_codes": [
+        "MISSING_VERIFIER_RESULT"
+      ],
+      "enclosing_exit": 1,
+      "differs_from_baseline": true,
+      "failed_on_declared_stage": true
+    },
+    {
+      "fault": "FAILED_POST_RUN_INTEGRITY_CHECK",
+      "causal": true,
+      "failed_stages": [
+        "POST_EXECUTION_REPOSITORY_INTEGRITY"
+      ],
+      "reason_codes": [
+        "POST_EXECUTION_REPOSITORY_CHANGED"
+      ],
+      "enclosing_exit": 1,
+      "differs_from_baseline": true,
+      "failed_on_declared_stage": true
+    },
+    {
+      "fault": "FAILED_POST_RUN_RUNTIME_FREEZE",
+      "causal": true,
+      "failed_stages": [
+        "POST_EXECUTION_RUNTIME_INTEGRITY"
+      ],
+      "reason_codes": [
+        "RUNTIME_CHANGED_DURING_RUN"
+      ],
+      "enclosing_exit": 1,
+      "differs_from_baseline": true,
+      "failed_on_declared_stage": true
+    },
+    {
+      "fault": "FAILED_SCREENING",
+      "causal": true,
+      "failed_stages": [
+        "EVIDENCE_SCREENING"
+      ],
+      "reason_codes": [
+        "INJECTED_FAILED_SCREENING"
+      ],
+      "enclosing_exit": 1,
+      "differs_from_baseline": true,
+      "failed_on_declared_stage": true
+    },
+    {
+      "fault": "FAILED_TEST_PRODUCER",
+      "causal": true,
+      "failed_stages": [
+        "TEST_PRODUCER"
+      ],
+      "reason_codes": [
+        "INJECTED_FAILED_TEST_PRODUCER"
+      ],
+      "enclosing_exit": 1,
+      "differs_from_baseline": true,
+      "failed_on_declared_stage": true
+    },
+    {
+      "fault": "ISOLATION_PREREQUISITE_MISSING",
+      "causal": true,
+      "failed_stages": [
+        "NAMESPACE_SETUP"
+      ],
+      "reason_codes": [
+        "NAMESPACE_IDENTITY_UNAVAILABLE"
+      ],
+      "enclosing_exit": 1,
+      "differs_from_baseline": true,
+      "failed_on_declared_stage": true
+    },
+    {
+      "fault": "MISSING_COMMITTED_ARTIFACT",
+      "causal": true,
+      "failed_stages": [
+        "COMMITTED_ARTIFACT_VERIFICATION"
+      ],
+      "reason_codes": [
+        "ARTIFACT_ABSENT_FROM_COMMIT"
+      ],
+      "enclosing_exit": 1,
+      "differs_from_baseline": true,
+      "failed_on_declared_stage": true
+    },
+    {
+      "fault": "MISSING_MANIFEST_LISTED_ARTIFACT",
+      "causal": true,
+      "failed_stages": [
+        "MANIFEST_COMPLETENESS"
+      ],
+      "reason_codes": [
+        "MISSING_MANIFEST_LISTED_ARTIFACT"
+      ],
+      "enclosing_exit": 1,
+      "differs_from_baseline": true,
+      "failed_on_declared_stage": true
+    },
+    {
+      "fault": "MISSING_PRODUCER_LOG",
+      "causal": true,
+      "failed_stages": [
+        "LOGGER"
+      ],
+      "reason_codes": [
+        "MISSING_PRODUCER_LOG"
+      ],
+      "enclosing_exit": 1,
+      "differs_from_baseline": true,
+      "failed_on_declared_stage": true
+    },
+    {
+      "fault": "MISSING_REQUIRED_CONTROL",
+      "causal": true,
+      "failed_stages": [
+        "SEMANTIC_VERIFIER"
+      ],
+      "reason_codes": [
+        "MISSING_REQUIRED_CONTROL"
+      ],
+      "enclosing_exit": 1,
+      "differs_from_baseline": true,
+      "failed_on_declared_stage": true
+    },
+    {
+      "fault": "MISSING_REQUIRED_CONTROL_EVIDENCE",
+      "causal": true,
+      "failed_stages": [
+        "SEMANTIC_VERIFIER"
+      ],
+      "reason_codes": [
+        "MISSING_REQUIRED_EVIDENCE"
+      ],
+      "enclosing_exit": 1,
+      "differs_from_baseline": true,
+      "failed_on_declared_stage": true
+    },
+    {
+      "fault": "UNCONTROLLED_IMPORT_PATH",
+      "causal": true,
+      "failed_stages": [
+        "ENTRY_GATE"
+      ],
+      "reason_codes": [
+        "UNCONTROLLED_IMPORT_PATH"
+      ],
+      "enclosing_exit": 1,
+      "differs_from_baseline": true,
+      "failed_on_declared_stage": true
+    }
+  ],
+  "method": "Each row is one real bounded readiness run with exactly one injected fault. Causality is judged against the no-fault baseline: a run that ends nonzero only because its evidence is uncommitted does not count as a controlled failure."
+}

@@ -1,0 +1,268 @@
+{
+ "declaration_field": "expected_causal_reason_where_required",
+ "total_declarations": 25,
+ "covered_by_rule_naming_reason": 12,
+ "covered_by_declared_stage_comparison": 13,
+ "residual_uncovered": 0,
+ "note": "For every remaining declaration the manifest's expected_causal_rejection_stage equals the declared reason, and r3_verify enforces that stage by exact comparison. The reason is therefore enforced by an existing typed predicate rather than by a rule that names the reason text; this is the finite mapping the assignment asks for, not a redesign.",
+ "mapping": [
+  {
+   "control_id": "A7-R1-G01-negative",
+   "declared_reason": "selected_receiver_process_identity",
+   "enforced_by_rule_naming_reason": [],
+   "expected_causal_rejection_stage": "selected_receiver_process_identity",
+   "enforced_by_stage_comparison": true,
+   "covered": true
+  },
+  {
+   "control_id": "A7-R2-A",
+   "declared_reason": "trusted_context.raw_json_parse",
+   "enforced_by_rule_naming_reason": [],
+   "expected_causal_rejection_stage": "trusted_context.raw_json_parse",
+   "enforced_by_stage_comparison": true,
+   "covered": true
+  },
+  {
+   "control_id": "A7-R2-B:live",
+   "declared_reason": "trusted_context.f01_validation",
+   "enforced_by_rule_naming_reason": [],
+   "expected_causal_rejection_stage": "trusted_context.f01_validation",
+   "enforced_by_stage_comparison": true,
+   "covered": true
+  },
+  {
+   "control_id": "A7-R2-C",
+   "declared_reason": "trusted_context.f01_validation",
+   "enforced_by_rule_naming_reason": [
+    "rejection_requires_stage",
+    "rejection_requires_stage"
+   ],
+   "expected_causal_rejection_stage": "trusted_context.f01_validation",
+   "enforced_by_stage_comparison": true,
+   "covered": true
+  },
+  {
+   "control_id": "A7-R2-D:identity",
+   "declared_reason": "trusted_context.identity_claim",
+   "enforced_by_rule_naming_reason": [],
+   "expected_causal_rejection_stage": "trusted_context.identity_claim",
+   "enforced_by_stage_comparison": true,
+   "covered": true
+  },
+  {
+   "control_id": "A7-R2-D:lifecycle",
+   "declared_reason": "trusted_context.session_binding",
+   "enforced_by_rule_naming_reason": [
+    "rejection_requires_stage"
+   ],
+   "expected_causal_rejection_stage": "trusted_context.session_binding",
+   "enforced_by_stage_comparison": true,
+   "covered": true
+  },
+  {
+   "control_id": "A7-R2-E",
+   "declared_reason": "trusted_context.transport_policy_retain",
+   "enforced_by_rule_naming_reason": [
+    "rejection_requires_stage"
+   ],
+   "expected_causal_rejection_stage": "trusted_context.transport_policy_retain",
+   "enforced_by_stage_comparison": true,
+   "covered": true
+  },
+  {
+   "control_id": "A7-R2-F",
+   "declared_reason": "SSLCertVerificationError",
+   "enforced_by_rule_naming_reason": [
+    "failure_is_the_expected_refusal"
+   ],
+   "expected_causal_rejection_stage": "broker_authentication",
+   "enforced_by_stage_comparison": false,
+   "covered": true
+  },
+  {
+   "control_id": "A7-R2R1-G03A",
+   "declared_reason": "trusted_context.session_binding",
+   "enforced_by_rule_naming_reason": [],
+   "expected_causal_rejection_stage": "trusted_context.session_binding",
+   "enforced_by_stage_comparison": true,
+   "covered": true
+  },
+  {
+   "control_id": "A7-R2R1-G03B",
+   "declared_reason": "trusted_context.session_binding",
+   "enforced_by_rule_naming_reason": [],
+   "expected_causal_rejection_stage": "trusted_context.session_binding",
+   "enforced_by_stage_comparison": true,
+   "covered": true
+  },
+  {
+   "control_id": "A7-R2R1-G04",
+   "declared_reason": "trusted_context.session_binding",
+   "enforced_by_rule_naming_reason": [
+    "rejection_requires_stage"
+   ],
+   "expected_causal_rejection_stage": "trusted_context.session_binding",
+   "enforced_by_stage_comparison": true,
+   "covered": true
+  },
+  {
+   "control_id": "A7-R2R2-G02",
+   "declared_reason": "trusted_context.resource_capability",
+   "enforced_by_rule_naming_reason": [],
+   "expected_causal_rejection_stage": "trusted_context.resource_capability",
+   "enforced_by_stage_comparison": true,
+   "covered": true
+  },
+  {
+   "control_id": "A7-R3R1-G02-REFUSE",
+   "declared_reason": "worker_matches_self_observation",
+   "enforced_by_rule_naming_reason": [
+    "collection_contains"
+   ],
+   "expected_causal_rejection_stage": null,
+   "enforced_by_stage_comparison": false,
+   "covered": true
+  },
+  {
+   "control_id": "A7-R3R1-G02-UNMEASURED",
+   "declared_reason": "no_unmeasured_sections",
+   "enforced_by_rule_naming_reason": [
+    "collection_contains"
+   ],
+   "expected_causal_rejection_stage": null,
+   "enforced_by_stage_comparison": false,
+   "covered": true
+  },
+  {
+   "control_id": "A7-R3R1-G04-COMBINE",
+   "declared_reason": "MISSING_REQUIRED_TEST",
+   "enforced_by_rule_naming_reason": [
+    "collection_contains"
+   ],
+   "expected_causal_rejection_stage": null,
+   "enforced_by_stage_comparison": false,
+   "covered": true
+  },
+  {
+   "control_id": "A7-R3R1-G04-RUNID",
+   "declared_reason": "WRONG_EXECUTION_IDENTITY",
+   "enforced_by_rule_naming_reason": [
+    "collection_contains"
+   ],
+   "expected_causal_rejection_stage": null,
+   "enforced_by_stage_comparison": false,
+   "covered": true
+  },
+  {
+   "control_id": "A7-R3R1-G05-JOURNALDURABLE",
+   "declared_reason": "boundary_journal_integrity",
+   "enforced_by_rule_naming_reason": [],
+   "expected_causal_rejection_stage": "boundary_journal_integrity",
+   "enforced_by_stage_comparison": true,
+   "covered": true
+  },
+  {
+   "control_id": "A7-R3R1-G05-LOG",
+   "declared_reason": "logger",
+   "enforced_by_rule_naming_reason": [],
+   "expected_causal_rejection_stage": "logger",
+   "enforced_by_stage_comparison": true,
+   "covered": true
+  },
+  {
+   "control_id": "A7-R3R1-G05-NULJOURNAL",
+   "declared_reason": "boundary_journal_integrity",
+   "enforced_by_rule_naming_reason": [],
+   "expected_causal_rejection_stage": "boundary_journal_integrity",
+   "enforced_by_stage_comparison": true,
+   "covered": true
+  },
+  {
+   "control_id": "A7-R3R1-G05-POSTCOND",
+   "declared_reason": "MANDATORY_STAGE_FAILED",
+   "enforced_by_rule_naming_reason": [
+    "text_starts_with"
+   ],
+   "expected_causal_rejection_stage": "post_execution_repository_integrity",
+   "enforced_by_stage_comparison": false,
+   "covered": true
+  },
+  {
+   "control_id": "A7-T02",
+   "declared_reason": "SSLCertVerificationError",
+   "enforced_by_rule_naming_reason": [
+    "failure_is_the_expected_refusal"
+   ],
+   "expected_causal_rejection_stage": "tls_certificate_verification",
+   "enforced_by_stage_comparison": false,
+   "covered": true
+  },
+  {
+   "control_id": "A7-T03",
+   "declared_reason": "SSLCertVerificationError",
+   "enforced_by_rule_naming_reason": [
+    "failure_is_the_expected_refusal"
+   ],
+   "expected_causal_rejection_stage": "tls_hostname_verification",
+   "enforced_by_stage_comparison": false,
+   "covered": true
+  },
+  {
+   "control_id": "A7-T04",
+   "declared_reason": "tls_layer",
+   "enforced_by_rule_naming_reason": [],
+   "expected_causal_rejection_stage": "tls_layer",
+   "enforced_by_stage_comparison": true,
+   "covered": true
+  },
+  {
+   "control_id": "A7-T06",
+   "declared_reason": "mtls_client_authentication",
+   "enforced_by_rule_naming_reason": [],
+   "expected_causal_rejection_stage": "mtls_client_authentication",
+   "enforced_by_stage_comparison": true,
+   "covered": true
+  },
+  {
+   "control_id": "A7-T07",
+   "declared_reason": "mtls_client_certificate_verification",
+   "enforced_by_rule_naming_reason": [],
+   "expected_causal_rejection_stage": "mtls_client_certificate_verification",
+   "enforced_by_stage_comparison": true,
+   "covered": true
+  }
+ ],
+ "discrimination_probe": {
+  "control": "A7-R2R1-G03A",
+  "why": "Confirms the declared-stage comparison actually discriminates, using a record that satisfies every other requirement so the only remaining variable is the reason itself.",
+  "declared_reason": "trusted_context.session_binding",
+  "cases": {
+   "DECLARED_REASON": {
+    "accepted": true,
+    "refused": false,
+    "reasons": []
+   },
+   "SUBSTITUTED_REASON": {
+    "accepted": false,
+    "refused": true,
+    "reasons": [
+     "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+    ]
+   },
+   "MISSING_REASON": {
+    "accepted": false,
+    "refused": true,
+    "reasons": [
+     "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+    ]
+   },
+   "INVALID_REASON_TYPE": {
+    "accepted": false,
+    "refused": true,
+    "reasons": [
+     "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+    ]
+   }
+  }
+ }
+}

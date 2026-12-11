@@ -1,0 +1,136 @@
+{
+  "authority": {
+    "central_f02_c_f03": "not touched",
+    "force_push": "not used",
+    "gate1": "APPROVED_FROZEN - not reopened",
+    "gate3": "not entered - preparation record only",
+    "gate_d": "unchanged",
+    "mosquitto_openssl": "not performed",
+    "production_f04": "not touched",
+    "r4": "not entered",
+    "sole_authorized_a7_writer": true,
+    "writes_under": "docs/M3/parallel/A7/ only"
+  },
+  "c01": {
+    "boundary": {
+      "independent_of_child": true,
+      "independent_of_ledger": true,
+      "observer": "parent process"
+    },
+    "observed": {
+      "duration_seconds": 45.275,
+      "reaped": true,
+      "returncode": 1,
+      "signal": null,
+      "signalled": false,
+      "started_utc": "2026-12-05T14:45:01Z",
+      "succeeded": false,
+      "terminated_utc": "2026-12-05T14:45:46Z"
+    },
+    "predicates": {
+      "ACTUAL_EXTERNAL_PROCESS_TERMINATION": "OBSERVED",
+      "ACTUAL_NORMAL_FINALIZER_CONSUMER": "PASS",
+      "CONTRADICTORY_EXTERNAL_EXIT": "REFUSED",
+      "INDEPENDENT_EXECUTION_IDENTITY_BINDING": "PASS",
+      "MISSING_EXTERNAL_OBSERVATION": "REFUSED",
+      "PRODUCER_LEDGER_VALUE_SUBSTITUTION": "REFUSED",
+      "WRONG_CANDIDATE_OR_TREE": "REFUSED",
+      "WRONG_RUN_OR_INVOCATION": "REFUSED"
+    },
+    "result": "5/5"
+  },
+  "c02": {
+    "predicates": {
+      "ABSENT_OPTIONAL_ENVIRONMENT_ASSIGNMENT": "CANNOT_REMOVE_AUTHORITY",
+      "FIXED_REAL_AUTHORITY": "ENFORCED",
+      "FORGED_REFERENCE_OBSERVATION": "CONSERVED",
+      "ISOLATED_FIXTURE_CANNOT_ACTIVATE_REAL_PUBLICATION": "PASS",
+      "MATCHING_BUT_WRONG_CALLER_ORIGIN": "REFUSED",
+      "MATCHING_BUT_WRONG_CALLER_TARGET": "REFUSED",
+      "MISSING_PROTECTED_REFERENCE": "CONSERVED",
+      "STRAY_REFERENCE_MOVEMENT": "CONSERVED",
+      "SUBSTITUTED_PROTECTED_REFERENCE": "CONSERVED"
+    },
+    "resolved": "fixed approved literals in the A7 disposition",
+    "result": "6/6"
+  },
+  "c03": {
+    "codes": [
+      "MANDATORY_ARTIFACT_ABSENT_FROM_PACKAGE",
+      "ARTIFACT_ABSENT_FROM_FETCHED_REMOTE",
+      "FETCHED_REMOTE_ARTIFACT_SIZE_MISMATCH",
+      "EVIDENCE_BOUNDARY_IS_NOT_THE_DECLARED_IMMUTABLE_BOUNDARY"
+    ],
+    "discriminators": {
+      "ALTERED_REMOTE_ARTIFACT_DIGEST": "REFUSED",
+      "CORRECT_DECLARED_BOUNDARY_WITH_LATER_HEAD": "VERIFIED",
+      "MISSING_REQUIRED_REMOTE_ARTIFACT": "REFUSED",
+      "REQUIRED_LOCAL_FILE_OMITTED_FROM_MANIFEST": "REFUSED",
+      "SELECTED_CONTROL_ARTIFACT_OMITTED": "REFUSED",
+      "VALID_BUT_WRONG_COMMIT_TREE_BOUNDARY": "REFUSED",
+      "WRONG_REMOTE_ARTIFACT_SIZE": "REFUSED"
+    },
+    "result": "6/6"
+  },
+  "c04": {
+    "artifacts_verified_from_fetched_remote": 22,
+    "executed": 56,
+    "external_exit": 1,
+    "failed_stages": [],
+    "finalized": true,
+    "internal_proposal": 1,
+    "ledger_derived": false,
+    "phase_b_eligible": true,
+    "population": 56,
+    "reason_codes": [],
+    "record_is_outside_its_own_preimage": true,
+    "remote_head_equals_local_head": true,
+    "run_id": "a7cp01-run.c04final",
+    "summary_digest_recomputed": "ef950d5b1cab5911a8fca1e0be3824a6c96ac52c301c90c8fe15281389a742f8",
+    "why_nonzero_exit": "committed-artifact verification cannot pass before publication; the run is recorded as executed-not-certified, and Phase B verifies publication where it is observable"
+  },
+  "c05": {
+    "artifact": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_deliverable_gated_source_closure/g02_finite_connected_closure/C05_CROSSWALK.json",
+    "new": 15,
+    "retained": 20,
+    "rows": 31,
+    "unestablished": []
+  },
+  "checkpoint": "A7_GATE_2_FINITE_CONNECTED_CLOSURE",
+  "commits": {
+    "finalization_record_commit": "e5292380e1b120363286b15170d4eece9e4348ae",
+    "head": "3df06facf7067951c3014959ca109a8db0315be7",
+    "package_commit": "459d22a345ad66e30f52a157fefe3a12c8011044",
+    "run_candidate": "459d22a345ad66e30f52a157fefe3a12c8011044",
+    "run_candidate_parent": "4727ba0e7cdc5280cd5cedb7046ed965236065f7",
+    "run_candidate_tree": "f592dcd52e9f1ebf12c8dfb13e95bb271e2fc6e5"
+  },
+  "gate3_preparation": {
+    "entered": false,
+    "reason_not_entered": "Gate 3 is outside this disposition; only a read-only preparation map was produced",
+    "record": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_deliverable_gated_source_closure/g02_finite_connected_closure/GATE3_PREPARATION.json"
+  },
+  "preserved": {
+    "no_retroactive_certification": true,
+    "no_verdict_in_own_preimage": true,
+    "post_candidate_evidence_only": true,
+    "protected_refs_unchanged": true
+  },
+  "residual_gaps": [
+    "evidence manifest is written before the three post-copy stage outputs, so it is only self-consistent when the target directory is fresh; a re-finalize into a dirty directory reports LOCAL_ARTIFACT_DIGEST_MISMATCH",
+    "Gate 3 temporal and recovery entrypoints do not exist yet"
+  ],
+  "schema": "a7-g2-section15-packet/1",
+  "section8": {
+    "ACTUAL_COMMITTED_OBJECT_PRESENCE_SIZE_DIGEST": "PASS",
+    "ACTUAL_FINALIZATION_RECORD": "PUBLISHED",
+    "CONNECTED_TECHNICAL_EXECUTION": "PASS",
+    "FINALIZATION_RECORD_EXECUTION_IDENTITY": "MATCH",
+    "FINAL_CERTIFICATION_DISPOSITION": "WITHHELD_PENDING_CENTRAL",
+    "FIXED_PUBLICATION_AUTHORITY": "PASS",
+    "INDEPENDENT_EXTERNAL_OUTCOME": "ESTABLISHED",
+    "NORMAL_SEMANTIC_VERIFIER": "PASS",
+    "REQUIRED_ARTIFACT_POPULATION": "COMPLETE"
+  },
+  "stop_condition": "durable publication complete; awaiting Central"
+}

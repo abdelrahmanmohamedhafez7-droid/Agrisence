@@ -1,0 +1,190 @@
+{
+  "RESIDUAL": "D",
+  "STATUS": "ENFORCED_SOURCE_AND_CONTROLS",
+  "PRE_CORRECTION_DEFECT": "the authoritative branch returned 69 unconditionally, so an authorized assignment could never reach the shared execution machinery; a well-formed refusal was the only observable outcome and therefore the only thing a check could confirm",
+  "NOW": {
+    "REFUSAL_IS_CONDITIONAL": "the refusal is written inside 'if not authorized:' and returns 69 only there",
+    "AUTHORIZED_PATH_CONTINUES": "past the guard the same stage machinery runs; nothing dispatches by itself",
+    "SHARED_STAGE_MACHINERY": "_stages assembles readiness and authoritative runs from the same stages",
+    "NO_CALLER_BOOLEAN": "authorization is decided by the candidate-bound record, not by a flag",
+    "SHARED_POPULATION_SPECIFICATION": "population_for() derives both from the control manifest",
+    "EMPTY_POPULATION_REFUSED": "a manifest declaring no modules is refused rather than executing nothing",
+    "LEGACY_CONSTANT": "RUNTIME_POPULATION is retained for comparison only and is no longer the spec"
+  },
+  "PROPOSED_R4_INVOCATION": {
+    "argv": [
+      "/usr/bin/python3",
+      "-m",
+      "a7h.r3_cli",
+      "--mode",
+      "authoritative"
+    ],
+    "cwd": "/home/user/a7r3_recovery/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/harness",
+    "env": {
+      "A7_REPO_ROOT": "/home/user/a7r3_recovery/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness",
+      "A7_TOOLCHAIN_ROOT": "<qualified toolchain root, assigned by Central>",
+      "A7_RUN_ROOT": "<fresh owned run root, assigned by Central>",
+      "A7_R4_AUTHORIZED": "<never set until Central issues the R4 grant>",
+      "A7_AUTHORITATIVE_AUTHORIZATION": "<path to the R4 authorization record>"
+    }
+  },
+  "PROPOSED_POPULATION": {
+    "module_count": 21,
+    "modules": [
+      "tests/test_01_baseline.py",
+      "tests/test_02_propagation.py",
+      "tests/test_03_negatives.py",
+      "tests/test_04_tls.py",
+      "tests/test_05_property_faults.py",
+      "tests/test_06_private_root.py",
+      "tests/test_07_acl_preflight.py",
+      "tests/test_08_f01_vectors.py",
+      "tests/test_09_qos.py",
+      "tests/test_10_retention.py",
+      "tests/test_11_vector_transport.py",
+      "tests/test_12_supported_profile.py",
+      "tests/test_13_supported_tls.py",
+      "tests/test_14_g01_process_identity.py",
+      "tests/test_15_r2_end_to_end_policy.py",
+      "tests/test_16_r2r1_residual_correction.py",
+      "tests/test_17_r2r1_evidence_emission.py",
+      "tests/test_18_r2r2_final_narrow_closure.py",
+      "tests/test_19_r2r2_field_level.py",
+      "tests/test_20_r3_runner_engineering.py",
+      "tests/test_21_r3r1_connected_corrections.py"
+    ],
+    "shared_population_specification": true
+  },
+  "CONTROLS": {
+    "CONTROL_COUNT": 8,
+    "PASSED_COUNT": 8,
+    "RESULTS": [
+      {
+        "CONTROL_ID": "D1-SHARED_POPULATION_SPECIFICATION",
+        "DETAIL": "readiness and authoritative dispatch must derive the same population from the manifest",
+        "OBSERVATIONS": {
+          "authoritative": [
+            "tests/test_01_baseline.py",
+            "tests/test_02_propagation.py",
+            "tests/test_03_negatives.py",
+            "tests/test_04_tls.py",
+            "tests/test_05_property_faults.py",
+            "tests/test_06_private_root.py",
+            "tests/test_07_acl_preflight.py",
+            "tests/test_08_f01_vectors.py",
+            "tests/test_09_qos.py",
+            "tests/test_10_retention.py",
+            "tests/test_11_vector_transport.py",
+            "tests/test_12_supported_profile.py",
+            "tests/test_13_supported_tls.py",
+            "tests/test_14_g01_process_identity.py",
+            "tests/test_15_r2_end_to_end_policy.py",
+            "tests/test_16_r2r1_residual_correction.py",
+            "tests/test_17_r2r1_evidence_emission.py",
+            "tests/test_18_r2r2_final_narrow_closure.py",
+            "tests/test_19_r2r2_field_level.py",
+            "tests/test_20_r3_runner_engineering.py",
+            "tests/test_21_r3r1_connected_corrections.py"
+          ],
+          "manifest": "/home/user/a7r3_recovery/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/requirements_and_control_manifest/control_manifest.json",
+          "readiness": [
+            "tests/test_01_baseline.py",
+            "tests/test_02_propagation.py",
+            "tests/test_03_negatives.py",
+            "tests/test_04_tls.py",
+            "tests/test_05_property_faults.py",
+            "tests/test_06_private_root.py",
+            "tests/test_07_acl_preflight.py",
+            "tests/test_08_f01_vectors.py",
+            "tests/test_09_qos.py",
+            "tests/test_10_retention.py",
+            "tests/test_11_vector_transport.py",
+            "tests/test_12_supported_profile.py",
+            "tests/test_13_supported_tls.py",
+            "tests/test_14_g01_process_identity.py",
+            "tests/test_15_r2_end_to_end_policy.py",
+            "tests/test_16_r2r1_residual_correction.py",
+            "tests/test_17_r2r1_evidence_emission.py",
+            "tests/test_18_r2r2_final_narrow_closure.py",
+            "tests/test_19_r2r2_field_level.py",
+            "tests/test_20_r3_runner_engineering.py",
+            "tests/test_21_r3r1_connected_corrections.py"
+          ]
+        },
+        "PASSED": true,
+        "STAGE": "authorized-dispatch"
+      },
+      {
+        "CONTROL_ID": "D1-EMPTY_POPULATION_REFUSED",
+        "DETAIL": "",
+        "OBSERVATIONS": {
+          "observed": "DECLARED_POPULATION_EMPTY: the control manifest declares no test modules"
+        },
+        "PASSED": true,
+        "STAGE": "authorized-dispatch"
+      },
+      {
+        "CONTROL_ID": "D3-REFUSAL_IS_CONDITIONAL",
+        "DETAIL": "the authoritative refusal must be written by a branch, not by the path itself",
+        "OBSERVATIONS": {
+          "guard_at": 5033,
+          "refusal_written_at": 5799
+        },
+        "PASSED": true,
+        "STAGE": "authorized-dispatch"
+      },
+      {
+        "CONTROL_ID": "D3-AUTHORIZED_PATH_CONTINUES",
+        "DETAIL": "past the guard the path must fall through, not terminate",
+        "OBSERVATIONS": {
+          "documented_continuation": true,
+          "refusal_branch_found": true
+        },
+        "PASSED": true,
+        "STAGE": "authorized-dispatch"
+      },
+      {
+        "CONTROL_ID": "D3-SHARED_STAGE_MACHINERY",
+        "DETAIL": "",
+        "OBSERVATIONS": {
+          "conditional_on_mode": true,
+          "producer_stage_present": true
+        },
+        "PASSED": true,
+        "STAGE": "authorized-dispatch"
+      },
+      {
+        "CONTROL_ID": "D4-NO_CALLER_BOOLEAN",
+        "DETAIL": "authorization must come from a record bound to the candidate, never from a flag",
+        "OBSERVATIONS": {
+          "caller_supplied_boolean_found": false
+        },
+        "PASSED": true,
+        "STAGE": "authorized-dispatch"
+      },
+      {
+        "CONTROL_ID": "D5-PROPOSAL_IS_EXACT_AND_INERT",
+        "DETAIL": "the proposal must be the exact command and must not run it",
+        "OBSERVATIONS": {
+          "executes_anything": false,
+          "names_full_invocation": true
+        },
+        "PASSED": true,
+        "STAGE": "authorized-dispatch"
+      },
+      {
+        "CONTROL_ID": "D1-RUNTIME_POPULATION_IS_LEGACY",
+        "DETAIL": "",
+        "OBSERVATIONS": {
+          "dispatch_uses_shared_spec": true,
+          "legacy_constant_marked": true
+        },
+        "PASSED": true,
+        "STAGE": "authorized-dispatch"
+      }
+    ]
+  },
+  "EXECUTED": false,
+  "R4_AUTHORIZED": false,
+  "QUALIFICATION": "the proposal is returned, never run. R4 remains not authorized and no authoritative population was dispatched in this session."
+}

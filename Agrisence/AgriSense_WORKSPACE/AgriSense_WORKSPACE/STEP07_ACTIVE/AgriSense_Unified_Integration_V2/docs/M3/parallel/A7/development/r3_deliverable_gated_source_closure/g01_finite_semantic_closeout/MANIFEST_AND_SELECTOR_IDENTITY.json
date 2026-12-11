@@ -1,0 +1,116 @@
+{
+ "generated": {
+  "control_count": 165,
+  "test_node_count": 165
+ },
+ "committed": {
+  "control_count": 165,
+  "test_node_count": 165
+ },
+ "committed_identical_to_generated": true,
+ "manifest_sha256": "7545b5aec350f8ae33fd6212ff6b11aa50e0ecf0baba5e4e89241d1898d2610b",
+ "controls_without_contract_count": 0,
+ "semantic_contract_strength": {
+  "DERIVED_OBSERVATION": 21,
+  "LEGACY_TABLE": 101,
+  "PREDICATE_AND_OBSERVATION": 43
+ },
+ "evidence_applicability": {
+  "EXTERNAL_ARTIFACT_REQUIRED": 8,
+  "NOT_REVIEWED_HERE": 121,
+  "STRUCTURED_RECORD_SUFFICIENT": 36
+ },
+ "mode_agreement": [
+  {
+   "mode": "host-only",
+   "AGREEMENT": true,
+   "COMMITTED_MANIFEST": {
+    "control_count": 165
+   },
+   "EXACT_MODE_SELECTOR_SPECIFICATION": {
+    "selector_count": 56
+   },
+   "ACTUAL_DISPATCH_ARGUMENTS": {
+    "argv_tail_len": 56,
+    "equals_selectors": true
+   },
+   "AUTHORIZATION_POPULATION": {
+    "module_count": 2,
+    "equals_selector_modules": true
+   },
+   "EXPECTED_COLLECTION": {
+    "identity_count": 56,
+    "equals_selectors": true
+   },
+   "CONTROL_TO_EXECUTED_NODE_ATTRIBUTION": {
+    "complete": true,
+    "controls": 56,
+    "selectors": 56,
+    "shared_selectors": 0,
+    "deduplicated_control_count": 0
+   },
+   "ACTUAL_COLLECTION": "NOT_MEASURED_HERE"
+  },
+  {
+   "mode": "readiness",
+   "AGREEMENT": true,
+   "COMMITTED_MANIFEST": {
+    "control_count": 165
+   },
+   "EXACT_MODE_SELECTOR_SPECIFICATION": {
+    "selector_count": 99
+   },
+   "ACTUAL_DISPATCH_ARGUMENTS": {
+    "argv_tail_len": 99,
+    "equals_selectors": true
+   },
+   "AUTHORIZATION_POPULATION": {
+    "module_count": 7,
+    "equals_selector_modules": true
+   },
+   "EXPECTED_COLLECTION": {
+    "identity_count": 99,
+    "equals_selectors": true
+   },
+   "CONTROL_TO_EXECUTED_NODE_ATTRIBUTION": {
+    "complete": true,
+    "controls": 99,
+    "selectors": 99,
+    "shared_selectors": 0,
+    "deduplicated_control_count": 0
+   },
+   "ACTUAL_COLLECTION": "NOT_MEASURED_HERE"
+  },
+  {
+   "mode": "authoritative",
+   "AGREEMENT": true,
+   "COMMITTED_MANIFEST": {
+    "control_count": 165
+   },
+   "EXACT_MODE_SELECTOR_SPECIFICATION": {
+    "selector_count": 165
+   },
+   "ACTUAL_DISPATCH_ARGUMENTS": {
+    "argv_tail_len": 165,
+    "equals_selectors": true
+   },
+   "AUTHORIZATION_POPULATION": {
+    "module_count": 21,
+    "equals_selector_modules": true
+   },
+   "EXPECTED_COLLECTION": {
+    "identity_count": 165,
+    "equals_selectors": true
+   },
+   "CONTROL_TO_EXECUTED_NODE_ATTRIBUTION": {
+    "complete": true,
+    "controls": 165,
+    "selectors": 165,
+    "shared_selectors": 0,
+    "deduplicated_control_count": 0
+   },
+   "ACTUAL_COLLECTION": "NOT_MEASURED_HERE"
+  }
+ ],
+ "NOTE": "ACTUAL_COLLECTION is a post-dispatch measurement. Dispatch success is not a measurement of what was collected, so it is recorded as NOT_MEASURED_HERE and never asserted as computed agreement."
+}

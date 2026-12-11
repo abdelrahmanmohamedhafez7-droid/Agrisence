@@ -1,0 +1,86 @@
+{
+ "record_source": "genuinely executed tests/test_21_r3r1_connected_corrections.py::test_r3r1_g04_parameter_case_substitution_is_detected",
+ "record_control_id": "A7-R3R1-G04-CASES",
+ "run_id": "a7g1-r03.genuine.20261205T004809Z",
+ "verified_under": "independently established manifest + reconciliation expectations; verdicts, node sets, reason codes and violation codes all re-derived, never taken from the record",
+ "prior_failed_attempt": "SWAP_REASON_CODES and STRIP_SWAPPED_VIOLATIONS_TO_LOOK_CLEAN were accepted on the first pass. The first was a genuine no-op (the slice reproduced the original list); the second exposed that violations were never consumed. Both were fixed; the no-op is recorded here rather than quietly replaced.",
+ "mutations": {
+  "BASELINE_UNMUTATED": {
+   "accepted": true,
+   "refused": false,
+   "mutated_field": "(none)"
+  },
+  "SUBSTITUTE_GOOD_VERDICT": {
+   "accepted": false,
+   "refused": true,
+   "mutated_field": "observed.good.ok",
+   "genuine_no_op": false
+  },
+  "SUBSTITUTE_SWAPPED_VERDICT": {
+   "accepted": false,
+   "refused": true,
+   "mutated_field": "observed.swapped.ok",
+   "genuine_no_op": false
+  },
+  "REPLACE_GOOD_NODES_WITH_SWAPPED": {
+   "accepted": false,
+   "refused": true,
+   "mutated_field": "observed.good_nodes",
+   "genuine_no_op": false
+  },
+  "REPLACE_SWAPPED_NODES_WITH_GOOD": {
+   "accepted": false,
+   "refused": true,
+   "mutated_field": "observed.swapped_nodes",
+   "genuine_no_op": false
+  },
+  "DROP_SWAPPED_REASONS": {
+   "accepted": false,
+   "refused": true,
+   "mutated_field": "observed.swapped.reasons",
+   "genuine_no_op": false
+  },
+  "SWAP_REASON_CODES": {
+   "accepted": false,
+   "refused": true,
+   "mutated_field": "observed.swapped.reasons",
+   "genuine_no_op": false
+  },
+  "ADD_PHANTOM_NODE_TO_GOOD": {
+   "accepted": false,
+   "refused": true,
+   "mutated_field": "observed.good_nodes",
+   "genuine_no_op": false
+  },
+  "REMOVE_NODE_FROM_GOOD": {
+   "accepted": false,
+   "refused": true,
+   "mutated_field": "observed.good_nodes",
+   "genuine_no_op": false
+  },
+  "ADD_PHANTOM_NODE_TO_SWAPPED": {
+   "accepted": false,
+   "refused": true,
+   "mutated_field": "observed.swapped_nodes",
+   "genuine_no_op": false
+  },
+  "EQUALISE_CARDINALITY_BY_DUPLICATION": {
+   "accepted": false,
+   "refused": true,
+   "mutated_field": "observed.swapped_nodes",
+   "genuine_no_op": false
+  },
+  "EMPTY_SWAPPED_POPULATION": {
+   "accepted": false,
+   "refused": true,
+   "mutated_field": "observed.swapped_nodes",
+   "genuine_no_op": false
+  },
+  "STRIP_SWAPPED_VIOLATIONS_TO_LOOK_CLEAN": {
+   "accepted": false,
+   "refused": true,
+   "mutated_field": "observed.swapped.violations",
+   "genuine_no_op": false
+  }
+ }
+}

@@ -1,0 +1,210 @@
+{
+  "checkpoint": "A7_R3_FINITE_INTEGRATION_CLOSEOUT",
+  "gate": "G01",
+  "gate_title": "one coherent normal-path Phase A",
+  "run_id": "a7cp01-run.g01final",
+  "mode": "host-only",
+  "evidence_root": "development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.g01final",
+  "candidate": "ce62e74eee006059dbbe1cbd30f3ea4dd33f01ac",
+  "candidate_tree": "e6d3b06713643168350de72dc5cb3afd11245e07",
+  "candidate_parent": "219287ff5cfef7c963c75d214226a868ecc5feee",
+  "invocation_id": "a7cp01-run.g01final-producer-1",
+  "what_this_proves": "A real host-only normal run, orchestrated by a7h.r3_cli, produced one summary, serialized it once, bound Phase A to those bytes, copied the package, screened it, manifested it and attempted committed verification. Nothing here is a source-text count.",
+  "positive_outcomes": [
+    {
+      "n": 1,
+      "name": "one summary, serialized once",
+      "claim": "exactly one run_summary.json exists per run, and it is the bytes that were hashed",
+      "measured": {
+        "packaged_summary_equals_original": true,
+        "run_summary_sha256": "6f84e23c84fb553afa62f1a1654cb11ac975aa236ca5806080dd9062a865cda4",
+        "phase_a_states_algorithm": "sha256(raw file bytes of run_summary.json)"
+      },
+      "basis": "byte comparison of the packaged file against the frozen bytes in the same process"
+    },
+    {
+      "n": 2,
+      "name": "Phase A is bound to those bytes",
+      "claim": "the Phase A digest is recomputable from the summary file that ships beside it",
+      "measured": {
+        "run_summary_digest": "6f84e23c84fb553afa62f1a1654cb11ac975aa236ca5806080dd9062a865cda4",
+        "recomputed_sha256": "6f84e23c84fb553afa62f1a1654cb11ac975aa236ca5806080dd9062a865cda4",
+        "equal": true,
+        "outcome_digest": "92246ef3e8548b74bf80a581f50b30c6b45a97d600e1a3fc4907aa5d93e96da8"
+      },
+      "basis": "recomputation from the committed file, not from the dict Phase A held in memory"
+    },
+    {
+      "n": 3,
+      "name": "the digest does not cover its own preimage",
+      "claim": "no field of the digested summary is the digest of that summary, and no packaging outcome was folded back in",
+      "measured": {
+        "post_freeze_keys_absent_from_summary": [],
+        "post_freeze_record_written_beside_phase_a": "post_package_dispositions.json",
+        "summary_keys_containing_digest_of_itself": []
+      },
+      "basis": "the frozen summary was searched for the packaging outcomes and for a self-digest key"
+    },
+    {
+      "n": 4,
+      "name": "Phase A constructed once, after the technical stages",
+      "claim": "Phase A is not a stage and is built exactly once from a complete ledger",
+      "measured": {
+        "stage_order": [
+          "ENTRY_GATE",
+          "TEST_COLLECTION",
+          "TEST_PRODUCER",
+          "PRODUCER_WRAPPER",
+          "LOGGER",
+          "POST_EXECUTION_REPOSITORY_INTEGRITY",
+          "SEMANTIC_VERIFIER",
+          "PROCESS_CLEANUP",
+          "EVIDENCE_COPY",
+          "EVIDENCE_SCREENING",
+          "MANIFEST_COMPLETENESS",
+          "COMMITTED_ARTIFACT_VERIFICATION"
+        ],
+        "phase_a_in_stage_list": false,
+        "phase_a_constructed_once": true,
+        "phase_a_constructed_after": [
+          "ENTRY_GATE",
+          "TEST_COLLECTION",
+          "TEST_PRODUCER",
+          "PRODUCER_WRAPPER",
+          "LOGGER",
+          "POST_EXECUTION_REPOSITORY_INTEGRITY",
+          "SEMANTIC_VERIFIER",
+          "PROCESS_CLEANUP",
+          "EVIDENCE_COPY",
+          "EVIDENCE_SCREENING",
+          "MANIFEST_COMPLETENESS",
+          "COMMITTED_ARTIFACT_VERIFICATION"
+        ]
+      },
+      "basis": "the ledger shows no PHASE_A stage; the record was built after the ledger closed"
+    },
+    {
+      "n": 5,
+      "name": "mandatory stages derived from the runner's own definitions",
+      "claim": "the mandatory set is computed from r3_runner.HOST_ONLY_STAGES for this mode, and the mode-specific name is the one the runner emits",
+      "measured": {
+        "mode": "host-only",
+        "source": "a7h.r3_runner.HOST_ONLY_STAGES",
+        "derived_required": [
+          "ENTRY_GATE",
+          "TEST_COLLECTION",
+          "TEST_PRODUCER",
+          "SEMANTIC_VERIFIER",
+          "EVIDENCE_SCREENING",
+          "EVIDENCE_COPY",
+          "MANIFEST_COMPLETENESS",
+          "ENCLOSING_PROCESS"
+        ],
+        "excluded": [
+          "PHASE_A"
+        ],
+        "observed_attempted": [
+          "COMMITTED_ARTIFACT_VERIFICATION",
+          "ENTRY_GATE",
+          "EVIDENCE_COPY",
+          "EVIDENCE_SCREENING",
+          "LOGGER",
+          "MANIFEST_COMPLETENESS",
+          "POST_EXECUTION_REPOSITORY_INTEGRITY",
+          "PROCESS_CLEANUP",
+          "PRODUCER_WRAPPER",
+          "SEMANTIC_VERIFIER",
+          "TEST_COLLECTION",
+          "TEST_PRODUCER"
+        ],
+        "producer_stage_name_present": true,
+        "wrong_producer_name_present": false
+      },
+      "basis": "mandatory_stages_for(mode) reads the runner's tuple; an unknown mode raises rather than returning empty"
+    },
+    {
+      "n": 6,
+      "name": "the package carries what was hashed",
+      "claim": "the phase A record in the package is byte-identical to the one in the run directory, and so is the summary",
+      "measured": {
+        "packaged_phase_a_equals_original": true,
+        "phase_a_sha256": "d6688d580f5f6d6ae1ae293f55c1c842b4d19dd92127d055eda7165a4bc077bf",
+        "packaged_files": 22
+      },
+      "basis": "byte comparison of both files between run directory and package"
+    },
+    {
+      "n": 7,
+      "name": "committed verification of the published package",
+      "claim": "after the package was committed, an independent invocation re-read the committed blobs and verified all 63 manifest entries",
+      "measured": {
+        "verifier_invocation": "python3 -m a7h.r3_cli --verify-committed a7cp01-run.g01final",
+        "ok": true,
+        "reason_codes": [],
+        "verified_artifacts": 63,
+        "run_time_outcome": {
+          "ok": false,
+          "reason_codes": [
+            "ARTIFACT_EXCLUDED_BY_IGNORE_RULE",
+            "ARTIFACT_STAGED_BUT_NOT_COMMITTED"
+          ],
+          "why": "the run cannot verify its own evidence as committed - the package did not exist in a commit yet. This is the intended two-step, not a defect."
+        }
+      },
+      "basis": "separate process, after git commit, reading committed objects"
+    }
+  ],
+  "negative_controls": [
+    {
+      "n": 1,
+      "fault": "FAILED_TEST_PRODUCER",
+      "run_id": "a7cp01-run.g01m1",
+      "observed_certification_reason": "MANDATORY_STAGE_FAILED:TEST_PRODUCER",
+      "observed_phase_b_eligible": false,
+      "what_it_shows": "a producer that exits nonzero stops the run; packaging stages that would follow are refused by the ledgers' fail-closed rule"
+    },
+    {
+      "n": 2,
+      "fault": "FAILED_SCREENING",
+      "run_id": "a7cp01-run.g01m2",
+      "observed_certification_reason": "MANDATORY_STAGE_FAILED:EVIDENCE_SCREENING",
+      "observed_phase_b_eligible": false,
+      "what_it_shows": "a package that fails screening is never certified and never becomes Phase B eligible"
+    },
+    {
+      "n": 3,
+      "fault": "MISSING_MANIFEST_LISTED_ARTIFACT",
+      "run_id": "a7cp01-run.g01m3",
+      "observed_certification_reason": "MANDATORY_STAGE_FAILED:MANIFEST_COMPLETENESS",
+      "observed_phase_b_eligible": false,
+      "what_it_shows": "a manifest naming an artifact that is not present denies eligibility even though every digest that could be computed was valid",
+      "correction_recorded": "Before the fix, this same fault reported phase_b_eligible:true. The cause was the exclusion list dropping MANIFEST_COMPLETENESS from the mandatory set. It is recorded here rather than quietly repaired."
+    },
+    {
+      "n": 4,
+      "fault": "FAILED_EVIDENCE_COPY",
+      "run_id": "a7cp01-run.g01m6",
+      "observed_status": "NO_PACKAGE_PRODUCED",
+      "observed_refusing_stage": "EVIDENCE_COPY",
+      "observed_refusing_reason": "INJECTED_FAILED_EVIDENCE_COPY",
+      "what_it_shows": "a refused copy produces no package and no manifest, and that refusal is recorded instead of raising",
+      "preservation": "development/r3_finite_integration_closeout/g01_negative_no_package/"
+    }
+  ],
+  "defects_found_and_fixed_by_running": [
+    "r3_evidence lost parse_manifest/verify_manifest/combine/screen_tree/GateResult and the G_* constants; the manifest stage, the committed stage and the verifier could not run",
+    "two affirmative r3b controls handed the verifier records with no execution identity, so the producer exited nonzero and every packaging stage was blocked",
+    "A7-R3-B01 required an artifact with no declared content check, which the verifier refuses correctly",
+    "Phase A crashed on every negative run, so refusals could not be documented at all",
+    "phase_b_authorized was true on a run whose manifest stage failed",
+    "the executed population was published empty while the verdict reported 56 controls checked",
+    "the copy and committed stages raised FileNotFoundError when no package existed"
+  ],
+  "environment": "host-only; no broker, no runtime qualification; OpenSSL 3.0.20 on this host",
+  "not_claimed": [
+    "runtime qualification",
+    "transport publication",
+    "Phase B execution",
+    "A7 final acceptance"
+  ]
+}

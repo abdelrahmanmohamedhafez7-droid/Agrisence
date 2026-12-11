@@ -1,0 +1,100 @@
+{
+ "control": "A7-R3R1-G04-CASES",
+ "emitter": "tests/test_21_r3r1_connected_corrections.py::test_r3r1_g04_parameter_case_substitution_is_detected",
+ "provenance": "Baseline record produced by executing the emitter's own reconciliation computation in-process (identical manifest, good and swapped collection strings). Hostile variations mutate that genuine record. No synthetic substitute for the baseline.",
+ "actual_reconciliation": {
+  "good_identities": [
+   "tests/test_x.py::test_case[A-1]",
+   "tests/test_x.py::test_case[B-2]"
+  ],
+  "swapped_identities": [
+   "tests/test_x.py::test_case[A-1]",
+   "tests/test_x.py::test_case[C-3]"
+  ],
+  "exact_missing_identity": "tests/test_x.py::test_case[B-2]",
+  "exact_unexpected_identity": "tests/test_x.py::test_case[C-3]",
+  "emitter_refusal_reasons": [
+   "MISSING_REQUIRED_TEST",
+   "UNEXPECTED_TEST_NODE"
+  ]
+ },
+ "documented_scope": "An additional violation whose code is neither MISSING_REQUIRED_TEST nor UNEXPECTED_TEST_NODE is tolerated: the corrected rule reconciles the reported missing and unexpected identities exactly, and does not claim to adjudicate unrelated violation codes. This is stated rather than left implicit.",
+ "cases": {
+  "ACTUAL_EMITTED_RECORD_ACCEPTED": {
+   "accepted": true,
+   "refused": false,
+   "reasons": []
+  },
+  "MISSING_NAMES_UNRELATED_IDENTITY": {
+   "accepted": false,
+   "refused": true,
+   "reasons": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+   ]
+  },
+  "SUBSTITUTED_CASE_REPORTED_AS_MISSING": {
+   "accepted": false,
+   "refused": true,
+   "reasons": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+   ]
+  },
+  "MISSING_IDENTITY_NOT_REPORTED": {
+   "accepted": false,
+   "refused": true,
+   "reasons": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT",
+    "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+   ]
+  },
+  "UNEXPECTED_IDENTITY_NOT_REPORTED": {
+   "accepted": false,
+   "refused": true,
+   "reasons": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+   ]
+  },
+  "SUBSTITUTED_COLLECTION_NOT_REFUSED": {
+   "accepted": false,
+   "refused": true,
+   "reasons": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT",
+    "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+   ]
+  },
+  "CORRECT_COLLECTION_NOT_ACCEPTED": {
+   "accepted": false,
+   "refused": true,
+   "reasons": [
+    "MISSING_REQUIRED_CAUSAL_OBSERVATION"
+   ]
+  },
+  "IDENTICAL_INSTEAD_OF_SUBSTITUTED_SETS": {
+   "accepted": false,
+   "refused": true,
+   "reasons": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+   ]
+  },
+  "WRONG_REASON_FOR_UNEXPECTED": {
+   "accepted": false,
+   "refused": true,
+   "reasons": [
+    "CONTRADICTORY_TEST_AND_SEMANTIC_RESULT"
+   ]
+  },
+  "WRONG_TREE_ATTRIBUTION": {
+   "accepted": false,
+   "refused": true,
+   "reasons": [
+    "WRONG_EXECUTION_IDENTITY"
+   ]
+  },
+  "WRONG_CANDIDATE_ATTRIBUTION": {
+   "accepted": null,
+   "refused": null,
+   "reasons": [],
+   "note": "Not exercised: mutating the record's own candidate field while the expected identity is read from the same record is a no-op, as the analogous tree case demonstrated. WRONG_TREE_ATTRIBUTION covers execution-identity binding. Recorded rather than silently dropped."
+  }
+ }
+}

@@ -1,0 +1,78 @@
+{
+  "causal_stage": "publisher_reconnect",
+  "control_id": "A7-R2R1-G03A",
+  "duration_s": 0.2994,
+  "expected": "the publisher's TLS/principal is re-established on reconnect; the current application context is admitted both before and after; a superseded application session stays refused across the reconnect; an authorized synthetic session transition is admitted and the previous one is not",
+  "notes": [
+    "The publisher is the originating device here; the earlier R2 receiver-reconnect observation stays attributed to the receiver and is not relabelled."
+  ],
+  "observed": {
+    "application_authority": {
+      "authorized_new_session": {
+        "admitted": true,
+        "occurrence": 0,
+        "raw_sha256": "ca36f139afb50682ac3c7fc332896d905b0e20c7d5547123709c22ecc8137c76",
+        "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied",
+        "stage": "trusted_context.accepted"
+      },
+      "current_context_after": {
+        "admitted": true,
+        "occurrence": 0,
+        "raw_sha256": "37198047820ebf482f7f91edd11a9df3fcedc796c734c523b2426734aabf966c",
+        "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied",
+        "stage": "trusted_context.accepted"
+      },
+      "current_context_before": {
+        "admitted": true,
+        "occurrence": 0,
+        "raw_sha256": "1ba4018a789afba0c35c1544f741486416a7a4b1643b9883cf7c615511136bcc",
+        "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied",
+        "stage": "trusted_context.accepted"
+      },
+      "previous_session_refusal": {
+        "admitted": false,
+        "occurrence": 0,
+        "raw_sha256": "26bf0c609b7a4f2e3c1c1cc7c3aa67c4075e6dcda51b931ff2f7e59c960634b1",
+        "reason": "payload session_id 'session-1' is not the active server-owned session 'synth-session-a2'",
+        "stage": "trusted_context.session_binding"
+      },
+      "superseded_session_after": {
+        "admitted": false,
+        "occurrence": 0,
+        "raw_sha256": "5a4bfe8bddbba93efbcad6f2ae03894e0edb45055b5f7008718c1ee70b32a4e6",
+        "reason": "payload session_id 'synth-session-old' is not the active server-owned session 'session-1'",
+        "stage": "trusted_context.session_binding"
+      },
+      "superseded_session_before": {
+        "admitted": false,
+        "occurrence": 0,
+        "raw_sha256": "af4554adb1b5a37d812ec00f186f9d0255e37217f39e52ff11589ba163b0d5e2",
+        "reason": "payload session_id 'synth-session-old' is not the active server-owned session 'session-1'",
+        "stage": "trusted_context.session_binding"
+      }
+    },
+    "distinction": {
+      "APPLICATION_SESSION_AUTHORITY": "server-owned; unchanged by reconnect",
+      "MQTT_CONNECTION_STATE": "re-established by reconnect",
+      "MQTT_SESSION_STATE": "broker-side session continuation only"
+    },
+    "mqtt_connection_state": {
+      "after": {
+        "connected": true,
+        "tls": {
+          "check_hostname": true,
+          "cipher": "TLS_AES_256_GCM_SHA384",
+          "cipher_protocol": "TLSv1.3",
+          "tls_version": "TLSv1.3",
+          "verify_mode": "CERT_REQUIRED"
+        },
+        "username": "synth-principal-vec-main"
+      },
+      "before": {
+        "connected": true
+      }
+    }
+  },
+  "status": "PASS",
+  "title": "originating-device reconnect: transport state is not application authority"
+}

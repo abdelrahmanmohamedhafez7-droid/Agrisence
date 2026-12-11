@@ -1,0 +1,11 @@
+{
+  "causal_count": 19,
+  "fault_count": 19,
+  "non_causal_faults": [],
+  "unjudged_faults": [],
+  "defects": {},
+  "baseline_failed_stages": [
+    "COMMITTED_ARTIFACT_VERIFICATION"
+  ],
+  "enclosing_exit": 0
+}

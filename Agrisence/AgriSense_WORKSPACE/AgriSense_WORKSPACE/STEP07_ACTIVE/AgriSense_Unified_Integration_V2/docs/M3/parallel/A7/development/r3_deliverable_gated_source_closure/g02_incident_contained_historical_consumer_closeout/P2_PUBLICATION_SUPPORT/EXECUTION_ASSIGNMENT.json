@@ -1,0 +1,40 @@
+{
+  "argv": [
+    "/root/agrisense-a7-local/.venv/bin/python",
+    "-m",
+    "a7h.r3_cli",
+    "--finalize",
+    "a7cp01-run.ubSlXhQM"
+  ],
+  "no_producer": true,
+  "no_publish": true,
+  "p1_receipt_sha256": "08d4d7ae1abf2bc7fd71a2a82463a73d31c78129805e25feb1e48d3560c20def",
+  "pins": {
+    "A7_EXPECTED_ASSIGNMENT_SHA256": "1a44e7d4ab78cc07d0308deae6d930f31791ab7edff5c1048834440a50c7c22e",
+    "A7_EXPECTED_BOUNDARY": "205704c31802261fcb21931b60e9e76ad3451465:d1ffcc96c3a3c1a762fac677d3ef724e6816a95b",
+    "A7_EXPECTED_CANDIDATE": "3b73fe2f83ed0e94a993cdeae040e8587eb407a6",
+    "A7_EXPECTED_CANDIDATE_TREE": "b54fc46ca2953b62564851bad666cf77390ac303",
+    "A7_EXPECTED_CONSUMER_HEAD": "97f7bb0340bd536047764ccb7320f68586b71838",
+    "A7_EXPECTED_CONSUMER_PARENT": "f9351a1fba63b0171fa66ad5ce572be7c94a1224",
+    "A7_EXPECTED_CONSUMER_TREE": "573cf60b37a1e7aa49dbc1f9369be89cb932fcde",
+    "A7_EXPECTED_INVENTORY_COMMIT": "cc7b6b5d08eb000f5a7e9ee4e69320836260b407",
+    "A7_EXPECTED_INVENTORY_RELPATH": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_deliverable_gated_source_closure/g02_final_binding_closeout/EXPECTED_INVENTORY.json",
+    "A7_EXPECTED_INVENTORY_SHA256": "d1afa93bb3d5a7637f10370bf6cb4dc53db4caf9bbfdcd0f169f2ee3094bc07b",
+    "A7_EXPECTED_INVENTORY_TREE": "1f79323523d74c94f63ffc62dceca61a03085735",
+    "A7_EXPECTED_INVOCATION_ID": "a7cp01-run.ubSlXhQM-producer-1",
+    "A7_EXPECTED_MODE": "host-only",
+    "A7_EXPECTED_OBSERVATION_SHA256": "c14c1c855e979de661b4208d8411dcb4767cc3cc5eebf56d3a9909b3fe30c4f8",
+    "A7_EXPECTED_PARENT": "969fde276d6350343a048cd94bbca1a352690440",
+    "A7_EXPECTED_RUN_ID": "a7cp01-run.ubSlXhQM",
+    "A7_EXPECTED_SUPERVISOR_INVOCATION": "a7cp01-run.ubSlXhQM-supervisor-1",
+    "A7_FINALIZER_RESULT_PATH": "/root/a7_local_consumer_review/20261206T010049_454510Z/work/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_deliverable_gated_source_closure/g02_incident_contained_historical_consumer_closeout/ACTUAL_FINALIZER_RESULT.json",
+    "A7_PUBLICATION_ORIGIN": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+    "A7_PUBLICATION_TARGET": "refs/heads/arena/2992a1da-agrisence",
+    "A7_REPO_ROOT": "/root/a7_local_consumer_review/20261206T010049_454510Z/work"
+  },
+  "scope": "ONE_REAL_HISTORICAL_CONSUMER_ONLY",
+  "source_sha256": {
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/r3_cli.py": "2039691f14f996f70a3a2748f045b01c24416baa360cf51e10ec411ed03ceb76",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/harness/a7h/r3_finalize.py": "d6731c72323583a6391672e54f771d744a55d50705aac05e9ae1264408c4b265"
+  }
+}

@@ -1,0 +1,189 @@
+{
+ "verified_against": "freshly read committed Git objects at HEAD (git show), not the worktree",
+ "head": "863850c3019d110b2ac99f2ecbaa3d95c102f828",
+ "artifact_count": 30,
+ "all_in_committed_head": true,
+ "self_reference": "Excluded from its own inventory so the boundary is finite and non-self-referential.",
+ "artifacts": [
+  {
+   "REPOSITORY_RELATIVE_PATH": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_deliverable_gated_source_closure/g01_connected_micro_closeout/GATE_1_CONNECTED_MICRO_CLOSEOUT_REPORT.md",
+   "ACTUAL_BYTE_SIZE": 10423,
+   "ACTUAL_SHA256": "6e7e0e6cb7006259d871ca8e959e6d0c361b718294b8af5109636eb38d3c8b61",
+   "IN_COMMITTED_HEAD": true
+  },
+  {
+   "REPOSITORY_RELATIVE_PATH": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_deliverable_gated_source_closure/g01_connected_micro_closeout/M01_NEGATIVE_CONTROLS.json",
+   "ACTUAL_BYTE_SIZE": 3250,
+   "ACTUAL_SHA256": "10a77d77b7571add856a607242cd8a8c19428110f1721096a0d3377e606b97ab",
+   "IN_COMMITTED_HEAD": true
+  },
+  {
+   "REPOSITORY_RELATIVE_PATH": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_deliverable_gated_source_closure/g01_connected_micro_closeout/M02_AUTHORIZATION_POPULATION.json",
+   "ACTUAL_BYTE_SIZE": 2223,
+   "ACTUAL_SHA256": "6fa8d3d5393ee57d7a1a84ec0a481756e2d83a4dcbcea24a30073aa42549c970",
+   "IN_COMMITTED_HEAD": true
+  },
+  {
+   "REPOSITORY_RELATIVE_PATH": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_deliverable_gated_source_closure/g01_connected_micro_closeout/M02_AUTHORIZATION_REFUSALS.json",
+   "ACTUAL_BYTE_SIZE": 2623,
+   "ACTUAL_SHA256": "465afdf0f8e3e6f8c3cea8f937dec1d79fa08ce77a3a1d103f9b0fe5d9e7a623",
+   "IN_COMMITTED_HEAD": true
+  },
+  {
+   "REPOSITORY_RELATIVE_PATH": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_deliverable_gated_source_closure/g01_connected_micro_closeout/M04_EXPIRY_QUALIFICATION.json",
+   "ACTUAL_BYTE_SIZE": 3248,
+   "ACTUAL_SHA256": "8fb54c3cce8bd526386f6ea0d82643fb4df153cbee892b50b9f51a56ccf496c6",
+   "IN_COMMITTED_HEAD": true
+  },
+  {
+   "REPOSITORY_RELATIVE_PATH": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_deliverable_gated_source_closure/g01_connected_micro_closeout/M05_CASE_ATTRIBUTION.json",
+   "ACTUAL_BYTE_SIZE": 3118,
+   "ACTUAL_SHA256": "c87ee2aedb9a0ee297f4f0bb876b16dea88589008e9cb9f5b526c7a3bbaffdeb",
+   "IN_COMMITTED_HEAD": true
+  },
+  {
+   "REPOSITORY_RELATIVE_PATH": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_deliverable_gated_source_closure/g01_connected_micro_closeout/M05_CAUSAL_REASON_ENFORCEMENT.json",
+   "ACTUAL_BYTE_SIZE": 8431,
+   "ACTUAL_SHA256": "819e102ba5f2960dee1a438ec51fd3c6e56a17df133a0400245fafc31decb617",
+   "IN_COMMITTED_HEAD": true
+  },
+  {
+   "REPOSITORY_RELATIVE_PATH": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_deliverable_gated_source_closure/g01_connected_micro_closeout/M06_ARTIFACT_COUNT_CLASSIFICATION.json",
+   "ACTUAL_BYTE_SIZE": 759,
+   "ACTUAL_SHA256": "86860b77c606630db3f5a690cdcc1ddc0bc013ff7f1f73d4d61678e2cf086390",
+   "IN_COMMITTED_HEAD": true
+  },
+  {
+   "REPOSITORY_RELATIVE_PATH": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.m06/MANIFEST.sha256",
+   "ACTUAL_BYTE_SIZE": 1927,
+   "ACTUAL_SHA256": "705ad78ecdbafab0eb62cad95fdc794c2c6d1066e1d3bb9713d05b8348c43581",
+   "IN_COMMITTED_HEAD": true
+  },
+  {
+   "REPOSITORY_RELATIVE_PATH": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.m06/boundaries.json",
+   "ACTUAL_BYTE_SIZE": 3,
+   "ACTUAL_SHA256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+   "IN_COMMITTED_HEAD": true
+  },
+  {
+   "REPOSITORY_RELATIVE_PATH": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.m06/collection.txt",
+   "ACTUAL_BYTE_SIZE": 6120,
+   "ACTUAL_SHA256": "23d183f4ca17bc88076d784e386c172ac9db30ece435b168caa95df453b9921d",
+   "IN_COMMITTED_HEAD": true
+  },
+  {
+   "REPOSITORY_RELATIVE_PATH": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.m06/committed_verification.json",
+   "ACTUAL_BYTE_SIZE": 17679,
+   "ACTUAL_SHA256": "debe2517668909aacdf0fb4913928ba72500c54dbd117cd686a05bda9933eb21",
+   "IN_COMMITTED_HEAD": true
+  },
+  {
+   "REPOSITORY_RELATIVE_PATH": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.m06/controls.json",
+   "ACTUAL_BYTE_SIZE": 1369580,
+   "ACTUAL_SHA256": "d6bd6287b995c9557f842eef4238a62389d2282fb7ddd0585f9d68f824a25ccc",
+   "IN_COMMITTED_HEAD": true
+  },
+  {
+   "REPOSITORY_RELATIVE_PATH": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.m06/entry_gate.json",
+   "ACTUAL_BYTE_SIZE": 960043,
+   "ACTUAL_SHA256": "7b311d05a417e55d35021ac70cee908e577f1155892dbff7bf1a928e0a8086ef",
+   "IN_COMMITTED_HEAD": true
+  },
+  {
+   "REPOSITORY_RELATIVE_PATH": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.m06/evidence_exclusions.json",
+   "ACTUAL_BYTE_SIZE": 74,
+   "ACTUAL_SHA256": "dfa651074a489fbc89ac961d96ee161403cb1c060b2a29c44cdd3ecccea4e985",
+   "IN_COMMITTED_HEAD": true
+  },
+  {
+   "REPOSITORY_RELATIVE_PATH": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.m06/import_environment.json",
+   "ACTUAL_BYTE_SIZE": 1214,
+   "ACTUAL_SHA256": "24e5b0acef663484c819a93d94498c9a9d793515836f76153fa1dc971399d79e",
+   "IN_COMMITTED_HEAD": true
+  },
+  {
+   "REPOSITORY_RELATIVE_PATH": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.m06/logger_summary.json",
+   "ACTUAL_BYTE_SIZE": 56,
+   "ACTUAL_SHA256": "f7d83d6c71aeb682c8d16364623a5b71c21891a6c4e736d83ec66dd49996960f",
+   "IN_COMMITTED_HEAD": true
+  },
+  {
+   "REPOSITORY_RELATIVE_PATH": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.m06/manifest_gate.json",
+   "ACTUAL_BYTE_SIZE": 278,
+   "ACTUAL_SHA256": "c9f0f559d7185cbe260bc803a17baec64553a9ce02a247376809f5483f0754fd",
+   "IN_COMMITTED_HEAD": true
+  },
+  {
+   "REPOSITORY_RELATIVE_PATH": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.m06/phase_a_outcome.json",
+   "ACTUAL_BYTE_SIZE": 70710,
+   "ACTUAL_SHA256": "85b2d3d19e37f4cf6f1f72947d6ea019ce94758cefaf872c3ccfe6a38da628d4",
+   "IN_COMMITTED_HEAD": true
+  },
+  {
+   "REPOSITORY_RELATIVE_PATH": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.m06/producer.log.txt",
+   "ACTUAL_BYTE_SIZE": 100,
+   "ACTUAL_SHA256": "2d543cf7ed88071357af33ea0325173a19d94a693d0e30ad006b8ca5ab9eab3b",
+   "IN_COMMITTED_HEAD": true
+  },
+  {
+   "REPOSITORY_RELATIVE_PATH": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.m06/producer_execution.json",
+   "ACTUAL_BYTE_SIZE": 742,
+   "ACTUAL_SHA256": "cbab9cbc1f9f1afe7e46d3025e474b9daebe69cee512b4fa961f446fb143aa8e",
+   "IN_COMMITTED_HEAD": true
+  },
+  {
+   "REPOSITORY_RELATIVE_PATH": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.m06/producer_observation.json",
+   "ACTUAL_BYTE_SIZE": 424,
+   "ACTUAL_SHA256": "80bb931151f680288f1a07c9657f40bc312ec0ff95c6884c02616afd6dddd76e",
+   "IN_COMMITTED_HEAD": true
+  },
+  {
+   "REPOSITORY_RELATIVE_PATH": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.m06/producer_spec.json",
+   "ACTUAL_BYTE_SIZE": 8463,
+   "ACTUAL_SHA256": "965e74ca069b1047ddf24e8f89bb3d825ef8ea0c2a17d6cb1e593fb4e822abc9",
+   "IN_COMMITTED_HEAD": true
+  },
+  {
+   "REPOSITORY_RELATIVE_PATH": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.m06/pytest_exit.txt",
+   "ACTUAL_BYTE_SIZE": 1,
+   "ACTUAL_SHA256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+   "IN_COMMITTED_HEAD": true
+  },
+  {
+   "REPOSITORY_RELATIVE_PATH": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.m06/pytest_session.json",
+   "ACTUAL_BYTE_SIZE": 141,
+   "ACTUAL_SHA256": "9e70ad86a9bc22ae1db90fb44e0b4947a71d1164ea28262058555a712c09c2bf",
+   "IN_COMMITTED_HEAD": true
+  },
+  {
+   "REPOSITORY_RELATIVE_PATH": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.m06/repository_post.json",
+   "ACTUAL_BYTE_SIZE": 257,
+   "ACTUAL_SHA256": "b67049ceccd89b200ada94011f1438df7af6d112505c7c5de09d50f2b795c8e4",
+   "IN_COMMITTED_HEAD": true
+  },
+  {
+   "REPOSITORY_RELATIVE_PATH": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.m06/run_summary.json",
+   "ACTUAL_BYTE_SIZE": 40857,
+   "ACTUAL_SHA256": "a571750a2b0727828e5599f646596d602961cf0e9d9709c200cc0c527493448f",
+   "IN_COMMITTED_HEAD": true
+  },
+  {
+   "REPOSITORY_RELATIVE_PATH": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.m06/screening.json",
+   "ACTUAL_BYTE_SIZE": 570,
+   "ACTUAL_SHA256": "0ccc31a7e75cca18adf015d14305ebf704cb8e8d76be04d1474918f7c50e7cf2",
+   "IN_COMMITTED_HEAD": true
+  },
+  {
+   "REPOSITORY_RELATIVE_PATH": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.m06/semantic_verifier.json",
+   "ACTUAL_BYTE_SIZE": 12605,
+   "ACTUAL_SHA256": "3a3a1e7d069526c4a07a594e44908934aa284b272805f85723cce7bb8d961c7a",
+   "IN_COMMITTED_HEAD": true
+  },
+  {
+   "REPOSITORY_RELATIVE_PATH": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.m06/wrapper_reconciliation.json",
+   "ACTUAL_BYTE_SIZE": 238,
+   "ACTUAL_SHA256": "ac69c86f1bda45d02f43ed141afc77d0162b45e7a4084e00232f55081084c950",
+   "IN_COMMITTED_HEAD": true
+  }
+ ]
+}

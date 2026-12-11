@@ -1,0 +1,157 @@
+{
+  "checkpoint": "A7_R3_FINITE_INTEGRATION_CLOSEOUT",
+  "gate": "G02",
+  "gate_title": "Phase B fixed authority",
+  "how_verified": "verify_phase_b_fixture.py builds a throwaway bare origin and checkout, commits a genuinely valid package there, and runs Phase B once positively and once per injected defect. Each scenario runs in its own temporary repository, so no control depends on the state of the A7 checkout.",
+  "positive": {
+    "scenario": "valid_package_and_publication",
+    "expected": "finalized",
+    "observed": "finalized",
+    "reason_codes": [],
+    "pass": true
+  },
+  "negatives": [
+    {
+      "scenario": "origin_not_the_assigned_origin",
+      "expected": "PUBLICATION_ORIGIN_IS_NOT_THE_ASSIGNED_ORIGIN",
+      "observed": "PUBLICATION_ORIGIN_IS_NOT_THE_ASSIGNED_ORIGIN",
+      "reason_codes": [
+        "PUBLICATION_ORIGIN_IS_NOT_THE_ASSIGNED_ORIGIN"
+      ],
+      "pass": true
+    },
+    {
+      "scenario": "target_not_the_assigned_ref",
+      "expected": "PUBLICATION_TARGET_IS_NOT_THE_ASSIGNED_REF",
+      "observed": "PUBLICATION_TARGET_IS_NOT_THE_ASSIGNED_REF",
+      "reason_codes": [
+        "PUBLICATION_TARGET_IS_NOT_THE_ASSIGNED_REF"
+      ],
+      "pass": true
+    },
+    {
+      "scenario": "protected_refs_narrowed",
+      "expected": "PROTECTED_REFERENCE_UNVERIFIED",
+      "observed": "PROTECTED_REFERENCE_UNVERIFIED",
+      "reason_codes": [
+        "PROTECTED_REFERENCE_UNVERIFIED"
+      ],
+      "pass": true
+    },
+    {
+      "scenario": "protected_ref_value_changed",
+      "expected": "PROTECTED_REFERENCE_UNVERIFIED",
+      "observed": "PROTECTED_REFERENCE_UNVERIFIED",
+      "reason_codes": [
+        "PROTECTED_REFERENCE_UNVERIFIED"
+      ],
+      "pass": true
+    },
+    {
+      "scenario": "stray_head_readopted",
+      "expected": "STRAY_CONTAINMENT_UNVERIFIED",
+      "observed": "STRAY_CONTAINMENT_UNVERIFIED",
+      "reason_codes": [
+        "STRAY_CONTAINMENT_UNVERIFIED"
+      ],
+      "pass": true
+    },
+    {
+      "scenario": "candidate_tree_is_not_the_commit",
+      "expected": "EXPECTED_IDENTITY_MISMATCH",
+      "observed": "EXPECTED_IDENTITY_MISMATCH",
+      "reason_codes": [
+        "EXPECTED_IDENTITY_MISMATCH"
+      ],
+      "pass": true
+    },
+    {
+      "scenario": "mode_is_not_defined",
+      "expected": "MODE_HAS_NO_MANDATORY_POPULATION",
+      "observed": "MODE_HAS_NO_MANDATORY_POPULATION",
+      "reason_codes": [
+        "MODE_HAS_NO_MANDATORY_POPULATION"
+      ],
+      "pass": true
+    },
+    {
+      "scenario": "enclosing_exit_not_bound",
+      "expected": "ENCLOSING_EXIT_NOT_BOUND_TO_PHASE_A",
+      "observed": "ENCLOSING_EXIT_NOT_BOUND_TO_PHASE_A",
+      "reason_codes": [
+        "ENCLOSING_EXIT_NOT_BOUND_TO_PHASE_A"
+      ],
+      "pass": true
+    },
+    {
+      "scenario": "mandatory_artifact_absent_digests_valid",
+      "expected": "MANDATORY_ARTIFACT_ABSENT_FROM_PACKAGE",
+      "observed": "MANDATORY_ARTIFACT_ABSENT_FROM_PACKAGE",
+      "reason_codes": [
+        "MANDATORY_ARTIFACT_ABSENT_FROM_PACKAGE"
+      ],
+      "pass": true
+    }
+  ],
+  "totals": {
+    "controls": 10,
+    "passed": 10
+  },
+  "authorities_fixed_in_this_gate": [
+    {
+      "name": "origin",
+      "was": "a parameter, never compared to the assignment",
+      "now": "compared with the assignment's origin; mismatch is PUBLICATION_ORIGIN_IS_NOT_THE_ASSIGNED_ORIGIN"
+    },
+    {
+      "name": "publication target",
+      "was": "a parameter, never compared to the assignment",
+      "now": "compared with the assignment's ref; mismatch is PUBLICATION_TARGET_IS_NOT_THE_ASSIGNED_REF"
+    },
+    {
+      "name": "protected references",
+      "was": "a caller-supplied expectation map of any size",
+      "now": "compared by name and by value with r3_gate.FROZEN_PROTECTED_REFS; a narrowed map or a changed value is PROTECTED_REFERENCE_UNVERIFIED"
+    },
+    {
+      "name": "stray containment head",
+      "was": "any value the caller supplied",
+      "now": "must equal the literal 515f0fbefed8ac73712fab764aeb4423a0e54f83; anything else is STRAY_CONTAINMENT_UNVERIFIED"
+    },
+    {
+      "name": "candidate head and tree",
+      "was": "the candidate only had to be somewhere behind HEAD, which a never-published candidate satisfies vacuously",
+      "now": "the candidate must be an ancestor of HEAD and must produce its own expected tree (CANDIDATE_COMMIT_NOT_REACHED, CANDIDATE_TREE_IS_NOT_THE_COMMIT_TREE)"
+    },
+    {
+      "name": "run_id and invocation_id",
+      "was": "already compared against supplied expectations",
+      "now": "unchanged, and every one of the four identities must be present before anything else is judged"
+    },
+    {
+      "name": "mode",
+      "was": "not validated before being used to derive the mandatory stage list",
+      "now": "must be a mode the runner defines, and the record's population must contain every mandatory stage for it (MODE_HAS_NO_MANDATORY_POPULATION, POPULATION_NOT_BOUND_TO_THE_MODE)"
+    },
+    {
+      "name": "required artifacts",
+      "was": "only the files the manifest happened to list were checked",
+      "now": "the mode's required artifact set is derived from the runner's stage definitions and checked for presence independently of every digest (MANDATORY_ARTIFACT_ABSENT_FROM_PACKAGE)"
+    },
+    {
+      "name": "remote blob verification",
+      "was": "digests were read out of a tree fetched at the remote head, and that head tree was compared against the candidate tree",
+      "now": "artifacts are hashed out of the fetched objects, and the remote is separately asked - in its own fetch - whether it holds the candidate commit at the expected tree"
+    },
+    {
+      "name": "enclosing exit",
+      "was": "recorded but never checked",
+      "now": "bound to the stage outcomes: a run whose mandatory stages all succeeded must report exit 0, and a run that failed one must not (ENCLOSING_EXIT_NOT_BOUND_TO_PHASE_A)"
+    }
+  ],
+  "not_claimed": [
+    "execution of Phase B against the live origin for a real finalization",
+    "runtime qualification",
+    "A7 final acceptance"
+  ]
+}

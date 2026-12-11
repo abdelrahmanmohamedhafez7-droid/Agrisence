@@ -1,0 +1,11 @@
+{
+  "phase": "B",
+  "finalized": false,
+  "reason_codes": [
+    "PHASE_A_OUTCOME_MISSING"
+  ],
+  "origin": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+  "publication_target": "refs/heads/arena/2992a1da-agrisense",
+  "expected_candidate": "3b9d0b3d01e85f4761c43c1a1d02e7c713b5416c",
+  "recorded_utc": "2026-12-03T23:29:47Z"
+}
