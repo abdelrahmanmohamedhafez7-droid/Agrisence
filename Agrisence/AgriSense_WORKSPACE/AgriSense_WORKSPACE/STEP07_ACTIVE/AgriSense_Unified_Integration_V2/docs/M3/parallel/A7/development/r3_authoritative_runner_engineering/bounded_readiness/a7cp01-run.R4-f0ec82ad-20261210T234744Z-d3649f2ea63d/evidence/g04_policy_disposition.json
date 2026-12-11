@@ -1,0 +1,83 @@
+{
+  "causal_stage": "policy_disposition",
+  "control_id": "A7-R2R1-G04",
+  "duration_s": 0.0825,
+  "expected": "retained inbound refusal is the adopted synthetic policy; the admission ordering observed is identity/boot/session/binding/capability before retention; version policy refuses non-selected versions with no forward authority; the temporal inventory establishes no freshness authority on this route",
+  "notes": [],
+  "observed": {
+    "admission_ordering": {
+      "code_ladder": [
+        "principal_present",
+        "principal_mapping",
+        "credential_lifecycle",
+        "source_topic_binding",
+        "raw_json_parse",
+        "f01_validation",
+        "identity_claim",
+        "session_binding",
+        "boot_binding",
+        "binding_revision",
+        "stream_capability",
+        "channel_capability",
+        "resource_capability",
+        "transport_policy_retain",
+        "accepted"
+      ],
+      "conclusion": "session/boot/binding/capability authority precede the retention policy stage; the earlier documentation claim that retention always precedes freshness/identity/session is incorrect and is corrected",
+      "observed_retained_superseded_session_stage": "trusted_context.session_binding",
+      "retention_stage": "trusted_context.transport_policy_retain"
+    },
+    "retention_policy": {
+      "A7_SELECTED_UPSTREAM_RETAIN_POLICY": "REFUSE_UNLESS_EXPLICIT_ACCEPTED_CLASS_AUTHORITY_EXISTS",
+      "scope": "synthetic A7 selected inbound transport only",
+      "stage": "trusted_context.transport_policy_retain"
+    },
+    "temporal_summary": {
+      "A7_PRODUCTION_FRESHNESS_AUTHORITY": "NOT_ESTABLISHED",
+      "F02_C_PRODUCTION_FRESHNESS_CLOSURE": "MANDATORY_DOWNSTREAM_REQUIREMENT",
+      "freshness_adjudicated_rows": 0,
+      "note": "Presence of content.sent_at is a canonical timestamp, not a freshness policy. The selected route validates syntax/range only; it holds no clock authority and applies no maximum age, replay window or staleness rejection.",
+      "rows_carrying_sent_at": 51,
+      "rows_without_parsable_content": 3,
+      "rows_without_sent_at": 3,
+      "stream_classes": [
+        "CADENCE_STREAM",
+        "DOWNSTREAM_COMMAND_STREAM",
+        "NO_CANONICAL_STREAM",
+        "UP_TELEMETRY_OR_RESULT"
+      ],
+      "streams_carrying_sent_at": [
+        "ack",
+        "capture_request",
+        "capture_status",
+        "command",
+        "heartbeat",
+        "image_receipt",
+        "image_upload",
+        "operation_evidence",
+        "result",
+        "telemetry"
+      ],
+      "total_rows": 54
+    },
+    "version_policy": {
+      "FORWARD_VERSION_AUTHORITY": "NOT_ESTABLISHED",
+      "SELECTED_PROTOCOL_VERSION": "f01-msg/3.0",
+      "SILENT_VERSION_DOWNGRADE": "PROHIBITED",
+      "UNAUTHORIZED_PROTOCOL_VERSIONS": "REFUSED"
+    },
+    "wrapper_version_applicability": {
+      "classification": "WRAPPER_CONTENT_VERSION_CONTRADICTION_NOT_APPLICABLE",
+      "content_version_field": "f01-msg/3.0",
+      "reason": "the accepted wrapper carries only session_id/content/sha256; no wrapper version field exists, so a wrapper-versus-content version contradiction cannot be constructed without inventing a field",
+      "wrapper_keys": [
+        "content",
+        "session_id",
+        "sha256"
+      ],
+      "wrapper_version_field_present": false
+    }
+  },
+  "status": "PASS",
+  "title": "retention, version and temporal dispositions match the accepted source"
+}

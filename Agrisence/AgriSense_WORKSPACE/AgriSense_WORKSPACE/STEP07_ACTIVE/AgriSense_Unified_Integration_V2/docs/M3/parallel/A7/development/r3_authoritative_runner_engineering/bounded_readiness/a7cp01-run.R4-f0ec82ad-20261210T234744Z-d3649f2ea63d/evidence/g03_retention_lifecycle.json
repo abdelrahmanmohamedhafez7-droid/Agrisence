@@ -1,0 +1,88 @@
+{
+  "causal_stage": "retention_lifecycle",
+  "control_id": "A7-R2R1-G03B",
+  "duration_s": 0.4945,
+  "expected": "live non-retained admission; current-context retained refusal at the retention policy; superseded session and superseded boot retained payloads refused by their own authority; a freshly initialized selected late receiver observes the exact retained payload and does not admit it; a later live sentinel is admitted",
+  "notes": [
+    "Each retained case has a distinct payload identity, so attribution cannot be confused. Rejection stage follows the existing admission ordering: boot/session authority precedes the retention-policy stage."
+  ],
+  "observed": {
+    "cases": {
+      "current_context_retained": {
+        "admitted": false,
+        "broker_derived_retain": true,
+        "delivered": true,
+        "payload_len": 538,
+        "puback_reason_code": 0,
+        "raw_sha256": "1da6a01f605b79c19125210d84983ecc964ed63942d6a85ec9cd3a06101c2b03",
+        "reason": "retained inbound delivery is refused: no accepted F01 or registry authority defines a retained upstream class, so retention is never treated as freshness",
+        "stage": "trusted_context.transport_policy_retain",
+        "subscriber_visible_retain": false
+      },
+      "current_live_non_retained": {
+        "admitted": true,
+        "broker_derived_retain": false,
+        "delivered": true,
+        "payload_len": 538,
+        "puback_reason_code": 0,
+        "raw_sha256": "c2b263f5d751424b5d5e64d3f0ab2d840f45cd7b3f9d92b7249ebad460743ab9",
+        "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied",
+        "stage": "trusted_context.accepted",
+        "subscriber_visible_retain": false
+      },
+      "superseded_boot_retained": {
+        "admitted": false,
+        "broker_derived_retain": true,
+        "delivered": true,
+        "payload_len": 546,
+        "puback_reason_code": 0,
+        "raw_sha256": "6d140aa6305f5e8104a9c68f4b193df3feffd5720518b87af5bc39757f7f242f",
+        "reason": "payload boot_id 'synth-boot-old' is not the active server-owned boot 'boot-1'",
+        "stage": "trusted_context.boot_binding",
+        "subscriber_visible_retain": false
+      },
+      "superseded_session_retained": {
+        "admitted": false,
+        "broker_derived_retain": true,
+        "delivered": true,
+        "payload_len": 546,
+        "puback_reason_code": 0,
+        "raw_sha256": "daa167fa2376c64868cc4e8dbaa92cf763cc651d31444f6cd54c22996152e397",
+        "reason": "payload session_id 'synth-session-old' is not the active server-owned session 'session-1'",
+        "stage": "trusted_context.session_binding",
+        "subscriber_visible_retain": false
+      },
+      "valid_later_sentinel": {
+        "admitted": true,
+        "broker_derived_retain": false,
+        "delivered": true,
+        "payload_len": 538,
+        "puback_reason_code": 0,
+        "raw_sha256": "e872d9ffd98644bae220db55de7dd064a7da8d1471106cb4821bb92439b40190",
+        "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied",
+        "stage": "trusted_context.accepted",
+        "subscriber_visible_retain": false
+      }
+    },
+    "late_receiver": {
+      "admitted": false,
+      "assignment": "r1-r2r1-late",
+      "envelope_payload_sha256": "6d140aa6305f5e8104a9c68f4b193df3feffd5720518b87af5bc39757f7f242f",
+      "matched_retained_case": [
+        "superseded_boot"
+      ],
+      "retained_payload_sha256": "6d140aa6305f5e8104a9c68f4b193df3feffd5720518b87af5bc39757f7f242f",
+      "stage": "trusted_context.boot_binding",
+      "subscriber_visible_retain": true,
+      "validated": true
+    },
+    "payload_attribution": {
+      "current_context_retained_sha256": "1da6a01f605b79c19125210d84983ecc964ed63942d6a85ec9cd3a06101c2b03",
+      "note": "the late receiver's retained value is attributed to the retained case it actually carried; the earlier R2 field named matched_prohibited_retained compared the superseded-session payload, which is corrected here",
+      "superseded_boot_retained_sha256": "6d140aa6305f5e8104a9c68f4b193df3feffd5720518b87af5bc39757f7f242f",
+      "superseded_session_retained_sha256": "daa167fa2376c64868cc4e8dbaa92cf763cc651d31444f6cd54c22996152e397"
+    }
+  },
+  "status": "PASS",
+  "title": "selected retention lifecycle: refusal, session/boot authority, late receiver"
+}

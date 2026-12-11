@@ -1,0 +1,47 @@
+{
+  "added": [
+    {
+      "bytes": 30300,
+      "name": "external_termination_observation.json",
+      "sha256": "71fccc97637bad295bb048c732e57569c84aeba204cae18da011aff02bb57dda"
+    },
+    {
+      "bytes": 27947,
+      "name": "assignment.json",
+      "sha256": "da45282b077ef774cef43e9d847cebe2167d1f07ce49041bbf6fccf3d0f865b6"
+    },
+    {
+      "bytes": 430,
+      "name": "supervisor_child_stdout.txt",
+      "sha256": "f1d7c05348feccf974b906236aaddec7336978ceddf096f08aae4c6461d3ee63"
+    },
+    {
+      "bytes": 864,
+      "name": "supervisor_child_stderr.txt",
+      "sha256": "9a9201bd5a9a05d265412c41be2933dca9e6ee733f8b0d3aea5da4525c6ae83e"
+    }
+  ],
+  "manifest_sha256_before": "27a411f503e231090394be88d4a97645509734d6b4fbaf45ec7094bb07b5ce4f",
+  "packaged_by": "a7h.g02_supervisor.package_after_reap (parent process, after reap)",
+  "packaged_by_child": false,
+  "phase_a_digests_untouched": true,
+  "recorded_utc": "2026-12-11T00:21:06Z",
+  "run_id": "a7cp01-run.R4-f0ec82ad-20261210T234744Z-d3649f2ea63d",
+  "schema": "a7-post-reap-packaging/1",
+  "screening": {
+    "checks": 171,
+    "ok": true,
+    "reason_codes": []
+  },
+  "sequence": [
+    "observation_written",
+    "assignment_copied",
+    "child_stdout_written",
+    "child_stderr_written",
+    "records_placed_in_package",
+    "screened",
+    "packaging_recorded",
+    "manifest_regenerated"
+  ],
+  "supervisor_invocation_id": "a7cp01-run.R4-f0ec82ad-20261210T234744Z-d3649f2ea63d-supervisor-1"
+}

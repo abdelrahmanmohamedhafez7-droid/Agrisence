@@ -1,0 +1,11 @@
+{"seq": 1, "tap": "n08", "monotonic": 12579.23846, "event": "tap_listening", "listen": "127.0.0.1:18845", "target": "127.0.0.1:18841"}
+{"seq": 2, "tap": "n08", "monotonic": 12579.361221, "event": "connection_open", "conn": 1, "peer": "127.0.0.1:41843"}
+{"seq": 3, "tap": "n08", "monotonic": 12579.361549, "conn": 1, "dir": "c2s", "dropped": false, "type": "CONNECT", "type_id": 1, "flags": 0, "remaining_length": 80, "protocol_name": "MQTT", "protocol_level": 5, "clean_start_flag": true, "username_flag": true, "password_flag": true, "keepalive": 30, "client_id": "a7-dev-a-1", "username": "synth-principal-dev-a"}
+{"seq": 4, "tap": "n08", "monotonic": 12579.361852, "conn": 1, "dir": "s2c", "dropped": false, "type": "CONNACK", "type_id": 2, "flags": 0, "remaining_length": 9, "session_present": false, "reason_code": 0}
+{"seq": 5, "tap": "n08", "monotonic": 12579.362307, "conn": 1, "dir": "c2s", "dropped": false, "type": "SUBSCRIBE", "type_id": 8, "flags": 2, "remaining_length": 18, "mid": 1, "filters": [{"filter": "a7/trusted/#", "options": 1}]}
+{"seq": 6, "tap": "n08", "monotonic": 12579.36243, "conn": 1, "dir": "s2c", "dropped": false, "type": "SUBACK", "type_id": 9, "flags": 0, "remaining_length": 4, "mid": 1, "reason_codes": [1]}
+{"seq": 7, "tap": "n08", "monotonic": 12579.362924, "conn": 1, "dir": "c2s", "dropped": false, "type": "PUBLISH", "type_id": 3, "flags": 2, "remaining_length": 639, "dup": false, "qos": 1, "retain": false, "topic": "a7/v1/synth-tenant-alpha/synth-node-a/telemetry", "mid": 2, "payload_len": 587, "payload_sha256": "87040d3bb2bf2171808083fb393db584b4015ceb5d6de162d3ab310566b2e729", "properties": {"user_properties": [], "raw_len": 0}}
+{"seq": 8, "tap": "n08", "monotonic": 12579.363154, "conn": 1, "dir": "s2c", "dropped": false, "type": "PUBACK", "type_id": 4, "flags": 0, "remaining_length": 2, "mid": 2}
+{"seq": 9, "tap": "n08", "monotonic": 12579.898735, "conn": 1, "dir": "c2s", "dropped": false, "type": "DISCONNECT", "type_id": 14, "flags": 0, "remaining_length": 0}
+{"seq": 10, "tap": "n08", "monotonic": 12579.899014, "event": "connection_close", "conn": 1, "reason": "eof"}
+{"seq": 11, "tap": "n08", "monotonic": 12726.398969, "event": "tap_stopped"}

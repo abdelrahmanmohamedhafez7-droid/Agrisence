@@ -1,0 +1,12 @@
+{
+  "mode": "host-only",
+  "certified": false,
+  "certification_reason": "MANDATORY_STAGE_FAILED:LOGGER",
+  "candidate": "f0ec82adf501d39b0ef71a9ae18cc9ab891f0599",
+  "fault": "MISSING_PRODUCER_LOG",
+  "enclosing_exit": 1,
+  "phase_a_outcome": "EXECUTED_NOT_CERTIFIED",
+  "phase_b_eligible": false,
+  "packaged_summary_equals_original": true,
+  "packaged_phase_a_equals_original": true
+}

@@ -1,0 +1,61 @@
+{
+  "COMMITTED_ARTIFACT_VERIFICATION": {
+    "attempted": true,
+    "child_exit": null,
+    "detail": "",
+    "exit_code": 1,
+    "invoked_utc": "",
+    "observed": {
+      "note": "staged and committed coverage are distinct conditions",
+      "verified": 165
+    },
+    "ok": false,
+    "reason": "ARTIFACT_EXCLUDED_BY_IGNORE_RULE,ARTIFACT_STAGED_BUT_NOT_COMMITTED",
+    "stage": "COMMITTED_ARTIFACT_VERIFICATION",
+    "wrapper_exit": null
+  },
+  "ENCLOSING_PROCESS": {
+    "attempted": true,
+    "child_exit": null,
+    "detail": "",
+    "exit_code": 1,
+    "invoked_utc": "",
+    "observed": {
+      "enclosing_exit": 1,
+      "source": "runner.enclosing_exit(), derived from the actual stage ledger"
+    },
+    "ok": false,
+    "reason": "MANDATORY_STAGE_FAILED:COMMITTED_ARTIFACT_VERIFICATION",
+    "stage": "ENCLOSING_PROCESS",
+    "wrapper_exit": null
+  },
+  "MANIFEST_COMPLETENESS": {
+    "attempted": true,
+    "child_exit": null,
+    "detail": "",
+    "exit_code": 0,
+    "invoked_utc": "",
+    "observed": {
+      "checks": 165,
+      "entries": 165,
+      "manifest": "/tmp/a7r5cp03/exec/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/bounded_readiness/a7cp01-run.R4-f0ec82ad-20261210T234744Z-d3649f2ea63d/MANIFEST.sha256"
+    },
+    "ok": true,
+    "reason": "OK",
+    "stage": "MANIFEST_COMPLETENESS",
+    "wrapper_exit": null
+  },
+  "binding": {
+    "candidate": "f0ec82adf501d39b0ef71a9ae18cc9ab891f0599",
+    "candidate_tree": "a70c5fcdc7b9a133c53dd600ea491933be159c1d",
+    "invocation_id": "a7cp01-run.R4-f0ec82ad-20261210T234744Z-d3649f2ea63d-producer-1",
+    "manifest": "/tmp/a7r5cp03/exec/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A7/development/r3_authoritative_runner_engineering/requirements_and_control_manifest/control_manifest.json",
+    "manifest_sha256": "ed8300f499b17d8faf5639eac8493370e8044afe31558e6001b88f466e8684a9",
+    "mode": "authoritative",
+    "phase_a_outcome_digest": "a6dd676ebbdfa3f698a82990e4fb7d61407b989f0889016117c07e1b211c1ecb",
+    "run_id": "a7cp01-run.R4-f0ec82ad-20261210T234744Z-d3649f2ea63d",
+    "run_summary_digest": "9054cc012a3fed49a2176799976d109a1670f2ffc5e2ab171ad53297b7f8c07b",
+    "summary_sha256": "9054cc012a3fed49a2176799976d109a1670f2ffc5e2ab171ad53297b7f8c07b"
+  },
+  "terminal_record_sha256": "ede398a59302a78caa6656a8a76f9deb88d810db699b0385e609fa0c990a24d0"
+}
