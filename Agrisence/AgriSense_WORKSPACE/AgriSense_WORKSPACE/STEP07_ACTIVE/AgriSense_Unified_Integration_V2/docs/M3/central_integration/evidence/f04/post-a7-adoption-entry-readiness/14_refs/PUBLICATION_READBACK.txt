@@ -1,0 +1,40 @@
+PUBLICATION READBACK — completed and verified
+=============================================
+Publication target   refs/heads/arena/b7904c38-agrisence
+Method               fast-forward push, never --force
+Pre-push remote      a3d19838a21d3171170545d561fcf727a41a894f   (= entry HEAD)
+Pushed              a3d19838..e6919b3a
+Commits published   2
+
+READBACK (authoritative `git ls-remote`, re-fetched and re-checked)
+  remote ref sha     e6919b3ab8a1a78d55086db641801951557c0721
+  local HEAD         e6919b3ab8a1a78d55086db641801951557c0721
+  identical          YES
+  remote tree        68265355fc99b7c331650491120a86ff87c4d3e3
+  local tree         68265355fc99b7c331650491120a86ff87c4d3e3
+  trees identical    YES
+  remote object type commit
+
+PARENT CHAIN (read from the remote object itself)
+  e6919b3a  EP-01-R1 evidence commit
+    parent  f34039cf440984422371b6031c602dc4bcd9b1a5   tested candidate
+      parent a3d19838a21d3171170545d561fcf727a41a894f   ENTRY HEAD (confirmed)
+
+EVIDENCE BYTES VERIFIED FROM REMOTE OBJECTS (not the worktree)
+  68 inventory entries checked with `git show <remote>:<path>`
+  mismatches: 0
+
+PROTECTED REFERENCE PRESERVATION
+  all 9 frozen refs PRESERVED:
+    main d80f903e · arena/39adb68d 41db190a · arena/33eb9825 73075c29
+    arena/eb780cb6 2c3c4775 · arena/ab4efc72 40ed0c3f · parallel/a5-offline-tooling 40e6eb71
+    arena/797cdd6a 0b811b56 · arena/2992a1da e6238be9 · parallel/a7-secure-transport d57dfd05
+  refs whose sha changed: exactly ONE — refs/heads/arena/b7904c38-agrisence
+  (the authorized publication target). No other branch, tag or ref was created,
+  deleted or moved. No branch was created; no merge was performed.
+
+NOTE ON A NEARBY BRANCH NAME
+  refs/heads/arena/b7904c38-agrisense exists and is a DIFFERENT branch (tip 91ff1cf3).
+  It was not touched. A readback command that mistyped "-agrisence" as "-agrisense"
+  initially reported that branch's tree; the authoritative ls-remote output above is
+  the correct reading, and the local remote-tracking ref confirms it.
