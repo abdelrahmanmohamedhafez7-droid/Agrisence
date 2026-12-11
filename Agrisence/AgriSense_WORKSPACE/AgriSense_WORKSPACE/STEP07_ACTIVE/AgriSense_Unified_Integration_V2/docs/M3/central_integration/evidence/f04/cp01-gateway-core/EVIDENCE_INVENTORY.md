@@ -3,7 +3,7 @@
 Repo-relative to `docs/M3/central_integration/evidence/f04/cp01-gateway-core/`.
 Sizes in bytes; SHA-256 over exact file bytes.
 
-Artifacts: 20
+Artifacts: 21
 
 | Path | Bytes | SHA-256 |
 |---|---:|---|
@@ -11,6 +11,7 @@ Artifacts: 20
 | `01_SUMMARY.md` | 8744 | `95696373b62242e952fa095c5a1baa1f500f0866577423eb566486565fad644d` |
 | `02_TESTS_AND_REGRESSION.md` | 5691 | `7a1c55839cb2261da2c35ed014eea8fc1feee426bb889f48e2132a05fdc24edb` |
 | `03_SOURCE_PROVENANCE.md` | 2077 | `c9181afad2605e0d66298e0319edcd35c0044210975edc1155da3d471be1a68e` |
+| `05_PUBLICATION_READBACK.md` | 3674 | `15d211dc070455cee53d5788b9434e3c9170723f86d0cd41a8480b586fe0e661` |
 | `A5_A6_PREDICATES.md` | 5095 | `68466306d4299e953bee3aaabb84cce735887fc21902713fd2557552903e560f` |
 | `CP02_BROKER_WORK_PACKAGE.md` | 7484 | `21e64d1017341ffd52c934da0a9826f8d27791f390e0eedbd94e2b2e3c138221` |
 | `ENTRY_REF_INVENTORY.txt` | 3309 | `ebc23da41046ea320d44f992bcf0845eb9c29c0335a0a8aaf1e5d7c1b4141d93` |
