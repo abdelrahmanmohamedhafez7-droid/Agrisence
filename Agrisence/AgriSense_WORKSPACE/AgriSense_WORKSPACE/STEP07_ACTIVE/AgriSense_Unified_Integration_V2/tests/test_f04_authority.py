@@ -109,10 +109,27 @@ def test_derivation_refuses_a_non_simulation_environment():
 
 
 def test_environment_mismatch_between_context_and_ingress_is_refused():
+    """The context/ingress environment equality is enforced on its OWN merits.
+
+    A first attempt at this control passed ``environment='other'`` with the ingress in
+    ``sim``, which was refused by the *non-simulated environment* guard instead -- a
+    refusal for an unrelated reason, which proves nothing about the equality check.
+    Here the ingress IS the isolated environment and only the CONTEXT disagrees, so
+    the equality guard is the only thing that can refuse it.
+    """
     ctx = simulated_context(principal_ref='principal', credential_version=1,
-                            environment='other')
+                            environment='elsewhere')
+    assert ctx.is_network_authenticated() is False
     with pytest.raises(PrincipalRefused, match='does not match'):
         derive_f02_principal(ctx, environment=S.ENVIRONMENT)
+
+
+def test_a_context_that_agrees_with_its_environment_is_accepted():
+    """The positive half: the equality guard is not refusing everything."""
+    ctx = simulated_context(principal_ref='principal', credential_version=1,
+                            environment=S.ENVIRONMENT)
+    derived = derive_f02_principal(ctx, environment=S.ENVIRONMENT)
+    assert derived.principal.environment == S.ENVIRONMENT
 
 
 def test_broker_context_type_exists_but_is_refused_in_simulation():

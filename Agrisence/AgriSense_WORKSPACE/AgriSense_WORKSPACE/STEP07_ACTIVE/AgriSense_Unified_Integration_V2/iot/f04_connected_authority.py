@@ -344,7 +344,22 @@ class ConnectedAuthorityCoordinator:
 
         from iot import f03_connected as connected
 
-        base = connected.expected_authority(self._ledger_conn, command_id)
+        try:
+            base = connected.expected_authority(self._ledger_conn, command_id)
+        except Exception as exc:                      # noqa: BLE001
+            # A receipt naming a command the ledger has never heard of is not an
+            # ambiguous state that might resolve on retry -- there is no command to
+            # reconcile against, and no amount of waiting creates one. It is refused
+            # as *unknown*, cleanly, instead of escaping as an uncaught exception
+            # from three layers down (which is how a caller ends up with a stack
+            # trace where it expected a verdict).
+            raise ReconciliationRequired(ReconciliationCharge(
+                node_id='', subject='no_durable_command',
+                detail=f'the receipt names command {command_id!r} which the ledger '
+                       f'does not hold; there is no authority to establish and none '
+                       f'will appear by retrying',
+                observed={'command_id': command_id,
+                          'error': type(exc).__name__}))
         row = self._ledger_conn.execute(
             'SELECT wire_session_id, wire_device_id, wire_credential_id, '
             '       wire_issuer_node, wire_authority_revision, disposition, '

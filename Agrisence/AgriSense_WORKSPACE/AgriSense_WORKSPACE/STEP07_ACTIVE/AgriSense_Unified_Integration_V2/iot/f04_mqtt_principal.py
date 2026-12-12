@@ -65,9 +65,14 @@ _PUBLISH = re.compile(
 #: ``Client dev-1 disconnected.`` / ``Client dev-1 closed its connection.``
 _DISCONNECT = re.compile(r"Client (?P<client>[^\s]+) (?:disconnected|closed its connection)")
 
-#: ``Denied PUBLISH from dev-1 on 'topic'`` -- an ACL refusal by the broker itself.
+#: ``Denied PUBLISH from dev-1 (d0, q1, r0, m1, 'topic', ... (5 bytes))`` -- an ACL
+#: refusal by the broker itself. The parenthesised form is what Mosquitto 2.0.23
+#: actually writes; an earlier pattern expecting ``on 'topic'`` matched nothing and
+#: would have made "no denial recorded" look like "no denial happened".
 _DENIED = re.compile(
-    r"Denied PUBLISH from (?P<client>[^\s]+) (?:to|on) '(?P<topic>[^']+)'")
+    r"Denied PUBLISH from (?P<client>[^\s]+) "
+    r"\(d(?P<dup>\d), q(?P<qos>\d), r(?P<retain>\d), m(?P<mid>\d+), "
+    r"'(?P<topic>[^']+)'")
 
 
 @dataclass

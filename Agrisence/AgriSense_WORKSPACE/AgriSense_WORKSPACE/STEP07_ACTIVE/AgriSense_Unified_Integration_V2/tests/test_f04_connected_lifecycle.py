@@ -766,3 +766,108 @@ def test_C3_accepted_without_receipt_is_not_acceptance():
     out = gw._classify_ingress_outcome(NoReceipt(), derived=derived, delivery=delivery)
     assert out['outcome'] == 'refused'
     assert out['refusal']['reason'] == 'accepted_outcome_without_receipt'
+
+
+# =========================================================================== #
+# CP02 A4 — the dispatch path frames a COMMAND with a real lifetime
+# =========================================================================== #
+def test_A4_dispatch_frames_a_command_not_telemetry(world):
+    """A4: the frame the outbox hands the transport says 'command', with a lifetime.
+
+    Before CP02 it said 'telemetry', which made the carrier's own report about what
+    it was carrying false. The transport's ``sent`` record is the evidence: it is
+    what the real port observed, not what the gateway intended.
+    """
+    root, conn = world
+    command, _sha = _bound_command(conn)
+    t = SimulationTransport(environment=ENV)
+    gw = _gateway(executor=None, conn=conn, transport=t)
+    claim = outbox.claim_next(conn, owner_token='o', now_utc=NOW)
+    assert claim is not None
+    result = gw.dispatch_claimed(claim, owner_token='o')
+    assert result['outcome'] == 'dispatched', result
+
+    assert len(t.sent) == 1
+    frame = t.sent[0]
+    assert frame.delivery_kind == 'command', frame.delivery_kind
+    # The command expires at 01:00 and the clock is at 00:00: a 3600s lifetime.
+    assert frame.message_expiry_s == 3600, frame.message_expiry_s
+
+
+def test_A4_an_expired_command_is_not_dispatched(world):
+    """A4: a command whose life ran out in the outbox is refused, not sent stale."""
+    root, conn = world
+    command, _sha = _bound_command(conn, expires='2026-12-06T00:30:00Z')
+    t = SimulationTransport(environment=ENV)
+    # A clock past the command's expiry.
+    late = S.DeterministicClock.at('2026-12-06T00:45:00Z')
+    gw = Gateway(executor=None, environment=ENV, transport=t, clock=late,
+                 ledger_conn=conn,
+                 node_topics={'up': 'agrisense/up/{node_id}',
+                              'down': 'agrisense/down/{node_id}'})
+    claim = outbox.claim_next(conn, owner_token='o', now_utc=late.now_utc)
+    if claim is None:
+        # The outbox itself already refused to claim an expired command: that is a
+        # stronger gate and equally acceptable. Assert nothing was sent.
+        assert t.sent == ()
+        return
+    result = gw.dispatch_claimed(claim, owner_token='o')
+    assert result['outcome'] != 'dispatched', result
+    assert t.sent == (), 'an expired command must never reach the transport'
+
+
+# =========================================================================== #
+# CP02 A1 — the complete projection is load-bearing on the gateway path
+# =========================================================================== #
+def test_A1_a_receipt_naming_no_durable_command_is_refused(world):
+    """R1: the projection is read from the ledger; an unknown command refuses first."""
+    root, conn = world
+    command, sha = _bound_command(conn)
+    raw = _ack(command, sha, command_id='cmd-does-not-exist')
+    before = _inbox(conn)
+    with _executor(root) as ex:
+        result = _gateway(executor=ex, conn=conn).admit_receipt(
+            _deliver(raw), source_id='src-unknown')
+    assert result['outcome'] in ('refused', 'reconciliation_required'), result
+    assert _inbox(conn) == before, 'no inbox row may be created for an unknown command'
+
+
+def test_A1_an_incomplete_projection_cannot_prove_correspondence(world, monkeypatch):
+    """C2: a projection that omits a field must refuse, not skip the comparison.
+
+    The CP01 loop did ``if theirs is None: continue``, so a projection carrying only
+    ``node_id`` satisfied the loop for session, boot and binding without ever
+    comparing them. This control makes the projection incomplete for a single field
+    that genuinely matches, so nothing but the missing-field refusal can fire.
+    """
+    root, conn = world
+    command, sha = _bound_command(conn)
+    real = connected.expected_authority
+
+    def projection_without_boot(c, command_id):
+        expected = real(c, command_id)
+        expected = dict(expected)
+        expected.pop('boot_id', None)
+        return expected
+
+    # The coordinator builds its own projection; drop boot_id from the underlying
+    # ledger read it delegates to.
+    monkeypatch.setattr(connected, 'expected_authority', projection_without_boot)
+    from iot.f04_connected_authority import ConnectedAuthorityCoordinator
+    real_issue = ConnectedAuthorityCoordinator._issue_identity
+
+    def issue_without_boot(self, command_id, payload, digest):
+        identity = real_issue(self, command_id, payload, digest)
+        identity.pop('boot_id', None)
+        return identity
+
+    monkeypatch.setattr(ConnectedAuthorityCoordinator, '_issue_identity',
+                        issue_without_boot)
+    before = _inbox(conn)
+    with _executor(root) as ex:
+        result = _gateway(executor=ex, conn=conn).admit_receipt(
+            _deliver(_ack(command, sha)), source_id='src-incomplete')
+    assert result['outcome'] == 'reconciliation_required', result
+    assert result['charge']['subject'] == 'boot_id_missing_from_projection'
+    assert result['retry_eligible'] is False
+    assert _inbox(conn) == before

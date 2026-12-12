@@ -43,11 +43,12 @@ credential -> active node -> tenant -> deployment -> active binding -> active
 session chain and return a ``SessionAuthority``. The gateway then requires that
 snapshot to agree, field by field, with the ledger's expectation for the command.
 
-The two stores are distinct and there is no cross-store transaction. The
-linearization boundary is stated in ``_revalidate_receipt_authority``: the F02
-snapshot is taken before F03 consumption, a *second* F02 snapshot is taken after,
-and the receipt is refused unless both agree. That turns "authority changed
-between check and consumption" from an unobservable race into a refuseable one.
+The two stores are distinct and there is no cross-store transaction. CP01-R1
+detected a change between the F02 check and F03 consumption; CP02 *orders* the two
+operations instead. The receipt is admitted only inside an exclusive per-node
+authority lease, held across the F02 read, the F03 consumption and the re-read, so
+a revocation cannot commit in that window at all. The ordering is recorded in the
+result and no atomicity across stores is claimed.
 
 CROSS-STORE HONESTY
 -------------------
@@ -142,43 +143,7 @@ REQUIRED_PROFILE = 'profiles_dynamic_draft.json'
 #: Every field of the F02 session-authority snapshot that the ledger's expectation
 #: for a command must agree with. Named once and reused, because a second slightly
 #: different copy of an authority rule is how two boundaries drift apart.
-_RECEIPT_AUTHORITY_FIELDS = (
-    ('node_id', 'node_id', 'node'),
-    ('session_id', 'session_id', 'session'),
-    ('boot_id', 'boot_id', 'boot'),
-    ('binding_revision', 'binding_revision', 'binding'),
-)
 
-
-@dataclass(frozen=True)
-class ReceiptAuthoritySnapshot:
-    """The F02 authority facts the gateway established for one receipt.
-
-    Deliberately only what the supported F02 boundary actually returned. There is no
-    invented field and no caller-supplied value; ``evidence()`` is what a control
-    asserts against.
-    """
-
-    node_id: str
-    session_id: str
-    boot_id: str
-    credential_version: int
-    binding_revision: int
-    principal_ref: str
-
-    def evidence(self) -> dict:
-        return {
-            'node_id': self.node_id,
-            'session_id': self.session_id,
-            'boot_id': self.boot_id,
-            'credential_version': self.credential_version,
-            'binding_revision': self.binding_revision,
-            'principal_ref': self.principal_ref,
-        }
-
-
-class ReceiptAuthorityRefused(GatewayRefused):
-    """The receipt's transport principal holds no current F02 authority for it."""
 
 
 class Gateway:
@@ -522,100 +487,6 @@ class Gateway:
         if template is None:
             return None
         return template.format(node_id=node_id)
-
-    def _revalidate_receipt_authority(self, derived, *, message,
-                                      phase: str) -> ReceiptAuthoritySnapshot:
-        """Establish that the transport principal holds current F02 authority here.
-
-        Uses the supported F02 entry point and nothing else:
-        ``SimulationExecutor.authorize_session(principal, session_id, claimed_node=)``
-        runs ``Sessions.authorize_session`` on the executor's owner thread inside the
-        managed lease, in its own transaction, validating extension/boundary/replay
-        and then resolving node + binding revision from the principal, the session row
-        from the node, and the credential version and binding revision the session was
-        opened under. No private transaction helper is called through an unowned
-        connection and no authorization SQL is written here.
-
-        The snapshot must then agree with the ledger's expectation for the command.
-        That is the correspondence Central required: F03 says which device the command
-        belongs to, F02 says whether this speaker currently is that device.
-
-        Raises ``ReceiptAuthorityRefused`` carrying an attributable refusal.
-        """
-        body = message.body
-        command_id = getattr(body, 'command_id', None)
-        if not command_id:
-            raise ReceiptAuthorityRefused(GatewayRefusal(
-                'structure', 'receipt_names_no_command', boundary='f01_contracts'))
-
-        # The command's expectation is read from the durable ledger, never supplied.
-        from iot import f03_connected as connected
-        try:
-            expected = connected.expected_authority(self._ledger_conn, command_id)
-        except Exception as exc:              # noqa: BLE001
-            raise ReceiptAuthorityRefused(GatewayRefusal(
-                'authority', 'no_durable_command', boundary='f03_connected',
-                detail=f'{type(exc).__name__}: {str(exc)[:160]}'))
-
-        if self._executor is None:
-            # Without an executor there is no F02 lease to ask, and "cannot establish"
-            # must never be rounded to "established".
-            raise ReceiptAuthorityRefused(GatewayRefusal(
-                'authority', 'f02_authority_unavailable', boundary='f02_sessions',
-                detail='the gateway was constructed without an F02 executor; receipt '
-                       'authority cannot be established and is refused'))
-
-        try:
-            handle = self._executor.authorize_session(
-                derived.principal, getattr(message, 'session_id', None),
-                claimed_node=expected['node_id'])
-            authority = handle.result(timeout=30)
-        except Exception as exc:              # noqa: BLE001
-            # The F02 boundary refuses an inactive/revoked/superseded identity with one
-            # uniform reason, by design. The gateway reports that it was F02 that
-            # refused, which is what a control asserts.
-            raise ReceiptAuthorityRefused(GatewayRefusal(
-                'authority', 'f02_receipt_authority_refused', boundary='f02_sessions',
-                detail=f'{type(exc).__name__}: {str(exc)[:160]}',
-                context={'phase': phase}))
-
-        snapshot = ReceiptAuthoritySnapshot(
-            node_id=authority.node_id,
-            session_id=authority.session_id,
-            boot_id=authority.boot_id,
-            credential_version=authority.credential_version,
-            binding_revision=authority.binding_revision,
-            principal_ref=derived.principal.principal_ref,
-        )
-
-        # Correspondence with the durable command. A snapshot that is internally valid
-        # but describes a different session/boot/binding than the command was issued
-        # under is not authority for THIS command.
-        for field, expected_key, label in _RECEIPT_AUTHORITY_FIELDS:
-            mine = getattr(snapshot, field)
-            theirs = expected.get(expected_key)
-            if theirs is None:
-                continue          # the ledger does not state it; nothing to contradict
-            if str(mine) != str(theirs):
-                raise ReceiptAuthorityRefused(GatewayRefusal(
-                    'authority', f'receipt_{label}_not_the_command_{label}',
-                    boundary='f02_sessions',
-                    detail=f'F02 current {label} is {mine!r} but the command was '
-                           f'issued under {theirs!r}',
-                    context={'phase': phase}))
-
-        # The message must also agree, which catches an F01 frame naming a session the
-        # principal is not currently on even when the ledger row is stale.
-        for field, label in (('node_id', 'node'), ('boot_id', 'boot'),
-                             ('session_id', 'session'), ('binding_revision', 'binding')):
-            if str(getattr(message, field, None)) != str(getattr(snapshot, field)):
-                raise ReceiptAuthorityRefused(GatewayRefusal(
-                    'authority', f'receipt_{label}_not_current_in_f02',
-                    boundary='f02_sessions',
-                    detail=f'message {label} contradicts the current F02 {label}',
-                    context={'phase': phase}))
-
-        return snapshot
 
     # ------------------------------------------------------------------ #
     # Inbound: F03 connected receipts (ack / result)

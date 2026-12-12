@@ -89,6 +89,18 @@ def _attestation_verifier():
     return _ATTESTATION_VERIFIER
 
 
+def _reset_attestation_verifier_for_tests() -> None:
+    """TEST-ONLY: forget the installed verifier so each control starts clean.
+
+    Deliberately named ``for_tests`` and deliberately underscore-private: production
+    code has no legitimate reason to swap the verifier mid-process, and a public
+    reset would be the seam an attacker uses to install a permissive one. The
+    ``install_attestation_verifier`` guard remains the real invariant.
+    """
+    global _ATTESTATION_VERIFIER
+    _ATTESTATION_VERIFIER = None
+
+
 @dataclass(frozen=True)
 class DerivedPrincipal:
     """The F02 principal plus the provenance needed to attribute a decision."""

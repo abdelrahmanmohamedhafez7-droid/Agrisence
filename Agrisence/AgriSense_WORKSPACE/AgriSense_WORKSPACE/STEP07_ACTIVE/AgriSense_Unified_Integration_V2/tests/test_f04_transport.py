@@ -219,3 +219,68 @@ def test_dispatch_result_is_not_a_delivery_confirmation():
     r = DispatchResult(outcome='dispatched')
     assert not hasattr(r, 'delivered_to_device')
     assert not hasattr(r, 'actuated')
+
+
+# =========================================================================== #
+# CP02 A4: command framing and lifetime
+# =========================================================================== #
+def test_command_is_a_delivery_kind_but_not_an_inbound_one():
+    """A command is a first-class carrier kind outbound, and refused inbound.
+
+    Before CP02 the vocabulary had no 'command', so a down-channel command was framed
+    as 'telemetry' -- the carrier's own statement about what it carried was false.
+    The inbound set stays narrow: a device never sends a command up.
+    """
+    from iot.f04_transport import INBOUND_DELIVERY_KINDS
+    assert 'command' in DELIVERY_KINDS
+    assert 'command' not in INBOUND_DELIVERY_KINDS
+    # The historical members are untouched: this is additive.
+    for kind in ('telemetry', 'heartbeat', 'ack', 'result'):
+        assert kind in DELIVERY_KINDS and kind in INBOUND_DELIVERY_KINDS
+
+
+def test_outbound_command_expiry_is_the_remaining_lifetime():
+    """600s of life minus 100s elapsed is a 500s expiry, not the original 600."""
+    from iot.f04_transport import OutboundFrame
+    frame = OutboundFrame.for_command(
+        raw_payload=RAW, topic='agrisense/down/n',
+        expires_at_utc='2026-12-06T00:10:00Z',
+        now_utc='2026-12-06T00:01:40Z')
+    assert frame.delivery_kind == 'command'
+    assert frame.message_expiry_s == 500
+
+
+def test_an_expired_command_cannot_be_framed_for_carriage():
+    """A command with no remaining life must not become a frame at all."""
+    from iot.f04_transport import OutboundFrame
+    with pytest.raises(TransportRefused, match='expired'):
+        OutboundFrame.for_command(
+            raw_payload=RAW, topic='agrisense/down/n',
+            expires_at_utc='2026-12-06T00:10:00Z',
+            now_utc='2026-12-06T00:10:00Z')
+    with pytest.raises(TransportRefused, match='expired'):
+        OutboundFrame.for_command(
+            raw_payload=RAW, topic='agrisense/down/n',
+            expires_at_utc='2026-12-06T00:10:00Z',
+            now_utc='2026-12-06T00:20:00Z')
+
+
+def test_a_sub_second_remainder_is_not_truncated_to_zero():
+    """Ceiling, not floor: a 0.4s remainder is 1s, because 0 means 'no lifetime'."""
+    from iot.f04_transport import OutboundFrame
+    frame = OutboundFrame.for_command(
+        raw_payload=RAW, topic='agrisense/down/n',
+        expires_at_utc='2026-12-06T00:00:00.400000Z',
+        now_utc='2026-12-06T00:00:00.000000Z')
+    assert frame.message_expiry_s == 1
+
+
+def test_an_outbound_expiry_must_be_positive_when_present():
+    """A zero or negative expiry is unrepresentable, not merely discouraged."""
+    from iot.f04_transport import OutboundFrame
+    with pytest.raises(TransportRefused, match='positive integer'):
+        OutboundFrame(raw_payload=RAW, topic='t', delivery_kind='command',
+                      message_expiry_s=0)
+    with pytest.raises(TransportRefused, match='positive integer'):
+        OutboundFrame(raw_payload=RAW, topic='t', delivery_kind='command',
+                      message_expiry_s=-5)
