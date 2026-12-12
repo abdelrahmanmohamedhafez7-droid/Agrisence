@@ -1,4 +1,14 @@
-# P1 runtime recovery — current CP06-R2 status
+# P1 runtime recovery — CP06-R3 reconstructed correction (local checkpoint)
+
+**Result: the reconstructed focused C04 six-wheel proof passed; full cold recovery and runtime qualification remain untested.** The source is authenticated published CP06-R2 entry `e3ddb2309ec0b800d4b8e178d147ffa59cdaf11d` (tree `8fa5a76b25e03e5fd5ab449aa662b7ca8c852a6b`, parent `8b8c345557965899daeaeec0193658f95b5cd51a`). Implementation checkpoint `fa7771fef658d560808b52c7a8e9b2bfcfe18571` descends directly from that entry.
+
+A fresh disposable CPython 3.11.2 build-tools venv installed only the six locked C04 candidates through a private, verified wheelhouse and exact named pins with hashes. All six origins/redirects, filenames, versions, target tags, recorded byte counts and SHA-256 values passed. Raw `pip freeze --all` was **96 bytes / six entries**, byte-identical to the immutable canonical freeze, SHA-256 `60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2`; `pip check` returned `No broken requirements found.` Evidence: [`evidence/CP06-R3/c04-positive.json`](evidence/CP06-R3/c04-positive.json), raw bytes [`c04-raw-freeze.txt`](evidence/CP06-R3/c04-raw-freeze.txt), and [`post-proof-validation.json`](evidence/CP06-R3/post-proof-validation.json).
+
+The prior temporary R3 worktree/report/proof artifacts were absent and are **not** claimed recovered. This run independently reproduced a separate one-wheel PEP 610 direct-URL negative control; the earlier separately reported one-wheel control remains historical and distinct from this six-wheel positive proof. Synthetic helper controls passed 34/34, preserved cold-protocol controls 22/22, and mocked C08/C10 path checks passed 4/4. These controls are not stage qualification.
+
+This is a **focused helper/live-gate proof only**, not a full cold-driver C04 pass: C01 and the cold driver were not run. C08/C10 were not executed; no scientific wheels were downloaded, no broker was built, and no Paho wheel was installed. C05-C13, new-runtime qualification, full cold recovery and clean-host transfer remain untested. P1-04 remains **not technically candidate-ready, not accepted**, and no P1-05 work is authorized by this result. No remote write, merge, deployment or physical actuation occurred. Next: Independent Central review; any full recovery requires separate authorization and fresh roots bound to the reviewed publication.
+
+## Historical CP06-R2 status (preserved)
 
 **Bounded independent execution; blocked at C04.** On 2026-12-12, the authenticated published entry was `8b8c345557965899daeaeec0193658f95b5cd51a` (tree `9d96136584e321a772762047c12b9a7b4182c432`, parent `0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f`) on the actual Arena branch `arena/fc6ee1ee-agrisence`. Three new empty, owner-private roots were created; the previous producing runtime was not used.
 

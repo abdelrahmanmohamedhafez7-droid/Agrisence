@@ -5,8 +5,9 @@ import tempfile
 import time
 from types import SimpleNamespace
 
-from cold_recovery import BASE, IDS, Cold, atomic, executable, predecessor, protect, wheel
+from cold_recovery import BASE, IDS, Cold, atomic, executable, predecessor, protect
 from recover_runtime import Blocked, ROOT, assert_freeze, require_storage, verified
+from verified_wheels import parse_candidate
 
 
 def main():
@@ -34,7 +35,7 @@ def main():
         (r/'archive').write_bytes(b'fixture'); (r/'escape').symlink_to('/dev/null')
         check('input_digest_mismatch',lambda:verified(r,'archive','0'*64),'identity mismatch')
         check('cache_symlink_rejected',lambda:verified(r,'escape','0'*64),'unexpected symlink')
-        check('wheel_origin_rejected',lambda:wheel('https://example.org/w.whl','0'*64),'invalid pinned wheel')
+        check('wheel_origin_rejected',lambda:parse_candidate({'pin':'demo==1.0','url':'https://example.org/packages/ab/w.whl','filename':'w.whl','sha256':'0'*64}),'unapproved wheel origin')
         check('incorrect_freeze',lambda:assert_freeze(b'bad',{'freeze':'expected'}),'freeze mismatch')
         (r/'marker').write_text('PASS\n')
         check('invalid_completion_marker',lambda:c.write_marker(r,'marker'),'invalid stage marker')
@@ -69,6 +70,9 @@ def main():
             check('wrong_pth',c.packages_live,'identity mismatch')
         finally:
             cold_recovery.executable=real
+        atomic(e/'target.json',dict(runtime=str(r),broker=str(q),entry='0'*40,contract=c.contract))
+        c.a.operation='resume'
+        check('historical_target_identity_substitution_rejected',c.run,'resume target/contract mismatch')
     print(json.dumps(results,indent=2))
     return 0 if all(x['pass'] for x in results.values()) else 1
 

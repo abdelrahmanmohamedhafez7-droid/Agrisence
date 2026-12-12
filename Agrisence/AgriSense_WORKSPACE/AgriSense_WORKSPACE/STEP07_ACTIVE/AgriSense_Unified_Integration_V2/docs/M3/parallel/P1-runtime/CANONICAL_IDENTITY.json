@@ -275,5 +275,90 @@
     "observed_build_tools_freeze_sha256": "d1b12108beeac36d1472879fae4cd944ef333d1635686a276ebfa7218313b16e",
     "expected_build_tools_freeze_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
     "blocker": "C04 exact freeze mismatch after hash-enforced direct-URL installs; C05-C13 not reached"
-  }
+  },
+  "cp06_r3_reconstructed_c04_proof": {
+    "status": "ACTUAL_FOCUSED_C04_SIX_WHEEL_PROOF_PASS_NOT_FULL_COLD_RECOVERY",
+    "source_entry": {
+      "commit": "e3ddb2309ec0b800d4b8e178d147ffa59cdaf11d",
+      "tree": "8fa5a76b25e03e5fd5ab449aa662b7ca8c852a6b",
+      "parent": "8b8c345557965899daeaeec0193658f95b5cd51a"
+    },
+    "implementation_checkpoint": {
+      "commit": "fa7771fef658d560808b52c7a8e9b2bfcfe18571",
+      "tree": "507d12a8eccb6deeb2ab54ca9157ddd9294ebe8f",
+      "parent": "e3ddb2309ec0b800d4b8e178d147ffa59cdaf11d"
+    },
+    "interpreter": {
+      "base_prefix": "/usr",
+      "executable": "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/positive-runtime/build-tools/bin/python",
+      "executable_resolved": "/usr/bin/python3.11",
+      "implementation": "CPython",
+      "prefix": "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/positive-runtime/build-tools",
+      "version": "3.11.2",
+      "version_info": [
+        3,
+        11,
+        2
+      ]
+    },
+    "pip_module_version_resolution": "pip 23.0.1 from /tmp/p1-cp06-r3-c04-proof-w91jbgh_/positive-runtime/build-tools/lib/python3.11/site-packages/pip (python 3.11)",
+    "candidate_count": 6,
+    "candidate_pins": [
+      "meson==1.9.2",
+      "ninja==1.13.0",
+      "pip==23.0.1",
+      "pkgconf==3.0.7.post0",
+      "pkgconfig==1.5.5",
+      "setuptools==66.1.1"
+    ],
+    "candidate_bytes_total": 4616183,
+    "all_locked_bytes_and_hashes_match": true,
+    "raw_freeze": {
+      "bytes": 96,
+      "entries": 6,
+      "sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
+      "expected_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
+      "byte_equal": true
+    },
+    "pip_check": {
+      "exit": 0,
+      "output": "No broken requirements found.\n"
+    },
+    "tool_versions_and_resolution": {
+      "meson": {
+        "path": "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/positive-runtime/build-tools/bin/meson",
+        "resolved_path": "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/positive-runtime/build-tools/bin/meson",
+        "version_output": "1.9.2"
+      },
+      "ninja": {
+        "path": "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/positive-runtime/build-tools/bin/ninja",
+        "resolved_path": "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/positive-runtime/build-tools/bin/ninja",
+        "version_output": "1.13.0.git.kitware.jobserver-pipe-1"
+      },
+      "pkg-config": {
+        "path": "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/positive-runtime/build-tools/bin/pkg-config",
+        "resolved_path": "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/positive-runtime/build-tools/bin/pkg-config",
+        "version_output": "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/positive-runtime/build-tools/bin/pkg-config:8: UserWarning: PKG_CONFIG_PATH not specified, and the system is unavailable! The 'pkgconf' executable provided by pkgconf-pypi does not support searching for system-level .pc files, you must provide a search path instead. If you want the search path to be computed from the installed Python packages, please use the 'pkgconf-pypi' executable instead, or set FORCE_PKGCONF_PYPI.\n  sys.exit(_vanilla_entrypoint())\n3.0.7"
+      },
+      "pkgconf": {
+        "path": "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/positive-runtime/build-tools/bin/pkgconf",
+        "resolved_path": "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/positive-runtime/build-tools/bin/pkgconf",
+        "version_output": "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/positive-runtime/build-tools/bin/pkgconf:8: UserWarning: PKG_CONFIG_PATH not specified, and the system is unavailable! The 'pkgconf' executable provided by pkgconf-pypi does not support searching for system-level .pc files, you must provide a search path instead. If you want the search path to be computed from the installed Python packages, please use the 'pkgconf-pypi' executable instead, or set FORCE_PKGCONF_PYPI.\n  sys.exit(_vanilla_entrypoint())\n3.0.7"
+      }
+    },
+    "full_cold_driver_C04_pass": false,
+    "full_cold_recovery_tested": false,
+    "new_runtime_qualified": false,
+    "P1_04_accepted": false,
+    "C08_C10_execution": false,
+    "C05_C13_started": false,
+    "separate_named_pin_positive_control": "evidence/CP06-R3/named-version-positive.json",
+    "separate_PEP610_negative_control": "evidence/CP06-R3/direct-url-negative.json",
+    "historical_prior_R3_worktree_report_proof_recovered": false,
+    "historical_CP06_R2_record": "cp06_r2_independent_execution",
+    "evidence_directory": "evidence/CP06-R3/"
+  },
+  "published_cp06_r2_entry": "e3ddb2309ec0b800d4b8e178d147ffa59cdaf11d",
+  "published_cp06_r2_tree": "8fa5a76b25e03e5fd5ab449aa662b7ca8c852a6b",
+  "cp06_r3_implementation_checkpoint": "fa7771fef658d560808b52c7a8e9b2bfcfe18571"
 }

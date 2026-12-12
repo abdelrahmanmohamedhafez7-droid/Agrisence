@@ -1,0 +1,76 @@
+{
+  "alignment": {
+    "current_head": "e3ddb2309ec0b800d4b8e178d147ffa59cdaf11d",
+    "current_parent": "8b8c345557965899daeaeec0193658f95b5cd51a",
+    "current_tree": "8fa5a76b25e03e5fd5ab449aa662b7ca8c852a6b",
+    "git_clean_used": false,
+    "hard_reset_used": false,
+    "method": "git reset --mixed e3ddb2309ec0b800d4b8e178d147ffa59cdaf11d",
+    "unique_worktree_content_lost": false,
+    "worktree_clean_after_alignment": true,
+    "worktree_files_overwritten": false
+  },
+  "branch": "arena/fc6ee1ee-agrisence",
+  "captured_utc": "2026-12-12T19:38:15.369975+00:00",
+  "classification": "AUTHENTICATED_CP06_R2_ENTRY_RESTORATION_AFTER_NONDESTRUCTIVE_COMPARE",
+  "expected_authenticated_entry": {
+    "commit": "e3ddb2309ec0b800d4b8e178d147ffa59cdaf11d",
+    "parent": "8b8c345557965899daeaeec0193658f95b5cd51a",
+    "tree": "8fa5a76b25e03e5fd5ab449aa662b7ca8c852a6b"
+  },
+  "fetch": {
+    "FETCH_HEAD": "e3ddb2309ec0b800d4b8e178d147ffa59cdaf11d",
+    "authenticated_commit_tree_parent_verified": true,
+    "authorized_ref": "refs/heads/parallel/p1-runtime-recovery",
+    "remote_P1_ref_after_fetch": "e3ddb2309ec0b800d4b8e178d147ffa59cdaf11d",
+    "remote_P1_ref_entry": "e3ddb2309ec0b800d4b8e178d147ffa59cdaf11d",
+    "remote_inventory_changed_during_fetch": false,
+    "remote_ref_inventory_count_after_fetch": 44,
+    "remote_ref_inventory_count_entry": 44
+  },
+  "historical_CP06_R2_repository_evidence": {
+    "commit_entry_tree_preserved": true,
+    "modified_or_deleted_during_entry_restoration": false
+  },
+  "isolated_index_comparison": {
+    "ignored_paths": 0,
+    "index_file": "/tmp/p1-cp06-r3-recovery.ZLrIp1/target.index",
+    "read_tree_commit": "e3ddb2309ec0b800d4b8e178d147ffa59cdaf11d",
+    "tracked_differences": 0,
+    "untracked_nonignored_paths": 0,
+    "working_tree_exactly_matches_published_entry": true
+  },
+  "local_refs": {
+    "after_entry_restoration": {
+      "refs/heads/main": "d80f903eb4d980c8e21d64447c31fc904f860a86",
+      "refs/remotes/origin/HEAD": "d80f903eb4d980c8e21d64447c31fc904f860a86",
+      "refs/remotes/origin/main": "d80f903eb4d980c8e21d64447c31fc904f860a86"
+    },
+    "entry": {
+      "refs/heads/arena/fc6ee1ee-agrisence": "8b8c345557965899daeaeec0193658f95b5cd51a",
+      "refs/heads/main": "d80f903eb4d980c8e21d64447c31fc904f860a86",
+      "refs/remotes/origin/HEAD": "d80f903eb4d980c8e21d64447c31fc904f860a86",
+      "refs/remotes/origin/main": "d80f903eb4d980c8e21d64447c31fc904f860a86"
+    },
+    "protected_refs_unchanged_except_active_branch_fast_forward": true
+  },
+  "original_state": {
+    "head": "8b8c345557965899daeaeec0193658f95b5cd51a",
+    "index_empty": true,
+    "shallow": true,
+    "state_inventory_file": "workspace-entry-before-alignment.json",
+    "status_count": 33,
+    "tracked_modified_count": 10,
+    "tracked_worktree_patch_bytes": 125182,
+    "tracked_worktree_patch_sha256": "9137fd403f9350155a64c0d51240dbe759194fe4041a980c27e4d079a75236f3",
+    "tree": "9d96136584e321a772762047c12b9a7b4182c432",
+    "untracked_count": 23
+  },
+  "previous_temporary_cp06_r3_worktree": {
+    "R3_candidate_files_found_under_home": false,
+    "claim_of_recovery_from_old_report": false,
+    "path": "/home/user/p1-cp06-r3-worktree",
+    "present": false
+  },
+  "primary_workspace": "/home/user/Agrisence"
+}

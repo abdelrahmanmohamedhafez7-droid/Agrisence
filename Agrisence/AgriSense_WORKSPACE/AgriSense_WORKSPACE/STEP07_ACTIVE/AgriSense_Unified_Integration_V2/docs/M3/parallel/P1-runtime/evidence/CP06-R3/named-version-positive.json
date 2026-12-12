@@ -1,0 +1,108 @@
+{
+  "candidate_bytes": 1033657,
+  "candidate_pin": "meson==1.9.2",
+  "candidate_sha256": "1a284dc1912929098a6462401af58dc49ae3f324e94814a38a8f1020cee07cba",
+  "direct_url_json_present_for_meson": false,
+  "installation": {
+    "archive_unpacked_bytes_total": 4001296,
+    "candidate_count": 1,
+    "candidates": [
+      {
+        "actual_bytes": 1033657,
+        "actual_sha256": "1a284dc1912929098a6462401af58dc49ae3f324e94814a38a8f1020cee07cba",
+        "archive_status": "HASH_AND_SIZE_VERIFIED",
+        "archive_unpacked_bytes": 4001296,
+        "compatible_tags": [
+          "py3-none-any"
+        ],
+        "dist_info": "meson-1.9.2.dist-info",
+        "download_attempts": 1,
+        "expected_bytes": 1033657,
+        "expected_sha256": "1a284dc1912929098a6462401af58dc49ae3f324e94814a38a8f1020cee07cba",
+        "filename": "meson-1.9.2-py3-none-any.whl",
+        "final_url": "https://files.pythonhosted.org/packages/d7/ab/115470e7c6dcce024e43e2e00986864c56e48c59554bb19f4b02ed72814c/meson-1.9.2-py3-none-any.whl",
+        "historical_archive_equivalence": "wheel filename matches CP02 log; original archive hash not recorded",
+        "locked_expected_bytes": 1033657,
+        "locked_expected_bytes_source": "RECOVERY_INPUT_LOCK.json#build_tool_wheel_candidates",
+        "metadata_name": "meson",
+        "metadata_version": "1.9.2",
+        "pin": "meson==1.9.2",
+        "redirect_chain": [],
+        "size_source": "RECOVERY_INPUT_LOCK.json#build_tool_wheel_candidates",
+        "source_url": "https://files.pythonhosted.org/packages/d7/ab/115470e7c6dcce024e43e2e00986864c56e48c59554bb19f4b02ed72814c/meson-1.9.2-py3-none-any.whl",
+        "wheel_tags": [
+          "py3-none-any"
+        ]
+      }
+    ],
+    "install_arguments": [
+      "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/named-positive-runtime/build-tools/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/named-positive-runtime/.p1-wheel-install-e4bcwyl6/wheelhouse",
+      "-r",
+      "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/named-positive-runtime/.p1-wheel-install-e4bcwyl6/requirements.txt"
+    ],
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "meson",
+        "installed_version": "1.9.2",
+        "pin": "meson==1.9.2"
+      }
+    ],
+    "pip_output_bytes": 322,
+    "pip_output_sha256": "1135612132eba10aa389e2cf7c95087a53f828127b820660c632556c55ff066e",
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 19961970688,
+      "installation_expansion_reserve_bytes": 8002592,
+      "reserved_free_bytes": 75111456
+    },
+    "requirement_lines": [
+      "meson==1.9.2 --hash=sha256:1a284dc1912929098a6462401af58dc49ae3f324e94814a38a8f1020cee07cba"
+    ],
+    "requirements_sha256": "217961b1531c440186f86808b0904dd412f27f66f4a8bec884981339915c1b14",
+    "target_interpreter": {
+      "compatible_tag_count": 913,
+      "implementation": "cpython",
+      "version": [
+        3,
+        11,
+        2
+      ]
+    },
+    "wheelhouse_removed_after_install": true
+  },
+  "named_meson_freeze_line": "meson==1.9.2",
+  "pip_check_output": "No broken requirements found.",
+  "raw_freeze": "meson==1.9.2\npip==23.0.1\nsetuptools==66.1.1\n",
+  "raw_freeze_sha256": "07cc38b6e26cf269c66a8f0b7ccc18a36ca63e2f4a3fb01b77b1a36909272ac3",
+  "status": "PASS_ACTUAL_NAMED_PIN_INSTALL",
+  "temporary_root_removed_after_control": true
+}

@@ -1,0 +1,6 @@
+meson==1.9.2
+ninja==1.13.0
+pip==23.0.1
+pkgconf==3.0.7.post0
+pkgconfig==1.5.5
+setuptools==66.1.1

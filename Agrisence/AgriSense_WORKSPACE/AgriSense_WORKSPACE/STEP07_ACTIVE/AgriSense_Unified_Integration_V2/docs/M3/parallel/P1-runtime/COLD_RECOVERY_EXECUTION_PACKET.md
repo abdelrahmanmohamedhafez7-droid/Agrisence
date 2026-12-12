@@ -28,13 +28,13 @@ Optional `--input-cache /absolute/private/archive-cache` on either invocation im
 | C01 | Exact requested HEAD, clean checkout, CP06 ancestry, immutable source/lock diff and private disjoint roots | — |
 | C02 | Host tools, ABI, private venv capability, memory, CPU and inodes | 15 GiB initial |
 | C03 | `intake.acquire`, or copy from verified cache; rehash all 11 archives and check sizes | 760 MiB; recheck per download |
-| C04 | New Python 3.11 venv, six hash-enforced candidate wheels; exact tools freeze and live tools | 256 MiB |
+| C04 | New Python 3.11 venv, private verified wheelhouse, six exact named pins with hashes; exact raw freeze, pip check and live tools | 256 MiB plus wheel expansion reserve |
 | C05 | Historical `build-native.sh`, then P1 `foundation-check`; C libffi, SQLite/source ID, zlib, OpenSSL, bzip2 and lzma | 900 MiB |
 | C06 | P1 `configure` then `python`; configure must enable `_ctypes` before make; live interpreter/ctypes and native identities | 1,400 MiB |
 | C07 | P1 `gl` invokes historical `build-gl.sh`; `gl-check` uses actual pinned headers, pkg-config, private libraries and headless GLX | 256 MiB |
-| C08 | Verified ensurepip archive, then 122 exact direct URL/hash wheels one at a time; exact freeze/PTH/pip check | 11 GiB before install; 768 MiB per wheel |
+| C08 | Preserve bundled pip 25.0.1; 122 lock-derived wheels acquired/validated and installed one at a time by exact named pin/hash from private wheelhouses; exact freeze/PTH/pip check | 11 GiB before install; 768 MiB plus wheel expansion reserve per wheel |
 | C09 | `qualify_packages.py --new-runtime`; live semantic/linkage gates, 12 ML imports and unchanged `runtime.sh --preflight` | 512 MiB |
-| C10 | Pinned Mosquitto annotated tag and peeled commit, hash-verified Git archive, CP05 make flags, unchanged F04 plugin build, separately hash-installed Paho | 512 MiB on broker filesystem |
+| C10 | Pinned Mosquitto tag/commit and hash-verified archive, CP05 flags, unchanged F04 plugin; Paho exact named pin/hash/recorded size in separate private client venv | 512 MiB plus wheel expansion reserve on broker filesystem |
 | C11 | Five selected F04 controls, fixed-window MQTT 5 control, guarded A3 readiness, and unchanged measured runtime | 256 MiB |
 | C12 | Four unmocked model cases and six focused complementary controls using verified repository artifacts, separate CPU processes and private scratch | 512 MiB |
 | C13 | Native/package/broker/archive revalidation and final preservation receipt | 64 MiB |
@@ -62,3 +62,15 @@ C04 downloaded and hash-enforced all six locked build-tool candidates and instal
 **Correction proposal for Independent Central review (not applied):** retain the pinned candidate URLs and index hashes; place each wheel in a private, SHA-256-verified wheelhouse, then install exact `name==version` requirements using `--require-hashes` and only that wheelhouse via `--find-links`, so the measured freeze remains the accepted canonical pin form. Alternatively verify the installed direct-URL metadata against the six locked URLs/hashes and compute a separately named normalized pin freeze, without claiming that it is the raw pip freeze. Preserve the distinction from historical CP02 archive-byte identity. Do not weaken any qualification predicate.
 
 Cold recover and supported resume each exited 20; first incomplete stage C04. C05-C13, including native runtime, canonical package install, new-runtime qualification, broker, transport/A3, all real-model cases, complementary controls, final fingerprint and successful idempotent resume, were **not reached**. The partial roots and stage journals are retained at `evidence/CP06-R2/`; no P1-04 candidate or acceptance is claimed. Await a reviewed corrected publication before any further execution.
+
+## CP06-R3 reconstructed C04 correction — focused proof only
+
+The prior R3 temporary worktree/report/proof artifacts were absent and were not recovered. The corrected implementation was reconstructed from published CP06-R2 entry `e3ddb2309ec0b800d4b8e178d147ffa59cdaf11d` (tree `8fa5a76b25e03e5fd5ab449aa662b7ca8c852a6b`) and committed locally as implementation checkpoint `fa7771fef658d560808b52c7a8e9b2bfcfe18571`.
+
+`verified_wheels.py` now acquires only approved HTTPS wheel candidates with bounded redirects/retries/timeouts and private staging; validates recorded size (lock size where present, response `Content-Length` for the C08 lock records that lack sizes), SHA-256, safe archive members/no symlinks, exact metadata and target tags; and invokes pip only with private `--find-links`, exact named pins plus hashes, `--isolated --disable-pip-version-check --no-cache-dir --no-index --no-deps --require-hashes`. C08 remains ordered and one-wheel-at-a-time; C10 targets a separate Paho venv outside the canonical scientific environment.
+
+An actual focused C04 proof installed the six locked candidates in a disposable CPython 3.11.2 build-tools environment. All six locked byte counts and hashes matched, the raw `pip freeze --all` was exactly 96 bytes/six entries and byte-matched SHA-256 `60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2`, `pip check` passed, private tool versions/resolution were recorded, and temporary roots/wheelhouse were removed. Receipts: `evidence/CP06-R3/c04-positive.json`, raw bytes `c04-raw-freeze.txt`, summary `c04-proof-summary.json`.
+
+Separate disposable one-wheel tests showed named-pin installation yields the raw `meson==1.9.2` freeze line and direct-URL installation yields PEP 610 `meson @ URL#sha256=...`. The earlier reported one-wheel PEP 610 negative remains historical; its prior artifact was not recovered, and this new one-wheel negative is separate from the six-wheel positive. Synthetic controls passed 34/34; cold protocol controls 22/22; mocked C08/C10 path checks 4/4, including parsing all 122 locked C08 candidates without downloads.
+
+This did **not** execute the full cold-driver C04 stage: C01 and the cold driver were not run. C08/C10 were not executed, no scientific wheels or Paho were acquired, no broker was built, and no C05-C13 stage or new-runtime qualification ran. Full cold recovery, clean-host transfer and P1-04 acceptance remain outstanding. No remote write, merge, deployment, physical actuation or P1-05 work occurred. See `evidence/CP06-R3/post-proof-validation.json` and the individual control/proof receipts.

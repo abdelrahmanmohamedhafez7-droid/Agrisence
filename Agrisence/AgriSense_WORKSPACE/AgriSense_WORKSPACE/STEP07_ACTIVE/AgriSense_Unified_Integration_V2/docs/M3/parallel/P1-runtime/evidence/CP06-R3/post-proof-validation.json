@@ -1,0 +1,128 @@
+{
+  "classification": "ACTUAL_RECONSTRUCTED_CP06_R3_C04_FOCUSED_PROOF_AND_SCOPE_VALIDATION",
+  "controls": {
+    "C08_C10_mocked_paths": {
+      "evidence": "wheel-path-controls.json",
+      "failed": 0,
+      "passed": 4
+    },
+    "cold_protocol": {
+      "evidence": "cold-controls.json",
+      "failed": 0,
+      "passed": 22
+    },
+    "synthetic_wheel_helper": {
+      "evidence": "wheel-controls.json",
+      "failed": 0,
+      "passed": 34
+    }
+  },
+  "historical_preservation": {
+    "CP06_R2_evidence_retained": true,
+    "missing_old_R3_worktree_or_proof_claimed_recovered": false,
+    "native_archives_reacquired": 0
+  },
+  "immutable_inputs": {
+    "modified": false,
+    "recovery_lock_sha256": "063eeeca0231865878beebd852491d2a57075f5e69b5b87bd9793a7ccceb1d43",
+    "scientific_requirements_sha256": "7dfd80a42a82759a1196a3137fbd0e4431947935f17203f2d50ce303b23673e2"
+  },
+  "implementation_checkpoint": {
+    "commit": "fa7771fef658d560808b52c7a8e9b2bfcfe18571",
+    "parent": "e3ddb2309ec0b800d4b8e178d147ffa59cdaf11d",
+    "tree": "507d12a8eccb6deeb2ab54ca9157ddd9294ebe8f"
+  },
+  "proof": {
+    "approved_origin_and_redirects_checked": true,
+    "archive_hash_and_recorded_size_matches": true,
+    "candidate_count": 6,
+    "compatible_tags_checked": true,
+    "exact_named_pin_hash_install": true,
+    "freeze_bytes": 96,
+    "freeze_entries": 6,
+    "freeze_equal_canonical_bytes": true,
+    "freeze_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
+    "interpreter": {
+      "base_prefix": "/usr",
+      "executable": "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/positive-runtime/build-tools/bin/python",
+      "executable_resolved": "/usr/bin/python3.11",
+      "implementation": "CPython",
+      "prefix": "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/positive-runtime/build-tools",
+      "version": "3.11.2",
+      "version_info": [
+        3,
+        11,
+        2
+      ]
+    },
+    "pip_check": {
+      "exit": 0,
+      "output": "No broken requirements found.\n"
+    },
+    "private_verified_wheelhouse": true,
+    "raw_freeze": "c04-raw-freeze.txt",
+    "receipt": "c04-positive.json",
+    "scope": "FOCUSED_ACTUAL_C04_SIX_WHEEL_INSTALL_NOT_FULL_COLD_DRIVER_C04",
+    "status": "PASS",
+    "temporary_roots_removed": true,
+    "tools": {
+      "meson": {
+        "path": "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/positive-runtime/build-tools/bin/meson",
+        "resolved_path": "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/positive-runtime/build-tools/bin/meson",
+        "version_output": "1.9.2"
+      },
+      "ninja": {
+        "path": "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/positive-runtime/build-tools/bin/ninja",
+        "resolved_path": "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/positive-runtime/build-tools/bin/ninja",
+        "version_output": "1.13.0.git.kitware.jobserver-pipe-1"
+      },
+      "pkg-config": {
+        "path": "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/positive-runtime/build-tools/bin/pkg-config",
+        "resolved_path": "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/positive-runtime/build-tools/bin/pkg-config",
+        "version_output": "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/positive-runtime/build-tools/bin/pkg-config:8: UserWarning: PKG_CONFIG_PATH not specified, and the system is unavailable! The 'pkgconf' executable provided by pkgconf-pypi does not support searching for system-level .pc files, you must provide a search path instead. If you want the search path to be computed from the installed Python packages, please use the 'pkgconf-pypi' executable instead, or set FORCE_PKGCONF_PYPI.\n  sys.exit(_vanilla_entrypoint())\n3.0.7"
+      },
+      "pkgconf": {
+        "path": "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/positive-runtime/build-tools/bin/pkgconf",
+        "resolved_path": "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/positive-runtime/build-tools/bin/pkgconf",
+        "version_output": "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/positive-runtime/build-tools/bin/pkgconf:8: UserWarning: PKG_CONFIG_PATH not specified, and the system is unavailable! The 'pkgconf' executable provided by pkgconf-pypi does not support searching for system-level .pc files, you must provide a search path instead. If you want the search path to be computed from the installed Python packages, please use the 'pkgconf-pypi' executable instead, or set FORCE_PKGCONF_PYPI.\n  sys.exit(_vanilla_entrypoint())\n3.0.7"
+      }
+    }
+  },
+  "recorded_utc": "2026-12-12T19:53:03.491968+00:00",
+  "scope": {
+    "C01_driver_stage_run": false,
+    "C05_C13_started": false,
+    "C08_executed": false,
+    "C08_scientific_wheels_downloaded": 0,
+    "C10_Paho_installed": false,
+    "C10_broker_built": false,
+    "P1_04_accepted": false,
+    "cold_driver_C04_completed": false,
+    "full_cold_recovery_tested": false,
+    "merge_performed": false,
+    "new_runtime_qualified": false,
+    "physical_actuation_performed": false,
+    "production_deployed": false,
+    "remote_write_performed": false
+  },
+  "separate_controls": {
+    "actual_named_pin_positive": {
+      "raw_freeze": "named-version-positive-freeze.txt",
+      "record": "named-version-positive.json",
+      "status": "PASS_ACTUAL_NAMED_PIN_INSTALL"
+    },
+    "actual_pep610_direct_url_negative": {
+      "distinct_from_six_wheel_positive": true,
+      "isolated_one_wheel_only": true,
+      "prior_reported_one_wheel_control_is_historical_not_recovered": true,
+      "raw_freeze": "direct-url-negative-freeze.txt",
+      "record": "direct-url-negative.json",
+      "status": "PASS_REPRODUCED_PEP610_DIRECT_URL_FREEZE"
+    }
+  },
+  "source_entry": {
+    "commit": "e3ddb2309ec0b800d4b8e178d147ffa59cdaf11d",
+    "parent": "8b8c345557965899daeaeec0193658f95b5cd51a",
+    "tree": "8fa5a76b25e03e5fd5ab449aa662b7ca8c852a6b"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "classification": "CP06_R3_HANDOFF_MANIFEST_VALIDATION",
+  "duplicate_paths": 0,
+  "file_count": 185,
+  "file_hash_and_size_checks": "PASS_ALL",
+  "historical_CP01_CP06_R2_evidence_rewritten": false,
+  "immutable_inputs": {
+    "RECOVERY_INPUT_LOCK.json_sha256": "063eeeca0231865878beebd852491d2a57075f5e69b5b87bd9793a7ccceb1d43",
+    "RECOVERY_WHEELS.requirements.txt_sha256": "7dfd80a42a82759a1196a3137fbd0e4431947935f17203f2d50ce303b23673e2",
+    "modified": false
+  },
+  "implementation_checkpoint": "fa7771fef658d560808b52c7a8e9b2bfcfe18571",
+  "inventory_completeness": {
+    "actual_regular_files": 185,
+    "expected_scope": "regular files under docs/M3/parallel/P1-runtime/ and scripts/parallel/p1-runtime/, excluding the manifest itself",
+    "manifested_regular_files": 185,
+    "stale_entries": 0,
+    "symlinks": 0,
+    "unlisted_files": 0
+  },
+  "manifest_path": "docs/M3/parallel/P1-runtime/HANDOFF_MANIFEST.json",
+  "manifest_self_excluded": true,
+  "mismatched_hashes_or_sizes": 0,
+  "missing_or_nonregular_paths": 0,
+  "path_basis": "Active backend root",
+  "recorded_utc": "2026-12-12T19:57:27.273937+00:00",
+  "status": "PASS",
+  "subject_sha": "e3ddb2309ec0b800d4b8e178d147ffa59cdaf11d"
+}

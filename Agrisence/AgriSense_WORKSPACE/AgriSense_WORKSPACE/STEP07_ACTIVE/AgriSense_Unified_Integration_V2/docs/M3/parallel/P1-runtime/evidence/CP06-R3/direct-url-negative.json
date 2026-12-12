@@ -1,0 +1,39 @@
+{
+  "candidate_pin": "meson==1.9.2",
+  "classification": "ISOLATED_NEGATIVE_CONTROL_ONLY_NOT_PRODUCTION_INSTALL",
+  "direct_url_freeze_lines": [
+    "meson @ https://files.pythonhosted.org/packages/d7/ab/115470e7c6dcce024e43e2e00986864c56e48c59554bb19f4b02ed72814c/meson-1.9.2-py3-none-any.whl#sha256=1a284dc1912929098a6462401af58dc49ae3f324e94814a38a8f1020cee07cba"
+  ],
+  "direct_url_json_file": "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/direct-url-negative/venv/lib/python3.11/site-packages/meson-1.9.2.dist-info/direct_url.json",
+  "direct_url_json_sha256": "1a284dc1912929098a6462401af58dc49ae3f324e94814a38a8f1020cee07cba",
+  "direct_url_json_url": "https://files.pythonhosted.org/packages/d7/ab/115470e7c6dcce024e43e2e00986864c56e48c59554bb19f4b02ed72814c/meson-1.9.2-py3-none-any.whl",
+  "expected_sha256": "1a284dc1912929098a6462401af58dc49ae3f324e94814a38a8f1020cee07cba",
+  "maximum_file_size_bytes": 5227961,
+  "pip_install_argv": [
+    "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/direct-url-negative/venv/bin/python",
+    "-IB",
+    "-m",
+    "pip",
+    "--isolated",
+    "install",
+    "--disable-pip-version-check",
+    "--no-cache-dir",
+    "--no-index",
+    "--no-deps",
+    "--require-hashes",
+    "--only-binary=:all:",
+    "--retries",
+    "1",
+    "--timeout",
+    "60",
+    "meson @ https://files.pythonhosted.org/packages/d7/ab/115470e7c6dcce024e43e2e00986864c56e48c59554bb19f4b02ed72814c/meson-1.9.2-py3-none-any.whl#sha256=1a284dc1912929098a6462401af58dc49ae3f324e94814a38a8f1020cee07cba"
+  ],
+  "pip_output_sha256": "20967920885720304563ef2071de0ced77927dffff24a864df94b39a4879e07a",
+  "raw_freeze": "meson @ https://files.pythonhosted.org/packages/d7/ab/115470e7c6dcce024e43e2e00986864c56e48c59554bb19f4b02ed72814c/meson-1.9.2-py3-none-any.whl#sha256=1a284dc1912929098a6462401af58dc49ae3f324e94814a38a8f1020cee07cba\npip==23.0.1\nsetuptools==66.1.1\n",
+  "raw_freeze_bytes": 247,
+  "raw_freeze_sha256": "22c0222f431f3df606470a728f4747a217edeff7a66bee6eaada405eadc6b8f3",
+  "source_url": "https://files.pythonhosted.org/packages/d7/ab/115470e7c6dcce024e43e2e00986864c56e48c59554bb19f4b02ed72814c/meson-1.9.2-py3-none-any.whl",
+  "status": "PASS_REPRODUCED_PEP610_DIRECT_URL_FREEZE",
+  "temporary_root_removed_after_control": true,
+  "temporary_root_removed_by_caller": true
+}

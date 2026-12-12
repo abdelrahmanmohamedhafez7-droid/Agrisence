@@ -1,0 +1,32 @@
+{
+  "captured_utc": "2026-12-12T19:38:15.369975+00:00",
+  "cpu": {
+    "affinity": [
+      0,
+      1
+    ],
+    "nproc": 2
+  },
+  "disk": {
+    "available_bytes": 20028162048,
+    "capacity_percent": 8,
+    "mount": "/dev/root",
+    "total_bytes": 21834924032,
+    "used_bytes": 1521549312
+  },
+  "inodes": {
+    "available": 5688970,
+    "capacity_percent": 1,
+    "total": 5714800,
+    "used": 25830
+  },
+  "memory": {
+    "available_bytes": 3838009344,
+    "buff_cache_bytes": 826015744,
+    "free_bytes": 3242037248,
+    "swap_total_bytes": 0,
+    "swap_used_bytes": 0,
+    "total_bytes": 4131278848,
+    "used_bytes": 293269504
+  }
+}

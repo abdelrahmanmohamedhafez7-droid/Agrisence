@@ -1,0 +1,53 @@
+{
+  "C05_started": false,
+  "C08_started": false,
+  "C10_started": false,
+  "classification": "ACTUAL_SIX_WHEEL_C04_PROOF_PLUS_SEPARATE_NAMED_POSITIVE_AND_PEP610_NEGATIVE_CONTROLS",
+  "completed_utc": "2026-12-12T19:51:21.862995+00:00",
+  "full_cold_recovery_tested": false,
+  "named_version_positive_status": "PASS_ACTUAL_NAMED_PIN_INSTALL",
+  "negative_pep610_status": "PASS_REPRODUCED_PEP610_DIRECT_URL_FREEZE",
+  "positive_candidate_count": 6,
+  "positive_freeze_byte_equal": true,
+  "positive_freeze_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
+  "positive_status": "PASS",
+  "required_six_wheel_staging_bytes": 273051639,
+  "resources_after": {
+    "cpu_affinity": [
+      0,
+      1
+    ],
+    "evidence_free_bytes": 19916316672,
+    "memory_available_kib": 3702196,
+    "platform": {
+      "libc": [
+        "glibc",
+        "2.36"
+      ],
+      "machine": "x86_64",
+      "system": "Linux"
+    },
+    "staging_free_bytes": 19916316672,
+    "staging_free_inodes": 5682140,
+    "staging_root": "/tmp/p1-cp06-r3-c04-proof-w91jbgh_"
+  },
+  "resources_before": {
+    "cpu_affinity": [
+      0,
+      1
+    ],
+    "evidence_free_bytes": 20025978880,
+    "memory_available_kib": 3742352,
+    "platform": {
+      "libc": [
+        "glibc",
+        "2.36"
+      ],
+      "machine": "x86_64",
+      "system": "Linux"
+    },
+    "staging_free_bytes": 20025978880,
+    "staging_free_inodes": 5688836,
+    "staging_root": "/tmp/p1-cp06-r3-c04-proof-w91jbgh_"
+  }
+}

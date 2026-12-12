@@ -695,5 +695,37 @@
     "cold_recovery_tested": false,
     "previous_runtime_used": false,
     "evidence": "evidence/CP06-R2/"
+  },
+  "cp06_r3_reconstructed_wheel_proof": {
+    "status": "ACTUAL_FOCUSED_C04_SIX_WHEEL_PROOF_PASS",
+    "source_entry": "e3ddb2309ec0b800d4b8e178d147ffa59cdaf11d",
+    "implementation_checkpoint": "fa7771fef658d560808b52c7a8e9b2bfcfe18571",
+    "recovery_lock": "RECOVERY_INPUT_LOCK.json",
+    "recovery_lock_sha256": "063eeeca0231865878beebd852491d2a57075f5e69b5b87bd9793a7ccceb1d43",
+    "scientific_requirements": "RECOVERY_WHEELS.requirements.txt",
+    "scientific_requirements_sha256": "7dfd80a42a82759a1196a3137fbd0e4431947935f17203f2d50ce303b23673e2",
+    "build_tool_candidates": {
+      "count": 6,
+      "all_exact_recorded_bytes_and_sha256_verified": true,
+      "receipt": "evidence/CP06-R3/c04-positive.json"
+    },
+    "canonical_freeze": {
+      "expected_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
+      "actual_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
+      "raw_bytes": 96,
+      "entries": 6,
+      "byte_equal": true,
+      "raw_file": "evidence/CP06-R3/c04-raw-freeze.txt"
+    },
+    "pip_check": "PASS",
+    "historical_cp02_archive_byte_equivalence": "NOT_ESTABLISHED; lock historical equivalence notes retained in each receipt",
+    "native_archives_reacquired": 0,
+    "scientific_wheels_downloaded": 0,
+    "C08_candidate_records_parsed_without_acquisition": 122,
+    "C08_candidate_size_policy": "RECOVERY_INPUT_LOCK has no size fields for these wheels; corrected helper requires HTTPS Content-Length, compares it to exact received bytes, enforces bounds, and checks locked SHA-256; no C08 downloads occurred",
+    "C10_Paho": "candidate path only; size 67,219 bytes is sourced from preserved CP06-R1 evidence/CP06-R1/broker-input-check.txt; no Paho installation or broker build occurred",
+    "prior_R3_worktree_report_proof": "NOT_PRESENT_NOT_CLAIMED_RECOVERED",
+    "evidence": "evidence/CP06-R3/",
+    "full_cold_recovery_tested": false
   }
 }

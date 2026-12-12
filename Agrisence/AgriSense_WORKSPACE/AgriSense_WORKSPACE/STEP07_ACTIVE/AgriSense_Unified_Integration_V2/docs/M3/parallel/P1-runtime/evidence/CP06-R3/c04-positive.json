@@ -1,0 +1,535 @@
+{
+  "C05_started": false,
+  "C08_started": false,
+  "C10_started": false,
+  "candidate_count": 6,
+  "candidates": [
+    {
+      "actual_bytes": 1033657,
+      "actual_sha256": "1a284dc1912929098a6462401af58dc49ae3f324e94814a38a8f1020cee07cba",
+      "archive_status": "HASH_AND_SIZE_VERIFIED",
+      "archive_unpacked_bytes": 4001296,
+      "compatible_tags": [
+        "py3-none-any"
+      ],
+      "dist_info": "meson-1.9.2.dist-info",
+      "download_attempts": 1,
+      "expected_bytes": 1033657,
+      "expected_sha256": "1a284dc1912929098a6462401af58dc49ae3f324e94814a38a8f1020cee07cba",
+      "filename": "meson-1.9.2-py3-none-any.whl",
+      "final_url": "https://files.pythonhosted.org/packages/d7/ab/115470e7c6dcce024e43e2e00986864c56e48c59554bb19f4b02ed72814c/meson-1.9.2-py3-none-any.whl",
+      "historical_archive_equivalence": "wheel filename matches CP02 log; original archive hash not recorded",
+      "locked_expected_bytes": 1033657,
+      "locked_expected_bytes_source": "RECOVERY_INPUT_LOCK.json#build_tool_wheel_candidates",
+      "metadata_name": "meson",
+      "metadata_version": "1.9.2",
+      "pin": "meson==1.9.2",
+      "redirect_chain": [],
+      "size_source": "RECOVERY_INPUT_LOCK.json#build_tool_wheel_candidates",
+      "source_url": "https://files.pythonhosted.org/packages/d7/ab/115470e7c6dcce024e43e2e00986864c56e48c59554bb19f4b02ed72814c/meson-1.9.2-py3-none-any.whl",
+      "wheel_tags": [
+        "py3-none-any"
+      ]
+    },
+    {
+      "actual_bytes": 180716,
+      "actual_sha256": "fb46acf6b93b8dd0322adc3a4945452a4e774b75b91293bafcc7b7f8e6517dfa",
+      "archive_status": "HASH_AND_SIZE_VERIFIED",
+      "archive_unpacked_bytes": 400622,
+      "compatible_tags": [
+        "py3-none-manylinux2014_x86_64",
+        "py3-none-manylinux_2_17_x86_64"
+      ],
+      "dist_info": "ninja-1.13.0.dist-info",
+      "download_attempts": 1,
+      "expected_bytes": 180716,
+      "expected_sha256": "fb46acf6b93b8dd0322adc3a4945452a4e774b75b91293bafcc7b7f8e6517dfa",
+      "filename": "ninja-1.13.0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "final_url": "https://files.pythonhosted.org/packages/ed/de/0e6edf44d6a04dabd0318a519125ed0415ce437ad5a1ec9b9be03d9048cf/ninja-1.13.0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "historical_archive_equivalence": "wheel filename matches CP02 log; original archive hash not recorded",
+      "locked_expected_bytes": 180716,
+      "locked_expected_bytes_source": "RECOVERY_INPUT_LOCK.json#build_tool_wheel_candidates",
+      "metadata_name": "ninja",
+      "metadata_version": "1.13.0",
+      "pin": "ninja==1.13.0",
+      "redirect_chain": [],
+      "size_source": "RECOVERY_INPUT_LOCK.json#build_tool_wheel_candidates",
+      "source_url": "https://files.pythonhosted.org/packages/ed/de/0e6edf44d6a04dabd0318a519125ed0415ce437ad5a1ec9b9be03d9048cf/ninja-1.13.0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "wheel_tags": [
+        "py3-none-manylinux2014_x86_64",
+        "py3-none-manylinux_2_17_x86_64"
+      ]
+    },
+    {
+      "actual_bytes": 2055563,
+      "actual_sha256": "236bcb61156d76c4b8a05821b988c7b8c35bf0da28a4b614e8d6ab5212c25c6f",
+      "archive_status": "HASH_AND_SIZE_VERIFIED",
+      "archive_unpacked_bytes": 6927646,
+      "compatible_tags": [
+        "py3-none-any"
+      ],
+      "dist_info": "pip-23.0.1.dist-info",
+      "download_attempts": 1,
+      "expected_bytes": 2055563,
+      "expected_sha256": "236bcb61156d76c4b8a05821b988c7b8c35bf0da28a4b614e8d6ab5212c25c6f",
+      "filename": "pip-23.0.1-py3-none-any.whl",
+      "final_url": "https://files.pythonhosted.org/packages/07/51/2c0959c5adf988c44d9e1e0d940f5b074516ecc87e96b1af25f59de9ba38/pip-23.0.1-py3-none-any.whl",
+      "historical_archive_equivalence": "compatible candidate wheel; CP02 bootstrap distribution originated in venv",
+      "locked_expected_bytes": 2055563,
+      "locked_expected_bytes_source": "RECOVERY_INPUT_LOCK.json#build_tool_wheel_candidates",
+      "metadata_name": "pip",
+      "metadata_version": "23.0.1",
+      "pin": "pip==23.0.1",
+      "redirect_chain": [],
+      "size_source": "RECOVERY_INPUT_LOCK.json#build_tool_wheel_candidates",
+      "source_url": "https://files.pythonhosted.org/packages/07/51/2c0959c5adf988c44d9e1e0d940f5b074516ecc87e96b1af25f59de9ba38/pip-23.0.1-py3-none-any.whl",
+      "wheel_tags": [
+        "py3-none-any"
+      ]
+    },
+    {
+      "actual_bytes": 79309,
+      "actual_sha256": "bd3ee4b5294a888d58462324cb83b7c0bc7150cc15b64b36aaf983e4b0ab90d5",
+      "archive_status": "HASH_AND_SIZE_VERIFIED",
+      "archive_unpacked_bytes": 198669,
+      "compatible_tags": [
+        "py3-none-manylinux2014_x86_64",
+        "py3-none-manylinux_2_17_x86_64",
+        "py3-none-manylinux_2_28_x86_64"
+      ],
+      "dist_info": "pkgconf-3.0.7.post0.dist-info",
+      "download_attempts": 1,
+      "expected_bytes": 79309,
+      "expected_sha256": "bd3ee4b5294a888d58462324cb83b7c0bc7150cc15b64b36aaf983e4b0ab90d5",
+      "filename": "pkgconf-3.0.7.post0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "final_url": "https://files.pythonhosted.org/packages/6c/eb/4a4fe6c178d4447f3a3189b5fb740a76dc7ef8846a57886270315f22f7ee/pkgconf-3.0.7.post0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "historical_archive_equivalence": "wheel filename matches CP02 log; original archive hash not recorded",
+      "locked_expected_bytes": 79309,
+      "locked_expected_bytes_source": "RECOVERY_INPUT_LOCK.json#build_tool_wheel_candidates",
+      "metadata_name": "pkgconf",
+      "metadata_version": "3.0.7.post0",
+      "pin": "pkgconf==3.0.7.post0",
+      "redirect_chain": [],
+      "size_source": "RECOVERY_INPUT_LOCK.json#build_tool_wheel_candidates",
+      "source_url": "https://files.pythonhosted.org/packages/6c/eb/4a4fe6c178d4447f3a3189b5fb740a76dc7ef8846a57886270315f22f7ee/pkgconf-3.0.7.post0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "wheel_tags": [
+        "py3-none-manylinux2014_x86_64",
+        "py3-none-manylinux_2_17_x86_64",
+        "py3-none-manylinux_2_28_x86_64"
+      ]
+    },
+    {
+      "actual_bytes": 6732,
+      "actual_sha256": "d20023bbeb42ee6d428a0fac6e0904631f545985a10cdd71a20aa58bc47a4209",
+      "archive_status": "HASH_AND_SIZE_VERIFIED",
+      "archive_unpacked_bytes": 14716,
+      "compatible_tags": [
+        "py3-none-any"
+      ],
+      "dist_info": "pkgconfig-1.5.5.dist-info",
+      "download_attempts": 1,
+      "expected_bytes": 6732,
+      "expected_sha256": "d20023bbeb42ee6d428a0fac6e0904631f545985a10cdd71a20aa58bc47a4209",
+      "filename": "pkgconfig-1.5.5-py3-none-any.whl",
+      "final_url": "https://files.pythonhosted.org/packages/32/af/89487c7bbf433f4079044f3dc32f9a9f887597fe04614a37a292e373e16b/pkgconfig-1.5.5-py3-none-any.whl",
+      "historical_archive_equivalence": "wheel filename matches CP02 log; original archive hash not recorded",
+      "locked_expected_bytes": 6732,
+      "locked_expected_bytes_source": "RECOVERY_INPUT_LOCK.json#build_tool_wheel_candidates",
+      "metadata_name": "pkgconfig",
+      "metadata_version": "1.5.5",
+      "pin": "pkgconfig==1.5.5",
+      "redirect_chain": [],
+      "size_source": "RECOVERY_INPUT_LOCK.json#build_tool_wheel_candidates",
+      "source_url": "https://files.pythonhosted.org/packages/32/af/89487c7bbf433f4079044f3dc32f9a9f887597fe04614a37a292e373e16b/pkgconfig-1.5.5-py3-none-any.whl",
+      "wheel_tags": [
+        "py3-none-any"
+      ]
+    },
+    {
+      "actual_bytes": 1260206,
+      "actual_sha256": "6f590d76b713d5de4e49fe4fbca24474469f53c83632d5d0fd056f7ff7e8112b",
+      "archive_status": "HASH_AND_SIZE_VERIFIED",
+      "archive_unpacked_bytes": 3991513,
+      "compatible_tags": [
+        "py3-none-any"
+      ],
+      "dist_info": "setuptools-66.1.1.dist-info",
+      "download_attempts": 1,
+      "expected_bytes": 1260206,
+      "expected_sha256": "6f590d76b713d5de4e49fe4fbca24474469f53c83632d5d0fd056f7ff7e8112b",
+      "filename": "setuptools-66.1.1-py3-none-any.whl",
+      "final_url": "https://files.pythonhosted.org/packages/c2/8b/abb577ca6ab2c71814d535b1ed1464c5f4aaefe1a31bbeb85013eb9b2401/setuptools-66.1.1-py3-none-any.whl",
+      "historical_archive_equivalence": "compatible candidate wheel; CP02 bootstrap distribution originated in venv",
+      "locked_expected_bytes": 1260206,
+      "locked_expected_bytes_source": "RECOVERY_INPUT_LOCK.json#build_tool_wheel_candidates",
+      "metadata_name": "setuptools",
+      "metadata_version": "66.1.1",
+      "pin": "setuptools==66.1.1",
+      "redirect_chain": [],
+      "size_source": "RECOVERY_INPUT_LOCK.json#build_tool_wheel_candidates",
+      "source_url": "https://files.pythonhosted.org/packages/c2/8b/abb577ca6ab2c71814d535b1ed1464c5f4aaefe1a31bbeb85013eb9b2401/setuptools-66.1.1-py3-none-any.whl",
+      "wheel_tags": [
+        "py3-none-any"
+      ]
+    }
+  ],
+  "classification": "ACTUAL_FOCUSED_C04_SIX_WHEEL_INSTALL_NOT_FULL_COLD_RECOVERY",
+  "cold_call_count": 19,
+  "direct_url_json_files_for_six_candidates": [],
+  "distribution_inventory": [
+    "meson==1.9.2",
+    "ninja==1.13.0",
+    "pip==23.0.1",
+    "pkgconf==3.0.7.post0",
+    "pkgconfig==1.5.5",
+    "setuptools==66.1.1"
+  ],
+  "entry_identity": {
+    "entry": "e3ddb2309ec0b800d4b8e178d147ffa59cdaf11d",
+    "entry_tree": "8fa5a76b25e03e5fd5ab449aa662b7ca8c852a6b",
+    "implementation_commit": "fa7771fef658d560808b52c7a8e9b2bfcfe18571",
+    "implementation_parent": "e3ddb2309ec0b800d4b8e178d147ffa59cdaf11d",
+    "implementation_tree": "507d12a8eccb6deeb2ab54ca9157ddd9294ebe8f"
+  },
+  "full_cold_driver_stage_claimed": false,
+  "full_cold_recovery_tested": false,
+  "host_interpreter_identity": {
+    "base_prefix": "/usr",
+    "executable": "/usr/bin/python3.11",
+    "executable_resolved": "/usr/bin/python3.11",
+    "implementation": "CPython",
+    "prefix": "/usr",
+    "version": "3.11.2",
+    "version_info": [
+      3,
+      11,
+      2
+    ]
+  },
+  "host_python311": "/usr/bin/python3.11",
+  "installation": {
+    "archive_unpacked_bytes_total": 15534462,
+    "candidate_count": 6,
+    "candidates": [
+      {
+        "actual_bytes": 1033657,
+        "actual_sha256": "1a284dc1912929098a6462401af58dc49ae3f324e94814a38a8f1020cee07cba",
+        "archive_status": "HASH_AND_SIZE_VERIFIED",
+        "archive_unpacked_bytes": 4001296,
+        "compatible_tags": [
+          "py3-none-any"
+        ],
+        "dist_info": "meson-1.9.2.dist-info",
+        "download_attempts": 1,
+        "expected_bytes": 1033657,
+        "expected_sha256": "1a284dc1912929098a6462401af58dc49ae3f324e94814a38a8f1020cee07cba",
+        "filename": "meson-1.9.2-py3-none-any.whl",
+        "final_url": "https://files.pythonhosted.org/packages/d7/ab/115470e7c6dcce024e43e2e00986864c56e48c59554bb19f4b02ed72814c/meson-1.9.2-py3-none-any.whl",
+        "historical_archive_equivalence": "wheel filename matches CP02 log; original archive hash not recorded",
+        "locked_expected_bytes": 1033657,
+        "locked_expected_bytes_source": "RECOVERY_INPUT_LOCK.json#build_tool_wheel_candidates",
+        "metadata_name": "meson",
+        "metadata_version": "1.9.2",
+        "pin": "meson==1.9.2",
+        "redirect_chain": [],
+        "size_source": "RECOVERY_INPUT_LOCK.json#build_tool_wheel_candidates",
+        "source_url": "https://files.pythonhosted.org/packages/d7/ab/115470e7c6dcce024e43e2e00986864c56e48c59554bb19f4b02ed72814c/meson-1.9.2-py3-none-any.whl",
+        "wheel_tags": [
+          "py3-none-any"
+        ]
+      },
+      {
+        "actual_bytes": 180716,
+        "actual_sha256": "fb46acf6b93b8dd0322adc3a4945452a4e774b75b91293bafcc7b7f8e6517dfa",
+        "archive_status": "HASH_AND_SIZE_VERIFIED",
+        "archive_unpacked_bytes": 400622,
+        "compatible_tags": [
+          "py3-none-manylinux2014_x86_64",
+          "py3-none-manylinux_2_17_x86_64"
+        ],
+        "dist_info": "ninja-1.13.0.dist-info",
+        "download_attempts": 1,
+        "expected_bytes": 180716,
+        "expected_sha256": "fb46acf6b93b8dd0322adc3a4945452a4e774b75b91293bafcc7b7f8e6517dfa",
+        "filename": "ninja-1.13.0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+        "final_url": "https://files.pythonhosted.org/packages/ed/de/0e6edf44d6a04dabd0318a519125ed0415ce437ad5a1ec9b9be03d9048cf/ninja-1.13.0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+        "historical_archive_equivalence": "wheel filename matches CP02 log; original archive hash not recorded",
+        "locked_expected_bytes": 180716,
+        "locked_expected_bytes_source": "RECOVERY_INPUT_LOCK.json#build_tool_wheel_candidates",
+        "metadata_name": "ninja",
+        "metadata_version": "1.13.0",
+        "pin": "ninja==1.13.0",
+        "redirect_chain": [],
+        "size_source": "RECOVERY_INPUT_LOCK.json#build_tool_wheel_candidates",
+        "source_url": "https://files.pythonhosted.org/packages/ed/de/0e6edf44d6a04dabd0318a519125ed0415ce437ad5a1ec9b9be03d9048cf/ninja-1.13.0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+        "wheel_tags": [
+          "py3-none-manylinux2014_x86_64",
+          "py3-none-manylinux_2_17_x86_64"
+        ]
+      },
+      {
+        "actual_bytes": 2055563,
+        "actual_sha256": "236bcb61156d76c4b8a05821b988c7b8c35bf0da28a4b614e8d6ab5212c25c6f",
+        "archive_status": "HASH_AND_SIZE_VERIFIED",
+        "archive_unpacked_bytes": 6927646,
+        "compatible_tags": [
+          "py3-none-any"
+        ],
+        "dist_info": "pip-23.0.1.dist-info",
+        "download_attempts": 1,
+        "expected_bytes": 2055563,
+        "expected_sha256": "236bcb61156d76c4b8a05821b988c7b8c35bf0da28a4b614e8d6ab5212c25c6f",
+        "filename": "pip-23.0.1-py3-none-any.whl",
+        "final_url": "https://files.pythonhosted.org/packages/07/51/2c0959c5adf988c44d9e1e0d940f5b074516ecc87e96b1af25f59de9ba38/pip-23.0.1-py3-none-any.whl",
+        "historical_archive_equivalence": "compatible candidate wheel; CP02 bootstrap distribution originated in venv",
+        "locked_expected_bytes": 2055563,
+        "locked_expected_bytes_source": "RECOVERY_INPUT_LOCK.json#build_tool_wheel_candidates",
+        "metadata_name": "pip",
+        "metadata_version": "23.0.1",
+        "pin": "pip==23.0.1",
+        "redirect_chain": [],
+        "size_source": "RECOVERY_INPUT_LOCK.json#build_tool_wheel_candidates",
+        "source_url": "https://files.pythonhosted.org/packages/07/51/2c0959c5adf988c44d9e1e0d940f5b074516ecc87e96b1af25f59de9ba38/pip-23.0.1-py3-none-any.whl",
+        "wheel_tags": [
+          "py3-none-any"
+        ]
+      },
+      {
+        "actual_bytes": 79309,
+        "actual_sha256": "bd3ee4b5294a888d58462324cb83b7c0bc7150cc15b64b36aaf983e4b0ab90d5",
+        "archive_status": "HASH_AND_SIZE_VERIFIED",
+        "archive_unpacked_bytes": 198669,
+        "compatible_tags": [
+          "py3-none-manylinux2014_x86_64",
+          "py3-none-manylinux_2_17_x86_64",
+          "py3-none-manylinux_2_28_x86_64"
+        ],
+        "dist_info": "pkgconf-3.0.7.post0.dist-info",
+        "download_attempts": 1,
+        "expected_bytes": 79309,
+        "expected_sha256": "bd3ee4b5294a888d58462324cb83b7c0bc7150cc15b64b36aaf983e4b0ab90d5",
+        "filename": "pkgconf-3.0.7.post0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+        "final_url": "https://files.pythonhosted.org/packages/6c/eb/4a4fe6c178d4447f3a3189b5fb740a76dc7ef8846a57886270315f22f7ee/pkgconf-3.0.7.post0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+        "historical_archive_equivalence": "wheel filename matches CP02 log; original archive hash not recorded",
+        "locked_expected_bytes": 79309,
+        "locked_expected_bytes_source": "RECOVERY_INPUT_LOCK.json#build_tool_wheel_candidates",
+        "metadata_name": "pkgconf",
+        "metadata_version": "3.0.7.post0",
+        "pin": "pkgconf==3.0.7.post0",
+        "redirect_chain": [],
+        "size_source": "RECOVERY_INPUT_LOCK.json#build_tool_wheel_candidates",
+        "source_url": "https://files.pythonhosted.org/packages/6c/eb/4a4fe6c178d4447f3a3189b5fb740a76dc7ef8846a57886270315f22f7ee/pkgconf-3.0.7.post0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+        "wheel_tags": [
+          "py3-none-manylinux2014_x86_64",
+          "py3-none-manylinux_2_17_x86_64",
+          "py3-none-manylinux_2_28_x86_64"
+        ]
+      },
+      {
+        "actual_bytes": 6732,
+        "actual_sha256": "d20023bbeb42ee6d428a0fac6e0904631f545985a10cdd71a20aa58bc47a4209",
+        "archive_status": "HASH_AND_SIZE_VERIFIED",
+        "archive_unpacked_bytes": 14716,
+        "compatible_tags": [
+          "py3-none-any"
+        ],
+        "dist_info": "pkgconfig-1.5.5.dist-info",
+        "download_attempts": 1,
+        "expected_bytes": 6732,
+        "expected_sha256": "d20023bbeb42ee6d428a0fac6e0904631f545985a10cdd71a20aa58bc47a4209",
+        "filename": "pkgconfig-1.5.5-py3-none-any.whl",
+        "final_url": "https://files.pythonhosted.org/packages/32/af/89487c7bbf433f4079044f3dc32f9a9f887597fe04614a37a292e373e16b/pkgconfig-1.5.5-py3-none-any.whl",
+        "historical_archive_equivalence": "wheel filename matches CP02 log; original archive hash not recorded",
+        "locked_expected_bytes": 6732,
+        "locked_expected_bytes_source": "RECOVERY_INPUT_LOCK.json#build_tool_wheel_candidates",
+        "metadata_name": "pkgconfig",
+        "metadata_version": "1.5.5",
+        "pin": "pkgconfig==1.5.5",
+        "redirect_chain": [],
+        "size_source": "RECOVERY_INPUT_LOCK.json#build_tool_wheel_candidates",
+        "source_url": "https://files.pythonhosted.org/packages/32/af/89487c7bbf433f4079044f3dc32f9a9f887597fe04614a37a292e373e16b/pkgconfig-1.5.5-py3-none-any.whl",
+        "wheel_tags": [
+          "py3-none-any"
+        ]
+      },
+      {
+        "actual_bytes": 1260206,
+        "actual_sha256": "6f590d76b713d5de4e49fe4fbca24474469f53c83632d5d0fd056f7ff7e8112b",
+        "archive_status": "HASH_AND_SIZE_VERIFIED",
+        "archive_unpacked_bytes": 3991513,
+        "compatible_tags": [
+          "py3-none-any"
+        ],
+        "dist_info": "setuptools-66.1.1.dist-info",
+        "download_attempts": 1,
+        "expected_bytes": 1260206,
+        "expected_sha256": "6f590d76b713d5de4e49fe4fbca24474469f53c83632d5d0fd056f7ff7e8112b",
+        "filename": "setuptools-66.1.1-py3-none-any.whl",
+        "final_url": "https://files.pythonhosted.org/packages/c2/8b/abb577ca6ab2c71814d535b1ed1464c5f4aaefe1a31bbeb85013eb9b2401/setuptools-66.1.1-py3-none-any.whl",
+        "historical_archive_equivalence": "compatible candidate wheel; CP02 bootstrap distribution originated in venv",
+        "locked_expected_bytes": 1260206,
+        "locked_expected_bytes_source": "RECOVERY_INPUT_LOCK.json#build_tool_wheel_candidates",
+        "metadata_name": "setuptools",
+        "metadata_version": "66.1.1",
+        "pin": "setuptools==66.1.1",
+        "redirect_chain": [],
+        "size_source": "RECOVERY_INPUT_LOCK.json#build_tool_wheel_candidates",
+        "source_url": "https://files.pythonhosted.org/packages/c2/8b/abb577ca6ab2c71814d535b1ed1464c5f4aaefe1a31bbeb85013eb9b2401/setuptools-66.1.1-py3-none-any.whl",
+        "wheel_tags": [
+          "py3-none-any"
+        ]
+      }
+    ],
+    "install_arguments": [
+      "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/positive-runtime/build-tools/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/positive-runtime/.p1-wheel-install-w7j3jbq8/wheelhouse",
+      "--force-reinstall",
+      "-r",
+      "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/positive-runtime/.p1-wheel-install-w7j3jbq8/requirements.txt"
+    ],
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "meson",
+        "installed_version": "1.9.2",
+        "pin": "meson==1.9.2"
+      },
+      {
+        "direct_url_json_present": false,
+        "installed_name": "ninja",
+        "installed_version": "1.13.0",
+        "pin": "ninja==1.13.0"
+      },
+      {
+        "direct_url_json_present": false,
+        "installed_name": "pip",
+        "installed_version": "23.0.1",
+        "pin": "pip==23.0.1"
+      },
+      {
+        "direct_url_json_present": false,
+        "installed_name": "pkgconf",
+        "installed_version": "3.0.7.post0",
+        "pin": "pkgconf==3.0.7.post0"
+      },
+      {
+        "direct_url_json_present": false,
+        "installed_name": "pkgconfig",
+        "installed_version": "1.5.5",
+        "pin": "pkgconfig==1.5.5"
+      },
+      {
+        "direct_url_json_present": false,
+        "installed_name": "setuptools",
+        "installed_version": "66.1.1",
+        "pin": "setuptools==66.1.1"
+      }
+    ],
+    "pip_output_bytes": 1514,
+    "pip_output_sha256": "fe1d370a9cdcaaa6a019feee32a01f4873fbd667c42d37ca979a729766481542",
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 19995955200,
+      "installation_expansion_reserve_bytes": 31068924,
+      "reserved_free_bytes": 299504380
+    },
+    "requirement_lines": [
+      "meson==1.9.2 --hash=sha256:1a284dc1912929098a6462401af58dc49ae3f324e94814a38a8f1020cee07cba",
+      "ninja==1.13.0 --hash=sha256:fb46acf6b93b8dd0322adc3a4945452a4e774b75b91293bafcc7b7f8e6517dfa",
+      "pip==23.0.1 --hash=sha256:236bcb61156d76c4b8a05821b988c7b8c35bf0da28a4b614e8d6ab5212c25c6f",
+      "pkgconf==3.0.7.post0 --hash=sha256:bd3ee4b5294a888d58462324cb83b7c0bc7150cc15b64b36aaf983e4b0ab90d5",
+      "pkgconfig==1.5.5 --hash=sha256:d20023bbeb42ee6d428a0fac6e0904631f545985a10cdd71a20aa58bc47a4209",
+      "setuptools==66.1.1 --hash=sha256:6f590d76b713d5de4e49fe4fbca24474469f53c83632d5d0fd056f7ff7e8112b"
+    ],
+    "requirements_sha256": "3a44f1bfbee59970db7ca5f21de2a9bfb307d3415bcca01a4c42a7745e7ff0c4",
+    "target_interpreter": {
+      "compatible_tag_count": 913,
+      "implementation": "cpython",
+      "version": [
+        3,
+        11,
+        2
+      ]
+    },
+    "wheelhouse_removed_after_install": true
+  },
+  "pip_check": {
+    "exit": 0,
+    "output": "No broken requirements found.\n"
+  },
+  "pip_module_version_resolution": "pip 23.0.1 from /tmp/p1-cp06-r3-c04-proof-w91jbgh_/positive-runtime/build-tools/lib/python3.11/site-packages/pip (python 3.11)",
+  "private_tool_paths_and_versions": {
+    "meson": {
+      "path": "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/positive-runtime/build-tools/bin/meson",
+      "resolved_path": "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/positive-runtime/build-tools/bin/meson",
+      "version_output": "1.9.2"
+    },
+    "ninja": {
+      "path": "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/positive-runtime/build-tools/bin/ninja",
+      "resolved_path": "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/positive-runtime/build-tools/bin/ninja",
+      "version_output": "1.13.0.git.kitware.jobserver-pipe-1"
+    },
+    "pkg-config": {
+      "path": "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/positive-runtime/build-tools/bin/pkg-config",
+      "resolved_path": "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/positive-runtime/build-tools/bin/pkg-config",
+      "version_output": "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/positive-runtime/build-tools/bin/pkg-config:8: UserWarning: PKG_CONFIG_PATH not specified, and the system is unavailable! The 'pkgconf' executable provided by pkgconf-pypi does not support searching for system-level .pc files, you must provide a search path instead. If you want the search path to be computed from the installed Python packages, please use the 'pkgconf-pypi' executable instead, or set FORCE_PKGCONF_PYPI.\n  sys.exit(_vanilla_entrypoint())\n3.0.7"
+    },
+    "pkgconf": {
+      "path": "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/positive-runtime/build-tools/bin/pkgconf",
+      "resolved_path": "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/positive-runtime/build-tools/bin/pkgconf",
+      "version_output": "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/positive-runtime/build-tools/bin/pkgconf:8: UserWarning: PKG_CONFIG_PATH not specified, and the system is unavailable! The 'pkgconf' executable provided by pkgconf-pypi does not support searching for system-level .pc files, you must provide a search path instead. If you want the search path to be computed from the installed Python packages, please use the 'pkgconf-pypi' executable instead, or set FORCE_PKGCONF_PYPI.\n  sys.exit(_vanilla_entrypoint())\n3.0.7"
+    }
+  },
+  "raw_freeze_byte_comparison": true,
+  "raw_freeze_bytes": 96,
+  "raw_freeze_entries": 6,
+  "raw_freeze_expected_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
+  "raw_freeze_file": "c04-raw-freeze.txt",
+  "raw_freeze_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
+  "stage": "C04",
+  "status": "PASS",
+  "temporary_root": "/tmp/p1-cp06-r3-c04-proof-w91jbgh_",
+  "temporary_root_removed_after_probe": true,
+  "venv_creation_output": "",
+  "venv_python_identity": {
+    "base_prefix": "/usr",
+    "executable": "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/positive-runtime/build-tools/bin/python",
+    "executable_resolved": "/usr/bin/python3.11",
+    "implementation": "CPython",
+    "prefix": "/tmp/p1-cp06-r3-c04-proof-w91jbgh_/positive-runtime/build-tools",
+    "version": "3.11.2",
+    "version_info": [
+      3,
+      11,
+      2
+    ]
+  },
+  "wheelhouse_removed_after_install": true
+}

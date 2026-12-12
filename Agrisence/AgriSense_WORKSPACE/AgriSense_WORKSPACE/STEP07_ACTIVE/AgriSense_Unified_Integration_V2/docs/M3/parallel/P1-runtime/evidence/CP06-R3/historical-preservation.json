@@ -1,0 +1,126 @@
+{
+  "CP06_R2_repository_evidence_preserved": true,
+  "captured_utc": "2026-12-12T19:38:15.369975+00:00",
+  "historical_roots": [
+    {
+      "path": "/home/user/p1-cp06-r2-runtime.587XKmx3",
+      "present": false
+    },
+    {
+      "path": "/home/user/p1-cp06-r2-broker.vsZRsOTf",
+      "present": false
+    },
+    {
+      "path": "/home/user/p1-cp06-r2-evidence.H2sLRfyY",
+      "present": false
+    }
+  ],
+  "native_archive_count_expected": 11,
+  "native_archives": [
+    {
+      "historical_bytes": 323070038,
+      "historical_cache_path": "/home/user/p1-cp06-r2-runtime.587XKmx3/src/chromium-net.tar.gz",
+      "historical_hash_matched": true,
+      "historical_sha256": "cb742411df4f6ad5ebcfc67ab7248a144bd1978bb389e166bbf2aefc604f6e01",
+      "name": "chromium-net.tar.gz",
+      "path_parent_present_now": false,
+      "present_now": false
+    },
+    {
+      "historical_bytes": 27742753,
+      "historical_cache_path": "/home/user/p1-cp06-r2-runtime.587XKmx3/cpython-3.12.12.tar.gz",
+      "historical_hash_matched": true,
+      "historical_sha256": "75fb57ada69fbd9c95964508a0ebb37aa4086dde48debb22771cd8cc4338226c",
+      "name": "cpython-3.12.12.tar.gz",
+      "path_parent_present_now": false,
+      "present_now": false
+    },
+    {
+      "historical_bytes": 832902,
+      "historical_cache_path": "/home/user/p1-cp06-r2-runtime.587XKmx3/src/glvnd.tar.gz",
+      "historical_hash_matched": true,
+      "historical_sha256": "e31dd71441604cf7467397e740af8070caa84133b5ed71241d3d5ca84c950baf",
+      "name": "glvnd.tar.gz",
+      "path_parent_present_now": false,
+      "present_now": false
+    },
+    {
+      "historical_bytes": 981361,
+      "historical_cache_path": "/home/user/p1-cp06-r2-runtime.587XKmx3/src/xorgproto.tar.gz",
+      "historical_hash_matched": true,
+      "historical_sha256": "78217ba3acd517ed5b12933ee24e5c41fb7409ced8e9b4c0fa7bf08464e6d675",
+      "name": "xorgproto.tar.gz",
+      "path_parent_present_now": false,
+      "present_now": false
+    },
+    {
+      "historical_bytes": 1572744,
+      "historical_cache_path": "/home/user/p1-cp06-r2-runtime.587XKmx3/src/zlib.tar.gz",
+      "historical_hash_matched": true,
+      "historical_sha256": "17e88863f3600672ab49182f217281b6fc4d3c762bde361935e436a95214d05c",
+      "name": "zlib.tar.gz",
+      "path_parent_present_now": false,
+      "present_now": false
+    },
+    {
+      "historical_bytes": 15432105,
+      "historical_cache_path": "/home/user/p1-cp06-r2-runtime.587XKmx3/src/openssl.tar.gz",
+      "historical_hash_matched": true,
+      "historical_sha256": "ae5ca65c744cc402e49dadd6c2bce599cb6601687898bef79cc783f1ef801ece",
+      "name": "openssl.tar.gz",
+      "path_parent_present_now": false,
+      "present_now": false
+    },
+    {
+      "historical_bytes": 4450968,
+      "historical_cache_path": "/home/user/p1-cp06-r2-runtime.587XKmx3/src/sqlite.tar.gz",
+      "historical_hash_matched": true,
+      "historical_sha256": "33b67f7b24829f36517922892089d0038c05f2a673b527f02be64552a5f2a1e4",
+      "name": "sqlite.tar.gz",
+      "path_parent_present_now": false,
+      "present_now": false
+    },
+    {
+      "historical_bytes": 122998606,
+      "historical_cache_path": "/home/user/p1-cp06-r2-runtime.587XKmx3/src/sqlite-header.tar.gz",
+      "historical_hash_matched": true,
+      "historical_sha256": "6791cbe6a8232acd046dca71e70f44a287620e68066e2897c79f91932e926e9d",
+      "name": "sqlite-header.tar.gz",
+      "path_parent_present_now": false,
+      "present_now": false
+    },
+    {
+      "historical_bytes": 365300,
+      "historical_cache_path": "/home/user/p1-cp06-r2-runtime.587XKmx3/src/bzip.tar.gz",
+      "historical_hash_matched": true,
+      "historical_sha256": "db106b740252669664fd8f3a1c69fe7f689d5cd4b132f82ba82b9afba27627df",
+      "name": "bzip.tar.gz",
+      "path_parent_present_now": false,
+      "present_now": false
+    },
+    {
+      "historical_bytes": 1231671,
+      "historical_cache_path": "/home/user/p1-cp06-r2-runtime.587XKmx3/src/xz.tar.gz",
+      "historical_hash_matched": true,
+      "historical_sha256": "65909aecb4a82556b19cead60ea6b10ae93332162ad2406f9639c10ac62d2ad1",
+      "name": "xz.tar.gz",
+      "path_parent_present_now": false,
+      "present_now": false
+    },
+    {
+      "historical_bytes": 574196,
+      "historical_cache_path": "/home/user/p1-cp06-r2-runtime.587XKmx3/src/ffi.tar.gz",
+      "historical_hash_matched": true,
+      "historical_sha256": "828639972716ed18833df7b659b32060591fe0eb625a8d34078920d33c2dc867",
+      "name": "ffi.tar.gz",
+      "path_parent_present_now": false,
+      "present_now": false
+    }
+  ],
+  "native_archives_present_now": 0,
+  "native_archives_previously_verified_by_C03": true,
+  "native_archives_reacquired_during_R3": false,
+  "old_R3_proof_temp_roots_present": [],
+  "old_R3_temp_worktree_present": false,
+  "user_pip_cache_present": false
+}

@@ -17,11 +17,10 @@ import subprocess
 import sys
 import tempfile
 import time
-from urllib.parse import urlparse
-
 from intake import acquire
 from recover_runtime import (Blocked, DOC, ROOT, assert_freeze, file_at, private,
                              require_storage, sha, verified, verify_archives)
+from verified_wheels import WheelError, assert_raw_freeze, install_named_wheels
 
 BASE = '0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f'
 GIB = 1024**3
@@ -38,6 +37,75 @@ SPECS = {
     'C06':('src/cpython','python312','venv','cp03-configure.log'),
     'C07':('src/glvnd','src/xorgproto','xorg-build','glvnd-build','cp03-gl.exit'),
 }
+SCIENTIFIC_WHEEL_MIN_FREE = 768*1024**2
+
+
+def locked_scientific_candidates(lock, requirements_path):
+    """Derive the ordered C08 candidates and cross-check the immutable audit file."""
+    provenance_lines=[]
+    candidates=[]
+    for package in lock['packages']:
+        if package['pin']=='pip==25.0.1':
+            continue
+        info=package['provenance']
+        digest=info['archive_info']['hashes']['sha256']
+        provenance_lines.append(
+            f"{package['pin'].split('==')[0]} @ {info['url']}#sha256={digest}")
+        record=dict(pin=package['pin'],url=info['url'],filename=info['filename'],sha256=digest)
+        recorded_bytes=package.get('bytes',info.get('bytes'))
+        if recorded_bytes is not None:
+            record.update(bytes=recorded_bytes,
+                          expected_bytes_source='RECOVERY_INPUT_LOCK.json#packages')
+        candidates.append(record)
+    lines=[line for line in Path(requirements_path).read_text().splitlines()
+           if line and not line.startswith('#')]
+    if len(lines)!=122 or lines!=provenance_lines or len(candidates)!=122:
+        raise Blocked('scientific requirements differ from locked wheel population')
+    return candidates
+
+
+def install_scientific_sequential(cold, candidates, root, *, min_free_bytes=SCIENTIFIC_WHEEL_MIN_FREE):
+    """Install one verified candidate at a time, never as a bulk C08 operation."""
+    if cold.p is None:
+        raise Blocked('C08 private scientific interpreter has not been selected')
+    installations=[]
+    for candidate in candidates:
+        require_storage(root,min_free_bytes)
+        installations.append(cold.pip(cold.p,[candidate],root=root,
+                                      min_free_bytes=min_free_bytes))
+    return installations
+
+
+def locked_paho_candidate(broker_lock):
+    """Bind the separate C10 Paho wheel to its lock and historical recorded size."""
+    paho=broker_lock['paho']
+    download=paho['download_info']
+    digest=download['archive_info']['hashes']['sha256']
+    legacy_hash=download['archive_info'].get('hash')
+    if legacy_hash != f'sha256={digest}':
+        raise Blocked('Paho lock hash fields disagree')
+    provenance=DOC/'evidence/CP06-R1/broker-input-check.txt'
+    records=provenance.read_text().splitlines()
+    checksum_rows=[line.split() for line in records if line.strip()]
+    matching_paths=[row[1] for row in checksum_rows
+                    if len(row)==2 and row[0]==digest
+                    and row[1].startswith('/tmp/p1-paho-provenance.')]
+    if len(matching_paths)!=1:
+        raise Blocked('historical Paho size receipt does not bind one exact SHA-256 candidate')
+    historical_path=matching_paths[0]
+    size_rows=[row for row in checksum_rows
+               if len(row)==2 and row[1]==historical_path and row[0].isdigit()]
+    if len(size_rows)!=1:
+        raise Blocked('historical Paho size receipt is missing or ambiguous')
+    size=int(size_rows[0][0])
+    if size<=0:
+        raise Blocked('historical Paho size receipt is invalid')
+    filename=download['url'].rsplit('/',1)[-1]
+    if paho['name']!='paho-mqtt' or paho['version']!='2.1.0' or filename!='paho_mqtt-2.1.0-py3-none-any.whl':
+        raise Blocked('C10 Paho candidate differs from the accepted broker lock')
+    return dict(pin=f"{paho['name']}=={paho['version']}",url=download['url'],
+                filename=filename,sha256=digest,bytes=size,
+                expected_bytes_source='CP06-R1/evidence/broker-input-check.txt')
 
 
 def atomic(path, record):
@@ -48,13 +116,6 @@ def atomic(path, record):
         os.replace(tmp,path)
     finally:
         Path(tmp).unlink(missing_ok=True)
-
-
-def wheel(url, digest):
-    u=urlparse(url)
-    if (u.scheme,u.netloc)!=('https','files.pythonhosted.org') or u.query or u.fragment or not u.path.endswith('.whl') or not re.fullmatch('[0-9a-f]{64}',digest):
-        raise Blocked('invalid pinned wheel reference')
-    return url+'#sha256='+digest
 
 
 def executable(prefix):
@@ -148,12 +209,15 @@ class Cold:
             return json.loads(file_at(self.e,p.name).read_bytes())
         return None
 
-    def pip(self,p,requirements,*,reinstall=False):
-        with tempfile.NamedTemporaryFile(mode='w',dir=self.scratch) as req:
-            req.write(requirements); req.flush()
-            self.call(p,'-IB','-m','pip','--isolated','install','--disable-pip-version-check','--no-cache-dir',
-                      '--no-index','--no-deps','--require-hashes','--retries','1','--timeout','60',
-                      *(['--force-reinstall'] if reinstall else []),'-r',req.name)
+    def pip(self,p,candidates,*,root,reinstall=False,min_free_bytes=0):
+        """Install exact named pins through the shared verified private wheelhouse."""
+        def run_target(argv,timeout):
+            return self.call(*argv,limit=timeout).encode('utf-8')
+        try:
+            return install_named_wheels(p,candidates,root,run_target,
+                                        min_free_bytes=min_free_bytes,reinstall=reinstall)
+        except WheelError as exc:
+            raise Blocked(f'verified named-wheel installation failed: {exc}') from exc
 
     def python_live(self, *, base_only=False):
         if base_only:
@@ -182,11 +246,19 @@ print(sys.executable,sys.prefix,sys.base_prefix)
         p=self.r/'build-tools/bin/python'
         if not p.is_file() or (p.parent.parent).resolve()!=self.r/'build-tools':
             raise Blocked('missing private build-tools interpreter')
-        if self.call(p,'-IB','-m','pip','freeze','--all')!=self.lock['build_tools_freeze']:
-            raise Blocked('build-tools freeze mismatch')
+        freeze=self.call(p,'-IB','-m','pip','freeze','--all').encode('utf-8')
+        try:
+            assert_raw_freeze(freeze,self.lock['build_tools_freeze'].encode('utf-8'),
+                              self.lock['canonical']['build_tools_freeze_sha256'])
+        except WheelError as exc:
+            raise Blocked(f'build-tools raw freeze mismatch: {exc}') from exc
+        self.call(p,'-IB','-m','pip','check')
         self.call(p,'-IB','-c','import sys; assert sys.version_info[:2]==(3,11) and sys.prefix==sys.argv[1]',self.r/'build-tools')
-        for name in ('meson','ninja','pkgconf','pkg-config'):
-            self.call(self.r/f'build-tools/bin/{name}','--version')
+        expected={'meson':'1.9.2','ninja':'1.13.0','pkgconf':'3.0.7','pkg-config':'3.0.7'}
+        for name,prefix in expected.items():
+            output=self.call(self.r/f'build-tools/bin/{name}','--version').strip()
+            if not output or not output.splitlines()[-1].startswith(prefix):
+                raise Blocked(f'build-tools executable version mismatch: {name} ({output})')
 
     def fingerprints(self):
         payload={}
@@ -252,8 +324,9 @@ print(sys.executable,sys.prefix,sys.base_prefix)
             raise Blocked('immutable forwarding plugin source mismatch')
         self.rscript(ROOT/'scripts/f04_broker/build_f04_plugin.sh',src,self.q/'f04_identity_forward.so')
         self.call(self.p,'-IB','-m','venv',self.q/'client')
-        paho=b['paho']['download_info']
-        self.pip(self.q/'client/bin/python','paho-mqtt @ '+wheel(paho['url'],paho['archive_info']['hashes']['sha256'])+'\n')
+        candidate=locked_paho_candidate(b)
+        return self.pip(self.q/'client/bin/python',[candidate],root=self.q,
+                        min_free_bytes=DISK['C10'])
 
     def qualify(self,receipt):
         # Re-run live semantic gates when entering a new attempt; measurements are
@@ -350,17 +423,24 @@ print(sys.executable,sys.prefix,sys.base_prefix)
                 if prior and prior.get('status')=='PASS':
                     raise Blocked(f'{stage}: previously verified component changed; manual diagnosis required')
             require_storage(r,DISK[stage]); record['quarantine']=self.quarantine(stage,r,SPECS[stage],prior)
+            stage_data={'action':'BUILD'}
             if stage=='C04':
                 self.call('python3.11','-IB','-m','venv',r/'build-tools')
-                req=''.join(f"{x['pin'].split('==')[0]} @ {wheel(x['url'],x['sha256'])}\n" for x in self.lock['build_tool_wheel_candidates'])
-                self.pip(r/'build-tools/bin/python',req,reinstall=True)
+                candidates=[dict(pin=x['pin'],url=x['url'],filename=x['filename'],
+                                 sha256=x['sha256'],bytes=x['bytes'],
+                                 expected_bytes_source='RECOVERY_INPUT_LOCK.json#build_tool_wheel_candidates',
+                                 historical_archive_equivalence=x['historical_archive_equivalence'])
+                            for x in self.lock['build_tool_wheel_candidates']]
+                stage_data['wheel_installation']=self.pip(
+                    r/'build-tools/bin/python',candidates,root=r,reinstall=True,
+                    min_free_bytes=DISK[stage])
             if stage=='C05':
                 verify_archives(r,self.lock); self.rscript(H/'build-native.sh'); self.write_marker(r,'cp03-native.exit')
             if stage=='C06':
                 verify_archives(r,self.lock); self.rscript(S/'native_stage.sh','configure'); self.rscript(S/'native_stage.sh','python')
             if stage=='C07':
                 verify_archives(r,self.lock); self.rscript(S/'native_stage.sh','gl'); self.write_marker(r,'cp03-gl.exit')
-            check(); return {'action':'BUILD'}
+            check(); return stage_data
         if stage=='C08':
             try:
                 self.packages_live(); return {'action':'REUSE'}
@@ -379,17 +459,12 @@ print(sys.executable,sys.prefix,sys.base_prefix)
                     raise Blocked('C08 expected fresh ensurepip venv')
             bundled=self.lock['bundled_pip']; member=bundled['archive_member'].split('/Lib/',1)[1]
             verified(r,'python312/lib/python3.12/'+member,bundled['sha256'],bundled['bytes'])
-            expected=[]
-            for x in self.lock['packages']:
-                if x['pin']=='pip==25.0.1':
-                    continue
-                info=x['provenance']; expected.append(f"{x['pin'].split('==')[0]} @ {wheel(info['url'],info['archive_info']['hashes']['sha256'])}")
-            lines=[l for l in (DOC/'RECOVERY_WHEELS.requirements.txt').read_text().splitlines() if l and not l.startswith('#')]
-            if len(lines)!=122 or lines!=expected:
-                raise Blocked('scientific requirements differ from locked wheel population')
-            for line in lines:
-                require_storage(r,768*1024**2); self.pip(self.p,line+'\n')
-            self.packages_live(); return {'action':'INSTALL','external_wheels':len(lines)}
+            candidates=locked_scientific_candidates(
+                self.lock,DOC/'RECOVERY_WHEELS.requirements.txt')
+            installations=install_scientific_sequential(self,candidates,r)
+            self.packages_live()
+            return {'action':'INSTALL','external_wheels':len(installations),
+                    'wheel_installations':installations}
         if stage=='C09':
             return self.qualify(prior)
         if stage=='C10':
@@ -399,8 +474,9 @@ print(sys.executable,sys.prefix,sys.base_prefix)
                     raise Blocked('new broker binary changed since qualification')
                 verified(self.q,'mosquitto-2.0.23.tar.gz',self.lock['broker']['archive_sha256'])
                 return {'action':'REUSE','binaries':measured}
-            require_storage(self.q,DISK[stage]); self.build_broker(prior)
-            return {'action':'BUILD','binaries':self.broker_live()}
+            require_storage(self.q,DISK[stage]); paho_install=self.build_broker(prior)
+            return {'action':'BUILD','binaries':self.broker_live(),
+                    'paho_wheel_installation':paho_install}
         if stage in ('C11','C12'):
             fingerprint=self.fingerprints()
             if prior and prior.get('status')=='PASS' and prior.get('data',{}).get('fingerprint')==fingerprint:

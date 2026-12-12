@@ -1,10 +1,10 @@
 {
   "lane": "P1",
-  "checkpoint": "P1-04-CP06-R2",
+  "checkpoint": "P1-04-CP06-R3-RECONSTRUCTED-VERIFIED-WHEEL-CORRECTION",
   "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-  "subject_sha": "8b8c345557965899daeaeec0193658f95b5cd51a",
-  "subject_role": "Authenticated published CP06-R1 entry used by the CP06-R2 fresh-allocation execution; local result commit is a descendant and is not embedded here",
-  "status": "COLD_RECOVERY_BLOCKED_AT_C04",
+  "subject_sha": "e3ddb2309ec0b800d4b8e178d147ffa59cdaf11d",
+  "subject_role": "Authenticated published CP06-R2 entry used as the source for a local R3 reconstruction; this status records focused wheel proof only, not full cold recovery.",
+  "status": "C04_FOCUSED_CORRECTION_PROOF_PASS_FULL_COLD_UNTESTED",
   "lane_accepted": false,
   "project_accepted": false,
   "completed": [
@@ -18,14 +18,17 @@
     "CP06-R2 authenticated entry and fresh private targets established",
     "CP06-R2 C01-C03 passed after shallow-history recovery",
     "CP06-R2 all 11 locked native source archives verified from fresh acquisition",
-    "CP06-R2 six exact-version build-tool candidate wheel hashes verified and installed"
+    "CP06-R2 six exact-version build-tool candidate wheel hashes verified and installed",
+    "CP06-R3 verified-wheel implementation reconstructed from authenticated CP06-R2 entry; implementation checkpoint fa7771fef658d560808b52c7a8e9b2bfcfe18571",
+    "CP06-R3 focused actual six-wheel C04 helper/live-gate proof passed exact raw freeze and pip check",
+    "CP06-R3 34 synthetic wheel helper controls, 22 cold protocol controls, and 4 mocked C08/C10 path controls passed"
   ],
   "remaining": [
-    "Independent Central review of the narrowly scoped C04 freeze/install incompatibility",
-    "Corrected published entry and fresh-allocation continuation through C04-C13",
-    "Independent new-runtime, broker, startup, real-model and final preservation qualification",
-    "P1-05 requires separate authorization",
-    "General Central A6, RT02 and final integration remain residuals"
+    "Independent Central review of the local CP06-R3 implementation, evidence and final checkpoint; no remote publication has occurred",
+    "Separately authorize and run a fresh full cold C01-C13 recovery against an approved published entry and new private roots",
+    "New-runtime, broker, transport/startup, real-model and final preservation qualification remain outstanding",
+    "Clean-host/cross-host transfer remains untested",
+    "P1-05 requires separate authorization; General Central A6, RT02 and final integration remain residuals"
   ],
   "dependency_pins": {
     "base": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
@@ -41,13 +44,13 @@
     "published_cp06": "0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f",
     "published_cp06_r1": "8b8c345557965899daeaeec0193658f95b5cd51a"
   },
-  "test_results": "evidence/CP06-R2/",
+  "test_results": "evidence/CP06-R3/",
   "blockers": [
-    "C04 build-tools live freeze check fails: direct-URL installs produce PEP 610 URL-form pip freeze lines; exact six versions and candidate wheel hashes were verified, but the measured freeze differs from the accepted canonical six-pin digest",
-    "C05-C13 were not reached; no new scientific runtime, canonical package set, broker, transport/startup or model qualification exists",
-    "Current partial target.json is bound to published entry 8b8c345557965899daeaeec0193658f95b5cd51a; preserve these outputs and do not edit receipts or restart automatically"
+    "The successful CP06-R3 result is a focused helper/live-gate C04 proof, not a full C04 cold-driver stage or full cold recovery",
+    "C01 and C05-C13 were not executed; no scientific wheels were downloaded, no broker was built, no Paho wheel was installed, and no new runtime was qualified",
+    "The historical CP06-R2 target remains bound to its published entry and its external roots are absent; do not reuse or edit those receipts/roots"
   ],
-  "next_action": "Independent Central review the evidence/CP06-R2 C04 correction proposal. Publish a corrected exact entry before authorizing continuation; preserve the current partial roots. Do not begin P1-05.",
+  "next_action": "Independent Central review the local R3 change and evidence; authorize a fresh full cold run only after an approved exact publication and fresh measured private roots. Do not begin P1-05.",
   "general_central_review_required": true,
   "owner_action_required": false,
   "published_cp01": "d9afea99d1945f54eec22c9f08cddc4af9ad3acf",
@@ -64,12 +67,12 @@
   "published_cp05_r1_tree": "d365c203fef1b0eeb566b1a323290c41d9dc28dc",
   "p1_03_technical_qualification_accepted": true,
   "p1_04_technical_candidate_ready": false,
-  "portable_recovery_scope": "CP06-R2 C01-C03 and verified native source intake only; no new runtime; complete cold recovery, cross-host transfer and clean-host portability remain untested",
+  "portable_recovery_scope": "CP06-R3 focused C04 wheel helper/live-gate proof only; no full cold driver, new runtime, scientific wheel, broker, clean-host or cross-host qualification",
   "full_cold_recovery_tested": false,
   "clean_host_transfer_tested": false,
   "published_cp06": "0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f",
   "published_cp06_tree": "aef9ec698ee82850f9b94290d31e310d659dc6ee",
-  "cold_pipeline_implementation_status": "C01-C03 passed in an independent allocation; C04 fails its pinned build-tools freeze check due to direct-URL metadata formatting; C05-C13 not reached",
+  "cold_pipeline_implementation_status": "CP06-R3 C04-focused six-wheel proof passed exact freeze/pip-check gates; C01 and full C04 cold-driver stage not run; C05-C13 not reached",
   "producing_allocation_runtime_qualified": true,
   "independent_allocation_established": true,
   "previous_runtime_used": false,
@@ -77,16 +80,12 @@
   "published_cp06_r1": "8b8c345557965899daeaeec0193658f95b5cd51a",
   "published_cp06_r1_tree": "9d96136584e321a772762047c12b9a7b4182c432",
   "local_execution_branch": "arena/fc6ee1ee-agrisence",
-  "cold_recover_exit": 20,
-  "cold_resume_exit": 20,
-  "completed_cold_stages": [
-    "C01",
-    "C02",
-    "C03"
-  ],
-  "first_incomplete_stage": "C04",
+  "cold_recover_exit": null,
+  "cold_resume_exit": null,
+  "completed_cold_stages": [],
+  "first_incomplete_stage": "C01 (full cold driver not invoked for CP06-R3)",
   "build_tools_freeze_expected_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
-  "build_tools_freeze_observed_sha256": "d1b12108beeac36d1472879fae4cd944ef333d1635686a276ebfa7218313b16e",
+  "build_tools_freeze_observed_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
   "scientific_wheels_verified": 0,
   "build_tool_candidates_hash_verified": 6,
   "remote_write_performed": false,
@@ -94,5 +93,63 @@
   "production_deployed": false,
   "physical_actuation_performed": false,
   "actual_execution_branch": "arena/fc6ee1ee-agrisence",
-  "evidence_scope_note": "The existing actual_current and CP04/CP05 qualifications refer to the previously accepted producing allocation. They are not measurements of the CP06-R2 roots."
+  "evidence_scope_note": "Historical producing-allocation and CP06-R2 evidence remain separate. The CP06-R3 six-wheel result is a new focused proof, not a full cold-stage or runtime qualification.",
+  "published_cp06_r2_entry": "e3ddb2309ec0b800d4b8e178d147ffa59cdaf11d",
+  "published_cp06_r2_tree": "8fa5a76b25e03e5fd5ab449aa662b7ca8c852a6b",
+  "published_cp06_r2_parent": "8b8c345557965899daeaeec0193658f95b5cd51a",
+  "implementation_checkpoint_commit": "fa7771fef658d560808b52c7a8e9b2bfcfe18571",
+  "implementation_checkpoint_tree": "507d12a8eccb6deeb2ab54ca9157ddd9294ebe8f",
+  "implementation_checkpoint_parent": "e3ddb2309ec0b800d4b8e178d147ffa59cdaf11d",
+  "cp06_r2_historical_attempt": {
+    "checkpoint": "P1-04-CP06-R2",
+    "subject_sha": "8b8c345557965899daeaeec0193658f95b5cd51a",
+    "subject_role": "Authenticated published CP06-R1 entry used by the CP06-R2 fresh-allocation execution; local result commit is a descendant and is not embedded here",
+    "cold_recover_exit": 20,
+    "cold_resume_exit": 20,
+    "completed_cold_stages": [
+      "C01",
+      "C02",
+      "C03"
+    ],
+    "first_incomplete_stage": "C04",
+    "build_tools_freeze_expected_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
+    "build_tools_freeze_observed_sha256": "d1b12108beeac36d1472879fae4cd944ef333d1635686a276ebfa7218313b16e",
+    "scientific_wheels_verified": 0,
+    "build_tool_candidates_hash_verified": 6,
+    "test_results": "evidence/CP06-R2/",
+    "historical_evidence": "evidence/CP06-R2/",
+    "entry_tree": "9d96136584e321a772762047c12b9a7b4182c432",
+    "entry_parent": "0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f",
+    "disposition": "C01-C03 passed; CP06-R2 C04 direct-URL freeze mismatch; C05-C13 not reached; retained without rewrite",
+    "observed_freeze_sha256": "d1b12108beeac36d1472879fae4cd944ef333d1635686a276ebfa7218313b16e"
+  },
+  "cp06_r3_focused_proof": {
+    "status": "PASS_FOCUSED_C04_NOT_FULL_COLD_DRIVER",
+    "candidate_count": 6,
+    "raw_freeze_bytes": 96,
+    "raw_freeze_entries": 6,
+    "raw_freeze_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
+    "raw_freeze_byte_equal": true,
+    "pip_check": "PASS",
+    "evidence": "evidence/CP06-R3/c04-proof-summary.json",
+    "detailed_receipt": "evidence/CP06-R3/c04-positive.json",
+    "raw_freeze": "evidence/CP06-R3/c04-raw-freeze.txt",
+    "controls": {
+      "wheel_helper_synthetic": "34/34",
+      "cold_protocol_synthetic": "22/22",
+      "C08_C10_mocked_paths": "4/4"
+    },
+    "C08_executed": false,
+    "C10_executed": false,
+    "full_cold_recovery_tested": false,
+    "implementation_validation": "evidence/CP06-R3/implementation-validation.json"
+  },
+  "handoff_manifest_validation": {
+    "status": "PASS",
+    "subject_sha": "e3ddb2309ec0b800d4b8e178d147ffa59cdaf11d",
+    "path_basis": "Active backend root",
+    "file_count": 185,
+    "manifest_self_excluded": true,
+    "evidence": "evidence/CP06-R3/manifest-validation.json"
+  }
 }

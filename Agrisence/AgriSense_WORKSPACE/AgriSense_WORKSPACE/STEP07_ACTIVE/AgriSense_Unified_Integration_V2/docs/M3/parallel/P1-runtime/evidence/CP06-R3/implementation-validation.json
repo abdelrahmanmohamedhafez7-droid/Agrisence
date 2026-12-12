@@ -1,0 +1,121 @@
+{
+  "C04_full_cold_driver": "NOT_RUN_AND_NOT_CLAIMED",
+  "C05_C13": "NOT_STARTED",
+  "C08_C10_path_validation": {
+    "all_122_C08_candidates_parsed": true,
+    "count": 4,
+    "evidence": "wheel-path-controls.json",
+    "failed": 0,
+    "full_C08_or_C10_executed": false,
+    "passed": 4
+  },
+  "classification": "CP06_R3_RECONSTRUCTED_IMPLEMENTATION_AND_FOCUSED_C04_PROOF_VALIDATION",
+  "cold_protocol_controls": {
+    "count": 22,
+    "evidence": "cold-controls.json",
+    "failed": 0,
+    "passed": 22
+  },
+  "immutable_inputs": {
+    "RECOVERY_INPUT_LOCK.json_sha256": "063eeeca0231865878beebd852491d2a57075f5e69b5b87bd9793a7ccceb1d43",
+    "RECOVERY_WHEELS.requirements.txt_sha256": "7dfd80a42a82759a1196a3137fbd0e4431947935f17203f2d50ce303b23673e2",
+    "modified": false
+  },
+  "proof_runner_argument_parse": {
+    "command": "python3.11 c04_wheel_proof.py --help",
+    "network_or_install_performed": false,
+    "status": "PASS"
+  },
+  "python_compile": {
+    "files": [
+      "verified_wheels.py",
+      "cold_recovery.py",
+      "cold_controls.py",
+      "wheel_controls.py",
+      "cold_wheel_path_controls.py",
+      "c04_wheel_proof.py"
+    ],
+    "interpreter": "/usr/bin/python3.11",
+    "status": "PASS",
+    "version": "3.11.2"
+  },
+  "recorded_utc": "2026-12-12T19:57:11.553713+00:00",
+  "six_wheel_proof": {
+    "status": "PASS_FOCUSED_ACTUAL_C04_SIX_WHEEL_PROOF",
+    "scope": "FOCUSED_ACTUAL_C04_SIX_WHEEL_HELPER_AND_LIVE_GATES; NOT_FULL_COLD_DRIVER_C04",
+    "candidate_count": 6,
+    "all_locked_recorded_byte_counts_and_sha256_match": true,
+    "candidate_bytes_total": 4616183,
+    "raw_freeze": {
+      "bytes": 96,
+      "entries": 6,
+      "expected_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
+      "actual_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
+      "byte_equal": true,
+      "receipt": "c04-raw-freeze.txt"
+    },
+    "pip_check": {
+      "exit": 0,
+      "output": "No broken requirements found.\n"
+    },
+    "private_verified_wheelhouse": true,
+    "exact_named_pin_hash_install": true,
+    "temporary_root_removed": true,
+    "wheelhouse_removed": true,
+    "positive_receipt": "c04-positive.json",
+    "summary_receipt": "c04-proof-summary.json"
+  },
+  "synthetic_wheel_controls": {
+    "count": 34,
+    "evidence": "wheel-controls.json",
+    "failed": 0,
+    "passed": 34
+  },
+  "source_entry": {
+    "commit": "e3ddb2309ec0b800d4b8e178d147ffa59cdaf11d",
+    "tree": "8fa5a76b25e03e5fd5ab449aa662b7ca8c852a6b",
+    "parent": "8b8c345557965899daeaeec0193658f95b5cd51a"
+  },
+  "implementation_checkpoint": {
+    "commit": "fa7771fef658d560808b52c7a8e9b2bfcfe18571",
+    "tree": "507d12a8eccb6deeb2ab54ca9157ddd9294ebe8f",
+    "parent": "e3ddb2309ec0b800d4b8e178d147ffa59cdaf11d"
+  },
+  "prior_pre_commit_validation_snapshot": {
+    "classification": "PRE_COMMIT_IMPLEMENTATION_AND_FOCUSED_CONTROL_VALIDATION_NOT_WHEEL_PROOF",
+    "recorded_utc": "2026-12-12T19:50:53.399955+00:00",
+    "six_wheel_proof": "NOT_RUN_IMPLEMENTATION_COMMIT_REQUIRED_FIRST"
+  },
+  "separate_actual_controls": {
+    "named_version_positive": {
+      "status": "PASS_ACTUAL_NAMED_PIN_INSTALL",
+      "candidate_pin": "meson==1.9.2",
+      "raw_freeze_sha256": "07cc38b6e26cf269c66a8f0b7ccc18a36ca63e2f4a3fb01b77b1a36909272ac3",
+      "receipt": "named-version-positive.json"
+    },
+    "pep610_direct_url_negative": {
+      "status": "PASS_REPRODUCED_PEP610_DIRECT_URL_FREEZE",
+      "raw_freeze_bytes": 247,
+      "raw_freeze_sha256": "22c0222f431f3df606470a728f4747a217edeff7a66bee6eaada405eadc6b8f3",
+      "receipt": "direct-url-negative.json",
+      "distinct_from_six_wheel_positive": true
+    }
+  },
+  "full_cold_recovery_tested": false,
+  "new_runtime_qualified": false,
+  "P1_04_accepted": false,
+  "execution_scope": {
+    "C01_driver_stage_run": false,
+    "cold_driver_invoked": false,
+    "C08_executed": false,
+    "scientific_wheels_downloaded": 0,
+    "C10_executed": false,
+    "Paho_installed": false,
+    "broker_built": false,
+    "remote_write_performed": false,
+    "merge_performed": false,
+    "production_deployed": false,
+    "physical_actuation_performed": false
+  },
+  "evidence_directory": "evidence/CP06-R3/"
+}

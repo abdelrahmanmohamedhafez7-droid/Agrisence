@@ -1,0 +1,98 @@
+{
+  "classification": "SYNTHETIC_COLD_PROTOCOL_CONTROLS_NOT_RUNTIME_QUALIFICATION",
+  "control_count": 22,
+  "controls": {
+    "actual_nonzero_recorded": {
+      "actual": "True",
+      "pass": true
+    },
+    "broker_native_linkage_mismatch": {
+      "actual": "broker linkage mismatch: /tmp/p1-cold-controls-9qqh3km8/broker/mosquitto-2.0.23/src/mosquitto",
+      "pass": true
+    },
+    "broker_version_mismatch": {
+      "actual": "Mosquitto version mismatch",
+      "pass": true
+    },
+    "cache_symlink_rejected": {
+      "actual": "unexpected symlink or escape: escape",
+      "pass": true
+    },
+    "exact_order": {
+      "actual": "True",
+      "pass": true
+    },
+    "failed_stage_exit_propagates": {
+      "actual": "C05: false exit 1: ",
+      "pass": true
+    },
+    "historical_interpreter_substitution": {
+      "actual": "new runtime interpreter does not resolve into this target",
+      "pass": true
+    },
+    "historical_target_identity_substitution_rejected": {
+      "actual": "resume target/contract mismatch",
+      "pass": true
+    },
+    "incorrect_freeze": {
+      "actual": "canonical freeze mismatch",
+      "pass": true
+    },
+    "input_digest_mismatch": {
+      "actual": "input identity mismatch: archive",
+      "pass": true
+    },
+    "insufficient_storage": {
+      "actual": "insufficient storage: 20026130432 available, 1237940039285380274899124224 required",
+      "pass": true
+    },
+    "interrupted_stage_is_not_complete": {
+      "actual": "True",
+      "pass": true
+    },
+    "invalid_completion_marker": {
+      "actual": "invalid stage marker: marker",
+      "pass": true
+    },
+    "missing_prerequisite": {
+      "actual": "out-of-order or missing prerequisite for C03",
+      "pass": true
+    },
+    "quarantine_rollback_preserves_bytes": {
+      "actual": "True",
+      "pass": true
+    },
+    "resume_reuse_validates_live": {
+      "actual": "True",
+      "pass": true
+    },
+    "resume_selects_first_missing_stage": {
+      "actual": "True",
+      "pass": true
+    },
+    "unclaimed_outputs_preserved": {
+      "actual": "C05: existing unclaimed outputs; refusing to overwrite: [PosixPath('/tmp/p1-cold-controls-9qqh3km8/runtime/deps')]",
+      "pass": true
+    },
+    "wheel_origin_rejected": {
+      "actual": "unapproved wheel origin or URL components",
+      "pass": true
+    },
+    "working_runtime_protection": {
+      "actual": "target overlaps working installation or another private root",
+      "pass": true
+    },
+    "wrong_pth": {
+      "actual": "input identity mismatch: venv/lib/python3.12/site-packages/distutils-precedence.pth",
+      "pass": true
+    },
+    "wrong_target": {
+      "actual": "target overlaps working installation or another private root",
+      "pass": true
+    }
+  },
+  "failed": 0,
+  "passed": 22,
+  "recorded_utc": "2026-12-12T19:50:53.399955+00:00",
+  "synthetic": true
+}
