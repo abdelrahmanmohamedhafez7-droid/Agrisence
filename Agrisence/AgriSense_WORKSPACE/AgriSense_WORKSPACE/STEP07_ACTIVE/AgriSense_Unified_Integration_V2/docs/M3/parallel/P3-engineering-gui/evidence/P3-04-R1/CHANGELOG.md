@@ -11,3 +11,6 @@
 - `08_REMAINING_BLOCKERS.md` — NOT_RUN browser qualification and evidence limits.
 - `STATUS.md`, `STATUS.json`, `RECOVERY.md`, `HANDOFF_MANIFEST.json` — status,
   recovery and manifest records for this evidence set.
+- `09_PUBLICATION_RECEIPT.md` — records the fast-forward publication of commit
+  `0c333f0` to `refs/heads/parallel/p3-engineering-gui` and the identical
+  remote tree readback.

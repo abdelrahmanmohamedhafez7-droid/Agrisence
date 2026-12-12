@@ -18,6 +18,7 @@
 | `06_RESET_AND_EXPORT.md` | Reset behaviour probe and export coverage. |
 | `07_DELIVERY_PATH.md` | Guide location, byte parity and status correction. |
 | `08_REMAINING_BLOCKERS.md` | The genuine browser blocker and the limits of each evidence class. |
+| `09_PUBLICATION_RECEIPT.md` | Publication target, prior tip, published commit, readback and scope verification. |
 | `run_validation.mjs` | Reproducible runner that regenerates `03_VALIDATION_RESULTS.json`. |
 | `STATUS.md`, `STATUS.json`, `CHANGELOG.md`, `RECOVERY.md`, `HANDOFF_MANIFEST.json` | Evidence-level status, change record, recovery notes and file manifest. |
 

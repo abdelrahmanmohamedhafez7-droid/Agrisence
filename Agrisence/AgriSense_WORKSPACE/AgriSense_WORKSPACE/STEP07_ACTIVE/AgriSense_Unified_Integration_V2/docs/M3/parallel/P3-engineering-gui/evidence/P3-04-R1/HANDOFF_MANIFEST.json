@@ -1,12 +1,12 @@
 {
   "schema": "p3-engineering-gui/evidence-manifest/v1",
   "checkpoint": "P3-04-R1_FINITE_CLOSEOUT_CORRECTIONS",
-  "note": "Evidence files for P3-04-R1. This manifest is excluded from its own coverage; digests are recomputed over the working tree.",
+  "note": "Evidence files for P3-04-R1, including 09_PUBLICATION_RECEIPT.md. This manifest is excluded from its own coverage; digests are recomputed over the working tree.",
   "verification": {
     "method": "sha256 recomputed over working-tree bytes; paths are relative to this evidence directory"
   },
   "counts": {
-    "files": 13
+    "files": 14
   },
   "files": [
     {
@@ -43,6 +43,11 @@
       "path": "08_REMAINING_BLOCKERS.md",
       "bytes": 2242,
       "sha256": "34d1490efed2ec27eb915b200953a7bc8fae8077447659b6bf991925ca903ec9"
+    },
+    {
+      "path": "09_PUBLICATION_RECEIPT.md",
+      "bytes": 2466,
+      "sha256": "70c9c8595ecbc9cac8f8b914d5e74e900682abaa642d77472e1006af2fbecd5b"
     },
     {
       "path": "CHANGELOG.md",

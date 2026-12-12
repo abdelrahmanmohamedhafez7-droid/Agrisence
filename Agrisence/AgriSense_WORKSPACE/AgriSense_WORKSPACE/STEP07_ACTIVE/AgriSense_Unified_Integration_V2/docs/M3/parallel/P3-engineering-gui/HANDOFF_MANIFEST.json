@@ -9,7 +9,7 @@
     "scope": "files only; directories are not listed"
   },
   "counts": {
-    "files": 98,
+    "files": 99,
     "ui_files": 69
   },
   "files": [
@@ -439,14 +439,19 @@
       "sha256": "34d1490efed2ec27eb915b200953a7bc8fae8077447659b6bf991925ca903ec9"
     },
     {
+      "path": "evidence/P3-04-R1/09_PUBLICATION_RECEIPT.md",
+      "bytes": 2466,
+      "sha256": "70c9c8595ecbc9cac8f8b914d5e74e900682abaa642d77472e1006af2fbecd5b"
+    },
+    {
       "path": "evidence/P3-04-R1/CHANGELOG.md",
-      "bytes": 797,
-      "sha256": "fd4d13baf6cb43d90f93b4fa6d1e405aa4d8b1f415d33354f7ff08e067c5750b"
+      "bytes": 976,
+      "sha256": "262f7f45dc55d9403ec45a9abbf7b0cf81f4297cd7743e625018a808b765a360"
     },
     {
       "path": "evidence/P3-04-R1/HANDOFF_MANIFEST.json",
-      "bytes": 2413,
-      "sha256": "2f6b28cec5ace3aaf5a51f7d09d0f22491519108c7bb54c1095792b9b23642df"
+      "bytes": 2610,
+      "sha256": "44972609262a6259f2eca11f91afafc3d241326d4d5515058c37a30af0beecd5"
     },
     {
       "path": "evidence/P3-04-R1/RECOVERY.md",
@@ -460,8 +465,8 @@
     },
     {
       "path": "evidence/P3-04-R1/STATUS.md",
-      "bytes": 2175,
-      "sha256": "657de4d66da77b0645630fa5fd1e9465c5e4788215efbfb9313fb9f4a09023ab"
+      "bytes": 2291,
+      "sha256": "190704f31a6831fab24658908b874e8774af1cc4efc96521fbd3d938e1b211af"
     },
     {
       "path": "evidence/P3-04-R1/VALIDATION_RESULTS.json",
