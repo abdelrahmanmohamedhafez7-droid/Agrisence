@@ -69,6 +69,14 @@ SUPPORTED_CHANNELS = {
 #: Channels whose unit is fixed by the hardware. A caller cannot relabel them.
 _FIXED_UNITS = dict(SUPPORTED_CHANNELS)
 
+#: Emission order, kept stable so a frame diff is meaningful.
+_CHANNEL_ORDER = (
+    'temperature', 'humidity', 'pressure',
+    'soil_moisture', 'soil_temperature', 'soil_ph', 'soil_ec',
+    'soil_nitrogen', 'soil_phosphorus', 'soil_potassium',
+    'illuminance', 'raw_adc', 'flow_pulses', 'float_low', 'float_high',
+)
+
 
 class NodeRefused(Exception):
     """The node was asked to emit something it cannot honestly represent."""
@@ -136,6 +144,181 @@ class HardwareState:
                       'observed_at': observed_at,
                       'provenance': 'synthetic'}
                      for name, value in ordered)
+
+
+#: The complete F01 quality vocabulary. A reading carries one of these and nothing
+#: else; F01 rejects any other string, so a degraded channel cannot be spelled with
+#: an invented adjective.
+QUALITY_VOCABULARY = ('ok', 'good', 'fault', 'stale', 'unknown')
+
+#: Qualities that assert the channel is currently healthy. Only these may carry a
+#: freshly measured number.
+_HEALTHY_QUALITIES = ('ok', 'good')
+
+
+class DegradedObservationRefused(NodeRefused):
+    """A degraded observation was constructed in a way that would fabricate health."""
+
+
+@dataclass(frozen=True)
+class DegradedObservation:
+    """An observation where at least one channel is NOT healthy.
+
+    C5 exists because ``states_from`` fills every absent channel with a nominal
+    default. That is legitimate for an explicitly *nominal* scenario constructor, and
+    illegitimate as a representation of a sensor that is missing, stale, invalid or
+    self-contradictory: silently substituting 21.5 degrees for a dead BME280 turns a
+    fault into a healthy-looking fact, and no downstream control can recover the truth.
+
+    This type therefore cannot carry a healthy quality for a channel whose value it
+    does not actually know:
+
+    * a channel named in ``unavailable`` is OMITTED from the frame entirely (F01 allows
+      1..64 readings, so omission is a representable, honest absence);
+    * a channel in ``degraded`` is emitted with a non-healthy quality and must not
+      claim a fresh ``observed_at``;
+    * a channel that would carry a healthy quality must carry a real value.
+
+    Nothing here invents a fresh healthy value for a channel it does not have.
+    """
+
+    readings_by_channel: dict
+    unavailable: frozenset = frozenset()
+    degraded: tuple = ()           # (channel, quality, reason)
+    observed_at: str = '2026-12-04T00:00:00.000Z'
+    #: Whether a channel that is neither supplied, unavailable nor degraded may take
+    #: the nominal value. ``False`` (the default) refuses: a degraded observation must
+    #: not quietly borrow health for a channel it did not measure. A scenario that
+    #: deliberately perturbs ONE channel passes ``True`` and says so at the call site,
+    #: so the decision is visible rather than a default nobody chose.
+    nominal_for_unspecified: bool = False
+
+    def __post_init__(self):
+        degraded_names = {name for name, _q, _r in self.degraded}
+        for name, quality, _reason in self.degraded:
+            if quality not in QUALITY_VOCABULARY:
+                raise DegradedObservationRefused(
+                    f'{name}: {quality!r} is not in the F01 quality vocabulary; a '
+                    f'degraded channel cannot be spelled with an invented quality')
+            if quality in _HEALTHY_QUALITIES:
+                raise DegradedObservationRefused(
+                    f'{name}: marking a channel {quality!r} in a degraded observation '
+                    f'would assert health; use a healthy HardwareState for that claim')
+            # ``stale`` and ``unknown`` describe a value we still have but cannot treat
+            # as current or trustworthy, so carrying it is the honest thing to do. A
+            # ``fault`` is different: the sensor reported something it cannot stand
+            # behind, so a value alongside it would be a fact wearing a fault label.
+            if name in self.readings_by_channel and quality == 'fault':
+                raise DegradedObservationRefused(
+                    f'{name}: a faulted channel cannot also carry a value; a number '
+                    f'reported as a fact while labelled fault is exactly the '
+                    f'fabrication this type exists to prevent')
+        overlap = set(self.unavailable) & degraded_names
+        if overlap:
+            raise DegradedObservationRefused(
+                f'{sorted(overlap)}: a channel cannot be both unavailable and degraded')
+        unknown = (set(self.readings_by_channel) | set(self.unavailable)
+                   | degraded_names) - set(_FIXED_UNITS)
+        if unknown:
+            raise DegradedObservationRefused(
+                f'{sorted(unknown)} are not channels on this board')
+
+    def readings(self) -> tuple[dict, ...]:
+        """Wire readings for the channels this observation can actually speak for."""
+        out = []
+        for name in _CHANNEL_ORDER:
+            if name in self.unavailable:
+                continue                      # honest absence, not a substituted value
+            quality = 'ok'
+            for dname, dquality, _reason in self.degraded:
+                if dname == name:
+                    quality = dquality
+                    break
+            if name in self.readings_by_channel:
+                value = self.readings_by_channel[name]
+            elif quality not in _HEALTHY_QUALITIES:
+                # Reached only for a degraded channel: F01 needs *a* value field, and
+                # the quality is what tells the truth about it. We still refuse to
+                # supply a plausible-looking number, so the value is zero and the
+                # quality is non-healthy. A consumer that drops the quality would see
+                # zero, not a comfortable room temperature.
+                value = 0
+            elif self.nominal_for_unspecified:
+                value = getattr(NOMINAL, name)
+            else:
+                raise DegradedObservationRefused(
+                    f'{name}: no value was supplied, the channel is not marked '
+                    f'unavailable or degraded, and this observation does not permit '
+                    f'nominal substitution; say what happened to the channel instead '
+                    f'of letting a plausible value stand in for it')
+            if name in ('float_low', 'float_high'):
+                value = int(bool(value))
+            elif name in ('raw_adc', 'flow_pulses'):
+                value = int(value)
+            else:
+                value = float(value)
+            out.append({'channel_id': name, 'value': value,
+                        'unit': _FIXED_UNITS[name], 'quality': quality,
+                        'observed_at': self.observed_at,
+                        'provenance': 'synthetic'})
+        if not out:
+            raise DegradedObservationRefused(
+                'an observation with no reportable channel is not a telemetry frame; '
+                'F01 requires at least one reading')
+        return tuple(out)
+
+
+def missing(*channels, observed_at='2026-12-04T00:00:00.000Z',
+            nominal_for_unspecified=False, **values) -> DegradedObservation:
+    """A sensor that is absent: its channel is omitted, never defaulted."""
+    for name in channels:
+        if name in values:
+            raise DegradedObservationRefused(
+                f'{name}: a channel that is missing cannot also be reported')
+    return DegradedObservation(readings_by_channel=dict(values),
+                               unavailable=frozenset(channels),
+                               observed_at=observed_at,
+                               nominal_for_unspecified=nominal_for_unspecified)
+
+
+def stale(channel, *, observed_at, nominal_for_unspecified=False,
+          **values) -> DegradedObservation:
+    """A value that was measured once and is now too old to treat as current."""
+    if channel not in values:
+        raise DegradedObservationRefused(
+            f'{channel}: a stale observation must carry the last known value; '
+            f'omitting it would be *missing*, which is a different claim')
+    return DegradedObservation(readings_by_channel=dict(values),
+                               degraded=((channel, 'stale',
+                                          f'last observed at {observed_at}'),),
+                               observed_at=observed_at,
+                               nominal_for_unspecified=nominal_for_unspecified)
+
+
+def invalid(channel, *, reason, nominal_for_unspecified=False,
+            **values) -> DegradedObservation:
+    """A sensor reporting a value it cannot honestly stand behind."""
+    return DegradedObservation(readings_by_channel=dict(values),
+                               degraded=((channel, 'fault', reason),),
+                               nominal_for_unspecified=nominal_for_unspecified)
+
+
+def conflicting(channel_a, channel_b, *, reason, nominal_for_unspecified=False,
+                **values) -> DegradedObservation:
+    """Two channels that cannot both be true at once.
+
+    Both are marked ``unknown`` rather than one being chosen: picking the more
+    convenient of two contradictory readings is how a contradiction becomes a fact.
+    """
+    for name in (channel_a, channel_b):
+        if name not in values:
+            raise DegradedObservationRefused(
+                f'{name}: a conflicting pair must report both observed values so the '
+                f'contradiction is visible rather than hidden by omission')
+    return DegradedObservation(readings_by_channel=dict(values),
+                               degraded=((channel_a, 'unknown', reason),
+                                         (channel_b, 'unknown', reason)),
+                               nominal_for_unspecified=nominal_for_unspecified)
 
 
 def _canonical_sha256(content: dict) -> str:

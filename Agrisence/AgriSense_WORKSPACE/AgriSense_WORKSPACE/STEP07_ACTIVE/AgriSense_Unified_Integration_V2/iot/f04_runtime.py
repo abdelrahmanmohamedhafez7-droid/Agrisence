@@ -37,11 +37,14 @@ lifetime; nothing else opens a ``ManagedSimulation`` lease concurrently.
 from __future__ import annotations
 
 import threading
+import uuid
 import time
 import traceback
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Callable, Optional
+
+from iot.f04_transport import INBOUND_DELIVERY_KINDS
 
 
 class RuntimeRefused(Exception):
@@ -57,21 +60,190 @@ class RuntimeFailed(Exception):
         self.worker = worker
 
 
+#: Delivery kinds that F02 ingress owns. These are the only kinds ``Gateway.ingest``
+#: will accept, and the transport must have classified the delivery as one of them.
+_INGEST_KINDS = frozenset({'telemetry', 'heartbeat'})
+
+#: Delivery kinds that the F03 receipt boundary owns. An ACK acknowledges a command;
+#: a result records what the device reports it did. Neither is a completion, and
+#: neither is the same claim as the other.
+_RECEIPT_KINDS = frozenset({'ack', 'result'})
+
+#: Every inbound kind this runtime recognises, taken from the transport's own
+#: constant rather than restated here -- a local copy could drift from the boundary
+#: it is supposed to describe. A kind outside this set is refused at the transport
+#: boundary rather than forwarded to a boundary chosen by guesswork.
+_INBOUND_KINDS = frozenset(INBOUND_DELIVERY_KINDS)
+
+
+def _receipt_source_id(delivery) -> str:
+    """Server-derived identity for where a receipt actually came from.
+
+    C4: the previous expression sliced the last path segment off ``observed_topic``.
+    That made a device-influenced string into a receipt source identity, and it made
+    two different publishers on different routes collide whenever their topic tails
+    matched. This version uses only fields the *server* owns:
+
+    * the stable, independently-verified transport provenance recorded on the
+      delivery context (``provenance['topic']`` is the forwarding namespace the
+      broker plugin assigned, not the topic the payload claims);
+    * the authenticated principal reference and credential version;
+    * the node and boot the F01 frame names, which the gateway has already validated.
+
+    If the provenance needed to establish origin is absent, this REFUSES rather than
+    falling back to the topic string: an identity that cannot be established is not
+    an identity that may be defaulted.
+    """
+    context = getattr(delivery, 'principal_context', None)
+    provenance = dict(getattr(context, 'provenance', {}) or {})
+    forwarded_from = provenance.get('topic')
+    if not forwarded_from:
+        raise RuntimeRefused(
+            'a receipt carries no server-recorded forwarding provenance; refusing to '
+            'derive a receipt source identity from the delivery topic, because the '
+            'topic is not a statement about who published the message')
+    principal_ref = getattr(context, 'principal_ref', '') or ''
+    credential_version = getattr(context, 'credential_version', None)
+    if not principal_ref or not isinstance(credential_version, int):
+        raise RuntimeRefused(
+            'a receipt carries no authenticated principal identity; a receipt whose '
+            'publisher cannot be named cannot be attributed')
+    # The digest is over server-owned facts only. Two receipts from different
+    # publishers, or through different trusted namespaces, cannot collide here.
+    import hashlib
+    import json
+    material = json.dumps({
+        'forwarded_from': forwarded_from,
+        'principal_ref': principal_ref,
+        'credential_version': credential_version,
+        'environment': getattr(context, 'environment', ''),
+    }, sort_keys=True, separators=(',', ':'))
+    return 'f04receipt:' + hashlib.sha256(material.encode('utf-8')).hexdigest()[:32]
+
+
+class IngressClassification:
+    """What one inbound delivery actually did, in the gateway's own vocabulary.
+
+    C2 exists because the runtime used to test ``outcome == 'accepted'`` for both
+    boundaries. ``Gateway.admit_receipt`` never returns ``accepted``: it returns
+    ``acknowledged`` for an ACK, ``recorded`` for a result, and
+    ``reconciliation_required`` when the ordering boundary observed authority move.
+    Treating those as failures made every genuine ACK look refused; treating a
+    transport acceptance as success would have made any ACK look like completion.
+    The distinction is kept here in named fields so no caller has to re-derive it.
+    """
+
+    __slots__ = ('name', 'admitted', 'duplicate', 'acknowledged', 'recorded',
+                 'unknown', 'reconciliation_required')
+
+    def __init__(self, name, *, admitted=False, duplicate=False, acknowledged=False,
+                 recorded=False, unknown=False, reconciliation_required=False):
+        self.name = name
+        self.admitted = admitted
+        self.duplicate = duplicate
+        self.acknowledged = acknowledged
+        self.recorded = recorded
+        self.unknown = unknown
+        self.reconciliation_required = reconciliation_required
+
+    def __repr__(self):
+        return f'IngressClassification({self.name!r}, admitted={self.admitted})'
+
+
+def _classify_ingest(outcome) -> IngressClassification:
+    """Classify an F02 ingest outcome without promoting it to a stronger claim."""
+    if outcome == 'accepted':
+        return IngressClassification('accepted', admitted=True)
+    if outcome == 'duplicate':
+        # A QoS1 duplicate that the application deduplication boundary has already
+        # seen. It was not admitted again, and it is NOT a refusal of the device.
+        return IngressClassification('duplicate', duplicate=True)
+    if outcome == 'refused':
+        return IngressClassification('refused')
+    if outcome == 'reconciliation_required':
+        return IngressClassification('reconciliation_required',
+                                     reconciliation_required=True)
+    return IngressClassification('unknown', unknown=True)
+
+
+def _classify_receipt(outcome) -> IngressClassification:
+    """Classify an F03 receipt outcome in its own vocabulary.
+
+    ``acknowledged`` means the device says it received the command. It does not mean
+    the command succeeded, and it does not mean the domain operation completed.
+    ``recorded`` means the device's result was recorded. Only the domain reconciler
+    turns either into completion.
+    """
+    if outcome == 'acknowledged':
+        return IngressClassification('acknowledged', admitted=True, acknowledged=True)
+    if outcome == 'recorded':
+        return IngressClassification('recorded', admitted=True, recorded=True)
+    if outcome == 'refused':
+        return IngressClassification('refused')
+    if outcome == 'reconciliation_required':
+        return IngressClassification('reconciliation_required',
+                                     reconciliation_required=True)
+    if outcome == 'possibly_sent':
+        # The dispatch boundary could not establish whether the frame left the host.
+        # That is an uncertain outcome, never a refusal and never a success.
+        return IngressClassification('possibly_sent', unknown=True)
+    return IngressClassification('unknown', unknown=True)
+
+
 @dataclass
 class RuntimeCounters:
-    """What the runtime actually did. Reported, not inferred."""
+    """What the runtime actually did. Reported, not inferred.
+
+    The counter set deliberately separates claims that are easy to conflate:
+
+    * ``ingress_admitted`` / ``ingress_refused`` / ``ingress_duplicate`` -- F02 ingress.
+    * ``receipts_acknowledged`` / ``receipts_recorded`` / ``receipts_refused`` /
+      ``receipts_uncertain`` -- the F03 receipt boundary. An ACK is not a result.
+    * ``reconciliation_required`` -- the ordering boundary saw authority move. This is
+      not a transient error and must not be retried blindly.
+    """
 
     ingress_delivered: int = 0
     ingress_admitted: int = 0
     ingress_refused: int = 0
+    ingress_duplicate: int = 0
     receipts_admitted: int = 0
     receipts_refused: int = 0
+    receipts_acknowledged: int = 0
+    receipts_recorded: int = 0
+    receipts_uncertain: int = 0
+    reconciliation_required: int = 0
     commands_issued: int = 0
     outbox_claimed: int = 0
     outbox_dispatched: int = 0
     dispatch_refused: int = 0
+    dispatch_possibly_sent: int = 0
     loops: int = 0
     idle_polls: int = 0
+
+    def count_ingest(self, classification: IngressClassification) -> None:
+        if classification.admitted:
+            self.ingress_admitted += 1
+        elif classification.duplicate:
+            self.ingress_duplicate += 1
+        else:
+            self.ingress_refused += 1
+        if classification.reconciliation_required:
+            self.reconciliation_required += 1
+
+    def count_receipt(self, classification: IngressClassification) -> None:
+        if classification.acknowledged:
+            self.receipts_acknowledged += 1
+            self.receipts_admitted += 1
+        elif classification.recorded:
+            self.receipts_recorded += 1
+            self.receipts_admitted += 1
+        elif classification.unknown:
+            self.receipts_uncertain += 1
+        else:
+            self.receipts_refused += 1
+        if classification.reconciliation_required:
+            self.reconciliation_required += 1
 
     def as_dict(self) -> dict:
         return dict(self.__dict__)
@@ -118,18 +290,28 @@ class ContinuousRuntime:
         # An integrated runtime must not be able to reach a broker on a path that does
         # not carry broker-origin publisher identity. This is the A2 invariant, checked
         # at construction so it cannot be lost later in the run.
+        # C3: this check used to be skipped whenever the transport had no ``_config``,
+        # which meant a look-alike transport could establish a "trusted" runtime by
+        # simply omitting the attribute. Absence of configuration is not an exemption:
+        # a transport that cannot declare a trusted forwarding namespace cannot be
+        # admitted here at all.
         config = getattr(transport, '_config', None)
-        if config is not None:
-            if not getattr(config, 'trusted_prefix', ''):
-                raise RuntimeRefused(
-                    'the integrated runtime requires a trusted forwarding namespace '
-                    'on its transport; a transport without one would reconstruct the '
-                    'publisher from the subscriber side, which CP03 does not accept')
-            if not getattr(config, 'require_trusted_forwarding', False):
-                raise RuntimeRefused(
-                    'the integrated runtime requires require_trusted_forwarding=True; '
-                    'without it the transport is permitted to fall back to '
-                    'subscriber-side reconstruction')
+        if config is None:
+            raise RuntimeRefused(
+                'the integrated runtime requires a transport that declares its trusted '
+                'forwarding configuration; a transport without one cannot prove that '
+                'broker-origin publisher identity reaches this process, and absence of '
+                'configuration is not an exemption from that requirement')
+        if not getattr(config, 'trusted_prefix', ''):
+            raise RuntimeRefused(
+                'the integrated runtime requires a trusted forwarding namespace '
+                'on its transport; a transport without one would reconstruct the '
+                'publisher from the subscriber side, which CP03 does not accept')
+        if not getattr(config, 'require_trusted_forwarding', False):
+            raise RuntimeRefused(
+                'the integrated runtime requires require_trusted_forwarding=True; '
+                'without it the transport is permitted to fall back to '
+                'subscriber-side reconstruction')
 
         self._gateway = gateway
         self._transport = transport
@@ -139,6 +321,16 @@ class ContinuousRuntime:
         self._receive_timeout_s = float(receive_timeout_s)
         self._drain_outbox = drain_outbox
         self._issue_command = issue_command
+        # C4: identity of this runtime as an outbox owner. It is stable for the life of
+        # the object and is the only owner token passed to the durable outbox, so a
+        # claim taken here cannot be re-dispatched under a different owner identity.
+        self._owner_token = 'f04-runtime-' + uuid.uuid4().hex
+        # Dispatch is enabled when the gateway can actually serve the durable outbox.
+        # An explicitly injected callback is retained ONLY as a diagnostic double and
+        # is never what the integrated path uses (see `owns_outbox`).
+        self._dispatch_enabled = bool(
+            getattr(gateway, 'claim_next', None) is not None
+            and getattr(gateway, 'dispatch_claimed', None) is not None)
         self._now_utc = now_utc or (lambda: self._clock().isoformat().replace('+00:00', 'Z'))
 
         self._counters = RuntimeCounters()
@@ -259,27 +451,52 @@ class ContinuousRuntime:
             return
 
         self._counters.ingress_delivered += 1
+        self._route_delivery(index=index, delivery=delivery)
+
+    def _route_delivery(self, *, index: int, delivery) -> None:
+        """Route one delivered message to the boundary that owns its kind.
+
+        Extracted from ``_pump_ingress`` so a control can exercise the routing decision
+        without racing a real broker into the receive path. The extraction is
+        behaviour-preserving: ``_pump_ingress`` calls exactly this method.
+        """
         kind = getattr(delivery, 'delivery_kind', None)
         try:
-            if kind == 'receipt':
-                source_id = (getattr(delivery, 'observed_topic', '') or '').rsplit('/', 1)[-1]
+            # C1: F04's accepted inbound kinds are telemetry, heartbeat, ack and result
+            # (plus capture_status on the camera path). There is no accepted inbound
+            # 'receipt': the transport's own default of 'telemetry' is a *delivery*
+            # classification, not an authority predicate, and a payload that claims a
+            # kind the transport did not classify is refused here rather than silently
+            # relabelled. The routing decision is made from the transport's delivery
+            # kind plus the frame's validated kind below, never from the payload alone.
+            if kind in _RECEIPT_KINDS:
+                source_id = _receipt_source_id(delivery)
                 outcome = self._gateway.admit_receipt(delivery, source_id=source_id)
-                admitted = outcome.get('outcome') == 'accepted'
-                if admitted:
-                    self._counters.receipts_admitted += 1
-                else:
-                    self._counters.receipts_refused += 1
-                self._record(index, 'receipt', admitted=admitted,
+                # C2: admit_receipt returns 'acknowledged' for an ACK and 'recorded'
+                # for a result, plus 'reconciliation_required' when the ordering
+                # boundary saw authority move. None of those is 'accepted'.
+                classification = _classify_receipt(outcome.get('outcome'))
+                self._counters.count_receipt(classification)
+                self._record(index, 'receipt', kind=kind, admitted=classification.admitted,
                              outcome=outcome.get('outcome'),
+                             classification=classification.name,
+                             acknowledged=classification.acknowledged,
+                             recorded=classification.recorded,
                              reason=outcome.get('reason'))
                 return
-            outcome = self._gateway.ingest(delivery)
-            admitted = outcome.get('outcome') == 'accepted'
-            if admitted:
-                self._counters.ingress_admitted += 1
-            else:
+            if kind not in _INGEST_KINDS:
+                # Not an F02 ingress kind and not a receipt kind. Refuse and say so
+                # instead of guessing a boundary for it.
                 self._counters.ingress_refused += 1
-            self._record(index, 'ingest', kind=kind, admitted=admitted,
+                self._record(index, 'ingest', kind=kind, admitted=False,
+                             reason='unsupported_delivery_kind',
+                             stage='transport')
+                return
+            outcome = self._gateway.ingest(delivery)
+            classification = _classify_ingest(outcome.get('outcome'))
+            self._counters.count_ingest(classification)
+            self._record(index, 'ingest', kind=kind, admitted=classification.admitted,
+                         duplicate=classification.duplicate,
                          reason=outcome.get('reason'),
                          stage=outcome.get('stage'))
         except Exception as exc:                      # noqa: BLE001
@@ -295,27 +512,59 @@ class ContinuousRuntime:
     def _drain(self, index: int) -> None:
         """Dispatch at most one ready command through the accepted outbox.
 
-        The outbox owns claim semantics (including possibly-sent and duplicate rules).
-        This runtime only asks it for work and reports what happened.
+        C4: the integrated runtime no longer takes an injected drain callback as its
+        normal path. It drives the two accepted gateway boundaries directly --
+        ``Gateway.claim_next`` then ``Gateway.dispatch_claimed`` -- which is the same
+        durable F03 route the accepted F03 tests use. No second outbox is introduced,
+        and no caller-supplied receipt metadata is trusted.
+
+        The outbox owns the claim semantics (reservation, expiry, current authority,
+        issued-wire binding, possibly-sent). This runtime only asks it for work and
+        reports what the outbox decided.
         """
-        if self._drain_outbox is None:
+        if not self._dispatch_enabled:
             return
         try:
-            result = self._drain_outbox()
+            claim = self._gateway.claim_next(owner_token=self._owner_token)
         except Exception as exc:                      # noqa: BLE001
+            # A claim failure is a real fault: the outbox could not be read, which is
+            # not the same as "there is no work". Record it and stop rather than spin.
             self._failure_worker = 'outbox'
             raise RuntimeFailed(
-                f'outbox drain failed: {type(exc).__name__}: {exc}',
+                f'outbox claim failed: {type(exc).__name__}: {exc}',
                 cause=exc, worker='outbox') from exc
-        if not result:
+        if claim is None:
             return
-        claimed = bool(result.get('claimed'))
-        dispatched = bool(result.get('dispatched'))
-        if claimed:
-            self._counters.outbox_claimed += 1
+        self._counters.outbox_claimed += 1
+        try:
+            outcome = self._gateway.dispatch_claimed(claim, owner_token=self._owner_token)
+        except Exception as exc:                      # noqa: BLE001
+            self._failure_worker = 'dispatch'
+            raise RuntimeFailed(
+                f'outbox dispatch failed: {type(exc).__name__}: {exc}',
+                cause=exc, worker='dispatch') from exc
+
+        # ``Gateway.dispatch_claimed`` returns a plain dict in the outbox's own
+        # vocabulary -- {'outcome': 'dispatched'|'refused'|'failed'|'possibly_sent',
+        # 'reason': ..., 'retry_eligible': bool, ...}. Reading it with ``getattr``
+        # silently produced None for every field, which made a real dispatch look
+        # refused and a possibly-sent look like a clean failure. Read the contract.
+        if not isinstance(outcome, dict):
+            raise RuntimeFailed(
+                f'dispatch_claimed returned {type(outcome).__name__}, not the '
+                f'outbox outcome mapping; the runtime cannot classify what it cannot '
+                f'read', worker='dispatch')
+        decision = outcome.get('outcome')
+        dispatched = decision == 'dispatched'
         if dispatched:
             self._counters.outbox_dispatched += 1
-        elif claimed:
+        elif decision == 'possibly_sent' or outcome.get('possibly_sent') is True:
+            # The frame may have reached the broker. That is not a refusal and must
+            # never be retried as though nothing had been sent.
+            self._counters.dispatch_possibly_sent += 1
+        else:
             self._counters.dispatch_refused += 1
-        self._record(index, 'dispatch', claimed=claimed, dispatched=dispatched,
-                     reason=result.get('reason'))
+        self._record(index, 'dispatch', claimed=True, dispatched=dispatched,
+                     decision=decision, reason=outcome.get('reason'),
+                     retry_eligible=outcome.get('retry_eligible'),
+                     possibly_sent=outcome.get('possibly_sent'))
