@@ -446,3 +446,14 @@ not committed.
 
 The manifest covers source and documentation only; repeated `--list` runs no
 longer affect coverage.
+
+
+## P3-04-R2 additions
+
+The canonical contract record is generated from
+`engineering_gui/src/domain/journeyContract.js`; do not hand-edit
+`CANONICAL_JOURNEY_CONTRACT.json`. The full test population is 144 nodes; run
+`cd engineering_gui/tests && npm ci && npm test` for DOM-enabled execution, or
+`node --test tests/*.mjs` from a dependency-free extraction (four explicit
+skips). Real-browser evidence requires an approved browser-capable environment;
+do not substitute an arbitrary browser or bypass an allowlist.

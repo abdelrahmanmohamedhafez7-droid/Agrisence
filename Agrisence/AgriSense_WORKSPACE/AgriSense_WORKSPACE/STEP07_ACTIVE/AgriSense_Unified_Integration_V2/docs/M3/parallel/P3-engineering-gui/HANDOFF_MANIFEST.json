@@ -9,8 +9,8 @@
     "scope": "files only; directories are not listed"
   },
   "counts": {
-    "files": 99,
-    "ui_files": 69
+    "files": 111,
+    "ui_files": 71
   },
   "files": [
     {
@@ -19,14 +19,19 @@
       "sha256": "3b36b0da26197cc9b4a26ad109d0f84461fb646d4cc2602a5d9a94b12b0f120f"
     },
     {
+      "path": "CANONICAL_JOURNEY_CONTRACT.json",
+      "bytes": 16106,
+      "sha256": "1ae318d04d56125c04f3fdec65226c240bb2e9e72bd4b6e24ec53a432fe790b9"
+    },
+    {
       "path": "CHANGELOG.md",
-      "bytes": 18165,
-      "sha256": "317cee1bcb48d1c54ee7640aa53cb5b835b3540a786490e4a2ce3fdf254fa4a8"
+      "bytes": 19463,
+      "sha256": "d84be43429961984a8fb36b3904bf8675e1cb4d16ba4ec4690084d81dcee071d"
     },
     {
       "path": "ENGINEERING_STUDIO_USER_AND_INTEGRATION_GUIDE.md",
-      "bytes": 21247,
-      "sha256": "7938e0a416f1f3345414f8a59e080bd4d6d859c7ade8ea70e21e65e4d294a683"
+      "bytes": 23020,
+      "sha256": "040f1ba245faf4464f1c32afc81ffb6ded1118268cf9f6b35ad23198379760c2"
     },
     {
       "path": "FEATURE_CONTRACT_MATRIX.json",
@@ -65,8 +70,8 @@
     },
     {
       "path": "P3_04_FINAL_MATRICES.md",
-      "bytes": 4420,
-      "sha256": "cd6d66f3943e2fbdd2d4b73a74f26206ee346ae30b7ac674a3acadbb599bf3ce"
+      "bytes": 4506,
+      "sha256": "f2593d8d10fc77077273b08d6f39e238a5686579edd06bf35cd29a5ac516c8a6"
     },
     {
       "path": "P3_ARCHITECTURE_PROPOSAL.md",
@@ -85,8 +90,8 @@
     },
     {
       "path": "RECOVERY.md",
-      "bytes": 13586,
-      "sha256": "63b4c2b4f0cfa84870b9d6c84cc0a689d147b9d59704c7a4bdc1e1b8afddc7be"
+      "bytes": 14100,
+      "sha256": "2b0d20f387b9df1a8d35b4bcb4e1e6daaa3acfaca7271df4dbff3cd055329c1f"
     },
     {
       "path": "SCENARIO_FIXTURE_CONTRACT.json",
@@ -105,13 +110,13 @@
     },
     {
       "path": "STATUS.json",
-      "bytes": 38238,
-      "sha256": "226760cc9b3924594fa35fa7a7965c2790cef8691e095f0094404af5e1434372"
+      "bytes": 40309,
+      "sha256": "ad920a402238134fd11605ac7b1cd401f5f024bc55f020457b16494480faf4ee"
     },
     {
       "path": "STATUS.md",
-      "bytes": 27600,
-      "sha256": "c01b3fa3890e3331d1782b180b0f13d4eefc21d543bfa35bb768e041bb3b4795"
+      "bytes": 29808,
+      "sha256": "b7b65cbf052ce6f9d5113c668a5aabf2c015de65989fb3c0c0dae6e86f98dce9"
     },
     {
       "path": "UI_DESIGN_TOKENS.md",
@@ -479,6 +484,61 @@
       "sha256": "7452ad91437daac85669d7539554d7f0c9214c18970f936fa9ff1f12c132dcef"
     },
     {
+      "path": "evidence/P3-04-R2/01_CANONICAL_CONTRACT_VERIFICATION.md",
+      "bytes": 4536,
+      "sha256": "edae493b5ade90b170b13d3a7523a8f8e3897fade222512029c06042dac11d49"
+    },
+    {
+      "path": "evidence/P3-04-R2/02_EXPORT_COMPLETENESS.md",
+      "bytes": 2422,
+      "sha256": "ad1d40a2cbeea67c9e0b1b7f4ad03eac4df06a187574552e0f8bbf59b1285bf9"
+    },
+    {
+      "path": "evidence/P3-04-R2/03_TEST_NODE_CONSERVATION.md",
+      "bytes": 1669,
+      "sha256": "828d6247af8ff43bcc5b5e6d6c8e8c027ff3af6756d8a9def6bb2e9285b47d72"
+    },
+    {
+      "path": "evidence/P3-04-R2/04_NODE_DOM_RESULTS.json",
+      "bytes": 1223,
+      "sha256": "a217a0fdca3dc902bc85642df2be3ec180d6f741315d65b1459af55fd7688415"
+    },
+    {
+      "path": "evidence/P3-04-R2/05_BROWSER_PREFLIGHT_AND_IDENTITY.md",
+      "bytes": 1465,
+      "sha256": "6af8d129d6f10e6765a957474ae094701322f556717185c22705a958645181cd"
+    },
+    {
+      "path": "evidence/P3-04-R2/06_REAL_BROWSER_BLOCKER.md",
+      "bytes": 1884,
+      "sha256": "b241b10d673a88494ed8d6b526dd8533bfbf7f20a5c5bb4ba1fad31d2c783999"
+    },
+    {
+      "path": "evidence/P3-04-R2/07_MOCK_ISOLATION.md",
+      "bytes": 852,
+      "sha256": "45a0faf8816c366056d4f2c0e630dc37528e6a209c25475584ba9ed8a9a3a635"
+    },
+    {
+      "path": "evidence/P3-04-R2/CHANGELOG.md",
+      "bytes": 766,
+      "sha256": "f0623bd8b0e706a84a3ae03dc29436ac5067337a08f1b91a9b341b2594401a88"
+    },
+    {
+      "path": "evidence/P3-04-R2/RECOVERY.md",
+      "bytes": 1152,
+      "sha256": "9b473a9791b4a21b66f67e46cb05a831f52d98d73f87151b8baaa6c1736f855e"
+    },
+    {
+      "path": "evidence/P3-04-R2/STATUS.json",
+      "bytes": 1390,
+      "sha256": "62ceb513f6134ff2a2f0ce38dab91be949eea3aa8a7e019f6bd42d565ebe4c41"
+    },
+    {
+      "path": "evidence/P3-04-R2/STATUS.md",
+      "bytes": 1771,
+      "sha256": "122c616bae76387b006ca20e9090893044dc3640fbae7e0dda3c8da9080a4463"
+    },
+    {
       "path": "evidence/P3-04/01_PACKAGE_INVENTORY.md",
       "bytes": 1937,
       "sha256": "ecd9403b979898af26d7a3dce2f839cb0c39ba7ff4b46d20a165c81d378070d7"
@@ -514,8 +574,8 @@
   "ui_files": [
     {
       "path": "ENGINEERING_STUDIO_USER_AND_INTEGRATION_GUIDE.md",
-      "bytes": 21247,
-      "sha256": "7938e0a416f1f3345414f8a59e080bd4d6d859c7ade8ea70e21e65e4d294a683"
+      "bytes": 23020,
+      "sha256": "040f1ba245faf4464f1c32afc81ffb6ded1118268cf9f6b35ad23198379760c2"
     },
     {
       "path": "README.md",
@@ -588,6 +648,11 @@
       "sha256": "79fc3278215b44c49e5a286c40e00bce8005557ce8d0b31d2dd2706a4b5bbd28"
     },
     {
+      "path": "src/domain/CANONICAL_JOURNEY_CONTRACT.json",
+      "bytes": 16106,
+      "sha256": "1ae318d04d56125c04f3fdec65226c240bb2e9e72bd4b6e24ec53a432fe790b9"
+    },
+    {
       "path": "src/domain/channels.js",
       "bytes": 7470,
       "sha256": "1006d0dd67911d8b3edf9a00fa2f763ea64beb3c7a1399c5718f359c01cf73a5"
@@ -599,8 +664,8 @@
     },
     {
       "path": "src/domain/journeyContract.js",
-      "bytes": 4832,
-      "sha256": "4a088d7def81fe6b6ad83d73a85aa41089a5e220bf19359fdd9c45ae50ef8a6c"
+      "bytes": 23183,
+      "sha256": "0788f390c578f5db5dba9892d01ef6daeeec99131a6b6995dbcf834f004ad9f7"
     },
     {
       "path": "src/domain/journeys.js",
@@ -674,8 +739,8 @@
     },
     {
       "path": "src/pages/journeys.js",
-      "bytes": 9702,
-      "sha256": "34ee78fd786892181530ca70dc84037671084f54563b0bbd63b0bcee736e1658"
+      "bytes": 10148,
+      "sha256": "817dff0544dd03339a502ffaab5a7d3bc8449a4d9e0f15f3f547eebd92e7b9fb"
     },
     {
       "path": "src/pages/overview.js",
@@ -719,8 +784,8 @@
     },
     {
       "path": "src/viewState.js",
-      "bytes": 7213,
-      "sha256": "30d6b6b029f1e3b960fcf6c6825a1b2c9d07e6f2cf001d8f7fa5b4a7d8cbd089"
+      "bytes": 11547,
+      "sha256": "ca3cf12e803afede38a3bdbfab2abe4c166701294502c4458d4807382b669543"
     },
     {
       "path": "tests/README.md",
@@ -763,6 +828,11 @@
       "sha256": "87c000ef07cb5ad6b830e2ecb56b412714427f1b1e2e29ad4bdd91f71333e69b"
     },
     {
+      "path": "tests/canonicalContract.test.mjs",
+      "bytes": 7372,
+      "sha256": "92f7a9e5fc683523a5f29a450fa3ca9ea2fd19a7de67c7ba4e2d249b6d89e9a0"
+    },
+    {
       "path": "tests/checkGuideParity.mjs",
       "bytes": 954,
       "sha256": "b1a4fd8311d7ed8c7c1504f1609f9d9a4a9842e683d9cd20b5b3e9d530f7afc8"
@@ -794,8 +864,8 @@
     },
     {
       "path": "tests/export.test.mjs",
-      "bytes": 9023,
-      "sha256": "947e395432fb1e0e1404a0762b0a1793fab1e952811334a8d49f42fe50406f30"
+      "bytes": 15810,
+      "sha256": "93358433aa6fc4d721cb0f630d032daefa0f69e525a2016b51e363fd64610bad"
     },
     {
       "path": "tests/fixtures.test.mjs",

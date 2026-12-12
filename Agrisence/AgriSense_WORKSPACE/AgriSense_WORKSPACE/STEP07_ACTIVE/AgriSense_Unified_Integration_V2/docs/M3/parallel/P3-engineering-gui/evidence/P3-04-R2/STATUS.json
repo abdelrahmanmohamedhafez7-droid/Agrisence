@@ -1,0 +1,39 @@
+{
+  "schema": "p3-engineering-gui/p3-04-r2-evidence-status/v1",
+  "checkpoint": "P3_04_R2_FINAL_MOCK_QUALIFICATION",
+  "entry": {
+    "head": "6b3ba17734614eee4793861cd3528a8637f32942",
+    "tree": "69e658507414a5039340c6e368bb1a020c051672",
+    "parent": "0c333f02600512420fdfd71015bfc29c4e4b14cb",
+    "immutableBase": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3"
+  },
+  "canonicalContract": {
+    "requestFieldCount": 25,
+    "journeyCount": 6,
+    "source": "api/unified_workflow.py@ad0ee98d",
+    "graph": "config/workflow_graph.json",
+    "machineReadableRecord": "CANONICAL_JOURNEY_CONTRACT.json",
+    "byteParityCopies": 2
+  },
+  "tests": {
+    "historicalPopulation": {"registered": 127, "passed": 124, "failed": 0, "skipped": 3},
+    "candidateDomEnabled": {"registered": 144, "passed": 144, "failed": 0, "skipped": 0},
+    "candidateDomLess": {"registered": 144, "passed": 140, "failed": 0, "skipped": 4},
+    "addedNodes": 17,
+    "removedOrWeakenedNodes": 0
+  },
+  "browser": {
+    "preflight": "PASS",
+    "discovered": 54,
+    "executed": 0,
+    "runtime": "NOT_RUN",
+    "blocker": "no browser binary or Playwright browser cache; previously blocked download not repeated"
+  },
+  "acceptance": {
+    "lane_accepted": false,
+    "project_accepted": false,
+    "production_ready": false,
+    "physical_commissioning_performed": false,
+    "readOnlyBackendActivated": false
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "schema": "p3-engineering-gui/p3-04-r2-node-results/v1",
+  "checkpoint": "P3_04_R2_FINAL_MOCK_QUALIFICATION",
+  "commands": [
+    {
+      "command": "cd engineering_gui && node --test tests/*.mjs",
+      "exit_code": 0,
+      "jsdom": "24.1.3 (tests/node_modules)",
+      "registered": 144,
+      "executed": 144,
+      "passed": 144,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "command": "clean extraction without tests/node_modules && node --test tests/*.mjs",
+      "exit_code": 0,
+      "jsdom": "absent",
+      "registered": 144,
+      "executed": 140,
+      "passed": 140,
+      "failed": 0,
+      "skipped": 4,
+      "note": "three jsdom-dependent interaction/operational cases plus the canonical-contract render check skip explicitly"
+    },
+    {
+      "command": "cd engineering_gui/tests && npm test",
+      "exit_code": 0,
+      "jsdom": "24.1.3",
+      "registered": 143,
+      "executed": 143,
+      "passed": 143,
+      "failed": 0,
+      "skipped": 0,
+      "note": "npm test uses *.test.mjs and therefore excludes the checkGuideParity.mjs helper node"
+    }
+  ],
+  "accounting": {
+    "skipped_is_not_passed": true,
+    "no_op_tests_added": false,
+    "historical_tests_removed": 0
+  }
+}

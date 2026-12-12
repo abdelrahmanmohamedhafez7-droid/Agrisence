@@ -588,6 +588,59 @@
       "before": "node --test tests/*.mjs (included checkGuideParity.mjs as an extra test file)",
       "after": "node --test tests/*.test.mjs",
       "effect": "the helper script is no longer counted as a test; the suite remains 126 registered"
+    },
+    "p3_04_r2_canonical_contract": {
+      "command": "cd engineering_gui && node --test tests/canonicalContract.test.mjs",
+      "exit_code": 0,
+      "registered": 8,
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "scope": "25-field inventory, six journeys, required/optional/default distinctions, source pins, JSON parity, no-actuation checks, fixture-match regression, rendered source pin"
+    },
+    "p3_04_r2_export_completeness": {
+      "command": "cd engineering_gui && node --test tests/export.test.mjs",
+      "exit_code": 0,
+      "registered": 21,
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "scope": "fifteen-channel nominal projection, missing/stale/invalid/conflicting readings, local override, irrigation history, camera stage history, alert bundle, JSON/CSV parity, formula protection, reset re-export"
+    },
+    "p3_04_r2_node_dom": {
+      "command": "cd engineering_gui && node --test tests/*.mjs",
+      "exit_code": 0,
+      "registered": 144,
+      "executed": 144,
+      "passed": 144,
+      "failed": 0,
+      "skipped": 0,
+      "blocked": 0,
+      "jsdom": "24.1.3",
+      "scope": "complete population including 17 added nodes; no historical node removed or weakened"
+    },
+    "p3_04_r2_node_dom_less": {
+      "command": "clean extraction without tests/node_modules && node --test tests/*.mjs",
+      "exit_code": 0,
+      "registered": 144,
+      "executed": 140,
+      "passed": 140,
+      "failed": 0,
+      "skipped": 4,
+      "blocked": 0,
+      "note": "three jsdom-dependent cases plus the canonical-contract render check skip explicitly"
+    },
+    "p3_04_r2_browser_preflight": {
+      "command": "cd engineering_gui/tests/browser && npm ci && node preflight.mjs",
+      "exit_code": 0,
+      "note": "server identity, loopback startup, asset 200s, 404 and occupied-port rejection"
+    },
+    "p3_04_r2_browser_discovery": {
+      "command": "npx playwright test --list",
+      "exit_code": 0,
+      "discovered": 54,
+      "executed": 0,
+      "status": "NOT_RUN"
     }
   },
   "blockers": [
@@ -600,7 +653,7 @@
     "G04 alert/incident store not implemented",
     "P3-03A: no browser engine; real-browser acceptance remains blocked (see evidence/P3-03A/05_REMAINING_LIMITATIONS.md)"
   ],
-  "next_action": "Independent P3 closeout review; real-browser qualification remains NOT_RUN pending an approved browser environment.",
+  "next_action": "Independent P3 closeout review; owner-side real-browser qualification remains NOT_RUN pending an approved browser-capable environment.",
   "general_central_review_required": false,
   "owner_action_required": false,
   "acceptance_flags": {

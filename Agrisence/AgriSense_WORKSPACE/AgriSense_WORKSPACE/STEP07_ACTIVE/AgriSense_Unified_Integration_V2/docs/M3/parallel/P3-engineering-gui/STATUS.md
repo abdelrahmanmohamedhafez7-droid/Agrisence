@@ -509,3 +509,40 @@ the UI package retains a byte-identical portable copy, checked by
 `engineering_gui/tests/checkGuideParity.mjs`. `STATUS.json` no longer claims a
 P3-03 review boundary; its next action is independent P3 closeout review plus
 the genuinely remaining browser qualification. The lane remains unaccepted.
+
+
+## 16. P3-04-R2 — Canonical contract and export completeness
+
+The immutable request surface was re-read at `ad0ee98d` rather than inferred
+from the fixture bundle or from the read-only allowlist. `WorkflowRequest`
+contains 25 fields; the shell now documents each one with its type, schema
+status, default, constraints and journey applicability in
+`CANONICAL_JOURNEY_CONTRACT.json` (mirrored under
+`engineering_gui/src/domain/` and checked byte-for-byte against the module).
+The six journey node sequences come from `config/workflow_graph.json`.
+
+Two distinctions are preserved deliberately: a schema-optional field can be
+mandatory for a journey (`soil` for pre-planting, `crop` for plant/monitor), and
+a rejected request differs from an accepted request whose optional component
+simply does not run. `recommend_crop` forbids a crop; monitoring permits an
+optional irrigation block but never actuates; open-field irrigation evaluation
+requires the explicit software-only simulation double opt-in.
+
+The export was completed without introducing a second state model. The sensor
+projection now carries every reading actually present in the selected scenario
+(channel, label, unit, baseline and effective value, quality, freshness,
+timestamp, provenance, synthetic marker, override flag); the irrigation
+projection carries the full lifecycle history plus stop correlation and
+duplicate acknowledgements; the camera projection carries the ordered
+eight-stage history; the alert projection carries the selected variant, its
+complete record set and the active filters. JSON and CSV are serialised from the
+same snapshot, so parity is structural; formula protection and RFC-4180 quoting
+are retained.
+
+`tests/canonicalContract.test.mjs` (8 nodes) and nine new export tests were
+added; no historical test was removed or weakened. The population is now 144
+registered nodes: 144/144 pass with jsdom 24.1.3, and 140 pass with 4 explicit
+skips in a standalone extraction. The historical 127-node count (124 passed,
+3 skips) remains reproducible when the helper script is counted as a test node.
+Real-browser qualification remains `NOT_RUN`; the browser-independent preflight
+passes and discovery registers 54 cases.

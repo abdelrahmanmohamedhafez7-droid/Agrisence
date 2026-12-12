@@ -297,3 +297,24 @@ P3-02 documentation set.
 - **Evidence** — added `evidence/P3-04-R1/` with findings, source evidence,
   command results, preflight, DOM isolation, reset/export behaviour, delivery
   path verification and remaining blockers.
+
+
+## P3-04-R2 — Canonical contract and export completeness
+
+- **Canonical contract** — re-read `WorkflowRequest` at `ad0ee98d`; documented
+  all 25 fields with type, schema status, default, constraints and journey
+  applicability in `CANONICAL_JOURNEY_CONTRACT.json`, mirrored in
+  `engineering_gui/src/domain/` and verified byte-identical. The six journey
+  sequences come from `config/workflow_graph.json`; the read-only allowlist is
+  no longer cited as the request schema.
+- **Export completeness** — sensor projection now carries every reading present
+  in the selected scenario (including baseline/effective distinction for local
+  overrides); irrigation carries lifecycle history, stop correlation and
+  duplicate acknowledgements; camera carries an eight-stage history; alerts
+  carry the selected variant, complete record set and active filters.
+- **Tests** — added `tests/canonicalContract.test.mjs` (8) and nine export
+  completeness tests; population now 144 registered nodes (144 pass with
+  jsdom 24.1.3; 140 pass with 4 explicit skips without it).
+- **Browser** — preflight passes and discovery registers 54 cases; real-browser
+  execution remains NOT_RUN because no browser binary or Playwright browser
+  cache exists and the previously blocked download was not repeated.

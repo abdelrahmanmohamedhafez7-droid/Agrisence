@@ -1,0 +1,500 @@
+{
+  "schema": "agrisense.canonical-journey-contract/v1",
+  "checkpoint": "P3_04_R2_FINAL_MOCK_QUALIFICATION",
+  "note": "Documentation of the immutable canonical request surface. The MOCK shell never executes this contract; no backend endpoint, model inference or actuation is authorised.",
+  "requestSchema": {
+    "schemaVersion": "1.0",
+    "source": {
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "api/unified_workflow.py",
+      "symbol": "WorkflowRequest",
+      "lines": "69-250",
+      "validators": [
+        "validate_scope_fields (lines 123-158)",
+        "validate_scenario (lines 160-249)"
+      ],
+      "execution": {
+        "symbol": "evaluate_workflow",
+        "lines": "1407-1416",
+        "resultBuilder": "_result (lines 960-1405)"
+      },
+      "graph": {
+        "path": "config/workflow_graph.json",
+        "schemaVersion": "1.0",
+        "note": "Per-journey node sequences; optional nodes run only with data."
+      }
+    },
+    "fieldCount": 25,
+    "fields": [
+      {
+        "name": "environment",
+        "type": "Literal['open_field','greenhouse']",
+        "required": true,
+        "default": null,
+        "constraint": "Exactly one of the two environment literals.",
+        "journeys": "all six",
+        "note": "Selects the journey family; open_field forbids greenhouse observations and climate-cycle execution."
+      },
+      {
+        "name": "scenario",
+        "type": "Literal['recommend_crop','plant_selected_crop','monitor_existing_crop']",
+        "required": true,
+        "default": null,
+        "constraint": "Exactly one of the three scenario literals.",
+        "journeys": "all six",
+        "note": "recommend_crop forbids a crop; the other two require a non-blank crop."
+      },
+      {
+        "name": "crop",
+        "type": "str | None",
+        "required": false,
+        "default": null,
+        "constraint": "Required non-blank for plant_selected_crop and monitor_existing_crop; must be absent for recommend_crop; must resolve to an enabled profile that supports the environment.",
+        "journeys": "recommend (must be absent); plant/monitor (required)",
+        "note": "Rejected with 422 when the crop is unknown, disabled, or unsupported in the environment."
+      },
+      {
+        "name": "soil",
+        "type": "dict[str, Any] | None",
+        "required": false,
+        "default": null,
+        "constraint": "Required for pre-planting scenarios (plant_selected_crop, recommend_crop); optional for monitoring, where absence yields awaiting_7in1_soil_sensor_data rather than a fabricated reading.",
+        "journeys": "plant/recommend required; monitor optional",
+        "note": "Soil evidence eligibility is decided downstream; incompatible evidence is reported, not replaced."
+      },
+      {
+        "name": "soil_type",
+        "type": "str | None",
+        "required": false,
+        "default": null,
+        "constraint": "Optional descriptor forwarded to Rule 1/texture analysis.",
+        "journeys": "all six"
+      },
+      {
+        "name": "growing_medium",
+        "type": "str | None",
+        "required": false,
+        "default": null,
+        "constraint": "Optional descriptor forwarded to Rule 1/texture analysis.",
+        "journeys": "all six"
+      },
+      {
+        "name": "measurement_methods",
+        "type": "dict[str, str]",
+        "required": false,
+        "default": "{}",
+        "constraint": "Optional method map; default empty dict.",
+        "journeys": "all six"
+      },
+      {
+        "name": "weather",
+        "type": "dict[str, Any] | None",
+        "required": false,
+        "default": null,
+        "constraint": "Explicit injected weather payload; wins over provider resolution and carries its own provenance.",
+        "journeys": "all six",
+        "note": "Never treated as indoor/greenhouse observation."
+      },
+      {
+        "name": "greenhouse_observations",
+        "type": "dict[str, Any] | None",
+        "required": false,
+        "default": null,
+        "constraint": "Rejected in open_field; greenhouse only.",
+        "journeys": "greenhouse only"
+      },
+      {
+        "name": "stage",
+        "type": "str",
+        "required": false,
+        "default": "\"vegetative\"",
+        "constraint": "Free string; used by monitoring and disease paths.",
+        "journeys": "all six"
+      },
+      {
+        "name": "run_climate_cycle",
+        "type": "bool",
+        "required": false,
+        "default": false,
+        "constraint": "Rejected in open_field; rejected for pre-planting scenarios; greenhouse monitoring only.",
+        "journeys": "greenhouse:monitor_existing_crop only"
+      },
+      {
+        "name": "climate_context",
+        "type": "dict[str, Any] | None",
+        "required": false,
+        "default": null,
+        "constraint": "Optional climate buffer/context; cannot also carry climate_context.irrigation when an independent irrigation block is supplied.",
+        "journeys": "greenhouse:monitor_existing_crop"
+      },
+      {
+        "name": "disease_model_version",
+        "type": "str | None",
+        "required": false,
+        "default": null,
+        "constraint": "Monitoring only; blank rejected; never overrides the active registry unless explicitly requested.",
+        "journeys": "monitor_existing_crop only"
+      },
+      {
+        "name": "weather_source",
+        "type": "str | None",
+        "required": false,
+        "default": null,
+        "constraint": "Optional explicit provider selection; allowed values fixture|http; absent means no silent provider selection.",
+        "journeys": "all six"
+      },
+      {
+        "name": "weather_region",
+        "type": "str | None",
+        "required": false,
+        "default": null,
+        "constraint": "Optional region hint for live weather resolution.",
+        "journeys": "all six"
+      },
+      {
+        "name": "weather_latitude",
+        "type": "float | None",
+        "required": false,
+        "default": null,
+        "constraint": "Optional latitude for live weather resolution; never a fixed-city fallback.",
+        "journeys": "all six"
+      },
+      {
+        "name": "weather_longitude",
+        "type": "float | None",
+        "required": false,
+        "default": null,
+        "constraint": "Optional longitude for live weather resolution.",
+        "journeys": "all six"
+      },
+      {
+        "name": "farm",
+        "type": "str | None",
+        "required": false,
+        "default": null,
+        "constraint": "Optional non-blank scope identity; canonical scope for climate buffer, light history, irrigation state and response identity (not an auth boundary).",
+        "journeys": "all six"
+      },
+      {
+        "name": "plot",
+        "type": "str | None",
+        "required": false,
+        "default": null,
+        "constraint": "Optional non-blank scope identity paired with farm.",
+        "journeys": "all six"
+      },
+      {
+        "name": "month",
+        "type": "int | None",
+        "required": false,
+        "default": null,
+        "constraint": "Optional integer 1..12; booleans rejected.",
+        "journeys": "all six"
+      },
+      {
+        "name": "farm_region",
+        "type": "str | None",
+        "required": false,
+        "default": null,
+        "constraint": "Optional non-blank region label; caller-declared values are labelled unverified and never elevated to trusted geography.",
+        "journeys": "all six"
+      },
+      {
+        "name": "planting_date",
+        "type": "str | None",
+        "required": false,
+        "default": null,
+        "constraint": "Optional ISO-8601 YYYY-MM-DD date; validated with date.fromisoformat.",
+        "journeys": "all six"
+      },
+      {
+        "name": "planting_intent",
+        "type": "str | None",
+        "required": false,
+        "default": null,
+        "constraint": "Optional enum current_planting|future_planting|perennial_establishment|monitoring; perennial_establishment rejected for monitor_existing_crop.",
+        "journeys": "all six"
+      },
+      {
+        "name": "greenhouse_capability",
+        "type": "dict[str, Any] | None",
+        "required": false,
+        "default": null,
+        "constraint": "Rejected unless environment is greenhouse; advisory structural context, never an assumed capability or sensor substitute.",
+        "journeys": "greenhouse only"
+      },
+      {
+        "name": "irrigation",
+        "type": "dict[str, Any] | None",
+        "required": false,
+        "default": null,
+        "constraint": "Monitoring only. Exactly one of water_source or water_level; water_source.type in tank|network|alternative; simulation/simulation_confirmed must be literal booleans and simulation=true requires the double opt-in; open-field evaluation additionally requires that opt-in.",
+        "journeys": "monitor_existing_crop only",
+        "note": "Independent of Rule 3 and the climate cycle; evaluate-only, never actuates."
+      }
+    ],
+    "componentMap": {
+      "rule1": {
+        "label": "R1 soil analysis",
+        "node": "rule1",
+        "note": "Evidence-gated; incompatible evidence is reported, not imputed."
+      },
+      "rule2": {
+        "label": "R2 crop suitability",
+        "node": "rule2",
+        "note": "Advisory ranking only; never a planting permit and never a final crop selection."
+      },
+      "rule3": {
+        "label": "R3 greenhouse climate / ventilation",
+        "node": "rule3",
+        "note": "Requires six cadenced readings; no movement is authorized."
+      },
+      "rule4": {
+        "label": "R4 irrigation",
+        "node": "rule4",
+        "note": "Independent of Rule 3; evaluate-only; pump_command_sent is always false."
+      },
+      "rule5": {
+        "label": "R5 disease guidance",
+        "node": "rule5",
+        "note": "Requires a real leaf image and a registered model; no image means no inference."
+      }
+    }
+  },
+  "journeys": [
+    {
+      "id": "open_field:plant_selected_crop",
+      "environment": "open_field",
+      "scenario": "plant_selected_crop",
+      "sequence": [
+        "rule1",
+        "weather_context",
+        "rule2"
+      ],
+      "requiredInputs": [
+        "environment",
+        "scenario",
+        "crop",
+        "soil"
+      ],
+      "conditionalRequirements": [
+        "crop must resolve to an enabled profile supporting open_field",
+        "weather is advisory only; an injected payload wins over provider resolution"
+      ],
+      "skippedComponents": [
+        "rule3_control",
+        "rule4_irrigation",
+        "disease_model",
+        "rule5_disease"
+      ],
+      "applicableComponents": [
+        "R1 soil analysis",
+        "R2 advisory ranking",
+        "weather_context"
+      ],
+      "unavailableCapabilities": [
+        "ventilation control",
+        "irrigation actuation",
+        "disease inference"
+      ],
+      "mockEditable": [
+        "crop",
+        "note"
+      ]
+    },
+    {
+      "id": "open_field:recommend_crop",
+      "environment": "open_field",
+      "scenario": "recommend_crop",
+      "sequence": [
+        "rule1",
+        "weather_context",
+        "rule2"
+      ],
+      "requiredInputs": [
+        "environment",
+        "scenario",
+        "soil"
+      ],
+      "conditionalRequirements": [
+        "crop must be absent (a selected crop is rejected for this scenario)",
+        "no final crop recommendation is returned; the ranking is advisory"
+      ],
+      "skippedComponents": [
+        "rule3_control",
+        "rule4_irrigation",
+        "disease_model",
+        "rule5_disease"
+      ],
+      "applicableComponents": [
+        "R1 soil analysis",
+        "R2 advisory ranking",
+        "weather_context"
+      ],
+      "unavailableCapabilities": [
+        "final crop selection",
+        "ventilation control",
+        "disease inference"
+      ],
+      "mockEditable": [
+        "note"
+      ]
+    },
+    {
+      "id": "open_field:monitor_existing_crop",
+      "environment": "open_field",
+      "scenario": "monitor_existing_crop",
+      "sequence": [
+        "rule1",
+        "weather_context",
+        "rule4",
+        "disease_model",
+        "rule5"
+      ],
+      "requiredInputs": [
+        "environment",
+        "scenario",
+        "crop"
+      ],
+      "conditionalRequirements": [
+        "soil is optional; absence is reported as awaiting_7in1_soil_sensor_data",
+        "irrigation block is optional and monitoring-only; open-field evaluation requires the software-only simulation double opt-in",
+        "disease inference requires a real leaf image and a registered model"
+      ],
+      "skippedComponents": [
+        "rule3_control"
+      ],
+      "applicableComponents": [
+        "R1 soil analysis",
+        "weather_context",
+        "R4 irrigation (optional)",
+        "R5 disease guidance (optional)"
+      ],
+      "unavailableCapabilities": [
+        "ventilation control",
+        "physical actuation"
+      ],
+      "mockEditable": [
+        "crop",
+        "note"
+      ]
+    },
+    {
+      "id": "greenhouse:plant_selected_crop",
+      "environment": "greenhouse",
+      "scenario": "plant_selected_crop",
+      "sequence": [
+        "rule1",
+        "greenhouse_observations",
+        "rule2"
+      ],
+      "requiredInputs": [
+        "environment",
+        "scenario",
+        "crop",
+        "soil"
+      ],
+      "conditionalRequirements": [
+        "crop must resolve to an enabled profile supporting greenhouse",
+        "greenhouse_observations is optional; greenhouse_capability is optional and advisory"
+      ],
+      "skippedComponents": [
+        "rule3_control",
+        "rule4_irrigation",
+        "disease_model",
+        "rule5_disease"
+      ],
+      "applicableComponents": [
+        "R1 soil analysis",
+        "greenhouse observations",
+        "R2 advisory ranking"
+      ],
+      "unavailableCapabilities": [
+        "climate-cycle execution",
+        "irrigation actuation",
+        "disease inference"
+      ],
+      "mockEditable": [
+        "crop",
+        "note"
+      ]
+    },
+    {
+      "id": "greenhouse:recommend_crop",
+      "environment": "greenhouse",
+      "scenario": "recommend_crop",
+      "sequence": [
+        "rule1",
+        "greenhouse_observations",
+        "rule2"
+      ],
+      "requiredInputs": [
+        "environment",
+        "scenario",
+        "soil"
+      ],
+      "conditionalRequirements": [
+        "crop must be absent",
+        "ranking is advisory; no fallback model substitution is implied"
+      ],
+      "skippedComponents": [
+        "rule3_control",
+        "rule4_irrigation",
+        "disease_model",
+        "rule5_disease"
+      ],
+      "applicableComponents": [
+        "R1 soil analysis",
+        "greenhouse observations",
+        "R2 advisory ranking"
+      ],
+      "unavailableCapabilities": [
+        "final crop selection",
+        "fallback model substitution"
+      ],
+      "mockEditable": [
+        "note"
+      ]
+    },
+    {
+      "id": "greenhouse:monitor_existing_crop",
+      "environment": "greenhouse",
+      "scenario": "monitor_existing_crop",
+      "sequence": [
+        "rule1",
+        "climate_model",
+        "rule3",
+        "rule4",
+        "disease_model",
+        "rule5"
+      ],
+      "requiredInputs": [
+        "environment",
+        "scenario",
+        "crop"
+      ],
+      "conditionalRequirements": [
+        "soil is optional; absence is reported as awaiting_7in1_soil_sensor_data",
+        "run_climate_cycle is optional and defaults to false; when true the cycle requires six cadenced readings",
+        "irrigation block is optional and independent of Rule 3",
+        "disease inference requires a real leaf image and a registered model"
+      ],
+      "skippedComponents": [],
+      "applicableComponents": [
+        "R1 soil analysis",
+        "climate model",
+        "R3 climate/ventilation",
+        "R4 irrigation (optional)",
+        "R5 disease guidance (optional)"
+      ],
+      "unavailableCapabilities": [
+        "physical actuation",
+        "diagnosis without a real image"
+      ],
+      "mockEditable": [
+        "crop",
+        "note"
+      ]
+    }
+  ]
+}

@@ -5,6 +5,11 @@
  * exporter serialises it. Keeping one definition prevents a page from showing
  * a fixture outcome that the export (or the match check) would call unmatched.
  */
+import { CHANNEL_DEFINITIONS, CHANNEL_IDS, QUALITY } from "./domain/channels.js";
+import { CAMERA_STAGES, CAMERA_STAGE_LABELS } from "./domain/states.js";
+import { freshnessOf } from "./fixtures/channels.js";
+import { summariseAlertRecords } from "./fixtures/operations.js";
+
 export const VIEW_STATE_SCHEMA = "agrisense.view-state/v1";
 
 export const MATCH_STATUS = Object.freeze({
@@ -75,9 +80,61 @@ function projectIrrigation(fixture) {
       deliveredMl: fixture.water.deliveredMl ?? null,
       uncertainMl: fixture.water.uncertainMl ?? null
     }) : null,
+    history: Object.freeze((fixture.history ?? []).map((step) => Object.freeze({
+      at: step.at ?? null,
+      state: step.state ?? null,
+      detail: step.detail ?? null
+    }))),
     duplicateAcks: fixture.duplicateAcks ?? null,
-    stopCorrelation: fixture.stopCorrelation ? Object.freeze({ correlated: fixture.stopCorrelation.correlated === true }) : null,
+    stopCorrelation: fixture.stopCorrelation ? Object.freeze({
+      commandId: fixture.stopCorrelation.commandId ?? null,
+      correlated: fixture.stopCorrelation.correlated === true,
+      detail: fixture.stopCorrelation.detail ?? null
+    }) : null,
     blockedReason: fixture.blockedReason ?? null
+  });
+}
+
+/**
+ * Projects every reading actually present in the selected scenario. A channel
+ * that the scenario does not carry is omitted rather than filled with a value;
+ * the fifteen-channel vocabulary is reported separately so absence stays
+ * explicit.
+ */
+function projectSensor(readings, overrides) {
+  const overridesByChannel = new Map(Object.entries(overrides ?? {}));
+  const records = (readings ?? []).map((reading) => {
+    const channel = reading.channel;
+    const definition = CHANNEL_DEFINITIONS[channel] ?? null;
+    const overrideApplied = overridesByChannel.has(channel);
+    const baselineValue = reading.value ?? null;
+    const effectiveValue = overrideApplied ? overridesByChannel.get(channel) : baselineValue;
+    return Object.freeze({
+      channel,
+      label: definition?.label ?? channel,
+      unit: reading.unit ?? definition?.unit ?? null,
+      value: effectiveValue,
+      baselineValue,
+      overrideApplied,
+      quality: reading.quality ?? null,
+      status: overrideApplied && reading.quality === QUALITY.MISSING ? "locally_overridden_missing" : reading.quality ?? null,
+      provenance: reading.provenance ?? null,
+      synthetic: reading.synthetic === true,
+      timestamp: reading.timestamp ?? null,
+      freshness: reading.freshness ?? freshnessOf(reading),
+      note: reading.note ?? null
+    });
+  });
+  return Object.freeze({
+    vocabularySize: CHANNEL_IDS.length,
+    presentChannels: Object.freeze(records.map((record) => record.channel)),
+    recordCount: records.length,
+    localOverrides: Object.freeze(records.filter((record) => record.overrideApplied).map((record) => Object.freeze({
+      channel: record.channel,
+      baselineValue: record.baselineValue,
+      effectiveValue: record.value
+    }))),
+    readings: Object.freeze(records)
   });
 }
 
@@ -101,8 +158,42 @@ function projectWindow(windowRecord) {
   });
 }
 
+function projectAlertBundle(records, variant, filters) {
+  const summary = summariseAlertRecords(records);
+  return Object.freeze({
+    variant: variant ?? null,
+    recordCount: records.length,
+    distinctIncidentIds: summary.distinctIds,
+    distinctLifecycleStates: summary.distinctLifecycleStates,
+    lifecycleTransitions: summary.lifecycleTransitions,
+    repeatedRecords: summary.trueDuplicateRecords,
+    filters: Object.freeze({ ...filters }),
+    records: Object.freeze(records.map((record) => Object.freeze({
+      id: record.id ?? null,
+      at: record.at ?? null,
+      lifecycle: record.lifecycle ?? null,
+      severity: record.severity ?? null,
+      severitySource: record.severitySource ?? null,
+      title: record.title ?? null,
+      resourceId: record.resourceId ?? null,
+      eventType: record.eventType ?? null,
+      detail: record.detail ?? null
+    })))
+  });
+}
+
 function projectCamera(camera) {
   if (!camera) return null;
+  const stageValues = {
+    identity: camera.cameraId ?? null,
+    heartbeat: camera.heartbeatAt ?? null,
+    capture_request: camera.captureRequest ?? null,
+    capture_status: camera.captureStatus ?? null,
+    upload: camera.upload ?? null,
+    image_received: camera.imageReceipt ?? null,
+    inference: camera.inference ?? null,
+    diagnosis: camera.diagnosis ?? null
+  };
   return Object.freeze({
     cameraId: camera.cameraId ?? null,
     captureStatus: camera.captureStatus ?? null,
@@ -110,7 +201,13 @@ function projectCamera(camera) {
     bufferKind: camera.buffer?.kind ?? null,
     bufferBytes: camera.buffer?.bytes ?? null,
     inferenceState: camera.inference?.state ?? null,
-    diagnosisPresent: camera.diagnosis != null
+    diagnosisPresent: camera.diagnosis != null,
+    stageHistory: Object.freeze(CAMERA_STAGES.map((stage) => Object.freeze({
+      stage,
+      label: CAMERA_STAGE_LABELS[stage] ?? stage,
+      value: stageValues[stage] ?? null,
+      available: stageValues[stage] !== null && stageValues[stage] !== undefined
+    })))
   });
 }
 
@@ -141,7 +238,8 @@ export function buildViewState(input = {}) {
       overrides: Object.freeze(Object.entries(overrides).map(([channel, value]) => Object.freeze({
         channel,
         value: value === undefined ? null : value
-      })))
+      }))),
+      ...projectSensor(input.readings ?? scenario?.readings ?? [], overrides)
     }),
     operational: Object.freeze({
       irrigationVariant: input.irrigationVariant ?? null,
@@ -151,6 +249,13 @@ export function buildViewState(input = {}) {
       irrigation: projectIrrigation(input.snapshot?.irrigation?.[input.irrigationVariant]),
       windows: Object.freeze((input.snapshot?.windowPairs?.[input.windowVariant] ?? []).map(projectWindow)),
       camera: projectCamera(input.snapshot?.camera?.[input.cameraVariant]),
+      alertBundle: projectAlertBundle(input.alerts ?? [], input.alertVariant ?? null, {
+        source: input.alertSource ?? "",
+        severity: input.alertSeverity ?? "",
+        lifecycle: input.alertLifecycle ?? "",
+        resource: input.alertResource ?? "",
+        eventType: input.alertEventType ?? ""
+      }),
       alertFilters: Object.freeze({
         source: input.alertSource ?? "",
         severity: input.alertSeverity ?? "",

@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import { buildExportPayload, exportFile, flattenExport, protectCsvCell, toCsv, toJson } from "../src/export.js";
 import { buildViewState, MATCH_STATUS } from "../src/viewState.js";
 import { IRRIGATION_FIXTURES, WINDOW_PAIR_FIXTURES, CAMERA_FIXTURES, ALERT_FIXTURES } from "../src/fixtures/operations.js";
+import { nominalReadings, edgeCaseReadings } from "../src/fixtures/channels.js";
+import { CHANNEL_IDS } from "../src/domain/channels.js";
 
 const SNAPSHOT = Object.freeze({
   source: "MOCK",
@@ -186,4 +188,124 @@ test("view state distinguishes baseline reference from matching outcome", () => 
   const unmatched = buildViewState(context({ journeyDraft: Object.freeze({ cropId: "cucumber" }) }));
   assert.equal(unmatched.fixture.matchingOutcome, null);
   assert.equal(unmatched.fixture.baseline.crop, "tomato");
+});
+
+test("the nominal sensor scenario exports all fifteen channel records", () => {
+  const payload = buildExportPayload(context({ readings: nominalReadings() }));
+  assert.equal(payload.sensor.vocabularySize, 15);
+  assert.equal(payload.sensor.recordCount, 15);
+  assert.deepEqual(payload.sensor.presentChannels, CHANNEL_IDS);
+  for (const record of payload.sensor.readings) {
+    assert.ok(record.label);
+    assert.ok(record.unit);
+    assert.equal(typeof record.synthetic, "boolean");
+    assert.ok(record.freshness);
+    assert.ok("baselineValue" in record && "overrideApplied" in record);
+  }
+  const floats = payload.sensor.readings.filter((record) => record.channel.startsWith("float"));
+  assert.deepEqual(floats.map((record) => record.value), [false, true], "boolean readings stay boolean");
+});
+
+test("missing, stale, invalid and conflicting readings stay distinct", () => {
+  const payload = buildExportPayload(context({ readings: edgeCaseReadings() }));
+  const byChannel = new Map(payload.sensor.readings.map((record) => [record.channel, record]));
+  assert.equal(byChannel.get("flow_pulses").value, null);
+  assert.equal(byChannel.get("flow_pulses").quality, "missing");
+  assert.equal(byChannel.get("float_high").freshness, "stale");
+  assert.equal(byChannel.get("soil_moisture").quality, "invalid");
+  assert.equal(byChannel.get("temperature").quality, "conflict");
+  assert.notEqual(byChannel.get("flow_pulses").value, 0);
+});
+
+test("a local override keeps the baseline visible", () => {
+  const payload = buildExportPayload(context({ readings: nominalReadings(), overrides: Object.freeze({ temperature: 0 }) }));
+  const temperature = payload.sensor.readings.find((record) => record.channel === "temperature");
+  assert.equal(temperature.baselineValue, 24.6);
+  assert.equal(temperature.value, 0);
+  assert.equal(temperature.overrideApplied, true);
+  assert.equal(payload.sensor.overrides.length, 1);
+  assert.equal(payload.sensor.overrides[0].value, 0);
+  assert.equal(payload.sensor.localOverrides.length, 1);
+  assert.equal(payload.fixture.matchingOutcome.evaluated, false);
+});
+
+test("irrigation exports lifecycle history, stop correlation and duplicate acknowledgements", () => {
+  const stopped = buildExportPayload(context({ irrigationVariant: "stopped" }));
+  assert.deepEqual(stopped.operational.irrigation.history.map((step) => step.state), [
+    "desired", "authorized", "acknowledged", "running", "stop_requested", "confirmed"
+  ]);
+  assert.equal(stopped.operational.irrigation.stopCorrelation.commandId, "cmd-irr-0003-stop");
+  assert.equal(stopped.operational.irrigation.stopCorrelation.correlated, true);
+  const duplicate = buildExportPayload(context({ irrigationVariant: "duplicate" }));
+  assert.equal(duplicate.operational.irrigation.duplicateAcks, 2);
+  assert.equal(duplicate.operational.irrigation.history.length, 4);
+  const expired = buildExportPayload(context({ irrigationVariant: "expired" }));
+  assert.equal(expired.operational.irrigation.state, "expired");
+  assert.equal(expired.operational.irrigation.water.deliveredMl, null);
+  assert.equal(expired.operational.irrigation.water.uncertainMl, null);
+});
+
+test("camera exports the complete displayed stage history", () => {
+  const payload = buildExportPayload(context({ cameraVariant: "unavailable" }));
+  assert.equal(payload.operational.camera.stageHistory.length, 8);
+  const stages = payload.operational.camera.stageHistory.map((stage) => stage.stage);
+  assert.deepEqual(stages, ["identity", "heartbeat", "capture_request", "capture_status", "upload", "image_received", "inference", "diagnosis"]);
+  const capture = payload.operational.camera.stageHistory.find((stage) => stage.stage === "capture_status");
+  assert.equal(capture.value, "UNAVAILABLE");
+  assert.equal(capture.available, true);
+  const diagnosis = payload.operational.camera.stageHistory.find((stage) => stage.stage === "diagnosis");
+  assert.equal(diagnosis.available, false);
+  assert.equal(payload.operational.camera.diagnosisPresent, false);
+});
+
+test("the alert bundle records the selected variant, filters and full record set", () => {
+  const payload = buildExportPayload(context({ alertVariant: "partialFailure", alertSeverity: "warning", alerts: ALERT_FIXTURES.partialFailure }));
+  const bundle = payload.operational.alertBundle;
+  assert.equal(bundle.variant, "partialFailure");
+  assert.equal(bundle.recordCount, ALERT_FIXTURES.partialFailure.length);
+  assert.equal(bundle.records.length, bundle.recordCount);
+  assert.equal(bundle.filters.severity, "warning");
+  assert.ok(bundle.distinctLifecycleStates >= 2);
+  assert.equal(payload.events.length, bundle.recordCount);
+});
+
+test("JSON and CSV serialize the same leaf set", () => {
+  const payload = buildExportPayload(context({ readings: nominalReadings() }));
+  const rows = flattenExport(payload);
+  const csv = toCsv(payload);
+  assert.ok(csv.startsWith("section,key,value,type\r\n"));
+  assert.ok(csv.endsWith("\r\n"));
+  const leafPaths = new Set(rows.map((row) => `${row.section}.${row.key}`));
+  assert.ok(leafPaths.size > 400, `expected a substantial leaf set, saw ${leafPaths.size}`);
+  assert.ok(leafPaths.has("sensor.readings.0.channel"));
+  assert.ok(leafPaths.has("operational.irrigation.history.0.state"));
+  assert.ok(leafPaths.has("operational.camera.stageHistory.7.available"));
+  assert.ok(leafPaths.has("operational.alertBundle.records.0.lifecycle"));
+  assert.equal(csv.split("\r\n").length - 2, rows.length, "one CSV row per flattened leaf");
+});
+
+test("formula protection covers leading operators and whitespace without mangling numbers", () => {
+  assert.equal(protectCsvCell("=1+1"), "'=1+1");
+  assert.equal(protectCsvCell("+cmd"), "'+cmd");
+  assert.equal(protectCsvCell("  -2"), "'  -2");
+  assert.equal(protectCsvCell("\t@SUM(A1)"), "'\t@SUM(A1)");
+  assert.equal(protectCsvCell("0"), "0");
+  assert.equal(protectCsvCell("24.6"), "24.6");
+  assert.equal(protectCsvCell("false"), "false");
+  assert.equal(protectCsvCell(""), "");
+});
+
+test("reset defaults re-export a missing-input state without inventing a crop", () => {
+  const reset = buildExportPayload(context({
+    journeyDraft: Object.freeze({ cropId: "", note: "" }),
+    overrides: Object.freeze({}),
+    irrigationVariant: "completed",
+    cameraVariant: "unavailable",
+    alertVariant: "sequence"
+  }));
+  assert.equal(reset.fixture.matchStatus, MATCH_STATUS.MISSING);
+  assert.equal(reset.fixture.matchingOutcome, null);
+  assert.equal(reset.journey.cropId, null);
+  assert.equal(reset.sensor.localOverrides.length, 0);
+  assert.equal(reset.sensor.recordCount, 0, "no readings are fabricated without a sensor scenario");
 });

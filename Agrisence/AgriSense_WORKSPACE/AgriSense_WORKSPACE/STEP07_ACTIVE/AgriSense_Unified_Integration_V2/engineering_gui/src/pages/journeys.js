@@ -96,8 +96,11 @@ export function renderJourneys(container, ctx) {
       ["fixture-required input", contract.requiredInputs.length ? contract.requiredInputs.join(", ") : "none"],
       ["optional input", contract.optionalInputs.join(", ")],
       ["editable in this view", (contract.mockEditable ?? ["crop", "note"]).join(", ")],
+      ["canonical source pin", `${contract.canonicalSource?.commit ?? "unpinned"} · ${contract.canonicalSource?.path ?? "api/unified_workflow.py"} · ${contract.canonicalSource?.symbol ?? "WorkflowRequest"} (lines ${contract.canonicalSource?.lines ?? "69-250"})`],
+      ["canonical required inputs", (contract.canonicalRequirements ?? []).join(", ") || "none"],
       ["backend contract (pinned source)", `${contract.backend?.source ?? "no pinned backend contract"} — canonical inputs: ${contract.backend?.canonicalInputs ?? "not pinned"}; allowlisted reads: ${(contract.backend?.allowlistedReads ?? []).join(", ") || "none"}`],
       ["unavailable in this shell", contract.unavailableInputs.join(", ")],
+      ["not executable here", (contract.unavailableComponents ?? []).join(", ")],
       ["restriction", contract.restriction]
     ]));
     detail.appendChild(section("Component applicability", "executed, skipped and unavailable are distinct"));

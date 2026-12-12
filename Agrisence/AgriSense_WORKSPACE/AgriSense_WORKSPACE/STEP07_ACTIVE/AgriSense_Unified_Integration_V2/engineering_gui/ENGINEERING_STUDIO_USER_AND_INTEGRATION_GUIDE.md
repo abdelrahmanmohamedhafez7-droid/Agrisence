@@ -200,6 +200,17 @@ backend contract. Ranked-alternative journeys do not require a crop unless
 their contract does. No crop ranking, evaluation or scientific computation is
 fabricated.
 
+The canonical request surface is documented separately in
+`CANONICAL_JOURNEY_CONTRACT.json` (mirrored at
+`engineering_gui/src/domain/CANONICAL_JOURNEY_CONTRACT.json` and checked
+byte-for-byte against the module that renders it). It inventories the
+immutable `WorkflowRequest` fields from
+`api/unified_workflow.py` at `ad0ee98d`, records which fields the schema
+requires versus which journeys make a field mandatory, and lists the six
+journey node sequences from `config/workflow_graph.json`. Documenting a field
+does not make it executable here: the shell still performs no model inference,
+no ranking and no actuation, and the request surface is never sent anywhere.
+
 ## 13. AI, Rules & Component Diagnostics
 
 This page describes the configured component set and distinguishes
@@ -297,6 +308,18 @@ crop and validated inputs, fixture-match status, irrigation variant and
 lifecycle, ventilation A/B variant and states, camera variant and stage status,
 alert scenario and filters, and current events.
 
+The sensor block projects every reading actually present in the selected
+scenario — channel identity, label, unit, raw/effective value, quality,
+freshness, timestamp, provenance and synthetic marker — and records which
+channels carry a local override. A scenario that does not carry a channel omits
+it rather than filling the gap; the fifteen-channel vocabulary is reported
+separately. The irrigation block carries the full displayed lifecycle history
+plus stop-correlation and duplicate-acknowledgement details; the camera block
+carries an ordered eight-stage history; the alert block carries the selected
+variant, its complete record set and the active filters. Fixture baselines
+remain `evaluated: false`; an edited value is never presented as a new
+scientific result.
+
 The payload carries an explicit `syntheticMarker`, capability labels and a
 limitations list. It uses explicit field-level projections; generic string
 filtering is not treated as proof of secret absence. Credentials, tokens, owner
@@ -372,14 +395,15 @@ an isolation proof that this repository does not supply.
 
 Two independent test families exist:
 
-- **Dependency-free Node suites** (`npm test`, i.e. `node --test tests/*.test.mjs`):
-  126 registered tests; 126 pass when the pinned development-only jsdom
+- **Dependency-free Node suites** (`npm test`, i.e. `node --test tests/*.mjs`):
+  144 registered test nodes; 144 pass when the pinned development-only jsdom
   tooling is installed (`tests/package.json`, jsdom 24.1.3). In a standalone
-  extraction without that tooling the same suite reports 126 registered, 123
-  passed and 3 explicit skips; the skips are never counted as passes. The
+  extraction without that tooling the same population reports 144 registered,
+  140 passed and 4 explicit skips (three jsdom-dependent interaction cases and
+  the canonical-contract render check); skips are never counted as passes. The
   suite covers domain vocabularies, fixtures, profile isolation, read-only
-  adapter refusal rules, HTTP server behaviour, static structure and export
-  serialization.
+  adapter refusal rules, HTTP server behaviour, static structure, canonical
+  contract provenance and export serialization.
 - **Playwright browser suite** (`tests/browser/`): pinned
   `@playwright/test` 1.49.1 with a committed lockfile. It registers 54 tests
   across desktop and mobile projects. `npm ci`, config module loading,
@@ -387,6 +411,10 @@ Two independent test families exist:
   succeed; **the tests were not executed** because no
   browser binary is available and the Chromium download is blocked. Discovery is
   not browser evidence.
+
+`tests/canonicalContract.test.mjs` asserts the twenty-five-field inventory, the
+six journey identifiers, required/optional/default distinctions, source pins and
+byte equality of both canonical-contract copies.
 
 The structural validator `validate_p3_01_r1.py` reports 41/41 checks, exit 0.
 It is a source-analysis and manifest invariant check; it does not render the GUI

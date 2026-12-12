@@ -45,6 +45,7 @@ unchanged; no new backend route, schema or registry entry was added.
 | Dependency-free Node suites with pinned DOM tooling (`node --test tests/*.test.mjs`) | 126 | 126 | 0 | 0 | 0 |
 | Dependency-free Node suites in a standalone extraction without DOM tooling | 123 | 120 | 0 | 3 | 0 |
 | Playwright browser suite (`playwright test --list`) | 54 | not run | not run | not run | not run |
+| Canonical contract suite (`tests/canonicalContract.test.mjs`) | 8 | 8 | 0 | 0 | 0 |
 
 The three Node skips are jsdom-dependent interaction tests; jsdom is not part of
 the dependency-free runtime. A skip is not a passing behavioral test. The 50
