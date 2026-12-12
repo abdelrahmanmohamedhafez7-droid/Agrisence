@@ -13,8 +13,8 @@ continuation can resume without repeating G0 or G1.
 |---|---|---|
 | **G0** | Entry verification, environment recovery | **COMPLETE** — 866 historical nodes reproduced |
 | **G1** | Stage A: final trust consumer integration (A1–A4) | **COMPLETE** — 10 new controls, 3 mutants |
-| G2 | Continuous runtime (`f04_runtime`, `f04_simulator`) | **NOT STARTED** |
-| G3 | Main-node simulation (`f04_main_node`) | **NOT STARTED** |
+| G2 | Continuous runtime (`f04_runtime`) | **PASSED** — 6 controls, published `783c843b` |
+| G3 | Main-node simulation (`f04_main_node`) | **PASSED** — 9 controls, 7/7 mutants killed, published `1adec25d` |
 | G4 | Pump + two independent windows (`f04_device_safety`) | **NOT STARTED** |
 | G5 | Camera stub (`f04_camera_node`) | **NOT STARTED** |
 | G6 | Reconnect / restart / recovery | **NOT STARTED** |
@@ -138,7 +138,7 @@ preserved in local commits plus the recovery bundle instead.
    `PYTHONPATH=$PWD:$PWD/tests:/home/user/f04-broker-venv/lib/python3.12/site-packages`,
    `TMPDIR=/tmp/a3-tmp`.
 3. **Do not redo G0 or G1.** G1 is closed and mutation-verified.
-4. Begin **G2**: `iot/f04_runtime.py` (bounded, restartable, real transport, no busy-wait) and
+4. ~~Begin **G2**~~ — done. Next is **G4**: the pump and two independent windows.
    `iot/f04_simulator.py` (deterministic scenario scheduling, coherent application clock, real
    network timeout semantics distinct from virtual scenario time).
 5. Reuse `SimulationExecutor`, `ManagedSimulation`, the F03 ledger and the existing scientific
