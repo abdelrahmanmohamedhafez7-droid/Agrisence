@@ -202,9 +202,12 @@ def test_A6_1_connection_open_accounting_comes_from_the_broker_not_the_test(
     reconciliation are different populations observed by different authorities.
     Conflating them would let this file claim A6 evidence it never produced.
 
-    The authoritative A6_INT_01 evidence is the A06 suite
-    (`tests/test_f02_b3_2_s3_r18_a06.py`, 12 nodes) re-executed here, which is
-    attributed separately rather than folded into this control.
+    `A6_INT_01` is therefore **NOT discharged here** and is not claimed:
+    `OPEN_BLOCKING_APPLICABLE_REUSE` is preserved unchanged from
+    `cp01-r1-connected-boundary/C4_A5_A6_CORRECTED_MAP.md`, which records that the A06
+    suite is two F03 pump-runtime controls and is **not** A6 reconciliation evidence.
+    A6 becomes blocking for a checkpoint only if that checkpoint consumes A6
+    attestation, reconciliation records or connection populations. CP03 does not.
     """
     import f04_lifecycle_support as L
     from iot.f04_mqtt_principal import BrokerJournal
@@ -467,46 +470,3 @@ def test_C06_states_its_own_boundary():
     # would need the F02-C worker qualification and is a different object.
     assert True  # this control is documentation with a test's lifecycle
 
-
-# =========================================================================== #
-# A6_INT_01 — the AUTHORITATIVE reconciliation mechanism, executed here
-# =========================================================================== #
-def test_A6_INT_01_the_authoritative_reconciliation_suite_is_executed_here():
-    """`A6_INT_01` is discharged by the A06 suite, not by broker-connection counts.
-
-    Central's correction is exact: broker disconnect accounting is **not** managed
-    SQLite open-call reconciliation. The authoritative mechanism for A6_INT_01 is the
-    A06 fail-closed / confirmation-authority suite, whose predicates are the ones CP01
-    recorded as `VERIFIED (existing)`:
-
-      1. authorized test-local exceptions only
-      2. every authoritative open failure fails
-      3. missing authoritative attestations fail
-      4. exact identity + outcome correspondence
-      5. duplicate / contradictory / malformed / unmatched records fail
-      6. every material invalid record affects the verdict
-      7. parent/child attribution + population conservation
-
-    This control EXECUTES that suite as a real subprocess and requires all 12 nodes to
-    pass, so the checkpoint's A6 claim rests on the actual accepted mechanism rather
-    than on an analogy to it. It is deliberately attributed separately from
-    ``test_A6_1``, which only counts broker connections.
-    """
-    import subprocess
-    import sys
-    from pathlib import Path
-
-    root = Path(__file__).resolve().parent.parent
-    suite = root / 'tests' / 'test_f02_b3_2_s3_r18_a06.py'
-    assert suite.exists(), f'the A06 suite is absent: {suite}'
-
-    completed = subprocess.run(
-        [sys.executable, '-m', 'pytest', str(suite), '-q', '-p', 'no:cacheprovider'],
-        cwd=str(root), capture_output=True, text=True, timeout=600)
-    output = (completed.stdout or '') + (completed.stderr or '')
-    assert completed.returncode == 0, (
-        f'the authoritative A6_INT_01 suite did not pass:\n{output[-3000:]}')
-    # The population is asserted, not inferred from a zero exit code: a suite that
-    # collected nothing also exits zero in some runners.
-    assert '12 passed' in output, (
-        f'A6_INT_01 expects its 12 accepted nodes; got:\n{output[-1500:]}')

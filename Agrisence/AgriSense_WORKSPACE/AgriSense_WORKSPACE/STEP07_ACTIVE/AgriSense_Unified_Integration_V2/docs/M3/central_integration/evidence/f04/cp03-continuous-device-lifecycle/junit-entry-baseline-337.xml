@@ -1,0 +1,554 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="337" time="1160.438" timestamp="2026-12-12T21:29:58.639086+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_a5_a6_discharge" name="test_A5_1_the_reusable_wrapper_refuses_before_any_isolation" time="0.002" /><testcase classname="tests.test_f04_a5_a6_discharge" name="test_A5_2_an_untrusted_operation_token_is_refused_before_execution" time="0.000" /><testcase classname="tests.test_f04_a5_a6_discharge" name="test_A5_3_the_executor_is_contained_and_failures_propagate_attributably" time="0.000" /><testcase classname="tests.test_f04_a5_a6_discharge" name="test_A5_4_a_broker_scoped_probe_is_not_a_wrapper_discharge" time="0.000" /><testcase classname="tests.test_f04_a5_a6_discharge" name="test_A6_1_connection_open_accounting_comes_from_the_broker_not_the_test" time="1.330" /><testcase classname="tests.test_f04_a5_a6_discharge" name="test_A6_2_attestation_completeness_every_delivery_carries_an_attestation" time="0.963" /><testcase classname="tests.test_f04_a5_a6_discharge" name="test_A6_3_a_stray_attestation_is_not_accepted_as_its_own_proof" time="0.001" /><testcase classname="tests.test_f04_a5_a6_discharge" name="test_A6_4_parent_child_population_conservation_is_read_from_the_journal" time="2.188" /><testcase classname="tests.test_f04_a5_a6_discharge" name="test_A6_5_node_counts_are_not_connection_conservation" time="0.005" /><testcase classname="tests.test_f04_a5_a6_discharge" name="test_C06_states_its_own_boundary" time="0.000" /><testcase classname="tests.test_f04_authority" name="test_preflight_passes_at_the_canonical_backend_root" time="0.001" /><testcase classname="tests.test_f04_authority" name="test_preflight_refuses_when_cwd_is_not_the_backend_root" time="0.001" /><testcase classname="tests.test_f04_authority" name="test_preflight_refuses_a_missing_backend_root" time="0.000" /><testcase classname="tests.test_f04_authority" name="test_preflight_refuses_a_non_isolated_environment" time="0.001" /><testcase classname="tests.test_f04_authority" name="test_preflight_refuses_a_naive_clock" time="0.001" /><testcase classname="tests.test_f04_authority" name="test_simulated_context_derives_an_f02_principal" time="0.000" /><testcase classname="tests.test_f04_authority" name="test_a_bare_string_is_not_a_principal_context" time="0.000" /><testcase classname="tests.test_f04_authority" name="test_an_unvalidatable_assertion_source_is_refused" time="0.000" /><testcase classname="tests.test_f04_authority" name="test_derivation_refuses_a_non_simulation_environment" time="0.000" /><testcase classname="tests.test_f04_authority" name="test_environment_mismatch_between_context_and_ingress_is_refused" time="0.000" /><testcase classname="tests.test_f04_authority" name="test_a_context_that_agrees_with_its_environment_is_accepted" time="0.000" /><testcase classname="tests.test_f04_authority" name="test_broker_context_type_exists_but_is_refused_in_simulation" time="0.000" /><testcase classname="tests.test_f04_authority" name="test_issue_command_records_and_binds_the_wire_digest" time="0.020" /><testcase classname="tests.test_f04_authority" name="test_issue_command_refuses_a_caller_supplied_frame" time="0.015" /><testcase classname="tests.test_f04_authority" name="test_issue_command_requires_an_admitted_ledger" time="0.002" /><testcase classname="tests.test_f04_authority" name="test_raw_handle_is_refused_by_the_connected_boundary" time="0.008" /><testcase classname="tests.test_f04_broker_integration" name="test_P1_a_valid_enrolled_device_is_authenticated" time="1.606" /><testcase classname="tests.test_f04_broker_integration" name="test_P2_an_authenticated_but_unenrolled_subject_is_refused" time="1.766" /><testcase classname="tests.test_f04_broker_integration" name="test_P3_another_devices_certificate_cannot_masquerade" time="1.667" /><testcase classname="tests.test_f04_broker_integration" name="test_P4_a_spoofed_client_id_does_not_confer_identity" time="2.669" /><testcase classname="tests.test_f04_broker_integration" name="test_P5_identity_claims_in_the_payload_change_nothing" time="1.698" /><testcase classname="tests.test_f04_broker_integration" name="test_P6_a_device_cannot_inject_into_another_namespace" time="2.557" /><testcase classname="tests.test_f04_broker_integration" name="test_P9_transport_revocation_stops_new_attestations_but_is_not_an_f02_revocation" time="1.807" /><testcase classname="tests.test_f04_broker_integration" name="test_P10_an_unreachable_broker_fails_closed" time="1.614" /><testcase classname="tests.test_f04_broker_integration" name="test_R1_a_qos1_duplicate_is_delivered_twice_and_the_boundary_must_deduplicate" time="1.508" /><testcase classname="tests.test_f04_broker_integration" name="test_R4_an_expired_message_never_arrives_as_fresh" time="2.209" /><testcase classname="tests.test_f04_broker_integration" name="test_R5_a_retained_upstream_message_is_identifiable_and_refusable" time="2.648" /><testcase classname="tests.test_f04_broker_integration" name="test_R2_a_session_preserving_reconnect_reports_session_present" time="1.495" /><testcase classname="tests.test_f04_broker_integration" name="test_R3_a_clean_session_reconnect_reports_session_absence" time="2.560" /><testcase classname="tests.test_f04_broker_integration" name="test_R8_a_restored_subscription_really_receives_again" time="1.732" /><testcase classname="tests.test_f04_broker_to_f02_chain" name="test_K1_a_broker_delivery_is_admitted_by_a_real_gateway_into_real_f02" time="2.440" /><testcase classname="tests.test_f04_broker_verifier" name="test_no_broker_decision_is_not_a_decision" time="0.001" /><testcase classname="tests.test_f04_broker_verifier" name="test_one_way_tls_does_not_identify_a_publisher" time="0.000" /><testcase classname="tests.test_f04_broker_verifier" name="test_an_unenrolled_subject_is_refused" time="0.000" /><testcase classname="tests.test_f04_broker_verifier" name="test_a_nonce_is_bound_to_its_connection" time="0.000" /><testcase classname="tests.test_f04_broker_verifier" name="test_evidence_naming_a_different_connection_than_the_presenter_is_refused" time="0.000" /><testcase classname="tests.test_f04_broker_verifier" name="test_an_expired_challenge_cannot_be_redeemed" time="0.000" /><testcase classname="tests.test_f04_broker_verifier" name="test_a_stale_broker_decision_is_refused" time="0.000" /><testcase classname="tests.test_f04_broker_verifier" name="test_a_future_broker_decision_is_refused" time="0.000" /><testcase classname="tests.test_f04_broker_verifier" name="test_a_verified_context_is_derivable" time="0.001" /><testcase classname="tests.test_f04_broker_verifier" name="test_the_same_attestation_cannot_be_used_twice" time="0.000" /><testcase classname="tests.test_f04_broker_verifier" name="test_a_self_declared_label_without_an_attestation_is_refused" time="0.000" /><testcase classname="tests.test_f04_broker_verifier" name="test_a_guessed_attestation_id_is_refused" time="0.000" /><testcase classname="tests.test_f04_broker_verifier" name="test_an_attestation_is_bound_to_its_principal_and_credential_version" time="0.001" /><testcase classname="tests.test_f04_broker_verifier" name="test_a_broker_context_is_not_admissible_in_the_simulation_environment" time="0.000" /><testcase classname="tests.test_f04_broker_verifier" name="test_an_enrollment_mapping_may_not_target_the_simulation_environment" time="0.000" /><testcase classname="tests.test_f04_broker_verifier" name="test_a_verifier_with_no_enrollments_is_a_configuration_error" time="0.000" /><testcase classname="tests.test_f04_broker_verifier" name="test_duplicate_enrollment_for_one_subject_is_refused" time="0.001" /><testcase classname="tests.test_f04_broker_verifier" name="test_transport_revocation_is_not_an_f02_revocation" time="0.000" /><testcase classname="tests.test_f04_camera_node" name="test_G5_a_the_camera_has_its_own_identity_and_does_not_share_the_main_nodes" time="0.000" /><testcase classname="tests.test_f04_camera_node" name="test_G5_b_a_reconnect_continues_the_sequence_and_a_boot_replacement_resets_it" time="0.000" /><testcase classname="tests.test_f04_camera_node" name="test_G5_c_the_camera_heartbeat_validates_against_frozen_f01" time="0.001" /><testcase classname="tests.test_f04_camera_node" name="test_G5_d_a_capture_status_answers_the_request_it_corresponds_to" time="0.001" /><testcase classname="tests.test_f04_camera_node" name="test_G5_e_the_camera_cannot_widen_the_frozen_status_vocabulary" time="0.001" /><testcase classname="tests.test_f04_camera_node" name="test_G5_f_a_duplicate_capture_id_is_refused" time="0.000" /><testcase classname="tests.test_f04_camera_node" name="test_G5_g_the_capture_bytes_are_not_a_jpeg_and_are_not_stored" time="0.001" /><testcase classname="tests.test_f04_camera_node" name="test_G5_h_no_plant_diagnosis_can_be_obtained" time="0.000" /><testcase classname="tests.test_f04_camera_node" name="test_G5_i_the_missing_capture_admission_owner_is_recorded_not_bypassed" time="0.000" /><testcase classname="tests.test_f04_camera_node" name="test_G5_j_a_camera_heartbeat_reaches_durable_f02_over_the_trusted_path" time="18.364" /><testcase classname="tests.test_f04_causal_controls" name="test_M1_bytes_carrier_guard_is_load_bearing" time="0.000" /><testcase classname="tests.test_f04_causal_controls" name="test_M2_unverifiable_broker_claim_guard_is_load_bearing" time="0.000" /><testcase classname="tests.test_f04_causal_controls" name="test_M3_simulation_transport_environment_guard_is_load_bearing" time="0.000" /><testcase classname="tests.test_f04_causal_controls" name="test_M3b_simulation_transport_exposes_no_network_surface" time="0.000" /><testcase classname="tests.test_f04_causal_controls" name="test_M4_profile_resolution_guard_is_load_bearing" time="0.001" /><testcase classname="tests.test_f04_causal_controls" name="test_M5_structural_precheck_prevents_domain_effect" time="0.196" /><testcase classname="tests.test_f04_causal_controls" name="test_M6_dispatch_requires_a_real_durable_claim" time="0.002" /><testcase classname="tests.test_f04_causal_controls" name="test_refusal_stage_must_be_declared" time="0.001" /><testcase classname="tests.test_f04_causal_controls" name="test_verdict_class_separates_transport_from_domain" time="0.000" /><testcase classname="tests.test_f04_causal_controls" name="test_no_refusal_detail_carries_a_secret_like_value" time="0.000" /><testcase classname="tests.test_f04_causal_controls" name="test_disabled_physical_adapter_still_refuses" time="0.002" /><testcase classname="tests.test_f04_connected_authority" name="test_the_authority_lease_is_exclusive" time="0.151" /><testcase classname="tests.test_f04_connected_authority" name="test_leases_are_per_node_not_global" time="0.000" /><testcase classname="tests.test_f04_connected_authority" name="test_each_acquisition_gets_a_strictly_increasing_generation" time="0.000" /><testcase classname="tests.test_f04_connected_authority" name="test_revocation_before_admission_prevents_application" time="0.000" /><testcase classname="tests.test_f04_connected_authority" name="test_admission_before_revocation_is_a_defined_order" time="0.000" /><testcase classname="tests.test_f04_connected_authority" name="test_a_revocation_during_admission_cannot_both_succeed" time="0.000" /><testcase classname="tests.test_f04_connected_authority" name="test_ambiguous_authority_is_non_retryable_reconciliation" time="0.000" /><testcase classname="tests.test_f04_connected_authority" name="test_the_projection_declares_every_required_field" time="0.000" /><testcase classname="tests.test_f04_connected_authority" name="test_a_missing_projection_field_is_never_treated_as_agreement" time="0.000" /><testcase classname="tests.test_f04_connected_lifecycle" name="test_C1_P_correct_principal_is_admitted" time="0.203" /><testcase classname="tests.test_f04_connected_lifecycle" name="test_C1_N1_foreign_principal_cannot_ack_another_nodes_command" time="0.212" /><testcase classname="tests.test_f04_connected_lifecycle" name="test_C1_N2_revoked_f02_credential_refused_while_f03_still_authoritative" time="0.201" /><testcase classname="tests.test_f04_connected_lifecycle" name="test_C1_N3_stale_session_and_boot_are_refused" time="0.175" /><testcase classname="tests.test_f04_connected_lifecycle" name="test_C1_N4_foreign_environment_is_refused" time="0.174" /><testcase classname="tests.test_f04_connected_lifecycle" name="test_C1_N5_topic_and_kind_must_correspond" time="0.173" /><testcase classname="tests.test_f04_connected_lifecycle" name="test_C1_N6_authority_change_during_consumption_is_detected" time="0.191" /><testcase classname="tests.test_f04_connected_lifecycle" name="test_C1_N6b_post_consumption_recheck_detects_a_revocation_that_pre_check_missed" time="0.214" /><testcase classname="tests.test_f04_connected_lifecycle" name="test_C2_N1b_a_claim_shaped_object_is_refused_before_any_send" time="0.162" /><testcase classname="tests.test_f04_connected_lifecycle" name="test_C2_N3b_tampered_bytes_cannot_leave_even_if_the_outbox_gate_were_passed" time="0.142" /><testcase classname="tests.test_f04_connected_lifecycle" name="test_C2_N3c_adapter_refuses_when_the_issued_wire_is_absent" time="0.140" /><testcase classname="tests.test_f04_connected_lifecycle" name="test_C1_N7_caller_chosen_source_identity_grants_nothing" time="0.173" /><testcase classname="tests.test_f04_connected_lifecycle" name="test_C2_P_real_claim_reaches_the_transport_exactly_once" time="0.139" /><testcase classname="tests.test_f04_connected_lifecycle" name="test_C2_N1_fabricated_or_foreign_claim_is_refused" time="0.138" /><testcase classname="tests.test_f04_connected_lifecycle" name="test_C2_N2_expired_command_never_leaves" time="0.137" /><testcase classname="tests.test_f04_connected_lifecycle" name="test_C2_N3_altered_wire_bytes_are_refused" time="0.138" /><testcase classname="tests.test_f04_connected_lifecycle" name="test_C2_N5_dispatch_requires_the_admitted_ledger" time="0.002" /><testcase classname="tests.test_f04_connected_lifecycle" name="test_C2_N6_repeated_attempt_cannot_silently_resend" time="0.141" /><testcase classname="tests.test_f04_connected_lifecycle" name="test_C2_N7_possibly_sent_dispatch_is_not_retryable" time="0.142" /><testcase classname="tests.test_f04_connected_lifecycle" name="test_C2_N8_transport_failure_is_not_domain_completion" time="0.146" /><testcase classname="tests.test_f04_connected_lifecycle" name="test_C3_fresh_command_is_created_bound_and_queued" time="0.143" /><testcase classname="tests.test_f04_connected_lifecycle" name="test_C3_startup_is_enforced_at_the_construction_boundary" time="0.001" /><testcase classname="tests.test_f04_connected_lifecycle" name="test_C3_startup_refuses_an_incompatible_environment" time="0.002" /><testcase classname="tests.test_f04_connected_lifecycle" name="test_C3_unknown_executor_outcome_is_not_acceptance" time="0.001" /><testcase classname="tests.test_f04_connected_lifecycle" name="test_C3_accepted_without_receipt_is_not_acceptance" time="0.001" /><testcase classname="tests.test_f04_connected_lifecycle" name="test_A4_dispatch_frames_a_command_not_telemetry" time="0.141" /><testcase classname="tests.test_f04_connected_lifecycle" name="test_A4_an_expired_command_is_not_dispatched" time="0.142" /><testcase classname="tests.test_f04_connected_lifecycle" name="test_A1_a_receipt_naming_no_durable_command_is_refused" time="0.176" /><testcase classname="tests.test_f04_connected_lifecycle" name="test_A1_an_incomplete_projection_cannot_prove_correspondence" time="0.179" /><testcase classname="tests.test_f04_continuous_runtime" name="test_G2_a_runtime_without_a_gateway_is_refused" time="0.000" /><testcase classname="tests.test_f04_continuous_runtime" name="test_G2_b_a_runtime_without_an_application_clock_is_refused" time="0.000" /><testcase classname="tests.test_f04_continuous_runtime" name="test_G2_c_the_runtime_refuses_a_transport_without_broker_origin_identity" time="1.007" /><testcase classname="tests.test_f04_continuous_runtime" name="test_G2_d_a_real_telemetry_delivery_is_routed_to_f02_by_the_runtime" time="18.802" /><testcase classname="tests.test_f04_continuous_runtime" name="test_G2_e_the_runtime_shuts_down_and_releases_the_broker" time="1.846" /><testcase classname="tests.test_f04_continuous_runtime" name="test_G2_f_a_worker_failure_stops_the_runtime_and_propagates" time="1.851" /><testcase classname="tests.test_f04_domain_reconciliation" name="test_R1_one_correlated_pump_lifecycle_through_the_normal_runtime" time="66.869" /><testcase classname="tests.test_f04_domain_reconciliation" name="test_R2_an_unprepared_command_is_refused_before_any_transmission" time="0.027" /><testcase classname="tests.test_f04_domain_reconciliation" name="test_R3_a_transport_refusal_after_correlation_never_moves_the_domain" time="0.041" /><testcase classname="tests.test_f04_domain_reconciliation" name="test_R4_each_window_lane_reconciles_on_its_own_operation[a]" time="66.751" /><testcase classname="tests.test_f04_domain_reconciliation" name="test_R4_each_window_lane_reconciles_on_its_own_operation[b]" time="66.934" /><testcase classname="tests.test_f04_domain_reconciliation" name="test_R5_a_window_result_never_claims_a_measured_position" time="67.003" /><testcase classname="tests.test_f04_domain_reconciliation" name="test_R6_crash_after_possible_transmission_is_uncertain_not_retryable" time="0.036" /><testcase classname="tests.test_f04_domain_reconciliation" name="test_R7_crash_after_receipt_before_domain_reconciliation_resumes_without_resending" time="40.498" /><testcase classname="tests.test_f04_domain_reconciliation" name="test_R8_repeated_post_restart_reconciliation_is_idempotent" time="0.064" /><testcase classname="tests.test_f04_domain_reconciliation" name="test_R9_revoked_authority_stops_dispatch_but_cannot_un_deliver" time="0.047" /><testcase classname="tests.test_f04_domain_reconciliation" name="test_R10_a_runtime_duplicate_is_counted_as_a_duplicate" time="0.001" /><testcase classname="tests.test_f04_domain_reconciliation" name="test_R11_a_malformed_message_is_contained_not_fatal" time="18.869" /><testcase classname="tests.test_f04_domain_reconciliation" name="test_R12_lost_ack_still_reconciles_on_the_result_alone" time="0.048" /><testcase classname="tests.test_f04_domain_reconciliation" name="test_R13_missing_and_contradictory_identity_refuse_before_transmission" time="0.048" /><testcase classname="tests.test_f04_dual_window" name="test_G7_a_windows_a_and_b_are_separate_resources" time="0.016" /><testcase classname="tests.test_f04_dual_window" name="test_G7_b_a_transition_in_one_window_does_not_disturb_the_other" time="0.021" /><testcase classname="tests.test_f04_dual_window" name="test_G7_c_there_is_no_limit_switch_and_the_position_evidence_says_synthetic" time="0.013" /><testcase classname="tests.test_f04_dual_window" name="test_G7_d_the_night_band_is_cooler_than_the_day_band_so_night_cooling_is_legit" time="0.003" /><testcase classname="tests.test_f04_dual_window" name="test_G7_e_operations_are_scoped_to_their_window" time="0.034" /><testcase classname="tests.test_f04_dual_window" name="test_G7_g_the_accepted_controller_recommends_opening_at_night" time="0.018" /><testcase classname="tests.test_f04_dual_window" name="test_G7_h_a_lane_with_no_confirmed_history_never_satisfies_dwell" time="0.018" /><testcase classname="tests.test_f04_dual_window" name="test_G7_f_window_identity_is_never_silently_defaulted" time="0.015" /><testcase classname="tests.test_f04_gateway" name="test_A_exact_bytes_telemetry_is_admitted_through_f02" time="0.220" /><testcase classname="tests.test_f04_gateway" name="test_A2_ingress_requires_the_ingress_clock_seam" time="0.158" /><testcase classname="tests.test_f04_gateway" name="test_C_heartbeat_is_admitted_through_f02" time="0.199" /><testcase classname="tests.test_f04_gateway" name="test_D_exact_duplicate_returns_the_original_receipt" time="0.165" /><testcase classname="tests.test_f04_gateway" name="test_D2_conflicting_identity_at_same_sequence_is_refused" time="0.210" /><testcase classname="tests.test_f04_gateway" name="test_E_stale_binding_revision_is_refused_by_durable_authority" time="0.193" /><testcase classname="tests.test_f04_gateway" name="test_E2_claimed_session_that_is_not_current_is_refused" time="0.153" /><testcase classname="tests.test_f04_gateway" name="test_F_inactive_credential_version_is_refused" time="0.169" /><testcase classname="tests.test_f04_gateway" name="test_F2_retired_node_cannot_even_open_a_session" time="0.100" /><testcase classname="tests.test_f04_gateway" name="test_F3_node_retired_after_session_is_refused_at_ingress" time="0.220" /><testcase classname="tests.test_f04_gateway" name="test_G_unknown_principal_is_refused" time="0.148" /><testcase classname="tests.test_f04_gateway" name="test_G2_ungranted_channel_is_refused" time="0.157" /><testcase classname="tests.test_f04_gateway" name="test_principal_is_not_taken_from_payload_or_metadata" time="0.176" /><testcase classname="tests.test_f04_gateway" name="test_wrong_kind_routing_is_refused_before_any_effect" time="0.243" /><testcase classname="tests.test_f04_lifecycle_corrections" name="test_G4_a_receipt_outcomes_are_classified_in_their_own_vocabulary" time="0.001" /><testcase classname="tests.test_f04_lifecycle_corrections" name="test_G4_b_ingest_outcomes_separate_duplicate_from_refusal" time="0.001" /><testcase classname="tests.test_f04_lifecycle_corrections" name="test_G4_c_counter_sets_cannot_conflate_ack_with_completion" time="0.000" /><testcase classname="tests.test_f04_lifecycle_corrections" name="test_G4_d_the_runtime_routes_on_the_transports_delivery_kind" time="0.000" /><testcase classname="tests.test_f04_lifecycle_corrections" name="test_G4_e_an_unsupported_delivery_kind_is_refused_not_guessed" time="0.001" /><testcase classname="tests.test_f04_lifecycle_corrections" name="test_G4_f_a_transport_without_declared_configuration_is_refused" time="0.001" /><testcase classname="tests.test_f04_lifecycle_corrections" name="test_G4_g_a_transport_without_a_trusted_prefix_is_refused" time="0.001" /><testcase classname="tests.test_f04_lifecycle_corrections" name="test_G4_h_forwarding_cannot_be_made_optional" time="0.001" /><testcase classname="tests.test_f04_lifecycle_corrections" name="test_G4_i_receipt_source_identity_comes_from_server_owned_provenance" time="0.001" /><testcase classname="tests.test_f04_lifecycle_corrections" name="test_G4_j_a_receipt_without_forwarding_provenance_is_refused" time="0.001" /><testcase classname="tests.test_f04_lifecycle_corrections" name="test_G4_k_a_missing_sensor_is_omitted_not_defaulted_to_a_nominal_value" time="0.003" /><testcase classname="tests.test_f04_lifecycle_corrections" name="test_G4_l_stale_invalid_and_conflicting_report_their_own_quality" time="0.003" /><testcase classname="tests.test_f04_lifecycle_corrections" name="test_G4_m_the_fabrications_a_degraded_observation_must_refuse" time="0.001" /><testcase classname="tests.test_f04_lifecycle_corrections" name="test_G4_m2_each_degraded_guard_refuses_on_its_own_construction" time="0.001" /><testcase classname="tests.test_f04_lifecycle_corrections" name="test_G4_n_a_degraded_observation_cannot_borrow_health_by_omission" time="0.001" /><testcase classname="tests.test_f04_lifecycle_corrections" name="test_G4_o_real_ingest_kinds_reach_f02_through_the_runtime[telemetry]" time="18.509" /><testcase classname="tests.test_f04_lifecycle_corrections" name="test_G4_o_real_ingest_kinds_reach_f02_through_the_runtime[heartbeat]" time="18.530" /><testcase classname="tests.test_f04_lifecycle_corrections" name="test_G4_p_a_heartbeat_produces_durable_state_naming_its_own_node" time="18.624" /><testcase classname="tests.test_f04_main_node" name="test_G3_a_mq135_raw_is_never_reported_as_co2_ppm" time="0.001" /><testcase classname="tests.test_f04_main_node" name="test_G3_b_lux_is_never_reported_as_ppfd" time="0.001" /><testcase classname="tests.test_f04_main_node" name="test_G3_c_flow_pulses_are_never_reported_as_delivered_water" time="0.001" /><testcase classname="tests.test_f04_main_node" name="test_G3_d_two_float_switches_are_never_a_tank_percentage" time="0.001" /><testcase classname="tests.test_f04_main_node" name="test_G3_e_a_new_session_continues_the_sequence_but_a_boot_replacement_resets_it" time="0.000" /><testcase classname="tests.test_f04_main_node" name="test_G3_f_every_emitted_channel_has_a_fixed_unit" time="0.001" /><testcase classname="tests.test_f04_main_node" name="test_G3_g_the_emitted_frame_validates_against_the_frozen_f01_contract" time="0.001" /><testcase classname="tests.test_f04_main_node" name="test_G3_h_a_nominal_node_observation_is_admitted_into_real_f02" time="18.739" /><testcase classname="tests.test_f04_main_node" name="test_G3_i_a_node_claiming_another_nodes_identity_is_refused" time="18.592" /><testcase classname="tests.test_f04_mqtt_adapter" name="test_adapter_refuses_a_non_loopback_host" time="0.001" /><testcase classname="tests.test_f04_mqtt_adapter" name="test_adapter_refuses_an_unpinned_ca" time="0.000" /><testcase classname="tests.test_f04_mqtt_adapter" name="test_adapter_does_not_conflate_mqtt_versions" time="0.000" /><testcase classname="tests.test_f04_mqtt_adapter" name="test_adapter_connects_over_mutual_tls_and_negotiates_modern_tls" time="1.439" /><testcase classname="tests.test_f04_mqtt_adapter" name="test_adapter_dispatches_a_command_and_the_broker_accepts_it" time="1.680" /><testcase classname="tests.test_f04_mqtt_adapter" name="test_adapter_refuses_to_send_a_command_it_cannot_expire" time="1.693" /><testcase classname="tests.test_f04_mqtt_adapter" name="test_adapter_receives_a_device_message_and_the_journal_attributes_it" time="1.630" /><testcase classname="tests.test_f04_mqtt_adapter" name="test_a_device_cannot_publish_to_another_devices_topics" time="3.016" /><testcase classname="tests.test_f04_mqtt_principal" name="test_journal_extracts_the_certificate_derived_username" time="0.001" /><testcase classname="tests.test_f04_mqtt_principal" name="test_journal_attributes_a_publish_to_its_connection" time="0.001" /><testcase classname="tests.test_f04_mqtt_principal" name="test_journal_reports_no_username_for_an_unauthenticated_connection" time="0.001" /><testcase classname="tests.test_f04_mqtt_principal" name="test_journal_is_idempotent_and_incremental" time="0.001" /><testcase classname="tests.test_f04_mqtt_principal" name="test_journal_records_a_client_id_takeover_as_a_new_connection" time="0.001" /><testcase classname="tests.test_f04_mqtt_principal" name="test_attribution_uses_the_brokers_record" time="0.001" /><testcase classname="tests.test_f04_mqtt_principal" name="test_an_unmatchable_message_is_not_attributed" time="0.001" /><testcase classname="tests.test_f04_mqtt_principal" name="test_an_unauthenticated_publisher_is_not_attributed" time="0.001" /><testcase classname="tests.test_f04_mqtt_principal" name="test_attributed_evidence_derives_a_verified_principal" time="0.001" /><testcase classname="tests.test_f04_mqtt_principal" name="test_the_attribution_rule_is_recorded" time="0.001" /><testcase classname="tests.test_f04_mqtt_principal" name="test_an_evidence_source_requires_a_broker_identity" time="0.001" /><testcase classname="tests.test_f04_mqtt_reconnect" name="test_R6_out_of_order_arrival_is_reported_as_arrival_order_not_as_a_gap" time="2.042" /><testcase classname="tests.test_f04_mqtt_reconnect" name="test_R6_a_duplicate_sequence_is_delivered_and_deduplicated_downstream" time="1.907" /><testcase classname="tests.test_f04_mqtt_reconnect" name="test_R7_a_broker_killed_mid_dispatch_is_interruption_not_refusal" time="1.795" /><testcase classname="tests.test_f04_mqtt_reconnect" name="test_session_expiry_zero_means_no_resume_is_possible" time="1.444" /><testcase classname="tests.test_f04_mqtt_tls_acl" name="test_generated_material_chains_to_its_own_pinned_ca" time="1.223" /><testcase classname="tests.test_f04_mqtt_tls_acl" name="test_every_identity_has_its_own_private_key" time="1.008" /><testcase classname="tests.test_f04_mqtt_tls_acl" name="test_key_material_is_refused_inside_the_repository" time="0.001" /><testcase classname="tests.test_f04_mqtt_tls_acl" name="test_a_deployment_with_no_device_identity_is_refused" time="0.001" /><testcase classname="tests.test_f04_mqtt_tls_acl" name="test_the_tls_floor_is_two_or_better_and_old_versions_are_refused" time="0.000" /><testcase classname="tests.test_f04_mqtt_tls_acl" name="test_the_broker_refuses_a_client_with_no_certificate" time="7.053" /><testcase classname="tests.test_f04_mqtt_tls_acl" name="test_the_broker_refuses_a_certificate_signed_by_another_ca" time="7.320" /><testcase classname="tests.test_f04_mqtt_tls_acl" name="test_a_client_does_not_order_the_accept_a_public_ca_bundle" time="1.307" /><testcase classname="tests.test_f04_mqtt_tls_acl" name="test_the_negotiated_protocol_is_never_below_tls_1_2" time="1.559" /><testcase classname="tests.test_f04_mqtt_tls_acl" name="test_a_device_cannot_subscribe_to_another_devices_down_topic" time="2.212" /><testcase classname="tests.test_f04_mqtt_tls_acl" name="test_the_gateway_can_read_every_devices_up_topic" time="2.392" /><testcase classname="tests.test_f04_mqtt_tls_acl" name="test_an_acl_denial_is_recorded_by_the_broker" time="2.552" /><testcase classname="tests.test_f04_mqtt_tls_acl" name="test_anonymous_access_is_disabled" time="1.233" /><testcase classname="tests.test_f04_network_recovery" name="test_C04_1_a_real_device_reconnect_continues_the_sequence_cursor" time="54.446" /><testcase classname="tests.test_f04_network_recovery" name="test_C04_2_a_real_broker_restart_requires_a_reconstructed_transport" time="55.226" /><testcase classname="tests.test_f04_network_recovery" name="test_C04_3_a_real_duplicate_delivery_is_admitted_once" time="3.098" /><testcase classname="tests.test_f04_pump_connected" name="test_G7p_1_a_pump_command_is_published_to_the_server_owned_down_topic" time="1.172" /><testcase classname="tests.test_f04_pump_connected" name="test_G7p_2_a_device_ack_travels_the_trusted_path_and_is_not_completion" time="2.116" /><testcase classname="tests.test_f04_pump_connected" name="test_G7p_3_the_authorized_stop_is_evidenced_and_the_operation_can_confirm" time="0.034" /><testcase classname="tests.test_f04_pump_connected" name="test_G7p_4_a_low_water_budget_refuses_the_next_operation" time="0.035" /><testcase classname="tests.test_f04_pump_connected" name="test_G7p_5_a_flow_fault_becomes_uncertain_water_not_delivered_water" time="0.032" /><testcase classname="tests.test_f04_pump_correlated_lifecycle" name="test_C02_1_one_identity_survives_every_stage_of_the_connected_lifecycle" time="66.715" /><testcase classname="tests.test_f04_pump_correlated_lifecycle" name="test_C02_2_a_receipt_for_another_command_cannot_advance_this_operation" time="27.344" /><testcase classname="tests.test_f04_pump_correlated_lifecycle" name="test_C02_3_the_domain_operation_is_durably_correlated_to_the_command" time="0.038" /><testcase classname="tests.test_f04_pump_lifecycle" name="test_G4_P1_an_authorized_pump_run_traverses_the_real_lifecycle" time="0.032" /><testcase classname="tests.test_f04_pump_lifecycle" name="test_G4_P1b_a_real_pump_command_reaches_the_wire_through_the_runtime[pump_run]" time="5.874" /><testcase classname="tests.test_f04_pump_lifecycle" name="test_G4_P6_a_duplicate_claim_cannot_execute_the_same_command_twice" time="0.036" /><testcase classname="tests.test_f04_pump_lifecycle" name="test_G4_P5_an_expired_command_is_refused_before_any_send" time="0.030" /><testcase classname="tests.test_f04_pump_lifecycle" name="test_G4_water_accounting_conserves_and_never_derives_litres_from_pulses" time="0.029" /><testcase classname="tests.test_f04_restart_recovery" name="test_G6_01_healthy_continuous_operation_leaves_the_cursor_at_the_last_admitted_sequence" time="18.732" /><testcase classname="tests.test_f04_restart_recovery" name="test_G6_03_a_reconnect_opens_a_new_session_under_the_same_boot_and_continues_the_cursor" time="0.242" /><testcase classname="tests.test_f04_restart_recovery" name="test_G6_04_a_revoked_session_cannot_authorize_further_frames" time="0.198" /><testcase classname="tests.test_f04_restart_recovery" name="test_G6_05_a_boot_replacement_creates_a_new_cursor_and_the_device_counter_restarts" time="0.233" /><testcase classname="tests.test_f04_restart_recovery" name="test_G6_06_a_revoked_credential_is_refused_at_the_authority_boundary" time="0.181" /><testcase classname="tests.test_f04_restart_recovery" name="test_G6_07_a_new_binding_revision_supersedes_the_old_one" time="0.159" /><testcase classname="tests.test_f04_restart_recovery" name="test_G6_08_a_duplicate_is_the_same_sequence_and_bytes_and_a_conflict_is_not" time="0.002" /><testcase classname="tests.test_f04_restart_recovery" name="test_G6_09_a_reconnect_is_not_a_sequence_gap" time="0.001" /><testcase classname="tests.test_f04_restart_recovery" name="test_G6_10_durable_state_reopens_and_shows_the_same_cursor" time="0.259" /><testcase classname="tests.test_f04_restart_recovery" name="test_G6_11_a_retained_stale_observation_keeps_its_stale_quality" time="0.002" /><testcase classname="tests.test_f04_restart_recovery" name="test_G6_12_a_missing_channel_stays_missing_across_a_reopen" time="0.001" /><testcase classname="tests.test_f04_restart_recovery" name="test_G6_13_a_durable_command_survives_an_outbox_reopen" time="0.032" /><testcase classname="tests.test_f04_restart_recovery" name="test_G6_14_expiry_is_evaluated_at_dispatch_not_at_issue" time="0.033" /><testcase classname="tests.test_f04_restart_recovery" name="test_G6_15_a_claim_under_a_foreign_owner_token_is_refused" time="0.033" /><testcase classname="tests.test_f04_restart_recovery" name="test_G6_16_no_second_outbox_or_ledger_is_introduced" time="0.153" /><testcase classname="tests.test_f04_restart_recovery" name="test_G6_17_an_unknown_dispatch_outcome_is_never_retried_blindly" time="0.031" /><testcase classname="tests.test_f04_restart_recovery" name="test_G6_18_the_schema_posture_refuses_an_incompatible_store" time="0.130" /><testcase classname="tests.test_f04_reuse_predicates" name="test_a5_relevant_blobs_are_unchanged_by_cp02" time="0.016" /><testcase classname="tests.test_f04_reuse_predicates" name="test_the_frozen_ledger_schema_is_unchanged" time="0.001" /><testcase classname="tests.test_f04_reuse_predicates" name="test_cp02_new_modules_consume_no_a6_mechanism" time="0.001" /><testcase classname="tests.test_f04_reuse_predicates" name="test_the_a06_file_is_not_cited_as_a6_evidence_in_cp02" time="0.003" /><testcase classname="tests.test_f04_reuse_predicates" name="test_preserved_a6_facts_are_still_stated_where_they_belong" time="0.000" /><testcase classname="tests.test_f04_runtime_routing" name="test_C01_1_the_transport_classifies_a_forwarded_frame_from_its_validated_kind" time="1.940" /><testcase classname="tests.test_f04_runtime_routing" name="test_C01_2_telemetry_and_heartbeat_are_ingested_by_the_unmodified_runtime" time="53.565" /><testcase classname="tests.test_f04_runtime_routing" name="test_C01_3_an_ack_reaches_the_receipt_boundary_through_the_normal_runtime" time="26.782" /><testcase classname="tests.test_f04_runtime_routing" name="test_C01_4_a_result_reaches_the_receipt_boundary_through_the_normal_runtime" time="27.294" /><testcase classname="tests.test_f04_runtime_routing" name="test_C01_5_an_unclassifiable_forwarded_frame_is_refused_not_defaulted" time="1.940" /><testcase classname="tests.test_f04_runtime_routing" name="test_C01_6_a_frame_claiming_another_node_is_refused_by_the_gateway_not_admitted" time="27.702" /><testcase classname="tests.test_f04_runtime_routing" name="test_C01_7_the_normal_path_runs_the_mandated_startup_preflight" time="27.754" /><testcase classname="tests.test_f04_transport" name="test_exact_bytes_are_preserved_verbatim" time="0.000" /><testcase classname="tests.test_f04_transport" name="test_non_bytes_carriers_are_refused[{&quot;a&quot;:1}]" time="0.001" /><testcase classname="tests.test_f04_transport" name="test_non_bytes_carriers_are_refused[bad1]" time="0.000" /><testcase classname="tests.test_f04_transport" name="test_non_bytes_carriers_are_refused[bad2]" time="0.000" /><testcase classname="tests.test_f04_transport" name="test_empty_payload_is_refused" time="0.000" /><testcase classname="tests.test_f04_transport" name="test_a_reserialising_transport_cannot_pass_off_reencoded_bytes" time="0.000" /><testcase classname="tests.test_f04_transport" name="test_untrusted_identity_claims_are_explicitly_separated" time="0.000" /><testcase classname="tests.test_f04_transport" name="test_missing_principal_context_is_refused" time="0.000" /><testcase classname="tests.test_f04_transport" name="test_unknown_delivery_kind_is_refused" time="0.000" /><testcase classname="tests.test_f04_transport" name="test_all_declared_kinds_are_accepted[telemetry]" time="0.000" /><testcase classname="tests.test_f04_transport" name="test_all_declared_kinds_are_accepted[heartbeat]" time="0.000" /><testcase classname="tests.test_f04_transport" name="test_all_declared_kinds_are_accepted[ack]" time="0.000" /><testcase classname="tests.test_f04_transport" name="test_all_declared_kinds_are_accepted[result]" time="0.000" /><testcase classname="tests.test_f04_transport" name="test_all_declared_kinds_are_accepted[command]" time="0.000" /><testcase classname="tests.test_f04_transport" name="test_malformed_principal_context_is_refused[principal_ref-]" time="0.000" /><testcase classname="tests.test_f04_transport" name="test_malformed_principal_context_is_refused[credential_version-0]" time="0.000" /><testcase classname="tests.test_f04_transport" name="test_malformed_principal_context_is_refused[credential_version-1]" time="0.000" /><testcase classname="tests.test_f04_transport" name="test_malformed_principal_context_is_refused[environment-]" time="0.000" /><testcase classname="tests.test_f04_transport" name="test_malformed_principal_context_is_refused[assertion_source-]" time="0.000" /><testcase classname="tests.test_f04_transport" name="test_simulation_context_is_not_network_authenticated" time="0.000" /><testcase classname="tests.test_f04_transport" name="test_negative_message_expiry_is_refused" time="0.000" /><testcase classname="tests.test_f04_transport" name="test_simulation_transport_refuses_a_non_simulation_environment" time="0.000" /><testcase classname="tests.test_f04_transport" name="test_simulation_transport_reports_itself_as_non_network" time="0.000" /><testcase classname="tests.test_f04_transport" name="test_delivery_for_another_environment_is_refused_at_injection" time="0.001" /><testcase classname="tests.test_f04_transport" name="test_receive_is_fifo_and_returns_none_when_empty" time="0.000" /><testcase classname="tests.test_f04_transport" name="test_closed_transport_refuses_further_use" time="0.000" /><testcase classname="tests.test_f04_transport" name="test_dispatch_records_the_exact_frame_and_reports_dispatched" time="0.000" /><testcase classname="tests.test_f04_transport" name="test_injected_transport_refusal_is_refused_not_dispatched" time="0.000" /><testcase classname="tests.test_f04_transport" name="test_declared_dispatch_outcomes_are_accepted[dispatched]" time="0.000" /><testcase classname="tests.test_f04_transport" name="test_declared_dispatch_outcomes_are_accepted[refused]" time="0.000" /><testcase classname="tests.test_f04_transport" name="test_declared_dispatch_outcomes_are_accepted[unavailable]" time="0.000" /><testcase classname="tests.test_f04_transport" name="test_undeclared_dispatch_outcome_is_refused" time="0.000" /><testcase classname="tests.test_f04_transport" name="test_unavailable_transport_raises_on_both_methods" time="0.000" /><testcase classname="tests.test_f04_transport" name="test_outbound_frame_requires_nonempty_bytes_and_topic" time="0.001" /><testcase classname="tests.test_f04_transport" name="test_dispatch_result_is_not_a_delivery_confirmation" time="0.000" /><testcase classname="tests.test_f04_transport" name="test_command_is_a_delivery_kind_but_not_an_inbound_one" time="0.000" /><testcase classname="tests.test_f04_transport" name="test_outbound_command_expiry_is_the_remaining_lifetime" time="0.000" /><testcase classname="tests.test_f04_transport" name="test_an_expired_command_cannot_be_framed_for_carriage" time="0.000" /><testcase classname="tests.test_f04_transport" name="test_a_sub_second_remainder_is_not_truncated_to_zero" time="0.000" /><testcase classname="tests.test_f04_transport" name="test_an_outbound_expiry_must_be_positive_when_present" time="0.000" /><testcase classname="tests.test_f04_trust_consumption" name="test_A1_a_device_reaches_durable_f02_through_the_real_forwarding_plugin" time="1.828" /><testcase classname="tests.test_f04_trust_consumption" name="test_A2_the_integrated_transport_refuses_without_forwarding_configuration" time="1.200" /><testcase classname="tests.test_f04_trust_consumption" name="test_A2b_the_legacy_diagnostic_lane_is_unaffected_by_the_guard" time="0.000" /><testcase classname="tests.test_f04_trust_consumption" name="test_A3_an_attestation_cannot_authorize_different_bytes" time="1.471"><failure message="iot.f04_mqtt_adapter.MqttTransportRefused: a forwarded payload on 'agrisense/up/n' is not a structurally valid F01 v3 message, so its application kind cannot be established and will not be guessed: invalid JSON or Unicode">raw = b'ORIGINAL-BYTES'
+
+    def parse_strict_json(raw: str | bytes) -&gt; Any:
+        """Parse one bounded UTF-8 JSON document, rejecting ambiguity before JCS."""
+        try:
+            if isinstance(raw, bytes):
+                if len(raw) &gt; MAX_DOCUMENT_BYTES:
+                    raise ContractRejected("JSON document too large")
+                text = raw.decode("utf-8", "strict")
+            elif isinstance(raw, str):
+                if len(raw.encode("utf-8", "strict")) &gt; MAX_DOCUMENT_BYTES:
+                    raise ContractRejected("JSON document too large")
+                text = raw
+            else:
+                raise ContractRejected("raw JSON must be str or bytes")
+&gt;           data = json.loads(text, object_pairs_hook=_pairs, parse_int=_parse_int,
+                              parse_float=_parse_float, parse_constant=_constant)
+
+iot/f01_contracts.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.11/json/__init__.py:359: in loads
+    return cls(**kw).decode(s)
+           ^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.11/json/decoder.py:337: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;json.decoder.JSONDecoder object at 0x7f6a5a3c1e50&gt;, s = 'ORIGINAL-BYTES'
+idx = 0
+
+    def raw_decode(self, s, idx=0):
+        """Decode a JSON document from ``s`` (a ``str`` beginning with
+        a JSON document) and return a 2-tuple of the Python
+        representation and the index in ``s`` where the document ended.
+    
+        This can be used to decode a JSON document from a string that may
+        have extraneous data at the end.
+    
+        """
+        try:
+            obj, end = self.scan_once(s, idx)
+        except StopIteration as err:
+&gt;           raise JSONDecodeError("Expecting value", s, err.value) from None
+E           json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+/usr/lib/python3.11/json/decoder.py:355: JSONDecodeError
+
+The above exception was the direct cause of the following exception:
+
+self = &lt;iot.f04_mqtt_adapter.MqttTransport object at 0x7f6a5c0fbed0&gt;
+payload = b'ORIGINAL-BYTES', source_topic = 'agrisense/up/n', node_id = 'n'
+
+    def _classify_forwarded(self, *, payload: bytes, source_topic: str,
+                            node_id: str) -&gt; str:
+        """Name the application kind of one broker-forwarded payload.
+    
+        C01: without this the transport labelled *every* forwarded uplink
+        ``'telemetry'``, so an ACK or a result was structurally misclassified before
+        the runtime ever saw it. The runtime's routing is correct; the kind it routes
+        on was not.
+    
+        The kind is taken from :func:`iot.f01_contracts.validate_message` -- the same
+        accepted v3 structural validator the gateway uses -- and requires that the
+        payload be *structurally valid* under the accepted F01 v3 contract and be an
+        up-direction frame whose ``stream`` is its ``kind``.
+    
+        This function deliberately does NOT decide node identity. Identity is enforced
+        by the gateway, which returns a *recorded* refusal and leaves the durable
+        ingress untouched when a frame speaks for a node its publisher is not enrolled
+        as. An exception raised here is not a refusal: the runtime treats it as a
+        failed ingress worker and stops the whole loop. Duplicating the identity rule
+        here would therefore turn one impostor frame into a denial of service for
+        every honest node -- which is exactly what the G3 identity control caught
+        when this function tried it.
+    
+        A payload that cannot be validated keeps no fabricated kind: this raises, and
+        the receive path refuses the delivery. Absence of a valid classification is
+        not ``'telemetry'``.
+        """
+        try:
+&gt;           validated = validate_message(
+                payload, expected_deployment=Deployment('simulation', self._environment),
+                expected_protocol_version=PROTOCOL_VERSION_V3)
+
+iot/f04_mqtt_adapter.py:664: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+iot/f01_contracts.py:564: in validate_message
+    wrapper = _object(parse_strict_json(raw), "wrapper", {"session_id", "content", "sha256"})
+                      ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = b'ORIGINAL-BYTES'
+
+    def parse_strict_json(raw: str | bytes) -&gt; Any:
+        """Parse one bounded UTF-8 JSON document, rejecting ambiguity before JCS."""
+        try:
+            if isinstance(raw, bytes):
+                if len(raw) &gt; MAX_DOCUMENT_BYTES:
+                    raise ContractRejected("JSON document too large")
+                text = raw.decode("utf-8", "strict")
+            elif isinstance(raw, str):
+                if len(raw.encode("utf-8", "strict")) &gt; MAX_DOCUMENT_BYTES:
+                    raise ContractRejected("JSON document too large")
+                text = raw
+            else:
+                raise ContractRejected("raw JSON must be str or bytes")
+            data = json.loads(text, object_pairs_hook=_pairs, parse_int=_parse_int,
+                              parse_float=_parse_float, parse_constant=_constant)
+            _check_unicode(data)
+            return data
+        except (UnicodeError, json.JSONDecodeError, RecursionError, ValueError) as exc:
+            if isinstance(exc, ContractRejected):
+                raise
+&gt;           raise ContractRejected("invalid JSON or Unicode") from exc
+E           iot.f01_contracts.ContractRejected: invalid JSON or Unicode
+
+iot/f01_contracts.py:143: ContractRejected
+
+The above exception was the direct cause of the following exception:
+
+trusted_broker_world = {'run': BrokerRun(port=45509, host='127.0.0.1', ca_cert='/tmp/a3-tmp/pytest-of-user/pytest-173/test_A3_an_attestation_...est-173/test_A3_an_attestation_cannot_0/broker-trusted'), 'devices': [('d1', 'device-one'), ('d2', 'device-two')], ...}
+
+    @requires_broker
+    def test_A3_an_attestation_cannot_authorize_different_bytes(trusted_broker_world):
+        """One attestation, one message. Swapping the payload must fail redemption."""
+        run = trusted_broker_world['run']
+        clock = _clock()
+        verifier = _enrolling_verifier(run, clock)
+        transport = _transport(run, clock, verifier, require=True)
+        device = None
+        try:
+            transport.connect()
+            transport.subscribe(TRUSTED + '#', qos=1)
+            device = client_connect(run, device_cert=run.device_certs['d1'],
+                                    device_key=run.device_keys['d1'],
+                                    client_id='a3-dev')
+            time.sleep(0.4)
+            device.publish(f'agrisense/up/{NODE}', payload=b'ORIGINAL-BYTES', qos=1)
+&gt;           delivery = transport.receive(timeout_s=15.0)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_f04_trust_consumption.py:352: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+iot/f04_mqtt_adapter.py:499: in receive
+    return self._convert(*item, deliver_on=deliver_on)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/f04_mqtt_adapter.py:592: in _convert
+    return self._convert_trusted(message, evidence, deliver_on=deliver_on)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/f04_mqtt_adapter.py:720: in _convert_trusted
+    delivery_kind=deliver_on or self._classify_forwarded(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;iot.f04_mqtt_adapter.MqttTransport object at 0x7f6a5c0fbed0&gt;
+payload = b'ORIGINAL-BYTES', source_topic = 'agrisense/up/n', node_id = 'n'
+
+    def _classify_forwarded(self, *, payload: bytes, source_topic: str,
+                            node_id: str) -&gt; str:
+        """Name the application kind of one broker-forwarded payload.
+    
+        C01: without this the transport labelled *every* forwarded uplink
+        ``'telemetry'``, so an ACK or a result was structurally misclassified before
+        the runtime ever saw it. The runtime's routing is correct; the kind it routes
+        on was not.
+    
+        The kind is taken from :func:`iot.f01_contracts.validate_message` -- the same
+        accepted v3 structural validator the gateway uses -- and requires that the
+        payload be *structurally valid* under the accepted F01 v3 contract and be an
+        up-direction frame whose ``stream`` is its ``kind``.
+    
+        This function deliberately does NOT decide node identity. Identity is enforced
+        by the gateway, which returns a *recorded* refusal and leaves the durable
+        ingress untouched when a frame speaks for a node its publisher is not enrolled
+        as. An exception raised here is not a refusal: the runtime treats it as a
+        failed ingress worker and stops the whole loop. Duplicating the identity rule
+        here would therefore turn one impostor frame into a denial of service for
+        every honest node -- which is exactly what the G3 identity control caught
+        when this function tried it.
+    
+        A payload that cannot be validated keeps no fabricated kind: this raises, and
+        the receive path refuses the delivery. Absence of a valid classification is
+        not ``'telemetry'``.
+        """
+        try:
+            validated = validate_message(
+                payload, expected_deployment=Deployment('simulation', self._environment),
+                expected_protocol_version=PROTOCOL_VERSION_V3)
+        except ContractRejected as exc:
+&gt;           raise MqttTransportRefused(
+                f'a forwarded payload on {source_topic!r} is not a structurally valid '
+                f'F01 v3 message, so its application kind cannot be established and '
+                f'will not be guessed: {exc}') from exc
+E           iot.f04_mqtt_adapter.MqttTransportRefused: a forwarded payload on 'agrisense/up/n' is not a structurally valid F01 v3 message, so its application kind cannot be established and will not be guessed: invalid JSON or Unicode
+
+iot/f04_mqtt_adapter.py:668: MqttTransportRefused</failure></testcase><testcase classname="tests.test_f04_trust_consumption" name="test_A3b_an_attestation_cannot_authorize_a_different_topic" time="1.430"><failure message="iot.f04_mqtt_adapter.MqttTransportRefused: a forwarded payload on 'agrisense/up/n' is not a structurally valid F01 v3 message, so its application kind cannot be established and will not be guessed: invalid JSON or Unicode">raw = b'TOPIC-BOUND'
+
+    def parse_strict_json(raw: str | bytes) -&gt; Any:
+        """Parse one bounded UTF-8 JSON document, rejecting ambiguity before JCS."""
+        try:
+            if isinstance(raw, bytes):
+                if len(raw) &gt; MAX_DOCUMENT_BYTES:
+                    raise ContractRejected("JSON document too large")
+                text = raw.decode("utf-8", "strict")
+            elif isinstance(raw, str):
+                if len(raw.encode("utf-8", "strict")) &gt; MAX_DOCUMENT_BYTES:
+                    raise ContractRejected("JSON document too large")
+                text = raw
+            else:
+                raise ContractRejected("raw JSON must be str or bytes")
+&gt;           data = json.loads(text, object_pairs_hook=_pairs, parse_int=_parse_int,
+                              parse_float=_parse_float, parse_constant=_constant)
+
+iot/f01_contracts.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.11/json/__init__.py:359: in loads
+    return cls(**kw).decode(s)
+           ^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.11/json/decoder.py:337: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;json.decoder.JSONDecoder object at 0x7f6a3bc80a10&gt;, s = 'TOPIC-BOUND'
+idx = 0
+
+    def raw_decode(self, s, idx=0):
+        """Decode a JSON document from ``s`` (a ``str`` beginning with
+        a JSON document) and return a 2-tuple of the Python
+        representation and the index in ``s`` where the document ended.
+    
+        This can be used to decode a JSON document from a string that may
+        have extraneous data at the end.
+    
+        """
+        try:
+            obj, end = self.scan_once(s, idx)
+        except StopIteration as err:
+&gt;           raise JSONDecodeError("Expecting value", s, err.value) from None
+E           json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+/usr/lib/python3.11/json/decoder.py:355: JSONDecodeError
+
+The above exception was the direct cause of the following exception:
+
+self = &lt;iot.f04_mqtt_adapter.MqttTransport object at 0x7f6a3bbd0550&gt;
+payload = b'TOPIC-BOUND', source_topic = 'agrisense/up/n', node_id = 'n'
+
+    def _classify_forwarded(self, *, payload: bytes, source_topic: str,
+                            node_id: str) -&gt; str:
+        """Name the application kind of one broker-forwarded payload.
+    
+        C01: without this the transport labelled *every* forwarded uplink
+        ``'telemetry'``, so an ACK or a result was structurally misclassified before
+        the runtime ever saw it. The runtime's routing is correct; the kind it routes
+        on was not.
+    
+        The kind is taken from :func:`iot.f01_contracts.validate_message` -- the same
+        accepted v3 structural validator the gateway uses -- and requires that the
+        payload be *structurally valid* under the accepted F01 v3 contract and be an
+        up-direction frame whose ``stream`` is its ``kind``.
+    
+        This function deliberately does NOT decide node identity. Identity is enforced
+        by the gateway, which returns a *recorded* refusal and leaves the durable
+        ingress untouched when a frame speaks for a node its publisher is not enrolled
+        as. An exception raised here is not a refusal: the runtime treats it as a
+        failed ingress worker and stops the whole loop. Duplicating the identity rule
+        here would therefore turn one impostor frame into a denial of service for
+        every honest node -- which is exactly what the G3 identity control caught
+        when this function tried it.
+    
+        A payload that cannot be validated keeps no fabricated kind: this raises, and
+        the receive path refuses the delivery. Absence of a valid classification is
+        not ``'telemetry'``.
+        """
+        try:
+&gt;           validated = validate_message(
+                payload, expected_deployment=Deployment('simulation', self._environment),
+                expected_protocol_version=PROTOCOL_VERSION_V3)
+
+iot/f04_mqtt_adapter.py:664: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+iot/f01_contracts.py:564: in validate_message
+    wrapper = _object(parse_strict_json(raw), "wrapper", {"session_id", "content", "sha256"})
+                      ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = b'TOPIC-BOUND'
+
+    def parse_strict_json(raw: str | bytes) -&gt; Any:
+        """Parse one bounded UTF-8 JSON document, rejecting ambiguity before JCS."""
+        try:
+            if isinstance(raw, bytes):
+                if len(raw) &gt; MAX_DOCUMENT_BYTES:
+                    raise ContractRejected("JSON document too large")
+                text = raw.decode("utf-8", "strict")
+            elif isinstance(raw, str):
+                if len(raw.encode("utf-8", "strict")) &gt; MAX_DOCUMENT_BYTES:
+                    raise ContractRejected("JSON document too large")
+                text = raw
+            else:
+                raise ContractRejected("raw JSON must be str or bytes")
+            data = json.loads(text, object_pairs_hook=_pairs, parse_int=_parse_int,
+                              parse_float=_parse_float, parse_constant=_constant)
+            _check_unicode(data)
+            return data
+        except (UnicodeError, json.JSONDecodeError, RecursionError, ValueError) as exc:
+            if isinstance(exc, ContractRejected):
+                raise
+&gt;           raise ContractRejected("invalid JSON or Unicode") from exc
+E           iot.f01_contracts.ContractRejected: invalid JSON or Unicode
+
+iot/f01_contracts.py:143: ContractRejected
+
+The above exception was the direct cause of the following exception:
+
+trusted_broker_world = {'run': BrokerRun(port=46427, host='127.0.0.1', ca_cert='/tmp/a3-tmp/pytest-of-user/pytest-173/test_A3b_an_attestation...est-173/test_A3b_an_attestation_cannot0/broker-trusted'), 'devices': [('d1', 'device-one'), ('d2', 'device-two')], ...}
+
+    @requires_broker
+    def test_A3b_an_attestation_cannot_authorize_a_different_topic(trusted_broker_world):
+        """The same bytes on a different source topic are a different message."""
+        run = trusted_broker_world['run']
+        clock = _clock()
+        verifier = _enrolling_verifier(run, clock)
+        transport = _transport(run, clock, verifier, require=True)
+        device = None
+        try:
+            transport.connect()
+            transport.subscribe(TRUSTED + '#', qos=1)
+            device = client_connect(run, device_cert=run.device_certs['d1'],
+                                    device_key=run.device_keys['d1'],
+                                    client_id='a3b-dev')
+            time.sleep(0.4)
+            device.publish(f'agrisense/up/{NODE}', payload=b'TOPIC-BOUND', qos=1)
+&gt;           delivery = transport.receive(timeout_s=15.0)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_f04_trust_consumption.py:388: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+iot/f04_mqtt_adapter.py:499: in receive
+    return self._convert(*item, deliver_on=deliver_on)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/f04_mqtt_adapter.py:592: in _convert
+    return self._convert_trusted(message, evidence, deliver_on=deliver_on)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/f04_mqtt_adapter.py:720: in _convert_trusted
+    delivery_kind=deliver_on or self._classify_forwarded(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;iot.f04_mqtt_adapter.MqttTransport object at 0x7f6a3bbd0550&gt;
+payload = b'TOPIC-BOUND', source_topic = 'agrisense/up/n', node_id = 'n'
+
+    def _classify_forwarded(self, *, payload: bytes, source_topic: str,
+                            node_id: str) -&gt; str:
+        """Name the application kind of one broker-forwarded payload.
+    
+        C01: without this the transport labelled *every* forwarded uplink
+        ``'telemetry'``, so an ACK or a result was structurally misclassified before
+        the runtime ever saw it. The runtime's routing is correct; the kind it routes
+        on was not.
+    
+        The kind is taken from :func:`iot.f01_contracts.validate_message` -- the same
+        accepted v3 structural validator the gateway uses -- and requires that the
+        payload be *structurally valid* under the accepted F01 v3 contract and be an
+        up-direction frame whose ``stream`` is its ``kind``.
+    
+        This function deliberately does NOT decide node identity. Identity is enforced
+        by the gateway, which returns a *recorded* refusal and leaves the durable
+        ingress untouched when a frame speaks for a node its publisher is not enrolled
+        as. An exception raised here is not a refusal: the runtime treats it as a
+        failed ingress worker and stops the whole loop. Duplicating the identity rule
+        here would therefore turn one impostor frame into a denial of service for
+        every honest node -- which is exactly what the G3 identity control caught
+        when this function tried it.
+    
+        A payload that cannot be validated keeps no fabricated kind: this raises, and
+        the receive path refuses the delivery. Absence of a valid classification is
+        not ``'telemetry'``.
+        """
+        try:
+            validated = validate_message(
+                payload, expected_deployment=Deployment('simulation', self._environment),
+                expected_protocol_version=PROTOCOL_VERSION_V3)
+        except ContractRejected as exc:
+&gt;           raise MqttTransportRefused(
+                f'a forwarded payload on {source_topic!r} is not a structurally valid '
+                f'F01 v3 message, so its application kind cannot be established and '
+                f'will not be guessed: {exc}') from exc
+E           iot.f04_mqtt_adapter.MqttTransportRefused: a forwarded payload on 'agrisense/up/n' is not a structurally valid F01 v3 message, so its application kind cannot be established and will not be guessed: invalid JSON or Unicode
+
+iot/f04_mqtt_adapter.py:668: MqttTransportRefused</failure></testcase><testcase classname="tests.test_f04_trust_consumption" name="test_A4_an_unauthorized_publisher_produces_no_durable_effect" time="1.251" /><testcase classname="tests.test_f04_trust_consumption" name="test_A4b_a_fabricated_provenance_label_is_refused_without_an_attestation" time="0.000" /><testcase classname="tests.test_f04_trust_consumption" name="test_A4c_a_retained_forward_is_not_a_live_observation" time="0.000" /><testcase classname="tests.test_f04_trust_consumption" name="test_A4c_the_broker_environment_refuses_a_non_network_transport" time="0.002" /><testcase classname="tests.test_f04_trust_consumption" name="test_A4d_missing_trusted_configuration_is_a_refusal_not_a_degradation" time="0.000" /><testcase classname="tests.test_f04_trusted_publisher" name="test_T1_each_device_resolves_from_the_broker_named_publisher" time="1.339" /><testcase classname="tests.test_f04_trusted_publisher" name="test_T2_no_device_controlled_field_changes_the_broker_named_publisher" time="1.580" /><testcase classname="tests.test_f04_trusted_publisher" name="test_T3_a_device_cannot_inject_into_the_trusted_namespace" time="3.119" /><testcase classname="tests.test_f04_trusted_publisher" name="test_T4_a_fabricated_context_without_broker_provenance_is_refused" time="0.001" /><testcase classname="tests.test_f04_trusted_publisher" name="test_T4b_an_unenrolled_broker_publisher_is_refused_at_the_boundary" time="2.105" /><testcase classname="tests.test_f04_trusted_publisher" name="test_T5_exact_bytes_source_topic_and_publisher_arrive_together" time="1.545"><failure message="iot.f04_mqtt_adapter.MqttTransportRefused: a forwarded payload on 'agrisense/up/n' is not a structurally valid F01 v3 message, so its application kind cannot be established and will not be guessed: invalid JSON or Unicode">raw = b'\x00\x01\xfe\xff\r\n{"not":"json"}\x7f'
+
+    def parse_strict_json(raw: str | bytes) -&gt; Any:
+        """Parse one bounded UTF-8 JSON document, rejecting ambiguity before JCS."""
+        try:
+            if isinstance(raw, bytes):
+                if len(raw) &gt; MAX_DOCUMENT_BYTES:
+                    raise ContractRejected("JSON document too large")
+&gt;               text = raw.decode("utf-8", "strict")
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               UnicodeDecodeError: 'utf-8' codec can't decode byte 0xfe in position 2: invalid start byte
+
+iot/f01_contracts.py:129: UnicodeDecodeError
+
+The above exception was the direct cause of the following exception:
+
+self = &lt;iot.f04_mqtt_adapter.MqttTransport object at 0x7f6a3ba3b0d0&gt;
+payload = b'\x00\x01\xfe\xff\r\n{"not":"json"}\x7f'
+source_topic = 'agrisense/up/n', node_id = 'n'
+
+    def _classify_forwarded(self, *, payload: bytes, source_topic: str,
+                            node_id: str) -&gt; str:
+        """Name the application kind of one broker-forwarded payload.
+    
+        C01: without this the transport labelled *every* forwarded uplink
+        ``'telemetry'``, so an ACK or a result was structurally misclassified before
+        the runtime ever saw it. The runtime's routing is correct; the kind it routes
+        on was not.
+    
+        The kind is taken from :func:`iot.f01_contracts.validate_message` -- the same
+        accepted v3 structural validator the gateway uses -- and requires that the
+        payload be *structurally valid* under the accepted F01 v3 contract and be an
+        up-direction frame whose ``stream`` is its ``kind``.
+    
+        This function deliberately does NOT decide node identity. Identity is enforced
+        by the gateway, which returns a *recorded* refusal and leaves the durable
+        ingress untouched when a frame speaks for a node its publisher is not enrolled
+        as. An exception raised here is not a refusal: the runtime treats it as a
+        failed ingress worker and stops the whole loop. Duplicating the identity rule
+        here would therefore turn one impostor frame into a denial of service for
+        every honest node -- which is exactly what the G3 identity control caught
+        when this function tried it.
+    
+        A payload that cannot be validated keeps no fabricated kind: this raises, and
+        the receive path refuses the delivery. Absence of a valid classification is
+        not ``'telemetry'``.
+        """
+        try:
+&gt;           validated = validate_message(
+                payload, expected_deployment=Deployment('simulation', self._environment),
+                expected_protocol_version=PROTOCOL_VERSION_V3)
+
+iot/f04_mqtt_adapter.py:664: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+iot/f01_contracts.py:564: in validate_message
+    wrapper = _object(parse_strict_json(raw), "wrapper", {"session_id", "content", "sha256"})
+                      ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = b'\x00\x01\xfe\xff\r\n{"not":"json"}\x7f'
+
+    def parse_strict_json(raw: str | bytes) -&gt; Any:
+        """Parse one bounded UTF-8 JSON document, rejecting ambiguity before JCS."""
+        try:
+            if isinstance(raw, bytes):
+                if len(raw) &gt; MAX_DOCUMENT_BYTES:
+                    raise ContractRejected("JSON document too large")
+                text = raw.decode("utf-8", "strict")
+            elif isinstance(raw, str):
+                if len(raw.encode("utf-8", "strict")) &gt; MAX_DOCUMENT_BYTES:
+                    raise ContractRejected("JSON document too large")
+                text = raw
+            else:
+                raise ContractRejected("raw JSON must be str or bytes")
+            data = json.loads(text, object_pairs_hook=_pairs, parse_int=_parse_int,
+                              parse_float=_parse_float, parse_constant=_constant)
+            _check_unicode(data)
+            return data
+        except (UnicodeError, json.JSONDecodeError, RecursionError, ValueError) as exc:
+            if isinstance(exc, ContractRejected):
+                raise
+&gt;           raise ContractRejected("invalid JSON or Unicode") from exc
+E           iot.f01_contracts.ContractRejected: invalid JSON or Unicode
+
+iot/f01_contracts.py:143: ContractRejected
+
+The above exception was the direct cause of the following exception:
+
+trusted_broker_world = {'run': BrokerRun(port=59465, host='127.0.0.1', ca_cert='/tmp/a3-tmp/pytest-of-user/pytest-173/test_T5_exact_bytes_sou...est-173/test_T5_exact_bytes_source_top0/broker-trusted'), 'devices': [('d1', 'device-one'), ('d2', 'device-two')], ...}
+gateway_verifier = {'verifier': &lt;iot.f04_broker_verifier.BrokerVerifier object at 0x7f6a3ba38ad0&gt;, 'clock': &lt;tests.f04_broker_support.Bro...ect='device-two', principal_ref='impostor', credential_version=1, environment='broker', node_id='n2', device_id='d2')]}
+
+    @requires_broker
+    def test_T5_exact_bytes_source_topic_and_publisher_arrive_together(
+            trusted_broker_world, gateway_verifier):
+        run = trusted_broker_world['run']
+        clock = gateway_verifier['clock']
+        verifier = _enrolling_verifier(run, clock)
+        transport = _transport(run, clock, verifier)
+        # Bytes that a text pipeline would mangle: NUL, high bytes, CRLF.
+        exact = b'\x00\x01\xfe\xff\r\n{"not":"json"}\x7f'
+        try:
+            transport.connect()
+            transport.subscribe(TRUSTED + 'agrisense/up/n', qos=1)
+            time.sleep(0.4)
+            _publish(run, 'd1', topic='agrisense/up/n', payload=exact)
+            install(verifier)
+&gt;           delivery = transport.receive(timeout_s=10.0)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_f04_trusted_publisher.py:281: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+iot/f04_mqtt_adapter.py:499: in receive
+    return self._convert(*item, deliver_on=deliver_on)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/f04_mqtt_adapter.py:592: in _convert
+    return self._convert_trusted(message, evidence, deliver_on=deliver_on)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/f04_mqtt_adapter.py:720: in _convert_trusted
+    delivery_kind=deliver_on or self._classify_forwarded(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;iot.f04_mqtt_adapter.MqttTransport object at 0x7f6a3ba3b0d0&gt;
+payload = b'\x00\x01\xfe\xff\r\n{"not":"json"}\x7f'
+source_topic = 'agrisense/up/n', node_id = 'n'
+
+    def _classify_forwarded(self, *, payload: bytes, source_topic: str,
+                            node_id: str) -&gt; str:
+        """Name the application kind of one broker-forwarded payload.
+    
+        C01: without this the transport labelled *every* forwarded uplink
+        ``'telemetry'``, so an ACK or a result was structurally misclassified before
+        the runtime ever saw it. The runtime's routing is correct; the kind it routes
+        on was not.
+    
+        The kind is taken from :func:`iot.f01_contracts.validate_message` -- the same
+        accepted v3 structural validator the gateway uses -- and requires that the
+        payload be *structurally valid* under the accepted F01 v3 contract and be an
+        up-direction frame whose ``stream`` is its ``kind``.
+    
+        This function deliberately does NOT decide node identity. Identity is enforced
+        by the gateway, which returns a *recorded* refusal and leaves the durable
+        ingress untouched when a frame speaks for a node its publisher is not enrolled
+        as. An exception raised here is not a refusal: the runtime treats it as a
+        failed ingress worker and stops the whole loop. Duplicating the identity rule
+        here would therefore turn one impostor frame into a denial of service for
+        every honest node -- which is exactly what the G3 identity control caught
+        when this function tried it.
+    
+        A payload that cannot be validated keeps no fabricated kind: this raises, and
+        the receive path refuses the delivery. Absence of a valid classification is
+        not ``'telemetry'``.
+        """
+        try:
+            validated = validate_message(
+                payload, expected_deployment=Deployment('simulation', self._environment),
+                expected_protocol_version=PROTOCOL_VERSION_V3)
+        except ContractRejected as exc:
+&gt;           raise MqttTransportRefused(
+                f'a forwarded payload on {source_topic!r} is not a structurally valid '
+                f'F01 v3 message, so its application kind cannot be established and '
+                f'will not be guessed: {exc}') from exc
+E           iot.f04_mqtt_adapter.MqttTransportRefused: a forwarded payload on 'agrisense/up/n' is not a structurally valid F01 v3 message, so its application kind cannot be established and will not be guessed: invalid JSON or Unicode
+
+iot/f04_mqtt_adapter.py:668: MqttTransportRefused</failure></testcase><testcase classname="tests.test_f04_trusted_publisher" name="test_T6_a_mismatched_envelope_is_refused_by_the_receiving_guard" time="1.597" /><testcase classname="tests.test_f04_trusted_publisher" name="test_T6b_a_truncated_envelope_is_refused" time="0.001" /><testcase classname="tests.test_f04_trusted_publisher" name="test_T6c_an_unauthenticated_envelope_is_refused" time="0.000" /><testcase classname="tests.test_f04_trusted_publisher" name="test_T6d_an_outside_namespace_message_is_refused" time="0.000" /><testcase classname="tests.test_f04_trusted_publisher" name="test_T6e_a_retained_forward_is_refused_at_the_verifier" time="0.000" /><testcase classname="tests.test_f04_trusted_publisher" name="test_T6f_a_mismatched_forward_decision_is_refused" time="0.001" /><testcase classname="tests.test_f04_trusted_publisher" name="test_T6g_a_broker_context_without_an_attestation_is_refused" time="0.000" /><testcase classname="tests.test_f04_window_connected" name="test_C03_1_a_window_command_and_ack_travel_the_connected_path_per_lane[a]" time="27.184" /><testcase classname="tests.test_f04_window_connected" name="test_C03_1_a_window_command_and_ack_travel_the_connected_path_per_lane[b]" time="27.525" /><testcase classname="tests.test_f04_window_connected" name="test_C03_2_one_lane_failing_does_not_stop_the_other_lane" time="53.485" /><testcase classname="tests.test_f04_window_connected" name="test_C03_3_a_duplicate_window_ack_is_recorded_once" time="53.366" /><testcase classname="tests.test_f04_window_connected" name="test_C03_4_a_window_result_reports_synthetic_position_honestly" time="27.548" /><testcase classname="tests.test_f04_window_connected" name="test_C03_5_an_expired_window_command_is_refused_before_any_send" time="0.031" /></testsuite></testsuites>
