@@ -3,7 +3,7 @@
 Repo-relative to `docs/M3/central_integration/evidence/f04/cp01-gateway-core/`.
 Sizes in bytes; SHA-256 over exact file bytes.
 
-Artifacts: 21
+Artifacts: 22
 
 | Path | Bytes | SHA-256 |
 |---|---:|---|
@@ -12,6 +12,7 @@ Artifacts: 21
 | `02_AUTHORITY_AND_LINEARIZATION.md` | 4739 | `535069d7b4dbe6b5dc4a671a24d77183064f7b4d4d94b427fdf8015eaf5624d0` |
 | `03_CHANGED_PATHS_AND_PROVENANCE.md` | 2312 | `eab361d50997766d94e16fbadfb56738550dba8bb8e423a50c537c976bf4bbd8` |
 | `04_TESTS_DURABILITY_AND_REGRESSION.md` | 4971 | `094e8a080098b70fe129c323e58be2c78c5b5a24f33ec2744379e5e602c42752` |
+| `05_PUBLICATION_READBACK.md` | 4535 | `ddeb79a09a099a9e06d4f05f08868d29ee23194fa9ec3b529c82a13e72fdc229` |
 | `C1_REPRODUCTION.json` | 951 | `9838b828cec8c93c0a3c78c948d40a86ca833cbaa02c321554e0a73bcb637a00` |
 | `C1_REPRODUCTION.py` | 9117 | `bb62dfbb2129b77f6fa71a137a37e5c06d273d822296890b4a8b4b107275d6e8` |
 | `C2_REPRODUCTION.json` | 414 | `74d72a57111ca069bd08a4c05add4487466df56bf95cdd0e67a3b888536f019e` |
