@@ -5,7 +5,9 @@
     "head": "82c07135215732f68a19d57894be998638edc87b",
     "tree": "e1fe09c1e109e1f4f61ac1d3fca2c3bd67245689",
     "parent": "8c92ac6def5d0abee2344ee9bff031cf4df43717",
-    "immutableBase": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3"
+    "immutableBase": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+    "finalTip": "f52b8c1ee3e3978ad3bd1acf80826537e6d0dec9",
+    "finalTree": "765c49883c37f7724a5f0bf302887df3b2114be3"
   },
   "canonicalContract": {
     "requestFieldCount": 25,
@@ -15,8 +17,18 @@
     "provenanceKeys": 7
   },
   "tests": {
-    "candidateDomEnabled": {"registered": 154, "passed": 154, "failed": 0, "skipped": 0},
-    "candidateDependencyFree": {"registered": 155, "passed": 150, "failed": 0, "skipped": 5},
+    "candidateDomEnabled": {
+      "registered": 154,
+      "passed": 154,
+      "failed": 0,
+      "skipped": 0
+    },
+    "candidateDependencyFree": {
+      "registered": 155,
+      "passed": 150,
+      "failed": 0,
+      "skipped": 5
+    },
     "addedNodes": 11,
     "removedOrWeakenedNodes": 0
   },

@@ -520,8 +520,8 @@
     },
     {
       "path": "evidence/P3-04-R2-R1/08_PUBLICATION_READBACK.md",
-      "bytes": 1506,
-      "sha256": "c5b68708d3b58b07a0351aa2a795b9a1a271416cb86f5f3883bf305694c20d69"
+      "bytes": 1695,
+      "sha256": "6e672ff0be60cf0e5da2e816642ff673a2b241d8fb83665fe6d40f0fef67bac4"
     },
     {
       "path": "evidence/P3-04-R2-R1/CHANGELOG.md",
@@ -531,12 +531,12 @@
     {
       "path": "evidence/P3-04-R2-R1/HANDOFF_MANIFEST.json",
       "bytes": 2005,
-      "sha256": "149bc8d2fe0327d59d881a9ddb5fe7248d9f5980edc40096cba2d700ad4f3129"
+      "sha256": "1f7bbd69940493c8ea1e88b0f82a4606f4788ddf4f6a4d5f42e9e44e19a206d1"
     },
     {
       "path": "evidence/P3-04-R2-R1/STATUS.json",
-      "bytes": 1212,
-      "sha256": "8c3a2f15db747d2f0546c8d3a0753ba5f59234245162c17bdc71d436d2b63f13"
+      "bytes": 1393,
+      "sha256": "53eb8406dde62741b2b780d5822f9021e284bf8f93c7e30573df54b2c9f14e6e"
     },
     {
       "path": "evidence/P3-04-R2/01_CANONICAL_CONTRACT_VERIFICATION.md",
