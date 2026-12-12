@@ -1,5 +1,13 @@
 # CP02 Stage B — A5 / A6 Applicability After Secure Broker Delivery
 
+> **SUPERSEDED by `05_A5_A6_DISPOSITION.md`.** This document was written from the CP01
+> summaries. `05_A5_A6_DISPOSITION.md` rebuilds the disposition from the authoritative
+> requirement texts (`02_CENTRAL_DECISIONS_AND_REUSE_QUALIFICATIONS.md` and
+> `05_authority_map.md` §5.4) and from CP02-R1's closed item K. Where the two differ, **`05`
+> governs.** This file is retained unedited as the historical record of the earlier
+> reasoning, per the instruction to preserve completed work rather than overwrite it.
+
+
 **Scope of this document.** CP02 added a real-broker delivery path to F04. The question this
 document answers is narrow and must not be inflated: *does CP02's new delivery path change
 what A5 (downstream applicable reuse) and A6 (`A6_INT_01` strict connection reconciliation)

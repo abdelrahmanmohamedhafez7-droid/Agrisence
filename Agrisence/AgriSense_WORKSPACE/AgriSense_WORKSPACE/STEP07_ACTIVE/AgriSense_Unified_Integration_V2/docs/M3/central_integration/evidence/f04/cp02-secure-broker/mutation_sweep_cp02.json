@@ -218,5 +218,21 @@
   "exit_code": 1,
   "summary": "1 failed, 12 passed in 27.78s",
   "note": "Per-device up-topic write widened to fleet wildcard; the broker no longer records a denial for the cross-namespace publish."
+ },
+ {
+  "mutant": "K_attestation_redemption",
+  "file": "iot/f04_principal.py",
+  "status": "KILLED",
+  "exit_code": 1,
+  "summary": "3 failed, 16 passed in 2.27s",
+  "note": "Deletes verifier.consume_attestation(...) so a network-authenticated context is accepted on its label. Kills the single-use/guessed/binding controls."
+ },
+ {
+  "mutant": "K2_environment_gate",
+  "file": "iot/f04_principal.py",
+  "status": "KILLED",
+  "exit_code": 1,
+  "summary": "1 failed, 59 passed in 4.26s",
+  "note": "Deletes the guard refusing a broker context outside the 'broker' environment; a network identity would become admissible in the isolated simulation ingress."
  }
 ]

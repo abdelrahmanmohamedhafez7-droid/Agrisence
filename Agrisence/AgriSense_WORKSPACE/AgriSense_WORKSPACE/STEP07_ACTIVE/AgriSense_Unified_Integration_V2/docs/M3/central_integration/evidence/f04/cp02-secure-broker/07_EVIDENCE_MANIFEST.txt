@@ -1,0 +1,18 @@
+# CP02 evidence manifest — bytes + SHA-256
+# generated at candidate HEAD
+
+00_FINAL_DISPOSITION.md                     12009  6fd54325fcec060d7bb6c9cb54877a6e53e4ddcb721540224aff3c8de61ca7e3
+01_CP02_EVIDENCE_PACKET.md                  12753  0f9b18ea65e189f7ee7b672e500f4a7cbbc1a1ef8ec9f4c6bda36a0e065ad4fa
+02_F02_FAILURE_ROOT_CAUSE.md                12326  075c90e64bf7fcd2c81954813d3bef1d67e9b382a4f53b63ef1da7b5171ba284
+03_RECOVERY_AND_RESUME_MANIFEST.md           7171  811ae20fc60fcd547531d5d683efd7b9ff2fe2961f7abc34486987ddec426f5e
+04_STAGE_A_E_ACCEPTANCE_EVIDENCE.md         21444  35c88a9aa2c94903da8dfcbe44a1ae8ccb8b63ab7adc1a4f4f946834e7b3a054
+05_A5_A6_DISPOSITION.md                     11672  b51a8b9e589bcc06a31e73c9b339247f879f4b658f587d05ed4a63a4dc065f05
+06_A5_A6_APPLICABILITY.md                   11754  07d73c310a41ef6a97d8ddb326c6381056ebde1b716922cadb75e705016187a7
+a3-pip-freeze-all.txt                        2292  75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597
+junit-broker.xml                             5475  8f6f7ce4b25859cf92b5e0f0d8d77450bdfb88b69d90112f0888737c09b89c82
+junit-f02-isolated-contract.xml              7134  587185ff16e530aa2ce761f821719a331894d44cd01e975fa018b7876a026424
+junit-f02.xml                                9551  0508149df542c035152f45ec927a4b0768b7f83cefb858d315fe7cafdb7fb6ff
+junit-f03.xml                               28734  9cfcf23cb9319165abe1d8318122682e131236404b8e04b40cb7b08ba01fd15d
+junit-isolated.xml                          19326  e03ead178ac2eb8f5990f51d8a70d5d95d13bd30ecce3530af41c6d4b611c564
+mutation_sweep_cp02.json                     6206  f2ff196d003257fadc81adc0c1c90a46e787efab31bd8025de80b88188ad6ad5
+mutation_sweep_cp02.py                       9755  bd1dc5f8b0a39e5b1f936c1aabc637ac275d1c893263da6ada806aa8f2432e21

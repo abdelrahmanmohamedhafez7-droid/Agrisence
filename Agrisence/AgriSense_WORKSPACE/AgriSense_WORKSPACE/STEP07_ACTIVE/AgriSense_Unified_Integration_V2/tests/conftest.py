@@ -39,6 +39,28 @@ def broker_world(tmp_path):
         harness.stop()
 
 
+@pytest.fixture(autouse=True)
+def _clean_attestation_verifier():
+    """Start every control with no verifier installed.
+
+    ``install_attestation_verifier`` deliberately refuses to REPLACE an installed
+    verifier -- two definitions of "authenticated" in one process would mean the
+    weaker one is the real boundary. That invariant is correct, but it makes the
+    installed verifier process-global state: a test that installs its own verifier
+    would then fail because an earlier test's verifier is still installed, for a
+    reason that has nothing to do with what it is trying to prove.
+
+    This fixture clears that state around each test using the module's own
+    TEST-ONLY hook, so each control starts from the same clean baseline. It does
+    not weaken the production guard: the refusal to replace a live verifier is
+    untouched, and nothing here is reachable from production code.
+    """
+    from iot.f04_principal import _reset_attestation_verifier_for_tests
+    _reset_attestation_verifier_for_tests()
+    yield
+    _reset_attestation_verifier_for_tests()
+
+
 @pytest.fixture
 def gateway_verifier():
     """A verifier whose enrollment maps certificate subjects, server-side."""
