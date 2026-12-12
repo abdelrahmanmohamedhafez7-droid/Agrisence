@@ -1,0 +1,29 @@
+{
+  "operation": "recover",
+  "subject": "2af1351f6b2c531c3d72e5ab03acec81e13722e6",
+  "prefix": "/home/user/p1-runtime/candidate-p102",
+  "free_bytes": 8235798528,
+  "cold_floor_bytes": 12884901888,
+  "cold_feasibility": "COLD_RECOVERY_RESOURCE_BLOCKED",
+  "verified_archives": [
+    "src/chromium-net.tar.gz",
+    "cpython-3.12.12.tar.gz",
+    "src/glvnd.tar.gz",
+    "src/xorgproto.tar.gz",
+    "src/zlib.tar.gz",
+    "src/openssl.tar.gz",
+    "src/sqlite.tar.gz",
+    "src/sqlite-header.tar.gz",
+    "src/bzip.tar.gz",
+    "src/xz.tar.gz",
+    "src/ffi.tar.gz"
+  ],
+  "actions": [
+    "reuse verified archives",
+    "reuse runtime packages and PTH",
+    "reuse build tools",
+    "reuse broker, plugin and Paho"
+  ],
+  "qualification": "PASS",
+  "disposition": "PASS"
+}

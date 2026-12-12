@@ -12,3 +12,9 @@
 Added focused live ownership, five-second delivery, guarded startup and controlled failure evidence without rebuilding or installing.
 
 Published CP05 entry: `97fb1fc032cedd9f61a6fdaa930bf86de45d74a7`.
+
+## CP06
+
+CP06 adds the recovery input lock, bounded recovery CLI, actual warm and alternate-root archive/zlib tests, and four real model smoke results.
+
+Published CP05-R1: `2af1351f6b2c531c3d72e5ab03acec81e13722e6`.

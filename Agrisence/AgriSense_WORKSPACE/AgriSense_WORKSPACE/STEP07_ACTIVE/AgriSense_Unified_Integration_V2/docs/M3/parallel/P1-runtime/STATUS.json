@@ -1,9 +1,9 @@
 {
   "lane": "P1",
-  "checkpoint": "P1-03-CP05-R1",
+  "checkpoint": "P1-04-CP06",
   "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-  "subject_sha": "97fb1fc032cedd9f61a6fdaa930bf86de45d74a7",
-  "subject_role": "Published CP05 entry, not containing commit",
+  "subject_sha": "2af1351f6b2c531c3d72e5ab03acec81e13722e6",
+  "subject_role": "Published CP05-R1 entry, not containing commit",
   "status": "DEVELOPMENT_CHECKPOINT",
   "lane_accepted": false,
   "project_accepted": false,
@@ -32,11 +32,16 @@
     "published_cp02": "0af2fcb8b87f36c1b7740a77374ec14573182a99",
     "published_cp03": "d08dcb59ae1d117d4b0d67c86e7081a194a74200",
     "published_cp04": "7a1f016237b437742cf306d8bd851ffef228482c",
-    "published_cp05": "97fb1fc032cedd9f61a6fdaa930bf86de45d74a7"
+    "published_cp05": "97fb1fc032cedd9f61a6fdaa930bf86de45d74a7",
+    "published_cp05_r1": "2af1351f6b2c531c3d72e5ab03acec81e13722e6"
   },
-  "test_results": "evidence/CP05-R1/",
-  "blockers": [],
-  "next_action": "Independent P1 Central review; await explicit direction before portable recovery",
+  "test_results": "evidence/CP06-C/, evidence/CP06-D/, evidence/CP06-E/",
+  "blockers": [
+    "Insufficient storage for full cold runtime; no complete alternate-prefix or consuming-allocation qualification",
+    "External scientific wheels have CP04 archive hashes but acquisition/installation was not repeated; exact SQLite cache availability on another host is unproven",
+    "Complete cold orchestration and consuming-allocation broker requalification remain untested"
+  ],
+  "next_action": "Provision a compatible isolated allocation with at least 12 GiB free plus wheel-staging headroom; authenticate inputs and perform end-to-end cold reconstruction and independent qualification",
   "general_central_review_required": true,
   "owner_action_required": false,
   "published_cp01": "d9afea99d1945f54eec22c9f08cddc4af9ad3acf",
@@ -48,5 +53,12 @@
   "p1_03_technical_candidate_ready": true,
   "pytest_central_disposition": "Preserve pytest==9.2.0 as canonical; no extra test distributions",
   "published_cp05": "97fb1fc032cedd9f61a6fdaa930bf86de45d74a7",
-  "published_cp05_tree": "4ae8cfb41dfad03b3c31d796532ecd76a32ee629"
+  "published_cp05_tree": "4ae8cfb41dfad03b3c31d796532ecd76a32ee629",
+  "published_cp05_r1": "2af1351f6b2c531c3d72e5ab03acec81e13722e6",
+  "published_cp05_r1_tree": "d365c203fef1b0eeb566b1a323290c41d9dc28dc",
+  "p1_03_technical_qualification_accepted": true,
+  "p1_04_technical_candidate_ready": false,
+  "portable_recovery_scope": "Same-allocation warm recovery/resume; separate-root verified archives and zlib only",
+  "full_cold_recovery_tested": false,
+  "clean_host_transfer_tested": false
 }

@@ -23,7 +23,11 @@ export LIBLZMA_CFLAGS="-I$D/include" LIBLZMA_LIBS="-L$D/lib -llzma"
 export BZIP2_CFLAGS="-I$D/include" BZIP2_LIBS="-L$D/lib -lbz2"
 case $stage in foundation-check) failure=12;; configure|python) failure=13;; gl|gl-check) failure=14;; *) exit 2;; esac
 trap 'echo "stage=$stage failed at line $LINENO (command exit $?)" >&2; exit "$failure"' ERR
-probe_dir=$(mktemp -d "$R/cp03-probe.XXXXXXXX")
+if [[ $stage == gl-check && -n ${TMPDIR:-} ]]; then
+  probe_dir=$(mktemp -d "$TMPDIR/p1-gl-probe.XXXXXXXX")
+else
+  probe_dir=$(mktemp -d "$R/cp03-probe.XXXXXXXX")
+fi
 trap 'rm -f -- "$probe_dir/probe" "$probe_dir/probe.c"; rmdir -- "$probe_dir"' EXIT
 ffi_probe() {
   dpkg-query -W libffi8

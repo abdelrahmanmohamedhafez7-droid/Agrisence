@@ -1,0 +1,201 @@
+{
+  "subject": "2af1351f6b2c531c3d72e5ab03acec81e13722e6",
+  "artifact_bytes_unchanged": true,
+  "results": [
+    {
+      "node": "test_tomato_climate_real_pipeline_loads_and_predicts",
+      "outputs": [
+        {
+          "source": "models/prediction_pipeline.py",
+          "values": {
+            "Current_Rhair": 78.9,
+            "Current_Tair": 23.6,
+            "Predicted_Rhair": 79.34280899167061,
+            "Predicted_Tair": 23.6,
+            "Predicted_Tair_CatBoost": 23.63269347838821,
+            "input_diagnostics": {
+              "has_distribution_shift_warning": false,
+              "out_of_training_range": {}
+            },
+            "temperature_forecast_method": "persistence_fallback"
+          },
+          "sha256": "fa8f35976f1c2208afa064c69c45285bd2122ab105d868a2abb57dd60299ee97"
+        }
+      ],
+      "executable": "/home/user/p1-runtime/candidate-p102/venv/bin/python",
+      "resolved": "/home/user/p1-runtime/candidate-p102/python312/bin/python3.12",
+      "exit": 0,
+      "seconds": 16.017888644999857,
+      "max_rss_kib": 1267440
+    },
+    {
+      "node": "test_cucumber_climate_real_inference",
+      "outputs": [
+        {
+          "source": "models/cucumber_prediction_pipeline.py",
+          "values": {
+            "Current_Rhair": 83.8,
+            "Current_Tair": 19.9,
+            "Predicted_Rhair": 83.91680405100635,
+            "Predicted_Tair": 19.917275375609464,
+            "input_diagnostics": {
+              "crop_model": "cucumber_ensemble_v1_native",
+              "feature_count": 122,
+              "model_artifacts": "native_json_text_npz",
+              "rain_binary_encoded": true
+            }
+          },
+          "sha256": "b04ec4767283d5e2f0fa47d022956b1674b5913b54f45f18f4b5597ccd04da18"
+        }
+      ],
+      "executable": "/home/user/p1-runtime/candidate-p102/venv/bin/python",
+      "resolved": "/home/user/p1-runtime/candidate-p102/python312/bin/python3.12",
+      "exit": 0,
+      "seconds": 8.975607201000003,
+      "max_rss_kib": 877224
+    },
+    {
+      "node": "test_tomato_disease_real_inference_real_weights",
+      "outputs": [
+        {
+          "source": "agrisense/adapters.py",
+          "values": {
+            "confidence": 0.4643312692642212,
+            "model_version": "tomato-model-v1.0.0-integration",
+            "predicted_class": "Tomato___Leaf_Mold",
+            "status": "accepted"
+          },
+          "sha256": "0a763a518372cbeb317f21d1f943e3c5b562b986dc990c4d95346ce627569726"
+        },
+        {
+          "source": "agrisense/adapters.py",
+          "values": {
+            "confidence": 0.464331,
+            "crop_type": "tomato",
+            "model_registry_key": "v1",
+            "model_release_status": "validation_blocked_development_only",
+            "model_version": "tomato-model-v1.0.0-integration",
+            "predicted_class": "Tomato___Leaf_Mold",
+            "raw_predicted_class": "Tomato___Leaf_Mold",
+            "raw_status": "accepted",
+            "rule_label": "leaf_mold",
+            "status": "classified"
+          },
+          "sha256": "51250693d9a940813d6029adb4e1b2849c0a30f19afb91d4f13e15311624f1d7"
+        }
+      ],
+      "executable": "/home/user/p1-runtime/candidate-p102/venv/bin/python",
+      "resolved": "/home/user/p1-runtime/candidate-p102/python312/bin/python3.12",
+      "exit": 0,
+      "seconds": 6.859973610999987,
+      "max_rss_kib": 717840
+    },
+    {
+      "node": "test_cucumber_disease_real_inference_real_weights",
+      "outputs": [
+        {
+          "source": "agrisense/adapters.py",
+          "values": {
+            "confidence": 21.45,
+            "model_version": "cucumber-model-v1.0.0",
+            "predicted_class": "Powdery_Mildew",
+            "status": "accepted"
+          },
+          "sha256": "2b826235ecd68d74e5f6f83f96c441c098d095e7c109d5c6b5567ce74d8d6e05"
+        },
+        {
+          "source": "agrisense/adapters.py",
+          "values": {
+            "confidence": 0.2145,
+            "crop_type": "cucumber",
+            "model_registry_key": "v1",
+            "model_release_status": "development_only_external_validation_pending",
+            "model_version": "cucumber-model-v1.0.0",
+            "predicted_class": "Powdery_Mildew",
+            "raw_predicted_class": "Powdery_Mildew",
+            "raw_status": "accepted",
+            "rule_label": "powdery_mildew",
+            "status": "classified"
+          },
+          "sha256": "f10350b29cd37c11f3d4e498285aaf5a9b3bab5487b1fde20aec1ffbb98527dc"
+        }
+      ],
+      "executable": "/home/user/p1-runtime/candidate-p102/venv/bin/python",
+      "resolved": "/home/user/p1-runtime/candidate-p102/python312/bin/python3.12",
+      "exit": 0,
+      "seconds": 7.16622542999994,
+      "max_rss_kib": 795936
+    },
+    {
+      "node": "test_tomato_gru_real_inference_does_not_silently_fall_back",
+      "outputs": [
+        {
+          "source": "models/prediction_pipeline.py",
+          "values": {
+            "Current_Rhair": 78.9,
+            "Current_Tair": 23.6,
+            "Predicted_Rhair": 79.34280899167061,
+            "Predicted_Tair": 23.6,
+            "Predicted_Tair_CatBoost": 23.63269347838821,
+            "input_diagnostics": {
+              "has_distribution_shift_warning": false,
+              "out_of_training_range": {}
+            },
+            "temperature_forecast_method": "persistence_fallback"
+          },
+          "sha256": "fa8f35976f1c2208afa064c69c45285bd2122ab105d868a2abb57dd60299ee97"
+        }
+      ],
+      "executable": "/home/user/p1-runtime/candidate-p102/venv/bin/python",
+      "resolved": "/home/user/p1-runtime/candidate-p102/python312/bin/python3.12",
+      "exit": 0,
+      "seconds": 14.873116363999998,
+      "max_rss_kib": 1267236
+    },
+    {
+      "node": "test_cucumber_pipeline_missing_artifact_fails_closed",
+      "outputs": [],
+      "executable": "/home/user/p1-runtime/candidate-p102/venv/bin/python",
+      "resolved": "/home/user/p1-runtime/candidate-p102/python312/bin/python3.12",
+      "exit": 0,
+      "seconds": 6.518051802999707,
+      "max_rss_kib": 655248
+    },
+    {
+      "node": "test_missing_gru_artifact_fails_closed",
+      "outputs": [],
+      "executable": "/home/user/p1-runtime/candidate-p102/venv/bin/python",
+      "resolved": "/home/user/p1-runtime/candidate-p102/python312/bin/python3.12",
+      "exit": 0,
+      "seconds": 6.601619600000049,
+      "max_rss_kib": 655200
+    },
+    {
+      "node": "test_tomato_pipeline_rejects_wrong_reading_count",
+      "outputs": [],
+      "executable": "/home/user/p1-runtime/candidate-p102/venv/bin/python",
+      "resolved": "/home/user/p1-runtime/candidate-p102/python312/bin/python3.12",
+      "exit": 0,
+      "seconds": 14.52914325699976,
+      "max_rss_kib": 1250544
+    },
+    {
+      "node": "test_disease_endpoint_rejects_unsupported_crop_422",
+      "outputs": [],
+      "executable": "/home/user/p1-runtime/candidate-p102/venv/bin/python",
+      "resolved": "/home/user/p1-runtime/candidate-p102/python312/bin/python3.12",
+      "exit": 0,
+      "seconds": 7.253330259999984,
+      "max_rss_kib": 662964
+    },
+    {
+      "node": "test_disease_endpoint_real_end_to_end_both_crops",
+      "outputs": [],
+      "executable": "/home/user/p1-runtime/candidate-p102/venv/bin/python",
+      "resolved": "/home/user/p1-runtime/candidate-p102/python312/bin/python3.12",
+      "exit": 0,
+      "seconds": 9.842434624000362,
+      "max_rss_kib": 839896
+    }
+  ]
+}

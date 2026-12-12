@@ -1,0 +1,22 @@
+2af1351f6b2c531c3d72e5ab03acec81e13722e6 d365c203fef1b0eeb566b1a323290c41d9dc28dc 97fb1fc032cedd9f61a6fdaa930bf86de45d74a7
+Filesystem     1024-blocks     Used Available Capacity Mounted on
+/dev/root         21323168 12514028   8530612      60% /
+/dev/root         21323168 12514028   8530612      60% /
+/dev/root         21323168 12514028   8530612      60% /
+Filesystem      Inodes  IUsed   IFree IUse% Mounted on
+/dev/root      5714800 141778 5573022    3% /
+               total        used        free      shared  buff/cache   available
+Mem:            3939         352         188           1        3682        3587
+Swap:              0           0           0
+pid 44646's current affinity list: 0,1
+65024 700 1001 /home/user/p1-runtime/candidate-p102
+65024 1777 0 /tmp
+65024 700 1001 /home/user/p1-broker-cp05
+8659829723	/home/user/p1-runtime/candidate-p102/venv
+1042286474	/home/user/p1-runtime/candidate-p102/src
+371869422	/home/user/p1-runtime/candidate-p102/python312
+32455131	/home/user/p1-runtime/candidate-p102/build-tools
+29715117	/home/user/p1-runtime/candidate-p102/deps
+15973983	/home/user/p1-runtime/candidate-p102/glvnd-build
+37279074	/home/user/p1-broker-cp05
+ldd (Debian GLIBC 2.36-9+deb12u14) 2.36

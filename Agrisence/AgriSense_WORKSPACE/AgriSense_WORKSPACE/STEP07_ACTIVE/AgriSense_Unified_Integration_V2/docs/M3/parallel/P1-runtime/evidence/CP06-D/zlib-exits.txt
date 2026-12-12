@@ -1,0 +1,3 @@
+failure=20
+recover=10
+resume=10

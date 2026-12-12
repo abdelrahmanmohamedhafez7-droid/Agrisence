@@ -1,0 +1,13 @@
+75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597  /home/user/p1-runtime/candidate-p102/runtime-preflight-freeze.txt
+ M scripts/parallel/p1-runtime/native_stage.sh
+ M scripts/parallel/p1-runtime/qualify_packages.py
+Filesystem     1024-blocks     Used Available Capacity Mounted on
+/dev/root         21323168 13002436   8042204      62% /
+Filesystem      Inodes  IUsed   IFree IUse% Mounted on
+/dev/root      5714800 141866 5572934    3% /
+               total        used        free      shared  buff/cache   available
+Mem:            3939         352        1195           1        2675        3587
+Swap:              0           0           0
+10184426867	/home/user/p1-runtime/candidate-p102
+37279074	/home/user/p1-broker-cp05
+499650853	/tmp/p1-cp06-seed.mNgg

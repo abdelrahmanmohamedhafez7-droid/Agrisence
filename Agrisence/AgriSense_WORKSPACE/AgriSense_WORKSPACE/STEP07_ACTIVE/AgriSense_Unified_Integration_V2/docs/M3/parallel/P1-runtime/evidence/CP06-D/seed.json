@@ -1,0 +1,56 @@
+{
+  "operation": "recover",
+  "subject": "2af1351f6b2c531c3d72e5ab03acec81e13722e6",
+  "prefix": "/tmp/p1-cp06-seed.mNgg",
+  "free_bytes": 8735137792,
+  "cold_floor_bytes": 12884901888,
+  "cold_feasibility": "COLD_RECOVERY_RESOURCE_BLOCKED",
+  "actions": [
+    [
+      "src/chromium-net.tar.gz",
+      "COPY_VERIFIED"
+    ],
+    [
+      "cpython-3.12.12.tar.gz",
+      "COPY_VERIFIED"
+    ],
+    [
+      "src/glvnd.tar.gz",
+      "COPY_VERIFIED"
+    ],
+    [
+      "src/xorgproto.tar.gz",
+      "COPY_VERIFIED"
+    ],
+    [
+      "src/zlib.tar.gz",
+      "COPY_VERIFIED"
+    ],
+    [
+      "src/openssl.tar.gz",
+      "COPY_VERIFIED"
+    ],
+    [
+      "src/sqlite.tar.gz",
+      "COPY_VERIFIED"
+    ],
+    [
+      "src/sqlite-header.tar.gz",
+      "COPY_VERIFIED"
+    ],
+    [
+      "src/bzip.tar.gz",
+      "COPY_VERIFIED"
+    ],
+    [
+      "src/xz.tar.gz",
+      "COPY_VERIFIED"
+    ],
+    [
+      "src/ffi.tar.gz",
+      "COPY_VERIFIED"
+    ]
+  ],
+  "disposition": "PARTIAL_INPUTS_ONLY",
+  "next_stage": "build-tools"
+}

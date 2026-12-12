@@ -9,3 +9,9 @@ Next: Central review; capture live broker PID/socket and descriptor correlation 
 Real MQTT 5 fixed-window denial and matching rightful delivery, live loopback ownership, guarded A3 HTTP 200, and normal and deliberate failure cleanup passed. No lane or project acceptance.
 
 Published CP05 entry: `97fb1fc032cedd9f61a6fdaa930bf86de45d74a7`.
+
+## CP06
+
+P1-04 CP06: warm recovery and idempotent resume passed, verified archive/zlib separate-root subset passed, and all four committed real model smoke cases passed. Full cold recovery and cross-host transfer are untested; the candidate is incomplete. Independent Central technically accepted P1-03 for its bounded scope.
+
+Published CP05-R1: `2af1351f6b2c531c3d72e5ab03acec81e13722e6`.

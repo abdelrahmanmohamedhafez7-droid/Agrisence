@@ -1,0 +1,42 @@
+{
+  "input_sha256": {
+    "pass": true,
+    "observed": "input identity mismatch: fixture"
+  },
+  "missing_input": {
+    "pass": true,
+    "observed": "missing required verified input: absent"
+  },
+  "unsafe_prefix": {
+    "pass": true,
+    "observed": "unsafe private prefix: /tmp/p1-recovery-controls-uq1yztka/cache"
+  },
+  "symlink_escape": {
+    "pass": true,
+    "observed": "unexpected symlink or escape: escape"
+  },
+  "invalid_success_marker": {
+    "pass": true,
+    "observed": "unexpected target content; stage markers are not evidence"
+  },
+  "component_identity": {
+    "pass": true,
+    "observed": "input identity mismatch: fixture"
+  },
+  "freeze_mismatch": {
+    "pass": true,
+    "observed": "canonical freeze mismatch"
+  },
+  "native_linkage": {
+    "pass": true,
+    "observed": "incompatible native linkage: zlib SONAME link"
+  },
+  "insufficient_storage": {
+    "pass": true,
+    "observed": "insufficient storage: 8235294720 available, 1000000000000000000000000000000 required"
+  },
+  "failed_command": {
+    "pass": true,
+    "observed": "false exited 1: "
+  }
+}

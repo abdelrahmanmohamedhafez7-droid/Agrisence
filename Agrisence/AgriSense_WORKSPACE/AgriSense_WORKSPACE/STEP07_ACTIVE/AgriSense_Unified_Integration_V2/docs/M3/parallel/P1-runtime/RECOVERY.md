@@ -9,3 +9,9 @@ Next: Central review; capture live broker PID/socket and descriptor correlation 
 Preserve both private prefixes. Review `evidence/CP05-R1/` before authorizing recovery. The runtime is qualified in this allocation; portable recovery remains untested.
 
 Published CP05 entry: `97fb1fc032cedd9f61a6fdaa930bf86de45d74a7`.
+
+## CP06
+
+Resume at the full cold recovery gate in `RUNTIME_TRANSFER_CONTRACT.md`; see `RUNTIME_RECOVERY_AND_QUALIFICATION.md` for tested warm and separate-root commands. Do not replace the working runtime.
+
+Published CP05-R1: `2af1351f6b2c531c3d72e5ab03acec81e13722e6`.

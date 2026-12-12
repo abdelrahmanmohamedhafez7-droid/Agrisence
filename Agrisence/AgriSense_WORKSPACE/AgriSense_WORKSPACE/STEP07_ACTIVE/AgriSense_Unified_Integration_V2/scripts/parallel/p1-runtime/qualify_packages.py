@@ -36,8 +36,8 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     expected = json.loads((DOC / 'CANONICAL_IDENTITY.json').read_bytes())
     data = {}
-    with tempfile.TemporaryDirectory(prefix='cp04-', dir=r) as temp:
-        env = dict(PATH='/usr/bin:/bin', HOME=temp, XDG_CACHE_HOME=temp, YOLO_CONFIG_DIR=temp,
+    with tempfile.TemporaryDirectory(prefix='p1-qualify-', dir='/tmp') as temp:
+        env = dict(PATH='/usr/bin:/bin', HOME=temp, TMPDIR=temp, XDG_CACHE_HOME=temp, YOLO_CONFIG_DIR=temp,
                    AGRISENCE_RUNTIME_ROOT=str(r), AGRISENSE_DB_PATH=f'{temp}/probe.db',
                    LD_LIBRARY_PATH=f'{r}/deps/lib:{r}/deps/lib64', YOLO_AUTOINSTALL='False',
                    CUDA_VISIBLE_DEVICES='-1', OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1',

@@ -1,0 +1,9 @@
+.                                                                        [100%]
+=============================== warnings summary ===============================
+../../../../../../../home/user/p1-runtime/candidate-p102/venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /home/user/p1-runtime/candidate-p102/venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1 passed, 1 warning in 8.34s
+SMOKE_RESULT={"node": "test_cucumber_climate_real_inference", "outputs": [{"source": "models/cucumber_prediction_pipeline.py", "values": {"Current_Rhair": 83.8, "Current_Tair": 19.9, "Predicted_Rhair": 83.91680405100635, "Predicted_Tair": 19.917275375609464, "input_diagnostics": {"crop_model": "cucumber_ensemble_v1_native", "feature_count": 122, "model_artifacts": "native_json_text_npz", "rain_binary_encoded": true}}, "sha256": "b04ec4767283d5e2f0fa47d022956b1674b5913b54f45f18f4b5597ccd04da18"}], "executable": "/home/user/p1-runtime/candidate-p102/venv/bin/python", "resolved": "/home/user/p1-runtime/candidate-p102/python312/bin/python3.12", "exit": 0, "seconds": 8.975607201000003, "max_rss_kib": 877224}

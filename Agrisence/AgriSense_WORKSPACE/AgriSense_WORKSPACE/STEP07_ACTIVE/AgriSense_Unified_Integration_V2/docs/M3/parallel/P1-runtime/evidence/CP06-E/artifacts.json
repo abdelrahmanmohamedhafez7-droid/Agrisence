@@ -1,0 +1,147 @@
+{
+  "artifacts/catboost_tair.cbm": {
+    "bytes": 560288,
+    "sha256": "1cc640fea649daa8c4d90cd907f8c3a3c862d2fdf3b51741ca8958baef523cb8",
+    "blob": "eb71d1d5776e511757d5124eda1c58680b2d21d0"
+  },
+  "artifacts/cucumber_ensemble_manifest.json": {
+    "bytes": 5887,
+    "sha256": "fa65479d182fb740f4ec5b7365c1ab0c8ad912d7083567edafad20ec159898e4",
+    "blob": "6587ecd4b0e16e4479f2ea76e520122dc72eb22c"
+  },
+  "artifacts/cucumber_models/rhair_extratrees.npz": {
+    "bytes": 25445455,
+    "sha256": "d4abf18caec1feff718d9dcaf0395bb44cadb88db32c4d3bb6aae8cbd1cd5db7",
+    "blob": "dfd4cdf12460e92b66f47eec2cf472deda4736d8"
+  },
+  "artifacts/cucumber_models/rhair_lightgbm.txt": {
+    "bytes": 1343155,
+    "sha256": "2a00ce50aa93544a29fef55165794ab56cf1551195a5dd8413117bff967d8283",
+    "blob": "046e1129cf66b94b897a265fa9fb8a535c1ed3a4"
+  },
+  "artifacts/cucumber_models/rhair_xgboost.json": {
+    "bytes": 1378676,
+    "sha256": "63b8bec3832e67f1847ed9af27c2724fd7850a8521dab1f4c6abf6cacb4ad941",
+    "blob": "51d7a07dd28a8d58376866b6726ba4a5766b59d9"
+  },
+  "artifacts/cucumber_models/tair_extratrees.npz": {
+    "bytes": 24133121,
+    "sha256": "8baf8c5ebeea20443eaecfebcf0549ccdda97a47dd8d1c410d15e50832ec5760",
+    "blob": "749846d2f615d4123fb78d64465d27474f4f4e1b"
+  },
+  "artifacts/cucumber_models/tair_lightgbm.txt": {
+    "bytes": 1373796,
+    "sha256": "10c0fede3d40524ec310afc5f5e4b959af6ea8c1a3899a3f77a999879d3d6471",
+    "blob": "7799ffc314e2c14291fa7d6503597dcb9f1dbc57"
+  },
+  "artifacts/cucumber_models/tair_xgboost.json": {
+    "bytes": 1388015,
+    "sha256": "ac7b33bc4395e591773bf48e9cc94dee52204182972c4fd941b83046b225e425",
+    "blob": "57ba5cc6dd838d2b5ad569122afdf44597eaf827"
+  },
+  "artifacts/feature_scaler.json": {
+    "bytes": 1178,
+    "sha256": "b81d0223989c2941ac89632b650f2b8dfd15101aefa442dbbc22d74ad6a0f7d5",
+    "blob": "51c1ea8268a0d35817f2023f98524c281703f694"
+  },
+  "artifacts/gru_model.keras": {
+    "bytes": 231943,
+    "sha256": "b885b95e0aee1ccc5caca474d0e529156889c5f14de1891f4c2e14334153e142",
+    "blob": "85ae36549a7a1dd22dd9795ba30aa7a51e257983"
+  },
+  "artifacts/metadata.json": {
+    "bytes": 1904,
+    "sha256": "92f504424737647fd176aa15be4c8affa2db2c22777122953f65b1ac46bc737b",
+    "blob": "52d669e297f6d76a21fd5287cc940490394a9e19"
+  },
+  "artifacts/target_scaler.json": {
+    "bytes": 480,
+    "sha256": "1338f8eaaa9b96a8e80d51b896841cc1ee2a0e8331dfe1099fd30e1f18aabb7b",
+    "blob": "8bc2a623f3ea5ce005ba33e35b5908540e1be49a"
+  },
+  "config/model_config.json": {
+    "bytes": 1276,
+    "sha256": "9a6546a61b8b485b1a9ffcfa93d05e9693e32ccdc2e41142e0a1b5ad821bf9d0",
+    "blob": "9818ec3049375970a3a593aa3b58fc827fa61f50"
+  },
+  "model_registry.json": {
+    "bytes": 2514,
+    "sha256": "293a96280fc05aacbd3383640ad7ff40878654a10c75a8c222a1ef42f6b2bab8",
+    "blob": "0b002bfc617017c78a62a191ca0b6881887b97ac"
+  },
+  "models/cucumber/v1/README.md": {
+    "bytes": 988,
+    "sha256": "4de787462dda4317fa107697afbf82dd7318acaed95f23eaaf417f111e908355",
+    "blob": "b3738176b90773d277e1566d02f389bd5a7cb3d7"
+  },
+  "models/cucumber/v1/bestmodel.pt": {
+    "bytes": 16367321,
+    "sha256": "22b80a1570ee071341eee00cb64b25834667388b0d97c08856721c93cb0bb0a0",
+    "blob": "7318acfb55f0987c24f28b33ef70949aa4afe6c9"
+  },
+  "models/cucumber/v1/environment.json": {
+    "bytes": 156,
+    "sha256": "afb84b3189a7f9cd52205f3152a0187df31ab54ceb03a1e877983ddab84d06a2",
+    "blob": "ab1b89f00f4390dc10e16e7de662d9cefc407b93"
+  },
+  "models/cucumber/v1/frozen_policy.json": {
+    "bytes": 2183,
+    "sha256": "1e2df3ace0b9f5214b8ce3e8406e56ea8af9099552feb37b20ee3c2144e0a530",
+    "blob": "f2d635bc13743f8de803296b793bea57e32f4c10"
+  },
+  "models/cucumber/v1/inference.py": {
+    "bytes": 10715,
+    "sha256": "a78522ba401761ffb8590fd15d5c61f6fb556b543b2c74840ae2d0edc81f4b73",
+    "blob": "1897459e860a7e8bb5e4cc801455b20a3887674a"
+  },
+  "models/cucumber/v1/lesion_detector_yolo11n.pt": {
+    "bytes": 5505178,
+    "sha256": "15d4399e4f20ff774969cab2c06495e13c96fb2365b707d3a278e54fcaf57ec2",
+    "blob": "712ea9fe51aa3c62c84ef50bd601729018afd0ed"
+  },
+  "models/cucumber/v1/package_manifest.json": {
+    "bytes": 1190,
+    "sha256": "b9c8f8b02de1860ff383dbb681b7a999a77f0b1004bf6867c2b67e4e0c5f6d8f",
+    "blob": "6d84742c8572ce076800747729aea78cc5912b97"
+  },
+  "models/cucumber/v1/portable_preprocessing.py": {
+    "bytes": 959,
+    "sha256": "f51de68704318c4c053d748824c9d30a4f7373bf73a81e968963ce58087df014",
+    "blob": "07698a15bae65ad6ccce72cd984cc5b548c41bf7"
+  },
+  "models/cucumber/v1/requirements.txt": {
+    "bytes": 83,
+    "sha256": "1d8f3bbb5fa7b85507694fe7e54ad1cd92e0dd964a39cee38d22e73d6ccc45c4",
+    "blob": "a13d1f86553bbe90b700a5f1fddd91520865e69f"
+  },
+  "models/cucumber/v1/verify_standalone.py": {
+    "bytes": 3160,
+    "sha256": "ff6b5cf97b56d80d4a51691900944821739313ee2ef32996284e0a410e93fc7a",
+    "blob": "0294fdcdb6be60fcda6e6cec47a48984687ac51f"
+  },
+  "models/tomato/v1/best_finetuned_model.pth": {
+    "bytes": 16384581,
+    "sha256": "b5c498e22a2162f6a6ba84e45a7747426f65f1181325594dc771f0a9fa1184c7",
+    "blob": "1bce4e15284ded3113aa7de32f92f1651bbe740d"
+  },
+  "models/tomato/v1/class_names.json": {
+    "bytes": 338,
+    "sha256": "ff1c1c8616ed9d291abcc6f6e86cede2cf91cbf70be52c9bb99e0ab2aef243ff",
+    "blob": "07b75ac85dae9a78a67a0f1de638f1152305a13b"
+  },
+  "models/tomato/v1/original_requirements.txt": {
+    "bytes": 2072,
+    "sha256": "2100b76c1a4c3e3683b2721c8e6068cb987351cfa637120ad0c36bf1635a65ee",
+    "blob": "422af40013f933d50300159f1d4b0ab18b7be920"
+  },
+  "models/tomato/v1/original_streamlit_app.py": {
+    "bytes": 2571,
+    "sha256": "1b582de72f33aa737ce82e26b4154839835099455007de6884394e12cc91e684",
+    "blob": "eb99cdf667c15602730a4d9cf44d80d3fb7eec1d"
+  },
+  "tests/test_m3_b_real_models.py": {
+    "bytes": 19370,
+    "sha256": "628be25102df6113655cf18b3744b557a6fe9fb632c9b39f5b764667b7fd6eac",
+    "blob": "b50ad76c494e5527047d48d60b8f2292557bf3d3"
+  }
+}
