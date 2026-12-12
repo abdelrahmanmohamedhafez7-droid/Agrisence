@@ -574,6 +574,87 @@ class MqttTransport(TransportPort):
                     envelope.get('f04_client_id_caller_selected'),
                 'qos': envelope.get('f04_qos'), 'retain': envelope.get('f04_retain')}
 
+    # ------------------------------------------------------------------ #
+    # Transport-layer RAW evidence
+    # ------------------------------------------------------------------ #
+    def receive_authenticated_raw(self, *, timeout_s: float | None = None
+                                  ) -> Optional[dict]:
+        """Return the exact authenticated bytes and topic, WITHOUT classifying them.
+
+        **This is a transport-layer observation bound, not a delivery.**
+
+        Why it has to exist. Three historical trust controls exercise properties that
+        are established strictly *before* application classification:
+
+        * A3 / A3b — an attestation is bound to one message: these exact bytes and this
+          exact source topic. The property is about the ATTESTATION, not about whether
+          the bytes happen to be valid F01.
+        * T5 — the carrier must preserve bytes a text pipeline would mangle (NUL, high
+          bytes, CRLF).
+
+        Those controls published non-F01 payloads, so the C01 classifier refused them
+        inside ``receive`` before the property under test could be exercised at all.
+        Central's ruling is that separation of concerns must be preserved, not that
+        validation should be relaxed.
+
+        What this returns, and what it therefore cannot do:
+
+        * it performs the SAME broker-path refusals as ``receive``: trusted namespace,
+          authenticated publisher in the envelope, source-topic correspondence, payload
+          length, decodable payload, and the verifier's publisher decision. None of
+          those are skipped;
+        * it performs NO application classification and returns no ``delivery_kind``;
+        * it returns a plain mapping, not a :class:`TransportDelivery`. There is
+          therefore no ``delivery_kind`` for a caller to supply, and no object the
+          runtime or gateway will accept — :class:`Gateway` requires a real
+          ``TransportDelivery``. Evidence obtained here is inert until a conforming
+          delivery exists, which only ``receive`` can produce, which always classifies.
+
+        A malformed or unauthenticated message is refused here exactly as before, so
+        nothing about this path can widen what is admissible.
+        """
+        if self._config.trusted_prefix:
+            deadline = None if timeout_s is None else time.monotonic() + timeout_s
+            while True:
+                with self._lock:
+                    item = self._queue.pop(0) if self._queue else None
+                if item is not None:
+                    message, evidence, _connection_id = item
+                    envelope = self._read_trusted_envelope(message)
+                    decision = self._verifier.publisher_decision_for(
+                        publisher=envelope['publisher'],
+                        source_topic=envelope['source_topic'],
+                        retain=envelope['retain'],
+                        received_at_utc=message.received_at_utc)
+                    # The verifier still decides whether this publisher may appear on
+                    # this topic in this environment. ``publisher_decision_for`` RAISES
+                    # ``EvidenceRefused`` for an unenrolled publisher or a retained
+                    # replay -- it does not return a verdict flag -- so reaching the
+                    # next line is itself the acceptance. Reading a non-existent
+                    # ``accepted`` key would have refused every message.
+                    return {
+                        'raw_payload': envelope['payload'],
+                        'observed_topic': envelope['source_topic'],
+                        'publisher': envelope['publisher'],
+                        'broker_authenticated': True,
+                        'delivered_at_utc': message.received_at_utc,
+                        # The verifier's own publisher decision, so a caller can obtain
+                        # an attested context for these exact bytes WITHOUT this method
+                        # issuing one. Issuing is deliberately left to the caller's
+                        # explicit call, so this boundary cannot mint authority as a
+                        # side effect of being read.
+                        'decision': decision,
+                    }
+                if deadline is not None and time.monotonic() >= deadline:
+                    return None
+                if self._closed:
+                    raise TransportUnavailable('the MQTT transport is closed')
+                time.sleep(0.02)
+        raise MqttTransportRefused(
+            'raw authenticated evidence requires the broker-forwarded trusted path; '
+            'the subscriber-side path cannot name a publisher and has no raw-evidence '
+            'boundary to offer')
+
     def _convert(self, message: ReceivedMessage, evidence: TransportEvidence,
                  connection_id: str, *, deliver_on=None) -> Optional[TransportDelivery]:
         """Turn one broker message into a gateway delivery, or refuse it.
@@ -717,7 +798,13 @@ class MqttTransport(TransportPort):
             # broker's own envelope attributes, never from a default. ``verified.mapping``
             # is the enrollment the verifier resolved for this broker-named publisher,
             # so its node_id is server-owned, not device-supplied.
-            delivery_kind=deliver_on or self._classify_forwarded(
+            # CP03 CP03: ``deliver_on`` is a TEST-BOUNDARY selector for the
+            # subscriber-side path only. It must never be able to stand in for
+            # classification on the broker-forwarded path, because that would let a
+            # caller choose the application kind of a message it did not validate and
+            # bypass F01 structural validation entirely. Classification is always
+            # performed here.
+            delivery_kind=self._classify_forwarded(
                 payload=envelope['payload'],
                 source_topic=envelope['source_topic'],
                 node_id=verified.mapping.node_id),

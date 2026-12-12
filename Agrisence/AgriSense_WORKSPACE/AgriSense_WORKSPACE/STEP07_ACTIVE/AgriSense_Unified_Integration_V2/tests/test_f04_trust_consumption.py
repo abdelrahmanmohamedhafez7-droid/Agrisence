@@ -130,6 +130,32 @@ def _assignment(tmp_path):
     return admit_owned(f03_assignment(ledger, environment=BROKER_ENV))
 
 
+def _attested_delivery(transport, verifier, raw):
+    """Build a REAL attested delivery from authenticated raw evidence.
+
+    ``receive_authenticated_raw`` deliberately returns no ``delivery_kind`` and not a
+    ``TransportDelivery``, so it cannot reach an admission boundary. A control that
+    needs the principal context -- A3, A3b -- must therefore ask the verifier for an
+    attestation explicitly, exactly as the trusted path does, and then assemble the
+    delivery itself.
+
+    The delivery kind is ``'telemetry'`` here purely so ``TransportDelivery`` -- which
+    requires a member of ``DELIVERY_KINDS`` -- can be constructed for the transplant
+    test. It is NOT a classification of these bytes, and nothing routes on it: the
+    assertions these controls make are about the attestation and the source topic.
+    """
+    from iot.f04_transport import TransportDelivery
+    decision = raw['decision']
+    verified = verifier.verify_broker_forward(decision, payload=raw['raw_payload'])
+    return TransportDelivery(
+        raw_payload=raw['raw_payload'],
+        principal_context=verified.context,
+        observed_topic=raw['observed_topic'],
+        delivered_at_utc=raw['delivered_at_utc'],
+        delivery_kind='telemetry',
+    )
+
+
 def _enrolling_verifier(run, clock):
     """A verifier enrolled for device-one only, server-side."""
     return BrokerVerifier(
@@ -349,11 +375,33 @@ def test_A3_an_attestation_cannot_authorize_different_bytes(trusted_broker_world
                                 client_id='a3-dev')
         time.sleep(0.4)
         device.publish(f'agrisense/up/{NODE}', payload=b'ORIGINAL-BYTES', qos=1)
-        delivery = transport.receive(timeout_s=15.0)
-        assert delivery is not None
-        assert delivery.raw_payload == b'ORIGINAL-BYTES'
+        # ------------------------------------------------------------------ #
+        # TRANSPORT-LAYER EVIDENCE BOUND.
+        #
+        # This control is about the ATTESTATION, not about F01 validity: it needs the
+        # exact authenticated bytes so it can transplant them and prove redemption
+        # refuses. ``b'ORIGINAL-BYTES'`` is deliberately not an F01 message, and the
+        # C01 application classifier correctly refuses to name its kind -- which is a
+        # different property, tested elsewhere (R11). Calling ``receive()`` here would
+        # therefore measure classification, not attestation binding.
+        #
+        # ``receive_authenticated_raw`` runs every broker-path refusal (trusted
+        # namespace, authenticated publisher, source-topic correspondence, payload
+        # length, decodable payload, verifier publisher decision) and returns the
+        # bytes. It returns NO delivery_kind and not a TransportDelivery, so it cannot
+        # reach an admission boundary.
+        # ------------------------------------------------------------------ #
+        raw = transport.receive_authenticated_raw(timeout_s=15.0)
+        assert raw is not None, 'no authenticated raw evidence arrived'
+        assert raw['raw_payload'] == b'ORIGINAL-BYTES', (
+            f'bytes altered in transit: {raw["raw_payload"]!r}')
+        assert raw['observed_topic'] == f'agrisense/up/{NODE}', raw['observed_topic']
+        assert raw['broker_authenticated'] is True
 
         install(verifier)
+        # A real, attested delivery is built from the SAME authenticated bytes so the
+        # principal context under test is genuine rather than a fixture stub.
+        delivery = _attested_delivery(transport, verifier, raw)
         # Same context, different bytes: the classic attestation transplant.
         import dataclasses
         swapped = dataclasses.replace(delivery, raw_payload=b'DIFFERENT-BYTES')
@@ -385,10 +433,16 @@ def test_A3b_an_attestation_cannot_authorize_a_different_topic(trusted_broker_wo
                                 client_id='a3b-dev')
         time.sleep(0.4)
         device.publish(f'agrisense/up/{NODE}', payload=b'TOPIC-BOUND', qos=1)
-        delivery = transport.receive(timeout_s=15.0)
-        assert delivery is not None
+        # Transport-layer evidence bound: this control transplants the SOURCE TOPIC,
+        # so it needs the authenticated topic without asking the application
+        # classifier to bless a payload that is not an F01 message. See A3 above.
+        raw = transport.receive_authenticated_raw(timeout_s=15.0)
+        assert raw is not None, 'no authenticated raw evidence arrived'
+        assert raw['raw_payload'] == b'TOPIC-BOUND'
+        assert raw['observed_topic'] == f'agrisense/up/{NODE}'
 
         install(verifier)
+        delivery = _attested_delivery(transport, verifier, raw)
         import dataclasses
         moved = dataclasses.replace(delivery, observed_topic='agrisense/up/OTHER')
         with pytest.raises(Exception) as exc:

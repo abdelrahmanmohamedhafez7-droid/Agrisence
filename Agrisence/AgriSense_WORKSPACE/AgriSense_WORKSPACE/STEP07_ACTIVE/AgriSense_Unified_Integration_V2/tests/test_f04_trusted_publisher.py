@@ -278,12 +278,35 @@ def test_T5_exact_bytes_source_topic_and_publisher_arrive_together(
         time.sleep(0.4)
         _publish(run, 'd1', topic='agrisense/up/n', payload=exact)
         install(verifier)
-        delivery = transport.receive(timeout_s=10.0)
-        assert delivery is not None, 'no delivery arrived'
+        # ------------------------------------------------------------------ #
+        # TRANSPORT-LAYER EVIDENCE BOUND.
+        #
+        # This control is about the CARRIER: exact bytes and exact source topic must
+        # survive the broker forwarding hop unmangled. ``exact`` contains NUL, high
+        # bytes and CRLF precisely so a text pipeline would be caught -- which also
+        # means it is not an F01 message, and the C01 application classifier correctly
+        # declines to name its kind. Asking ``receive()`` for it would measure
+        # classification instead of transport preservation.
+        #
+        # The binary payload is NOT replaced with JSON: that would discard the coverage
+        # this control exists for.
+        # ------------------------------------------------------------------ #
+        raw = transport.receive_authenticated_raw(timeout_s=10.0)
+        assert raw is not None, 'no authenticated evidence arrived'
+        assert raw['raw_payload'] == exact, (
+            f'bytes altered: {raw["raw_payload"]!r} != {exact!r}')
+        assert raw['observed_topic'] == 'agrisense/up/n', (
+            f'the source topic was not restored: {raw["observed_topic"]!r}')
+        assert raw['broker_authenticated'] is True
+        assert raw['publisher'] == 'device-one', raw['publisher']
+
+        # The PUBLISHER-PROVENANCE half is a distinct property and is exercised on a
+        # real attested delivery built from the SAME authenticated evidence, so the
+        # principal context is genuine rather than stubbed.
+        from test_f04_trust_consumption import _attested_delivery
+        delivery = _attested_delivery(transport, verifier, raw)
         assert delivery.raw_payload == exact, (
-            f'bytes altered: {delivery.raw_payload!r} != {exact!r}')
-        assert delivery.observed_topic == 'agrisense/up/n', (
-            f'the source topic was not restored: {delivery.observed_topic!r}')
+            'the attested delivery altered the bytes the transport observed')
         assert delivery.principal_context.principal_ref == 'principal'
         provenance = delivery.principal_context.provenance
         assert provenance.get('publisher_provenance') == \
