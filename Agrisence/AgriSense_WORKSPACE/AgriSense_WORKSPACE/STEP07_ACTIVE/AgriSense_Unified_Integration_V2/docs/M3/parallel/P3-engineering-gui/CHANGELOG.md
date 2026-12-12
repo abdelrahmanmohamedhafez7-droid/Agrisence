@@ -193,3 +193,23 @@ P3-02 documentation set.
 - **Diagnostics** — R1–R5 rule families reported as not performed; configured
   versus loaded distinction; "loaded in this shell" column.
 - **Tests** — `tests/workflowPages.test.mjs` (7 assertions); suite now 84.
+
+## P3-03AB-R1 — Independent-review corrections
+
+- **Adapter** — `enabled` now requires both explicit authorization and a
+  strict isolation record; single-prerequisite configurations stay disabled.
+- **Adapter** — six endpoints carry pinned response contracts; payloads are
+  validated before projection; unpinned endpoints return `UNPINNED_CONTRACT`
+  without issuing a request; generic key-name sanitisation removed.
+- **Adapter** — body consumption remains inside the cancellation/timeout
+  window; invalid JSON and schema violations are `INVALID_RESPONSE`.
+- **Profile** — own-property membership and a closed enumeration for
+  constructor, selection and description; the disabled backend profile cannot
+  be initialised.
+- **Server** — `ALLOW_NON_LOOPBACK` removed; loopback-only binding; symlink
+  aliases to hidden, private or non-servable targets are refused.
+- **Sensor Studio** — six selectable reading scenarios; zero and false
+  preserved; absence rendered as a gap.
+- **Six-Journey Builder** — per-journey contract and component applicability.
+- **Tests** — `readOnlyAdapter` 17 assertions, `profile` 11, `httpServer` 10;
+  suite now 97.

@@ -3,9 +3,15 @@
  *
  * MOCK is the default and the only profile that is enabled without a separate
  * authorization. READ_ONLY_BACKEND is declared but disabled: enabling it
- * requires a private loopback origin and an explicit operator action. There is
- * no automatic fallback from one profile to the other — a failure in one profile
- * is an error in that profile, never a silent switch.
+ * requires a private loopback origin, an explicit operator authorization and
+ * an independently established isolation proof (see readOnlyAdapter.js). There
+ * is no automatic fallback from one profile to the other — a failure in one
+ * profile is an error in that profile, never a silent switch.
+ *
+ * Profile names are resolved through own-property membership only. A plain
+ * object lookup would happily return Object.prototype members for names such
+ * as "constructor", "toString" or "__proto__", which must never be treated as
+ * an authorized profile.
  */
 import { SourceError } from "./errors.js";
 
@@ -32,14 +38,33 @@ export const PROFILES = Object.freeze({
 
 export const DEFAULT_PROFILE = "MOCK";
 
+/** Closed enumeration: only the two names above are profiles. */
+export const PROFILE_NAMES = Object.freeze(Object.keys(PROFILES));
+
+export function isProfileName(value) {
+  return typeof value === "string" && Object.prototype.hasOwnProperty.call(PROFILES, value);
+}
+
+function definitionOf(value) {
+  if (!isProfileName(value)) return null;
+  return PROFILES[value];
+}
+
 export class ProfileController {
   #profile;
   #generation = 0;
   #listeners = new Set();
 
   constructor(initial = DEFAULT_PROFILE) {
-    if (!PROFILES[initial]) throw new SourceError(`unknown profile: ${initial}`, "UNKNOWN_PROFILE");
-    this.#profile = initial;
+    const definition = definitionOf(initial);
+    if (!definition) throw new SourceError(`unknown profile: ${String(initial)}`, "UNKNOWN_PROFILE");
+    if (!definition.enabledByDefault) {
+      throw new SourceError(
+        `${definition.id} is disabled until a private isolated test backend is configured and verified`,
+        "PROFILE_DISABLED"
+      );
+    }
+    this.#profile = definition.id;
   }
 
   get profile() {
@@ -51,21 +76,21 @@ export class ProfileController {
   }
 
   is(profile) {
-    return this.#profile === profile;
+    return isProfileName(profile) && this.#profile === profile;
   }
 
   /** Switches profile, invalidating every in-flight request. */
   select(next) {
-    const definition = PROFILES[next];
-    if (!definition) throw new SourceError(`unknown profile: ${next}`, "UNKNOWN_PROFILE");
+    const definition = definitionOf(next);
+    if (!definition) throw new SourceError(`unknown profile: ${String(next)}`, "UNKNOWN_PROFILE");
     if (next === this.#profile) return this.#profile;
-    if (next === "READ_ONLY_BACKEND" && !definition.enabledByDefault) {
+    if (!definition.enabledByDefault) {
       throw new SourceError(
-        "READ_ONLY_BACKEND is disabled until a private isolated test backend is configured and verified",
+        `${definition.id} is disabled until a private isolated test backend is configured and verified`,
         "PROFILE_DISABLED"
       );
     }
-    this.#profile = next;
+    this.#profile = definition.id;
     this.#generation += 1;
     for (const listener of this.#listeners) {
       try { listener({ profile: next, generation: this.#generation }); } catch { /* listener failures must not corrupt state */ }
@@ -92,7 +117,7 @@ export class ProfileController {
 }
 
 export function describeProfile(id) {
-  const definition = PROFILES[id];
+  const definition = definitionOf(id);
   if (!definition) return null;
   return Object.freeze({
     id: definition.id,

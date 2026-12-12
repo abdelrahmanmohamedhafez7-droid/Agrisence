@@ -108,7 +108,8 @@ test("the server refuses traversal, hides dotfiles and binds to loopback by defa
   assert.match(server, /startsWith\(ROOT \+ path\.sep\)/);
   assert.match(server, /realpath/);
   assert.match(server, /DEFAULT_HOST = "127\.0\.0\.1"/);
-  assert.match(server, /ALLOW_NON_LOOPBACK/);
+  assert.doesNotMatch(server, /ALLOW_NON_LOOPBACK === "1"/);
+  assert.match(server, /loopback-only/);
   assert.match(server, /startsWith\("\.\.\/"\)/);
   assert.match(server, /Hidden files and directories are not served/);
   assert.match(server, /Double-encoded path segments are not permitted/);

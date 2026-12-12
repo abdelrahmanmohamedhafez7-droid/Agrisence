@@ -244,3 +244,45 @@ table, threshold or conversion is duplicated.
 
 These are DOM-level results. No browser engine was available, so layout,
 keyboard order and assistive-technology output remain unverified.
+
+## 13. P3-03AB-R1 corrections
+
+Independent review found defects that the existing 84 tests did not detect.
+They were corrected before P3-03C, without rewriting earlier history.
+
+**Adapter authorization.** The `enabled` getter used a negated AND, so either
+prerequisite alone activated the adapter. It now requires both explicit
+operator authorization (`allowBackendAccess === true`) and a strict isolation
+record (`verified === true` and `isolatedStore === true`); truthy strings,
+partial records and arrays are rejected.
+
+**Response contracts.** Unknown payloads were projected to `{}` and accepted.
+Six endpoints now carry pinned field-level contracts; payloads are validated
+before projection, invalid JSON and schema violations return
+`INVALID_RESPONSE`, and twelve templates without a pinned contract remain
+proposed and non-executable. The generic key-name sanitisation filter was
+removed because a key blacklist cannot prove a payload safe. Body consumption
+stays inside the timeout/cancellation window.
+
+**Profile enumeration.** `PROFILES[...]` accepted `constructor`, `toString` and
+`__proto__`. All lookups now use own-property membership through a shared
+closed enumeration, and the constructor refuses the disabled backend profile.
+
+**Server.** `ALLOW_NON_LOOPBACK=1` was removed; the server is loopback-only.
+Symlink aliases are resolved and then re-admitted, so a link cannot smuggle in
+a hidden file, private configuration or a non-servable file that lives inside
+the root. The symlink negatives use non-hidden alias names so they exercise
+the containment check rather than an earlier dotfile rule.
+
+**Sensor Studio.** Six selectable scenarios (`nominal`, `missing`, `stale`,
+`invalid`, `fault`, `conflicting`) now expose the conditions that the fixture
+bundle already contained. Quality and freshness remain separate fields, so a
+stale reading is not hidden by a good-quality filter; `0` and `false` survive
+formatting and absence renders as an em dash.
+
+**Six-Journey Builder.** Per-journey contract metadata (required/optional/
+unavailable inputs, restriction, component applicability) is rendered for all
+six journeys; ranked-alternative journeys declare no required crop.
+
+No real backend was enabled, no browser was available, and no production or
+device connectivity was attempted.

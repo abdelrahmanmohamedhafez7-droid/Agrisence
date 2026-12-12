@@ -1,6 +1,7 @@
 /** AI, Rules & Component Diagnostics: versions present, never a support verdict. */
 import { badge, callout, table, el } from "../components/status.js";
-import { READ_ONLY_ENDPOINT_COUNT } from "../api/readOnlyAdapter.js";
+import { READ_ONLY_ENDPOINT_COUNT, RESPONSE_CONTRACTS } from "../api/readOnlyAdapter.js";
+import { JOURNEY_IDS } from "../domain/journeys.js";
 import { pageHeader, provenanceFooter, dataSourceLine, section } from "./common.js";
 
 export function renderDiagnostics(container, ctx) {
@@ -33,6 +34,49 @@ export function renderDiagnostics(container, ctx) {
   rules.appendChild(el("p", "small muted", "This page reports which families exist. It contains no rule table, threshold or conversion, and it never presents a rule outcome as a backend result."));
   body.appendChild(rules);
 
+  const availability = section("Rule-family availability by journey", "declared globally; no journey-specific claim is invented");
+  const journeyHeaders = ["Family", ...JOURNEY_IDS.map((id) => id.replace(":", " · "))];
+  const availabilityRows = snapshot.registry.ruleFamilies.map((rule) => [
+    rule.id,
+    ...JOURNEY_IDS.map(() => "declared; not executed")
+  ]);
+  availability.appendChild(table(journeyHeaders, availabilityRows));
+  availability.appendChild(el("p", "small muted", "The pinned source exposes no per-journey rule manifest, so this matrix reports declaration only. It is not a claim that any family is active in any journey, and it never presents a rule outcome as a backend result."));
+  body.appendChild(availability);
+
+  const readiness = section("Feature readiness", "present, skipped or unavailable — never assumed");
+  readiness.appendChild(table(["Feature", "Readiness", "Reason"], [
+    ["Model inference", "unavailable", "No evaluation context is configured in this shell; nothing is executed."],
+    ["Model loading", "unavailable", "The registry reports presence only; no adapter is instantiated."],
+    ["Rule execution", "skipped", "R1–R5 are declared with execution marked not performed."],
+    ["Compatibility verdict", "unavailable", "The backend exposes no explicit verdict; none is invented."],
+    ["Input feature order", "unavailable", "No ordered feature list is exposed by the pinned source."],
+    ["Workflow dependency preview", "unavailable", "The dependency endpoint is proposed but not executable (no pinned response contract)."],
+    ["G05 activation and rollback", "unavailable", "Not implemented in this lane; no shadow registry or plugin loader exists."]
+  ]));
+  body.appendChild(readiness);
+
+  const dependency = section("Workflow dependencies", "preview only; nothing is executed");
+  dependency.appendChild(el("p", "small", "Journey plans are fixture graphs. Their dependency edges are rendered as operation records; no dependency is resolved, fetched or executed, and no provider is called."));
+  dependency.appendChild(table(["Dependency", "State"], [
+    ["Plan graph", "fixture (read-only view)"],
+    ["Provider call", "never issued"],
+    ["Model load", "never issued"],
+    ["Actuator command", "never issued"]
+  ]));
+  body.appendChild(dependency);
+
+  const abstention = section("Failure and abstention reasons", "recorded, not smoothed away");
+  abstention.appendChild(table(["Reason", "Where it appears"], [
+    ["Unsupported crop or model", "J5 greenhouse-recommend: requested crop has no trained model; no fallback applied."],
+    ["Missing reading", "J3 flow_pulses absent; shown as a gap, never zero."],
+    ["Stale reading", "J3/J6 freshness window exceeded; value retained and labelled stale."],
+    ["Capture admission blocker", "J6: capture status unavailable; heartbeat is not treated as capture."],
+    ["Window fault", "J4: window A and B report separate faults; no combined success is asserted."],
+    ["Irrigation acknowledgement", "J4: acknowledgement recorded; delivery not confirmed."]
+  ]));
+  body.appendChild(abstention);
+
   const loadState = section("Configured versus loaded", "a version string is not a loaded model");
   const loadText = document.createElement("p");
   loadText.className = "small";
@@ -50,6 +94,7 @@ export function renderDiagnostics(container, ctx) {
   const readOnly = section("Read-only endpoint inventory", "proposed templates, not runtime-verified routes");
   const roText = document.createElement("p");
   roText.className = "small";
+  roText.textContent = `Of the ${READ_ONLY_ENDPOINT_COUNT} proposed GET templates, ${Object.keys(RESPONSE_CONTRACTS).length} have a pinned response contract and are executable only when a private isolated backend is configured and verified; the remainder stay proposed and non-executable. None is exposed in this shell while the profile is disabled.`;
   roText.textContent = `The allowlist proposes ${READ_ONLY_ENDPOINT_COUNT} GET templates. They are not ${READ_ONLY_ENDPOINT_COUNT} runtime-verified routes, and the nineteen read-only-eligible feature records refer to a smaller set of distinct templates. None is exposed in this shell while the profile is disabled.`;
   readOnly.appendChild(roText);
   body.appendChild(readOnly);

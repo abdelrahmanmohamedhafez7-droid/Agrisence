@@ -14,6 +14,93 @@ const QUALITY_BADGE = Object.freeze({
   unknown: ["unknown", "Unknown"]
 });
 
+/**
+ * The six explicitly selectable reading scenarios. Each one is a deterministic
+ * view of the same fifteen channels; none of them is a measurement and none
+ * changes a fixture.
+ */
+export const SENSOR_SCENARIOS = Object.freeze([
+  { id: "nominal", label: "Nominal" },
+  { id: "missing", label: "Missing" },
+  { id: "stale", label: "Stale" },
+  { id: "invalid", label: "Invalid" },
+  { id: "fault", label: "Fault" },
+  { id: "conflicting", label: "Conflicting" }
+]);
+
+const SCENARIO_NOTES = Object.freeze({
+  nominal: "All fifteen channels carry a value.",
+  missing: "flow_pulses is absent; no zero is substituted.",
+  stale: "float_high keeps its value but falls outside its freshness window.",
+  invalid: "soil_moisture is outside the recorded envelope and is marked invalid.",
+  fault: "float_low reports a device fault; no usable value is claimed.",
+  conflicting: "temperature carries two disagreeing sources; no winner is chosen."
+});
+
+function faultReading(channel) {
+  return Object.freeze({
+    channel,
+    value: null,
+    unit: CHANNEL_DEFINITIONS[channel].unit,
+    provenance: "device",
+    quality: "unknown",
+    timestamp: null,
+    freshness: "unknown",
+    synthetic: true,
+    note: "Driver fault reported; no usable value is claimed."
+  });
+}
+
+/**
+ * Returns the readings for one scenario. The nominal set is the base; the
+ * scenario replaces or adds the channels that exercise its condition so that
+ * all fifteen identities stay present.
+ */
+export function readingsForScenario(snapshot, scenarioId) {
+  const base = snapshot?.nominalReadings ?? [];
+  const nominal = (channel) => base.find((entry) => entry.channel === channel) ?? null;
+  switch (scenarioId) {
+    case "missing": {
+      const missing = nominal("flow_pulses");
+      return base.map((entry) => entry.channel === "flow_pulses" && missing
+        ? Object.freeze({ ...missing, value: null, quality: "missing", timestamp: null, note: "No pulse reading in this window; shown as a gap." })
+        : entry);
+    }
+    case "stale": {
+      const stale = nominal("float_high");
+      return base.map((entry) => entry.channel === "float_high" && stale
+        ? Object.freeze({ ...stale, timestamp: "2026-12-12T08:02:00Z", freshness: "stale", note: "Value retained; older than its freshness window." })
+        : entry);
+    }
+    case "invalid": {
+      const invalid = nominal("soil_moisture");
+      return base.map((entry) => entry.channel === "soil_moisture" && invalid
+        ? Object.freeze({ ...invalid, value: 148.0, quality: "invalid", note: "exceeds the 0–100 %VWC envelope" })
+        : entry);
+    }
+    case "fault": {
+      return base.map((entry) => entry.channel === "float_low" ? faultReading("float_low") : entry);
+    }
+    case "conflicting": {
+      const conflict = nominal("temperature");
+      return base.map((entry) => entry.channel === "temperature" && conflict
+        ? Object.freeze({ ...conflict, value: 25.4, quality: "conflict", note: "device and legacy payload disagree by 1.5 °C" })
+        : entry);
+    }
+    default:
+      return base;
+  }
+}
+
+/** Formats a raw value without turning absence into zero. */
+export function valueTextFor(reading) {
+  const absent = reading.value === null || reading.value === undefined;
+  if (absent) return "—";
+  const unit = reading.unit;
+  const bare = unit === "count" || unit === "boolean";
+  return `${reading.value}${bare ? "" : ` ${unit}`}`;
+}
+
 export function renderSensors(container, ctx) {
   const { snapshot, state, query, qualityFilter } = ctx;
   container.appendChild(pageHeader(ctx.t("page.sensors.title"),
@@ -30,13 +117,15 @@ export function renderSensors(container, ctx) {
   body.className = "page__body";
   body.appendChild(dataSourceLine(snapshot.source, snapshot.source));
 
-  const readings = snapshot.nominalReadings.map((reading) => {
+  const scenarioId = SENSOR_SCENARIOS.some((entry) => entry.id === ctx.sensorScenario) ? ctx.sensorScenario : "nominal";
+  const readings = readingsForScenario(snapshot, scenarioId).map((reading) => {
     if (!Object.prototype.hasOwnProperty.call(ctx.overrides ?? {}, reading.channel)) return reading;
     const edited = ctx.overrides[reading.channel];
+    const quality = edited === null || edited === undefined ? "missing" : (reading.quality === "invalid" || reading.quality === "conflict" ? reading.quality : "good");
     return Object.freeze({
       ...reading,
       value: edited,
-      quality: edited === null || edited === undefined ? "missing" : "good",
+      quality,
       note: "Local synthetic edit; no backend model was run."
     });
   });
@@ -56,6 +145,22 @@ export function renderSensors(container, ctx) {
   search.value = query;
   search.addEventListener("input", (event) => ctx.onFilterChange?.({ query: event.target.value }));
   filters.appendChild(search);
+  const scenarioSelect = document.createElement("select");
+  scenarioSelect.dataset.focusKey = "sensor-scenario";
+  scenarioSelect.setAttribute("aria-label", "Reading scenario");
+  const nominalOption = document.createElement("option");
+  nominalOption.value = "nominal";
+  nominalOption.textContent = "Nominal";
+  scenarioSelect.appendChild(nominalOption);
+  for (const entry of SENSOR_SCENARIOS.filter((item) => item.id !== "nominal")) {
+    const option = document.createElement("option");
+    option.value = entry.id;
+    option.textContent = entry.label;
+    scenarioSelect.appendChild(option);
+  }
+  scenarioSelect.value = scenarioId;
+  scenarioSelect.addEventListener("change", (event) => ctx.onScenarioChange?.(event.target.value));
+  filters.appendChild(scenarioSelect);
   const select = document.createElement("select");
   select.dataset.focusKey = "sensor-quality";
   select.setAttribute("aria-label", "Filter by quality");
@@ -75,11 +180,16 @@ export function renderSensors(container, ctx) {
   filters.appendChild(select);
   body.appendChild(filters);
 
+  const scenarioNote = el("p", "small muted");
+  scenarioNote.dataset.role = "scenario-note";
+  scenarioNote.textContent = `${scenarioId}: ${SCENARIO_NOTES[scenarioId] ?? ""} Freshness is reported separately from quality, so a stale reading is never hidden by a good-quality filter.`;
+  body.appendChild(scenarioNote);
+
   const rows = filtered.map((reading) => {
     const def = CHANNEL_DEFINITIONS[reading.channel];
     const freshness = freshnessOf(reading);
     const absent = reading.value === null || reading.value === undefined;
-    const valueText = absent ? "—" : `${reading.value}${def.unit && def.unit !== "count" && def.unit !== "boolean" ? ` ${def.unit}` : ""}`;
+    const valueText = valueTextFor(reading);
     return [
       { channel: reading.channel },
       { text: valueText, missing: absent },
@@ -167,6 +277,7 @@ export function renderSensors(container, ctx) {
   const editor = section("Local synthetic input", "edited values stay in this browser session; no model is run");
   const status = el("p", "small muted");
   status.dataset.role = "editor-status";
+  status.textContent = ctx.editorMessage ?? "Edits stay in this browser session; the fixture bundle is not modified.";
   editor.appendChild(status);
   const editorTable = el("div", "table-wrap");
   const editorNode = el("table");

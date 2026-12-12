@@ -4,9 +4,9 @@
  *
  * Usage:  node serve.mjs [port]      (default 8080, or PORT env)
  *
- * Security posture (P3-03A):
- *   - binds to loopback by default (HOST=127.0.0.1) and refuses a non-loopback
- *     binding unless a separate explicit opt-in is present;
+ * Security posture (P3-03A, tightened in P3-03AB-R1):
+ *   - binds to loopback only; there is no public-bind escape hatch, because an
+ *     environment variable is not separate authorization;
  *   - validates the raw request target BEFORE any URL normalisation, so encoded
  *     traversal survives long enough to be recognised and refused;
  *   - denies dotfiles and hidden path components, raw and encoded traversal,
@@ -32,7 +32,21 @@ const LOOPBACK_HOSTS = new Set(["127.0.0.1", "127.0.0.2", "::1", "localhost"]);
 const PORT = Number(process.env.PORT ?? process.argv[2] ?? 8080);
 
 const DEFAULT_DENIED = new Set([
-  "node_modules", "__pycache__", ".git", ".hg", ".svn", ".cache", ".arena"
+  "node_modules", "__pycache__", ".git", ".hg", ".svn", ".cache", ".arena", "config"
+]);
+
+/** Names that must never be served even when a symlink points at them. */
+const PRIVATE_NAMES = new Set([
+  ".env", ".env.local", ".env.production", ".npmrc", ".netrc", ".git-credentials",
+  "credentials.json", "secrets.json", "private.key", "id_rsa", "id_ed25519"
+]);
+
+/** Explicit admission rules: these entries, and no others, are servable. */
+const SERVED_ENTRIES = new Set(["index.html"]);
+const SERVED_ROOTS = new Set(["assets", "src"]);
+const SERVED_EXTENSIONS = new Set([
+  ".html", ".htm", ".js", ".mjs", ".css", ".json", ".svg", ".png", ".jpg",
+  ".jpeg", ".webp", ".ico", ".txt", ".map"
 ]);
 
 const MIME = {
@@ -56,14 +70,16 @@ class HttpError extends Error {
   }
 }
 
-/** A non-loopback bind is a separate authorization, not a default. */
+/**
+ * Loopback only. ALLOW_NON_LOOPBACK was removed deliberately: an environment
+ * variable is not separate authorization, so a non-loopback request fails
+ * unconditionally instead of being negotiated.
+ */
 function resolveHost() {
   const requested = process.env.HOST ?? DEFAULT_HOST;
   if (LOOPBACK_HOSTS.has(requested)) return requested;
-  if (process.env.ALLOW_NON_LOOPBACK === "1") return requested;
   throw new Error(
-    `refusing to bind ${requested}: this server defaults to ${DEFAULT_HOST} and exposes no public listener ` +
-    "without an explicit ALLOW_NON_LOOPBACK=1 authorization"
+    `refusing to bind ${requested}: this server is loopback-only and exposes no public listener`
   );
 }
 
@@ -132,8 +148,26 @@ function validateRawTarget(rawTarget) {
 function isServable(relativePath) {
   const normalized = path.posix.normalize(relativePath).replace(/^\/+/, "");
   if (normalized === "" || normalized === ".") return true;
-  if (normalized === "index.html") return true;
-  return normalized.startsWith("assets/") || normalized.startsWith("src/");
+  if (SERVED_ENTRIES.has(normalized)) return true;
+  const [root] = normalized.split("/");
+  if (!SERVED_ROOTS.has(root) || normalized.split("/").length < 2) return false;
+  const extension = path.posix.extname(normalized).toLowerCase();
+  return SERVED_EXTENSIONS.has(extension);
+}
+
+function hasHiddenSegment(relativePath) {
+  return relativePath.split("/").some((segment) => segment.startsWith("."));
+}
+
+function isPrivateRelative(relativePath) {
+  if (hasHiddenSegment(relativePath)) return true;
+  const segments = relativePath.split("/");
+  if (segments.some((segment) => DEFAULT_DENIED.has(segment))) return true;
+  const base = segments[segments.length - 1] ?? "";
+  if (PRIVATE_NAMES.has(base)) return true;
+  if (base.startsWith(".env")) return true;
+  if (/(^|\.)(pem|key|p12|pfx)$/i.test(base)) return true;
+  return false;
 }
 
 async function resolveServable(decodedPath) {
@@ -148,6 +182,12 @@ async function resolveServable(decodedPath) {
   try {
     const real = await fsp.realpath(candidate);
     if (real !== ROOT && !real.startsWith(ROOT + path.sep)) return { kind: "outside" };
+    // Re-apply the admission rules to the *resolved* path: a symlink alias must
+    // not smuggle in a hidden file, private configuration or a non-servable
+    // file that lives inside the root.
+    const resolvedRelative = path.relative(ROOT, real).split(path.sep).join("/");
+    if (isPrivateRelative(resolvedRelative)) return { kind: "private" };
+    if (!isServable(resolvedRelative)) return { kind: "not_allowed" };
     return { kind: "ok", path: real };
   } catch {
     return { kind: "missing" };
@@ -178,7 +218,7 @@ const server = http.createServer(async (req, res) => {
       send(res, 403, plain("Forbidden\n"), "Forbidden\n");
       return;
     }
-    if (resolved.kind === "not_allowed") {
+    if (resolved.kind === "not_allowed" || resolved.kind === "private") {
       send(res, 404, plain("Not Found\n"), "Not Found\n");
       return;
     }

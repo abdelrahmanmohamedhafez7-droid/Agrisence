@@ -9,13 +9,43 @@
  *   - redirects, credentials and non-loopback origins are refused;
  *   - no fallback: every failure surfaces as a typed SourceError.
  *
- * The adapter is inert unless an operator configures a private loopback origin.
- * It is never enabled by default and is never reachable from the MOCK profile.
+ * The adapter is inert unless an operator configures a private loopback origin
+ * AND authorizes backend access AND an independently established isolation
+ * proof is supplied. It is never enabled by default and is never reachable from
+ * the MOCK profile.
+ *
+ * Response handling is contract-driven: an endpoint is executable only when
+ * its response shape is pinned in RESPONSE_CONTRACTS. Unknown endpoints,
+ * unpinned endpoints, malformed payloads and payloads that do not satisfy the
+ * pinned shape are rejected. Nothing is projected from a payload whose shape
+ * has not been established, and no generic key-name filter is used as a
+ * substitute for validation.
  */
 import { SourceError, ERROR_CODES } from "./errors.js";
 
 const IDENTIFIER_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$/;
 const LOOPBACK_HOSTS = new Set(["127.0.0.1", "127.0.0.2", "::1", "localhost"]);
+
+/** Identifiers that look like traversal or URL syntax are refused outright. */
+export function validateIdentifier(name, value) {
+  if (typeof value !== "string" || value.length === 0) {
+    throw new SourceError(`missing identifier for ${name}`, ERROR_CODES.INVALID_IDENTIFIER);
+  }
+  if (value.length > 64) throw new SourceError(`identifier for ${name} is too long`, ERROR_CODES.INVALID_IDENTIFIER);
+  if (value === "." || value === ".." || value.includes("..")) {
+    throw new SourceError(`identifier for ${name} contains a traversal segment`, ERROR_CODES.INVALID_IDENTIFIER);
+  }
+  if (/[\\/]/.test(value) || value.includes("?") || value.includes("#") || value.includes("@")) {
+    throw new SourceError(`identifier for ${name} contains path or URL syntax`, ERROR_CODES.INVALID_IDENTIFIER);
+  }
+  if (/%2f|%2e|%5c|%00/i.test(value)) {
+    throw new SourceError(`identifier for ${name} contains an encoded separator or null byte`, ERROR_CODES.INVALID_IDENTIFIER);
+  }
+  if (!IDENTIFIER_PATTERN.test(value)) {
+    throw new SourceError(`identifier for ${name} contains characters outside the allowed set`, ERROR_CODES.INVALID_IDENTIFIER);
+  }
+  return value;
+}
 
 /** The eighteen proposed GET templates, keyed symbolically. */
 export const READ_ONLY_ENDPOINTS = Object.freeze({
@@ -54,25 +84,144 @@ export const READ_ONLY_ENDPOINTS = Object.freeze({
 
 export const READ_ONLY_ENDPOINT_COUNT = Object.freeze(Object.keys(READ_ONLY_ENDPOINTS).length);
 
-/** Identifiers that look like traversal or URL syntax are refused outright. */
-export function validateIdentifier(name, value) {
-  if (typeof value !== "string" || value.length === 0) {
-    throw new SourceError(`missing identifier for ${name}`, ERROR_CODES.INVALID_IDENTIFIER);
+/**
+ * Pinned response shapes. A field is either an explicit type string
+ * ("string", "number", "boolean", "object", "array", optionally suffixed
+ * with "|null") or an inline object shape. The shell consumes exactly these
+ * fields; anything else in a payload is dropped by projection, never trusted.
+ */
+const TYPE_CHECKS = Object.freeze({
+  string: (value) => typeof value === "string",
+  number: (value) => typeof value === "number" && Number.isFinite(value),
+  boolean: (value) => typeof value === "boolean",
+  object: (value) => value !== null && typeof value === "object" && !Array.isArray(value),
+  array: (value) => Array.isArray(value),
+  null: (value) => value === null
+});
+
+const WATER_SHAPE = Object.freeze({
+  type: "object",
+  fields: Object.freeze({
+    reservedMl: "number|null",
+    deliveredMl: "number|null",
+    uncertainMl: "number|null"
+  })
+});
+
+export const RESPONSE_CONTRACTS = Object.freeze({
+  health: Object.freeze({
+    fields: Object.freeze({ status: "string", version: "string", bufferLength: "number" })
+  }),
+  "iot-status": Object.freeze({
+    fields: Object.freeze({ connected: "boolean", adapters: "array" })
+  }),
+  "irrigation-state": Object.freeze({
+    fields: Object.freeze({ day: "string", state: "string", water: WATER_SHAPE })
+  }),
+  "vent-state": Object.freeze({
+    fields: Object.freeze({ state: "string", windows: "array" })
+  }),
+  components: Object.freeze({
+    fields: Object.freeze({ components: "array", ruleVersions: "object" })
+  }),
+  "profiles-crops": Object.freeze({
+    fields: Object.freeze({ profiles: "array", count: "number" })
+  })
+});
+
+/** Endpoints without a pinned contract stay proposed and non-executable. */
+export function hasResponseContract(key) {
+  return typeof key === "string" && Object.prototype.hasOwnProperty.call(RESPONSE_CONTRACTS, key);
+}
+
+export function contractKeys() {
+  return Object.freeze(Object.keys(RESPONSE_CONTRACTS));
+}
+
+function matchesType(value, type) {
+  const nullable = type.endsWith("|null");
+  const base = nullable ? type.slice(0, -"|null".length) : type;
+  if (nullable && value === null) return true;
+  const check = TYPE_CHECKS[base];
+  return check ? check(value) : false;
+}
+
+function fieldProblem(value, spec) {
+  if (typeof spec === "string") {
+    return matchesType(value, spec) ? null : `expected ${spec}`;
   }
-  if (value.length > 64) throw new SourceError(`identifier for ${name} is too long`, ERROR_CODES.INVALID_IDENTIFIER);
-  if (value === "." || value === ".." || value.includes("..")) {
-    throw new SourceError(`identifier for ${name} contains a traversal segment`, ERROR_CODES.INVALID_IDENTIFIER);
+  if (spec && typeof spec === "object" && typeof spec.type === "string") {
+    if (!matchesType(value, spec.type)) return `expected ${spec.type}`;
+    if (spec.type === "object" && spec.fields) return objectProblem(value, spec.fields);
+    if (spec.type === "array" && spec.items) {
+      for (const item of value) {
+        const problem = fieldProblem(item, spec.items);
+        if (problem) return `array item: ${problem}`;
+      }
+    }
+    return null;
   }
-  if (/[\\/]/.test(value) || value.includes("?") || value.includes("#") || value.includes("@")) {
-    throw new SourceError(`identifier for ${name} contains path or URL syntax`, ERROR_CODES.INVALID_IDENTIFIER);
+  return null;
+}
+
+function objectProblem(payload, fields) {
+  for (const [name, spec] of Object.entries(fields)) {
+    if (!Object.prototype.hasOwnProperty.call(payload, name)) return `missing required field ${name}`;
+    const problem = fieldProblem(payload[name], spec);
+    if (problem) return `field ${name}: ${problem}`;
   }
-  if (/%2f|%2e|%5c|%00/i.test(value)) {
-    throw new SourceError(`identifier for ${name} contains an encoded separator or null byte`, ERROR_CODES.INVALID_IDENTIFIER);
+  return null;
+}
+
+/** Returns a human-readable problem, or null when the payload satisfies the contract. */
+export function validateResponse(key, payload) {
+  const contract = hasResponseContract(key) ? RESPONSE_CONTRACTS[key] : null;
+  if (!contract) return `no pinned response contract for ${String(key)}; the endpoint remains proposed and non-executable`;
+  if (payload === null || typeof payload !== "object" || Array.isArray(payload)) {
+    return "expected a top-level JSON object";
   }
-  if (!IDENTIFIER_PATTERN.test(value)) {
-    throw new SourceError(`identifier for ${name} contains characters outside the allowed set`, ERROR_CODES.INVALID_IDENTIFIER);
+  return objectProblem(payload, contract.fields);
+}
+
+function define(target, name, value) {
+  Object.defineProperty(target, name, { value, enumerable: true, writable: true, configurable: true });
+}
+
+function projectValue(value, spec) {
+  if (typeof spec === "string") return value;
+  if (spec && typeof spec === "object" && spec.type === "object" && spec.fields) {
+    if (value === null || typeof value !== "object" || Array.isArray(value)) return value;
+    const out = {};
+    for (const name of Object.keys(spec.fields)) {
+      if (Object.prototype.hasOwnProperty.call(value, name)) define(out, name, projectValue(value[name], spec.fields[name]));
+    }
+    return out;
+  }
+  if (spec && typeof spec === "object" && spec.type === "array" && spec.items && Array.isArray(value)) {
+    return value.map((entry) => projectValue(entry, spec.items));
   }
   return value;
+}
+
+/** Explicit field-level projection; throws when the endpoint has no contract. */
+export function projectResponse(key, payload) {
+  const contract = hasResponseContract(key) ? RESPONSE_CONTRACTS[key] : null;
+  if (!contract) throw new SourceError(`no pinned response projection for ${String(key)}`, ERROR_CODES.UNPINNED_CONTRACT);
+  if (payload === null || typeof payload !== "object" || Array.isArray(payload)) return payload;
+  const out = {};
+  for (const name of Object.keys(contract.fields)) {
+    if (Object.prototype.hasOwnProperty.call(payload, name)) define(out, name, projectValue(payload[name], contract.fields[name]));
+  }
+  return out;
+}
+
+export function validateIsolationRecord(record) {
+  if (record === null || typeof record !== "object" || Array.isArray(record)) {
+    return "isolation record must be an object with verified:true and isolatedStore:true";
+  }
+  if (record.verified !== true) return "isolation.verified must be the boolean true";
+  if (record.isolatedStore !== true) return "isolation.isolatedStore must be the boolean true";
+  return null;
 }
 
 export function hasEndpoint(key) {
@@ -145,49 +294,6 @@ export function validateOrigin(origin) {
   return url.origin;
 }
 
-/**
- * Explicit per-endpoint projections. Where an endpoint declares one, only the
- * named top-level fields survive; generic key filtering is retained only as a
- * documented fallback for endpoints whose contract is not yet pinned.
- */
-const PROJECTIONS = Object.freeze({
-  health: ["status", "version", "bufferLength"],
-  "iot-status": ["connected", "adapters"],
-  "irrigation-state": ["day", "state", "water"],
-  "vent-state": ["state", "windows"],
-  components: ["components", "ruleVersions"],
-  "profiles-crops": ["profiles", "count"]
-});
-
-function projectPayload(keys, payload) {
-  if (payload === null || typeof payload !== "object") return payload;
-  if (Array.isArray(payload)) return payload.map((entry) => projectPayload(keys, entry));
-  const out = {};
-  for (const [name, value] of Object.entries(payload)) {
-    if (keys.includes(name)) out[name] = projectPayload(keys, value);
-  }
-  return out;
-}
-
-/** Fallback filter for endpoints without a pinned projection. */
-const SENSITIVE_KEY = /(path|file|secret|token|password|credential|config|env|private)/i;
-
-export function sanitizeResponse(payload) {
-  if (payload === null || typeof payload !== "object") return payload;
-  if (Array.isArray(payload)) return payload.map(sanitizeResponse);
-  const out = {};
-  for (const [name, value] of Object.entries(payload)) {
-    if (SENSITIVE_KEY.test(name)) continue;
-    out[name] = sanitizeResponse(value);
-  }
-  return out;
-}
-
-export function projectResponse(key, payload) {
-  const keys = PROJECTIONS[key];
-  return keys ? projectPayload(keys, payload) : sanitizeResponse(payload);
-}
-
 export class ReadOnlyBackendAdapter {
   /**
    * @param {object} options
@@ -200,23 +306,37 @@ export class ReadOnlyBackendAdapter {
     allowBackendAccess = false, isolation = null } = {}) {
     this.origin = origin;
     this.fetchImpl = fetchImpl;
-    this.timeoutMs = timeoutMs;
+    this.timeoutMs = Number.isFinite(timeoutMs) && timeoutMs > 0 ? timeoutMs : 5000;
     this.allowBackendAccess = allowBackendAccess === true;
     this.isolation = isolation ?? null;
   }
 
+  /** Strict: only an explicit boolean true for both fields counts. */
   get isolationVerified() {
-    return this.isolation !== null && this.isolation.verified === true && this.isolation.isolatedStore === true;
+    const problem = validateIsolationRecord(this.isolation);
+    return problem === null;
+  }
+
+  /** Explains why an otherwise configured adapter is still disabled. */
+  get isolationProblem() {
+    return validateIsolationRecord(this.isolation);
   }
 
   get enabled() {
     if (!this.origin) return false;
-    if (!this.allowBackendAccess && !this.isolationVerified) return false;
+    if (!this.allowBackendAccess) return false;
+    if (!this.isolationVerified) return false;
     try { validateOrigin(this.origin); return true; } catch { return false; }
   }
 
   async request(key, params = {}, { signal, generation = null, profile = "READ_ONLY_BACKEND" } = {}) {
     if (!this.enabled) throw new SourceError("read-only backend is not configured", ERROR_CODES.PROFILE_UNAVAILABLE);
+    if (!hasResponseContract(key)) {
+      throw new SourceError(
+        `endpoint ${String(key)} has no pinned response contract and remains proposed`,
+        ERROR_CODES.UNPINNED_CONTRACT
+      );
+    }
     const url = buildRequestUrl(key, params, this.origin);
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), this.timeoutMs);
@@ -240,28 +360,61 @@ export class ReadOnlyBackendAdapter {
         throw new SourceError("request cancelled or timed out", ERROR_CODES.ABORTED);
       }
       throw new SourceError(`network request failed: ${error.message}`, ERROR_CODES.NETWORK, { cause: String(error) });
+    }
+    try {
+      if (!response.ok) throw new httpError(response.status, url);
+      if (signal?.aborted) throw new SourceError("request cancelled", ERROR_CODES.ABORTED);
+      let payload;
+      try {
+        payload = await readBody(response, controller.signal);
+      } catch (error) {
+        if (error?.name === "AbortError") throw new SourceError("request cancelled or timed out", ERROR_CODES.ABORTED);
+        throw new SourceError("backend returned invalid JSON", ERROR_CODES.INVALID_RESPONSE);
+      }
+      const problem = validateResponse(key, payload);
+      if (problem) {
+        throw new SourceError(`backend response rejected: ${problem}`, ERROR_CODES.INVALID_RESPONSE, { key });
+      }
+      return Object.freeze({
+        key,
+        url,
+        generation,
+        profile,
+        data: Object.freeze(projectResponse(key, payload)),
+        projected: true
+      });
     } finally {
       clearTimeout(timer);
       if (signal) signal.removeEventListener("abort", onAbort);
     }
-    if (!response.ok) throw new httpError(response.status, url);
-    let payload;
-    try { payload = await response.json(); } catch { throw new SourceError("backend returned invalid JSON", ERROR_CODES.HTTP_STATUS); }
-    const projected = hasProjection(key);
-    return Object.freeze({
-      key,
-      url,
-      generation,
-      profile,
-      data: projected ? projectResponse(key, payload) : sanitizeResponse(payload),
-      projected,
-      sanitized: !projected
-    });
   }
 }
 
-function hasProjection(key) {
-  return hasEndpoint(key) && Object.prototype.hasOwnProperty.call(PROJECTIONS, key);
+/**
+ * Reads the body while the timeout/cancellation signal is still armed, so an
+ * abort or a timeout during consumption is reported as an abort rather than as
+ * a silent partial success.
+ */
+async function readBody(response, signal) {
+  const body = Promise.resolve().then(() => response.json());
+  if (!signal) return body;
+  if (signal.aborted) {
+    const error = new Error("The operation was aborted.");
+    error.name = "AbortError";
+    throw error;
+  }
+  return new Promise((resolve, reject) => {
+    const onAbort = () => {
+      const error = new Error("The operation was aborted.");
+      error.name = "AbortError";
+      reject(error);
+    };
+    signal.addEventListener("abort", onAbort, { once: true });
+    body.then(
+      (value) => { signal.removeEventListener("abort", onAbort); resolve(value); },
+      (error) => { signal.removeEventListener("abort", onAbort); reject(error); }
+    );
+  });
 }
 
 function httpError(status, url) {

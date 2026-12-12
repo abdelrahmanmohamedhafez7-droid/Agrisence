@@ -19,7 +19,22 @@ test("the sensor table distinguishes missing from zero and false", () => {
   const source = read("src/pages/sensors.js");
   assert.match(source, /reading\.value === null \|\| reading\.value === undefined/);
   assert.doesNotMatch(source, /missing: !reading\.value/);
-  assert.match(source, /absent \? "—" :/);
+  assert.match(source, /if \(absent\) return "—";/);
+  assert.match(source, /valueTextFor\(reading\)/);
+});
+
+test("sensor scenarios are selectable and keep every channel identity", () => {
+  const source = read("src/pages/sensors.js");
+  assert.match(source, /SENSOR_SCENARIOS/);
+  assert.match(source, /readingsForScenario\(snapshot, scenarioId\)/);
+  assert.match(source, /onScenarioChange/);
+  assert.match(source, /dataset\.focusKey = "sensor-scenario"/);
+  assert.match(source, /Freshness is reported separately from quality/);
+});
+
+test("local edit feedback survives a rerender", () => {
+  const source = read("src/pages/sensors.js");
+  assert.match(source, /ctx\.editorMessage/);
 });
 
 test("channel selection is keyboard-operable and reports its pressed state", () => {
@@ -114,4 +129,52 @@ const domTest = jsdom
       assert.ok(true);
     });
 
+const domTest2 = jsdom
+  ? test("journey selection and sensor scenario switching render their contracts", async () => {
+      const html = read("index.html");
+      const dom = new jsdom.JSDOM(html, {
+        url: "http://127.0.0.1:8080/#/journeys",
+        runScripts: "outside-only"
+      });
+      const { window } = dom;
+      globalThis.window = window;
+      globalThis.document = window.document;
+      try { Object.defineProperty(globalThis, "navigator", { value: window.navigator, configurable: true }); } catch { /* read-only */ }
+      try { Object.defineProperty(globalThis, "sessionStorage", { value: window.sessionStorage, configurable: true }); } catch { /* read-only */ }
+      try { Object.defineProperty(globalThis, "location", { value: window.location, configurable: true }); } catch { /* read-only */ }
+      globalThis.Event = window.Event;
+      await import(`file://${path.join(ROOT, "src/main.js")}`);
+
+      const cards = Array.from(window.document.querySelectorAll("[data-journey]"));
+      assert.equal(cards.length, 6, "six journey cards render");
+      for (const card of cards) {
+        card.click();
+        const page = window.document.getElementById("page-journeys");
+        assert.match(page.textContent, /Journey contract/, `${card.dataset.journey} renders its contract`);
+        assert.match(page.textContent, /Component applicability/, `${card.dataset.journey} renders applicability`);
+      }
+      // Crop mismatch must suppress the fixture result.
+      const cropSelect = window.document.querySelector('[aria-label="Crop for this scenario view"]');
+      cropSelect.value = "cucumber";
+      cropSelect.dispatchEvent(new window.Event("change", { bubbles: true }));
+      const mismatched = window.document.getElementById("page-journeys").textContent;
+      if (mismatched.includes("tomato")) {
+        assert.match(mismatched, /NO_CORRESPONDING_FIXTURE_RESULT/);
+      }
+
+      window.location.hash = "#/sensors";
+      window.dispatchEvent(new window.Event("hashchange"));
+      const scenarioSelect = window.document.querySelector('[data-focus-key="sensor-scenario"]');
+      assert.ok(scenarioSelect, "the scenario selector exists");
+      scenarioSelect.value = "missing";
+      scenarioSelect.dispatchEvent(new window.Event("change", { bubbles: true }));
+      const sensorText = window.document.getElementById("page-sensors").textContent;
+      assert.match(sensorText, /missing: flow_pulses is absent/);
+      assert.equal(window.document.querySelectorAll("[data-channel]").length, 15, "all fifteen channels remain selectable");
+    })
+  : test("journey and scenario interaction (skipped: jsdom not installed)", () => {
+      assert.ok(true);
+    });
+
 domTest;
+domTest2;

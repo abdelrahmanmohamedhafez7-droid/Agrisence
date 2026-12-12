@@ -143,23 +143,36 @@ test("malformed encoding, null bytes and separators are refused with 4xx", async
   });
 });
 
-test("symlink escape from the served root is refused", async () => {
-  const link = path.join(ROOT, ".p3-link-outside");
+test("symlink aliases cannot smuggle in outside, hidden, private or non-servable content", async () => {
   const outside = path.join(os.tmpdir(), `p3-outside-${process.pid}.txt`);
+  const hiddenTarget = path.join(ROOT, ".p3-hidden-marker");
+  const privateTarget = path.join(ROOT, "secrets.json");
+  const nonServableTarget = path.join(ROOT, "package.json");
+  const links = [
+    { link: "p3-link-outside.js", target: outside, content: "OUTSIDE-CONTENT" },
+    { link: "p3-link-hidden.js", target: hiddenTarget, content: "HIDDEN-CONTENT" },
+    { link: "p3-link-private.js", target: privateTarget, content: "PRIVATE-CONTENT" },
+    { link: "p3-link-nonservable.js", target: nonServableTarget, content: null }
+  ];
   fs.writeFileSync(outside, "OUTSIDE-CONTENT\n");
-  try {
-    fs.symlinkSync(outside, link, "file");
-  } catch {
-    return; // platform without symlink support: nothing to assert
+  fs.writeFileSync(hiddenTarget, "HIDDEN-CONTENT\n");
+  fs.writeFileSync(privateTarget, "PRIVATE-CONTENT\n");
+  for (const item of links) {
+    try { fs.symlinkSync(item.target, path.join(ROOT, item.link), "file"); } catch { return; }
   }
   try {
     await withServer(async (port) => {
-      const response = await request(port, "/.p3-link-outside");
-      assert.ok([403, 404].includes(response.status), `symlink escape -> ${response.status}`);
-      assert.doesNotMatch(response.body, /OUTSIDE-CONTENT/);
+      for (const item of links) {
+        const response = await request(port, `/${item.link}`);
+        assert.ok([403, 404].includes(response.status), `${item.link} -> ${response.status}`);
+        if (item.content) assert.doesNotMatch(response.body, new RegExp(item.content));
+        assert.doesNotMatch(response.body, /OUTSIDE-CONTENT|HIDDEN-CONTENT|PRIVATE-CONTENT/);
+      }
     });
   } finally {
-    fs.rmSync(link, { force: true });
+    for (const item of links) fs.rmSync(path.join(ROOT, item.link), { force: true });
+    fs.rmSync(hiddenTarget, { force: true });
+    fs.rmSync(privateTarget, { force: true });
     fs.rmSync(outside, { force: true });
   }
 });
@@ -193,16 +206,18 @@ test("error responses do not leak filesystem paths", async () => {
   });
 });
 
-test("a non-loopback binding is refused without explicit authorization", async () => {
-  const port = await freePort();
-  const child = spawn(process.execPath, [SERVER], {
-    cwd: ROOT,
-    env: { ...process.env, PORT: String(port), HOST: "0.0.0.0" },
-    stdio: ["ignore", "pipe", "pipe"]
-  });
-  let stderr = "";
-  child.stderr.on("data", (chunk) => { stderr += chunk; });
-  const code = await new Promise((resolve) => child.once("exit", resolve));
-  assert.equal(code, 1, "server must exit rather than expose a public listener");
-  assert.match(stderr, /refusing to bind/);
+test("a non-loopback binding is refused, including with the former opt-in", async () => {
+  for (const env of [{ HOST: "0.0.0.0" }, { HOST: "0.0.0.0", ALLOW_NON_LOOPBACK: "1" }]) {
+    const port = await freePort();
+    const child = spawn(process.execPath, [SERVER], {
+      cwd: ROOT,
+      env: { ...process.env, PORT: String(port), ...env },
+      stdio: ["ignore", "pipe", "pipe"]
+    });
+    let stderr = "";
+    child.stderr.on("data", (chunk) => { stderr += chunk; });
+    const code = await new Promise((resolve) => child.once("exit", resolve));
+    assert.equal(code, 1, `HOST=${env.HOST} must exit rather than expose a public listener`);
+    assert.match(stderr, /refusing to bind/);
+  }
 });

@@ -964,6 +964,123 @@ classification, and planned test type.
   `evidence/P3-03B/01_DOM_RENDER_EVIDENCE.md`.
 
 
+### S81 — Backend authorization requires both prerequisites
+
+* **Provenance:** `engineering_gui/src/api/readOnlyAdapter.js`.
+* **Applicable features:** P3-C-07.
+* **Preconditions:** none.
+* **Input:** construct adapters with one prerequisite at a time.
+* **Expected behaviour:** `enabled === false` for permission-only and
+  isolation-only; `true` only when both are explicit booleans.
+* **Safety invariant:** a loopback origin alone never enables a request.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** unit test.
+* **Execution:** `tests/readOnlyAdapter.test.mjs` truth table (4 cases).
+
+### S82 — Invalid isolation records never enable a request
+
+* **Provenance:** `engineering_gui/src/api/readOnlyAdapter.js`.
+* **Applicable features:** P3-C-07.
+* **Preconditions:** none.
+* **Input:** isolation records `null`, `"true"`, `1`, `{}`, `{verified:true}`,
+  `{isolatedStore:true}`, `{verified:"true"}`, `{verified:true, isolatedStore:1}`.
+* **Expected behaviour:** `isolationVerified === false` and `enabled === false`.
+* **Safety invariant:** truthy strings and partial records are not proofs.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** unit test.
+* **Execution:** `tests/readOnlyAdapter.test.mjs` invalid-record loop.
+
+### S83 — Unpinned endpoints are non-executable
+
+* **Provenance:** `engineering_gui/src/api/readOnlyAdapter.js`.
+* **Applicable features:** P3-C-08.
+* **Preconditions:** adapter fully configured.
+* **Input:** `request("config")`.
+* **Expected behaviour:** typed `UNPINNED_CONTRACT` error; no fetch call.
+* **Safety invariant:** a proposed template is not an executable endpoint.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** unit test.
+* **Execution:** `tests/readOnlyAdapter.test.mjs`.
+
+### S84 — Invalid response payloads are rejected
+
+* **Provenance:** `engineering_gui/src/api/readOnlyAdapter.js`.
+* **Applicable features:** P3-C-08.
+* **Preconditions:** adapter fully configured.
+* **Input:** payloads `{"unexpected":true}`, `[]`, `"ok"`, `{"status":"ok","version":"1"}`,
+  `{"status":"ok","version":"1","bufferLength":"7"}`, invalid JSON.
+* **Expected behaviour:** typed `INVALID_RESPONSE`; no projected data is returned.
+* **Safety invariant:** dropping unknown fields is not schema validation.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** unit test.
+* **Execution:** `tests/readOnlyAdapter.test.mjs`.
+
+### S85 — Profile lookup rejects inherited names
+
+* **Provenance:** `engineering_gui/src/api/profile.js`.
+* **Applicable features:** P3-A-12.
+* **Preconditions:** none.
+* **Input:** `new ProfileController("constructor" | "toString" | "__proto__")`,
+  `select(...)`, `describeProfile(...)`.
+* **Expected behaviour:** typed `UNKNOWN_PROFILE`; profile and generation unchanged.
+* **Safety invariant:** prototype members are not profiles.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** unit test.
+* **Execution:** `tests/profile.test.mjs`.
+
+### S86 — Loopback-only binding has no public escape
+
+* **Provenance:** `engineering_gui/serve.mjs`.
+* **Applicable features:** P3-A-13.
+* **Preconditions:** none.
+* **Input:** `HOST=0.0.0.0` with and without `ALLOW_NON_LOOPBACK=1`.
+* **Expected behaviour:** process exits 1 with `refusing to bind`.
+* **Safety invariant:** an environment variable is not separate authorization.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** HTTP integration test.
+* **Execution:** `tests/httpServer.test.mjs`.
+
+### S87 — Symlink aliases cannot smuggle content
+
+* **Provenance:** `engineering_gui/serve.mjs`.
+* **Applicable features:** P3-A-13.
+* **Preconditions:** harmless marker fixtures created in private scratch.
+* **Input:** symlinks to a file outside the root, to a hidden file, to a
+  private-name file and to a non-servable file inside the root.
+* **Expected behaviour:** 403 or 404 with no marker content in the body.
+* **Safety invariant:** containment is checked on the resolved path.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** HTTP integration test.
+* **Execution:** `tests/httpServer.test.mjs`.
+
+### S88 — Sensor scenarios expose every non-nominal condition
+
+* **Provenance:** `engineering_gui/src/pages/sensors.js`.
+* **Applicable features:** P3-B-23.
+* **Preconditions:** MOCK bundle loaded.
+* **Input:** select each of six scenarios.
+* **Expected behaviour:** all fifteen channel identities remain; missing is
+  `null`, stale keeps its value, invalid keeps a flagged value, fault has no
+  usable value, conflict keeps both sources unresolved.
+* **Safety invariant:** absence is never converted to zero.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** unit test plus DOM harness.
+* **Execution:** `tests/workflowPages.test.mjs`; DOM variant skipped without jsdom.
+
+### S89 — Journey contracts and applicability are rendered for all six journeys
+
+* **Provenance:** `engineering_gui/src/domain/journeyContract.js`.
+* **Applicable features:** P3-B-24.
+* **Preconditions:** MOCK bundle loaded.
+* **Input:** select each of the six journey cards.
+* **Expected behaviour:** contract table and component-applicability table
+  render; recommend journeys do not require a crop.
+* **Safety invariant:** selection never issues a request.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** static assertions plus DOM harness.
+* **Execution:** `tests/workflowPages.test.mjs`; DOM variant skipped without jsdom.
+
+
 ## 3. Coverage summary
 
 | Dimension | Coverage |
@@ -1022,6 +1139,15 @@ classification, and planned test type.
 | Missing versus zero/false | S71 |
 | Locale and theme pressed state | S72 |
 | Adapter key and isolation gating | S73 |
+| Authorization truth table | S81 |
+| Isolation record validity | S82 |
+| Unpinned endpoint refusal | S83 |
+| Response schema rejection | S84 |
+| Profile enumeration | S85 |
+| Loopback-only binding | S86 |
+| Symlink alias containment | S87 |
+| Sensor scenarios | S88 |
+| Journey contracts | S89 |
 | Sensor series gaps | S74 |
 | Local synthetic override validation | S75 |
 | Journey mismatch and required input | S76, S77 |
@@ -1041,6 +1167,8 @@ classification, and planned test type.
 * S37–S39 encode the P3-01-R1 correction that transport admissibility and
   side-effect safety are separate dimensions; they do not change any capability
   status recorded in the feature matrix.
+* S81–S89 are P3-03AB-R1 correction scenarios; each was exercised by unit,
+  static or HTTP-integration assertions. None is browser evidence.
 * S74–S80 are P3-03B workflow scenarios. They were exercised with unit tests
   and a jsdom harness; none is browser evidence.
 * S60–S73 are P3-03A hardening scenarios. Several were executed as HTTP or

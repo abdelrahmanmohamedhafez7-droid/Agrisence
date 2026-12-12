@@ -72,11 +72,13 @@ function restoreFocus(token) {
 
 function setOverride(channel, value) {
   overrides = Object.freeze({ ...overrides, [channel]: value });
+  editorMessage = `${channel}: local synthetic value applied in this session only; no backend model was run.`;
   render();
 }
 
 function resetOverrides() {
   overrides = Object.freeze({});
+  editorMessage = "All local inputs cleared; the fixture readings are restored.";
   render();
 }
 
@@ -100,6 +102,8 @@ let qualityFilter = "";
 let irrigationVariant = "completed";
 let cameraVariant = "unavailable";
 let overrides = Object.freeze({});
+let editorMessage = null;
+let sensorScenario = "nominal";
 let journeyDraft = Object.freeze({ cropId: "", note: "" });
 
 let lastError = null;
@@ -208,9 +212,16 @@ function render({ announce = false } = {}) {
     selectedChannel,
     query,
     qualityFilter,
+    sensorScenario,
+    editorMessage,
     onFilterChange: (patch) => {
       if (typeof patch.query === "string") query = patch.query;
       if (typeof patch.quality === "string") qualityFilter = patch.quality;
+      render();
+    },
+    onScenarioChange: (value) => {
+      sensorScenario = typeof value === "string" ? value : "nominal";
+      editorMessage = null;
       render();
     },
     onSelectJourney: (id) => { selectedJourney = id; render(); },

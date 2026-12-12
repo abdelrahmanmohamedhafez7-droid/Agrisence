@@ -17,9 +17,10 @@ cd engineering_gui
 node serve.mjs
 ```
 
-Then open <http://127.0.0.1:8080>. The server binds loopback only by default;
-override the port with `PORT=9000 node serve.mjs`. A non-loopback binding is
-refused unless `ALLOW_NON_LOOPBACK=1` is set explicitly.
+Then open <http://127.0.0.1:8080>. The server binds loopback only; there is no
+public-bind escape hatch, because an environment variable is not separate
+authorization. Override the port with `PORT=9000 node serve.mjs`; a non-loopback
+`HOST` always fails at startup.
 
 To run the tests:
 

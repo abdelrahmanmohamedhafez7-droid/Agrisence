@@ -362,7 +362,7 @@
     "G04 alert/incident store not implemented",
     "P3-03A: no browser engine; real-browser acceptance remains blocked (see evidence/P3-03A/05_REMAINING_LIMITATIONS.md)"
   ],
-  "next_action": "Publish the P3-03B workflow checkpoint, then continue with P3-03C (operational diagnostics and export).",
+  "next_action": "Publish the P3-03AB-R1 correction checkpoint (adapter authorization, response contracts, profile enumeration, loopback-only server, sensor scenarios, journey contracts), then continue with P3-03C.",
   "general_central_review_required": false,
   "owner_action_required": false,
   "acceptance_flags": {
@@ -486,5 +486,17 @@
       "no_corresponding_fixture_result"
     ],
     "diagnostics": "R1–R5 described as not performed; configured/loaded distinction"
+  },
+  "p3_03ab_r1_scope": {
+    "corrections": [
+      "readOnlyAdapter: enabled requires BOTH allowBackendAccess===true AND a strict isolation record (verified===true, isolatedStore===true); single-prerequisite configurations are disabled.",
+      "readOnlyAdapter: response contracts pinned for six endpoints; unpinned endpoints remain proposed and non-executable; generic key-name sanitisation removed.",
+      "readOnlyAdapter: body consumption stays inside the timeout/cancellation window; invalid JSON and schema violations are typed INVALID_RESPONSE.",
+      "profile: own-property membership and closed enumeration for constructor, select, is() and describeProfile(); disabled backend profile cannot be initialised.",
+      "serve.mjs: ALLOW_NON_LOOPBACK removed; loopback-only binding; symlink aliases resolving to hidden, private or non-servable targets are refused.",
+      "sensors: six explicit reading scenarios (nominal, missing, stale, invalid, fault, conflicting) with quality, freshness, provenance and synthetic marker kept separate.",
+      "journeys: per-journey contract (required/optional/unavailable inputs, restriction, component applicability) rendered for all six journeys."
+    ],
+    "not_done": "No real backend was enabled; no browser execution was possible; no production or device connectivity was attempted."
   }
 }

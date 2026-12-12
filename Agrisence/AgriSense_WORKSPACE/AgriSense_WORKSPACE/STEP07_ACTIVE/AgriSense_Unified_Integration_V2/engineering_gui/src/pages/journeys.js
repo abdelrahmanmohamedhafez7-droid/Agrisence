@@ -1,6 +1,7 @@
 /** Six-Journey Scenario Builder: selection changes what is displayed, never what is sent. */
 import { badge, callout, table, timelineList, el, kvList } from "../components/status.js";
 import { JOURNEY_IDS, getJourney } from "../domain/journeys.js";
+import { contractFor } from "../domain/journeyContract.js";
 import { orderTimeline } from "../state/timeline.js";
 import { pageHeader, provenanceFooter, dataSourceLine, section } from "./common.js";
 
@@ -83,6 +84,41 @@ export function renderJourneys(container, ctx) {
     ["request issued by selection", "none"]
   ]);
   detail.appendChild(facts);
+
+  const contract = contractFor(selectedId);
+  if (contract) {
+    detail.appendChild(section("Journey contract", "what this view may require, and what it cannot execute"));
+    detail.appendChild(table(["Contract item", "Value"], [
+      ["required input", contract.requiredInputs.length ? contract.requiredInputs.join(", ") : "none"],
+      ["optional input", contract.optionalInputs.join(", ")],
+      ["unavailable in this shell", contract.unavailableInputs.join(", ")],
+      ["restriction", contract.restriction]
+    ]));
+    detail.appendChild(section("Component applicability", "executed, skipped and unavailable are distinct"));
+    const rows = [];
+    for (const key of contract.components) {
+      if (key === "model_presence") {
+        rows.push(["Model presence", scenarioRecord?.model ? `${scenarioRecord.model.id} · ${scenarioRecord.model.status}` : "no model fixture",
+          scenarioRecord?.model?.status === "unsupported" ? "unavailable — no trained model" : "reported — never executed"]);
+      } else if (key === "ranking") {
+        rows.push(["Ranking / recommendation", "no ranking fixture", "skipped — no ranking or inference performed"]);
+      } else if (key === "actuation") {
+        rows.push(["Actuation", "actuation: none", "unavailable — no command authorised"]);
+      } else if (key === "irrigation_lifecycle") {
+        rows.push(["Irrigation lifecycle", scenarioRecord?.irrigation ? `${scenarioRecord.irrigation.operationId} · ${scenarioRecord.irrigation.state}` : "no fixture",
+          scenarioRecord?.irrigation ? "rendered from fixture" : "unavailable — no fixture in this journey"]);
+      } else if (key === "ventilation") {
+        rows.push(["Ventilation windows", scenarioRecord?.windows?.length ? `${scenarioRecord.windows.length} window identities` : "no fixture",
+          scenarioRecord?.windows?.length ? "rendered from fixture" : "unavailable — no fixture in this journey"]);
+      } else if (key === "monitoring") {
+        rows.push(["Monitoring readings", `${scenarioRecord?.readings?.length ?? 0} channel readings`, "rendered from fixture"]);
+      } else if (key === "camera_capture") {
+        rows.push(["Camera capture", scenarioRecord?.camera?.captureStatus ?? "no fixture",
+          scenarioRecord?.camera ? "unavailable — capture path blocked" : "unavailable — no fixture in this journey"]);
+      }
+    }
+    detail.appendChild(table(["Component", "Fixture basis", "Status"], rows));
+  }
 
   const fixtureCrop = scenarioRecord?.crop?.id ?? null;
   const draftCrop = draft.cropId ?? "";

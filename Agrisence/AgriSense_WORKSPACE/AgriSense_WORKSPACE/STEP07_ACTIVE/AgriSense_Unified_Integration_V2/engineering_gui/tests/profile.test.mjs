@@ -89,3 +89,37 @@ test("theme application persists and reports state", () => {
   }
   assert.ok(preferredTheme() === THEMES.light || preferredTheme() === THEMES.dark);
 });
+
+test("inherited object names are never accepted as profiles", () => {
+  for (const name of ["constructor", "toString", "hasOwnProperty", "__proto__", "valueOf"]) {
+    assert.throws(() => new ProfileController(name), SourceError, `constructor accepted ${name}`);
+    const controller = new ProfileController();
+    assert.throws(() => controller.select(name), SourceError, `select accepted ${name}`);
+    assert.equal(describeProfile(name), null);
+    assert.equal(controller.profile, "MOCK", `${name} changed the active profile`);
+    assert.equal(controller.generation, 0);
+  }
+  assert.throws(() => new ProfileController(null), SourceError);
+  // undefined keeps the documented default.
+  assert.equal(new ProfileController(undefined).profile, "MOCK");
+});
+
+test("the disabled backend profile cannot be initialized or selected", () => {
+  assert.throws(() => new ProfileController("READ_ONLY_BACKEND"), (error) => error.code === "PROFILE_DISABLED");
+  const controller = new ProfileController();
+  assert.throws(() => controller.select("READ_ONLY_BACKEND"), (error) => error.code === "PROFILE_DISABLED");
+  assert.equal(controller.profile, "MOCK");
+});
+
+test("a rejected selection issues no request and leaves state untouched", () => {
+  const controller = new ProfileController();
+  const seen = [];
+  controller.subscribe((event) => seen.push(event));
+  assert.throws(() => controller.select("constructor"));
+  assert.throws(() => controller.select("READ_ONLY_BACKEND"));
+  assert.deepEqual(seen, []);
+  assert.equal(controller.profile, "MOCK");
+  assert.equal(controller.generation, 0);
+  assert.equal(controller.is("MOCK"), true);
+  assert.equal(controller.is("constructor"), false);
+});
