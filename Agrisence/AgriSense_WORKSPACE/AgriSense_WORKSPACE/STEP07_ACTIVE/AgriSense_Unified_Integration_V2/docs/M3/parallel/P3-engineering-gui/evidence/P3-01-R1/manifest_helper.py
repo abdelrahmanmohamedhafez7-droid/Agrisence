@@ -54,7 +54,7 @@ def main() -> int:
                       "sha256": sha256_file(full)})
     files.sort(key=lambda entry: entry["path"])
     ui = []
-    for relative in walk(engineering, {".git", "node_modules"}):
+    for relative in walk(engineering, {".git", "node_modules", "playwright-report", "test-results", "__pycache__", ".venv"}):
         full = os.path.join(engineering, relative)
         ui.append({"path": relative, "bytes": os.path.getsize(full),
                    "sha256": sha256_file(full)})

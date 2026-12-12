@@ -97,7 +97,7 @@ def list_files(root: str, relative_root: str):
     base = os.path.join(root, relative_root)
     found = []
     for current, dirs, files in os.walk(base):
-        dirs[:] = sorted(d for d in dirs if d not in {"node_modules", ".git", "__pycache__", ".venv"})
+        dirs[:] = sorted(d for d in dirs if d not in {"node_modules", ".git", "__pycache__", ".venv", "playwright-report", "test-results"})
         for name in sorted(files):
             full = os.path.join(current, name)
             found.append(os.path.relpath(full, root))
@@ -271,7 +271,9 @@ def main() -> int:
     missing_delivery = [path for path in delivery_files if path not in covered]
     ui_index = {os.path.join(ENGINEERING_REL, entry.get("path")): entry for entry in manifest.get("ui_files", [])}
     missing_ui = [path for path in ui_files if path not in ui_index]
-    ui_hash_errors = []
+    extra_delivery = sorted(covered - set(delivery_files))
+    extra_ui = sorted(set(ui_index) - set(ui_files))
+    ui_hash_errors = [f"extra:{path}" for path in extra_ui]
     for path in ui_files:
         entry = ui_index.get(path)
         if not entry:
@@ -280,7 +282,7 @@ def main() -> int:
             ui_hash_errors.append(f"size:{path}")
         if sha256_file(os.path.join(repo, path)) != entry.get("sha256"):
             ui_hash_errors.append(f"sha:{path}")
-    check("manifest_complete_coverage", not missing_delivery and not missing_ui,
+    check("manifest_complete_coverage", not missing_delivery and not missing_ui and not extra_delivery and not extra_ui,
           f"delivery_files={len(delivery_files)} ui_files={len(ui_files)} "
           f"missing_delivery={missing_delivery[:5]} missing_ui={missing_ui[:5]}")
     check("ui_manifest_entries_verified", not ui_hash_errors,

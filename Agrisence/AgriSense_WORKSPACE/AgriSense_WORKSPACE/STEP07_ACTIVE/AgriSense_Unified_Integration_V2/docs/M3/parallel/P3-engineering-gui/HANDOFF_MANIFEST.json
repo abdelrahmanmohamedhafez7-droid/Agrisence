@@ -1,16 +1,16 @@
 {
   "schema": "p3-engineering-gui/handoff-manifest/v3",
-  "checkpoint": "P3-04-R1_FINITE_CLOSEOUT_CORRECTIONS",
+  "checkpoint": "P3-04-R2-R1_INDEPENDENT_MANIFEST_RECONCILIATION",
   "subject_commit": null,
-  "prior_subject_commit": "b4eaae600d0aeb5f87cb30d556da40387e289e81",
-  "note": "Lists every artefact in the delivery root except itself, plus the engineering_gui/ sources it depends on. The manifest's own hash depends on its own content, so it is excluded deliberately; a reader can recompute all other entries and detect drift. subject_commit is filled in only by a separate publication receipt commit, so no containing commit embeds its own SHA. The manifest was regenerated for the P3-04-R2-R1 causal export closure; file sizes and SHA-256 digests are recomputed over the working tree with root-relative paths.",
+  "prior_subject_commit": "fcca3f7c89abb173cee38f6bc88ebc4c55a9d249",
+  "note": "Manifest covers exact tracked delivery and UI files; excludes itself and untracked generated browser reports. Independent reconciliation of one stale generated report entry; all other unchanged entries preserved.",
   "verification": {
     "method": "sha256 recomputed over working-tree bytes at authoring time; re-verified against the published tree after the fast-forward push",
     "scope": "files only; directories are not listed"
   },
   "counts": {
     "files": 124,
-    "ui_files": 75
+    "ui_files": 74
   },
   "files": [
     {
@@ -25,8 +25,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 19463,
-      "sha256": "d84be43429961984a8fb36b3904bf8675e1cb4d16ba4ec4690084d81dcee071d"
+      "bytes": 20432,
+      "sha256": "b966d1bcd1f6d76ea6b98475dcf8a18d1a7e542d1d1c29fb8d2c81c9315a20d2"
     },
     {
       "path": "ENGINEERING_STUDIO_USER_AND_INTEGRATION_GUIDE.md",
@@ -90,8 +90,8 @@
     },
     {
       "path": "RECOVERY.md",
-      "bytes": 14100,
-      "sha256": "2b0d20f387b9df1a8d35b4bcb4e1e6daaa3acfaca7271df4dbff3cd055329c1f"
+      "bytes": 14636,
+      "sha256": "04b93afd8d7acdf6f49562ed88a4d446c97f43ab4039071b6d7c1f75c9357f40"
     },
     {
       "path": "SCENARIO_FIXTURE_CONTRACT.json",
@@ -110,13 +110,13 @@
     },
     {
       "path": "STATUS.json",
-      "bytes": 40309,
-      "sha256": "ad920a402238134fd11605ac7b1cd401f5f024bc55f020457b16494480faf4ee"
+      "bytes": 40946,
+      "sha256": "ea645f534ecf4ca20d86d0670bf696e2ca4fc25b5d23155a591a0e939d64ded7"
     },
     {
       "path": "STATUS.md",
-      "bytes": 29808,
-      "sha256": "b7b65cbf052ce6f9d5113c668a5aabf2c015de65989fb3c0c0dae6e86f98dce9"
+      "bytes": 30777,
+      "sha256": "b8c19056479e95a1e5e1e678558aa02dbbc0a26f6a20a446adf7d62d9d5c8941"
     },
     {
       "path": "UI_DESIGN_TOKENS.md",
@@ -145,13 +145,13 @@
     },
     {
       "path": "evidence/P3-01-R1/manifest_helper.py",
-      "bytes": 2757,
-      "sha256": "d03204dab9cf6bb2b1c19567c9ea21e49e4ddaf910137c2d6829928c734dc326"
+      "bytes": 2818,
+      "sha256": "80bafcb46894935fc5372b738e8281fdb608c6eda8ba419dedeedcc6f242dcaa"
     },
     {
       "path": "evidence/P3-01-R1/validate_p3_01_r1.py",
-      "bytes": 24735,
-      "sha256": "a58b87efdbe192acdfff359b0b7629de46d1014f4cad6c081b022d7d6a00d422"
+      "bytes": 24960,
+      "sha256": "494c033e9e2bc50231c11aec297f541f936c1b42f78f8112c653ec9a90745ed1"
     },
     {
       "path": "evidence/P3-01/01_ENTRY_IDENTITY.md",
@@ -886,11 +886,6 @@
       "path": "tests/browser/package.json",
       "bytes": 490,
       "sha256": "41528c7e7833d006afed00fae79ebd0ea9eceeefb5a6212c5aa0e41aba7d20a4"
-    },
-    {
-      "path": "tests/browser/playwright-report/index.html",
-      "bytes": 455770,
-      "sha256": "dacdde37cf9adb64778b2a6d8e05d3b5e2ffa7621b3b9b13c032ff4f6bfd50f6"
     },
     {
       "path": "tests/browser/playwright.config.mjs",

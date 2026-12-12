@@ -318,3 +318,8 @@ P3-02 documentation set.
 - **Browser** — preflight passes and discovery registers 54 cases; real-browser
   execution remains NOT_RUN because no browser binary or Playwright browser
   cache exists and the previously blocked download was not repeated.
+
+
+## Independent P3 review — R2-R1 manifest reconciliation
+
+Reviewed source: `fcca3f7c89abb173cee38f6bc88ebc4c55a9d249` (35 linear commits from immutable base; 199 added paths, no out-of-scope paths). The independently applied cumulative patch had matching path/blob fingerprint `8eb878b9`. Independent Node 22.16.0 run: 155 registered, 150 passed, 5 skipped, zero failed. Arena reports 155/155 with jsdom and 56 browser cases discovered, zero executed. The original manifest incorrectly listed `engineering_gui/tests/browser/playwright-report/index.html`, an untracked generated report absent from the published tree. This correction removes only that stale entry, reconciles coordination status and prevents generated reports from entering future manifest walks. No application runtime files are changed. Browser qualification and final MOCK acceptance remain pending; READ_ONLY_BACKEND disabled. All integration/production/physical/merge permissions remain false.

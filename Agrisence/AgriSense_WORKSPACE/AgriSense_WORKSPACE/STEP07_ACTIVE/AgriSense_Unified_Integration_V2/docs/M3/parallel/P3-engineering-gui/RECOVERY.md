@@ -457,3 +457,8 @@ The canonical contract record is generated from
 `node --test tests/*.mjs` from a dependency-free extraction (four explicit
 skips). Real-browser evidence requires an approved browser-capable environment;
 do not substitute an arbitrary browser or bypass an allowlist.
+
+
+## R14 — Generated report was incorrectly indexed
+
+Use a clean published checkout to verify exact manifest coverage before installing tools. `playwright-report` and `test-results` are generated output, not source; keep them outside tracked deliverables. R2-R1's manifest included a report absent from the published tree. The independent reconciliation removes that stale entry and makes the validator reject extra manifest entries. Use the committed locks and actual browser execution for qualification; discovery is not execution.

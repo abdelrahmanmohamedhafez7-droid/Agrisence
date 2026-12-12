@@ -1,11 +1,11 @@
 {
   "schema": "p3-engineering-gui/status/v3",
   "lane": "P3",
-  "checkpoint": "P3-04-R1_FINITE_CLOSEOUT_CORRECTIONS",
-  "assignment": "Assignment 05 \u2014 P3-03 incremental checkpoint B: overview, sensor studio, six-journey builder and diagnostics",
-  "subject": "Interactive workflow pages built on the hardened P3-03A shell",
+  "checkpoint": "P3-04-R2-R1_INDEPENDENT_MANIFEST_RECONCILIATION",
+  "assignment": "Assignment 10 — R2-R1 causal export closure; independent manifest reconciliation",
+  "subject": "Fixture-view delivery and isolated MOCK qualification pending",
   "final_disposition": "P3_BLOCKED_WITH_ACTUAL_EVIDENCE",
-  "revision_disposition": "P3_04_R1_FINITE_CLOSEOUT_CORRECTIONS_APPLIED",
+  "revision_disposition": "R2_R1_CAUSAL_EXPORT_CORRECTION_PUBLISHED_BROWSER_PENDING",
   "disposition_reasons": [
     "P3-03D-R1 closed the browser-suite, DOM-accounting, view-state, alert-timeline, journey-reconciliation and version-identity gaps without claiming browser execution.",
     "P3-04 packages the functional MOCK studio with a 27-section user and integration guide, an Egyptian Arabic quick-start, clean-extraction verification and final matrices.",
@@ -33,7 +33,7 @@
     "Read-only adapter implements symbolic endpoint keys, identifier validation, loopback-only origin, redirect refusal and response sanitisation.",
     "Simulator persistence correction applied to architecture documents and decisions (SQLite-backed backend services are not executed in the browser).",
     "P3-02 documentation set and fixture contract added; P3-02 records appended to the feature matrix without altering P3-01 records.",
-    "P3-02 scenarios S40\u2013S59 added to the scenario matrix.",
+    "P3-02 scenarios S40–S59 added to the scenario matrix.",
     "R1 validator extended with committed-delta scope, staged-delta scope, manifest completeness and five negative controls.",
     "serve.mjs hardened: loopback default, non-loopback refusal, raw-target validation, dotfile/hidden-path denial, single-decode traversal policy, asset allowlist, controlled 4xx errors.",
     "HTTP integration tests added (10) covering positive and negative controls against real handler responses.",
@@ -47,7 +47,7 @@
     "Sensor Studio: deterministic per-channel series rendered with preserved gaps (hatched segments) and an explicit gap caption.",
     "Six-Journey Scenario Builder: editable crop selection and note with required-field validation and NO_CORRESPONDING_FIXTURE_RESULT on mismatch.",
     "Overview: selected journey, fixture identity, actuation = none and operation-record timeline.",
-    "Diagnostics: R1\u2013R5 rule families reported as not performed; configured-versus-loaded section; loaded-in-this-shell column.",
+    "Diagnostics: R1–R5 rule families reported as not performed; configured-versus-loaded section; loaded-in-this-shell column.",
     "workflowPages test file (7 assertions) covering the four workflow pages.",
     "P3-03D-R1: repaired the browser qualification suite (shell-text contamination, undefined config spread, assertion defects) and completed static gates (npm ci, config load, 50-test discovery).",
     "P3-03D-R1: replaced assert.ok(true) jsdom fallbacks with explicit skips; suite accounting now reports 117 registered / 114 passed / 0 failed / 3 skipped / 0 blocked.",
@@ -77,7 +77,7 @@
   "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "base_tree": "2857740bc8733b6db5336f855138c854a476c451",
   "base_parent": "a3ee12cd525292a9c8678ed53597bb0321155aba",
-  "subject_sha": "0b8f9c17e5c90bed00f4ff51e4ec4d19bae105ce",
+  "subject_sha": "fcca3f7c89abb173cee38f6bc88ebc4c55a9d249",
   "subject_tree": "a466ca7cf98862e4736a1e7d8bb75a59e74266a9",
   "subject_parent": "a0e7e1724b1fc9335b2d8a74cf9fd5c296db11a9",
   "content_commit": null,
@@ -391,7 +391,7 @@
     "general_central_last_observed": "d62fd8313f1ff9d566c381ac1e784a943cdc9d33",
     "main_last_observed": "d80f903eb4d980c8e21d64447c31fc904f860a86",
     "f04_runtime_qualification": "PARTIALLY_QUALIFIED",
-    "modularity_matrix": "MOD-01\u2026MOD-12 referenced, not claimed"
+    "modularity_matrix": "MOD-01…MOD-12 referenced, not claimed"
   },
   "test_results": {
     "structural_validator": {
@@ -653,9 +653,9 @@
     "G04 alert/incident store not implemented",
     "P3-03A: no browser engine; real-browser acceptance remains blocked (see evidence/P3-03A/05_REMAINING_LIMITATIONS.md)"
   ],
-  "next_action": "Independent P3 closeout review; owner-side real-browser qualification remains NOT_RUN pending an approved browser-capable environment.",
+  "next_action": "Qualify the exact reconciled candidate in an approved isolated browser environment using locked DOM and Playwright tooling; independent acceptance remains pending.",
   "general_central_review_required": false,
-  "owner_action_required": false,
+  "owner_action_required": true,
   "acceptance_flags": {
     "lane_accepted": false,
     "project_accepted": false,
@@ -676,7 +676,7 @@
     "L-13: historical acceptance records not re-run"
   ],
   "documented_inconsistencies": [
-    "I-01: soil_ec unit mS/cm (simulator) vs \u00b5S/cm (inventory)",
+    "I-01: soil_ec unit mS/cm (simulator) vs µS/cm (inventory)",
     "I-02: humidity '%' (simulator) vs '%RH' (model contract)",
     "I-03: raw_adc bit depth and reference voltage undocumented",
     "I-04: 15 physical channels vs 7 logical REST sources are not one-to-one",
@@ -689,7 +689,7 @@
     "No A4 file was merged, cherry-picked, or copied into the delivery root.",
     "No GUI implementation was produced in R1; engineering_gui/ remains the future implementation root.",
     "No test was executed against the canonical backend.",
-    "No modularity (MOD-01\u2026MOD-12), G05, or G06 acceptance is claimed."
+    "No modularity (MOD-01…MOD-12), G05, or G06 acceptance is claimed."
   ],
   "r1_gates": {
     "R1_CORRECTIONS_COMPLETE": true,
@@ -699,7 +699,7 @@
     "evidence": {
       "corrections": "evidence/P3-01-R1/INDEPENDENT_REVIEW_CORRECTIONS.md (R1-C01 to R1-C05)",
       "focused_checks": "evidence/P3-01-R1/VALIDATION_RESULTS.json (31 checks, exit 0)",
-      "readback": "STATUS.md \u00a710.3; evidence/P3-01/02_REMOTE_INVENTORY.md \u00a73.1",
+      "readback": "STATUS.md §10.3; evidence/P3-01/02_REMOTE_INVENTORY.md §3.1",
       "out_of_scope": "git status after the revision commits shows changes only under docs/M3/parallel/P3-engineering-gui/"
     },
     "note": "The gate booleans record structural and publication checks. They are not a claim of runtime verification, backend acceptance, or physical commissioning."
@@ -776,7 +776,7 @@
       "required_input_missing",
       "no_corresponding_fixture_result"
     ],
-    "diagnostics": "R1\u2013R5 described as not performed; configured/loaded distinction"
+    "diagnostics": "R1–R5 described as not performed; configured/loaded distinction"
   },
   "p3_03ab_r1_scope": {
     "corrections": [
@@ -814,5 +814,23 @@
     ],
     "browser_qualification": "NOT_RUN"
   },
-  "production_ready": false
+  "production_ready": false,
+  "current_independent_review": {
+    "reviewed_source": "fcca3f7c89abb173cee38f6bc88ebc4c55a9d249",
+    "immutable_base_commits": 35,
+    "published_files": 199,
+    "patch_inventory_fingerprint": "8eb878b9",
+    "node_version": "22.16.0",
+    "node_registered": 155,
+    "node_passed": 150,
+    "node_skipped": 5,
+    "node_failed": 0,
+    "arena_dom_reported_registered": 155,
+    "arena_dom_reported_passed": 155,
+    "browser_discovered_reported": 56,
+    "browser_executed": 0,
+    "manifest_original_extra_entry": "tests/browser/playwright-report/index.html",
+    "application_source_changed": false,
+    "acceptance_pending": true
+  }
 }
