@@ -14,6 +14,7 @@
 | `05_BROWSER_PREFLIGHT_AND_IDENTITY.md` | Toolchain identity and preflight result. |
 | `06_REAL_BROWSER_BLOCKER.md` | Measured blocker and owner-side runner requirements. |
 | `07_MOCK_ISOLATION.md` | MOCK-only execution, synthetic provenance, no actuation. |
+| `08_PUBLICATION_READBACK.md` | Published commit, tree, parent and remote readback. |
 | `08_PUBLICATION_READBACK.md` | Publication identity and remote readback (written after push). |
 | `STATUS.md`, `STATUS.json`, `CHANGELOG.md`, `RECOVERY.md`, `HANDOFF_MANIFEST.json` | Status, change, recovery and manifest records. |
 

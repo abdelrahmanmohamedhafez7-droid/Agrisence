@@ -1,0 +1,73 @@
+{
+  "schema": "p3-engineering-gui/evidence-manifest/v1",
+  "checkpoint": "P3_04_R2_FINAL_MOCK_QUALIFICATION",
+  "note": "Evidence files for P3-04-R2, including the publication readback. This manifest is excluded from its own coverage; digests are recomputed over the working tree.",
+  "verification": {
+    "method": "sha256 recomputed over working-tree bytes; paths are relative to this evidence directory"
+  },
+  "counts": {
+    "files": 12
+  },
+  "files": [
+    {
+      "path": "01_CANONICAL_CONTRACT_VERIFICATION.md",
+      "bytes": 4536,
+      "sha256": "edae493b5ade90b170b13d3a7523a8f8e3897fade222512029c06042dac11d49"
+    },
+    {
+      "path": "02_EXPORT_COMPLETENESS.md",
+      "bytes": 2422,
+      "sha256": "ad1d40a2cbeea67c9e0b1b7f4ad03eac4df06a187574552e0f8bbf59b1285bf9"
+    },
+    {
+      "path": "03_TEST_NODE_CONSERVATION.md",
+      "bytes": 1669,
+      "sha256": "828d6247af8ff43bcc5b5e6d6c8e8c027ff3af6756d8a9def6bb2e9285b47d72"
+    },
+    {
+      "path": "04_NODE_DOM_RESULTS.json",
+      "bytes": 1223,
+      "sha256": "a217a0fdca3dc902bc85642df2be3ec180d6f741315d65b1459af55fd7688415"
+    },
+    {
+      "path": "05_BROWSER_PREFLIGHT_AND_IDENTITY.md",
+      "bytes": 1465,
+      "sha256": "6af8d129d6f10e6765a957474ae094701322f556717185c22705a958645181cd"
+    },
+    {
+      "path": "06_REAL_BROWSER_BLOCKER.md",
+      "bytes": 1884,
+      "sha256": "b241b10d673a88494ed8d6b526dd8533bfbf7f20a5c5bb4ba1fad31d2c783999"
+    },
+    {
+      "path": "07_MOCK_ISOLATION.md",
+      "bytes": 852,
+      "sha256": "45a0faf8816c366056d4f2c0e630dc37528e6a209c25475584ba9ed8a9a3a635"
+    },
+    {
+      "path": "08_PUBLICATION_READBACK.md",
+      "bytes": 1463,
+      "sha256": "8a1646846779191d055b1b5c48ad04ba19b2ed59f62bcc7401266ace1ae0be00"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 766,
+      "sha256": "f0623bd8b0e706a84a3ae03dc29436ac5067337a08f1b91a9b341b2594401a88"
+    },
+    {
+      "path": "RECOVERY.md",
+      "bytes": 1152,
+      "sha256": "9b473a9791b4a21b66f67e46cb05a831f52d98d73f87151b8baaa6c1736f855e"
+    },
+    {
+      "path": "STATUS.json",
+      "bytes": 1390,
+      "sha256": "62ceb513f6134ff2a2f0ce38dab91be949eea3aa8a7e019f6bd42d565ebe4c41"
+    },
+    {
+      "path": "STATUS.md",
+      "bytes": 1771,
+      "sha256": "122c616bae76387b006ca20e9090893044dc3640fbae7e0dda3c8da9080a4463"
+    }
+  ]
+}

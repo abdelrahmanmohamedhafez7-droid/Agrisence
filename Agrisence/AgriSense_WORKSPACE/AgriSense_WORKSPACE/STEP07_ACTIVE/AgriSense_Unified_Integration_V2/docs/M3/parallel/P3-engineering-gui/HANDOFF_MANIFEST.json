@@ -9,7 +9,7 @@
     "scope": "files only; directories are not listed"
   },
   "counts": {
-    "files": 111,
+    "files": 113,
     "ui_files": 71
   },
   "files": [
@@ -519,9 +519,19 @@
       "sha256": "45a0faf8816c366056d4f2c0e630dc37528e6a209c25475584ba9ed8a9a3a635"
     },
     {
+      "path": "evidence/P3-04-R2/08_PUBLICATION_READBACK.md",
+      "bytes": 1463,
+      "sha256": "8a1646846779191d055b1b5c48ad04ba19b2ed59f62bcc7401266ace1ae0be00"
+    },
+    {
       "path": "evidence/P3-04-R2/CHANGELOG.md",
       "bytes": 766,
       "sha256": "f0623bd8b0e706a84a3ae03dc29436ac5067337a08f1b91a9b341b2594401a88"
+    },
+    {
+      "path": "evidence/P3-04-R2/HANDOFF_MANIFEST.json",
+      "bytes": 2349,
+      "sha256": "0eb4bff982934b3d715e36beb0906a46a4a923f5ee00fc049b412b30fc79ef5f"
     },
     {
       "path": "evidence/P3-04-R2/RECOVERY.md",
@@ -535,8 +545,8 @@
     },
     {
       "path": "evidence/P3-04-R2/STATUS.md",
-      "bytes": 1771,
-      "sha256": "122c616bae76387b006ca20e9090893044dc3640fbae7e0dda3c8da9080a4463"
+      "bytes": 1858,
+      "sha256": "61a8f3f37c939c1f3e51028482d8958a5e24a8bca977ec6aae7f5599fdfc6547"
     },
     {
       "path": "evidence/P3-04/01_PACKAGE_INVENTORY.md",
