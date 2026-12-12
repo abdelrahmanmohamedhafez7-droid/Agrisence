@@ -55,9 +55,30 @@ d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d  refs/heads/parallel/s4-disease-compati
 
 ## 3. Post-publication readback
 
-Captured after the publication commit and reported in the final disposition
-block of `STATUS.md` and in the P3-01 final response. The readback compares the
-target ref, its tree, its parent, and the full 29-head inventory.
+Captured after the publication commit. The readback compares the target ref,
+its tree, its parent, and the full 29-head inventory.
+
+```
+$ git ls-remote --heads origin refs/heads/parallel/p3-engineering-gui
+260abc8fd3b4961e8e4580c26a83c7205e7d1341  refs/heads/parallel/p3-engineering-gui
+
+$ git rev-parse 260abc8f^{tree}
+8b51a318737d20b6f932d2d80019bfbd26163155
+
+$ git rev-parse 260abc8f^
+ad0ee98dfd76346f7e0e341b0558d8a023cf08d3
+```
+
+A full `git ls-remote --heads origin` after the push returned **29 heads** —
+the same count and the same per-ref SHAs as the entry inventory, except for
+the designated target, which moved from `ad0ee98…` to `260abc8f…`. No ref was
+added or removed. `main` (`d80f903…`) and
+`arena/b7904c38-agrisence` (`d62fd831…`) were unchanged. The push was a
+fast-forward (`ad0ee98d..260abc8f`, one commit, no merge commit).
+
+This readback was recorded after the publication commit and therefore required
+a further metadata-only commit. That follow-up changes no evidence; see
+`STATUS.md` §8.1.
 
 ## 4. Non-claims
 
@@ -66,3 +87,7 @@ target ref, its tree, its parent, and the full 29-head inventory.
   of any push to a non-target ref in this session.
 * The inventory is a point-in-time observation. Later authorized movement by
   other lanes is not attributable to this checkpoint.
+* A commit's own SHA is never embedded in that commit. `STATUS.md` §8.1 records
+  the content-bearing publication commit (`260abc8f…`) and treats the tip of
+  the branch as the current location of the document, rather than attempting to
+  state its own hash from inside itself.

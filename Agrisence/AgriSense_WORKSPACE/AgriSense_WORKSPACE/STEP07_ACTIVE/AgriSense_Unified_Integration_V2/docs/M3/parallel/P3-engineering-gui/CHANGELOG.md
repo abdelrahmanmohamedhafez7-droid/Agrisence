@@ -62,5 +62,12 @@ Created `evidence/P3-01/` and the seven evidence documents:
 
 ## Post-publication
 
-No changes are recorded after publication in this checkpoint. Any correction
-would be a new commit; the previously published commit is never rewritten.
+The content commit `260abc8f…` was published by a fast-forward push to
+`refs/heads/parallel/p3-engineering-gui`. A post-publication `git ls-remote`
+readback confirmed 29 heads with only the target ref changed; `main` and the
+General Central branch were unchanged.
+
+A metadata-only follow-up commit then recorded that readback in `STATUS.md`
+§8 and `evidence/P3-01/02_REMOTE_INVENTORY.md` §3. It changed no evidence,
+classification, or contract. The previously published commit is never
+rewritten; corrections are always new commits.

@@ -18,8 +18,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 2963,
-      "sha256": "1f1a6592bc31b39b2f42dffbe091ad7289f85fe6d12401a283e16c7565fb73c0"
+      "bytes": 3348,
+      "sha256": "3cc328a99feb4b7c020598fa5871be93d0415927d01508c911e5b4a693c2df66"
     },
     {
       "path": "FEATURE_CONTRACT_MATRIX.json",
@@ -58,13 +58,13 @@
     },
     {
       "path": "STATUS.json",
-      "bytes": 6693,
-      "sha256": "a3d6ea520dcc5c6f6568c1a50539db08b05ab994eac4a9343a84b2b682dd91f2"
+      "bytes": 7914,
+      "sha256": "86539ced47f69d15dc2a74ca08dee47a72057dc027e91fe9a40eb9ab9eb28faa"
     },
     {
       "path": "STATUS.md",
-      "bytes": 8936,
-      "sha256": "70d525fc81fa4a135ae374b5e13068d042060a3a4bbd282a0f4375fddeb8143e"
+      "bytes": 10243,
+      "sha256": "df6d11fa29e023c085ffbc8e7fe96186ad5ce082cd93206ee06a07b04d4661d5"
     },
     {
       "path": "evidence/P3-01/01_ENTRY_IDENTITY.md",
@@ -73,8 +73,8 @@
     },
     {
       "path": "evidence/P3-01/02_REMOTE_INVENTORY.md",
-      "bytes": 4060,
-      "sha256": "91e03f4f4335468bac1b6a855ad51879af23db39b3ddf048f7e73c4fabe49f16"
+      "bytes": 5145,
+      "sha256": "ef5b0568c0aab0fd1626a7330f98df65ba0196208a6da07d9597240c2ea627f4"
     },
     {
       "path": "evidence/P3-01/03_SOURCE_VERIFICATION.md",

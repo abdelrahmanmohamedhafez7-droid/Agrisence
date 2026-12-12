@@ -156,3 +156,29 @@ disposition `P3_01_DISCOVERY_PUBLISHED_PENDING_INDEPENDENT_REVIEW` means:
 `lane_accepted`, `project_accepted`, `production_ready`, and
 `physical_commissioning_performed` are all **false** and must remain false until
 an authorized acceptance process changes them.
+## 8. Publication readback
+
+The checkpoint was published to `refs/heads/parallel/p3-engineering-gui` by a
+single fast-forward push from `ad0ee98dfd76346f7e0e341b0558d8a023cf08d3` to
+`260abc8fd3b4961e8e4580c26a83c7205e7d1341`:
+
+* **Publication commit:** `260abc8fd3b4961e8e4580c26a83c7205e7d1341`
+* **Published tree:** `8b51a318737d20b6f932d2d80019bfbd26163155`
+* **Push range:** `ad0ee98d..260abc8f` (linear, one commit, no merge commit,
+  no force-push)
+* **Readback command:** `git ls-remote --heads origin`
+* **Readback result:** 29 heads, identical to the entry inventory except for
+  the target ref itself; `main` (`d80f903…`) and
+  `arena/b7904c38-agrisence` (`d62fd831…`) unchanged; no tags.
+
+### 8.1 Follow-up metadata commit
+
+The readback above was written into this document *after* the publication
+commit, which necessarily requires a further commit. That follow-up is
+metadata-only: it records the readback and changes no evidence, classification,
+or contract. Its own SHA is deliberately not embedded in itself, for the
+self-reference reason stated in `02_REMOTE_INVENTORY.md` §4. Readers who need a
+single immutable reference should cite `260abc8f…` as the content-bearing
+publication commit and treat the tip of `parallel/p3-engineering-gui` as the
+current location of this document.
+

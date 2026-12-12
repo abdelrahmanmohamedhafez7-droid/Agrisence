@@ -108,6 +108,36 @@
       "reason": "No browser or headless browser binary is present (limitation L-02)"
     }
   },
+  "publication": {
+    "mode": "fast-forward only; no merge commit, no force-push, no tag, no PR",
+    "content_commit": "260abc8fd3b4961e8e4580c26a83c7205e7d1341",
+    "content_tree": "8b51a318737d20b6f932d2d80019bfbd26163155",
+    "content_parent": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+    "push_range": "ad0ee98d..260abc8f",
+    "readback_command": "git ls-remote --heads origin",
+    "readback_heads_total": 29,
+    "readback_added_refs": [],
+    "readback_removed_refs": [],
+    "readback_changed_refs": [
+      {
+        "ref": "refs/heads/parallel/p3-engineering-gui",
+        "from": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "to": "260abc8fd3b4961e8e4580c26a83c7205e7d1341"
+      }
+    ],
+    "readback_unchanged_protected": [
+      {
+        "ref": "refs/heads/main",
+        "sha": "d80f903eb4d980c8e21d64447c31fc904f860a86"
+      },
+      {
+        "ref": "refs/heads/arena/b7904c38-agrisence",
+        "sha": "d62fd8313f1ff9d566c381ac1e784a943cdc9d33"
+      }
+    ],
+    "remote_tags": 0,
+    "note": "The readback was recorded after the content commit and therefore required a further metadata-only commit; that commit changes no evidence and deliberately does not embed its own SHA."
+  },
   "known_limitations": [
     "L-01: no backend Python runtime available",
     "L-02: no browser binary available",
