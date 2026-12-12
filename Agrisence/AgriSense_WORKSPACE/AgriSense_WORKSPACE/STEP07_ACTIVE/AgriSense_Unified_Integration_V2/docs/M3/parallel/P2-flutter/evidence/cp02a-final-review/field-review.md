@@ -1,0 +1,1 @@
+CP02A correction: two invalid SCR-A01 aliases replaced using observed fixture payloads. 112 total mappings inventoried; 103 unresolved pending source/adapter verification. This is not full CP02B acceptance.

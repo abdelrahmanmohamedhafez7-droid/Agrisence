@@ -206,8 +206,8 @@
       "production_exposure_approved": false,
       "data_to_ui_mapping": {
         "health.status": "Service readiness badge",
-        "health.api_version": "Footer contract version",
-        "integration.components": "Feature availability gate map"
+        "health.version": "Footer observed service version (not authorization)",
+        "integration.component_registry": "Component diagnostics only; not a feature authorization gate"
       },
       "user_interactions": [
         "Tap Retry on failed probe",
@@ -219,7 +219,7 @@
         "empty": "NOT_APPLICABLE: Bootstrap probe either returns health JSON or fails with connection error.",
         "stale": "NOT_APPLICABLE: Live startup probe is never served from stale cache as fresh readiness.",
         "unknown": "If status field is unrecognized, display Unknown Service Status warning badge.",
-        "degraded": "If /api/v1/integration/status shows partial/unloaded ML models, route forward with degraded capability flags.",
+        "degraded": "Component registry is diagnostic only; require separate approved feature authorization and capability checks before enabling controls.",
         "unsupported": "If API major version mismatches pinned contract, block live actions with upgrade-required banner.",
         "offline": "Show Offline Banner; allow browsing scoped read-only cache only if prior snapshot exists.",
         "unauthorized": "If staging gateway returns 401/403 before health, route to SCR-A04 Sign-In gate.",

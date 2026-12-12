@@ -1,0 +1,78 @@
+{
+  "anchor": "3754cefb48629ea75aed8a775d207e700755f2a1",
+  "exclusions": [
+    "evidence/cp02b/transfer-inventory.json (self-reference)"
+  ],
+  "entries": [
+    {
+      "path": "design/screen-contracts.json",
+      "operation": "modified",
+      "bytes": 128028,
+      "sha256": "af1b4a3ee07ff236a73043625e85a9bfc31b33e92b6d549da955ecb4822194c5",
+      "git_blob": "bf9a841b8a9e269b06c03851de6d7a43ed52c0b7"
+    },
+    {
+      "path": "screens/family-a-bootstrap-onboarding.md",
+      "operation": "modified",
+      "bytes": 12433,
+      "sha256": "d4e94e277133e541afe4f3b08fab54220b79e34c1eada086a86420ae53a747ba",
+      "git_blob": "15c58e755c6ca5e45a3a2cc824c841acb789917a"
+    },
+    {
+      "path": "conformance/sample_contract_client.py",
+      "operation": "added",
+      "bytes": 800,
+      "sha256": "db723da9297d64ea59e6627c00e431c3f39b53feb86e49b6babdffe299e73d47",
+      "git_blob": "4c7249cf16bb5773f3af2963be5a5621d52d2e55"
+    },
+    {
+      "path": "contracts/SCREEN_FIELD_BINDING_GUIDE.md",
+      "operation": "added",
+      "bytes": 688,
+      "sha256": "62d2185142dff6e3f2dbfa93d740e599e10e0faaf2c256decbf4a61c7b34ed55",
+      "git_blob": "abbb53696c7f6f24650ce3bbab3fac67b69334cd"
+    },
+    {
+      "path": "contracts/SCREEN_FIELD_BINDING_MATRIX.json",
+      "operation": "added",
+      "bytes": 96201,
+      "sha256": "4adc2cee76eda1e02246bf686f10d7e5e4ca772069575a06cbf140eec2f155be",
+      "git_blob": "ac7ed326c9dcf471ef8b183037a7383baa92cf8a"
+    },
+    {
+      "path": "evidence/cp02a-final-review/field-review.md",
+      "operation": "added",
+      "bytes": 207,
+      "sha256": "35240571ba5f523d377fb78fcee82d68bac26fd155131528c7278ae1b1157e62",
+      "git_blob": "aea656b5c9270f6b10f2c3e2d37c7dee1fb744b0"
+    },
+    {
+      "path": "evidence/cp02b/STATUS.md",
+      "operation": "added",
+      "bytes": 1518,
+      "sha256": "7a31a7c5be531e04c9670e83190ea91c1bf0a8dcc6a7ea2d5ddd90957f341913",
+      "git_blob": "848581c63221b106d39ebcdaad19b75931f00330"
+    },
+    {
+      "path": "integration/ENVIRONMENT_CONFIGURATION.md",
+      "operation": "added",
+      "bytes": 490,
+      "sha256": "0d4456fd1a6cd8f59eebaea1a0c6bc024405cd99596c21769f00c65633cc561f",
+      "git_blob": "e18cea3b24b3db96ef101051aaa63424f584da2e"
+    },
+    {
+      "path": "mock/README.md",
+      "operation": "added",
+      "bytes": 642,
+      "sha256": "35154b3e2fb14fbda36f771513f8a5ba6dca7932cd5de82a042fd4c482bf011e",
+      "git_blob": "df0edae48ec1e0c093d94178b0e4d572ea3ebc32"
+    },
+    {
+      "path": "mock/server.py",
+      "operation": "added",
+      "bytes": 2193,
+      "sha256": "671e366df2a50e2157e6337563c90d505358257909f86dca08bfc6e10b07a3dc",
+      "git_blob": "247f3034196b5fd5ec2a4b2b3cf74c983e0f934a"
+    }
+  ]
+}

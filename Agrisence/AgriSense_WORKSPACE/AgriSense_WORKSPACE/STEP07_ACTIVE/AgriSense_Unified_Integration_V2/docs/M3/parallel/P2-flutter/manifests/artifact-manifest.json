@@ -1,16 +1,14 @@
 {
-  "manifest": "P2 CP02A artifact integrity manifest",
-  "checkpoint": "P2_CP02A_FLUTTER_ARCHITECTURE_AND_DESIGN",
-  "as_of_utc": "2026-12-12T17:30:00Z",
+  "manifest": "P2 CP02B partial recovery integrity manifest",
+  "checkpoint": "P2_CP02B_PARTIAL_RECOVERY",
   "backend_base": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-  "published_cp01_entry": "89832b6a0c685fc0198ac3f81f751c877b470bd2",
-  "published_cp01_r4_entry": "28b9fabcc47a5a9cc627799a7107b39a89ba6f87",
+  "published_cp02a_entry": "3754cefb48629ea75aed8a775d207e700755f2a1",
   "manifest_self_hash": "NOT_RECORDED_SELF_REFERENTIAL",
   "lane_accepted": false,
   "project_accepted": false,
   "external_team_released": false,
-  "artifact_count": 104,
-  "total_bytes_excluding_manifest": 1044134,
+  "artifact_count": 113,
+  "total_bytes_excluding_manifest": 1144610,
   "artifacts": [
     {
       "path": "CHANGELOG.md",
@@ -62,15 +60,15 @@
     },
     {
       "path": "STATUS.json",
-      "bytes": 2556,
-      "sha256": "df27f196fed41964ddd75f40d773368588207672cf8453e90e0f702f76c87b5c",
-      "git_blob": "3634caa1866d57b61df949a339109feef5ee6d11"
+      "bytes": 1578,
+      "sha256": "801f4a689cc25434fc5a0e3362eedd8c4fbb4d3d524ffdd11c0ca681bb574734",
+      "git_blob": "0c18023f73eb987a41ba3d8f27085cac2cb29636"
     },
     {
       "path": "STATUS.md",
-      "bytes": 5172,
-      "sha256": "5b6fc80706176f31e947f361d9f02ae09ee7252d7e1bd421ef853bcbf68d4550",
-      "git_blob": "a015ca0a792dce746641ab879d5fd8cf180e6dc2"
+      "bytes": 1044,
+      "sha256": "d0a44efa5fcaf649e8ea9c2f2abb678f5bf995ea4d30de1a8230d9c9f508853c",
+      "git_blob": "75575eda52c65106c8b96daff0bcc8d1a489b693"
     },
     {
       "path": "architecture/FLUTTER_APPLICATION_ARCHITECTURE.md",
@@ -97,6 +95,12 @@
       "git_blob": "b6a8b5005083cdcd2b5fb87d2ee8ccb7db72be93"
     },
     {
+      "path": "conformance/sample_contract_client.py",
+      "bytes": 800,
+      "sha256": "db723da9297d64ea59e6627c00e431c3f39b53feb86e49b6babdffe299e73d47",
+      "git_blob": "4c7249cf16bb5773f3af2963be5a5621d52d2e55"
+    },
+    {
       "path": "conformance/test_cp01_r4_conformance.py",
       "bytes": 2898,
       "sha256": "bdfdb5aa5d663085a94a5586205af1b3de36400215182a65ab2d10e21869bfc1",
@@ -119,6 +123,18 @@
       "bytes": 18701,
       "sha256": "11e8d49274d213955e1bc26ae3c835799f9389a7c44149f94e461e0e328ebc4e",
       "git_blob": "56cd5c36d6d9e73f3f0adcdc95a6a7918b73a80b"
+    },
+    {
+      "path": "contracts/SCREEN_FIELD_BINDING_GUIDE.md",
+      "bytes": 688,
+      "sha256": "62d2185142dff6e3f2dbfa93d740e599e10e0faaf2c256decbf4a61c7b34ed55",
+      "git_blob": "abbb53696c7f6f24650ce3bbab3fac67b69334cd"
+    },
+    {
+      "path": "contracts/SCREEN_FIELD_BINDING_MATRIX.json",
+      "bytes": 96201,
+      "sha256": "4adc2cee76eda1e02246bf686f10d7e5e4ca772069575a06cbf140eec2f155be",
+      "git_blob": "ac7ed326c9dcf471ef8b183037a7383baa92cf8a"
     },
     {
       "path": "contracts/endpoint-inventory.json",
@@ -182,9 +198,9 @@
     },
     {
       "path": "design/screen-contracts.json",
-      "bytes": 127940,
-      "sha256": "c489b1b2cc1d16a6edbff725996159561447a8615a72d233048b521f1ef19ffb",
-      "git_blob": "4c04b852968e8946fab4cfa720e038cbe0d69337"
+      "bytes": 128028,
+      "sha256": "af1b4a3ee07ff236a73043625e85a9bfc31b33e92b6d549da955ecb4822194c5",
+      "git_blob": "bf9a841b8a9e269b06c03851de6d7a43ed52c0b7"
     },
     {
       "path": "evidence/CP01-evidence.json",
@@ -319,6 +335,12 @@
       "git_blob": "6696c0eccc0182cb6041f727630ef4ca262fb638"
     },
     {
+      "path": "evidence/cp02a-final-review/field-review.md",
+      "bytes": 207,
+      "sha256": "35240571ba5f523d377fb78fcee82d68bac26fd155131528c7278ae1b1157e62",
+      "git_blob": "aea656b5c9270f6b10f2c3e2d37c7dee1fb744b0"
+    },
+    {
       "path": "evidence/cp02a/TRANSFER_INSTRUCTIONS.md",
       "bytes": 1967,
       "sha256": "66140510510875a8db522be7976c2fddc16ba58c165507facf195ee9692e8442",
@@ -341,6 +363,18 @@
       "bytes": 9818,
       "sha256": "5a3e8f59bf3b3b323c3885f5f872361df40146c1e86388ec153588d2b7b66127",
       "git_blob": "0028c7fc43310cf74ca9c17f00d9295dc71bfca9"
+    },
+    {
+      "path": "evidence/cp02b/STATUS.md",
+      "bytes": 1518,
+      "sha256": "7a31a7c5be531e04c9670e83190ea91c1bf0a8dcc6a7ea2d5ddd90957f341913",
+      "git_blob": "848581c63221b106d39ebcdaad19b75931f00330"
+    },
+    {
+      "path": "evidence/cp02b/transfer-inventory.json",
+      "bytes": 2739,
+      "sha256": "e42b862bf922cde4a057a74d8b0a42c52ebdc7fefe01efd7ec37f131e5517f26",
+      "git_blob": "d90ed58e744057e886605e2296219ca7d93c5923"
     },
     {
       "path": "fixtures/current/README.md",
@@ -415,6 +449,12 @@
       "git_blob": "36a883b9955b6f63d4550c6c0c0f755b443bd4c7"
     },
     {
+      "path": "integration/ENVIRONMENT_CONFIGURATION.md",
+      "bytes": 490,
+      "sha256": "0d4456fd1a6cd8f59eebaea1a0c6bc024405cd99596c21769f00c65633cc561f",
+      "git_blob": "e18cea3b24b3db96ef101051aaa63424f584da2e"
+    },
+    {
       "path": "journeys/journey-rule-model-applicability.md",
       "bytes": 11292,
       "sha256": "cf942a6434de5389ca0e8b890f8cd3b3ea23edb6bfa6480f9b1ef793696349a4",
@@ -431,6 +471,18 @@
       "bytes": 6744,
       "sha256": "99fdc198196ef99c642b22f5414749cc45f0c220daef000278737d6cbdeefa04",
       "git_blob": "ad035a853473aacec7d11f913b746598b09f7257"
+    },
+    {
+      "path": "mock/README.md",
+      "bytes": 642,
+      "sha256": "35154b3e2fb14fbda36f771513f8a5ba6dca7932cd5de82a042fd4c482bf011e",
+      "git_blob": "df0edae48ec1e0c093d94178b0e4d572ea3ebc32"
+    },
+    {
+      "path": "mock/server.py",
+      "bytes": 2193,
+      "sha256": "671e366df2a50e2157e6337563c90d505358257909f86dca08bfc6e10b07a3dc",
+      "git_blob": "247f3034196b5fd5ec2a4b2b3cf74c983e0f934a"
     },
     {
       "path": "schemas/current/ActivateOverrideIn.json",
@@ -584,9 +636,9 @@
     },
     {
       "path": "screens/family-a-bootstrap-onboarding.md",
-      "bytes": 12417,
-      "sha256": "078fe2406703b1dea1f7f37fd3f3629626e7f0f381282ba7733aac2559ea9020",
-      "git_blob": "4452d67522d5ee0a4dad9c05e4109ddfad4fbd56"
+      "bytes": 12433,
+      "sha256": "d4e94e277133e541afe4f3b08fab54220b79e34c1eada086a86420ae53a747ba",
+      "git_blob": "15c58e755c6ca5e45a3a2cc824c841acb789917a"
     },
     {
       "path": "screens/family-b-farm-crop-context.md",

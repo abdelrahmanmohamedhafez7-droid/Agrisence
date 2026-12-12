@@ -1,0 +1,7 @@
+# CP02B incomplete execution evidence
+
+Entry HEAD 3754cefb48629ea75aed8a775d207e700755f2a1, tree 1ab595349373ca9ee34bfa6ffe7b220eea8bbc99, parent 28b9fabcc47a5a9cc627799a7107b39a89ba6f87. Base ad0ee98dfd76346f7e0e341b0558d8a023cf08d3 is an ancestor after deepening shallow history. Remote designated ref remained at entry. Original baseline: 105 files; 104 manifest entries. Original manifest cannot validate against the changed worktree until a new manifest is built. OpenAPI hash verified 8c86923bf41a9c2d5d220ca948dafe1fb1dc46c963aa5a8faeda5089df431cf8.
+
+Field audit inventoried 112 mappings; nine uniquely match single observed fixtures, 103 unresolved. Two SCR-A01 field names corrected. No exhaustive source-derived audit completed. Python mock loopback smoke: health 200, three fixture GETs 200, unknown path 404, client exit 0, subprocess terminated (-15). CP02A validator --skip-transfer fails at historical artifact manifest path mismatch because new files were added; not counted as a passing check. This is not a CP02B conformance result. No production backend started and no external network calls by the mock. No publication or acceptance.
+
+Blocking work: complete all field bindings and negative tests; current/proposed typed contracts, 27 proposals and schemas, scenario matrix for six journeys, integration chapters, new package manifests and end-to-end suite. The read-only fixture replay is not the requested full mock and does not establish Flutter interoperability. Keep all approval flags false.

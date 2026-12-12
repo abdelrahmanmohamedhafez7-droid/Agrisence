@@ -16,7 +16,7 @@
 - **Validation & Units:** Connect timeout <=10s; baseUrl must be HTTPS in non-local staging/approved profiles.
 - **Current Endpoint IDs:** `ep_v1_health_get`, `ep_v1_integration_status_get`
 - **Proposed Future Contract IDs (G01–G06):** None
-- **Data-to-UI Mapping:** `health.status` -> Service readiness badge; `health.api_version` -> Footer contract version; `integration.components` -> Feature availability gate map
+- **Data-to-UI Mapping:** `health.status` -> Service readiness badge; `health.version` -> Footer contract version; `integration.component_registry` -> Component diagnostics (not authorization)
 - **User Interactions:** Tap Retry on failed probe; Switch to Offline Read-Only Mode if cached snapshot exists
 - **Happy Path:** Cold start probes /api/v1/health (200) and /api/v1/integration/status (200), then routes to SCR-A02 (first run) or SCR-A04/SCR-B01.
 - **Required Screen States:**

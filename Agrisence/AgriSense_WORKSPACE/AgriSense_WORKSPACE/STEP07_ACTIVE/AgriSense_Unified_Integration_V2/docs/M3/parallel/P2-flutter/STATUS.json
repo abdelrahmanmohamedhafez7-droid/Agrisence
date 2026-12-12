@@ -1,56 +1,37 @@
 {
-  "checkpoint": "P2_CP02A_FLUTTER_ARCHITECTURE_AND_DESIGN",
-  "status": "VALIDATED_LOCAL_CHECKPOINT_PATCH_READY",
-  "as_of_utc": "2026-12-12T17:30:00Z",
+  "lane": "P2",
+  "checkpoint": "P2_CP02B_PARTIAL_RECOVERY",
+  "status": "BLOCKED_WITH_ACTUAL_EVIDENCE",
   "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
-  "expected_base": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-  "expected_base_tree": "2857740bc8733b6db5336f855138c854a476c451",
-  "published_cp01_entry": "89832b6a0c685fc0198ac3f81f751c877b470bd2",
-  "published_cp01_r4_entry": "28b9fabcc47a5a9cc627799a7107b39a89ba6f87",
-  "published_cp01_r4_entry_tree": "8c7f1b325b70daea41f97ee0cd56acf8e950b557",
-  "published_cp01_r4_entry_parent": "89832b6a0c685fc0198ac3f81f751c877b470bd2",
-  "local_arena_branch": "arena/3d1e2a32-agrisence",
-  "local_branch_status": "active",
-  "remote_target": "refs/heads/parallel/p2-flutter-handoff",
-  "remote_head_verified": "28b9fabcc47a5a9cc627799a7107b39a89ba6f87",
-  "remote_refs_written": 0,
-  "publication": {
-    "designated_ref_push_permitted_in_allocation": false,
-    "commit_created": false,
-    "push_exit_code": "NOT_EXECUTED",
-    "patch_ready": true,
-    "patch_base": "28b9fabcc47a5a9cc627799a7107b39a89ba6f87",
-    "transfer_inventory_path": "evidence/cp02a/transfer-inventory.json",
-    "historical_r4_transfer_inventory_preserved": "evidence/cp01-r4/transfer-inventory.json"
-  },
-  "cp01_final_correction": {
-    "corrected_route_count": 25,
-    "current_route_count": 57,
-    "production_eligible_route_count": 0,
-    "workflow_evaluate_clarified_negative_only": true,
-    "evidence_dir": "evidence/cp01-final-review/"
-  },
-  "cp02a_design": {
-    "architecture_spec": "architecture/FLUTTER_APPLICATION_ARCHITECTURE.md",
-    "design_system_doc": "DESIGN_SYSTEM_AR_EN.md",
-    "design_tokens_path": "design/design-tokens.json",
-    "localization_contract_path": "design/localization-contract.json",
-    "navigation_doc": "design/NAVIGATION_AND_USER_FLOWS.md",
-    "journey_screen_map_path": "design/journey-screen-map.json",
-    "screen_contracts_path": "design/screen-contracts.json",
-    "screen_matrix_doc": "SCREEN_FLOW_AND_CONFORMANCE_MATRIX.md",
-    "team_guide_doc": "FLUTTER_TEAM_IMPLEMENTATION_AND_INTEGRATION_GUIDE.md",
-    "journey_count": 6,
-    "screen_count": 40,
-    "screen_families": 9,
-    "proposed_future_contract_count": 27,
-    "production_approved_screen_count": 0,
-    "flutter_sdk_executed": false,
-    "mock_server_implemented": false
-  },
+  "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "subject_sha": "3754cefb48629ea75aed8a775d207e700755f2a1",
+  "publication_target": "refs/heads/parallel/p2-flutter-handoff",
+  "source_arena_branch": "arena/4f76a3c5-agrisence",
+  "input_patch_sha256": "d225c2266b4142df580294d235cba49227bdd81296711c35aef32922193a673d",
   "lane_accepted": false,
   "project_accepted": false,
-  "merge_performed": false,
   "external_team_released": false,
-  "next_action": "INDEPENDENT_P2_CENTRAL_CP02A_REVIEW"
+  "merge_performed": false,
+  "completed": [
+    "11-file Arena patch applied cleanly; 10/10 transfer entries verified",
+    "112 field mappings inventoried across 40 screens; 9 observed",
+    "Two SCR-A01 aliases corrected",
+    "Independent loopback smoke: four GET 200; unknown GET 404; POST 403; sample client exit 0"
+  ],
+  "remaining": [
+    "103 unresolved bindings: 61 proposed, 37 derived/current, 5 local UI",
+    "27 proposed typed contracts, six-journey scenarios, full mock, integration chapters, semantic negative suite",
+    "Current checkpoint validators and complete conformance"
+  ],
+  "test_results": [
+    "Patch integrity PASS",
+    "Bounded fixture-replay smoke PASS",
+    "Full CP02B conformance NOT PASSED"
+  ],
+  "blockers": [
+    "Incomplete deliverables; previous CP02A validator expected historical manifest paths and failed"
+  ],
+  "next_action": "P2_CP02B_R1A_FIELD_QUALIFICATION",
+  "general_central_review_required": false,
+  "owner_action_required": false
 }
