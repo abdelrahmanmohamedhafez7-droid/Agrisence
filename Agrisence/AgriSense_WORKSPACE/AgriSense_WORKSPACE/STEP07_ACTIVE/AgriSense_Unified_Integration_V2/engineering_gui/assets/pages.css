@@ -79,3 +79,26 @@
 .definition { display: grid; gap: 0.25rem; }
 .definition dt { font-size: 0.78rem; color: var(--text-muted); }
 .definition dd { margin: 0; font-family: var(--font-mono); font-size: 0.85rem; overflow-wrap: anywhere; }
+
+/* Keep wide reading tables inside their own scroll area; the editor itself fits
+   the touch viewport instead of expanding the grid to its intrinsic width. */
+@media (max-width: 40rem) {
+  #page-sensors .page__body { grid-template-columns: minmax(0, 1fr); }
+  #page-sensors .page__body > *, #page-sensors .card, #page-sensors .table-wrap {
+    min-inline-size: 0; max-inline-size: 100%;
+  }
+  #page-sensors .card { overflow-wrap: anywhere; }
+  #page-sensors .sensor-filters > * { min-inline-size: 0; max-inline-size: 100%; }
+  #page-sensors table[data-role="sensor-editor"] { table-layout: fixed; width: 100%; }
+  #page-sensors table[data-role="sensor-editor"] :is(th, td) {
+    padding-inline: var(--space-1); overflow-wrap: anywhere;
+  }
+  #page-sensors table[data-role="sensor-editor"] input[type="number"] {
+    font: inherit; inline-size: 100%; min-inline-size: 0; max-inline-size: 100%;
+  }
+  #page-sensors table[data-role="sensor-editor"] button {
+    display: block; inline-size: 100%; min-inline-size: 0; min-block-size: 2.75rem;
+    padding-inline: var(--space-1); white-space: normal; overflow-wrap: anywhere;
+  }
+  #page-sensors table[data-role="sensor-editor"] button + button { margin-block-start: var(--space-1); }
+}

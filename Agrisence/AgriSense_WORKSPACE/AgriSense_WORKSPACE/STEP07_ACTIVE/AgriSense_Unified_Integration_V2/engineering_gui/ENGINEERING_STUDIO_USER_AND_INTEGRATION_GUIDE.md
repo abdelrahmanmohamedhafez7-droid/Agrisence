@@ -517,3 +517,8 @@ npm test
   حاجة، Confirm بيمسح فقط الحالة المحلية المؤقتة.
 - صفحة الإعدادات فيها زرَي تصدير JSON وCSV؛ الملفات محلية بالكامل، وما
   بيشمل أي سر أو بيانات مالك.
+
+
+### Mobile layout requalification (R2-R3)
+
+On the prior exact `5b5d9834` candidate, owner-side Windows qualification with pinned Chromium revision 1148 completed 55/56 browser cases (desktop 28/28, mobile 27/28), and 159/159 Node/DOM nodes. The remaining mobile export case timed out because the wrapping sticky header and table elements intercepted the ordinary Apply local value click at 390 × 844. The focused CSS correction keeps the header in normal flow on small screens, constrains the Sensor Studio grid and editor, and preserves separate table scrolling. The existing download test now asserts document/editor horizontal fit and performs an ordinary, bounded click. These changes require actual fresh qualification; no corrected browser pass is claimed. All backend integration and acceptance boundaries are unchanged.

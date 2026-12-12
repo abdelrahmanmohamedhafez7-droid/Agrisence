@@ -124,7 +124,18 @@ test.describe("Sensor Studio export bytes match the rendered effective state", (
     await soilButton.click();
     const editorRow = page.locator(`${EDITOR_TABLE} tbody tr`).filter({ has: page.locator('input[data-channel="soil_moisture"]') });
     await editorRow.locator("input").fill("42.5");
-    await editorRow.getByRole("button", { name: "Apply local value" }).click();
+    const applyLocal = editorRow.getByRole("button", { name: "Apply local value" });
+    if ((page.viewportSize()?.width ?? 1280) <= 640) {
+      // A real touch viewport must not scroll the whole document sideways or
+      // clip the editor. The subsequent ordinary click still checks hit testing.
+      await expect.poll(() => page.evaluate(() => {
+        const root = document.documentElement;
+        const wrap = document.querySelector('#page-sensors table[data-role="sensor-editor"]')?.parentElement;
+        return Boolean(wrap && root.scrollWidth <= root.clientWidth + 1 && wrap.scrollWidth <= wrap.clientWidth + 1);
+      })).toBe(true);
+    }
+    await applyLocal.scrollIntoViewIfNeeded();
+    await applyLocal.click({ timeout: 10_000 });
     let soilRow = page.locator(`${READING_TABLE} tbody tr`).filter({ has: page.locator('button[data-channel="soil_moisture"]') });
     expect(await soilRow.locator("td").nth(1).textContent()).toContain("42.5");
     expect(await soilRow.locator("td").nth(4).locator(".badge span:last-child").textContent()).toBe("Good");

@@ -484,3 +484,8 @@ evidence do not substitute for owner-side browser execution.
 ## Owner requalification after measured browser failures
 
 Use the independent exact-commit runner. Reuse the previous isolated Windows toolchain only after checking its official Node archive digest and pinned Chromium revision; install the committed dependency locks in a fresh checkout. Execute the complete Node/DOM and browser populations with zero retries; do not reuse old results. Retain raw evidence and do not perform GitHub writes from the runner.
+
+
+## R2-R3 requalification after measured mobile pointer interception
+
+Preserve the 55/56 owner archive; use a fresh isolated checkout of the exact published correction, existing locked Node/DOM and Playwright tools, pinned browser revision 1148, zero retries and actual full-suite execution. Do not use force-click, hide overflowing content, or extend test timeouts to mask a touch-layout defect. Keep generated test files outside the manifest. Browser acceptance is pending.

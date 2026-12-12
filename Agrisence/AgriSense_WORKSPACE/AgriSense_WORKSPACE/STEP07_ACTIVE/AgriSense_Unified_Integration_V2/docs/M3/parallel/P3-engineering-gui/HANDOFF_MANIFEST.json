@@ -1,15 +1,15 @@
 {
   "schema": "p3-engineering-gui/handoff-manifest/v3",
-  "checkpoint": "P3-04-R2-R2_INDEPENDENT_PREQUALIFICATION_CORRECTIONS",
+  "checkpoint": "P3-04-R2-R3_MOBILE_LAYOUT_CLOSURE",
   "subject_commit": null,
-  "prior_subject_commit": "e154f485c483093ca7c47d4b60fe505bf0c9bdc4",
-  "note": "Exact tracked delivery and UI files, excluding the manifest itself and generated reports. Prior entry verified independently. Changed entries rehashed after focused source and coordination corrections.",
+  "prior_subject_commit": "5b5d983417eeb2f2025eb227ea2c76e372f2a70d",
+  "note": "Exact tracked delivery and UI files; excludes manifest itself and generated reports. Rehashed focused mobile layout correction and sanitized measured evidence.",
   "verification": {
     "method": "sha256 recomputed over working-tree bytes at authoring time; re-verified against the published tree after the fast-forward push",
     "scope": "files only; directories are not listed"
   },
   "counts": {
-    "files": 133,
+    "files": 134,
     "ui_files": 75
   },
   "files": [
@@ -25,13 +25,13 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 22750,
-      "sha256": "3ec7dea7e020bffb242211085e9be24946c96effe23b9b4e4524324da14f49c2"
+      "bytes": 23953,
+      "sha256": "a8c3c001f8b2282dcf87769c322ea44f0cc03c779487682f74c79352256a5513"
     },
     {
       "path": "ENGINEERING_STUDIO_USER_AND_INTEGRATION_GUIDE.md",
-      "bytes": 25827,
-      "sha256": "e5aee09693d8d3cd9bad16c13653142214cb2d56d7d31f708de4b31384198329"
+      "bytes": 26658,
+      "sha256": "473ab368859288844147c8677c04d2f54b7b6c7ce69ed0c32cbb61868bff61ae"
     },
     {
       "path": "FEATURE_CONTRACT_MATRIX.json",
@@ -90,8 +90,8 @@
     },
     {
       "path": "RECOVERY.md",
-      "bytes": 16033,
-      "sha256": "0afe6c9c50d83694b8fa83fbc573fd71d8465b206045a5881325b4c91beb6fb0"
+      "bytes": 16510,
+      "sha256": "b699eeeca7b0e3f5f1931222d9f775b91ce40c9d456bee9ade8b1f0ab25959a8"
     },
     {
       "path": "SCENARIO_FIXTURE_CONTRACT.json",
@@ -110,13 +110,13 @@
     },
     {
       "path": "STATUS.json",
-      "bytes": 43541,
-      "sha256": "de63577f4b8791902e4e27c0325f1dc49c782c8bd3cd62d7c582ed63b8651147"
+      "bytes": 43728,
+      "sha256": "787baed90e7923ffe6d2926fbaeb57bb36e6e612752b0e4125bc1d9f593ed833"
     },
     {
       "path": "STATUS.md",
-      "bytes": 34526,
-      "sha256": "cb7a29a2539ddddae85c0f958e81b2c1cfeb376b03af7cedff603c34022c1b5d"
+      "bytes": 35729,
+      "sha256": "39ecdeab161397ccee790ff0137d73920f1bab23c7624dc63d7690b08c972465"
     },
     {
       "path": "UI_DESIGN_TOKENS.md",
@@ -584,6 +584,11 @@
       "sha256": "59537c59dbf6d00f179c354548c47805ee95767c912cf7e0b747f9c6867eb986"
     },
     {
+      "path": "evidence/P3-04-R2-R3/MEASURED_MOBILE_LAYOUT.md",
+      "bytes": 1754,
+      "sha256": "a2e973878ecf1e8109386d33a6f9c2d1726c1a2d0de59506a3cf6b14b7b84fc5"
+    },
+    {
       "path": "evidence/P3-04-R2/01_CANONICAL_CONTRACT_VERIFICATION.md",
       "bytes": 4536,
       "sha256": "edae493b5ade90b170b13d3a7523a8f8e3897fade222512029c06042dac11d49"
@@ -684,8 +689,8 @@
   "ui_files": [
     {
       "path": "ENGINEERING_STUDIO_USER_AND_INTEGRATION_GUIDE.md",
-      "bytes": 25827,
-      "sha256": "e5aee09693d8d3cd9bad16c13653142214cb2d56d7d31f708de4b31384198329"
+      "bytes": 26658,
+      "sha256": "473ab368859288844147c8677c04d2f54b7b6c7ce69ed0c32cbb61868bff61ae"
     },
     {
       "path": "README.md",
@@ -699,13 +704,13 @@
     },
     {
       "path": "assets/layout.css",
-      "bytes": 6439,
-      "sha256": "fbbd175c9566c94c563c44368dda2a73233fc48a960cb3e2427e2221969b3c76"
+      "bytes": 6801,
+      "sha256": "058cd4def42200dfcb7ec763fe81c0ea60c7b8829a1cd64a1922ba6f2adfc0c5"
     },
     {
       "path": "assets/pages.css",
-      "bytes": 5923,
-      "sha256": "23ea0442b76b9dc7cebf9fa9624e079cfd2f31ec1f7f766ed08e035907b575ae"
+      "bytes": 7157,
+      "sha256": "988211ced3d7cac33c7879f81a12e344ad4d5dcc97b091f2aee3082c5a2ad442"
     },
     {
       "path": "assets/tokens.css",
@@ -919,8 +924,8 @@
     },
     {
       "path": "tests/browser/download.spec.mjs",
-      "bytes": 9936,
-      "sha256": "6d1038f51fff8233da76b95d2b2e1fd161ce122de247acb6cf462a3fd4610c97"
+      "bytes": 10607,
+      "sha256": "9905b3669cc99d3ceb8ad8f9811fddfa0c4575d78c53629965530e0face3e3f5"
     },
     {
       "path": "tests/browser/package-lock.json",

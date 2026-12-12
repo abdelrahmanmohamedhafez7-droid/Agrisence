@@ -194,3 +194,12 @@ code, .mono { font-family: var(--font-mono); font-size: 0.9em; }
   .brand__name { font-size: 0.95rem; }
   .control__select { max-inline-size: 100%; }
 }
+
+/* Small screens: the wrapping header must not cover touch targets when scrolling. */
+@media (max-width: 40rem) {
+  html { scroll-behavior: auto; }
+  .app-header { position: static; }
+  .brand, .controls, .control { min-inline-size: 0; max-inline-size: 100%; }
+  .control { flex-wrap: wrap; }
+  .control__select { min-inline-size: 0; max-inline-size: 100%; }
+}
