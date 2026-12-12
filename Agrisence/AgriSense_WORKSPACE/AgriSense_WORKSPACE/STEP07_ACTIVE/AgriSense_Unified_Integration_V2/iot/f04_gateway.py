@@ -1071,6 +1071,12 @@ class Gateway:
             # able to mistake a wire result for a domain result.
             'wire': wire_verdict,
             'domain_correlated': bool(correlation is not None),
+            # Correlating a WINDOW command creates the vent operation -- a real domain
+            # effect that precedes the wire. It is still not device execution, and it
+            # still does not confirm anything about position.
+            'correlation_had_domain_effect': bool(
+                correlation is not None
+                and getattr(correlation, 'domain_effect', False)),
             'domain_effect_is_not_device_execution': True,
             'wire_transmission_is_not_domain_confirmation': True,
             'ack_is_completion': False,

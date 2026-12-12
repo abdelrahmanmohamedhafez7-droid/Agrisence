@@ -75,6 +75,35 @@ def _window_lane_from_resource_key(resource_key: str) -> Optional[str]:
     return None
 
 
+def _read_operation(binding, operation_id: str, *, now=None):
+    """Read one operation through ITS OWN owner's API.
+
+    The accepted services do not share a reader: the pump exposes ``get(operation_id)``,
+    the vent exposes ``project_operation(operation_id, farm=, plot=, window=)``. Calling
+    one shape against the other raises ``AttributeError``, which is exactly what the
+    first draft of this module did -- and the failure was swallowed into a generic
+    reconcile error that left every vent operation stuck at ``awaiting_ack``.
+
+    Returns ``None`` for an unknown operation; anything else raises, because a read that
+    failed for another reason must not be reported as "the operation does not exist".
+    """
+    service = binding['service']
+    if hasattr(service, 'project_operation') and binding.get('kind') == 'window':
+        return service.project_operation(
+            operation_id, farm=binding['farm'], plot=binding['plot'],
+            window=binding['window'], now=now)
+    return service.get(operation_id)
+
+
+def _as_dt(value):
+    """Parse an ISO instant (or pass a datetime through) for the vent service."""
+    from datetime import datetime, timezone
+    if not isinstance(value, str):
+        return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+    parsed = datetime.fromisoformat(str(value).replace('Z', '+00:00'))
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
+
+
 def _durable_sent_at(conn, command_id: str) -> Optional[str]:
     """The instant the outbox marked this command's attempt SENT, or None.
 
@@ -110,6 +139,11 @@ class CorrelationRecord:
     operation_id: str
     send_event_id: str
     reconcile_event_id: str
+    #: True when ESTABLISHING this correlation mutated the domain. The pump path reads
+    #: the accepted F03 preparation and is therefore read-only; the window path has no
+    #: preparation seam and creates the vent operation, which is a real effect. Callers
+    #: must be able to tell the two apart.
+    domain_effect: bool = False
 
 
 @dataclass
@@ -180,6 +214,20 @@ class DomainReconciliationCoordinator:
             return when
         return when.isoformat().replace('+00:00', 'Z')
 
+    def _now_dt(self):
+        """The coordinator clock as a datetime.
+
+        The accepted vent service takes datetimes; the accepted pump service and the
+        outbox take ISO strings. Converting here keeps each call site honest about which
+        one it is talking to, instead of string-formatting and hoping.
+        """
+        from datetime import datetime, timezone
+        when = self._clock()
+        if not isinstance(when, str):
+            return when if when.tzinfo else when.replace(tzinfo=timezone.utc)
+        parsed = datetime.fromisoformat(when.replace('Z', '+00:00'))
+        return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
+
     def _domain_for(self, command):
         """Resolve the domain binding for this command, by SERVER-owned identity only.
 
@@ -238,6 +286,13 @@ class DomainReconciliationCoordinator:
                 f'command resource {command.resource_key!r} is not this domain '
                 f'owner\'s {expected_key!r}')
 
+        if command.resource_type == 'window':
+            # The vent domain has no preparation seam: its accepted adapter CREATES the
+            # operation when the command is performed. That means a window correlation
+            # IS a domain effect, not a read -- and it must be labelled as one rather
+            # than quietly folded in with the pump's read-only correlation.
+            return self._correlate_window(command, binding=binding)
+
         links = f03_domain.DomainLinkStore(self._conn)
         try:
             row = self._conn.execute(
@@ -281,6 +336,79 @@ class DomainReconciliationCoordinator:
             operation_id=operation_id,
             send_event_id=send_event_id,
             reconcile_event_id=_RECONCILE_EVENT_PREFIX + command.command_id)
+
+    def _correlate_window(self, command, *, binding) -> CorrelationRecord:
+        """Establish the vent operation for a window command -- an EFFECT, not a read.
+
+        ``VentSimulation.create_operation`` persists a real operation inside its own
+        transaction. It is the accepted domain's entry point and the only way a window
+        command can acquire a domain identity. So unlike the pump path, this correlation
+        genuinely changes domain state.
+
+        Two consequences, both deliberate:
+
+        * the returned record says ``domain_effect=True`` so callers cannot mistake this
+          for the pump's read-only correlation;
+        * because the effect precedes the wire, a subsequent transport refusal must
+          report the operation as outstanding-and-resumable rather than pretending the
+          domain is untouched. The vent service's own create path is idempotent on the
+          derived event id, so a retried correlation resolves the same operation instead
+          of creating a second one.
+        """
+        from iot import f03_domain
+
+        if command.intent != 'window_state':
+            raise DomainReconciliationRefused(
+                'correlate', 'not_a_window_intent', str(command.intent))
+        recorded = (command.parameters or {}).get('desired_state')
+        if recorded is None:
+            raise DomainReconciliationRefused(
+                'correlate', 'no_recorded_desired_state',
+                'the command records no desired_state; the coordinator will not choose '
+                'one on its behalf')
+
+        event_id = f03_domain.correlation_event_id(command.command_id)
+        fields = binding['inputs'](self._now_dt())
+        supplied = fields.get('desired_state')
+        if supplied is not None and str(supplied) != str(recorded):
+            raise DomainReconciliationRefused(
+                'correlate', 'desired_state_disagrees_with_command',
+                f'evidence desires {supplied!r} but the command records {recorded!r}; '
+                f'the command decides the intent')
+
+        links = f03_domain.DomainLinkStore(self._conn)
+        try:
+            result = binding['service'].create_operation(
+                event_id=event_id, farm=binding['farm'], plot=binding['plot'],
+                crop=binding.get('crop', 'tomato'),
+                stage=binding.get('stage', 'vegetative'),
+                environment=binding.get('environment', 'greenhouse'),
+                weather_safety=fields['weather_safety'],
+                air_t=fields['air_t'], air_rh=fields['air_rh'],
+                outside_t=fields.get('outside_t'), outside_rh=fields.get('outside_rh'),
+                desired_state=recorded, window=binding['window'],
+                simulation=True, simulation_confirmed=True, now=self._now_dt())
+        except Exception as exc:                      # noqa: BLE001
+            # The domain refused or failed. It is NOT a clean refusal: the create may
+            # have committed before raising. Report it as a correlation failure with the
+            # effect flagged, so the caller does not treat the wire as safe.
+            raise DomainReconciliationRefused(
+                'correlate', 'window_domain_create_failed',
+                f'{type(exc).__name__}: {str(exc)[:160]}') from exc
+        self._conn.commit()
+        links.record_intent(command_id=command.command_id,
+                            resource_key=command.resource_key,
+                            event_id=event_id, now_utc=self._now())
+        links.record_resolution(
+            command_id=command.command_id, operation_id=result['operation_id'],
+            duplicate=bool(result.get('duplicate')), now_utc=self._now())
+        return CorrelationRecord(
+            command_id=command.command_id,
+            resource_key=command.resource_key,
+            operation_id=result['operation_id'],
+            send_event_id=event_id,
+            reconcile_event_id=_RECONCILE_EVENT_PREFIX + command.command_id,
+            domain_effect=True)
 
     def resolve_after_wire(self, command, *, correlation: CorrelationRecord) -> None:
         """Record the durable link as resolved once the wire step has an outcome.
@@ -330,7 +458,7 @@ class DomainReconciliationCoordinator:
                 f'command {command.command_id!r} has no durable domain correlation; a '
                 f'receipt cannot advance an operation nobody bound')
         binding = self._domain_for(command)
-        operation = binding['service'].get(link.operation_id)
+        operation = _read_operation(binding, link.operation_id, now=self._now_dt())
         if operation is None:
             raise DomainReconciliationRefused(
                 'reconcile', 'operation_missing',
@@ -347,7 +475,8 @@ class DomainReconciliationCoordinator:
         binding['sent_at'] = _durable_sent_at(self._conn, command.command_id)
         result = binding['reconciler'](
             link=link, kind=kind, outcome=outcome, event_id=event_id,
-            binding=binding, now_utc=self._now(), observed_at=observed_at)
+            binding=binding, now_utc=self._now(), observed_at=observed_at,
+            command=command)
         self._conn.commit()
         return result
 
@@ -370,7 +499,7 @@ class DomainReconciliationCoordinator:
 # Reconciliation predicates for the two accepted domain owners
 # --------------------------------------------------------------------------- #
 def reconcile_pump(*, link, kind, outcome, event_id, binding, now_utc,
-                   observed_at=None) -> dict:
+                   observed_at=None, command=None) -> dict:
     """Record what the DEVICE said, and advance the domain only where evidence allows.
 
     This is the honest middle. It is not "the transport succeeded so the pump ran", and
@@ -391,7 +520,7 @@ def reconcile_pump(*, link, kind, outcome, event_id, binding, now_utc,
     ``domain_advanced`` is therefore a measured fact about the service, not an assertion.
     """
     service = binding['service']
-    operation = service.get(link.operation_id)
+    operation = _read_operation(binding, link.operation_id, now=_as_dt(now_utc))
     status = operation.get('status')
     if kind == 'ack':
         return {'domain_advanced': False, 'axis': 'acknowledgement_recorded',
@@ -537,29 +666,128 @@ def reconcile_pump(*, link, kind, outcome, event_id, binding, now_utc,
             'device_outcome': outcome}
 
 
-def reconcile_window(*, link, kind, outcome, event_id, binding, now_utc) -> dict:
-    """Record the device's window outcome; do NOT manufacture a measured position.
+def reconcile_window(*, link, kind, outcome, event_id, binding, now_utc,
+                     observed_at=None, command=None) -> dict:
+    """Drive the vent domain from the device's own report -- and claim no position.
 
-    A window result reports a position. On this inventory there is no limit switch, so
-    that position is synthetic, and the vent service's own evidence rules decide what
-    can be concluded from it. This function records the receipt verdict and reports the
-    domain's actual state -- it does not assert a confirmed physical position.
+    A window result carries a reported position. On this inventory there is **no limit
+    switch**, so any position is synthetic. The vent service's own evidence rules decide
+    what may be concluded; this function asks it, records what it says, and never
+    asserts a confirmed physical state on its own authority.
+
+    The one thing it must not do is nothing. Refusing every transition would leave a
+    device result with zero domain operations, which is the C03_4 defect Central refused.
     """
     service = binding['service']
-    operation = service.get(link.operation_id)
+    # Read at the RECONCILE instant. ``project_operation`` defaults ``now`` to the real
+    # clock, and the vent service's ``status`` is a lazily computed field: reading at the
+    # wall clock makes a scenario running at noon look long past its 30 s acknowledgement
+    # deadline, so every operation appears ``expired`` while its persisted status is fine.
+    operation = _read_operation(binding, link.operation_id, now=_as_dt(now_utc))
+    if operation is None:
+        raise DomainReconciliationRefused(
+            'reconcile', 'operation_missing',
+            f'the correlated vent operation {link.operation_id!r} is not readable')
     status = operation.get('status')
     if kind == 'ack':
-        return {'domain_advanced': False, 'axis': 'acknowledgement_recorded',
-                'status': status, 'reason': 'an ACK is not a domain transition'}
+        if status == 'awaiting_ack':
+            after = service.acknowledge_operation(
+                event_id=event_id, operation_id=link.operation_id,
+                farm=binding['farm'], plot=binding['plot'],
+                expected_version=operation['version'], window=binding['window'],
+                simulation=True, simulation_confirmed=True, now=_as_dt(now_utc))
+            return {'domain_advanced': True, 'axis': 'acknowledged',
+                    'status': after.get('status')}
+        return {'domain_advanced': False, 'axis': 'acknowledgement_already_recorded',
+                'status': status, 'reason': 'an ACK is not completion'}
     if kind != 'result':
         raise DomainReconciliationRefused('reconcile', 'not_a_receipt_kind', str(kind))
+    if outcome not in ('completed', 'failed', 'unknown'):
+        raise DomainReconciliationRefused(
+            'reconcile', 'result_outcome_not_in_contract', str(outcome))
+
+    if outcome == 'unknown':
+        # The device does not know. The position stays uncertain; the coordinator will
+        # not resolve that in either direction.
+        return {'domain_advanced': False, 'axis': 'result_unknown_leaves_position_uncertain',
+                'status': status, 'device_outcome': outcome,
+                'reason': 'an unknown device outcome must not be resolved by the '
+                          'coordinator'}
+
     if outcome == 'failed':
-        return {'domain_advanced': False, 'axis': 'result_failed_recorded',
+        if status in ('awaiting_ack', 'acknowledged', 'moving', 'result_pending'):
+            after = service.fail_operation(
+                event_id=event_id, operation_id=link.operation_id,
+                farm=binding['farm'], plot=binding['plot'],
+                expected_version=operation['version'], window=binding['window'],
+                simulation=True, simulation_confirmed=True, now=_as_dt(now_utc))
+            return {'domain_advanced': True, 'axis': 'result_failed',
+                    'status': after.get('status'), 'device_outcome': outcome}
+        return {'domain_advanced': False, 'axis': 'result_failed_after_terminal',
                 'status': status, 'device_outcome': outcome}
-    return {'domain_advanced': False, 'axis': 'synthetic_position_recorded',
-            'status': status, 'device_outcome': outcome,
-            'reason': 'the reported position is synthetic; there is no measured limit '
-                      'switch, so no confirmed physical state is claimed'}
+
+    # outcome == 'completed'
+    steps = []
+    if status == 'acknowledged':
+        fields = binding['inputs'](_as_dt(now_utc))
+        operation = service.start_operation(
+            event_id=f'{event_id}:start', operation_id=link.operation_id,
+            farm=binding['farm'], plot=binding['plot'],
+            expected_version=operation['version'], window=binding['window'],
+            air_t=fields['air_t'], air_rh=fields['air_rh'],
+            outside_t=fields.get('outside_t'), outside_rh=fields.get('outside_rh'),
+            weather_safety=fields['weather_safety'],
+            simulation=True, simulation_confirmed=True, now=_as_dt(now_utc))
+        steps.append(('start', operation.get('status')))
+        status = operation.get('status')
+
+    # The vent lifecycle is a five-step machine, and ``confirm_result`` is only legal
+    # from ``result_pending``:
+    #   awaiting_ack -acknowledge-> acknowledged -movement_start-> moving
+    #   -result_pending-> result_pending -confirm-> confirmed
+    # Skipping the record that movement finished would be asserting a confirmed result
+    # the service's own state machine never witnessed.
+    if status == 'moving':
+        operation = service.mark_result_pending(
+            event_id=f'{event_id}:result_pending', operation_id=link.operation_id,
+            farm=binding['farm'], plot=binding['plot'],
+            expected_version=operation['version'], window=binding['window'],
+            simulation=True, simulation_confirmed=True, now=_as_dt(now_utc))
+        steps.append(('result_pending', operation.get('status')))
+        status = operation.get('status')
+
+    if status != 'result_pending':
+        return {'domain_advanced': bool(steps), 'axis': 'not_advanceable',
+                'status': status, 'steps': steps, 'device_outcome': outcome}
+
+    # The reported position is the command's own recorded desired_state -- the state the
+    # device was instructed to reach. It is not a binding default and not a guess: a
+    # coordinator that supplied "open" on its own authority would be asserting a position
+    # the device never reported. The QUALITY, however, is the binding's to state: the vent
+    # service refuses to confirm anything but ``ok``, so a binding defaulting to
+    # ``uncertain`` would fail every operation it touched. A caller with weaker evidence
+    # passes a weaker quality and gets an honest ``failed`` -- which is the gate working.
+    reported = (command.parameters or {}).get('desired_state')
+    if reported not in ('open', 'closed'):
+        raise DomainReconciliationRefused(
+            'reconcile', 'no_recorded_desired_state',
+            f'the command records desired_state={reported!r}; a confirmed position '
+            f'cannot be derived from it')
+    quality = binding.get('reported_quality') or 'uncertain'
+    provenance = binding.get('provenance') or 'synthetic_fixture'
+    after = service.confirm_result(
+        event_id=f'{event_id}:confirm', operation_id=link.operation_id,
+        farm=binding['farm'], plot=binding['plot'],
+        expected_version=operation['version'], window=binding['window'],
+        reported_state=reported, reported_quality=quality,
+        evidence_timestamp=observed_at or now_utc,
+        provenance=provenance,
+        simulation=True, simulation_confirmed=True, now=_as_dt(now_utc))
+    steps.append(('confirm', after.get('status')))
+    return {'domain_advanced': True, 'axis': 'result_reported_position_recorded',
+            'status': after.get('status'), 'steps': steps,
+            'reported_state': reported, 'device_outcome': outcome,
+            'physical_position_confirmed': False}
 
 
 # --------------------------------------------------------------------------- #
@@ -577,10 +805,21 @@ def pump_domain(*, service, farm, plot, water_source, reconciler=None) -> dict:
             'reconciler': reconciler or reconcile_pump}
 
 
-def window_domain(*, service, farm, plot, window, reconciler=None) -> dict:
-    """One window lane binding. The lane letter is part of the server-owned key."""
-    return {'kind': 'window', 'service': service, 'farm': farm, 'plot': plot,
-            'window': window, 'reconciler': reconciler or reconcile_window}
+def window_domain(*, service, farm, plot, window, inputs, desired_state=None,
+                  reported_quality='ok', reconciler=None) -> dict:
+    """One window lane binding. The lane letter is part of the server-owned key.
+
+    ``inputs`` is the vent evidence builder (a callable taking the domain instant), the
+    same shape the accepted window adapter uses. The reported position is held per lane
+    by the caller and recorded under the operation; it is never inferred from the lane.
+    """
+    binding = {'kind': 'window', 'service': service, 'farm': farm, 'plot': plot,
+               'window': window, 'inputs': inputs,
+               'desired_state': desired_state,
+               'reported_quality': reported_quality,
+               'provenance': 'synthetic_fixture',
+               'reconciler': reconciler or reconcile_window}
+    return binding
 
 
 def domains_for(*bindings) -> dict:

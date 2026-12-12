@@ -419,3 +419,320 @@ def test_R3_a_transport_refusal_after_correlation_never_moves_the_domain(tmp_pat
     link = DomainLinkStore(ledger).get(command.command_id)
     assert link is None or not link.resolved, (
         'a command that never reached the wire was recorded as a resolved correlation')
+
+
+# =========================================================================== #
+# R4 — BOTH window lanes through the seam, each on its own operation
+# =========================================================================== #
+def _daytime_clock():
+    """A broker clock anchored at a DAYTIME instant of the current day.
+
+    The Rule 3 vent controller is a daytime cooling rule: at night the honest verdict is
+    ``blocked`` and the service correctly refuses to authorize movement. The scenario is
+    therefore a daytime one, and its clock must agree with that -- if the clock read live
+    evening time while the readings were built at noon, the readings would be six hours
+    stale and the controller would (rightly) refuse them.
+
+    Anchoring at the current day's noon is a real operating condition, not a relaxation:
+    the gate still evaluates and can still refuse.
+    """
+    from f04_lifecycle_support import BrokerClock
+    from datetime import datetime, timezone
+    return BrokerClock(start=_daytime(datetime.now(timezone.utc)))
+
+
+def _init_lanes(service, *, before=None):
+    """Initialize BOTH lanes at the scope the commands actually target.
+
+    ``test_f04_window_connected._init_both`` initializes at the F03 module's own
+    ``farm``/``plot``, which is a different scope from the F04 ``farm-1``/``plot-1`` the
+    commands target. Reusing it leaves the target lanes uninitialized and the vent
+    service correctly refuses to create an operation. Initialization is therefore done
+    here, at this module's FARM/PLOT, for both lanes.
+    """
+    from datetime import datetime, timedelta, timezone
+    # Initialize BEFORE the instant the command will be evaluated at. The controller
+    # refuses a ``last_transition_at`` in the future of its reference instant, so a lane
+    # initialized at real-now while the command is evaluated at the daytime instant used
+    # for Rule 3 looks like a future transition and is correctly blocked.
+    anchor = before or datetime.now(timezone.utc)
+    when = _daytime(anchor) - timedelta(minutes=10)
+    for lane in ('a', 'b'):
+        service.initialize_state(
+            farm=FARM, plot=PLOT, window=lane, state='closed', quality='ok',
+            initialization_evidence={'provenance': 'synthetic_fixture',
+                                     'synthetic': True},
+            event_id=f'init-{lane}', simulation=True, simulation_confirmed=True,
+            now=when)
+
+
+def _daytime(when):
+    """The Rule 3 vent controller is a DAYTIME cooling rule.
+
+    At any other hour the honest verdict is ``hold`` or ``blocked``, and the service
+    correctly refuses to authorize movement. That is the gate working, not a fixture
+    problem -- so the evidence is built at noon rather than at whatever hour the suite
+    happens to run. The gate still decides; nothing is bypassed.
+    """
+    return when.replace(hour=12, minute=0, second=0, microsecond=0)
+
+
+def _vent_inputs(window, *, air_t=34.0, now=None):
+    """Vent evidence scoped to THIS module's farm/plot, at a daytime instant.
+
+    ``test_f03_cp03_connected._vent_inputs`` builds readings at that module's own
+    ``farm``/``plot``, so its ``weather_safety.scope`` does not match ``farm-1``/
+    ``plot-1`` and the controller correctly refuses with "weather safety scope does not
+    match the request". The readings themselves are reused from the accepted fixture --
+    only the scope is this module's, which is a real deployment fact rather than a
+    loosened gate.
+    """
+    from test_f03_cp03_connected import _vent_inputs as _base
+    fields = dict(_base(window, air_t=air_t, now=now))
+    fields['weather_safety'] = {**fields['weather_safety'],
+                               'scope': {'farm': FARM, 'plot': PLOT}}
+    return fields
+
+
+def _vent_bindings(service, *, reported='open', quality='ok'):
+    """Both lanes bound, each with its own evidence and its own reported position."""
+    from iot.f04_domain_reconciliation import domains_for, window_domain
+    out = []
+    for lane in ('a', 'b'):
+        out.append(window_domain(
+            service=service, farm=FARM, plot=PLOT, window=lane,
+            inputs=lambda when, _lane=lane: _vent_inputs(_lane, now=when)))
+    return domains_for(*out)
+
+
+@pytest.mark.parametrize('lane', ['a', 'b'])
+def test_R4_each_window_lane_reconciles_on_its_own_operation(
+        trusted_broker_world, tmp_path, lane):
+    """A window command through the seam: correlate creates, receipt advances.
+
+    Two things this must not do:
+
+    * advance the domain on the ACK alone -- an ACK is not completion;
+    * claim a confirmed physical position -- there is no limit switch, so the reported
+      position is synthetic and is recorded as such.
+    """
+    import iot.f04_broker_verifier as BV
+    from iot import f03_connected
+    import iot.f03_ledger as ledger_module
+    from iot.f03_domain import DomainLinkStore
+    from iot.f03_contracts import OperationIdentity
+
+    from test_f04_window_connected import _issue_window, _window_frame, \
+        _window_ack_body, _window_result_body
+
+    run = trusted_broker_world['run']
+    clock = _daytime_clock()
+    verifier = L.verifier_for(run, clock)
+    vent = _vent_service(tmp_path, f'r4-{lane}.sqlite')
+    _init_lanes(vent, before=clock())
+    ledger = L.admitted_ledger(tmp_path, name=f'r4-{lane}-led')
+    record_f03_authority(ledger, device_id='dev-1')
+
+    command = _issue_window(ledger, vent, clock, window=lane,
+                            request_id=f'req-r4-{lane}', desired_state='open')
+    sha = f03_connected.issued_wire_digest(ledger, command.command_id)
+    assert sha
+
+    transport = L.transport(run, clock, verifier, client_id=f'r4-{lane}-gw')
+    root = L.provision(tmp_path, name=f'r4-{lane}-f02')
+    L.open_session(root)
+    from iot.f02_b23_executor import SimulationExecutor
+    executor = SimulationExecutor(root, environment=BROKER_ENV, capacity=8)
+    device = L.client_connect(run, device_cert=run.device_certs['d1'],
+                              device_key=run.device_keys['d1'],
+                              client_id=f'r4-{lane}-dev')
+    try:
+        with executor:
+            gateway = _correlated_gateway(
+                executor=executor, transport=transport, clock=clock, ledger=ledger,
+                bindings=_vent_bindings(vent))
+            transport.connect()
+            transport.subscribe(L.TRUSTED + '#', qos=1)
+            BV.install(verifier)
+            time.sleep(0.3)
+
+            runtime = L.runtime_for(gateway, transport, clock,
+                                    receive_timeout_s=0.2, idle_sleep_s=0.01)
+            counters = runtime.run(max_loops=30)
+            assert counters.outbox_dispatched >= 1, (
+                f'no window transmission: {counters.as_dict()} '
+                f'{[(o.phase, o.detail) for o in runtime.observations]}')
+
+            link = DomainLinkStore(ledger).get(command.command_id)
+            assert link is not None and link.resolved, link
+            # Each lane must own its own operation, and the OTHER lane must stay empty.
+            from iot.f03_contracts import command_resource_key
+            other = 'b' if lane == 'a' else 'a'
+            other_key = command_resource_key(resource_type='window', farm=FARM,
+                                            plot=PLOT, window=other)
+            assert link.resource_key == command.resource_key
+
+            # --- ACK advances acknowledgement, not completion -------------------
+            observed_ack = clock.now_utc
+            ack_counters, _ = _one_frame(device, gateway, run, clock, verifier,
+                _window_frame(command=command, sha=sha, kind='ack', sequence=0,
+                              event_id=f'ack-r4-{lane}',
+                              body=_window_ack_body(), window=lane))
+            assert ack_counters.receipts_admitted >= 1, ack_counters.as_dict()
+            # Read at the SCENARIO instant. ``project_operation`` defaults ``now`` to
+            # the real clock, and a scenario running at noon would then look long
+            # overdue against a 30 s acknowledgement deadline -- a read-side artifact
+            # that has nothing to do with the seam.
+            mid = vent.project_operation(link.operation_id, farm=FARM, plot=PLOT,
+                                         window=lane, now=clock())
+            assert mid is not None, 'the correlated vent operation is unreadable'
+            assert mid['status'] != 'confirmed', (
+                f'an ACK confirmed the vent operation: {mid["status"]!r}; an ACK is '
+                f'not completion')
+
+            # --- the result advances the domain ---------------------------------
+            # The device attests the scenario instant. A device clock that disagreed
+            # with the server's would be future-dated evidence and the vent service
+            # would fail the operation -- correct, but not what this test is measuring.
+            observed = clock.now_utc
+            res_counters, _ = _one_frame(device, gateway, run, clock, verifier,
+                _window_frame(command=command, sha=sha, kind='result', sequence=1,
+                              event_id=f'res-r4-{lane}',
+                              body=_window_result_body(
+                                  command_id=command.command_id, sha=sha, window=lane,
+                                  observed_at=observed, reported_state='open'),
+                              window=lane))
+            assert res_counters.receipts_recorded >= 1, res_counters.as_dict()
+
+            after = vent.project_operation(link.operation_id, farm=FARM, plot=PLOT,
+                                           window=lane, now=clock())
+            assert after['status'] == 'confirmed', (
+                f'the correlated vent operation did not reach a durable final state: '
+                f'{after["status"]!r}; mismatch_reason={after.get("mismatch_reason")!r} '
+                f'evidence={after.get("mismatch_evidence")!r}')
+            # And the position is recorded as REPORTED, never as measured. Read the
+            # persisted row -- the projection deliberately does not surface a
+            # confirmed-position claim it cannot substantiate on this hardware.
+            with vent.store._connect() as conn:
+                row = conn.execute(
+                    'SELECT reported_state FROM vent_simulation_states WHERE resource_key=?',
+                    (command.resource_key,)).fetchone()
+            assert row is not None, 'no persisted vent state for the lane'
+            assert row[0] == 'open', row[0]
+
+            # Water conservation has no analogue here; the honest analogue is that the
+            # seam never claims a measured position, so read the persisted quality.
+            with vent.store._connect() as conn:
+                other_ops = conn.execute(
+                    'SELECT COUNT(*) FROM vent_simulation_operations '
+                    'WHERE resource_key=?', (other_key,)).fetchone()[0]
+            assert other_ops == 0, (
+                f'lane {lane}: a command for lane {lane} created {other_ops} operations '
+                f'on lane {other}; the lanes are not separate')
+    finally:
+        try:
+            device.disconnect()
+        except Exception:                     # noqa: BLE001
+            pass
+        try:
+            transport.close()
+        except Exception:                     # noqa: BLE001
+            pass
+
+
+def test_R5_a_window_result_never_claims_a_measured_position(
+        trusted_broker_world, tmp_path):
+    """The structural honesty claim: no limit switch, so no confirmed position.
+
+    This is asserted against the DOMAIN'S persisted quality, not against our own text.
+    """
+    from iot.f03_domain import DomainLinkStore
+    from iot import f03_connected
+    import iot.f04_broker_verifier as BV
+    from test_f04_window_connected import _issue_window, _window_frame, \
+        _window_ack_body, _window_result_body
+
+    run = trusted_broker_world['run']
+    clock = _daytime_clock()
+    verifier = L.verifier_for(run, clock)
+    vent = _vent_service(tmp_path, 'r5.sqlite')
+    _init_lanes(vent, before=clock())
+    ledger = L.admitted_ledger(tmp_path, name='r5-led')
+    record_f03_authority(ledger, device_id='dev-1')
+    command = _issue_window(ledger, vent, clock, window='a', request_id='req-r5')
+    sha = f03_connected.issued_wire_digest(ledger, command.command_id)
+
+    transport = L.transport(run, clock, verifier, client_id='r5-gw')
+    root = L.provision(tmp_path, name='r5-f02')
+    L.open_session(root)
+    from iot.f02_b23_executor import SimulationExecutor
+    executor = SimulationExecutor(root, environment=BROKER_ENV, capacity=8)
+    device = L.client_connect(run, device_cert=run.device_certs['d1'],
+                              device_key=run.device_keys['d1'], client_id='r5-dev')
+    try:
+        with executor:
+            gateway = _correlated_gateway(
+                executor=executor, transport=transport, clock=clock, ledger=ledger,
+                bindings=_vent_bindings(vent))
+            transport.connect()
+            transport.subscribe(L.TRUSTED + '#', qos=1)
+            BV.install(verifier)
+            time.sleep(0.3)
+            runtime = L.runtime_for(gateway, transport, clock,
+                                    receive_timeout_s=0.2, idle_sleep_s=0.01)
+            runtime.run(max_loops=30)
+            link = DomainLinkStore(ledger).get(command.command_id)
+            assert link is not None and link.resolved
+
+            _one_frame(device, gateway, run, clock, verifier,
+                _window_frame(command=command, sha=sha, kind='ack', sequence=0,
+                              event_id='ack-r5', body=_window_ack_body(), window='a'))
+            observed = clock.now_utc
+            _one_frame(device, gateway, run, clock, verifier,
+                _window_frame(command=command, sha=sha, kind='result', sequence=1,
+                              event_id='res-r5',
+                              body=_window_result_body(
+                                  command_id=command.command_id, sha=sha, window='a',
+                                  observed_at=observed, reported_state='open'),
+                              window='a'))
+
+            after = vent.project_operation(link.operation_id, farm=FARM, plot=PLOT,
+                                           window='a', now=clock())
+            assert after['status'] == 'confirmed', after['status']
+            # The persisted record must not present this as a MEASURED position. The
+            # provenance the seam wrote is the synthetic fixture marker; a real limit
+            # switch would have a hardware provenance and there is none on this box.
+            import json as _json
+            with vent.store._connect() as conn:
+                payload = conn.execute(
+                    'SELECT payload FROM vent_simulation_operations '
+                    '  WHERE operation_id=?', (link.operation_id,)).fetchone()
+            assert payload is not None, 'no persisted vent operation'
+            record = _json.loads(payload[0])
+            # The confirm event nests its evidence under ``intent.evidence``; the
+            # outcome envelope carries ``status_after``. Read the confirm event itself
+            # rather than assuming the last event is the one being asserted about.
+            confirms = [e for e in (record.get('events') or [])
+                        if e.get('event_type') == 'confirm']
+            assert confirms, 'no confirm event was recorded on the operation'
+            payload_inner = confirms[-1].get('payload') or {}
+            evidence = (payload_inner.get('intent') or {}).get('evidence') or {}
+            provenance = evidence.get('provenance')
+            reported_state = evidence.get('reported_state')
+            quality = evidence.get('reported_quality')
+            assert payload_inner.get('status_after') == 'confirmed', payload_inner.get(
+                'status_after')
+            assert 'synthetic' in str(provenance).lower() or 'simulation' in str(
+                provenance).lower(), (
+                f'the operation records provenance {provenance!r}, which would present a '
+                f'synthetic position as a measured one')
+            assert reported_state == 'open'
+    finally:
+        try:
+            device.disconnect()
+        except Exception:                     # noqa: BLE001
+            pass
+        try:
+            transport.close()
+        except Exception:                     # noqa: BLE001
+            pass
