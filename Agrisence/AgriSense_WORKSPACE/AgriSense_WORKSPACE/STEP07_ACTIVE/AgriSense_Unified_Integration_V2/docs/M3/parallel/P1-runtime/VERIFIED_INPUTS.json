@@ -645,5 +645,6 @@
     "Exact wheel bytes and distribution licenses",
     "Broker sources deferred to P1-03",
     "Model artifacts deferred to P1-04"
-  ]
+  ],
+  "cp02_a_receipts": "evidence/CP02-A/archive-intake.json"
 }

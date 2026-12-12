@@ -1,5 +1,5 @@
-# P1-01-CP01 — development checkpoint, local only
+# P1-02-CP02 — local development
 
-The canonical runtime is missing in this allocation. The surviving distro Python has functional ctypes and matching OpenSSL version, but incompatible Python, SQLite and zlib versions. GLVND cannot be built with the current development inputs. Three source bodies were verified and discarded; no rebuild, deployment or campaign ran.
+Authenticated published CP01: `d9afea99d1945f54eec22c9f08cddc4af9ad3acf`, exact original candidate tree. CP02-A verified 11 archive bodies and inspected the Chromium X11/XCB header subset. Native runtime qualification is incomplete. No Arena remote write.
 
-The authenticated P1 entry ref matches the base. This Arena session is attached to a different branch than the requested publication ref, and the Arena branch is not authorized for publication. This checkpoint is local and neither lane nor project acceptance is claimed. See the [P1-02 recovery plan](evidence/CP01/07_P1_02_RECOVERY_PLAN.md).
+Next: Run the pinned native foundation recipe against the verified private cache; retain build logs and gate CPython on functional libffi.

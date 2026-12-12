@@ -1,0 +1,1 @@
+PASS: syntax, actual 11-body intake exit 0, exact hashes, Chromium required headers, rejection of non-private prefix.

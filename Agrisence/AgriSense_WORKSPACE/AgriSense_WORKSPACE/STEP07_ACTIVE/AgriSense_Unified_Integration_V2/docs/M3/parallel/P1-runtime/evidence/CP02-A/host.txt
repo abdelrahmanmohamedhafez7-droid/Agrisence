@@ -1,0 +1,34 @@
+PRETTY_NAME="Debian GNU/Linux 12 (bookworm)"
+NAME="Debian GNU/Linux"
+VERSION_ID="12"
+VERSION="12 (bookworm)"
+VERSION_CODENAME=bookworm
+ID=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+x86_64
+               total        used        free      shared  buff/cache   available
+Mem:            3939         286        2563           1        1317        3652
+Swap:              0           0           0
+pid 2456's current affinity list: 0,1
+Filesystem     1024-blocks    Used Available Capacity Mounted on
+/dev/root         21323168 1983748  19060892      10% /
+Filesystem      Inodes IUsed   IFree IUse% Mounted on
+/dev/root      5714800 25722 5689078    1% /
+1001 700 directory /home/user/p1-runtime/candidate-p102
+1001 700 directory /home/user/p1-runtime/candidate-p102/src
+gcc (Debian 12.2.0-14+deb12u1) 12.2.0
+libffi8:amd64	3.4.4-1
+liblzma5:amd64	5.4.1-1
+libx11-6:amd64	2:1.8.4-2+deb12u2
+libxext6:amd64	2:1.3.4-1+b1
+python3.11-venv	3.11.2-6+deb12u7
+499257581	/home/user/p1-runtime/candidate-p102
+missing /usr/include/X11/Xlib.h
+missing /usr/include/xcb/xcb.h
+missing /usr/include/x86_64-linux-gnu/ffi.h
+missing /home/user/canonical-runtime
+missing /home/user/agrisence-a3/runtime
+missing /home/user/p1-runtime/candidate-p102/python312
+Chromium HEAD HTTP 200; no Content-Length header; body 323070038 bytes; initial GET exit 0

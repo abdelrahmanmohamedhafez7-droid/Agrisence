@@ -25,5 +25,9 @@
     "xorgproto.tar.gz": "78217ba3acd517ed5b12933ee24e5c41fb7409ced8e9b4c0fa7bf08464e6d675",
     "glvnd.tar.gz": "e31dd71441604cf7467397e740af8070caa84133b5ed71241d3d5ca84c950baf"
   },
-  "qualification": "Expected identities only; actual probes are separate"
+  "qualification": "Top-level identities are expected pins; actual current measurements are separately labeled",
+  "actual_current": {
+    "native_runtime_qualified": false,
+    "build_tools_freeze_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2"
+  }
 }
