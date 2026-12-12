@@ -21,3 +21,5 @@ Independent P2 Central published CP01-R4 (`28b9fabcc47a5a9cc627799a7107b39a89ba6
 ## Next action
 
 `INDEPENDENT_P2_CENTRAL_CP02A_REVIEW` — do not start CP02B or release the guide to the external team until Central completes review.
+
+R1A field qualification: `contracts/SCREEN_FIELD_BINDING_MATRIX.json` identifies verified fixture pointers separately from proposed and unresolved mappings. This is not R1B schema delivery or Flutter interop approval.

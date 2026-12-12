@@ -1,7 +1,7 @@
 {
   "lane": "P2",
-  "checkpoint": "P2_CP02B_PARTIAL_RECOVERY",
-  "status": "BLOCKED_WITH_ACTUAL_EVIDENCE",
+  "checkpoint": "P2_CP02B_R1A_FIELD_QUALIFICATION",
+  "status": "LOCAL_FIELD_QUALIFICATION_PENDING_CENTRAL_REVIEW",
   "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
   "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "subject_sha": "3754cefb48629ea75aed8a775d207e700755f2a1",
@@ -31,7 +31,15 @@
   "blockers": [
     "Incomplete deliverables; previous CP02A validator expected historical manifest paths and failed"
   ],
-  "next_action": "P2_CP02B_R1A_FIELD_QUALIFICATION",
+  "next_action": "P2_CP02B_R1B_PROPOSED_SCHEMA_PACKAGE",
   "general_central_review_required": false,
-  "owner_action_required": false
+  "owner_action_required": false,
+  "field_mapping_counts": {
+    "current_observed": 9,
+    "current_source_derived": 0,
+    "presentation_derived": 1,
+    "local_ui_state_proposed": 5,
+    "future_proposed": 61,
+    "unresolved_fail_closed": 36
+  }
 }

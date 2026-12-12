@@ -19,3 +19,6 @@
 ## 2026-12-12 — CP01 / R1 prepublication review (historical)
 
 - Initial 56-file CP01 package assembled and published by Central as `89832b6a0c685fc0198ac3f81f751c877b470bd2`.
+
+### CP02B-R1A field qualification (local)
+Qualified 112 mappings without changing screen count: 9 observed, 1 presentation alias, 5 proposed local states, 61 future requirements, 36 unresolved fail-closed. Added semantic validator and 9 negative controls. No live schema or backend implementation added.

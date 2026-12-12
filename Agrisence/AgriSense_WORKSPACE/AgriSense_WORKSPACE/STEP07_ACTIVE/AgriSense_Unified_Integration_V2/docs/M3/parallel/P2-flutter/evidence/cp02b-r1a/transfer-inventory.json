@@ -1,0 +1,121 @@
+{
+  "base": "fe8b222f6380639bd9d179203273b6d5aa5d47ed",
+  "entries": [
+    {
+      "path": "CHANGELOG.md",
+      "operation": "modified",
+      "bytes": 3575,
+      "sha256": "002953c7f0a82df047d710d5622695c7b49aba71442f7af209238a4362174b55",
+      "git_blob": "6ef198c565c20045f7a470b6892045a1156f1244"
+    },
+    {
+      "path": "FLUTTER_TEAM_IMPLEMENTATION_AND_INTEGRATION_GUIDE.md",
+      "operation": "modified",
+      "bytes": 20824,
+      "sha256": "cee2b02fe39aac68c86ebc0c31aca61f517c31eb0181a2bf8df18e2344756400",
+      "git_blob": "b048ab0d3c8f74f2cea1e433b0a6ce90ac771997"
+    },
+    {
+      "path": "HANDOFF_MANIFEST.json",
+      "operation": "modified",
+      "bytes": 2976,
+      "sha256": "bbd10406f1b99a559d6d8b36ae2c2e2b46ebffc45fcbd18b9c98ba98094ff3c5",
+      "git_blob": "c2c3e9420c1f5d251e12f8527a18dd612eb23cf2"
+    },
+    {
+      "path": "README.md",
+      "operation": "modified",
+      "bytes": 3738,
+      "sha256": "205d88984f44ac6416d65e8646b2e6f6e256f8669b1e2c7cd167f4089c00ac67",
+      "git_blob": "50d43cadac39cff2c65ba031638fa9f857ec0eb1"
+    },
+    {
+      "path": "RECOVERY.md",
+      "operation": "modified",
+      "bytes": 2207,
+      "sha256": "ec89c8b61edf8e9d8e0b7187781b9f66c2959abcad4e031e115383c95a547b4e",
+      "git_blob": "9ad68b3fdc6db8ca7ce39d176588adc263a0d6ac"
+    },
+    {
+      "path": "SCREEN_FLOW_AND_CONFORMANCE_MATRIX.md",
+      "operation": "modified",
+      "bytes": 12619,
+      "sha256": "3e728ad878237ec6c48f75a3c122c6c01637418991832b6ed5bb9430cf8369d3",
+      "git_blob": "8bc5659cdaf918fee222fa337a414e2c066e934e"
+    },
+    {
+      "path": "STATUS.json",
+      "operation": "modified",
+      "bytes": 1827,
+      "sha256": "0d1c812f3bc678105a19330f8f96e4ab1f537cd4813940271cb3698025d346ad",
+      "git_blob": "139f27cf8d0e7a0757fe0cb780e54cb8e0525ef4"
+    },
+    {
+      "path": "STATUS.md",
+      "operation": "modified",
+      "bytes": 1481,
+      "sha256": "95b20e668e476c7c65b0e2c37938048ae9afaba8a206ea667fad8d5e71901199",
+      "git_blob": "6a94ba183e75e48ee95754f718406ceaf5147fa0"
+    },
+    {
+      "path": "conformance/test_cp02b_r1a.py",
+      "operation": "added",
+      "bytes": 2043,
+      "sha256": "c08311d778ef1f5f2c3fa86c9db93748a7e2dbdf7336d6a2cd7a965b3497e187",
+      "git_blob": "7432640bb1014f22513c3f12c3fffcb96bd642fd"
+    },
+    {
+      "path": "conformance/validate_cp02b_r1a.py",
+      "operation": "added",
+      "bytes": 6180,
+      "sha256": "721fef587efe1148b0fa097268acc1e38bfce998a5b9726e408c4e3fe189bd97",
+      "git_blob": "af70d177533eb5ff2d01fe223c751726befff473"
+    },
+    {
+      "path": "contracts/SCREEN_FIELD_BINDING_GUIDE.md",
+      "operation": "modified",
+      "bytes": 786,
+      "sha256": "17609938c09a895f30bf3f0c36a154be24feac97d3c33a3e55a1a9f5a79c8f89",
+      "git_blob": "18aa695f97548a769c58d1af4210d48faf567392"
+    },
+    {
+      "path": "contracts/SCREEN_FIELD_BINDING_MATRIX.json",
+      "operation": "modified",
+      "bytes": 153721,
+      "sha256": "07461921c083134659394278db19d601098e157560b76e5c8908f16ea0891491",
+      "git_blob": "6231c2d5983257d67dc26e08da4cae7e6c4f7965"
+    },
+    {
+      "path": "contracts/proposed/FIELD_REQUIREMENTS.json",
+      "operation": "added",
+      "bytes": 53985,
+      "sha256": "a57bd005fc4c6c1be3506438820c38d41c2c9c5490ed43e854456c5bca5c64a2",
+      "git_blob": "634af9d9fb46cd6a6551cabc47b1d67d0f773586"
+    },
+    {
+      "path": "contracts/proposed/FIELD_REQUIREMENTS.md",
+      "operation": "added",
+      "bytes": 413,
+      "sha256": "ee71f15f1d42e3fc4cc60db57528164d879584f543340b53a28b7553b00e75c4",
+      "git_blob": "1ad8def5e6bed6f700d190055fe4164e4efbc409"
+    },
+    {
+      "path": "evidence/cp02b-r1a/field-qualification.md",
+      "operation": "added",
+      "bytes": 1248,
+      "sha256": "2a341b42ea597a126c08a063e59d41a3aff861aca2d7ccf15f6d40fd5c6f003d",
+      "git_blob": "fb6e410d7e00af178fed40b9529d28f307ddcbf1"
+    },
+    {
+      "path": "manifests/contract-manifest.json",
+      "operation": "modified",
+      "bytes": 3723,
+      "sha256": "7fbaea1a95a45fdff7f0a22c81f3680f07e1708e5e8b92aaab8083bf33f83bf4",
+      "git_blob": "6e247fdf3a16672654d63715dbc0b144e8cad0de"
+    }
+  ],
+  "exclusions": [
+    "evidence/cp02b-r1a/transfer-inventory.json (self-reference)",
+    "manifests/artifact-manifest.json (depends on transfer inventory; hash and blob available in Git diff)"
+  ]
+}

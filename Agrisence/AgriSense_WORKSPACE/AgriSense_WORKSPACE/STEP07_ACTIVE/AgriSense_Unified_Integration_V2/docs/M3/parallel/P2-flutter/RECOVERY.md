@@ -26,3 +26,5 @@
 
 - Keep `lane_accepted=false`, `project_accepted=false`, `external_team_released=false`.
 - Next action: `INDEPENDENT_P2_CENTRAL_CP02A_REVIEW`. Do not start `CP02B` until Central reviews and publishes `CP02A`.
+
+R1A recovery: baseline is fe8b222f6380639bd9d179203273b6d5aa5d47ed. Earlier CP02B partial evidence remains historical. Do not reinterpret unresolved fields as backend DTOs. Next: R1B proposed schema package after Central review.

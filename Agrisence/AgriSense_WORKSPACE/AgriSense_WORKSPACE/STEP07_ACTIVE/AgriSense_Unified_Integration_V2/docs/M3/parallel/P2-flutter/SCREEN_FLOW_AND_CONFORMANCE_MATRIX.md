@@ -84,3 +84,6 @@ All `40` screens classify capabilities strictly using the six allowed availabili
 - **`G04` Alerts & Notifications:** `G04-ALERTS-LIST-V1`, `G04-ALERTS-ACK-V1`, `G04-ALERTS-RESOLVE-V1`, `G04-NOTIF-PREFS-V1` (`PROPOSED_MOCK_ONLY`).
 - **`G05` Component Management:** `G05-COMPONENTS-ROLLOUT-V1` (`PROPOSED_MOCK_ONLY`).
 - **`G06` Integrated Workflow Acceptance:** `G06-PREPLANT-PERSIST-V1` (`PROPOSED_MOCK_ONLY`).
+
+## R1A field qualification overlay
+The 112 screen mappings are qualified in `contracts/SCREEN_FIELD_BINDING_MATRIX.json`: nine observed in isolated fixtures, one explicit crop-id presentation alias, five proposed local states, 61 future mock-only requirements and 36 unresolved fail-closed fields. A mapping on this screen matrix is not evidence of an available backend field. For every unresolved or proposed value render unavailable pending approval; do not use it to enable a control. Component registry is diagnostic, not an authorization gate.

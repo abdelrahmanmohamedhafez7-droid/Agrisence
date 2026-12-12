@@ -1,0 +1,6 @@
+# R1A qualification evidence
+Entry fe8b222f6380639bd9d179203273b6d5aa5d47ed (tree 36bb5c9fc2b7b22e5027eaf795e2eca3a1ae2460, parent 3754cefb48629ea75aed8a775d207e700755f2a1). Baseline manifest: 113/113 hashes valid before editing. Baseline 114 tracked package files. Prior local work was byte-identical to remote recovery entry and fast-forwarded without losing work.
+
+112 mappings: nine isolated fixture-observed, one crop ID presentation alias, five proposed local states, 61 mock-only future field requirements, 36 unresolved fail closed. The future fields' exact wire types, nullability, units and ownership across multiple proposed IDs are deliberately TBD, NOT approved schemas. Remaining 36 require pinned handler/service review or approved proposed contracts. No observed fixture or OpenAPI was edited. Zero production authorization granted.
+
+Validation: `python conformance/validate_cp02b_r1a.py` exited 0; `.venv/bin/python -m pytest -q conformance/test_cp02b_r1a.py` passed 10 tests (one positive, nine semantic negatives) with pytest 8.4.2, Python 3.11. Current package manifest must be regenerated after edits. Historical CP02A validator is not a current package acceptance gate. No backend, physical device or live endpoint contacted.

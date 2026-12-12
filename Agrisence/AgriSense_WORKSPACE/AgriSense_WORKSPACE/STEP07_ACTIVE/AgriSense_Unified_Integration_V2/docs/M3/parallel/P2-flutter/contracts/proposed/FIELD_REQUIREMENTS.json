@@ -1,0 +1,1189 @@
+{
+  "checkpoint": "R1A_REQUIREMENTS_ONLY",
+  "fields": [
+    {
+      "screen_id": "SCR-A04",
+      "mapping_key": "session.status",
+      "proposed_contract_id": null,
+      "proposed_contract_ids": [
+        "G01-AUTH-LOGIN-V1",
+        "G01-AUTH-LOGOUT-V1",
+        "G01-AUTH-REFRESH-V1"
+      ],
+      "proposed_property": "session.status",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-A04",
+      "mapping_key": "session.expires_at_utc",
+      "proposed_contract_id": null,
+      "proposed_contract_ids": [
+        "G01-AUTH-LOGIN-V1",
+        "G01-AUTH-LOGOUT-V1",
+        "G01-AUTH-REFRESH-V1"
+      ],
+      "proposed_property": "session.expires_at_utc",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-A05",
+      "mapping_key": "memberships[].farm_name",
+      "proposed_contract_id": "G01-MEMBERSHIPS-V1",
+      "proposed_contract_ids": [
+        "G01-MEMBERSHIPS-V1"
+      ],
+      "proposed_property": "memberships[].farm_name",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-A05",
+      "mapping_key": "memberships[].role",
+      "proposed_contract_id": "G01-MEMBERSHIPS-V1",
+      "proposed_contract_ids": [
+        "G01-MEMBERSHIPS-V1"
+      ],
+      "proposed_property": "memberships[].role",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-B01",
+      "mapping_key": "farms[].farm_id",
+      "proposed_contract_id": "G01-FARMS-LIST-V1",
+      "proposed_contract_ids": [
+        "G01-FARMS-LIST-V1"
+      ],
+      "proposed_property": "farms[].farm_id",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-B01",
+      "mapping_key": "farms[].timezone",
+      "proposed_contract_id": "G01-FARMS-LIST-V1",
+      "proposed_contract_ids": [
+        "G01-FARMS-LIST-V1"
+      ],
+      "proposed_property": "farms[].timezone",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-B02",
+      "mapping_key": "units[].plot_id",
+      "proposed_contract_id": "G01-UNITS-LIST-V1",
+      "proposed_contract_ids": [
+        "G01-UNITS-LIST-V1"
+      ],
+      "proposed_property": "units[].plot_id",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-B02",
+      "mapping_key": "units[].environment",
+      "proposed_contract_id": "G01-UNITS-LIST-V1",
+      "proposed_contract_ids": [
+        "G01-UNITS-LIST-V1"
+      ],
+      "proposed_property": "units[].environment",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-B03",
+      "mapping_key": "sensors_registry",
+      "proposed_contract_id": "G01-DEVICES-LIST-V1",
+      "proposed_contract_ids": [
+        "G01-DEVICES-LIST-V1"
+      ],
+      "proposed_property": "sensors_registry",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-B03",
+      "mapping_key": "sensors_mapping",
+      "proposed_contract_id": "G01-DEVICES-LIST-V1",
+      "proposed_contract_ids": [
+        "G01-DEVICES-LIST-V1"
+      ],
+      "proposed_property": "sensors_mapping",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-B04",
+      "mapping_key": "sessions[].crop",
+      "proposed_contract_id": "G01-SESSIONS-LIST-V1",
+      "proposed_contract_ids": [
+        "G01-SESSIONS-LIST-V1"
+      ],
+      "proposed_property": "sessions[].crop",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-B04",
+      "mapping_key": "sessions[].stage",
+      "proposed_contract_id": "G01-SESSIONS-LIST-V1",
+      "proposed_contract_ids": [
+        "G01-SESSIONS-LIST-V1"
+      ],
+      "proposed_property": "sessions[].stage",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-B04",
+      "mapping_key": "sessions[].journey",
+      "proposed_contract_id": "G01-SESSIONS-LIST-V1",
+      "proposed_contract_ids": [
+        "G01-SESSIONS-LIST-V1"
+      ],
+      "proposed_property": "sessions[].journey",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-C01",
+      "mapping_key": "suitability",
+      "proposed_contract_id": "G06-PREPLANT-PERSIST-V1",
+      "proposed_contract_ids": [
+        "G06-PREPLANT-PERSIST-V1"
+      ],
+      "proposed_property": "suitability",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-C01",
+      "mapping_key": "limiting_factors",
+      "proposed_contract_id": "G06-PREPLANT-PERSIST-V1",
+      "proposed_contract_ids": [
+        "G06-PREPLANT-PERSIST-V1"
+      ],
+      "proposed_property": "limiting_factors",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-C01",
+      "mapping_key": "safety",
+      "proposed_contract_id": "G06-PREPLANT-PERSIST-V1",
+      "proposed_contract_ids": [
+        "G06-PREPLANT-PERSIST-V1"
+      ],
+      "proposed_property": "safety",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-C02",
+      "mapping_key": "recommendations[]",
+      "proposed_contract_id": "G06-PREPLANT-PERSIST-V1",
+      "proposed_contract_ids": [
+        "G06-PREPLANT-PERSIST-V1"
+      ],
+      "proposed_property": "recommendations[]",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-C02",
+      "mapping_key": "recommendations[].crop",
+      "proposed_contract_id": "G06-PREPLANT-PERSIST-V1",
+      "proposed_contract_ids": [
+        "G06-PREPLANT-PERSIST-V1"
+      ],
+      "proposed_property": "recommendations[].crop",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-C02",
+      "mapping_key": "recommendations[].score",
+      "proposed_contract_id": "G06-PREPLANT-PERSIST-V1",
+      "proposed_contract_ids": [
+        "G06-PREPLANT-PERSIST-V1"
+      ],
+      "proposed_property": "recommendations[].score",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-D01",
+      "mapping_key": "weather",
+      "proposed_contract_id": null,
+      "proposed_contract_ids": [
+        "G01-SESSIONS-LIST-V1",
+        "G04-ALERTS-LIST-V1"
+      ],
+      "proposed_property": "weather",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-D01",
+      "mapping_key": "rule4",
+      "proposed_contract_id": null,
+      "proposed_contract_ids": [
+        "G01-SESSIONS-LIST-V1",
+        "G04-ALERTS-LIST-V1"
+      ],
+      "proposed_property": "rule4",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-D01",
+      "mapping_key": "disease",
+      "proposed_contract_id": null,
+      "proposed_contract_ids": [
+        "G01-SESSIONS-LIST-V1",
+        "G04-ALERTS-LIST-V1"
+      ],
+      "proposed_property": "disease",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-D02",
+      "mapping_key": "indoor_sensors",
+      "proposed_contract_id": null,
+      "proposed_contract_ids": [
+        "G01-SESSIONS-LIST-V1",
+        "G04-ALERTS-LIST-V1"
+      ],
+      "proposed_property": "indoor_sensors",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-D02",
+      "mapping_key": "climate_forecast",
+      "proposed_contract_id": null,
+      "proposed_contract_ids": [
+        "G01-SESSIONS-LIST-V1",
+        "G04-ALERTS-LIST-V1"
+      ],
+      "proposed_property": "climate_forecast",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-D02",
+      "mapping_key": "rule3",
+      "proposed_contract_id": null,
+      "proposed_contract_ids": [
+        "G01-SESSIONS-LIST-V1",
+        "G04-ALERTS-LIST-V1"
+      ],
+      "proposed_property": "rule3",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-D02",
+      "mapping_key": "rule4",
+      "proposed_contract_id": null,
+      "proposed_contract_ids": [
+        "G01-SESSIONS-LIST-V1",
+        "G04-ALERTS-LIST-V1"
+      ],
+      "proposed_property": "rule4",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-D02",
+      "mapping_key": "rule5",
+      "proposed_contract_id": null,
+      "proposed_contract_ids": [
+        "G01-SESSIONS-LIST-V1",
+        "G04-ALERTS-LIST-V1"
+      ],
+      "proposed_property": "rule5",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-D04",
+      "mapping_key": "series[].timestamp_utc",
+      "proposed_contract_id": "G02-TELEMETRY-HISTORY-V1",
+      "proposed_contract_ids": [
+        "G02-TELEMETRY-HISTORY-V1"
+      ],
+      "proposed_property": "series[].timestamp_utc",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-D04",
+      "mapping_key": "series[].value",
+      "proposed_contract_id": "G02-TELEMETRY-HISTORY-V1",
+      "proposed_contract_ids": [
+        "G02-TELEMETRY-HISTORY-V1"
+      ],
+      "proposed_property": "series[].value",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-D04",
+      "mapping_key": "series[].quality",
+      "proposed_contract_id": "G02-TELEMETRY-HISTORY-V1",
+      "proposed_contract_ids": [
+        "G02-TELEMETRY-HISTORY-V1"
+      ],
+      "proposed_property": "series[].quality",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-E04",
+      "mapping_key": "intent.expiry",
+      "proposed_contract_id": null,
+      "proposed_contract_ids": [
+        "G02-PUMP-INTENT-V1",
+        "G02-PUMP-STOP-V1"
+      ],
+      "proposed_property": "intent.expiry",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-F02",
+      "mapping_key": "window_a.requested_target",
+      "proposed_contract_id": "G02-VENT-INTENT-V1",
+      "proposed_contract_ids": [
+        "G02-VENT-INTENT-V1"
+      ],
+      "proposed_property": "window_a.requested_target",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-F02",
+      "mapping_key": "window_a.confirmed_position",
+      "proposed_contract_id": "G02-VENT-INTENT-V1",
+      "proposed_contract_ids": [
+        "G02-VENT-INTENT-V1"
+      ],
+      "proposed_property": "window_a.confirmed_position",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-F02",
+      "mapping_key": "window_a.history[]",
+      "proposed_contract_id": "G02-VENT-INTENT-V1",
+      "proposed_contract_ids": [
+        "G02-VENT-INTENT-V1"
+      ],
+      "proposed_property": "window_a.history[]",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-F03",
+      "mapping_key": "window_b.requested_target",
+      "proposed_contract_id": "G02-VENT-INTENT-V1",
+      "proposed_contract_ids": [
+        "G02-VENT-INTENT-V1"
+      ],
+      "proposed_property": "window_b.requested_target",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-F03",
+      "mapping_key": "window_b.confirmed_position",
+      "proposed_contract_id": "G02-VENT-INTENT-V1",
+      "proposed_contract_ids": [
+        "G02-VENT-INTENT-V1"
+      ],
+      "proposed_property": "window_b.confirmed_position",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-F03",
+      "mapping_key": "window_b.history[]",
+      "proposed_contract_id": "G02-VENT-INTENT-V1",
+      "proposed_contract_ids": [
+        "G02-VENT-INTENT-V1"
+      ],
+      "proposed_property": "window_b.history[]",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-G01",
+      "mapping_key": "guidance",
+      "proposed_contract_id": null,
+      "proposed_contract_ids": [
+        "G03-CAMERA-CAPTURE-V1",
+        "G03-CAMERA-CAPTURE-STATUS-V1"
+      ],
+      "proposed_property": "guidance",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-G01",
+      "mapping_key": "capture.status",
+      "proposed_contract_id": null,
+      "proposed_contract_ids": [
+        "G03-CAMERA-CAPTURE-V1",
+        "G03-CAMERA-CAPTURE-STATUS-V1"
+      ],
+      "proposed_property": "capture.status",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-G02",
+      "mapping_key": "upload.receipt_id",
+      "proposed_contract_id": "G03-IMAGE-UPLOAD-V1",
+      "proposed_contract_ids": [
+        "G03-IMAGE-UPLOAD-V1"
+      ],
+      "proposed_property": "upload.receipt_id",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-G02",
+      "mapping_key": "upload.received_at_utc",
+      "proposed_contract_id": "G03-IMAGE-UPLOAD-V1",
+      "proposed_contract_ids": [
+        "G03-IMAGE-UPLOAD-V1"
+      ],
+      "proposed_property": "upload.received_at_utc",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-G02",
+      "mapping_key": "upload.diagnosis_status",
+      "proposed_contract_id": "G03-IMAGE-UPLOAD-V1",
+      "proposed_contract_ids": [
+        "G03-IMAGE-UPLOAD-V1"
+      ],
+      "proposed_property": "upload.diagnosis_status",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-G03",
+      "mapping_key": "prediction.label",
+      "proposed_contract_id": "G03-DISEASE-JOB-V1",
+      "proposed_contract_ids": [
+        "G03-DISEASE-JOB-V1"
+      ],
+      "proposed_property": "prediction.label",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-G03",
+      "mapping_key": "prediction.confidence",
+      "proposed_contract_id": "G03-DISEASE-JOB-V1",
+      "proposed_contract_ids": [
+        "G03-DISEASE-JOB-V1"
+      ],
+      "proposed_property": "prediction.confidence",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-G03",
+      "mapping_key": "prediction.model_status",
+      "proposed_contract_id": "G03-DISEASE-JOB-V1",
+      "proposed_contract_ids": [
+        "G03-DISEASE-JOB-V1"
+      ],
+      "proposed_property": "prediction.model_status",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-G03",
+      "mapping_key": "rule5.advisory",
+      "proposed_contract_id": "G03-DISEASE-JOB-V1",
+      "proposed_contract_ids": [
+        "G03-DISEASE-JOB-V1"
+      ],
+      "proposed_property": "rule5.advisory",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-G04",
+      "mapping_key": "items[].captured_at_utc",
+      "proposed_contract_id": "G01-IMAGE-HISTORY-V1",
+      "proposed_contract_ids": [
+        "G01-IMAGE-HISTORY-V1"
+      ],
+      "proposed_property": "items[].captured_at_utc",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-G04",
+      "mapping_key": "items[].receipt_vs_inference",
+      "proposed_contract_id": "G01-IMAGE-HISTORY-V1",
+      "proposed_contract_ids": [
+        "G01-IMAGE-HISTORY-V1"
+      ],
+      "proposed_property": "items[].receipt_vs_inference",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-G04",
+      "mapping_key": "items[].model_version",
+      "proposed_contract_id": "G01-IMAGE-HISTORY-V1",
+      "proposed_contract_ids": [
+        "G01-IMAGE-HISTORY-V1"
+      ],
+      "proposed_property": "items[].model_version",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-H01",
+      "mapping_key": "scheduler.state",
+      "proposed_contract_id": null,
+      "proposed_contract_ids": [
+        "G02-AUTOMATION-STATUS-V1",
+        "G02-SCHEDULER-JOBS-V1",
+        "G02-AUTOMATION-PAUSE-V1"
+      ],
+      "proposed_property": "scheduler.state",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-H01",
+      "mapping_key": "jobs[]",
+      "proposed_contract_id": null,
+      "proposed_contract_ids": [
+        "G02-AUTOMATION-STATUS-V1",
+        "G02-SCHEDULER-JOBS-V1",
+        "G02-AUTOMATION-PAUSE-V1"
+      ],
+      "proposed_property": "jobs[]",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-H02",
+      "mapping_key": "alerts[].severity",
+      "proposed_contract_id": null,
+      "proposed_contract_ids": [
+        "G04-ALERTS-LIST-V1",
+        "G04-ALERTS-ACK-V1",
+        "G04-ALERTS-RESOLVE-V1"
+      ],
+      "proposed_property": "alerts[].severity",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-H02",
+      "mapping_key": "alerts[].status",
+      "proposed_contract_id": null,
+      "proposed_contract_ids": [
+        "G04-ALERTS-LIST-V1",
+        "G04-ALERTS-ACK-V1",
+        "G04-ALERTS-RESOLVE-V1"
+      ],
+      "proposed_property": "alerts[].status",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-H02",
+      "mapping_key": "alerts[].created_at_utc",
+      "proposed_contract_id": null,
+      "proposed_contract_ids": [
+        "G04-ALERTS-LIST-V1",
+        "G04-ALERTS-ACK-V1",
+        "G04-ALERTS-RESOLVE-V1"
+      ],
+      "proposed_property": "alerts[].created_at_utc",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-H03",
+      "mapping_key": "channels[].provider_status",
+      "proposed_contract_id": "G04-NOTIF-PREFS-V1",
+      "proposed_contract_ids": [
+        "G04-NOTIF-PREFS-V1"
+      ],
+      "proposed_property": "channels[].provider_status",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-H03",
+      "mapping_key": "preferences",
+      "proposed_contract_id": "G04-NOTIF-PREFS-V1",
+      "proposed_contract_ids": [
+        "G04-NOTIF-PREFS-V1"
+      ],
+      "proposed_property": "preferences",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-I01",
+      "mapping_key": "report.scope",
+      "proposed_contract_id": "G01-REPORTS-EXPORT-V1",
+      "proposed_contract_ids": [
+        "G01-REPORTS-EXPORT-V1"
+      ],
+      "proposed_property": "report.scope",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-I01",
+      "mapping_key": "report.generated_at_utc",
+      "proposed_contract_id": "G01-REPORTS-EXPORT-V1",
+      "proposed_contract_ids": [
+        "G01-REPORTS-EXPORT-V1"
+      ],
+      "proposed_property": "report.generated_at_utc",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-I01",
+      "mapping_key": "report.sections[]",
+      "proposed_contract_id": "G01-REPORTS-EXPORT-V1",
+      "proposed_contract_ids": [
+        "G01-REPORTS-EXPORT-V1"
+      ],
+      "proposed_property": "report.sections[]",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-I06",
+      "mapping_key": "components[].version",
+      "proposed_contract_id": "G05-COMPONENTS-ROLLOUT-V1",
+      "proposed_contract_ids": [
+        "G05-COMPONENTS-ROLLOUT-V1"
+      ],
+      "proposed_property": "components[].version",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    },
+    {
+      "screen_id": "SCR-I06",
+      "mapping_key": "components[].status",
+      "proposed_contract_id": "G05-COMPONENTS-ROLLOUT-V1",
+      "proposed_contract_ids": [
+        "G05-COMPONENTS-ROLLOUT-V1"
+      ],
+      "proposed_property": "components[].status",
+      "proposed_type": "TO_BE_SPECIFIED_IN_R1B",
+      "nullable": "TO_BE_SPECIFIED_IN_R1B",
+      "required": "TO_BE_SPECIFIED_IN_R1B",
+      "proposed_enum_or_unit": "TO_BE_SPECIFIED_IN_R1B",
+      "scope_requirement": "Farm/unit membership and role authorization proposed; not implemented",
+      "missing_field_handling": "Feature unavailable until approved schema and implementation",
+      "approval_dependency": "General Central G01-G06 scope, API, authorization and safety approval",
+      "status": "PROPOSED_MOCK_ONLY",
+      "production_approved": false,
+      "actual_backend_implementation_claim": false
+    }
+  ]
+}

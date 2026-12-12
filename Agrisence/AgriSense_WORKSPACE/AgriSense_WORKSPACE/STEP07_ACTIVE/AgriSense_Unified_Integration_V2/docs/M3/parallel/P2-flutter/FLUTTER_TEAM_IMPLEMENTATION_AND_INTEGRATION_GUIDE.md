@@ -182,3 +182,8 @@ Every screen defines entry conditions, authorization boundaries, components, inp
 - **Section 10.4 — Runtime Client Conformance Tooling (`PENDING — CP02B / CP03`):** Dart/Flutter contract test harness and golden `2x2` snapshot checks.
 - **Section 10.5 — External Team Implementation Checklist (`PENDING — CP03`):** Final handoff readiness checklist for external Flutter engineering execution.
 - **Section 10.6 — Build & Delivery Checklist (`PENDING — CP03`):** Release flavor, signing, TLS pinning, and Central acceptance sign-off criteria.
+
+## R1A field binding qualification / تأهيل ربط الحقول
+راجع `contracts/SCREEN_FIELD_BINDING_MATRIX.json` قبل ربط أي واجهة بالاستجابة. تسعة حقول فقط طابقت لقطة استجابة حالية؛ الحقول غير المحسومة تظهر كغير متاحة، وليست صفراً. تفضيلات اللغة والمظهر محلية وليست حقول API. لا تستخدم سجل المكونات كإذن تحكم.
+
+The 112 screen mappings are design requirements, not 112 backend DTO fields. Nine pointers occur in isolated observed responses; one local `crop_id` alias copies observed `/crops/*/id`, five are proposed device-local state properties, 61 require future approved mock-only contracts and 36 remain unavailable. See `contracts/proposed/FIELD_REQUIREMENTS.json` for untyped future requirements; do not decode them as live wire responses. `health.version` and `integration.component_registry` are the SCR-A01 observed spellings; registry presence never grants actuation authorization. No scientific derivation or mock fallback is permitted in widgets.

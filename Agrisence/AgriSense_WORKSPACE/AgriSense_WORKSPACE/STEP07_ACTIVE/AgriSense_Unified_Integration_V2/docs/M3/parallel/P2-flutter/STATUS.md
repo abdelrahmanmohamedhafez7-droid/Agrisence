@@ -11,3 +11,6 @@ The refreshed artifact manifest covers this partial snapshot; it is an integrity
 No real hardware, production exposure, Flutter build, external release or merge is approved.
 
 NEXT_ACTION=P2_CP02B_R1A_FIELD_QUALIFICATION
+
+## R1A local qualification
+Published partial recovery entry: `fe8b222f6380639bd9d179203273b6d5aa5d47ed`. 112 mappings, 40 screens: 9 current observed; 0 current source-derived; 1 presentation-derived; 5 proposed local state; 61 future proposed; 36 unresolved fail-closed. No production route or screen approved. Next action: `P2_CP02B_R1B_PROPOSED_SCHEMA_PACKAGE`, subject to Central review. Lane/project/external release remain false.

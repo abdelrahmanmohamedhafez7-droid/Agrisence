@@ -77,5 +77,15 @@
     "Physical hardware and actuation are disabled/not commissioned.",
     "Window A and Window B remain separate; requests do not prove physical position."
   ],
-  "completeness_note": "Raw OpenAPI and all 22 component schemas remain unchanged. contracts/endpoint-inventory.json reflects the CP01 final metadata correction (0/57 production-eligible) and is mapped cleanly to all 40 screens in design/screen-contracts.json."
+  "completeness_note": "Raw OpenAPI and all 22 component schemas remain unchanged. contracts/endpoint-inventory.json reflects the CP01 final metadata correction (0/57 production-eligible) and is mapped cleanly to all 40 screens in design/screen-contracts.json.",
+  "field_qualification": {
+    "baseline_entry": "fe8b222f6380639bd9d179203273b6d5aa5d47ed",
+    "mapping_count": 112,
+    "observed": 9,
+    "presentation_alias": 1,
+    "local_state_proposed": 5,
+    "future_proposed": 61,
+    "unresolved": 36,
+    "proposed_schema_implemented": false
+  }
 }
