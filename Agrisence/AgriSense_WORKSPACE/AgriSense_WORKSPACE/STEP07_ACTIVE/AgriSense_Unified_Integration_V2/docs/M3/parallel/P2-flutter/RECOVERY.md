@@ -1,45 +1,47 @@
-# P2 CP02B-R1B Recovery / Continuation
+# P2 CP02B-R3 Recovery / Continuation
 
 ## Resume point
 
-- **Checkpoint:** `P2_CP02B_R1B_PROPOSED_SCHEMA_PACKAGE` on working branch `arena/9531ab45-agrisence` (local, uncommitted, not published).
-- **Entry on `refs/heads/parallel/p2-flutter-handoff`:** `82ea7df529cdcadc9f05894243866b8c24ead3f9` (tree `dd4330fa84a2d4435a60ebaf3869a6e0af14901d`, parent `fe8b222f6380639bd9d179203273b6d5aa5d47ed`).
+- **Checkpoint:** `P2_CP02B_R3_INTEGRATION_QUALIFICATION` on working branch `arena/39c0fe61-agrisence` (local, uncommitted, not published).
+- **Entry:** `5c46450ba0bf8eeb2be87c9fb216b6837c97928c` (tree `77faef3e1e833290aa2f4903079ce35e4382cec2`, parent `c04f15199d686a84aeee0f3156414254b35afdcf`).
 - **Pinned backend base:** `ad0ee98dfd76346f7e0e341b0558d8a023cf08d3` (tree `2857740bc8733b6db5336f855138c854a476c451`).
-- **A4 reference (read-only):** `40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9`.
-- **Entry evidence:** `evidence/cp02b-r1b/entry-integrity-record.json`; the entry-to-package delta is `evidence/cp02b-r1b/transfer-inventory.json` (base `82ea7df529cdcadc9f05894243866b8c24ead3f9`).
+- **Entry evidence:** `evidence/cp02b-r3/integration-examples.json`, `evidence/cp02b-r3/qualification.json`, `evidence/cp02b-r3/historical-campaigns.json`.
+- **Delta since entry:** `evidence/cp02b-r3/transfer-inventory.json`; package integrity `manifests/artifact-manifest.json`.
+
+## Reproducible commands (run from this directory)
+
+Environment: Python 3.10+ with `jsonschema` 4.25.1 and `pytest` 8.4.2. The measurements in this checkpoint were taken with a virtualenv interpreter that has both installed; a bare system `python3` without `jsonschema` cannot run the validator. No Dart or Flutter toolchain is needed or used — every Dart snippet is illustrative and is labelled as not compiled. No network egress is required; the mock binds loopback only.
+
+```bash
+python3 conformance/validate_cp02b_r3.py                 # 20 controls + 12 negative controls -> R3_QUALIFIED
+python3 conformance/validate_cp02b_r3.py --json evidence/cp02b-r3/qualification.json
+python3 -m pytest conformance/test_cp02b_r3.py -q        # 6 tests, drives the validator's CLI
+python3 conformance/export_integration_examples.py       # re-executes the mock and rewrites the example pack
+python3 conformance/run_historical_campaigns.py          # evidence integrity + the two off-tree re-executions
+python3 conformance/package_cp02b_r3.py                  # rebuilds the transfer inventory and the manifest
+python3 conformance/package_cp02b_r3.py --check          # verifies both records are current
+```
+
+If the example pack is regenerated, `package_cp02b_r3.py` must run afterwards: the manifest covers the pack bytes. The mock is started for manual work with `python3 mock/server.py --port 8765` (loopback only; `--mode {both,replay,scenario}`).
 
 ## Facts to preserve
 
-- All `57` current routes in `contracts/endpoint-inventory.json` have `ui_exposure_eligible_for_production=false` (`0/57` production-eligible); `ep_v1_workflow_evaluate_post` is verified ONLY for negative `extra_forbidden` HTTP 422 rejection.
-- All `40` screens (`SCR-A01`..`SCR-I06`) across `6` journeys (`J1`–`J6`) enforce `production_exposure_approved=false`, pre-plant non-actuation, open-field ventilation exclusion, Window A/B independence, upload-receipt vs Rule 5 inference separation, and no silent fallback from live to mock.
-- The R1B package is `PROPOSED_MOCK_ONLY`: `128` schemas, `263` synthetic fixtures, `27` contracts, `61` typed proposed bindings. R1B added no backend route, no mock server, no Flutter build and no runtime verification. The loopback fixture-replay adapter `mock/server.py` predates R1B and replays only the nine observed fixtures.
-- The `36` unresolved bindings stay `UNRESOLVED_FAIL_CLOSED`; `evidence/cp02b-r1b/FIELD_RESOLUTION_REPORT.md` classifies them `A`–`F` and changes no binding. Do not reinterpret unresolved fields as backend DTOs.
-- Hardware remains uncommissioned (`mode="disabled"`).
-
-## Reproducible conformance commands
-
-Run from this directory. The R1B validator needs Python 3.10+ with `jsonschema` 4.18+ (for `referencing`); the tests need `pytest`.
-
-- CP02B-R1B proposed package validation and negative suite:
-  - `python3 conformance/validate_cp02b_r1b.py`
-  - `PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -p no:cacheprovider conformance/test_cp02b_r1b.py -q`
-- CP02B-R1A field qualification (re-run inside the R1B validator as item `r1a_invariants`):
-  - `python3 conformance/validate_cp02b_r1a.py`
-- CP01-R4 and CP02A historical validators (their transfer-inventory check pins the historical CP02A inventory to the R4 entry tree, so later files are expected and the check is skipped):
-  - `python3 conformance/validate_cp01_r4.py --skip-transfer`
-  - `python3 conformance/validate_cp02a.py --skip-transfer`
+- All `57` current routes stay `ui_exposure_eligible_for_production=false` (`0/57`); `25` are consumer-eligible for Flutter (`17` read, `8` mutation), `32` are excluded. No administrative or engineering route may reach a farmer surface.
+- `G02-PUMP-INTENT-V1` carries `authorized_volume` as a measurement and **no** delivered-water quantity. `reserved_ml`/`delivered_ml`/`uncertain_ml` exist only on the mock's scenario-only operation record. Window operations carry `water.state = NOT_APPLICABLE`.
+- The `18` unresolved bindings stay `UNRESOLVED_FAIL_CLOSED` and render `UNAVAILABLE`; the `27` contracts, `128` proposed schemas, `263` proposed fixtures and `112` bindings were not edited in R3.
+- The mock scope correction (`addressed_scope`) is the only source change R3 made outside the documents, and it post-dates the R2B evidence tag; R2B evidence was not rewritten.
+- Five historical validators fail against the working tree by design of their own assertions (whole-package artifact set, repository-wide git provenance). That is recorded in `evidence/cp02b-r3/historical-campaigns.json`; do not "fix" history to make them pass.
+- There is no live→mock fallback, no staging host, no credential in the package, and no production approval. Hardware remains uncommissioned.
 
 ## Acceptance & next gate
 
-- Keep `lane_accepted=false`, `project_accepted=false`, `external_team_released=false`.
-- Next action: `INDEPENDENT_P2_CENTRAL_CP02B_R1B_REVIEW`. Nothing in R1B is accepted until Central reviews it.
+- Keep `lane_accepted=false`, `project_accepted=false`, `external_team_released=false`, `merge_performed=false`.
+- Next action: `INDEPENDENT_P2_CENTRAL_CP02B_R3_REVIEW`. Nothing in R3 is accepted until Central reviews it; CP03 handoff and CP04 acceptance are explicitly not declared.
 
-## Earlier recovery points (historical)
+## Earlier recovery points (historical, unchanged)
 
-- CP02A: entry `28b9fabcc47a5a9cc627799a7107b39a89ba6f87`, execution branch `arena/3d1e2a32-agrisence`.
-- CP02B partial recovery: entry `fe8b222f6380639bd9d179203273b6d5aa5d47ed`.
-- CP02B-R1A field qualification: entry `82ea7df529cdcadc9f05894243866b8c24ead3f9`.
-
-## CP02B-R2B stateful journey and lifecycle checkpoint
-
-R2B entry: `c04f15199d686a84aeee0f3156414254b35afdcf` (tree `2337c3289758da1ad1c75683c989b468da37699d`, parent `c6c0a45a31bf609d3f670be6f29b6f134c14d1f1`). The loopback mock now runs `replay` and `scenario` modes; the six journeys (`J1`–`J6`) and twelve lifecycle scenarios (`L1`–`L12`) execute end to end (`208` ordered requests, `0` failing), all eight former replay-only refusals are produced from synthetic state, and `43/43` scenario controls pass (`R2B_QUALIFIED`). The `263` proposed fixtures are all exercised over HTTP (`255` matched, `8` explicit replay-only disposals, `0` failed) with `263` responses schema-validated and `9/9` observed replays. Field categories are unchanged: observed 13, source-derived 5, presentation-derived 6, local 9, proposed 61, fail-closed 18. The earlier statement that R2 was partial described the R2 entry and is superseded, not deleted: R2A corrected the fixture semantics and R2B completed the journeys. R2 mock qualification is complete but **not accepted**; no backend deployment, production approval, lane/project acceptance, release or merge occurred, and R3 has not started. See `mock/README.md`, `mock/SCENARIO_MATRIX.md` and `evidence/cp02b-r2b/`.
+- CP01: `89832b6a0c685fc0198ac3f81f751c877b470bd2`; CP01-R4: `28b9fabcc47a5a9cc627799a7107b39a89ba6f87`.
+- CP02A: `28b9fabcc47a5a9cc627799a7107b39a89ba6f87`, execution branch `arena/3d1e2a32-agrisence`.
+- CP02B partial: `fe8b222f6380639bd9d179203273b6d5aa5d47ed`; R1A field qualification: `82ea7df529cdcadc9f05894243866b8c24ead3f9`; R1B package: `82ea7df529cdcadc9f05894243866b8c24ead3f9`.
+- R2 conformance: `bf6bd0807774c9263e3a6aa161b09cc89897ede7`; R2A fixture reproduction: `c6c0a45a31bf609d3f670be6f29b6f134c14d1f1`; R2B journeys and lifecycles: `c04f15199d686a84aeee0f3156414254b35afdcf`.
+- Their evidence directories remain byte-identical to their own entries and are verified by `conformance/run_historical_campaigns.py`.

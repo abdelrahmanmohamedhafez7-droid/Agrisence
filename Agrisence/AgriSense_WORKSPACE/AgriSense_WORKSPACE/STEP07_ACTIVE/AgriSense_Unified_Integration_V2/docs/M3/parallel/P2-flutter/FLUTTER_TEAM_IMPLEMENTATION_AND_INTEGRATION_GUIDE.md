@@ -30,7 +30,7 @@
 7. [Bilingual Agricultural Design System (EN LTR / AR RTL, Light / Dark)](#7-bilingual-agricultural-design-system-en-ltr--ar-rtl-light--dark)
 8. [Navigation Tree & Screen Implementation Contracts (40 Screens)](#8-navigation-tree--screen-implementation-contracts-40-screens)
 9. [Current vs Proposed (`G01`–`G06`) Capability Boundaries](#9-current-vs-proposed-g01g06-capability-boundaries)
-10. [Reserved Sections — Pending CP02B & CP03 (Not Yet Complete)](#10-reserved-sections--pending-cp02b--cp03-not-yet-complete)
+10. [Integration Chapters — CP02B-R3 (Mock-Qualified, Not Accepted)](#10-integration-chapters-cp02b-r3-mock-qualified-not-accepted)
 
 ---
 
@@ -153,7 +153,7 @@ All **40** screens across Families **A–I** are specified in `design/screen-con
 - **B (`SCR-B01..B06`):** Farm, plot/greenhouse, devices, crop sessions, crop catalog (separate from ML support), soil/weather form.
 - **C (`SCR-C01..C03`):** J1/J4 selected crop, J2/J5 ranked alternatives, suitability details/limitations (zero actuation).
 - **D (`SCR-D01..D05`):** J3 open-field dashboard, J6 greenhouse dashboard, sensor detail/provenance, historical series/table, climate & R3/R4/R5 split.
-- **E (`SCR-E01..E04`):** Water safety/R4, pump operation timeline (`SIMULATION_ONLY`), reserved/delivered/uncertain water accounting, scheduled intent/stop (`BLOCKED`).
+- **E (`SCR-E01..E04`):** Water safety/R4, pump operation timeline (`SIMULATION_ONLY`), water accounting (`authorized_volume` from the contract; delivered/uncertain only from the mock's scenario-only record), scheduled intent/stop (`BLOCKED`).
 - **F (`SCR-F01..F04`):** Ventilation overview (`J6` only), independent Window A (`SCR-F02`), independent Window B (`SCR-F03`), interlocks & requested-vs-confirmed audit (`SCR-F04`).
 - **G (`SCR-G01..G04`):** Camera capture request, upload & server receipt ONLY (`SCR-G02`), Rule 5 inference lifecycle/limitations (`SCR-G03`), access-controlled image history (`SCR-G04`).
 - **H (`SCR-H01..H03`):** Automation/scheduler status, alerts/incidents & ack/resolve, notification preferences & honest provider availability.
@@ -172,21 +172,164 @@ Every screen defines entry conditions, authorization boundaries, components, inp
 
 ---
 
-## 10. Reserved Sections — Pending CP02B & CP03 (Not Yet Complete)
+## 10. Integration chapters (`CP02B-R3`, mock-qualified, **not accepted**)
 
-> **INCOMPLETE / RESERVED:** The following chapters are intentionally reserved for subsequent checkpoints (`CP02B` and `CP03`) and **must not** be treated as implemented or released during `CP02A`:
+These chapters replace the former reserved placeholders. They are implementation guidance for the external Flutter team: the architecture, the wire sequences and the failure rules are settled; the Flutter code itself is not written here and no build was performed.
 
-- **Section 10.1 — Complete Mock Adapter & Contract Client (`PENDING — CP02B`):** Full mock repository implementations, deterministic fixture loader, and live HTTP client wrapper.
-- **Section 10.2 — Future Fixture Schemas (`G01`–`G06`) (`PENDING — CP02B`):** Proposed JSON schemas and mock payload fixtures strictly segregated from `fixtures/current/`.
-- **Section 10.3 — Full Integration Sequences (`PENDING — CP02B / CP03`):** End-to-end multi-step sequence diagrams and mock-server replay scenarios across J1–J6.
-- **Section 10.4 — Runtime Client Conformance Tooling (`PENDING — CP02B / CP03`):** Dart/Flutter contract test harness and golden `2x2` snapshot checks.
-- **Section 10.5 — External Team Implementation Checklist (`PENDING — CP03`):** Final handoff readiness checklist for external Flutter engineering execution.
-- **Section 10.6 — Build & Delivery Checklist (`PENDING — CP03`):** Release flavor, signing, TLS pinning, and Central acceptance sign-off criteria.
+### 10.1 Typed adapter architecture
+
+```
+screen (widget)  →  view-model (StateNotifier)  →  repository interface  →  AgriTransport  →  HTTP
+                          ↑ domain models                                   ↑ wire DTOs
+```
+
+Five rules make the rest of this chapter work:
+
+1. A widget imports a view-model and domain models, never a DTO and never `dio`.
+2. One repository per feature, defined as an interface, implemented over the transport.
+3. One transport per build. The mock transport and the future approved transport are separate classes behind the same interface; there is no live→mock fallback and no runtime switch.
+4. Every response is checked against the pinned `contract_version`/`schema_version` before it is parsed. A mismatch is refused, never best-effort parsed.
+5. Unknown wire values stay unknown. `null` from the wire never becomes `0`, `false` or `"OK"`.
+
+Full detail with Dart illustrations: `integration/FLUTTER_ADAPTER_CONTRACT.md` (§1–§16). The Dart there is illustrative and was not compiled: no Dart or Flutter SDK exists in the P2 environment.
+
+### 10.2 Current contracts versus proposed contracts
+
+| Class | Count | Where it lives | What the app may claim |
+|---|---|---|---|
+| `CURRENT_OBSERVED` | 8 GETs + 1 POST 422 | pinned backend, `fixtures/current/` | "the pinned development backend answered this" — with `production_eligible=false` |
+| `CURRENT_SOURCE_DERIVED` | 48 routes | pinned backend source | "the source returns these fields"; not observed, not typed |
+| `PROPOSED_MOCK_ONLY` | 27 contracts (`G01`–`G06`) | mock only | "the product design needs this"; no backend exists |
+| `PRESENTATION_DERIVED` | 6 bindings | computed in the client | derived, labelled, never a wire field |
+| `LOCAL_UI_STATE_PROPOSED` | 9 bindings | local preferences | never sent to the backend |
+| `UNRESOLVED_FAIL_CLOSED` | 18 bindings | — | "not available yet", with a reason |
+
+The 57 current routes are reconciled in `integration/CURRENT_API_CONSUMER_INDEX.md`: 25 are consumer-eligible (still not production approved), 32 are explicitly excluded (administration, simulation, trusted adapter, legacy). **No route and no screen is production approved.**
+
+### 10.3 Exact mock setup
+
+```sh
+cd <P2>/mock && python3 -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt
+python mock/server.py --host 127.0.0.1 --port 8765
+curl -s http://127.0.0.1:8765/mock/health
+```
+
+Send `X-Mock-Mode: scenario` for stateful behaviour, `X-Mock-Journey: J1…J6` for the journey context, `X-Request-Id` and (on mutations) `X-Idempotency-Key`. Reset with `POST /mock/reset` and `X-Mock-Reset: reset-local-only`; apply a precondition with `POST /mock/scenario/state` and `X-Mock-Scenario: apply-local-only`. Replay mode is the default and answers recorded synthetic fixtures only. Loopback only — Android emulators and physical devices are not qualified (`integration/ENVIRONMENT_CONFIGURATION.md` §6).
+
+### 10.4 Representative requests and responses
+
+Proposed, executed (`POST /api/v2/units/unit-open-field-01/irrigation/intent`):
+
+```json
+{"crop_session_id": "cs-lettuce-2026a", "trigger": "MANUAL",
+ "requested_volume_ml": 1500, "reason_code": "OPERATOR_REQUEST", "note": null}
+```
+
+`202` (`data.intent`, executed) — a submission, not a delivery, and the only water quantity is the authorization:
+
+```json
+{"intent_id": "int-0001", "crop_session_id": "cs-lettuce-2026a",
+ "lifecycle": {"stage": "REQUESTED",
+               "timestamps": {"requested_at_utc": "2026-12-12T09:00:00Z",
+                              "authorized_at_utc": null, "dispatched_at_utc": null,
+                              "acknowledged_at_utc": null, "confirmed_at_utc": null,
+                              "failed_at_utc": null, "cancelled_at_utc": null}},
+ "expires_at_utc": "2026-12-12T09:15:00Z", "trigger": "MANUAL",
+ "authorized_volume": {"value": 1500.0, "unit": "mL", "unit_status": "DOCUMENTED",
+                       "state": "KNOWN", "reason_code": null,
+                       "observed_at_utc": "2026-12-12T09:01:00Z"},
+ "failure_code": null, "execution_authority": "BACKEND_ONLY",
+ "client_direct_actuation_permitted": false}
+```
+
+The contract carries no delivered-water quantity at any stage; only the mock's scenario-only operation record does, as a diagnostic.
+
+Proposed, executed (`GET …/automation/status`):
+
+```json
+{"scheduler": {"state": "RUNNING", "reason_code": null,
+               "updated_at_utc": "2026-12-12T09:00:00Z", "paused_until_utc": null},
+ "execution_authority": "BACKEND_ONLY", "client_direct_actuation_permitted": false}
+```
+
+Current, observed (`GET /api/v1/health`):
+
+```json
+{"status": "ok", "service": "AgriSense AI", "version": "1.2.4", "models_loaded": false,
+ "buffered_readings": 0, "readings_required": 6, "actuation_enabled": false,
+ "esp32_connected": false}
+```
+
+Current failures are FastAPI-shaped: `{"detail":[{"type":"extra_forbidden","loc":["body","x"],"msg":"Extra inputs are not permitted"}]}`. Proposed failures use the envelope's `error` block with declared codes only.
+
+### 10.5 Ordered journey integration
+
+| Journey | Shape | Steps | What it proves |
+|---|---|---|---|
+| `J1` | open field, pre-planting, selected | 10 | persistence is the only side effect; irrigation and ventilation refused |
+| `J2` | open field, pre-planting, ranked | 9 | ranked list rendered as received; no client-side ranking |
+| `J3` | open field, existing cultivation | 21 | `202` → five stages → confirmed; stop of a terminal intent `409`; open field never vents |
+| `J4` | greenhouse, pre-planting, selected | 12 | capture allowed, actuation refused before cultivation |
+| `J5` | greenhouse, pre-planting, ranked | 15 | receipt ≠ diagnosis; abstained inference shows no label, no confidence, no prescription |
+| `J6` | greenhouse, existing cultivation | 41 | irrigation accounting, independent window A/B, capture→receipt→job, alerts, pause/recovery, reporting |
+
+Step tables, payloads and per-step failure behaviour: `integration/API_INTEGRATION_SEQUENCES.md`. The 15 practical flows (bootstrap, auth, scope, catalogue, pre-planting, monitoring telemetry, irrigation, windows, capture, receipt, inference, alerts, scheduling, history/settings, diagnostics) are in §9 of that document.
+
+### 10.6 Error and retry behaviour
+
+| Outcome | UI |
+|---|---|
+| `202` / stage `REQUESTED` | "request sent — not confirmed"; reserved volume only |
+| confirmed | delivered volume + timestamp + record id |
+| failed / expired | "outcome unknown"; no delivered figure exists, so none is shown; never repeated automatically |
+| `403 UNAUTHORIZED_SCOPE` | scope panel; no retry |
+| `409 CONFLICT` | terminal state shown with the record; no retry |
+| `422 INVALID_INPUT` | inline field errors from the pointers |
+| `503` / timeout | bounded retry for reads only, with "as of" data; mutations wait for the user |
+| offline | banner; mutation controls disabled; **no queue** |
+
+Reads retry at most three times with jittered backoff; mutations retry only with the same idempotency key and only when the user asks. Refresh is single-flight and retried once. Unknown sensor values render gaps. Details: `integration/ERROR_AND_RETRY_POLICY.md`.
+
+### 10.7 From mock to an approved live transport
+
+1. Central supplies an approved endpoint, contract version, auth scheme and scope — together, never piecemeal.
+2. Add an `ApprovedTransport` implementing the same `AgriTransport` interface; keep the mock transport for tests.
+3. Flip the profile at build time; the app asserts the endpoint is HTTPS and in the allowlist, and refuses to start otherwise.
+4. Re-run the same journey tests against the staging candidate; expectations must not change.
+5. No screen file changes. If a screen has to change to go live, the adapter boundary was wrong.
+
+### 10.8 Authorization and scope boundaries
+
+- The session determines the scope; the client never asserts one. Every path and body identity must match the session's farm/unit/window, and the response's `scope` block must agree with the addressed resource.
+- Admin and engineering routes are not exposed (32 of 57 excluded). A role observation in a payload never grants authority.
+- Pre-planting never actuates; open field never vents; greenhouse windows A and B are independent records with independent controllers.
+- `client_direct_actuation_permitted: false` is final: no Flutter code path commands hardware.
+
+### 10.9 Offline and stale data
+
+Reads may be served from a scoped, read-only cache with an explicit "as of" marker. Mutations are unavailable offline. There is no command queue, no background replay, no optimistic confirmation. This is a contract obligation, not a caching optimisation.
+
+### 10.10 Scientific and operational safety
+
+No scientific value is computed in Flutter: no CO₂/PPFD/Iglob derivation, no litres from uncalibrated pulses, no tank percentage from a float switch, no position from PWM, no dose recommendation. Advisory outputs carry `advisory_only: true`; abstinence (`INCONCLUSIVE`) is shown as abstention, never as a negative diagnosis. Model status (`DEVELOPMENT_ONLY_EXTERNAL_VALIDATION_PENDING`) is displayed with any classification.
+
+### 10.11 Remaining contract limitations
+
+- The proposed lifecycle enum has eight stages and cannot express `PENDING`, `DENIED`, `STOPPED` or `EXPIRED` distinctly; the mock expresses them through `REQUESTED`/`CANCELLED`/`UNKNOWN` plus refusal codes.
+- The upload receipt has no inference job id by construction; job discovery is scenario-only in the mock.
+- Scheduler recovery is a mock-local event observed through `automation/status`; no resume contract is proposed.
+- 18 screen bindings remain fail-closed (guidance table in `integration/FLUTTER_ADAPTER_CONTRACT.md` §15).
+- Offline caching, mobile connectivity, live authentication and any staging endpoint are **not** implemented or qualified.
 
 ## R1A field binding qualification / تأهيل ربط الحقول
 راجع `contracts/SCREEN_FIELD_BINDING_MATRIX.json` قبل ربط أي واجهة بالاستجابة. تسعة حقول فقط طابقت لقطة استجابة حالية؛ الحقول غير المحسومة تظهر كغير متاحة، وليست صفراً. تفضيلات اللغة والمظهر محلية وليست حقول API. لا تستخدم سجل المكونات كإذن تحكم.
 
 The 112 screen mappings are design requirements, not 112 backend DTO fields. Nine pointers occur in isolated observed responses; one local `crop_id` alias copies observed `/crops/*/id`, five are proposed device-local state properties, 61 require future approved mock-only contracts and 36 remain unavailable. See `contracts/proposed/FIELD_REQUIREMENTS.json` for untyped future requirements; do not decode them as live wire responses. `health.version` and `integration.component_registry` are the SCR-A01 observed spellings; registry presence never grants actuation authorization. No scientific derivation or mock fallback is permitted in widgets.
+
+### CP02B-R3 progress (integration chapters written; not accepted, no Flutter build)
+
+R3 replaced the reserved integration placeholders with substantive chapters (§10.1–§10.11), added `integration/FLUTTER_ADAPTER_CONTRACT.md`, `integration/API_INTEGRATION_SEQUENCES.md`, `integration/CURRENT_API_CONSUMER_INDEX.md`, `integration/ERROR_AND_RETRY_POLICY.md` and a completed `integration/ENVIRONMENT_CONFIGURATION.md`, and qualified them with `conformance/validate_cp02b_r3.py` plus `conformance/test_cp02b_r3.py`. The documents are specification and evidence, not implementation: no Flask or Flutter code was produced, no Dart SDK is installed, no build or app test ran, and CP03/CP04 have not started.
 
 ### CP02B-R2B progress (mock qualification complete; integration chapters still reserved)
 

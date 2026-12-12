@@ -1,8 +1,8 @@
 {
-  "manifest": "P2 CP02B-R2B artifact integrity manifest",
-  "checkpoint": "P2_CP02B_R2B_JOURNEY_LIFECYCLE_QUALIFICATION",
-  "entry": "c04f15199d686a84aeee0f3156414254b35afdcf",
-  "entry_tree": "2337c3289758da1ad1c75683c989b468da37699d",
+  "manifest": "P2 CP02B-R3 artifact integrity manifest",
+  "checkpoint": "P2_CP02B_R3_INTEGRATION_QUALIFICATION",
+  "entry": "5c46450ba0bf8eeb2be87c9fb216b6837c97928c",
+  "entry_tree": "77faef3e1e833290aa2f4903079ce35e4382cec2",
   "backend_base": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "manifest_self_hash": "NOT_RECORDED_SELF_REFERENTIAL",
   "excluded_from_self": [
@@ -12,14 +12,14 @@
   "project_accepted": false,
   "external_team_released": false,
   "merge_performed": false,
-  "artifact_count": 566,
-  "total_bytes_excluding_manifest": 5595779,
+  "artifact_count": 580,
+  "total_bytes_excluding_manifest": 6131595,
   "artifacts": [
     {
       "path": "CHANGELOG.md",
-      "bytes": 16902,
-      "sha256": "ca51c53b2ce9982581f8e75143163e5d02dbf95a03629896109f9f8f7325f266",
-      "git_blob": "9868131ac10efaafdcd71cdb92da597dddf3a1f9"
+      "bytes": 21207,
+      "sha256": "04acfa60779d34df88f1782df627301f11462109f94ae50a5a2285b51d803749",
+      "git_blob": "d4692ffb68e81292eb826ac7db1ae9e23090efed"
     },
     {
       "path": "DESIGN_SYSTEM_AR_EN.md",
@@ -29,9 +29,9 @@
     },
     {
       "path": "FLUTTER_TEAM_IMPLEMENTATION_AND_INTEGRATION_GUIDE.md",
-      "bytes": 22137,
-      "sha256": "d5409ef620d054b0523cd536bdeb353f9b9731933023125bee1ea3968e5bf1fd",
-      "git_blob": "0e6f2d13ea6d701452ffaca0e0c70cc82ffe01cc"
+      "bytes": 31864,
+      "sha256": "40370e9686953c06694626bce9153df5e93c412f7841b325bfb299725fee400e",
+      "git_blob": "089b80b0a8b9963a66ebfc2368b2216b5b01e422"
     },
     {
       "path": "FUTURE_CONTRACTS.md",
@@ -41,21 +41,21 @@
     },
     {
       "path": "HANDOFF_MANIFEST.json",
-      "bytes": 7871,
-      "sha256": "400beb9bdc133e3ba158916cd8fbf2803a46e0ce4474b32e831570f212d40de7",
-      "git_blob": "38e965486790f39b0d0ca16654d4c1e374236978"
+      "bytes": 10596,
+      "sha256": "8a20780e7c9fa92c9c200dc3f268ad90df73d1da45cdf5ba31bf205b249979c8",
+      "git_blob": "787ec9a590ec9caa1133168a6d254f5544e25fa9"
     },
     {
       "path": "README.md",
-      "bytes": 7301,
-      "sha256": "4196fc978616a0e24437c3de14a55285f6639de817e3487580eeea7cfcbfd608",
-      "git_blob": "b7d62d521834844c856c4dfedadc401887a64cd0"
+      "bytes": 5912,
+      "sha256": "641eb6f3355fd7822db0988e7ac5b2afcf8db8adbd9af158ff4b762c3c724f9f",
+      "git_blob": "9336541ef0e743f70dc9172a7b365ba56538b48a"
     },
     {
       "path": "RECOVERY.md",
-      "bytes": 4578,
-      "sha256": "33231c85db5a76352f95b171d551311744a1fb649d0894efa11f09d45e218e53",
-      "git_blob": "fcd6d6daa27476fd2011e1732b3648e717ab629e"
+      "bytes": 4598,
+      "sha256": "d3afc04980be40261002a2d4791fd5115d8e469dfd7a1c73f10b4573195fead6",
+      "git_blob": "5026ea0ce576cf5ca421f5b7026bbf82af9993f2"
     },
     {
       "path": "SCREEN_FLOW_AND_CONFORMANCE_MATRIX.md",
@@ -71,15 +71,15 @@
     },
     {
       "path": "STATUS.json",
-      "bytes": 6791,
-      "sha256": "438d4a1f1654787ff38f5b4f87a19a06025cfa1bed5c24876914611c9ae1a497",
-      "git_blob": "5bb8caaa4fddd9689455e71c511a8299d5c2118e"
+      "bytes": 6199,
+      "sha256": "8a2cac591a8c55eff286586fae79543a299704b736d40bbb5ddcad1859767b9b",
+      "git_blob": "a44d282af57269d6c9f64e4e6376d4f2821c4cf4"
     },
     {
       "path": "STATUS.md",
-      "bytes": 6657,
-      "sha256": "862aa29966a9dac9dbebbd8c9a6ad2717cb6d223dcf759959cf6eb744986ef66",
-      "git_blob": "1512c9b9a51f8356749da471d08784c9d7031203"
+      "bytes": 7835,
+      "sha256": "b9bb71a743396a7b72876e5b5249716f0482e210a8d313880ffdc91574fa9313",
+      "git_blob": "78e4977407eb9b23be1111e3277a5fe7451b84a4"
     },
     {
       "path": "architecture/FLUTTER_APPLICATION_ARCHITECTURE.md",
@@ -124,6 +124,12 @@
       "git_blob": "4f81b7753e80e7bfc8183d71b6db25aea6e447e1"
     },
     {
+      "path": "conformance/export_integration_examples.py",
+      "bytes": 14791,
+      "sha256": "17ed98c97a2404548b4300bdffc32d394c19cca0f9cb79ecd9459c18527bbaf7",
+      "git_blob": "ce8a46e49b6f6e99c5eb458993ee52c112793659"
+    },
+    {
       "path": "conformance/journey_runner_cp02b_r2b.py",
       "bytes": 15270,
       "sha256": "2f749beb0506010d976547293af2e11f1e598d7c81e5b342ecf151ab8f0d1d53",
@@ -142,6 +148,12 @@
       "git_blob": "fe1e8cc8973620c2157a2173e68a6310246298f3"
     },
     {
+      "path": "conformance/package_cp02b_r3.py",
+      "bytes": 6702,
+      "sha256": "44a605149dbc9b6fc289d7456b4543278ede62ec95a4a21ee8751285c8793f03",
+      "git_blob": "f7848bc7ca47f314ddedcb56e98a999f44cdc276"
+    },
+    {
       "path": "conformance/repair_cp02b_r2a_fixtures.py",
       "bytes": 19738,
       "sha256": "bbe98fcefe25bf6d4b246f81984d2b4b75f997ed16a7bb4df1377523d3d10bcb",
@@ -152,6 +164,12 @@
       "bytes": 7999,
       "sha256": "294a7e36c37d4449124ec66f3247b4fc0a0064d4234b91d02d4c29abfe1f9a49",
       "git_blob": "8ba35c54d3276c36ff4f3deff7c231a4d89d875a"
+    },
+    {
+      "path": "conformance/run_historical_campaigns.py",
+      "bytes": 11977,
+      "sha256": "6d15a220b86f0862fd472af505dc1210e1c28a60d3c84e98c53db4e2a458324d",
+      "git_blob": "7ce0eb6a347aa46d37e7c3e5a697f6e063af76ed"
     },
     {
       "path": "conformance/sample_contract_client.py",
@@ -202,6 +220,12 @@
       "git_blob": "1d6c498928f7b8f78c64c287f034042a175eea5b"
     },
     {
+      "path": "conformance/test_cp02b_r3.py",
+      "bytes": 3400,
+      "sha256": "b7f65a92955c844fdf9866a0a8d0731958e8ffe91286c506ded606f560dc9852",
+      "git_blob": "62c5fe86e82a73ebe9b350a688e3f412fd44c147"
+    },
+    {
       "path": "conformance/validate_cp01_r4.py",
       "bytes": 28541,
       "sha256": "ba189b0d8adaf9e6d5bbaf76b0fb0fe94864869768326ca773aafbaa84326744",
@@ -242,6 +266,12 @@
       "bytes": 44380,
       "sha256": "4aa07813e587e5a2f5758c9a5f63f2ddddca10e8b5d962689e610e4977efc523",
       "git_blob": "c550b88277b49bbbabbf86beb6b06c6f3a68ee0f"
+    },
+    {
+      "path": "conformance/validate_cp02b_r3.py",
+      "bytes": 44378,
+      "sha256": "b3a83a5b1eba2333a108bd08eb434f81542f6a4b11e1152ca454acdb5111a28d",
+      "git_blob": "858b357719ff5e373f54f0e19b861b169232301c"
     },
     {
       "path": "contracts/SCREEN_FIELD_BINDING_GUIDE.md",
@@ -674,6 +704,36 @@
       "bytes": 8026,
       "sha256": "69fc66113a7d668d593acc318c90dd369a1a37d9f1dabe8dc8d07cb9dfad3b05",
       "git_blob": "8b7d94af0b14e58eea5f99c0a77326a489b2d171"
+    },
+    {
+      "path": "evidence/cp02b-r3/CHECKPOINT_REPORT.md",
+      "bytes": 9599,
+      "sha256": "9f7321bf3be3598ffbb0e1d5555d0b1d6dc825be0a4916b27e18b1f2e1b7b28d",
+      "git_blob": "68d6c88ec44a7afedfde206f2a5bcdeb62419a36"
+    },
+    {
+      "path": "evidence/cp02b-r3/historical-campaigns.json",
+      "bytes": 14910,
+      "sha256": "9a0275c28cdd6aedd6d07c60c3a8f7214eaa1e036d32ac792e40e44718e3bb27",
+      "git_blob": "149db6d9ad07da4919c5618703587a55619577c9"
+    },
+    {
+      "path": "evidence/cp02b-r3/integration-examples.json",
+      "bytes": 298578,
+      "sha256": "854363f5c9bd2aa431561f1aa37d0382289985178096c46b3e038342f0be5615",
+      "git_blob": "5f13b0bbc2a5cbf67b77274d5d295d1fb7c65b03"
+    },
+    {
+      "path": "evidence/cp02b-r3/qualification.json",
+      "bytes": 6229,
+      "sha256": "98009812914967bbe915418f7eac77c0e7a4cc37b5695dd787a267421e79f9b9",
+      "git_blob": "e026b5c95a4230c973bfb03debed7f72fec1f971"
+    },
+    {
+      "path": "evidence/cp02b-r3/transfer-inventory.json",
+      "bytes": 6786,
+      "sha256": "92a53b4af25b51163ad3f6a5eaa33ff63132a7ece8b27a3e9bc0bbe9dbf57667",
+      "git_blob": "79c4cb3d37348370c2d3058b9aff879be07cb121"
     },
     {
       "path": "evidence/cp02b/STATUS.md",
@@ -2350,10 +2410,34 @@
       "git_blob": "50ec75b74aff5a87ccac1ea42622499c6a39c0dc"
     },
     {
+      "path": "integration/API_INTEGRATION_SEQUENCES.md",
+      "bytes": 29174,
+      "sha256": "7e9b550a86d3318d4cfbd3b00a9592e9fb8e3762d3dfc18397e56d056a526492",
+      "git_blob": "a9f281e8909d04784a17be4935db5a9a8706500d"
+    },
+    {
+      "path": "integration/CURRENT_API_CONSUMER_INDEX.md",
+      "bytes": 15650,
+      "sha256": "c35abaaec638b96f39ee14bcdf590d477c7cf583140ab61fcdcb40031cd24af4",
+      "git_blob": "8273abfb81e0f814e879e2ff0bf87a729bbccf96"
+    },
+    {
       "path": "integration/ENVIRONMENT_CONFIGURATION.md",
-      "bytes": 2870,
-      "sha256": "7d68f610c4eaae957c72afd05ae06ae2d5a334a48e4cdc505e6455f50c088f33",
-      "git_blob": "47991a41ec3a06e8297d16a4c9d8b8934a96b3b3"
+      "bytes": 9563,
+      "sha256": "81af4da93f136ff59e2d86ba216b3cf116d99fb61a49552d88c5b69970fdef7f",
+      "git_blob": "a0af26ec4d2bf03e495c2dfa7c7f37775d9c3d69"
+    },
+    {
+      "path": "integration/ERROR_AND_RETRY_POLICY.md",
+      "bytes": 12141,
+      "sha256": "f929f033d53de6a18478309b332c6ebe8491fe85daa65b0cfd4beab0ba1820fd",
+      "git_blob": "0b1e364e2fbfa12770ac5e658646282f40bedaed"
+    },
+    {
+      "path": "integration/FLUTTER_ADAPTER_CONTRACT.md",
+      "bytes": 36931,
+      "sha256": "e3a1a8ede6ace4297ecc7228c4a6997c53fdceebb6286d5fe8336f54ffeef2f5",
+      "git_blob": "e7ef0b15e5dcee9d234f5a2b82dca85ed3afb756"
     },
     {
       "path": "journeys/journey-rule-model-applicability.md",
@@ -2405,9 +2489,9 @@
     },
     {
       "path": "mock/scenario_responses.py",
-      "bytes": 17545,
-      "sha256": "1dfd5c3db6cd3f8b2afb31633c5809dbec6b853383b69ad4c5d5b3f291ffc644",
-      "git_blob": "c0e0c004efd5c9755ccd837d83bded3851f9e015"
+      "bytes": 19376,
+      "sha256": "7926a6adaf14795fde0e6c320d22a6640a102fe079b481fdb6cabba52726960d",
+      "git_blob": "5106a3345bb5b9baa383d95eec4a4e91fe13339c"
     },
     {
       "path": "mock/scenario_state.py",
@@ -2423,9 +2507,9 @@
     },
     {
       "path": "mock/server.py",
-      "bytes": 65376,
-      "sha256": "f605187f8d2671b6e7f7959a63dccd80f5c01907f9ad6de622534e1b8ff0b737",
-      "git_blob": "4b0f031722af4d0d146dafafd820462afe5c7c4b"
+      "bytes": 65448,
+      "sha256": "7beee4ea36ac0eae1bd240cd65261d90b4f2f66ad5f0f5c8d1622c97dcce2b2d",
+      "git_blob": "38183058af7a0f85a61230583f0319e524c18791"
     },
     {
       "path": "schemas/current/ActivateOverrideIn.json",

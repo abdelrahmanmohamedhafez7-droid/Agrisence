@@ -1,0 +1,303 @@
+{
+  "campaign": "CP02B-R3 historical campaign split",
+  "working_head": "5c46450ba0bf8eeb2be87c9fb216b6837c97928c",
+  "entry_of_this_checkpoint": "5c46450ba0bf8eeb2be87c9fb216b6837c97928c",
+  "note": "Historical subjects are immutable: each campaign is judged at its own entry commit. Preservation compares Git blob SHA-1 per path for the package subtree. Live results are recorded so later drift is visible; they are not used to rewrite a historical verdict. CP01-R4, CP02A, R1A, R1B and R2 assert repository-wide provenance and are therefore not re-executed off-tree; CP02B-R2A and CP02B-R2B are re-executed from their own exported subjects.",
+  "baseline_drift": {
+    "baseline": "5c46450ba0bf8eeb2be87c9fb216b6837c97928c",
+    "modified": [
+      "FLUTTER_TEAM_IMPLEMENTATION_AND_INTEGRATION_GUIDE.md",
+      "integration/ENVIRONMENT_CONFIGURATION.md",
+      "mock/scenario_responses.py",
+      "mock/server.py"
+    ],
+    "deleted": [],
+    "added": [
+      "conformance/export_integration_examples.py",
+      "conformance/package_cp02b_r3.py",
+      "conformance/run_historical_campaigns.py",
+      "conformance/validate_cp02b_r3.py",
+      "evidence/cp02b-r3/integration-examples.json",
+      "integration/API_INTEGRATION_SEQUENCES.md",
+      "integration/CURRENT_API_CONSUMER_INDEX.md",
+      "integration/ERROR_AND_RETRY_POLICY.md",
+      "integration/FLUTTER_ADAPTER_CONTRACT.md"
+    ]
+  },
+  "campaigns": [
+    {
+      "campaign": "CP01-R4",
+      "checkpoint": "P2_CP01_R4_SOURCE_GROUNDED_ENDPOINT_INVENTORY",
+      "entry": "89832b6a0c685fc0198ac3f81f751c877b470bd2",
+      "recorded_verdict": "CP01_R4_QUALIFIED",
+      "validator": "conformance/validate_cp01_r4.py",
+      "evidence_intact": {
+        "evidence_dir": "evidence/cp01-r4",
+        "evidence_subject": "28b9fabcc47a5a9cc627799a7107b39a89ba6f87",
+        "file_count": 8,
+        "modified": [],
+        "missing": [],
+        "intact": true
+      },
+      "reexecution": {
+        "status": "NOT_REEXECUTED_ENVIRONMENT",
+        "reason": "the validator asserts repository-wide git provenance and needs the full historical tree plus a matching git index; only its preserved package is verified here"
+      },
+      "live": {
+        "command": "python conformance/validate_cp01_r4.py",
+        "exit_code": 1,
+        "tail": [
+          "                     ^^^^^^",
+          "  File \"/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/conformance/validate_cp01_r4.py\", line 600, in main",
+          "    res = run_all(args.p2_root.resolve(), check_transfer=not args.skip_transfer)",
+          "          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+          "  File \"/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/conformance/validate_cp01_r4.py\", line 579, in run_all",
+          "    \"artifact_manifest\": validate_artifact_manifest(p2_root),",
+          "                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+          "  File \"/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/conformance/validate_cp01_r4.py\", line 382, in validate_artifact_manifest",
+          "    raise ValidationFailure(f\"Manifest path mismatch: missing={missing}, extra={extra}\")",
+          "ValidationFailure: Manifest path mismatch: missing=['conformance/export_integration_examples.py', 'conformance/package_cp02b_r3.py', 'conformance/run_historical_campaigns.py', 'conformance/validate_cp02b_r3.py', 'evidence/cp02b-r3/historical-campaigns.json', 'evidence/cp02b-r3/integration-examples.json', 'integration/API_INTEGRATION_SEQUENCES.md', 'integration/CURRENT_API_CONSUMER_INDEX.md', 'integration/ERROR_AND_RETRY_POLICY.md', 'integration/FLUTTER_ADAPTER_CONTRACT.md'], extra=[]"
+        ],
+        "status": "FAIL"
+      }
+    },
+    {
+      "campaign": "CP02A",
+      "checkpoint": "P2_CP02A_FLUTTER_ARCHITECTURE_AND_DESIGN",
+      "entry": "28b9fabcc47a5a9cc627799a7107b39a89ba6f87",
+      "recorded_verdict": "CP02A_QUALIFIED",
+      "validator": "conformance/validate_cp02a.py",
+      "evidence_intact": {
+        "evidence_dir": "evidence/cp02a",
+        "evidence_subject": "fe8b222f6380639bd9d179203273b6d5aa5d47ed",
+        "file_count": 4,
+        "modified": [],
+        "missing": [],
+        "intact": true
+      },
+      "reexecution": {
+        "status": "NOT_REEXECUTED_ENVIRONMENT",
+        "reason": "the validator asserts repository-wide git provenance and needs the full historical tree plus a matching git index; only its preserved package is verified here"
+      },
+      "live": {
+        "command": "python conformance/validate_cp02a.py",
+        "exit_code": 1,
+        "tail": [
+          "          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+          "  File \"/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/conformance/validate_cp02a.py\", line 385, in run_all",
+          "    cp01_r4_res = run_cp01_r4_checks(p2_root, check_transfer=check_transfer)",
+          "                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+          "  File \"/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/conformance/validate_cp01_r4.py\", line 579, in run_all",
+          "    \"artifact_manifest\": validate_artifact_manifest(p2_root),",
+          "                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+          "  File \"/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/conformance/validate_cp01_r4.py\", line 382, in validate_artifact_manifest",
+          "    raise ValidationFailure(f\"Manifest path mismatch: missing={missing}, extra={extra}\")",
+          "validate_cp01_r4.ValidationFailure: Manifest path mismatch: missing=['conformance/export_integration_examples.py', 'conformance/package_cp02b_r3.py', 'conformance/run_historical_campaigns.py', 'conformance/validate_cp02b_r3.py', 'evidence/cp02b-r3/historical-campaigns.json', 'evidence/cp02b-r3/integration-examples.json', 'integration/API_INTEGRATION_SEQUENCES.md', 'integration/CURRENT_API_CONSUMER_INDEX.md', 'integration/ERROR_AND_RETRY_POLICY.md', 'integration/FLUTTER_ADAPTER_CONTRACT.md'], extra=[]"
+        ],
+        "status": "FAIL"
+      }
+    },
+    {
+      "campaign": "CP02B-R1A",
+      "checkpoint": "P2_CP02B_R1A_FIELD_BINDING_QUALIFICATION",
+      "entry": "fe8b222f6380639bd9d179203273b6d5aa5d47ed",
+      "recorded_verdict": "R1A_QUALIFIED",
+      "validator": "conformance/validate_cp02b_r1a.py",
+      "evidence_intact": {
+        "evidence_dir": "evidence/cp02b-r1a",
+        "evidence_subject": "82ea7df529cdcadc9f05894243866b8c24ead3f9",
+        "file_count": 2,
+        "modified": [],
+        "missing": [],
+        "intact": true
+      },
+      "reexecution": {
+        "status": "NOT_REEXECUTED_ENVIRONMENT",
+        "reason": "the validator asserts repository-wide git provenance and needs the full historical tree plus a matching git index; only its preserved package is verified here"
+      },
+      "live": {
+        "command": "python conformance/validate_cp02b_r1a.py",
+        "exit_code": 1,
+        "tail": [
+          "Traceback (most recent call last):",
+          "  File \"/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/conformance/validate_cp02b_r1a.py\", line 84, in <module>",
+          "    print(dict(validate()))",
+          "               ^^^^^^^^^^",
+          "  File \"/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/conformance/validate_cp02b_r1a.py\", line 45, in validate",
+          "    require(set(hashes)==files, 'current artifact manifest paths mismatch')",
+          "  File \"/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/conformance/validate_cp02b_r1a.py\", line 15, in require",
+          "    raise FieldError(message)",
+          "FieldError: current artifact manifest paths mismatch"
+        ],
+        "status": "FAIL"
+      }
+    },
+    {
+      "campaign": "CP02B-R1B",
+      "checkpoint": "P2_CP02B_R1B_PROPOSED_CONTRACT_QUALIFICATION",
+      "entry": "82ea7df529cdcadc9f05894243866b8c24ead3f9",
+      "recorded_verdict": "R1B_QUALIFIED",
+      "validator": "conformance/validate_cp02b_r1b.py",
+      "evidence_intact": {
+        "evidence_dir": "evidence/cp02b-r1b",
+        "evidence_subject": "bf6bd0807774c9263e3a6aa161b09cc89897ede7",
+        "file_count": 6,
+        "modified": [],
+        "missing": [],
+        "intact": true
+      },
+      "reexecution": {
+        "status": "NOT_REEXECUTED_ENVIRONMENT",
+        "reason": "the validator asserts repository-wide git provenance and needs the full historical tree plus a matching git index; only its preserved package is verified here"
+      },
+      "live": {
+        "command": "python conformance/validate_cp02b_r1b.py",
+        "exit_code": 1,
+        "tail": [
+          "        \"absent\": 0,",
+          "        \"historical_inventory_entries_reverified\": 95,",
+          "        \"historical_inventories\": 4,",
+          "        \"reviewed_source_files\": 28,",
+          "        \"working_tree_clean_at_start\": false",
+          "      }",
+          "    }",
+          "  },",
+          "  \"jsonschema\": \"4.25.1\"",
+          "}"
+        ],
+        "status": "FAIL"
+      }
+    },
+    {
+      "campaign": "CP02B-R2",
+      "checkpoint": "P2_CP02B_R2_ENDPOINT_CONFORMANCE_QUALIFICATION",
+      "entry": "bf6bd0807774c9263e3a6aa161b09cc89897ede7",
+      "recorded_verdict": "R2_QUALIFIED",
+      "validator": "conformance/validate_cp02b_r2.py",
+      "evidence_intact": {
+        "evidence_dir": "evidence/cp02b-r2",
+        "evidence_subject": "c6c0a45a31bf609d3f670be6f29b6f134c14d1f1",
+        "file_count": 5,
+        "modified": [],
+        "missing": [],
+        "intact": true
+      },
+      "reexecution": {
+        "status": "NOT_REEXECUTED_ENVIRONMENT",
+        "reason": "the validator asserts repository-wide git provenance and needs the full historical tree plus a matching git index; only its preserved package is verified here"
+      },
+      "live": {
+        "command": "python conformance/validate_cp02b_r2.py",
+        "exit_code": 1,
+        "tail": [
+          "    if __name__=='__main__': print(json.dumps(validate(),indent=2))",
+          "                                              ^^^^^^^^^^",
+          "  File \"/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/conformance/validate_cp02b_r2.py\", line 14, in validate",
+          "    counts=r1a.validate(root=ROOT)",
+          "           ^^^^^^^^^^^^^^^^^^^^^^^",
+          "  File \"/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/conformance/validate_cp02b_r1a.py\", line 45, in validate",
+          "    require(set(hashes)==files, 'current artifact manifest paths mismatch')",
+          "  File \"/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/conformance/validate_cp02b_r1a.py\", line 15, in require",
+          "    raise FieldError(message)",
+          "validate_cp02b_r1a.FieldError: current artifact manifest paths mismatch"
+        ],
+        "status": "FAIL"
+      }
+    },
+    {
+      "campaign": "CP02B-R2A",
+      "checkpoint": "P2_CP02B_R2A_FIXTURE_REPRODUCTION",
+      "entry": "c6c0a45a31bf609d3f670be6f29b6f134c14d1f1",
+      "recorded_verdict": "R2A_QUALIFIED",
+      "validator": "conformance/validate_cp02b_r2a.py",
+      "evidence_intact": {
+        "evidence_dir": "evidence/cp02b-r2a",
+        "evidence_subject": "c04f15199d686a84aeee0f3156414254b35afdcf",
+        "file_count": 9,
+        "modified": [],
+        "missing": [],
+        "intact": true
+      },
+      "reexecution": {
+        "command": "python conformance/validate_cp02b_r2a.py",
+        "exit_code": 0,
+        "tail": [
+          "{",
+          "  \"control_count\": 19,",
+          "  \"control_pass_count\": 19,",
+          "  \"control_fail_count\": 0,",
+          "  \"verdict\": \"CONTROLS_PASS\"",
+          "}"
+        ],
+        "status": "PASS"
+      },
+      "live": {
+        "command": "python conformance/validate_cp02b_r2a.py",
+        "exit_code": 0,
+        "tail": [
+          "{",
+          "  \"control_count\": 19,",
+          "  \"control_pass_count\": 19,",
+          "  \"control_fail_count\": 0,",
+          "  \"verdict\": \"CONTROLS_PASS\"",
+          "}"
+        ],
+        "status": "PASS"
+      }
+    },
+    {
+      "campaign": "CP02B-R2B",
+      "checkpoint": "P2_CP02B_R2B_JOURNEY_LIFECYCLE_QUALIFICATION",
+      "entry": "c04f15199d686a84aeee0f3156414254b35afdcf",
+      "recorded_verdict": "R2B_QUALIFIED",
+      "validator": "conformance/validate_cp02b_r2b.py",
+      "evidence_intact": {
+        "evidence_dir": "evidence/cp02b-r2b",
+        "evidence_subject": "5c46450ba0bf8eeb2be87c9fb216b6837c97928c",
+        "file_count": 7,
+        "modified": [],
+        "missing": [],
+        "intact": true
+      },
+      "reexecution": {
+        "command": "python conformance/validate_cp02b_r2b.py",
+        "exit_code": 0,
+        "tail": [
+          "{",
+          "  \"control_count\": 43,",
+          "  \"control_pass_count\": 43,",
+          "  \"control_fail_count\": 0,",
+          "  \"replay_only_cases_closed\": 8,",
+          "  \"stateful_discriminators_declared\": 18,",
+          "  \"verdict\": \"R2B_QUALIFIED\"",
+          "}"
+        ],
+        "status": "PASS"
+      },
+      "live": {
+        "command": "python conformance/validate_cp02b_r2b.py",
+        "exit_code": 0,
+        "tail": [
+          "{",
+          "  \"control_count\": 43,",
+          "  \"control_pass_count\": 43,",
+          "  \"control_fail_count\": 0,",
+          "  \"replay_only_cases_closed\": 8,",
+          "  \"stateful_discriminators_declared\": 18,",
+          "  \"verdict\": \"R2B_QUALIFIED\"",
+          "}"
+        ],
+        "status": "PASS"
+      }
+    }
+  ],
+  "evidence_failures": [],
+  "reexecution_failures": [],
+  "live_failures": [
+    "CP01-R4",
+    "CP02A",
+    "CP02B-R1A",
+    "CP02B-R1B",
+    "CP02B-R2"
+  ]
+}

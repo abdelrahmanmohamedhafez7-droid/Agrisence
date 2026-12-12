@@ -1074,6 +1074,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_scenario_refusal(contract, refusal)
         status, body = payload
         body = echo_payload(body, request)
+        body = scenario_responses.addressed_scope(state, request, body)
         kind = 'success' if status < 300 else ('pending' if status == 202 else 'success')
         schema_ref = contract['schemas'][kind]
         pointer, message = first_error(schema_ref['schema_id'], body)

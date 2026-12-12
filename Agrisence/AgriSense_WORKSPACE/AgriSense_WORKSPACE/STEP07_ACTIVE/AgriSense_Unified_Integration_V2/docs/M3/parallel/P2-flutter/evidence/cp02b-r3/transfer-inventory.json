@@ -1,0 +1,184 @@
+{
+  "checkpoint": "P2_CP02B_R3_INTEGRATION_QUALIFICATION",
+  "base": "5c46450ba0bf8eeb2be87c9fb216b6837c97928c",
+  "base_tree": "77faef3e1e833290aa2f4903079ce35e4382cec2",
+  "base_parent": "c04f15199d686a84aeee0f3156414254b35afdcf",
+  "backend_base": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "working_branch": "arena/39c0fe61-agrisence",
+  "scope_root": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/",
+  "comparison": "entry commit to working package, Git blob SHA-1 per path",
+  "excluded": [
+    "evidence/cp02b-r3/transfer-inventory.json",
+    "manifests/artifact-manifest.json"
+  ],
+  "exclusion_reason": "self-referential records: neither can describe its own bytes",
+  "file_count": 23,
+  "counts": {
+    "added": 13,
+    "modified": 10,
+    "deleted": 0
+  },
+  "entries": [
+    {
+      "path": "CHANGELOG.md",
+      "operation": "modified",
+      "bytes": 21207,
+      "sha256": "04acfa60779d34df88f1782df627301f11462109f94ae50a5a2285b51d803749",
+      "git_blob": "d4692ffb68e81292eb826ac7db1ae9e23090efed"
+    },
+    {
+      "path": "FLUTTER_TEAM_IMPLEMENTATION_AND_INTEGRATION_GUIDE.md",
+      "operation": "modified",
+      "bytes": 31864,
+      "sha256": "40370e9686953c06694626bce9153df5e93c412f7841b325bfb299725fee400e",
+      "git_blob": "089b80b0a8b9963a66ebfc2368b2216b5b01e422"
+    },
+    {
+      "path": "HANDOFF_MANIFEST.json",
+      "operation": "modified",
+      "bytes": 10596,
+      "sha256": "8a20780e7c9fa92c9c200dc3f268ad90df73d1da45cdf5ba31bf205b249979c8",
+      "git_blob": "787ec9a590ec9caa1133168a6d254f5544e25fa9"
+    },
+    {
+      "path": "README.md",
+      "operation": "modified",
+      "bytes": 5912,
+      "sha256": "641eb6f3355fd7822db0988e7ac5b2afcf8db8adbd9af158ff4b762c3c724f9f",
+      "git_blob": "9336541ef0e743f70dc9172a7b365ba56538b48a"
+    },
+    {
+      "path": "RECOVERY.md",
+      "operation": "modified",
+      "bytes": 4598,
+      "sha256": "d3afc04980be40261002a2d4791fd5115d8e469dfd7a1c73f10b4573195fead6",
+      "git_blob": "5026ea0ce576cf5ca421f5b7026bbf82af9993f2"
+    },
+    {
+      "path": "STATUS.json",
+      "operation": "modified",
+      "bytes": 6199,
+      "sha256": "8a2cac591a8c55eff286586fae79543a299704b736d40bbb5ddcad1859767b9b",
+      "git_blob": "a44d282af57269d6c9f64e4e6376d4f2821c4cf4"
+    },
+    {
+      "path": "STATUS.md",
+      "operation": "modified",
+      "bytes": 7835,
+      "sha256": "b9bb71a743396a7b72876e5b5249716f0482e210a8d313880ffdc91574fa9313",
+      "git_blob": "78e4977407eb9b23be1111e3277a5fe7451b84a4"
+    },
+    {
+      "path": "conformance/export_integration_examples.py",
+      "operation": "added",
+      "bytes": 14791,
+      "sha256": "17ed98c97a2404548b4300bdffc32d394c19cca0f9cb79ecd9459c18527bbaf7",
+      "git_blob": "ce8a46e49b6f6e99c5eb458993ee52c112793659"
+    },
+    {
+      "path": "conformance/package_cp02b_r3.py",
+      "operation": "added",
+      "bytes": 6702,
+      "sha256": "44a605149dbc9b6fc289d7456b4543278ede62ec95a4a21ee8751285c8793f03",
+      "git_blob": "f7848bc7ca47f314ddedcb56e98a999f44cdc276"
+    },
+    {
+      "path": "conformance/run_historical_campaigns.py",
+      "operation": "added",
+      "bytes": 11977,
+      "sha256": "6d15a220b86f0862fd472af505dc1210e1c28a60d3c84e98c53db4e2a458324d",
+      "git_blob": "7ce0eb6a347aa46d37e7c3e5a697f6e063af76ed"
+    },
+    {
+      "path": "conformance/test_cp02b_r3.py",
+      "operation": "added",
+      "bytes": 3400,
+      "sha256": "b7f65a92955c844fdf9866a0a8d0731958e8ffe91286c506ded606f560dc9852",
+      "git_blob": "62c5fe86e82a73ebe9b350a688e3f412fd44c147"
+    },
+    {
+      "path": "conformance/validate_cp02b_r3.py",
+      "operation": "added",
+      "bytes": 44378,
+      "sha256": "b3a83a5b1eba2333a108bd08eb434f81542f6a4b11e1152ca454acdb5111a28d",
+      "git_blob": "858b357719ff5e373f54f0e19b861b169232301c"
+    },
+    {
+      "path": "evidence/cp02b-r3/CHECKPOINT_REPORT.md",
+      "operation": "added",
+      "bytes": 9599,
+      "sha256": "9f7321bf3be3598ffbb0e1d5555d0b1d6dc825be0a4916b27e18b1f2e1b7b28d",
+      "git_blob": "68d6c88ec44a7afedfde206f2a5bcdeb62419a36"
+    },
+    {
+      "path": "evidence/cp02b-r3/historical-campaigns.json",
+      "operation": "added",
+      "bytes": 14910,
+      "sha256": "9a0275c28cdd6aedd6d07c60c3a8f7214eaa1e036d32ac792e40e44718e3bb27",
+      "git_blob": "149db6d9ad07da4919c5618703587a55619577c9"
+    },
+    {
+      "path": "evidence/cp02b-r3/integration-examples.json",
+      "operation": "added",
+      "bytes": 298578,
+      "sha256": "854363f5c9bd2aa431561f1aa37d0382289985178096c46b3e038342f0be5615",
+      "git_blob": "5f13b0bbc2a5cbf67b77274d5d295d1fb7c65b03"
+    },
+    {
+      "path": "evidence/cp02b-r3/qualification.json",
+      "operation": "added",
+      "bytes": 6229,
+      "sha256": "98009812914967bbe915418f7eac77c0e7a4cc37b5695dd787a267421e79f9b9",
+      "git_blob": "e026b5c95a4230c973bfb03debed7f72fec1f971"
+    },
+    {
+      "path": "integration/API_INTEGRATION_SEQUENCES.md",
+      "operation": "added",
+      "bytes": 29174,
+      "sha256": "7e9b550a86d3318d4cfbd3b00a9592e9fb8e3762d3dfc18397e56d056a526492",
+      "git_blob": "a9f281e8909d04784a17be4935db5a9a8706500d"
+    },
+    {
+      "path": "integration/CURRENT_API_CONSUMER_INDEX.md",
+      "operation": "added",
+      "bytes": 15650,
+      "sha256": "c35abaaec638b96f39ee14bcdf590d477c7cf583140ab61fcdcb40031cd24af4",
+      "git_blob": "8273abfb81e0f814e879e2ff0bf87a729bbccf96"
+    },
+    {
+      "path": "integration/ENVIRONMENT_CONFIGURATION.md",
+      "operation": "modified",
+      "bytes": 9563,
+      "sha256": "81af4da93f136ff59e2d86ba216b3cf116d99fb61a49552d88c5b69970fdef7f",
+      "git_blob": "a0af26ec4d2bf03e495c2dfa7c7f37775d9c3d69"
+    },
+    {
+      "path": "integration/ERROR_AND_RETRY_POLICY.md",
+      "operation": "added",
+      "bytes": 12141,
+      "sha256": "f929f033d53de6a18478309b332c6ebe8491fe85daa65b0cfd4beab0ba1820fd",
+      "git_blob": "0b1e364e2fbfa12770ac5e658646282f40bedaed"
+    },
+    {
+      "path": "integration/FLUTTER_ADAPTER_CONTRACT.md",
+      "operation": "added",
+      "bytes": 36931,
+      "sha256": "e3a1a8ede6ace4297ecc7228c4a6997c53fdceebb6286d5fe8336f54ffeef2f5",
+      "git_blob": "e7ef0b15e5dcee9d234f5a2b82dca85ed3afb756"
+    },
+    {
+      "path": "mock/scenario_responses.py",
+      "operation": "modified",
+      "bytes": 19376,
+      "sha256": "7926a6adaf14795fde0e6c320d22a6640a102fe079b481fdb6cabba52726960d",
+      "git_blob": "5106a3345bb5b9baa383d95eec4a4e91fe13339c"
+    },
+    {
+      "path": "mock/server.py",
+      "operation": "modified",
+      "bytes": 65448,
+      "sha256": "7beee4ea36ac0eae1bd240cd65261d90b4f2f66ad5f0f5c8d1622c97dcce2b2d",
+      "git_blob": "38183058af7a0f85a61230583f0319e524c18791"
+    }
+  ]
+}

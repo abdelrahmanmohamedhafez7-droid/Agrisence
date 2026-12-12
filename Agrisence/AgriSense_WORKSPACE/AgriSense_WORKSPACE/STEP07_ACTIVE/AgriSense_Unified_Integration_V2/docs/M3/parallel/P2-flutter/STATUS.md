@@ -1,64 +1,62 @@
-# P2 CP02B-R2B stateful journey & lifecycle qualification — NOT ACCEPTED
+# P2 CP02B-R3 integration specification qualification — NOT ACCEPTED
 
-Checkpoint `P2_CP02B_R2B_JOURNEY_LIFECYCLE_QUALIFICATION`. Subject / entry anchor: `c04f15199d686a84aeee0f3156414254b35afdcf` (tree `2337c3289758da1ad1c75683c989b468da37699d`, parent `c6c0a45a31bf609d3f670be6f29b6f134c14d1f1`). Pinned backend base `ad0ee98dfd76346f7e0e341b0558d8a023cf08d3`.
-Local development snapshot on `arena/39c0fe61-agrisence`; no CP02B, lane, project or external-team acceptance, no merge and no publication onto `refs/heads/parallel/p2-flutter-handoff`.
-The CP01, CP02A, CP02B, R1A, R1B, R2 and R2A records are historical at their immutable checkpoints and were not rewritten.
+Checkpoint `P2_CP02B_R3_INTEGRATION_QUALIFICATION`. Subject / entry anchor: `5c46450ba0bf8eeb2be87c9fb216b6837c97928c` (tree `77faef3e1e833290aa2f4903079ce35e4382cec2`, parent `c04f15199d686a84aeee0f3156414254b35afdcf`). Pinned backend base `ad0ee98dfd76346f7e0e341b0558d8a023cf08d3`.
 
-R2B completes the mock qualification. The loopback adapter now runs in two explicit modes: `replay` reproduces the recorded synthetic catalogue, and `scenario` derives sessions, refusals and operation lifecycles from synthetic state. All eight former replay-only refusals are produced from state, and the six journeys (`J1`–`J6`) plus twelve lifecycle scenarios (`L1`–`L12`) execute end to end over loopback HTTP. Nothing here is a backend implementation, a runtime observation, a hardware action, an offline cache or a production approval, and every scenario response stays labelled `MOCK_ONLY`.
+Local development snapshot on `arena/39c0fe61-agrisence`; no CP02B, lane, project or external-team acceptance, no merge and no publication onto `refs/heads/parallel/p2-flutter-handoff`. The CP01, CP02A, CP02B, R1A, R1B, R2, R2A and R2B records are historical at their immutable checkpoints and were not rewritten (`conformance/run_historical_campaigns.py` re-derives that evidence-by-evidence).
+
+R3 turns the accepted-on-its-own-terms R2B mock into a practical integration specification for the Flutter team. Five integration documents now sit beside the mock: an adapter contract with illustrative typed Dart, the executed integration sequences, the current-API consumer index, the error and retry policy, and the environment configuration. Each proposed exchange in them was executed against `mock/server.py` and captured in `evidence/cp02b-r3/integration-examples.json`; nothing is invented, and nothing claims a backend implementation, a Flutter build, a production approval or a live staging run.
 
 ## Measured state
 
-| Measure | R2A package | This package |
+| Measure | R2B package | This package |
 |---|---|---|
-| replay catalogue entries attempted | 263 | 263 |
-| replay catalogue matched | 255 | 255 |
-| replay-only entries (reason stated) | 8 | 8 (unchanged surface) |
-| replay catalogue failed | 0 | 0 |
-| responses schema-validated | 263 | 263 |
-| observed fixture replays | 9/9 | 9/9 |
-| generated catalogue checks passing | — | 91 of 99 (the 8 residuals are the documented replay-only disposals) |
-| R2A semantic negative controls | 19/19 | 19/19 |
-| R2B stateful scenario controls | 0 | 43 of 43 |
-| former replay-only cases closed by state | 0 | 8 of 8 |
-| declared and exercised stateful discriminators | 0 | 18 |
-| journeys executed end to end | 0 (read-only prefixes) | 6 (`J1` 10, `J2` 9, `J3` 21, `J4` 12, `J5` 15, `J6` 41 steps) |
-| lifecycle scenarios executed | 0 | 12 (`L1`–`L12`) |
-| ordered loopback requests in journeys | — | 208, 0 failing |
-| R2B pytest | 0 | 16 passed |
-| whole `conformance/` suite | 16 failed, 66 passed | 15 failed, 83 passed (all 15 are the historical R1B/CP01-R4 integrity checks; 0 new failures) |
+| integration documents | 1 (`ENVIRONMENT_CONFIGURATION.md`, mock-focused) | 5 (`FLUTTER_ADAPTER_CONTRACT`, `API_INTEGRATION_SEQUENCES`, `CURRENT_API_CONSUMER_INDEX`, `ERROR_AND_RETRY_POLICY`, `ENVIRONMENT_CONFIGURATION`) |
+| main-guide integration chapters | reserved placeholders | §10.1–§10.11 written, placeholders gone |
+| R3 controls | 0 | 20 of 20 |
+| R3 isolated semantic negative controls | 0 | 12 of 12 |
+| R3 verdict | — | `R3_QUALIFIED` |
+| captured journey/lifecycle exchanges | 0 (journeys only) | 108 journey + 100 lifecycle = 208, 0 failing |
+| supplementary refusal exchanges | 0 | 13, all matching their documented status and code |
+| distinct proposed contracts exercised in the pack | 21 | 21 |
+| current routes reconciled | 57 (inventory) | 57 reconciled, 25 consumer-eligible (=17+8), 32 excluded, 0 production-eligible |
+| historical campaigns re-checked | — | 7, evidence intact (41 files), 2 re-executed green from their own subject, 5 not re-executable off-tree (recorded as such) |
+| R3 pytest | 0 | 6 passed (`conformance/test_cp02b_r3.py`) |
+| R2B evidence | 43 controls / journeys | unchanged, 43 of 43, `R2B_QUALIFIED`, 208 steps, 0 failing |
 
-`lane_accepted=false`, `project_accepted=false`, `external_team_released=false`, `merge_performed=false`. `r2_complete=true` means the R2 mock qualification scope is finished and measured; it is **not** an acceptance, and R3 integration qualification has not started.
+`lane_accepted=false`, `project_accepted=false`, `external_team_released=false`, `merge_performed=false`, `production_eligible_route_count=0`, `production_approved=false`. `r3_complete=true` means the R3 integration-specification scope is finished and measured; it is **not** an acceptance and **not** a CP03 handoff or CP04 acceptance.
 
-NEXT_ACTION=NONE_PENDING_CENTRAL_REVIEW_OF_R2B
+NEXT_ACTION=NONE_PENDING_CENTRAL_REVIEW_OF_R3
 
-## What scenario mode adds
+## What R3 adds
 
-- Selector `X-Mock-Mode: scenario` (default `replay`), journey context `X-Mock-Journey: J1…J6`. `X-Mock-Fixture` is refused in scenario mode, so a recorded refusal can never replace a generated one; an unregistered mode value is refused rather than downgraded.
-- Synthetic state: accounts, sessions (expired, revoked, rotated, foreign-owner, suspended membership), roles, farm/unit scope, irrigation and window operations, captures, receipts, inference jobs, alerts, scheduler/pause state and an ordered timeline.
-- Refusals are derived from that state and expressed only with codes the addressed contract declares; a state condition with no dedicated contract code is mapped onto a declared code with the mapping stated in the message, never invented as a new status. Unresolvable protocol failures use the separate `urn:agrisense:p2:mock:protocol-error:1.0.0` schema.
-- Lifecycle: `202`/`REQUESTED` is a submission, not a confirmation; `RESERVED`/`KNOWN`/`PARTIAL`/`UNKNOWN`/`NOT_APPLICABLE` quantities are reported as `reserved_ml`, `delivered_ml`, `uncertain_ml` with `null` for unknown (never `0`); terminal transitions and duplicates are refused; window A and window B progress independently; capture, receipt and inference job are three separate identities; alerts acknowledge/resolve with conflict detection; pause and recovery are explicit states.
-- Local-only control: `POST /mock/scenario/state` (`X-Mock-Scenario: apply-local-only`), `POST /mock/scenario/operations/{id}/advance`, `POST /mock/reset` (`X-Mock-Reset: reset-local-only`) and `GET /mock/scenario/{session,state,journeys,operations/{id},lifecycles/{id}}`. Reset also forgets mock-local idempotency records and touches nothing outside the process.
+- **`integration/FLUTTER_ADAPTER_CONTRACT.md`** — the transport, envelope, error, identity, scope, unknown-value, units, lifecycle, pagination, idempotency, caching, retry and telemetry obligations an adapter must satisfy, with typed domain models and illustrative Dart (labelled not compiled; no Dart SDK was run) and the 18 unresolved bindings' fail-closed presentation.
+- **`integration/API_INTEGRATION_SEQUENCES.md`** — six journey sections and fifteen practical sequences, each citing the executed request/response pair, the contract and the screen, plus the refusal each step must render.
+- **`integration/CURRENT_API_CONSUMER_INDEX.md`** — all 57 mounted routes reconciled: 25 consumer-eligible (17 read, 8 mutation), 32 excluded by class, the read→proposed-successor map, and the rule that no administrative or engineering route reaches a farmer surface.
+- **`integration/ERROR_AND_RETRY_POLICY.md`** — the eleven wire codes the 27 contracts declare, a 17-row normalization table, retry only where safe, reconciliation for non-idempotent calls, and the prohibition on offline command queues and optimistic confirmation.
+- **`integration/ENVIRONMENT_CONFIGURATION.md`** — mock profile (`127.0.0.1:8765`) and the unavailable staging candidate, no fallback of any kind, TLS validation with `badCertificateCallback` forbidden, platform networking (emulator `10.0.2.2` refused for this profile), version pins, redaction and secure storage.
+- **Mock correction (post-dates the R2B evidence tag):** `addressed_scope(state, request, body)` in `mock/scenario_responses.py`, called once from `server.py` after `echo_payload`, so a ventilation response can no longer echo `unit-greenhouse-01` for an open-field unit. The R2B evidence files were not edited; the fix and its effect are visible only in R3 evidence.
+- **Qualification:** `conformance/validate_cp02b_r3.py` (20 controls, 12 isolated negative controls, `--json`, exit 0/1/2), `conformance/test_cp02b_r3.py`, `conformance/export_integration_examples.py` (the capture tool) and `conformance/run_historical_campaigns.py` (the current/historical split).
+- **Packaging:** `conformance/package_cp02b_r3.py` rebuilds `manifests/artifact-manifest.json` and `evidence/cp02b-r3/transfer-inventory.json` against `5c46450b…`.
 
-## Fixture, schema and contract surface
+## Contract facts R3 had to correct in its own drafts
 
-No proposed contract, schema, fixture or observed payload was added, removed or edited in R2B; the `27` contracts, `128` schemas, `263` fixtures and `112` field bindings are exactly the R2A set, and the `18` unresolved bindings remain fail-closed. The lifecycle vocabulary gap (the enum has eight stages and no dedicated `PENDING`/`DENIED`/`STOPPED`/`EXPIRED`) is documented in `mock/SCENARIO_MATRIX.md` and `mock/README.md` instead of being patched into a proposed schema.
+- `G02-PUMP-INTENT-V1` carries `authorized_volume` as a *measurement* (`value`, `unit`, `unit_status`, `state`, `reason_code`, `observed_at_utc`). It does not carry `accounting`, `reserved_ml`, `delivered_ml` or `uncertain_ml`; those names exist only on the mock's scenario-only operation record. An earlier R3 draft described a delivered quantity the contract does not declare; the documents now say so explicitly and the validator fails any draft that reintroduces it.
+- A window operation carries `water.state = NOT_APPLICABLE` in both directions; window A/B independence is proven by stage (`CONFIRMED` vs `FAILED`), not by water.
+- A polling contract answers `200` with either its pending or its completed body; the schema check accepts the declared pair and fails only when neither matches.
 
 ## Evidence
 
-- `evidence/cp02b-r2b/scenario-qualification.json` — 43 controls, 18 discriminators, 8 closures, verdict `R2B_QUALIFIED`
-- `evidence/cp02b-r2b/journey-results.json` — 6 journeys, 12 lifecycle scenarios, 208 steps, 0 failing
-- `evidence/cp02b-r2b/catalog-rerun.json` — the replay catalogue re-measured with the R2B adapter
-- `evidence/cp02b-r2b/execution-results.json` — pytest measurements, failure classification against the R2A baseline
-- `evidence/cp02b-r2b/REPLAY_ONLY_CLOSURE.md` — how each former replay-only case is now produced from state
-- `evidence/cp02b-r2b/CHECKPOINT_REPORT.md` — the checkpoint report
-- `evidence/cp02b-r2b/transfer-inventory.json` — entry-to-package delta relative to `c04f1519…`
-- `mock/SCENARIO_MATRIX.md` — the published scenario matrix
-- `manifests/artifact-manifest.json` — package integrity manifest (566 artifacts, R2B checkpoint)
+- `evidence/cp02b-r3/integration-examples.json` — 208 executed exchanges, 13 supplementary refusals, 9 observed fixtures, 0 failures
+- `evidence/cp02b-r3/qualification.json` — the R3 control record (`--json` output)
+- `evidence/cp02b-r3/historical-campaigns.json` — the seven historical campaigns, their evidence integrity and their live drift
+- `evidence/cp02b-r3/CHECKPOINT_REPORT.md` — the checkpoint report
+- `evidence/cp02b-r3/transfer-inventory.json` — entry-to-package delta relative to `5c46450b…`
+- `manifests/artifact-manifest.json` — package integrity manifest (R3 checkpoint)
 
 ## Historical checkpoints (not rewritten)
 
-CP01-R4, CP02A, R1A and R1B evidence, transfer inventories and checkpoint-pinned tests still describe their own entries. Fifteen of them assert an earlier checkpoint's identity against the current tree and therefore fail here; they are recorded in `evidence/cp02b-r2b/execution-results.json` as historical, not repaired. Rewriting them would falsify published records to make a check pass.
+CP01-R4, CP02A, R1A, R1B, R2, R2A and R2B keep their own entries, evidence and pinned tests. R3 changed four files that they read (`mock/server.py`, `mock/scenario_responses.py`, the guide and `integration/ENVIRONMENT_CONFIGURATION.md`), so five of the seven historical validators fail against the working tree: they assert a whole-package artifact set or repository-wide git provenance. They are recorded as drift in `evidence/cp02b-r3/historical-campaigns.json`, not repaired and not deleted. `CP02B-R2A` and `CP02B-R2B` are re-executed from exported copies of their own subjects and pass (`CONTROLS_PASS`, `R2B_QUALIFIED`).
 
 ## Not done, and not claimed
 
-Flutter screens, widgets, routing, offline caching, retry queues, connectivity handling, real hardware, real inference, staging connectivity, R3 integration chapters, CP03, external team execution, and any production approval. `mock/README.md` and `mock/SCENARIO_MATRIX.md` list the residual limits explicitly.
+Flutter screens, widgets, routing, offline caching, connectivity handling, a Dart or Flutter build, real hardware, real inference, staging or production connectivity, CP03 handoff, CP04 acceptance, external-team release, and any production approval. `integration/*.md` §"not in scope" lists and `mock/SCENARIO_MATRIX.md` carry the residual limits verbatim.

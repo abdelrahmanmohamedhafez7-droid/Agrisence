@@ -1,0 +1,264 @@
+{
+  "checkpoint": "P2_CP02B_R3_INTEGRATION_QUALIFICATION",
+  "classification": "MOCK_ONLY",
+  "production_approved": false,
+  "actual_backend_implementation_claim": false,
+  "control_count": 20,
+  "control_pass_count": 20,
+  "control_fail_count": 0,
+  "negative_control_count": 12,
+  "negative_control_pass_count": 12,
+  "controls": [
+    {
+      "control_id": "DOC-01",
+      "name": "documents present with their required content",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "REF-01..03",
+      "name": "contract, endpoint and screen references resolve",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "COV-01..03",
+      "name": "journeys, sequences and contracts are covered",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "EX-01",
+      "name": "the captured example pack is complete and passing",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "EX-03",
+      "name": "captured responses satisfy their contract schemas",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "EX-04",
+      "name": "observed fixtures are preserved",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "SEP-01..04",
+      "name": "current, proposed and scenario-only surfaces stay apart",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "PROD-01",
+      "name": "no production approval is claimed anywhere",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "FIELD-01..02",
+      "name": "unresolved bindings fail closed with guidance",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "WIN-01..02",
+      "name": "window A and B stay independent",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "CAM-01..02",
+      "name": "a receipt is not a diagnosis",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "NUL-01..02",
+      "name": "unknown values stay unknown",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "UNIT-01..02",
+      "name": "units and enums are explicit",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "RETRY-01..02",
+      "name": "retry policy forbids blind mutation retry",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "API-01..05",
+      "name": "the consumer index reconciles all 57 routes",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "ENV-01..03",
+      "name": "the environment document is safe",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "DART-01..04",
+      "name": "the Dart examples are present and honestly labelled",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "GUIDE-01..03",
+      "name": "the main guide carries the chapters",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "INT-01..03",
+      "name": "the artifact manifest describes this package",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "OPENAPI-01",
+      "name": "the pinned OpenAPI file is untouched",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    }
+  ],
+  "negative_controls": [
+    {
+      "id": "NC-01",
+      "description": "a nonexistent current endpoint reference",
+      "expected": "REF-02",
+      "observed": [
+        "REF-02"
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "NC-02",
+      "description": "a proposed contract represented as live",
+      "expected": "SEP-01",
+      "observed": [
+        "SEP-01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "NC-03",
+      "description": "a scenario-only endpoint represented as backend",
+      "expected": "SEP-04",
+      "observed": [
+        "SEP-04"
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "NC-04",
+      "description": "an unsupported production approval",
+      "expected": "PROD-01",
+      "observed": [
+        "PROD-01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "NC-05",
+      "description": "automatic live-to-mock fallback",
+      "expected": "ENV-01",
+      "observed": [
+        "ENV-01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "NC-06",
+      "description": "blind mutation retry",
+      "expected": "RETRY-02",
+      "observed": [
+        "RETRY-02"
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "NC-07",
+      "description": "unknown water represented as zero",
+      "expected": "NUL-01",
+      "observed": [
+        "NUL-01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "NC-08",
+      "description": "coupled window A/B false confirmation",
+      "expected": "WIN-01",
+      "observed": [
+        "WIN-01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "NC-09",
+      "description": "a receipt represented as a diagnosis",
+      "expected": "CAM-01",
+      "observed": [
+        "CAM-01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "NC-10",
+      "description": "an unresolved field treated as available",
+      "expected": "FIELD-01",
+      "observed": [
+        "FIELD-01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "NC-11",
+      "description": "a real credential embedded in the environment example",
+      "expected": "ENV-02",
+      "observed": [
+        "ENV-02"
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "NC-12",
+      "description": "unapproved staging execution",
+      "expected": "ENV-03",
+      "observed": [
+        "ENV-03"
+      ],
+      "result": "PASS"
+    }
+  ],
+  "verdict": "R3_QUALIFIED"
+}

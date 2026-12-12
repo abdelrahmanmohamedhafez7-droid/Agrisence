@@ -1,5 +1,5 @@
 {
-  "checkpoint": "P2_CP02B_R2B_JOURNEY_LIFECYCLE_QUALIFICATION",
+  "checkpoint": "P2_CP02B_R3_INTEGRATION_QUALIFICATION",
   "artifact_root": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/",
   "source_base": {
     "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
@@ -32,7 +32,9 @@
     "cp02a_patch_ready": false,
     "cp02a_transfer_inventory": "evidence/cp02a/transfer-inventory.json",
     "remote_write_performed_by_allocation": false,
-    "r2b_package_uncommitted": true
+    "r2b_package_uncommitted": true,
+    "r3_package_uncommitted": true,
+    "push_or_pr_performed_in_r3": false
   },
   "integrity_manifest": "manifests/artifact-manifest.json",
   "deliverables": {
@@ -56,7 +58,18 @@
     "future_contracts": "FUTURE_CONTRACTS.md",
     "field_resolution_report": "evidence/cp02b-r1b/field-resolution-report.json",
     "r1b_evidence": "evidence/cp02b-r1b/",
-    "r1b_validator": "conformance/validate_cp02b_r1b.py"
+    "r1b_validator": "conformance/validate_cp02b_r1b.py",
+    "r3_adapter_contract": "integration/FLUTTER_ADAPTER_CONTRACT.md",
+    "r3_integration_sequences": "integration/API_INTEGRATION_SEQUENCES.md",
+    "r3_current_api_consumer_index": "integration/CURRENT_API_CONSUMER_INDEX.md",
+    "r3_error_and_retry_policy": "integration/ERROR_AND_RETRY_POLICY.md",
+    "r3_environment_configuration": "integration/ENVIRONMENT_CONFIGURATION.md",
+    "r3_validator": "conformance/validate_cp02b_r3.py",
+    "r3_tests": "conformance/test_cp02b_r3.py",
+    "r3_example_exporter": "conformance/export_integration_examples.py",
+    "r3_historical_runner": "conformance/run_historical_campaigns.py",
+    "r3_packaging": "conformance/package_cp02b_r3.py",
+    "r3_evidence": "evidence/cp02b-r3/"
   },
   "contract_snapshot": {
     "openapi_version": "3.1.0",
@@ -89,10 +102,13 @@
   "acceptance": {
     "lane_accepted": false,
     "project_accepted": false,
-    "external_team_released": false
+    "external_team_released": false,
+    "merge_performed": false,
+    "cp03_handoff_declared": false,
+    "cp04_acceptance_declared": false
   },
   "scope": {
-    "changed_paths": "All CP02B-R2A changes are confined exclusively to docs/M3/parallel/P2-flutter/.",
+    "changed_paths": "All CP02B-R3 changes are confined exclusively to docs/M3/parallel/P2-flutter/.",
     "shared_source_changed": false,
     "a4_changed_or_rerun": false,
     "flutter_runtime_verified": false,
@@ -105,7 +121,13 @@
     "mock_adapter_version": "2.0.0",
     "mock_loopback_only": true,
     "contract_specific_error_schema_enforced": true,
-    "protocol_error_schema": "mock/protocol-error-schema.json"
+    "protocol_error_schema": "mock/protocol-error-schema.json",
+    "dart_toolchain_run": false,
+    "staging_execution_performed": false,
+    "network_access_outside_loopback": false,
+    "proposed_contracts_schemas_fixtures_edited": false,
+    "observed_fixtures_edited": false,
+    "production_eligible_routes": 0
   },
   "next_action": "NONE_PENDING_CENTRAL_REVIEW_OF_R2B",
   "field_qualification": "112 mappings, 40 screens: 9 observed, 1 presentation-derived, 5 local UI state, 61 proposed (owned and typed against proposed schemas), 36 unresolved fail-closed (classified A-F, not re-categorized); not an accepted backend contract",
@@ -206,5 +228,45 @@
     "artifact_manifest": "manifests/artifact-manifest.json",
     "scenario_matrix": "mock/SCENARIO_MATRIX.md",
     "production_approved": false
+  },
+  "status": "INTEGRATION_SPECIFICATION_QUALIFIED_PENDING_CENTRAL_REVIEW",
+  "r3_entry": {
+    "commit": "5c46450ba0bf8eeb2be87c9fb216b6837c97928c",
+    "tree": "77faef3e1e833290aa2f4903079ce35e4382cec2",
+    "parent": "c04f15199d686a84aeee0f3156414254b35afdcf",
+    "working_branch": "arena/39c0fe61-agrisence",
+    "uncommitted": true,
+    "transfer_inventory": "evidence/cp02b-r3/transfer-inventory.json",
+    "example_pack": "evidence/cp02b-r3/integration-examples.json",
+    "qualification": "evidence/cp02b-r3/qualification.json",
+    "historical_campaigns": "evidence/cp02b-r3/historical-campaigns.json",
+    "checkpoint_report": "evidence/cp02b-r3/CHECKPOINT_REPORT.md"
+  },
+  "r3_snapshot": {
+    "integration_documents": 5,
+    "integration_document_lines": 1476,
+    "guide_integration_chapters": 11,
+    "journey_exchanges": 108,
+    "lifecycle_exchanges": 100,
+    "supplementary_exchanges": 13,
+    "current_observed_fixtures": 9,
+    "distinct_contracts_exercised": 21,
+    "controls_passed": 20,
+    "controls_total": 20,
+    "negative_controls_passed": 12,
+    "negative_controls_total": 12,
+    "pytest_passed": 6,
+    "consumer_eligible_routes": 25,
+    "excluded_routes": 32,
+    "production_eligible_routes": 0,
+    "wire_codes_declared": 11,
+    "unresolved_fail_closed_bindings": 18,
+    "historical_campaigns": 7,
+    "historical_evidence_files_intact": 41,
+    "historical_campaigns_reexecuted": 2,
+    "historical_campaigns_not_reexecuted": 5,
+    "flutter_build_evidenced": false,
+    "dart_compiled": false,
+    "staging_contacted": false
   }
 }

@@ -11,7 +11,7 @@ import copy
 
 from scenario_state import (
     CLOCK_BASE, CROP_SESSION_CROP, CROP_SESSION_UNIT, DEFAULT_SESSION_ID, FIXED_ACTOR_TOKEN,
-    ScenarioState, stamp,
+    ScenarioState, stamp, UNIT_ENVIRONMENT, UNIT_FARM,
 )
 
 
@@ -28,6 +28,44 @@ def setp(document, pointer, value):
     for part in parts[:-1]:
         node = node[part]
     node[parts[-1]] = value
+
+
+def addressed_unit(state, path):
+    """Unit identity of the resource the request addresses, when the path names a record id."""
+    for key, table, field in (('capture_id', state.captures, 'unit_id'),
+                              ('job_id', state.jobs, 'unit_id'),
+                              ('intent_id', state.operations, 'unit_id'),
+                              ('operation_id', state.operations, 'unit_id'),
+                              ('alert_id', state.alerts, 'unit')):
+        identifier = (path or {}).get(key)
+        record = table.get(identifier) if identifier else None
+        if isinstance(record, dict) and record.get(field):
+            return record[field]
+    return None
+
+
+def addressed_scope(state, request, body):
+    """Recompute the envelope scope from the addressed resource instead of the template.
+
+    Scenario responses are built from a recorded template of the same contract, and the template's
+    envelope describes whichever synthetic unit that recording modelled. Leaving it in place would
+    claim a scope the request never addressed, so the block is recomputed from the path parameters
+    (or from the addressed synthetic record) before the response schema is validated.
+    """
+    if not isinstance(body, dict) or not isinstance(body.get('scope'), dict):
+        return body
+    scope = body['scope']
+    path = request.get('path_params') or {}
+    unit = path.get('unit_id') or addressed_unit(state, path)
+    farm = path.get('farm_id') or UNIT_FARM.get(unit) or scope.get('farm_id')
+    if unit:
+        scope['unit_id'] = unit
+        scope['environment'] = UNIT_ENVIRONMENT.get(unit, scope.get('environment'))
+    if farm:
+        scope['farm_id'] = farm
+    if path.get('window_id'):
+        scope['window_id'] = path['window_id']
+    return body
 
 
 def echo(document, request):
