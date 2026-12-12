@@ -4,6 +4,9 @@
 **Production Exposure Approved:** `false` (Development-only interface specification)
 
 ## SCR-E01: Water Availability, Safety & Rule 4 Recommendation / توافر المياه والأمان وتوصية الري (Rule 4)
+- **R2 binding (takes precedence):** `rule4.recommended_dose` — `UNRESOLVED_FAIL_CLOSED`. Unavailable; no dashboard mutation or evaluation, no inferred wire field.
+- **R2 binding (takes precedence):** `irrigation_state.tank_switches` — `UNRESOLVED_FAIL_CLOSED`. Unavailable; no dashboard mutation or evaluation, no inferred wire field.
+- **R2 binding (takes precedence):** `irrigation_state.daily_used_litres` — `PRESENTATION_DERIVED`. Display known daily ml / 1000 as litres; missing or invalid → unknown, never zero. Pump accounting is simulation only.
 
 - **Purpose:** Show backend irrigation state, float-switch discrete level (never tank %), safety interlocks, and Rule 4 recommendation separately from actuation.
 - **Route Proposal:** `/irrigation/overview`
@@ -34,6 +37,8 @@
 - **Definition of Done:** Discrete float representation and advisory-vs-delivery separation verified.
 
 ## SCR-E02: Pump Operation Lifecycle / دورة حياة تشغيل المضخة
+- **R2 binding (takes precedence):** `operation.state` — `CURRENT_SOURCE_DERIVED`. Simulation only: operation.status, not hardware.
+- **R2 binding (takes precedence):** `operation.expires_at_utc` — `UNRESOLVED_FAIL_CLOSED`. Unavailable; no dashboard mutation or evaluation, no inferred wire field.
 
 - **Purpose:** Display pump operation lifecycle states (requested -> authorized -> dispatched -> acknowledged -> confirmed/unknown) with explicit simulation/uncommissioned disclosure.
 - **Route Proposal:** `/irrigation/pump-lifecycle`
@@ -64,6 +69,9 @@
 - **Definition of Done:** Operation timeline preserves state distinctions and simulation disclosure.
 
 ## SCR-E03: Reserved, Delivered & Uncertain Water Accounting / محاسبة المياه المحجوزة والمسلّمة وغير المؤكدة
+- **R2 binding (takes precedence):** `accounting.uncertain_litres` — `PRESENTATION_DERIVED`. Display known daily ml / 1000 as litres; missing or invalid → unknown, never zero. Pump accounting is simulation only.
+- **R2 binding (takes precedence):** `accounting.reserved_litres` — `PRESENTATION_DERIVED`. Display known daily ml / 1000 as litres; missing or invalid → unknown, never zero. Pump accounting is simulation only.
+- **R2 binding (takes precedence):** `accounting.delivered_litres` — `PRESENTATION_DERIVED`. Display known daily ml / 1000 as litres; missing or invalid → unknown, never zero. Pump accounting is simulation only.
 
 - **Purpose:** Present water accounting buckets (reserved, confirmed delivered, uncertain/unreconciled) and block litre conversion when YF-S401 is uncalibrated.
 - **Route Proposal:** `/irrigation/water-accounting`

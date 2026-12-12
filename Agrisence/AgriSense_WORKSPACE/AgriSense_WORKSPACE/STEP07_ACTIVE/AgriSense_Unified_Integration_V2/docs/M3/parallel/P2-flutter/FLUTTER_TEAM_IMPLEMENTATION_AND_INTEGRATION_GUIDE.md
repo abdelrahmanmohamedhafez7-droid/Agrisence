@@ -187,3 +187,7 @@ Every screen defines entry conditions, authorization boundaries, components, inp
 راجع `contracts/SCREEN_FIELD_BINDING_MATRIX.json` قبل ربط أي واجهة بالاستجابة. تسعة حقول فقط طابقت لقطة استجابة حالية؛ الحقول غير المحسومة تظهر كغير متاحة، وليست صفراً. تفضيلات اللغة والمظهر محلية وليست حقول API. لا تستخدم سجل المكونات كإذن تحكم.
 
 The 112 screen mappings are design requirements, not 112 backend DTO fields. Nine pointers occur in isolated observed responses; one local `crop_id` alias copies observed `/crops/*/id`, five are proposed device-local state properties, 61 require future approved mock-only contracts and 36 remain unavailable. See `contracts/proposed/FIELD_REQUIREMENTS.json` for untyped future requirements; do not decode them as live wire responses. `health.version` and `integration.component_registry` are the SCR-A01 observed spellings; registry presence never grants actuation authorization. No scientific derivation or mock fallback is permitted in widgets.
+
+### CP02B-R2 progress (partial)
+
+Local loopback fixture adapter and strict timestamps exist; six scenario definitions currently execute only read-only context prefixes. This does **not** complete CP02B-R2, integration chapters, Flutter interoperability or CP03. `mock/README.md`, `mock/SCENARIO_MATRIX.md`, and `evidence/cp02b-r2/` describe actual results and gaps. No external release or production approval.

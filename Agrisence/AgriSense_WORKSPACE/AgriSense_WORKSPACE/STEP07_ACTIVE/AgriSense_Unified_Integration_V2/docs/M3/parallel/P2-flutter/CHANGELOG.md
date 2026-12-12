@@ -38,3 +38,7 @@ Checkpoint `P2_CP02B_R1B_PROPOSED_SCHEMA_PACKAGE`.
 
 ### CP02B-R1A field qualification (local)
 Qualified 112 mappings without changing screen count: 9 observed, 1 presentation alias, 5 proposed local states, 61 future requirements, 36 unresolved fail-closed. Added semantic validator and 9 negative controls. No live schema or backend implementation added.
+
+## CP02B-R2 partial checkpoint
+
+R1B published entry: `bf6bd0807774c9263e3a6aa161b09cc89897ede7`. Strict UTC timestamp validation and a local mock fixture adapter are present; 27 proposed happy contracts and nine historical replays were exercised over loopback. Six journey entries are read-only **prefixes, incomplete**, not qualified scenarios. The 263 baseline proposed fixtures were statically schema-validated, not all exercised via HTTP. Current field categories: observed 13, source-derived 5, presentation-derived 6, local 9, proposed 61, fail-closed 18. R2 is **partial, not qualified**; baseline fixture inconsistencies are failed closed and full lifecycle/scenario/error/negative-control qualification remains. See `evidence/cp02b-r2/execution-results.json`, `mock/README.md` and `mock/SCENARIO_MATRIX.md`. No backend deployment, production approval, lane/project acceptance, release, or merge occurred. Do not begin R3 until R2 is completed and qualified.

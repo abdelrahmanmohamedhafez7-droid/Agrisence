@@ -64,6 +64,9 @@
 - **Definition of Done:** Backend ranking order and pre-plant non-actuation invariants verified.
 
 ## SCR-C03: Suitability Details, Reasons & Limitations / تفاصيل الملاءمة والأسباب والقيود العلمية
+- **R2 binding (takes precedence):** `region_trust` — `UNRESOLVED_FAIL_CLOSED`. Unavailable; no dashboard mutation or evaluation, no inferred wire field.
+- **R2 binding (takes precedence):** `limitations[]` — `UNRESOLVED_FAIL_CLOSED`. Unavailable; no dashboard mutation or evaluation, no inferred wire field.
+- **R2 binding (takes precedence):** `factor_checks[]` — `UNRESOLVED_FAIL_CLOSED`. Unavailable; no dashboard mutation or evaluation, no inferred wire field.
 
 - **Purpose:** Show detailed soil/climate factor evaluations, season/region trust provenance, and scientific disclaimers for any pre-planting result.
 - **Route Proposal:** `/pre-planting/details`

@@ -54,10 +54,10 @@ def validate(root=ROOT, matrix=None, screens=None):
         require(cat in {'CURRENT_OBSERVED','CURRENT_SOURCE_DERIVED','PRESENTATION_DERIVED','LOCAL_UI_STATE_PROPOSED','FUTURE_PROPOSED','UNRESOLVED_FAIL_CLOSED'},'unknown category')
         if cat=='CURRENT_OBSERVED':
             eid=r['endpoint_id'];require(eid in endpoint_ids and eid in fixtures,'unknown current endpoint or missing fixture')
-            pointer=r['response_json_pointer'];require(isinstance(pointer,str) and pointer.startswith('/'),'nonexistent observed JSON pointer')
+            pointer=r['response_json_pointer'];require(isinstance(pointer,str) and (pointer == "" or pointer.startswith("/")),'nonexistent observed JSON pointer')
             obj=fixtures[eid]['response']
             try:
-                for seg in pointer[1:].split('/'):
+                for seg in pointer.split("/")[1:]:
                     obj=obj[int(seg)] if isinstance(obj,list) else obj[seg.replace('~1','/').replace('~0','~')]
             except (KeyError,IndexError,TypeError,ValueError):
                 raise FieldError('nonexistent observed JSON pointer') from None

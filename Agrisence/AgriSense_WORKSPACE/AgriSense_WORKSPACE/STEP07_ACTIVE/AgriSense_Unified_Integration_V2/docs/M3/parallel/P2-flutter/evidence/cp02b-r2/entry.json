@@ -1,0 +1,16 @@
+{
+  "status_before_writes": "",
+  "branch": "arena/bead2eba-agrisence",
+  "origin": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+  "remote": "bf6bd0807774c9263e3a6aa161b09cc89897ede7\trefs/heads/parallel/p2-flutter-handoff",
+  "head": "bf6bd0807774c9263e3a6aa161b09cc89897ede7",
+  "tree": "b9d6b8818984191e6a084d4b8cbebc9e33ac576f",
+  "parent": "82ea7df529cdcadc9f05894243866b8c24ead3f9",
+  "subtree": "01c68b7817273b1df9c9e876e421f8b8d8aa899a",
+  "base": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "base_tree": "2857740bc8733b6db5336f855138c854a476c451",
+  "ancestor": true,
+  "out_of_scope": 0,
+  "package_files": 525,
+  "baseline_manifest_verified": 524
+}

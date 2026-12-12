@@ -1,0 +1,60 @@
+{
+  "cp01-r4": {
+    "published_commit": "28b9fab",
+    "entries": 33,
+    "verified": 33,
+    "failures": [],
+    "operations_verified": 33,
+    "not_listed_in_inventory_but_present_in_published_diff": [
+      "evidence/cp01-r4/transfer-inventory.json",
+      "manifests/artifact-manifest.json"
+    ]
+  },
+  "cp02a": {
+    "published_commit": "3754cef",
+    "entries": 36,
+    "verified": 36,
+    "failures": [],
+    "operations_verified": 36,
+    "not_listed_in_inventory_but_present_in_published_diff": [
+      "evidence/cp02a/transfer-inventory.json",
+      "manifests/artifact-manifest.json"
+    ]
+  },
+  "cp02b": {
+    "published_commit": "fe8b222",
+    "entries": 10,
+    "verified": 10,
+    "failures": [],
+    "operations_verified": 10,
+    "not_listed_in_inventory_but_present_in_published_diff": [
+      "STATUS.json",
+      "STATUS.md",
+      "evidence/cp02b/transfer-inventory.json",
+      "manifests/artifact-manifest.json"
+    ],
+    "qualification": "All 10 listed blobs and operations match; the inventory excludes four additional changed paths in the published delta, but declares only self-exclusion. Preserved unchanged; do not treat this inventory as a complete historical delta."
+  },
+  "cp02b-r1a": {
+    "published_commit": "82ea7df",
+    "entries": 16,
+    "verified": 16,
+    "failures": [],
+    "operations_verified": 16,
+    "not_listed_in_inventory_but_present_in_published_diff": [
+      "evidence/cp02b-r1a/transfer-inventory.json",
+      "manifests/artifact-manifest.json"
+    ]
+  },
+  "cp02b-r1b": {
+    "published_commit": "bf6bd08",
+    "entries": 417,
+    "verified": 417,
+    "failures": [],
+    "operations_verified": 417,
+    "not_listed_in_inventory_but_present_in_published_diff": [
+      "evidence/cp02b-r1b/transfer-inventory.json",
+      "manifests/artifact-manifest.json"
+    ]
+  }
+}

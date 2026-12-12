@@ -1,5 +1,5 @@
 {
-  "checkpoint": "P2_CP02B_R1B_PROPOSED_SCHEMA_PACKAGE",
+  "checkpoint": "P2_CP02B_R2_MOCK_IMPLEMENTATION",
   "artifact_root": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/",
   "source_base": {
     "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
@@ -103,5 +103,26 @@
     "proposed_fixtures_authored": true
   },
   "next_action": "INDEPENDENT_P2_CENTRAL_CP02B_R1B_REVIEW",
-  "field_qualification": "112 mappings, 40 screens: 9 observed, 1 presentation-derived, 5 local UI state, 61 proposed (owned and typed against proposed schemas), 36 unresolved fail-closed (classified A-F, not re-categorized); not an accepted backend contract"
+  "field_qualification": "112 mappings, 40 screens: 9 observed, 1 presentation-derived, 5 local UI state, 61 proposed (owned and typed against proposed schemas), 36 unresolved fail-closed (classified A-F, not re-categorized); not an accepted backend contract",
+  "r2_partial": {
+    "entry": "bf6bd0807774c9263e3a6aa161b09cc89897ede7",
+    "status": "PARTIAL_NOT_QUALIFIED",
+    "field_counts": {
+      "observed": 13,
+      "source_derived": 5,
+      "presentation_derived": 6,
+      "local_ui": 9,
+      "proposed": 61,
+      "unresolved": 18
+    },
+    "proposed_contracts": 27,
+    "baseline_schemas": 128,
+    "baseline_proposed_fixtures": 263,
+    "http_happy_contracts": 27,
+    "observed_replays": 9,
+    "journeys": "6 incomplete read-only prefixes",
+    "pytest": "13 passed",
+    "evidence": "evidence/cp02b-r2/execution-results.json",
+    "production_approved": false
+  }
 }

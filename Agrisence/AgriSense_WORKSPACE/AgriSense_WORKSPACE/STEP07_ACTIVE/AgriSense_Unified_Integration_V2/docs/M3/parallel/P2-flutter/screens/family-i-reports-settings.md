@@ -34,6 +34,8 @@
 - **Definition of Done:** Scoped report isolation verified.
 
 ## SCR-I02: Account & Application Settings / الحساب وإعدادات التطبيق
+- **R2 binding (takes precedence):** `session.summary` — `UNRESOLVED_FAIL_CLOSED`. Unavailable; no dashboard mutation or evaluation, no inferred wire field.
+- **R2 binding (takes precedence):** `app.version` — `LOCAL_UI_STATE_PROPOSED`. local build metadata, not service version
 
 - **Purpose:** Central hub for account status, appearance/language, network/cache, authorized diagnostics, and component management.
 - **Route Proposal:** `/settings`
@@ -94,6 +96,8 @@
 - **Definition of Done:** 2x2 language x theme independence verified.
 
 ## SCR-I04: Network, Help, Privacy & Cache Management / الشبكة والمساعدة والخصوصية وإدارة الذاكرة المؤقتة
+- **R2 binding (takes precedence):** `env.contractProfile` — `LOCAL_UI_STATE_PROPOSED`. explicit mock only for execution; no fallback
+- **R2 binding (takes precedence):** `cache.entry_count` — `LOCAL_UI_STATE_PROPOSED`. nonnegative count of active scoped local entries
 
 - **Purpose:** Display active contract profile (Mock vs Candidate Live), base URL, TLS status, privacy boundaries, help docs, and manual read-only cache clear.
 - **Route Proposal:** `/settings/network-cache`
@@ -124,6 +128,8 @@
 - **Definition of Done:** TLS integrity and manual profile separation verified.
 
 ## SCR-I05: Authorized Diagnostics / التشخيصات المصرح بها
+- **R2 binding (takes precedence):** `diagnostics.logs[]` — `LOCAL_UI_STATE_PROPOSED`. redacted status and opaque request ID only; no bodies, tokens or personal data
+- **R2 binding (takes precedence):** `components` — `CURRENT_OBSERVED`. Component registry is diagnostics, not authorization.
 
 - **Purpose:** Show redacted client/API diagnostic logs, backend /api/v1/integration/status, and /api/v1/components for authorized support/engineering roles.
 - **Route Proposal:** `/settings/diagnostics`

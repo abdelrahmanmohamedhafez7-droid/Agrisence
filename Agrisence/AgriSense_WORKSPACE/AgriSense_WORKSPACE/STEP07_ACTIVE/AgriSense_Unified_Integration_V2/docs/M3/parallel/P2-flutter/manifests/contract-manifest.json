@@ -1,6 +1,6 @@
 {
   "manifest": "P2 CP02B-R1B contract manifest",
-  "checkpoint": "P2_CP02B_R1B_PROPOSED_SCHEMA_PACKAGE",
+  "checkpoint": "P2_CP02B_R2_MOCK_IMPLEMENTATION",
   "backend_base": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "published_cp01_entry": "89832b6a0c685fc0198ac3f81f751c877b470bd2",
   "published_cp01_r4_entry": "28b9fabcc47a5a9cc627799a7107b39a89ba6f87",
@@ -95,5 +95,26 @@
     "unresolved_resolution_report": "evidence/cp02b-r1b/field-resolution-report.json",
     "backend_implementation_added": false,
     "runtime_verified": false
+  },
+  "r2_partial": {
+    "entry": "bf6bd0807774c9263e3a6aa161b09cc89897ede7",
+    "status": "PARTIAL_NOT_QUALIFIED",
+    "field_counts": {
+      "observed": 13,
+      "source_derived": 5,
+      "presentation_derived": 6,
+      "local_ui": 9,
+      "proposed": 61,
+      "unresolved": 18
+    },
+    "proposed_contracts": 27,
+    "baseline_schemas": 128,
+    "baseline_proposed_fixtures": 263,
+    "http_happy_contracts": 27,
+    "observed_replays": 9,
+    "journeys": "6 incomplete read-only prefixes",
+    "pytest": "13 passed",
+    "evidence": "evidence/cp02b-r2/execution-results.json",
+    "production_approved": false
   }
 }

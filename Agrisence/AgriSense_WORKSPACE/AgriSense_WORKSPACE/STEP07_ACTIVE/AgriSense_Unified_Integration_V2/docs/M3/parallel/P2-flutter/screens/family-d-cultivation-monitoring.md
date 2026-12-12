@@ -64,6 +64,10 @@
 - **Definition of Done:** J6 dashboard enforces R3/R4/R5 and Window A/B separation across all states.
 
 ## SCR-D03: Sensor Detail, Provenance & Freshness / تفاصيل المستشعر والمصدر والحداثة
+- **R2 binding (takes precedence):** `sensor.unit` — `CURRENT_SOURCE_DERIVED`. Match feature and source including sensor_id and unit_status; nullable, never assume sensor-wide units.
+- **R2 binding (takes precedence):** `sensor.type` — `UNRESOLVED_FAIL_CLOSED`. Unavailable; no dashboard mutation or evaluation, no inferred wire field.
+- **R2 binding (takes precedence):** `sensor.last_reading` — `UNRESOLVED_FAIL_CLOSED`. Unavailable; no dashboard mutation or evaluation, no inferred wire field.
+- **R2 binding (takes precedence):** `sensor.calibration_status` — `UNRESOLVED_FAIL_CLOSED`. Unavailable; no dashboard mutation or evaluation, no inferred wire field.
 
 - **Purpose:** Show detailed metadata, unit, provenance, calibration state, physical hardware caveats (BH1750/BME280/MQ135/YF-S401/float), and latest reading for one sensor.
 - **Route Proposal:** `/monitoring/sensors/:sensorId`
@@ -124,6 +128,11 @@
 - **Definition of Done:** Time-series & accessible table preserve missing data and timezone accuracy.
 
 ## SCR-D05: Climate Prediction & Branch Separation (R3 / R4 / R5) / تنبؤ المناخ وفصل المسارات (R3 / R4 / R5)
+- **R2 binding (takes precedence):** `climate.temperature_policy` — `CURRENT_OBSERVED`. Configured policy only; not evidence of a loaded model or actual cycle selection.
+- **R2 binding (takes precedence):** `climate.buffer_ready` — `UNRESOLVED_FAIL_CLOSED`. Unavailable; no dashboard mutation or evaluation, no inferred wire field.
+- **R2 binding (takes precedence):** `branches.rule5` — `UNRESOLVED_FAIL_CLOSED`. Unavailable; no dashboard mutation or evaluation, no inferred wire field.
+- **R2 binding (takes precedence):** `branches.rule4` — `UNRESOLVED_FAIL_CLOSED`. Unavailable; no dashboard mutation or evaluation, no inferred wire field.
+- **R2 binding (takes precedence):** `branches.rule3` — `UNRESOLVED_FAIL_CLOSED`. Unavailable; no dashboard mutation or evaluation, no inferred wire field.
 
 - **Purpose:** Present the 10-min greenhouse climate forecast requirements (6 samples, 5-min cadence, 10 features, tomato/cucumber only, CatBoost diagnostic vs persistence policy) and separate R3/R4/R5 outputs.
 - **Route Proposal:** `/monitoring/climate-branches`

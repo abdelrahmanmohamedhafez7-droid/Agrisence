@@ -1,0 +1,28 @@
+{
+  "checkpoint": "P2_CP02B_R2_MOCK_IMPLEMENTATION",
+  "verdict": "PARTIAL_NOT_QUALIFIED",
+  "python": "3.11.2",
+  "dependencies": "mock/requirements.txt",
+  "strict_format": "Draft202012Validator with FormatChecker date-time/date and existing UTC Z pattern; no schema or fixture weakening",
+  "catalog_static_command": "PYTHONPATH=conformance python -c \"import validate_cp02b_r1b as v; print(v.check_fixtures(v.Context(v.ROOT)))\"",
+  "catalog_static_result": "263/263 fixture requests/responses validated; 27 intentionally invalid requests correctly rejected; no HTTP claim implied",
+  "pytest_command": "python -m pytest -p no:cacheprovider -q conformance/test_cp02b_r2.py",
+  "pytest_result": "13 passed; exit 0, server started on ephemeral IPv4 loopback, SIGINT exit 0, process reaped and port rebound",
+  "proposed_fixture_http": "27 distinct happy fixtures returned through 27 indexed routes; two inconsistent window/camera fixtures attempted and rejected. The full 263-fixture catalog was not exercised over HTTP.",
+  "current_fixture_http": "9/9 replays, exact payloads preserved in data field",
+  "journey_result": "six actual read-only prefix sequences through client, each explicitly INCOMPLETE; not end-to-end coverage",
+  "historical_snapshots": "Archived 82ea7df R1A pytest 10 passed and bf6bd08 R1B pytest 15 passed against original snapshots; all listed inventory blobs and operations verified against publication commits. The CP02B inventory omits STATUS.json, STATUS.md and artifact manifest in addition to its declared self-exclusion; see historical-inventories.json. Historical inventories preserved unchanged.",
+  "timestamp_controls": "impossible date, impossible time, combined 2026-02-31T25:70:00Z, non-Z offset, wrong type, and missing property rejected; leap day and fractional seconds accepted; combined invalid time and missing property rejected over actual HTTP",
+  "http_controls": "unsafe bind, unknown route, malformed JSON, invalid timestamp, missing property, unauthorized scope, preplant actuation, open-field ventilation, duplicate, conflict, inconsistent Window B fixture; proposed successful responses marked mock-only; camera upload receipt remains not diagnosed, mismatched camera resource rejected",
+  "direct_control": "invalid response type rejected by validator",
+  "not_demonstrated": "complete 16 required isolated exact-reason negative controls; six full journeys; coupled-window false-success mutation; receipt falsely diagnosed mutation; live-marked response mutation; silent fallback mutation; unapproved production mutation; server response injection; full negative/error schema conformance; complete client examples",
+  "actual_blockers": [
+    "Baseline scenario fixtures contain request/response semantic mismatches including Window B requested OPEN but returned CLOSED and resource identifiers differing; detected mismatches fail closed. Missing complete stateful journeys, exact-reason controls, and HTTP coverage prevent R2 qualification."
+  ],
+  "acceptance": {
+    "lane_accepted": false,
+    "project_accepted": false,
+    "external_team_released": false,
+    "merge_performed": false
+  }
+}

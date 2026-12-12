@@ -4,6 +4,10 @@
 **Production Exposure Approved:** `false` (Development-only interface specification)
 
 ## SCR-F01: Greenhouse Ventilation Overview & Weather/Dwell Constraints / نظرة عامة على تهوية الصوبة وقيود الطقس والتشغيل
+- **R2 binding (takes precedence):** `window_b` — `CURRENT_SOURCE_DERIVED`. Simulation only; require farm and plot, group projection. Independent lane; absent → unknown. Never infer position from PWM.
+- **R2 binding (takes precedence):** `window_a` — `CURRENT_SOURCE_DERIVED`. Simulation only; require farm and plot, group projection. Independent lane; absent → unknown. Never infer position from PWM.
+- **R2 binding (takes precedence):** `weather_safety` — `UNRESOLVED_FAIL_CLOSED`. Unavailable; no dashboard mutation or evaluation, no inferred wire field.
+- **R2 binding (takes precedence):** `dwell_constraint` — `UNRESOLVED_FAIL_CLOSED`. Unavailable; no dashboard mutation or evaluation, no inferred wire field.
 
 - **Purpose:** Summarize Rule 3 ventilation advisory, weather/rain/wind interlocks, minimum dwell constraints, and independent Window A and Window B summary cards.
 - **Route Proposal:** `/ventilation/overview`
@@ -94,6 +98,9 @@
 - **Definition of Done:** Window B isolation and requested-vs-confirmed clarity verified.
 
 ## SCR-F04: Interlocks, Refusal Reasons & Requested-vs-Confirmed Audit / الأقفال الوقائية وأسباب الرفض وتدقيق الحالة المؤكدة
+- **R2 binding (takes precedence):** `refusal_reasons[]` — `UNRESOLVED_FAIL_CLOSED`. Unavailable; no dashboard mutation or evaluation, no inferred wire field.
+- **R2 binding (takes precedence):** `overrides[]` — `CURRENT_SOURCE_DERIVED`. Simulation only; require farm and plot; not authority.
+- **R2 binding (takes precedence):** `interlocks[]` — `UNRESOLVED_FAIL_CLOSED`. Unavailable; no dashboard mutation or evaluation, no inferred wire field.
 
 - **Purpose:** Detail active weather/safety interlocks, engineering overrides (read-only), refusal codes, and requested vs confirmed/unknown comparison for Window A and Window B.
 - **Route Proposal:** `/ventilation/interlocks`

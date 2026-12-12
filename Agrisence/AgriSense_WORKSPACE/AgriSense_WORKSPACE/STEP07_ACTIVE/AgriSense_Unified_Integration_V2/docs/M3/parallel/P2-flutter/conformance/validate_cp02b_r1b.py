@@ -250,9 +250,9 @@ class Context:
 
     def validator(self, sid):
         if sid not in self._validators:
-            from jsonschema import Draft202012Validator
+            from jsonschema import Draft202012Validator, FormatChecker
             require(sid in self.schemas(), f'unknown schema reference: {sid}')
-            self._validators[sid] = Draft202012Validator(self.schemas()[sid][1], registry=self.registry())
+            self._validators[sid] = Draft202012Validator(self.schemas()[sid][1], registry=self.registry(), format_checker=FormatChecker(formats=["date-time", "date"]))
         return self._validators[sid]
 
     def first_error(self, sid, instance):

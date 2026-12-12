@@ -124,6 +124,8 @@
 - **Definition of Done:** Session routing enforces pre-planting vs existing-cultivation separation.
 
 ## SCR-B05: Crop Catalog & Eligibility Browser / دليل المحاصيل وأهلية النماذج
+- **R2 binding (takes precedence):** `models_registry` — `CURRENT_OBSERVED`. Configured models only, not loaded or cycle decisions. Enablement is configuration, never authority.
+- **R2 binding (takes precedence):** `crops[].greenhouse_supported` — `PRESENTATION_DERIVED`. On demand for one selected crop only: GET by matching id, test greenhouse membership in supported_environments. No cache or list fan-out; missing, malformed or stale → unknown.
 
 - **Purpose:** Browse the 20 crop profiles (18 enabled, 2 archived: wheat/maize; 9 greenhouse-compatible) while keeping catalog eligibility strictly separate from trained-model pipeline availability.
 - **Route Proposal:** `/context/crops`
@@ -154,6 +156,7 @@
 - **Definition of Done:** Catalog vs trained-model distinction verified across all 20 profiles.
 
 ## SCR-B06: Soil, Site & Supported Weather Input Form / نموذج بيانات التربة والموقع والطقس
+- **R2 binding (takes precedence):** `422 detail[]` — `CURRENT_OBSERVED`. Observed array on HTTP 422 only. Accept string or structured array; redact input. Never evaluate to populate.
 
 - **Purpose:** Collect validated soil, growing medium, measurement method, optional weather/coordinates, and planting date/intent inputs for PrePlantingRequest / WorkflowRequest.
 - **Route Proposal:** `/context/site-inputs`

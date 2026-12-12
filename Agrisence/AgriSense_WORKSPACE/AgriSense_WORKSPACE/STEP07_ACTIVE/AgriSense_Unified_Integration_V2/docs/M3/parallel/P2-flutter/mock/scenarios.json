@@ -1,0 +1,14 @@
+{
+  "version": "0.1.0-partial",
+  "classification": "PROPOSED_MOCK_ONLY",
+  "production_approved": false,
+  "limitations": "Read-only context prefixes only; these do not implement complete journeys, scientific recommendations, actuations, or missing screen responses. No observed-current claim. Approval required for all proposals.",
+  "journeys": [
+    {"id":"J1","environment":"open_field","stage":"preplant_selected","fixtures":["G01-FARMS-LIST-V1__success__happy_path","G01-UNITS-LIST-V1__success__happy_path"],"missing":"selected-crop preplant screen is unavailable pending approved contract"},
+    {"id":"J2","environment":"open_field","stage":"preplant_ranked","fixtures":["G01-FARMS-LIST-V1__success__happy_path","G01-UNITS-LIST-V1__success__happy_path"],"missing":"ranked-crop preplant screen is unavailable pending approved contract"},
+    {"id":"J3","environment":"open_field","stage":"existing_cultivation","fixtures":["G01-FARMS-LIST-V1__success__happy_path","G01-UNITS-LIST-V1__success__happy_path","G01-SESSIONS-LIST-V1__success__unknown_or_unavailable_value"],"missing":"remaining cultivation and pump flow not implemented"},
+    {"id":"J4","environment":"greenhouse","stage":"preplant_selected","fixtures":["G01-FARMS-LIST-V1__success__happy_path","G01-UNITS-LIST-V1__success__happy_path"],"missing":"selected-crop preplant screen is unavailable pending approved contract"},
+    {"id":"J5","environment":"greenhouse","stage":"preplant_ranked","fixtures":["G01-FARMS-LIST-V1__success__happy_path","G01-UNITS-LIST-V1__success__happy_path"],"missing":"ranked-crop preplant screen is unavailable pending approved contract"},
+    {"id":"J6","environment":"greenhouse","stage":"existing_cultivation","fixtures":["G01-FARMS-LIST-V1__success__happy_path","G01-UNITS-LIST-V1__success__happy_path","G01-SESSIONS-LIST-V1__success__happy_path"],"missing":"remaining cultivation, windows and pump flow not implemented"}
+  ]
+}
