@@ -75,8 +75,12 @@ test.describe("AgriSense engineering GUI — browser qualification", () => {
     await goto(page, "sensors");
     await page.goBack();
     await expect(page.locator("#page-overview")).toBeVisible();
+    await expect(page.locator("#page-sensors")).toBeHidden();
+    await expect(page.locator('[data-page-link="overview"]')).toHaveAttribute("aria-current", "page");
     await page.goForward();
     await expect(page.locator("#page-sensors")).toBeVisible();
+    await expect(page.locator("#page-overview")).toBeHidden();
+    await expect(page.locator('[data-page-link="sensors"]')).toHaveAttribute("aria-current", "page");
   });
 
   test("repeated typing preserves focus, caret and complete input", async ({ page }) => {
@@ -221,12 +225,12 @@ test.describe("AgriSense engineering GUI — browser qualification", () => {
     await goto(page, "journeys");
     await page.locator('[data-journey="open_field:plant_selected_crop"]').click();
     await goto(page, "settings");
-    const reset = page.locator("text=Reset session-local scenarios");
+    const reset = page.locator("#page-settings").getByRole("button", { name: "Reset session-local scenarios", exact: true });
     await reset.click();
     const confirmGroup = page.locator(".reset-confirm");
     await expect(confirmGroup).toBeVisible();
     await expect(confirmGroup).toHaveAttribute("role", "group");
-    await confirmGroup.locator("text=Cancel").click();
+    await confirmGroup.getByRole("button", { name: "Cancel", exact: true }).click();
     await expect(confirmGroup).toHaveCount(0);
     await goto(page, "sensors");
     await expect(page.locator('[data-focus-key="sensor-search"]')).toHaveValue("temperature");
@@ -234,9 +238,13 @@ test.describe("AgriSense engineering GUI — browser qualification", () => {
     await goto(page, "journeys");
     await expect(page.locator('[data-journey="open_field:plant_selected_crop"]')).toHaveAttribute("aria-pressed", "true");
     await goto(page, "settings");
-    await page.locator("text=Reset session-local scenarios").click();
-    await page.locator(".reset-confirm text=Confirm reset").click();
+    await page.locator("#page-settings").getByRole("button", { name: "Reset session-local scenarios", exact: true }).click();
+    await page.locator(".reset-confirm").getByRole("button", { name: "Confirm reset", exact: true }).click();
     await expect(page.locator(".reset-confirm")).toHaveCount(0);
+    await expect(page.locator("#locale-toggle")).toHaveAttribute("aria-pressed", "false");
+    await expect(page.locator("#theme-toggle")).toHaveAttribute("aria-pressed", "false");
+    expect(page.state.nonGetRequests).toEqual([]);
+    expect(page.state.externalRequests).toEqual([]);
     await goto(page, "sensors");
     await expect(page.locator('[data-focus-key="sensor-search"]')).toHaveValue("");
     await expect(page.locator('button[data-channel="temperature"]')).toHaveAttribute("aria-pressed", "false");
@@ -262,10 +270,34 @@ test.describe("AgriSense engineering GUI — browser qualification", () => {
     expect(optionLabels.some((labels) => labels.includes("All sources"))).toBe(true);
     expect(optionLabels.some((labels) => labels.includes("All severities"))).toBe(true);
     expect(optionLabels.some((labels) => labels.includes("All lifecycle states"))).toBe(true);
-    const clear = page.locator("#page-alerts text=Clear filters");
+    const severityFilter = page.locator('#page-alerts select[aria-label="Filter alerts by severity"]');
+    const lifecycleFilter = page.locator('#page-alerts select[aria-label="Filter alerts by lifecycle state"]');
+    const resourceFilter = page.locator('#page-alerts select[aria-label="Filter alerts by resource"]');
+    const eventTypeFilter = page.locator('#page-alerts select[aria-label="Filter alerts by event type"]');
+    expect(await resourceFilter.isDisabled()).toBe(true);
+    expect(await eventTypeFilter.isDisabled()).toBe(true);
+    const fullBundleCount = await page.locator("#page-alerts .alert").count();
+    expect(fullBundleCount).toBeGreaterThan(1);
+
+    await severityFilter.selectOption("fault");
+    expect(await severityFilter.inputValue()).toBe("fault");
+    await expect(page.locator("#page-alerts .alert")).toHaveCount(1);
+    await expect(page.locator("#page-alerts")).toContainText("driver fault");
+
+    const clear = page.locator("#page-alerts").getByRole("button", { name: "Clear filters", exact: true });
     await expect(clear).toBeVisible();
     await clear.click();
-    await expect(page.locator("#page-alerts")).toContainText("records in this fixture");
+    expect(await severityFilter.inputValue()).toBe("");
+    expect(await lifecycleFilter.inputValue()).toBe("");
+    await expect(page.locator("#page-alerts .alert")).toHaveCount(fullBundleCount);
+    await expect(page.locator("#page-alerts")).toContainText("driver fault");
+
+    await lifecycleFilter.selectOption("resolved");
+    expect(await lifecycleFilter.inputValue()).toBe("resolved");
+    await expect(page.locator("#page-alerts .alert")).toHaveCount(1);
+    await clear.click();
+    expect(await lifecycleFilter.inputValue()).toBe("");
+    await expect(page.locator("#page-alerts .alert")).toHaveCount(fullBundleCount);
   });
 
   test("JSON and CSV downloads contain the serialized current view", async ({ page }) => {

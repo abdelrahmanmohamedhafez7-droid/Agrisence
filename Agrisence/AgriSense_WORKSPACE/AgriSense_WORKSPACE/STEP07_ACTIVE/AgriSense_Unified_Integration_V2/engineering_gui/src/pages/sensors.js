@@ -120,6 +120,7 @@ export function renderSensors(container, ctx) {
 
   const tableWrap = el("div", "table-wrap");
   const tableNode = el("table");
+  tableNode.dataset.role = "sensor-readings";
   tableNode.appendChild(el("caption", null, `${filtered.length} of ${readings.length} readings shown. A dash means no value; it is not zero.`));
   const thead = el("thead");
   const headRow = el("tr");
@@ -135,9 +136,9 @@ export function renderSensors(container, ctx) {
     const button = el("button", "channel-select");
     button.type = "button";
     button.dataset.channel = row[0].channel;
-    button.dataset.focusKey = `channel-${row.channel}`;
+    button.dataset.focusKey = `channel-${row[0].channel}`;
     button.setAttribute("aria-pressed", String(ctx.selectedChannel === row[0].channel));
-    button.textContent = row.channel;
+    button.textContent = row[0].channel;
     button.addEventListener("click", () => ctx.onSelectChannel?.(row[0].channel));
     channelCell.appendChild(button);
     tr.appendChild(channelCell);
@@ -198,6 +199,7 @@ export function renderSensors(container, ctx) {
   editor.appendChild(status);
   const editorTable = el("div", "table-wrap");
   const editorNode = el("table");
+  editorNode.dataset.role = "sensor-editor";
   const editorHead = el("thead");
   const editorRow = el("tr");
   for (const header of ["Channel", "Local value", "Action"]) editorRow.appendChild(el("th", null, header));

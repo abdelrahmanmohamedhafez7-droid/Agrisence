@@ -1,16 +1,16 @@
 {
   "schema": "p3-engineering-gui/handoff-manifest/v3",
-  "checkpoint": "P3-04-R2-R1_INDEPENDENT_MANIFEST_RECONCILIATION",
+  "checkpoint": "P3-04-R2-R2_REAL_BROWSER_FAILURE_CLOSURE",
   "subject_commit": null,
   "prior_subject_commit": "fcca3f7c89abb173cee38f6bc88ebc4c55a9d249",
-  "note": "Manifest covers exact tracked delivery and UI files; excludes itself and untracked generated browser reports. Independent reconciliation of one stale generated report entry; all other unchanged entries preserved.",
+  "note": "Lists every artefact in the delivery root except itself, plus the engineering_gui/ sources it depends on. The manifest's own hash depends on its own content, so it is excluded deliberately; a reader can recompute all other entries and detect drift. subject_commit is filled in only by a separate publication receipt commit, so no containing commit embeds its own SHA. The manifest was regenerated for the P3-04-R2-R2 browser-failure closure; file sizes and SHA-256 digests are recomputed over the working tree with root-relative paths.",
   "verification": {
     "method": "sha256 recomputed over working-tree bytes at authoring time; re-verified against the published tree after the fast-forward push",
     "scope": "files only; directories are not listed"
   },
   "counts": {
-    "files": 124,
-    "ui_files": 74
+    "files": 133,
+    "ui_files": 75
   },
   "files": [
     {
@@ -25,13 +25,13 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 20432,
-      "sha256": "b966d1bcd1f6d76ea6b98475dcf8a18d1a7e542d1d1c29fb8d2c81c9315a20d2"
+      "bytes": 21597,
+      "sha256": "28495dbb4dada80dc7cafc7aae47b29d536ca212a1702023e7d4d1bfd0816aaa"
     },
     {
       "path": "ENGINEERING_STUDIO_USER_AND_INTEGRATION_GUIDE.md",
-      "bytes": 25427,
-      "sha256": "25a68234aad3f7cc3f31702dbc1c4b86449ca87daabefc65b00673bb98389876"
+      "bytes": 25702,
+      "sha256": "819dba7cc357f2b1e950bf1da5cf9e3ee9220de5913abf73909d71b774a501a8"
     },
     {
       "path": "FEATURE_CONTRACT_MATRIX.json",
@@ -90,8 +90,8 @@
     },
     {
       "path": "RECOVERY.md",
-      "bytes": 14636,
-      "sha256": "04b93afd8d7acdf6f49562ed88a4d446c97f43ab4039071b6d7c1f75c9357f40"
+      "bytes": 15574,
+      "sha256": "0c5ffa4d8b59d2fa6359ba23c0fe204aee5566dc4f107620a8c58e291f87c074"
     },
     {
       "path": "SCENARIO_FIXTURE_CONTRACT.json",
@@ -110,13 +110,13 @@
     },
     {
       "path": "STATUS.json",
-      "bytes": 40946,
-      "sha256": "ea645f534ecf4ca20d86d0670bf696e2ca4fc25b5d23155a591a0e939d64ded7"
+      "bytes": 43037,
+      "sha256": "8770bc1091e15d414228532dd2a097f30e7e988d3880c411e6b2a200bc26629c"
     },
     {
       "path": "STATUS.md",
-      "bytes": 30777,
-      "sha256": "b8c19056479e95a1e5e1e678558aa02dbbc0a26f6a20a446adf7d62d9d5c8941"
+      "bytes": 33373,
+      "sha256": "6aac388c5acf671ef2df92fd800ca95de0ea638a6a3a650ccfa3aef137c4a914"
     },
     {
       "path": "UI_DESIGN_TOKENS.md",
@@ -539,6 +539,51 @@
       "sha256": "140dbb87800a4599283ffaa907eb423f2534b57eb2ba8831d8b9717383a7d387"
     },
     {
+      "path": "evidence/P3-04-R2-R2/01_ENTRY_AND_OWNER_EVIDENCE.md",
+      "bytes": 2224,
+      "sha256": "4b4963e0eafc6e118fcf1e5fb749fd77a0d3839304c156fdcb9aee38defacea1"
+    },
+    {
+      "path": "evidence/P3-04-R2-R2/02_F01_SENSOR_DOWNLOAD.md",
+      "bytes": 2668,
+      "sha256": "fb0bc425972e38aaf197e1ea2abb33eceac6db6cd9899cf58990ffb73fea0a56"
+    },
+    {
+      "path": "evidence/P3-04-R2-R2/03_F02_ROOT_HISTORY_ROUTER.md",
+      "bytes": 1490,
+      "sha256": "ddcfcf3c813c7ade748b481247c2f9c00402687af3b25ec68d3b311a09b4b55d"
+    },
+    {
+      "path": "evidence/P3-04-R2-R2/04_F03_F04_SELECTORS.md",
+      "bytes": 1570,
+      "sha256": "0525712cecb564376f5bb13c9e7ccfb5ea7c2e9dc8261ff6593f15f2a4dae507"
+    },
+    {
+      "path": "evidence/P3-04-R2-R2/05_LOCAL_RESULTS.json",
+      "bytes": 1819,
+      "sha256": "88dfa31e3fd7dc8d24eee3ae274582467e5b408770dbf5b8688be65972ec156a"
+    },
+    {
+      "path": "evidence/P3-04-R2-R2/06_TEST_CONSERVATION.md",
+      "bytes": 1189,
+      "sha256": "fcc4e1fa90b4e63b3041d7526c1dc138f88bba3ad39180f8790bb2c505fea165"
+    },
+    {
+      "path": "evidence/P3-04-R2-R2/07_BROWSER_FAILURE_PRESERVATION.md",
+      "bytes": 988,
+      "sha256": "2f2a3fdc04545e4fa1a2dd2e43838e8a736f974dd2569543088f2cbe02abdda1"
+    },
+    {
+      "path": "evidence/P3-04-R2-R2/08_REQUALIFICATION_STATUS.md",
+      "bytes": 855,
+      "sha256": "368da7a31c607f0ab2a97a03d0ee7e92d0b3a812c0912293b423965536375174"
+    },
+    {
+      "path": "evidence/P3-04-R2-R2/HANDOFF_MANIFEST.json",
+      "bytes": 1730,
+      "sha256": "04c848e596ccd11610d328cc0f7fc2faa95552625ba7225e3e63c46000bd1b6f"
+    },
+    {
       "path": "evidence/P3-04-R2/01_CANONICAL_CONTRACT_VERIFICATION.md",
       "bytes": 4536,
       "sha256": "edae493b5ade90b170b13d3a7523a8f8e3897fade222512029c06042dac11d49"
@@ -639,8 +684,8 @@
   "ui_files": [
     {
       "path": "ENGINEERING_STUDIO_USER_AND_INTEGRATION_GUIDE.md",
-      "bytes": 25427,
-      "sha256": "25a68234aad3f7cc3f31702dbc1c4b86449ca87daabefc65b00673bb98389876"
+      "bytes": 25702,
+      "sha256": "819dba7cc357f2b1e950bf1da5cf9e3ee9220de5913abf73909d71b774a501a8"
     },
     {
       "path": "README.md",
@@ -819,8 +864,8 @@
     },
     {
       "path": "src/pages/sensors.js",
-      "bytes": 13305,
-      "sha256": "eaffaa1f5fd7d2be181cb7a11385e0ec647f792f2ab92ef9ce1b3d7e70aef87b"
+      "bytes": 13402,
+      "sha256": "7cc50a70077343dbefc61da11860de7f57cfee04d2cb1d9aa8af79942dea3f27"
     },
     {
       "path": "src/pages/settings.js",
@@ -834,8 +879,8 @@
     },
     {
       "path": "src/router.js",
-      "bytes": 2165,
-      "sha256": "67c1f44dd1858143f92e1013d5b5deab4f23815fedf2d0a76cc1800ca2ff779c"
+      "bytes": 2242,
+      "sha256": "2c7740b171cacd2b26f8eb35f599ef2236f8a15e5a784f49cc2910ece85ee5f2"
     },
     {
       "path": "src/state/sourceState.js",
@@ -874,8 +919,8 @@
     },
     {
       "path": "tests/browser/download.spec.mjs",
-      "bytes": 9157,
-      "sha256": "c0d7e0f5dc276e85e991994fde5a29df76ae3d1ed1e2906127aa8e8176996fd3"
+      "bytes": 9880,
+      "sha256": "d70975a6fc61d9623210d47015dfeb2061e8a882734829caf14a7bd122b1216c"
     },
     {
       "path": "tests/browser/package-lock.json",
@@ -899,8 +944,8 @@
     },
     {
       "path": "tests/browser/qualification.spec.mjs",
-      "bytes": 15678,
-      "sha256": "87c000ef07cb5ad6b830e2ecb56b412714427f1b1e2e29ad4bdd91f71333e69b"
+      "bytes": 17987,
+      "sha256": "1d990799fa4e5bcd65065c21340305eba41da6919fd54fcf6bbb7d3e2df401c0"
     },
     {
       "path": "tests/canonicalContract.test.mjs",
@@ -939,8 +984,8 @@
     },
     {
       "path": "tests/downloadRegression.test.mjs",
-      "bytes": 18016,
-      "sha256": "bb692982163fd99abde55e6aa1cc3459a70bc16d7da45c3509510ee2d90c71af"
+      "bytes": 18489,
+      "sha256": "9aa85a78ab6c9c9dcd0ea8820b9d836742a17db48a6a37a78c6f24fba371936a"
     },
     {
       "path": "tests/export.test.mjs",
@@ -991,6 +1036,11 @@
       "path": "tests/readOnlyAdapter.test.mjs",
       "bytes": 11371,
       "sha256": "4396b6ee70ad5cae2f1349280a9643d96d9bd64b0c94c755faad39306ee7863c"
+    },
+    {
+      "path": "tests/router.test.mjs",
+      "bytes": 1395,
+      "sha256": "ca67e54f15dfb8554d69f239da146b30e6498151f8bf864de85c2c13a582f0a1"
     },
     {
       "path": "tests/staticStructure.test.mjs",

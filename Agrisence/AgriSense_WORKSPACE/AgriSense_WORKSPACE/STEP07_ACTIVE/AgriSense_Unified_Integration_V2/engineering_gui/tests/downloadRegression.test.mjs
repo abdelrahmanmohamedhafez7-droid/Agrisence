@@ -77,10 +77,13 @@ function captureRendered(window) {
   const rows = Array.from(sensorTable(window).querySelectorAll("tr"));
   const rendered = rows.map((tr) => {
     const cells = tr.querySelectorAll("td");
-    const channel = cells[0].querySelector("button").dataset.channel;
+    const channelButton = cells[0].querySelector("button");
+    const channel = channelButton.dataset.channel;
     const qualityNode = cells[4].querySelector(".badge span:last-child");
     return {
       channel,
+      label: channelButton.textContent.trim(),
+      focusKey: channelButton.dataset.focusKey,
       valueText: textOf(cells[1]),
       unit: textOf(cells[2]),
       provenance: textOf(cells[3]),
@@ -137,6 +140,10 @@ if (!jsdom) {
 
     const nominal = captureRendered(window);
     assert.equal(nominal.length, 15);
+    assert.equal(new Set(nominal.map((entry) => entry.channel)).size, 15);
+    assert.ok(nominal.every((entry) => entry.label === entry.channel && entry.label.length > 0));
+    assert.equal(new Set(nominal.map((entry) => entry.focusKey)).size, 15);
+    assert.ok(nominal.every((entry) => entry.focusKey === `channel-${entry.channel}`));
     const nominalFlow = nominal.find((entry) => entry.channel === "flow_pulses");
     assert.equal(nominalFlow.valueText, "128", "the nominal pulse count is rendered, not substituted");
 

@@ -1,13 +1,13 @@
 # P3 Engineering GUI — Status
 
-**Checkpoint:** `P3-04-R1_FINITE_CLOSEOUT_CORRECTIONS`
-**Entry head:** `b75030a9861e92ba94b8c998ff69aa0db19bc95c`
-**Entry tree:** `69a5b3ba91693d88038f7f0126b54d2d2687802f`
-**Disposition:** `P3_BLOCKED_WITH_ACTUAL_EVIDENCE` / `FUNCTIONAL_MOCK_DELIVERY_READY_BROWSER_QUALIFICATION_PENDING`
+**Checkpoint:** `P3-04-R2-R2_REAL_BROWSER_FAILURE_CLOSURE`
+**Entry head:** `33bc78c810a7c854773181706f887ff4b76d58b6`
+**Entry tree:** `ab4c9f5c86cbfce95dae132e93fb9c88b25d69d2`
+**Disposition:** `P3_BLOCKED_WITH_ACTUAL_EVIDENCE` / `CORRECTED_CANDIDATE_PUBLISHED_PENDING_REAL_BROWSER_REQUALIFICATION`
 
-This document describes the P3-02 foundation as published. It is not an
-acceptance, not a production-readiness statement and not a claim of browser or
-scientific verification.
+This document describes the P3 engineering GUI checkpoint as published. It
+is not an acceptance, not a production-readiness statement and not a claim of
+guaranteed browser qualification or scientific verification.
 
 ## 1. What this checkpoint is
 
@@ -551,3 +551,49 @@ passes and discovery registers 54 cases.
 ## Independent P3 review — R2-R1 manifest reconciliation
 
 Reviewed source: `fcca3f7c89abb173cee38f6bc88ebc4c55a9d249` (35 linear commits from immutable base; 199 added paths, no out-of-scope paths). The independently applied cumulative patch had matching path/blob fingerprint `8eb878b9`. Independent Node 22.16.0 run: 155 registered, 150 passed, 5 skipped, zero failed. Arena reports 155/155 with jsdom and 56 browser cases discovered, zero executed. The original manifest incorrectly listed `engineering_gui/tests/browser/playwright-report/index.html`, an untracked generated report absent from the published tree. This correction removes only that stale entry, reconciles coordination status and prevents generated reports from entering future manifest walks. No application runtime files are changed. Browser qualification and final MOCK acceptance remain pending; READ_ONLY_BACKEND disabled. All integration/production/physical/merge permissions remain false.
+
+
+## 17. P3-04-R2-R2 — Actual browser failure closure
+
+The owner-side qualification campaign against the exact entry candidate
+`33bc78c810a7c854773181706f887ff4b76d58b6` executed all 56 browser cases.
+It produced 48 passes and 8 failures, not 56 passes. The eight failures were
+four distinct groups, each reproduced on desktop and mobile:
+
+1. the Sensor Studio download test counted 36 rows because its locator
+   included the detail, editor and caveat tables;
+2. back/forward navigation left Overview hidden after returning to the root
+   URL;
+3. `.reset-confirm text=Confirm reset` mixed CSS and Playwright text-selector
+   syntax;
+4. `#page-alerts text=Clear filters` used the same invalid composition.
+
+The corrections are bounded to those failures. The Sensor Studio reading table
+now carries `data-role="sensor-readings"`; the editor table carries
+`data-role="sensor-editor"`; the download test scopes all reading assertions
+to the semantic table and does not slice rows. Channel labels and focus keys
+now derive from `row[0].channel`, and the test asserts fifteen distinct,
+non-empty identities. Quality labels are normalized through the existing
+`qualityOf()` helper; CSV comparison uses the exporter's own
+`protectCsvCell()` so formula protection and empty-object/empty-array
+serialization are compared against the implemented contract.
+
+The router now resolves an empty or root hash to Overview. Known page hashes
+still resolve normally, while an unrelated fragment does not displace the
+current page. Focused router controls cover root, known, unknown and
+fragment hashes. The browser back/forward test retains its original
+expectations.
+
+The reset test now uses a scoped role locator for Confirm and Cancel and
+retains the full behavior sequence, including locale/theme preservation and
+zero non-GET or external requests. The alert-filter test uses a scoped role
+locator for Clear filters and now selects real severity and lifecycle filters,
+verifies filtered results, clears them, and verifies restoration of the full
+selected bundle. Resource and event-type filters remain visibly disabled
+because the fixture does not expose those fields.
+
+The local Arena environment still has no browser binary or Playwright browser
+cache; local browser execution remains NOT_RUN. Local Node/DOM execution is
+158 registered and 158 passed with jsdom 24.1.3, and 158 registered / 153 passed /
+5 explicit skips without jsdom. The owner-side requalification of the corrected
+candidate remains outstanding; the prior 48/56 result is not overwritten.

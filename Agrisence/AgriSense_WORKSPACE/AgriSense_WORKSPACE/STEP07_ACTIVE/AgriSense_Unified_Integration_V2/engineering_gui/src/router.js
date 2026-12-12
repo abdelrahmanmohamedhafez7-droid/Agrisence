@@ -20,6 +20,7 @@ export const PAGES = Object.freeze([
 export const PAGE_IDS = Object.freeze(PAGES.map((page) => page.id));
 
 export function pageFromHash(hash = "") {
+  if (hash === "" || hash === "#") return "overview";
   const match = /^#\/([a-z-]+)$/.exec(hash ?? "");
   if (!match) return null;
   const id = match[1];
@@ -52,7 +53,8 @@ export class Router {
   }
 
   syncFromLocation() {
-    const fromHash = pageFromHash(typeof window === "undefined" ? "" : window.location.hash);
+    const hash = typeof window === "undefined" ? "" : window.location.hash;
+    const fromHash = pageFromHash(hash);
     if (fromHash && fromHash !== this.#current) {
       this.#current = fromHash;
       this.#emit();

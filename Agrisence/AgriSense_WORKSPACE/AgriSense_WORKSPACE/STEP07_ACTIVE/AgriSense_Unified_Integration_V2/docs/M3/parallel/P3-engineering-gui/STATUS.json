@@ -1,17 +1,17 @@
 {
   "schema": "p3-engineering-gui/status/v3",
   "lane": "P3",
-  "checkpoint": "P3-04-R2-R1_INDEPENDENT_MANIFEST_RECONCILIATION",
-  "assignment": "Assignment 10 — R2-R1 causal export closure; independent manifest reconciliation",
-  "subject": "Fixture-view delivery and isolated MOCK qualification pending",
+  "checkpoint": "P3-04-R2-R2_REAL_BROWSER_FAILURE_CLOSURE",
+  "assignment": "Assignment 11 — R2-R2 actual browser failure closure",
+  "subject": "Measured browser failure correction; requalification remains owner-side",
   "final_disposition": "P3_BLOCKED_WITH_ACTUAL_EVIDENCE",
-  "revision_disposition": "R2_R1_CAUSAL_EXPORT_CORRECTION_PUBLISHED_BROWSER_PENDING",
+  "revision_disposition": "CORRECTED_CANDIDATE_PUBLISHED_PENDING_REAL_BROWSER_REQUALIFICATION",
   "disposition_reasons": [
-    "P3-03D-R1 closed the browser-suite, DOM-accounting, view-state, alert-timeline, journey-reconciliation and version-identity gaps without claiming browser execution.",
-    "P3-04 packages the functional MOCK studio with a 27-section user and integration guide, an Egyptian Arabic quick-start, clean-extraction verification and final matrices.",
-    "The mandatory real-browser qualification remains NOT_RUN: no browser binary is available, the Chromium download is blocked, and a prior administrator-blocked navigation was not repeated.",
+    "The owner-side browser campaign against the exact entry candidate measured 48 of 56 cases passing on the first pass; eight failures in four distinct groups were reproduced on desktop and mobile.",
+    "The failures were locator scope, root-hash navigation, and two invalid Playwright selector compositions; each was corrected in source without deleting or weakening the affected cases.",
+    "The local Arena environment still has no browser binary or Playwright browser cache; local browser execution remains NOT_RUN and is not converted into either a pass or a failure.",
     "No capability status was upgraded; READ_ONLY_BACKEND remains disabled; no backend, device or owner-data operation was added.",
-    "Lane and project acceptance remain false; independent P3 review is required."
+    "Lane and project acceptance remain false; owner-side requalification of the corrected candidate remains outstanding."
   ],
   "lane_accepted": false,
   "project_accepted": false,
@@ -65,11 +65,15 @@
     "P3-04-R1 F04: resetScenarios() now clears selected journey and channel in addition to documented session-local state; browser reset test covers cancel/confirm with non-default selections.",
     "P3-04-R1 F05: export excludes free-text notes, records selected irrigation/window/camera/alert fixtures, marks fixture outcomes as unevaluated baselines, and records local sensor edits separately.",
     "P3-04-R1 F06: journey backend metadata now cites the pinned read-only allowlist instead of fixture scenarios; alert duplicate accounting separates lifecycle transitions from repeated records.",
-    "P3-04-R1 F07: authoritative guide published at docs/M3/parallel/P3-engineering-gui/ENGINEERING_STUDIO_USER_AND_INTEGRATION_GUIDE.md with a byte-parity check against the portable UI copy."
+    "P3-04-R1 F07: authoritative guide published at docs/M3/parallel/P3-engineering-gui/ENGINEERING_STUDIO_USER_AND_INTEGRATION_GUIDE.md with a byte-parity check against the portable UI copy.",
+    "P3-04-R2-R2 F01: scoped Sensor Studio reading assertions to a stable data-role table, isolated the editor table, and corrected channel label/focus-key derivation from row[0].channel.",
+    "P3-04-R2-R2 F02: empty and root hashes now resolve to Overview while unrelated fragments do not displace the current page; added focused router controls.",
+    "P3-04-R2-R2 F03: replaced the invalid reset-confirm selector with a scoped role locator and retained the complete cancel/confirm behavior assertions.",
+    "P3-04-R2-R2 F04: replaced the invalid alert Clear filters selector, added real severity/lifecycle filter selection, filtered-result assertions, and full-bundle restoration checks."
   ],
   "remaining": [
-    "Independent review of this delivery.",
-    "Real-browser execution of rendering, responsive geometry, keyboard and accessibility (no browser engine available).",
+    "Owner-side execution of the complete 56-case browser suite against the corrected candidate; the prior 48/56 result is not a passing qualification.",
+    "Independent acceptance of the corrected candidate.",
     "Assistive-technology pass not performed.",
     "READ_ONLY_BACKEND remains disabled until a private isolated test backend and its isolation proof exist.",
     "Actual isolated backend and its isolation proof (not present)."
@@ -77,9 +81,9 @@
   "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "base_tree": "2857740bc8733b6db5336f855138c854a476c451",
   "base_parent": "a3ee12cd525292a9c8678ed53597bb0321155aba",
-  "subject_sha": "fcca3f7c89abb173cee38f6bc88ebc4c55a9d249",
-  "subject_tree": "a466ca7cf98862e4736a1e7d8bb75a59e74266a9",
-  "subject_parent": "a0e7e1724b1fc9335b2d8a74cf9fd5c296db11a9",
+  "subject_sha": "33bc78c810a7c854773181706f887ff4b76d58b6",
+  "subject_tree": "ab4c9f5c86cbfce95dae132e93fb9c88b25d69d2",
+  "subject_parent": "fcca3f7c89abb173cee38f6bc88ebc4c55a9d249",
   "content_commit": null,
   "identity": {
     "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
@@ -133,7 +137,16 @@
     "evidence/P3-02/04_TOOLCHAIN.md",
     "evidence/P3-02/05_FOCUSED_VALIDATION.md",
     "evidence/P3-02/06_SCOPE_VERIFICATION.md",
-    "evidence/P3-02/07_KNOWN_LIMITATIONS.md"
+    "evidence/P3-02/07_KNOWN_LIMITATIONS.md",
+    "evidence/P3-04-R2-R1/01_DEFECT_AND_SCOPE.md",
+    "evidence/P3-04-R2-R2/01_ENTRY_AND_OWNER_EVIDENCE.md",
+    "evidence/P3-04-R2-R2/02_F01_SENSOR_DOWNLOAD.md",
+    "evidence/P3-04-R2-R2/03_F02_ROOT_HISTORY_ROUTER.md",
+    "evidence/P3-04-R2-R2/04_F03_F04_SELECTORS.md",
+    "evidence/P3-04-R2-R2/05_LOCAL_RESULTS.json",
+    "evidence/P3-04-R2-R2/06_TEST_CONSERVATION.md",
+    "evidence/P3-04-R2-R2/07_BROWSER_FAILURE_PRESERVATION.md",
+    "evidence/P3-04-R2-R2/08_REQUALIFICATION_STATUS.md"
   ],
   "capability_summary": {
     "total_records": 99,
@@ -641,19 +654,41 @@
       "discovered": 54,
       "executed": 0,
       "status": "NOT_RUN"
+    },
+    "r2r2_local_node_dom": {
+      "command": "cd engineering_gui && node --test tests/*.mjs",
+      "jsdom": "24.1.3",
+      "registered": 158,
+      "executed": 158,
+      "passed": 158,
+      "failed": 0,
+      "skipped": 0
+    },
+    "r2r2_dependency_free": {
+      "command": "clean extraction without tests/node_modules && node --test tests/*.mjs",
+      "registered": 158,
+      "executed": 153,
+      "passed": 153,
+      "failed": 0,
+      "skipped": 5
+    },
+    "r2r2_browser_discovery": {
+      "command": "cd tests/browser && npx playwright test --list",
+      "discovered": 56,
+      "executed": 0,
+      "note": "discovery only; not browser qualification"
     }
   },
   "blockers": [
     "L-01: no backend Python runtime available",
-    "L-02: no browser binary available",
+    "L-02: no browser binary in the local Arena environment; owner-side requalification pending",
     "L-06: F04 G8 PARTIALLY_QUALIFIED; GLVND blocked",
     "L-08: F04 G5 CAPTURE_ADMISSION_BLOCKER",
     "G01 tenant/ownership model not accepted; owner-data connectivity therefore excluded",
     "G03 capture admission not implemented",
-    "G04 alert/incident store not implemented",
-    "P3-03A: no browser engine; real-browser acceptance remains blocked (see evidence/P3-03A/05_REMAINING_LIMITATIONS.md)"
+    "G04 alert/incident store not implemented"
   ],
-  "next_action": "Qualify the exact reconciled candidate in an approved isolated browser environment using locked DOM and Playwright tooling; independent acceptance remains pending.",
+  "next_action": "Owner-side requalification of the corrected candidate with the complete 56-case browser suite; independent acceptance remains pending.",
   "general_central_review_required": false,
   "owner_action_required": true,
   "acceptance_flags": {
@@ -733,10 +768,13 @@
       "browser": "not run"
     }
   },
-  "publication_state_at_commit_time": "published",
+  "publication_state_at_commit_time": "published_pending_owner_requalification",
   "browser_runtime_qualification": {
-    "status": "NOT_RUN",
-    "reason": "no browser binary available; Playwright-managed Chromium 131.0.6778.33 download failed with 'Download failure, code=1' because the browser CDN is outside the allowed network allowlist",
+    "status": "OWNER_EXECUTED_PARTIAL",
+    "ownerCandidate": "33bc78c810a7c854773181706f887ff4b76d58b6",
+    "ownerResult": "48 passed / 8 failed / 0 skipped; four failure groups reproduced on desktop and mobile",
+    "localStatus": "NOT_RUN",
+    "localReason": "no browser binary or Playwright browser cache in the Arena environment",
     "asserted": false
   },
   "p3_03a_scope": {
@@ -816,21 +854,22 @@
   },
   "production_ready": false,
   "current_independent_review": {
-    "reviewed_source": "fcca3f7c89abb173cee38f6bc88ebc4c55a9d249",
-    "immutable_base_commits": 35,
+    "reviewed_source": "33bc78c810a7c854773181706f887ff4b76d58b6",
+    "immutable_base_commits": 36,
     "published_files": 199,
-    "patch_inventory_fingerprint": "8eb878b9",
-    "node_version": "22.16.0",
-    "node_registered": 155,
-    "node_passed": 150,
-    "node_skipped": 5,
-    "node_failed": 0,
-    "arena_dom_reported_registered": 155,
-    "arena_dom_reported_passed": 155,
-    "browser_discovered_reported": 56,
-    "browser_executed": 0,
-    "manifest_original_extra_entry": "tests/browser/playwright-report/index.html",
-    "application_source_changed": false,
+    "manifest_entries": 198,
+    "owner_browser_campaign": {
+      "executed": 56,
+      "passed": 48,
+      "failed": 8,
+      "skipped": 0,
+      "groups": 4
+    },
+    "owner_evidence_archive_sha256": "91cc2d9892876088e2bcee15eb1692cbfe26663e1b377372005366af8e401aec",
+    "local_browser_execution": "NOT_RUN",
+    "local_browser_reason": "no browser binary or Playwright browser cache; not repeated",
+    "corrected_candidate": "published_pending_owner_requalification",
+    "application_source_changed": true,
     "acceptance_pending": true
   }
 }

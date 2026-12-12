@@ -396,11 +396,11 @@ an isolation proof that this repository does not supply.
 Two independent test families exist:
 
 - **Dependency-free Node suites** (`npm test`, i.e. `node --test tests/*.mjs`):
-  154 registered test nodes in `tests/*.test.mjs`; 154 pass when the pinned
+  157 registered test nodes in `tests/*.test.mjs`; 157 pass when the pinned
   development-only jsdom tooling is installed (`tests/package.json`, jsdom
   24.1.3). `npm test` (`node --test tests/*.mjs`) also runs the guide-parity
-  helper, registering 155 nodes. In a standalone extraction without jsdom the
-  same population reports 155 registered, 150 passed and 5 explicit skips (four
+  helper, registering 158 nodes. In a standalone extraction without jsdom the
+  same population reports 158 registered, 153 passed and 5 explicit skips (four
   jsdom-dependent interaction cases and the canonical-contract render check);
   skips are never counted as passes. The suite covers domain vocabularies,
   fixtures, profile isolation, read-only adapter refusal rules, HTTP server
@@ -465,6 +465,11 @@ filtered record list (`recordCount`, `filteredRecordCount`, `timelineRecordCount
 keep ventilation A/B outcomes independent with no aggregate verdict, preserve
 irrigation delivery versus acknowledgement versus stop correlation, and carry
 the complete eight-stage camera history with stage identifiers and availability.
+The hash router now treats an empty or root hash as Overview, so browser
+back/forward restores the preceding page instead of leaving it hidden; an
+unrelated fragment does not displace the current page. Focused router controls
+cover root, known, unknown and fragment hashes.
+
 The canonical contract keeps its twenty-five-field inventory and six journeys;
 its provenance block records that schema-required fields are not defaults,
 conditional domain requirements are distinct from schema requirements, request

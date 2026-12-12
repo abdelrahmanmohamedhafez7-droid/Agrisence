@@ -323,3 +323,24 @@ P3-02 documentation set.
 ## Independent P3 review — R2-R1 manifest reconciliation
 
 Reviewed source: `fcca3f7c89abb173cee38f6bc88ebc4c55a9d249` (35 linear commits from immutable base; 199 added paths, no out-of-scope paths). The independently applied cumulative patch had matching path/blob fingerprint `8eb878b9`. Independent Node 22.16.0 run: 155 registered, 150 passed, 5 skipped, zero failed. Arena reports 155/155 with jsdom and 56 browser cases discovered, zero executed. The original manifest incorrectly listed `engineering_gui/tests/browser/playwright-report/index.html`, an untracked generated report absent from the published tree. This correction removes only that stale entry, reconciles coordination status and prevents generated reports from entering future manifest walks. No application runtime files are changed. Browser qualification and final MOCK acceptance remain pending; READ_ONLY_BACKEND disabled. All integration/production/physical/merge permissions remain false.
+
+## Independent P3 review — R2-R2 actual browser failure closure
+
+The owner-side browser campaign against `33bc78c810a7c854773181706f887ff4b76d58b6`
+executed 56 cases and measured 48 passes and 8 failures in four distinct groups
+(two cases each on desktop and mobile). The failures were an overly broad Sensor
+Studio table locator, root-hash navigation leaving Overview hidden, and two
+invalid Playwright selector compositions.
+
+The correction scopes Sensor Studio reading assertions to a stable
+`data-role="sensor-readings"` table, isolates the editor table, fixes channel
+label and focus-key derivation, normalizes rendered quality labels, and uses
+the exporter's formula-protection helper for CSV comparison. The router now
+resolves an empty or root hash to Overview while leaving unrelated fragments
+undisturbed. Reset and alert-filter tests use scoped role locators and retain
+their full behavior assertions.
+
+Local Arena still has no browser binary or Playwright browser cache, so local
+browser execution remains NOT_RUN; no blocked download was repeated. The
+corrected candidate is published for owner-side requalification, not declared
+browser-qualified.

@@ -1,9 +1,11 @@
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-import { flattenExport } from "../../src/export.js";
+import { flattenExport, protectCsvCell } from "../../src/export.js";
 
 const PORT = Number(process.env.QUALIFICATION_PORT ?? process.env.PORT ?? 8080);
 const BASE = `http://127.0.0.1:${PORT}`;
+const READING_TABLE = '#page-sensors table[data-role="sensor-readings"]';
+const EDITOR_TABLE = '#page-sensors table[data-role="sensor-editor"]';
 
 const SCENARIOS = ["nominal", "missing", "stale", "invalid", "fault", "conflicting"];
 
@@ -16,11 +18,13 @@ function qualityOf(label) {
 }
 
 async function renderedRows(page) {
-  return page.locator("#page-sensors table tbody tr").evaluateAll((rows) => rows.map((row) => {
+  return page.locator(`${READING_TABLE} tbody tr`).evaluateAll((rows) => rows.map((row) => {
     const cells = row.querySelectorAll("td");
     const channel = row.querySelector("button.channel-select");
     return {
       channel: channel?.dataset.channel ?? null,
+      label: channel?.textContent.trim() ?? "",
+      focusKey: channel?.dataset.focusKey ?? "",
       valueText: (cells[1]?.textContent ?? "").trim(),
       unit: (cells[2]?.textContent ?? "").trim(),
       provenance: (cells[3]?.textContent ?? "").trim(),
@@ -50,6 +54,14 @@ async function renderedState(page) {
   return rows;
 }
 
+function assertChannelIdentity(rows) {
+  expect(rows).toHaveLength(15);
+  expect(new Set(rows.map((row) => row.channel)).size).toBe(15);
+  expect(rows.every((row) => row.channel && row.label === row.channel)).toBe(true);
+  expect(rows.every((row) => row.focusKey && row.focusKey.startsWith("channel-"))).toBe(true);
+  expect(new Set(rows.map((row) => row.focusKey)).size).toBe(15);
+}
+
 function parseCsv(text) {
   const rows = [];
   let row = [];
@@ -73,9 +85,12 @@ function parseCsv(text) {
 
 test.describe("Sensor Studio export bytes match the rendered effective state", () => {
   test("JSON and CSV downloads carry the selected readings, overrides and absence", async ({ page }) => {
+    test.setTimeout(180_000);
     await page.goto(`${BASE}/#/sensors`);
     await expect(page.locator("#page-sensors")).toBeVisible();
-    await expect(page.locator("#page-sensors table tbody tr")).toHaveCount(15);
+    const readingRows = page.locator(`${READING_TABLE} tbody tr`);
+    await expect(readingRows).toHaveCount(15);
+    assertChannelIdentity(await renderedRows(page));
 
     const rendered = new Map();
     rendered.set("nominal", await renderedState(page));
@@ -83,15 +98,14 @@ test.describe("Sensor Studio export bytes match the rendered effective state", (
     for (const scenario of SCENARIOS.slice(1)) {
       await scenarioSelect.selectOption({ label: scenario[0].toUpperCase() + scenario.slice(1) });
       const rows = await renderedState(page);
-      expect(rows).toHaveLength(15);
-      expect(new Set(rows.map((row) => row.channel)).size).toBe(15);
+      assertChannelIdentity(rows);
       rendered.set(scenario, rows);
     }
     expect(rendered.get("missing").find((row) => row.channel === "flow_pulses").valueText).toBe("—");
     expect(rendered.get("stale").find((row) => row.channel === "float_high").freshness).toBe("stale");
-    expect(rendered.get("invalid").find((row) => row.channel === "soil_moisture").quality).toBe("invalid");
-    expect(rendered.get("fault").find((row) => row.channel === "float_low").quality).toBe("unknown");
-    expect(rendered.get("conflicting").find((row) => row.channel === "temperature").quality).toBe("conflict");
+    expect(qualityOf(rendered.get("invalid").find((row) => row.channel === "soil_moisture").quality)).toBe("invalid");
+    expect(qualityOf(rendered.get("fault").find((row) => row.channel === "float_low").quality)).toBe("unknown");
+    expect(qualityOf(rendered.get("conflicting").find((row) => row.channel === "temperature").quality)).toBe("conflict");
 
     await scenarioSelect.selectOption("missing");
     await page.goto(`${BASE}/#/settings`);
@@ -108,19 +122,20 @@ test.describe("Sensor Studio export bytes match the rendered effective state", (
     await scenarioSelect.selectOption("nominal");
     const soilButton = page.locator('#page-sensors button.channel-select[data-channel="soil_moisture"]');
     await soilButton.click();
-    const editorRow = page.locator('#page-sensors table tbody tr').filter({ has: 'input[data-channel="soil_moisture"]' });
+    const editorRow = page.locator(`${EDITOR_TABLE} tbody tr`).filter({ has: 'input[data-channel="soil_moisture"]' });
     await editorRow.locator("input").fill("42.5");
     await editorRow.getByRole("button", { name: "Apply local value" }).click();
-    let soilRow = page.locator('#page-sensors table tbody tr').filter({ has: 'button[data-channel="soil_moisture"]' });
+    let soilRow = page.locator(`${READING_TABLE} tbody tr`).filter({ has: 'button[data-channel="soil_moisture"]' });
     expect(await soilRow.locator("td").nth(1).textContent()).toContain("42.5");
     expect(await soilRow.locator("td").nth(4).locator(".badge span:last-child").textContent()).toBe("Good");
 
-    const clearedRow = page.locator('#page-sensors table tbody tr').filter({ has: 'input[data-channel="soil_moisture"]' });
+    const clearedRow = page.locator(`${EDITOR_TABLE} tbody tr`).filter({ has: 'input[data-channel="soil_moisture"]' });
     await clearedRow.getByRole("button", { name: "Clear" }).click();
-    soilRow = page.locator('#page-sensors table tbody tr').filter({ has: 'button[data-channel="soil_moisture"]' });
+    soilRow = page.locator(`${READING_TABLE} tbody tr`).filter({ has: 'button[data-channel="soil_moisture"]' });
     expect(await soilRow.locator("td").nth(1).textContent()).toBe("—");
     expect(await soilRow.locator("td").nth(4).locator(".badge span:last-child").textContent()).toBe("Missing");
     const cleared = await renderedState(page);
+    assertChannelIdentity(cleared);
 
     await page.goto(`${BASE}/#/settings`);
     await expect(page.locator("#page-settings")).toBeVisible();
@@ -173,7 +188,7 @@ test.describe("Sensor Studio export bytes match the rendered effective state", (
     for (const row of expected) {
       const cells = byKey.get(`${row.section}/${row.key}`);
       expect(cells, `${row.section}/${row.key}`).toBeTruthy();
-      expect(cells[2]).toBe(row.value === null ? "" : String(row.value));
+      expect(cells[2]).toBe(protectCsvCell(row.value));
       expect(cells[3]).toBe(row.type);
     }
   });

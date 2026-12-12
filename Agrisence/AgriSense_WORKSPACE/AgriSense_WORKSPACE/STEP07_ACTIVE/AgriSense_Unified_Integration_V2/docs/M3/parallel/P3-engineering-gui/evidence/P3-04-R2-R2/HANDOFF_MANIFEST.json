@@ -1,0 +1,53 @@
+{
+  "schema": "p3-engineering-gui/evidence-manifest/v1",
+  "checkpoint": "P3_04_R2-R2_REAL_BROWSER_FAILURE_CLOSURE",
+  "note": "Evidence files for P3-04-R2-R2. This manifest is excluded from its own coverage; digests are recomputed over the working tree.",
+  "verification": {
+    "method": "sha256 recomputed over working-tree bytes; paths are relative to this evidence directory"
+  },
+  "counts": {
+    "files": 8
+  },
+  "files": [
+    {
+      "path": "01_ENTRY_AND_OWNER_EVIDENCE.md",
+      "bytes": 2224,
+      "sha256": "4b4963e0eafc6e118fcf1e5fb749fd77a0d3839304c156fdcb9aee38defacea1"
+    },
+    {
+      "path": "02_F01_SENSOR_DOWNLOAD.md",
+      "bytes": 2668,
+      "sha256": "fb0bc425972e38aaf197e1ea2abb33eceac6db6cd9899cf58990ffb73fea0a56"
+    },
+    {
+      "path": "03_F02_ROOT_HISTORY_ROUTER.md",
+      "bytes": 1490,
+      "sha256": "ddcfcf3c813c7ade748b481247c2f9c00402687af3b25ec68d3b311a09b4b55d"
+    },
+    {
+      "path": "04_F03_F04_SELECTORS.md",
+      "bytes": 1570,
+      "sha256": "0525712cecb564376f5bb13c9e7ccfb5ea7c2e9dc8261ff6593f15f2a4dae507"
+    },
+    {
+      "path": "05_LOCAL_RESULTS.json",
+      "bytes": 1819,
+      "sha256": "88dfa31e3fd7dc8d24eee3ae274582467e5b408770dbf5b8688be65972ec156a"
+    },
+    {
+      "path": "06_TEST_CONSERVATION.md",
+      "bytes": 1189,
+      "sha256": "fcc4e1fa90b4e63b3041d7526c1dc138f88bba3ad39180f8790bb2c505fea165"
+    },
+    {
+      "path": "07_BROWSER_FAILURE_PRESERVATION.md",
+      "bytes": 988,
+      "sha256": "2f2a3fdc04545e4fa1a2dd2e43838e8a736f974dd2569543088f2cbe02abdda1"
+    },
+    {
+      "path": "08_REQUALIFICATION_STATUS.md",
+      "bytes": 855,
+      "sha256": "368da7a31c607f0ab2a97a03d0ee7e92d0b3a812c0912293b423965536375174"
+    }
+  ]
+}

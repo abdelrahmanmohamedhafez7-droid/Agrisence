@@ -462,3 +462,20 @@ do not substitute an arbitrary browser or bypass an allowlist.
 ## R14 — Generated report was incorrectly indexed
 
 Use a clean published checkout to verify exact manifest coverage before installing tools. `playwright-report` and `test-results` are generated output, not source; keep them outside tracked deliverables. R2-R1's manifest included a report absent from the published tree. The independent reconciliation removes that stale entry and makes the validator reject extra manifest entries. Use the committed locks and actual browser execution for qualification; discovery is not execution.
+
+## R2-R2 — Owner-side browser failures and local unavailability
+
+**Symptom.** The owner-side campaign measured 48/56 browser passes, not 56/56.
+The failures were four groups: a Sensor Studio locator that matched every table
+on the page, root-hash navigation leaving Overview hidden, and two invalid
+selector compositions mixing CSS and Playwright text syntax.
+
+**Recovery.** Scope Sensor Studio rows to the semantic reading table; resolve
+empty and root hashes to Overview while leaving unrelated fragments alone;
+replace the invalid selectors with scoped role locators; retain the original
+behavior assertions. Do not delete or weaken the failing cases.
+
+**Boundary.** The local Arena environment still has no browser binary or
+Playwright browser cache. Do not repeat the previously blocked Chromium
+download or an administrator-blocked navigation. Local discovery and DOM
+evidence do not substitute for owner-side browser execution.
