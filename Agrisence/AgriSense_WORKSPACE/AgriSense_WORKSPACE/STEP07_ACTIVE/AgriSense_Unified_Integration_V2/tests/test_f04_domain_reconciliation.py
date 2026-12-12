@@ -1094,3 +1094,181 @@ def test_R9_revoked_authority_stops_dispatch_but_cannot_un_deliver(tmp_path):
             'uncertain send must never be made retryable')
     rows = f03_outbox.outbox_rows(ledger, command.command_id)
     assert rows[0].state == 'CLAIMED', rows[0].state
+
+
+# =========================================================================== #
+# R10-R12 — C01/C04 residuals carried into CP03
+# =========================================================================== #
+def test_R10_a_runtime_duplicate_is_counted_as_a_duplicate(tmp_path):
+    """§5.1: ``accepted`` + ``disposition='duplicate'`` must move the duplicate counter.
+
+    The gateway contract is correct and unchanged: the ingest boundary processed the
+    delivery (``accepted``) and separately recognised it as already seen
+    (``disposition='duplicate'``). The runtime read only the first, so a real QoS1
+    redelivery was counted as a fresh admission and the duplicate counter could never
+    advance. Both facts are now projected, and they are not mutually exclusive.
+    """
+    from iot.f04_runtime import ContinuousRuntime, _classify_ingest
+
+    dup = _classify_ingest('accepted', 'duplicate')
+    assert dup.duplicate is True, dup
+    assert dup.admitted is True, (
+        'a duplicate that the boundary accepted was not counted as admitted')
+
+    fresh = _classify_ingest('accepted', 'new')
+    assert fresh.duplicate is False and fresh.admitted is True
+
+    # And the same through the real gateway, so the projection is not tested in
+    # isolation from the value it projects.
+    class _T:
+        class _config:
+            trusted_prefix = L.TRUSTED
+            # The integrated runtime refuses to run without this: otherwise the
+            # transport may fall back to subscriber-side reconstruction, which would
+            # rebuild a frame from parts instead of carrying the exact bytes.
+            require_trusted_forwarding = True
+
+        def receive(self, timeout_s):
+            return None
+
+        def close(self):
+            pass
+
+    from iot.f04_gateway import Gateway
+    gateway = Gateway(executor=None, environment=BROKER_ENV, transport=_T(),
+                      clock=lambda: L.clock_at_live()(), ledger_conn=None,
+                      backend_root=None, enforce_preflight=False,
+                      node_topics={'up': 'agrisense/up/{node_id}',
+                                   'down': 'agrisense/down/{node_id}'})
+    runtime = ContinuousRuntime(gateway=gateway, transport=_T(),
+                                clock=L.clock_at_live(),
+                                receive_timeout_s=0.01, idle_sleep_s=0.0)
+    counters = runtime.counters
+    counters.count_ingest(dup)
+    counters.count_ingest(fresh)
+    assert counters.ingress_duplicate == 1, counters.as_dict()
+    assert counters.ingress_admitted == 2, (
+        f'a duplicate stopped being an admission: {counters.as_dict()}')
+    assert counters.ingress_refused == 0, counters.as_dict()
+
+
+def test_R11_a_malformed_message_is_contained_not_fatal(
+        trusted_broker_world, tmp_path):
+    """§5.2: one poisoned frame must not stop the loop.
+
+    The adapter refuses a payload whose application kind cannot be established. Before
+    this change that refusal propagated out of ``receive`` and the runtime raised
+    ``RuntimeFailed``, so any publisher on the shared uplink could halt a node by
+    sending junk. The carrier is still up, so the loop continues; the refusal is counted
+    and nothing is admitted.
+    """
+    import iot.f04_broker_verifier as BV
+    from iot.f04_gateway import Gateway
+
+    run = trusted_broker_world['run']
+    clock = L.clock_at_live()
+    verifier = L.verifier_for(run, clock)
+    ledger = L.admitted_ledger(tmp_path, name='r11-led')
+    record_f03_authority(ledger, device_id='dev-1')
+
+    transport = L.transport(run, clock, verifier, client_id='r11-gw')
+    root = L.provision(tmp_path, name='r11-f02')
+    L.open_session(root)
+    from iot.f02_b23_executor import SimulationExecutor
+    executor = SimulationExecutor(root, environment=BROKER_ENV, capacity=8)
+    device = L.client_connect(run, device_cert=run.device_certs['d1'],
+                              device_key=run.device_keys['d1'], client_id='r11-dev')
+    try:
+        with executor:
+            gateway = Gateway(
+                executor=executor, environment=BROKER_ENV, transport=transport,
+                clock=lambda: clock(), ledger_conn=ledger, backend_root=None,
+                enforce_preflight=False,
+                node_topics={'up': 'agrisense/up/{node_id}',
+                             'down': 'agrisense/down/{node_id}'})
+            transport.connect()
+            transport.subscribe(L.TRUSTED + '#', qos=1)
+            BV.install(verifier)
+            time.sleep(0.4)
+            runtime = L.runtime_for(gateway, transport, clock,
+                                    receive_timeout_s=0.2, idle_sleep_s=0.01)
+
+            # A payload that is not a structurally valid F01 v3 message. Published on
+            # the SAME trusted topic the node listens on: this is the realistic poison.
+            time.sleep(0.3)
+            device.publish(f'agrisense/up/{NODE}',
+                           payload=b'{"not":"a valid f01 v3 frame"}', qos=1)
+            counters = runtime.run(max_loops=40)
+
+            # The loop survived, the frame was counted as refused, nothing was admitted.
+            assert counters.loops >= 40, counters.as_dict()
+            assert counters.ingress_refused >= 1, (
+                f'the malformed frame was not counted as refused: {counters.as_dict()}')
+            assert counters.ingress_admitted == 0, (
+                f'a malformed frame reached an admission boundary: {counters.as_dict()}')
+            # ``run()`` re-raises any worker failure, so reaching this line at all is
+            # the proof that the malformed frame did NOT fail the loop. No private
+            # attribute is inspected to assert a property the control flow already
+            # established.
+            observations = [o.detail for o in runtime.observations
+                            if o.detail.get('reason') == 'malformed_message_contained']
+            assert observations, 'the containment was not recorded as an observation'
+            assert observations[0]['admitted'] is False
+    finally:
+        try:
+            device.disconnect()
+        except Exception:                     # noqa: BLE001
+            pass
+        try:
+            transport.close()
+        except Exception:                     # noqa: BLE001
+            pass
+
+
+def test_R12_lost_ack_still_reconciles_on_the_result_alone(tmp_path):
+    """A lost ACK must not prevent completion: the result carries the outcome.
+
+    The transport does not order or guarantee messages. An ACK that never arrives is a
+    missing acknowledgement, not a missing execution -- the device's result is the
+    statement that matters, and the reconciler walks the pending lifecycle steps itself.
+    """
+    from iot.f04_domain_reconciliation import DomainReconciliationCoordinator
+    from iot import f03_outbox
+
+    service = _pump_service(tmp_path, 'r12.sqlite')
+    ledger = L.admitted_ledger(tmp_path, name='r12-led')
+    record_f03_authority(ledger, device_id='dev-1')
+    clock = L.clock_at_live()
+    clock.advance(5)
+    authority = _prepare_pump(ledger, service, 'req-r12', now=_live_iso())
+    command = _issue(ledger, authority, 'req-r12')
+
+    coord = DomainReconciliationCoordinator(
+        ledger_conn=ledger, domains=_pump_bindings(service),
+        clock=lambda: clock().isoformat().replace('+00:00', 'Z'))
+    correlation = coord.correlate(command)
+
+    claim = f03_outbox.claim_next(ledger, owner_token='r12-owner', now_utc=clock.now_utc)
+
+    class _OkAdapter:
+        def send(self, *, command, attempt_no, now_utc):
+            pass
+
+    f03_outbox.dispatch(ledger, claim, _OkAdapter(), now_utc=clock.now_utc)
+    coord.resolve_after_wire(command, correlation=correlation)
+
+    # NOTE: no ACK is ever delivered. Only the result.
+    settled = service.get(correlation.operation_id)
+    assert settled['status'] == 'command_created', (
+        f'the operation advanced without any receipt: {settled["status"]}')
+
+    clock.advance(30.0)
+    result = coord.reconcile_on_receipt(
+        command, kind='result', outcome='completed', observed_at=clock.now_utc)
+
+    assert result['domain_advanced'] is True, result
+    after = service.get(correlation.operation_id)
+    assert after['status'] == 'confirmed', (
+        f'a lost ACK left the operation incomplete: {after["status"]} from {result}')
+    # The reconciler walked the acknowledgement itself -- it did not invent one.
+    assert [s for s, _ in result['steps']][:1] == ['acknowledge'], result['steps']

@@ -44,7 +44,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Callable, Optional
 
-from iot.f04_transport import INBOUND_DELIVERY_KINDS
+from iot.f04_transport import INBOUND_DELIVERY_KINDS, TransportRefused
 
 
 class RuntimeRefused(Exception):
@@ -156,9 +156,24 @@ class IngressClassification:
         return f'IngressClassification({self.name!r}, admitted={self.admitted})'
 
 
-def _classify_ingest(outcome) -> IngressClassification:
-    """Classify an F02 ingest outcome without promoting it to a stronger claim."""
+def _classify_ingest(outcome, disposition=None) -> IngressClassification:
+    """Classify an F02 ingest outcome without promoting it to a stronger claim.
+
+    CP03 §5.1: ``outcome='accepted'`` is the FROZEN contract for "the ingest boundary
+    processed this delivery", and it is NOT a statement that the delivery was new. A
+    QoS1 duplicate arrives as ``accepted`` with ``disposition='duplicate'`` -- correct,
+    and deliberately unchanged at the gateway. What was wrong was the runtime: it read
+    only ``outcome``, so every duplicate was counted as a fresh admission and the
+    duplicate counter could never move.
+
+    The two facts are therefore projected separately: admitted counts what the boundary
+    accepted, duplicate counts what it recognised as already seen. A delivery does not
+    stop being a duplicate because it was accepted.
+    """
     if outcome == 'accepted':
+        if disposition == 'duplicate':
+            return IngressClassification('duplicate', duplicate=True,
+                                         admitted=True)
         return IngressClassification('accepted', admitted=True)
     if outcome == 'duplicate':
         # A QoS1 duplicate that the application deduplication boundary has already
@@ -228,11 +243,14 @@ class RuntimeCounters:
     idle_polls: int = 0
 
     def count_ingest(self, classification: IngressClassification) -> None:
+        # A duplicate can also be admitted (the boundary processed it and recognised it
+        # as seen before). Counting them as mutually exclusive was why the duplicate
+        # counter stayed at zero on a real QoS1 redelivery.
+        if classification.duplicate:
+            self.ingress_duplicate += 1
         if classification.admitted:
             self.ingress_admitted += 1
-        elif classification.duplicate:
-            self.ingress_duplicate += 1
-        else:
+        if not classification.admitted and not classification.duplicate:
             self.ingress_refused += 1
         if classification.reconciliation_required:
             self.reconciliation_required += 1
@@ -445,6 +463,26 @@ class ContinuousRuntime:
         """
         try:
             delivery = self._transport.receive(timeout_s=self._receive_timeout_s)
+        except TransportRefused as exc:
+            # ------------------------------------------------------------------ #
+            # CP03 §5.2: a malformed message is contained, not fatal.
+            #
+            # The adapter refuses ONE payload -- it is not a structurally valid F01 v3
+            # message, so its kind cannot be established and is not guessed. That is a
+            # per-message verdict. Treating it as a transport failure stopped the whole
+            # loop, so a single poisoned frame on the shared uplink could take the
+            # runtime down: any publisher could halt a node by sending junk.
+            #
+            # The carrier is still up, so the loop continues. The refusal is counted and
+            # recorded, and NOTHING is admitted -- a payload whose kind cannot be
+            # established must never reach a boundary that would have to assume one.
+            # ------------------------------------------------------------------ #
+            self._counters.ingress_refused += 1
+            self._record(index, 'ingress', admitted=False,
+                         reason='malformed_message_contained',
+                         stage='transport',
+                         detail=f'{type(exc).__name__}: {str(exc)[:200]}')
+            return
         except Exception as exc:                      # noqa: BLE001
             self._failure_worker = 'ingress'
             raise RuntimeFailed(
@@ -499,7 +537,8 @@ class ContinuousRuntime:
                              stage='transport')
                 return
             outcome = self._gateway.ingest(delivery)
-            classification = _classify_ingest(outcome.get('outcome'))
+            classification = _classify_ingest(outcome.get('outcome'),
+                                              outcome.get('disposition'))
             self._counters.count_ingest(classification)
             self._record(index, 'ingest', kind=kind, admitted=classification.admitted,
                          duplicate=classification.duplicate,
