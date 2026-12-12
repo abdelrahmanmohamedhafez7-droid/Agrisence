@@ -167,11 +167,29 @@ single fast-forward push from `ad0ee98dfd76346f7e0e341b0558d8a023cf08d3` to
 * **Push range:** `ad0ee98d..260abc8f` (linear, one commit, no merge commit,
   no force-push)
 * **Readback command:** `git ls-remote --heads origin`
-* **Readback result:** 29 heads, identical to the entry inventory except for
-  the target ref itself; `main` (`d80f903…`) and
-  `arena/b7904c38-agrisence` (`d62fd831…`) unchanged; no tags.
+* **Readback result (immediately after the content push):** 29 heads, identical
+  to the entry inventory except for the target ref itself; `main` (`d80f903…`)
+  and `arena/b7904c38-agrisence` (`d62fd831…`) unchanged; no tags.
 
-### 8.1 Follow-up metadata commit
+### 8.1 A later readback observed an external ref addition
+
+A subsequent full inventory, taken after the metadata commits, returned **30
+heads**. One ref was present that was not in the entry inventory:
+
+```
+ad0ee98dfd76346f7e0e341b0558d8a023cf08d3  refs/heads/parallel/p2-flutter-handoff
+```
+
+That ref points at the **entry commit**, not at any commit produced here, and
+was not created, pushed, or written by this checkpoint; only
+`refs/heads/parallel/p3-engineering-gui` was written. It is recorded here
+because an unexplained head-count change would otherwise look like an anomaly
+in this checkpoint's own history. Its shape is consistent with a sibling lane publishing a handoff ref against
+the same shared base, but this checkpoint makes no claim about who created it
+or why. The per-ref comparison
+remains the authoritative check; a bare head count is not.
+
+### 8.2 Follow-up metadata commits
 
 The readback above was written into this document *after* the publication
 commit, which necessarily requires a further commit. That follow-up is

@@ -76,9 +76,22 @@ added or removed. `main` (`d80f903…`) and
 `arena/b7904c38-agrisence` (`d62fd831…`) were unchanged. The push was a
 fast-forward (`ad0ee98d..260abc8f`, one commit, no merge commit).
 
+A later full inventory, taken after the metadata commits, returned **30 heads**.
+Exactly one ref was added relative to the entry inventory:
+
+```
+ad0ee98dfd76346f7e0e341b0558d8a023cf08d3  refs/heads/parallel/p2-flutter-handoff
+```
+
+It points at the entry commit, not at any commit produced by this checkpoint,
+and was not created or written here; the only ref written by this checkpoint is
+`refs/heads/parallel/p3-engineering-gui`. No ref was removed. The addition is
+recorded so that a later reader does not attribute an unexplained head-count
+change to this lane; the per-ref comparison remains the authoritative check.
+
 This readback was recorded after the publication commit and therefore required
 a further metadata-only commit. That follow-up changes no evidence; see
-`STATUS.md` §8.1.
+`STATUS.md` §8.2.
 
 ## 4. Non-claims
 

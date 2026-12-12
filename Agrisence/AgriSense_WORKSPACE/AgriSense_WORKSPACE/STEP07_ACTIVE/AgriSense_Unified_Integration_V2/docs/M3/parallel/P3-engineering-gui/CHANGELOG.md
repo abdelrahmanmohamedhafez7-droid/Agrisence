@@ -71,3 +71,10 @@ A metadata-only follow-up commit then recorded that readback in `STATUS.md`
 §8 and `evidence/P3-01/02_REMOTE_INVENTORY.md` §3. It changed no evidence,
 classification, or contract. The previously published commit is never
 rewritten; corrections are always new commits.
+
+A later inventory returned 30 heads: one ref
+(`parallel/p2-flutter-handoff`) appeared, pointing at the entry commit and
+not created by anything in this checkpoint. It is recorded in
+`STATUS.md` §8.1 and `02_REMOTE_INVENTORY.md` §3 rather than omitted, because an
+unexplained head-count change would otherwise look like an anomaly in this
+lane's history.

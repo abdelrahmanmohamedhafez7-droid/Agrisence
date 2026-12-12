@@ -136,7 +136,17 @@
       }
     ],
     "remote_tags": 0,
-    "note": "The readback was recorded after the content commit and therefore required a further metadata-only commit; that commit changes no evidence and deliberately does not embed its own SHA."
+    "final_readback_heads_total": 30,
+    "final_readback_added_refs": [
+      {
+        "ref": "refs/heads/parallel/p2-flutter-handoff",
+        "sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "created_by_this_checkpoint": false,
+        "note": "Absent from the entry inventory; points at the entry commit, not at any commit produced here. Only refs/heads/parallel/p3-engineering-gui was written by this checkpoint."
+      }
+    ],
+    "final_readback_removed_refs": [],
+    "note": "The readback was recorded after the content commit and therefore required a further metadata-only commit; that commit changes no evidence and deliberately does not embed its own SHA. A later readback observed one additional ref; per-ref comparison, not the bare head count, is the authoritative check."
   },
   "known_limitations": [
     "L-01: no backend Python runtime available",
