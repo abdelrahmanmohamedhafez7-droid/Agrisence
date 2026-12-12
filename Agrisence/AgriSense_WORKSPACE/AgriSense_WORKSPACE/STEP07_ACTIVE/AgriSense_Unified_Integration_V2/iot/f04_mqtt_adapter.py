@@ -274,10 +274,21 @@ class MqttTransport(TransportPort):
 
         self._client = client
         try:
-            client.connect(self._config.host, int(self._config.port),
-                           keepalive=30,
-                           clean_start=self._config.clean_start,
-                           properties=connect_properties)
+            if self._config.protocol == MQTT_VERSION_5:
+                client.connect(self._config.host, int(self._config.port),
+                               keepalive=30,
+                               clean_start=self._config.clean_start,
+                               properties=connect_properties)
+            else:
+                # ``clean_start`` is an MQTT 5 CONNECT property and paho REJECTS it
+                # outright for a 3.1.1 client ("Clean start only applies to MQTT
+                # V5"), regardless of value. Forwarding it made every 3.1.1
+                # connection fail for a reason unrelated to the semantics under
+                # test. On 3.1.1 the equivalent is ``clean_session``, whose paho
+                # default (True) is what a fresh gateway connection wants and whose
+                # session behaviour this adapter does not claim for 3.1.1 anyway.
+                client.connect(self._config.host, int(self._config.port),
+                               keepalive=30)
         except Exception as exc:                      # noqa: BLE001
             self._connect_error = f'{type(exc).__name__}: {exc}'
             raise MqttTransportUnavailable(

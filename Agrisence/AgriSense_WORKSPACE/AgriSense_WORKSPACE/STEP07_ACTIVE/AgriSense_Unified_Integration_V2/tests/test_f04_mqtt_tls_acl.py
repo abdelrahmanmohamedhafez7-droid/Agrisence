@@ -159,19 +159,38 @@ def test_a_device_cannot_subscribe_to_another_devices_down_topic(broker_world):
                              keyfile=None) if False else None
     listener = client_connect(run, device_cert=run.device_certs['d1'],
                               device_key=run.device_keys['d1'], client_id='legit-d1')
-    got = []
-    listener.on_message = lambda c, u, m: got.append(m.topic)
+    watched = []
+    listener.on_message = lambda c, u, m: watched.append(m.topic)
     try:
         listener.subscribe('agrisense/down/n2', qos=1)
         import time
         time.sleep(0.5)
-        # The gateway publishes to d2's down-topic.
+        # The gateway publishes to d2's down-topic, and d2 (the RIGHTFUL reader)
+        # reads it. This positive control is what makes the negative assertion
+        # mean anything: without it "d1 got nothing" is also what an unpublished
+        # or unsent command looks like.
+        rightful = client_connect(run, device_cert=run.device_certs['d2'],
+                                  device_key=run.device_keys['d2'], client_id='d2-reader')
+        d2_got = []
+        rightful.on_message = lambda c, u, m: d2_got.append(m.topic)
+        rightful.subscribe('agrisense/down/n2', qos=1)
+        time.sleep(0.4)
         gw = client_connect(run, device_cert=run.gateway_cert,
                             device_key=run.gateway_key, client_id='gw')
-        gw.publish('agrisense/down/n2', payload=b'command-for-d2', qos=1)
-        time.sleep(1.0)
+        info = gw.publish('agrisense/down/n2', payload=b'command-for-d2', qos=1)
+        # QoS 1 must actually leave the client before we disconnect it, otherwise
+        # the "absence" below would be a dropped publish rather than a denial.
+        info.wait_for_publish(timeout=10)
+        assert info.is_published(), 'the gateway publish never left the client'
+        deadline = time.monotonic() + 5.0
+        while time.monotonic() < deadline and not d2_got:
+            time.sleep(0.05)
         gw.disconnect(); gw.loop_stop()
-        assert 'agrisense/down/n2' not in got, (
+        rightful.disconnect(); rightful.loop_stop()
+        assert d2_got == ['agrisense/down/n2'], (
+            'the command never reached its rightful reader, so absence at d1 '
+            f'would prove nothing; d2 saw {d2_got}')
+        assert 'agrisense/down/n2' not in watched, (
             'device-one received a command addressed to device-two')
     finally:
         listener.disconnect(); listener.loop_stop()
@@ -189,17 +208,25 @@ def test_the_gateway_can_read_every_devices_up_topic(broker_world):
         gw.subscribe('agrisense/up/+', qos=1)
         import time
         time.sleep(0.5)
-        d1 = client_connect(run, device_cert=run.device_certs['d1'],
-                            device_key=run.device_keys['d1'], client_id='pub-d1')
-        d1.publish('agrisense/up/n', payload=b'from-one', qos=1)
-        d1.disconnect(); d1.loop_stop()
-        d2 = client_connect(run, device_cert=run.device_certs['d2'],
-                            device_key=run.device_keys['d2'], client_id='pub-d2')
-        d2.publish('agrisense/up/n2', payload=b'from-two', qos=1)
-        d2.disconnect(); d2.loop_stop()
-        time.sleep(1.2)
+        for device_id, node, payload in (('d1', 'n', b'from-one'),
+                                         ('d2', 'n2', b'from-two')):
+            publisher = client_connect(run, device_cert=run.device_certs[device_id],
+                                       device_key=run.device_keys[device_id],
+                                       client_id=f'pub-{device_id}')
+            info = publisher.publish(f'agrisense/up/{node}', payload=payload, qos=1)
+            # Disconnecting before the QoS 1 publish is acknowledged raced the
+            # send and produced a flaky empty delivery; wait for it to leave.
+            info.wait_for_publish(timeout=10)
+            assert info.is_published(), f'the {device_id} publish never left the client'
+            publisher.disconnect(); publisher.loop_stop()
+        deadline = time.monotonic() + 5.0
+        while time.monotonic() < deadline and len({t for t, _ in got}) < 2:
+            time.sleep(0.05)
         topics = {t for t, _ in got}
         assert 'agrisense/up/n' in topics and 'agrisense/up/n2' in topics, got
+        by_topic = dict(got)
+        assert by_topic['agrisense/up/n'] == b'from-one'
+        assert by_topic['agrisense/up/n2'] == b'from-two'
     finally:
         gw.disconnect(); gw.loop_stop()
 
