@@ -101,7 +101,7 @@ serve.mjs              dependency-free static server
 config.example.json    configuration shape (no real values)
 ```
 
-## إقلام سريع (باللهجة المصرية)
+## بدء سريع (باللهجة المصرية)
 
 بدء التشغيل:
 

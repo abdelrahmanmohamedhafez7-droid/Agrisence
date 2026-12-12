@@ -40,7 +40,7 @@ test("the guide documents the twenty-seven required topics", async () => {
 
 test("the README carries an Egyptian Arabic quick start", async () => {
   const readme = await read("README.md");
-  assert.match(readme, /إقلام سريع \(باللهجة المصرية\)/);
+  assert.match(readme, /بدء سريع \(باللهجة المصرية\)/);
   assert.match(readme, /ENGINEERING_STUDIO_USER_AND_INTEGRATION_GUIDE\.md/);
 });
 
