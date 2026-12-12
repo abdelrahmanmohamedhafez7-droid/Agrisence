@@ -9,7 +9,7 @@
     "scope": "files only; directories are not listed"
   },
   "counts": {
-    "files": 73,
+    "files": 74,
     "ui_files": 58
   },
   "files": [
@@ -85,13 +85,13 @@
     },
     {
       "path": "STATUS.json",
-      "bytes": 31429,
-      "sha256": "8d0b0867fecd3ae37c6619dda785841a4705813301e11a4af3ce2982578f2714"
+      "bytes": 32247,
+      "sha256": "3cde569c65d6078228c154696ec6d155775854d92393725e006e2681b08a3c77"
     },
     {
       "path": "STATUS.md",
-      "bytes": 20361,
-      "sha256": "d6ac5844f3455418cd37adf951fc2172dce528131c8a52d63e59f12ee045111a"
+      "bytes": 20705,
+      "sha256": "a23257005a734d8403856613fe45e8710c0230ca48bcc2c1750841945f27ff2e"
     },
     {
       "path": "UI_DESIGN_TOKENS.md",
@@ -362,6 +362,11 @@
       "path": "evidence/P3-03D-R1/07_SCOPE_AND_PUBLICATION.md",
       "bytes": 1096,
       "sha256": "cc4eef474ade3997a39fa5da929387dca4fd4a1303e10b50732036c09ecb31b4"
+    },
+    {
+      "path": "evidence/P3-03D-R1/08_PUBLICATION_RECEIPT.md",
+      "bytes": 1446,
+      "sha256": "11fcb53db6ce1416f5c1efb51c7244cb9c80a62a3a4fa9d684a0bcd6b285cb96"
     },
     {
       "path": "evidence/P3-03D/01_NINE_PAGE_AUDIT.md",

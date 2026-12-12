@@ -384,3 +384,9 @@ enforces the equality and the non-production-readiness boundary.
 `physical_commissioning_performed` remain **false**. The lane is not accepted by
 this correction pass; independent P3 review remains required. No final
 acceptance is claimed.
+
+P3-03D-R1 was published by a normal fast-forward from `570e2a45…` to
+`d26b5902…` (tree `36930339…`, one commit). The authenticated readback matched
+the local tree, and the regenerated manifest covers 73 delivery and 58 UI files;
+`validate_p3_01_r1.py` reports 41/41 checks. The receipt is
+`evidence/P3-03D-R1/08_PUBLICATION_RECEIPT.md`.

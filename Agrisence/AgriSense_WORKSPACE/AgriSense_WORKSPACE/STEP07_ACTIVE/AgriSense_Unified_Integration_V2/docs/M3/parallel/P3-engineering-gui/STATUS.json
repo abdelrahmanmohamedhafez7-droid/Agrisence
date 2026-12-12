@@ -339,6 +339,21 @@
       "validator": "41/41 checks passed, exit 0",
       "browser_qualification": "NOT_RUN",
       "evidence": "evidence/P3-03D/03_SCOPE_AND_PUBLICATION.md"
+    },
+    "p3_03d_r1": {
+      "mode": "normal fast-forward only; no merge commit, no force-push, no tag, no PR",
+      "content_commit": "d26b5902ccd969d3f2b26b82214be8a75f465183",
+      "content_tree": "36930339f5d6f7afcc047961636e826b02cb0d6b",
+      "content_parent": "570e2a451b1bdb0187058a96ad389cd7c1e5a288",
+      "push_range": "570e2a45..d26b590",
+      "readback_command": "git ls-remote --heads origin refs/heads/parallel/p3-engineering-gui",
+      "readback_head": "d26b5902ccd969d3f2b26b82214be8a75f465183",
+      "remote_tree_equals_local_tree": true,
+      "manifest_entries": 74,
+      "ui_manifest_entries": 58,
+      "validator": "41/41 checks, exit 0",
+      "browser_execution": "NOT_RUN",
+      "note": "The receipt is authored after the content commit; no containing commit embeds its own SHA."
     }
   },
   "dependency_pins": {
