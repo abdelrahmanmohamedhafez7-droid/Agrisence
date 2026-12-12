@@ -93,10 +93,16 @@ def _receipt_source_id(delivery) -> str:
     If the provenance needed to establish origin is absent, this REFUSES rather than
     falling back to the topic string: an identity that cannot be established is not
     an identity that may be defaulted.
+
+    C01: the accepted broker verifier records this as ``'source_topic'``; an earlier
+    revision of this function looked only for ``'topic'``, so *no* real
+    broker-forwarded receipt could ever supply it. Both keys are accepted, but neither
+    is invented: the value must still be the forwarding namespace the broker assigned,
+    and a delivery carrying neither still refuses.
     """
     context = getattr(delivery, 'principal_context', None)
     provenance = dict(getattr(context, 'provenance', {}) or {})
-    forwarded_from = provenance.get('topic')
+    forwarded_from = provenance.get('topic') or provenance.get('source_topic')
     if not forwarded_from:
         raise RuntimeRefused(
             'a receipt carries no server-recorded forwarding provenance; refusing to '

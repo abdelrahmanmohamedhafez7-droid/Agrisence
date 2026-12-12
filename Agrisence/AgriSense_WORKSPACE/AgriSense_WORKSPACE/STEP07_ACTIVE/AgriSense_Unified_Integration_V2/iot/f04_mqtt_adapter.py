@@ -37,6 +37,12 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
+from iot.f01_contracts import (
+    ContractRejected,
+    Deployment,
+    PROTOCOL_VERSION_V3,
+    validate_message,
+)
 from iot.f04_broker_verifier import (
     BrokerVerifier,
     EvidenceRefused,
@@ -50,6 +56,11 @@ from iot.f04_transport import (
     TransportRefused,
     TransportUnavailable,
 )
+
+#: The server-owned uplink for a node. A forwarded frame must have arrived on this
+#: exact topic for the node the broker attributes it to; otherwise the topic/key
+#: binding is not established and the frame is refused rather than routed.
+_UP_TOPIC_TEMPLATE = 'agrisense/up/{node_id}'
 
 __all__ = [
     'BrokerConfig',
@@ -622,6 +633,58 @@ class MqttTransport(TransportPort):
             message_expiry_s=message.expiry_s_remaining(),
         )
 
+    def _classify_forwarded(self, *, payload: bytes, source_topic: str,
+                            node_id: str) -> str:
+        """Name the application kind of one broker-forwarded payload.
+
+        C01: without this the transport labelled *every* forwarded uplink
+        ``'telemetry'``, so an ACK or a result was structurally misclassified before
+        the runtime ever saw it. The runtime's routing is correct; the kind it routes
+        on was not.
+
+        The kind is taken from :func:`iot.f01_contracts.validate_message` -- the same
+        accepted v3 structural validator the gateway uses -- and requires that the
+        payload be *structurally valid* under the accepted F01 v3 contract and be an
+        up-direction frame whose ``stream`` is its ``kind``.
+
+        This function deliberately does NOT decide node identity. Identity is enforced
+        by the gateway, which returns a *recorded* refusal and leaves the durable
+        ingress untouched when a frame speaks for a node its publisher is not enrolled
+        as. An exception raised here is not a refusal: the runtime treats it as a
+        failed ingress worker and stops the whole loop. Duplicating the identity rule
+        here would therefore turn one impostor frame into a denial of service for
+        every honest node -- which is exactly what the G3 identity control caught
+        when this function tried it.
+
+        A payload that cannot be validated keeps no fabricated kind: this raises, and
+        the receive path refuses the delivery. Absence of a valid classification is
+        not ``'telemetry'``.
+        """
+        try:
+            validated = validate_message(
+                payload, expected_deployment=Deployment('simulation', self._environment),
+                expected_protocol_version=PROTOCOL_VERSION_V3)
+        except ContractRejected as exc:
+            raise MqttTransportRefused(
+                f'a forwarded payload on {source_topic!r} is not a structurally valid '
+                f'F01 v3 message, so its application kind cannot be established and '
+                f'will not be guessed: {exc}') from exc
+
+        # An uplink must be an up-direction frame whose stream is its kind.
+        if validated.direction != 'up' or validated.stream != validated.kind:
+            raise MqttTransportRefused(
+                f'a forwarded frame on {source_topic!r} is direction '
+                f'{validated.direction!r} / stream {validated.stream!r}; the uplink '
+                f'carries up-direction frames whose stream is their kind')
+
+        # Node identity is the gateway's rule, not the classifier's (see docstring).
+        expected_topic = _UP_TOPIC_TEMPLATE.format(node_id=node_id)
+        if source_topic != expected_topic:
+            raise MqttTransportRefused(
+                f'a frame for node {node_id!r} arrived on {source_topic!r}; the '
+                f'server-owned uplink for that node is {expected_topic!r}')
+        return validated.kind
+
     def _convert_trusted(self, message: ReceivedMessage, evidence: TransportEvidence,
                          *, deliver_on=None) -> Optional[TransportDelivery]:
         """Convert a broker-forwarded envelope into a delivery.
@@ -650,7 +713,14 @@ class MqttTransport(TransportPort):
             principal_context=verified.context,
             observed_topic=envelope['source_topic'],
             delivered_at_utc=message.received_at_utc,
-            delivery_kind=deliver_on or 'telemetry',
+            # C01: the kind comes from the validated F01 message plus the node the
+            # broker's own envelope attributes, never from a default. ``verified.mapping``
+            # is the enrollment the verifier resolved for this broker-named publisher,
+            # so its node_id is server-owned, not device-supplied.
+            delivery_kind=deliver_on or self._classify_forwarded(
+                payload=envelope['payload'],
+                source_topic=envelope['source_topic'],
+                node_id=verified.mapping.node_id),
             client_id=None,
             user_properties={},
             message_expiry_s=message.expiry_s_remaining(),
