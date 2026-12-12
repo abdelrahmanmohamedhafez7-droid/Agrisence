@@ -128,8 +128,8 @@
     {
       "path": "data_collection/sensors_manager.py",
       "blob_sha1": "ed606bacae710f9aa4b02aa3d6985f4ae1f5861f79d27963d11315ac7d2557d",
-      "sha256": "ed606bacae710f9aa4b02aa3d6985f4ae1f5861f79d27963d11315ac7d2557d",
-      "bytes": 14112,
+      "sha256": "ed606bacae710f9aa4b02aa3d6985f4ae1f5861f79d27963d11315ac7d2557dd",
+      "bytes": 17073,
       "used_for": "unit/quality/timestamp/conflict validation"
     },
     {
@@ -261,9 +261,10 @@
     {
       "path": "docs/M3/M3_F_F02_B3_2_S3_R4_CLOSURE_EVIDENCE.md",
       "blob_sha1": "not_recorded_in_this_checkpoint",
-      "sha256": "not_recomputed_in_this_checkpoint",
-      "bytes": null,
-      "used_for": "historical journey-level evidence cited as provenance; not re-executed and not relied upon as runtime verification"
+      "sha256": "2558eab5322bda3039e33cae1f7093f304bf0e2bba3dcdbe4306b45d694cb6ce",
+      "bytes": 12103,
+      "used_for": "historical journey-level evidence cited as provenance; not re-executed and not relied upon as runtime verification",
+      "note": "hashed from the pinned base tree; cited as historical provenance only, not re-executed"
     },
     {
       "path": "docs/M3/M3_B_DISEASE_RULE5_INTEGRATION.md",

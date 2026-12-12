@@ -440,6 +440,17 @@ than "an operator console" suggests. The binding constraints are:
   present; it is unavailable in this environment. The UI must render "inference
   unavailable" as a first-class state, never as a fixture value.
 
+A method-level reading of the surface is not sufficient. Review of the GET
+handlers found that `/api/v1/pump-simulation/operations`,
+`/api/v1/pump-simulation/operations/{operation_id}` and
+`/api/v1/pump-simulation/accounting` run `BEGIN IMMEDIATE` and lazily persist a
+computed timeout, while `/api/v1/models/crops` caches a router in a module global
+on first call. Those four routes are therefore excluded from the read-only
+adapter even though they use GET; the eligible set is eighteen routes, not every
+GET. This is recorded in the R1 correction set
+(`evidence/P3-01-R1/INDEPENDENT_REVIEW_CORRECTIONS.md`) and in
+`READ_ONLY_ADAPTER_ALLOWLIST.json`.
+
 The resulting proposal — a read-only mode and an isolated, session-scoped
 simulator mode sharing one shell with an explicit mode indicator — is recorded
 in `P3_ARCHITECTURE_PROPOSAL.md`. It is a proposal. Six questions remain open

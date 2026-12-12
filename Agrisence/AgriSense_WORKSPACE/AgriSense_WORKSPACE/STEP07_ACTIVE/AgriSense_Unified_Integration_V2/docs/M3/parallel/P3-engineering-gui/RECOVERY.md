@@ -212,3 +212,32 @@ If a defect is found after publication, publish a **new commit**. Never
 `git reset`, `git commit --amend` on a published commit, or force-push the target
 branch. The published commit is evidence; correcting it in place destroys the
 record of what was reviewed.
+
+## R11 — Recovering the revision from the published predecessor
+
+**Rule**
+
+If the local checkout loses the revision working files, recover from the
+published predecessor commit
+`2be24d273bd4b9d7448af9357d1fd4e32e80ca46` (tree
+`2fe14fcdce566b2361c51bf4eea60ead7f72a292`), which is the last accepted
+publication of the discovery package. Do not reconstruct the package from
+conversation summaries, and do not treat an unpublished working tree as
+authoritative.
+
+**Procedure**
+
+1. `git fetch origin refs/heads/parallel/p3-engineering-gui`
+2. `git rev-parse FETCH_HEAD` and confirm it matches the revision parent recorded
+   in `STATUS.json`.
+3. Re-apply only the R1 corrections listed in
+   `evidence/P3-01-R1/INDEPENDENT_REVIEW_CORRECTIONS.md`; the correction
+   records are the specification, not free-form editing.
+4. Re-run `python3 evidence/P3-01-R1/validate_p3_01_r1.py` before committing.
+5. Regenerate `HANDOFF_MANIFEST.json`; a stale hash is worse than an absent one.
+
+**What not to do**
+
+Do not amend or reset the published predecessor commit, and do not force-push.
+If the predecessor cannot be fetched, stop and report the blocker rather than
+fabricating an identity.

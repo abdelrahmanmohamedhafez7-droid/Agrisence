@@ -1,0 +1,176 @@
+{
+  "schema": "p3-engineering-gui/r1-validation/v1",
+  "checkpoint": "P3-01-R1_DISCOVERY_CORRECTIONS",
+  "validator": "evidence/P3-01-R1/validate_p3_01_r1.py",
+  "command": "python3 docs/M3/parallel/P3-engineering-gui/evidence/P3-01-R1/validate_p3_01_r1.py",
+  "exit_code": 0,
+  "summary": {
+    "total": 31,
+    "passed": 31,
+    "failed": 0
+  },
+  "scope_note": "Structural and internal-consistency checks only. No backend was imported or executed; no GUI was rendered; no device was addressed.",
+  "checks": [
+    {
+      "check": "json_syntax::STATUS.json",
+      "result": "PASS",
+      "detail": "parsed"
+    },
+    {
+      "check": "json_syntax::HANDOFF_MANIFEST.json",
+      "result": "PASS",
+      "detail": "parsed"
+    },
+    {
+      "check": "json_syntax::SOURCE_PROVENANCE.json",
+      "result": "PASS",
+      "detail": "parsed"
+    },
+    {
+      "check": "json_syntax::FEATURE_CONTRACT_MATRIX.json",
+      "result": "PASS",
+      "detail": "parsed"
+    },
+    {
+      "check": "json_syntax::READ_ONLY_ADAPTER_ALLOWLIST.json",
+      "result": "PASS",
+      "detail": "parsed"
+    },
+    {
+      "check": "coordination_fields",
+      "result": "PASS",
+      "detail": "all present"
+    },
+    {
+      "check": "coordination_lane_p3",
+      "result": "PASS",
+      "detail": "lane='P3'"
+    },
+    {
+      "check": "coordination_flags_false",
+      "result": "PASS",
+      "detail": "lane_accepted=False project_accepted=False"
+    },
+    {
+      "check": "coordination_subject_is_prior_commit",
+      "result": "PASS",
+      "detail": "subject_sha must name a prior source commit, not the containing commit"
+    },
+    {
+      "check": "coordination_base_sha",
+      "result": "PASS",
+      "detail": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3"
+    },
+    {
+      "check": "feature_ids_unique",
+      "result": "PASS",
+      "detail": "99 records, 99 unique"
+    },
+    {
+      "check": "status_vocabulary",
+      "result": "PASS",
+      "detail": "invalid=[]"
+    },
+    {
+      "check": "non_get_not_eligible",
+      "result": "PASS",
+      "detail": "violations=[]"
+    },
+    {
+      "check": "missing_route_not_eligible",
+      "result": "PASS",
+      "detail": "violations=[]"
+    },
+    {
+      "check": "eligible_requires_get_and_route",
+      "result": "PASS",
+      "detail": "violations=[]"
+    },
+    {
+      "check": "allowlist_all_get",
+      "result": "PASS",
+      "detail": "methods={'GET'}"
+    },
+    {
+      "check": "allowlist_covers_eligible",
+      "result": "PASS",
+      "detail": "eligible_not_allowlisted=[]"
+    },
+    {
+      "check": "allowlist_paths_unique",
+      "result": "PASS",
+      "detail": "duplicate allowlist paths"
+    },
+    {
+      "check": "allowlist_count_matches",
+      "result": "PASS",
+      "detail": "declared=18 actual=18"
+    },
+    {
+      "check": "allowlist_no_arbitrary_host",
+      "result": "PASS",
+      "detail": "allowlist entries must not accept arbitrary hosts or URLs"
+    },
+    {
+      "check": "allowlist_paths_absolute",
+      "result": "PASS",
+      "detail": "allowlist paths must be absolute API paths"
+    },
+    {
+      "check": "scenario_feature_references",
+      "result": "PASS",
+      "detail": "unknown=[]"
+    },
+    {
+      "check": "scenario_ids_stable",
+      "result": "PASS",
+      "detail": "count=39 first=['S01'] last=['S39']"
+    },
+    {
+      "check": "nine_functional_areas",
+      "result": "PASS",
+      "detail": "found 9"
+    },
+    {
+      "check": "six_journeys",
+      "result": "PASS",
+      "detail": "found ['J1', 'J2', 'J3', 'J4', 'J5', 'J6']"
+    },
+    {
+      "check": "fifteen_channels",
+      "result": "PASS",
+      "detail": "found ['P3-B-01', 'P3-B-02', 'P3-B-03', 'P3-B-04', 'P3-B-05', 'P3-B-06', 'P3-B-07', 'P3-B-08', 'P3-B-09', 'P3-B-10', 'P3-B-11', 'P3-B-12', 'P3-B-13', 'P3-B-14', 'P3-B-15']"
+    },
+    {
+      "check": "channels_simulation_only",
+      "result": "PASS",
+      "detail": "['SIMULATION_ONLY']"
+    },
+    {
+      "check": "provenance_records",
+      "result": "PASS",
+      "detail": "rows=37 bad=[]"
+    },
+    {
+      "check": "manifest_entries_verified",
+      "result": "PASS",
+      "detail": "entries=20 errors=[]"
+    },
+    {
+      "check": "manifest_excludes_self",
+      "result": "PASS",
+      "detail": "manifest must not claim its own hash"
+    },
+    {
+      "check": "changed_path_scope",
+      "result": "PASS",
+      "detail": "offenders=[]"
+    }
+  ],
+  "manifest": {
+    "entries": 20,
+    "excludes_self": true,
+    "verified_at_run": true
+  },
+  "generated_utc": "2026-12-12T15:48:11Z"
+}

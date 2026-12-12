@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Checkpoint | `P3-01_DISCOVERY_AND_CAPABILITY_MATRIX` |
+| Checkpoint | `P3-01-R1_DISCOVERY_CORRECTIONS` (revision of `P3-01_DISCOVERY_AND_CAPABILITY_MATRIX`) |
 | Assignment | Assignment 01 — P3-01 Discovery and Capability Matrix |
 | Lane | P3 — Engineering GUI & Simulator Studio (independent of Flutter and firmware) |
 | Final disposition | **`P3_01_DISCOVERY_PUBLISHED_PENDING_INDEPENDENT_REVIEW`** |
@@ -10,12 +10,14 @@
 | `project_accepted` | **false** |
 | `production_ready` | **false** |
 | `physical_commissioning_performed` | **false** |
-| Subject commit | `ad0ee98dfd76346f7e0e341b0558d8a023cf08d3` |
+| Subject commit (immutable base) | `ad0ee98dfd76346f7e0e341b0558d8a023cf08d3` |
+| Revision subject (published predecessor) | `2be24d273bd4b9d7448af9357d1fd4e32e80ca46` (tree `2fe14fcdce566b2361c51bf4eea60ead7f72a292`) |
+| Revision parent | `78ff42d61735cc273b88fedd315f5336bb045d4d` |
 | Immutable base parent | `a3ee12cd525292a9c8678ed53597bb0321155aba` |
 | Subject tree | `2857740bc8733b6db5336f855138c854a476c451` |
 | Publication target | `refs/heads/parallel/p3-engineering-gui` (fast-forward only) |
 | A4 reference | `40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9` (read-only; not merged) |
-| Date | 2026-12-12 |
+| Date | 2026-12-12 (revision R1) |
 
 ## 1. What this checkpoint is
 
@@ -80,7 +82,7 @@ relative to `ACTIVE_BACKEND_ROOT`.
 | `SOURCE_PROVENANCE.json` | Per-source blob identity, SHA-256 and byte count. |
 | `A4_PROTOTYPE_REUSE_ASSESSMENT.md` | Selective reuse assessment of the A4 prototype. |
 | `FEATURE_CONTRACT_MATRIX.json` | 99 feature records across nine functional areas, with six-value status vocabulary. |
-| `SCENARIO_TEST_MATRIX.md` | 36 planned scenarios (S01–S36), none executed here. |
+| `SCENARIO_TEST_MATRIX.md` | 39 planned scenarios (S01–S39), none executed here. |
 | `P3_ARCHITECTURE_PROPOSAL.md` | Design proposal for a future implementation; not an implementation. |
 | `READ_ONLY_ADAPTER_ALLOWLIST.json` | Proposed allowlist for a future read-only adapter; introduces no endpoint. |
 | `evidence/P3-01/01_ENTRY_IDENTITY.md` | Entry identity, worktree state, ancestry, dependency objects. |
@@ -90,6 +92,9 @@ relative to `ACTIVE_BACKEND_ROOT`.
 | `evidence/P3-01/05_FOCUSED_VALIDATION.md` | Exact commands, exit codes and observed output. |
 | `evidence/P3-01/06_SCOPE_VERIFICATION.md` | Proof of exclusive path scope and non-touch of shared sources. |
 | `evidence/P3-01/07_KNOWN_LIMITATIONS.md` | Limitations, blockers, and observed documentation inconsistencies. |
+| `evidence/P3-01-R1/INDEPENDENT_REVIEW_CORRECTIONS.md` | Review findings and the correction applied to each. |
+| `evidence/P3-01-R1/VALIDATION_RESULTS.json` | Machine-readable output of the R1 structural validator. |
+| `evidence/P3-01-R1/validate_p3_01_r1.py` | The R1 structural validator and its execution instructions. |
 
 ## 4. Capability classification summary
 
@@ -156,7 +161,79 @@ disposition `P3_01_DISCOVERY_PUBLISHED_PENDING_INDEPENDENT_REVIEW` means:
 `lane_accepted`, `project_accepted`, `production_ready`, and
 `physical_commissioning_performed` are all **false** and must remain false until
 an authorized acceptance process changes them.
-## 8. Publication readback
+
+## 8. Revision R1 — corrections applied
+
+Independent review accepted the discovery package's publication integrity,
+scope, provenance and historical evidence, and conditionally accepted its
+content. Five targeted corrections were required. They are applied here without
+repeating discovery or re-running the A4 campaign.
+
+### R1-C01 — Strict read-only semantics
+
+The architecture proposal previously described the read-only view as GET-only
+while also admitting `POST /api/v1/readings` and listing
+`POST /api/v1/rules/5/evaluate`. Both statements were wrong. The proposal now
+states that `READ_ONLY_BACKEND` accepts only allowlisted, source-reviewed `GET`
+operations; no `POST`, `PUT`, `PATCH` or `DELETE` is eligible, including
+advisory evaluation, inference and synthetic ingestion. Transport
+admissibility is separated from scientific classification and from
+persistence behaviour. Synthetic ingestion is reassigned to the simulator /
+mock profile, where its in-memory write is explicitly labelled.
+
+### R1-C02 — Feature classification reconciliation
+
+Six records were observed with `POST` methods (or no route at all) while
+carrying `read_only_safe=true`. A new field,
+`read_only_backend_eligible`, now states transport eligibility explicitly and
+is `false` for every non-GET record and every record without a concrete
+verified route. `read_only_safe` was separately re-reviewed: it is now `false`
+for the GET routes whose handlers write or lazily initialise state
+(`/api/v1/models/crops` and the three `/api/v1/pump-simulation/*` reads), because
+lazy timeout reconciliation persists a transition inside a `GET`. Those routes
+are recorded as `excluded_read_only_candidate` and appear in the allowlist's
+`excluded_routes` with the observed mechanism.
+
+### R1-C03 — Authorization and isolation
+
+The backend has no accepted G01 tenant/ownership model, and `farm`/`plot` are
+partition keys rather than authorization. The proposal now forbids production
+or owner-data connectivity, public deployment, device connectivity, credential
+entry into the browser bundle, arbitrary remote hosts, and access to real
+farm/plot operational data. Optional backend access is restricted to an
+explicitly configured private loopback test backend with synthetic data and an
+isolated store; the default profile is MOCK. A test that imports `api.app` must
+set `AGRISENSE_DB_PATH` to a dedicated temporary path before import.
+
+### R1-C04 — Coordination schema
+
+`STATUS.json` now exposes the review's required coordination fields
+(`lane`, `checkpoint`, `base_sha`, `subject_sha`, `status`, `lane_accepted`,
+`project_accepted`, `completed`, `remaining`, `dependency_pins`,
+`test_results`, `blockers`, `next_action`, `general_central_review_required`,
+`owner_action_required`). `subject_sha` names the prior published commit, not
+the future containing commit. STATUS.md, STATUS.json, RECOVERY.md and
+CHANGELOG.md now agree on the entry identity, completed gates, remaining gates,
+limitations and next action.
+
+### R1-C05 — Design ambiguities
+
+The documented disagreements (soil EC units, humidity units, raw-ADC
+interpretation, physical versus logical sensor identity, profile versus
+trained-model availability, camera capture-status admission, and the G03/G04/G05
+future contracts) are preserved rather than resolved by invention. No conversion
+is introduced for CO₂, PPFD, litres, tank percentage or physical position, and
+the timeline discussion states explicitly that no complete authoritative event
+ledger exists; the interim view may only present labelled operation records.
+
+## 9. Revision publication
+
+R1 is published as additional commits on the same branch, after the accepted
+content commit, by normal fast-forward only. The revision commits change
+documents and machine-readable records inside this root; they add no backend
+route, no database write, and no device interaction.
+
+## 10. Publication readback
 
 The checkpoint was published to `refs/heads/parallel/p3-engineering-gui` by a
 single fast-forward push from `ad0ee98dfd76346f7e0e341b0558d8a023cf08d3` to
@@ -171,7 +248,7 @@ single fast-forward push from `ad0ee98dfd76346f7e0e341b0558d8a023cf08d3` to
   to the entry inventory except for the target ref itself; `main` (`d80f903…`)
   and `arena/b7904c38-agrisence` (`d62fd831…`) unchanged; no tags.
 
-### 8.1 A later readback observed an external ref addition
+### 10.1 A later readback observed an external ref addition
 
 A subsequent full inventory, taken after the metadata commits, returned **30
 heads**. One ref was present that was not in the entry inventory:
@@ -189,7 +266,7 @@ the same shared base, but this checkpoint makes no claim about who created it
 or why. The per-ref comparison
 remains the authoritative check; a bare head count is not.
 
-### 8.2 Follow-up metadata commits
+### 10.2 Follow-up metadata commits
 
 The readback above was written into this document *after* the publication
 commit, which necessarily requires a further commit. That follow-up is

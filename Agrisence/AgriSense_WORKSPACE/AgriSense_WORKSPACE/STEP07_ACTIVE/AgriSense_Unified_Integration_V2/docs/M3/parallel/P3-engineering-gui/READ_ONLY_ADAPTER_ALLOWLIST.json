@@ -1,272 +1,396 @@
 {
-  "schema": "p3-engineering-gui/read-only-adapter-allowlist/v1",
-  "checkpoint": "P3-01_DISCOVERY_AND_CAPABILITY_MATRIX",
-  "subject_commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "schema": "p3-engineering-gui/read-only-adapter-allowlist/v2",
+  "checkpoint": "P3-01-R1_DISCOVERY_CORRECTIONS",
+  "subject_commit": "2be24d273bd4b9d7448af9357d1fd4e32e80ca46",
   "status": "PROPOSED_NOT_IMPLEMENTED",
   "purpose": "Describe, for a future read-only engineering-GUI adapter, exactly which backend operations may be called, in what mode, and under which precondition. This file introduces no endpoint, changes no guard, and authorises no request.",
+  "strict_invariant": {
+    "statement": "READ_ONLY_BACKEND accepts only explicitly allowlisted, source-reviewed GET operations.",
+    "prohibited_methods": [
+      "POST",
+      "PUT",
+      "PATCH",
+      "DELETE"
+    ],
+    "prohibited_features": [
+      "arbitrary HTTP execution",
+      "user-supplied endpoint path execution",
+      "redirects to non-allowlisted destinations",
+      "automatic fallback to mock data on network failure"
+    ],
+    "note": "Method is not sufficient on its own. A GET whose handler reconciles, lazily initialises, or otherwise mutates process is excluded even though it uses GET."
+  },
   "principles": [
-    "The adapter is read-only by default. A route is admissible only if it does not persist state, advance a cadence, mutate a registry, or issue an actuator command.",
+    "The adapter is read-only by default. A route is admissible only if it does not persist state, advance a cadence, mutate a registry, initialise a process-global resource, or issue an actuator command.",
     "Farm and plot identifiers are partition keys, not an authentication boundary. Admitting a route does not admit a caller.",
     "No credential, token value, or private endpoint is recorded here. Credential provisioning is out of scope for this checkpoint.",
+    "Transport admissibility is recorded separately from scientific classification and from persistence behaviour. A pure evaluation POST can be non-persistent without being eligible for READ_ONLY_BACKEND.",
     "The allowlist is a proposal for a future implementation checkpoint; it is not a statement that any client exists today."
   ],
   "caller_identity": {
     "model": "none_in_this_release",
     "note": "The canonical application has no user authentication or tenant model. `farm` and `plot` are caller-supplied partition keys used to scope data; they are not proof of ownership and must never be presented as an authorization decision.",
-    "open_obligations": ["M3-G01", "M3-B-RUNTIME-EXCEPTION-001"]
+    "open_obligations": [
+      "M3-G01",
+      "M3-B-RUNTIME-EXCEPTION-001"
+    ]
   },
-  "environments": {
-    "read_only": {
-      "description": "A GET-only view of committed runtime state. No synthetic inputs are accepted in this mode.",
-      "allowed_routes": [
-        {
-          "method": "GET",
-          "path": "/api/v1/integration/status",
-          "handler": "unified_integration_status()",
-          "source": "api/app.py L2690",
-          "mutates_state": false,
-          "reason": "Component and version identity; needed to label every subsequent view."
-        },
-        {
-          "method": "GET",
-          "path": "/api/v1/health",
-          "handler": "health()",
-          "source": "api/app.py L446",
-          "mutates_state": false,
-          "reason": "Liveness plus explicit actuation/device flags."
-        },
-        {
-          "method": "GET",
-          "path": "/api/v1/iot/status",
-          "handler": "iot_status()",
-          "source": "api/app.py L482",
-          "mutates_state": false,
-          "reason": "Reports the disabled adapter; must not imply a live device."
-        },
-        {
-          "method": "GET",
-          "path": "/api/v1/sensors/registry",
-          "handler": "get_sensor_registry()",
-          "source": "api/app.py L611",
-          "mutates_state": false,
-          "reason": "Logical sensor sources and their enabled flags."
-        },
-        {
-          "method": "GET",
-          "path": "/api/v1/sensors/mapping",
-          "handler": "get_feature_mapping()",
-          "source": "api/app.py L616",
-          "mutates_state": false,
-          "reason": "Canonical feature order and unit status; prevents unit invention."
-        },
-        {
-          "method": "GET",
-          "path": "/api/v1/workflow/plan",
-          "handler": "read_workflow_plan()",
-          "source": "api/app.py L2723",
-          "mutates_state": false,
-          "reason": "The six canonical journeys and their node sequences."
-        },
-        {
-          "method": "GET",
-          "path": "/api/v1/workflow/dependencies",
-          "handler": "workflow_active_dependencies()",
-          "source": "api/app.py L2728",
-          "mutates_state": false,
-          "reason": "Read-only dependency preview; not an approval."
-        },
-        {
-          "method": "GET",
-          "path": "/api/v1/components",
-          "handler": "unified_component_status()",
-          "source": "api/app.py L2704",
-          "mutates_state": false,
-          "reason": "Active rule and guidance versions."
-        },
-        {
-          "method": "GET",
-          "path": "/api/v1/models/crops",
-          "handler": "get_crop_model_registry()",
-          "source": "api/app.py L585",
-          "mutates_state": false,
-          "reason": "Configured versus loaded climate models."
-        },
-        {
-          "method": "GET",
-          "path": "/api/v1/profiles/crops",
-          "handler": "list_crops()",
-          "source": "api/app.py L679",
-          "mutates_state": false,
-          "reason": "Crop-profile catalogue; distinct from model availability."
-        },
-        {
-          "method": "GET",
-          "path": "/api/v1/irrigation/state",
-          "handler": "get_irrigation_state()",
-          "source": "api/app.py L820",
-          "mutates_state": false,
-          "reason": "Persisted irrigation state; read must not roll back counters."
-        },
-        {
-          "method": "GET",
-          "path": "/api/v1/pump-simulation/operations",
-          "handler": "handler L989",
-          "source": "api/app.py L989",
-          "mutates_state": false,
-          "reason": "Simulated operation list within a scope."
-        },
-        {
-          "method": "GET",
-          "path": "/api/v1/pump-simulation/accounting",
-          "handler": "get_pump_simulation_accounting()",
-          "source": "api/app.py L996",
-          "mutates_state": false,
-          "reason": "Reserved/delivered/uncertain accounting; must keep the three buckets separate."
-        },
-        {
-          "method": "GET",
-          "path": "/api/v1/vent-simulation/state",
-          "handler": "get_vent_simulation_state()",
-          "source": "api/app.py L2120",
-          "mutates_state": false,
-          "reason": "Per-window state plus fault assessment."
-        },
-        {
-          "method": "GET",
-          "path": "/api/v1/vent-simulation/overrides",
-          "handler": "list_vent_overrides()",
-          "source": "api/app.py L2215",
-          "mutates_state": false,
-          "reason": "Active override visibility; listing is not activation."
-        }
-      ],
-      "prohibited_routes": [
-        {
-          "method": "PUT",
-          "path": "/api/v1/irrigation/state",
-          "reason": "Privileged persistence write; requires a trusted-adapter token and a resolvable trusted timezone. Exposing it in a browser would create an unaudited write path."
-        },
-        {
-          "method": "POST",
-          "path": "/api/v1/irrigation/confirmed-dose",
-          "reason": "Privileged delivery record; an untrusted caller could forge a delivered volume."
-        },
-        {
-          "method": "PUT|DELETE",
-          "path": "/api/v1/models/crops/{crop_id}",
-          "reason": "Registry mutation; belongs to a reviewed change-control process."
-        },
-        {
-          "method": "POST",
-          "path": "/api/v1/models/reload",
-          "reason": "Process-wide reload; not a read operation."
-        },
-        {
-          "method": "PUT|DELETE",
-          "path": "/api/v1/sensors/registry/{sensor_id}",
-          "reason": "Registry mutation."
-        },
-        {
-          "method": "POST",
-          "path": "/api/v1/sensors/reload",
-          "reason": "Process-wide reload."
-        },
-        {
-          "method": "PUT|DELETE",
-          "path": "/api/v1/profiles/crops/{crop_id}",
-          "reason": "Registry mutation."
-        },
-        {
-          "method": "POST",
-          "path": "/api/v1/profiles/reload",
-          "reason": "Process-wide reload."
-        },
-        {
-          "method": "POST",
-          "path": "/api/v1/cycle",
-          "reason": "Advances the in-memory cadence buffer; a read view must not alter it."
-        },
-        {
-          "method": "DELETE",
-          "path": "/api/v1/readings",
-          "reason": "Destroys buffered readings; destructive."
-        },
-        {
-          "method": "POST",
-          "path": "/api/v1/vent-simulation/overrides",
-          "reason": "Grants temporary actuator authority, even in simulation; must not be reachable from a browser."
-        },
-        {
-          "method": "POST",
-          "path": "/api/v1/vent-simulation/overrides/{override_id}/release",
-          "reason": "Ends an override; privileged control."
-        }
-      ]
+  "profiles": {
+    "MOCK": {
+      "default": true,
+      "description": "Deterministic fixture source; synthetic values labelled; session-local state; no network dependency; no device communication.",
+      "backend_requests": "none"
     },
-    "simulator": {
-      "description": "An in-process, session-scoped exercise of the existing pump and vent state machines using synthetic inputs. No route in this mode writes to durable storage.",
-      "allowed_calls": [
-        {
-          "target": "services.pump_simulation.PumpSimulation",
-          "operation": "create / transition / read / accounting",
-          "input_origin": "synthetic only",
-          "precondition": "literal boolean simulation=true AND simulation_confirmed=true",
-          "side_effects": ["in-memory state only", "no database file", "no actuator command"],
-          "note": "Reuse the existing state machine rather than reimplementing it."
-        },
-        {
-          "target": "services.vent_simulation.VentSimulation",
-          "operation": "initialize / create / transition / read / override",
-          "input_origin": "synthetic only",
-          "precondition": "literal boolean simulation=true AND simulation_confirmed=true",
-          "side_effects": ["in-memory state only", "no database file", "no actuator command"],
-          "note": "Window A and B remain independent resources."
-        },
-        {
-          "target": "services.rule4_simulation",
-          "operation": "decision evaluation",
-          "input_origin": "synthetic measurements",
-          "precondition": "no persistence of derived dose as delivered volume",
-          "side_effects": ["none beyond return value"],
-          "note": "The returned dose is a recommendation, not a delivery."
-        },
-        {
-          "target": "services.vent_controller",
-          "operation": "advisory decision evaluation",
-          "input_origin": "synthetic or real observations",
-          "precondition": "no dispatch path",
-          "side_effects": ["none beyond return value"],
-          "note": "A decision is not a command."
-        },
-        {
-          "target": "data_collection.sensors_manager",
-          "operation": "synthetic ingestion validation",
-          "input_origin": "synthetic",
-          "precondition": "same unit/quality/timestamp/conflict rules as real ingestion",
-          "side_effects": ["in-memory cadence buffer only"],
-          "note": "Reusing the validator prevents a second, weaker validation path."
-        }
-      ],
-      "prohibited": [
-        {
-          "target": "services.persistence.GreenhouseStore",
-          "reason": "Constructing a store creates the SQLite file and opens a WAL database. Simulation must not share or create the owner database."
-        },
-        {
-          "target": "PUT /api/v1/irrigation/state",
-          "reason": "Would make simulated state indistinguishable from persisted owner state."
-        },
-        {
-          "target": "POST /api/v1/irrigation/confirmed-dose",
-          "reason": "Would forge a delivery record."
-        },
-        {
-          "target": "any actuator-facing transport",
-          "reason": "No actuator path exists in this release; none may be introduced by the GUI."
-        }
-      ]
+    "READ_ONLY_BACKEND": {
+      "default": false,
+      "description": "Explicit private isolated test configuration only. Strict reviewed GET allowlist. No mutations, no inference POST, no synthetic ingestion, no arbitrary host or request path, no credentials in frontend source.",
+      "backend_requests": "GET only, from the allowlist below"
     }
   },
+  "read_only_allowlist": {
+    "criteria": [
+      "Handler is a GET.",
+      "Handler was read at the recorded commit and shown not to write durable storage.",
+      "Handler was read at the recorded commit and shown not to mutate process-global state, registries, cadence buffers, or simulation resources.",
+      "Handler does not start background work or address a device.",
+      "Handler does not accept an arbitrary destination or path."
+    ],
+    "count": 18,
+    "note": "Eighteen routes are eligible. The count is deliberately smaller than the full GET surface; see excluded_routes for the reviewed exclusions.",
+    "routes": [
+      {
+        "path": "/api/v1/health",
+        "handler": "health()",
+        "source": "api/app.py L446",
+        "side_effect_review": "reads module globals and buffer length only",
+        "method": "GET"
+      },
+      {
+        "path": "/api/v1/iot/status",
+        "handler": "iot_status()",
+        "source": "api/app.py L482",
+        "side_effect_review": "delegates to adapter status; no connection attempt",
+        "method": "GET"
+      },
+      {
+        "path": "/api/v1/iot/contracts",
+        "handler": "iot_contracts()",
+        "source": "api/app.py L488",
+        "side_effect_review": "static example payload",
+        "method": "GET"
+      },
+      {
+        "path": "/api/v1/config",
+        "handler": "config()",
+        "source": "api/app.py L499",
+        "side_effect_review": "static feature contract and documentation notes",
+        "method": "GET"
+      },
+      {
+        "path": "/api/v1/providers",
+        "handler": "get_api_providers()",
+        "source": "api/app.py L519",
+        "side_effect_review": "registry listing",
+        "method": "GET"
+      },
+      {
+        "path": "/api/v1/models/registry",
+        "handler": "get_model_registry()",
+        "source": "api/app.py L524",
+        "side_effect_review": "reads two JSON configuration files",
+        "method": "GET"
+      },
+      {
+        "path": "/api/v1/sensors/registry",
+        "handler": "get_sensor_registry()",
+        "source": "api/app.py L611",
+        "side_effect_review": "reads validated registry",
+        "method": "GET"
+      },
+      {
+        "path": "/api/v1/sensors/mapping",
+        "handler": "get_feature_mapping()",
+        "source": "api/app.py L616",
+        "side_effect_review": "reads feature mapping",
+        "method": "GET"
+      },
+      {
+        "path": "/api/v1/workflow/plan",
+        "handler": "read_workflow_plan()",
+        "source": "api/app.py L2723",
+        "side_effect_review": "loads graph definition",
+        "method": "GET"
+      },
+      {
+        "path": "/api/v1/workflow/dependencies",
+        "handler": "workflow_active_dependencies()",
+        "source": "api/app.py L2728",
+        "side_effect_review": "read-only dependency preview; not an approval",
+        "method": "GET"
+      },
+      {
+        "path": "/api/v1/components",
+        "handler": "unified_component_status()",
+        "source": "api/app.py L2704",
+        "side_effect_review": "imports registries and reports versions",
+        "method": "GET"
+      },
+      {
+        "path": "/api/v1/integration/status",
+        "handler": "unified_integration_status()",
+        "source": "api/app.py L2690",
+        "side_effect_review": "reports identity and rule authority",
+        "method": "GET"
+      },
+      {
+        "path": "/api/v1/profiles/crops",
+        "handler": "list_crops()",
+        "source": "api/app.py L679",
+        "side_effect_review": "reads profile catalogue",
+        "method": "GET"
+      },
+      {
+        "path": "/api/v1/irrigation/state",
+        "handler": "get_irrigation_state()",
+        "source": "api/app.py L820",
+        "side_effect_review": "GreenhouseStore.get_irrigation_state documents itself as a pure read; a newer requested day returns an in-memory derived view and is never persisted",
+        "method": "GET"
+      },
+      {
+        "path": "/api/v1/vent-simulation/state",
+        "handler": "get_vent_simulation_state()",
+        "source": "api/app.py L2120",
+        "side_effect_review": "safety_snapshot reads; project_state states no lazy reconciliation and no mutation",
+        "method": "GET"
+      },
+      {
+        "path": "/api/v1/vent-simulation/operations/{operation_id}",
+        "handler": "get_vent_simulation_operation()",
+        "source": "api/app.py L2091",
+        "side_effect_review": "project_operation; comment states the read never mutates storage",
+        "method": "GET"
+      },
+      {
+        "path": "/api/v1/vent-simulation/overrides",
+        "handler": "list_vent_overrides()",
+        "source": "api/app.py L2215",
+        "side_effect_review": "list_overrides; read-only listing",
+        "method": "GET"
+      },
+      {
+        "path": "/api/v1/vent-simulation/overrides/{override_id}",
+        "handler": "get_vent_override()",
+        "source": "api/app.py L2187",
+        "side_effect_review": "get_override; docstring states never mutates storage",
+        "method": "GET"
+      }
+    ]
+  },
+  "excluded_routes": [
+    {
+      "method": "GET",
+      "path": "/api/v1/models/crops",
+      "handler": "get_crop_model_registry()",
+      "source": "api/app.py L585",
+      "reason": "Lazily constructs CropModelRouter and stores it in a module global on first call; may load pipelines. Process-state initialisation, not a pure read."
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/pump-simulation/operations",
+      "handler": "list_pump_simulation_operations()",
+      "source": "api/app.py L989",
+      "reason": "list_operations() opens BEGIN IMMEDIATE and calls _reconcile_resource(), which persists lazy timeout reconciliation."
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/pump-simulation/operations/{operation_id}",
+      "handler": "get_pump_simulation_operation()",
+      "source": "api/app.py L976",
+      "reason": "PumpSimulation.get() calls _reconcile_one(), which persists a computed timeout and a timeout event."
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/pump-simulation/accounting",
+      "handler": "get_pump_simulation_accounting()",
+      "source": "api/app.py L996",
+      "reason": "accounting_for_resource() calls _reconcile_resource() inside BEGIN IMMEDIATE."
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/rules/5/evaluate",
+      "handler": "evaluate_disease_rule_only()",
+      "source": "api/app.py L2682",
+      "reason": "Advisory and non-persistent, but a POST. Not eligible for READ_ONLY_BACKEND; reachable only from a separate, explicitly non-read-only evaluation context."
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/readings",
+      "handler": "_ingest_reading()",
+      "source": "api/app.py L2278",
+      "reason": "Mutates the in-memory cadence buffer. An in-memory write is still a process-state mutation."
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/readings/batch",
+      "handler": "L2289",
+      "source": "api/app.py L2289",
+      "reason": "Mutates the in-memory cadence buffer."
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/cycle",
+      "handler": "L2399",
+      "source": "api/app.py L2399",
+      "reason": "Advances the cadence buffer."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/readings",
+      "handler": "clear_readings()",
+      "source": "api/app.py L2659",
+      "reason": "Destroys buffered readings."
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/irrigation/state",
+      "handler": "put_irrigation_state()",
+      "source": "api/app.py L748",
+      "reason": "Privileged persistence write; requires a trusted-adapter token."
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/irrigation/confirmed-dose",
+      "handler": "record_confirmed_irrigation()",
+      "source": "api/app.py L775",
+      "reason": "Privileged delivery record; an untrusted caller could forge a delivered volume."
+    },
+    {
+      "method": "PUT|DELETE",
+      "path": "/api/v1/models/crops/{crop_id}",
+      "handler": "upsert_crop_model() / delete_crop_model()",
+      "source": "api/app.py L549, L566",
+      "reason": "Registry mutation."
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/models/reload",
+      "handler": "reload_crop_models()",
+      "source": "api/app.py L598",
+      "reason": "Process-wide reload; not a read operation."
+    },
+    {
+      "method": "PUT|DELETE",
+      "path": "/api/v1/sensors/registry/{sensor_id}",
+      "handler": "upsert_sensor() / delete_sensor()",
+      "source": "api/app.py L621, L635",
+      "reason": "Registry mutation."
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sensors/reload",
+      "handler": "reload_sensor_configuration()",
+      "source": "api/app.py L650",
+      "reason": "Process-wide reload."
+    },
+    {
+      "method": "PUT|DELETE",
+      "path": "/api/v1/profiles/crops/{crop_id}",
+      "handler": "upsert_crop() / delete_crop()",
+      "source": "api/app.py L692, L705",
+      "reason": "Registry mutation."
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/profiles/reload",
+      "handler": "reload_profiles()",
+      "source": "api/app.py L719",
+      "reason": "Process-wide reload."
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/pump-simulation/operations",
+      "handler": "create_pump_simulation_operation()",
+      "source": "api/app.py L872",
+      "reason": "Creates a persistent simulated operation; simulation-only, never an actuator command."
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/pump-simulation/operations/{operation_id}/transitions",
+      "handler": "record_pump_simulation_transition()",
+      "source": "api/app.py L931",
+      "reason": "Mutates simulated operation state."
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/vent-simulation/initialize",
+      "handler": "initialize_vent_simulation()",
+      "source": "api/app.py L1903",
+      "reason": "Initialises a simulated window lane; simulation-only."
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/vent-simulation/evaluate",
+      "handler": "evaluate_vent_simulation()",
+      "source": "api/app.py L1925",
+      "reason": "Evaluation endpoint; non-persistent but a POST, therefore not read-only eligible."
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/vent-simulation/operations",
+      "handler": "create_vent_simulation_operation()",
+      "source": "api/app.py L1965",
+      "reason": "Creates a simulated window operation."
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/vent-simulation/operations/{operation_id}/transitions",
+      "handler": "transition_vent_simulation_operation()",
+      "source": "api/app.py L2000",
+      "reason": "Mutates simulated window state."
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/vent-simulation/operations/{operation_id}/safety",
+      "handler": "observe_vent_operation_safety()",
+      "source": "api/app.py L2070",
+      "reason": "Records a safety observation."
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/vent-simulation/overrides",
+      "handler": "activate_vent_override()",
+      "source": "api/app.py L2142",
+      "reason": "Grants temporary actuator authority, even in simulation."
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/vent-simulation/overrides/{override_id}/release",
+      "handler": "release_vent_override()",
+      "source": "api/app.py L2165",
+      "reason": "Ends an override; privileged control."
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/workflow/evaluate",
+      "handler": "evaluate_workflow()",
+      "source": "api/unified_workflow.py L1406",
+      "reason": "Six-journey evaluation. Non-persistent but a POST; not read-only eligible."
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/workflow/monitor",
+      "handler": "monitor_with_optional_image()",
+      "source": "api/unified_workflow.py L1419",
+      "reason": "Multipart monitoring with optional image inference; a POST."
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/disease/predict",
+      "handler": "disease_predict()",
+      "source": "agrisense/api.py",
+      "reason": "Image inference; a POST. Not read-only eligible."
+    }
+  ],
   "derived_value_rules": {
     "co2_ppm_from_raw": "PROHIBITED. raw_adc is a count, not a concentration.",
     "ppfd_from_lux": "PROHIBITED. Lux is not PPFD; no conversion is validated.",
@@ -276,13 +400,24 @@
   },
   "labeling_requirements": {
     "synthetic_values": "Every synthetic value must carry a visible SYNTHETIC marker and must never be rendered in the same visual register as a measured value.",
-    "fixture_data": "Any fixture-derived value must retain the A4 fixture provenance (bundle-manifest hash) so it is not mistaken for backend output.",
+    "fixture_data": "Any fixture-derived value must retain its fixture provenance so it is not mistaken for backend output.",
     "inference": "A model output must be labelled with the model version and must never be rendered as a diagnosis.",
     "mock_results": "A mock result must never be presented as an inference result."
   },
+  "isolation_preconditions": [
+    "No production or owner-data connectivity.",
+    "No public deployment.",
+    "No physical device connectivity.",
+    "No credential entry into the browser bundle.",
+    "No arbitrary remote host configuration.",
+    "No actual farm/plot operational data access.",
+    "Optional backend access is limited to an explicitly configured private loopback test backend with synthetic data and an isolated store.",
+    "Any test that imports api.app must set AGRISENSE_DB_PATH to a dedicated temporary path before import."
+  ],
   "notes": [
     "This allowlist does not create a route and does not weaken any existing guard.",
     "The trusted-adapter token environment variable is referenced by name only; no value is recorded.",
-    "Any future use of these routes must add a dedicated authorization review; the absence of a tenant model is a known gap, not a temporary omission."
+    "Any future use of these routes must add a dedicated authorization review; the absence of a tenant model is a known gap, not a temporary omission.",
+    "A handler change invalidates the corresponding entry; eligibility must be re-reviewed rather than inherited."
   ]
 }

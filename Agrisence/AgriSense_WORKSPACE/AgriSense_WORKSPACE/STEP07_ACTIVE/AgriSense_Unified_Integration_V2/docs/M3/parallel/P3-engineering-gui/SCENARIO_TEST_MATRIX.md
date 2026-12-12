@@ -402,6 +402,39 @@ classification, and planned test type.
 - **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
 - **Planned test:** boundary and fuzz test; negative control is the A4 fixture `neg-vent-measurement-bool-value.json`.
 
+### S37 — GET routes that write are excluded from the read-only adapter
+
+- **Provenance:** `api/app.py` L976, L989, L996; `services/pump_simulation.py` `_reconcile_one()` L728, `_reconcile_resource()` L788, `_persist()` L796; `services/vent_simulation.py` `project_state()` L941 (the contrasting read-only projection).
+- **Features:** P3-E-04, P3-E-05, P3-E-06, P3-E-11.
+- **Preconditions:** an operation past its computed deadline, or a pending timeout that has not yet been reconciled.
+- **Input:** a `GET` to `/api/v1/pump-simulation/operations` or `/pump-simulation/accounting`.
+- **Expected behaviour:** the handler may persist a timeout transition (`version` increment plus a `timeout:*` event) as a side effect of a GET. The response itself looks like a read.
+- **Safety invariant:** a GET that writes must never be admitted to `READ_ONLY_BACKEND`. Eligibility is decided by observed handler behaviour, not by HTTP method.
+- **Capability classification:** `IMPLEMENTED_NOT_VERIFIED` (behaviour read from source; not executed here).
+- **Planned test:** fault-inject an expired running operation, call the GET twice, and assert that the second call returns the reconciled status and that an idempotency check prevents a duplicate timeout event; separately assert that the adapter rejects the route at compile time.
+
+### S38 — Non-GET operations are never read-only eligible
+
+- **Provenance:** `READ_ONLY_ADAPTER_ALLOWLIST.json` `strict_invariant`; `FEATURE_CONTRACT_MATRIX.json` `read_only_eligibility` block.
+- **Features:** P3-D-10, P3-D-12, P3-F-03, P3-G-04, P3-G-06, P3-G-07, P3-E-08, P3-E-09.
+- **Preconditions:** a candidate adapter implementation.
+- **Input:** any `POST`, `PUT`, `PATCH` or `DELETE` request, including advisory evaluation and inference.
+- **Expected behaviour:** the adapter refuses the request before dispatch; a pure evaluation `POST` is not admitted merely because it does not persist.
+- **Safety invariant:** `read_only_backend_eligible` is `false` for every non-GET record and for every record without a concrete verified route.
+- **Capability classification:** `IMPLEMENTED_NOT_VERIFIED` (design invariant; no client exists).
+- **Planned test:** static scan of the adapter for method literals and path parameters; negative test asserting no fallback to fixture data after a network failure.
+
+### S39 — Lazy initialisation is not a read
+
+- **Provenance:** `api/app.py` L585 (`get_crop_model_registry` caches `crop_router` in a module global); `services/pump_simulation.py` L2656 (`get()` calls `_reconcile_one`).
+- **Features:** P3-D-08, P3-E-04.
+- **Preconditions:** first request to a lazily initialised handler.
+- **Input:** a GET.
+- **Expected behaviour:** the handler may create and cache a process-global object, or persist a reconciled state transition.
+- **Safety invariant:** both behaviours disqualify the route from the executable read-only adapter; neither may be used as a reason to relax the invariant.
+- **Capability classification:** `IMPLEMENTED_NOT_VERIFIED`.
+- **Planned test:** instrument a counter for router construction and for row updates; assert a GET produces zero writes in the eligible set and a non-zero count in the excluded set.
+
 ### S36 — Unauthenticated mutation rejection
 
 - **Provenance:** `api/app.py` `_trusted_adapter`; `neg-irrigation-state-missing-token.json`.
@@ -442,6 +475,8 @@ classification, and planned test type.
 | JSON/CSV export without secrets | S28 |
 | Theme / language / RTL | S29 |
 | Keyboard and responsive navigation | S30 |
+| GET routes with write side effects | S37, S39 |
+| Non-GET or unverified-route eligibility | S38 |
 
 ## 4. Explicit non-claims
 
@@ -451,3 +486,6 @@ classification, and planned test type.
   was produced at other commits and is not re-run or re-labelled here.
 * Scenario IDs are stable discovery identifiers, not test-run identifiers. A
   future implementation checkpoint may attach execution results to them.
+* S37–S39 encode the P3-01-R1 correction that transport admissibility and
+  side-effect safety are separate dimensions; they do not change any capability
+  status recorded in the feature matrix.

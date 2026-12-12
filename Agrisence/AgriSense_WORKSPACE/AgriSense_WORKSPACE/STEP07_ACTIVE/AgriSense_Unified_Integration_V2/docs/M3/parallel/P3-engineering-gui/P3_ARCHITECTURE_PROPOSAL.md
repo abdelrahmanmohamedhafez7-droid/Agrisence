@@ -85,9 +85,12 @@ Three properties of this topology are deliberate:
 * **The simulator has no database.** It runs in-process and dies with the
   session. That is the structural guarantee behind "simulation-only reset":
   there is nothing durable to corrupt.
-* **The read-only view has no write path.** It calls only `GET` routes and, for
-  `POST /api/v1/readings`, the synthetic-ingestion route, which writes to the
-  in-memory cadence buffer only.
+* **The read-only view has no write path.** It calls only allowlisted `GET`
+  routes whose handlers were reviewed for transitive side effects. No `POST`,
+  `PUT`, `PATCH` or `DELETE` is permitted — including advisory evaluation,
+  inference and synthetic ingestion — regardless of whether the operation
+  would leave durable storage untouched. Synthetic ingestion belongs to the
+  simulator/mock profile, not to the read-only profile.
 * **No path connects the simulator to the actuator.** The pump and vent
   simulations expose `physical_pump_command: false` and
   `physical_actuation: false`; the GUI must preserve those fields rather than
@@ -95,9 +98,11 @@ Three properties of this topology are deliberate:
 
 ## 4. Read-only real-data view
 
-### 4.1 Which routes
+### 4.1 Candidate GET routes (transport admissibility only)
 
-| Panel | Route | Method | Mutating? |
+A route appearing in this table is **transport-eligible**, not thereby safe for
+production or owner data. Method alone does not establish read-only semantics;
+see §4.3 for the per-handler side-effect review.
 |---|---|---|---|
 | System status | `/api/v1/integration/status` | GET | no |
 | Health | `/api/v1/health` | GET | no |
@@ -114,7 +119,6 @@ Three properties of this topology are deliberate:
 | Pump accounting | `/api/v1/pump-simulation/accounting` | GET | no |
 | Vent state | `/api/v1/vent-simulation/state` | GET | no |
 | Vent overrides | `/api/v1/vent-simulation/overrides` | GET | no |
-| Rule 5 evaluation (advisory) | `/api/v1/rules/5/evaluate` | POST | no durable write; returns guidance only |
 
 ### 4.2 Explicitly excluded from the read-only view
 
@@ -128,10 +132,68 @@ Three properties of this topology are deliberate:
 * `DELETE /api/v1/readings` — clears the in-memory buffer.
 * `POST /api/v1/vent-simulation/overrides` and `/release` — privileged actuator
   authority, even in simulation.
+* `POST /api/v1/rules/5/evaluate` — advisory, non-persistent, and still a
+  `POST`. It is **not** eligible for `READ_ONLY_BACKEND`; it may only be reached
+  from an explicitly separate, non-read-only evaluation context.
+* `POST /api/v1/readings`, `POST /api/v1/readings/batch`, `POST /api/v1/cycle`,
+  `DELETE /api/v1/readings` — mutate the in-memory cadence buffer. An
+  in-memory write is still a process-state mutation; it is not read-only.
+* `GET /api/v1/pump-simulation/operations`,
+  `GET /api/v1/pump-simulation/operations/{operation_id}` and
+  `GET /api/v1/pump-simulation/accounting` — reviewed and **excluded**. Each
+  opens `BEGIN IMMEDIATE` and calls `_reconcile_one()`/`_reconcile_resource()`,
+  which lazily persists a computed timeout (row update plus a timeout event).
+  A GET that can write is not read-only.
+* `GET /api/v1/models/crops` — reviewed and **excluded** from the executable
+  adapter. The handler lazily constructs `CropModelRouter` and stores it in a
+  module global on first call, and may load pipelines. That is process-state
+  initialisation, not a pure read; it may also be expensive enough to matter
+  for an interactive client.
 
 The exclusion is not cosmetic. Several of these routes accept a caller-supplied
 identifier and mutate process state; exposing them in a browser would turn a
 read-only surface into a write surface.
+
+### 4.3 Per-handler side-effect review
+
+The review below is the basis for the eligibility decisions above. It records
+what was inspected, not an assumption drawn from HTTP verbs.
+
+| Route | Handler | Observed behaviour | Eligible |
+|---|---|---|---|
+| `GET /api/v1/health` | `health()` L446 | reads module globals and buffer length | yes |
+| `GET /api/v1/iot/status` | `iot_status()` L482 | delegates to adapter status; no connection attempt | yes |
+| `GET /api/v1/iot/contracts` | `iot_contracts()` L488 | static example payload | yes |
+| `GET /api/v1/config` | `config()` L499 | static feature contract and documentation notes | yes |
+| `GET /api/v1/providers` | `get_api_providers()` L519 | registry listing | yes |
+| `GET /api/v1/models/registry` | `get_model_registry()` L524 | reads two JSON files | yes |
+| `GET /api/v1/sensors/registry` | `get_sensor_registry()` L611 | reads validated registry | yes |
+| `GET /api/v1/sensors/mapping` | `get_feature_mapping()` L616 | reads feature mapping | yes |
+| `GET /api/v1/workflow/plan` | `read_workflow_plan()` L2723 | loads graph definition | yes |
+| `GET /api/v1/workflow/dependencies` | `workflow_active_dependencies()` L2728 | read-only dependency preview | yes |
+| `GET /api/v1/components` | `unified_component_status()` L2704 | imports registries and reports versions | yes |
+| `GET /api/v1/integration/status` | `unified_integration_status()` L2690 | reports identity and rule authority | yes |
+| `GET /api/v1/profiles/crops` | `list_crops()` L679 | reads profile catalogue | yes |
+| `GET /api/v1/irrigation/state` | `get_irrigation_state()` L820 | `GreenhouseStore.get_irrigation_state` documents itself as a pure read; a newer requested day returns an in-memory derived view (`state_basis: read_only_derived`) and is never persisted | yes, conditional on source review remaining valid |
+| `GET /api/v1/vent-simulation/state` | `get_vent_simulation_state()` L2120 | `safety_snapshot` reads; `project_state` states "no lazy reconciliation, no mutation" | yes |
+| `GET /api/v1/vent-simulation/operations/{operation_id}` | L2091 | `project_operation`; comment states the read never mutates storage | yes |
+| `GET /api/v1/vent-simulation/overrides` | L2215 | `list_overrides` — read-only listing | yes |
+| `GET /api/v1/vent-simulation/overrides/{override_id}` | L2187 | `get_override`; docstring "never mutates storage" | yes |
+| `GET /api/v1/models/crops` | L585 | lazily constructs and caches `CropModelRouter` in a module global; may load pipelines | **no** |
+| `GET /api/v1/pump-simulation/operations` | L989 | `list_operations` runs `BEGIN IMMEDIATE` and lazy timeout reconciliation | **no** |
+| `GET /api/v1/pump-simulation/operations/{operation_id}` | L976 | `get()` calls `_reconcile_one()` | **no** |
+| `GET /api/v1/pump-simulation/accounting` | L996 | `accounting_for_resource` runs `_reconcile_resource()` | **no** |
+
+Two further exclusions are deliberate rather than technical:
+
+* `GET /api/v1/models/registry` exposes adapter families and configuration;
+  it is transport-eligible but contains no tenant data.
+* `GET /api/v1/iot/status` reports a disabled adapter in this release. Its
+  eligibility is a statement about the handler, not about any live device.
+
+The allowlist is therefore **eighteen** routes, not the full GET surface, and it
+is a source-reviewed proposal rather than a claim that every one of them is
+safe against future handler changes. Any handler edit invalidates its entry.
 
 ## 5. Simulator mode
 
@@ -158,6 +220,11 @@ Synthetic inputs enter through the same validation surface as real readings:
 synthetic batch obeys the same unit, quality, timestamp-skew, and conflict rules
 as a real one. The GUI labels every synthetic value with a `SYNTHETIC` marker and
 never mixes synthetic and real values in one window without a visible separator.
+
+This path is **not** part of `READ_ONLY_BACKEND`. It is a simulator/mock-profile
+capability: it posts readings and therefore mutates the in-memory cadence
+buffer. It is permitted only in the mock profile or an explicitly isolated test
+profile, never in the read-only profile.
 
 ### 5.3 Synthetic image inputs
 
@@ -254,6 +321,10 @@ this environment (limitation L-02), so screen-reader behaviour remains unverifie
 ## 11. What this proposal deliberately does not do
 
 * It does not add a backend route, a schema, a migration, or a registry entry.
+* It does not treat any non-`GET` operation as read-only, and it does not treat
+  a non-persistent `POST` as eligible for `READ_ONLY_BACKEND`.
+* It does not treat `GET` as automatically safe: several GET handlers reconcile
+  or lazily initialise state and are excluded on that basis.
 * It does not reimplement any rule, model, or conversion in JavaScript.
 * It does not introduce a shadow ledger of physical deliveries.
 * It does not claim that the simulator's synthetic state equals a device state.

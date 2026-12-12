@@ -78,3 +78,28 @@ not created by anything in this checkpoint. It is recorded in
 `STATUS.md` §8.1 and `02_REMOTE_INVENTORY.md` §3 rather than omitted, because an
 unexplained head-count change would otherwise look like an anomaly in this
 lane's history.
+
+## Revision R1 — P3-01-R1 targeted corrections
+
+Independent review conditionally accepted the published discovery package and
+required five targeted corrections. This revision applies them without
+repeating discovery or re-running the A4 campaign.
+
+- **R1-C01** — read-only semantics tightened: only allowlisted, source-reviewed
+  `GET` operations are eligible; all non-`GET` operations, including advisory
+  evaluation and synthetic ingestion, are excluded. The proposal, allowlist
+  and scenario matrix were reconciled.
+- **R1-C02** — `read_only_backend_eligible` added to every feature record;
+  `read_only_safe` re-reviewed and corrected for `/api/v1/models/crops` and the
+  three `/api/v1/pump-simulation/*` reads, which reconcile or lazily initialise
+  state inside a `GET`.
+- **R1-C03** — authorization and isolation boundaries documented; owner-data and
+  production connectivity excluded; loopback test backend only; `AGRISENSE_DB_PATH`
+  guard documented.
+- **R1-C04** — coordination fields added to `STATUS.json`; identity statements
+  aligned across STATUS.md, STATUS.json, RECOVERY.md and this changelog.
+- **R1-C05** — documented unit and provenance ambiguities preserved; no invented
+  conversions; timeline claims bounded.
+
+Added `evidence/P3-01-R1/` (correction record, validation results, validator
+source) and extended `SCENARIO_TEST_MATRIX.md` with S37–S39.
