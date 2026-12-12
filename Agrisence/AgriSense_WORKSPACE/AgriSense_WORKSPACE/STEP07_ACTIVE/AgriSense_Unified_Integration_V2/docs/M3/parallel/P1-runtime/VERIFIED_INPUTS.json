@@ -648,5 +648,10 @@
   ],
   "cp02_a_receipts": "evidence/CP02-A/archive-intake.json",
   "cp03_reuse_receipt": "evidence/CP03-B/native-build.txt",
-  "cp04_package_sources": "evidence/CP04-E1/source-identities.txt"
+  "cp04_package_sources": "evidence/CP04-E1/source-identities.txt",
+  "cp05_broker_sources": [
+    "evidence/CP05-A/build.txt",
+    "evidence/CP05-A/source-identities.txt",
+    "evidence/CP05-A/paho-provenance.json"
+  ]
 }

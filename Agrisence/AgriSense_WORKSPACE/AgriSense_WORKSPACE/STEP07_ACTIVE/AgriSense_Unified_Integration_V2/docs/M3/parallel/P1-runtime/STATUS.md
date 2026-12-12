@@ -1,5 +1,5 @@
-# P1-02-CP04 — local checkpoint
+# P1-03-CP05 — local transport checkpoint
 
-Published CP03: `d08dcb59ae1d117d4b0d67c86e7081a194a74200`. Native runtime reused. Package stage exits: `{'e1': 0, 'e2': 0, 'e3': 0}`. Canonical qualification: `True`.
+Published CP04 `7a1f016237b437742cf306d8bd851ffef228482c` is technically accepted in the producing allocation. Central resolved pytest: preserve canonical pytest==9.2.0, add no extra test distributions. Five focused controls and guarded A3 readiness passed; transport evidence gaps remain. No lane or project acceptance.
 
-Next: Independent Central review; no further lane execution.
+Next: Central review; capture live broker PID/socket and descriptor correlation and separately scoped fixed-window negative delivery if required before transport acceptance.

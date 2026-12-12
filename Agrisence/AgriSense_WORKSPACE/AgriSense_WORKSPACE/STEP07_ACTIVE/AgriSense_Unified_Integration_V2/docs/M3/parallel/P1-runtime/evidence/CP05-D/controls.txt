@@ -1,0 +1,50 @@
+Selected: tests/test_f04_mqtt_tls_acl.py::test_the_negotiated_protocol_is_never_below_tls_1_2
+Selected: tests/test_f04_mqtt_tls_acl.py::test_a_device_cannot_subscribe_to_another_devices_down_topic
+Selected: tests/test_f04_mqtt_tls_acl.py::test_the_gateway_can_read_every_devices_up_topic
+Selected: tests/test_f04_trusted_publisher.py::test_T1_each_device_resolves_from_the_broker_named_publisher
+Selected: tests/test_f04_trusted_publisher.py::test_T5_exact_bytes_source_topic_and_publisher_arrive_together
+.....                                                                    [100%]
+5 passed in 8.94s
+pytest_exit=0
+listener 58125 127.0.0.1
+allow_anonymous false
+require_certificate true
+1797095472: Opening ipv4 listen socket on port 58125.
+1797095472: New client connected from 127.0.0.1:33673 as tls-probe (p5, c1, k30, u'device-one').
+1797095472: mosquitto version 2.0.23 terminating
+listener removed: 58125
+listener 47647 127.0.0.1
+allow_anonymous false
+require_certificate true
+1797095473: Opening ipv4 listen socket on port 47647.
+1797095473: New client connected from 127.0.0.1:38983 as legit-d1 (p5, c1, k30, u'device-one').
+1797095474: New client connected from 127.0.0.1:41633 as d2-reader (p5, c1, k30, u'device-two').
+1797095474: New client connected from 127.0.0.1:33747 as gw (p5, c1, k30, u'f04-gateway').
+1797095474: mosquitto version 2.0.23 terminating
+listener removed: 47647
+listener 57621 127.0.0.1
+allow_anonymous false
+require_certificate true
+1797095475: Opening ipv4 listen socket on port 57621.
+1797095475: New client connected from 127.0.0.1:48931 as gw-reader (p5, c1, k30, u'f04-gateway').
+1797095476: New client connected from 127.0.0.1:34041 as pub-d1 (p5, c1, k30, u'device-one').
+1797095476: New client connected from 127.0.0.1:59163 as pub-d2 (p5, c1, k30, u'device-two').
+1797095476: mosquitto version 2.0.23 terminating
+listener removed: 57621
+listener 34299 127.0.0.1
+allow_anonymous false
+require_certificate true
+1797095477: Opening ipv4 listen socket on port 34299.
+1797095477: New client connected from 127.0.0.1:39345 as witness-T1 (p5, c1, k30, u'f04-gateway').
+1797095478: New client connected from 127.0.0.1:46081 as pub-d1 (p5, c1, k30, u'device-one').
+1797095478: New client connected from 127.0.0.1:50377 as pub-d2 (p5, c1, k30, u'device-two').
+1797095478: mosquitto version 2.0.23 terminating
+listener removed: 34299
+listener 55255 127.0.0.1
+allow_anonymous false
+require_certificate true
+1797095479: Opening ipv4 listen socket on port 55255.
+1797095479: New client connected from 127.0.0.1:50161 as gw-r2 (p5, c0, k30, u'f04-gateway').
+1797095479: New client connected from 127.0.0.1:58511 as pub-d1 (p5, c1, k30, u'device-one').
+1797095480: mosquitto version 2.0.23 terminating
+listener removed: 55255

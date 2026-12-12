@@ -1,5 +1,7 @@
 # Changes
 
+- P1-03-CP05: accepted CP04 identity, canonical pytest disposition, isolated broker/client/plugin, five focused controls and guarded A3 startup.
+
 - P1-02-CP04: package stage exits `{'e1': 0, 'e2': 0, 'e3': 0}`; same-runtime qualification `True`.
 - P1-02-CP03: CP03-B native foundation and functional libffi passed; CP03-C canonical CPython 3.12.12 native identities, ctypes and critical linkage passed; CP03-D GLVND 1.6.0 build, real X11 linkage and headless GLX symbol probe passed.
 - P1-02-CP02: authenticated published CP01; verified and cached all 11 source archives; added private intake orchestration. Exact build-tools freeze verified.

@@ -241,5 +241,6 @@
       "native_identity": true,
       "gpu_devices": []
     }
-  }
+  },
+  "cp05_preservation": "evidence/CP05-F/preservation.txt"
 }

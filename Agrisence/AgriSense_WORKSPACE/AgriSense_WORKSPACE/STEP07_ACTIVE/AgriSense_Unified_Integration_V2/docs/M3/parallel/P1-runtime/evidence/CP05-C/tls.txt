@@ -1,0 +1,26 @@
+listener 58125 127.0.0.1
+allow_anonymous false
+require_certificate true
+1797095472: Opening ipv4 listen socket on port 58125.
+listener removed: 58125
+listener 47647 127.0.0.1
+allow_anonymous false
+require_certificate true
+1797095473: Opening ipv4 listen socket on port 47647.
+listener removed: 47647
+listener 57621 127.0.0.1
+allow_anonymous false
+require_certificate true
+1797095475: Opening ipv4 listen socket on port 57621.
+listener removed: 57621
+listener 34299 127.0.0.1
+allow_anonymous false
+require_certificate true
+1797095477: Opening ipv4 listen socket on port 34299.
+listener removed: 34299
+listener 55255 127.0.0.1
+allow_anonymous false
+require_certificate true
+1797095479: Opening ipv4 listen socket on port 55255.
+listener removed: 55255
+Initial PKI setup failed because the private OpenSSL config was not installed. Scoped OPENSSL_CONF points to the verified OpenSSL source apps/openssl.cnf; no global or runtime changes.

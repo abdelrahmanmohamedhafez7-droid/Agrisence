@@ -1,20 +1,23 @@
 {
   "lane": "P1",
-  "checkpoint": "P1-02-CP04",
+  "checkpoint": "P1-03-CP05",
   "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-  "subject_sha": "d08dcb59ae1d117d4b0d67c86e7081a194a74200",
-  "subject_role": "Published CP03 entry, not containing commit",
+  "subject_sha": "7a1f016237b437742cf306d8bd851ffef228482c",
+  "subject_role": "Published CP04 entry, not containing commit",
   "status": "DEVELOPMENT_CHECKPOINT",
   "lane_accepted": false,
   "project_accepted": false,
   "completed": [
-    "E1 exit 0",
-    "E2 exit 0",
-    "E3 exit 0"
+    "Private Mosquitto 2.0.23 and Paho 2.1.0",
+    "Private F04 forwarding plugin",
+    "Five focused TLS/MQTT controls",
+    "A3 loopback health and assigned database attestation",
+    "Canonical freeze preservation"
   ],
   "remaining": [
-    "Central review",
-    "P1-03 through P1-05",
+    "Central review and transport evidence gaps",
+    "P1-04",
+    "P1-05",
     "RT02 and Central regression"
   ],
   "dependency_pins": {
@@ -24,16 +27,22 @@
     "general_central": "d62fd8313f1ff9d566c381ac1e784a943cdc9d33",
     "published_cp01": "d9afea99d1945f54eec22c9f08cddc4af9ad3acf",
     "published_cp02": "0af2fcb8b87f36c1b7740a77374ec14573182a99",
-    "published_cp03": "d08dcb59ae1d117d4b0d67c86e7081a194a74200"
+    "published_cp03": "d08dcb59ae1d117d4b0d67c86e7081a194a74200",
+    "published_cp04": "7a1f016237b437742cf306d8bd851ffef228482c"
   },
-  "test_results": "evidence/CP04-QUALIFICATION/result.json",
-  "blockers": [],
-  "next_action": "Independent Central review; no further lane execution",
+  "test_results": "evidence/CP05-D/controls.txt",
+  "blockers": [
+    "Central review; capture live broker PID/socket and descriptor correlation and separately scoped fixed-window negative delivery if required before transport acceptance"
+  ],
+  "next_action": "Central review; capture live broker PID/socket and descriptor correlation and separately scoped fixed-window negative delivery if required before transport acceptance",
   "general_central_review_required": true,
   "owner_action_required": false,
   "published_cp01": "d9afea99d1945f54eec22c9f08cddc4af9ad3acf",
   "cp01_development_accepted": true,
   "runtime_qualified": true,
   "published_cp02": "0af2fcb8b87f36c1b7740a77374ec14573182a99",
-  "published_cp03": "d08dcb59ae1d117d4b0d67c86e7081a194a74200"
+  "published_cp03": "d08dcb59ae1d117d4b0d67c86e7081a194a74200",
+  "published_cp04": "7a1f016237b437742cf306d8bd851ffef228482c",
+  "p1_03_technical_candidate_ready": false,
+  "pytest_central_disposition": "Preserve pytest==9.2.0 as canonical; no extra test distributions"
 }

@@ -1,0 +1,27 @@
+{
+  "pid": 43785,
+  "command": [
+    "/home/user/p1-runtime/candidate-p102/venv/bin/python",
+    "-E",
+    "-s",
+    "-S",
+    "-B",
+    "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3/a3_launch.py",
+    "--mode",
+    "server",
+    "--port",
+    "43297"
+  ],
+  "assigned_db": "/tmp/p1-cp05-a3-d4p768by/assignments/proc-cp05/state.sqlite3",
+  "db_absent_before": true,
+  "health_status": 200,
+  "guard_pass": true,
+  "listener": true,
+  "startup_log_tail": "{\"A3_LAUNCH\": \"READY\", \"duration_seconds\": 0.016, \"mode\": \"server\", \"pth_verified\": [\"distutils-precedence.pth\"], \"sys_path\": [\"/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2\", \"/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3\", \"/home/user/p1-runtime/candidate-p102/python312/lib/python312.zip\", \"/home/user/p1-runtime/candidate-p102/python312/lib/python3.12\", \"/home/user/p1-runtime/candidate-p102/python312/lib/python3.12/lib-dynload\", \"/home/user/p1-runtime/candidate-p102/venv/lib/python3.12/site-packages\"]}\n",
+  "exit": -15,
+  "proc_removed": true,
+  "listener_removed": true,
+  "scratch_removed": true,
+  "repository_database_count": 2,
+  "repository_databases_unchanged": true
+}

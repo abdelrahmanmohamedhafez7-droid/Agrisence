@@ -1,5 +1,5 @@
-# Resume CP04
+# Resume CP05
 
-Preserve `/home/user/p1-runtime/candidate-p102`; do not rebuild checked native components or repeat successful installs. The venv has absolute paths and is not portable. Archive metadata is not redistribution clearance.
+Preserve the qualified scientific runtime at `/home/user/p1-runtime/candidate-p102` and private broker tools at `/home/user/p1-broker-cp05`. `transport_controls.sh` and `startup_probe.py` rerun only the selected bounded controls using disposable scratch. Do not treat the absolute paths as portable. Reverify source, binary and distribution identities before reusing the private broker. No Paho in the scientific venv. No P1-04 or P1-05 started.
 
-Next: Independent Central review; no further lane execution.
+Next: Central review; capture live broker PID/socket and descriptor correlation and separately scoped fixed-window negative delivery if required before transport acceptance.
