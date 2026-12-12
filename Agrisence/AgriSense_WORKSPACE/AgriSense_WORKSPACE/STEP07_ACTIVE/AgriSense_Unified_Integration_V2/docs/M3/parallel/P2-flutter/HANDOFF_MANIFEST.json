@@ -1,5 +1,5 @@
 {
-  "checkpoint": "P2_CP02B_R3_INTEGRATION_QUALIFICATION",
+  "checkpoint": "P2_CP03_FINAL_TEAM_HANDOFF",
   "artifact_root": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/",
   "source_base": {
     "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
@@ -104,7 +104,7 @@
     "project_accepted": false,
     "external_team_released": false,
     "merge_performed": false,
-    "cp03_handoff_declared": false,
+    "cp03_handoff_declared": true,
     "cp04_acceptance_declared": false
   },
   "scope": {
@@ -129,7 +129,7 @@
     "observed_fixtures_edited": false,
     "production_eligible_routes": 0
   },
-  "next_action": "NONE_PENDING_CENTRAL_REVIEW_OF_R2B",
+  "next_action": "NONE_PENDING_CENTRAL_REVIEW_OF_CP03",
   "field_qualification": "112 mappings, 40 screens: 9 observed, 1 presentation-derived, 5 local UI state, 61 proposed (owned and typed against proposed schemas), 36 unresolved fail-closed (classified A-F, not re-categorized); not an accepted backend contract",
   "r2_partial": {
     "entry": "bf6bd0807774c9263e3a6aa161b09cc89897ede7",
@@ -229,7 +229,7 @@
     "scenario_matrix": "mock/SCENARIO_MATRIX.md",
     "production_approved": false
   },
-  "status": "INTEGRATION_SPECIFICATION_QUALIFIED_PENDING_CENTRAL_REVIEW",
+  "status": "HANDOFF_CANDIDATE_PENDING_CENTRAL_REVIEW",
   "r3_entry": {
     "commit": "5c46450ba0bf8eeb2be87c9fb216b6837c97928c",
     "tree": "77faef3e1e833290aa2f4903079ce35e4382cec2",
@@ -268,5 +268,58 @@
     "flutter_build_evidenced": false,
     "dart_compiled": false,
     "staging_contacted": false
-  }
+  },
+  "package_version": "0.1.0",
+  "classification": "DEVELOPMENT_INTERFACE_HANDOFF_CANDIDATE",
+  "cp03_entry": {
+    "commit": "c8b497cc62f2949009dda33016fab433e2c6d77b",
+    "tree": "dc0941de09cac7f5a9473318f84e1e698b97c6ad",
+    "parent": "5c46450ba0bf8eeb2be87c9fb216b6837c97928c",
+    "working_branch": "arena/39c0fe61-agrisence"
+  },
+  "cp03_snapshot": {
+    "team_guide": {
+      "path": "FLUTTER_TEAM_IMPLEMENTATION_AND_INTEGRATION_GUIDE.md",
+      "lines": 2782,
+      "bytes": 208389,
+      "sha256": "e1893ea17bdc9725510e91a9116d1030da0c37695ebb06411a986027b15aacbf",
+      "sections": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H",
+        "I"
+      ],
+      "screen_contracts": 40,
+      "milestones": 17,
+      "unresolved_bindings": 18
+    },
+    "delivery_checklist": {
+      "path": "TEAM_DELIVERY_CHECKLIST.md",
+      "lines": 189,
+      "bytes": 10316,
+      "sha256": "e133af6771766e6a95ec1db31f381cf13bef8fa40255f69adddd1683e10a196b",
+      "sections": 15,
+      "open_items": 64
+    },
+    "contract_manifest": {
+      "mirror": "CONTRACT_MANIFEST.json",
+      "sidecar": "manifests/contract-manifest.json",
+      "sidecar_sha256": "bf4f7de8fb5f64b8651472becb7f913b51180e22bada0815119b080b19567397",
+      "flutter_consumable_routes": 23,
+      "inventory_eligible_routes": 25,
+      "proposed_contracts": 27,
+      "production_approved": false
+    },
+    "validator": "conformance/validate_cp03.py",
+    "tests": "conformance/test_cp03.py",
+    "packaging": "conformance/package_cp03.py",
+    "transfer_inventory": "evidence/cp03/transfer-inventory.json",
+    "supersession_record": "evidence/cp03/superseded-guides.json"
+  },
+  "cp03_complete": true
 }

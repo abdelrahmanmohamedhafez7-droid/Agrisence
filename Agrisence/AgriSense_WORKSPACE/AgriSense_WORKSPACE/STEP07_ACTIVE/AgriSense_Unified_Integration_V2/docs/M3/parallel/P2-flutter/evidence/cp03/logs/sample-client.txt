@@ -1,0 +1,15 @@
+started http://127.0.0.1:8765
+health {"checkpoint": "P2_CP02B_R2B_JOURNEY_LIFECYCLE_QUALIFICATION", "environment": "MOCK_ONLY", "mock_version": "3.0.0", "modes": ["replay", "scenario"]}
+  J1 Open field — Pre-planting — Selected crop (open_field/PRE_PLANTING/SELECTED_CROP)
+  J1 PASSED (10 steps)
+  J2 Open field — Pre-planting — Ranked alternatives (open_field/PRE_PLANTING/RANKED_ALTERNATIVES)
+  J2 PASSED (9 steps)
+  J3 Open field — Existing cultivation (open_field/EXISTING_CULTIVATION/NOT_APPLICABLE)
+  J3 PASSED (21 steps)
+  J4 Greenhouse — Pre-planting — Selected crop (greenhouse/PRE_PLANTING/SELECTED_CROP)
+  J4 PASSED (12 steps)
+  J5 Greenhouse — Pre-planting — Ranked alternatives (greenhouse/PRE_PLANTING/RANKED_ALTERNATIVES)
+  J5 PASSED (15 steps)
+  J6 Greenhouse — Existing cultivation (greenhouse/EXISTING_CULTIVATION/NOT_APPLICABLE)
+  J6 PASSED (41 steps)
+SAMPLE CLIENT: 6 journeys executed, 0 failed

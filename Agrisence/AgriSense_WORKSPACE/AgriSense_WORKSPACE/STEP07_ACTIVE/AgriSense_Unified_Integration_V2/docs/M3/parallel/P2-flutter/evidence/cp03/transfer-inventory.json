@@ -1,0 +1,206 @@
+{
+  "checkpoint": "P2_CP03_FINAL_TEAM_HANDOFF",
+  "base": "c8b497cc62f2949009dda33016fab433e2c6d77b",
+  "base_tree": "dc0941de09cac7f5a9473318f84e1e698b97c6ad",
+  "base_parent": "5c46450ba0bf8eeb2be87c9fb216b6837c97928c",
+  "backend_base": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "working_branch": "arena/39c0fe61-agrisence",
+  "scope_root": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/",
+  "comparison": "entry commit to working package, Git blob SHA-1 per path",
+  "excluded": [
+    "evidence/cp03/transfer-inventory.json",
+    "manifests/artifact-manifest.json"
+  ],
+  "exclusion_reason": "self-referential records: neither can describe its own bytes",
+  "unchanged_file_count": 581,
+  "file_count": 26,
+  "counts": {
+    "added": 16,
+    "modified": 10,
+    "deleted": 0
+  },
+  "entries": [
+    {
+      "path": "CHANGELOG.md",
+      "operation": "modified",
+      "bytes": 24780,
+      "sha256": "22c346d9085159d80752c4f3bd3460cd31492602dd47e20075ffa3a86a0562b0",
+      "git_blob": "0ed249ab4e44cbc72f8934a468cf71cafe9bcb1c"
+    },
+    {
+      "path": "CONTRACT_MANIFEST.json",
+      "operation": "added",
+      "bytes": 8138,
+      "sha256": "ae82893b1aaa94bef0a5d4836c8787b8add2a9261e35e234288b57ce30e65346",
+      "git_blob": "9090a6ff9d8c4f1dc603abe9857271799440b2be"
+    },
+    {
+      "path": "FLUTTER_TEAM_IMPLEMENTATION_AND_INTEGRATION_GUIDE.md",
+      "operation": "modified",
+      "bytes": 208389,
+      "sha256": "e1893ea17bdc9725510e91a9116d1030da0c37695ebb06411a986027b15aacbf",
+      "git_blob": "0edfa2bed103cb144e5139de1797fdd6b4e9ec27"
+    },
+    {
+      "path": "HANDOFF_MANIFEST.json",
+      "operation": "modified",
+      "bytes": 12298,
+      "sha256": "9cc2b26bcd398895993c50dc112f9eb3a6d35b01c30329952e44f780d7aafec6",
+      "git_blob": "c0db88cdb1f25171b9cc3fe30c1d6be1c1d03fb8"
+    },
+    {
+      "path": "README.md",
+      "operation": "modified",
+      "bytes": 4918,
+      "sha256": "594836626290914ff0b671235c69791db730fa0590b0a1648519a35287d92a5e",
+      "git_blob": "04423a5f0c2bfd1b61ba981f0ecf342daa13a96e"
+    },
+    {
+      "path": "RECOVERY.md",
+      "operation": "modified",
+      "bytes": 4916,
+      "sha256": "a807e242f6f9b900729fb534352d0338712734475dd3ea88a93e61b2b781e9da",
+      "git_blob": "4b697c6437e0e37e0368ff60da488bbdf26cbfd4"
+    },
+    {
+      "path": "STATUS.json",
+      "operation": "modified",
+      "bytes": 8549,
+      "sha256": "2b079fa58726a3e505d293e2a199b04a80d230d98ab2442b9bc11158551daad3",
+      "git_blob": "a25ff7c092427b1184c502222c41171f3a79f9cc"
+    },
+    {
+      "path": "STATUS.md",
+      "operation": "modified",
+      "bytes": 10586,
+      "sha256": "8df8356d73e9059a15f2ed735a0432939cc9c0009e87b263798f66d2d1c453b0",
+      "git_blob": "87488cbded00fc36370a35fd04ef961f62e53d0a"
+    },
+    {
+      "path": "TEAM_DELIVERY_CHECKLIST.md",
+      "operation": "added",
+      "bytes": 10316,
+      "sha256": "e133af6771766e6a95ec1db31f381cf13bef8fa40255f69adddd1683e10a196b",
+      "git_blob": "e0ce8a2dcaca2c6b516a60f93c561760cae40fae"
+    },
+    {
+      "path": "conformance/build_contract_manifest.py",
+      "operation": "added",
+      "bytes": 11944,
+      "sha256": "2bb44e5415c0e636cc2fc3813a870557ba963ed0db6f31de4e14bfb6f5396bc4",
+      "git_blob": "284ed4524945c8a92ecb808a9173ac5d67e71e24"
+    },
+    {
+      "path": "conformance/package_cp03.py",
+      "operation": "added",
+      "bytes": 6839,
+      "sha256": "aafafdc8b2b1821462601778aa687ae5a69ed3ed9cb0f01e1a79c8b3c31630ad",
+      "git_blob": "a3efb3e087d8a7f41ab98fa8437e1c84910262ac"
+    },
+    {
+      "path": "conformance/test_cp03.py",
+      "operation": "added",
+      "bytes": 3363,
+      "sha256": "434b0485106e6f0cae0b8975a9f3e41b497b99ba188d7a42e252e22e6477ece4",
+      "git_blob": "e52b42349006575962696906debd2aeb182cf9c9"
+    },
+    {
+      "path": "conformance/validate_cp02b_r3.py",
+      "operation": "modified",
+      "bytes": 47717,
+      "sha256": "e8174868726f445b97f3298a55d717b0ed0f6f051ffac7dbe598be9b0495876d",
+      "git_blob": "166ff48fe911ba25c0babc8aa36000060aabb055"
+    },
+    {
+      "path": "conformance/validate_cp03.py",
+      "operation": "added",
+      "bytes": 40540,
+      "sha256": "3c1a92d328a37644f3f3a9433355608156900896befe11be0c6de5579e66fb4b",
+      "git_blob": "545218cae144f88e9f8e53359a3fc3e019e3cfb7"
+    },
+    {
+      "path": "evidence/cp03/CHECKPOINT_REPORT.md",
+      "operation": "added",
+      "bytes": 14940,
+      "sha256": "bedffdc4a97f1b3c4c59d6f5d2dce9b3507b42d52d474ea49d951979cc1ffa33",
+      "git_blob": "e7d1675b8172012dcecaf55bd2046e18b6629633"
+    },
+    {
+      "path": "evidence/cp03/entry-verification.json",
+      "operation": "added",
+      "bytes": 2932,
+      "sha256": "53d7a619031da4a23a543d6fe00d3282af3aaa67749dbf76a2cb01a52c3f6f15",
+      "git_blob": "2e6bd9b94bf91fd69d59b756fb9f02b4c2221a4a"
+    },
+    {
+      "path": "evidence/cp03/guide-completeness.json",
+      "operation": "added",
+      "bytes": 3491,
+      "sha256": "1c018403da849558d1844b9bf232a9c3af974833edd71df2b6eeb8dac03c0b6c",
+      "git_blob": "1014bfb8212e32451be66d83defa1ea05b70ee0c"
+    },
+    {
+      "path": "evidence/cp03/historical-compatibility.json",
+      "operation": "added",
+      "bytes": 2550,
+      "sha256": "4adb48f67b73be18f5f912d6faf52e7ca7622c4efcd4c023b246fb7592b0daaf",
+      "git_blob": "d55f709e67b7afccc14350bbd7d7df4259bf09cd"
+    },
+    {
+      "path": "evidence/cp03/logs/journey-runner.txt",
+      "operation": "added",
+      "bytes": 96,
+      "sha256": "0146e6fd14475d00ef5d7931fcbbb2f11a2245e6edbae42f6226151abd53d41c",
+      "git_blob": "f2219df797a591b657a78ee4d86fd2697c5dd186"
+    },
+    {
+      "path": "evidence/cp03/logs/pytest-focused.txt",
+      "operation": "added",
+      "bytes": 100,
+      "sha256": "8a878c2b83cf5e3690223cbcffd7002fbe98d0092e693c7270dbe11cc53c53d4",
+      "git_blob": "0a289e373ca5165c092f664358288e30e7eaba2d"
+    },
+    {
+      "path": "evidence/cp03/logs/sample-client.txt",
+      "operation": "added",
+      "bytes": 936,
+      "sha256": "d3b0be5e28c0804480ae8b327cbdb156cec8e4bab21cac1b67dddaac8e6c9e1e",
+      "git_blob": "3ffc311583baf3754ea247f5235ac62df6343698"
+    },
+    {
+      "path": "evidence/cp03/qualification.json",
+      "operation": "added",
+      "bytes": 7322,
+      "sha256": "e0bc8f174df41a1ddff2de5b0408f5cff795cfa269170b095b9e0c298927f568",
+      "git_blob": "8a2d57f861a05d8014cff9241b6fe91c7ba371c8"
+    },
+    {
+      "path": "evidence/cp03/superseded-guides.json",
+      "operation": "added",
+      "bytes": 1468,
+      "sha256": "a6b6d60d0028c55cd13667f4adac7e19458dcfab19b3fde8a255ebaacea1a26a",
+      "git_blob": "54ff3ba275e3dae32e49ffa47417b8cf69194650"
+    },
+    {
+      "path": "evidence/cp03/superseded/r3-guide.md",
+      "operation": "added",
+      "bytes": 31864,
+      "sha256": "40370e9686953c06694626bce9153df5e93c412f7841b325bfb299725fee400e",
+      "git_blob": "089b80b0a8b9963a66ebfc2368b2216b5b01e422"
+    },
+    {
+      "path": "integration/CURRENT_API_CONSUMER_INDEX.md",
+      "operation": "modified",
+      "bytes": 17251,
+      "sha256": "8f05fc09d9f2a51c6b6489d9852315bb09aa33652155738547c0ddb1f2147c80",
+      "git_blob": "3411737c0a7d9e0802cf7c93a9a85db1c1235138"
+    },
+    {
+      "path": "manifests/contract-manifest.json",
+      "operation": "modified",
+      "bytes": 7830,
+      "sha256": "01b9d2207643487a15827a18c662b4630d9fa5488e1427df7e91a4100690e9d6",
+      "git_blob": "5294fbc5531d36af5872db6b63c90895cf4312c5"
+    }
+  ]
+}

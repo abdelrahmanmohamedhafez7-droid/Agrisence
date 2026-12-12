@@ -1,0 +1,62 @@
+{
+  "checkpoint": "P2_CP03_FINAL_TEAM_HANDOFF",
+  "entry_commit": "c8b497cc62f2949009dda33016fab433e2c6d77b",
+  "entry_tree": "dc0941de09cac7f5a9473318f84e1e698b97c6ad",
+  "entry_parents": [
+    "5c46450ba0bf8eeb2be87c9fb216b6837c97928c"
+  ],
+  "entry_subtree_sha": "114388fba50aced4099535f4373108f4432ef932",
+  "pinned_backend_base": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "verification_method": "git ls-tree of the entry commit vs the working tree, Git blob SHA-1 per path",
+  "entry_file_count": 581,
+  "entry_state_verified_before_work": "IDENTICAL",
+  "pre_work_check": {
+    "files": 581,
+    "mismatches": 0,
+    "missing": 0,
+    "extra": 0
+  },
+  "current_state": {
+    "entry_files_still_identical": 570,
+    "entry_files_modified_since": 11,
+    "entry_files_modified_paths": [
+      "CHANGELOG.md",
+      "FLUTTER_TEAM_IMPLEMENTATION_AND_INTEGRATION_GUIDE.md",
+      "HANDOFF_MANIFEST.json",
+      "README.md",
+      "RECOVERY.md",
+      "STATUS.json",
+      "STATUS.md",
+      "conformance/validate_cp02b_r3.py",
+      "integration/CURRENT_API_CONSUMER_INDEX.md",
+      "manifests/artifact-manifest.json",
+      "manifests/contract-manifest.json"
+    ],
+    "entry_files_unexpectedly_modified": [],
+    "entry_files_missing": [],
+    "files_added_since_entry": 16,
+    "files_added_paths": [
+      "CONTRACT_MANIFEST.json",
+      "TEAM_DELIVERY_CHECKLIST.md",
+      "conformance/build_contract_manifest.py",
+      "conformance/package_cp03.py",
+      "conformance/test_cp03.py",
+      "conformance/validate_cp03.py",
+      "evidence/cp03/CHECKPOINT_REPORT.md",
+      "evidence/cp03/guide-completeness.json",
+      "evidence/cp03/historical-compatibility.json",
+      "evidence/cp03/logs/journey-runner.txt",
+      "evidence/cp03/logs/pytest-focused.txt",
+      "evidence/cp03/logs/sample-client.txt",
+      "evidence/cp03/qualification.json",
+      "evidence/cp03/superseded-guides.json",
+      "evidence/cp03/superseded/r3-guide.md",
+      "evidence/cp03/transfer-inventory.json"
+    ]
+  },
+  "out_of_scope_path_count": 0,
+  "out_of_scope_note": "No path outside the owned P2 root was created, modified or deleted at any point of this checkpoint.",
+  "result": "ENTRY_VERIFIED_IDENTICAL",
+  "note": "The entry commit was verified file-by-file before any CP03 work began: 581 files, zero mismatches, zero missing, zero extra. The current_state block re-derives the same comparison after the checkpoint, so it records exactly which entry files the checkpoint changed (all declared in CHANGELOG.md) and which files it added. This record excludes itself, since it cannot describe its own bytes.",
+  "comparison_note": "This record excludes only itself, so it lists manifests/artifact-manifest.json as modified. evidence/cp03/transfer-inventory.json excludes itself and that manifest (neither can describe its own bytes), so it reports 16 added entries and 10 modified; the two records agree on every other path."
+}

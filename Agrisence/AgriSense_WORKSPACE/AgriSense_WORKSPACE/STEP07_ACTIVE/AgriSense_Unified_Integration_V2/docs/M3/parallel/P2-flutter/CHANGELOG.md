@@ -1,5 +1,20 @@
 # P2 Flutter Integration Changelog
 
+## 2026-12-12 — CP03 final Flutter-team handoff package (local, not accepted)
+
+Checkpoint `P2_CP03_FINAL_TEAM_HANDOFF`.
+
+- Qualified on working branch `arena/39c0fe61-agrisence` from entry `c8b497cc62f2949009dda33016fab433e2c6d77b` (tree `dc0941de09cac7f5a9473318f84e1e698b97c6ad`, parent `5c46450ba0bf8eeb2be87c9fb216b6837c97928c`). Nothing was committed, published, merged, pushed or released; no file outside the P2 root changed; the 581 entry files were verified blob-identical before any work began.
+- Added `FLUTTER_TEAM_IMPLEMENTATION_AND_INTEGRATION_GUIDE.md` (2,782 lines / 208,389 bytes), a standalone guide usable without the issuing chat: A product and six journeys, B setup from zero, C design system and bilingual rules, D all 40 screen contracts with 14 labelled fields each (nine failure states included), E the 23 callable current routes and the refusal contract, F mock-first development, G 17 ordered milestones, H mandatory handover and its rejections, I the 18 unresolved fail-closed bindings and the remaining limitations, plus an Arabic RTL quick start, an English glossary, a document map and a command reference. It contains no Arena execution instructions, no patch-transfer procedure and no checkpoint-recovery content.
+- Added `TEAM_DELIVERY_CHECKLIST.md`: 15 sections, 64 open items, an owner review procedure, rejection criteria, ambiguity reporting and sign-off tables.
+- Added `conformance/build_contract_manifest.py` and the manifest pair (`manifests/contract-manifest.json` sidecar + `CONTRACT_MANIFEST.json` root mirror, byte-identical and hash-verified): 23 Flutter-consumable current routes of 25 inventory-eligible, 32 excluded by class, 27 proposed contracts all mock-only, 22 current OpenAPI schemas, 9 observed fixtures, 112 field bindings with 18 unresolved, all approvals `0`/`false`.
+- Added `conformance/validate_cp03.py` (25 controls, 12 isolated semantic negative controls, `CP03_QUALIFIED`, exit 0/1/2, `--json`, `--verbose`), `conformance/test_cp03.py` (6 tests driving the CLI), `conformance/package_cp03.py` (transfer inventory against `c8b497cc…` plus artifact manifest, `--check`) and `evidence/cp03/`.
+- Corrected `integration/CURRENT_API_CONSUMER_INDEX.md`: 25 inventory-eligible routes are 18 reads + 7 mutations (not 17 + 8); the two telemetry-ingest mutations are excluded from application authority, so the product-consumer boundary is 23; `ep_v1_models_crops_get` is a read (`@app.get` at `api/app.py:585`). No route's production eligibility changed (`0/57`).
+- Removed an undeclared contract id (`G02-VENT-STATUS-V1`) from the guide's M10 inputs; only declared contracts are cited.
+- Preserved the CP02B-R3 guide byte-for-byte at `evidence/cp03/superseded/r3-guide.md` with a record in `evidence/cp03/superseded-guides.json`, and added a declared-supersession branch to `conformance/validate_cp02b_r3.py` so its structural guide and checkpoint-identity controls verify the preserved archive while every R3 semantic control keeps running against the live package. The six R3 tests and twelve R3 negative controls still pass.
+- Refreshed `STATUS.md`, `STATUS.json`, `README.md`, `RECOVERY.md`, `HANDOFF_MANIFEST.json`, `manifests/artifact-manifest.json` and `evidence/cp03/transfer-inventory.json` for the CP03 checkpoint.
+- No Flutter application, Dart build, APK, staging execution, deployment, deployment approval, contract freeze, lane acceptance, external-team release, merge or CP04 acceptance occurred. `production_eligible_route_count=0`, `production_approved=false`, `flutter_build_performed=false`.
+
 ## 2026-12-12 — CP02B-R3 integration specification qualification (local, not accepted)
 
 Checkpoint `P2_CP02B_R3_INTEGRATION_QUALIFICATION`.

@@ -1,0 +1,300 @@
+{
+  "checkpoint": "P2_CP03_FINAL_TEAM_HANDOFF",
+  "package_version": "0.1.0",
+  "classification": "DEVELOPMENT_INTERFACE_HANDOFF_CANDIDATE",
+  "production_approved": false,
+  "implemented_flutter_application_claimed": false,
+  "control_count": 25,
+  "control_pass_count": 25,
+  "control_fail_count": 0,
+  "negative_control_count": 12,
+  "negative_control_pass_count": 12,
+  "controls": [
+    {
+      "control_id": "GUIDE-01",
+      "name": "the guide is substantive and carries sections A–I",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "SCREEN-01",
+      "name": "all 40 screens are specified with their required attributes",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "JOURNEY-01",
+      "name": "all six journeys and their invariants are covered",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "REF-01",
+      "name": "contracts and consumable routes resolve in the guide",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "CONSUMER-01",
+      "name": "the Flutter consumer boundary excludes telemetry ingest",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "STALE-01",
+      "name": "no stale checkpoint language survives",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "AR-01",
+      "name": "Arabic guidance and a glossary are present",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "SETUP-01",
+      "name": "Flutter setup is executable and no build is fabricated",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "MOCK-01",
+      "name": "the mock instructions are executable",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "PLAN-01",
+      "name": "the seventeen milestones carry their six fields",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "HANDOVER-01",
+      "name": "the handover requirements are mandatory",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "CHECK-01",
+      "name": "the delivery checklist is complete",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "MANIFEST-01",
+      "name": "the contract manifest and its mirror agree",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "MANIFEST-02",
+      "name": "the artifact manifest describes this package",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "CONTRACT-01",
+      "name": "the 27-contract package resolves",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "FIELD-01",
+      "name": "the 18 unresolved bindings fail closed",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "NUL-01",
+      "name": "unknown is never rendered as zero",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "SEP-01",
+      "name": "proposed contracts stay proposed",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "PROD-01",
+      "name": "nothing claims production approval",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "FALLBACK-01",
+      "name": "no live-to-mock fallback exists",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "ENV-01",
+      "name": "no credential, TLS bypass or live staging",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "PRESERVE-01",
+      "name": "the pinned OpenAPI and observed fixtures are untouched",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "DESIGN-01",
+      "name": "design tokens, RTL and accessibility are specified",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "ERR-01",
+      "name": "errors, retries and reconciliation are specified",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    },
+    {
+      "control_id": "VER-01",
+      "name": "package identity is consistent across documents",
+      "result": "PASS",
+      "problems": [],
+      "problem_count": 0
+    }
+  ],
+  "negative_controls": [
+    {
+      "id": "NC-01",
+      "description": "a required screen vanishes from the guide",
+      "expected": "SCREEN-01",
+      "observed": [
+        "SCREEN-01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "NC-02",
+      "description": "a journey disappears from the guide",
+      "expected": "JOURNEY-01",
+      "observed": [
+        "JOURNEY-01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "NC-03",
+      "description": "the mandatory source-code handover requirement is dropped",
+      "expected": "HANDOVER-01",
+      "observed": [
+        "HANDOVER-01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "NC-04",
+      "description": "an APK-only delivery is accepted",
+      "expected": "HANDOVER-01",
+      "observed": [
+        "HANDOVER-01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "NC-05",
+      "description": "a proposed contract is presented as live",
+      "expected": "SEP-01",
+      "observed": [
+        "SEP-01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "NC-06",
+      "description": "automatic live-to-mock fallback appears",
+      "expected": "FALLBACK-01",
+      "observed": [
+        "FALLBACK-01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "NC-07",
+      "description": "unknown values are rendered as zero",
+      "expected": "NUL-01",
+      "observed": [
+        "NUL-01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "NC-08",
+      "description": "an unresolved binding is treated as available",
+      "expected": "FIELD-01",
+      "observed": [
+        "FIELD-01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "NC-09",
+      "description": "an unauthorized production exposure is declared",
+      "expected": "PROD-01",
+      "observed": [
+        "PROD-01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "NC-10",
+      "description": "a stale contradictory status returns",
+      "expected": "STALE-01",
+      "observed": [
+        "STALE-01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "NC-11",
+      "description": "farmer telemetry ingestion is authorized",
+      "expected": "CONSUMER-01",
+      "observed": [
+        "CONSUMER-01"
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "NC-12",
+      "description": "a required package artifact is missing",
+      "expected": "MANIFEST-01",
+      "observed": [
+        "MANIFEST-01"
+      ],
+      "result": "PASS"
+    }
+  ],
+  "verdict": "CP03_QUALIFIED"
+}

@@ -1,0 +1,32 @@
+{
+  "schema": "agrisense.p2.superseded-guides/1.0",
+  "checkpoint": "P2_CP03_FINAL_TEAM_HANDOFF",
+  "purpose": "CP03 replaces the CP02B-R3 guide at the package's canonical guide path. The R3 validator asserts the chapter structure of the document it qualified, so the qualified document is preserved byte-for-byte here and the R3 structural controls are re-pointed at this archive when a declared daughter checkpoint owns the package. Nothing is weakened: the archive hash is verified on every run, the live artifact manifest is still checked against the files on disk, and the successor checkpoint must be declared in manifests/contract-manifest.json.",
+  "supersedes": {
+    "P2_CP02B_R3_INTEGRATION_QUALIFICATION": [
+      {
+        "live_path": "FLUTTER_TEAM_IMPLEMENTATION_AND_INTEGRATION_GUIDE.md",
+        "archived_path": "evidence/cp03/superseded/r3-guide.md",
+        "archived_sha256": "40370e9686953c06694626bce9153df5e93c412f7841b325bfb299725fee400e",
+        "archived_bytes": 31864,
+        "archived_lines": 340,
+        "source_commit": "c8b497cc62f2949009dda33016fab433e2c6d77b",
+        "chapter_inventory": [
+          "10.1",
+          "10.2",
+          "10.3",
+          "10.4",
+          "10.5",
+          "10.6",
+          "10.7",
+          "10.8",
+          "10.9",
+          "10.10",
+          "10.11"
+        ],
+        "replaced_by_checkpoint": "P2_CP03_FINAL_TEAM_HANDOFF",
+        "replacement_document_bytes": 208242
+      }
+    ]
+  }
+}

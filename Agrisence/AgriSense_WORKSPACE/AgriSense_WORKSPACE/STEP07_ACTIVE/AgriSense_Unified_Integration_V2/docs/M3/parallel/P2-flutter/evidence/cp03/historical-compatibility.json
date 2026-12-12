@@ -1,0 +1,40 @@
+{
+  "record": "CP03 historical-validator compatibility change",
+  "checkpoint": "P2_CP03_FINAL_TEAM_HANDOFF",
+  "changed_file": "conformance/validate_cp02b_r3.py",
+  "before": {
+    "bytes": 44378,
+    "lines": 844,
+    "sha256": "b3a83a5b1eba2333a108bd08eb434f81542f6a4b11e1152ca454acdb5111a28d",
+    "source": "c8b497cc62f2949009dda33016fab433e2c6d77b:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/conformance/validate_cp02b_r3.py"
+  },
+  "after": {
+    "bytes": 47717,
+    "lines": 911,
+    "sha256": "e8174868726f445b97f3298a55d717b0ed0f6f051ffac7dbe598be9b0495876d"
+  },
+  "why": "CP02B-R3 qualified a package identity that included its own guide chapter structure and its artifact manifest. CP03 replaces the guide at its canonical path and moves the manifest forward, so the R3 validator as shipped would fail on documents that no longer belong to it - while the assertions it should still make (separation, references, consumer-index reconciliation, unresolved bindings, retry, environment, Dart honesty, OpenAPI pin) had to keep running against the live package.",
+  "change": [
+    "added SUPERSEDING_CHECKPOINTS = (\"P2_CP03_FINAL_TEAM_HANDOFF\",)",
+    "added package_checkpoint(), supersession() and superseded_guide() helpers reading manifests/contract-manifest.json and evidence/cp03/superseded-guides.json",
+    "check_integrity(): a declared successor checkpoint is accepted only when the preservation record verifies and pins the R3 commit; the path-set, per-file hash and scope checks are unchanged",
+    "check_guide(): chapter and acceptance assertions run against the hash-verified archived guide when supersession is active, and against the live guide otherwise"
+  ],
+  "not_changed": [
+    "every semantic control and every negative control",
+    "the OpenAPI pin and the observed-fixture preservation check",
+    "the artifact manifest path-set, hash and scope verification"
+  ],
+  "preserved_document": {
+    "path": "evidence/cp03/superseded/r3-guide.md",
+    "bytes": 31864,
+    "sha256": "40370e9686953c06694626bce9153df5e93c412f7841b325bfb299725fee400e",
+    "record": "evidence/cp03/superseded-guides.json"
+  },
+  "post_change_results": {
+    "r3_controls": "20 of 20",
+    "r3_negative_controls": "12 of 12",
+    "r3_pytest": "6 passed"
+  },
+  "rejected_alternative": "skipping the R3 document controls while a successor checkpoint owns the package - it would have removed an assertion instead of redirecting it at a preserved artifact"
+}

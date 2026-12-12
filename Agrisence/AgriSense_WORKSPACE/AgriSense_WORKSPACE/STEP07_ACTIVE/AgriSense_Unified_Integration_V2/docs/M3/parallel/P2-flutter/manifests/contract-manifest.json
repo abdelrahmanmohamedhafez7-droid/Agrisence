@@ -1,120 +1,186 @@
 {
-  "manifest": "P2 CP02B-R1B contract manifest",
-  "checkpoint": "P2_CP02B_R2_MOCK_IMPLEMENTATION",
-  "backend_base": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-  "published_cp01_entry": "89832b6a0c685fc0198ac3f81f751c877b470bd2",
-  "published_cp01_r4_entry": "28b9fabcc47a5a9cc627799a7107b39a89ba6f87",
-  "openapi": {
-    "status": "EXTRACTED_FROM_PINNED_IMPORT_AND_REPRODUCED_IN_R4",
-    "version": "3.1.0",
+  "manifest": "P2 AgriSense Flutter contract manifest",
+  "checkpoint": "P2_CP03_FINAL_TEAM_HANDOFF",
+  "package": {
+    "name": "AgriSense Flutter team handoff package",
+    "version": "0.1.0",
+    "classification": "DEVELOPMENT_INTERFACE_HANDOFF_CANDIDATE",
+    "owned_root": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/",
+    "team_guide": "FLUTTER_TEAM_IMPLEMENTATION_AND_INTEGRATION_GUIDE.md",
+    "delivery_checklist": "TEAM_DELIVERY_CHECKLIST.md",
+    "production_approved": false,
+    "implemented_flutter_application_claimed": false
+  },
+  "source_pins": {
+    "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
+    "backend_base": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+    "backend_base_tree": "2857740bc8733b6db5336f855138c854a476c451",
     "api_version": "1.2.4",
-    "paths": 48,
-    "operations": 56,
-    "operations_by_method": {
-      "GET": 27,
-      "POST": 21,
-      "PUT": 4,
-      "DELETE": 4
+    "openapi_version": "3.1.0",
+    "openapi_document": "contracts/openapi-current.json",
+    "openapi_sha256": "8c86923bf41a9c2d5d220ca948dafe1fb1dc46c963aa5a8faeda5089df431cf8",
+    "published_r3_entry": "c8b497cc62f2949009dda33016fab433e2c6d77b"
+  },
+  "contract_categories": {
+    "current_mounted_routes": {
+      "count": 57,
+      "openapi_operations": 56,
+      "openapi_paths": 48,
+      "component_schemas": 22,
+      "schema_hidden_routes": 1,
+      "production_eligible": 0,
+      "inventory": "contracts/endpoint-inventory.json",
+      "openapi": "contracts/openapi-current.json",
+      "schemas": "schemas/current/"
     },
-    "component_schemas": 22,
-    "runtime_registered_method_path_routes": 57,
-    "runtime_schema_visible_operations": 56,
-    "runtime_schema_hidden_routes": [
-      {
-        "method": "GET",
-        "path": "/health",
-        "handler": "legacy_disease_health"
+    "development_candidate_routes": {
+      "inventory_eligible": 25,
+      "flutter_consumable": 23,
+      "excluded_from_flutter_surface": {
+        "telemetry_ingest_not_a_farmer_action": [
+          "ep_v1_readings_post",
+          "ep_v1_readings_batch_post"
+        ]
+      },
+      "boundary_note": "inventory eligibility is not product authorization: telemetry ingest belongs to devices and internal adapters, never to the farmer application",
+      "index": "integration/CURRENT_API_CONSUMER_INDEX.md"
+    },
+    "excluded_routes": {
+      "count": 32,
+      "by_class": {
+        "NOT_ELIGIBLE_ENGINEERING_ADMIN": [
+          "ep_v1_models_crops_delete",
+          "ep_v1_models_crops_put",
+          "ep_v1_models_reload_post",
+          "ep_v1_profiles_crops_delete",
+          "ep_v1_profiles_crops_put",
+          "ep_v1_profiles_reload_post",
+          "ep_v1_readings_delete",
+          "ep_v1_sensors_registry_delete",
+          "ep_v1_sensors_registry_put",
+          "ep_v1_sensors_reload_post",
+          "ep_v1_workflow_dependencies_get"
+        ],
+        "NOT_ELIGIBLE_ENGINEERING_CONTRACT_ONLY": [
+          "ep_v1_iot_contracts_get"
+        ],
+        "NOT_ELIGIBLE_LEGACY_HIDDEN": [
+          "ep_legacy_health_get"
+        ],
+        "NOT_ELIGIBLE_SIMULATION_MUTATION": [
+          "ep_v1_pump_sim_operation_transitions_post",
+          "ep_v1_pump_sim_operations_post",
+          "ep_v1_vent_sim_initialize_post",
+          "ep_v1_vent_sim_operation_safety_post",
+          "ep_v1_vent_sim_operation_transitions_post",
+          "ep_v1_vent_sim_operations_post",
+          "ep_v1_vent_sim_override_release_post",
+          "ep_v1_vent_sim_overrides_post"
+        ],
+        "NOT_ELIGIBLE_SIMULATION_READ_ONLY": [
+          "ep_v1_pump_sim_accounting_get",
+          "ep_v1_pump_sim_operation_by_id_get",
+          "ep_v1_pump_sim_operations_get",
+          "ep_v1_vent_sim_evaluate_post",
+          "ep_v1_vent_sim_operation_by_id_get",
+          "ep_v1_vent_sim_override_by_id_get",
+          "ep_v1_vent_sim_overrides_get",
+          "ep_v1_vent_sim_state_get"
+        ],
+        "NOT_ELIGIBLE_TRUSTED_ADAPTER_ONLY": [
+          "ep_v1_irrigation_confirmed_dose_post",
+          "ep_v1_irrigation_state_put"
+        ],
+        "NOT_ELIGIBLE_UNTYPED_INTERNAL_RULE_BRIDGE": [
+          "ep_v1_rules_5_evaluate_post"
+        ]
       }
-    ],
-    "production_eligible_route_count": 0,
-    "cp01_production_flag_correction": "evidence/cp01-final-review/cp01-production-flag-correction.json",
-    "raw_full_document_in_owned_root": true,
-    "raw_document_path": "contracts/openapi-current.json",
-    "raw_document_bytes": 106799,
-    "raw_document_sha256": "8c86923bf41a9c2d5d220ca948dafe1fb1dc46c963aa5a8faeda5089df431cf8",
-    "r4_reproduction_byte_identical_canonical": true,
-    "durable_inventory": "contracts/endpoint-inventory.json",
-    "durable_focused_schema_summary": "contracts/schema-snapshots.json",
-    "availability_record": "contracts/openapi-availability.md",
-    "error_contract_record": "contracts/error-contract.md"
-  },
-  "component_schemas": [
-    "ActivateOverrideIn",
-    "Body_disease_predict_api_v1_disease_predict_post",
-    "Body_monitor_with_optional_image_api_v1_workflow_monitor_post",
-    "ConfirmedIrrigationIn",
-    "CreatePumpOperationIn",
-    "CreateVentOperationIn",
-    "CycleContext",
-    "CycleVentSafetyIn",
-    "EvaluateVentIn",
-    "HTTPValidationError",
-    "InitializeVentIn",
-    "IrrigationStateIn",
-    "ObserveVentSafetyIn",
-    "PrePlantingRequest",
-    "ReadingIn",
-    "ReleaseOverrideIn",
-    "TransitionPumpOperationIn",
-    "TransitionVentIn",
-    "ValidationError",
-    "VentMeasurementIn",
-    "VentWeatherSafetyIn",
-    "WorkflowRequest"
-  ],
-  "fixture_state": {
-    "fixture_manifest": "fixtures/current/fixture-manifest.json",
-    "p2_positive_read_only_fixtures": 8,
-    "p2_negative_validation_fixtures": 1,
-    "p2_total_verified_current_fixtures": 9,
-    "proposed_mock_fixtures_implemented": 263,
-    "proposed_mock_fixture_manifest": "fixtures/proposed/fixture-manifest.json",
-    "note": "All 9 current fixtures remain unchanged from R4. The 263 proposed G01-G06 fixtures under fixtures/proposed/ are synthetic PROPOSED_MOCK_ONLY files; none is an observed runtime response."
-  },
-  "security_and_safety_notes": [
-    "All 57 current routes have ui_exposure_eligible_for_production=false (0 production-approved routes).",
-    "OpenAPI routes are not a public authorization contract.",
-    "The internal trusted-adapter token (X-Agrisence-Trusted-Adapter-Token / AGRISENSE_TRUSTED_ADAPTER_TOKEN) is not public authentication.",
-    "Pump/vent lifecycle contracts are simulation-only.",
-    "Physical hardware and actuation are disabled/not commissioned.",
-    "Window A and Window B remain separate; requests do not prove physical position."
-  ],
-  "completeness_note": "Raw OpenAPI and all 22 component schemas remain unchanged. contracts/endpoint-inventory.json reflects the CP01 final metadata correction (0/57 production-eligible) and is mapped cleanly to all 40 screens in design/screen-contracts.json.",
-  "field_qualification": {
-    "baseline_entry": "82ea7df529cdcadc9f05894243866b8c24ead3f9",
-    "mapping_count": 112,
-    "observed": 9,
-    "source_derived": 0,
-    "presentation_alias": 1,
-    "local_state_proposed": 5,
-    "future_proposed": 61,
-    "unresolved": 36,
-    "proposed_schema_package_present": true,
-    "proposed_schema_package": "schemas/proposed/",
-    "proposed_contract_index": "contracts/proposed/contract-index.json",
-    "unresolved_resolution_report": "evidence/cp02b-r1b/field-resolution-report.json",
-    "backend_implementation_added": false,
-    "runtime_verified": false
-  },
-  "r2_partial": {
-    "entry": "bf6bd0807774c9263e3a6aa161b09cc89897ede7",
-    "status": "PARTIAL_NOT_QUALIFIED",
-    "field_counts": {
-      "observed": 13,
-      "source_derived": 5,
-      "presentation_derived": 6,
-      "local_ui": 9,
-      "proposed": 61,
-      "unresolved": 18
     },
-    "proposed_contracts": 27,
-    "baseline_schemas": 128,
-    "baseline_proposed_fixtures": 263,
-    "http_happy_contracts": 27,
-    "observed_replays": 9,
-    "journeys": "6 journeys executed end to end over loopback HTTP (208 ordered steps, 0 failing; evidence/cp02b-r2b/journey-results.json)",
-    "pytest": "13 passed",
-    "evidence": "evidence/cp02b-r2/execution-results.json",
-    "production_approved": false
+    "current_observed_runtime": {
+      "fixture_count": 9,
+      "manifest": "fixtures/current/fixture-manifest.json",
+      "classification": "CURRENT_OBSERVED (8 GETs) + one observed negative validation (422)"
+    },
+    "proposed_contracts": {
+      "count": 27,
+      "version": "V1",
+      "classification": "PROPOSED_MOCK_ONLY",
+      "async_contracts": [
+        "G01-REPORTS-EXPORT-V1",
+        "G02-PUMP-INTENT-V1",
+        "G02-VENT-INTENT-V1",
+        "G03-CAMERA-CAPTURE-STATUS-V1",
+        "G03-CAMERA-CAPTURE-V1",
+        "G03-DISEASE-JOB-V1"
+      ],
+      "schemas": "schemas/proposed/",
+      "schema_count": 129,
+      "fixtures": "fixtures/proposed/",
+      "fixture_count": 263,
+      "index": "contracts/proposed/contract-index.json",
+      "production_approved": 0
+    },
+    "scenario_only_mock_surfaces": {
+      "classification": "MOCK_ONLY",
+      "paths": [
+        "/mock/scenario/session",
+        "/mock/scenario/state",
+        "/mock/scenario/journeys",
+        "/mock/scenario/operations/{id}",
+        "/mock/scenario/operations/{id}/advance",
+        "/mock/scenario/lifecycles/{id}",
+        "/mock/reset"
+      ],
+      "never_a_product_api": true
+    }
+  },
+  "field_qualification": {
+    "matrix": "contracts/SCREEN_FIELD_BINDING_MATRIX.json",
+    "total_bindings": 112,
+    "unresolved_fail_closed": 18,
+    "guidance": "integration/FLUTTER_ADAPTER_CONTRACT.md §15 and the team guide §I.1",
+    "screens": 40,
+    "production_approved_screens": 0
+  },
+  "compatibility": {
+    "package_version": "0.1.0",
+    "fixed_for_this_handoff": true,
+    "additive_change_policy": "new optional field or new enum value (treated as unknown) is compatible",
+    "breaking_change_policy": "field removal, rename, unit change or enum narrowing fails closed and requires a new contract version",
+    "unknown_enum_behaviour": "UnknownBackendEnum(raw) rendered as an unrecognised value, never defaulted"
+  },
+  "integrity": {
+    "artifact_manifest": "manifests/artifact-manifest.json",
+    "artifact_count": 597,
+    "transfer_inventory": "evidence/cp03/transfer-inventory.json"
+  },
+  "sidecars": {
+    "contracts/endpoint-inventory.json": "every mounted route, eligibility and exclusion class",
+    "contracts/openapi-current.json": "pinned OpenAPI 3.1.0 document (hash pinned above)",
+    "contracts/SCREEN_FIELD_BINDING_MATRIX.json": "field ownership for 112 bindings",
+    "contracts/proposed/contract-index.json": "the 27 proposed contracts with schema and fixture refs",
+    "contracts/proposed/FIELD_REQUIREMENTS.json": "typed requirements for proposed fields",
+    "schemas/proposed/schema-manifest.json": "every proposed schema with its id and digest",
+    "fixtures/proposed/fixture-manifest.json": "every synthetic fixture with its digest",
+    "fixtures/current/fixture-manifest.json": "the nine observed fixtures with their digests",
+    "design/screen-contracts.json": "the 40 screen contracts this manifest indexes",
+    "design/journey-screen-map.json": "the six journeys and their ordered screens",
+    "integration/CURRENT_API_CONSUMER_INDEX.md": "the 57-route reconciliation and the Flutter boundary",
+    "manifests/artifact-manifest.json": "integrity of every file in the package"
+  },
+  "filename_map": {
+    "CONTRACT_MANIFEST.json": "root mirror of manifests/contract-manifest.json (same content, plus this map)",
+    "manifests/contract-manifest.json": "authoritative machine-readable contract manifest",
+    "manifests/artifact-manifest.json": "file integrity manifest; not a contract manifest",
+    "FLUTTER_TEAM_IMPLEMENTATION_AND_INTEGRATION_GUIDE.md": "authoritative team guide",
+    "TEAM_DELIVERY_CHECKLIST.md": "mandatory delivery checklist"
+  },
+  "approvals": {
+    "production_eligible_routes": 0,
+    "production_approved_screens": 0,
+    "production_approved_proposed_contracts": 0,
+    "lane_accepted": false,
+    "project_accepted": false,
+    "external_team_released": false
   }
 }

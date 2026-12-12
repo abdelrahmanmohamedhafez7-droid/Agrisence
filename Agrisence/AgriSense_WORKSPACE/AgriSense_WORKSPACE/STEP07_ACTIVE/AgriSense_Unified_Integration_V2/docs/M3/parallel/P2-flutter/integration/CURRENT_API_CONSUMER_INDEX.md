@@ -23,6 +23,8 @@ Source of truth: `contracts/endpoint-inventory.json` (artifact `P2 CP01-R4 sourc
 
 ## 2. Consumer-eligible routes (25)
 
+**Reading this section correctly (CP03 correction).** The 25 rows below are the *inventory's* development candidates: `18` reads and `7` mutations. Inventory eligibility is not product authorization. Two of the seven mutations — `ep_v1_readings_post` (`POST /api/v1/readings`) and `ep_v1_readings_batch_post` (`POST /api/v1/readings/batch`) — are telemetry **ingest**: they exist for devices and internal adapters, and a farmer application must never call them, because a client that can write readings can forge the data the product displays. The Flutter product-consumer boundary is therefore **23 routes (18 reads + 5 mutations)**; see §2.1.
+
 “Eligible” means the inventory marks the route as a read-only candidate, or as a candidate after contract review; it still means **not production approved**. `ELIGIBLE_READ_ONLY_CANDIDATE` routes are safe reads with no persistence or hardware side effects. `ELIGIBLE_CANDIDATE_AFTER_CONTRACT_REVIEW` routes are advisory evaluations, telemetry ingest or state reads whose request/response contracts are not frozen (OpenAPI emits generic `{}` schemas, so the field lists are `OBSERVED_RUNTIME_RESPONSE` or `SOURCE_DERIVED_RESPONSE`, never typed DTOs).
 
 | Endpoint id | Method | Mounted path | Mutability | Retry safety | Consuming screen(s) |
@@ -37,7 +39,7 @@ Source of truth: `contracts/endpoint-inventory.json` (artifact `P2 CP01-R4 sourc
 | `ep_v1_iot_status_get` | `GET` | `/api/v1/iot/status` | read-only | READ_ONLY_IDEMPOTENT | SCR-B03, SCR-D02, SCR-D03, SCR-E02, SCR-E04, SCR-F01, SCR-F02, SCR-F03, SCR-G01, SCR-H01 |
 | `ep_v1_irrigation_state_get` | `GET` | `/api/v1/irrigation/state` | read-only | READ_ONLY_IDEMPOTENT | SCR-D01, SCR-D02, SCR-E01, SCR-E03 |
 | `ep_v1_models_get` | `GET` | `/api/v1/models` | read-only | READ_ONLY_IDEMPOTENT | SCR-D05 |
-| `ep_v1_models_crops_get` | `GET` | `/api/v1/models/crops` | mutation | READ_ONLY_IDEMPOTENT | SCR-B05 |
+| `ep_v1_models_crops_get` | `GET` | `/api/v1/models/crops` | read-only | READ_ONLY_IDEMPOTENT | SCR-B05 |
 | `ep_v1_models_registry_get` | `GET` | `/api/v1/models/registry` | read-only | READ_ONLY_IDEMPOTENT | SCR-B05, SCR-D02, SCR-D05, SCR-G03, SCR-I06 |
 | `ep_v1_profiles_crops_get` | `GET` | `/api/v1/profiles/crops` | read-only | READ_ONLY_IDEMPOTENT | SCR-B04, SCR-B05, SCR-I01 |
 | `ep_v1_profiles_crops_by_id_get` | `GET` | `/api/v1/profiles/crops/{crop_id}` | read-only | READ_ONLY_IDEMPOTENT | SCR-B05, SCR-C03 |
@@ -54,6 +56,15 @@ Source of truth: `contracts/endpoint-inventory.json` (artifact `P2 CP01-R4 sourc
 | `ep_v1_workflow_monitor_post` | `POST` | `/api/v1/workflow/monitor` | mutation | ADVISORY_EVALUATION_NON_MUTATING_PERSISTENCE | SCR-D01, SCR-D02 |
 
 Authorization uncertainty applies to all of them: the pinned source declares **no** public authentication, roles or tenant isolation (`G01` is entirely proposed). The inventory records `NONE_IN_SOURCE_PUBLIC_AUTH_UNSPECIFIED` for each, which is a statement about the source, not a permission to expose the route. Every one of these routes requires G01 auth/tenant scope plus a contract DTO freeze before production UI exposure, as recorded per route in `verification.approval_dependency`.
+
+## 2.1 Flutter product-consumer boundary (23 of the 25)
+
+| Route | Endpoint id | Why it is inventory-eligible | Why Flutter must not call it |
+|---|---|---|---|
+| `POST /api/v1/readings` | `ep_v1_readings_post` | a typed-ingest candidate after contract review | telemetry ingestion is a device/adapter authority, not a farmer action; it would let a client fabricate measurements |
+| `POST /api/v1/readings/batch` | `ep_v1_readings_batch_post` | batch-ingest candidate after contract review | same, at a larger scale; no farmer surface needs it |
+
+Everything else in §2 is consumable by the application, subject to the scope, session and safety rules in this document and in the guide. `ep_v1_models_crops_get` is a read (`@app.get("/api/v1/models/crops")` in the pinned source, `READ_ONLY_IDEMPOTENT`); the earlier "mutation" label in this table was a transcription error corrected in CP03, and no route's production eligibility changed (`0/57`).
 
 ## 3. Routes excluded from the Flutter consumer surface (32)
 

@@ -1,47 +1,52 @@
-# P2 CP02B-R3 Recovery / Continuation
+# P2 CP03 Recovery / Continuation
 
 ## Resume point
 
-- **Checkpoint:** `P2_CP02B_R3_INTEGRATION_QUALIFICATION` on working branch `arena/39c0fe61-agrisence` (local, uncommitted, not published).
-- **Entry:** `5c46450ba0bf8eeb2be87c9fb216b6837c97928c` (tree `77faef3e1e833290aa2f4903079ce35e4382cec2`, parent `c04f15199d686a84aeee0f3156414254b35afdcf`).
-- **Pinned backend base:** `ad0ee98dfd76346f7e0e341b0558d8a023cf08d3` (tree `2857740bc8733b6db5336f855138c854a476c451`).
-- **Entry evidence:** `evidence/cp02b-r3/integration-examples.json`, `evidence/cp02b-r3/qualification.json`, `evidence/cp02b-r3/historical-campaigns.json`.
-- **Delta since entry:** `evidence/cp02b-r3/transfer-inventory.json`; package integrity `manifests/artifact-manifest.json`.
+- **Checkpoint:** `P2_CP03_FINAL_TEAM_HANDOFF` on working branch `arena/39c0fe61-agrisence` (local, uncommitted, not published).
+- **Entry:** `c8b497cc62f2949009dda33016fab433e2c6d77b` (tree `dc0941de09cac7f5a9473318f84e1e698b97c6ad`, parent `5c46450ba0bf8eeb2be87c9fb216b6837c97928c`).
+- **Pinned backend base:** `ad0ee98dfd76346f7e0e341b0558d8a023cf08d3` (tree `2857940bc8733b6db5336f855138c854a476c451`).
+- **Entry evidence:** `evidence/cp03/entry-verification.json` (581 entry files, zero mismatches, zero out-of-scope paths).
+- **Delta since entry:** `evidence/cp03/transfer-inventory.json`; package integrity `manifests/artifact-manifest.json`.
+- **Plan of record:** `evidence/cp03/CHECKPOINT_REPORT.md`.
 
 ## Reproducible commands (run from this directory)
 
-Environment: Python 3.10+ with `jsonschema` 4.25.1 and `pytest` 8.4.2. The measurements in this checkpoint were taken with a virtualenv interpreter that has both installed; a bare system `python3` without `jsonschema` cannot run the validator. No Dart or Flutter toolchain is needed or used — every Dart snippet is illustrative and is labelled as not compiled. No network egress is required; the mock binds loopback only.
+Environment: Python 3.10+ with `jsonschema` 4.25.1, `rfc3339-validator` and `pytest` 8.4.2. A virtualenv is fine. **A `jsonschema` install without `rfc3339-validator` breaks the mock**, not the package: the first timestamped response raises `KeyError: 'date-time'` inside `jsonschema._format`, the connection closes, and the HTTP suites report `RemoteDisconnected`. Install the extra before believing a red HTTP suite. No Dart or Flutter toolchain is needed or used — every Dart snippet is illustrative and labelled not compiled. No network egress is required; the mock binds loopback only.
 
 ```bash
-python3 conformance/validate_cp02b_r3.py                 # 20 controls + 12 negative controls -> R3_QUALIFIED
-python3 conformance/validate_cp02b_r3.py --json evidence/cp02b-r3/qualification.json
-python3 -m pytest conformance/test_cp02b_r3.py -q        # 6 tests, drives the validator's CLI
-python3 conformance/export_integration_examples.py       # re-executes the mock and rewrites the example pack
-python3 conformance/run_historical_campaigns.py          # evidence integrity + the two off-tree re-executions
-python3 conformance/package_cp02b_r3.py                  # rebuilds the transfer inventory and the manifest
-python3 conformance/package_cp02b_r3.py --check          # verifies both records are current
+python3 conformance/validate_cp03.py                 # 25 controls + 12 negative controls -> CP03_QUALIFIED
+python3 conformance/validate_cp03.py --json evidence/cp03/qualification.json
+python3 -m pytest conformance/test_cp03.py -q        # 6 tests, drives the validator's CLI
+python3 conformance/build_contract_manifest.py --check   # sidecar + root mirror agreement
+python3 conformance/package_cp03.py --check              # transfer inventory + artifact manifest agreement
+python3 -m pytest -q conformance/test_cp02b_r2.py conformance/test_cp02b_r2a.py \
+    conformance/test_cp02b_r2b.py conformance/test_cp02b_r3.py conformance/test_cp03.py
+python3 conformance/journey_runner_cp02b_r2b.py          # 6 journeys, 12 lifecycles, 208 steps
+python3 conformance/sample_contract_client.py --profile mock --journey all
 ```
 
-If the example pack is regenerated, `package_cp02b_r3.py` must run afterwards: the manifest covers the pack bytes. The mock is started for manual work with `python3 mock/server.py --port 8765` (loopback only; `--mode {both,replay,scenario}`).
+Measured on this tree: 68 pytest passed / 0 failed, `CP03_QUALIFIED`, `PASS` (journey runner), 6 journeys 0 failed (sample client).
 
-## Facts to preserve
+## If the package must be rebuilt after an edit
 
-- All `57` current routes stay `ui_exposure_eligible_for_production=false` (`0/57`); `25` are consumer-eligible for Flutter (`17` read, `8` mutation), `32` are excluded. No administrative or engineering route may reach a farmer surface.
-- `G02-PUMP-INTENT-V1` carries `authorized_volume` as a measurement and **no** delivered-water quantity. `reserved_ml`/`delivered_ml`/`uncertain_ml` exist only on the mock's scenario-only operation record. Window operations carry `water.state = NOT_APPLICABLE`.
-- The `18` unresolved bindings stay `UNRESOLVED_FAIL_CLOSED` and render `UNAVAILABLE`; the `27` contracts, `128` proposed schemas, `263` proposed fixtures and `112` bindings were not edited in R3.
-- The mock scope correction (`addressed_scope`) is the only source change R3 made outside the documents, and it post-dates the R2B evidence tag; R2B evidence was not rewritten.
-- Five historical validators fail against the working tree by design of their own assertions (whole-package artifact set, repository-wide git provenance). That is recorded in `evidence/cp02b-r3/historical-campaigns.json`; do not "fix" history to make them pass.
-- There is no live→mock fallback, no staging host, no credential in the package, and no production approval. Hardware remains uncommissioned.
+Order matters; violating it produces a self-inflicted integrity failure:
 
-## Acceptance & next gate
+1. Re-run `python3 conformance/build_contract_manifest.py` if the contract surface changed, **then**
+2. `python3 conformance/package_cp03.py` (writes `evidence/cp03/transfer-inventory.json` first, then the artifact manifest that hashes it), **then**
+3. `python3 conformance/validate_cp03.py` and the pytest set.
 
-- Keep `lane_accepted=false`, `project_accepted=false`, `external_team_released=false`, `merge_performed=false`.
-- Next action: `INDEPENDENT_P2_CENTRAL_CP02B_R3_REVIEW`. Nothing in R3 is accepted until Central reviews it; CP03 handoff and CP04 acceptance are explicitly not declared.
+`package_cp03.py` and `build_contract_manifest.py` both take `--check`; use it before declaring anything complete.
 
-## Earlier recovery points (historical, unchanged)
+## Known traps
 
-- CP01: `89832b6a0c685fc0198ac3f81f751c877b470bd2`; CP01-R4: `28b9fabcc47a5a9cc627799a7107b39a89ba6f87`.
-- CP02A: `28b9fabcc47a5a9cc627799a7107b39a89ba6f87`, execution branch `arena/3d1e2a32-agrisence`.
-- CP02B partial: `fe8b222f6380639bd9d179203273b6d5aa5d47ed`; R1A field qualification: `82ea7df529cdcadc9f05894243866b8c24ead3f9`; R1B package: `82ea7df529cdcadc9f05894243866b8c24ead3f9`.
-- R2 conformance: `bf6bd0807774c9263e3a6aa161b09cc89897ede7`; R2A fixture reproduction: `c6c0a45a31bf609d3f670be6f29b6f134c14d1f1`; R2B journeys and lifecycles: `c04f15199d686a84aeee0f3156414254b35afdcf`.
-- Their evidence directories remain byte-identical to their own entries and are verified by `conformance/run_historical_campaigns.py`.
+- **Entry identity:** the local clone does not contain a new upstream commit until `git fetch origin`. Fetch, verify the disk tree against the entry by blob SHA-1 (not only by `git status`), and only then reset. Never reset before the comparison.
+- **`.venv` does not survive a session wipe.** Recreate it and install `jsonschema==4.25.1`, `rfc3339-validator`, `pytest==8.4.2`.
+- **Run pytest from this directory with the virtualenv interpreter and `-p no:cacheprovider`.** A system `python3` cannot import `jsonschema`, and a run from `/tmp` resolves the package root incorrectly.
+- **`/tmp` is not persisted.** The CP03 guide was assembled from scratch parts in `/tmp`; those parts no longer exist. Edit the guide in place. Re-assembling from `/tmp` would overwrite in-place edits if the scratch directory reappears with stale content.
+- **Historical validators assert their own package identity.** CP02B-R3's structural guide and checkpoint controls follow the declared-supersession record (`evidence/cp03/superseded-guides.json`); do not delete that archive, and do not weaken the semantic controls that still run against the live package.
+- **Do not re-add `PENDING` markers** to documents for work that was superseded; record supersession instead. Do not "fix" the historical R1B/CP01-R4 evidence failures — they assert prior package identity.
+- **`G02-VENT-STATUS-V1` does not exist.** It was cited in an early guide draft and was removed. Only `G02-PUMP-INTENT-V1`, `G02-PUMP-STOP-V1` and `G02-VENT-INTENT-V1` exist for pumping and ventilation.
+
+## Stop conditions
+
+Stop and report a truthful partial checkpoint if: the entry commit cannot be verified; the artifact manifest cannot be regenerated in the order above; the validator reports `CP03_START_ERROR`; or any claim would require a Dart build, a staging execution, a production approval or a shared-source change. Do not start CP04, do not commit, do not push, and do not release anything to an external team.

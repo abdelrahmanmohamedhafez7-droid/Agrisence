@@ -1,62 +1,83 @@
-# P2 CP02B-R3 integration specification qualification — NOT ACCEPTED
+# P2 CP03 final Flutter-team handoff package — NOT ACCEPTED
 
-Checkpoint `P2_CP02B_R3_INTEGRATION_QUALIFICATION`. Subject / entry anchor: `5c46450ba0bf8eeb2be87c9fb216b6837c97928c` (tree `77faef3e1e833290aa2f4903079ce35e4382cec2`, parent `c04f15199d686a84aeee0f3156414254b35afdcf`). Pinned backend base `ad0ee98dfd76346f7e0e341b0558d8a023cf08d3`.
+Checkpoint `P2_CP03_FINAL_TEAM_HANDOFF`. Subject / entry anchor: `c8b497cc62f2949009dda33016fab433e2c6d77b` (tree `dc0941de09cac7f5a9473318f84e1e698b97c6ad`, parent `5c46450ba0bf8eeb2be87c9fb216b6837c97928c`). Pinned backend base `ad0ee98dfd76346f7e0e341b0558d8a023cf08d3` (tree `2857740bc8733b6db5336f855138c854a476c451`).
 
-Local development snapshot on `arena/39c0fe61-agrisence`; no CP02B, lane, project or external-team acceptance, no merge and no publication onto `refs/heads/parallel/p2-flutter-handoff`. The CP01, CP02A, CP02B, R1A, R1B, R2, R2A and R2B records are historical at their immutable checkpoints and were not rewritten (`conformance/run_historical_campaigns.py` re-derives that evidence-by-evidence).
+Local development snapshot on `arena/39c0fe61-agrisence`; nothing committed, pushed, published to `refs/heads/parallel/p2-flutter-handoff`, merged or released. Every earlier checkpoint (CP01, CP01-R4, CP02A, CP02B, R1A, R1B, R2, R2A, R2B, R3) keeps its own historical evidence, unrewritten; R3's qualified guide is preserved byte-for-byte at `evidence/cp03/superseded/r3-guide.md` and its R3 structural controls are re-pointed at that archive (see §"Historical compatibility").
 
-R3 turns the accepted-on-its-own-terms R2B mock into a practical integration specification for the Flutter team. Five integration documents now sit beside the mock: an adapter contract with illustrative typed Dart, the executed integration sequences, the current-API consumer index, the error and retry policy, and the environment configuration. Each proposed exchange in them was executed against `mock/server.py` and captured in `evidence/cp02b-r3/integration-examples.json`; nothing is invented, and nothing claims a backend implementation, a Flutter build, a production approval or a live staging run.
+CP03 is consolidation, not construction. The API surface, architecture, design system, screen contracts, fixtures, mock, journeys, schemas and integration documents all already existed and were not rebuilt. What CP03 adds is the artifact a real Flutter team can work from without this chat: one standalone implementation-and-integration guide, one mandatory delivery checklist, one machine-readable contract manifest, one validator with twelve isolated semantic negative controls, and the evidence that the resulting package is exactly the entry package plus these additions.
+
+## The delivery
+
+| Artifact | What it is | Size |
+|---|---|---|
+| `FLUTTER_TEAM_IMPLEMENTATION_AND_INTEGRATION_GUIDE.md` | the standalone team guide: A product, B setup from zero, C design system, D 40 screen contracts, E API integration, F mock-first development, G 17 ordered milestones, H mandatory handover, I remaining gaps, plus an Arabic RTL quick start, an English glossary, a document map and a command reference | 2,782 lines / 208,389 bytes, 40 screen blocks, 17 milestones, 18 unresolved bindings, 11 wire codes, 2,265 Arabic characters, no placeholder residue |
+| `TEAM_DELIVERY_CHECKLIST.md` | the acceptance gate the team must satisfy before claiming delivery: 15 sections, 64 open checkbox items, an owner review procedure, rejection criteria, an ambiguity-reporting procedure and sign-off tables | 189 lines / 10 KB |
+| `CONTRACT_MANIFEST.json` + `manifests/contract-manifest.json` | the machine-readable contract surface: 23 Flutter-consumable current routes, 32 excluded by class, 27 proposed contracts (mock-only), 22 current OpenAPI schemas, 9 observed fixtures, 112 field bindings of which 18 are unresolved and fail closed, 0 production approvals | sidecar + root mirror, byte-identical, `--check` clean |
+| `conformance/validate_cp03.py` | 25 controls and 12 isolated semantic negative controls, verdict `CP03_QUALIFIED`, exit codes 0/1/2, `--json`, `--verbose` | 25 of 25 controls, 12 of 12 negative controls |
+| `conformance/test_cp03.py` | pytest wrapper: the full control set, all twelve negative controls with their exact expected failure code, the CLI exit contract, the manifest mirror, and the guide's required surface | 6 tests |
+| `evidence/cp03/` | entry verification, guide completeness, the validator report, the three test logs, the transfer inventory against `c8b497cc…` (16 added entries, 10 modified, 0 deleted, 581 entry files carried over), the supersession record for the R3 guide and the checkpoint report with the failure ledger | 597 package artifacts (bytes in `manifests/artifact-manifest.json`) |
 
 ## Measured state
 
-| Measure | R2B package | This package |
+| Measure | R3 package | This package |
 |---|---|---|
-| integration documents | 1 (`ENVIRONMENT_CONFIGURATION.md`, mock-focused) | 5 (`FLUTTER_ADAPTER_CONTRACT`, `API_INTEGRATION_SEQUENCES`, `CURRENT_API_CONSUMER_INDEX`, `ERROR_AND_RETRY_POLICY`, `ENVIRONMENT_CONFIGURATION`) |
-| main-guide integration chapters | reserved placeholders | §10.1–§10.11 written, placeholders gone |
-| R3 controls | 0 | 20 of 20 |
-| R3 isolated semantic negative controls | 0 | 12 of 12 |
-| R3 verdict | — | `R3_QUALIFIED` |
-| captured journey/lifecycle exchanges | 0 (journeys only) | 108 journey + 100 lifecycle = 208, 0 failing |
-| supplementary refusal exchanges | 0 | 13, all matching their documented status and code |
-| distinct proposed contracts exercised in the pack | 21 | 21 |
-| current routes reconciled | 57 (inventory) | 57 reconciled, 25 consumer-eligible (=17+8), 32 excluded, 0 production-eligible |
-| historical campaigns re-checked | — | 7, evidence intact (41 files), 2 re-executed green from their own subject, 5 not re-executable off-tree (recorded as such) |
-| R3 pytest | 0 | 6 passed (`conformance/test_cp02b_r3.py`) |
-| R2B evidence | 43 controls / journeys | unchanged, 43 of 43, `R2B_QUALIFIED`, 208 steps, 0 failing |
+| standalone team guide | none (R3 was a chapter set inside an internal document) | 2,782 lines covering A–I, usable with no access to any chat or evidence directory |
+| screen implementation contracts | 40 in `design/screen-contracts.json`, not written out per screen | 40 written out, each with 14 labelled fields (purpose, journeys and proposed route, entry conditions, role and scope, inputs and validation, data sources, required components, user actions, response-to-view mapping, nine named failure states, accessibility and localization, negative acceptance tests, definition of done, safety invariants) |
+| ordered implementation plan | none | 17 milestones, each with inputs, build, artifacts, definition of done, positive tests, negative tests and blocking conditions |
+| mandatory delivery checklist | none | 15 sections, 64 items, rejection criteria, sign-off |
+| contract manifest | none | sidecar + root mirror, `--check` verified |
+| CP03 controls | 0 | 25 of 25 |
+| CP03 isolated semantic negative controls | 0 | 12 of 12 |
+| CP03 verdict | — | `CP03_QUALIFIED` |
+| focused pytest (R2 + R2A + R2B + R3 + CP03) | 56 passed | 68 passed, 0 failed |
+| R2B journey runner | 208 steps, 0 failing | 208 steps, 0 failing (unchanged) |
+| sample client, all journeys | 6 journeys, 0 failed | 6 journeys, 0 failed (unchanged) |
+| current routes reconciled | 57 | 57, 23 consumable by the application, 32 excluded, 0 production-eligible |
+| proposed contracts | 27 mock-only | 27 mock-only, unchanged |
+| OpenAPI pin | `8c86923b…` | unchanged |
+| observed fixtures | 9 | unchanged |
+| unresolved fail-closed bindings | 18 | 18, each published with its missing evidence, unavailable UI and reopen condition |
 
-`lane_accepted=false`, `project_accepted=false`, `external_team_released=false`, `merge_performed=false`, `production_eligible_route_count=0`, `production_approved=false`. `r3_complete=true` means the R3 integration-specification scope is finished and measured; it is **not** an acceptance and **not** a CP03 handoff or CP04 acceptance.
+`lane_accepted=false`, `project_accepted=false`, `external_team_released=false`, `merge_performed=false`, `production_eligible_route_count=0`, `production_approved=false`, `flutter_build_performed=false`.
 
-NEXT_ACTION=NONE_PENDING_CENTRAL_REVIEW_OF_R3
+NEXT_ACTION=NONE_PENDING_CENTRAL_REVIEW_OF_CP03
 
-## What R3 adds
+## What CP03 adds and what it deliberately does not
 
-- **`integration/FLUTTER_ADAPTER_CONTRACT.md`** — the transport, envelope, error, identity, scope, unknown-value, units, lifecycle, pagination, idempotency, caching, retry and telemetry obligations an adapter must satisfy, with typed domain models and illustrative Dart (labelled not compiled; no Dart SDK was run) and the 18 unresolved bindings' fail-closed presentation.
-- **`integration/API_INTEGRATION_SEQUENCES.md`** — six journey sections and fifteen practical sequences, each citing the executed request/response pair, the contract and the screen, plus the refusal each step must render.
-- **`integration/CURRENT_API_CONSUMER_INDEX.md`** — all 57 mounted routes reconciled: 25 consumer-eligible (17 read, 8 mutation), 32 excluded by class, the read→proposed-successor map, and the rule that no administrative or engineering route reaches a farmer surface.
-- **`integration/ERROR_AND_RETRY_POLICY.md`** — the eleven wire codes the 27 contracts declare, a 17-row normalization table, retry only where safe, reconciliation for non-idempotent calls, and the prohibition on offline command queues and optimistic confirmation.
-- **`integration/ENVIRONMENT_CONFIGURATION.md`** — mock profile (`127.0.0.1:8765`) and the unavailable staging candidate, no fallback of any kind, TLS validation with `badCertificateCallback` forbidden, platform networking (emulator `10.0.2.2` refused for this profile), version pins, redaction and secure storage.
-- **Mock correction (post-dates the R2B evidence tag):** `addressed_scope(state, request, body)` in `mock/scenario_responses.py`, called once from `server.py` after `echo_payload`, so a ventilation response can no longer echo `unit-greenhouse-01` for an open-field unit. The R2B evidence files were not edited; the fix and its effect are visible only in R3 evidence.
-- **Qualification:** `conformance/validate_cp02b_r3.py` (20 controls, 12 isolated negative controls, `--json`, exit 0/1/2), `conformance/test_cp02b_r3.py`, `conformance/export_integration_examples.py` (the capture tool) and `conformance/run_historical_campaigns.py` (the current/historical split).
-- **Packaging:** `conformance/package_cp02b_r3.py` rebuilds `manifests/artifact-manifest.json` and `evidence/cp02b-r3/transfer-inventory.json` against `5c46450b…`.
+- **Adds** the guide (A–I), the checklist, the contract manifest pair, the CP03 validator and its pytest wrapper, the CP03 evidence set, the R3-guide supersession record, refreshed `STATUS`/`README`/`CHANGELOG`/`RECOVERY`/`HANDOFF_MANIFEST`, and a regenerated artifact manifest and transfer inventory against `c8b497cc…`.
+- **Does not add** a Flutter application, a Dart toolchain run, an APK, a build log, a staging execution, a deployment, a production approval, a contract freeze, a lane acceptance, a CP04 acceptance or any change to the shared backend source. There is no Dart or Flutter SDK in this environment, and the guide says so in the same sentence it presents its Dart snippets.
+- **Does not rebuild** the API inventory, the architecture documents, the design system, the screen contracts, the schemas, the fixtures, the mock, the journeys or the integration documents. CP03 reads them and consolidates them; where CP03 corrects a document it is because the document was wrong, and the correction is listed below.
+- **Does not weaken** any safety control. The two documentation corrections in this checkpoint make the package *more* restrictive (telemetry ingest removed from the application's surface, a mislabelled read corrected), never less.
 
-## Contract facts R3 had to correct in its own drafts
+## Corrections made in CP03
 
-- `G02-PUMP-INTENT-V1` carries `authorized_volume` as a *measurement* (`value`, `unit`, `unit_status`, `state`, `reason_code`, `observed_at_utc`). It does not carry `accounting`, `reserved_ml`, `delivered_ml` or `uncertain_ml`; those names exist only on the mock's scenario-only operation record. An earlier R3 draft described a delivered quantity the contract does not declare; the documents now say so explicitly and the validator fails any draft that reintroduces it.
-- A window operation carries `water.state = NOT_APPLICABLE` in both directions; window A/B independence is proven by stage (`CONFIRMED` vs `FAILED`), not by water.
-- A polling contract answers `200` with either its pending or its completed body; the schema check accepts the declared pair and fails only when neither matches.
+- `integration/CURRENT_API_CONSUMER_INDEX.md` §2 carried "25 (17 read, 8 mutation)" arithmetic that double-counted the route inventory; the corrected split is **18 reads + 7 mutations = 25 inventory-eligible**, of which the two telemetry-ingest mutations (`ep_v1_readings_post`, `ep_v1_readings_batch_post`) are **not** application authority, leaving **23 Flutter-consumable routes (18 reads + 5 mutations)**. New §2.1 states the boundary and why a client that can write readings can forge the data the product displays.
+- `ep_v1_models_crops_get` was labelled a mutation in that table. The pinned source is `@app.get("/api/v1/models/crops")` (`api/app.py:585`), the inventory records `READ_ONLY_IDEMPOTENT`, and the row is now `read-only`. No route's production eligibility changed (`0/57`).
+- The guide's own earlier drafts cited `G02-VENT-STATUS-V1`, which no contract index declares. The milestone input list now cites only declared contracts (`G02-PUMP-INTENT-V1`, `G02-PUMP-STOP-V1`, `G02-VENT-INTENT-V1`).
+- Nothing else in the contract, schema, fixture, mock, journey or design surface was edited. The nine observed fixtures and the 22 current OpenAPI schemas are byte-identical to the entry commit.
 
-## Evidence
+## Historical compatibility
 
-- `evidence/cp02b-r3/integration-examples.json` — 208 executed exchanges, 13 supplementary refusals, 9 observed fixtures, 0 failures
-- `evidence/cp02b-r3/qualification.json` — the R3 control record (`--json` output)
-- `evidence/cp02b-r3/historical-campaigns.json` — the seven historical campaigns, their evidence integrity and their live drift
-- `evidence/cp02b-r3/CHECKPOINT_REPORT.md` — the checkpoint report
-- `evidence/cp02b-r3/transfer-inventory.json` — entry-to-package delta relative to `5c46450b…`
-- `manifests/artifact-manifest.json` — package integrity manifest (R3 checkpoint)
+The CP02B-R3 validator qualified the R3 package *including its guide's chapter structure and its artifact manifest identity*. CP03 legitimately replaces both. Rather than delete historical assertions or quietly relax them, CP03:
 
-## Historical checkpoints (not rewritten)
+1. preserves the R3 guide byte-for-byte at `evidence/cp03/superseded/r3-guide.md` (`sha256 40370e96…`, 340 lines) and records it in `evidence/cp03/superseded-guides.json` with its source commit `c8b497cc…`;
+2. adds a declared-supersession branch to `conformance/validate_cp02b_r3.py` that activates only when `manifests/contract-manifest.json` names a declared daughter checkpoint **and** the preservation record verifies; the R3 chapter and checkpoint-identity controls then run against the preserved archive instead of the replaced live document;
+3. keeps every R3 semantic control (references, separation, production flags, unresolved bindings, windows, camera versus inference, unknowns and units, retry policy, consumer-index reconciliation, environment, Dart honesty, OpenAPI pin) running against the live package, unchanged and unweakened;
+4. keeps the live artifact manifest under full path-set and hash verification — CP03 staleness is fixed by regenerating the manifest, never by exempting files.
 
-CP01-R4, CP02A, R1A, R1B, R2, R2A and R2B keep their own entries, evidence and pinned tests. R3 changed four files that they read (`mock/server.py`, `mock/scenario_responses.py`, the guide and `integration/ENVIRONMENT_CONFIGURATION.md`), so five of the seven historical validators fail against the working tree: they assert a whole-package artifact set or repository-wide git provenance. They are recorded as drift in `evidence/cp02b-r3/historical-campaigns.json`, not repaired and not deleted. `CP02B-R2A` and `CP02B-R2B` are re-executed from exported copies of their own subjects and pass (`CONTROLS_PASS`, `R2B_QUALIFIED`).
+The six R3 pytest tests and all twelve R3 negative controls still pass against the CP03 package.
 
-## Not done, and not claimed
+## Verification
 
-Flutter screens, widgets, routing, offline caching, connectivity handling, a Dart or Flutter build, real hardware, real inference, staging or production connectivity, CP03 handoff, CP04 acceptance, external-team release, and any production approval. `integration/*.md` §"not in scope" lists and `mock/SCENARIO_MATRIX.md` carry the residual limits verbatim.
+```bash
+python3 conformance/validate_cp03.py                    # 25 controls + 12 negative controls -> CP03_QUALIFIED
+python3 conformance/validate_cp03.py --json evidence/cp03/qualification.json
+python3 conformance/build_contract_manifest.py --check  # sidecar, mirror and mirror hash
+python3 conformance/package_cp03.py --check             # transfer inventory + artifact manifest
+python3 -m pytest -q conformance/test_cp02b_r2.py conformance/test_cp02b_r2a.py \
+    conformance/test_cp02b_r2b.py conformance/test_cp02b_r3.py conformance/test_cp03.py
+python3 conformance/journey_runner_cp02b_r2b.py
+python3 conformance/sample_contract_client.py --profile mock --journey all
+```
+
+Environment note: `jsonschema` 4.25.1 with `rfc3339-validator` and `pytest` 8.4.2 are required. A fresh virtualenv without `rfc3339-validator` makes the mock abort with `KeyError: 'date-time'` inside `jsonschema` the first time it validates a timestamped response, which surfaces as `RemoteDisconnected` in the HTTP tests. This is an environment dependency, not a package defect, and it is recorded in `RECOVERY.md`.
