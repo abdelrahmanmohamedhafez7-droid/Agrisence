@@ -318,3 +318,18 @@ exclude credential-like material, quote RFC-4180 fields and neutralise
 formula-like text.
 
 No physical actuator, backend endpoint or owner record was contacted.
+
+## 15. P3-03D complete verification
+
+All nine pages were re-rendered in one jsdom document after the operational
+work; each page produced a non-empty tree, exactly one page was visible, and
+no renderer threw. The audit distinguishes working controls from controls that
+are deliberately absent: there are no actuation buttons on irrigation or
+ventilation, no capture button on camera, and no backend-profile switch on
+settings.
+
+The browser qualification suite is delivered under `tests/browser/` with a
+pinned dependency and lockfile. It was **not executed**: no browser binary is
+available and the Chromium download is blocked by the environment. The
+disposition therefore remains
+`P3_03_FUNCTIONAL_MOCK_CANDIDATE_PUBLISHED_BROWSER_QUALIFICATION_BLOCKED`.

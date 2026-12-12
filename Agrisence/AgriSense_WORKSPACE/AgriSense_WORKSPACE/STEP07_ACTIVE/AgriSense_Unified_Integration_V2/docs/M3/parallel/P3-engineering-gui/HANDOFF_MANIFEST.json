@@ -9,8 +9,8 @@
     "scope": "files only; directories are not listed"
   },
   "counts": {
-    "files": 61,
-    "ui_files": 51
+    "files": 65,
+    "ui_files": 56
   },
   "files": [
     {
@@ -20,8 +20,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 12806,
-      "sha256": "3942eb5b5afa79417acc487a8f56d8a8798faa6ba22a228807c7ae30dbcc0083"
+      "bytes": 13236,
+      "sha256": "15e84daeb1ff9b36a4beee1b28b6d632b96ef7e68b05ef3af4d793a716d3d2d8"
     },
     {
       "path": "FEATURE_CONTRACT_MATRIX.json",
@@ -44,6 +44,16 @@
       "sha256": "b8852d89253b5d889cbfa0910ca7077b1dadda3b8b7d76d94ca3843583e71b24"
     },
     {
+      "path": "P3_03_IMPLEMENTATION_REPORT.md",
+      "bytes": 4486,
+      "sha256": "204998f2ac07f61aefbc3bcacacbbb75bc936c234f17647ced99bceb727f7152"
+    },
+    {
+      "path": "P3_03_VERIFICATION_REPORT.md",
+      "bytes": 4015,
+      "sha256": "e14b6540a50f8e65c79067158d368b712020d1a89fea9fe4124291b237eada97"
+    },
+    {
       "path": "P3_ARCHITECTURE_PROPOSAL.md",
       "bytes": 23648,
       "sha256": "f064651f84aee3f852adab5e70ea0f74a8696f494c53942667a58fef7b329f24"
@@ -55,8 +65,8 @@
     },
     {
       "path": "RECOVERY.md",
-      "bytes": 8038,
-      "sha256": "80ee7d8bb21e34e8612690d5b84349cd70bcd16c4a3495a295deb1389f554f58"
+      "bytes": 10576,
+      "sha256": "515bac395fb1fa517820991e37eb94bf1a21f5838d37ab4321540155f9527461"
     },
     {
       "path": "SCENARIO_FIXTURE_CONTRACT.json",
@@ -75,13 +85,13 @@
     },
     {
       "path": "STATUS.json",
-      "bytes": 28262,
-      "sha256": "61ec72c96752fd6633998600c2b121158cb7cfa7ec805ad7c495a08f4e507f62"
+      "bytes": 29019,
+      "sha256": "18b8c16cab04d5c73eec461bdf972d4cd833f9dc022cd6d4a87d29634dc9643d"
     },
     {
       "path": "STATUS.md",
-      "bytes": 16924,
-      "sha256": "c77ab4c3feb399c30809423cd5b4d6142062e25fde08562c671bcf8b49f294b4"
+      "bytes": 17682,
+      "sha256": "4454e6bc1fb495f016e5c611bbc70fb2f772359379049b47e840ecbcdf8b262a"
     },
     {
       "path": "UI_DESIGN_TOKENS.md",
@@ -317,6 +327,16 @@
       "path": "evidence/P3-03C/07_SCOPE_AND_PUBLICATION.md",
       "bytes": 3197,
       "sha256": "2250253980178b35bc14ec7f21f42e343f2574ef6b47fd55760f9fab97634ad6"
+    },
+    {
+      "path": "evidence/P3-03D/01_NINE_PAGE_AUDIT.md",
+      "bytes": 1753,
+      "sha256": "fe2d8a81b15cad95d369a7d010ffdc986666466bc89bb6aae300e19cbb745c36"
+    },
+    {
+      "path": "evidence/P3-03D/02_BROWSER_SUITE.md",
+      "bytes": 1551,
+      "sha256": "70f26818021f08e2a52f9225725064372f1ce7157c89557d27b1e9775af61d8e"
     }
   ],
   "ui_root": "engineering_gui/",
@@ -521,6 +541,31 @@
       "path": "src/theme.js",
       "bytes": 1900,
       "sha256": "29afeddbe4935cfb450c2ab0849cc2d169de327b01cba1262a7fa1711c691379"
+    },
+    {
+      "path": "tests/browser/README.md",
+      "bytes": 2542,
+      "sha256": "1c17faee8810b0f3046fe0939130b1eff63353e75452983de0ad4f6de64a2d54"
+    },
+    {
+      "path": "tests/browser/package-lock.json",
+      "bytes": 2353,
+      "sha256": "1b92c55c87832805f40ef925f99a3ebbf765e171052412db24244ac6d57d3c61"
+    },
+    {
+      "path": "tests/browser/package.json",
+      "bytes": 451,
+      "sha256": "575ab92ac3ceb03c808c51e956087c126cfbc3b3d313ed6e5132835c8bb8c51e"
+    },
+    {
+      "path": "tests/browser/playwright.config.mjs",
+      "bytes": 1002,
+      "sha256": "0118203f5e630113f44e8b2031ea9f27f645780776c2079bcca68d8d88300faf"
+    },
+    {
+      "path": "tests/browser/qualification.spec.mjs",
+      "bytes": 9381,
+      "sha256": "e6b501793b21fe5dd07acefaa45dfc629f463d9f680ce9aea25d6c772e75d340"
     },
     {
       "path": "tests/contracts.test.mjs",

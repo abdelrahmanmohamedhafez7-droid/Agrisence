@@ -5,7 +5,7 @@
   "assignment": "Assignment 05 — P3-03 incremental checkpoint B: overview, sensor studio, six-journey builder and diagnostics",
   "subject": "Interactive workflow pages built on the hardened P3-03A shell",
   "final_disposition": "P3_03_PARTIAL_CHECKPOINT_PUBLISHED_WITH_ACTUAL_BLOCKER",
-  "revision_disposition": "P3_03C_OPERATIONAL_DIAGNOSTICS_PUBLISHED",
+  "revision_disposition": "P3_03D_VERIFICATION_PUBLISHED",
   "disposition_reasons": [
     "P3-01 and P3-01-R1 were accepted as bounded inputs; no discovery work was repeated.",
     "The shell is implemented under engineering_gui/ with nine navigable pages, two source profiles (MOCK default; READ_ONLY_BACKEND declared and disabled), EN/AR switching and light/dark themes.",
@@ -313,6 +313,14 @@
       "validator": "41/41 checks passed, exit 0",
       "browser_qualification": "NOT_RUN",
       "evidence": "evidence/P3-03C/07_SCOPE_AND_PUBLICATION.md"
+    },
+    "p3_03d": {
+      "mode": "normal fast-forward only; no force-push, no merge commit, no tag, no PR",
+      "content_commit": null,
+      "content_tree": null,
+      "content_parent": null,
+      "status": "pending_publication",
+      "note": "Content commit not yet created; SHA, tree, parent and readback fields are filled by the publication receipt commit."
     }
   },
   "dependency_pins": {
@@ -408,7 +416,7 @@
     "G04 alert/incident store not implemented",
     "P3-03A: no browser engine; real-browser acceptance remains blocked (see evidence/P3-03A/05_REMAINING_LIMITATIONS.md)"
   ],
-  "next_action": "Publish the P3-03C checkpoint, then run P3-03D complete verification (nine-page audit, executable browser qualification suite, final documentation).",
+  "next_action": "P3-03 candidate review boundary reached; no further implementation in this lane. Next external step is independent P3-03 review; P3-04 acceptance remains unauthorized.",
   "general_central_review_required": false,
   "owner_action_required": false,
   "acceptance_flags": {
@@ -559,5 +567,14 @@
     "alerts": "5 bundles; source/severity/lifecycle filters; acknowledgement != resolution",
     "settings": "compatibility, provenance, session-local reset, clipboard error copy",
     "export": "JSON + CSV with RFC-4180 quoting and formula-injection protection"
+  },
+  "p3_03d_scope": {
+    "nine_page_audit": "all nine hashes rendered in jsdom; one visible page each; no renderer exception",
+    "browser_suite": "tests/browser/ delivered with pinned @playwright/test 1.49.1 and lockfile; NOT_RUN",
+    "reports": [
+      "P3_03_IMPLEMENTATION_REPORT.md",
+      "P3_03_VERIFICATION_REPORT.md"
+    ],
+    "browser_qualification": "NOT_RUN"
   }
 }

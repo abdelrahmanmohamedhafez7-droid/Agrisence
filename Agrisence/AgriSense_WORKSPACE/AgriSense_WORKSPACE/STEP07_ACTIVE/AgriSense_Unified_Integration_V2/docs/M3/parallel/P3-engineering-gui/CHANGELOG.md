@@ -231,3 +231,12 @@ P3-02 documentation set.
   formula-injection protection and explicit synthetic markers.
 - **Tests** — `tests/operational.test.mjs` (7) and `tests/export.test.mjs` (7);
   suite now 110.
+
+## P3-03D — Complete verification
+
+- Nine-page render audit recorded in `evidence/P3-03D/01_NINE_PAGE_AUDIT.md`.
+- Executable Playwright qualification suite delivered under `tests/browser/`
+  with pinned `@playwright/test` 1.49.1 and lockfile; not executed.
+- `P3_03_IMPLEMENTATION_REPORT.md` and `P3_03_VERIFICATION_REPORT.md` completed.
+- Browser qualification remains NOT_RUN; no rendering or accessibility claim is
+  made.

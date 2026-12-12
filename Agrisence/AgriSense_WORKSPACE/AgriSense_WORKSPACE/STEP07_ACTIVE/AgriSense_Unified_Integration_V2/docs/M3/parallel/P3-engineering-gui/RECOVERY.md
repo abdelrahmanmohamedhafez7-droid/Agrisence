@@ -268,3 +268,95 @@ Do not delete `node_modules` inside the delivery root (none exists), do not
 install a framework to "modernise" the shell, and do not add a network call
 outside `readOnlyAdapter.js`. Any such change invalidates the static tests and
 requires a new checkpoint rather than an edit to this one.
+
+## R8 — Browser qualification blocked by the environment
+
+**Symptom**
+
+```
+$ npx playwright install chromium
+Download failure, code=1
+```
+
+A later real-browser attempt returned `net::ERR_BLOCKED_BY_ADMINISTRATOR`.
+
+**Cause**
+
+The sandbox allowlist blocks the browser download host; no system browser or
+Playwright cache exists. This is an environment policy, not a code defect.
+
+**Recovery (non-destructive)**
+
+Do not retry the identical download loop and do not attempt a TLS or origin
+bypass. Deliver the executable suite, pin the dependency, record the blocker,
+and keep `browser_qualification: NOT_RUN`.
+
+**Result**
+
+`tests/browser/` contains the suite, config, pinned dependency and lockfile;
+the disposition is
+`P3_03_FUNCTIONAL_MOCK_CANDIDATE_PUBLISHED_BROWSER_QUALIFICATION_BLOCKED`.
+
+## R9 — Validator edits invalidate the manifest
+
+**Symptom**
+
+`validate_p3_01_r1.py` reports `manifest_entries_verified` failures for files
+the checkpoint had just edited.
+
+**Cause**
+
+The validator file is itself listed in the manifest; editing it changes its
+bytes and hash.
+
+**Recovery**
+
+Regenerate `HANDOFF_MANIFEST.json` after validator changes, then re-run the
+validator. The manifest's own entry is excluded by design, so regenerating it
+never invalidates itself.
+
+## R8 — Browser qualification blocked by the environment
+
+**Symptom**
+
+```
+$ npx playwright install chromium
+Download failure, code=1
+```
+
+A later real-browser attempt returned `net::ERR_BLOCKED_BY_ADMINISTRATOR`.
+
+**Cause**
+
+The sandbox allowlist blocks the browser download host; no system browser or
+Playwright cache exists. This is an environment policy, not a code defect.
+
+**Recovery (non-destructive)**
+
+Do not retry the identical download loop and do not attempt a TLS or origin
+bypass. Deliver the executable suite, pin the dependency, record the blocker,
+and keep `browser_qualification: NOT_RUN`.
+
+**Result**
+
+`tests/browser/` contains the suite, config, pinned dependency and lockfile;
+the disposition is
+`P3_03_FUNCTIONAL_MOCK_CANDIDATE_PUBLISHED_BROWSER_QUALIFICATION_BLOCKED`.
+
+## R9 — Validator edits invalidate the manifest
+
+**Symptom**
+
+`validate_p3_01_r1.py` reports `manifest_entries_verified` failures for files
+the checkpoint had just edited.
+
+**Cause**
+
+The validator file is itself listed in the manifest; editing it changes its
+bytes and hash.
+
+**Recovery**
+
+Regenerate `HANDOFF_MANIFEST.json` after validator changes, then re-run the
+validator. The manifest's own entry is excluded by design, so regenerating it
+never invalidates itself.
