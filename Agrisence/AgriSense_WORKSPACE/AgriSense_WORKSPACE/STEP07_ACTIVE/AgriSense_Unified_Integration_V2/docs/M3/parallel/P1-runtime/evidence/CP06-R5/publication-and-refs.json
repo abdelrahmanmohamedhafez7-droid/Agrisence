@@ -1,0 +1,49 @@
+{
+  "changes_permitted_paths_only": true,
+  "execution_branch": "arena/fc6ee1ee-agrisence",
+  "historical_r4_evidence_modified": false,
+  "local_pre_alignment_checkpoint": {
+    "full_commit": "3b0e6adc924e88bec2320e4e236e90bb3355af3e",
+    "parent": "80566961087b781c12fe86725f4d2ade1109ed22",
+    "relationship": "local provenance checkpoint has the exact same tree and parent as the authenticated published entry; no unique file-tree changes; preserved under refs/arena/provenance/p1-r4-local-checkpoint",
+    "tree": "716d093bdcf3e8644e6ad538e3c4e1c9d7ab9dec"
+  },
+  "protected_history": {
+    "all_30_remote_heads_observed_in_read_only_ls_remote": true,
+    "claim_reconciliation": "Removed the prior unsupported assertion that Independent Central reported the other 29 heads preserved. The read-only snapshot shows their names and tips, but no prior snapshot or independent preservation attestation was available; protection policy and preservation are not claimed.",
+    "current_readback_sha256": "8e7228821f981fa8c10f1e7db8e9c8e97ae712d136cffa438d07e0394dee13ea",
+    "fetch_scope": "single explicit fetch of refs/heads/parallel/p1-runtime-recovery; no --prune",
+    "other_29_heads_in_tsv": true,
+    "other_29_heads_independently_verified_preserved": false,
+    "prior_remote_ref_snapshot_available_for_delta_comparison": false,
+    "published_p1_ref_matches_entry": true,
+    "remote_head_count": 30,
+    "remote_ref_snapshot_path": "docs/M3/parallel/P1-runtime/evidence/CP06-R5/remote-refs-at-r5-entry.tsv",
+    "remote_write_performed": false
+  },
+  "protected_local_history": {
+    "all_objects_present": true,
+    "cp06_r1": "8b8c345557965899daeaeec0193658f95b5cd51a",
+    "cp06_r2_parent": "e3ddb2309ec0b800d4b8e178d147ffa59cdaf11d",
+    "published_cp06_r3": "80566961087b781c12fe86725f4d2ade1109ed22"
+  },
+  "published_commit_object": [
+    "tree 716d093bdcf3e8644e6ad538e3c4e1c9d7ab9dec",
+    "parent 80566961087b781c12fe86725f4d2ade1109ed22",
+    "author Abdelrahman Mohamed Hafez <abdelrahmanmohamedhafez7@gmail.com> 1797107927 +0200",
+    "committer Abdelrahman Mohamed Hafez <abdelrahmanmohamedhafez7@gmail.com> 1797107927 +0200",
+    ""
+  ],
+  "published_entry_head": "3ce20934f233f597e012716e7cbadc412b8ae3c3",
+  "published_entry_parent": "80566961087b781c12fe86725f4d2ade1109ed22",
+  "published_entry_tree": "716d093bdcf3e8644e6ad538e3c4e1c9d7ab9dec",
+  "published_ref": "refs/heads/parallel/p1-runtime-recovery",
+  "recorded_utc": "2026-12-12T20:47:07.897574Z",
+  "remote_tracking_ref": "3ce20934f233f597e012716e7cbadc412b8ae3c3",
+  "unsupported_claim_removed": {
+    "claim": "independent_central_reported_other_29_preserved",
+    "reason": "No source evidence supports this assertion in the R5 workspace.",
+    "replacement": "The 30 remote heads were observed read-only; other-head protection/preservation was not independently verified."
+  },
+  "worktree_clean_before_creating_R5_evidence": true
+}

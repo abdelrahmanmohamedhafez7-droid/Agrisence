@@ -1,0 +1,117 @@
+{
+  "base_entry": "3ce20934f233f597e012716e7cbadc412b8ae3c3",
+  "base_tree": "716d093bdcf3e8644e6ad538e3c4e1c9d7ab9dec",
+  "classification": "FOCUSED_LIGHTGBM_TAG_EXCEPTION_INSTALL_AND_APPLICATION_REGRESSION_NOT_COLD_QUALIFICATION",
+  "evidence_set": "CP06-R5",
+  "exclusions": {
+    "post_manifest_validation": "handoff-manifest-validation.json",
+    "self": "evidence-manifest.json"
+  },
+  "file_count": 17,
+  "files": [
+    {
+      "bytes": 6953,
+      "kind": "summary",
+      "path": "README.md",
+      "sha256": "c35029b38bb21693e6a074bb93050c334cd6a101f4ef8c10cd4318d0b54b4986"
+    },
+    {
+      "bytes": 193863,
+      "kind": "static-artifact-inspection",
+      "path": "artifact-abi-inspection.json",
+      "sha256": "e4b8f708b6955d68ed3ec0288577e92571a4577e512bcfc08fae9ee295f5713a"
+    },
+    {
+      "bytes": 2460,
+      "kind": "control-receipt",
+      "path": "cold-protocol-controls.json",
+      "sha256": "26067eaeb8836854c8bdf681093e513731f3e77dc78f50f5108c65cc47fb0582"
+    },
+    {
+      "bytes": 3489,
+      "kind": "control-receipt",
+      "path": "cold-wheel-path-controls.json",
+      "sha256": "5d248a1af53d79894a3bc852d9ad408cf7e27096f1a50c40e871dd528ae553aa"
+    },
+    {
+      "bytes": 786,
+      "kind": "supporting-evidence",
+      "path": "documentary-wheel-reconstruction.json",
+      "sha256": "dd719f7e6088632ceaf975e75516bf8ddf0847ebd07377c84a60cb09d49536f7"
+    },
+    {
+      "bytes": 188,
+      "kind": "focused-raw-freeze",
+      "path": "focused-cucumber-raw-freeze.txt",
+      "sha256": "3b38b82ba387e02020238698a79cf876478dde2c7fff48608ba7702664bfbb8d"
+    },
+    {
+      "bytes": 33103,
+      "kind": "focused-application-regression",
+      "path": "focused-cucumber-regression.json",
+      "sha256": "87eb18b2220ebb59ed04f4cf9826a1de39a9f2916855ddc9a881eae9f8c8ade1"
+    },
+    {
+      "bytes": 17236,
+      "kind": "focused-installation-receipt",
+      "path": "focused-lightgbm-installation.json",
+      "sha256": "d583244829bf0419b4b9bb5979b40fd2fc7daffe5c1af0ab6ec53bc136695051"
+    },
+    {
+      "bytes": 55,
+      "kind": "focused-raw-freeze",
+      "path": "focused-lightgbm-raw-freeze.txt",
+      "sha256": "50521b5e7b2ff9d3a68bfdb57841555dde682903fd49d9a74b3256ca27e2fe8c"
+    },
+    {
+      "bytes": 2082,
+      "kind": "supporting-evidence",
+      "path": "implementation-validation.json",
+      "sha256": "7131b7879e6a7c3ca139edae03fe5cc1766e04ce087d819b29480e447c81822c"
+    },
+    {
+      "bytes": 106,
+      "kind": "documentary-reconstruction",
+      "path": "lightgbm-4.6.0.WHEEL.reconstructed.txt",
+      "sha256": "f7500c694fe3499b3db6a0c36dbc1ef817ab28f9e62d2c561fd7481a0283a2d3"
+    },
+    {
+      "bytes": 5136,
+      "kind": "control-receipt",
+      "path": "lightgbm-exception-controls.json",
+      "sha256": "e8b416c4c22963126a063272a666dc7c3cfd75f391d58c4f8f2a4f4fa8468b08"
+    },
+    {
+      "bytes": 2929,
+      "kind": "supporting-evidence",
+      "path": "publication-and-refs.json",
+      "sha256": "5d6f5034d7accd2e3eb4fbe00c26cba7c532578f1bfd6d01595d381fce1f7417"
+    },
+    {
+      "bytes": 48342,
+      "kind": "supporting-evidence",
+      "path": "r4-root-survival-and-archive-revalidation.json",
+      "sha256": "1890bed6470439f4c428a31d85952847f9cf021f753af20fbe6da73b543a8311"
+    },
+    {
+      "bytes": 1088,
+      "kind": "control-receipt",
+      "path": "recovery-controls.json",
+      "sha256": "d04eabf1e2a6a81c74ea4b2a0e1ab8e760f120074413686ff8d107b7f0e3124b"
+    },
+    {
+      "bytes": 2343,
+      "kind": "read-only-ref-capture",
+      "path": "remote-refs-at-r5-entry.tsv",
+      "sha256": "8e7228821f981fa8c10f1e7db8e9c8e97ae712d136cffa438d07e0394dee13ea"
+    },
+    {
+      "bytes": 6837,
+      "kind": "control-receipt",
+      "path": "wheel-helper-controls.json",
+      "sha256": "8c93879f118ee4db456dfb16af63a2f1474fff9d6edccd3047e0e8ab4eab8041"
+    }
+  ],
+  "historical_CP06_R4_evidence_modified": false,
+  "recorded_utc": "2026-12-12T21:00:31.200599Z"
+}

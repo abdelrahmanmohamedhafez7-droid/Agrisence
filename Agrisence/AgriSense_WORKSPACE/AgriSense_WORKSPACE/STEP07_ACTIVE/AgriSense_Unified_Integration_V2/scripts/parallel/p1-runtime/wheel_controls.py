@@ -211,6 +211,14 @@ def main():
         metadata = inspect_wheel(incompatible_path, incompatible)
         check('incompatible_target_tag', lambda: verify_wheel_compatible(parse_candidate(incompatible), metadata, TARGET_TAGS), 'incompatible wheel tag')
 
+        mismatch_name = 'demo-1.2-cp311-cp311-manylinux_2_17_x86_64.whl'
+        mismatch_bytes = synthetic_wheel(filename=mismatch_name, tag='py3-none-any')
+        mismatch_candidate = candidate_for(mismatch_bytes, filename=mismatch_name)
+        mismatch_path = put_private(wheelhouse / mismatch_name, mismatch_bytes)
+        check('non_exception_filename_wheel_tag_mismatch_rejected',
+              lambda: inspect_wheel(mismatch_path, mismatch_candidate),
+              'wheel filename tags disagree with WHEEL metadata')
+
         valid_text = f'{PIN} --hash=sha256:{candidate["sha256"]}\n'
         requirements = root / 'requirements.txt'
         valid_argv = build_install_argv('/synthetic/python', wheelhouse, requirements)

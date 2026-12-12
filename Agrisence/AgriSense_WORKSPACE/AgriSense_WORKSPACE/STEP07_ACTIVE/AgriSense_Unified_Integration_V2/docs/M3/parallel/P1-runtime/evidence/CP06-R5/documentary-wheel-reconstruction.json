@@ -1,0 +1,13 @@
+{
+  "actual_sha256": "f7500c694fe3499b3db6a0c36dbc1ef817ab28f9e62d2c561fd7481a0283a2d3",
+  "classification": "DOCUMENTARY_RECONSTRUCTION_FROM_PRESERVED_CP06-R4_JSON_NOT_RECOVERED_SOURCE_FILE",
+  "digest_verified": true,
+  "expected_sha256": "f7500c694fe3499b3db6a0c36dbc1ef817ab28f9e62d2c561fd7481a0283a2d3",
+  "historical_CP06_R4_files_modified": false,
+  "reconstructed_bytes": 106,
+  "reconstructed_output": "lightgbm-4.6.0.WHEEL.reconstructed.txt",
+  "source_json_field": "archive_metadata.raw_wheel_metadata_text",
+  "source_json_sha256": "0a0cef105ada1f3482c63a1badd3444ed5561643cced2820e3a2717deb70ebc9",
+  "source_path": "docs/M3/parallel/P1-runtime/evidence/CP06-R4/locked-wheel-inspection-lightgbm-4.6.0.json",
+  "source_wheel_member_path": "lightgbm-4.6.0.dist-info/WHEEL"
+}

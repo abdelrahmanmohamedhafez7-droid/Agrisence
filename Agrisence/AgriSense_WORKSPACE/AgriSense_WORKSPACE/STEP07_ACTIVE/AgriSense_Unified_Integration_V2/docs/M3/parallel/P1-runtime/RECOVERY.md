@@ -36,3 +36,9 @@ The reconstruction starts from published CP06-R2 entry `e3ddb2309ec0b800d4b8e178
 This was not the full cold driver or a completed C04 stage. C01 and C05-C13 were not run; no scientific wheels, broker archive or Paho wheel were acquired for this correction. The 34 synthetic wheel controls, 22 preserved cold controls and 4 mocked C08/C10 path checks are controls only. No new runtime qualification, clean-host transfer, P1-04 acceptance, remote write or P1-05 work is claimed.
 
 Next: Independent Central review the local source and R3 evidence. A full attempt requires separate authorization, a reviewed/published exact entry, freshly measured resources and three new empty private roots; do not reuse the historical CP06-R2 partial roots. The original CP06-R2 receipts remain preserved under `evidence/CP06-R2/`.
+
+## CP06-R5 — current local focused correction; no cold resume authorized
+
+The current local R5 correction is based on published CP06-R4 `3ce20934f233f597e012716e7cbadc412b8ae3c3`. CP06-R4's cold attempt stopped at C08 after 37/122 wheels; C09-C13 were not reached. R5 did not rerun the cold driver, alter R4 evidence, or modify the retained R4 partial runtime. The exact LightGBM-only wheel mismatch exception has focused controls plus a real named-wheel install and five passing cucumber application regression tests in a separate disposable CPython 3.12.12 venv. This is not a full C08 stage, full lock, runtime qualification or clean-host transfer.
+
+Review `evidence/CP06-R5/README.md` before any action. Full C01-C13 recovery requires separate authorization, a reviewed exact publication and fresh, measured, disjoint private runtime/broker/evidence roots. Do not resume or modify the R4 partial roots. P1-04 remains not technically candidate-ready or accepted; no P1-05 work is authorized.

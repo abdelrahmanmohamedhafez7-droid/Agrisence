@@ -1,0 +1,435 @@
+{
+  "R4_partial_runtime_modified": false,
+  "broker_or_full_cold_recovery_run": false,
+  "candidate_order": [
+    "numpy==2.1.3",
+    "scipy==1.18.1",
+    "lightgbm==4.6.0"
+  ],
+  "checkout_head": "3ce20934f233f597e012716e7cbadc412b8ae3c3",
+  "classification": "FOCUSED_REAL_LOCKED_NAMED_WHEEL_INSTALL_AND_NATIVE_MODEL_LOAD_NOT_C08_OR_FULL_QUALIFICATION",
+  "entry_environment": {
+    "R4_runtime_root_written": false,
+    "base_python": "/tmp/p1-cp06-r4-runtime.RR3QScP0/python312/bin/python3.12",
+    "separate_from_R4_partial_venv": true,
+    "staging_mode": "0700",
+    "staging_root": "/tmp/p1-cp06-r5-focused.INl5qjgY/lightgbm-install-root",
+    "venv": "/tmp/p1-cp06-r5-focused.INl5qjgY/lightgbm-install-venv",
+    "venv_mode": "0700"
+  },
+  "exact_focused_inventory_pins": [
+    "pip==25.0.1",
+    "numpy==2.1.3",
+    "scipy==1.18.1",
+    "lightgbm==4.6.0"
+  ],
+  "installations": [
+    {
+      "archive_unpacked_bytes_total": 55005940,
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "actual_bytes": 16043185,
+          "actual_sha256": "2312b2aa89e1f43ecea6da6ea9a810d06aae08321609d8dc0d0eda6d946a541b",
+          "archive_status": "HASH_AND_SIZE_VERIFIED",
+          "archive_unpacked_bytes": 55005940,
+          "compatible_tags": [
+            "cp312-cp312-manylinux2014_x86_64",
+            "cp312-cp312-manylinux_2_17_x86_64"
+          ],
+          "dist_info": "numpy-2.1.3.dist-info",
+          "download_attempts": 1,
+          "expected_bytes": 16043185,
+          "expected_sha256": "2312b2aa89e1f43ecea6da6ea9a810d06aae08321609d8dc0d0eda6d946a541b",
+          "filename": "numpy-2.1.3-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+          "final_url": "https://files.pythonhosted.org/packages/9e/3e/3757f304c704f2f0294a6b8340fcf2be244038be07da4cccf390fa678a9f/numpy-2.1.3-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+          "historical_archive_equivalence": null,
+          "locked_expected_bytes": null,
+          "locked_expected_bytes_source": null,
+          "metadata_name": "numpy",
+          "metadata_version": "2.1.3",
+          "pin": "numpy==2.1.3",
+          "redirect_chain": [],
+          "size_source": "HTTPS_Content-Length",
+          "source_url": "https://files.pythonhosted.org/packages/9e/3e/3757f304c704f2f0294a6b8340fcf2be244038be07da4cccf390fa678a9f/numpy-2.1.3-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+          "wheel_tags": [
+            "cp312-cp312-manylinux2014_x86_64",
+            "cp312-cp312-manylinux_2_17_x86_64"
+          ]
+        }
+      ],
+      "install_arguments": [
+        "/tmp/p1-cp06-r5-focused.INl5qjgY/lightgbm-install-venv/bin/python",
+        "-IB",
+        "-m",
+        "pip",
+        "--isolated",
+        "install",
+        "--disable-pip-version-check",
+        "--no-cache-dir",
+        "--no-index",
+        "--no-deps",
+        "--require-hashes",
+        "--only-binary=:all:",
+        "--retries",
+        "1",
+        "--timeout",
+        "60",
+        "--find-links",
+        "/tmp/p1-cp06-r5-focused.INl5qjgY/lightgbm-install-root/.p1-wheel-install-3x8loo7a/wheelhouse",
+        "-r",
+        "/tmp/p1-cp06-r5-focused.INl5qjgY/lightgbm-install-root/.p1-wheel-install-3x8loo7a/requirements.txt"
+      ],
+      "install_source": "verified private --find-links wheelhouse",
+      "installed_pins": [
+        {
+          "direct_url_json_present": false,
+          "installed_name": "numpy",
+          "installed_version": "2.1.3",
+          "pin": "numpy==2.1.3"
+        }
+      ],
+      "pip_output_bytes": 476,
+      "pip_output_sha256": "282ffca8b2cffab39b8d5f839e83ea3bf91d35580eac0032ee781deaaa4755eb",
+      "pip_policy": {
+        "direct_url_or_wheel_path_requirements": false,
+        "isolated": true,
+        "named_pins_only": true,
+        "no_deps": true,
+        "no_index": true,
+        "only_binary": true,
+        "private_find_links": true,
+        "require_hashes": true
+      },
+      "pre_install_space_check": {
+        "expansion_reserve_multiplier": 2,
+        "free_bytes": 17831104512,
+        "installation_expansion_reserve_bytes": 110011880,
+        "reserved_free_bytes": 110011880
+      },
+      "requirement_lines": [
+        "numpy==2.1.3 --hash=sha256:2312b2aa89e1f43ecea6da6ea9a810d06aae08321609d8dc0d0eda6d946a541b"
+      ],
+      "requirements_sha256": "86786812ba736194efc8953b20c36ad20e143e24d25bf35e16e6fdcef8c746de",
+      "target_interpreter": {
+        "compatible_tag_count": 987,
+        "implementation": "cpython",
+        "version": [
+          3,
+          12,
+          12
+        ]
+      },
+      "wheelhouse_removed_after_install": true
+    },
+    {
+      "archive_unpacked_bytes_total": 111939552,
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "actual_bytes": 35344199,
+          "actual_sha256": "f55fa87b6c612ecd6b058f167c53231b1d14e412efe361d3d6e38b3631c73218",
+          "archive_status": "HASH_AND_SIZE_VERIFIED",
+          "archive_unpacked_bytes": 111939552,
+          "compatible_tags": [
+            "cp312-cp312-manylinux_2_27_x86_64",
+            "cp312-cp312-manylinux_2_28_x86_64"
+          ],
+          "dist_info": "scipy-1.18.1.dist-info",
+          "download_attempts": 1,
+          "expected_bytes": 35344199,
+          "expected_sha256": "f55fa87b6c612ecd6b058f167c53231b1d14e412efe361d3d6e38b3631c73218",
+          "filename": "scipy-1.18.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+          "final_url": "https://files.pythonhosted.org/packages/df/64/ff35eb9e54894cf471ff4716abd3c81eb0a0626869217ce3e6ba4ccf17d7/scipy-1.18.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+          "historical_archive_equivalence": null,
+          "locked_expected_bytes": null,
+          "locked_expected_bytes_source": null,
+          "metadata_name": "scipy",
+          "metadata_version": "1.18.1",
+          "pin": "scipy==1.18.1",
+          "redirect_chain": [],
+          "size_source": "HTTPS_Content-Length",
+          "source_url": "https://files.pythonhosted.org/packages/df/64/ff35eb9e54894cf471ff4716abd3c81eb0a0626869217ce3e6ba4ccf17d7/scipy-1.18.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+          "wheel_tags": [
+            "cp312-cp312-manylinux_2_27_x86_64",
+            "cp312-cp312-manylinux_2_28_x86_64"
+          ]
+        }
+      ],
+      "install_arguments": [
+        "/tmp/p1-cp06-r5-focused.INl5qjgY/lightgbm-install-venv/bin/python",
+        "-IB",
+        "-m",
+        "pip",
+        "--isolated",
+        "install",
+        "--disable-pip-version-check",
+        "--no-cache-dir",
+        "--no-index",
+        "--no-deps",
+        "--require-hashes",
+        "--only-binary=:all:",
+        "--retries",
+        "1",
+        "--timeout",
+        "60",
+        "--find-links",
+        "/tmp/p1-cp06-r5-focused.INl5qjgY/lightgbm-install-root/.p1-wheel-install-c12uw77x/wheelhouse",
+        "-r",
+        "/tmp/p1-cp06-r5-focused.INl5qjgY/lightgbm-install-root/.p1-wheel-install-c12uw77x/requirements.txt"
+      ],
+      "install_source": "verified private --find-links wheelhouse",
+      "installed_pins": [
+        {
+          "direct_url_json_present": false,
+          "installed_name": "scipy",
+          "installed_version": "1.18.1",
+          "pin": "scipy==1.18.1"
+        }
+      ],
+      "pip_output_bytes": 479,
+      "pip_output_sha256": "20795e24654e0cae5e6c59293853aa3d2566ee3eec32d22615848f593ce10446",
+      "pip_policy": {
+        "direct_url_or_wheel_path_requirements": false,
+        "isolated": true,
+        "named_pins_only": true,
+        "no_deps": true,
+        "no_index": true,
+        "only_binary": true,
+        "private_find_links": true,
+        "require_hashes": true
+      },
+      "pre_install_space_check": {
+        "expansion_reserve_multiplier": 2,
+        "free_bytes": 17742258176,
+        "installation_expansion_reserve_bytes": 223879104,
+        "reserved_free_bytes": 223879104
+      },
+      "requirement_lines": [
+        "scipy==1.18.1 --hash=sha256:f55fa87b6c612ecd6b058f167c53231b1d14e412efe361d3d6e38b3631c73218"
+      ],
+      "requirements_sha256": "74947d836a0fc62d33de4486f8ce8fbabdbccdcb7426b35218dc13b01d942c23",
+      "target_interpreter": {
+        "compatible_tag_count": 987,
+        "implementation": "cpython",
+        "version": [
+          3,
+          12,
+          12
+        ]
+      },
+      "wheelhouse_removed_after_install": true
+    },
+    {
+      "archive_unpacked_bytes_total": 10592451,
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "actual_bytes": 3569831,
+          "actual_sha256": "cb19b5afea55b5b61cbb2131095f50538bd608a00655f23ad5d25ae3e3bf1c8d",
+          "archive_status": "HASH_AND_SIZE_VERIFIED",
+          "archive_unpacked_bytes": 10592451,
+          "compatible_tags": [
+            "py3-none-linux_x86_64"
+          ],
+          "dist_info": "lightgbm-4.6.0.dist-info",
+          "download_attempts": 1,
+          "expected_bytes": 3569831,
+          "expected_sha256": "cb19b5afea55b5b61cbb2131095f50538bd608a00655f23ad5d25ae3e3bf1c8d",
+          "filename": "lightgbm-4.6.0-py3-none-manylinux_2_28_x86_64.whl",
+          "filename_compatible_tags": [
+            "py3-none-manylinux_2_28_x86_64"
+          ],
+          "final_url": "https://files.pythonhosted.org/packages/42/86/dabda8fbcb1b00bcfb0003c3776e8ade1aa7b413dff0a2c08f457dace22f/lightgbm-4.6.0-py3-none-manylinux_2_28_x86_64.whl",
+          "historical_archive_equivalence": null,
+          "locked_expected_bytes": null,
+          "locked_expected_bytes_source": null,
+          "metadata_name": "lightgbm",
+          "metadata_version": "4.6.0",
+          "pin": "lightgbm==4.6.0",
+          "redirect_chain": [],
+          "size_source": "HTTPS_Content-Length",
+          "source_url": "https://files.pythonhosted.org/packages/42/86/dabda8fbcb1b00bcfb0003c3776e8ade1aa7b413dff0a2c08f457dace22f/lightgbm-4.6.0-py3-none-manylinux_2_28_x86_64.whl",
+          "tag_mismatch_exception": {
+            "archive_bytes": 3569831,
+            "archive_sha256": "cb19b5afea55b5b61cbb2131095f50538bd608a00655f23ad5d25ae3e3bf1c8d",
+            "canonical_name": "lightgbm",
+            "filename": "lightgbm-4.6.0-py3-none-manylinux_2_28_x86_64.whl",
+            "filename_tags": [
+              "py3-none-manylinux_2_28_x86_64"
+            ],
+            "id": "CP06-R5-LIGHTGBM-4.6.0-EXACT-ARTIFACT-TAG-MISMATCH",
+            "pin": "lightgbm==4.6.0",
+            "scope": "one exact lock-derived LightGBM wheel; no other candidate is eligible",
+            "strict_filename_wheel_intersection": [],
+            "target_compatibility_still_required_for_both_tag_sets": true,
+            "url": "https://files.pythonhosted.org/packages/42/86/dabda8fbcb1b00bcfb0003c3776e8ade1aa7b413dff0a2c08f457dace22f/lightgbm-4.6.0-py3-none-manylinux_2_28_x86_64.whl",
+            "version": "4.6.0",
+            "wheel_metadata_bytes": 106,
+            "wheel_metadata_sha256": "f7500c694fe3499b3db6a0c36dbc1ef817ab28f9e62d2c561fd7481a0283a2d3",
+            "wheel_metadata_tags": [
+              "py3-none-linux_x86_64"
+            ]
+          },
+          "wheel_metadata_compatible_tags": [
+            "py3-none-linux_x86_64"
+          ],
+          "wheel_tags": [
+            "py3-none-linux_x86_64"
+          ]
+        }
+      ],
+      "install_arguments": [
+        "/tmp/p1-cp06-r5-focused.INl5qjgY/lightgbm-install-venv/bin/python",
+        "-IB",
+        "-m",
+        "pip",
+        "--isolated",
+        "install",
+        "--disable-pip-version-check",
+        "--no-cache-dir",
+        "--no-index",
+        "--no-deps",
+        "--require-hashes",
+        "--only-binary=:all:",
+        "--retries",
+        "1",
+        "--timeout",
+        "60",
+        "--find-links",
+        "/tmp/p1-cp06-r5-focused.INl5qjgY/lightgbm-install-root/.p1-wheel-install-70wb4ihf/wheelhouse",
+        "-r",
+        "/tmp/p1-cp06-r5-focused.INl5qjgY/lightgbm-install-root/.p1-wheel-install-70wb4ihf/requirements.txt"
+      ],
+      "install_source": "verified private --find-links wheelhouse",
+      "installed_pins": [
+        {
+          "direct_url_json_present": false,
+          "installed_name": "lightgbm",
+          "installed_version": "4.6.0",
+          "pin": "lightgbm==4.6.0"
+        }
+      ],
+      "pip_output_bytes": 461,
+      "pip_output_sha256": "25f720809de6a803d9ba3abcfb2b586abc63e2669604aace4f5e7f70531875e5",
+      "pip_policy": {
+        "direct_url_or_wheel_path_requirements": false,
+        "isolated": true,
+        "named_pins_only": true,
+        "no_deps": true,
+        "no_index": true,
+        "only_binary": true,
+        "private_find_links": true,
+        "require_hashes": true
+      },
+      "pre_install_space_check": {
+        "expansion_reserve_multiplier": 2,
+        "free_bytes": 17628794880,
+        "installation_expansion_reserve_bytes": 21184902,
+        "reserved_free_bytes": 21184902
+      },
+      "requirement_lines": [
+        "lightgbm==4.6.0 --hash=sha256:cb19b5afea55b5b61cbb2131095f50538bd608a00655f23ad5d25ae3e3bf1c8d"
+      ],
+      "requirements_sha256": "84b86c021473857cc06016c7d3e308fbbae0e453ed1a23420fbfc88706a6ece8",
+      "target_interpreter": {
+        "compatible_tag_count": 987,
+        "implementation": "cpython",
+        "version": [
+          3,
+          12,
+          12
+        ]
+      },
+      "wheelhouse_removed_after_install": true
+    }
+  ],
+  "installed_pin_verification": [
+    {
+      "direct_url_json_present": false,
+      "installed_name": "numpy",
+      "installed_version": "2.1.3",
+      "pin": "numpy==2.1.3"
+    },
+    {
+      "direct_url_json_present": false,
+      "installed_name": "scipy",
+      "installed_version": "1.18.1",
+      "pin": "scipy==1.18.1"
+    },
+    {
+      "direct_url_json_present": false,
+      "installed_name": "lightgbm",
+      "installed_version": "4.6.0",
+      "pin": "lightgbm==4.6.0"
+    }
+  ],
+  "ldd_all_dependencies_resolved": true,
+  "ldd_native_library": "\tlinux-vdso.so.1 (0x00007fff73af5000)\n\tlibdl.so.2 => /lib/x86_64-linux-gnu/libdl.so.2 (0x00007fd3f5ab0000)\n\tlibstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007fd3f4e00000)\n\tlibm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007fd3f5120000)\n\tlibgomp.so.1 => /lib/x86_64-linux-gnu/libgomp.so.1 (0x00007fd3f50d8000)\n\tlibgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007fd3f5a90000)\n\tlibpthread.so.0 => /lib/x86_64-linux-gnu/libpthread.so.0 (0x00007fd3f50d3000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007fd3f4c1e000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007fd3f5abb000)\n",
+  "lock_or_canonical_freeze_modified": false,
+  "native_load_and_real_artifact_inference": {
+    "lightgbm_module": "/tmp/p1-cp06-r5-focused.INl5qjgY/lightgbm-install-venv/lib/python3.12/site-packages/lightgbm/__init__.py",
+    "lightgbm_version": "4.6.0",
+    "model_checks": {
+      "RHair": {
+        "artifact": "artifacts/cucumber_models/rhair_lightgbm.txt",
+        "artifact_sha256": "2a00ce50aa93544a29fef55165794ab56cf1551195a5dd8413117bff967d8283",
+        "feature_count": 122,
+        "feature_names_match_manifest": true,
+        "finite": true,
+        "prediction_for_zero_vector": 3.1604603846320067
+      },
+      "Tair": {
+        "artifact": "artifacts/cucumber_models/tair_lightgbm.txt",
+        "artifact_sha256": "10c0fede3d40524ec310afc5f5e4b959af6ea8c1a3899a3f77a999879d3d6471",
+        "feature_count": 122,
+        "feature_names_match_manifest": true,
+        "finite": true,
+        "prediction_for_zero_vector": 0.035143407419534395
+      }
+    },
+    "native_library": "/tmp/p1-cp06-r5-focused.INl5qjgY/lightgbm-install-venv/lib/python3.12/site-packages/lightgbm/lib/lib_lightgbm.so",
+    "numpy_version": "2.1.3",
+    "openmp_provider": "libgomp.so.1",
+    "scipy_version": "1.18.1"
+  },
+  "pip_check": {
+    "exit_status": 0,
+    "stdout": "No broken requirements found."
+  },
+  "raw_freeze": {
+    "bytes": 55,
+    "classification": "focused disposable subset; not RECOVERY_INPUT_LOCK canonical freeze",
+    "lines": [
+      "lightgbm==4.6.0",
+      "numpy==2.1.3",
+      "pip==25.0.1",
+      "scipy==1.18.1"
+    ],
+    "path": "focused-lightgbm-raw-freeze.txt",
+    "sha256": "50521b5e7b2ff9d3a68bfdb57841555dde682903fd49d9a74b3256ca27e2fe8c"
+  },
+  "recorded_utc": "2026-12-12T20:55:26.337389Z",
+  "runtime_python": {
+    "base_prefix": "/tmp/p1-cp06-r4-runtime.RR3QScP0/python312",
+    "dists": [
+      [
+        "pip",
+        "25.0.1"
+      ]
+    ],
+    "executable": "/tmp/p1-cp06-r5-focused.INl5qjgY/lightgbm-install-venv/bin/python",
+    "prefix": "/tmp/p1-cp06-r5-focused.INl5qjgY/lightgbm-install-venv",
+    "python": [
+      3,
+      12,
+      12
+    ]
+  },
+  "source_and_input_sha256": {
+    "docs/M3/parallel/P1-runtime/RECOVERY_INPUT_LOCK.json": "063eeeca0231865878beebd852491d2a57075f5e69b5b87bd9793a7ccceb1d43",
+    "docs/M3/parallel/P1-runtime/RECOVERY_WHEELS.requirements.txt": "7dfd80a42a82759a1196a3137fbd0e4431947935f17203f2d50ce303b23673e2",
+    "scripts/parallel/p1-runtime/cold_recovery.py": "e120c77cef9f3340a09d1203cc423fd830e31cb3e8564617246fb7a226287659",
+    "scripts/parallel/p1-runtime/verified_wheels.py": "c9889a18c1d85280de9141a5affc267150e6a57a4577464d40f8e14db2893684"
+  }
+}

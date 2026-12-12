@@ -30,6 +30,12 @@ Published CP06 entry: `0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f`.
 
 Authenticated the CP06-R1 entry and actual Arena branch; established fresh private roots; passed C01-C03; verified all 11 native source archives including the exact SQLite branch-response digest. C04 installed six hash-verified build-tool candidate wheels but failed because pip's direct-URL freeze representation does not match the accepted pinned freeze. Preserved failure and partial outputs; C05-C13 not reached. No new runtime qualification, P1-04 acceptance, remote write, or P1-05. See `evidence/CP06-R2/`.
 
+## CP06-R5 — exact LightGBM tag-mismatch correction (local, focused only)
+
+Based on published CP06-R4 `3ce20934f233f597e012716e7cbadc412b8ae3c3`. The shared wheel verifier now admits only the exact locked LightGBM 4.6.0 archive with the recorded filename/WHEEL metadata mismatch; both tag sets must still be independently supported by the target. All other candidates retain strict behavior. Exact-artifact read-only controls passed 10/10; wheel-helper controls passed 35/35; preserved cold protocol, recovery and mocked cold-wheel-path controls passed 22/22, 10/10 and 4/4.
+
+A focused disposable CPython 3.12.12 venv installed locked NumPy, SciPy and LightGBM through the real named-wheel path; pip check and imports/model loads for both cucumber LightGBM artifacts passed. The existing cucumber pipeline regression passed 5/5 using a 12-pin focused inventory. This is not full C08 or cold-recovery qualification: C01–C13, all 123 locked distributions, the full canonical freeze, broker/Paho, clean-host transfer and final qualification remain untested. P1-04 remains not candidate-ready or accepted; no remote write or P1-05 work occurred. Evidence: `evidence/CP06-R5/`.
+
 ## CP06-R3 — reconstructed verified-wheel correction (local only)
 
 Reconstructed from published CP06-R2 entry `e3ddb2309ec0b800d4b8e178d147ffa59cdaf11d`; missing earlier R3 worktree/report/proof artifacts were not recovered. Implementation checkpoint `fa7771fef658d560808b52c7a8e9b2bfcfe18571` adds shared verified-wheel acquisition and named-pin installation for C04, sequential C08, and a separate C10 Paho client environment.

@@ -1,0 +1,916 @@
+{
+  "additional_install_elapsed_seconds": 15.174,
+  "additional_installations": [
+    {
+      "archive_unpacked_bytes_total": 18341,
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "actual_bytes": 7552,
+          "actual_sha256": "9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7",
+          "archive_status": "HASH_AND_SIZE_VERIFIED",
+          "archive_unpacked_bytes": 18341,
+          "compatible_tags": [
+            "py3-none-any"
+          ],
+          "dist_info": "iniconfig-2.3.1.dist-info",
+          "download_attempts": 1,
+          "expected_bytes": 7552,
+          "expected_sha256": "9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7",
+          "filename": "iniconfig-2.3.1-py3-none-any.whl",
+          "final_url": "https://files.pythonhosted.org/packages/56/43/4ca9e49d27a1fcf6bece6f6aec0ea46bb9112489b93d4b688fb415457bdb/iniconfig-2.3.1-py3-none-any.whl",
+          "historical_archive_equivalence": null,
+          "locked_expected_bytes": null,
+          "locked_expected_bytes_source": null,
+          "metadata_name": "iniconfig",
+          "metadata_version": "2.3.1",
+          "pin": "iniconfig==2.3.1",
+          "redirect_chain": [],
+          "size_source": "HTTPS_Content-Length",
+          "source_url": "https://files.pythonhosted.org/packages/56/43/4ca9e49d27a1fcf6bece6f6aec0ea46bb9112489b93d4b688fb415457bdb/iniconfig-2.3.1-py3-none-any.whl",
+          "wheel_tags": [
+            "py3-none-any"
+          ]
+        }
+      ],
+      "install_arguments": [
+        "/tmp/p1-cp06-r5-focused.INl5qjgY/lightgbm-install-venv/bin/python",
+        "-IB",
+        "-m",
+        "pip",
+        "--isolated",
+        "install",
+        "--disable-pip-version-check",
+        "--no-cache-dir",
+        "--no-index",
+        "--no-deps",
+        "--require-hashes",
+        "--only-binary=:all:",
+        "--retries",
+        "1",
+        "--timeout",
+        "60",
+        "--find-links",
+        "/tmp/p1-cp06-r5-focused.INl5qjgY/lightgbm-install-root/.p1-wheel-install-o6_0d0me/wheelhouse",
+        "-r",
+        "/tmp/p1-cp06-r5-focused.INl5qjgY/lightgbm-install-root/.p1-wheel-install-o6_0d0me/requirements.txt"
+      ],
+      "install_source": "verified private --find-links wheelhouse",
+      "installed_pins": [
+        {
+          "direct_url_json_present": false,
+          "installed_name": "iniconfig",
+          "installed_version": "2.3.1",
+          "pin": "iniconfig==2.3.1"
+        }
+      ],
+      "pip_output_bytes": 372,
+      "pip_output_sha256": "a636aaf65905666c018de3b0f2c58be1dec5b7fa47d341fd5bccf3c806098d6a",
+      "pip_policy": {
+        "direct_url_or_wheel_path_requirements": false,
+        "isolated": true,
+        "named_pins_only": true,
+        "no_deps": true,
+        "no_index": true,
+        "only_binary": true,
+        "private_find_links": true,
+        "require_hashes": true
+      },
+      "pre_install_space_check": {
+        "expansion_reserve_multiplier": 2,
+        "free_bytes": 16949940224,
+        "installation_expansion_reserve_bytes": 36682,
+        "reserved_free_bytes": 36682
+      },
+      "requirement_lines": [
+        "iniconfig==2.3.1 --hash=sha256:9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7"
+      ],
+      "requirements_sha256": "f8a1ffe85370b668a23bf9ca6e834ed9cda7f22d3a1d7efd9efededa45761869",
+      "target_interpreter": {
+        "compatible_tag_count": 987,
+        "implementation": "cpython",
+        "version": [
+          3,
+          12,
+          12
+        ]
+      },
+      "wheelhouse_removed_after_install": true
+    },
+    {
+      "archive_unpacked_bytes_total": 436830810,
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "actual_bytes": 336541086,
+          "actual_sha256": "2a6e6d5ddfc08970eca872be3dfa2650b24fa10a2043974465a9cae9c64ed6d8",
+          "archive_status": "HASH_AND_SIZE_VERIFIED",
+          "archive_unpacked_bytes": 436830810,
+          "compatible_tags": [
+            "py3-none-manylinux_2_27_x86_64"
+          ],
+          "dist_info": "nvidia_nccl_cu12-2.32.6.dist-info",
+          "download_attempts": 1,
+          "expected_bytes": 336541086,
+          "expected_sha256": "2a6e6d5ddfc08970eca872be3dfa2650b24fa10a2043974465a9cae9c64ed6d8",
+          "filename": "nvidia_nccl_cu12-2.32.6-py3-none-manylinux_2_27_x86_64.whl",
+          "final_url": "https://files.pythonhosted.org/packages/95/9f/ba87c8199a53ea3058640607c242174c8537e9e64d7a17991f332cd1c391/nvidia_nccl_cu12-2.32.6-py3-none-manylinux_2_27_x86_64.whl",
+          "historical_archive_equivalence": null,
+          "locked_expected_bytes": null,
+          "locked_expected_bytes_source": null,
+          "metadata_name": "nvidia-nccl-cu12",
+          "metadata_version": "2.32.6",
+          "pin": "nvidia-nccl-cu12==2.32.6",
+          "redirect_chain": [],
+          "size_source": "HTTPS_Content-Length",
+          "source_url": "https://files.pythonhosted.org/packages/95/9f/ba87c8199a53ea3058640607c242174c8537e9e64d7a17991f332cd1c391/nvidia_nccl_cu12-2.32.6-py3-none-manylinux_2_27_x86_64.whl",
+          "wheel_tags": [
+            "py3-none-manylinux_2_27_x86_64"
+          ]
+        }
+      ],
+      "install_arguments": [
+        "/tmp/p1-cp06-r5-focused.INl5qjgY/lightgbm-install-venv/bin/python",
+        "-IB",
+        "-m",
+        "pip",
+        "--isolated",
+        "install",
+        "--disable-pip-version-check",
+        "--no-cache-dir",
+        "--no-index",
+        "--no-deps",
+        "--require-hashes",
+        "--only-binary=:all:",
+        "--retries",
+        "1",
+        "--timeout",
+        "60",
+        "--find-links",
+        "/tmp/p1-cp06-r5-focused.INl5qjgY/lightgbm-install-root/.p1-wheel-install-rdfw6tdo/wheelhouse",
+        "-r",
+        "/tmp/p1-cp06-r5-focused.INl5qjgY/lightgbm-install-root/.p1-wheel-install-rdfw6tdo/requirements.txt"
+      ],
+      "install_source": "verified private --find-links wheelhouse",
+      "installed_pins": [
+        {
+          "direct_url_json_present": false,
+          "installed_name": "nvidia-nccl-cu12",
+          "installed_version": "2.32.6",
+          "pin": "nvidia-nccl-cu12==2.32.6"
+        }
+      ],
+      "pip_output_bytes": 381,
+      "pip_output_sha256": "9fc2ac3ad777ff61782ab5054fd30ce7f7224aa55051059de6afef64eb0de9e4",
+      "pip_policy": {
+        "direct_url_or_wheel_path_requirements": false,
+        "isolated": true,
+        "named_pins_only": true,
+        "no_deps": true,
+        "no_index": true,
+        "only_binary": true,
+        "private_find_links": true,
+        "require_hashes": true
+      },
+      "pre_install_space_check": {
+        "expansion_reserve_multiplier": 2,
+        "free_bytes": 16613400576,
+        "installation_expansion_reserve_bytes": 873661620,
+        "reserved_free_bytes": 873661620
+      },
+      "requirement_lines": [
+        "nvidia-nccl-cu12==2.32.6 --hash=sha256:2a6e6d5ddfc08970eca872be3dfa2650b24fa10a2043974465a9cae9c64ed6d8"
+      ],
+      "requirements_sha256": "34852666024d11061eb7b5b3c50bcbb00a421b92edb21cca36a1bea6e4f3ce16",
+      "target_interpreter": {
+        "compatible_tag_count": 987,
+        "implementation": "cpython",
+        "version": [
+          3,
+          12,
+          12
+        ]
+      },
+      "wheelhouse_removed_after_install": true
+    },
+    {
+      "archive_unpacked_bytes_total": 533676,
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "actual_bytes": 140049,
+          "actual_sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2",
+          "archive_status": "HASH_AND_SIZE_VERIFIED",
+          "archive_unpacked_bytes": 533676,
+          "compatible_tags": [
+            "py3-none-any"
+          ],
+          "dist_info": "packaging-26.4.dist-info",
+          "download_attempts": 1,
+          "expected_bytes": 140049,
+          "expected_sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2",
+          "filename": "packaging-26.4-py3-none-any.whl",
+          "final_url": "https://files.pythonhosted.org/packages/ba/7b/5504f91c9c2733f693d7759e50ede5d27119d4da7e5836c46d3b5ff81d56/packaging-26.4-py3-none-any.whl",
+          "historical_archive_equivalence": null,
+          "locked_expected_bytes": null,
+          "locked_expected_bytes_source": null,
+          "metadata_name": "packaging",
+          "metadata_version": "26.4",
+          "pin": "packaging==26.4",
+          "redirect_chain": [],
+          "size_source": "HTTPS_Content-Length",
+          "source_url": "https://files.pythonhosted.org/packages/ba/7b/5504f91c9c2733f693d7759e50ede5d27119d4da7e5836c46d3b5ff81d56/packaging-26.4-py3-none-any.whl",
+          "wheel_tags": [
+            "py3-none-any"
+          ]
+        }
+      ],
+      "install_arguments": [
+        "/tmp/p1-cp06-r5-focused.INl5qjgY/lightgbm-install-venv/bin/python",
+        "-IB",
+        "-m",
+        "pip",
+        "--isolated",
+        "install",
+        "--disable-pip-version-check",
+        "--no-cache-dir",
+        "--no-index",
+        "--no-deps",
+        "--require-hashes",
+        "--only-binary=:all:",
+        "--retries",
+        "1",
+        "--timeout",
+        "60",
+        "--find-links",
+        "/tmp/p1-cp06-r5-focused.INl5qjgY/lightgbm-install-root/.p1-wheel-install-5zgtv5do/wheelhouse",
+        "-r",
+        "/tmp/p1-cp06-r5-focused.INl5qjgY/lightgbm-install-root/.p1-wheel-install-5zgtv5do/requirements.txt"
+      ],
+      "install_source": "verified private --find-links wheelhouse",
+      "installed_pins": [
+        {
+          "direct_url_json_present": false,
+          "installed_name": "packaging",
+          "installed_version": "26.4",
+          "pin": "packaging==26.4"
+        }
+      ],
+      "pip_output_bytes": 370,
+      "pip_output_sha256": "dfa63893562e25badb20fcdf358445148151f9ab5740e3e22138f3f1e8dd70fa",
+      "pip_policy": {
+        "direct_url_or_wheel_path_requirements": false,
+        "isolated": true,
+        "named_pins_only": true,
+        "no_deps": true,
+        "no_index": true,
+        "only_binary": true,
+        "private_find_links": true,
+        "require_hashes": true
+      },
+      "pre_install_space_check": {
+        "expansion_reserve_multiplier": 2,
+        "free_bytes": 16949805056,
+        "installation_expansion_reserve_bytes": 1067352,
+        "reserved_free_bytes": 1067352
+      },
+      "requirement_lines": [
+        "packaging==26.4 --hash=sha256:81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2"
+      ],
+      "requirements_sha256": "b484a40a00c91ebdf6bd9346ae5c6b4d8fe60984f956d8527dac66e7c3506efa",
+      "target_interpreter": {
+        "compatible_tag_count": 987,
+        "implementation": "cpython",
+        "version": [
+          3,
+          12,
+          12
+        ]
+      },
+      "wheelhouse_removed_after_install": true
+    },
+    {
+      "archive_unpacked_bytes_total": 82101,
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "actual_bytes": 27082,
+          "actual_sha256": "7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec",
+          "archive_status": "HASH_AND_SIZE_VERIFIED",
+          "archive_unpacked_bytes": 82101,
+          "compatible_tags": [
+            "py3-none-any"
+          ],
+          "dist_info": "pluggy-1.7.0.dist-info",
+          "download_attempts": 1,
+          "expected_bytes": 27082,
+          "expected_sha256": "7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec",
+          "filename": "pluggy-1.7.0-py3-none-any.whl",
+          "final_url": "https://files.pythonhosted.org/packages/40/9e/2b38731e0fc536806f16490e1a12d7f0dc2a1235aa8cc07bcc75416a7daa/pluggy-1.7.0-py3-none-any.whl",
+          "historical_archive_equivalence": null,
+          "locked_expected_bytes": null,
+          "locked_expected_bytes_source": null,
+          "metadata_name": "pluggy",
+          "metadata_version": "1.7.0",
+          "pin": "pluggy==1.7.0",
+          "redirect_chain": [],
+          "size_source": "HTTPS_Content-Length",
+          "source_url": "https://files.pythonhosted.org/packages/40/9e/2b38731e0fc536806f16490e1a12d7f0dc2a1235aa8cc07bcc75416a7daa/pluggy-1.7.0-py3-none-any.whl",
+          "wheel_tags": [
+            "py3-none-any"
+          ]
+        }
+      ],
+      "install_arguments": [
+        "/tmp/p1-cp06-r5-focused.INl5qjgY/lightgbm-install-venv/bin/python",
+        "-IB",
+        "-m",
+        "pip",
+        "--isolated",
+        "install",
+        "--disable-pip-version-check",
+        "--no-cache-dir",
+        "--no-index",
+        "--no-deps",
+        "--require-hashes",
+        "--only-binary=:all:",
+        "--retries",
+        "1",
+        "--timeout",
+        "60",
+        "--find-links",
+        "/tmp/p1-cp06-r5-focused.INl5qjgY/lightgbm-install-root/.p1-wheel-install-9l5_q9cy/wheelhouse",
+        "-r",
+        "/tmp/p1-cp06-r5-focused.INl5qjgY/lightgbm-install-root/.p1-wheel-install-9l5_q9cy/requirements.txt"
+      ],
+      "install_source": "verified private --find-links wheelhouse",
+      "installed_pins": [
+        {
+          "direct_url_json_present": false,
+          "installed_name": "pluggy",
+          "installed_version": "1.7.0",
+          "pin": "pluggy==1.7.0"
+        }
+      ],
+      "pip_output_bytes": 369,
+      "pip_output_sha256": "8af6dabce86d9b8edfa96ad8ec2fa7cf6c4a3c2a6193d097ca22f775e30f5571",
+      "pip_policy": {
+        "direct_url_or_wheel_path_requirements": false,
+        "isolated": true,
+        "named_pins_only": true,
+        "no_deps": true,
+        "no_index": true,
+        "only_binary": true,
+        "private_find_links": true,
+        "require_hashes": true
+      },
+      "pre_install_space_check": {
+        "expansion_reserve_multiplier": 2,
+        "free_bytes": 16949919744,
+        "installation_expansion_reserve_bytes": 164202,
+        "reserved_free_bytes": 164202
+      },
+      "requirement_lines": [
+        "pluggy==1.7.0 --hash=sha256:7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec"
+      ],
+      "requirements_sha256": "72f17e82965e571802a433220d00b7c44869f9d70018632747004b300643cadf",
+      "target_interpreter": {
+        "compatible_tag_count": 987,
+        "implementation": "cpython",
+        "version": [
+          3,
+          12,
+          12
+        ]
+      },
+      "wheelhouse_removed_after_install": true
+    },
+    {
+      "archive_unpacked_bytes_total": 4621166,
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "actual_bytes": 1250147,
+          "actual_sha256": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9",
+          "archive_status": "HASH_AND_SIZE_VERIFIED",
+          "archive_unpacked_bytes": 4621166,
+          "compatible_tags": [
+            "py3-none-any"
+          ],
+          "dist_info": "pygments-2.21.0.dist-info",
+          "download_attempts": 1,
+          "expected_bytes": 1250147,
+          "expected_sha256": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9",
+          "filename": "pygments-2.21.0-py3-none-any.whl",
+          "final_url": "https://files.pythonhosted.org/packages/71/46/17f022dd3e953bf20a04a028a21ec746d942f8d2af30fa0f124fa0e6a684/pygments-2.21.0-py3-none-any.whl",
+          "historical_archive_equivalence": null,
+          "locked_expected_bytes": null,
+          "locked_expected_bytes_source": null,
+          "metadata_name": "Pygments",
+          "metadata_version": "2.21.0",
+          "pin": "Pygments==2.21.0",
+          "redirect_chain": [],
+          "size_source": "HTTPS_Content-Length",
+          "source_url": "https://files.pythonhosted.org/packages/71/46/17f022dd3e953bf20a04a028a21ec746d942f8d2af30fa0f124fa0e6a684/pygments-2.21.0-py3-none-any.whl",
+          "wheel_tags": [
+            "py3-none-any"
+          ]
+        }
+      ],
+      "install_arguments": [
+        "/tmp/p1-cp06-r5-focused.INl5qjgY/lightgbm-install-venv/bin/python",
+        "-IB",
+        "-m",
+        "pip",
+        "--isolated",
+        "install",
+        "--disable-pip-version-check",
+        "--no-cache-dir",
+        "--no-index",
+        "--no-deps",
+        "--require-hashes",
+        "--only-binary=:all:",
+        "--retries",
+        "1",
+        "--timeout",
+        "60",
+        "--find-links",
+        "/tmp/p1-cp06-r5-focused.INl5qjgY/lightgbm-install-root/.p1-wheel-install-1ncxxk1z/wheelhouse",
+        "-r",
+        "/tmp/p1-cp06-r5-focused.INl5qjgY/lightgbm-install-root/.p1-wheel-install-1ncxxk1z/requirements.txt"
+      ],
+      "install_source": "verified private --find-links wheelhouse",
+      "installed_pins": [
+        {
+          "direct_url_json_present": false,
+          "installed_name": "Pygments",
+          "installed_version": "2.21.0",
+          "pin": "Pygments==2.21.0"
+        }
+      ],
+      "pip_output_bytes": 373,
+      "pip_output_sha256": "cdf108fc5ed132d6e169d2bccceab8178e017dd50994f49c629c4e031425122b",
+      "pip_policy": {
+        "direct_url_or_wheel_path_requirements": false,
+        "isolated": true,
+        "named_pins_only": true,
+        "no_deps": true,
+        "no_index": true,
+        "only_binary": true,
+        "private_find_links": true,
+        "require_hashes": true
+      },
+      "pre_install_space_check": {
+        "expansion_reserve_multiplier": 2,
+        "free_bytes": 16948695040,
+        "installation_expansion_reserve_bytes": 9242332,
+        "reserved_free_bytes": 9242332
+      },
+      "requirement_lines": [
+        "Pygments==2.21.0 --hash=sha256:2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9"
+      ],
+      "requirements_sha256": "9a1bd5de9d5c87a13a9cc483b3f258ec1fc8b37b5677114bdef50fd49d6c3741",
+      "target_interpreter": {
+        "compatible_tag_count": 987,
+        "implementation": "cpython",
+        "version": [
+          3,
+          12,
+          12
+        ]
+      },
+      "wheelhouse_removed_after_install": true
+    },
+    {
+      "archive_unpacked_bytes_total": 1448730,
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "actual_bytes": 411776,
+          "actual_sha256": "07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588",
+          "archive_status": "HASH_AND_SIZE_VERIFIED",
+          "archive_unpacked_bytes": 1448730,
+          "compatible_tags": [
+            "py3-none-any"
+          ],
+          "dist_info": "pytest-9.2.0.dist-info",
+          "download_attempts": 1,
+          "expected_bytes": 411776,
+          "expected_sha256": "07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588",
+          "filename": "pytest-9.2.0-py3-none-any.whl",
+          "final_url": "https://files.pythonhosted.org/packages/51/39/1f5d8c8877a0fa327db959c19341d4be61660de1ab6b7391f9eb805bcd67/pytest-9.2.0-py3-none-any.whl",
+          "historical_archive_equivalence": null,
+          "locked_expected_bytes": null,
+          "locked_expected_bytes_source": null,
+          "metadata_name": "pytest",
+          "metadata_version": "9.2.0",
+          "pin": "pytest==9.2.0",
+          "redirect_chain": [],
+          "size_source": "HTTPS_Content-Length",
+          "source_url": "https://files.pythonhosted.org/packages/51/39/1f5d8c8877a0fa327db959c19341d4be61660de1ab6b7391f9eb805bcd67/pytest-9.2.0-py3-none-any.whl",
+          "wheel_tags": [
+            "py3-none-any"
+          ]
+        }
+      ],
+      "install_arguments": [
+        "/tmp/p1-cp06-r5-focused.INl5qjgY/lightgbm-install-venv/bin/python",
+        "-IB",
+        "-m",
+        "pip",
+        "--isolated",
+        "install",
+        "--disable-pip-version-check",
+        "--no-cache-dir",
+        "--no-index",
+        "--no-deps",
+        "--require-hashes",
+        "--only-binary=:all:",
+        "--retries",
+        "1",
+        "--timeout",
+        "60",
+        "--find-links",
+        "/tmp/p1-cp06-r5-focused.INl5qjgY/lightgbm-install-root/.p1-wheel-install-vte9usyq/wheelhouse",
+        "-r",
+        "/tmp/p1-cp06-r5-focused.INl5qjgY/lightgbm-install-root/.p1-wheel-install-vte9usyq/requirements.txt"
+      ],
+      "install_source": "verified private --find-links wheelhouse",
+      "installed_pins": [
+        {
+          "direct_url_json_present": false,
+          "installed_name": "pytest",
+          "installed_version": "9.2.0",
+          "pin": "pytest==9.2.0"
+        }
+      ],
+      "pip_output_bytes": 369,
+      "pip_output_sha256": "7455d541abd362d528702d2566a3d611fb63e8e503f4ac2f42e6dbe1104c7047",
+      "pip_policy": {
+        "direct_url_or_wheel_path_requirements": false,
+        "isolated": true,
+        "named_pins_only": true,
+        "no_deps": true,
+        "no_index": true,
+        "only_binary": true,
+        "private_find_links": true,
+        "require_hashes": true
+      },
+      "pre_install_space_check": {
+        "expansion_reserve_multiplier": 2,
+        "free_bytes": 16949534720,
+        "installation_expansion_reserve_bytes": 2897460,
+        "reserved_free_bytes": 2897460
+      },
+      "requirement_lines": [
+        "pytest==9.2.0 --hash=sha256:07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588"
+      ],
+      "requirements_sha256": "55ac701430a794ce9d72bb918846ca99f0d12b1175e1eaeda3c9cbe674f898a6",
+      "target_interpreter": {
+        "compatible_tag_count": 987,
+        "implementation": "cpython",
+        "version": [
+          3,
+          12,
+          12
+        ]
+      },
+      "wheelhouse_removed_after_install": true
+    },
+    {
+      "archive_unpacked_bytes_total": 217765927,
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "actual_bytes": 115926894,
+          "actual_sha256": "687504d1d76dc797df08b0dbe8b83d58629cdc06df52378f617164d16142bf2c",
+          "archive_status": "HASH_AND_SIZE_VERIFIED",
+          "archive_unpacked_bytes": 217765927,
+          "compatible_tags": [
+            "py3-none-manylinux_2_28_x86_64"
+          ],
+          "dist_info": "xgboost-3.1.3.dist-info",
+          "download_attempts": 1,
+          "expected_bytes": 115926894,
+          "expected_sha256": "687504d1d76dc797df08b0dbe8b83d58629cdc06df52378f617164d16142bf2c",
+          "filename": "xgboost-3.1.3-py3-none-manylinux_2_28_x86_64.whl",
+          "final_url": "https://files.pythonhosted.org/packages/6c/9c/9d4ad7f586698bad52a570d2bf81138e500a5d9f32723c2b4ed1dd9252d8/xgboost-3.1.3-py3-none-manylinux_2_28_x86_64.whl",
+          "historical_archive_equivalence": null,
+          "locked_expected_bytes": null,
+          "locked_expected_bytes_source": null,
+          "metadata_name": "xgboost",
+          "metadata_version": "3.1.3",
+          "pin": "xgboost==3.1.3",
+          "redirect_chain": [],
+          "size_source": "HTTPS_Content-Length",
+          "source_url": "https://files.pythonhosted.org/packages/6c/9c/9d4ad7f586698bad52a570d2bf81138e500a5d9f32723c2b4ed1dd9252d8/xgboost-3.1.3-py3-none-manylinux_2_28_x86_64.whl",
+          "wheel_tags": [
+            "py3-none-manylinux_2_28_x86_64"
+          ]
+        }
+      ],
+      "install_arguments": [
+        "/tmp/p1-cp06-r5-focused.INl5qjgY/lightgbm-install-venv/bin/python",
+        "-IB",
+        "-m",
+        "pip",
+        "--isolated",
+        "install",
+        "--disable-pip-version-check",
+        "--no-cache-dir",
+        "--no-index",
+        "--no-deps",
+        "--require-hashes",
+        "--only-binary=:all:",
+        "--retries",
+        "1",
+        "--timeout",
+        "60",
+        "--find-links",
+        "/tmp/p1-cp06-r5-focused.INl5qjgY/lightgbm-install-root/.p1-wheel-install-2_8r6u0t/wheelhouse",
+        "-r",
+        "/tmp/p1-cp06-r5-focused.INl5qjgY/lightgbm-install-root/.p1-wheel-install-2_8r6u0t/requirements.txt"
+      ],
+      "install_source": "verified private --find-links wheelhouse",
+      "installed_pins": [
+        {
+          "direct_url_json_present": false,
+          "installed_name": "xgboost",
+          "installed_version": "3.1.3",
+          "pin": "xgboost==3.1.3"
+        }
+      ],
+      "pip_output_bytes": 370,
+      "pip_output_sha256": "9cc6ecdf1e0c3afe445f095fafde93fce464398cbb068f249f9b0593e1afba1f",
+      "pip_policy": {
+        "direct_url_or_wheel_path_requirements": false,
+        "isolated": true,
+        "named_pins_only": true,
+        "no_deps": true,
+        "no_index": true,
+        "only_binary": true,
+        "private_find_links": true,
+        "require_hashes": true
+      },
+      "pre_install_space_check": {
+        "expansion_reserve_multiplier": 2,
+        "free_bytes": 16834019328,
+        "installation_expansion_reserve_bytes": 435531854,
+        "reserved_free_bytes": 435531854
+      },
+      "requirement_lines": [
+        "xgboost==3.1.3 --hash=sha256:687504d1d76dc797df08b0dbe8b83d58629cdc06df52378f617164d16142bf2c"
+      ],
+      "requirements_sha256": "9ab09d4da5d9135df153c0ea8831405e82d8508007d592b47d0fdd33ce200a0a",
+      "target_interpreter": {
+        "compatible_tag_count": 987,
+        "implementation": "cpython",
+        "version": [
+          3,
+          12,
+          12
+        ]
+      },
+      "wheelhouse_removed_after_install": true
+    },
+    {
+      "archive_unpacked_bytes_total": 21894,
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "actual_bytes": 9240,
+          "actual_sha256": "520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48",
+          "archive_status": "HASH_AND_SIZE_VERIFIED",
+          "archive_unpacked_bytes": 21894,
+          "compatible_tags": [
+            "py3-none-any"
+          ],
+          "dist_info": "rfc8785-0.1.4.dist-info",
+          "download_attempts": 1,
+          "expected_bytes": 9240,
+          "expected_sha256": "520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48",
+          "filename": "rfc8785-0.1.4-py3-none-any.whl",
+          "final_url": "https://files.pythonhosted.org/packages/4d/78/119878110660b2ad709888c8a1614fce7e2fab39080ab960656dc8605bf6/rfc8785-0.1.4-py3-none-any.whl",
+          "historical_archive_equivalence": null,
+          "locked_expected_bytes": null,
+          "locked_expected_bytes_source": null,
+          "metadata_name": "rfc8785",
+          "metadata_version": "0.1.4",
+          "pin": "rfc8785==0.1.4",
+          "redirect_chain": [],
+          "size_source": "HTTPS_Content-Length",
+          "source_url": "https://files.pythonhosted.org/packages/4d/78/119878110660b2ad709888c8a1614fce7e2fab39080ab960656dc8605bf6/rfc8785-0.1.4-py3-none-any.whl",
+          "wheel_tags": [
+            "py3-none-any"
+          ]
+        }
+      ],
+      "install_arguments": [
+        "/tmp/p1-cp06-r5-focused.INl5qjgY/lightgbm-install-venv/bin/python",
+        "-IB",
+        "-m",
+        "pip",
+        "--isolated",
+        "install",
+        "--disable-pip-version-check",
+        "--no-cache-dir",
+        "--no-index",
+        "--no-deps",
+        "--require-hashes",
+        "--only-binary=:all:",
+        "--retries",
+        "1",
+        "--timeout",
+        "60",
+        "--find-links",
+        "/tmp/p1-cp06-r5-focused.INl5qjgY/lightgbm-install-root/.p1-wheel-install-v746m22u/wheelhouse",
+        "-r",
+        "/tmp/p1-cp06-r5-focused.INl5qjgY/lightgbm-install-root/.p1-wheel-install-v746m22u/requirements.txt"
+      ],
+      "install_source": "verified private --find-links wheelhouse",
+      "installed_pins": [
+        {
+          "direct_url_json_present": false,
+          "installed_name": "rfc8785",
+          "installed_version": "0.1.4",
+          "pin": "rfc8785==0.1.4"
+        }
+      ],
+      "pip_output_bytes": 440,
+      "pip_output_sha256": "6481b1e1de05634a757ee2972d86885c1be5d15a8c5251329daf8697dad96034",
+      "pip_policy": {
+        "direct_url_or_wheel_path_requirements": false,
+        "isolated": true,
+        "named_pins_only": true,
+        "no_deps": true,
+        "no_index": true,
+        "only_binary": true,
+        "private_find_links": true,
+        "require_hashes": true
+      },
+      "pre_install_space_check": {
+        "expansion_reserve_multiplier": 2,
+        "free_bytes": 16949936128,
+        "installation_expansion_reserve_bytes": 43788,
+        "reserved_free_bytes": 43788
+      },
+      "requirement_lines": [
+        "rfc8785==0.1.4 --hash=sha256:520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48"
+      ],
+      "requirements_sha256": "6683fd16460289a439ad08184ebe7fc8e4a758de5100e2a63c11ece3b1a04be5",
+      "target_interpreter": {
+        "compatible_tag_count": 987,
+        "implementation": "cpython",
+        "version": [
+          3,
+          12,
+          12
+        ]
+      },
+      "wheelhouse_removed_after_install": true
+    }
+  ],
+  "additional_lock_candidates": [
+    "iniconfig==2.3.1",
+    "nvidia-nccl-cu12==2.32.6",
+    "packaging==26.4",
+    "pluggy==1.7.0",
+    "Pygments==2.21.0",
+    "pytest==9.2.0",
+    "xgboost==3.1.3",
+    "rfc8785==0.1.4"
+  ],
+  "artifact_sha256": {
+    "artifacts/cucumber_ensemble_manifest.json": "fa65479d182fb740f4ec5b7365c1ab0c8ad912d7083567edafad20ec159898e4",
+    "artifacts/cucumber_models/rhair_lightgbm.txt": "2a00ce50aa93544a29fef55165794ab56cf1551195a5dd8413117bff967d8283",
+    "artifacts/cucumber_models/rhair_xgboost.json": "63b8bec3832e67f1847ed9af27c2724fd7850a8521dab1f4c6abf6cacb4ad941",
+    "artifacts/cucumber_models/tair_lightgbm.txt": "10c0fede3d40524ec310afc5f5e4b959af6ea8c1a3899a3f77a999879d3d6471",
+    "artifacts/cucumber_models/tair_xgboost.json": "ac7b33bc4395e591773bf48e9cc94dee52204182972c4fd941b83046b225e425"
+  },
+  "classification": "FOCUSED_EXISTING_CUCUMBER_PIPELINE_REGRESSION_USING_DISPOSABLE_LOCKED_ENVIRONMENT_NOT_C12_OR_COLD_QUALIFICATION",
+  "direct_url_checks": [
+    {
+      "direct_url_json_present": false,
+      "installed_name": "iniconfig",
+      "installed_version": "2.3.1",
+      "pin": "iniconfig==2.3.1"
+    },
+    {
+      "direct_url_json_present": false,
+      "installed_name": "nvidia-nccl-cu12",
+      "installed_version": "2.32.6",
+      "pin": "nvidia-nccl-cu12==2.32.6"
+    },
+    {
+      "direct_url_json_present": false,
+      "installed_name": "packaging",
+      "installed_version": "26.4",
+      "pin": "packaging==26.4"
+    },
+    {
+      "direct_url_json_present": false,
+      "installed_name": "pluggy",
+      "installed_version": "1.7.0",
+      "pin": "pluggy==1.7.0"
+    },
+    {
+      "direct_url_json_present": false,
+      "installed_name": "Pygments",
+      "installed_version": "2.21.0",
+      "pin": "Pygments==2.21.0"
+    },
+    {
+      "direct_url_json_present": false,
+      "installed_name": "pytest",
+      "installed_version": "9.2.0",
+      "pin": "pytest==9.2.0"
+    },
+    {
+      "direct_url_json_present": false,
+      "installed_name": "xgboost",
+      "installed_version": "3.1.3",
+      "pin": "xgboost==3.1.3"
+    },
+    {
+      "direct_url_json_present": false,
+      "installed_name": "rfc8785",
+      "installed_version": "0.1.4",
+      "pin": "rfc8785==0.1.4"
+    }
+  ],
+  "exact_inventory_pins": [
+    "pip==25.0.1",
+    "numpy==2.1.3",
+    "scipy==1.18.1",
+    "lightgbm==4.6.0",
+    "iniconfig==2.3.1",
+    "nvidia-nccl-cu12==2.32.6",
+    "packaging==26.4",
+    "pluggy==1.7.0",
+    "Pygments==2.21.0",
+    "pytest==9.2.0",
+    "xgboost==3.1.3",
+    "rfc8785==0.1.4"
+  ],
+  "input_lock_sha256": "063eeeca0231865878beebd852491d2a57075f5e69b5b87bd9793a7ccceb1d43",
+  "lock_modified": false,
+  "pip_check": {
+    "exit_status": 0,
+    "stdout": "No broken requirements found."
+  },
+  "python": {
+    "base_prefix": "/tmp/p1-cp06-r4-runtime.RR3QScP0/python312",
+    "executable": "/tmp/p1-cp06-r5-focused.INl5qjgY/lightgbm-install-venv/bin/python",
+    "prefix": "/tmp/p1-cp06-r5-focused.INl5qjgY/lightgbm-install-venv",
+    "version": "3.12.12"
+  },
+  "raw_freeze": {
+    "bytes": 188,
+    "classification": "focused disposable subset; not canonical freeze",
+    "lines": [
+      "iniconfig==2.3.1",
+      "lightgbm==4.6.0",
+      "numpy==2.1.3",
+      "nvidia-nccl-cu12==2.32.6",
+      "packaging==26.4",
+      "pip==25.0.1",
+      "pluggy==1.7.0",
+      "Pygments==2.21.0",
+      "pytest==9.2.0",
+      "rfc8785==0.1.4",
+      "scipy==1.18.1",
+      "xgboost==3.1.3"
+    ],
+    "path": "focused-cucumber-raw-freeze.txt",
+    "sha256": "3b38b82ba387e02020238698a79cf876478dde2c7fff48608ba7702664bfbb8d"
+  },
+  "recorded_utc": "2026-12-12T20:57:31.938773Z",
+  "scope": {
+    "R4_partial_venv_modified": false,
+    "actuation": false,
+    "elapsed_seconds": 2.791,
+    "first_collection_attempt": {
+      "corrective_action": "Installed exact locked rfc8785==0.1.4 using the verified named-wheel path in this disposable environment, then reran the same focused regression",
+      "exit_status": 4,
+      "reason": "ModuleNotFoundError: No module named rfc8785"
+    },
+    "full_C08_C13_run": false,
+    "stdout": ".....                                                                    [100%]\n5 passed in 2.40s\n",
+    "test_command": [
+      "/tmp/p1-cp06-r5-focused.INl5qjgY/lightgbm-install-venv/bin/python",
+      "-IB",
+      "-B",
+      "-m",
+      "pytest",
+      "-q",
+      "-p",
+      "no:cacheprovider",
+      "tests/test_cucumber_prediction_pipeline.py"
+    ],
+    "test_exit_status": 0,
+    "test_node": "tests/test_cucumber_prediction_pipeline.py",
+    "tests_in_file": 5,
+    "training": false
+  },
+  "status": "PASS"
+}

@@ -1,0 +1,120 @@
+{
+  "archive": {
+    "bytes": 3569831,
+    "canonical_name": "lightgbm",
+    "exception_receipt": {
+      "archive_bytes": 3569831,
+      "archive_sha256": "cb19b5afea55b5b61cbb2131095f50538bd608a00655f23ad5d25ae3e3bf1c8d",
+      "canonical_name": "lightgbm",
+      "filename": "lightgbm-4.6.0-py3-none-manylinux_2_28_x86_64.whl",
+      "filename_tags": [
+        "py3-none-manylinux_2_28_x86_64"
+      ],
+      "id": "CP06-R5-LIGHTGBM-4.6.0-EXACT-ARTIFACT-TAG-MISMATCH",
+      "pin": "lightgbm==4.6.0",
+      "scope": "one exact lock-derived LightGBM wheel; no other candidate is eligible",
+      "strict_filename_wheel_intersection": [],
+      "target_compatibility_still_required_for_both_tag_sets": true,
+      "url": "https://files.pythonhosted.org/packages/42/86/dabda8fbcb1b00bcfb0003c3776e8ade1aa7b413dff0a2c08f457dace22f/lightgbm-4.6.0-py3-none-manylinux_2_28_x86_64.whl",
+      "version": "4.6.0",
+      "wheel_metadata_bytes": 106,
+      "wheel_metadata_sha256": "f7500c694fe3499b3db6a0c36dbc1ef817ab28f9e62d2c561fd7481a0283a2d3",
+      "wheel_metadata_tags": [
+        "py3-none-linux_x86_64"
+      ]
+    },
+    "filename": "lightgbm-4.6.0-py3-none-manylinux_2_28_x86_64.whl",
+    "filename_tags": [
+      "py3-none-manylinux_2_28_x86_64"
+    ],
+    "pin": "lightgbm==4.6.0",
+    "sha256": "cb19b5afea55b5b61cbb2131095f50538bd608a00655f23ad5d25ae3e3bf1c8d",
+    "strict_tag_intersection": [],
+    "url": "https://files.pythonhosted.org/packages/42/86/dabda8fbcb1b00bcfb0003c3776e8ade1aa7b413dff0a2c08f457dace22f/lightgbm-4.6.0-py3-none-manylinux_2_28_x86_64.whl",
+    "version": "4.6.0",
+    "wheel_metadata_sha256": "f7500c694fe3499b3db6a0c36dbc1ef817ab28f9e62d2c561fd7481a0283a2d3",
+    "wheel_metadata_tags": [
+      "py3-none-linux_x86_64"
+    ]
+  },
+  "classification": "READ_ONLY_EXACT_ARTIFACT_EXCEPTION_CONTROLS_NOT_INSTALLATION_OR_QUALIFICATION",
+  "control_count": 10,
+  "controls": {
+    "changed_raw_wheel_metadata_remains_strict": {
+      "expected_rejection": "wheel filename tags disagree with WHEEL metadata",
+      "observed": "WheelError: wheel filename tags disagree with WHEEL metadata",
+      "pass": true
+    },
+    "changed_wheel_metadata_bytes": {
+      "original_archive_sha256": "cb19b5afea55b5b61cbb2131095f50538bd608a00655f23ad5d25ae3e3bf1c8d",
+      "pass": true,
+      "tampered_archive_sha256": "026052212e1fc2d4597499b4ffda4545af63945c2c42ab1e5b02b0a05f83adcb",
+      "temporary_archive_removed": true
+    },
+    "filename_tag_must_be_target_supported": {
+      "expected_rejection": "incompatible filename tag for exact LightGBM candidate",
+      "observed": "WheelError: incompatible filename tag for exact LightGBM candidate: lightgbm-4.6.0-py3-none-manylinux_2_28_x86_64.whl",
+      "pass": true
+    },
+    "internal_wheel_tag_must_be_target_supported": {
+      "expected_rejection": "incompatible WHEEL metadata tag for exact LightGBM candidate",
+      "observed": "WheelError: incompatible WHEEL metadata tag for exact LightGBM candidate: lightgbm-4.6.0-py3-none-manylinux_2_28_x86_64.whl",
+      "pass": true
+    },
+    "wrong_archive_hash_remains_strict": {
+      "expected_rejection": "wheel filename tags disagree with WHEEL metadata",
+      "observed": "WheelError: wheel filename tags disagree with WHEEL metadata",
+      "pass": true
+    },
+    "wrong_archive_size_remains_strict": {
+      "expected_rejection": "wheel filename tags disagree with WHEEL metadata",
+      "observed": "WheelError: wheel filename tags disagree with WHEEL metadata",
+      "pass": true
+    },
+    "wrong_canonical_distribution_remains_strict": {
+      "expected_rejection": "wheel METADATA name does not match",
+      "observed": "WheelError: wheel METADATA name does not match the exact pinned distribution",
+      "pass": true
+    },
+    "wrong_filename_tag_set_remains_strict": {
+      "expected_rejection": "wheel filename tags disagree with WHEEL metadata",
+      "observed": "WheelError: wheel filename tags disagree with WHEEL metadata",
+      "pass": true
+    },
+    "wrong_provenance_url_remains_strict": {
+      "expected_rejection": "wheel filename tags disagree with WHEEL metadata",
+      "observed": "WheelError: wheel filename tags disagree with WHEEL metadata",
+      "pass": true
+    },
+    "wrong_version_remains_strict": {
+      "expected_rejection": "wheel METADATA version does not match",
+      "observed": "WheelError: wheel METADATA version does not match the exact pin",
+      "pass": true
+    }
+  },
+  "failed": 0,
+  "input_lock_sha256": "063eeeca0231865878beebd852491d2a57075f5e69b5b87bd9793a7ccceb1d43",
+  "passed": 10,
+  "recorded_utc": "2026-12-12T20:53:57.566100Z",
+  "target": {
+    "filename_tags_supported": [
+      "py3-none-manylinux_2_28_x86_64"
+    ],
+    "implementation": "cpython",
+    "python": "/tmp/p1-cp06-r4-runtime.RR3QScP0/python312/bin/python3.12",
+    "target_tag_count": 987,
+    "verify_wheel_compatible_result": [
+      "py3-none-linux_x86_64"
+    ],
+    "version": [
+      3,
+      12,
+      12
+    ],
+    "wheel_metadata_tags_supported": [
+      "py3-none-linux_x86_64"
+    ]
+  },
+  "wheel_installed": false,
+  "wheel_payload_executed": false
+}

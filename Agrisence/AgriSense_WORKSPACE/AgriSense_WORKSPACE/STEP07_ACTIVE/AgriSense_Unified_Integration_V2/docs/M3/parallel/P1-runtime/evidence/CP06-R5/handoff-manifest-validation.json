@@ -1,0 +1,24 @@
+{
+  "classification": "CP06-R5_HANDOFF_AND_EVIDENCE_MANIFEST_VALIDATION",
+  "handoff_manifest": {
+    "all_sizes_and_sha256_match": true,
+    "coverage_exact": true,
+    "file_count": 216,
+    "path": "docs/M3/parallel/P1-runtime/HANDOFF_MANIFEST.json",
+    "self_excluded": true,
+    "sha256": "166a4b61b236d2840fb5ff31b0242933120c52e684a2d45bad56b60205f9ede2",
+    "subject_sha": "3ce20934f233f597e012716e7cbadc412b8ae3c3"
+  },
+  "post_manifest_validation_report_excluded_from_both_manifests": true,
+  "r5_evidence_manifest": {
+    "all_sizes_and_sha256_match": true,
+    "coverage_exact": true,
+    "file_count": 17,
+    "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R5/evidence-manifest.json",
+    "self_excluded": true,
+    "sha256": "9ebcd1a0820148a3bf43eed78417e103df5dbde687297bb9743371708676a4ce"
+  },
+  "recorded_utc": "2026-12-12T21:01:10.120174Z",
+  "status": "PASS",
+  "unlisted_or_modified_files": []
+}

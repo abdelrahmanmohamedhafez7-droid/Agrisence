@@ -1,0 +1,64 @@
+{
+  "R4_historical_evidence_modified": false,
+  "checks": {
+    "exact_lightgbm_exception_identity_assertion": "PASS",
+    "py_compile_all_three_scripts": "PASS",
+    "verified_wheels_import": "PASS"
+  },
+  "classification": "CP06-R5_IMPLEMENTATION_SYNTAX_IMPORT_AND_CONTROL_RECEIPT_RECONCILIATION",
+  "control_receipts": {
+    "cold-protocol-controls.json": {
+      "control_count": 22,
+      "failed": 0,
+      "passed": 22,
+      "sha256": "26067eaeb8836854c8bdf681093e513731f3e77dc78f50f5108c65cc47fb0582"
+    },
+    "cold-wheel-path-controls.json": {
+      "control_count": 4,
+      "failed": 0,
+      "passed": 4,
+      "sha256": "5d248a1af53d79894a3bc852d9ad408cf7e27096f1a50c40e871dd528ae553aa",
+      "status": "PASS"
+    },
+    "lightgbm-exception-controls.json": {
+      "control_count": 10,
+      "failed": 0,
+      "passed": 10,
+      "sha256": "e8b416c4c22963126a063272a666dc7c3cfd75f391d58c4f8f2a4f4fa8468b08",
+      "status": null
+    },
+    "recovery-controls.json": {
+      "control_count": 10,
+      "failed": 0,
+      "passed": 10,
+      "sha256": "d04eabf1e2a6a81c74ea4b2a0e1ab8e760f120074413686ff8d107b7f0e3124b"
+    },
+    "wheel-helper-controls.json": {
+      "control_count": 35,
+      "failed": 0,
+      "passed": 35,
+      "sha256": "8c93879f118ee4db456dfb16af63a2f1474fff9d6edccd3047e0e8ab4eab8041",
+      "status": null
+    }
+  },
+  "recorded_utc": "2026-12-12T20:58:48.267070Z",
+  "source_files": {
+    "lightgbm_exception_controls.py": {
+      "bytes": 8912,
+      "sha256": "be51a768cfe84f47513a46f52530f90e693908aa401bbe4230eef66391a062e2"
+    },
+    "verified_wheels.py": {
+      "bytes": 43626,
+      "sha256": "c9889a18c1d85280de9141a5affc267150e6a57a4577464d40f8e14db2893684"
+    },
+    "wheel_controls.py": {
+      "bytes": 18203,
+      "sha256": "0b8d68e05cb2f2eb591107c7f7a8dcb65eb3aebc11080b66072a168c10136241"
+    }
+  },
+  "validation_environment": {
+    "interpreter": "/usr/bin/python3",
+    "pycache_directory": "ephemeral temporary directory removed after check",
+    "python": "3.11.2 (main, Apr  8 2026, 01:58:00) [GCC 12.2.0]"
+  }
+}

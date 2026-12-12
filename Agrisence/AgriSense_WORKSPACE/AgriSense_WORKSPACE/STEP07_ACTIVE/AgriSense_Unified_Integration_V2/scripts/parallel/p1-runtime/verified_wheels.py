@@ -31,6 +31,25 @@ MAX_WHEEL_MEMBERS = 250_000
 MAX_METADATA_BYTES = 4 * 1024**2
 CHUNK_BYTES = 1024**2
 
+# The one inspected C08 archive whose internal WHEEL tag is narrower/different
+# than its filename.  This exact-artifact exception is intentionally not a
+# configurable switch: all identity, byte, tag-set, and raw-WHEEL bindings must
+# match before the original strict tag predicate can be bypassed for this wheel.
+_LIGHTGBM_TAG_MISMATCH_EXCEPTION = {
+    'id': 'CP06-R5-LIGHTGBM-4.6.0-EXACT-ARTIFACT-TAG-MISMATCH',
+    'pin': 'lightgbm==4.6.0',
+    'canonical_name': 'lightgbm',
+    'version': '4.6.0',
+    'url': 'https://files.pythonhosted.org/packages/42/86/dabda8fbcb1b00bcfb0003c3776e8ade1aa7b413dff0a2c08f457dace22f/lightgbm-4.6.0-py3-none-manylinux_2_28_x86_64.whl',
+    'filename': 'lightgbm-4.6.0-py3-none-manylinux_2_28_x86_64.whl',
+    'archive_sha256': 'cb19b5afea55b5b61cbb2131095f50538bd608a00655f23ad5d25ae3e3bf1c8d',
+    'archive_bytes': 3_569_831,
+    'filename_tags': frozenset({'py3-none-manylinux_2_28_x86_64'}),
+    'wheel_tags': frozenset({'py3-none-linux_x86_64'}),
+    'wheel_metadata_bytes': 106,
+    'wheel_metadata_sha256': 'f7500c694fe3499b3db6a0c36dbc1ef817ab28f9e62d2c561fd7481a0283a2d3',
+}
+
 _PIN = re.compile(r'^([A-Za-z0-9][A-Za-z0-9._-]*)==([A-Za-z0-9][A-Za-z0-9.!+_-]*)$')
 _SHA256 = re.compile(r'^[0-9a-f]{64}$')
 _FILENAME = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._+!-]{0,254}\.whl$')
@@ -305,6 +324,52 @@ def _filename_tags(filename):
     return _expand_tag('-'.join(pieces[1:]))
 
 
+def _exact_lightgbm_tag_mismatch_receipt(candidate, path, filename_tags, wheel_tags,
+                                         wheel_metadata_bytes):
+    """Return a proof record only for the one byte-locked LightGBM archive."""
+    spec = _LIGHTGBM_TAG_MISMATCH_EXCEPTION
+    if (candidate.get('pin') != spec['pin']
+            or candidate.get('canonical_name') != spec['canonical_name']
+            or candidate.get('version') != spec['version']
+            or candidate.get('url') != spec['url']
+            or candidate.get('filename') != spec['filename']
+            or candidate.get('sha256') != spec['archive_sha256']
+            or candidate.get('expected_bytes') not in (None, spec['archive_bytes'])
+            or Path(path).name != spec['filename']
+            or set(filename_tags) != spec['filename_tags']
+            or set(wheel_tags) != spec['wheel_tags']
+            or len(wheel_metadata_bytes) != spec['wheel_metadata_bytes']
+            or hashlib.sha256(wheel_metadata_bytes).hexdigest() != spec['wheel_metadata_sha256']):
+        return None
+    try:
+        file_stat = Path(path).lstat()
+        actual_bytes, actual_sha256 = hash_file(path)
+    except OSError:
+        return None
+    if (not stat.S_ISREG(file_stat.st_mode)
+            or actual_bytes != spec['archive_bytes']
+            or file_stat.st_size != spec['archive_bytes']
+            or actual_sha256 != spec['archive_sha256']):
+        return None
+    return {
+        'id': spec['id'],
+        'scope': 'one exact lock-derived LightGBM wheel; no other candidate is eligible',
+        'pin': spec['pin'],
+        'canonical_name': spec['canonical_name'],
+        'version': spec['version'],
+        'url': spec['url'],
+        'filename': spec['filename'],
+        'archive_bytes': actual_bytes,
+        'archive_sha256': actual_sha256,
+        'filename_tags': sorted(filename_tags),
+        'wheel_metadata_tags': sorted(wheel_tags),
+        'wheel_metadata_bytes': len(wheel_metadata_bytes),
+        'wheel_metadata_sha256': hashlib.sha256(wheel_metadata_bytes).hexdigest(),
+        'strict_filename_wheel_intersection': [],
+        'target_compatibility_still_required_for_both_tag_sets': True,
+    }
+
+
 def inspect_wheel(path, candidate):
     """Check a wheel's archive safety, metadata identity, and declared tags."""
     candidate = candidate if 'canonical_name' in candidate else parse_candidate(candidate)
@@ -347,8 +412,10 @@ def inspect_wheel(path, candidate):
             wheel_info = archive.getinfo(wheel_paths[0])
             if max(metadata_info.file_size, wheel_info.file_size) > MAX_METADATA_BYTES:
                 raise WheelError('wheel metadata exceeds the configured bound')
-            metadata = BytesParser(policy=policy.default).parsebytes(archive.read(metadata_info))
-            wheel_meta = BytesParser(policy=policy.default).parsebytes(archive.read(wheel_info))
+            metadata_bytes = archive.read(metadata_info)
+            wheel_metadata_bytes = archive.read(wheel_info)
+            metadata = BytesParser(policy=policy.default).parsebytes(metadata_bytes)
+            wheel_meta = BytesParser(policy=policy.default).parsebytes(wheel_metadata_bytes)
             name = metadata.get('Name')
             version = metadata.get('Version')
             if not name or canonicalize_name(name) != candidate['canonical_name']:
@@ -362,9 +429,13 @@ def inspect_wheel(path, candidate):
             if not tags:
                 raise WheelError('wheel WHEEL metadata contains no compatibility tags')
             file_tags = _filename_tags(candidate['filename'])
+            tag_exception = None
             if not (tags & file_tags):
-                raise WheelError('wheel filename tags disagree with WHEEL metadata')
-            return {
+                tag_exception = _exact_lightgbm_tag_mismatch_receipt(
+                    candidate, path, file_tags, tags, wheel_metadata_bytes)
+                if tag_exception is None:
+                    raise WheelError('wheel filename tags disagree with WHEEL metadata')
+            result = {
                 'metadata_name': name,
                 'canonical_name': candidate['canonical_name'],
                 'metadata_version': version,
@@ -374,6 +445,9 @@ def inspect_wheel(path, candidate):
                 'archive_members': len(infos),
                 'unpacked_bytes': unpacked,
             }
+            if tag_exception is not None:
+                result['tag_mismatch_exception'] = tag_exception
+            return result
     except WheelError:
         raise
     except (OSError, zipfile.BadZipFile, RuntimeError, ValueError) as exc:
@@ -401,7 +475,43 @@ def probe_target_tags(python, runner):
 
 
 def verify_wheel_compatible(candidate, metadata, target_tags):
-    expected = set(metadata['wheel_tags']) & set(target_tags)
+    candidate = candidate if 'canonical_name' in candidate else parse_candidate(candidate)
+    target_tags = set(target_tags)
+    tag_exception = metadata.get('tag_mismatch_exception')
+    if tag_exception is not None:
+        spec = _LIGHTGBM_TAG_MISMATCH_EXCEPTION
+        filename_tags = set(metadata.get('filename_tags', ()))
+        wheel_tags = set(metadata.get('wheel_tags', ()))
+        if (tag_exception.get('id') != spec['id']
+                or tag_exception.get('pin') != spec['pin']
+                or tag_exception.get('canonical_name') != spec['canonical_name']
+                or tag_exception.get('version') != spec['version']
+                or tag_exception.get('url') != spec['url']
+                or tag_exception.get('filename') != spec['filename']
+                or tag_exception.get('archive_bytes') != spec['archive_bytes']
+                or tag_exception.get('archive_sha256') != spec['archive_sha256']
+                or tag_exception.get('wheel_metadata_bytes') != spec['wheel_metadata_bytes']
+                or tag_exception.get('wheel_metadata_sha256') != spec['wheel_metadata_sha256']
+                or tag_exception.get('filename_tags') != sorted(spec['filename_tags'])
+                or tag_exception.get('wheel_metadata_tags') != sorted(spec['wheel_tags'])
+                or candidate.get('pin') != spec['pin']
+                or candidate.get('canonical_name') != spec['canonical_name']
+                or candidate.get('version') != spec['version']
+                or candidate.get('url') != spec['url']
+                or candidate.get('filename') != spec['filename']
+                or candidate.get('sha256') != spec['archive_sha256']
+                or filename_tags != spec['filename_tags']
+                or wheel_tags != spec['wheel_tags']):
+            raise WheelError('invalid or unbound exact LightGBM tag-mismatch exception receipt')
+        if not filename_tags <= target_tags:
+            raise WheelError(
+                f'incompatible filename tag for exact LightGBM candidate: {candidate["filename"]}')
+        if not wheel_tags <= target_tags:
+            raise WheelError(
+                f'incompatible WHEEL metadata tag for exact LightGBM candidate: {candidate["filename"]}')
+        return sorted(wheel_tags)
+
+    expected = set(metadata['wheel_tags']) & target_tags
     if not expected:
         raise WheelError(f'incompatible wheel tag for target interpreter: {candidate["filename"]}')
     return sorted(expected)
@@ -666,7 +776,7 @@ def install_named_wheels(python, candidates, target_root, runner, *, min_free_by
             metadata = inspect_wheel(archive_path, candidate)
             compatible = verify_wheel_compatible(candidate, metadata, target_probe['tags'])
             total_unpacked_bytes += metadata['unpacked_bytes']
-            receipts.append({
+            receipt = {
                 'pin': candidate['pin'], 'source_url': candidate['url'],
                 'filename': candidate['filename'], 'expected_sha256': candidate['sha256'],
                 'actual_sha256': byte_record['sha256'],
@@ -684,7 +794,15 @@ def install_named_wheels(python, candidates, target_root, runner, *, min_free_by
                 'compatible_tags': compatible,
                 'archive_unpacked_bytes': metadata['unpacked_bytes'],
                 'historical_archive_equivalence': candidate['historical_archive_equivalence'],
-            })
+            }
+            if metadata.get('tag_mismatch_exception') is not None:
+                exception = metadata['tag_mismatch_exception']
+                receipt['tag_mismatch_exception'] = exception
+                receipt['filename_compatible_tags'] = sorted(
+                    set(metadata['filename_tags']) & target_probe['tags'])
+                receipt['wheel_metadata_compatible_tags'] = sorted(
+                    set(metadata['wheel_tags']) & target_probe['tags'])
+            receipts.append(receipt)
         verify_wheelhouse_contents(wheelhouse, [item['filename'] for item in normalized])
         install_reserve_bytes = 2 * total_unpacked_bytes
         free_before_install = _check_storage(

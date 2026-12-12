@@ -1,4 +1,21 @@
-# P1 runtime recovery — CP06-R3 reconstructed correction (local checkpoint)
+# P1 runtime recovery — CP06-R5 local correction and current disposition
+
+**Current result: focused LightGBM wheel-exception validation and application regression passed; full cold recovery and runtime qualification remain untested.** R5 is a local change based directly on published CP06-R4 `3ce20934f233f597e012716e7cbadc412b8ae3c3` (tree `716d093bdcf3e8644e6ad538e3c4e1c9d7ab9dec`, parent `80566961087b781c12fe86725f4d2ade1109ed22`) on `arena/fc6ee1ee-agrisence`. It has not been pushed or otherwise published.
+
+## CP06-R5 focused result
+
+The shared verified-wheel path now contains an exception bound to only the exact locked `lightgbm==4.6.0` archive and its exact URL, filename, archive size/hash, filename/WHEEL tag sets, and raw WHEEL bytes/hash. The target interpreter must independently support both the filename tag and the internal WHEEL tag; all other wheels retain strict tag-intersection checks. The installer receipt records the exception and each tag set's target compatibility.
+
+Validation passed: implementation syntax/import; 35/35 synthetic wheel-helper controls; 10/10 read-only LightGBM exception controls; 22/22 cold-protocol controls; 10/10 recovery controls; and 4/4 mocked cold wheel-path controls. A disposable private CPython 3.12.12 venv, separate from the retained R4 partial venv, installed locked NumPy 2.1.3, SciPy 1.18.1 and LightGBM 4.6.0 through the actual `install_named_wheels` path. The venv used the preserved CPython 3.12.12 interpreter under the R4 root as its base; no packages were installed into that base or the R4 partial venv, and R4 roots remain unchanged. `pip check` passed, LightGBM loaded both real cucumber LightGBM models and returned finite 122-feature smoke predictions, and `ldd` found no unresolved shared libraries. The existing `tests/test_cucumber_prediction_pipeline.py` regression passed **5/5** in a separate 12-pin focused inventory including locked XGBoost, pytest and the `rfc8785` test-fixture dependency.
+
+These are **focused supporting proofs only**, not a complete C08 stage or canonical full-lock freeze. The focused raw freeze receipts are deliberately labeled as subsets and are not compared to, or substituted for, the immutable canonical 123-package freeze. The standalone WHEEL text is a documentary reconstruction from the preserved CP06-R4 JSON field, verified to 106 bytes and its recorded SHA-256; it was not recovered from a separate source file. The unsupported claim that Independent Central confirmed preservation of other remote heads was removed; the read-only snapshot observes 30 heads and confirms the P1 tip, but other-head protection/preservation was not independently verified.
+
+**Historical CP06-R4 remains unchanged and failed at C08 after 37/122 wheels** on the filename/WHEEL tag disagreement; C09-C13 were not reached. R5 did not rerun full cold recovery. C01-C13, all 123 locked distributions, the canonical full-environment freeze, full C08 wheel acquisition/installation, broker/Paho, transport/startup, new-runtime qualification, and clean-host/cross-host transfer remain untested. P1-04 is **not technically candidate-ready and not accepted**; P1-05 is not authorized. No remote write, push, merge, deployment, or physical actuation occurred.
+
+Evidence: [`evidence/CP06-R5/README.md`](evidence/CP06-R5/README.md), [`evidence/CP06-R5/evidence-manifest.json`](evidence/CP06-R5/evidence-manifest.json), and the per-control/installation/regression receipts in that directory. The complete P1-runtime file handoff is indexed by `HANDOFF_MANIFEST.json`; its R5 digest and coverage validation is recorded in [`evidence/CP06-R5/handoff-manifest-validation.json`](evidence/CP06-R5/handoff-manifest-validation.json).
+
+## Historical CP06-R3 result (preserved)
+
 
 **Result: the reconstructed focused C04 six-wheel proof passed; full cold recovery and runtime qualification remain untested.** The source is authenticated published CP06-R2 entry `e3ddb2309ec0b800d4b8e178d147ffa59cdaf11d` (tree `8fa5a76b25e03e5fd5ab449aa662b7ca8c852a6b`, parent `8b8c345557965899daeaeec0193658f95b5cd51a`). Implementation checkpoint `fa7771fef658d560808b52c7a8e9b2bfcfe18571` descends directly from that entry.
 

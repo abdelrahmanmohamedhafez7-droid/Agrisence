@@ -1,0 +1,1689 @@
+{
+  "R4_roots_modified": false,
+  "build_tools_environment": {
+    "freeze": {
+      "argv": [
+        "/tmp/p1-cp06-r4-runtime.RR3QScP0/build-tools/bin/python",
+        "-I",
+        "-B",
+        "-m",
+        "pip",
+        "freeze",
+        "--all"
+      ],
+      "exit_status": 0,
+      "stderr": "",
+      "stdout": "meson==1.9.2\nninja==1.13.0\npip==23.0.1\npkgconf==3.0.7.post0\npkgconfig==1.5.5\nsetuptools==66.1.1\n"
+    },
+    "freeze_bytes": 96,
+    "freeze_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
+    "interpreter": "/tmp/p1-cp06-r4-runtime.RR3QScP0/build-tools/bin/python"
+  },
+  "current_host_resources": {
+    "cpu_affinity": [
+      0,
+      1
+    ],
+    "cpu_slots": 2,
+    "disk_available_bytes": 17885143040,
+    "disk_df_row_fields": [
+      "/dev/root",
+      "21834924032",
+      "3664568320",
+      "17885143040",
+      "18%",
+      "/"
+    ],
+    "free_output": "               total        used        free      shared  buff/cache   available\nMem:      4131278848   389500928   841736192     1081344  3194912768  3741777920\nSwap:              0           0           0\n",
+    "inode_df_row_fields": [
+      "/dev/root",
+      "5714800",
+      "60846",
+      "5653954",
+      "2%",
+      "/"
+    ],
+    "inodes_free": 5653954,
+    "libc": [
+      "glibc",
+      "2.36"
+    ],
+    "uname": {
+      "machine": "x86_64",
+      "node": "e2b.local",
+      "processor": "",
+      "release": "6.1.158+",
+      "system": "Linux",
+      "version": "#1 SMP PREEMPT_DYNAMIC Mon May 11 18:48:24 UTC 2026"
+    }
+  },
+  "durable_R4_receipt_comparison": [
+    {
+      "bytes": 1843,
+      "path": "C01.json",
+      "sha256": "73bede9153651261f9647bd8a2b1ef01f428bafbe6df33ff43b23f7952ddb84d",
+      "status": "MATCH"
+    },
+    {
+      "bytes": 1121,
+      "path": "C02.json",
+      "sha256": "2e46e6261be37cc8ecf6fb37a278c5754ae58afac64c1950a99865e331f52332",
+      "status": "MATCH"
+    },
+    {
+      "bytes": 12125,
+      "path": "C03.json",
+      "sha256": "edc9aaa59a3c920e89fefe38ddfa338c58d42efd1b1e88a152a9ec19ad84894c",
+      "status": "MATCH"
+    },
+    {
+      "bytes": 25031,
+      "path": "C04.json",
+      "sha256": "2888003067fec28d1cd843ff031969f17aef26fcdadf91060b347f2a09253a74",
+      "status": "MATCH"
+    },
+    {
+      "bytes": 8056,
+      "path": "C05.json",
+      "sha256": "d628f6f46016ccce8e725995a25a9ed2a611489e67114b099d113da725d31eb8",
+      "status": "MATCH"
+    },
+    {
+      "bytes": 12154,
+      "path": "C06.json",
+      "sha256": "b1a5b61d89a78c1fdf4edc1d48420cb08650e02b702ae832b8b7329d57fd1e80",
+      "status": "MATCH"
+    },
+    {
+      "bytes": 10612,
+      "path": "C07.json",
+      "sha256": "e7b33eb12b7c402c8df7c9181ad78c247c278ece6c5d7c0b0b5ed3bc3df196e6",
+      "status": "MATCH"
+    },
+    {
+      "bytes": 1843,
+      "path": "C01.attempt.json",
+      "sha256": "73bede9153651261f9647bd8a2b1ef01f428bafbe6df33ff43b23f7952ddb84d",
+      "status": "MATCH"
+    },
+    {
+      "bytes": 1121,
+      "path": "C02.attempt.json",
+      "sha256": "2e46e6261be37cc8ecf6fb37a278c5754ae58afac64c1950a99865e331f52332",
+      "status": "MATCH"
+    },
+    {
+      "bytes": 12125,
+      "path": "C03.attempt.json",
+      "sha256": "edc9aaa59a3c920e89fefe38ddfa338c58d42efd1b1e88a152a9ec19ad84894c",
+      "status": "MATCH"
+    },
+    {
+      "bytes": 25031,
+      "path": "C04.attempt.json",
+      "sha256": "2888003067fec28d1cd843ff031969f17aef26fcdadf91060b347f2a09253a74",
+      "status": "MATCH"
+    },
+    {
+      "bytes": 8056,
+      "path": "C05.attempt.json",
+      "sha256": "d628f6f46016ccce8e725995a25a9ed2a611489e67114b099d113da725d31eb8",
+      "status": "MATCH"
+    },
+    {
+      "bytes": 12154,
+      "path": "C06.attempt.json",
+      "sha256": "b1a5b61d89a78c1fdf4edc1d48420cb08650e02b702ae832b8b7329d57fd1e80",
+      "status": "MATCH"
+    },
+    {
+      "bytes": 10612,
+      "path": "C07.attempt.json",
+      "sha256": "e7b33eb12b7c402c8df7c9181ad78c247c278ece6c5d7c0b0b5ed3bc3df196e6",
+      "status": "MATCH"
+    },
+    {
+      "bytes": 330345,
+      "path": "C08.attempt.json",
+      "sha256": "f17f1ee4881dc06168b56fc835c024e0b92cee3b306780cdbc3d9d1b49f41e8d",
+      "status": "MATCH"
+    },
+    {
+      "bytes": 236,
+      "path": "target.json",
+      "sha256": "de5fb1cca1b850b99e2d0a1753380089719e7d1d00c78cafa9ad4e03be14e026",
+      "status": "MATCH"
+    }
+  ],
+  "eleven_native_source_archive_hash_checks": [
+    {
+      "current_bytes": 323070038,
+      "current_sha256": "cb742411df4f6ad5ebcfc67ab7248a144bd1978bb389e166bbf2aefc604f6e01",
+      "exists": true,
+      "expected_sha256": "cb742411df4f6ad5ebcfc67ab7248a144bd1978bb389e166bbf2aefc604f6e01",
+      "matches_receipt": true,
+      "name": "chromium-net.tar.gz",
+      "path": "/tmp/p1-cp06-r4-runtime.RR3QScP0/src/chromium-net.tar.gz",
+      "receipt_actual_sha256": "cb742411df4f6ad5ebcfc67ab7248a144bd1978bb389e166bbf2aefc604f6e01",
+      "receipt_bytes": 323070038
+    },
+    {
+      "current_bytes": 27742753,
+      "current_sha256": "75fb57ada69fbd9c95964508a0ebb37aa4086dde48debb22771cd8cc4338226c",
+      "exists": true,
+      "expected_sha256": "75fb57ada69fbd9c95964508a0ebb37aa4086dde48debb22771cd8cc4338226c",
+      "matches_receipt": true,
+      "name": "cpython-3.12.12.tar.gz",
+      "path": "/tmp/p1-cp06-r4-runtime.RR3QScP0/cpython-3.12.12.tar.gz",
+      "receipt_actual_sha256": "75fb57ada69fbd9c95964508a0ebb37aa4086dde48debb22771cd8cc4338226c",
+      "receipt_bytes": 27742753
+    },
+    {
+      "current_bytes": 832902,
+      "current_sha256": "e31dd71441604cf7467397e740af8070caa84133b5ed71241d3d5ca84c950baf",
+      "exists": true,
+      "expected_sha256": "e31dd71441604cf7467397e740af8070caa84133b5ed71241d3d5ca84c950baf",
+      "matches_receipt": true,
+      "name": "glvnd.tar.gz",
+      "path": "/tmp/p1-cp06-r4-runtime.RR3QScP0/src/glvnd.tar.gz",
+      "receipt_actual_sha256": "e31dd71441604cf7467397e740af8070caa84133b5ed71241d3d5ca84c950baf",
+      "receipt_bytes": 832902
+    },
+    {
+      "current_bytes": 981361,
+      "current_sha256": "78217ba3acd517ed5b12933ee24e5c41fb7409ced8e9b4c0fa7bf08464e6d675",
+      "exists": true,
+      "expected_sha256": "78217ba3acd517ed5b12933ee24e5c41fb7409ced8e9b4c0fa7bf08464e6d675",
+      "matches_receipt": true,
+      "name": "xorgproto.tar.gz",
+      "path": "/tmp/p1-cp06-r4-runtime.RR3QScP0/src/xorgproto.tar.gz",
+      "receipt_actual_sha256": "78217ba3acd517ed5b12933ee24e5c41fb7409ced8e9b4c0fa7bf08464e6d675",
+      "receipt_bytes": 981361
+    },
+    {
+      "current_bytes": 1572744,
+      "current_sha256": "17e88863f3600672ab49182f217281b6fc4d3c762bde361935e436a95214d05c",
+      "exists": true,
+      "expected_sha256": "17e88863f3600672ab49182f217281b6fc4d3c762bde361935e436a95214d05c",
+      "matches_receipt": true,
+      "name": "zlib.tar.gz",
+      "path": "/tmp/p1-cp06-r4-runtime.RR3QScP0/src/zlib.tar.gz",
+      "receipt_actual_sha256": "17e88863f3600672ab49182f217281b6fc4d3c762bde361935e436a95214d05c",
+      "receipt_bytes": 1572744
+    },
+    {
+      "current_bytes": 15432105,
+      "current_sha256": "ae5ca65c744cc402e49dadd6c2bce599cb6601687898bef79cc783f1ef801ece",
+      "exists": true,
+      "expected_sha256": "ae5ca65c744cc402e49dadd6c2bce599cb6601687898bef79cc783f1ef801ece",
+      "matches_receipt": true,
+      "name": "openssl.tar.gz",
+      "path": "/tmp/p1-cp06-r4-runtime.RR3QScP0/src/openssl.tar.gz",
+      "receipt_actual_sha256": "ae5ca65c744cc402e49dadd6c2bce599cb6601687898bef79cc783f1ef801ece",
+      "receipt_bytes": 15432105
+    },
+    {
+      "current_bytes": 4450968,
+      "current_sha256": "33b67f7b24829f36517922892089d0038c05f2a673b527f02be64552a5f2a1e4",
+      "exists": true,
+      "expected_sha256": "33b67f7b24829f36517922892089d0038c05f2a673b527f02be64552a5f2a1e4",
+      "matches_receipt": true,
+      "name": "sqlite.tar.gz",
+      "path": "/tmp/p1-cp06-r4-runtime.RR3QScP0/src/sqlite.tar.gz",
+      "receipt_actual_sha256": "33b67f7b24829f36517922892089d0038c05f2a673b527f02be64552a5f2a1e4",
+      "receipt_bytes": 4450968
+    },
+    {
+      "current_bytes": 122998606,
+      "current_sha256": "6791cbe6a8232acd046dca71e70f44a287620e68066e2897c79f91932e926e9d",
+      "exists": true,
+      "expected_sha256": "6791cbe6a8232acd046dca71e70f44a287620e68066e2897c79f91932e926e9d",
+      "matches_receipt": true,
+      "name": "sqlite-header.tar.gz",
+      "path": "/tmp/p1-cp06-r4-runtime.RR3QScP0/src/sqlite-header.tar.gz",
+      "receipt_actual_sha256": "6791cbe6a8232acd046dca71e70f44a287620e68066e2897c79f91932e926e9d",
+      "receipt_bytes": 122998606
+    },
+    {
+      "current_bytes": 365300,
+      "current_sha256": "db106b740252669664fd8f3a1c69fe7f689d5cd4b132f82ba82b9afba27627df",
+      "exists": true,
+      "expected_sha256": "db106b740252669664fd8f3a1c69fe7f689d5cd4b132f82ba82b9afba27627df",
+      "matches_receipt": true,
+      "name": "bzip.tar.gz",
+      "path": "/tmp/p1-cp06-r4-runtime.RR3QScP0/src/bzip.tar.gz",
+      "receipt_actual_sha256": "db106b740252669664fd8f3a1c69fe7f689d5cd4b132f82ba82b9afba27627df",
+      "receipt_bytes": 365300
+    },
+    {
+      "current_bytes": 1231671,
+      "current_sha256": "65909aecb4a82556b19cead60ea6b10ae93332162ad2406f9639c10ac62d2ad1",
+      "exists": true,
+      "expected_sha256": "65909aecb4a82556b19cead60ea6b10ae93332162ad2406f9639c10ac62d2ad1",
+      "matches_receipt": true,
+      "name": "xz.tar.gz",
+      "path": "/tmp/p1-cp06-r4-runtime.RR3QScP0/src/xz.tar.gz",
+      "receipt_actual_sha256": "65909aecb4a82556b19cead60ea6b10ae93332162ad2406f9639c10ac62d2ad1",
+      "receipt_bytes": 1231671
+    },
+    {
+      "current_bytes": 574196,
+      "current_sha256": "828639972716ed18833df7b659b32060591fe0eb625a8d34078920d33c2dc867",
+      "exists": true,
+      "expected_sha256": "828639972716ed18833df7b659b32060591fe0eb625a8d34078920d33c2dc867",
+      "matches_receipt": true,
+      "name": "ffi.tar.gz",
+      "path": "/tmp/p1-cp06-r4-runtime.RR3QScP0/src/ffi.tar.gz",
+      "receipt_actual_sha256": "828639972716ed18833df7b659b32060591fe0eb625a8d34078920d33c2dc867",
+      "receipt_bytes": 574196
+    }
+  ],
+  "historical_roots": {
+    "E": {
+      "device": 65024,
+      "exists": true,
+      "gid": 1001,
+      "inode": 534432,
+      "mode_octal": "0700",
+      "path": "/tmp/p1-cp06-r4-evidence.kwWdSO4p",
+      "size_bytes": 4096,
+      "type": "directory",
+      "uid": 1001
+    },
+    "Q": {
+      "device": 65024,
+      "exists": true,
+      "gid": 1001,
+      "inode": 534431,
+      "mode_octal": "0700",
+      "path": "/tmp/p1-cp06-r4-broker.gtcuSz2w",
+      "size_bytes": 60,
+      "type": "directory",
+      "uid": 1001
+    },
+    "R": {
+      "device": 65024,
+      "exists": true,
+      "gid": 1001,
+      "inode": 534382,
+      "mode_octal": "0700",
+      "path": "/tmp/p1-cp06-r4-runtime.RR3QScP0",
+      "size_bytes": 4096,
+      "type": "directory",
+      "uid": 1001
+    }
+  },
+  "inspection_time_utc": "2026-12-12T20:45:00.674420Z",
+  "original_target_mapping": {
+    "broker": "/tmp/p1-cp06-r4-broker.gtcuSz2w",
+    "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+    "entry": "80566961087b781c12fe86725f4d2ade1109ed22",
+    "runtime": "/tmp/p1-cp06-r4-runtime.RR3QScP0"
+  },
+  "partial_C08_environment": {
+    "distribution_inventory": {
+      "argv": [
+        "/tmp/p1-cp06-r4-runtime.RR3QScP0/venv/bin/python",
+        "-I",
+        "-B",
+        "-c",
+        "import importlib.metadata as m,json; print(json.dumps(sorted([[d.metadata.get(\"Name\"),d.version] for d in m.distributions() if d.metadata.get(\"Name\")], key=lambda r:r[0].lower())))"
+      ],
+      "exit_status": 0,
+      "stderr": "",
+      "stdout": "[[\"absl-py\", \"2.5.1\"], [\"annotated-doc\", \"0.0.7\"], [\"annotated-types\", \"0.8.0\"], [\"anyio\", \"4.16.0\"], [\"astunparse\", \"1.6.3\"], [\"attrs\", \"26.1.0\"], [\"catboost\", \"1.2.8\"], [\"certifi\", \"2026.11.20\"], [\"charset-normalizer\", \"3.5.3\"], [\"click\", \"8.5.1\"], [\"contourpy\", \"1.4.0\"], [\"cuda-bindings\", \"13.5.0\"], [\"cuda-pathfinder\", \"1.9.1\"], [\"cuda-toolkit\", \"13.0.2\"], [\"cycler\", \"0.12.1\"], [\"fastapi\", \"0.165.0\"], [\"filelock\", \"4.3.2\"], [\"flatbuffers\", \"25.12.19\"], [\"fonttools\", \"4.69.1\"], [\"fsspec\", \"2026.9.0\"], [\"gast\", \"0.7.0\"], [\"google-pasta\", \"0.2.0\"], [\"graphviz\", \"0.21\"], [\"grpcio\", \"1.85.4\"], [\"h11\", \"0.16.0\"], [\"h5py\", \"3.16.0\"], [\"httpcore\", \"1.0.9\"], [\"httptools\", \"0.9.0\"], [\"httpx\", \"0.29.0\"], [\"idna\", \"3.20\"], [\"iniconfig\", \"2.3.1\"], [\"Jinja2\", \"3.1.6\"], [\"jsonschema\", \"4.26.0\"], [\"jsonschema-specifications\", \"2025.9.1\"], [\"keras\", \"3.13.2\"], [\"kiwisolver\", \"1.5.1\"], [\"libclang\", \"18.1.1\"], [\"pip\", \"25.0.1\"]]\n"
+    },
+    "pip_freeze": {
+      "argv": [
+        "/tmp/p1-cp06-r4-runtime.RR3QScP0/venv/bin/python",
+        "-I",
+        "-B",
+        "-m",
+        "pip",
+        "freeze",
+        "--all"
+      ],
+      "exit_status": 0,
+      "stderr": "",
+      "stdout": "absl-py==2.5.1\nannotated-doc==0.0.7\nannotated-types==0.8.0\nanyio==4.16.0\nastunparse==1.6.3\nattrs==26.1.0\ncatboost==1.2.8\ncertifi==2026.11.20\ncharset-normalizer==3.5.3\nclick==8.5.1\ncontourpy==1.4.0\ncuda-bindings==13.5.0\ncuda-pathfinder==1.9.1\ncuda-toolkit==13.0.2\ncycler==0.12.1\nfastapi==0.165.0\nfilelock==4.3.2\nflatbuffers==25.12.19\nfonttools==4.69.1\nfsspec==2026.9.0\ngast==0.7.0\ngoogle-pasta==0.2.0\ngraphviz==0.21\ngrpcio==1.85.4\nh11==0.16.0\nh5py==3.16.0\nhttpcore==1.0.9\nhttptools==0.9.0\nhttpx==0.29.0\nidna==3.20\niniconfig==2.3.1\nJinja2==3.1.6\njsonschema==4.26.0\njsonschema-specifications==2025.9.1\nkeras==3.13.2\nkiwisolver==1.5.1\nlibclang==18.1.1\npip==25.0.1\n"
+    }
+  },
+  "read_only": true,
+  "repository": {
+    "branch": "arena/fc6ee1ee-agrisence",
+    "head": "3ce20934f233f597e012716e7cbadc412b8ae3c3",
+    "path": "/home/user/Agrisence",
+    "tree": "716d093bdcf3e8644e6ad538e3c4e1c9d7ab9dec"
+  },
+  "root_shallow_inventory": {
+    "E": [
+      {
+        "device": 65024,
+        "exists": true,
+        "gid": 1001,
+        "inode": 534444,
+        "mode_octal": "0600",
+        "name": "C01.attempt.json",
+        "size_bytes": 1843,
+        "type": "regular",
+        "uid": 1001
+      },
+      {
+        "device": 65024,
+        "exists": true,
+        "gid": 1001,
+        "inode": 534443,
+        "mode_octal": "0600",
+        "name": "C01.json",
+        "size_bytes": 1843,
+        "type": "regular",
+        "uid": 1001
+      },
+      {
+        "device": 65024,
+        "exists": true,
+        "gid": 1001,
+        "inode": 534462,
+        "mode_octal": "0600",
+        "name": "C02.attempt.json",
+        "size_bytes": 1121,
+        "type": "regular",
+        "uid": 1001
+      },
+      {
+        "device": 65024,
+        "exists": true,
+        "gid": 1001,
+        "inode": 534461,
+        "mode_octal": "0600",
+        "name": "C02.json",
+        "size_bytes": 1121,
+        "type": "regular",
+        "uid": 1001
+      },
+      {
+        "device": 65024,
+        "exists": true,
+        "gid": 1001,
+        "inode": 536132,
+        "mode_octal": "0600",
+        "name": "C03.attempt.json",
+        "size_bytes": 12125,
+        "type": "regular",
+        "uid": 1001
+      },
+      {
+        "device": 65024,
+        "exists": true,
+        "gid": 1001,
+        "inode": 536131,
+        "mode_octal": "0600",
+        "name": "C03.json",
+        "size_bytes": 12125,
+        "type": "regular",
+        "uid": 1001
+      },
+      {
+        "device": 65024,
+        "exists": true,
+        "gid": 1001,
+        "inode": 536150,
+        "mode_octal": "0600",
+        "name": "C04.attempt.json",
+        "size_bytes": 25031,
+        "type": "regular",
+        "uid": 1001
+      },
+      {
+        "device": 65024,
+        "exists": true,
+        "gid": 1001,
+        "inode": 536149,
+        "mode_octal": "0600",
+        "name": "C04.json",
+        "size_bytes": 25031,
+        "type": "regular",
+        "uid": 1001
+      },
+      {
+        "device": 65024,
+        "exists": true,
+        "gid": 1001,
+        "inode": 548766,
+        "mode_octal": "0600",
+        "name": "C05.attempt.json",
+        "size_bytes": 8056,
+        "type": "regular",
+        "uid": 1001
+      },
+      {
+        "device": 65024,
+        "exists": true,
+        "gid": 1001,
+        "inode": 548765,
+        "mode_octal": "0600",
+        "name": "C05.json",
+        "size_bytes": 8056,
+        "type": "regular",
+        "uid": 1001
+      },
+      {
+        "device": 65024,
+        "exists": true,
+        "gid": 1001,
+        "inode": 548771,
+        "mode_octal": "0600",
+        "name": "C06.attempt.json",
+        "size_bytes": 12154,
+        "type": "regular",
+        "uid": 1001
+      },
+      {
+        "device": 65024,
+        "exists": true,
+        "gid": 1001,
+        "inode": 548770,
+        "mode_octal": "0600",
+        "name": "C06.json",
+        "size_bytes": 12154,
+        "type": "regular",
+        "uid": 1001
+      },
+      {
+        "device": 65024,
+        "exists": true,
+        "gid": 1001,
+        "inode": 566104,
+        "mode_octal": "0600",
+        "name": "C07.attempt.json",
+        "size_bytes": 10612,
+        "type": "regular",
+        "uid": 1001
+      },
+      {
+        "device": 65024,
+        "exists": true,
+        "gid": 1001,
+        "inode": 566103,
+        "mode_octal": "0600",
+        "name": "C07.json",
+        "size_bytes": 10612,
+        "type": "regular",
+        "uid": 1001
+      },
+      {
+        "device": 65024,
+        "exists": true,
+        "gid": 1001,
+        "inode": 566105,
+        "mode_octal": "0600",
+        "name": "C08.attempt.json",
+        "size_bytes": 330345,
+        "type": "regular",
+        "uid": 1001
+      },
+      {
+        "device": 65024,
+        "exists": true,
+        "gid": 1001,
+        "inode": 534439,
+        "mode_octal": "0600",
+        "name": "lock",
+        "size_bytes": 0,
+        "type": "regular",
+        "uid": 1001
+      },
+      {
+        "device": 65024,
+        "exists": true,
+        "gid": 1001,
+        "inode": 534440,
+        "mode_octal": "0600",
+        "name": "target.json",
+        "size_bytes": 236,
+        "type": "regular",
+        "uid": 1001
+      }
+    ],
+    "Q": [],
+    "R": [
+      {
+        "children": [
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 536140,
+            "mode_octal": "0700",
+            "name": "bin",
+            "size_bytes": 4096,
+            "type": "directory",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 536134,
+            "mode_octal": "0700",
+            "name": "include",
+            "size_bytes": 60,
+            "type": "directory",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 536136,
+            "mode_octal": "0700",
+            "name": "lib",
+            "size_bytes": 60,
+            "type": "directory",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 536139,
+            "mode_octal": "0777",
+            "name": "lib64",
+            "size_bytes": 3,
+            "type": "symlink",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 536141,
+            "mode_octal": "0600",
+            "name": "pyvenv.cfg",
+            "size_bytes": 186,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 536987,
+            "mode_octal": "0700",
+            "name": "share",
+            "size_bytes": 60,
+            "type": "directory",
+            "uid": 1001
+          }
+        ],
+        "device": 65024,
+        "exists": true,
+        "gid": 1001,
+        "inode": 536133,
+        "mode_octal": "0700",
+        "name": "build-tools",
+        "size_bytes": 128,
+        "type": "directory",
+        "uid": 1001
+      },
+      {
+        "device": 65024,
+        "exists": true,
+        "gid": 1001,
+        "inode": 553883,
+        "mode_octal": "0600",
+        "name": "cp03-configure.log",
+        "size_bytes": 28179,
+        "type": "regular",
+        "uid": 1001
+      },
+      {
+        "device": 65024,
+        "exists": true,
+        "gid": 1001,
+        "inode": 553901,
+        "mode_octal": "0600",
+        "name": "cp03-gl.exit",
+        "size_bytes": 2,
+        "type": "regular",
+        "uid": 1001
+      },
+      {
+        "device": 65024,
+        "exists": true,
+        "gid": 1001,
+        "inode": 548764,
+        "mode_octal": "0600",
+        "name": "cp03-native.exit",
+        "size_bytes": 2,
+        "type": "regular",
+        "uid": 1001
+      },
+      {
+        "device": 65024,
+        "exists": true,
+        "gid": 1001,
+        "inode": 536121,
+        "mode_octal": "0600",
+        "name": "cpython-3.12.12.tar.gz",
+        "size_bytes": 27742753,
+        "type": "regular",
+        "uid": 1001
+      },
+      {
+        "children": [
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 548730,
+            "mode_octal": "0700",
+            "name": "bin",
+            "size_bytes": 60,
+            "type": "directory",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 536698,
+            "mode_octal": "0700",
+            "name": "include",
+            "size_bytes": 4096,
+            "type": "directory",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 536986,
+            "mode_octal": "0700",
+            "name": "lib",
+            "size_bytes": 4096,
+            "type": "directory",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 544769,
+            "mode_octal": "0700",
+            "name": "lib64",
+            "size_bytes": 4096,
+            "type": "directory",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 544700,
+            "mode_octal": "0700",
+            "name": "share",
+            "size_bytes": 60,
+            "type": "directory",
+            "uid": 1001
+          }
+        ],
+        "device": 65024,
+        "exists": true,
+        "gid": 1001,
+        "inode": 536151,
+        "mode_octal": "0700",
+        "name": "deps",
+        "size_bytes": 128,
+        "type": "directory",
+        "uid": 1001
+      },
+      {
+        "children": [
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565894,
+            "mode_octal": "0600",
+            "name": ".gitignore",
+            "size_bytes": 92,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565895,
+            "mode_octal": "0600",
+            "name": ".hgignore",
+            "size_bytes": 108,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565983,
+            "mode_octal": "0600",
+            "name": ".ninja_deps",
+            "size_bytes": 34460,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565982,
+            "mode_octal": "0600",
+            "name": ".ninja_log",
+            "size_bytes": 8367,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565924,
+            "mode_octal": "0600",
+            "name": "build.ninja",
+            "size_bytes": 77474,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565966,
+            "mode_octal": "0600",
+            "name": "compile_commands.json",
+            "size_bytes": 57532,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565902,
+            "mode_octal": "0700",
+            "name": "include",
+            "size_bytes": 60,
+            "type": "directory",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565898,
+            "mode_octal": "0700",
+            "name": "meson-info",
+            "size_bytes": 4096,
+            "type": "directory",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565897,
+            "mode_octal": "0700",
+            "name": "meson-logs",
+            "size_bytes": 60,
+            "type": "directory",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565896,
+            "mode_octal": "0700",
+            "name": "meson-private",
+            "size_bytes": 4096,
+            "type": "directory",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565911,
+            "mode_octal": "0700",
+            "name": "meson-uninstalled",
+            "size_bytes": 4096,
+            "type": "directory",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565903,
+            "mode_octal": "0700",
+            "name": "src",
+            "size_bytes": 128,
+            "type": "directory",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565919,
+            "mode_octal": "0700",
+            "name": "tests",
+            "size_bytes": 4096,
+            "type": "directory",
+            "uid": 1001
+          }
+        ],
+        "device": 65024,
+        "exists": true,
+        "gid": 1001,
+        "inode": 565893,
+        "mode_octal": "0700",
+        "name": "glvnd-build",
+        "size_bytes": 4096,
+        "type": "directory",
+        "uid": 1001
+      },
+      {
+        "children": [
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 554520,
+            "mode_octal": "0755",
+            "name": "bin",
+            "size_bytes": 4096,
+            "type": "directory",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 562599,
+            "mode_octal": "0755",
+            "name": "include",
+            "size_bytes": 60,
+            "type": "directory",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 554521,
+            "mode_octal": "0755",
+            "name": "lib",
+            "size_bytes": 128,
+            "type": "directory",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 562909,
+            "mode_octal": "0755",
+            "name": "share",
+            "size_bytes": 60,
+            "type": "directory",
+            "uid": 1001
+          }
+        ],
+        "device": 65024,
+        "exists": true,
+        "gid": 1001,
+        "inode": 554519,
+        "mode_octal": "0755",
+        "name": "python312",
+        "size_bytes": 60,
+        "type": "directory",
+        "uid": 1001
+      },
+      {
+        "children": [
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 543629,
+            "mode_octal": "0700",
+            "name": "bzip",
+            "size_bytes": 4096,
+            "type": "directory",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 536128,
+            "mode_octal": "0600",
+            "name": "bzip.tar.gz",
+            "size_bytes": 365300,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 535010,
+            "mode_octal": "0600",
+            "name": "chromium-net.tar.gz",
+            "size_bytes": 323070038,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 548772,
+            "mode_octal": "0700",
+            "name": "cpython",
+            "size_bytes": 4096,
+            "type": "directory",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 544210,
+            "mode_octal": "0700",
+            "name": "ffi",
+            "size_bytes": 4096,
+            "type": "directory",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 536130,
+            "mode_octal": "0600",
+            "name": "ffi.tar.gz",
+            "size_bytes": 574196,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 563911,
+            "mode_octal": "0700",
+            "name": "glvnd",
+            "size_bytes": 4096,
+            "type": "directory",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 536122,
+            "mode_octal": "0600",
+            "name": "glvnd.tar.gz",
+            "size_bytes": 832902,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 537550,
+            "mode_octal": "0700",
+            "name": "openssl",
+            "size_bytes": 4096,
+            "type": "directory",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 536125,
+            "mode_octal": "0600",
+            "name": "openssl.tar.gz",
+            "size_bytes": 15432105,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 543616,
+            "mode_octal": "0700",
+            "name": "sqlite",
+            "size_bytes": 128,
+            "type": "directory",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 536127,
+            "mode_octal": "0600",
+            "name": "sqlite-header.tar.gz",
+            "size_bytes": 122998606,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 536126,
+            "mode_octal": "0600",
+            "name": "sqlite.tar.gz",
+            "size_bytes": 4450968,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 563910,
+            "mode_octal": "0700",
+            "name": "xorgproto",
+            "size_bytes": 4096,
+            "type": "directory",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 536123,
+            "mode_octal": "0600",
+            "name": "xorgproto.tar.gz",
+            "size_bytes": 981361,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 543687,
+            "mode_octal": "0700",
+            "name": "xz",
+            "size_bytes": 4096,
+            "type": "directory",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 536129,
+            "mode_octal": "0600",
+            "name": "xz.tar.gz",
+            "size_bytes": 1231671,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 537254,
+            "mode_octal": "0700",
+            "name": "zlib",
+            "size_bytes": 4096,
+            "type": "directory",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 536124,
+            "mode_octal": "0600",
+            "name": "zlib.tar.gz",
+            "size_bytes": 1572744,
+            "type": "regular",
+            "uid": 1001
+          }
+        ],
+        "device": 65024,
+        "exists": true,
+        "gid": 1001,
+        "inode": 534463,
+        "mode_octal": "0700",
+        "name": "src",
+        "size_bytes": 4096,
+        "type": "directory",
+        "uid": 1001
+      },
+      {
+        "children": [
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 563434,
+            "mode_octal": "0700",
+            "name": "bin",
+            "size_bytes": 4096,
+            "type": "directory",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 566442,
+            "mode_octal": "0700",
+            "name": "etc",
+            "size_bytes": 60,
+            "type": "directory",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 562939,
+            "mode_octal": "0700",
+            "name": "include",
+            "size_bytes": 60,
+            "type": "directory",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 562941,
+            "mode_octal": "0700",
+            "name": "lib",
+            "size_bytes": 60,
+            "type": "directory",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 562944,
+            "mode_octal": "0777",
+            "name": "lib64",
+            "size_bytes": 3,
+            "type": "symlink",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 563902,
+            "mode_octal": "0600",
+            "name": "pyvenv.cfg",
+            "size_bytes": 294,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 566447,
+            "mode_octal": "0700",
+            "name": "share",
+            "size_bytes": 60,
+            "type": "directory",
+            "uid": 1001
+          }
+        ],
+        "device": 65024,
+        "exists": true,
+        "gid": 1001,
+        "inode": 562930,
+        "mode_octal": "0700",
+        "name": "venv",
+        "size_bytes": 128,
+        "type": "directory",
+        "uid": 1001
+      },
+      {
+        "children": [
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565732,
+            "mode_octal": "0600",
+            "name": ".gitignore",
+            "size_bytes": 92,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565733,
+            "mode_octal": "0600",
+            "name": ".hgignore",
+            "size_bytes": 108,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565740,
+            "mode_octal": "0600",
+            "name": "applewmproto.pc",
+            "size_bytes": 173,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565741,
+            "mode_octal": "0600",
+            "name": "bigreqsproto.pc",
+            "size_bytes": 173,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565778,
+            "mode_octal": "0600",
+            "name": "build.ninja",
+            "size_bytes": 5214,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565782,
+            "mode_octal": "0600",
+            "name": "compile_commands.json",
+            "size_bytes": 4,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565742,
+            "mode_octal": "0600",
+            "name": "compositeproto.pc",
+            "size_bytes": 174,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565743,
+            "mode_octal": "0600",
+            "name": "damageproto.pc",
+            "size_bytes": 170,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565744,
+            "mode_octal": "0600",
+            "name": "dmxproto.pc",
+            "size_bytes": 165,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565746,
+            "mode_octal": "0600",
+            "name": "dpmsproto.pc",
+            "size_bytes": 164,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565747,
+            "mode_octal": "0600",
+            "name": "dri2proto.pc",
+            "size_bytes": 165,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565748,
+            "mode_octal": "0600",
+            "name": "dri3proto.pc",
+            "size_bytes": 165,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565749,
+            "mode_octal": "0600",
+            "name": "fixesproto.pc",
+            "size_bytes": 200,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565750,
+            "mode_octal": "0600",
+            "name": "fontsproto.pc",
+            "size_bytes": 169,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565751,
+            "mode_octal": "0600",
+            "name": "glproto.pc",
+            "size_bytes": 164,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565769,
+            "mode_octal": "0700",
+            "name": "include",
+            "size_bytes": 60,
+            "type": "directory",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565752,
+            "mode_octal": "0600",
+            "name": "inputproto.pc",
+            "size_bytes": 172,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565753,
+            "mode_octal": "0600",
+            "name": "kbproto.pc",
+            "size_bytes": 163,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565736,
+            "mode_octal": "0700",
+            "name": "meson-info",
+            "size_bytes": 4096,
+            "type": "directory",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565735,
+            "mode_octal": "0700",
+            "name": "meson-logs",
+            "size_bytes": 60,
+            "type": "directory",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565734,
+            "mode_octal": "0700",
+            "name": "meson-private",
+            "size_bytes": 4096,
+            "type": "directory",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565754,
+            "mode_octal": "0600",
+            "name": "presentproto.pc",
+            "size_bytes": 171,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565755,
+            "mode_octal": "0600",
+            "name": "randrproto.pc",
+            "size_bytes": 169,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565756,
+            "mode_octal": "0600",
+            "name": "recordproto.pc",
+            "size_bytes": 172,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565757,
+            "mode_octal": "0600",
+            "name": "renderproto.pc",
+            "size_bytes": 171,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565758,
+            "mode_octal": "0600",
+            "name": "resourceproto.pc",
+            "size_bytes": 175,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565759,
+            "mode_octal": "0600",
+            "name": "scrnsaverproto.pc",
+            "size_bytes": 177,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565760,
+            "mode_octal": "0600",
+            "name": "videoproto.pc",
+            "size_bytes": 168,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565761,
+            "mode_octal": "0600",
+            "name": "xcmiscproto.pc",
+            "size_bytes": 171,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565762,
+            "mode_octal": "0600",
+            "name": "xextproto.pc",
+            "size_bytes": 167,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565763,
+            "mode_octal": "0600",
+            "name": "xf86bigfontproto.pc",
+            "size_bytes": 181,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565764,
+            "mode_octal": "0600",
+            "name": "xf86dgaproto.pc",
+            "size_bytes": 171,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565765,
+            "mode_octal": "0600",
+            "name": "xf86driproto.pc",
+            "size_bytes": 181,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565766,
+            "mode_octal": "0600",
+            "name": "xf86vidmodeproto.pc",
+            "size_bytes": 181,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565767,
+            "mode_octal": "0600",
+            "name": "xineramaproto.pc",
+            "size_bytes": 175,
+            "type": "regular",
+            "uid": 1001
+          },
+          {
+            "device": 65024,
+            "exists": true,
+            "gid": 1001,
+            "inode": 565768,
+            "mode_octal": "0600",
+            "name": "xproto.pc",
+            "size_bytes": 193,
+            "type": "regular",
+            "uid": 1001
+          }
+        ],
+        "device": 65024,
+        "exists": true,
+        "gid": 1001,
+        "inode": 565731,
+        "mode_octal": "0700",
+        "name": "xorg-build",
+        "size_bytes": 4096,
+        "type": "directory",
+        "uid": 1001
+      }
+    ]
+  },
+  "surviving_CPython_probe": {
+    "argv": [
+      "/tmp/p1-cp06-r4-runtime.RR3QScP0/python312/bin/python3.12",
+      "-I",
+      "-B",
+      "-c",
+      "import json,sys,sqlite3,ssl,zlib,sysconfig; print(json.dumps({\"executable\":sys.executable,\"version\":list(sys.version_info[:3]),\"implementation\":sys.implementation.name,\"machine\":sysconfig.get_platform(),\"sqlite\":sqlite3.sqlite_version,\"openssl\":ssl.OPENSSL_VERSION,\"zlib_compile\":zlib.ZLIB_VERSION,\"zlib_runtime\":zlib.ZLIB_RUNTIME_VERSION},sort_keys=True))"
+    ],
+    "exit_status": 0,
+    "stderr": "",
+    "stdout": "{\"executable\": \"/tmp/p1-cp06-r4-runtime.RR3QScP0/python312/bin/python3.12\", \"implementation\": \"cpython\", \"machine\": \"linux-x86_64\", \"openssl\": \"OpenSSL 3.0.20 7 Apr 2026\", \"sqlite\": \"3.50.4\", \"version\": [3, 12, 12], \"zlib_compile\": \"1.3.1\", \"zlib_runtime\": \"1.3.1\"}\n"
+  }
+}
