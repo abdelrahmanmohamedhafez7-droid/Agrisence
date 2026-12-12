@@ -4,8 +4,8 @@
   "checkpoint": "P3-03A_HARDENING",
   "assignment": "Assignment 05 — P3-03 incremental checkpoint A: server security, interaction and adapter hardening",
   "subject": "Hardening of the published P3-02 shell: static-server boundary, focus/selection behaviour and read-only adapter authorization",
-  "final_disposition": "P3_03A_HARDENING_LOCAL_VALIDATION_COMPLETE_PENDING_PUBLICATION",
-  "revision_disposition": "P3_03A_HARDENING_IMPLEMENTED_NOT_YET_PUBLISHED",
+  "final_disposition": "P3_03_PARTIAL_CHECKPOINT_PUBLISHED_WITH_ACTUAL_BLOCKER",
+  "revision_disposition": "P3_03A_HARDENING_PUBLISHED",
   "disposition_reasons": [
     "P3-01 and P3-01-R1 were accepted as bounded inputs; no discovery work was repeated.",
     "The shell is implemented under engineering_gui/ with nine navigable pages, two source profiles (MOCK default; READ_ONLY_BACKEND declared and disabled), EN/AR switching and light/dark themes.",
@@ -218,6 +218,26 @@
       "remote_tags": 0,
       "receipt": "evidence/P3-02/08_PUBLICATION_RECEIPT.md",
       "note": "The receipt and this status update are recorded in a follow-up metadata commit; no commit embeds its own SHA."
+    },
+    "p3_03a": {
+      "mode": "normal fast-forward only; no force-push, no merge commit, no tag, no PR",
+      "content_commit": "103ad8f9f78f3b034c747dc318563ad755076008",
+      "content_tree": "9a5374783a84c8b5f097e2d887939c8c147b5dd6",
+      "content_parent": "7d871104d97bc323d36d803498a32866133dc6b0",
+      "readback_head": "103ad8f9f78f3b034c747dc318563ad755076008",
+      "readback_tree": "9a5374783a84c8b5f097e2d887939c8c147b5dd6",
+      "commits_from_base": 10,
+      "changed_files": 25,
+      "changed_files_outside_owned_roots": 0,
+      "manifest_entries_total": 87,
+      "manifest_entries_delivery_root": 41,
+      "manifest_entries_ui": 46,
+      "manifest_size_mismatches": 0,
+      "manifest_sha256_mismatches": 0,
+      "manifest_completeness": "complete; only the manifest itself is excluded by design",
+      "remote_heads_total": 30,
+      "remote_tags": 0,
+      "evidence": "evidence/P3-03A/06_SCOPE_AND_PUBLICATION.md"
     }
   },
   "dependency_pins": {
@@ -381,7 +401,7 @@
       "browser": "not run"
     }
   },
-  "publication_state_at_commit_time": "not_published",
+  "publication_state_at_commit_time": "published",
   "browser_runtime_qualification": {
     "status": "NOT_RUN",
     "reason": "no browser binary available; Playwright-managed Chromium 131.0.6778.33 download failed with 'Download failure, code=1' because the browser CDN is outside the allowed network allowlist",
