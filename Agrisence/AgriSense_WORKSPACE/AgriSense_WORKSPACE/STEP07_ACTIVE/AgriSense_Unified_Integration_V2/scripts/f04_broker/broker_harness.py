@@ -138,7 +138,9 @@ class BrokerHarness:
 
     def __init__(self, *, directory, devices, mosquitto: str | None = None,
                  environment: str = 'broker', node_for=None,
-                 upstream_topic=None, allow_retained_upstream: bool = False):
+                 upstream_topic=None, allow_retained_upstream: bool = False,
+                 plugin: str | None = None, trusted_prefix: str | None = None,
+                 source_patterns=None):
         self._directory = Path(directory)
         self._devices = list(devices)
         if not self._devices:
@@ -147,6 +149,14 @@ class BrokerHarness:
         self._mosquitto = find_mosquitto(mosquitto)
         self._environment = environment
         self._node_for = node_for or (lambda device_id: 'n')
+        #: CP02-R2 trusted-publisher forwarding. When ``plugin`` is a built .so the
+        #: broker loads it, and every publish matching ``source_patterns`` is moved
+        #: into ``trusted_prefix`` carrying the broker-derived publisher identity.
+        #: This is what makes publisher identity broker-origin rather than a fact
+        #: the receiving side reconstructs from its own TLS session.
+        self._plugin = plugin
+        self._trusted_prefix = trusted_prefix or 'f04/trusted/'
+        self._source_patterns = tuple(source_patterns or ('agrisense/up/+',))
         self._upstream_topic = upstream_topic
         self._allow_retained = allow_retained_upstream
         self._proc: subprocess.Popen | None = None
@@ -187,6 +197,25 @@ class BrokerHarness:
             'topic read agrisense/up/+',
             'topic write agrisense/down/+',
         ])
+        if self._plugin:
+            # T3: the trusted forwarding namespace is server-owned. A device is
+            # explicitly DENIED write access to it, so an envelope can only be
+            # produced by the broker's own plugin callback. Without this an attacker
+            # could publish a hand-written envelope directly into the namespace and
+            # the receiver would have no way to tell it from a broker-produced one.
+            for device_id, _cn in self._devices:
+                mapping = materials.devices[device_id]
+                acl_lines.extend([
+                    f'user {mapping.common_name}',
+                    f'topic deny {self._trusted_prefix}#',
+                ])
+            acl_lines.extend([
+                'user f04-gateway',
+                f'topic read {self._trusted_prefix}#',
+                # The gateway must NOT publish into the trusted namespace either:
+                # it is a receiver of broker provenance, not a producer of it.
+                f'topic deny write {self._trusted_prefix}#',
+            ])
         acl_path.write_text('pattern readwrite $SYS/broker/version\n'
                             + '\n'.join(acl_lines) + '\n')
         os.chmod(acl_path, 0o600)
@@ -211,6 +240,14 @@ class BrokerHarness:
             # under test is the application's, not a broker setting that hides it.
             f'pid_file {directory / "mosquitto.pid"}',
         ]
+        if self._plugin:
+            # The trusted forwarding namespace is server-owned. Devices are denied
+            # write access to it below, so an envelope can only ever be produced by
+            # the broker itself -- a device cannot forge one.
+            config.extend(['plugin ' + str(self._plugin)])
+            config.append('plugin_opt_f04_trusted_prefix ' + self._trusted_prefix)
+            for pattern in self._source_patterns:
+                config.append('plugin_opt_f04_source_pattern ' + pattern)
         config_path.write_text('\n'.join(config) + '\n')
         os.chmod(config_path, 0o600)
         password_path.write_text('')

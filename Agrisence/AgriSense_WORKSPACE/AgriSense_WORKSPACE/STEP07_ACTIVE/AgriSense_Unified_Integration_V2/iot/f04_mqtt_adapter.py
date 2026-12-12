@@ -107,6 +107,13 @@ class BrokerConfig:
     #: absence is a fact about the session, not a detail: a resumed session and a
     #: lost one are different states and R2/R3 must be able to tell them apart.
     session_expiry_s: int = 300
+    #: CP02-R2: the server-owned namespace the broker plugin forwards into. When
+    #: set, deliveries are expected to arrive there rather than on the device topic,
+    #: and the publisher identity is read from the broker-produced envelope instead
+    #: of being reconstructed from this subscriber's TLS session. Empty means the
+    #: legacy reconstructed path, which is weaker and is refused for admission.
+    trusted_prefix: str = ''
+
     #: ``clean_start`` (MQTT 5 ``Clean Start``). False asks to resume; the BROKER
     #: decides, and ``session_present`` reports its decision.
     clean_start: bool = False
@@ -460,6 +467,77 @@ class MqttTransport(TransportPort):
                 raise TransportUnavailable('the MQTT transport is closed')
             time.sleep(0.02)
 
+    # ------------------------------------------------------------------ #
+    # CP02-R2: broker-origin forwarding envelope
+    # ------------------------------------------------------------------ #
+    def _read_trusted_envelope(self, message: ReceivedMessage) -> dict:
+        """Decode a broker-produced forwarding envelope, or refuse it.
+
+        A subscriber's TLS session identifies the SUBSCRIBER. It says nothing about
+        who published the message it received, so no amount of local TLS observation
+        can establish publisher identity. The broker plugin closes that gap: it moves
+        every matching publish into a server-owned namespace and wraps it in an
+        envelope whose publisher field is read from the broker's own authenticated
+        connection context. This method is the receiving half of that hop.
+
+        Refusals are deliberate and named, because "cannot tell who published" must
+        never degrade into "assume the subscriber":
+        """
+        import base64
+        import json
+
+        topic = message.topic
+        if not topic.startswith(self._config.trusted_prefix):
+            raise MqttTransportRefused(
+                f'the delivery on {topic!r} is outside the trusted forwarding '
+                f'namespace {self._config.trusted_prefix!r}; a message that did not '
+                f'pass the broker forwarding hop has no broker-attested publisher')
+        try:
+            envelope = json.loads(message.payload.decode('utf-8'))
+        except (UnicodeDecodeError, ValueError) as exc:
+            raise MqttTransportRefused(
+                f'the trusted envelope on {topic!r} is not valid JSON: {exc}') from exc
+        if not isinstance(envelope, dict):
+            raise MqttTransportRefused(
+                f'the trusted envelope on {topic!r} is not an object')
+
+        publisher = envelope.get('f04_publisher')
+        if envelope.get('f04_authenticated') is not True or not isinstance(publisher, str) \
+                or not publisher:
+            # Fail closed: an envelope the broker did not authenticate carries no
+            # publisher, and inventing one would be exactly the reconstruction this
+            # mechanism exists to replace.
+            raise MqttTransportRefused(
+                f'the trusted envelope on {topic!r} carries no broker-authenticated '
+                f'publisher; an unauthenticated forward is not an observation')
+        source_topic = envelope.get('f04_source_topic')
+        if not isinstance(source_topic, str) or not source_topic:
+            raise MqttTransportRefused(
+                f'the trusted envelope on {topic!r} names no original source topic, '
+                f'so the bytes cannot be bound to the topic the publisher used')
+        if topic != self._config.trusted_prefix + source_topic:
+            raise MqttTransportRefused(
+                f'the trusted envelope on {topic!r} claims source topic '
+                f'{source_topic!r}, which does not correspond to the forwarded '
+                f'topic; a mismatched envelope is treated as forged')
+        try:
+            raw = base64.b64decode(envelope['f04_payload_b64'], validate=True)
+        except (KeyError, ValueError, TypeError) as exc:
+            raise MqttTransportRefused(
+                f'the trusted envelope on {topic!r} carries no decodable payload: '
+                f'{exc}') from exc
+        declared = envelope.get('f04_payload_len')
+        if declared is not None and declared != len(raw):
+            raise MqttTransportRefused(
+                f'the trusted envelope on {topic!r} declares {declared} payload bytes '
+                f'but carries {len(raw)}; a length mismatch means the bytes were '
+                f'altered after forwarding')
+        return {'publisher': publisher, 'source_topic': source_topic,
+                'payload': raw,
+                'client_id_caller_selected':
+                    envelope.get('f04_client_id_caller_selected'),
+                'qos': envelope.get('f04_qos'), 'retain': envelope.get('f04_retain')}
+
     def _convert(self, message: ReceivedMessage, evidence: TransportEvidence,
                  connection_id: str, *, deliver_on=None) -> Optional[TransportDelivery]:
         """Turn one broker message into a gateway delivery, or refuse it.
@@ -469,6 +547,13 @@ class MqttTransport(TransportPort):
         does not hold a live challenge cannot have its message converted, because the
         verifier will refuse the evidence.
         """
+        if self._config.trusted_prefix:
+            # CP02-R2: the broker-origin path. Publisher identity comes from the
+            # envelope the BROKER produced, not from anything this subscriber can
+            # observe. The evidence is then built from that broker-derived
+            # publisher rather than from this connection's TLS peer subject, which
+            # would name the subscriber -- a different entity entirely.
+            return self._convert_trusted(message, evidence, deliver_on=deliver_on)
         if not connection_id:
             # No broker-attributable publisher for this delivery. Most commonly a
             # RETAINED message replayed to a fresh subscriber: nothing published it
@@ -496,6 +581,40 @@ class MqttTransport(TransportPort):
             observed_topic=message.topic,
             delivered_at_utc=message.received_at_utc,
             delivery_kind=delivery_kind,
+            client_id=None,
+            user_properties={},
+            message_expiry_s=message.expiry_s_remaining(),
+        )
+
+    def _convert_trusted(self, message: ReceivedMessage, evidence: TransportEvidence,
+                         *, deliver_on=None) -> Optional[TransportDelivery]:
+        """Convert a broker-forwarded envelope into a delivery.
+
+        ``evidence`` here describes THIS SUBSCRIBER's connection and is deliberately
+        not used to name the publisher. The publisher named below came from the
+        broker's own authenticated connection context for the publishing client.
+        """
+        envelope = self._read_trusted_envelope(message)
+        # The verifier is still consulted, but on the broker-derived publisher, so a
+        # principal that is not enrolled server-side is refused exactly as before.
+        decision = self._verifier.publisher_decision_for(
+            publisher=envelope['publisher'],
+            source_topic=envelope['source_topic'],
+            retain=envelope['retain'],
+            received_at_utc=message.received_at_utc)
+        try:
+            verified = self._verifier.verify_broker_forward(
+                decision, payload=message.payload)
+        except EvidenceRefused as exc:
+            raise MqttTransportRefused(
+                f'the broker forwarded a publisher for {envelope["source_topic"]!r} '
+                f'that this boundary will not accept: {exc}') from exc
+        return TransportDelivery(
+            raw_payload=envelope['payload'],
+            principal_context=verified.context,
+            observed_topic=envelope['source_topic'],
+            delivered_at_utc=message.received_at_utc,
+            delivery_kind=deliver_on or 'telemetry',
             client_id=None,
             user_properties={},
             message_expiry_s=message.expiry_s_remaining(),

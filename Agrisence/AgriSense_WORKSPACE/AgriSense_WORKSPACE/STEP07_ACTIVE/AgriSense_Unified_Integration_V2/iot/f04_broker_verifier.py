@@ -53,6 +53,7 @@ from __future__ import annotations
 import hashlib
 import secrets
 import threading
+import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 
@@ -258,6 +259,126 @@ class BrokerVerifier:
         self._redeemed: set[str] = set()
         self._counters = {'challenges_issued': 0, 'attestations_issued': 0,
                           'attestations_redeemed': 0, 'refusals': 0}
+
+    # -- CP02-R2: broker-origin forwarding ---------------------------------- #
+    def publisher_decision_for(self, *, publisher: str, source_topic: str,
+                              retain, received_at_utc: str) -> dict:
+        """Record a publisher the BROKER named, and decide whether to trust it.
+
+        This is the receiving half of the trusted-forwarding hop. The publisher
+        string did not come from the payload, the topic or a client id: the broker
+        plugin read it from ``mosquitto_client_username()`` of the authenticated
+        PUBLISHING connection. What this method adds is the server-owned half --
+        whether that publisher is enrolled here, and what principal it maps to.
+
+        Refusing an unenrolled publisher is the whole point: the broker can tell us
+        *who* connected, but only this server-side map can say what that identity is
+        allowed to be.
+        """
+        mapping = self._mappings.get(publisher)
+        if mapping is None:
+            with self._guard:
+                self._counters['refusals'] += 1
+            raise EvidenceRefused(
+                f'the broker authenticated a publisher {publisher!r} that has no '
+                f'server-side enrollment; a broker-authenticated stranger is still '
+                f'a stranger')
+        if retain:
+            with self._guard:
+                self._counters['refusals'] += 1
+            raise EvidenceRefused(
+                f'the broker forwarded a RETAINED message for {source_topic!r}; a '
+                f'retained replay has no live publishing connection behind it and '
+                f'is not a live observation')
+        now = self._now()
+        return {
+            'publisher': publisher,
+            'source_topic': source_topic,
+            'mapping': mapping,
+            'received_at_utc': received_at_utc,
+            'decided_at_utc': self._iso(now),
+            'retain': bool(retain),
+        }
+
+    def verify_broker_forward(self, decision: dict, *, payload: bytes):
+        """Issue an attested context for a broker-named publisher.
+
+        The attestation is stored with a broker-forward provenance marker so that
+        evidence can distinguish "the broker named this publisher" from "this
+        subscriber's TLS session was to this subject". Those are different claims and
+        conflating them is what CP02-R1 did.
+        """
+        if not isinstance(decision, dict):
+            raise EvidenceRefused(
+                'a broker forward decision must be a mapping; a bare value is not '
+                'evidence of provenance')
+        publisher = decision.get('publisher')
+        mapping = decision.get('mapping')
+        if not isinstance(publisher, str) or not publisher:
+            raise EvidenceRefused(
+                'the broker forward decision names no publisher; absence of evidence '
+                'is not evidence')
+        if not isinstance(mapping, EnrollmentMapping):
+            raise EvidenceRefused(
+                'the broker forward decision carries no enrollment mapping; refusing '
+                'rather than inferring one')
+        if mapping.tls_subject != publisher:
+            raise EvidenceRefused(
+                f'the broker-named publisher {publisher!r} is not the enrolled subject '
+                f'{mapping.tls_subject!r}; a mismatched forward is refused')
+        now = self._now()
+        with self._guard:
+            attestation_id = f'att-{len(self._attestations) + 1}-{uuid.uuid4().hex[:12]}'
+            expires = now + timedelta(seconds=self._ttl_s)
+            self._attestations[attestation_id] = Attestation(
+                attestation_id=attestation_id,
+                principal_ref=mapping.principal_ref,
+                credential_version=mapping.credential_version,
+                environment=mapping.environment,
+                connection_id=f'broker-forward:{publisher}',
+                # No challenge was presented: the provenance is the broker's own
+                # authenticated connection context, carried by the forward, not a
+                # nonce exchange with the publisher. Recorded honestly rather than
+                # reusing the TLS path's challenge id, which would imply a handshake
+                # that never happened.
+                challenge_id='',
+                issued_at_utc=self._iso(now),
+                expires_at_utc=self._iso(expires),
+            )
+            self._counters['attestations_issued'] += 1
+        context = AuthenticatedPrincipalContext(
+            principal_ref=mapping.principal_ref,
+            credential_version=mapping.credential_version,
+            environment=mapping.environment,
+            assertion_source='broker_authenticated_channel',
+            provenance={
+                ATTESTATION_KEY: attestation_id,
+                'verifier': self.name,
+                # Provenance distinguishes the two mechanisms. Anything downstream
+                # that needs broker-origin rather than reconstruction keys off this.
+                'publisher_provenance': 'broker_forwarded_authenticated_publisher',
+                'broker_publisher': publisher,
+                'source_topic': decision.get('source_topic'),
+                'client_id': None,
+                'network': True,
+            },
+        )
+        return VerifiedIdentity(
+            context=context,
+            attestation_id=attestation_id,
+            mapping=mapping,
+            evidence={
+                # Distinguishable from the TLS path on purpose: this says the
+                # BROKER named the publisher, not that this subscriber's session
+                # was to that subject.
+                'publisher_provenance': 'broker_forwarded_authenticated_publisher',
+                'broker_publisher': publisher,
+                'source_topic': decision.get('source_topic'),
+                'payload_sha256': hashlib.sha256(payload).hexdigest(),
+                'payload_len': len(payload),
+                'network_authenticated': True,
+            },
+        )
 
     # -- introspection ------------------------------------------------------ #
     @property
