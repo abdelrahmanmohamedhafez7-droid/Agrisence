@@ -1,0 +1,221 @@
+{
+  "fixture_id": "get_api_v1_integration_status.200",
+  "fixture_scope": "CURRENT_VERIFIED_RUNTIME_OBSERVATION",
+  "provenance_classification": "OBSERVED_RUNTIME_RESPONSE",
+  "endpoint_id": "ep_v1_integration_status_get",
+  "method": "GET",
+  "path": "/api/v1/integration/status",
+  "http_status": 200,
+  "content_type": "application/json",
+  "request_schema_ref": null,
+  "runtime_subject": {
+    "source_commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+    "source_tree": "2857740bc8733b6db5336f855138c854a476c451",
+    "entry_commit": "89832b6a0c685fc0198ac3f81f751c877b470bd2",
+    "module": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+    "api_version": "1.2.4",
+    "source_location": {
+      "file": "api/app.py",
+      "handler_symbol": "unified_integration_status",
+      "line_start": 2690,
+      "line_end": 2701,
+      "git_blob_sha1": "3f06c080619ecc19c8b9220e908daebf52ed6cb3"
+    }
+  },
+  "verification_environment": {
+    "execution_kind": "in_process_asgi_testclient_not_live_network",
+    "python_version": "3.11.2",
+    "packages": {
+      "fastapi": "0.168.0",
+      "starlette": "1.10.0",
+      "pydantic": "2.14.4",
+      "httpx": "0.29.0",
+      "python-multipart": "0.0.34",
+      "Pillow": "13.0.0"
+    },
+    "dependency_parity_with_target_requirements": false,
+    "isolation": {
+      "fresh_temp_sqlite": true,
+      "irrigation_timezone": "UTC",
+      "trusted_adapter_token_configured": false,
+      "actuation_enabled": false,
+      "external_network": false
+    }
+  },
+  "provenance": {
+    "historical_cp01_observation": {
+      "evidence_file": "evidence/cp01/runtime-extraction.json",
+      "status_observed": 200,
+      "matched_r4_reproduction": true
+    },
+    "r4_reproduction_observation": {
+      "evidence_file": "evidence/cp01-r4/runtime-extraction.json",
+      "probe_script": "conformance/cp01_runtime_probe.py",
+      "captured_at_utc": "2026-12-12T16:16:09Z",
+      "status_observed": 200
+    }
+  },
+  "payload_sha256": "cfb044aac78784f352ec9c9c0b294d9296fee2e415323e4bce51b41b492ca59c",
+  "request": null,
+  "response": {
+    "workflow_version": "unified_v1",
+    "canonical_core": "team_v1.2.4",
+    "disease_source": "v1.5",
+    "rules_1_to_4_authority": "team_core",
+    "component_registry": {
+      "authoritative_core_rules": {
+        "active": {
+          "rule1": "team_v1_2_4",
+          "rule2": "rule2_comprehensive_v3",
+          "rule3": "team_v1_2_4",
+          "rule4": "team_v1_2_4"
+        },
+        "previous_active": {
+          "rule1": null,
+          "rule2": "rule2_comprehensive_v2",
+          "rule3": null,
+          "rule4": null
+        },
+        "components": {
+          "rule1": {
+            "team_v1_2_4": {
+              "version": "team-v1.2.4-patch01",
+              "type": "team_builtin_v1"
+            }
+          },
+          "rule2": {
+            "team_v1_2_4": {
+              "version": "team-v1.2.4-patch01",
+              "type": "team_builtin_v1"
+            },
+            "rule2_comprehensive_v2": {
+              "version": "rule2-comprehensive-v2.0.0",
+              "type": "reviewed_rule_plugin_v1"
+            },
+            "rule2_comprehensive_v3": {
+              "version": "rule2-comprehensive-v3.0.0",
+              "type": "reviewed_rule_plugin_v1"
+            }
+          },
+          "rule3": {
+            "team_v1_2_4": {
+              "version": "team-v1.2.4-patch01",
+              "type": "team_builtin_v1"
+            }
+          },
+          "rule4": {
+            "team_v1_2_4": {
+              "version": "team-v1.2.4-patch01",
+              "type": "team_builtin_v1"
+            }
+          }
+        },
+        "source": "team_v1.2.4_rules_1_4",
+        "note": "Only reviewed replacement code is eligible; all actions require validation."
+      },
+      "disease_rule5_and_guidance": {
+        "active": {
+          "rule5_guidance": "integrated_v1_6",
+          "rule5": "integrated_v1_6"
+        },
+        "versions": {
+          "rule5_guidance": {
+            "reference_checked_v1_4": {
+              "version": "v1.4-reference-checked-20261111",
+              "type": "guidance_json_v1",
+              "release_status": "reference_checked_not_specialist_approved"
+            },
+            "integrated_v1_6": {
+              "version": "v1.6-integrated-management-draft-20261116",
+              "type": "guidance_json_v1",
+              "release_status": "expanded_management_draft_not_locally_approved"
+            }
+          },
+          "rule5": {
+            "builtin_v1": {
+              "version": "original_rule5_v1",
+              "type": "builtin_rule_v1",
+              "release_status": "development_only_specialist_review_pending"
+            },
+            "integrated_v1_6": {
+              "version": "rule5-v1.6-management-output",
+              "type": "builtin_rule_v1",
+              "release_status": "expanded_research_advisory_not_specialist_approved"
+            }
+          }
+        }
+      },
+      "disease_models": {
+        "cucumber": "v1",
+        "tomato": "v1"
+      },
+      "team_climate_models_registry": "/api/v1/models/crops",
+      "legacy_rules_1_4": "archived_compatibility_only_not_used_by_unified_workflow",
+      "specialist_approved": false,
+      "live_hardware_actuation_enabled": false
+    },
+    "disease_models": {
+      "active": {
+        "cucumber": "v1",
+        "tomato": "v1"
+      },
+      "models": {
+        "cucumber": {
+          "v1": {
+            "version": "cucumber-model-v1.0.0",
+            "architecture": "EfficientNet-B0 + YOLO11n selective fusion",
+            "classes": [
+              "Anthracnose",
+              "Bacterial_Wilt",
+              "Downy_Mildew",
+              "Healthy",
+              "Powdery_Mildew",
+              "Gummy_Stem_Blight"
+            ],
+            "preprocessing": {
+              "classifier_input": [
+                224,
+                224
+              ],
+              "method": "PIL RGB EXIF transpose, thumbnail-fit to 224x224 gray-pad #808080; ImageNet normalization",
+              "detector_imgsz": 640
+            },
+            "adapter_type": "cucumber_hybrid_v1",
+            "release_status": "development_only_external_validation_pending"
+          }
+        },
+        "tomato": {
+          "v1": {
+            "version": "tomato-model-v1.0.0-integration",
+            "architecture": "EfficientNet-B0",
+            "classes": [
+              "Tomato___Bacterial_spot",
+              "Tomato___Early_blight",
+              "Tomato___Late_blight",
+              "Tomato___Leaf_Mold",
+              "Tomato___Septoria_leaf_spot",
+              "Tomato___Spider_mites Two-spotted_spider_mite",
+              "Tomato___Target_Spot",
+              "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+              "Tomato___Tomato_mosaic_virus",
+              "Tomato___healthy"
+            ],
+            "preprocessing": {
+              "classifier_input": [
+                224,
+                224
+              ],
+              "method": "PIL RGB EXIF transpose, direct 224x224 resize; ImageNet normalization"
+            },
+            "adapter_type": "tomato_efficientnet_b0",
+            "release_status": "validation_blocked_development_only"
+          }
+        }
+      }
+    },
+    "climate_models_loaded": false,
+    "hardware_actuation_enabled": false,
+    "scientific_diagnosis_certified": false
+  },
+  "non_exhaustive_caveat": "Observed isolated TestClient response for this exact read-only GET request and environment; not exhaustive across runtime states or deployed environments."
+}

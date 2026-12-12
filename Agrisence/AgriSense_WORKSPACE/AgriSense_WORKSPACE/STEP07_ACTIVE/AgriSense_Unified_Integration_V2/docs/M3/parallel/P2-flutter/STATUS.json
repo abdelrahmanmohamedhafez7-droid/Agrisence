@@ -1,110 +1,54 @@
 {
-  "checkpoint": "P2_CP01_R1_DURABLE_PUBLICATION",
-  "status": "BLOCKED_WITH_ACTUAL_EVIDENCE",
-  "as_of_utc": "2026-12-12T15:42:53Z",
+  "checkpoint": "P2_CP01_R4_CONTRACT_QUALIFICATION",
+  "status": "VALIDATED_LOCAL_CHECKPOINT_PATCH_READY",
+  "as_of_utc": "2026-12-12T16:25:00Z",
   "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
   "expected_base": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "expected_base_tree": "2857740bc8733b6db5336f855138c854a476c451",
-  "expected_base_parent": "a3ee12cd525292a9c8678ed53597bb0321155aba",
-  "local_arena_branch": "arena/62c0e77d-agrisence",
+  "published_cp01_entry": "89832b6a0c685fc0198ac3f81f751c877b470bd2",
+  "published_cp01_entry_tree": "a9908afe9ba9d231e8e1aa1e240b98e36ac9a269",
+  "published_cp01_entry_parent": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "historical_r1_blocker_resolved": true,
+  "historical_r1_note": "Independent P2 Central recovered all 56 CP01 files (340,010 bytes) byte-for-byte and published commit 89832b6a0c685fc0198ac3f81f751c877b470bd2 onto refs/heads/parallel/p2-flutter-handoff.",
+  "local_arena_branch": "arena/3d1e2a32-agrisence",
   "local_branch_status": "active",
-  "entry_head": "d62fd8313f1ff9d566c381ac1e784a943cdc9d33",
-  "entry_tree": "fa6eb64b967191f623cd9d77be261beb8df5e14b",
-  "entry_parent": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-  "shallow": false,
   "remote_target": "refs/heads/parallel/p2-flutter-handoff",
-  "remote_head_before": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-  "remote_tree": "2857740bc8733b6db5336f855138c854a476c451",
-  "remote_parent": "a3ee12cd525292a9c8678ed53597bb0321155aba",
+  "remote_head_verified": "89832b6a0c685fc0198ac3f81f751c877b470bd2",
   "authenticated_remote_readback": "SUCCESS",
-  "remote_heads_before": 30,
   "remote_refs_written": 0,
-  "previous_results_reverified": {
-    "openapi_version": "3.1.0",
-    "openapi_paths": 48,
-    "openapi_operations": 56,
-    "openapi_schemas": 22,
-    "registered_routes": 57,
-    "schema_visible_routes": 56,
-    "hidden_route": "GET /health; legacy_disease_health; include_in_schema=false",
-    "a4_route_set": "57/57 exact",
-    "safe_gets": "8/8 HTTP 200",
-    "negative_workflow_request": "422 before handler, no buffer change",
-    "original_json_validation": "7/7",
-    "original_artifact_integrity": "16/16"
-  },
-  "openapi_integrity": {
-    "path": "contracts/openapi-current.json",
-    "bytes": 106799,
-    "expected_sha256": "8c86923bf41a9c2d5d220ca948dafe1fb1dc46c963aa5a8faeda5089df431cf8",
-    "actual_sha256": "8c86923bf41a9c2d5d220ca948dafe1fb1dc46c963aa5a8faeda5089df431cf8",
-    "result": "PASS"
-  },
-  "worktree": {
-    "porcelain_entries": 56,
-    "staged_paths": 0,
-    "tracked_unstaged_paths": 0,
-    "untracked_paths_all_under_owned_root": true,
-    "untracked_paths": 56
-  },
-  "changed_paths_in_entry_commit": [
-    "A\tAgrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/13_FINAL_REGRESSION.md",
-    "M\tAgrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/99_EVIDENCE_MANIFEST.txt",
-    "A\tAgrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/junit-g8-full-population.xml"
-  ],
   "publication": {
-    "authorized_by_CP01_R1": true,
+    "designated_ref_push_permitted_in_allocation": false,
     "commit_created": false,
-    "local_checkpoint_sha": null,
-    "remote_checkpoint_sha": null,
     "push_exit_code": "NOT_EXECUTED",
-    "authenticated_post_publication_readback": "NOT_EXECUTED",
-    "blocker": "The fixed active Arena branch has three committed F04 paths outside P2; pushing it to the designated P2 target would violate exclusive path scope. This allocation did not switch to or create another branch."
+    "patch_ready": true,
+    "transfer_inventory_path": "evidence/cp01-r4/transfer-inventory.json",
+    "reason": "Allocation is fixed to Arena branch arena/3d1e2a32-agrisence; switching branches or pushing an extra remote ref is disallowed. All changes are strictly inside docs/M3/parallel/P2-flutter/ for Central publication via the Arena Diff patch."
+  },
+  "r4_qualification": {
+    "reproducible_probe_script": "conformance/cp01_runtime_probe.py",
+    "reproducible_probe_doc": "conformance/CP01_RUNTIME_REPRODUCTION.md",
+    "runtime_probe_executed": true,
+    "actual_python_version": "3.11.2",
+    "dependency_parity": false,
+    "dependency_parity_note": "Supplementary bounded Python 3.11.2 venv (fastapi 0.168.0, starlette 1.10.0, pydantic 2.14.4, httpx 0.29.0, python-multipart 0.0.34, Pillow 13.0.0, pytest 9.2.0; numpy/torch/uvicorn NOT_INSTALLED). Not parity with Python 3.12+ requirements.txt/requirements-unified.txt.",
+    "openapi_compatibility_with_preserved_cp01": "BYTE_IDENTICAL_CANONICAL_AND_PARSED_EQUAL",
+    "openapi_sha256": "8c86923bf41a9c2d5d220ca948dafe1fb1dc46c963aa5a8faeda5089df431cf8",
+    "static_route_count": 57,
+    "runtime_route_count": 57,
+    "openapi_path_count": 48,
+    "openapi_operation_count": 56,
+    "openapi_schema_count": 22,
+    "safe_get_results": "8/8 HTTP 200 (payload-identical to CP01)",
+    "negative_workflow_result": "POST /api/v1/workflow/evaluate extra_forbidden -> HTTP 422 before handler",
+    "buffer_invariance_result": "PASS (0 before, 0 after, _buffers empty)",
+    "endpoint_detail_completeness": "57/57 routes fully grounded in contracts/endpoint-inventory.json",
+    "current_fixture_count": 9,
+    "fixture_manifest_path": "fixtures/current/fixture-manifest.json",
+    "conformance_validator": "conformance/validate_cp01_r4.py",
+    "conformance_pytest": "conformance/test_cp01_r4_conformance.py"
   },
   "lane_accepted": false,
   "project_accepted": false,
   "merge_performed": false,
-  "next_action": "INDEPENDENT_P2_CENTRAL_CP01_REVIEW_AFTER_DESIGNATED_BRANCH_PUBLICATION",
-  "post_addition_local_validation": {
-    "result": "PASS",
-    "regular_files_in_p2_package": 56,
-    "json_files_parsed": 37,
-    "artifact_manifest_entries": 55,
-    "artifact_hashes_and_byte_counts_verified": 55,
-    "artifact_manifest_self_hash": "NOT_APPLICABLE_BY_DESIGN",
-    "pinned_source_paths_and_blob_ids_verified": 15,
-    "a4_manifest_artifacts_size_and_sha_verified": 76,
-    "a4_json_artifacts_parsed": 70,
-    "raw_openapi": {
-      "version": "3.1.0",
-      "bytes": 106799,
-      "sha256": "8c86923bf41a9c2d5d220ca948dafe1fb1dc46c963aa5a8faeda5089df431cf8"
-    },
-    "contract": {
-      "paths": 48,
-      "operations": 56,
-      "method_counts": {
-        "GET": 27,
-        "POST": 21,
-        "PUT": 4,
-        "DELETE": 4
-      },
-      "component_schemas": 22
-    },
-    "component_schema_files_equal_raw_openapi_objects": 22,
-    "routes": {
-      "registered": 57,
-      "openapi_visible": 56,
-      "hidden": [
-        {
-          "method": "GET",
-          "path": "/health"
-        }
-      ],
-      "a4_route_set_exact_match": 57
-    },
-    "retained_testclient_evidence": "8 read-only GETs returned 200; one extra-field WorkflowRequest POST returned 422 before handler; climate buffer unchanged; not rerun",
-    "credential_pattern_scan": "PASS_NO_HIGH_CONFIDENCE_CREDENTIALS_FOUND",
-    "runtime_campaign_repeated": false
-  }
+  "next_action": "INDEPENDENT_P2_CENTRAL_CP01_FINAL_REVIEW"
 }

@@ -1,0 +1,16 @@
+{
+  "preserved_path": "contracts/openapi-current.json",
+  "preserved_bytes": 106799,
+  "preserved_sha256": "8c86923bf41a9c2d5d220ca948dafe1fb1dc46c963aa5a8faeda5089df431cf8",
+  "fresh_canonical_bytes": 106799,
+  "fresh_canonical_sha256": "8c86923bf41a9c2d5d220ca948dafe1fb1dc46c963aa5a8faeda5089df431cf8",
+  "byte_identical_canonical_json": true,
+  "parsed_object_equal": true,
+  "preserved_paths": 48,
+  "fresh_paths": 48,
+  "preserved_operations": 56,
+  "fresh_operations": 56,
+  "preserved_schemas": 22,
+  "fresh_schemas": 22,
+  "schema_names_equal": true
+}

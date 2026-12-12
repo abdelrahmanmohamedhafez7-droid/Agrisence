@@ -1,0 +1,165 @@
+{
+  "fixture_id": "get_api_v1_profiles_crops.200",
+  "fixture_scope": "CURRENT_VERIFIED_RUNTIME_OBSERVATION",
+  "provenance_classification": "OBSERVED_RUNTIME_RESPONSE",
+  "endpoint_id": "ep_v1_profiles_crops_get",
+  "method": "GET",
+  "path": "/api/v1/profiles/crops",
+  "http_status": 200,
+  "content_type": "application/json",
+  "request_schema_ref": null,
+  "runtime_subject": {
+    "source_commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+    "source_tree": "2857740bc8733b6db5336f855138c854a476c451",
+    "entry_commit": "89832b6a0c685fc0198ac3f81f751c877b470bd2",
+    "module": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+    "api_version": "1.2.4",
+    "source_location": {
+      "file": "api/app.py",
+      "handler_symbol": "list_crops",
+      "line_start": 679,
+      "line_end": 681,
+      "git_blob_sha1": "3f06c080619ecc19c8b9220e908daebf52ed6cb3"
+    }
+  },
+  "verification_environment": {
+    "execution_kind": "in_process_asgi_testclient_not_live_network",
+    "python_version": "3.11.2",
+    "packages": {
+      "fastapi": "0.168.0",
+      "starlette": "1.10.0",
+      "pydantic": "2.14.4",
+      "httpx": "0.29.0",
+      "python-multipart": "0.0.34",
+      "Pillow": "13.0.0"
+    },
+    "dependency_parity_with_target_requirements": false,
+    "isolation": {
+      "fresh_temp_sqlite": true,
+      "irrigation_timezone": "UTC",
+      "trusted_adapter_token_configured": false,
+      "actuation_enabled": false,
+      "external_network": false
+    }
+  },
+  "provenance": {
+    "historical_cp01_observation": {
+      "evidence_file": "evidence/cp01/runtime-extraction.json",
+      "status_observed": 200,
+      "matched_r4_reproduction": true
+    },
+    "r4_reproduction_observation": {
+      "evidence_file": "evidence/cp01-r4/runtime-extraction.json",
+      "probe_script": "conformance/cp01_runtime_probe.py",
+      "captured_at_utc": "2026-12-12T16:16:09Z",
+      "status_observed": 200
+    }
+  },
+  "payload_sha256": "96cae99d221b5b7b1e0b04706a2324730c324a319beeb5de8987c437c9c6677b",
+  "request": null,
+  "response": {
+    "crops": [
+      {
+        "id": "cucumber",
+        "display_name": "Cucumber",
+        "enabled": true
+      },
+      {
+        "id": "tomato",
+        "display_name": "Tomato",
+        "enabled": true
+      },
+      {
+        "id": "garlic",
+        "display_name": "Garlic",
+        "enabled": true
+      },
+      {
+        "id": "sweet_potato",
+        "display_name": "Sweet Potato",
+        "enabled": true
+      },
+      {
+        "id": "potato",
+        "display_name": "Potato",
+        "enabled": true
+      },
+      {
+        "id": "pepper",
+        "display_name": "Pepper",
+        "enabled": true
+      },
+      {
+        "id": "eggplant",
+        "display_name": "Eggplant",
+        "enabled": true
+      },
+      {
+        "id": "lettuce",
+        "display_name": "Lettuce",
+        "enabled": true
+      },
+      {
+        "id": "onion",
+        "display_name": "Onion",
+        "enabled": true
+      },
+      {
+        "id": "faba_bean",
+        "display_name": "Faba Bean",
+        "enabled": true
+      },
+      {
+        "id": "strawberry",
+        "display_name": "Strawberry",
+        "enabled": true
+      },
+      {
+        "id": "melon",
+        "display_name": "Melon",
+        "enabled": true
+      },
+      {
+        "id": "watermelon",
+        "display_name": "Watermelon",
+        "enabled": true
+      },
+      {
+        "id": "grapes",
+        "display_name": "Grapes",
+        "enabled": true
+      },
+      {
+        "id": "citrus",
+        "display_name": "Citrus",
+        "enabled": true
+      },
+      {
+        "id": "mango",
+        "display_name": "Mango",
+        "enabled": true
+      },
+      {
+        "id": "guava",
+        "display_name": "Guava",
+        "enabled": true
+      },
+      {
+        "id": "date_palm",
+        "display_name": "Date Palm",
+        "enabled": true
+      },
+      {
+        "id": "wheat",
+        "display_name": "Wheat (archived)",
+        "enabled": false
+      },
+      {
+        "id": "maize",
+        "display_name": "Maize (archived)",
+        "enabled": false
+      }
+    ]
+  },
+  "non_exhaustive_caveat": "Observed isolated TestClient response for this exact read-only GET request and environment; not exhaustive across runtime states or deployed environments."
+}

@@ -1,18 +1,23 @@
 {
-  "checkpoint": "P2_CP01_R1_DURABLE_PUBLICATION",
+  "checkpoint": "P2_CP01_R4_CONTRACT_QUALIFICATION",
   "artifact_root": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/",
   "source_base": {
     "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
     "tree": "2857740bc8733b6db5336f855138c854a476c451",
     "parent": "a3ee12cd525292a9c8678ed53597bb0321155aba"
   },
+  "published_cp01_entry": {
+    "commit": "89832b6a0c685fc0198ac3f81f751c877b470bd2",
+    "tree": "a9908afe9ba9d231e8e1aa1e240b98e36ac9a269",
+    "parent": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3"
+  },
   "a4_reference": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
   "publication_target": {
     "ref": "refs/heads/parallel/p2-flutter-handoff",
-    "precondition_head": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-    "precondition_matches_base": true,
-    "published_cp01_commit": null,
-    "remote_write_performed": false
+    "current_remote_head": "89832b6a0c685fc0198ac3f81f751c877b470bd2",
+    "r4_patch_ready": true,
+    "r4_transfer_inventory": "evidence/cp01-r4/transfer-inventory.json",
+    "remote_write_performed_by_r4_allocation": false
   },
   "integrity_manifest": "manifests/artifact-manifest.json",
   "required_artifact_filename_mappings": [
@@ -29,17 +34,17 @@
     {
       "required_path": "STATUS.json",
       "provided_path": "STATUS.json",
-      "status": "ADDED_FOR_R1_CURRENT_RECEIPT"
+      "status": "EXACT_PATH"
     },
     {
       "required_path": "HANDOFF_MANIFEST.json",
       "provided_path": "HANDOFF_MANIFEST.json",
-      "status": "ADDED_FOR_R1_CANONICAL_PATH_MAP"
+      "status": "EXACT_PATH"
     },
     {
       "required_path": "CHANGELOG.md",
       "provided_path": "CHANGELOG.md",
-      "status": "ADDED_CP01_R1_HISTORY"
+      "status": "EXACT_PATH"
     },
     {
       "required_path": "RECOVERY.md",
@@ -61,19 +66,19 @@
       "required_path": "API_ENDPOINT_INVENTORY.json",
       "provided_path": "contracts/endpoint-inventory.json",
       "status": "JUSTIFIED_FILENAME_MAPPING",
-      "justification": "Same complete 56-operation OpenAPI inventory plus explicit schema-hidden source route; preserved original path."
+      "justification": "Extended in CP01-R4 to complete source-grounded 57-route census (56 visible + 1 hidden)."
     },
     {
       "required_path": "OPENAPI_CURRENT.json",
       "provided_path": "contracts/openapi-current.json",
       "status": "JUSTIFIED_FILENAME_MAPPING",
-      "justification": "Complete raw generated OpenAPI file; exact SHA-256 recorded."
+      "justification": "Preserved byte-identical raw OpenAPI document from pinned source."
     },
     {
       "required_path": "CONTRACT_MANIFEST.json",
       "provided_path": "manifests/contract-manifest.json",
       "status": "JUSTIFIED_FILENAME_MAPPING",
-      "justification": "Same current OpenAPI/schema/fixture contract manifest."
+      "justification": "Updated with CP01-R4 verified current fixture count and probe provenance."
     },
     {
       "required_path": "CURRENT_FUTURE_CONTRACT_GAP_MATRIX.md",
@@ -90,19 +95,28 @@
     {
       "required_path": "schemas/current/",
       "provided_path": "schemas/current/",
-      "status": "ADDED_VERBATIM_COMPONENT_EXTRACTIONS",
-      "justification": "22 JSON component-schema objects serialized from the pinned raw OpenAPI plus mapping manifest."
+      "status": "PRESERVED_VERBATIM_COMPONENT_EXTRACTIONS"
     },
     {
       "required_path": "fixtures/current/",
-      "provided_path": "fixtures/current/README.md",
-      "status": "NO_CURRENT_FIXTURE_FILES",
-      "justification": "No reusable P2 fixtures were established; README records zero fixture files and references the observed negative evidence."
+      "provided_path": "fixtures/current/",
+      "status": "POPULATED_IN_R4_VERIFIED_RUNTIME_FIXTURES",
+      "justification": "9 verified runtime fixtures (8 GET 200 + 1 POST 422) plus fixture-manifest.json; proposed mocks remain excluded."
     },
     {
       "required_path": "evidence/cp01/",
       "provided_path": "evidence/cp01/",
-      "status": "ADDED_RAW_AND_COPIED_CP01_EVIDENCE"
+      "status": "PRESERVED_CP01_RAW_EVIDENCE"
+    },
+    {
+      "required_path": "evidence/cp01-r4/",
+      "provided_path": "evidence/cp01-r4/",
+      "status": "ADDED_CP01_R4_QUALIFICATION_EVIDENCE"
+    },
+    {
+      "required_path": "conformance/",
+      "provided_path": "conformance/",
+      "status": "ADDED_CP01_R4_REPRODUCIBLE_PROBE_AND_CONFORMANCE_SUITE"
     }
   ],
   "contract_snapshot": {
@@ -115,20 +129,20 @@
     "schema_hidden_route": "GET /health"
   },
   "fixture_status": {
-    "verified_current_fixture_files": 0,
-    "note": "No fixture fabricated or promoted; exact negative validation is evidence only."
+    "verified_current_fixture_files": 9,
+    "fixture_manifest": "fixtures/current/fixture-manifest.json",
+    "note": "8 read-only GET 200 fixtures + 1 negative POST 422 extra_forbidden validation fixture; no fabricated positive workflows."
   },
   "acceptance": {
     "lane_accepted": false,
     "project_accepted": false
   },
   "scope": {
-    "changed_paths": "CP01 artifact paths are confined to the P2 owned root; the active branch pre-existing F04 commit is separately recorded as out of scope and was not published.",
+    "changed_paths": "All CP01-R4 changes are confined exclusively to docs/M3/parallel/P2-flutter/.",
     "shared_source_changed": false,
     "a4_changed_or_rerun": false,
     "flutter_runtime_verified": false,
     "physical_actuation_performed": false
   },
-  "publication_blocker": "The fixed active Arena branch cannot be published to the distinct P2 ref from this allocation; its existing commit directly above the pinned base adds/modifies three F04 Central evidence paths outside the P2-only change boundary. No branch switch, alternate branch creation, or push was attempted.",
-  "next_action": "INDEPENDENT_P2_CENTRAL_CP01_REVIEW_AFTER_DESIGNATED_BRANCH_PUBLICATION"
+  "next_action": "INDEPENDENT_P2_CENTRAL_CP01_FINAL_REVIEW"
 }

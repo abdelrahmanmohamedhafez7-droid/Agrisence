@@ -35,4 +35,4 @@ The generated OpenAPI is a pinned-source import snapshot, not a deployed API res
 
 ## Not established
 
-No exhaustive route-by-route status matrix, public authentication error semantics, rate limiting, timeout behavior, retry policy, API problem-details envelope, or production error translation was established. Source AST extraction is not a substitute for route-specific tests or generated response models. A future contract review should inspect each owning handler and test in isolation before freezing a client error model.
+No exhaustive runtime-verified error-code execution across all 57 routes, public authentication error semantics, rate limiting, timeout behavior, retry policy, API problem-details envelope, or production error translation was established. For CP01-R4's source-derived handler-level status codes, trigger conditions, authorization (`_trusted_adapter` 403), and idempotency notes across all 57 registered routes, see `endpoint-inventory.json`. Source inspection does not replace route-specific tests or typed response models in a future contract review.

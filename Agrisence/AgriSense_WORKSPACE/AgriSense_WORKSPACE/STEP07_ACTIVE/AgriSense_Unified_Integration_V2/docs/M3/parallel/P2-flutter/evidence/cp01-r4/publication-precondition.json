@@ -1,0 +1,43 @@
+{
+  "captured_at_utc": "2026-12-12T16:12:00Z",
+  "checkpoint": "P2_CP01_R4_CONTRACT_QUALIFICATION",
+  "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
+  "origin_redacted": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+  "target_ref": "refs/heads/parallel/p2-flutter-handoff",
+  "authenticated_remote_readback": {
+    "status": "SUCCESS",
+    "ref": "refs/heads/parallel/p2-flutter-handoff",
+    "sha": "89832b6a0c685fc0198ac3f81f751c877b470bd2",
+    "type": "commit"
+  },
+  "entry_verification": {
+    "expected_entry": "89832b6a0c685fc0198ac3f81f751c877b470bd2",
+    "actual_entry": "89832b6a0c685fc0198ac3f81f751c877b470bd2",
+    "expected_entry_tree": "a9908afe9ba9d231e8e1aa1e240b98e36ac9a269",
+    "actual_entry_tree": "a9908afe9ba9d231e8e1aa1e240b98e36ac9a269",
+    "expected_entry_parent": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+    "actual_entry_parent": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+    "expected_base_tree": "2857740bc8733b6db5336f855138c854a476c451",
+    "base_ancestry_verified": true,
+    "base_to_entry_all_files_inside_p2": true,
+    "original_cp01_files": 56,
+    "original_cp01_bytes": 340010,
+    "original_cp01_json_files": 37,
+    "original_cp01_manifest_entries": 55,
+    "original_openapi_sha256": "8c86923bf41a9c2d5d220ca948dafe1fb1dc46c963aa5a8faeda5089df431cf8"
+  },
+  "local_allocation": {
+    "arena_branch": "arena/3d1e2a32-agrisence",
+    "branch_status": "active",
+    "branched_from_commit": "89832b6a0c685fc0198ac3f81f751c877b470bd2",
+    "shallow_clone": true,
+    "remote_heads_inventory_file": "evidence/cp01-r4/remote-refs-snapshot.txt"
+  },
+  "publication_permission_assessment": {
+    "designated_ref_push_permitted": false,
+    "reason": "The Arena sandbox allocation is bound exclusively to local branch arena/3d1e2a32-agrisence; switching to, creating, or pushing any other branch (including parallel/p2-flutter-handoff) is disallowed by sandbox branch isolation, and pushing arena/3d1e2a32-agrisence is disallowed by P2 policy (no other remote branch creation). Therefore, this allocation prepares a complete verified patch and transfer inventory against 89832b6a0c685fc0198ac3f81f751c877b470bd2 for Independent Central publication.",
+    "remote_refs_written": 0,
+    "commit_created": false,
+    "pr_created": false
+  }
+}

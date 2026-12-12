@@ -1,0 +1,278 @@
+{
+  "checkpoint": "P2_CP01_R4_CONTRACT_QUALIFICATION",
+  "applies_to_entry_commit": "89832b6a0c685fc0198ac3f81f751c877b470bd2",
+  "applies_to_entry_tree": "a9908afe9ba9d231e8e1aa1e240b98e36ac9a269",
+  "target_ref": "refs/heads/parallel/p2-flutter-handoff",
+  "source_branch_in_sandbox": "arena/3d1e2a32-agrisence",
+  "owned_root": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/",
+  "self_and_manifest_excluded_note": "manifests/artifact-manifest.json and evidence/cp01-r4/transfer-inventory.json are included in the patch/workspace diff but excluded from this hash list to prevent self-referential hashing; artifact-manifest.json hashes transfer-inventory.json.",
+  "modified_count": 12,
+  "added_count": 21,
+  "total_listed_files": 33,
+  "files": [
+    {
+      "relative_path": "CHANGELOG.md",
+      "repo_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/CHANGELOG.md",
+      "op": "M",
+      "bytes": 2625,
+      "sha256": "07f438ddc886bcbe8754aa3daf40e664ef49c34373dddd19d4bc22caec1e61f0",
+      "git_blob": "6504a8b7faca46b7e7b49663d188435ce6ad3a2a"
+    },
+    {
+      "relative_path": "HANDOFF_MANIFEST.json",
+      "repo_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/HANDOFF_MANIFEST.json",
+      "op": "M",
+      "bytes": 5454,
+      "sha256": "7d787868cd395f3d6a09da4be949933db6d78a8f40df7ecc2861ab2a66888d8a",
+      "git_blob": "06a359c475ae13f6b4edf49e22be988f07634931"
+    },
+    {
+      "relative_path": "README.md",
+      "repo_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/README.md",
+      "op": "M",
+      "bytes": 3357,
+      "sha256": "a5b9f26c44c7c37d42268668077519a165d5a349a61c67b3b126968996defea0",
+      "git_blob": "bbe9d99e02a9c3ba6c66c7556753ab461bb90415"
+    },
+    {
+      "relative_path": "RECOVERY.md",
+      "repo_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/RECOVERY.md",
+      "op": "M",
+      "bytes": 3028,
+      "sha256": "85a3cc631cc57a495cb1213166f6faad6f91293ac825db46c2fd29ac6287d2ec",
+      "git_blob": "87e4c0137da12d288ea2905c50b8de69ec2257be"
+    },
+    {
+      "relative_path": "STATUS.json",
+      "repo_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/STATUS.json",
+      "op": "M",
+      "bytes": 3275,
+      "sha256": "4abbda68bf8b25e5ac3e4878e93dd1773d51ad53f36eba3b9d7a6a9980f86c60",
+      "git_blob": "8a6feb218b2cbcf2418a7033af1a55e85afa6450"
+    },
+    {
+      "relative_path": "STATUS.md",
+      "repo_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/STATUS.md",
+      "op": "M",
+      "bytes": 5708,
+      "sha256": "a3a61f161be0004a7d6a8e934d4021c3cc2aeccf2ae0c31b4ea41c2e7c951977",
+      "git_blob": "d79b00d8dec1bc14813d6636644eee25d02cef66"
+    },
+    {
+      "relative_path": "conformance/CP01_RUNTIME_REPRODUCTION.md",
+      "repo_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/conformance/CP01_RUNTIME_REPRODUCTION.md",
+      "op": "A",
+      "bytes": 3414,
+      "sha256": "5a5259364286e3b6bcd1d3eeff730b93347b7d0422e18bd2a4ebca2572987513",
+      "git_blob": "f50c0a27904f23df52775d991b232f2650cbf246"
+    },
+    {
+      "relative_path": "conformance/cp01_runtime_probe.py",
+      "repo_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/conformance/cp01_runtime_probe.py",
+      "op": "A",
+      "bytes": 20905,
+      "sha256": "9656b56808bec5d79d8abba0bbb5f22319e8c525cdd5b1dfd757337935ec41ec",
+      "git_blob": "b6a8b5005083cdcd2b5fb87d2ee8ccb7db72be93"
+    },
+    {
+      "relative_path": "conformance/test_cp01_r4_conformance.py",
+      "repo_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/conformance/test_cp01_r4_conformance.py",
+      "op": "A",
+      "bytes": 2287,
+      "sha256": "e3dcb202caefd28a6183b3fef3b8632540533a647686744ad97eeb7a91f10978",
+      "git_blob": "a4675577ea4a7b3f87c428122194faa7d4f610a8"
+    },
+    {
+      "relative_path": "conformance/validate_cp01_r4.py",
+      "repo_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/conformance/validate_cp01_r4.py",
+      "op": "A",
+      "bytes": 24759,
+      "sha256": "32522efaf2f00be1eecf9f035e9a02baa14060423377b733a811ff254ce5641e",
+      "git_blob": "96a9e220b72425f9ff314f82e12a857b3288bafa"
+    },
+    {
+      "relative_path": "contracts/endpoint-inventory.json",
+      "repo_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/contracts/endpoint-inventory.json",
+      "op": "M",
+      "bytes": 194313,
+      "sha256": "6657bee55d13937ab2fc84fc054b54b343d652370a6a38179bd982b492fb5d8f",
+      "git_blob": "90459a689ddfde98b02dabfe6e161ffef4301cfe"
+    },
+    {
+      "relative_path": "contracts/error-contract.md",
+      "repo_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/contracts/error-contract.md",
+      "op": "M",
+      "bytes": 4128,
+      "sha256": "d678a04c79db542bee4726ba3b63a8ae61c5d162aefaa8263ce27cf703fbbc07",
+      "git_blob": "5447d3e761418c88ac60f01be057a4748b7de33c"
+    },
+    {
+      "relative_path": "contracts/fixtures/README.md",
+      "repo_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/contracts/fixtures/README.md",
+      "op": "M",
+      "bytes": 884,
+      "sha256": "fc9852f1990ffac38c71bfd95ac731320b45c4f48f438174c4fa172440a77fda",
+      "git_blob": "3aca09144b9a82acd154efa61f3202667898ab71"
+    },
+    {
+      "relative_path": "contracts/openapi-availability.md",
+      "repo_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/contracts/openapi-availability.md",
+      "op": "M",
+      "bytes": 4966,
+      "sha256": "9892dd6a9a5dce4e8f48674900deff0703f9bb0e07cd69f90336c520c1e98225",
+      "git_blob": "e92421c5d661ebac02212b82ffb42262877af561"
+    },
+    {
+      "relative_path": "evidence/cp01-r4/TRANSFER_INSTRUCTIONS.md",
+      "repo_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/evidence/cp01-r4/TRANSFER_INSTRUCTIONS.md",
+      "op": "A",
+      "bytes": 1912,
+      "sha256": "c91e4d2d1f8af1bddc9486b927f559df962bdae09f0d1ccc4a3b54df722b21a3",
+      "git_blob": "c1d13e10de0ffbc65d35ea8c715c2576ef4dd71b"
+    },
+    {
+      "relative_path": "evidence/cp01-r4/openapi-comparison.json",
+      "repo_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/evidence/cp01-r4/openapi-comparison.json",
+      "op": "A",
+      "bytes": 561,
+      "sha256": "b7de4e8715b5968fb2ab68ae64a82c1992f4fcb61f5fa24dd9ad95f8d2bc5082",
+      "git_blob": "37319026afe364e219b28e124a522ba6086b64de"
+    },
+    {
+      "relative_path": "evidence/cp01-r4/publication-precondition.json",
+      "repo_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/evidence/cp01-r4/publication-precondition.json",
+      "op": "A",
+      "bytes": 2316,
+      "sha256": "bce661275fdd9a76d5628907238cfd51ba84871a0677c3df8e809a6fffc9e512",
+      "git_blob": "72fa6a4a09b1cfc45a73abf34bfba1fd77a27af7"
+    },
+    {
+      "relative_path": "evidence/cp01-r4/remote-refs-snapshot.txt",
+      "repo_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/evidence/cp01-r4/remote-refs-snapshot.txt",
+      "op": "A",
+      "bytes": 3234,
+      "sha256": "1d241031371c47f37ea9facf1f61b2331485419fbfac1791c295b20fa7f3ce2d",
+      "git_blob": "216057286f916665587ad1b6f33d835ef0794585"
+    },
+    {
+      "relative_path": "evidence/cp01-r4/runtime-command-record.md",
+      "repo_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/evidence/cp01-r4/runtime-command-record.md",
+      "op": "A",
+      "bytes": 1992,
+      "sha256": "35bf3fb573204e03ba682efd4eb4f06655a74e14640cf687b0131b992353ffc0",
+      "git_blob": "49b993dda5e11b19ff135f78f7c77496d58f3d7b"
+    },
+    {
+      "relative_path": "evidence/cp01-r4/runtime-extraction.json",
+      "repo_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/evidence/cp01-r4/runtime-extraction.json",
+      "op": "A",
+      "bytes": 33896,
+      "sha256": "0e304cf4969d27239138ce1d0b4e40a828faa0781d8fe14c119cdc4b6b5cfd19",
+      "git_blob": "618f510ae636fe542270509e67fb5b1f4220a530"
+    },
+    {
+      "relative_path": "evidence/cp01-r4/runtime-verification.md",
+      "repo_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/evidence/cp01-r4/runtime-verification.md",
+      "op": "A",
+      "bytes": 2648,
+      "sha256": "129b450c7913f14b798fbdc190652c92fd65b9d67988e447b34281dc4778bed3",
+      "git_blob": "5b48715f2ff4b5431a67dc74f39e9e58a46a13b4"
+    },
+    {
+      "relative_path": "fixtures/current/README.md",
+      "repo_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/fixtures/current/README.md",
+      "op": "M",
+      "bytes": 1763,
+      "sha256": "4e3923f7d1ff9e213a7019c8da4d867dad2b1fa22a7530d7eb3bb18517077152",
+      "git_blob": "d9ef97a83e27eca68b326c8f81abbc0fa04a10c0"
+    },
+    {
+      "relative_path": "fixtures/current/fixture-manifest.json",
+      "repo_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/fixtures/current/fixture-manifest.json",
+      "op": "A",
+      "bytes": 5622,
+      "sha256": "bcf0c1cc358e0474e1927394badcab22f36919f1ea9116cc20cb0c9eee3f5ace",
+      "git_blob": "38dcf66e6bced3184e1cc295c1b7cebf08778234"
+    },
+    {
+      "relative_path": "fixtures/current/get_api_v1_health.200.json",
+      "repo_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/fixtures/current/get_api_v1_health.200.json",
+      "op": "A",
+      "bytes": 2526,
+      "sha256": "58079d5f651bbaddccfd2dab6b176ff6ab045cf28be24a013dc0eb57cfe9392f",
+      "git_blob": "2b13975918c5b3d84996f46c5c499a61f5403e32"
+    },
+    {
+      "relative_path": "fixtures/current/get_api_v1_integration_status.200.json",
+      "repo_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/fixtures/current/get_api_v1_integration_status.200.json",
+      "op": "A",
+      "bytes": 7619,
+      "sha256": "c9914e69d39ce3542812abbdefecd59089c4a87b48d136df2a11812576c0806e",
+      "git_blob": "62e8a3d64fcb165aeafec423ac3d9969c62e805f"
+    },
+    {
+      "relative_path": "fixtures/current/get_api_v1_iot_contracts.200.json",
+      "repo_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/fixtures/current/get_api_v1_iot_contracts.200.json",
+      "op": "A",
+      "bytes": 2918,
+      "sha256": "48ec30eeaacfdb9db774c488ad4867bf3f769c904ab996341530d6315a1d5c49",
+      "git_blob": "01c9940e8b15f03efb95ffa26a8cff6306de0edf"
+    },
+    {
+      "relative_path": "fixtures/current/get_api_v1_iot_status.200.json",
+      "repo_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/fixtures/current/get_api_v1_iot_status.200.json",
+      "op": "A",
+      "bytes": 2508,
+      "sha256": "159806de2fbac336c6a1437fe7e2592c25b62dca1b340bc7bda90dee8b871b5d",
+      "git_blob": "4fef6828154bce1243b03fc883e3529ae7930e06"
+    },
+    {
+      "relative_path": "fixtures/current/get_api_v1_models_registry.200.json",
+      "repo_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/fixtures/current/get_api_v1_models_registry.200.json",
+      "op": "A",
+      "bytes": 4281,
+      "sha256": "969d3006e6e9a485d055997eb4130ea9541f0dd9536746ffdfcea5e366714cf8",
+      "git_blob": "78035cdb897dd8beb101f9e8b9008d82501787b9"
+    },
+    {
+      "relative_path": "fixtures/current/get_api_v1_profiles_crops.200.json",
+      "repo_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/fixtures/current/get_api_v1_profiles_crops.200.json",
+      "op": "A",
+      "bytes": 4366,
+      "sha256": "dfcc26b04460d2901d3da9c2a4d8683adb7a2afd95aace2a032bac5a240f8eba",
+      "git_blob": "70c5090d8a0e7ef40f14de117f5806db63015083"
+    },
+    {
+      "relative_path": "fixtures/current/get_api_v1_providers.200.json",
+      "repo_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/fixtures/current/get_api_v1_providers.200.json",
+      "op": "A",
+      "bytes": 2316,
+      "sha256": "4ebb253e559593074820c5351c83fc56ceb0ac1ca80b73822222aae6ae09d92b",
+      "git_blob": "d04b4876cebcac575e7a9137edb9fd516a515b8f"
+    },
+    {
+      "relative_path": "fixtures/current/get_api_v1_workflow_plan.200.json",
+      "repo_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/fixtures/current/get_api_v1_workflow_plan.200.json",
+      "op": "A",
+      "bytes": 4730,
+      "sha256": "b704ba26ae5189d05aed9833ab902c6bc04b26f856f5e17fbda8557f441b716e",
+      "git_blob": "1b782094674212c03b992868003279e7e224a524"
+    },
+    {
+      "relative_path": "fixtures/current/post_api_v1_workflow_evaluate.extra_forbidden.422.json",
+      "repo_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/fixtures/current/post_api_v1_workflow_evaluate.extra_forbidden.422.json",
+      "op": "A",
+      "bytes": 2833,
+      "sha256": "8985be2da95aeb67a5cf88139d5b850344e9f94dac194ebb5b186048b627e79f",
+      "git_blob": "22f082bc887dfaf89b22da50f36b1ba822b1bf4e"
+    },
+    {
+      "relative_path": "manifests/contract-manifest.json",
+      "repo_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/manifests/contract-manifest.json",
+      "op": "M",
+      "bytes": 3219,
+      "sha256": "37f8ae7dcf70d735521e2cf11184c437db467020bf8bc8af95d417a670966e46",
+      "git_blob": "c74118c0cc6f5ae415328ccb430456dfcd988bd9"
+    }
+  ]
+}

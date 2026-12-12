@@ -31,6 +31,10 @@ One deliberate negative-control request to `POST /api/v1/workflow/evaluate` used
 
 No unsafe write/delete/reset/reload/override/transition/actuator route was called. No live Uvicorn process or production server was started. See `../evidence/CP01-runtime-verification.md` and `../evidence/CP01-evidence.json`.
 
+## CP01-R4 Reproducibility Verification
+
+In CP01-R4, the standalone probe `../conformance/cp01_runtime_probe.py` reproduced the isolated `api.app` import, route expansion, OpenAPI extraction, 8 safe `GET` probes (`200`), and 1 negative `POST /api/v1/workflow/evaluate` (`422`) without modifying this preserved `contracts/openapi-current.json` file. Fresh `app.openapi()` output matched `contracts/openapi-current.json` structurally and byte-for-byte in canonical serialized form (`106,799` bytes, SHA-256 `8c86923bf41a9c2d5d220ca948dafe1fb1dc46c963aa5a8faeda5089df431cf8`); see `../evidence/cp01-r4/openapi-comparison.json`.
+
 ## Limitations and follow-up
 
 - This is an import-time schema extraction against one source checkout and temporary dependency set, not an internet-accessible service, release deployment, production OpenAPI URL, or dependency-parity test.
@@ -38,3 +42,4 @@ No unsafe write/delete/reset/reload/override/transition/actuator route was calle
 - Most response schemas are emitted as generic objects. The generated OpenAPI status responses include validation 422 and success 200 for many operations, but do not enumerate all source-level `HTTPException` paths or authentication failures.
 - The 57 runtime registrations reconcile to 56 OpenAPI operations plus hidden legacy `GET /health` (`legacy_disease_health`, `include_in_schema=false`). The schema-visible method/path sets match exactly. A4's 57-entry inventory also matches the 57 pinned runtime source route registrations; apparent decorator-only workflow path differences came from omitting the router's `/api/v1` mount prefix.
 - Preserve the raw file as an exact output of the pinned imported app. Do not regenerate it from this summary or replace it with a deployed/Central document.
+- For complete per-endpoint parameter, status-code, authorization, scope, side-effect, and response-field contracts across all 57 registered routes, see `endpoint-inventory.json`.

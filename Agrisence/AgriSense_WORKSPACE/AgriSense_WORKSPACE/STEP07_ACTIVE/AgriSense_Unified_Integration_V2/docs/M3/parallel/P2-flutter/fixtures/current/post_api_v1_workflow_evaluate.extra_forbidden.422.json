@@ -1,0 +1,83 @@
+{
+  "fixture_id": "post_api_v1_workflow_evaluate.extra_forbidden.422",
+  "fixture_scope": "CURRENT_VERIFIED_RUNTIME_OBSERVATION",
+  "provenance_classification": "OBSERVED_RUNTIME_NEGATIVE_VALIDATION",
+  "endpoint_id": "ep_v1_workflow_evaluate_post",
+  "method": "POST",
+  "path": "/api/v1/workflow/evaluate",
+  "http_status": 422,
+  "content_type": "application/json",
+  "request_schema_ref": "#/components/schemas/WorkflowRequest",
+  "runtime_subject": {
+    "source_commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+    "source_tree": "2857740bc8733b6db5336f855138c854a476c451",
+    "entry_commit": "89832b6a0c685fc0198ac3f81f751c877b470bd2",
+    "module": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+    "api_version": "1.2.4",
+    "source_location": {
+      "file": "api/unified_workflow.py",
+      "handler_symbol": "evaluate_workflow",
+      "line_start": 1406,
+      "line_end": 1416,
+      "git_blob_sha1": "448f4a6886b82eeddbf38cc2b6f895c36f25c849"
+    }
+  },
+  "verification_environment": {
+    "execution_kind": "in_process_asgi_testclient_not_live_network",
+    "python_version": "3.11.2",
+    "packages": {
+      "fastapi": "0.168.0",
+      "starlette": "1.10.0",
+      "pydantic": "2.14.4",
+      "httpx": "0.29.0",
+      "python-multipart": "0.0.34",
+      "Pillow": "13.0.0"
+    },
+    "dependency_parity_with_target_requirements": false,
+    "isolation": {
+      "fresh_temp_sqlite": true,
+      "irrigation_timezone": "UTC",
+      "trusted_adapter_token_configured": false,
+      "actuation_enabled": false,
+      "external_network": false
+    }
+  },
+  "provenance": {
+    "historical_cp01_observation": {
+      "evidence_file": "evidence/cp01/runtime-extraction.json",
+      "status_observed": 422,
+      "matched_r4_reproduction": true
+    },
+    "r4_reproduction_observation": {
+      "evidence_file": "evidence/cp01-r4/runtime-extraction.json",
+      "probe_script": "conformance/cp01_runtime_probe.py",
+      "captured_at_utc": "2026-12-12T16:16:09Z",
+      "status_observed": 422
+    }
+  },
+  "payload_sha256": "fbbb9db27b4333e903f9ee5db73e5514d2fb8d71ef7c094c3f902bf6db2a9892",
+  "request": {
+    "environment": "open_field",
+    "scenario": "recommend_crop",
+    "not_a_workflow_field": true
+  },
+  "response": {
+    "detail": [
+      {
+        "type": "extra_forbidden",
+        "loc": [
+          "body",
+          "not_a_workflow_field"
+        ],
+        "msg": "Extra inputs are not permitted",
+        "input": true
+      }
+    ]
+  },
+  "non_exhaustive_caveat": "Observed negative extra_forbidden 422 rejection before handler execution; does not verify positive workflow evaluation or all 422 cases.",
+  "assertions": {
+    "buffered_readings_before": 0,
+    "buffered_readings_after": 0,
+    "error_type": "extra_forbidden"
+  }
+}

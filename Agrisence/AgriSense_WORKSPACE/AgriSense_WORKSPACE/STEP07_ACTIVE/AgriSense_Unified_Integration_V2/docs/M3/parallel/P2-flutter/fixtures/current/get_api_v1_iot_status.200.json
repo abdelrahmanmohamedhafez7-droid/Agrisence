@@ -1,0 +1,68 @@
+{
+  "fixture_id": "get_api_v1_iot_status.200",
+  "fixture_scope": "CURRENT_VERIFIED_RUNTIME_OBSERVATION",
+  "provenance_classification": "OBSERVED_RUNTIME_RESPONSE",
+  "endpoint_id": "ep_v1_iot_status_get",
+  "method": "GET",
+  "path": "/api/v1/iot/status",
+  "http_status": 200,
+  "content_type": "application/json",
+  "request_schema_ref": null,
+  "runtime_subject": {
+    "source_commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+    "source_tree": "2857740bc8733b6db5336f855138c854a476c451",
+    "entry_commit": "89832b6a0c685fc0198ac3f81f751c877b470bd2",
+    "module": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+    "api_version": "1.2.4",
+    "source_location": {
+      "file": "api/app.py",
+      "handler_symbol": "iot_status",
+      "line_start": 482,
+      "line_end": 485,
+      "git_blob_sha1": "3f06c080619ecc19c8b9220e908daebf52ed6cb3"
+    }
+  },
+  "verification_environment": {
+    "execution_kind": "in_process_asgi_testclient_not_live_network",
+    "python_version": "3.11.2",
+    "packages": {
+      "fastapi": "0.168.0",
+      "starlette": "1.10.0",
+      "pydantic": "2.14.4",
+      "httpx": "0.29.0",
+      "python-multipart": "0.0.34",
+      "Pillow": "13.0.0"
+    },
+    "dependency_parity_with_target_requirements": false,
+    "isolation": {
+      "fresh_temp_sqlite": true,
+      "irrigation_timezone": "UTC",
+      "trusted_adapter_token_configured": false,
+      "actuation_enabled": false,
+      "external_network": false
+    }
+  },
+  "provenance": {
+    "historical_cp01_observation": {
+      "evidence_file": "evidence/cp01/runtime-extraction.json",
+      "status_observed": 200,
+      "matched_r4_reproduction": true
+    },
+    "r4_reproduction_observation": {
+      "evidence_file": "evidence/cp01-r4/runtime-extraction.json",
+      "probe_script": "conformance/cp01_runtime_probe.py",
+      "captured_at_utc": "2026-12-12T16:16:09Z",
+      "status_observed": 200
+    }
+  },
+  "payload_sha256": "a46c54a478a24b1e6f0c054ec464693eba3d3c6fdf8fde6ea730a7e3de1c28d0",
+  "request": null,
+  "response": {
+    "mode": "disabled",
+    "connected": false,
+    "actuation_enabled": false,
+    "telemetry_schema_version": "1.0",
+    "reason": "ESP32 driver, credentials and independent safety interlocks are not commissioned"
+  },
+  "non_exhaustive_caveat": "Observed isolated TestClient response for this exact read-only GET request and environment; not exhaustive across runtime states or deployed environments."
+}

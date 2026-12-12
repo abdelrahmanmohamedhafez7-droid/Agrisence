@@ -1,0 +1,129 @@
+{
+  "fixture_id": "get_api_v1_models_registry.200",
+  "fixture_scope": "CURRENT_VERIFIED_RUNTIME_OBSERVATION",
+  "provenance_classification": "OBSERVED_RUNTIME_RESPONSE",
+  "endpoint_id": "ep_v1_models_registry_get",
+  "method": "GET",
+  "path": "/api/v1/models/registry",
+  "http_status": 200,
+  "content_type": "application/json",
+  "request_schema_ref": null,
+  "runtime_subject": {
+    "source_commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+    "source_tree": "2857740bc8733b6db5336f855138c854a476c451",
+    "entry_commit": "89832b6a0c685fc0198ac3f81f751c877b470bd2",
+    "module": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+    "api_version": "1.2.4",
+    "source_location": {
+      "file": "api/app.py",
+      "handler_symbol": "get_model_registry",
+      "line_start": 524,
+      "line_end": 546,
+      "git_blob_sha1": "3f06c080619ecc19c8b9220e908daebf52ed6cb3"
+    }
+  },
+  "verification_environment": {
+    "execution_kind": "in_process_asgi_testclient_not_live_network",
+    "python_version": "3.11.2",
+    "packages": {
+      "fastapi": "0.168.0",
+      "starlette": "1.10.0",
+      "pydantic": "2.14.4",
+      "httpx": "0.29.0",
+      "python-multipart": "0.0.34",
+      "Pillow": "13.0.0"
+    },
+    "dependency_parity_with_target_requirements": false,
+    "isolation": {
+      "fresh_temp_sqlite": true,
+      "irrigation_timezone": "UTC",
+      "trusted_adapter_token_configured": false,
+      "actuation_enabled": false,
+      "external_network": false
+    }
+  },
+  "provenance": {
+    "historical_cp01_observation": {
+      "evidence_file": "evidence/cp01/runtime-extraction.json",
+      "status_observed": 200,
+      "matched_r4_reproduction": true
+    },
+    "r4_reproduction_observation": {
+      "evidence_file": "evidence/cp01-r4/runtime-extraction.json",
+      "probe_script": "conformance/cp01_runtime_probe.py",
+      "captured_at_utc": "2026-12-12T16:16:09Z",
+      "status_observed": 200
+    }
+  },
+  "payload_sha256": "5358aff29e923bbe46d4b6380783442a75739565fbd1b908b4133c515cf03946",
+  "request": null,
+  "response": {
+    "model_version": "1.2.3",
+    "input_contract": {
+      "features": [
+        "Tair",
+        "Rhair",
+        "CO2air",
+        "VentLee",
+        "Ventwind",
+        "Tout",
+        "Rhout",
+        "Windsp",
+        "Rain",
+        "Iglob"
+      ],
+      "number_of_readings": 6,
+      "reading_interval_minutes": 5,
+      "forecast_horizon_minutes": 10
+    },
+    "outputs": [
+      "Predicted_Tair",
+      "Predicted_Rhair"
+    ],
+    "configured_roles": {
+      "temperature": {
+        "type": "catboost",
+        "file": "catboost_tair.cbm",
+        "input_features": 120,
+        "target": "Tair",
+        "adapter_version": "1",
+        "deployment_policy": "persistence_fallback",
+        "status": "experimental_test_underperformance",
+        "status_reason": "Historical chronological Test evaluation did not beat the persistence baseline; CatBoost output is retained for diagnostics only until retraining on a representative dataset."
+      },
+      "humidity": {
+        "type": "gru",
+        "file": "gru_model.keras",
+        "input_shape": [
+          6,
+          10
+        ],
+        "target": "Rhair",
+        "adapter_version": "1",
+        "output_shape": 2
+      }
+    },
+    "crop_models": {
+      "tomato": {
+        "enabled": true,
+        "pipeline": "models.prediction_pipeline:PredictionPipeline",
+        "artifact_family": "catboost_gru",
+        "forecast_horizon_minutes": 10
+      },
+      "cucumber": {
+        "enabled": true,
+        "pipeline": "models.cucumber_prediction_pipeline:CucumberPredictionPipeline",
+        "artifact_family": "lightgbm_xgboost_extra_trees",
+        "forecast_horizon_minutes": 10
+      }
+    },
+    "default_crop": "tomato",
+    "registered_adapter_types": [
+      "catboost",
+      "gru",
+      "keras"
+    ],
+    "note": "Crop pipelines are isolated by crop id. New crop models must implement the shared prediction output contract and preserve their own preprocessing/artifact contract."
+  },
+  "non_exhaustive_caveat": "Observed isolated TestClient response for this exact read-only GET request and environment; not exhaustive across runtime states or deployed environments."
+}

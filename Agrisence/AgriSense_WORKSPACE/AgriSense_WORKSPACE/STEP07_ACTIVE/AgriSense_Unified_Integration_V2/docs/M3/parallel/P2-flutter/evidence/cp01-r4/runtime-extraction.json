@@ -1,0 +1,1096 @@
+{
+  "probe_id": "P2-CP01-R4-runtime-probe",
+  "captured_at_utc": "2026-12-12T16:16:09Z",
+  "execution_kind": "in_process_asgi_testclient_not_live_network",
+  "git_context": {
+    "process_time_head": "89832b6a0c685fc0198ac3f81f751c877b470bd2",
+    "process_time_tree": "a9908afe9ba9d231e8e1aa1e240b98e36ac9a269",
+    "pinned_backend_base": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+    "pinned_backend_tree": "2857740bc8733b6db5336f855138c854a476c451",
+    "expected_cp01_entry": "89832b6a0c685fc0198ac3f81f751c877b470bd2"
+  },
+  "source_module": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+  "source_identity_checks": {
+    "api/app.py": {
+      "expected_git_blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+      "actual_git_blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+      "matched": true,
+      "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be",
+      "bytes": 120634
+    },
+    "api/unified_workflow.py": {
+      "expected_git_blob": "448f4a6886b82eeddbf38cc2b6f895c36f25c849",
+      "actual_git_blob": "448f4a6886b82eeddbf38cc2b6f895c36f25c849",
+      "matched": true,
+      "sha256": "21f036b97bb7352347fb691256506f1586dffb750c8446b3cea9d4a5923118ad",
+      "bytes": 86235
+    },
+    "agrisense/api.py": {
+      "expected_git_blob": "e9c8084498353f2f21e910a047a6fd201c714136",
+      "actual_git_blob": "e9c8084498353f2f21e910a047a6fd201c714136",
+      "matched": true,
+      "sha256": "4142d3052fd316f243e6c303075781fdee6682801eb7edea9cb397b638d0c8b4",
+      "bytes": 6412
+    }
+  },
+  "environment": {
+    "python_executable": "/tmp/agrisense-p2-cp01-r4-venv/bin/python",
+    "python_version": "3.11.2",
+    "platform": "Linux-6.1.158+-x86_64-with-glibc2.36",
+    "dependency_parity_with_target_requirements": false,
+    "dependency_parity_note": "Supplementary bounded Python 3.11.2 runtime without heavyweight ML/server packages (numpy, torch, uvicorn, catboost, xgboost, lightgbm, tensorflow are NOT_INSTALLED); not dependency parity with requirements.txt / requirements-unified.txt (Python 3.12+)."
+  },
+  "packages": {
+    "fastapi": "0.168.0",
+    "starlette": "1.10.0",
+    "pydantic": "2.14.4",
+    "httpx": "0.29.0",
+    "python-multipart": "0.0.34",
+    "Pillow": "13.0.0",
+    "pytest": "9.2.0",
+    "numpy": "NOT_INSTALLED",
+    "torch": "NOT_INSTALLED",
+    "uvicorn": "NOT_INSTALLED",
+    "pandas": "NOT_INSTALLED",
+    "catboost": "NOT_INSTALLED",
+    "xgboost": "NOT_INSTALLED",
+    "lightgbm": "NOT_INSTALLED",
+    "tensorflow": "NOT_INSTALLED",
+    "rfc8785": "NOT_INSTALLED",
+    "jsonschema": "NOT_INSTALLED",
+    "openapi-spec-validator": "NOT_INSTALLED"
+  },
+  "isolation": {
+    "scratch_dir": "/tmp/agrisense-p2-cp01-r4-rzfao_65",
+    "db_path": "/tmp/agrisense-p2-cp01-r4-rzfao_65/isolation.sqlite3",
+    "db_under_scratch": true,
+    "db_exists": true,
+    "db_bytes": 151552,
+    "irrigation_timezone": "UTC",
+    "cors_origins": "empty",
+    "torch_threads": "1",
+    "trusted_adapter_token_configured": false,
+    "physical_actuation": "disabled by source; no actuator call",
+    "external_network": "not used by ASGI calls; no live server started"
+  },
+  "startup_guards": {
+    "import_status": "SUCCESS",
+    "models_loaded": false,
+    "iot_status": {
+      "mode": "disabled",
+      "connected": false,
+      "actuation_enabled": false,
+      "telemetry_schema_version": "1.0",
+      "reason": "ESP32 driver, credentials and independent safety interlocks are not commissioned"
+    },
+    "default_buffer_len": 0,
+    "scoped_buffers_count": 0
+  },
+  "runtime_registration": {
+    "main_apiroute_objects": 55,
+    "included_workflow_router_operations": 2,
+    "expanded_registered_operations": 57,
+    "schema_included_registered_operations": 56,
+    "hidden_registered_operations": 1,
+    "hidden_routes": [
+      {
+        "method": "GET",
+        "path": "/health",
+        "include_in_schema": false,
+        "handler_module": "api.app",
+        "handler": "legacy_disease_health"
+      }
+    ]
+  },
+  "registered_routes": [
+    {
+      "method": "GET",
+      "path": "/",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "root"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/components",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "unified_component_status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/config",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "config"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/cycle",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "run_cycle"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/disease/predict",
+      "include_in_schema": true,
+      "handler_module": "agrisense.api",
+      "handler": "disease_predict"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/guidance/coverage",
+      "include_in_schema": true,
+      "handler_module": "agrisense.api",
+      "handler": "coverage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/health",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "health"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/image-guidance/{crop_type}",
+      "include_in_schema": true,
+      "handler_module": "agrisense.api",
+      "handler": "get_image_guidance"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/integration/status",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "unified_integration_status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/iot/contracts",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "iot_contracts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/iot/status",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "iot_status"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/irrigation/confirmed-dose",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "record_confirmed_irrigation"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/irrigation/state",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "get_irrigation_state"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/irrigation/state",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "put_irrigation_state"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/models",
+      "include_in_schema": true,
+      "handler_module": "agrisense.api",
+      "handler": "models"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/models/crops",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "get_crop_model_registry"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/models/crops/{crop_id}",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "delete_crop_model"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/models/crops/{crop_id}",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "upsert_crop_model"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/models/registry",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "get_model_registry"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/models/reload",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "reload_crop_models"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/pre-planting/evaluate",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "evaluate_pre_planting"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profiles/crops",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "list_crops"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/profiles/crops/{crop_id}",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "delete_crop"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profiles/crops/{crop_id}",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "get_crop"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/profiles/crops/{crop_id}",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "upsert_crop"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/profiles/reload",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "reload_profiles"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/providers",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "get_api_providers"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/pump-simulation/accounting",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "get_pump_simulation_accounting"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/pump-simulation/operations",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "list_pump_simulation_operations"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/pump-simulation/operations",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "create_pump_simulation_operation"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/pump-simulation/operations/{operation_id}",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "get_pump_simulation_operation"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/pump-simulation/operations/{operation_id}/transitions",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "record_pump_simulation_transition"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/readings",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "clear_readings"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/readings",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "add_reading"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/readings/batch",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "add_readings_batch"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/rules/5/evaluate",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "evaluate_disease_rule_only"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/sensors/mapping",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "get_feature_mapping"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/sensors/registry",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "get_sensor_registry"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/sensors/registry/{sensor_id}",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "delete_sensor"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/sensors/registry/{sensor_id}",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "upsert_sensor"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sensors/reload",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "reload_sensor_configuration"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/vent-simulation/evaluate",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "evaluate_vent_simulation"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/vent-simulation/initialize",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "initialize_vent_simulation"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/vent-simulation/operations",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "create_vent_simulation_operation"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/vent-simulation/operations/{operation_id}",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "get_vent_simulation_operation"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/vent-simulation/operations/{operation_id}/safety",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "observe_vent_operation_safety"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/vent-simulation/operations/{operation_id}/transitions",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "transition_vent_simulation_operation"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/vent-simulation/overrides",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "list_vent_overrides"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/vent-simulation/overrides",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "activate_vent_override"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/vent-simulation/overrides/{override_id}",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "get_vent_override"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/vent-simulation/overrides/{override_id}/release",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "release_vent_override"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/vent-simulation/state",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "get_vent_simulation_state"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/workflow/dependencies",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "workflow_active_dependencies"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/workflow/evaluate",
+      "include_in_schema": true,
+      "handler_module": "api.unified_workflow",
+      "handler": "evaluate_workflow"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/workflow/monitor",
+      "include_in_schema": true,
+      "handler_module": "api.unified_workflow",
+      "handler": "monitor_with_optional_image"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/workflow/plan",
+      "include_in_schema": true,
+      "handler_module": "api.app",
+      "handler": "read_workflow_plan"
+    },
+    {
+      "method": "GET",
+      "path": "/health",
+      "include_in_schema": false,
+      "handler_module": "api.app",
+      "handler": "legacy_disease_health"
+    }
+  ],
+  "openapi": {
+    "status": "EXTRACTED_AND_COMPARED",
+    "version": "3.1.0",
+    "api_version": "1.2.4",
+    "path_count": 48,
+    "operation_count": 56,
+    "operations_by_method": {
+      "DELETE": 4,
+      "GET": 27,
+      "POST": 21,
+      "PUT": 4
+    },
+    "component_schema_count": 22,
+    "comparison_with_preserved_cp01": {
+      "preserved_path": "contracts/openapi-current.json",
+      "preserved_bytes": 106799,
+      "preserved_sha256": "8c86923bf41a9c2d5d220ca948dafe1fb1dc46c963aa5a8faeda5089df431cf8",
+      "fresh_canonical_bytes": 106799,
+      "fresh_canonical_sha256": "8c86923bf41a9c2d5d220ca948dafe1fb1dc46c963aa5a8faeda5089df431cf8",
+      "byte_identical_canonical_json": true,
+      "parsed_object_equal": true,
+      "preserved_paths": 48,
+      "fresh_paths": 48,
+      "preserved_operations": 56,
+      "fresh_operations": 56,
+      "preserved_schemas": 22,
+      "fresh_schemas": 22,
+      "schema_names_equal": true
+    }
+  },
+  "testclient_status": "SUCCESS",
+  "warnings_captured": [
+    {
+      "category": "StarletteDeprecationWarning",
+      "message": "Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead."
+    }
+  ],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/api/v1/health",
+      "request": null,
+      "status": 200,
+      "content_type": "application/json",
+      "response": {
+        "status": "ok",
+        "service": "AgriSense AI",
+        "version": "1.2.4",
+        "models_loaded": false,
+        "loaded_crop_models": [],
+        "buffered_readings": 0,
+        "readings_required": 6,
+        "actuation_enabled": false,
+        "esp32_connected": false
+      },
+      "expected_status": 200,
+      "assertion_passed": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/iot/status",
+      "request": null,
+      "status": 200,
+      "content_type": "application/json",
+      "response": {
+        "mode": "disabled",
+        "connected": false,
+        "actuation_enabled": false,
+        "telemetry_schema_version": "1.0",
+        "reason": "ESP32 driver, credentials and independent safety interlocks are not commissioned"
+      },
+      "expected_status": 200,
+      "assertion_passed": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/iot/contracts",
+      "request": null,
+      "status": 200,
+      "content_type": "application/json",
+      "response": {
+        "telemetry_schema_version": "1.0",
+        "example_only": true,
+        "telemetry_example": {
+          "schema_version": "1.0",
+          "device_id": "esp32-example",
+          "sequence": 1,
+          "timestamp": "2026-11-16T12:00:00+02:00",
+          "readings": {
+            "Tair": {
+              "value": 25.0,
+              "unit": "°C",
+              "quality": "ok"
+            },
+            "Rhair": {
+              "value": 65.0,
+              "unit": "%RH",
+              "quality": "ok"
+            }
+          }
+        },
+        "note": "Mapping to the model requires calibrated units and the SensorsManager registry; no hardware transport or actuation is enabled."
+      },
+      "expected_status": 200,
+      "assertion_passed": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/providers",
+      "request": null,
+      "status": 200,
+      "content_type": "application/json",
+      "response": {
+        "providers": []
+      },
+      "expected_status": 200,
+      "assertion_passed": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profiles/crops",
+      "request": null,
+      "status": 200,
+      "content_type": "application/json",
+      "response": {
+        "crops": [
+          {
+            "id": "cucumber",
+            "display_name": "Cucumber",
+            "enabled": true
+          },
+          {
+            "id": "tomato",
+            "display_name": "Tomato",
+            "enabled": true
+          },
+          {
+            "id": "garlic",
+            "display_name": "Garlic",
+            "enabled": true
+          },
+          {
+            "id": "sweet_potato",
+            "display_name": "Sweet Potato",
+            "enabled": true
+          },
+          {
+            "id": "potato",
+            "display_name": "Potato",
+            "enabled": true
+          },
+          {
+            "id": "pepper",
+            "display_name": "Pepper",
+            "enabled": true
+          },
+          {
+            "id": "eggplant",
+            "display_name": "Eggplant",
+            "enabled": true
+          },
+          {
+            "id": "lettuce",
+            "display_name": "Lettuce",
+            "enabled": true
+          },
+          {
+            "id": "onion",
+            "display_name": "Onion",
+            "enabled": true
+          },
+          {
+            "id": "faba_bean",
+            "display_name": "Faba Bean",
+            "enabled": true
+          },
+          {
+            "id": "strawberry",
+            "display_name": "Strawberry",
+            "enabled": true
+          },
+          {
+            "id": "melon",
+            "display_name": "Melon",
+            "enabled": true
+          },
+          {
+            "id": "watermelon",
+            "display_name": "Watermelon",
+            "enabled": true
+          },
+          {
+            "id": "grapes",
+            "display_name": "Grapes",
+            "enabled": true
+          },
+          {
+            "id": "citrus",
+            "display_name": "Citrus",
+            "enabled": true
+          },
+          {
+            "id": "mango",
+            "display_name": "Mango",
+            "enabled": true
+          },
+          {
+            "id": "guava",
+            "display_name": "Guava",
+            "enabled": true
+          },
+          {
+            "id": "date_palm",
+            "display_name": "Date Palm",
+            "enabled": true
+          },
+          {
+            "id": "wheat",
+            "display_name": "Wheat (archived)",
+            "enabled": false
+          },
+          {
+            "id": "maize",
+            "display_name": "Maize (archived)",
+            "enabled": false
+          }
+        ]
+      },
+      "expected_status": 200,
+      "assertion_passed": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/models/registry",
+      "request": null,
+      "status": 200,
+      "content_type": "application/json",
+      "response": {
+        "model_version": "1.2.3",
+        "input_contract": {
+          "features": [
+            "Tair",
+            "Rhair",
+            "CO2air",
+            "VentLee",
+            "Ventwind",
+            "Tout",
+            "Rhout",
+            "Windsp",
+            "Rain",
+            "Iglob"
+          ],
+          "number_of_readings": 6,
+          "reading_interval_minutes": 5,
+          "forecast_horizon_minutes": 10
+        },
+        "outputs": [
+          "Predicted_Tair",
+          "Predicted_Rhair"
+        ],
+        "configured_roles": {
+          "temperature": {
+            "type": "catboost",
+            "file": "catboost_tair.cbm",
+            "input_features": 120,
+            "target": "Tair",
+            "adapter_version": "1",
+            "deployment_policy": "persistence_fallback",
+            "status": "experimental_test_underperformance",
+            "status_reason": "Historical chronological Test evaluation did not beat the persistence baseline; CatBoost output is retained for diagnostics only until retraining on a representative dataset."
+          },
+          "humidity": {
+            "type": "gru",
+            "file": "gru_model.keras",
+            "input_shape": [
+              6,
+              10
+            ],
+            "target": "Rhair",
+            "adapter_version": "1",
+            "output_shape": 2
+          }
+        },
+        "crop_models": {
+          "tomato": {
+            "enabled": true,
+            "pipeline": "models.prediction_pipeline:PredictionPipeline",
+            "artifact_family": "catboost_gru",
+            "forecast_horizon_minutes": 10
+          },
+          "cucumber": {
+            "enabled": true,
+            "pipeline": "models.cucumber_prediction_pipeline:CucumberPredictionPipeline",
+            "artifact_family": "lightgbm_xgboost_extra_trees",
+            "forecast_horizon_minutes": 10
+          }
+        },
+        "default_crop": "tomato",
+        "registered_adapter_types": [
+          "catboost",
+          "gru",
+          "keras"
+        ],
+        "note": "Crop pipelines are isolated by crop id. New crop models must implement the shared prediction output contract and preserve their own preprocessing/artifact contract."
+      },
+      "expected_status": 200,
+      "assertion_passed": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/workflow/plan",
+      "request": null,
+      "status": 200,
+      "content_type": "application/json",
+      "response": {
+        "schema_version": "1.0",
+        "plans": {
+          "open_field:recommend_crop": {
+            "sequence": [
+              "rule1",
+              "weather_context",
+              "rule2"
+            ],
+            "execution_policy": "optional_nodes_run_only_with_data",
+            "note": "No actuation. Disease requires a real leaf image. Climate requires six cadenced readings."
+          },
+          "open_field:plant_selected_crop": {
+            "sequence": [
+              "rule1",
+              "weather_context",
+              "rule2"
+            ],
+            "execution_policy": "optional_nodes_run_only_with_data",
+            "note": "No actuation. Disease requires a real leaf image. Climate requires six cadenced readings."
+          },
+          "open_field:monitor_existing_crop": {
+            "sequence": [
+              "rule1",
+              "weather_context",
+              "rule4",
+              "disease_model",
+              "rule5"
+            ],
+            "execution_policy": "optional_nodes_run_only_with_data",
+            "note": "No actuation. Disease requires a real leaf image. Rule 4 is an optional independent branch — it runs only when its own irrigation inputs are supplied; it is never a gate on the disease branch. Open-field irrigation evaluation requires the explicit software-only simulation opt-in."
+          },
+          "greenhouse:recommend_crop": {
+            "sequence": [
+              "rule1",
+              "greenhouse_observations",
+              "rule2"
+            ],
+            "execution_policy": "optional_nodes_run_only_with_data",
+            "note": "No actuation. Disease requires a real leaf image. Climate requires six cadenced readings."
+          },
+          "greenhouse:plant_selected_crop": {
+            "sequence": [
+              "rule1",
+              "greenhouse_observations",
+              "rule2"
+            ],
+            "execution_policy": "optional_nodes_run_only_with_data",
+            "note": "No actuation. Disease requires a real leaf image. Climate requires six cadenced readings."
+          },
+          "greenhouse:monitor_existing_crop": {
+            "sequence": [
+              "rule1",
+              "climate_model",
+              "rule3",
+              "rule4",
+              "disease_model",
+              "rule5"
+            ],
+            "execution_policy": "optional_nodes_run_only_with_data",
+            "note": "No actuation. Disease requires a real leaf image. Climate requires six cadenced readings. Rule 3 and climate inference do not gate Rule 4; Rule 4 runs independently when its own irrigation inputs are supplied."
+          }
+        }
+      },
+      "expected_status": 200,
+      "assertion_passed": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/integration/status",
+      "request": null,
+      "status": 200,
+      "content_type": "application/json",
+      "response": {
+        "workflow_version": "unified_v1",
+        "canonical_core": "team_v1.2.4",
+        "disease_source": "v1.5",
+        "rules_1_to_4_authority": "team_core",
+        "component_registry": {
+          "authoritative_core_rules": {
+            "active": {
+              "rule1": "team_v1_2_4",
+              "rule2": "rule2_comprehensive_v3",
+              "rule3": "team_v1_2_4",
+              "rule4": "team_v1_2_4"
+            },
+            "previous_active": {
+              "rule1": null,
+              "rule2": "rule2_comprehensive_v2",
+              "rule3": null,
+              "rule4": null
+            },
+            "components": {
+              "rule1": {
+                "team_v1_2_4": {
+                  "version": "team-v1.2.4-patch01",
+                  "type": "team_builtin_v1"
+                }
+              },
+              "rule2": {
+                "team_v1_2_4": {
+                  "version": "team-v1.2.4-patch01",
+                  "type": "team_builtin_v1"
+                },
+                "rule2_comprehensive_v2": {
+                  "version": "rule2-comprehensive-v2.0.0",
+                  "type": "reviewed_rule_plugin_v1"
+                },
+                "rule2_comprehensive_v3": {
+                  "version": "rule2-comprehensive-v3.0.0",
+                  "type": "reviewed_rule_plugin_v1"
+                }
+              },
+              "rule3": {
+                "team_v1_2_4": {
+                  "version": "team-v1.2.4-patch01",
+                  "type": "team_builtin_v1"
+                }
+              },
+              "rule4": {
+                "team_v1_2_4": {
+                  "version": "team-v1.2.4-patch01",
+                  "type": "team_builtin_v1"
+                }
+              }
+            },
+            "source": "team_v1.2.4_rules_1_4",
+            "note": "Only reviewed replacement code is eligible; all actions require validation."
+          },
+          "disease_rule5_and_guidance": {
+            "active": {
+              "rule5_guidance": "integrated_v1_6",
+              "rule5": "integrated_v1_6"
+            },
+            "versions": {
+              "rule5_guidance": {
+                "reference_checked_v1_4": {
+                  "version": "v1.4-reference-checked-20261111",
+                  "type": "guidance_json_v1",
+                  "release_status": "reference_checked_not_specialist_approved"
+                },
+                "integrated_v1_6": {
+                  "version": "v1.6-integrated-management-draft-20261116",
+                  "type": "guidance_json_v1",
+                  "release_status": "expanded_management_draft_not_locally_approved"
+                }
+              },
+              "rule5": {
+                "builtin_v1": {
+                  "version": "original_rule5_v1",
+                  "type": "builtin_rule_v1",
+                  "release_status": "development_only_specialist_review_pending"
+                },
+                "integrated_v1_6": {
+                  "version": "rule5-v1.6-management-output",
+                  "type": "builtin_rule_v1",
+                  "release_status": "expanded_research_advisory_not_specialist_approved"
+                }
+              }
+            }
+          },
+          "disease_models": {
+            "cucumber": "v1",
+            "tomato": "v1"
+          },
+          "team_climate_models_registry": "/api/v1/models/crops",
+          "legacy_rules_1_4": "archived_compatibility_only_not_used_by_unified_workflow",
+          "specialist_approved": false,
+          "live_hardware_actuation_enabled": false
+        },
+        "disease_models": {
+          "active": {
+            "cucumber": "v1",
+            "tomato": "v1"
+          },
+          "models": {
+            "cucumber": {
+              "v1": {
+                "version": "cucumber-model-v1.0.0",
+                "architecture": "EfficientNet-B0 + YOLO11n selective fusion",
+                "classes": [
+                  "Anthracnose",
+                  "Bacterial_Wilt",
+                  "Downy_Mildew",
+                  "Healthy",
+                  "Powdery_Mildew",
+                  "Gummy_Stem_Blight"
+                ],
+                "preprocessing": {
+                  "classifier_input": [
+                    224,
+                    224
+                  ],
+                  "method": "PIL RGB EXIF transpose, thumbnail-fit to 224x224 gray-pad #808080; ImageNet normalization",
+                  "detector_imgsz": 640
+                },
+                "adapter_type": "cucumber_hybrid_v1",
+                "release_status": "development_only_external_validation_pending"
+              }
+            },
+            "tomato": {
+              "v1": {
+                "version": "tomato-model-v1.0.0-integration",
+                "architecture": "EfficientNet-B0",
+                "classes": [
+                  "Tomato___Bacterial_spot",
+                  "Tomato___Early_blight",
+                  "Tomato___Late_blight",
+                  "Tomato___Leaf_Mold",
+                  "Tomato___Septoria_leaf_spot",
+                  "Tomato___Spider_mites Two-spotted_spider_mite",
+                  "Tomato___Target_Spot",
+                  "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+                  "Tomato___Tomato_mosaic_virus",
+                  "Tomato___healthy"
+                ],
+                "preprocessing": {
+                  "classifier_input": [
+                    224,
+                    224
+                  ],
+                  "method": "PIL RGB EXIF transpose, direct 224x224 resize; ImageNet normalization"
+                },
+                "adapter_type": "tomato_efficientnet_b0",
+                "release_status": "validation_blocked_development_only"
+              }
+            }
+          }
+        },
+        "climate_models_loaded": false,
+        "hardware_actuation_enabled": false,
+        "scientific_diagnosis_certified": false
+      },
+      "expected_status": 200,
+      "assertion_passed": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/workflow/evaluate",
+      "request": {
+        "environment": "open_field",
+        "scenario": "recommend_crop",
+        "not_a_workflow_field": true
+      },
+      "status": 422,
+      "content_type": "application/json",
+      "response": {
+        "detail": [
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "not_a_workflow_field"
+            ],
+            "msg": "Extra inputs are not permitted",
+            "input": true
+          }
+        ]
+      },
+      "expected_status": 422,
+      "assertion_passed": true,
+      "negative_control": "extra forbidden WorkflowRequest field rejected at request validation before handler; no evaluation/mutation expected",
+      "buffered_readings_before": 0,
+      "buffered_readings_after": 0
+    }
+  ],
+  "assertions": {
+    "source_blobs_verified": true,
+    "db_path_isolated": true,
+    "openapi_parsed_equal_preserved": true,
+    "openapi_byte_identical_canonical": true,
+    "route_reconciliation_57_56_1": true,
+    "read_only_gets_all_200": true,
+    "negative_extra_field_422": true,
+    "buffer_unchanged": true
+  }
+}

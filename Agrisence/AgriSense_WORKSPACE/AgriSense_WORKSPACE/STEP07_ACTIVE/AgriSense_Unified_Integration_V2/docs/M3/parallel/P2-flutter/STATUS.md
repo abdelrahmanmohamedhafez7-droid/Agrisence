@@ -1,49 +1,36 @@
-# P2 CP01 Status
+# P2 CP01-R4 Status
 
 **As of:** 2026-12-12 UTC  
-**State:** `IN_PROGRESS / BLOCKED_WITH_ACTUAL_EVIDENCE` — CP01 evidence is locally validated; durable publication is not complete from this fixed branch allocation.  
-**Pinned backend base:** `ad0ee98dfd76346f7e0e341b0558d8a023cf08d3`  
+**Checkpoint:** `P2_CP01_R4_CONTRACT_QUALIFICATION`  
+**State:** `VALIDATED_LOCAL_CHECKPOINT_PATCH_READY` (Arena-branch-bound allocation; patch and transfer inventory prepared for Independent P2 Central publication onto `refs/heads/parallel/p2-flutter-handoff`)  
+**Published CP01 Entry:** `89832b6a0c685fc0198ac3f81f751c877b470bd2` (tree `a9908afe9ba9d231e8e1aa1e240b98e36ac9a269`, parent `ad0ee98dfd76346f7e0e341b0558d8a023cf08d3`)  
+**Pinned backend base:** `ad0ee98dfd76346f7e0e341b0558d8a023cf08d3` (tree `2857740bc8733b6db5336f855138c854a476c451`)  
 **A4 final ref:** `40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9` (read-only)  
 **Lane accepted:** `false`  
 **Project accepted:** `false`
 
-## Summary of work completed
+## Central publication recovery & historical note
 
-1. Pinned source identity and selected backend contract/config/model/hardware evidence were reviewed at the exact base above.
-2. A method/path inventory was reconciled against the imported application and generated OpenAPI. OpenAPI reports version 3.1.0, 48 paths, 56 operations, and 22 component schemas. The 57 source route registrations reconcile as 56 OpenAPI-visible operations plus one legacy hidden `GET /health` route; all visible method/path pairs match exactly.
-3. A4 Flutter package, inventories, compatibility documents, and artifact manifest were inspected at the fixed final ref. Its 76 manifest-listed artifacts matched declared sizes and SHA-256 values; 70 JSON artifacts parsed. A4's strict execution record is 35 passed, 0 failed, 0 skipped. The Flutter package remains `STATIC_INVENTORY_ONLY`.
-4. A safe isolated in-process TestClient probe returned 200 for 8 read-only GETs. One negative POST carrying an extra forbidden `WorkflowRequest` property returned 422 at validation and left the climate buffer unchanged (0 before, 0 after).
-5. Journey, rule, model, sensor, hardware, current/future, and safety constraints are documented in the linked CP01 artifacts.
-6. The complete raw OpenAPI JSON was copied to `contracts/openapi-current.json` (106,799 bytes; SHA-256 `8c86923bf41a9c2d5d220ca948dafe1fb1dc46c963aa5a8faeda5089df431cf8`). The temporary SQLite database and extraction-run JSON remain in `/tmp`.
-7. R1 preserved a 17-file pre-edit recovery copy and reverified the prior 16/16 artifact-manifest entries. Canonical status/handoff and evidence records were added under the same P2 root; no shared source, commit, or remote write was made.
-8. Post-addition local audit passed: all 56 package files were inventoried, all 37 JSON files parsed, all 55 non-self artifact-manifest entries matched current bytes/SHA-256, all 15 pinned-source blob IDs matched, all 76 A4 manifest artifacts and 70 A4 JSON files validated, all 22 component extracts matched the raw OpenAPI objects, and the 56-visible/1-hidden route reconciliation and A4 57/57 route-set match passed. Existing isolated TestClient evidence was validated, not rerun.
+Independent P2 Central recovered all 56 original CP01 files (340,010 bytes, 37 JSON files, 55 artifact-manifest entries, preserved `contracts/openapi-current.json` SHA-256 `8c86923bf41a9c2d5d220ca948dafe1fb1dc46c963aa5a8faeda5089df431cf8`) byte-for-byte from the R1 patch and published commit `89832b6a0c685fc0198ac3f81f751c877b470bd2` directly onto `refs/heads/parallel/p2-flutter-handoff`. The earlier R1 `arena/62c0e77d-agrisence` F04 branch-scope blocker is now resolved as a historical event and is no longer a current blocker.
 
-## Classification summary
+## CP01-R4 qualification summary
 
-- Observed read-only GET routes in this isolated ASGI check: `IMPLEMENTED_VERIFIED` **for the exact request, temporary environment, and returned status only**.
-- The single negative request-validation case: `IMPLEMENTED_VERIFIED` **for that exact schema rejection only**.
-- Backend route contracts and schemas not exercised end-to-end from Flutter: `IMPLEMENTED_NOT_VERIFIED`.
-- Persistent pump/vent simulation lifecycle behavior: `SIMULATION_ONLY`; CP01 did not execute mutations.
-- Future Flutter presentation/integration behavior: `PROPOSED_MOCK_ONLY` where illustrated in A4, otherwise `BLOCKED` pending separate implementation and acceptance.
-- Hardware actuation / commissioned telemetry: `BLOCKED` (disabled/uncommissioned at source and inventory status).
-- Rules/features not appropriate to a journey (e.g. Rule 3 ventilation in open field): `NOT_APPLICABLE`.
+1. **Entry & preservation verified:** `89832b6a0c685fc0198ac3f81f751c877b470bd2` (tree `a9908afe9ba9d231e8e1aa1e240b98e36ac9a269`, parent `ad0ee98dfd76346f7e0e341b0558d8a023cf08d3`), ancestry from `ad0ee98dfd76346f7e0e341b0558d8a023cf08d3` verified, all 56 original files verified byte-for-byte, and all preserved CP01 raw evidence (`evidence/cp01/*`, `evidence/CP01-evidence.json`, `evidence/CP01-runtime-verification.md`, `contracts/openapi-current.json`, `schemas/current/*`) retained unchanged.
+2. **GAP-01 closed:** Updated `STATUS.md`, `STATUS.json`, `README.md`, `CHANGELOG.md`, `RECOVERY.md`, `HANDOFF_MANIFEST.json`, `manifests/contract-manifest.json`, and `manifests/artifact-manifest.json` to reflect Central CP01 entry `89832b6a0c685fc0198ac3f81f751c877b470bd2` and CP01-R4 results.
+3. **GAP-02 closed:** Created standalone reproducible probe `conformance/cp01_runtime_probe.py` and `conformance/CP01_RUNTIME_REPRODUCTION.md`; executed against `api.app` in an isolated scratch SQLite DB (`Python 3.11.2`, `FastAPI 0.168.0`, `Starlette 1.10.0`, `Pydantic 2.14.4`, `httpx 0.29.0`, `python-multipart 0.0.34`, `Pillow 13.0.0`, `pytest 9.2.0`; `numpy`, `torch`, `uvicorn` not installed — not target dependency parity). Fresh `app.openapi()` matched `contracts/openapi-current.json` byte-for-byte (`106,799` bytes, SHA-256 `8c86923bf41a9c2d5d220ca948dafe1fb1dc46c963aa5a8faeda5089df431cf8`); all 8 read-only GETs returned `200` and negative `POST /api/v1/workflow/evaluate` returned `422` (`extra_forbidden`, climate buffer `0 -> 0`), matching historical CP01 payloads. Evidence stored under `evidence/cp01-r4/`.
+4. **GAP-03 & GAP-04 closed:** Completed the source-grounded 57-route census in `contracts/endpoint-inventory.json` (56 OpenAPI-visible + 1 hidden `GET /health`), recording stable `endpoint_id`s, exact handler file/symbol/line/blob identities, path/query/header/form/body parameters, `OBSERVED_RUNTIME_RESPONSE` vs `SOURCE_DERIVED_RESPONSE` field lists, source-supported status codes, `_trusted_adapter` 403 auth restrictions, scope partitions, consumer/UI eligibility classifications, side effects, idempotency, journey applicability, and verification status.
+5. **GAP-05 closed:** Promoted the 9 runtime-verified payloads (8 read-only `GET 200` + 1 negative `POST 422`) into `fixtures/current/` with `fixtures/current/fixture-manifest.json`, canonical payload hashes, historical CP01 + R4 provenance, and strict segregation from unimplemented `PROPOSED_MOCK_ONLY` fixtures.
+6. **Durable conformance checks:** Added `conformance/validate_cp01_r4.py` and `conformance/test_cp01_r4_conformance.py` covering positive integrity/scope/reconciliation checks and 4 isolated negative controls (`duplicate_endpoint_id`, `incorrect_fixture_provenance`, `incorrect_manifest_hash`, `unclassified_proposed_live_capability`).
 
-These labels are scoped; they do not turn the overall lane or project into accepted work.
+## Publication status (this allocation)
 
-## Not done / unresolved
+This sandbox session is fixed to local branch `arena/3d1e2a32-agrisence` (branched from `89832b6a0c685fc0198ac3f81f751c877b470bd2`). Pushing directly to `refs/heads/parallel/p2-flutter-handoff` or publishing an extra Arena remote ref is not permitted. All CP01-R4 additions and modifications remain strictly inside `docs/M3/parallel/P2-flutter/` and are recorded in `evidence/cp01-r4/transfer-inventory.json` and `evidence/cp01-r4/TRANSFER_INSTRUCTIONS.md` for Independent Central publication via the Arena Diff patch.
 
-- No Flutter source was built, run, imported, or changed. No Dart runtime, generated client, device/browser check, or client/backend interoperability test was executed.
-- No live HTTP server was started; no production deployment, CORS, authentication, TLS, broker, notification, or device transport was tested.
-- The temporary Python 3.11.2 environment and dependency versions differ from the project's declared runtime target; installed NumPy, Torch, and Uvicorn were absent. Climate/disease model inference was not loaded in the safe CP01 probe.
-- Static handler-level HTTP error inspection is not an exhaustive route/error guarantee. Error-code reconciliation remains a review item.
-- A4's broader 61-route interface inventory and 57-endpoint Flutter inventory have different counting scopes; the latter was compared with pinned source routes. Workflow routes must include the router mount prefix `/api/v1` when comparing decorator-only paths.
-- Profile catalog evidence is 20 total records, 18 enabled and two disabled/archived (`wheat`, `maize`); nine enabled profiles mark greenhouse support. These are catalog facts, not proof of trained model coverage.
+## Remaining limitations
 
-## Review gates before closing CP01
+- No Flutter/Dart SDK, generated client, or client-to-backend interoperability test was executed.
+- Supplementary Python `3.11.2` runtime lacks `numpy`, `torch`, `uvicorn`, `pandas`, `catboost`, `xgboost`, `lightgbm`, and `tensorflow` (not dependency parity with `requirements.txt` / `requirements-unified.txt`).
+- Only 8 read-only `GET` endpoints and 1 negative `POST` validation case are `IMPLEMENTED_VERIFIED` for their narrow isolated ASGI scope; positive workflows, disease inference, climate cycles, database mutations, and hardware commissioning remain unverified/blocked.
+- Public end-user auth/JWT, roles, tenant isolation, pagination, WebSockets, FCM, and typed OpenAPI 200 response DTOs are not established in the pinned backend source.
 
-- Independently verify source refs and every manifest path/hash using a non-destructive, P2-root-only procedure.
-- Review the method/path census, error-code caveats, and all scoped labels; resolve any accidental presentation of a simulation or illustrative example as an operational capability.
-- Confirm artifact changes remain entirely within the P2 owned root and do not overlap another owner's files.
-- Authenticated readback now confirms `refs/heads/parallel/p2-flutter-handoff` exists at `ad0ee98dfd76346f7e0e341b0558d8a023cf08d3` (tree `2857740bc8733b6db5336f855138c854a476c451`, parent `a3ee12cd525292a9c8678ed53597bb0321155aba`); the remote has 30 heads. No CP01 commit or remote write has been made.
-- The active local branch remains `arena/62c0e77d-agrisence` at `d62fd8313f1ff9d566c381ac1e784a943cdc9d33`, directly above the pinned base. That existing commit adds/modifies three F04 Central evidence paths outside P2; pushing this branch to the P2 target would violate the exclusive P2 changed-path boundary. No checkout, branch switch, or attempt to push this branch was performed. Publication is blocked in this allocation; a clean-base publication context is required.
-- Preserve `lane_accepted=false`, `project_accepted=false`; next milestone remains CP01 review, not full Flutter handoff.
+**Next action:** `INDEPENDENT_P2_CENTRAL_CP01_FINAL_REVIEW` (after Independent Central applies and publishes the Arena Diff patch onto `refs/heads/parallel/p2-flutter-handoff`).

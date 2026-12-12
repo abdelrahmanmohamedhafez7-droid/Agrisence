@@ -1,365 +1,398 @@
 {
-  "manifest": "P2 CP01 artifact manifest",
-  "artifact_root": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/",
-  "created_on": "2026-12-12",
-  "checkpoint": "CP01",
-  "state": "REVIEW_REQUIRED",
+  "manifest": "P2 CP01-R4 artifact integrity manifest",
+  "checkpoint": "P2_CP01_R4_CONTRACT_QUALIFICATION",
+  "published_cp01_entry": "89832b6a0c685fc0198ac3f81f751c877b470bd2",
   "source_base": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "lane_accepted": false,
   "project_accepted": false,
-  "integrity_note": "Every artifact listed below is inside the P2 owned root and has its byte count and SHA-256 calculated from current file bytes. The list covers every regular file in the root except this manifest itself; the manifest is not self-hashed to avoid a recursive checksum. Recompute listed values after any content change.",
+  "manifest_self_hash": "NOT_RECORDED_SELF_REFERENTIAL",
+  "artifact_count_excluding_this_manifest": 77,
+  "total_bytes_excluding_this_manifest": 650418,
   "artifacts": [
     {
       "path": "CHANGELOG.md",
-      "purpose": "CP01/R1 additions, validation results, publication status and acceptance boundary.",
-      "sha256": "168bd00b449e97483035555d18d86be2a0635721023b84072b69a9d76cc61a55",
-      "bytes": 2068
+      "bytes": 2625,
+      "sha256": "07f438ddc886bcbe8754aa3daf40e664ef49c34373dddd19d4bc22caec1e61f0"
     },
     {
       "path": "HANDOFF_MANIFEST.json",
-      "purpose": "Canonical artifact mappings, scope, publication precondition and acceptance boundary.",
-      "sha256": "16b5453b54502e7915ac9cfee2543408712371d4b5fe90b65cffc6342a24048a",
-      "bytes": 5385
+      "bytes": 5454,
+      "sha256": "7d787868cd395f3d6a09da4be949933db6d78a8f40df7ecc2861ab2a66888d8a"
     },
     {
       "path": "README.md",
-      "purpose": "CP01 scope, source refs, evidence posture, package navigation and review boundary.",
-      "sha256": "1afcab4c0808ced123a335903cf4ba77e752a051371dbd4a8a2cce53252c0aad",
-      "bytes": 6543
+      "bytes": 3357,
+      "sha256": "a5b9f26c44c7c37d42268668077519a165d5a349a61c67b3b126968996defea0"
     },
     {
       "path": "RECOVERY.md",
-      "purpose": "Safe continuation facts, temporary-runtime caveats and non-destructive controls.",
-      "sha256": "8643f88b27e3c8bcf7c9778ac8d1e26520625ed98e694ab1a9e4ccdbca95f077",
-      "bytes": 5235
+      "bytes": 3028,
+      "sha256": "85a3cc631cc57a495cb1213166f6faad6f91293ac825db46c2fd29ac6287d2ec"
     },
     {
       "path": "SOURCE_PROVENANCE.json",
-      "purpose": "Byte-identical top-level copy of the complete pinned-source/A4 provenance manifest.",
-      "sha256": "99fdc198196ef99c642b22f5414749cc45f0c220daef000278737d6cbdeefa04",
-      "bytes": 6744
+      "bytes": 6744,
+      "sha256": "99fdc198196ef99c642b22f5414749cc45f0c220daef000278737d6cbdeefa04"
     },
     {
       "path": "STATUS.json",
-      "purpose": "Machine-readable R1 state, remote precondition, branch-scope blocker and false acceptance.",
-      "sha256": "2dd5e888b2ad1376e63db39f06b600d1f562c4dbe322ba7da8b2a6d0e23aeb5f",
-      "bytes": 4721
+      "bytes": 3275,
+      "sha256": "4abbda68bf8b25e5ac3e4878e93dd1773d51ad53f36eba3b9d7a6a9980f86c60"
     },
     {
       "path": "STATUS.md",
-      "purpose": "Checkpoint state, classifications, pinned source, publication readback and blocker.",
-      "sha256": "9d55042340589e5f335eb967d908ac88da5e2d2beb005fa7e2c7093dad893d2c",
-      "bytes": 6119
+      "bytes": 5708,
+      "sha256": "a3a61f161be0004a7d6a8e934d4021c3cc2aeccf2ae0c31b4ea41c2e7c951977"
     },
     {
       "path": "compatibility/A4-reuse-and-compatibility.md",
-      "purpose": "Read-only A4 reuse/compatibility assessment, evidence limits and non-acceptance caveats.",
-      "sha256": "de8fdf84a52b03977c370fbdea9ad6569a444695e249690f2fb33a48ba7becd7",
-      "bytes": 6903
+      "bytes": 6903,
+      "sha256": "de8fdf84a52b03977c370fbdea9ad6569a444695e249690f2fb33a48ba7becd7"
+    },
+    {
+      "path": "conformance/CP01_RUNTIME_REPRODUCTION.md",
+      "bytes": 3414,
+      "sha256": "5a5259364286e3b6bcd1d3eeff730b93347b7d0422e18bd2a4ebca2572987513"
+    },
+    {
+      "path": "conformance/cp01_runtime_probe.py",
+      "bytes": 20905,
+      "sha256": "9656b56808bec5d79d8abba0bbb5f22319e8c525cdd5b1dfd757337935ec41ec"
+    },
+    {
+      "path": "conformance/test_cp01_r4_conformance.py",
+      "bytes": 2287,
+      "sha256": "e3dcb202caefd28a6183b3fef3b8632540533a647686744ad97eeb7a91f10978"
+    },
+    {
+      "path": "conformance/validate_cp01_r4.py",
+      "bytes": 24759,
+      "sha256": "32522efaf2f00be1eecf9f035e9a02baa14060423377b733a811ff254ce5641e"
     },
     {
       "path": "contracts/endpoint-inventory.json",
-      "purpose": "Unique method/path inventory reconciled exactly with raw OpenAPI and runtime registrations.",
-      "sha256": "16c3c0a5c71aab5952f84d58d4692983941da8571ea95d42bd368a50f48b82cb",
-      "bytes": 15158
+      "bytes": 194313,
+      "sha256": "6657bee55d13937ab2fc84fc054b54b343d652370a6a38179bd982b492fb5d8f"
     },
     {
       "path": "contracts/error-contract.md",
-      "purpose": "Observed validation behavior and source-level error-status limitations.",
-      "sha256": "133394f71ff8c0c458c597204315741b8aed65206fadc3a1d604f4bc98d8ed94",
-      "bytes": 4002
+      "bytes": 4128,
+      "sha256": "d678a04c79db542bee4726ba3b63a8ae61c5d162aefaa8263ce27cf703fbbc07"
     },
     {
       "path": "contracts/fixtures/README.md",
-      "purpose": "Fixture provenance and explicit no-fabrication/no-A4-promotion policy.",
-      "sha256": "5e6ef2e433b1b52845f7fa710c5656acad9f5c12ac86e371cf36f6b622af5007",
-      "bytes": 1184
+      "bytes": 884,
+      "sha256": "fc9852f1990ffac38c71bfd95ac731320b45c4f48f438174c4fa172440a77fda"
     },
     {
       "path": "contracts/openapi-availability.md",
-      "purpose": "Pinned import extraction method, environment, route counts and limitations.",
-      "sha256": "1fcd56f11c2e8de96aec6e32eacf3168e7e425a3ee78288fc14ced013dd39989",
-      "bytes": 4160
+      "bytes": 4966,
+      "sha256": "9892dd6a9a5dce4e8f48674900deff0703f9bb0e07cd69f90336c520c1e98225"
     },
     {
       "path": "contracts/openapi-current.json",
-      "purpose": "Complete raw OpenAPI JSON from the pinned app import, with exact byte count and SHA-256.",
-      "sha256": "8c86923bf41a9c2d5d220ca948dafe1fb1dc46c963aa5a8faeda5089df431cf8",
-      "bytes": 106799
+      "bytes": 106799,
+      "sha256": "8c86923bf41a9c2d5d220ca948dafe1fb1dc46c963aa5a8faeda5089df431cf8"
     },
     {
       "path": "contracts/schema-snapshots.json",
-      "purpose": "Focused source-backed request/schema summaries; not a replacement for full OpenAPI.",
-      "sha256": "259ae7bca9978ad6ff15e2970ce27923b105c1faeb37522b028a57fb7ae16471",
-      "bytes": 10522
+      "bytes": 10522,
+      "sha256": "259ae7bca9978ad6ff15e2970ce27923b105c1faeb37522b028a57fb7ae16471"
     },
     {
       "path": "evidence/CP01-evidence.json",
-      "purpose": "Machine-readable CP01 counts, request outcomes, provenance and false acceptance state.",
-      "sha256": "e092e13a7ca2de90723c86b1c39ac9833c24f2b9775a0b31b3628144a38c7435",
-      "bytes": 5349
+      "bytes": 5349,
+      "sha256": "e092e13a7ca2de90723c86b1c39ac9833c24f2b9775a0b31b3628144a38c7435"
     },
     {
       "path": "evidence/CP01-runtime-verification.md",
-      "purpose": "Human-readable isolated TestClient/OpenAPI evidence and narrow verification scope.",
-      "sha256": "dc4a4e648433951ae1eb47f2ee184cc57006f7e85742bb44c1249a59d7e708ae",
-      "bytes": 5188
+      "bytes": 5188,
+      "sha256": "dc4a4e648433951ae1eb47f2ee184cc57006f7e85742bb44c1249a59d7e708ae"
     },
     {
       "path": "evidence/cp01/CP01-evidence.json",
-      "purpose": "Canonical CP01 evidence copy retained under the R1 evidence namespace.",
-      "sha256": "e092e13a7ca2de90723c86b1c39ac9833c24f2b9775a0b31b3628144a38c7435",
-      "bytes": 5349
+      "bytes": 5349,
+      "sha256": "e092e13a7ca2de90723c86b1c39ac9833c24f2b9775a0b31b3628144a38c7435"
     },
     {
       "path": "evidence/cp01/README.md",
-      "purpose": "CP01 evidence index and verification-scope distinctions.",
-      "sha256": "b7a95db3ab0000e86528170e8c38574227d5b8aa7798b327cdc22b7b6a2020d3",
-      "bytes": 1215
+      "bytes": 1215,
+      "sha256": "b7a95db3ab0000e86528170e8c38574227d5b8aa7798b327cdc22b7b6a2020d3"
     },
     {
       "path": "evidence/cp01/pre-r1-existing-artifact-sha256.txt",
-      "purpose": "Pre-edit SHA-256 inventory for the previously existing CP01 artifact subset.",
-      "sha256": "81b9342767c97ad60aa8574a14c4f36b7e5d7d338a3f85ca157427e0579f632c",
-      "bytes": 1628
+      "bytes": 1628,
+      "sha256": "81b9342767c97ad60aa8574a14c4f36b7e5d7d338a3f85ca157427e0579f632c"
     },
     {
       "path": "evidence/cp01/publication-blocker.md",
-      "purpose": "Human-readable explanation of the fixed-branch P2 publication blocker.",
-      "sha256": "9566b6e471371dfde948bc6c24e1012c6b409d95a1f22324762d5dc56943e88e",
-      "bytes": 1937
+      "bytes": 1937,
+      "sha256": "9566b6e471371dfde948bc6c24e1012c6b409d95a1f22324762d5dc56943e88e"
     },
     {
       "path": "evidence/cp01/publication-precondition.json",
-      "purpose": "Authenticated target readback, exact base identity, package validation, remote inventory and no-write result.",
-      "sha256": "e9c6e39d3a0df28825d1e9f9697d56fa83a8fa7a0537da53a6f3112d3b590827",
-      "bytes": 4317
+      "bytes": 4317,
+      "sha256": "e9c6e39d3a0df28825d1e9f9697d56fa83a8fa7a0537da53a6f3112d3b590827"
     },
     {
       "path": "evidence/cp01/recovery-integrity.json",
-      "purpose": "Pre-checkout recovery-copy and SHA-256 preservation record.",
-      "sha256": "c46dbf5271945bdc9875e642b2a0a43eec428d404e49cb5dfb511f1cee841c92",
-      "bytes": 693
+      "bytes": 693,
+      "sha256": "c46dbf5271945bdc9875e642b2a0a43eec428d404e49cb5dfb511f1cee841c92"
     },
     {
       "path": "evidence/cp01/remote-refs-prepublication.txt",
-      "purpose": "Captured remote head names and commit IDs from the prepublication inventory.",
-      "sha256": "12526e2ee54dcd6da773f779125051c1c35e7188854782c87899bdf0eb6e4fc8",
-      "bytes": 2343
+      "bytes": 2343,
+      "sha256": "12526e2ee54dcd6da773f779125051c1c35e7188854782c87899bdf0eb6e4fc8"
     },
     {
       "path": "evidence/cp01/runtime-command-record.md",
-      "purpose": "Record distinguishing the shown invocation shape from the unsaved original probe body.",
-      "sha256": "75fb064f936067f663dbb76ca875ff5a75cbd7d712d9999e89da6b1291c7b110",
-      "bytes": 2356
+      "bytes": 2356,
+      "sha256": "75fb064f936067f663dbb76ca875ff5a75cbd7d712d9999e89da6b1291c7b110"
     },
     {
       "path": "evidence/cp01/runtime-extraction.json",
-      "purpose": "Byte-identical sanitized source/environment/route/OpenAPI/TestClient extraction record.",
-      "sha256": "528160378508dc577d09f4f942e316dd39efaa9bc29cc38232fdca5f6f8420a1",
-      "bytes": 30663
+      "bytes": 30663,
+      "sha256": "528160378508dc577d09f4f942e316dd39efaa9bc29cc38232fdca5f6f8420a1"
     },
     {
       "path": "evidence/cp01/runtime-verification.md",
-      "purpose": "Detailed safe in-process request evidence and explicit non-verification boundaries.",
-      "sha256": "dc4a4e648433951ae1eb47f2ee184cc57006f7e85742bb44c1249a59d7e708ae",
-      "bytes": 5188
+      "bytes": 5188,
+      "sha256": "dc4a4e648433951ae1eb47f2ee184cc57006f7e85742bb44c1249a59d7e708ae"
+    },
+    {
+      "path": "evidence/cp01-r4/TRANSFER_INSTRUCTIONS.md",
+      "bytes": 1912,
+      "sha256": "c91e4d2d1f8af1bddc9486b927f559df962bdae09f0d1ccc4a3b54df722b21a3"
+    },
+    {
+      "path": "evidence/cp01-r4/openapi-comparison.json",
+      "bytes": 561,
+      "sha256": "b7de4e8715b5968fb2ab68ae64a82c1992f4fcb61f5fa24dd9ad95f8d2bc5082"
+    },
+    {
+      "path": "evidence/cp01-r4/publication-precondition.json",
+      "bytes": 2316,
+      "sha256": "bce661275fdd9a76d5628907238cfd51ba84871a0677c3df8e809a6fffc9e512"
+    },
+    {
+      "path": "evidence/cp01-r4/remote-refs-snapshot.txt",
+      "bytes": 3234,
+      "sha256": "1d241031371c47f37ea9facf1f61b2331485419fbfac1791c295b20fa7f3ce2d"
+    },
+    {
+      "path": "evidence/cp01-r4/runtime-command-record.md",
+      "bytes": 1992,
+      "sha256": "35bf3fb573204e03ba682efd4eb4f06655a74e14640cf687b0131b992353ffc0"
+    },
+    {
+      "path": "evidence/cp01-r4/runtime-extraction.json",
+      "bytes": 33896,
+      "sha256": "0e304cf4969d27239138ce1d0b4e40a828faa0781d8fe14c119cdc4b6b5cfd19"
+    },
+    {
+      "path": "evidence/cp01-r4/runtime-verification.md",
+      "bytes": 2648,
+      "sha256": "129b450c7913f14b798fbdc190652c92fd65b9d67988e447b34281dc4778bed3"
+    },
+    {
+      "path": "evidence/cp01-r4/transfer-inventory.json",
+      "bytes": 15457,
+      "sha256": "bf2e94ae8b44d8ec3dfa742e817acc1c6038edd50e35596e79889c986583aeb8"
     },
     {
       "path": "fixtures/current/README.md",
-      "purpose": "Current fixture state: zero verified fixtures; observed negative request is evidence only.",
-      "sha256": "4633586f1eef3fc7e48837e2427b6f127b20e06447eaeaf12c7bcc2b7c2a1cd9",
-      "bytes": 709
+      "bytes": 1763,
+      "sha256": "4e3923f7d1ff9e213a7019c8da4d867dad2b1fa22a7530d7eb3bb18517077152"
+    },
+    {
+      "path": "fixtures/current/fixture-manifest.json",
+      "bytes": 5622,
+      "sha256": "bcf0c1cc358e0474e1927394badcab22f36919f1ea9116cc20cb0c9eee3f5ace"
+    },
+    {
+      "path": "fixtures/current/get_api_v1_health.200.json",
+      "bytes": 2526,
+      "sha256": "58079d5f651bbaddccfd2dab6b176ff6ab045cf28be24a013dc0eb57cfe9392f"
+    },
+    {
+      "path": "fixtures/current/get_api_v1_integration_status.200.json",
+      "bytes": 7619,
+      "sha256": "c9914e69d39ce3542812abbdefecd59089c4a87b48d136df2a11812576c0806e"
+    },
+    {
+      "path": "fixtures/current/get_api_v1_iot_contracts.200.json",
+      "bytes": 2918,
+      "sha256": "48ec30eeaacfdb9db774c488ad4867bf3f769c904ab996341530d6315a1d5c49"
+    },
+    {
+      "path": "fixtures/current/get_api_v1_iot_status.200.json",
+      "bytes": 2508,
+      "sha256": "159806de2fbac336c6a1437fe7e2592c25b62dca1b340bc7bda90dee8b871b5d"
+    },
+    {
+      "path": "fixtures/current/get_api_v1_models_registry.200.json",
+      "bytes": 4281,
+      "sha256": "969d3006e6e9a485d055997eb4130ea9541f0dd9536746ffdfcea5e366714cf8"
+    },
+    {
+      "path": "fixtures/current/get_api_v1_profiles_crops.200.json",
+      "bytes": 4366,
+      "sha256": "dfcc26b04460d2901d3da9c2a4d8683adb7a2afd95aace2a032bac5a240f8eba"
+    },
+    {
+      "path": "fixtures/current/get_api_v1_providers.200.json",
+      "bytes": 2316,
+      "sha256": "4ebb253e559593074820c5351c83fc56ceb0ac1ca80b73822222aae6ae09d92b"
+    },
+    {
+      "path": "fixtures/current/get_api_v1_workflow_plan.200.json",
+      "bytes": 4730,
+      "sha256": "b704ba26ae5189d05aed9833ab902c6bc04b26f856f5e17fbda8557f441b716e"
+    },
+    {
+      "path": "fixtures/current/post_api_v1_workflow_evaluate.extra_forbidden.422.json",
+      "bytes": 2833,
+      "sha256": "8985be2da95aeb67a5cf88139d5b850344e9f94dac194ebb5b186048b627e79f"
     },
     {
       "path": "gaps/current-future-gap-matrix.md",
-      "purpose": "Current, future, and blocked capability matrix for the P2 integration boundary.",
-      "sha256": "8678d93ec52d1bf05e3fc35fc3ad835e774dcbcb6d9ac2eb16ec641c05636e59",
-      "bytes": 8361
+      "bytes": 8361,
+      "sha256": "8678d93ec52d1bf05e3fc35fc3ad835e774dcbcb6d9ac2eb16ec641c05636e59"
     },
     {
       "path": "journeys/journey-rule-model-applicability.md",
-      "purpose": "Six journey plans with rule/model applicability and sensor/hardware safety constraints.",
-      "sha256": "cf942a6434de5389ca0e8b890f8cd3b3ea23edb6bfa6480f9b1ef793696349a4",
-      "bytes": 11292
+      "bytes": 11292,
+      "sha256": "cf942a6434de5389ca0e8b890f8cd3b3ea23edb6bfa6480f9b1ef793696349a4"
     },
     {
       "path": "manifests/contract-manifest.json",
-      "purpose": "OpenAPI version/counts, schema names, fixture state, raw document identity and safety caveats.",
-      "sha256": "5b61c45d559137679fbf8c633d3a4b738b049c7ca5d285edbc25eed721c356bc",
-      "bytes": 2660
+      "bytes": 3219,
+      "sha256": "37f8ae7dcf70d735521e2cf11184c437db467020bf8bc8af95d417a670966e46"
     },
     {
       "path": "manifests/source-manifest.json",
-      "purpose": "Pinned backend source blobs, fixed A4 provenance and runtime extraction method.",
-      "sha256": "99fdc198196ef99c642b22f5414749cc45f0c220daef000278737d6cbdeefa04",
-      "bytes": 6744
+      "bytes": 6744,
+      "sha256": "99fdc198196ef99c642b22f5414749cc45f0c220daef000278737d6cbdeefa04"
     },
     {
       "path": "schemas/current/ActivateOverrideIn.json",
-      "purpose": "Structurally extracted current OpenAPI component schema `ActivateOverrideIn`; mapped in schema-manifest.json.",
-      "sha256": "4363b60302168697232ab8b724a5f8f4be58ef3352c1c156ac1dc5635b245ebf",
-      "bytes": 1407
+      "bytes": 1407,
+      "sha256": "4363b60302168697232ab8b724a5f8f4be58ef3352c1c156ac1dc5635b245ebf"
     },
     {
       "path": "schemas/current/Body_disease_predict_api_v1_disease_predict_post.json",
-      "purpose": "Structurally extracted current OpenAPI component schema `Body_disease_predict_api_v1_disease_predict_post`; mapped in schema-manifest.json.",
-      "sha256": "d70854d51ab26d3bd6749e8553b351053fc5e32fb7bc7bd8d7ce5e374174f566",
-      "bytes": 829
+      "bytes": 829,
+      "sha256": "d70854d51ab26d3bd6749e8553b351053fc5e32fb7bc7bd8d7ce5e374174f566"
     },
     {
       "path": "schemas/current/Body_monitor_with_optional_image_api_v1_workflow_monitor_post.json",
-      "purpose": "Structurally extracted current OpenAPI component schema `Body_monitor_with_optional_image_api_v1_workflow_monitor_post`; mapped in schema-manifest.json.",
-      "sha256": "074618340b2daf3c0cc13d55e81f28f3e42ec98363a626a83ecee7f8394cdefa",
-      "bytes": 494
+      "bytes": 494,
+      "sha256": "074618340b2daf3c0cc13d55e81f28f3e42ec98363a626a83ecee7f8394cdefa"
     },
     {
       "path": "schemas/current/ConfirmedIrrigationIn.json",
-      "purpose": "Structurally extracted current OpenAPI component schema `ConfirmedIrrigationIn`; mapped in schema-manifest.json.",
-      "sha256": "f724ab7f5114182a813c6f7eefafecbb4fcb71e09ff2d5a9a78082f088bdeda1",
-      "bytes": 1442
+      "bytes": 1442,
+      "sha256": "f724ab7f5114182a813c6f7eefafecbb4fcb71e09ff2d5a9a78082f088bdeda1"
     },
     {
       "path": "schemas/current/CreatePumpOperationIn.json",
-      "purpose": "Structurally extracted current OpenAPI component schema `CreatePumpOperationIn`; mapped in schema-manifest.json.",
-      "sha256": "8d6d695d5794bb68e918f138f3c79c0911790e6cc61f52fd62082d132e2be2f4",
-      "bytes": 3089
+      "bytes": 3089,
+      "sha256": "8d6d695d5794bb68e918f138f3c79c0911790e6cc61f52fd62082d132e2be2f4"
     },
     {
       "path": "schemas/current/CreateVentOperationIn.json",
-      "purpose": "Structurally extracted current OpenAPI component schema `CreateVentOperationIn`; mapped in schema-manifest.json.",
-      "sha256": "1242f9ddeb49f01c213e9c98fd88954efd05004f3bd0092b0f439d3ef27a27e3",
-      "bytes": 2154
+      "bytes": 2154,
+      "sha256": "1242f9ddeb49f01c213e9c98fd88954efd05004f3bd0092b0f439d3ef27a27e3"
     },
     {
       "path": "schemas/current/CycleContext.json",
-      "purpose": "Structurally extracted current OpenAPI component schema `CycleContext`; mapped in schema-manifest.json.",
-      "sha256": "7f86a03b6caba412c494d94bbd25b1bc15d03b6d175ea829aad94039bc38204b",
-      "bytes": 3075
+      "bytes": 3075,
+      "sha256": "7f86a03b6caba412c494d94bbd25b1bc15d03b6d175ea829aad94039bc38204b"
     },
     {
       "path": "schemas/current/CycleVentSafetyIn.json",
-      "purpose": "Structurally extracted current OpenAPI component schema `CycleVentSafetyIn`; mapped in schema-manifest.json.",
-      "sha256": "7f3f17a937d6174ea99641e48b3f5e4b7ca1c6a8498d134c360c401494d3b977",
-      "bytes": 1244
+      "bytes": 1244,
+      "sha256": "7f3f17a937d6174ea99641e48b3f5e4b7ca1c6a8498d134c360c401494d3b977"
     },
     {
       "path": "schemas/current/EvaluateVentIn.json",
-      "purpose": "Structurally extracted current OpenAPI component schema `EvaluateVentIn`; mapped in schema-manifest.json.",
-      "sha256": "eca905cf430210d8835fa510e285bafebfad3d3b0ec2a67962fc99e1acd3dde8",
-      "bytes": 1445
+      "bytes": 1445,
+      "sha256": "eca905cf430210d8835fa510e285bafebfad3d3b0ec2a67962fc99e1acd3dde8"
     },
     {
       "path": "schemas/current/HTTPValidationError.json",
-      "purpose": "Structurally extracted current OpenAPI component schema `HTTPValidationError`; mapped in schema-manifest.json.",
-      "sha256": "3869c07dc91f5fcd771b8579f35ad249a01d23dc33594edc45f8d247130c4915",
-      "bytes": 230
+      "bytes": 230,
+      "sha256": "3869c07dc91f5fcd771b8579f35ad249a01d23dc33594edc45f8d247130c4915"
     },
     {
       "path": "schemas/current/InitializeVentIn.json",
-      "purpose": "Structurally extracted current OpenAPI component schema `InitializeVentIn`; mapped in schema-manifest.json.",
-      "sha256": "c2e394d6729102871fa355f2f4fe663cd4bd769840b96cf8efbcc1c2b34c4ded",
-      "bytes": 1189
+      "bytes": 1189,
+      "sha256": "c2e394d6729102871fa355f2f4fe663cd4bd769840b96cf8efbcc1c2b34c4ded"
     },
     {
       "path": "schemas/current/IrrigationStateIn.json",
-      "purpose": "Structurally extracted current OpenAPI component schema `IrrigationStateIn`; mapped in schema-manifest.json.",
-      "sha256": "ea38c3893dea1cef1977c5c492a41bd82110b26d2d5a3647523bf5fbed15d587",
-      "bytes": 968
+      "bytes": 968,
+      "sha256": "ea38c3893dea1cef1977c5c492a41bd82110b26d2d5a3647523bf5fbed15d587"
     },
     {
       "path": "schemas/current/ObserveVentSafetyIn.json",
-      "purpose": "Structurally extracted current OpenAPI component schema `ObserveVentSafetyIn`; mapped in schema-manifest.json.",
-      "sha256": "0e34e5150330b594485a9ccf3d5b39e278be1873c2ec5fda51ec6f8cfa1b984e",
-      "bytes": 1185
+      "bytes": 1185,
+      "sha256": "0e34e5150330b594485a9ccf3d5b39e278be1873c2ec5fda51ec6f8cfa1b984e"
     },
     {
       "path": "schemas/current/PrePlantingRequest.json",
-      "purpose": "Structurally extracted current OpenAPI component schema `PrePlantingRequest`; mapped in schema-manifest.json.",
-      "sha256": "497a244bff7f3da1e93cedb8c39e543d6954ba9a429b5853fda72751ea81f459",
-      "bytes": 2595
+      "bytes": 2595,
+      "sha256": "497a244bff7f3da1e93cedb8c39e543d6954ba9a429b5853fda72751ea81f459"
     },
     {
       "path": "schemas/current/README.md",
-      "purpose": "Schema extraction method and distinction from a new or frozen contract version.",
-      "sha256": "c266fd70109f1596c162084e558b254841c1906597f8fc1721c3766b505e53c5",
-      "bytes": 844
+      "bytes": 844,
+      "sha256": "c266fd70109f1596c162084e558b254841c1906597f8fc1721c3766b505e53c5"
     },
     {
       "path": "schemas/current/ReadingIn.json",
-      "purpose": "Structurally extracted current OpenAPI component schema `ReadingIn`; mapped in schema-manifest.json.",
-      "sha256": "7306677d430a9c987b653d0ff27d8c5c37f0a57ed2acc0eb6dcd261628a5aa2d",
-      "bytes": 1339
+      "bytes": 1339,
+      "sha256": "7306677d430a9c987b653d0ff27d8c5c37f0a57ed2acc0eb6dcd261628a5aa2d"
     },
     {
       "path": "schemas/current/ReleaseOverrideIn.json",
-      "purpose": "Structurally extracted current OpenAPI component schema `ReleaseOverrideIn`; mapped in schema-manifest.json.",
-      "sha256": "1c87c803f88a900915ff6a79856878f43786657c315f36df1f0b4d8a57dfcd2f",
-      "bytes": 1159
+      "bytes": 1159,
+      "sha256": "1c87c803f88a900915ff6a79856878f43786657c315f36df1f0b4d8a57dfcd2f"
     },
     {
       "path": "schemas/current/TransitionPumpOperationIn.json",
-      "purpose": "Structurally extracted current OpenAPI component schema `TransitionPumpOperationIn`; mapped in schema-manifest.json.",
-      "sha256": "425f5e8a9b425cd6c14a936eff1f9cc517727d6c9da6f6abb0e3864300e450e8",
-      "bytes": 1511
+      "bytes": 1511,
+      "sha256": "425f5e8a9b425cd6c14a936eff1f9cc517727d6c9da6f6abb0e3864300e450e8"
     },
     {
       "path": "schemas/current/TransitionVentIn.json",
-      "purpose": "Structurally extracted current OpenAPI component schema `TransitionVentIn`; mapped in schema-manifest.json.",
-      "sha256": "68623d8ee3d18cbb084873e6fa9d9e78cc57a7f384996098458ccf1fb48e59e8",
-      "bytes": 3280
+      "bytes": 3280,
+      "sha256": "68623d8ee3d18cbb084873e6fa9d9e78cc57a7f384996098458ccf1fb48e59e8"
     },
     {
       "path": "schemas/current/ValidationError.json",
-      "purpose": "Structurally extracted current OpenAPI component schema `ValidationError`; mapped in schema-manifest.json.",
-      "sha256": "06fb9ea5f8517dc39688229ed2a68ca13a362a3fffed2cf3937aa0c35aa756f8",
-      "bytes": 617
+      "bytes": 617,
+      "sha256": "06fb9ea5f8517dc39688229ed2a68ca13a362a3fffed2cf3937aa0c35aa756f8"
     },
     {
       "path": "schemas/current/VentMeasurementIn.json",
-      "purpose": "Structurally extracted current OpenAPI component schema `VentMeasurementIn`; mapped in schema-manifest.json.",
-      "sha256": "c86ce6e3839519be494189179b191bc4f6b448d0aac80d74336b2e9bee3a4082",
-      "bytes": 857
+      "bytes": 857,
+      "sha256": "c86ce6e3839519be494189179b191bc4f6b448d0aac80d74336b2e9bee3a4082"
     },
     {
       "path": "schemas/current/VentWeatherSafetyIn.json",
-      "purpose": "Structurally extracted current OpenAPI component schema `VentWeatherSafetyIn`; mapped in schema-manifest.json.",
-      "sha256": "908065cc75e2ff9b9c9e2c21312f787cb43e54c0aeba6c6e4c4d575173f75490",
-      "bytes": 1225
+      "bytes": 1225,
+      "sha256": "908065cc75e2ff9b9c9e2c21312f787cb43e54c0aeba6c6e4c4d575173f75490"
     },
     {
       "path": "schemas/current/WorkflowRequest.json",
-      "purpose": "Structurally extracted current OpenAPI component schema `WorkflowRequest`; mapped in schema-manifest.json.",
-      "sha256": "56a4b0c14a7349c417f04014a6eb4125d5deee3e40cff78d8d256e97148cfe4f",
-      "bytes": 4685
+      "bytes": 4685,
+      "sha256": "56a4b0c14a7349c417f04014a6eb4125d5deee3e40cff78d8d256e97148cfe4f"
     },
     {
       "path": "schemas/current/schema-manifest.json",
-      "purpose": "Mapping of each of the 22 extracted component schemas to its raw OpenAPI JSON pointer.",
-      "sha256": "8c46459d93d610ed9d5d910020d079aa5fcaa289ee33a2fa78b08ab29efc5f8a",
-      "bytes": 4144
+      "bytes": 4144,
+      "sha256": "8c46459d93d610ed9d5d910020d079aa5fcaa289ee33a2fa78b08ab29efc5f8a"
     }
-  ],
-  "not_bundled": [
-    {
-      "path": "/tmp/agrisense-p2-cp01-runtime-final.4WcOMh/OPENAPI_CURRENT.json",
-      "reason": "The scratch source is outside the checkout; the byte-identical complete copy and SHA-256 are included at contracts/openapi-current.json."
-    },
-    {
-      "path": "/tmp/agrisense-p2-cp01-runtime-final.4WcOMh/runtime-extraction.json",
-      "reason": "The scratch source is outside the checkout; an exact byte-identical copy is retained at evidence/cp01/runtime-extraction.json."
-    },
-    {
-      "path": "/tmp/agrisense-p2-cp01-runtime-final.4WcOMh/isolation.sqlite3",
-      "reason": "Temporary isolated database; not a deliverable."
-    },
-    {
-      "path": "/tmp/agrisense-p2-cp01-venv/",
-      "reason": "Temporary environment; not a deliverable."
-    }
-  ],
-  "change_boundary": "Only files within the P2 owned root are intended deliverables. Do not stage, commit, or publish any item outside it.",
-  "manifest_self_hash": "NOT_RECORDED_SELF_REFERENTIAL",
-  "publication_revision": "R1",
-  "publication_state": "BLOCKED_LOCALLY_NO_COMMIT_OR_REMOTE_WRITE"
+  ]
 }
