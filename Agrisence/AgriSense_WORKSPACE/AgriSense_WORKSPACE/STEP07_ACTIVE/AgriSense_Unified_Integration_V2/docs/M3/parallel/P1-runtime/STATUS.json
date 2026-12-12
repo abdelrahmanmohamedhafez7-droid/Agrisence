@@ -1,0 +1,37 @@
+{
+  "lane": "P1",
+  "checkpoint": "P1-01-CP01",
+  "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "subject_role": "Pinned measured source, not containing commit",
+  "status": "DEVELOPMENT_CHECKPOINT",
+  "lane_accepted": false,
+  "project_accepted": false,
+  "completed": [
+    "authenticated entry",
+    "pinned source ledger",
+    "current allocation and focused probes",
+    "bounded archive verification",
+    "recovery plan"
+  ],
+  "remaining": [
+    "authorized publication",
+    "P1-02 through P1-05",
+    "RT02 and Central regression"
+  ],
+  "dependency_pins": {
+    "base": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+    "a3_final": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+    "a3_tested_candidate": "697f140e8cdc3cb4715f5704aedce6ba84b636c0",
+    "general_central": "d62fd8313f1ff9d566c381ac1e784a943cdc9d33"
+  },
+  "test_results": "evidence/CP01/10_FOCUSED_VALIDATION.txt",
+  "blockers": [
+    "No canonical runtime or GLVND",
+    "Missing build development inputs",
+    "Session branch differs from authorized publication ref"
+  ],
+  "next_action": "Independent P1 Central review; authorize intake and exact Chromium archive verification in an appropriately bound P1 session",
+  "general_central_review_required": true,
+  "owner_action_required": false
+}

@@ -1,0 +1,324 @@
+{
+  "/usr/bin/python3": {
+    "resolved": "/usr/bin/python3.11",
+    "binary": {
+      "sha256": "c6e1f1ef67ab331cbb83bfbd5bbb9b766fbb2228ce848b038141cb7d2cad3158",
+      "ldd": {
+        "status": "SURVIVING_VALID",
+        "exit": 0,
+        "stdout": "linux-vdso.so.1 (0x00007fff50d35000)\n\tlibm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f3ce4f31000)\n\tlibz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x00007f3ce4f12000)\n\tlibexpat.so.1 => /lib/x86_64-linux-gnu/libexpat.so.1 (0x00007f3ce4ee7000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f3ce4d05000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007f3ce5017000)",
+        "stderr": ""
+      },
+      "libraries": {
+        "/lib/x86_64-linux-gnu/libexpat.so.1": "a9a60cb5308ca1054427e2973b021ea63c2c801c71d8c0dc9d33218fee1d976a",
+        "/lib/x86_64-linux-gnu/libm.so.6": "7f2ca87f652f56b094462474b076749e90e689d0ecb9cb63c7679820b271b4e7",
+        "/lib64/ld-linux-x86-64.so.2": "02bcda52c1a5dfc236f94d9e5255b4a0e26347d8a372a5223b650e31f291ce3c",
+        "/lib/x86_64-linux-gnu/libz.so.1": "7e2a72b4c4b38c61e6962de6e3f4a5e9ae692e732c68deead10a7ce2135a7f68",
+        "/lib/x86_64-linux-gnu/libc.so.6": "6b4a45352fd0c540a9c7c718f35ce8c8e46a4e482f9d3885a910c32d1a0e1421"
+      },
+      "dynamic": {
+        "status": "SURVIVING_VALID",
+        "exit": 0,
+        "stdout": "Dynamic section at offset 0x545dd8 contains 27 entries:\n  Tag        Type                         Name/Value\n 0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]\n 0x0000000000000001 (NEEDED)             Shared library: [libz.so.1]\n 0x0000000000000001 (NEEDED)             Shared library: [libexpat.so.1]\n 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]\n 0x000000000000000c (INIT)               0x41f000\n 0x000000000000000d (FINI)               0x6d2c40\n 0x0000000000000019 (INIT_ARRAY)         0x946dc8\n 0x000000000000001b (INIT_ARRAYSZ)       8 (bytes)\n 0x000000000000001a (FINI_ARRAY)         0x946dd0\n 0x000000000000001c (FINI_ARRAYSZ)       8 (bytes)\n 0x000000006ffffef5 (GNU_HASH)           0x4003a0\n 0x0000000000000005 (STRTAB)             0x4105c0\n 0x0000000000000006 (SYMTAB)             0x403690\n 0x000000000000000a (STRSZ)              39718 (bytes)\n 0x000000000000000b (SYMENT)             24 (bytes)\n 0x0000000000000015 (DEBUG)              0x0\n 0x0000000000000003 (PLTGOT)             0x946fe8\n 0x0000000000000002 (PLTRELSZ)           11856 (bytes)\n 0x0000000000000014 (PLTREL)             RELA\n 0x0000000000000017 (JMPREL)             0x41b618\n 0x0000000000000007 (RELA)               0x41b3f0\n 0x0000000000000008 (RELASZ)             552 (bytes)\n 0x0000000000000009 (RELAENT)            24 (bytes)\n 0x000000006ffffffe (VERNEED)            0x41b230\n 0x000000006fffffff (VERNEEDNUM)         3\n 0x000000006ffffff0 (VERSYM)             0x41a0e6\n 0x0000000000000000 (NULL)               0x0",
+        "stderr": ""
+      }
+    },
+    "version": {
+      "status": "INCOMPATIBLE",
+      "exit": 0,
+      "stdout": "3.11.2",
+      "stderr": ""
+    },
+    "status": "INCOMPATIBLE",
+    "identity": {
+      "sqlite": {
+        "status": "INCOMPATIBLE",
+        "exit": 0,
+        "stdout": "3.40.1\n2022-12-28 14:03:47 df5c253c0b3dd24916e4ec7cf77d3db5294cc9fd45ae7b9c5e82ad8197f3alt1",
+        "stderr": ""
+      },
+      "openssl": {
+        "status": "SURVIVING_VALID",
+        "exit": 0,
+        "stdout": "3.0.20",
+        "stderr": ""
+      },
+      "zlib": {
+        "status": "INCOMPATIBLE",
+        "exit": 0,
+        "stdout": "1.2.13 1.2.13",
+        "stderr": ""
+      },
+      "ctypes_function": {
+        "status": "SURVIVING_VALID",
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    "modules": {
+      "bz2": {
+        "status": "SURVIVING_VALID",
+        "exit": 0,
+        "stdout": "/usr/lib/python3.11/bz2.py",
+        "stderr": ""
+      },
+      "lzma": {
+        "status": "SURVIVING_VALID",
+        "exit": 0,
+        "stdout": "/usr/lib/python3.11/lzma.py",
+        "stderr": ""
+      },
+      "ssl": {
+        "status": "SURVIVING_VALID",
+        "exit": 0,
+        "stdout": "/usr/lib/python3.11/ssl.py",
+        "stderr": ""
+      },
+      "sqlite3": {
+        "status": "SURVIVING_VALID",
+        "exit": 0,
+        "stdout": "/usr/lib/python3.11/sqlite3/__init__.py",
+        "stderr": ""
+      },
+      "ctypes": {
+        "status": "SURVIVING_VALID",
+        "exit": 0,
+        "stdout": "/usr/lib/python3.11/ctypes/__init__.py",
+        "stderr": ""
+      },
+      "_bz2": {
+        "status": "SURVIVING_VALID",
+        "exit": 0,
+        "stdout": "/usr/lib/python3.11/lib-dynload/_bz2.cpython-311-x86_64-linux-gnu.so",
+        "stderr": "",
+        "binary": {
+          "sha256": "cf30fc5db13a82fd7495d607bc65f6e7d52a5b76cbe8cec9e8b729e6c4e1870b",
+          "ldd": {
+            "status": "SURVIVING_VALID",
+            "exit": 0,
+            "stdout": "linux-vdso.so.1 (0x00007ffc273e1000)\n\tlibbz2.so.1.0 => /lib/x86_64-linux-gnu/libbz2.so.1.0 (0x00007f1403089000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f1402ea7000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007f14030aa000)",
+            "stderr": ""
+          },
+          "libraries": {
+            "/lib/x86_64-linux-gnu/libbz2.so.1.0": "e4f501c8bd22390e42422691093d8af4e744a3e854809b809948055e8b08bda5",
+            "/lib64/ld-linux-x86-64.so.2": "02bcda52c1a5dfc236f94d9e5255b4a0e26347d8a372a5223b650e31f291ce3c",
+            "/lib/x86_64-linux-gnu/libc.so.6": "6b4a45352fd0c540a9c7c718f35ce8c8e46a4e482f9d3885a910c32d1a0e1421"
+          },
+          "dynamic": {
+            "status": "SURVIVING_VALID",
+            "exit": 0,
+            "stdout": "Dynamic section at offset 0x5dc8 contains 25 entries:\n  Tag        Type                         Name/Value\n 0x0000000000000001 (NEEDED)             Shared library: [libbz2.so.1.0]\n 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]\n 0x000000000000000c (INIT)               0x2000\n 0x000000000000000d (FINI)               0x3e5c\n 0x0000000000000019 (INIT_ARRAY)         0x6da0\n 0x000000000000001b (INIT_ARRAYSZ)       8 (bytes)\n 0x000000000000001a (FINI_ARRAY)         0x6da8\n 0x000000000000001c (FINI_ARRAYSZ)       8 (bytes)\n 0x000000006ffffef5 (GNU_HASH)           0x260\n 0x0000000000000005 (STRTAB)             0x7c8\n 0x0000000000000006 (SYMTAB)             0x288\n 0x000000000000000a (STRSZ)              1001 (bytes)\n 0x000000000000000b (SYMENT)             24 (bytes)\n 0x0000000000000003 (PLTGOT)             0x6fe8\n 0x0000000000000002 (PLTRELSZ)           1032 (bytes)\n 0x0000000000000014 (PLTREL)             RELA\n 0x0000000000000017 (JMPREL)             0x1180\n 0x0000000000000007 (RELA)               0xc58\n 0x0000000000000008 (RELASZ)             1320 (bytes)\n 0x0000000000000009 (RELAENT)            24 (bytes)\n 0x000000006ffffffe (VERNEED)            0xc28\n 0x000000006fffffff (VERNEEDNUM)         1\n 0x000000006ffffff0 (VERSYM)             0xbb2\n 0x000000006ffffff9 (RELACOUNT)          43\n 0x0000000000000000 (NULL)               0x0",
+            "stderr": ""
+          }
+        }
+      },
+      "_lzma": {
+        "status": "SURVIVING_VALID",
+        "exit": 0,
+        "stdout": "/usr/lib/python3.11/lib-dynload/_lzma.cpython-311-x86_64-linux-gnu.so",
+        "stderr": "",
+        "binary": {
+          "sha256": "4b8339bcad00c6339791b8d8d3884c521914de9aadbc5db6a800fce9a2b37f82",
+          "ldd": {
+            "status": "SURVIVING_VALID",
+            "exit": 0,
+            "stdout": "linux-vdso.so.1 (0x00007fff661f9000)\n\tliblzma.so.5 => /lib/x86_64-linux-gnu/liblzma.so.5 (0x00007f982e1c3000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f982dfe1000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007f982e204000)",
+            "stderr": ""
+          },
+          "libraries": {
+            "/lib/x86_64-linux-gnu/libc.so.6": "6b4a45352fd0c540a9c7c718f35ce8c8e46a4e482f9d3885a910c32d1a0e1421",
+            "/lib64/ld-linux-x86-64.so.2": "02bcda52c1a5dfc236f94d9e5255b4a0e26347d8a372a5223b650e31f291ce3c",
+            "/lib/x86_64-linux-gnu/liblzma.so.5": "aaead752b2f290547267341891424f17244d86a95202c3f3a41cc75c77d76821"
+          },
+          "dynamic": {
+            "status": "SURVIVING_VALID",
+            "exit": 0,
+            "stdout": "Dynamic section at offset 0x9dc0 contains 25 entries:\n  Tag        Type                         Name/Value\n 0x0000000000000001 (NEEDED)             Shared library: [liblzma.so.5]\n 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]\n 0x000000000000000c (INIT)               0x3000\n 0x000000000000000d (FINI)               0x66fc\n 0x0000000000000019 (INIT_ARRAY)         0xad70\n 0x000000000000001b (INIT_ARRAYSZ)       8 (bytes)\n 0x000000000000001a (FINI_ARRAY)         0xad78\n 0x000000000000001c (FINI_ARRAYSZ)       8 (bytes)\n 0x000000006ffffef5 (GNU_HASH)           0x260\n 0x0000000000000005 (STRTAB)             0xa98\n 0x0000000000000006 (SYMTAB)             0x288\n 0x000000000000000a (STRSZ)              1574 (bytes)\n 0x000000000000000b (SYMENT)             24 (bytes)\n 0x0000000000000003 (PLTGOT)             0xafe8\n 0x0000000000000002 (PLTRELSZ)           1728 (bytes)\n 0x0000000000000014 (PLTREL)             RELA\n 0x0000000000000017 (JMPREL)             0x1a48\n 0x0000000000000007 (RELA)               0x11c0\n 0x0000000000000008 (RELASZ)             2184 (bytes)\n 0x0000000000000009 (RELAENT)            24 (bytes)\n 0x000000006ffffffe (VERNEED)            0x1170\n 0x000000006fffffff (VERNEEDNUM)         2\n 0x000000006ffffff0 (VERSYM)             0x10be\n 0x000000006ffffff9 (RELACOUNT)          78\n 0x0000000000000000 (NULL)               0x0",
+            "stderr": ""
+          }
+        }
+      },
+      "_ssl": {
+        "status": "SURVIVING_VALID",
+        "exit": 0,
+        "stdout": "/usr/lib/python3.11/lib-dynload/_ssl.cpython-311-x86_64-linux-gnu.so",
+        "stderr": "",
+        "binary": {
+          "sha256": "b3f2b4efa2a7c9d9a510145c76190d37d36f6e2405fff7db4b50784f91414394",
+          "ldd": {
+            "status": "SURVIVING_VALID",
+            "exit": 0,
+            "stdout": "linux-vdso.so.1 (0x00007fffb67e5000)\n\tlibssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x00007f41d5091000)\n\tlibcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x00007f41d4c00000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f41d4a1e000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007f41d5175000)",
+            "stderr": ""
+          },
+          "libraries": {
+            "/lib/x86_64-linux-gnu/libc.so.6": "6b4a45352fd0c540a9c7c718f35ce8c8e46a4e482f9d3885a910c32d1a0e1421",
+            "/lib64/ld-linux-x86-64.so.2": "02bcda52c1a5dfc236f94d9e5255b4a0e26347d8a372a5223b650e31f291ce3c",
+            "/lib/x86_64-linux-gnu/libssl.so.3": "9aec161fdbc82d3e4280f5084843118939f1f4acc53c98ec963de03cfe812fad",
+            "/lib/x86_64-linux-gnu/libcrypto.so.3": "72db1b3de8b7dfbaba4c056135f408da555f9d5e137c82129478e07e769f8070"
+          },
+          "dynamic": {
+            "status": "SURVIVING_VALID",
+            "exit": 0,
+            "stdout": "Dynamic section at offset 0x2ad38 contains 26 entries:\n  Tag        Type                         Name/Value\n 0x0000000000000001 (NEEDED)             Shared library: [libssl.so.3]\n 0x0000000000000001 (NEEDED)             Shared library: [libcrypto.so.3]\n 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]\n 0x000000000000000c (INIT)               0x12000\n 0x000000000000000d (FINI)               0x1c98c\n 0x0000000000000019 (INIT_ARRAY)         0x2bc10\n 0x000000000000001b (INIT_ARRAYSZ)       8 (bytes)\n 0x000000000000001a (FINI_ARRAY)         0x2bc18\n 0x000000000000001c (FINI_ARRAYSZ)       8 (bytes)\n 0x000000006ffffef5 (GNU_HASH)           0x260\n 0x0000000000000005 (STRTAB)             0x22c8\n 0x0000000000000006 (SYMTAB)             0x288\n 0x000000000000000a (STRSZ)              6579 (bytes)\n 0x000000000000000b (SYMENT)             24 (bytes)\n 0x0000000000000003 (PLTGOT)             0x2bfe8\n 0x0000000000000002 (PLTRELSZ)           7632 (bytes)\n 0x0000000000000014 (PLTREL)             RELA\n 0x0000000000000017 (JMPREL)             0xfdb8\n 0x0000000000000007 (RELA)               0x3fb0\n 0x0000000000000008 (RELASZ)             48648 (bytes)\n 0x0000000000000009 (RELAENT)            24 (bytes)\n 0x000000006ffffffe (VERNEED)            0x3f30\n 0x000000006fffffff (VERNEEDNUM)         3\n 0x000000006ffffff0 (VERSYM)             0x3c7c\n 0x000000006ffffff9 (RELACOUNT)          2003\n 0x0000000000000000 (NULL)               0x0",
+            "stderr": ""
+          }
+        }
+      },
+      "_sqlite3": {
+        "status": "SURVIVING_VALID",
+        "exit": 0,
+        "stdout": "/usr/lib/python3.11/lib-dynload/_sqlite3.cpython-311-x86_64-linux-gnu.so",
+        "stderr": "",
+        "binary": {
+          "sha256": "5d72503dd98d949a23d8adcd025def4c703e9aa27a886658705aaef8bcfa8746",
+          "ldd": {
+            "status": "SURVIVING_VALID",
+            "exit": 0,
+            "stdout": "linux-vdso.so.1 (0x00007fff1a9f0000)\n\tlibsqlite3.so.0 => /lib/x86_64-linux-gnu/libsqlite3.so.0 (0x00007fc084252000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007fc084070000)\n\tlibm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007fc083f90000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007fc0843d7000)",
+            "stderr": ""
+          },
+          "libraries": {
+            "/lib/x86_64-linux-gnu/libc.so.6": "6b4a45352fd0c540a9c7c718f35ce8c8e46a4e482f9d3885a910c32d1a0e1421",
+            "/lib/x86_64-linux-gnu/libsqlite3.so.0": "2e6eef9a727f081f0d453b4e5e6cbd8b9ef8b6f86cbf7681cbad444d3b0b55c8",
+            "/lib64/ld-linux-x86-64.so.2": "02bcda52c1a5dfc236f94d9e5255b4a0e26347d8a372a5223b650e31f291ce3c",
+            "/lib/x86_64-linux-gnu/libm.so.6": "7f2ca87f652f56b094462474b076749e90e689d0ecb9cb63c7679820b271b4e7"
+          },
+          "dynamic": {
+            "status": "SURVIVING_VALID",
+            "exit": 0,
+            "stdout": "Dynamic section at offset 0x1dd20 contains 25 entries:\n  Tag        Type                         Name/Value\n 0x0000000000000001 (NEEDED)             Shared library: [libsqlite3.so.0]\n 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]\n 0x000000000000000c (INIT)               0x7000\n 0x000000000000000d (FINI)               0x151a4\n 0x0000000000000019 (INIT_ARRAY)         0x1d430\n 0x000000000000001b (INIT_ARRAYSZ)       8 (bytes)\n 0x000000000000001a (FINI_ARRAY)         0x1d438\n 0x000000000000001c (FINI_ARRAYSZ)       8 (bytes)\n 0x000000006ffffef5 (GNU_HASH)           0x260\n 0x0000000000000005 (STRTAB)             0x1878\n 0x0000000000000006 (SYMTAB)             0x288\n 0x000000000000000a (STRSZ)              4502 (bytes)\n 0x000000000000000b (SYMENT)             24 (bytes)\n 0x0000000000000003 (PLTGOT)             0x1dfe8\n 0x0000000000000002 (PLTRELSZ)           4872 (bytes)\n 0x0000000000000014 (PLTREL)             RELA\n 0x0000000000000017 (JMPREL)             0x5640\n 0x0000000000000007 (RELA)               0x2c28\n 0x0000000000000008 (RELASZ)             10776 (bytes)\n 0x0000000000000009 (RELAENT)            24 (bytes)\n 0x000000006ffffffe (VERNEED)            0x2be8\n 0x000000006fffffff (VERNEEDNUM)         1\n 0x000000006ffffff0 (VERSYM)             0x2a0e\n 0x000000006ffffff9 (RELACOUNT)          420\n 0x0000000000000000 (NULL)               0x0",
+            "stderr": ""
+          }
+        }
+      },
+      "_ctypes": {
+        "status": "SURVIVING_VALID",
+        "exit": 0,
+        "stdout": "/usr/lib/python3.11/lib-dynload/_ctypes.cpython-311-x86_64-linux-gnu.so",
+        "stderr": "",
+        "binary": {
+          "sha256": "fcc7e744c4d4923015d27b8461899564473933ac7a0e53f8d1306e40570f8ead",
+          "ldd": {
+            "status": "SURVIVING_VALID",
+            "exit": 0,
+            "stdout": "linux-vdso.so.1 (0x00007fff87aa1000)\n\tlibffi.so.8 => /lib/x86_64-linux-gnu/libffi.so.8 (0x00007fcd5dd7a000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007fcd5db98000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007fcd5ddae000)",
+            "stderr": ""
+          },
+          "libraries": {
+            "/lib/x86_64-linux-gnu/libc.so.6": "6b4a45352fd0c540a9c7c718f35ce8c8e46a4e482f9d3885a910c32d1a0e1421",
+            "/lib/x86_64-linux-gnu/libffi.so.8": "983e72b7e964f3db43fe8a3dc8b338e731fade6ca38df6867aebb58186aaeb68",
+            "/lib64/ld-linux-x86-64.so.2": "02bcda52c1a5dfc236f94d9e5255b4a0e26347d8a372a5223b650e31f291ce3c"
+          },
+          "dynamic": {
+            "status": "SURVIVING_VALID",
+            "exit": 0,
+            "stdout": "Dynamic section at offset 0x1cce8 contains 25 entries:\n  Tag        Type                         Name/Value\n 0x0000000000000001 (NEEDED)             Shared library: [libffi.so.8]\n 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]\n 0x000000000000000c (INIT)               0x6000\n 0x000000000000000d (FINI)               0x162b8\n 0x0000000000000019 (INIT_ARRAY)         0x1dcd8\n 0x000000000000001b (INIT_ARRAYSZ)       8 (bytes)\n 0x000000000000001a (FINI_ARRAY)         0x1dce0\n 0x000000000000001c (FINI_ARRAYSZ)       8 (bytes)\n 0x000000006ffffef5 (GNU_HASH)           0x260\n 0x0000000000000005 (STRTAB)             0x15d8\n 0x0000000000000006 (SYMTAB)             0x288\n 0x000000000000000a (STRSZ)              3685 (bytes)\n 0x000000000000000b (SYMENT)             24 (bytes)\n 0x0000000000000003 (PLTGOT)             0x1dfe8\n 0x0000000000000002 (PLTRELSZ)           3960 (bytes)\n 0x0000000000000014 (PLTREL)             RELA\n 0x0000000000000017 (JMPREL)             0x5010\n 0x0000000000000007 (RELA)               0x2670\n 0x0000000000000008 (RELASZ)             10656 (bytes)\n 0x0000000000000009 (RELAENT)            24 (bytes)\n 0x000000006ffffffe (VERNEED)            0x25e0\n 0x000000006fffffff (VERNEEDNUM)         2\n 0x000000006ffffff0 (VERSYM)             0x243e\n 0x000000006ffffff9 (RELACOUNT)          405\n 0x0000000000000000 (NULL)               0x0",
+            "stderr": ""
+          }
+        }
+      },
+      "zlib": {
+        "status": "UNVERIFIED",
+        "exit": 1,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nAttributeError: module 'zlib' has no attribute '__file__'. Did you mean: '__name__'?"
+      },
+      "torch": {
+        "status": "MISSING",
+        "exit": 1,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nModuleNotFoundError: No module named 'torch'"
+      },
+      "torchvision": {
+        "status": "MISSING",
+        "exit": 1,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nModuleNotFoundError: No module named 'torchvision'"
+      },
+      "tensorflow": {
+        "status": "MISSING",
+        "exit": 1,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nModuleNotFoundError: No module named 'tensorflow'"
+      },
+      "keras": {
+        "status": "MISSING",
+        "exit": 1,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nModuleNotFoundError: No module named 'keras'"
+      },
+      "cv2": {
+        "status": "MISSING",
+        "exit": 1,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nModuleNotFoundError: No module named 'cv2'"
+      },
+      "catboost": {
+        "status": "MISSING",
+        "exit": 1,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nModuleNotFoundError: No module named 'catboost'"
+      },
+      "lightgbm": {
+        "status": "MISSING",
+        "exit": 1,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nModuleNotFoundError: No module named 'lightgbm'"
+      },
+      "xgboost": {
+        "status": "MISSING",
+        "exit": 1,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nModuleNotFoundError: No module named 'xgboost'"
+      },
+      "pandas": {
+        "status": "MISSING",
+        "exit": 1,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nModuleNotFoundError: No module named 'pandas'"
+      },
+      "numpy": {
+        "status": "MISSING",
+        "exit": 1,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nModuleNotFoundError: No module named 'numpy'"
+      },
+      "ultralytics": {
+        "status": "MISSING",
+        "exit": 1,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nModuleNotFoundError: No module named 'ultralytics'"
+      },
+      "pi_heif": {
+        "status": "MISSING",
+        "exit": 1,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nModuleNotFoundError: No module named 'pi_heif'"
+      }
+    },
+    "pth": {
+      "status": "SURVIVING_VALID",
+      "exit": 0,
+      "stdout": "[('distutils-precedence.pth', '2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224')]",
+      "stderr": ""
+    },
+    "freeze": {
+      "status": "INCOMPATIBLE",
+      "exit": 0,
+      "sha256": "5a627355b93a96e73654272debe1e926a468dfb4d45c93746200486c5d2236cf",
+      "bytes": 45,
+      "entries": 3
+    },
+    "pip_check": {
+      "status": "SURVIVING_VALID",
+      "exit": 0,
+      "stdout": "No broken requirements found.",
+      "stderr": ""
+    }
+  },
+  "/tmp/p1-absent-interpreter": {
+    "status": "MISSING"
+  }
+}

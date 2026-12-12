@@ -1,0 +1,7 @@
+# Pinned inputs
+
+`../../VERIFIED_INPUTS.json` indexes exact backend-relative source paths, source commits, Git blobs, SHA-256 and byte sizes. All required named repository records were found; the seven supplied blob pins matched. V3 is historical; V4 controls. Hardware inventory is advisory for deployment scope and is not a measurement of this host. No hardware access or application import occurred.
+
+Base F04 records report historical qualification; the newer Central `13_FINAL_REGRESSION.md` explicitly leaves qualification incomplete pending GLVND and a same-runtime full regression. The A3 final closeout preserves the original rebuild log and notes that its rebuilt interpreter matched version/native/freeze/PTH identities, not the destroyed executable's bytes. The tested A3 candidate remains a distinct read-only pin. Base broker source and recovery manifest are P1-03 inputs, not authorization to run the broker.
+
+Archive URLs come from the pinned recipes. All archive endpoints returned HTTP 200 to bounded HEAD requests in this allocation. GLVND, xorgproto and libffi also matched full pinned SHA-256 in bounded GETs; bytes were discarded, not cached. Chromium, SQLite sources and the remaining archives still need body verification; HEAD success does not validate content or availability throughout a future download. The SQLite mirror URL names a mutable branch and cannot replace verification of the exact archive, extracted header and resulting SQLite source ID. License and wheel provenance remain open as shown in the input ledger.

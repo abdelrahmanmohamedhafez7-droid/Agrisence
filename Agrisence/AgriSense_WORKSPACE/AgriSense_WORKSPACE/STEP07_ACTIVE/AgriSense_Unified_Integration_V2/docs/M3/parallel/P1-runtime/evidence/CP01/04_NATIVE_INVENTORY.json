@@ -1,0 +1,85 @@
+{
+  "paths": {
+    "/usr/include/X11/Xlib.h": {
+      "status": "MISSING"
+    },
+    "/usr/include/xcb/xcb.h": {
+      "status": "MISSING"
+    },
+    "/usr/include/x86_64-linux-gnu/ffi.h": {
+      "status": "MISSING"
+    },
+    "/usr/lib/x86_64-linux-gnu/libX11.so": {
+      "status": "MISSING"
+    },
+    "/usr/lib/x86_64-linux-gnu/libX11.so.6": {
+      "status": "SURVIVING_VALID",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libX11.so.6.4.0",
+      "sha256": "688d7edc1a02a0e7993722d57a42821b22435e249071554625a5ec4784787d3d",
+      "scope": "file presence and hash only"
+    },
+    "/usr/lib/x86_64-linux-gnu/libXext.so": {
+      "status": "MISSING"
+    },
+    "/usr/lib/x86_64-linux-gnu/libXext.so.6": {
+      "status": "SURVIVING_VALID",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libXext.so.6.4.0",
+      "sha256": "32471a718f4cfef053aae4b84154ebb34ad16996d5db5dd6254e41e5fb36079e",
+      "scope": "file presence and hash only"
+    },
+    "/usr/lib/x86_64-linux-gnu/libffi.so": {
+      "status": "MISSING"
+    },
+    "/usr/lib/x86_64-linux-gnu/libffi.so.8": {
+      "status": "SURVIVING_VALID",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libffi.so.8.1.2",
+      "sha256": "983e72b7e964f3db43fe8a3dc8b338e731fade6ca38df6867aebb58186aaeb68",
+      "scope": "file presence and hash only"
+    },
+    "/usr/lib/x86_64-linux-gnu/libGL.so.1": {
+      "status": "MISSING"
+    },
+    "/usr/lib/x86_64-linux-gnu/libGLX.so.0": {
+      "status": "MISSING"
+    },
+    "/usr/lib/x86_64-linux-gnu/libGLdispatch.so.0": {
+      "status": "MISSING"
+    },
+    "/usr/lib/x86_64-linux-gnu/pkgconfig/x11.pc": {
+      "status": "MISSING"
+    },
+    "/usr/lib/x86_64-linux-gnu/pkgconfig/xext.pc": {
+      "status": "MISSING"
+    }
+  },
+  "pkg_config": {
+    "x11": {
+      "exit": null,
+      "error": "FileNotFoundError"
+    },
+    "xext": {
+      "exit": null,
+      "error": "FileNotFoundError"
+    },
+    "libffi": {
+      "exit": null,
+      "error": "FileNotFoundError"
+    }
+  },
+  "packages": {
+    "exit": 1,
+    "stdout": "libffi8:amd64\t3.4.4-1\nlibx11-6:amd64\t2:1.8.4-2+deb12u2\nlibxext6:amd64\t2:1.3.4-1+b1",
+    "stderr": "dpkg-query: no packages found matching libglvnd0\ndpkg-query: no packages found matching libglx0\ndpkg-query: no packages found matching libgl1"
+  },
+  "toolchain_status": {
+    "gcc": "SURVIVING_VALID",
+    "make": "SURVIVING_VALID",
+    "meson": "MISSING",
+    "ninja": "MISSING",
+    "pkgconfig": "MISSING"
+  },
+  "canonical_build_tools": "MISSING",
+  "canonical_glvnd": "MISSING",
+  "canonical_ctypes": "UNVERIFIED",
+  "host_ctypes": "SURVIVING_VALID"
+}

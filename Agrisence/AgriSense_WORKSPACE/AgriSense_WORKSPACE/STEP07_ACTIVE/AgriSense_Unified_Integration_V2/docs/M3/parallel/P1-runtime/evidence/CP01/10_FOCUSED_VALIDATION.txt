@@ -1,0 +1,7 @@
+PASS: AST parse and actual host probe.
+PASS: controlled nonexistent interpreter (fixture, not runtime evidence).
+PASS: actual missing torch; actual canonical CPython version mismatch; actual ctypes libc function success.
+PASS: 53 pinned source citations checked for blob, digest and size; both freeze files match expected byte digests.
+PASS: JSON parsing and status required fields.
+PASS: authenticated remote head inventory identical on second read; no push attempted.
+No package installation, builds, background server or production import.

@@ -1,0 +1,649 @@
+{
+  "sources": [
+    {
+      "path": "docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V3.md",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "758b102668f8ba2816d4d53d72ea17861a4478c2",
+      "sha256": "46d4a1d43b287cdccc4666c593e61b896f5786874a1e6f1297a25e4a8cec3cdc",
+      "bytes": 45135
+    },
+    {
+      "path": "docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+      "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+      "bytes": 71112
+    },
+    {
+      "path": "docs/M3/M3_E_CP06_PRE_RUNTIME_VERIFICATION.md",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "8d4e88a523f627379ffa425632b52d6f93c538b3",
+      "sha256": "a4e22c416beb4e95e96fdd4085037a9830662995b834e683f0510fd9afb4ead3",
+      "bytes": 7809
+    },
+    {
+      "path": "docs/M3/OWNER_HARDWARE_INVENTORY_V2.json",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "fcd4ba2314a0c6f4c7cea2cb14d1d98d820bb1a3",
+      "sha256": "8c6f3c2cca60fcd2dd66f3256aa98483d47b589431913b806a5c55bcc997adbf",
+      "bytes": 27324
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/cp00-r1/A1-pip-freeze.txt",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "d3dcf43ff386d929985b9c0587dd259bb67c7c15",
+      "sha256": "75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597",
+      "bytes": 2292
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/cp01-a/runtime/build-tools-freeze.txt",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "40ea336e3539d2db04343378e01c9d121d81ce7d",
+      "sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
+      "bytes": 96
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/cp01-b/arena-fresh-continuation/runtime/qualification/build-tools-freeze.txt",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "40ea336e3539d2db04343378e01c9d121d81ce7d",
+      "sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
+      "bytes": 96
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/cp01-b/arena-fresh-continuation/runtime/qualification/runtime-preflight-freeze.txt",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "d3dcf43ff386d929985b9c0587dd259bb67c7c15",
+      "sha256": "75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597",
+      "bytes": 2292
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/cp01-b/r2-environment-recovery/runtime/build-tools-freeze.txt",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "40ea336e3539d2db04343378e01c9d121d81ce7d",
+      "sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
+      "bytes": 96
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/cp01-b/r2-environment-recovery/runtime/runtime-preflight-freeze.txt",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "d3dcf43ff386d929985b9c0587dd259bb67c7c15",
+      "sha256": "75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597",
+      "bytes": 2292
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/cp01-b/r4-r3-actual-corrective-execution/runtime-qualification/build/build-tools-freeze.txt",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "40ea336e3539d2db04343378e01c9d121d81ce7d",
+      "sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
+      "bytes": 96
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/cp01-b/r4-r3-r4-r2-durable-runtime-recovery/runtime-evidence/build-tools-freeze.txt",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "40ea336e3539d2db04343378e01c9d121d81ce7d",
+      "sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
+      "bytes": 96
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/cp01-b/runtime/build-tools-freeze.txt",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "40ea336e3539d2db04343378e01c9d121d81ce7d",
+      "sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
+      "bytes": 96
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/f02-b4/cp01-r3-final-verification/recovery/CANONICAL-RECOVERY-PROCEDURE.md",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "f1befa4f4c87282ce96594aab09256716eeba14e",
+      "sha256": "a5990071158c558728081a6300d57f66cd20c446bca07b64b455e66962ade7b4",
+      "bytes": 5566
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/f02-b4/cp01-r3-final-verification/runtime/build-tools-freeze.txt",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "40ea336e3539d2db04343378e01c9d121d81ce7d",
+      "sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
+      "bytes": 96
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/f02-b4/cp01-r3-final-verification/runtime/runtime-preflight-freeze.txt",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "d3dcf43ff386d929985b9c0587dd259bb67c7c15",
+      "sha256": "75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597",
+      "bytes": 2292
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/f04/cp02-secure-broker/03_RECOVERY_AND_RESUME_MANIFEST.md",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "27874e87150de52c671d037fcec149ec2bbb7cf0",
+      "sha256": "c4039dd599b3e9cf72eda2f7046c101642c9015417b46c71404b3042488e5389",
+      "bytes": 7314
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/11_G8_QUALIFICATION.md",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "e9abae866aa6243f5a3c83a158ef5400297adc00",
+      "sha256": "137063a5071ab3b440ff0fb83fa9fa74bab11dfa0690a43307c11d3187f6a657",
+      "bytes": 7420
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/12_G8_MEASURED_ARTIFACTS.txt",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "16b8e196984c64e13a4299124cb5c2a6baf3184a",
+      "sha256": "16122f5234d3acbebc57b63903315c93b0dba1fe0079ff85b1836dca6dc94cc6",
+      "bytes": 605
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/f04/post-a7-adoption-entry-readiness/04_runtime/03_RUNTIME_QUALIFICATION.md",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "e2a9f753b43b4d5e318976bacfe66e03c63bc611",
+      "sha256": "451783f82a3ba7792202d54a5686729cf623ba654830c5abdfda9dbe08cc1b1a",
+      "bytes": 4511
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/f04/post-a7-adoption-entry-readiness/04_runtime/RUNTIME_AND_LINK_ARRANGEMENT.md",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "93d89667894b87441da92a962bdddb2e4881f196",
+      "sha256": "e9740a3dc7e88360d9d7bf96c06dfe9b64ba3057f8aab0929589b3ddded3c5c1",
+      "bytes": 5548
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/f04/post-a7-adoption-entry-readiness/04_runtime/build-tools-freeze.txt",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "40ea336e3539d2db04343378e01c9d121d81ce7d",
+      "sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
+      "bytes": 96
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/f04/post-a7-adoption-entry-readiness/04_runtime/qualification.json",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "706a3c4ed291391698b24dfa0df3c8d41e284f10",
+      "sha256": "129e1b0ce308318c3382917027da44fbe3efcf791b042534a4051cb822c3319d",
+      "bytes": 8269
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/f04/post-a7-adoption-entry-readiness/04_runtime/runtime-preflight-freeze.txt",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "d3dcf43ff386d929985b9c0587dd259bb67c7c15",
+      "sha256": "75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597",
+      "bytes": 2292
+    },
+    {
+      "path": "scripts/f02_b3_2_runtime/build-gl.sh",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "0a6c4b6480896f6fc125870dcdcbd3d6a0d5934a",
+      "sha256": "70e433da2cd1735835e385bb9afab96b2546c48494fb78101a62992a34aa799d",
+      "bytes": 2005
+    },
+    {
+      "path": "scripts/f02_b3_2_runtime/build-native.sh",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "aa39cf30099759940f2ca8fc6b4c51299eb1c93b",
+      "sha256": "319ba07cea150feecd85129b1035649fd90eac4b16afd67f712f5ad12aa700b1",
+      "bytes": 3053
+    },
+    {
+      "path": "scripts/f02_b3_2_runtime/build-python.sh",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "5d01047bb42b233e56f6891776bdea09ff349ee6",
+      "sha256": "5bbbff615e948bc33c2f0136c1c5000cc873cb49f60277faa1724aea9b5d0543",
+      "bytes": 1675
+    },
+    {
+      "path": "scripts/f02_b3_2_runtime/runtime.sh",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "08cb0a79f83b532b6a142ed4ce1e789e58142201",
+      "sha256": "fa6aa4f7c9b0fe81641cf4300f765d3b71eedf307dab1a0a294bd52092ece2bd",
+      "bytes": 4020
+    },
+    {
+      "path": "scripts/f04_broker/__init__.py",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "6a144f8fedfef584be572b84cf51df8cfee41e36",
+      "sha256": "48cf9ad40a9fde38ab9f5794f0faa2b2d1b89ad3039521738acfdb2e9b196f82",
+      "bytes": 66
+    },
+    {
+      "path": "scripts/f04_broker/broker_harness.py",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "db7e3301a5deeb9e0137607eb68eb51250d97fd8",
+      "sha256": "ee58b1af046d6e9877b471bcaa3ea31f846d7cb1b8e901ef5d2df19084a320a6",
+      "bytes": 15477
+    },
+    {
+      "path": "scripts/f04_broker/build_f04_plugin.sh",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "d678950b8a50b3408e3189b2fdf5780a7422b995",
+      "sha256": "92d424aa8700c82456a710b5ed122a1d6c374b55be12ed9b3545a898a82d11d9",
+      "bytes": 1206
+    },
+    {
+      "path": "scripts/f04_broker/f04_identity_forward.c",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "ece1136fb3cf18ca468fbe3227d6de5956810995",
+      "sha256": "aa5248c0c97f04fc7c227a6c2cf6ede646e611a938220c22b38bcb3d7397c3ad",
+      "bytes": 16205
+    },
+    {
+      "path": "docs/M3/parallel/A3/evidence/closeout/recovery/README.md",
+      "commit": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+      "blob": "feb2b58e4ade430981a97add56f2ccc8715c1df5",
+      "sha256": "074cffb10ac5018935618db6e6fc1801686a7bc8d399443257cc2249c54a7ca2",
+      "bytes": 2674
+    },
+    {
+      "path": "docs/M3/parallel/A3/evidence/closeout/recovery/integrity-retained-procedure.sh",
+      "commit": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+      "blob": "17990af2024f47779a57b67626c04946b20da1ec",
+      "sha256": "74772432d350b8c0fb3eb3322c5618d3ed4231c1c209ed859b0694e4f0036d1d",
+      "bytes": 3872
+    },
+    {
+      "path": "docs/M3/parallel/A3/evidence/closeout/recovery/recovery-environment-closeout.txt",
+      "commit": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+      "blob": "3b85775ef8774e521483ff0da399403d8ddf53d9",
+      "sha256": "6e074c7a1ad4cbe7bfd1b37d68692aed50f06138ca1651f51bfdcaa54c087860",
+      "bytes": 5893
+    },
+    {
+      "path": "docs/M3/parallel/A3/evidence/closeout/recovery/runtime-build.log",
+      "commit": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+      "blob": "cdd20e929ea0a17ae0ca8825b1035c01043016ff",
+      "sha256": "3e06963719459b379b9d39263a5a71c71e10726f71d3112df7383461449bff4b",
+      "bytes": 2595860
+    },
+    {
+      "path": "docs/M3/parallel/A3/evidence/closeout/recovery/runtime-identity-closeout.txt",
+      "commit": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+      "blob": "b29b60487ced8196e070f65c956dae519dbc9e44",
+      "sha256": "f8b89f5d1f0bb4bb1fc0975fd04dfc4fc51d68d4e0ac8ddf3cd754c3044ee363",
+      "bytes": 5566
+    },
+    {
+      "path": "scripts/f02_b3_2_runtime/parallel_a3/a3_bootstrap.py",
+      "commit": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+      "blob": "0bf7ef85b14719be1e84abc2af61c37e9d29cbc9",
+      "sha256": "c2ef82437c93118360384422635ec8fa2db83beada44d4cf8e0164a6d50c15fd",
+      "bytes": 5776
+    },
+    {
+      "path": "scripts/f02_b3_2_runtime/parallel_a3/a3_controls.py",
+      "commit": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+      "blob": "c85abaca39cfaaef8805f6663c4275cd588e6fb0",
+      "sha256": "8b6103ddafc6ce137b9165b5a8966cdc3afc24c82bcea69098081176a8379f12",
+      "bytes": 32739
+    },
+    {
+      "path": "scripts/f02_b3_2_runtime/parallel_a3/a3_controls_r1.py",
+      "commit": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+      "blob": "01c899a543b95f9ed299129c98eee2300a65eb76",
+      "sha256": "c1232b34f209d7782dca1e1bc8d1f4a99979fcce2f3f209272eacf2a3cb43236",
+      "bytes": 23970
+    },
+    {
+      "path": "scripts/f02_b3_2_runtime/parallel_a3/a3_controls_r2.py",
+      "commit": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+      "blob": "cbba26b544b48463c0c222c6b8bc70b7590d6927",
+      "sha256": "a8e1aa6a127ca41f1972a581f3c511e3e64c45e8c72861b8c4260b3b59940d11",
+      "bytes": 16890
+    },
+    {
+      "path": "scripts/f02_b3_2_runtime/parallel_a3/a3_db_guard.py",
+      "commit": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+      "blob": "12de0e0131c164354c3cb945f14add7907bc9cb0",
+      "sha256": "f9cce4d579fd84a441f0ecd2f3b2a89218ebeea3c34ae72269cb8a7c3f318c44",
+      "bytes": 27320
+    },
+    {
+      "path": "scripts/f02_b3_2_runtime/parallel_a3/a3_f04_probe.py",
+      "commit": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+      "blob": "23b3c000a30ee7e196c6660ace35d3a73e9fa216",
+      "sha256": "383d42e171369638bded45c2d5e8de1175293257767ba5f406287528a5d21fd7",
+      "bytes": 694
+    },
+    {
+      "path": "scripts/f02_b3_2_runtime/parallel_a3/a3_infer.py",
+      "commit": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+      "blob": "aa42680fdcf8047c4af65d51f7fc1e7cf61b85b3",
+      "sha256": "007c0ef775a38d2e33d89a10419293fa9b9412ed864aa3688f4ddf9b15575352",
+      "bytes": 14958
+    },
+    {
+      "path": "scripts/f02_b3_2_runtime/parallel_a3/a3_launch.py",
+      "commit": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+      "blob": "27a48b9b6d991fcedc1e746d4cf900a0b284499c",
+      "sha256": "2f465b758a2942e3486be89c11dda3c78cd77ffff38407b9e3f5b3803f68f15b",
+      "bytes": 21389
+    },
+    {
+      "path": "scripts/f02_b3_2_runtime/parallel_a3/a3_probe.py",
+      "commit": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+      "blob": "3cf8af8812020bbb024d80794e2b286d56b58208",
+      "sha256": "34489cc50349192e7888b34c3f83ad6713fe78d0e0ef223f76b912a63e5fedbd",
+      "bytes": 741
+    },
+    {
+      "path": "scripts/f02_b3_2_runtime/parallel_a3/a3_pth_baseline.json",
+      "commit": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+      "blob": "0b9b8f7858723dfa805be0b6b649a3c4833a74e2",
+      "sha256": "0aa330ee2180e8c325ddaf699e3f1c97e45d99ed419a89c8a613af6ab4491af2",
+      "bytes": 1342
+    },
+    {
+      "path": "scripts/f02_b3_2_runtime/parallel_a3/a3_pytest_plugin.py",
+      "commit": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+      "blob": "4001c41635b178e4b846ec5e790a42c26952ecdc",
+      "sha256": "a95d5058d25a4f3d5f25e0f56320bd6e568f1f34722b30a94ca4acf74a07fe52",
+      "bytes": 2390
+    },
+    {
+      "path": "scripts/f02_b3_2_runtime/parallel_a3/a3_run.py",
+      "commit": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+      "blob": "f364af22e89c764e2372c6dc99d960b49d1d7ce9",
+      "sha256": "da09e356b906adff3da43248ffef0f2bc10831e443393a1f2fa2e5816af8c394",
+      "bytes": 31777
+    },
+    {
+      "path": "scripts/f02_b3_2_runtime/parallel_a3/a3_serve.py",
+      "commit": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+      "blob": "a4fc116bd491ee93d8051386b64fcf3c7b62a3ff",
+      "sha256": "ceb89b244f1baeb7d35354b1cc5c24790907d0958b99a9205326e2c24c5c8331",
+      "bytes": 30308
+    },
+    {
+      "path": "scripts/f02_b3_2_runtime/parallel_a3/a3_probe.py",
+      "commit": "697f140e8cdc3cb4715f5704aedce6ba84b636c0",
+      "blob": "3cf8af8812020bbb024d80794e2b286d56b58208",
+      "sha256": "34489cc50349192e7888b34c3f83ad6713fe78d0e0ef223f76b912a63e5fedbd",
+      "bytes": 741
+    },
+    {
+      "path": "scripts/f02_b3_2_runtime/parallel_a3/a3_pth_baseline.json",
+      "commit": "697f140e8cdc3cb4715f5704aedce6ba84b636c0",
+      "blob": "0b9b8f7858723dfa805be0b6b649a3c4833a74e2",
+      "sha256": "0aa330ee2180e8c325ddaf699e3f1c97e45d99ed419a89c8a613af6ab4491af2",
+      "bytes": 1342
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/13_FINAL_REGRESSION.md",
+      "commit": "d62fd8313f1ff9d566c381ac1e784a943cdc9d33",
+      "blob": "a57d5899bb3a99508a9556027947c8ea04f9990b",
+      "sha256": "a13d290fe1a12d5cb10ef074b3236d5d24dc7fca8c8fb06032a6de71d625caa1",
+      "bytes": 6748
+    }
+  ],
+  "archives": [
+    {
+      "name": "cpython-3.12.12.tar.gz",
+      "version_or_ref": "v3.12.12",
+      "expected_sha256": "75fb57ada69fbd9c95964508a0ebb37aa4086dde48debb22771cd8cc4338226c",
+      "source_commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "source_record": "scripts/f02_b3_2_runtime/{runtime,build-native,build-python,build-gl}.sh",
+      "url": "https://codeload.github.com/python/cpython/tar.gz/refs/tags/v3.12.12",
+      "reachability": {
+        "exit": 0,
+        "stdout": "200",
+        "stderr": ""
+      },
+      "actual_sha256": null,
+      "actual_bytes": null,
+      "availability": "MISSING",
+      "extraction": "Source tree per recipe",
+      "distribution": "https://codeload.github.com/python/cpython",
+      "license_review": "UNVERIFIED; verify license files from accepted bytes before redistribution",
+      "compatibility": "Historical Linux x86_64 recipe; current build unverified",
+      "unresolved": "HEAD is not archive verification"
+    },
+    {
+      "name": "glvnd.tar.gz",
+      "version_or_ref": "v1.6.0",
+      "expected_sha256": "e31dd71441604cf7467397e740af8070caa84133b5ed71241d3d5ca84c950baf",
+      "source_commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "source_record": "scripts/f02_b3_2_runtime/{runtime,build-native,build-python,build-gl}.sh",
+      "url": "https://codeload.github.com/NVIDIA/libglvnd/tar.gz/refs/tags/v1.6.0",
+      "reachability": {
+        "exit": 0,
+        "stdout": "200",
+        "stderr": ""
+      },
+      "actual_sha256": "e31dd71441604cf7467397e740af8070caa84133b5ed71241d3d5ca84c950baf",
+      "actual_bytes": 832902,
+      "availability": "MISSING",
+      "extraction": "Source tree per recipe",
+      "distribution": "https://codeload.github.com/NVIDIA/libglvnd",
+      "license_review": "UNVERIFIED; verify license files from accepted bytes before redistribution",
+      "compatibility": "Historical Linux x86_64 recipe; current build unverified",
+      "unresolved": "Body verified during CP01 and discarded",
+      "bounded_get": {
+        "exit": 0,
+        "stderr": "",
+        "status": "SURVIVING_VALID"
+      }
+    },
+    {
+      "name": "xorgproto.tar.gz",
+      "version_or_ref": "xorgproto-2022.1",
+      "expected_sha256": "78217ba3acd517ed5b12933ee24e5c41fb7409ced8e9b4c0fa7bf08464e6d675",
+      "source_commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "source_record": "scripts/f02_b3_2_runtime/{runtime,build-native,build-python,build-gl}.sh",
+      "url": "https://codeload.github.com/wep21/xorgproto/tar.gz/refs/tags/xorgproto-2022.1",
+      "reachability": {
+        "exit": 0,
+        "stdout": "200",
+        "stderr": ""
+      },
+      "actual_sha256": "78217ba3acd517ed5b12933ee24e5c41fb7409ced8e9b4c0fa7bf08464e6d675",
+      "actual_bytes": 981361,
+      "availability": "MISSING",
+      "extraction": "source tree, strip 1",
+      "distribution": "https://codeload.github.com/wep21/xorgproto",
+      "license_review": "UNVERIFIED; verify license files from accepted bytes before redistribution",
+      "compatibility": "Historical Linux x86_64 recipe; current build unverified",
+      "unresolved": "Body verified during CP01 and discarded",
+      "bounded_get": {
+        "exit": 0,
+        "stderr": "",
+        "status": "SURVIVING_VALID"
+      }
+    },
+    {
+      "name": "chromium-net.tar.gz",
+      "version_or_ref": "9df8ce98c2a14fb60c2f581853011e32eb4bed0f",
+      "expected_sha256": "cb742411df4f6ad5ebcfc67ab7248a144bd1978bb389e166bbf2aefc604f6e01",
+      "source_commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "source_record": "scripts/f02_b3_2_runtime/{runtime,build-native,build-python,build-gl}.sh",
+      "url": "https://codeload.github.com/hanpfei/chromium-net/tar.gz/9df8ce98c2a14fb60c2f581853011e32eb4bed0f",
+      "reachability": {
+        "exit": 0,
+        "stdout": "200",
+        "stderr": ""
+      },
+      "actual_sha256": null,
+      "actual_bytes": null,
+      "availability": "MISSING",
+      "extraction": "debian_wheezy_amd64-sysroot/usr/include/{X11,xcb} only, strip 6",
+      "distribution": "https://codeload.github.com/hanpfei/chromium-net",
+      "license_review": "UNVERIFIED; verify license files from accepted bytes before redistribution",
+      "compatibility": "Historical Linux x86_64 recipe; current build unverified",
+      "unresolved": "HEAD is not archive verification"
+    },
+    {
+      "name": "zlib.tar.gz",
+      "version_or_ref": "v1.3.1",
+      "expected_sha256": "17e88863f3600672ab49182f217281b6fc4d3c762bde361935e436a95214d05c",
+      "source_commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "source_record": "scripts/f02_b3_2_runtime/{runtime,build-native,build-python,build-gl}.sh",
+      "url": "https://codeload.github.com/madler/zlib/tar.gz/refs/tags/v1.3.1",
+      "reachability": {
+        "exit": 0,
+        "stdout": "200",
+        "stderr": ""
+      },
+      "actual_sha256": null,
+      "actual_bytes": null,
+      "availability": "MISSING",
+      "extraction": "Source tree per recipe",
+      "distribution": "https://codeload.github.com/madler/zlib",
+      "license_review": "UNVERIFIED; verify license files from accepted bytes before redistribution",
+      "compatibility": "Historical Linux x86_64 recipe; current build unverified",
+      "unresolved": "HEAD is not archive verification"
+    },
+    {
+      "name": "openssl.tar.gz",
+      "version_or_ref": "openssl-3.0.20",
+      "expected_sha256": "ae5ca65c744cc402e49dadd6c2bce599cb6601687898bef79cc783f1ef801ece",
+      "source_commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "source_record": "scripts/f02_b3_2_runtime/{runtime,build-native,build-python,build-gl}.sh",
+      "url": "https://codeload.github.com/openssl/openssl/tar.gz/refs/tags/openssl-3.0.20",
+      "reachability": {
+        "exit": 0,
+        "stdout": "200",
+        "stderr": ""
+      },
+      "actual_sha256": null,
+      "actual_bytes": null,
+      "availability": "MISSING",
+      "extraction": "Source tree per recipe",
+      "distribution": "https://codeload.github.com/openssl/openssl",
+      "license_review": "UNVERIFIED; verify license files from accepted bytes before redistribution",
+      "compatibility": "Historical Linux x86_64 recipe; current build unverified",
+      "unresolved": "HEAD is not archive verification"
+    },
+    {
+      "name": "sqlite.tar.gz",
+      "version_or_ref": "main",
+      "expected_sha256": "33b67f7b24829f36517922892089d0038c05f2a673b527f02be64552a5f2a1e4",
+      "source_commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "source_record": "scripts/f02_b3_2_runtime/{runtime,build-native,build-python,build-gl}.sh",
+      "url": "https://codeload.github.com/weiwenhao/nature-sqlite/tar.gz/refs/heads/main",
+      "reachability": {
+        "exit": 0,
+        "stdout": "200",
+        "stderr": ""
+      },
+      "actual_sha256": null,
+      "actual_bytes": null,
+      "availability": "MISSING",
+      "extraction": "amalgamation sqlite3.c",
+      "distribution": "https://codeload.github.com/weiwenhao/nature-sqlite",
+      "license_review": "UNVERIFIED; verify license files from accepted bytes before redistribution",
+      "compatibility": "Historical Linux x86_64 recipe; current build unverified",
+      "unresolved": "HEAD is not archive verification; mutable mirror ref requires immutable provenance"
+    },
+    {
+      "name": "sqlite-header.tar.gz",
+      "version_or_ref": "d795edb56765d4ec743bcda5a0c1452bed74de0c",
+      "expected_sha256": "6791cbe6a8232acd046dca71e70f44a287620e68066e2897c79f91932e926e9d",
+      "source_commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "source_record": "scripts/f02_b3_2_runtime/{runtime,build-native,build-python,build-gl}.sh",
+      "url": "https://codeload.github.com/nodejs/node/tar.gz/d795edb56765d4ec743bcda5a0c1452bed74de0c",
+      "reachability": {
+        "exit": 0,
+        "stdout": "200",
+        "stderr": ""
+      },
+      "actual_sha256": null,
+      "actual_bytes": null,
+      "availability": "MISSING",
+      "extraction": "deps/sqlite/sqlite3.h (verify extracted hash)",
+      "distribution": "https://codeload.github.com/nodejs/node",
+      "license_review": "UNVERIFIED; verify license files from accepted bytes before redistribution",
+      "compatibility": "Historical Linux x86_64 recipe; current build unverified",
+      "unresolved": "HEAD is not archive verification"
+    },
+    {
+      "name": "bzip.tar.gz",
+      "version_or_ref": "bzip2-1.0.8",
+      "expected_sha256": "db106b740252669664fd8f3a1c69fe7f689d5cd4b132f82ba82b9afba27627df",
+      "source_commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "source_record": "scripts/f02_b3_2_runtime/{runtime,build-native,build-python,build-gl}.sh",
+      "url": "https://codeload.github.com/libarchive/bzip2/tar.gz/refs/tags/bzip2-1.0.8",
+      "reachability": {
+        "exit": 0,
+        "stdout": "200",
+        "stderr": ""
+      },
+      "actual_sha256": null,
+      "actual_bytes": null,
+      "availability": "MISSING",
+      "extraction": "Source tree per recipe",
+      "distribution": "https://codeload.github.com/libarchive/bzip2",
+      "license_review": "UNVERIFIED; verify license files from accepted bytes before redistribution",
+      "compatibility": "Historical Linux x86_64 recipe; current build unverified",
+      "unresolved": "HEAD is not archive verification"
+    },
+    {
+      "name": "xz.tar.gz",
+      "version_or_ref": "v5.4.1",
+      "expected_sha256": "65909aecb4a82556b19cead60ea6b10ae93332162ad2406f9639c10ac62d2ad1",
+      "source_commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "source_record": "scripts/f02_b3_2_runtime/{runtime,build-native,build-python,build-gl}.sh",
+      "url": "https://codeload.github.com/tukaani-project/xz/tar.gz/refs/tags/v5.4.1",
+      "reachability": {
+        "exit": 0,
+        "stdout": "200",
+        "stderr": ""
+      },
+      "actual_sha256": null,
+      "actual_bytes": null,
+      "availability": "MISSING",
+      "extraction": "Source tree per recipe",
+      "distribution": "https://codeload.github.com/tukaani-project/xz",
+      "license_review": "UNVERIFIED; verify license files from accepted bytes before redistribution",
+      "compatibility": "Historical Linux x86_64 recipe; current build unverified",
+      "unresolved": "HEAD is not archive verification"
+    },
+    {
+      "name": "ffi.tar.gz",
+      "version_or_ref": "v3.4.4",
+      "expected_sha256": "828639972716ed18833df7b659b32060591fe0eb625a8d34078920d33c2dc867",
+      "source_commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "source_record": "scripts/f02_b3_2_runtime/{runtime,build-native,build-python,build-gl}.sh",
+      "url": "https://codeload.github.com/libffi/libffi/tar.gz/refs/tags/v3.4.4",
+      "reachability": {
+        "exit": 0,
+        "stdout": "200",
+        "stderr": ""
+      },
+      "actual_sha256": "828639972716ed18833df7b659b32060591fe0eb625a8d34078920d33c2dc867",
+      "actual_bytes": 574196,
+      "availability": "MISSING",
+      "extraction": "include/ffi.h.in and src/x86/ffitarget.h",
+      "distribution": "https://codeload.github.com/libffi/libffi",
+      "license_review": "UNVERIFIED; verify license files from accepted bytes before redistribution",
+      "compatibility": "Historical Linux x86_64 recipe; current build unverified",
+      "unresolved": "Body verified during CP01 and discarded",
+      "bounded_get": {
+        "exit": 0,
+        "stderr": "",
+        "status": "SURVIVING_VALID"
+      }
+    }
+  ],
+  "package_index_metadata": [
+    {
+      "url": "https://pypi.org/simple/meson/",
+      "exit": 0,
+      "stdout": "200",
+      "stderr": ""
+    },
+    {
+      "url": "https://pypi.org/simple/torch/",
+      "exit": 0,
+      "stdout": "200",
+      "stderr": ""
+    },
+    {
+      "url": "https://pypi.org/simple/ninja/",
+      "exit": 0,
+      "stdout": "200",
+      "stderr": ""
+    }
+  ],
+  "missing_source_names": [],
+  "unverified_other_inputs": [
+    "Exact wheel bytes and distribution licenses",
+    "Broker sources deferred to P1-03",
+    "Model artifacts deferred to P1-04"
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "os": {
+    "exit": 0,
+    "stdout": "PRETTY_NAME=\"Debian GNU/Linux 12 (bookworm)\"\nNAME=\"Debian GNU/Linux\"\nVERSION_ID=\"12\"\nVERSION=\"12 (bookworm)\"\nVERSION_CODENAME=bookworm\nID=debian\nHOME_URL=\"https://www.debian.org/\"\nSUPPORT_URL=\"https://www.debian.org/support\"\nBUG_REPORT_URL=\"https://bugs.debian.org/\"",
+    "stderr": ""
+  },
+  "arch": {
+    "exit": 0,
+    "stdout": "x86_64",
+    "stderr": ""
+  },
+  "cpu": {
+    "exit": 0,
+    "stdout": "Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           46 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  2\nOn-line CPU(s) list:                     0,1\nVendor ID:                               GenuineIntel\nModel name:                              Intel(R) Xeon(R) Processor @ 2.60GHz\nCPU family:                              6\nModel:                                   106\nThread(s) per core:                      2\nCore(s) per socket:                      1\nSocket(s):                               1\nStepping:                                6\nBogoMIPS:                                5200.02\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch cpuid_fault invpcid_single ssbd ibrs ibpb stibp ibrs_enhanced fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves arat avx512vbmi umip avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid fsrm md_clear arch_capabilities\nHypervisor vendor:                       KVM\nVirtualization type:                     full\nL1d cache:                               48 KiB (1 instance)\nL1i cache:                               32 KiB (1 instance)\nL2 cache:                                1.3 MiB (1 instance)\nL3 cache:                                54 MiB (1 instance)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0,1\nVulnerability Gather data sampling:      Not affected\nVulnerability Indirect target selection: Mitigation; Aligned branch/return thunks\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Not affected\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Not affected\nVulnerability Spec rstack overflow:      Not affected\nVulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; Enhanced / Automatic IBRS; IBPB conditional; PBRSB-eIBRS SW sequence; BHI SW loop, KVM SW loop\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Not affected\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Not affected",
+    "stderr": ""
+  },
+  "ram": {
+    "exit": 0,
+    "stdout": "total        used        free      shared  buff/cache   available\nMem:            3939         290        3054           1         815        3649\nSwap:              0           0           0",
+    "stderr": ""
+  },
+  "disk": {
+    "exit": 0,
+    "stdout": "Filesystem     1024-blocks    Used Available Capacity Mounted on\n/dev/root         21323168 1494396  19550244       8% /\n/dev/root         21323168 1494396  19550244       8% /",
+    "stderr": ""
+  },
+  "inodes": {
+    "exit": 0,
+    "stdout": "Filesystem      Inodes IUsed   IFree IUse% Mounted on\n/dev/root      5714800 25582 5689218    1% /\n/dev/root      5714800 25582 5689218    1% /",
+    "stderr": ""
+  },
+  "owner": {
+    "exit": 0,
+    "stdout": "user user 755\nroot root 1777",
+    "stderr": ""
+  },
+  "id": {
+    "exit": 0,
+    "stdout": "uid=1001(user) gid=1001(user) groups=1001(user),27(sudo),100(users)",
+    "stderr": ""
+  },
+  "gcc": {
+    "exit": 0,
+    "stdout": "gcc (Debian 12.2.0-14+deb12u1) 12.2.0\nCopyright (C) 2022 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+    "stderr": ""
+  },
+  "make": {
+    "exit": 0,
+    "stdout": "GNU Make 4.3\nBuilt for x86_64-pc-linux-gnu\nCopyright (C) 1988-2020 Free Software Foundation, Inc.\nLicense GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>\nThis is free software: you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.",
+    "stderr": ""
+  },
+  "meson": {
+    "exit": null,
+    "error": "FileNotFoundError"
+  },
+  "ninja": {
+    "exit": null,
+    "error": "FileNotFoundError"
+  },
+  "pkgconfig": {
+    "exit": null,
+    "error": "FileNotFoundError"
+  },
+  "apt": {
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "gpu": {
+    "exit": null,
+    "error": "FileNotFoundError"
+  },
+  "python": {
+    "exit": 1,
+    "stdout": "/usr/bin/python\n/bin/python\n/usr/bin/python3\n/bin/python3",
+    "stderr": ""
+  },
+  "processes": {
+    "exit": 0,
+    "stdout": "bash\npython3\nps",
+    "stderr": ""
+  },
+  "private_scratch": {
+    "mode": "0o700",
+    "uid": 1001
+  },
+  "logical_cores": 2,
+  "affinity_cores": 2,
+  "runtime_locations": {
+    "/home/user/canonical-runtime": "MISSING",
+    "/home/user/agrisence-a3/runtime": "MISSING",
+    "/home/user/.cache/agrisence-b32": "MISSING",
+    "/home/user/.cache/agrisence-f02/venv": "MISSING"
+  },
+  "archive_candidates": [],
+  "gpu_devices": []
+}
