@@ -178,3 +178,18 @@ P3-02 documentation set.
   per-endpoint response projections, and rejection of unknown parameters.
 - **Evidence** — `evidence/P3-03A/` records the defect reproduction, HTTP
   controls, interaction evidence, adapter results and remaining limitations.
+
+## P3-03B — Core engineering workflows
+
+- **Sensor Studio** — 15 session-local synthetic controls with finite-number,
+  whole-count and boolean validation, explicit clear-to-missing, `local edit`
+  markers and a reset control; deterministic per-channel series rendered with
+  hatched gaps.
+- **Six-Journey Scenario Builder** — editable crop selection and note; required
+  input warning; `NO_CORRESPONDING_FIXTURE_RESULT` when the selection no longer
+  matches the fixture.
+- **Overview** — selected journey, fixture identity, `actuation: none` and the
+  scenario's operation records.
+- **Diagnostics** — R1–R5 rule families reported as not performed; configured
+  versus loaded distinction; "loaded in this shell" column.
+- **Tests** — `tests/workflowPages.test.mjs` (7 assertions); suite now 84.

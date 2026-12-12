@@ -1,5 +1,5 @@
 /** Overview page: what the current profile can and cannot show. */
-import { badge, metric, callout, syntheticBanner, stateCard } from "../components/status.js";
+import { badge, metric, callout, syntheticBanner, stateCard, kvList, timelineList, el } from "../components/status.js";
 import { pageHeader, provenanceFooter, dataSourceLine, section } from "./common.js";
 
 export function renderOverview(container, ctx) {
@@ -29,6 +29,20 @@ export function renderOverview(container, ctx) {
   grid.appendChild(metric("0", "network calls", "", "the MOCK profile never performs one"));
   grid.appendChild(metric("0", "actuator commands", "", "no pump, valve or window control exists in this shell"));
   body.appendChild(grid);
+
+  const journey = section("Current journey", "selection changes what is displayed, never what is sent");
+  const journeyId = ctx.selectedJourney ?? snapshot?.journeys?.[0]?.id ?? "—";
+  journey.appendChild(kvList([
+    ["selected journey", journeyId],
+    ["fixture scenario", ctx.scenario?.id ?? "—"],
+    ["actuation", ctx.scenario?.actuation ?? "none"],
+    ["request issued by selection", "none"]
+  ]));
+  if (ctx.scenario?.timeline?.length) {
+    journey.appendChild(el("h3", "card__title", "Recent operation records"));
+    journey.appendChild(timelineList(ctx.scenario.timeline));
+  }
+  body.appendChild(journey);
 
   const limits = section("Explicit limits", "stated so the same text can be quoted in review");
   const list = document.createElement("ul");

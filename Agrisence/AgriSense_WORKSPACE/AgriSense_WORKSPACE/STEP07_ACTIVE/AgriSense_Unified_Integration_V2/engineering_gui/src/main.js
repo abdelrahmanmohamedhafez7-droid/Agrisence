@@ -70,6 +70,21 @@ function restoreFocus(token) {
   }
 }
 
+function setOverride(channel, value) {
+  overrides = Object.freeze({ ...overrides, [channel]: value });
+  render();
+}
+
+function resetOverrides() {
+  overrides = Object.freeze({});
+  render();
+}
+
+function setJourneyDraft(patch) {
+  journeyDraft = Object.freeze({ ...journeyDraft, ...patch });
+  render();
+}
+
 function resetToMock() {
   lastError = null;
   state.reset();
@@ -84,6 +99,9 @@ let query = "";
 let qualityFilter = "";
 let irrigationVariant = "completed";
 let cameraVariant = "unavailable";
+let overrides = Object.freeze({});
+let journeyDraft = Object.freeze({ cropId: "", note: "" });
+
 let lastError = null;
 
 function refresh({ announce = false } = {}) {
@@ -103,6 +121,19 @@ function refresh({ announce = false } = {}) {
     lastError = error;
   }
   render({ announce });
+}
+
+function journeyCrops() {
+  if (!snapshot) return [];
+  const ids = snapshot.journeyIds ?? [];
+  const crops = new Set();
+  for (const id of ids) {
+    try {
+      const crop = source.getSnapshotFor(id)?.crop?.id;
+      if (crop) crops.add(crop);
+    } catch { /* a scenario without a fixture must not break the page */ }
+  }
+  return Object.freeze(Array.from(crops));
 }
 
 function currentScenario() {
@@ -184,6 +215,12 @@ function render({ announce = false } = {}) {
     },
     onSelectJourney: (id) => { selectedJourney = id; render(); },
     onSelectChannel: (channel) => { selectedChannel = channel; render(); },
+    overrides,
+    onSetOverride: (channel, value) => setOverride(channel, value),
+    onResetOverrides: resetOverrides,
+    journeyDraft,
+    onJourneyDraft: setJourneyDraft,
+    journeyCrops: journeyCrops(),
     scenario: currentScenario(),
     irrigationVariant,
     onIrrigationVariant: (value) => { irrigationVariant = value; render(); },

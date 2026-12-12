@@ -21,6 +21,11 @@ const REGISTRY = Object.freeze({
     { id: "rule5-guidance", version: "1.4.0", note: "Advisory only; never authorises treatment." },
     { id: "crop-model-router", version: "2.0.0", note: "Presence reported; no compatibility verdict is claimed." }
   ]),
+  ruleFamilies: Object.freeze(["R1", "R2", "R3", "R4", "R5"].map((id) => Object.freeze({
+    id,
+    description: "Rule family referenced by the workflow graph; its logic is not duplicated in this shell.",
+    execution: "not_performed"
+  }))),
   profiles: Object.freeze(["MOCK"])
 });
 

@@ -1,5 +1,5 @@
 /** AI, Rules & Component Diagnostics: versions present, never a support verdict. */
-import { badge, callout, table } from "../components/status.js";
+import { badge, callout, table, el } from "../components/status.js";
 import { READ_ONLY_ENDPOINT_COUNT } from "../api/readOnlyAdapter.js";
 import { pageHeader, provenanceFooter, dataSourceLine, section } from "./common.js";
 
@@ -25,8 +25,20 @@ export function renderDiagnostics(container, ctx) {
   body.appendChild(crops);
 
   const components = section("Components and rule versions", "reported as installed versions");
-  components.appendChild(table(["Component", "Version", "Note"], snapshot.registry.components.map((c) => [c.id, c.version, c.note])));
+  components.appendChild(table(["Component", "Version", "Loaded in this shell", "Note"], snapshot.registry.components.map((c) => [c.id, c.version, "no — static fixture", c.note])));
   body.appendChild(components);
+
+  const rules = section("Rule families R1–R5", "described by the registry; not executed here");
+  rules.appendChild(table(["Family", "Description", "Execution in this shell"], snapshot.registry.ruleFamilies.map((rule) => [rule.id, rule.description, rule.execution === "not_performed" ? "not performed" : rule.execution])));
+  rules.appendChild(el("p", "small muted", "This page reports which families exist. It contains no rule table, threshold or conversion, and it never presents a rule outcome as a backend result."));
+  body.appendChild(rules);
+
+  const loadState = section("Configured versus loaded", "a version string is not a loaded model");
+  const loadText = document.createElement("p");
+  loadText.className = "small";
+  loadText.textContent = "The registry below reports installed identities and versions. Nothing in this shell loads a model, instantiates a provider or executes a rule family, so no row can be read as evidence that a component is currently active.";
+  loadState.appendChild(loadText);
+  body.appendChild(loadState);
 
   const compat = section("Compatibility", "not asserted");
   const compatText = document.createElement("p");

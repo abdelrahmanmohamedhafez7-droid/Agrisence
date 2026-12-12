@@ -873,6 +873,97 @@ classification, and planned test type.
 * **Execution:** executed; `tests/readOnlyAdapter.test.mjs` 13/13.
 
 
+### S74 — Sensor series preserve genuine gaps
+
+* **Provenance:** `engineering_gui/src/fixtures/channels.js` (`seriesFor`).
+* **Applicable features:** P3-B-21.
+* **Preconditions:** none.
+* **Input:** read every channel series.
+* **Expected behaviour:** each series has 12 points; `flow_pulses`, `illuminance`
+  and `raw_adc` contain `null` points rendered as gaps.
+* **Safety invariant:** a gap is never converted to zero.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** unit test.
+* **Execution:** `tests/workflowPages.test.mjs` asserts gap presence and
+  missing-quality markers.
+
+### S75 — Local synthetic override is validated and session-only
+
+* **Provenance:** `engineering_gui/src/pages/sensors.js`.
+* **Applicable features:** P3-B-20.
+* **Preconditions:** `#/sensors` rendered.
+* **Input:** apply `31.5` to `temperature`; attempt a non-numeric count.
+* **Expected behaviour:** the value is accepted once, marked `local edit`; a
+  non-finite or non-integer count is rejected with an inline message.
+* **Safety invariant:** no model is run and no fixture is mutated.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** DOM harness plus static assertions.
+* **Execution:** DOM harness confirmed the marker and reset behaviour.
+
+### S76 — Journey crop mismatch yields NO_CORRESPONDING_FIXTURE_RESULT
+
+* **Provenance:** `engineering_gui/src/pages/journeys.js`.
+* **Applicable features:** P3-B-22.
+* **Preconditions:** a fixture scenario declaring `tomato`.
+* **Input:** select `cucumber`.
+* **Expected behaviour:** the fixture facts are replaced by
+  `NO_CORRESPONDING_FIXTURE_RESULT`.
+* **Safety invariant:** an edited input is never presented as a computed result.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** DOM harness.
+* **Execution:** DOM harness confirmed; static test asserts the guard.
+
+### S77 — Journey required input is enforced
+
+* **Provenance:** `engineering_gui/src/pages/journeys.js`.
+* **Applicable features:** P3-B-22.
+* **Preconditions:** a fixture scenario declaring a crop.
+* **Input:** clear the crop selector.
+* **Expected behaviour:** a required-input warning appears and no fixture result
+  is asserted.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** DOM harness.
+* **Execution:** DOM harness confirmed.
+
+### S78 — Diagnostics do not claim execution or loading
+
+* **Provenance:** `engineering_gui/src/pages/diagnostics.js`, `src/api/mockAdapter.js`.
+* **Applicable features:** P3-D-09.
+* **Preconditions:** none.
+* **Input:** render the diagnostics page.
+* **Expected behaviour:** R1–R5 rows state `not performed`; components state
+  `no — static fixture`.
+* **Safety invariant:** a version string is not evidence of activation.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** static assertions.
+* **Execution:** `tests/workflowPages.test.mjs` asserts both statements.
+
+### S79 — Overview reports the selected journey without issuing a request
+
+* **Provenance:** `engineering_gui/src/pages/overview.js`.
+* **Applicable features:** P3-A-11.
+* **Preconditions:** a journey selected.
+* **Input:** render the overview.
+* **Expected behaviour:** journey id, fixture id, `actuation: none` and
+  `request issued by selection: none` are shown.
+* **Safety invariant:** selection is presentation-only.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** static assertions.
+* **Execution:** asserted in `tests/workflowPages.test.mjs`.
+
+### S80 — All nine pages still render after the workflow changes
+
+* **Provenance:** `engineering_gui/src/pages/*.js`.
+* **Applicable features:** all P3-03B records.
+* **Preconditions:** MOCK profile.
+* **Input:** visit each of the nine hashes.
+* **Expected behaviour:** exactly one page visible; no renderer throws.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** DOM harness.
+* **Execution:** jsdom harness rendered all nine pages; see
+  `evidence/P3-03B/01_DOM_RENDER_EVIDENCE.md`.
+
+
 ## 3. Coverage summary
 
 | Dimension | Coverage |
@@ -931,6 +1022,12 @@ classification, and planned test type.
 | Missing versus zero/false | S71 |
 | Locale and theme pressed state | S72 |
 | Adapter key and isolation gating | S73 |
+| Sensor series gaps | S74 |
+| Local synthetic override validation | S75 |
+| Journey mismatch and required input | S76, S77 |
+| Diagnostics execution boundaries | S78 |
+| Overview journey context | S79 |
+| Nine-page render integrity | S80 |
 | Non-GET or unverified-route eligibility | S38 |
 
 ## 4. Explicit non-claims
@@ -944,6 +1041,8 @@ classification, and planned test type.
 * S37–S39 encode the P3-01-R1 correction that transport admissibility and
   side-effect safety are separate dimensions; they do not change any capability
   status recorded in the feature matrix.
+* S74–S80 are P3-03B workflow scenarios. They were exercised with unit tests
+  and a jsdom harness; none is browser evidence.
 * S60–S73 are P3-03A hardening scenarios. Several were executed as HTTP or
   unit assertions; the DOM-level checks were run in a scratch harness and are
   not browser evidence. No scenario in this block claims real-browser or

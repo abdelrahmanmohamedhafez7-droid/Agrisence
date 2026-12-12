@@ -219,7 +219,8 @@ def main() -> int:
     scenario_text = open(os.path.join(repo, scenario_path), encoding="utf-8").read()
     referenced = set(re.findall(r"P3-[A-I]-\d{2}", scenario_text))
     all_feature_ids = set(ids) | {record.get("feature_id") for record in matrix.get("p3_02_records", [])} \
-        | {record.get("feature_id") for record in matrix.get("p3_03a_records", [])}
+        | {record.get("feature_id") for record in matrix.get("p3_03a_records", [])} \
+        | {record.get("feature_id") for record in matrix.get("p3_03b_records", [])}
     unknown = sorted(referenced - all_feature_ids)
     check("scenario_feature_references", not unknown, f"unknown={unknown}")
     scenarios = sorted(set(re.findall(r"^### (S\d{2})", scenario_text, re.M)))

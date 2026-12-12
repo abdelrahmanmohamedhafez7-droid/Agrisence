@@ -217,3 +217,30 @@ rather than silently ignored.
 **Tests.** `npm test` runs 87 assertions across eight files (55 P3-02 assertions
 plus 10 HTTP integration tests, 9 interaction invariants and 5 additional
 adapter tests). No browser was exercised.
+
+## 12. P3-03B core workflows
+
+The four core pages now carry local interaction rather than static tables.
+
+**Sensor Studio** exposes one control per channel (15) for session-local synthetic
+values. Numeric entries must be finite, pulse counts must be whole, and clearing
+a field writes an explicit `null`. Edited rows are marked `local edit`; the
+fixture bundle is never mutated and no model is invoked. A deterministic
+12-point series per channel is charted with hatched gaps, so an absent reading
+cannot be read as a drop to zero.
+
+**Six-Journey Scenario Builder** adds a crop selector and an optional note. A
+mismatch between the selected crop and the fixture scenario renders
+`NO_CORRESPONDING_FIXTURE_RESULT`; an empty required selection renders a
+required-input warning. Neither path fabricates a recommendation.
+
+**Overview** now names the selected journey, its fixture id, `actuation: none`
+and `request issued by selection: none`, and lists the scenario's operation
+records.
+
+**Diagnostics** reports R1–R5 as descriptions with execution explicitly marked
+`not performed`, and separates "configured" from "loaded in this shell". No rule
+table, threshold or conversion is duplicated.
+
+These are DOM-level results. No browser engine was available, so layout,
+keyboard order and assistive-technology output remain unverified.

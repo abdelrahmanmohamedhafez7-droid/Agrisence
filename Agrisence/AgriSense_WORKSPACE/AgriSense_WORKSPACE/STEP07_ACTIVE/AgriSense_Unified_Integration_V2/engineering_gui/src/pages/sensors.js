@@ -1,7 +1,7 @@
 /** Sensor Studio: the fifteen channels, each field kept separate. */
 import { badge, table, sparkline, stateCard, el } from "../components/status.js";
 import { CHANNEL_IDS, CHANNEL_DEFINITIONS, QUALITY, PROVENANCE } from "../domain/channels.js";
-import { freshnessOf } from "../fixtures/channels.js";
+import { freshnessOf, seriesFor } from "../fixtures/channels.js";
 import { pageHeader, provenanceFooter, dataSourceLine, section } from "./common.js";
 
 const QUALITY_BADGE = Object.freeze({
@@ -30,7 +30,16 @@ export function renderSensors(container, ctx) {
   body.className = "page__body";
   body.appendChild(dataSourceLine(snapshot.source, snapshot.source));
 
-  const readings = snapshot.nominalReadings;
+  const readings = snapshot.nominalReadings.map((reading) => {
+    if (!Object.prototype.hasOwnProperty.call(ctx.overrides ?? {}, reading.channel)) return reading;
+    const edited = ctx.overrides[reading.channel];
+    return Object.freeze({
+      ...reading,
+      value: edited,
+      quality: edited === null || edited === undefined ? "missing" : "good",
+      note: "Local synthetic edit; no backend model was run."
+    });
+  });
   const filtered = readings.filter((reading) => {
     const matchesQuery = !query || reading.channel.includes(query) || CHANNEL_DEFINITIONS[reading.channel].label.toLowerCase().includes(query);
     const matchesQuality = !qualityFilter || reading.quality === qualityFilter;
@@ -78,7 +87,7 @@ export function renderSensors(container, ctx) {
       { text: reading.provenance },
       { badge: QUALITY_BADGE[reading.quality] ? { kind: QUALITY_BADGE[reading.quality][0], label: QUALITY_BADGE[reading.quality][1] } : { kind: "unknown", label: reading.quality } },
       { text: freshness },
-      { text: reading.synthetic ? "synthetic" : "—" }
+      { text: reading.synthetic ? (Object.prototype.hasOwnProperty.call(ctx.overrides ?? {}, reading.channel) ? "local edit" : "synthetic") : "—" }
     ];
   });
 
@@ -143,7 +152,10 @@ export function renderSensors(container, ctx) {
       ["note", selected.note ?? "—"]
     ]));
     const chart = document.createElement("div");
-    chart.appendChild(sparkline(readings.filter((r) => r.channel === selected.channel).map((r) => r.value), { unit: def.unit }));
+    chart.appendChild(sparkline(seriesFor(selected.channel).map((point) => point.value), { unit: def.unit }));
+    const chartCaption = el("p", "small muted");
+    chartCaption.textContent = "Synthetic series; hatched segments are preserved gaps, not zero.";
+    chart.appendChild(chartCaption);
     detail.appendChild(chart);
     const noteNode = document.createElement("p");
     noteNode.className = "small muted";
@@ -151,6 +163,80 @@ export function renderSensors(container, ctx) {
     detail.appendChild(noteNode);
     body.appendChild(detail);
   }
+
+  const editor = section("Local synthetic input", "edited values stay in this browser session; no model is run");
+  const status = el("p", "small muted");
+  status.dataset.role = "editor-status";
+  editor.appendChild(status);
+  const editorTable = el("div", "table-wrap");
+  const editorNode = el("table");
+  const editorHead = el("thead");
+  const editorRow = el("tr");
+  for (const header of ["Channel", "Local value", "Action"]) editorRow.appendChild(el("th", null, header));
+  editorHead.appendChild(editorRow);
+  editorNode.appendChild(editorHead);
+  const editorBody = el("tbody");
+  for (const channel of CHANNEL_IDS) {
+    const def = CHANNEL_DEFINITIONS[channel];
+    const tr = el("tr");
+    tr.appendChild(el("td", null, `${channel} · ${def.unit}`));
+    const valueCell = el("td");
+    const input = document.createElement("input");
+    if (def.kind === "boolean") {
+      input.type = "checkbox";
+      input.checked = ctx.overrides?.[channel] === true;
+    } else {
+      input.type = "number";
+      input.step = def.kind === "count" ? "1" : "any";
+      if (typeof ctx.overrides?.[channel] === "number") input.value = String(ctx.overrides[channel]);
+    }
+    input.dataset.channel = channel;
+    input.setAttribute("aria-label", `Local value for ${channel}`);
+    valueCell.appendChild(input);
+    tr.appendChild(valueCell);
+    const actionCell = el("td");
+    const apply = el("button", "button button--small");
+    apply.type = "button";
+    apply.textContent = "Apply local value";
+    apply.addEventListener("click", () => {
+      if (def.kind === "boolean") ctx.onSetOverride?.(channel, input.checked);
+      else {
+        const parsed = Number(input.value);
+        if (input.value.trim() === "" || !Number.isFinite(parsed)) {
+          status.textContent = `${channel}: enter a finite number or leave the field empty to clear it.`;
+          input.setAttribute("aria-invalid", "true");
+          return;
+        }
+        if (def.kind === "count" && !Number.isInteger(parsed)) {
+          status.textContent = `${channel}: a pulse count must be a whole number.`;
+          input.setAttribute("aria-invalid", "true");
+          return;
+        }
+        input.removeAttribute("aria-invalid");
+        ctx.onSetOverride?.(channel, parsed);
+      }
+      status.textContent = `${channel}: local synthetic value applied in this session only.`;
+    });
+    actionCell.appendChild(apply);
+    if (typeof ctx.overrides?.[channel] !== "undefined") {
+      const clear = el("button", "button button--small");
+      clear.type = "button";
+      clear.textContent = "Clear";
+      clear.addEventListener("click", () => ctx.onSetOverride?.(channel, null));
+      actionCell.appendChild(clear);
+    }
+    tr.appendChild(actionCell);
+    editorBody.appendChild(tr);
+  }
+  editorNode.appendChild(editorBody);
+  editorTable.appendChild(editorNode);
+  editor.appendChild(editorTable);
+  const reset = el("button", "button");
+  reset.type = "button";
+  reset.textContent = "Reset all local inputs";
+  reset.addEventListener("click", () => ctx.onResetOverrides?.());
+  editor.appendChild(reset);
+  body.appendChild(editor);
 
   const caveat = section("Unit and provenance caveats", "recorded, not resolved by invention");
   caveat.appendChild(table(["Channel", "Why the shell does not convert"], [

@@ -1,8 +1,8 @@
 /** Six-Journey Scenario Builder: selection changes what is displayed, never what is sent. */
-import { badge, callout, table, timelineList, el } from "../components/status.js";
+import { badge, callout, table, timelineList, el, kvList } from "../components/status.js";
 import { JOURNEY_IDS, getJourney } from "../domain/journeys.js";
 import { orderTimeline } from "../state/timeline.js";
-import { pageHeader, provenanceFooter, dataSourceLine } from "./common.js";
+import { pageHeader, provenanceFooter, dataSourceLine, section } from "./common.js";
 
 export function renderJourneys(container, ctx) {
   container.appendChild(pageHeader(ctx.t("page.journeys.title"),
@@ -34,6 +34,39 @@ export function renderJourneys(container, ctx) {
 
   const selectedId = ctx.selectedJourney ?? JOURNEY_IDS[0];
   const scenario = ctx.snapshot ? ctx.snapshot.journeys?.find((j) => j.id === selectedId) : null;
+  const scenarioRecord = ctx.scenario ?? null;
+
+  const draft = ctx.journeyDraft ?? { cropId: "", note: "" };
+  const cropOptions = Array.from(new Set(ctx.journeyCrops ?? []));
+  const editor = section("Scenario inputs", "edited inputs are local to this view");
+  const cropSelect = document.createElement("select");
+  cropSelect.setAttribute("aria-label", "Crop for this scenario view");
+  cropSelect.value = draft.cropId ?? "";
+  const noneOption = document.createElement("option");
+  noneOption.value = "";
+  noneOption.textContent = "— no crop selected —";
+  cropSelect.appendChild(noneOption);
+  for (const crop of cropOptions) {
+    const option = document.createElement("option");
+    option.value = crop;
+    option.textContent = crop;
+    cropSelect.appendChild(option);
+  }
+  cropSelect.addEventListener("change", (event) => ctx.onJourneyDraft?.({ cropId: event.target.value }));
+  editor.appendChild(cropSelect);
+  const noteInput = document.createElement("input");
+  noteInput.type = "text";
+  noteInput.placeholder = "Optional note for this view";
+  noteInput.value = draft.note ?? "";
+  noteInput.setAttribute("aria-label", "Optional note for this scenario view");
+  noteInput.addEventListener("input", (event) => ctx.onJourneyDraft?.({ note: event.target.value }));
+  editor.appendChild(noteInput);
+  const draftSummary = document.createElement("p");
+  draftSummary.className = "small muted";
+  draftSummary.textContent = "These fields do not run a model and do not change the fixture records below unless the crop selection no longer matches them.";
+  editor.appendChild(draftSummary);
+  body.appendChild(editor);
+
   const detail = document.createElement("section");
   detail.className = "card";
   const heading = document.createElement("h2");
@@ -51,8 +84,19 @@ export function renderJourneys(container, ctx) {
   ]);
   detail.appendChild(facts);
 
-  const scenarioRecord = ctx.scenario ?? null;
-  if (scenarioRecord) {
+  const fixtureCrop = scenarioRecord?.crop?.id ?? null;
+  const draftCrop = draft.cropId ?? "";
+  const cropMissing = fixtureCrop !== null && draftCrop === "";
+  const cropMismatch = draftCrop !== "" && draftCrop !== fixtureCrop;
+
+  if (cropMissing) {
+    detail.appendChild(callout("warning", "Required input missing", "Select the crop this view is inspecting. No fixture result is asserted until a crop is chosen."));
+  }
+  if (cropMismatch) {
+    detail.appendChild(callout("unavailable", "NO_CORRESPONDING_FIXTURE_RESULT",
+      "The selected crop does not match the fixture scenario. The shell will not invent a recommendation or a computed result for an edited input; only the user's selection is shown."));
+  }
+  if (scenarioRecord && !cropMissing && !cropMismatch) {
     const meta = table(["Field", "Value"], [
       ["crop", scenarioRecord.crop ? `${scenarioRecord.crop.id} (${scenarioRecord.crop.modelStatus})` : "—"],
       ["model", scenarioRecord.model ? `${scenarioRecord.model.id} · ${scenarioRecord.model.status}` : "—"],
@@ -63,6 +107,13 @@ export function renderJourneys(container, ctx) {
     if (scenarioRecord.degraded) {
       detail.appendChild(callout("warning", "Unsupported model or crop", scenarioRecord.model?.note ?? "The requested crop has no trained model in this repository."));
     }
+  }
+
+  if (draft.note) {
+    const noteNode = document.createElement("p");
+    noteNode.className = "small";
+    noteNode.textContent = `Local note (not part of the fixture): ${draft.note}`;
+    detail.appendChild(noteNode);
   }
 
   const timelineSection = document.createElement("div");

@@ -1,11 +1,11 @@
 {
   "schema": "p3-engineering-gui/status/v3",
   "lane": "P3",
-  "checkpoint": "P3-03A_HARDENING",
-  "assignment": "Assignment 05 — P3-03 incremental checkpoint A: server security, interaction and adapter hardening",
-  "subject": "Hardening of the published P3-02 shell: static-server boundary, focus/selection behaviour and read-only adapter authorization",
-  "final_disposition": "P3_03_PARTIAL_CHECKPOINT_PUBLISHED_WITH_ACTUAL_BLOCKER",
-  "revision_disposition": "P3_03A_HARDENING_PUBLISHED",
+  "checkpoint": "P3-03B_CORE_WORKFLOWS",
+  "assignment": "Assignment 05 — P3-03 incremental checkpoint B: overview, sensor studio, six-journey builder and diagnostics",
+  "subject": "Interactive workflow pages built on the hardened P3-03A shell",
+  "final_disposition": "P3_03B_CORE_WORKFLOWS_LOCAL_VALIDATION_COMPLETE_PENDING_PUBLICATION",
+  "revision_disposition": "P3_03B_CORE_WORKFLOWS_IMPLEMENTED_NOT_YET_PUBLISHED",
   "disposition_reasons": [
     "P3-01 and P3-01-R1 were accepted as bounded inputs; no discovery work was repeated.",
     "The shell is implemented under engineering_gui/ with nine navigable pages, two source profiles (MOCK default; READ_ONLY_BACKEND declared and disabled), EN/AR switching and light/dark themes.",
@@ -43,7 +43,13 @@
     "Locale and theme toggles now synchronize aria-pressed; static chrome and navigation translate.",
     "Profile failure exposes an explicit unavailable state with a one-click return to MOCK; no request is issued.",
     "Read-only adapter: own-property endpoint lookup, isolation-gated enablement, per-endpoint response projections, unknown-parameter rejection.",
-    "P3-03A evidence directory added under evidence/P3-03A/."
+    "P3-03A evidence directory added under evidence/P3-03A/.",
+    "Sensor Studio: 15 session-local synthetic controls with type validation, clear-to-missing, local-edit markers and a reset control.",
+    "Sensor Studio: deterministic per-channel series rendered with preserved gaps (hatched segments) and an explicit gap caption.",
+    "Six-Journey Scenario Builder: editable crop selection and note with required-field validation and NO_CORRESPONDING_FIXTURE_RESULT on mismatch.",
+    "Overview: selected journey, fixture identity, actuation = none and operation-record timeline.",
+    "Diagnostics: R1–R5 rule families reported as not performed; configured-versus-loaded section; loaded-in-this-shell column.",
+    "workflowPages test file (7 assertions) covering the four workflow pages."
   ],
   "remaining": [
     "Independent review of this checkpoint.",
@@ -53,7 +59,9 @@
     "P3-03 full functional implementation (not authorized by this checkpoint).",
     "Real-browser confirmation of focus, selection and keyboard behaviour (no browser engine available).",
     "Actual isolated backend and its isolation proof (not present; READ_ONLY_BACKEND stays disabled).",
-    "Full P3-03 functional pages (P3-03B/C/D)."
+    "Full P3-03 functional pages (P3-03B/C/D).",
+    "Real-browser confirmation of table scrolling, editing and keyboard navigation.",
+    "P3-03C operational diagnostics (irrigation, ventilation A/B, camera, alerts, settings/export)."
   ],
   "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "base_tree": "2857740bc8733b6db5336f855138c854a476c451",
@@ -238,6 +246,12 @@
       "remote_heads_total": 30,
       "remote_tags": 0,
       "evidence": "evidence/P3-03A/06_SCOPE_AND_PUBLICATION.md"
+    },
+    "p3_03b": {
+      "mode": "normal fast-forward only; no force-push, no merge commit, no tag, no PR",
+      "content_commit": null,
+      "status": "pending_publication",
+      "note": "Content commit not yet created. SHA, tree, parent and readback fields are filled by the publication receipt commit; no commit embeds its own SHA."
     }
   },
   "dependency_pins": {
@@ -309,6 +323,18 @@
       "command": "curl --path-as-is against the P3-03A server",
       "result": "dotfile marker 404; raw and encoded traversal 400; double-encoded 400; malformed percent 400; symlink escape 403/404; POST 405; non-loopback bind refused",
       "exit_code": 0
+    },
+    "p3_03b": {
+      "command": "cd engineering_gui && npm test",
+      "exit_code": 0,
+      "passed": 84,
+      "failed": 0,
+      "added": {
+        "workflowPages": 7,
+        "httpServer": 10,
+        "interaction": 9
+      },
+      "scope": "unit, static and jsdom DOM checks; no browser execution"
     }
   },
   "blockers": [
@@ -321,7 +347,7 @@
     "G04 alert/incident store not implemented",
     "P3-03A: no browser engine; real-browser acceptance remains blocked (see evidence/P3-03A/05_REMAINING_LIMITATIONS.md)"
   ],
-  "next_action": "Publish the P3-03A hardening checkpoint, then continue with P3-03B (overview, sensor studio, journeys, diagnostics).",
+  "next_action": "Publish the P3-03B workflow checkpoint, then continue with P3-03C (operational diagnostics and export).",
   "general_central_review_required": false,
   "owner_action_required": false,
   "acceptance_flags": {
@@ -401,7 +427,7 @@
       "browser": "not run"
     }
   },
-  "publication_state_at_commit_time": "published",
+  "publication_state_at_commit_time": "not_published",
   "browser_runtime_qualification": {
     "status": "NOT_RUN",
     "reason": "no browser binary available; Playwright-managed Chromium 131.0.6778.33 download failed with 'Download failure, code=1' because the browser CDN is outside the allowed network allowlist",
@@ -430,5 +456,20 @@
       "unknown_parameters_rejected": true
     },
     "browser_engine": "none available; DOM-level jsdom harness only"
+  },
+  "p3_03b_scope": {
+    "pages": [
+      "overview",
+      "sensors",
+      "journeys",
+      "diagnostics"
+    ],
+    "sensor_inputs": "15 session-local synthetic controls; no model invocation",
+    "journey_states": [
+      "fixture_match",
+      "required_input_missing",
+      "no_corresponding_fixture_result"
+    ],
+    "diagnostics": "R1–R5 described as not performed; configured/loaded distinction"
   }
 }
