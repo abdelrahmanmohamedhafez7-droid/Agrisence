@@ -103,3 +103,15 @@ repeating discovery or re-running the A4 campaign.
 
 Added `evidence/P3-01-R1/` (correction record, validation results, validator
 source) and extended `SCENARIO_TEST_MATRIX.md` with S37–S39.
+
+## Revision R1 publication readback
+
+The correction revision was published as
+`4d8bfc850f33ca751b5b6f274c862b324ee854a6` (tree
+`998004e2476e413b19981471c6ff3ed6be37ab28`), parented on
+`2be24d273bd4b9d7448af9357d1fd4e32e80ca46`. The push was a normal
+fast-forward; no commit was amended, rebased or force-pushed, and no tag was
+created. The published tree was compared with the local tree and is identical.
+All 21 manifest entries were re-hashed from the published blobs with no
+mismatch. `evidence/P3-01-R1/VALIDATION_RESULTS.json` records 31/31 structural
+checks passing with exit code 0.

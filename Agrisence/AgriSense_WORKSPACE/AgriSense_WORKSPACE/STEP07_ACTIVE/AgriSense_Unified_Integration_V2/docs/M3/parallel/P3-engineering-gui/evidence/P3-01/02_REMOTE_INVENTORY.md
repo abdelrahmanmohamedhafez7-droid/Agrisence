@@ -91,7 +91,7 @@ change to this lane; the per-ref comparison remains the authoritative check.
 
 This readback was recorded after the publication commit and therefore required
 a further metadata-only commit. That follow-up changes no evidence; see
-`STATUS.md` §8.2.
+`STATUS.md` §10.2.
 
 ## 4. Non-claims
 
@@ -104,3 +104,26 @@ a further metadata-only commit. That follow-up changes no evidence; see
   the content-bearing publication commit (`260abc8f…`) and treats the tip of
   the branch as the current location of the document, rather than attempting to
   state its own hash from inside itself.
+
+### 3.1 Revision R1 readback
+
+Recorded after the correction revision was published. The revision is an
+additional commit on the same branch; it does not rewrite or amend the accepted
+discovery publication.
+
+```
+$ git ls-remote --heads origin refs/heads/parallel/p3-engineering-gui
+4d8bfc850f33ca751b5b6f274c862b324ee854a6  refs/heads/parallel/p3-engineering-gui
+
+$ git rev-parse 4d8bfc85^{tree}
+998004e2476e413b19981471c6ff3ed6be37ab28
+
+$ git rev-parse 4d8bfc85^
+2be24d273bd4b9d7448af9357d1fd4e32e80ca46
+```
+
+The revision tree equals the local tree (`998004e2…`). Re-hashing every entry
+of the regenerated `HANDOFF_MANIFEST.json` directly from the published commit's
+blobs produced 0 size mismatches and 0 SHA-256 mismatches across 21 entries.
+The head count was unchanged by this revision; the only ref written remains
+`refs/heads/parallel/p3-engineering-gui`.

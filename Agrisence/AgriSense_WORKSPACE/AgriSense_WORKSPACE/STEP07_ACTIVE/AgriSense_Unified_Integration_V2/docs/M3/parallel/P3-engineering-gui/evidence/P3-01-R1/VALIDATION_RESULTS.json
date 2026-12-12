@@ -154,7 +154,7 @@
     {
       "check": "manifest_entries_verified",
       "result": "PASS",
-      "detail": "entries=20 errors=[]"
+      "detail": "entries=21 errors=[]"
     },
     {
       "check": "manifest_excludes_self",
@@ -168,9 +168,8 @@
     }
   ],
   "manifest": {
-    "entries": 20,
+    "entries": 21,
     "excludes_self": true,
     "verified_at_run": true
-  },
-  "generated_utc": "2026-12-12T15:48:11Z"
+  }
 }

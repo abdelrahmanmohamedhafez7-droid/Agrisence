@@ -158,6 +158,13 @@ disposition `P3_01_DISCOVERY_PUBLISHED_PENDING_INDEPENDENT_REVIEW` means:
 * an external reviewer has not yet adjudicated the capability classifications,
   the A4 reuse decisions, or the architecture proposal.
 
+A review of this checkpoint was subsequently received. It accepted the
+publication integrity, scope, provenance and historical evidence, and
+conditionally accepted the content: five targeted corrections were required.
+They are applied in §8 and published as revision R1 (§10.3). Conditional
+acceptance is not acceptance: the disposition above remains unchanged, and
+`lane_accepted` and `project_accepted` remain `false`.
+
 `lane_accepted`, `project_accepted`, `production_ready`, and
 `physical_commissioning_performed` are all **false** and must remain false until
 an authorized acceptance process changes them.
@@ -277,3 +284,27 @@ single immutable reference should cite `260abc8f…` as the content-bearing
 publication commit and treat the tip of `parallel/p3-engineering-gui` as the
 current location of this document.
 
+
+### 10.3 Revision R1 readback
+
+The correction revision was published to the same branch by a normal
+fast-forward push, after the accepted content commit:
+
+* **Revision commit:** `4d8bfc850f33ca751b5b6f274c862b324ee854a6`
+* **Revision tree:** `998004e2476e413b19981471c6ff3ed6be37ab28`
+* **Revision parent:** `2be24d273bd4b9d7448af9357d1fd4e32e80ca46` (the accepted
+  discovery publication; not the immutable base `ad0ee98d`)
+* **Push range:** `2be24d27..4d8bfc85` (linear, one commit, no merge commit,
+  no force-push, no tag)
+* **Readback command:** `git ls-remote --heads origin refs/heads/parallel/p3-engineering-gui`
+* **Readback result:** `4d8bfc850f33ca751b5b6f274c862b324ee854a6`
+* **Remote tree comparison:** `refs/remotes/origin/verify-p3^{tree}` equals
+  local `HEAD^{tree}` (`998004e2…`), so the pushed tree is byte-identical to the
+  verified local tree.
+* **Manifest re-verification from the remote commit:** all 21 entries recomputed
+  from `git cat-file blob` at the published revision — 0 size mismatches and 0
+  SHA-256 mismatches.
+* **Validator:** `python3 evidence/P3-01-R1/validate_p3_01_r1.py` → exit 0,
+  31/31 checks passed; `evidence/P3-01-R1/VALIDATION_RESULTS.json` records the
+  same result. These are structural checks, not runtime verification.
+* **Worktree:** clean after the push; no staged or unstaged file remains.

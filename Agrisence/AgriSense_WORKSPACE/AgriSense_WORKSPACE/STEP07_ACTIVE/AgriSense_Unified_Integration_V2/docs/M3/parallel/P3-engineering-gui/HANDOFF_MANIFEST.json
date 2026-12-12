@@ -18,8 +18,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 5098,
-      "sha256": "a1b91a38fb97c86e8af5c1d8de4a3dc644584d087f474bc550fce3783f0f529f"
+      "bytes": 5689,
+      "sha256": "dc1052f5dafaa41b08d5bccaaa7467701837a9d359b787af93615ef3233342cc"
     },
     {
       "path": "FEATURE_CONTRACT_MATRIX.json",
@@ -58,13 +58,13 @@
     },
     {
       "path": "STATUS.json",
-      "bytes": 10150,
-      "sha256": "d6c1e2d1e3f7cf4e413ce9411beb948854a5bffad2493845ceafb1915c6017c6"
+      "bytes": 11082,
+      "sha256": "61d89b69e0941a9b4f2eaee663f1b5e7f9fe4e5276fcf419a2119b4380096a4f"
     },
     {
       "path": "STATUS.md",
-      "bytes": 15640,
-      "sha256": "caec9af658e4a047259b1f485ae4442098b1b2821e1dcec2f872138c1bd6a7ec"
+      "bytes": 17419,
+      "sha256": "a07aefc243fb07f4212328727a7e6f1456318d350430fc749a31a976fb71417f"
     },
     {
       "path": "evidence/P3-01-R1/INDEPENDENT_REVIEW_CORRECTIONS.md",
@@ -73,8 +73,8 @@
     },
     {
       "path": "evidence/P3-01-R1/VALIDATION_RESULTS.json",
-      "bytes": 4557,
-      "sha256": "ff3dd42f39abf2d5a29b31dc23755392f9865bf5a1dbc86da6dcc7ea681d8e7e"
+      "bytes": 4514,
+      "sha256": "ee0712170ccf6523ab4edf1b6caf1d433a5a08779a7470daa9407af50e8d0ab0"
     },
     {
       "path": "evidence/P3-01-R1/validate_p3_01_r1.py",
@@ -88,8 +88,8 @@
     },
     {
       "path": "evidence/P3-01/02_REMOTE_INVENTORY.md",
-      "bytes": 5767,
-      "sha256": "df11374770c39367c2abd9c50f9c81dc91605fab2991789fe2feed86eac00153"
+      "bytes": 6633,
+      "sha256": "c5fceafb9dc017648af3d363c807c47413f660564af6351a3236b27ef881bf66"
     },
     {
       "path": "evidence/P3-01/03_SOURCE_VERIFICATION.md",

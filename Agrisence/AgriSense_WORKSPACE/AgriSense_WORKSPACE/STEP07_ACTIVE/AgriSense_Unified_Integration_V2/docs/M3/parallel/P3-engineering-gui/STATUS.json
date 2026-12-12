@@ -96,7 +96,14 @@
       "NOT_APPLICABLE": 1
     },
     "functional_areas": 9,
-    "journeys_covered": ["J1", "J2", "J3", "J4", "J5", "J6"],
+    "journeys_covered": [
+      "J1",
+      "J2",
+      "J3",
+      "J4",
+      "J5",
+      "J6"
+    ],
     "channels_covered": 15,
     "read_only_backend_eligible_records": 19,
     "note": "No capability status was upgraded by the R1 metadata corrections."
@@ -143,7 +150,20 @@
         "created_by_this_checkpoint": false
       }
     ],
-    "note": "The readback was recorded after the content commit and therefore required a further metadata-only commit. Per-ref comparison, not the bare head count, is the authoritative check."
+    "note": "The readback was recorded after the content commit and therefore required a further metadata-only commit. Per-ref comparison, not the bare head count, is the authoritative check.",
+    "revision_commit": "4d8bfc850f33ca751b5b6f274c862b324ee854a6",
+    "revision_tree": "998004e2476e413b19981471c6ff3ed6be37ab28",
+    "revision_parent": "2be24d273bd4b9d7448af9357d1fd4e32e80ca46",
+    "push_range": "2be24d27..4d8bfc85",
+    "revision_readback": {
+      "command": "git ls-remote --heads origin refs/heads/parallel/p3-engineering-gui",
+      "result": "4d8bfc850f33ca751b5b6f274c862b324ee854a6",
+      "remote_tree_equals_local_tree": true,
+      "manifest_entries_rechecked_from_remote": 21,
+      "manifest_mismatches": 0,
+      "validator_exit_code": 0,
+      "validator_checks_passed": "31/31"
+    }
   },
   "dependency_pins": {
     "a4_final_handoff": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
@@ -161,7 +181,14 @@
     },
     "json_syntax": "all five machine-readable artefacts parse",
     "a4_conformance": "563 checks, 0 failures (historical, prototype-scoped)",
-    "backend_runtime": "not executed (no backend runtime in this environment)"
+    "backend_runtime": "not executed (no backend runtime in this environment)",
+    "r1_structural_validator": {
+      "command": "python3 docs/M3/parallel/P3-engineering-gui/evidence/P3-01-R1/validate_p3_01_r1.py",
+      "exit_code": 0,
+      "passed": 31,
+      "failed": 0,
+      "note": "source-analysis only; not runtime verification"
+    }
   },
   "blockers": [
     "L-01: no backend Python runtime available",
