@@ -5,9 +5,7 @@
     "head": "82c07135215732f68a19d57894be998638edc87b",
     "tree": "e1fe09c1e109e1f4f61ac1d3fca2c3bd67245689",
     "parent": "8c92ac6def5d0abee2344ee9bff031cf4df43717",
-    "immutableBase": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-    "finalTip": "45a5a7e0bdd93c250f59b1bd048fceaf98ac7003",
-    "finalTree": "0d9b024ec67fb901d27d6dc3c94bd3bdec1c0bfc"
+    "immutableBase": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3"
   },
   "canonicalContract": {
     "requestFieldCount": 25,

@@ -46,8 +46,8 @@
     },
     {
       "path": "08_PUBLICATION_READBACK.md",
-      "bytes": 1695,
-      "sha256": "9adc06598295836c9c9544bfdaa340d240246d8c9505f7b27cd37f61ecc2d48e"
+      "bytes": 1511,
+      "sha256": "9a9cba6fafac06baabee666b1a2fdbd56c6484f95dc4f6e4fd11add6e0c89177"
     },
     {
       "path": "CHANGELOG.md",
@@ -56,8 +56,8 @@
     },
     {
       "path": "STATUS.json",
-      "bytes": 1393,
-      "sha256": "0cf285537fe79924337504531a8dbff35e743d68de3ba7aa6aa0024d0f381e33"
+      "bytes": 1272,
+      "sha256": "140dbb87800a4599283ffaa907eb423f2534b57eb2ba8831d8b9717383a7d387"
     }
   ]
 }

@@ -4,13 +4,10 @@
 | --- | --- |
 | Publication ref | `refs/heads/parallel/p3-engineering-gui` |
 | Prior remote tip | `8c92ac6def5d0abee2344ee9bff031cf4df43717` |
-| Code commit | `82c07135215732f68a19d57894be998638edc87b` |
-| Evidence commit | `7d94f29cc19a8e4ec8b16b519d884876c62e3653` |
-| Final tip | `45a5a7e0bdd93c250f59b1bd048fceaf98ac7003` |
-| Code tree | `e1fe09c1e109e1f4f61ac1d3fca2c3bd67245689` |
-| Final tree | `0d9b024ec67fb901d27d6dc3c94bd3bdec1c0bfc` |
+| Published commit | `82c07135215732f68a19d57894be998638edc87b` |
+| Tree | `e1fe09c1e109e1f4f61ac1d3fca2c3bd67245689` |
 | Parent | `8c92ac6def5d0abee2344ee9bff031cf4df43717` |
-| Remote readback | `45a5a7e0bdd93c250f59b1bd048fceaf98ac7003\trefs/heads/parallel/p3-engineering-gui` |
+| Remote readback | `82c07135215732f68a19d57894be998638edc87b\trefs/heads/parallel/p3-engineering-gui` |
 
 ## Verification
 
