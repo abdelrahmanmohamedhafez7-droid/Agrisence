@@ -8,7 +8,7 @@ import { CHANNEL_DEFINITIONS, CHANNEL_IDS } from "../src/domain/channels.js";
 import { nominalReadings } from "../src/fixtures/channels.js";
 import { applySensorOverrides, projectSensorState, readingsForScenario } from "../src/domain/sensorState.js";
 import { buildViewState } from "../src/viewState.js";
-import { flattenExport } from "../src/export.js";
+import { flattenExport, protectCsvCell, toCsv } from "../src/export.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..");
@@ -367,4 +367,7 @@ test("a negative numeric reading stays numeric rather than becoming formula text
   assert.equal(temperature.value, -4.5);
   assert.equal(typeof temperature.value, "number");
   assert.equal(temperature.quality, "good");
+  assert.equal(protectCsvCell(temperature.value), "-4.5");
+  assert.equal(protectCsvCell("-4.5"), "'-4.5");
+  assert.match(toCsv({ sensor: { temperature: temperature.value } }), /sensor,temperature,-4\.5,number\r\n/);
 });

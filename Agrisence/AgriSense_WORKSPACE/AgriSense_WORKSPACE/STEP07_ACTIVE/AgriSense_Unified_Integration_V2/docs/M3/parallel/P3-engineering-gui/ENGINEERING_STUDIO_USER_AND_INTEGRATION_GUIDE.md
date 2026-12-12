@@ -396,7 +396,7 @@ an isolation proof that this repository does not supply.
 Two independent test families exist:
 
 - **Dependency-free Node suites** (`npm test`, i.e. `node --test tests/*.mjs`):
-  159 registered test nodes in `tests/*.test.mjs`; 159 pass when the pinned
+  158 registered test nodes in `tests/*.test.mjs`; 158 pass when the pinned
   development-only jsdom tooling is installed (`tests/package.json`, jsdom
   24.1.3). `npm test` (`node --test tests/*.mjs`) also runs the guide-parity
   helper, registering 159 nodes. In a standalone extraction without jsdom the
@@ -411,9 +411,10 @@ Two independent test families exist:
   across desktop and mobile projects (28 per project, including the download
   byte regression). `npm ci`, config module loading,
   the browser-independent server preflight and `playwright test --list`
-  succeed; **the tests were not executed** because no
-  browser binary is available and the Chromium download is blocked. Discovery is
-  not browser evidence.
+  succeed in Arena. The owner executed all 56 cases against the earlier
+  `33bc78c8` candidate: 48 passed, eight failed, zero retries. The corrected
+  candidate requires a fresh complete owner-side browser run. Arena itself
+  has no browser binary; discovery is not browser evidence.
 
 `tests/canonicalContract.test.mjs` asserts the twenty-five-field inventory, the
 six journey identifiers, required/optional/default distinctions, source pins and

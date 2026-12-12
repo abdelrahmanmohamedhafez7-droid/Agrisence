@@ -122,16 +122,16 @@ test.describe("Sensor Studio export bytes match the rendered effective state", (
     await scenarioSelect.selectOption("nominal");
     const soilButton = page.locator('#page-sensors button.channel-select[data-channel="soil_moisture"]');
     await soilButton.click();
-    const editorRow = page.locator(`${EDITOR_TABLE} tbody tr`).filter({ has: 'input[data-channel="soil_moisture"]' });
+    const editorRow = page.locator(`${EDITOR_TABLE} tbody tr`).filter({ has: page.locator('input[data-channel="soil_moisture"]') });
     await editorRow.locator("input").fill("42.5");
     await editorRow.getByRole("button", { name: "Apply local value" }).click();
-    let soilRow = page.locator(`${READING_TABLE} tbody tr`).filter({ has: 'button[data-channel="soil_moisture"]' });
+    let soilRow = page.locator(`${READING_TABLE} tbody tr`).filter({ has: page.locator('button[data-channel="soil_moisture"]') });
     expect(await soilRow.locator("td").nth(1).textContent()).toContain("42.5");
     expect(await soilRow.locator("td").nth(4).locator(".badge span:last-child").textContent()).toBe("Good");
 
-    const clearedRow = page.locator(`${EDITOR_TABLE} tbody tr`).filter({ has: 'input[data-channel="soil_moisture"]' });
+    const clearedRow = page.locator(`${EDITOR_TABLE} tbody tr`).filter({ has: page.locator('input[data-channel="soil_moisture"]') });
     await clearedRow.getByRole("button", { name: "Clear" }).click();
-    soilRow = page.locator(`${READING_TABLE} tbody tr`).filter({ has: 'button[data-channel="soil_moisture"]' });
+    soilRow = page.locator(`${READING_TABLE} tbody tr`).filter({ has: page.locator('button[data-channel="soil_moisture"]') });
     expect(await soilRow.locator("td").nth(1).textContent()).toBe("—");
     expect(await soilRow.locator("td").nth(4).locator(".badge span:last-child").textContent()).toBe("Missing");
     const cleared = await renderedState(page);

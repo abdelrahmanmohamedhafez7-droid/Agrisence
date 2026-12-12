@@ -27,6 +27,8 @@ function cellValue(value) {
 export function protectCsvCell(value) {
   const text = cellValue(value);
   if (!text) return text;
+  // A finite negative number is data, not a formula-like text cell.
+  if (typeof value === "number" && Number.isFinite(value) && value < 0) return text;
   if (FORMULA_START.test(text) || LEADING_WHITESPACE_FORMULA.test(text)) return `${CSV_FORMULA_PREFIX}${text}`;
   if (/^[0-9]+(\.[0-9]+)?$/.test(text) && text.length > 13) return `${CSV_FORMULA_PREFIX}${text}`;
   return text;

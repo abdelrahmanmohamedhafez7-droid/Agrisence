@@ -1,9 +1,9 @@
 {
   "schema": "p3-engineering-gui/handoff-manifest/v3",
-  "checkpoint": "P3-04-R2-R2_REAL_BROWSER_FAILURE_CLOSURE",
+  "checkpoint": "P3-04-R2-R2_INDEPENDENT_PREQUALIFICATION_CORRECTIONS",
   "subject_commit": null,
-  "prior_subject_commit": "fcca3f7c89abb173cee38f6bc88ebc4c55a9d249",
-  "note": "Lists every artefact in the delivery root except itself, plus the engineering_gui/ sources it depends on. The manifest's own hash depends on its own content, so it is excluded deliberately; a reader can recompute all other entries and detect drift. subject_commit is filled in only by a separate publication receipt commit, so no containing commit embeds its own SHA. The manifest was regenerated for the P3-04-R2-R2 browser-failure closure; file sizes and SHA-256 digests are recomputed over the working tree with root-relative paths.",
+  "prior_subject_commit": "e154f485c483093ca7c47d4b60fe505bf0c9bdc4",
+  "note": "Exact tracked delivery and UI files, excluding the manifest itself and generated reports. Prior entry verified independently. Changed entries rehashed after focused source and coordination corrections.",
   "verification": {
     "method": "sha256 recomputed over working-tree bytes at authoring time; re-verified against the published tree after the fast-forward push",
     "scope": "files only; directories are not listed"
@@ -25,13 +25,13 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 21597,
-      "sha256": "28495dbb4dada80dc7cafc7aae47b29d536ca212a1702023e7d4d1bfd0816aaa"
+      "bytes": 22750,
+      "sha256": "3ec7dea7e020bffb242211085e9be24946c96effe23b9b4e4524324da14f49c2"
     },
     {
       "path": "ENGINEERING_STUDIO_USER_AND_INTEGRATION_GUIDE.md",
-      "bytes": 25702,
-      "sha256": "d11730b83e2f9d77749d7a09cc91cc15ac7eab291ed290590f85f2fd6c96e9f2"
+      "bytes": 25827,
+      "sha256": "e5aee09693d8d3cd9bad16c13653142214cb2d56d7d31f708de4b31384198329"
     },
     {
       "path": "FEATURE_CONTRACT_MATRIX.json",
@@ -90,8 +90,8 @@
     },
     {
       "path": "RECOVERY.md",
-      "bytes": 15574,
-      "sha256": "0c5ffa4d8b59d2fa6359ba23c0fe204aee5566dc4f107620a8c58e291f87c074"
+      "bytes": 16033,
+      "sha256": "0afe6c9c50d83694b8fa83fbc573fd71d8465b206045a5881325b4c91beb6fb0"
     },
     {
       "path": "SCENARIO_FIXTURE_CONTRACT.json",
@@ -110,13 +110,13 @@
     },
     {
       "path": "STATUS.json",
-      "bytes": 43037,
-      "sha256": "9a9d468934f29bdd8839a175e683c009db6b7d3698e81419b9ed1a4456cca6b6"
+      "bytes": 43541,
+      "sha256": "de63577f4b8791902e4e27c0325f1dc49c782c8bd3cd62d7c582ed63b8651147"
     },
     {
       "path": "STATUS.md",
-      "bytes": 33373,
-      "sha256": "ac58762953c6d91ec6b4e50e525e07db725f59390f2a31338438b332fea54231"
+      "bytes": 34526,
+      "sha256": "cb7a29a2539ddddae85c0f958e81b2c1cfeb376b03af7cedff603c34022c1b5d"
     },
     {
       "path": "UI_DESIGN_TOKENS.md",
@@ -684,8 +684,8 @@
   "ui_files": [
     {
       "path": "ENGINEERING_STUDIO_USER_AND_INTEGRATION_GUIDE.md",
-      "bytes": 25702,
-      "sha256": "d11730b83e2f9d77749d7a09cc91cc15ac7eab291ed290590f85f2fd6c96e9f2"
+      "bytes": 25827,
+      "sha256": "e5aee09693d8d3cd9bad16c13653142214cb2d56d7d31f708de4b31384198329"
     },
     {
       "path": "README.md",
@@ -794,8 +794,8 @@
     },
     {
       "path": "src/export.js",
-      "bytes": 5301,
-      "sha256": "1fdb71305e361b200c50c6904fc2778d04391b61aca037a3124c67268b5a70d8"
+      "bytes": 5455,
+      "sha256": "e29cacbbb6b7741d02cfb08cebfcbe01d2b1afc5988f298ae23bddc8bec181a7"
     },
     {
       "path": "src/fixtures/channels.js",
@@ -919,8 +919,8 @@
     },
     {
       "path": "tests/browser/download.spec.mjs",
-      "bytes": 9880,
-      "sha256": "d70975a6fc61d9623210d47015dfeb2061e8a882734829caf14a7bd122b1216c"
+      "bytes": 9936,
+      "sha256": "6d1038f51fff8233da76b95d2b2e1fd161ce122de247acb6cf462a3fd4610c97"
     },
     {
       "path": "tests/browser/package-lock.json",
@@ -984,8 +984,8 @@
     },
     {
       "path": "tests/downloadRegression.test.mjs",
-      "bytes": 19005,
-      "sha256": "f4f8b6ca5c38d90b3f552646ac628ea6266d09ae4a44b4323e026f3610e9bea5"
+      "bytes": 19246,
+      "sha256": "94e560d24fa3ec17b83eaf4167504e063e702e67930a58e09f021b0e7b5d4836"
     },
     {
       "path": "tests/export.test.mjs",

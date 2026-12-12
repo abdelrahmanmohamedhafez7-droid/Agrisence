@@ -344,3 +344,8 @@ Local Arena still has no browser binary or Playwright browser cache, so local
 browser execution remains NOT_RUN; no blocked download was repeated. The
 corrected candidate is published for owner-side requalification, not declared
 browser-qualified.
+
+
+## Independent P3 prequalification review — R2-R2
+
+Reviewed `e154f485c483093ca7c47d4b60fe505bf0c9bdc4` (tree `9c560c3152dc37f1709d45b3a2618fcae6893f81`): 39 linear commits from immutable base, 209 files, zero out-of-scope paths; cumulative patch inventory fingerprint `9a5b3d58`; all 208 manifest entries match; guide copies match. Node 22.16.0 independent run: 159 registered, 154 passed, five explicit jsdom skips, zero failed. Four remaining Playwright `filter({has: string})` calls were replaced with actual `page.locator()` objects; a finite negative numeric CSV value is now emitted without a formula-protection prefix, while the equivalent string remains protected. The existing negative-numeric test now checks serialized CSV bytes. Syntax checks and the independent dependency-free suite passed again (154 pass, five skips). Guide test accounting and prior browser execution wording corrected. No actual corrected browser run was performed here. The prior owner first-pass 48/56 failure evidence is preserved; full locked DOM/browser requalification is mandatory. Backend disabled; no integration, production, physical or merge acceptance.

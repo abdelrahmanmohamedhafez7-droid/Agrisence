@@ -479,3 +479,8 @@ behavior assertions. Do not delete or weaken the failing cases.
 Playwright browser cache. Do not repeat the previously blocked Chromium
 download or an administrator-blocked navigation. Local discovery and DOM
 evidence do not substitute for owner-side browser execution.
+
+
+## Owner requalification after measured browser failures
+
+Use the independent exact-commit runner. Reuse the previous isolated Windows toolchain only after checking its official Node archive digest and pinned Chromium revision; install the committed dependency locks in a fresh checkout. Execute the complete Node/DOM and browser populations with zero retries; do not reuse old results. Retain raw evidence and do not perform GitHub writes from the runner.

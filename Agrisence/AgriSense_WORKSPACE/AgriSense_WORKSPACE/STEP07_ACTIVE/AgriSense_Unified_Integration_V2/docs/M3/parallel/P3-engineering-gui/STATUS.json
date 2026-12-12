@@ -1,7 +1,7 @@
 {
   "schema": "p3-engineering-gui/status/v3",
   "lane": "P3",
-  "checkpoint": "P3-04-R2-R2_REAL_BROWSER_FAILURE_CLOSURE",
+  "checkpoint": "P3-04-R2-R2_INDEPENDENT_PREQUALIFICATION_CORRECTIONS",
   "assignment": "Assignment 11 — R2-R2 actual browser failure closure",
   "subject": "Measured browser failure correction; requalification remains owner-side",
   "final_disposition": "P3_BLOCKED_WITH_ACTUAL_EVIDENCE",
@@ -81,7 +81,7 @@
   "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "base_tree": "2857740bc8733b6db5336f855138c854a476c451",
   "base_parent": "a3ee12cd525292a9c8678ed53597bb0321155aba",
-  "subject_sha": "33bc78c810a7c854773181706f887ff4b76d58b6",
+  "subject_sha": "e154f485c483093ca7c47d4b60fe505bf0c9bdc4",
   "subject_tree": "ab4c9f5c86cbfce95dae132e93fb9c88b25d69d2",
   "subject_parent": "fcca3f7c89abb173cee38f6bc88ebc4c55a9d249",
   "content_commit": null,
@@ -688,7 +688,7 @@
     "G03 capture admission not implemented",
     "G04 alert/incident store not implemented"
   ],
-  "next_action": "Owner-side requalification of the corrected candidate with the complete 56-case browser suite; independent acceptance remains pending.",
+  "next_action": "Owner-side full requalification of the exact published candidate, using pinned Windows Node and Chromium from the prior qualification; independent MOCK acceptance remains pending.",
   "general_central_review_required": false,
   "owner_action_required": true,
   "acceptance_flags": {
@@ -854,22 +854,26 @@
   },
   "production_ready": false,
   "current_independent_review": {
-    "reviewed_source": "33bc78c810a7c854773181706f887ff4b76d58b6",
-    "immutable_base_commits": 36,
-    "published_files": 199,
-    "manifest_entries": 198,
-    "owner_browser_campaign": {
-      "executed": 56,
-      "passed": 48,
-      "failed": 8,
-      "skipped": 0,
-      "groups": 4
-    },
-    "owner_evidence_archive_sha256": "91cc2d9892876088e2bcee15eb1692cbfe26663e1b377372005366af8e401aec",
-    "local_browser_execution": "NOT_RUN",
-    "local_browser_reason": "no browser binary or Playwright browser cache; not repeated",
-    "corrected_candidate": "published_pending_owner_requalification",
-    "application_source_changed": true,
+    "reviewed_source": "e154f485c483093ca7c47d4b60fe505bf0c9bdc4",
+    "reviewed_tree": "9c560c3152dc37f1709d45b3a2618fcae6893f81",
+    "commits_from_immutable_base": 39,
+    "files": 209,
+    "patch_inventory_fingerprint": "9a5b3d58",
+    "manifest_verified": 208,
+    "independent_node_registered": 159,
+    "independent_node_passed": 154,
+    "independent_node_skipped": 5,
+    "independent_node_failed": 0,
+    "local_correction_tests": "159 registered; 154 passed; 5 explicit jsdom skips; 0 failed; Node 22.16.0",
+    "browser_executed_on_current_candidate": 0,
+    "previous_owner_browser_passed": 48,
+    "previous_owner_browser_failed": 8,
+    "prior_evidence_sha256": "91cc2d9892876088e2bcee15eb1692cbfe26663e1b377372005366af8e401aec",
+    "corrections": [
+      "Four filter({has: string}) calls now receive page.locator() objects",
+      "Finite negative numeric CSV values are not prefixed; formula-like strings remain protected; existing regression now tests actual CSV bytes",
+      "Guide reconciles 158 test cases plus one helper and previous owner browser execution"
+    ],
     "acceptance_pending": true
   }
 }
