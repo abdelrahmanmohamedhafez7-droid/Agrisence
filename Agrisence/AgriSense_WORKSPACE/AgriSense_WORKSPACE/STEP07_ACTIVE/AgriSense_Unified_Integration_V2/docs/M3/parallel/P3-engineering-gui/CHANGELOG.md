@@ -354,3 +354,8 @@ Reviewed `e154f485c483093ca7c47d4b60fe505bf0c9bdc4` (tree `9c560c3152dc37f1709d4
 ## Independent P3 R2-R3 — measured mobile layout closure
 
 Prior exact candidate `5b5d983417eeb2f2025eb227ea2c76e372f2a70d` (tree `242338174e371741c0d7aca4eb7df9a5ae3053c5`): verified owner archive SHA-256 `265d3ea1932b5178db0302fda9c5c9e68a05744ad8e9104c2f50aaae57197d08`; Node/DOM 159/159, browser 55/56 (desktop 28/28, mobile 27/28), no skips, retries or flaky cases. Mobile `download.spec.mjs` timed out at line 127 after filling soil_moisture=42.5: valid Apply local value target, repeated pointer interception by table cells and sticky header. Screenshot shows clipping. The new mobile CSS changes header flow and limits sensor grid/editor width; the browser assertion requires document/editor horizontal fit, then uses a normal bounded click (no force, no increased timeout). Local review of the corrected three files: SHA-pinned original files; CSS parsing and Node syntax check passed; dependency-free Node 159 registered / 154 pass / 5 explicit DOM skips / 0 failures. Full DOM and browser run against the correction remains pending; previous success is not transferred automatically. All original test names and counts retained. No live backend, device, production or merge authorization.
+
+
+## Final independent MOCK acceptance — 2026-12-12
+
+Exact tested subject `027b690b70b0b466871a37ddebd801d43604d66d`: 159/159 Node/DOM; 56/56 actual Chromium first-attempt passes. Owner archive SHA-256 `d461d9f028754c4c8938d5d3b73dbc067fbfeca660500677cef588bf042b8fe8`. Independent review and bounded acceptance recorded in `P3_FINAL_MOCK_ACCEPTANCE.md` and `evidence/P3-04-FINAL/OWNER_QUALIFICATION_REVIEW.json`. No executable changes; separate integration and merge remain unauthorized.

@@ -1,3 +1,9 @@
+# P3 Lane Closeout — superseded candidate
+
+Current decision: [`P3_FINAL_MOCK_ACCEPTANCE.md`](P3_FINAL_MOCK_ACCEPTANCE.md), `P3_MOCK_QUALIFICATION_ACCEPTED`. Exact subject `027b690b70b0b466871a37ddebd801d43604d66d` passed 159/159 Node/DOM and 56/56 real browser cases. The candidate text below is retained as historical evidence only. Full backend integration, project, production and merge remain unaccepted.
+
+---
+
 # P3 Lane Closeout Candidate
 
 **Date:** 2026-12-12

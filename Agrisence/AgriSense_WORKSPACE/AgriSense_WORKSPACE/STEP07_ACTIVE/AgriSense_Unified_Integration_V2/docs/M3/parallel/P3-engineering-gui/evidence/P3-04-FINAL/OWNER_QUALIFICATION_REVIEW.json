@@ -1,0 +1,566 @@
+{
+  "schema": "agrisense.p3.independent-owner-qualification-review/v1",
+  "reviewer": "INDEPENDENT_P3_CENTRAL_ENGINEERING",
+  "authority": "GENERAL_CENTRAL_ENGINEERING_DECISION — P3 FINITE MOCK DELIVERY QUALIFICATION",
+  "reviewed_subject": {
+    "commit": "027b690b70b0b466871a37ddebd801d43604d66d",
+    "tree": "06d24b73c37b62985e01087c8d52811694eccd0a",
+    "parent": "5b5d983417eeb2f2025eb227ea2c76e372f2a70d",
+    "base": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+    "commits_from_base": 41,
+    "tracked_files": 210,
+    "manifest_entries": 209,
+    "manifest_sha256": "8cea63975c571fa9853a9537a96a5e90b3494a5b41fc9855cb907f2db0f5c3f8",
+    "scope": "P3 owned roots only",
+    "merge_count": 0
+  },
+  "owner_archive": {
+    "name": "P3_Mobile_Requalification_Evidence.zip",
+    "sha256": "d461d9f028754c4c8938d5d3b73dbc067fbfeca660500677cef588bf042b8fe8",
+    "bytes": 38684,
+    "zip_crc": "PASS",
+    "raw_archive_committed": false,
+    "member_sha256": {
+      "qualification_summary.json": "67707650df44849fa75541f943e3cc03c30985138395afc2f64b64f73e787383",
+      "playwright_results.json": "799540990015a3ad489544c13fb7b8a0dc10956000b1630ceb1aae6a45b8845c",
+      "browser_discovery.json": "706b25467916374304bb6f98d4728ef8310224731831173191fd58b9b9c3cdb6",
+      "previous_browser_discovery.json": "80da698b27cc7a51ccd04ac41239c1466e0d2dd3715adf0c667b1e81d6c02d88",
+      "logs/27_node_dom_full.log": "0a86c636fe24504fa2c3dd6694f7425128242027bce4b5be3ae2676e7a4c3a16",
+      "logs/previous_node_dom_full.log": "2ec6ad3e5d8cfaa48faf1f483818592ec6354368c7227846e30a5857231ae8c2",
+      "browser_identity.json": "9edb04575d0391bc454370b02b909e21848589092abb6e88cc9654a5d58b99ea",
+      "logs/20_git_diff.log": "29c8887aca66cf1580bb180e0dc4069a8c80de71e2a6de2374cd235006d19f17",
+      "logs/21_git_ls-tree.log": "29c8887aca66cf1580bb180e0dc4069a8c80de71e2a6de2374cd235006d19f17"
+    }
+  },
+  "environment": {
+    "os": "Windows 11 build 26300 AMD64",
+    "python": "3.14.7",
+    "git": "2.55.0.windows.3",
+    "node": "22.16.0",
+    "npm": "10.9.2",
+    "jsdom": "24.1.3",
+    "playwright": "1.49.1",
+    "chromium": "131.0.6778.33",
+    "revision": "1148",
+    "chromium_executable_sha256": "08ec76203eeaa4a251614d86909cfd42a69d162137e8e4bd1627a60bf5e4b73d",
+    "headless_sha256": "6f8c0241c9e95f4f9acf132e705be448ad527f5ec0d00bc22117203c4a1e026f",
+    "node_archive_sha256": "21c2d9735c80b8f86dab19305aa6a9f6f59bbc808f68de3eef09d5832e3bfbbd",
+    "browser_source": "fresh verified materialization of all 210 tracked files, 0 untracked files",
+    "loopback": "127.0.0.1",
+    "reuse_existing_server": false
+  },
+  "results": {
+    "steps": 35,
+    "all_step_exit_codes": 0,
+    "node": {
+      "registered": 159,
+      "executed": 159,
+      "passed": 159,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "todo": 0,
+      "historical_155_preserved": true,
+      "previous_159_name_multiset_identical": true
+    },
+    "browser": {
+      "discovered": 56,
+      "executed": 56,
+      "first_attempt_passed": 56,
+      "failed": 0,
+      "skipped": 0,
+      "flaky": 0,
+      "retries": 0,
+      "desktop_passed": 28,
+      "mobile_passed": 28,
+      "global_errors": 0,
+      "duration_ms": 103911.528,
+      "prior_and_current_discovery_identity_sets_equal": true,
+      "each_test_expected_passed_once": true,
+      "cases": [
+        {
+          "file": "download.spec.mjs",
+          "title": "JSON and CSV downloads carry the selected readings, overrides and absence",
+          "project": "chromium-desktop",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 11070
+        },
+        {
+          "file": "download.spec.mjs",
+          "title": "JSON and CSV downloads carry the selected readings, overrides and absence",
+          "project": "chromium-mobile",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 9459
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "navigates to overview and renders one visible page",
+          "project": "chromium-desktop",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 779
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "navigates to overview and renders one visible page",
+          "project": "chromium-mobile",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 855
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "navigates to sensors and renders one visible page",
+          "project": "chromium-desktop",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 536
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "navigates to sensors and renders one visible page",
+          "project": "chromium-mobile",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 526
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "navigates to journeys and renders one visible page",
+          "project": "chromium-desktop",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 556
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "navigates to journeys and renders one visible page",
+          "project": "chromium-mobile",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 453
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "navigates to diagnostics and renders one visible page",
+          "project": "chromium-desktop",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 612
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "navigates to diagnostics and renders one visible page",
+          "project": "chromium-mobile",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 425
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "navigates to irrigation and renders one visible page",
+          "project": "chromium-desktop",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 495
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "navigates to irrigation and renders one visible page",
+          "project": "chromium-mobile",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 437
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "navigates to ventilation and renders one visible page",
+          "project": "chromium-desktop",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 528
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "navigates to ventilation and renders one visible page",
+          "project": "chromium-mobile",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 470
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "navigates to camera and renders one visible page",
+          "project": "chromium-desktop",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 471
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "navigates to camera and renders one visible page",
+          "project": "chromium-mobile",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 477
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "navigates to alerts and renders one visible page",
+          "project": "chromium-desktop",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 609
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "navigates to alerts and renders one visible page",
+          "project": "chromium-mobile",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 453
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "navigates to settings and renders one visible page",
+          "project": "chromium-desktop",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 495
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "navigates to settings and renders one visible page",
+          "project": "chromium-mobile",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 487
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "back and forward navigation restore pages",
+          "project": "chromium-desktop",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 592
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "back and forward navigation restore pages",
+          "project": "chromium-mobile",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 717
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "repeated typing preserves focus, caret and complete input",
+          "project": "chromium-desktop",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 1596
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "repeated typing preserves focus, caret and complete input",
+          "project": "chromium-mobile",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 878
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "channel selection exposes a pressed state and a detail panel",
+          "project": "chromium-desktop",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 869
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "channel selection exposes a pressed state and a detail panel",
+          "project": "chromium-mobile",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 968
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "sensor scenarios switch without losing channel identities",
+          "project": "chromium-desktop",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 610
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "sensor scenarios switch without losing channel identities",
+          "project": "chromium-mobile",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 495
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "journey selection renders a contract for all six journeys",
+          "project": "chromium-desktop",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 6064
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "journey selection renders a contract for all six journeys",
+          "project": "chromium-mobile",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 985
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "journey crop mismatch suppresses the fixture result",
+          "project": "chromium-desktop",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 930
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "journey crop mismatch suppresses the fixture result",
+          "project": "chromium-mobile",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 473
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "theme and locale switch with synchronized pressed state",
+          "project": "chromium-desktop",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 543
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "theme and locale switch with synchronized pressed state",
+          "project": "chromium-mobile",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 546
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "responsive layout keeps critical controls inside the viewport",
+          "project": "chromium-desktop",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 470
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "responsive layout keeps critical controls inside the viewport",
+          "project": "chromium-mobile",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 506
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "keyboard navigation reaches a channel button and activates it",
+          "project": "chromium-desktop",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 677
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "keyboard navigation reaches a channel button and activates it",
+          "project": "chromium-mobile",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 590
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "ventilation A/B partial failure is not aggregated",
+          "project": "chromium-desktop",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 910
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "ventilation A/B partial failure is not aggregated",
+          "project": "chromium-mobile",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 497
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "profile rejection and forced-invalid recovery",
+          "project": "chromium-desktop",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 486
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "profile rejection and forced-invalid recovery",
+          "project": "chromium-mobile",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 399
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "confirmed local reset clears local selections and cancel preserves them",
+          "project": "chromium-desktop",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 14357
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "confirmed local reset clears local selections and cancel preserves them",
+          "project": "chromium-mobile",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 1963
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "alert timeline follows the selected scenario",
+          "project": "chromium-desktop",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 2801
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "alert timeline follows the selected scenario",
+          "project": "chromium-mobile",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 595
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "alert filters expose All options and can be cleared",
+          "project": "chromium-desktop",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 1130
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "alert filters expose All options and can be cleared",
+          "project": "chromium-mobile",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 756
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "JSON and CSV downloads contain the serialized current view",
+          "project": "chromium-desktop",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 5102
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "JSON and CSV downloads contain the serialized current view",
+          "project": "chromium-mobile",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 883
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "initial journey state reports a required crop as missing",
+          "project": "chromium-desktop",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 3054
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "initial journey state reports a required crop as missing",
+          "project": "chromium-mobile",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 585
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "an unmatched crop exports no matching outcome",
+          "project": "chromium-desktop",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 3473
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "an unmatched crop exports no matching outcome",
+          "project": "chromium-mobile",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 733
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "no external, failed or non-GET backend requests",
+          "project": "chromium-desktop",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 11703
+        },
+        {
+          "file": "qualification.spec.mjs",
+          "title": "no external, failed or non-GET backend requests",
+          "project": "chromium-mobile",
+          "status": "passed",
+          "retry": 0,
+          "duration_ms": 1330
+        }
+      ]
+    },
+    "manifest": "209/209 owner verified before and after browser execution",
+    "guide_byte_parity": true,
+    "structural_validator": "not executed on Windows: POSIX-oriented; independent exact ancestry, scope and manifest gates used; historical 41/41 preserved",
+    "browser_preflight": "PASS"
+  },
+  "history": [
+    {
+      "commit": "33bc78c810a7c854773181706f887ff4b76d58b6",
+      "passed": 48,
+      "failed": 8
+    },
+    {
+      "commit": "5b5d983417eeb2f2025eb227ea2c76e372f2a70d",
+      "passed": 55,
+      "failed": 1
+    },
+    {
+      "commit": "027b690b70b0b466871a37ddebd801d43604d66d",
+      "passed": 56,
+      "failed": 0
+    }
+  ],
+  "boundary": {
+    "mock_lane_accepted": true,
+    "full_backend_integration_accepted": false,
+    "legacy_unqualified_lane_accepted": false,
+    "project_accepted": false,
+    "production_ready": false,
+    "physical_commissioning_performed": false,
+    "merge_authorized": false,
+    "read_only_backend": "DISABLED",
+    "assistive_technology_qualification": "NOT_RUN; keyboard and responsive checks passed; not a comprehensive accessibility certification",
+    "scientific_execution": "NOT_CLAIMED"
+  },
+  "review_method": "Independent Central verified ZIP digest/CRC, per-case actual results (not discovery), TAP pass count, previous/current test identities, 35 exit codes, GitHub exact head/tree/parent and base comparison. This is review of owner-executed evidence, not an independent duplicate browser run. Raw private paths excluded from repository."
+}

@@ -489,3 +489,8 @@ Use the independent exact-commit runner. Reuse the previous isolated Windows too
 ## R2-R3 requalification after measured mobile pointer interception
 
 Preserve the 55/56 owner archive; use a fresh isolated checkout of the exact published correction, existing locked Node/DOM and Playwright tools, pinned browser revision 1148, zero retries and actual full-suite execution. Do not use force-click, hide overflowing content, or extend test timeouts to mask a touch-layout defect. Keep generated test files outside the manifest. Browser acceptance is pending.
+
+
+## Final recovery boundary — accepted MOCK
+
+Recover the exact tested subject `027b690b70b0b466871a37ddebd801d43604d66d` for byte-identical runtime and test reproduction; the later documentation-only acceptance receipt preserves the same executable content. Verify its manifest, use locked Node/DOM/Playwright and official Chromium revision 1148, and retain original evidence. Do not rerun merely to reconfirm unchanged bytes. Future executable changes need appropriate qualification. No owner or Arena action remains for bounded MOCK; no live backend activation or merge.

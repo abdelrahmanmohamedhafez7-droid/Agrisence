@@ -1,21 +1,19 @@
 {
   "schema": "p3-engineering-gui/status/v3",
   "lane": "P3",
-  "checkpoint": "P3-04-R2-R3_MOBILE_LAYOUT_CLOSURE",
-  "assignment": "Assignment 11 — R2-R2 actual browser failure closure",
-  "subject": "Measured browser failure correction; requalification remains owner-side",
-  "final_disposition": "P3_BLOCKED_WITH_ACTUAL_EVIDENCE",
-  "revision_disposition": "CORRECTED_CANDIDATE_PUBLISHED_PENDING_REAL_BROWSER_REQUALIFICATION",
+  "checkpoint": "P3-04_FINAL_INDEPENDENT_MOCK_ACCEPTANCE",
+  "assignment": "Independent P3 final bounded MOCK qualification decision",
+  "subject": "Exact tested Engineering Studio MOCK subject; acceptance record only",
+  "final_disposition": "P3_MOCK_QUALIFICATION_ACCEPTED",
+  "revision_disposition": "BOUNDED_MOCK_ACCEPTED_INTEGRATION_DEFERRED",
   "disposition_reasons": [
-    "The owner-side browser campaign against the exact entry candidate measured 48 of 56 cases passing on the first pass; eight failures in four distinct groups were reproduced on desktop and mobile.",
-    "The failures were locator scope, root-hash navigation, and two invalid Playwright selector compositions; each was corrected in source without deleting or weakening the affected cases.",
-    "The local Arena environment still has no browser binary or Playwright browser cache; local browser execution remains NOT_RUN and is not converted into either a pass or a failure.",
-    "No capability status was upgraded; READ_ONLY_BACKEND remains disabled; no backend, device or owner-data operation was added.",
-    "Lane and project acceptance remain false; owner-side requalification of the corrected candidate remains outstanding."
+    "Owner completed exact-subject Node/DOM and real browser qualification, 159/159 and 56/56 on first attempt; independent evidence review passed.",
+    "Bounded MOCK accepted under General Central delegation; no claim of full integration or production.",
+    "Prior blocked and failed campaigns are historical; no current mandatory MOCK gate remains."
   ],
   "lane_accepted": false,
   "project_accepted": false,
-  "status": "published_pending_independent_review",
+  "status": "P3_MOCK_QUALIFICATION_ACCEPTED",
   "completed": [
     "Repository identity, remote inventory and source provenance re-verified.",
     "99-record feature matrix, six journeys, fifteen channels, 36 scenarios.",
@@ -72,18 +70,17 @@
     "P3-04-R2-R2 F04: replaced the invalid alert Clear filters selector, added real severity/lifecycle filter selection, filtered-result assertions, and full-bundle restoration checks."
   ],
   "remaining": [
-    "Owner-side execution of the complete 56-case browser suite against the corrected candidate; the prior 48/56 result is not a passing qualification.",
-    "Independent acceptance of the corrected candidate.",
-    "Assistive-technology pass not performed.",
-    "READ_ONLY_BACKEND remains disabled until a private isolated test backend and its isolation proof exist.",
-    "Actual isolated backend and its isolation proof (not present)."
+    "Separate authorized isolated backend binding and accepted response contracts; READ_ONLY_BACKEND stays disabled.",
+    "General Central dependency-gated G01/G03/G04/G05/G06, MOD-01–12 and M5 obligations as applicable.",
+    "Full assistive-technology qualification and untested browser/device combinations not claimed.",
+    "Any future code change requires appropriate requalification; merge/release and physical commissioning remain unauthorized."
   ],
   "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "base_tree": "2857740bc8733b6db5336f855138c854a476c451",
   "base_parent": "a3ee12cd525292a9c8678ed53597bb0321155aba",
-  "subject_sha": "5b5d983417eeb2f2025eb227ea2c76e372f2a70d",
-  "subject_tree": "ab4c9f5c86cbfce95dae132e93fb9c88b25d69d2",
-  "subject_parent": "fcca3f7c89abb173cee38f6bc88ebc4c55a9d249",
+  "subject_sha": "027b690b70b0b466871a37ddebd801d43604d66d",
+  "subject_tree": "06d24b73c37b62985e01087c8d52811694eccd0a",
+  "subject_parent": "5b5d983417eeb2f2025eb227ea2c76e372f2a70d",
   "content_commit": null,
   "identity": {
     "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
@@ -395,6 +392,14 @@
       "followup_commit": "b4eaae600d0aeb5f87cb30d556da40387e289e81",
       "followup_tree": "a4349fa744fd229613bd6d2ade94ba6e18a36d08",
       "followup_parent": "64ab50402d9178ab2cbcb94f5a3c937baed40af3"
+    },
+    "final_mock_qualified_subject": {
+      "head": "027b690b70b0b466871a37ddebd801d43604d66d",
+      "tree": "06d24b73c37b62985e01087c8d52811694eccd0a",
+      "parent": "5b5d983417eeb2f2025eb227ea2c76e372f2a70d",
+      "commits_from_base": 41,
+      "authenticated_remote_readback": true,
+      "receipt_note": "Acceptance publication is a later documentation-only commit; its own identity is not embedded."
     }
   },
   "dependency_pins": {
@@ -442,8 +447,15 @@
       "scope": "local static serving only"
     },
     "real_browser": {
-      "status": "NOT_RUN",
-      "reason": "no browser binary in the environment; the Playwright-managed Chromium download was refused by the network allowlist (registry.npmjs.org reachable, browser CDN not)"
+      "status": "PASS_FIRST_ATTEMPT",
+      "executed": 56,
+      "passed": 56,
+      "failed": 0,
+      "skipped": 0,
+      "retries": 0,
+      "flaky": 0,
+      "subject": "027b690b70b0b466871a37ddebd801d43604d66d",
+      "evidence": "evidence/P3-04-FINAL/OWNER_QUALIFICATION_REVIEW.json"
     },
     "p3_03a": {
       "command": "cd engineering_gui && npm test",
@@ -677,25 +689,31 @@
       "discovered": 56,
       "executed": 0,
       "note": "discovery only; not browser qualification"
+    },
+    "final_node_dom": {
+      "registered": 159,
+      "executed": 159,
+      "passed": 159,
+      "failed": 0,
+      "skipped": 0,
+      "subject": "027b690b70b0b466871a37ddebd801d43604d66d",
+      "evidence": "evidence/P3-04-FINAL/OWNER_QUALIFICATION_REVIEW.json"
     }
   },
   "blockers": [
-    "L-01: no backend Python runtime available",
-    "L-02: no browser binary in the local Arena environment; owner-side requalification pending",
-    "L-06: F04 G8 PARTIALLY_QUALIFIED; GLVND blocked",
-    "L-08: F04 G5 CAPTURE_ADMISSION_BLOCKER",
-    "G01 tenant/ownership model not accepted; owner-data connectivity therefore excluded",
-    "G03 capture admission not implemented",
-    "G04 alert/incident store not implemented"
+    "No remaining mandatory bounded MOCK qualification blocker. Separate integration dependencies remain; no approved private isolated backend or isolation proof."
   ],
-  "next_action": "Qualify the exact published mobile-layout correction on the established isolated owner-side Windows toolchain. Run all 159 Node/DOM nodes and 56 actual browser cases, zero retries. Independent MOCK acceptance remains pending.",
+  "next_action": "Bounded MOCK complete. Preserve exact qualified subject; hand off to General Central for future integration planning at the appropriate gate. No routine owner or Arena action, no merge.",
   "general_central_review_required": false,
-  "owner_action_required": true,
+  "owner_action_required": false,
   "acceptance_flags": {
     "lane_accepted": false,
     "project_accepted": false,
     "production_ready": false,
-    "physical_commissioning_performed": false
+    "physical_commissioning_performed": false,
+    "mock_lane_accepted": true,
+    "full_backend_integration_accepted": false,
+    "merge_authorized": false
   },
   "known_limitations": [
     "L-01: no backend Python runtime available",
@@ -741,7 +759,7 @@
   },
   "content_tree": null,
   "content_parent": null,
-  "independent_p3_review_required": true,
+  "independent_p3_review_required": false,
   "p3_02_scope": {
     "ui_root": "engineering_gui/",
     "pages": 9,
@@ -768,14 +786,14 @@
       "browser": "not run"
     }
   },
-  "publication_state_at_commit_time": "published_pending_owner_requalification",
+  "publication_state_at_commit_time": "independent_mock_acceptance_documentation_prepared_for_fast_forward",
   "browser_runtime_qualification": {
-    "status": "OWNER_EXECUTED_PARTIAL",
-    "ownerCandidate": "33bc78c810a7c854773181706f887ff4b76d58b6",
-    "ownerResult": "48 passed / 8 failed / 0 skipped; four failure groups reproduced on desktop and mobile",
-    "localStatus": "NOT_RUN",
-    "localReason": "no browser binary or Playwright browser cache in the Arena environment",
-    "asserted": false
+    "status": "PASS_FIRST_ATTEMPT",
+    "ownerCandidate": "027b690b70b0b466871a37ddebd801d43604d66d",
+    "ownerResult": "56/56; 28 desktop and 28 mobile; 0 failed/skipped/flaky/retries",
+    "localStatus": "OWNER_EXECUTED_IN_ISOLATED_ENVIRONMENT",
+    "asserted": true,
+    "archive_sha256": "d461d9f028754c4c8938d5d3b73dbc067fbfeca660500677cef588bf042b8fe8"
   },
   "p3_03a_scope": {
     "server": {
@@ -854,27 +872,95 @@
   },
   "production_ready": false,
   "current_independent_review": {
-    "reviewed_source": "5b5d983417eeb2f2025eb227ea2c76e372f2a70d",
-    "reviewed_tree": "242338174e371741c0d7aca4eb7df9a5ae3053c5",
-    "owner_archive_sha256": "265d3ea1932b5178db0302fda9c5c9e68a05744ad8e9104c2f50aaae57197d08",
-    "owner_node_passed": 159,
-    "owner_node_skipped": 0,
-    "owner_browser_passed": 55,
-    "owner_browser_failed": 1,
-    "owner_browser_skipped": 0,
-    "owner_browser_flaky": 0,
-    "owner_browser_retries": 0,
-    "owner_desktop_passed": 28,
-    "owner_mobile_passed": 27,
-    "failed_case": "chromium-mobile / download.spec.mjs / JSON and CSV downloads carry the selected readings, overrides and absence",
-    "measured_failure": "180000 ms timeout; editor Apply local value located but table elements and sticky app header intercepted pointer events",
-    "correction": "Mobile header normal flow, deterministic scrolling, constrained grid and table editor, stronger browser geometry assertion and ordinary click",
-    "independent_local_review_node_version": "22.16.0",
-    "independent_local_review_node_registered": 159,
-    "independent_local_review_node_passed": 154,
-    "independent_local_review_node_skipped": 5,
-    "independent_local_review_node_failed": 0,
-    "browser_executed_on_corrected_source": 0,
-    "acceptance_pending": true
-  }
+    "status": "P3_MOCK_QUALIFICATION_ACCEPTED",
+    "qualified_subject": "027b690b70b0b466871a37ddebd801d43604d66d",
+    "qualified_tree": "06d24b73c37b62985e01087c8d52811694eccd0a",
+    "reviewed_archive_sha256": "d461d9f028754c4c8938d5d3b73dbc067fbfeca660500677cef588bf042b8fe8",
+    "manifest_verified": 209,
+    "all_steps_exit_zero": 35,
+    "node_passed": 159,
+    "browser_passed": 56,
+    "owner_execution": true,
+    "independent_review": true,
+    "acceptance_pending": false,
+    "evidence": "evidence/P3-04-FINAL/OWNER_QUALIFICATION_REVIEW.json",
+    "decision": "P3_FINAL_MOCK_ACCEPTANCE.md"
+  },
+  "historical_pre_acceptance": {
+    "checkpoint": "P3-04-R2-R3_MOBILE_LAYOUT_CLOSURE",
+    "subject": "Measured browser failure correction; requalification remains owner-side",
+    "final_disposition": "P3_BLOCKED_WITH_ACTUAL_EVIDENCE",
+    "revision_disposition": "CORRECTED_CANDIDATE_PUBLISHED_PENDING_REAL_BROWSER_REQUALIFICATION",
+    "disposition_reasons": [
+      "The owner-side browser campaign against the exact entry candidate measured 48 of 56 cases passing on the first pass; eight failures in four distinct groups were reproduced on desktop and mobile.",
+      "The failures were locator scope, root-hash navigation, and two invalid Playwright selector compositions; each was corrected in source without deleting or weakening the affected cases.",
+      "The local Arena environment still has no browser binary or Playwright browser cache; local browser execution remains NOT_RUN and is not converted into either a pass or a failure.",
+      "No capability status was upgraded; READ_ONLY_BACKEND remains disabled; no backend, device or owner-data operation was added.",
+      "Lane and project acceptance remain false; owner-side requalification of the corrected candidate remains outstanding."
+    ],
+    "remaining": [
+      "Owner-side execution of the complete 56-case browser suite against the corrected candidate; the prior 48/56 result is not a passing qualification.",
+      "Independent acceptance of the corrected candidate.",
+      "Assistive-technology pass not performed.",
+      "READ_ONLY_BACKEND remains disabled until a private isolated test backend and its isolation proof exist.",
+      "Actual isolated backend and its isolation proof (not present)."
+    ],
+    "blockers": [
+      "L-01: no backend Python runtime available",
+      "L-02: no browser binary in the local Arena environment; owner-side requalification pending",
+      "L-06: F04 G8 PARTIALLY_QUALIFIED; GLVND blocked",
+      "L-08: F04 G5 CAPTURE_ADMISSION_BLOCKER",
+      "G01 tenant/ownership model not accepted; owner-data connectivity therefore excluded",
+      "G03 capture admission not implemented",
+      "G04 alert/incident store not implemented"
+    ],
+    "browser_runtime_qualification": {
+      "status": "OWNER_EXECUTED_PARTIAL",
+      "ownerCandidate": "33bc78c810a7c854773181706f887ff4b76d58b6",
+      "ownerResult": "48 passed / 8 failed / 0 skipped; four failure groups reproduced on desktop and mobile",
+      "localStatus": "NOT_RUN",
+      "localReason": "no browser binary or Playwright browser cache in the Arena environment",
+      "asserted": false
+    },
+    "current_independent_review": {
+      "reviewed_source": "5b5d983417eeb2f2025eb227ea2c76e372f2a70d",
+      "reviewed_tree": "242338174e371741c0d7aca4eb7df9a5ae3053c5",
+      "owner_archive_sha256": "265d3ea1932b5178db0302fda9c5c9e68a05744ad8e9104c2f50aaae57197d08",
+      "owner_node_passed": 159,
+      "owner_node_skipped": 0,
+      "owner_browser_passed": 55,
+      "owner_browser_failed": 1,
+      "owner_browser_skipped": 0,
+      "owner_browser_flaky": 0,
+      "owner_browser_retries": 0,
+      "owner_desktop_passed": 28,
+      "owner_mobile_passed": 27,
+      "failed_case": "chromium-mobile / download.spec.mjs / JSON and CSV downloads carry the selected readings, overrides and absence",
+      "measured_failure": "180000 ms timeout; editor Apply local value located but table elements and sticky app header intercepted pointer events",
+      "correction": "Mobile header normal flow, deterministic scrolling, constrained grid and table editor, stronger browser geometry assertion and ordinary click",
+      "independent_local_review_node_version": "22.16.0",
+      "independent_local_review_node_registered": 159,
+      "independent_local_review_node_passed": 154,
+      "independent_local_review_node_skipped": 5,
+      "independent_local_review_node_failed": 0,
+      "browser_executed_on_corrected_source": 0,
+      "acceptance_pending": true
+    },
+    "acceptance_flags": {
+      "lane_accepted": false,
+      "project_accepted": false,
+      "production_ready": false,
+      "physical_commissioning_performed": false
+    },
+    "subject_sha": "5b5d983417eeb2f2025eb227ea2c76e372f2a70d",
+    "subject_tree": "ab4c9f5c86cbfce95dae132e93fb9c88b25d69d2",
+    "subject_parent": "fcca3f7c89abb173cee38f6bc88ebc4c55a9d249",
+    "next_action": "Qualify the exact published mobile-layout correction on the established isolated owner-side Windows toolchain. Run all 159 Node/DOM nodes and 56 actual browser cases, zero retries. Independent MOCK acceptance remains pending."
+  },
+  "mock_lane_accepted": true,
+  "full_backend_integration_accepted": false,
+  "physical_commissioning_performed": false,
+  "merge_authorized": false,
+  "read_only_backend_status": "DISABLED",
+  "acceptance_scope": "MOCK only; legacy lane_accepted=false means no unqualified/full integration acceptance."
 }

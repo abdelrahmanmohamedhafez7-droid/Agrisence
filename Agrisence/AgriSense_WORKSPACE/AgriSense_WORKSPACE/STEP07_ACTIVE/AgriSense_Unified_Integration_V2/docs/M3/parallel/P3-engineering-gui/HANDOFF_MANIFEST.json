@@ -1,15 +1,15 @@
 {
   "schema": "p3-engineering-gui/handoff-manifest/v3",
-  "checkpoint": "P3-04-R2-R3_MOBILE_LAYOUT_CLOSURE",
-  "subject_commit": null,
-  "prior_subject_commit": "5b5d983417eeb2f2025eb227ea2c76e372f2a70d",
-  "note": "Exact tracked delivery and UI files; excludes manifest itself and generated reports. Rehashed focused mobile layout correction and sanitized measured evidence.",
+  "checkpoint": "P3-04_FINAL_INDEPENDENT_MOCK_ACCEPTANCE",
+  "subject_commit": "027b690b70b0b466871a37ddebd801d43604d66d",
+  "prior_subject_commit": "027b690b70b0b466871a37ddebd801d43604d66d",
+  "note": "Exact tracked delivery and UI files, excluding manifest itself. Final bounded MOCK acceptance receipt: qualified executable subject pinned; only Markdown/JSON documentation changed. Unchanged entries retain owner-verified hashes; modified/new documentation rehashed.",
   "verification": {
     "method": "sha256 recomputed over working-tree bytes at authoring time; re-verified against the published tree after the fast-forward push",
     "scope": "files only; directories are not listed"
   },
   "counts": {
-    "files": 134,
+    "files": 136,
     "ui_files": 75
   },
   "files": [
@@ -25,13 +25,13 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 23953,
-      "sha256": "a8c3c001f8b2282dcf87769c322ea44f0cc03c779487682f74c79352256a5513"
+      "bytes": 24444,
+      "sha256": "9d2de8aa7b7b338414a59fea2df61ee239e7db27434bca93d5de3dffca7ee5f3"
     },
     {
       "path": "ENGINEERING_STUDIO_USER_AND_INTEGRATION_GUIDE.md",
-      "bytes": 26658,
-      "sha256": "473ab368859288844147c8677c04d2f54b7b6c7ce69ed0c32cbb61868bff61ae"
+      "bytes": 27648,
+      "sha256": "ef92ce710a9c10be281a1c6563154d4305a124cf287c719b9c5f829150d15dd1"
     },
     {
       "path": "FEATURE_CONTRACT_MATRIX.json",
@@ -79,9 +79,14 @@
       "sha256": "f064651f84aee3f852adab5e70ea0f74a8696f494c53942667a58fef7b329f24"
     },
     {
+      "path": "P3_FINAL_MOCK_ACCEPTANCE.md",
+      "bytes": 4005,
+      "sha256": "b9be3c2fd4fb0f5d76036f215f1b431f54adc3c9042ed60515c314a0110b11bc"
+    },
+    {
       "path": "P3_LANE_CLOSEOUT_CANDIDATE.md",
-      "bytes": 3330,
-      "sha256": "cb4d097966c43234acaf36ceb91100aaa6cfe5950f38e6a170378173d2d87b7e"
+      "bytes": 3747,
+      "sha256": "74be9cc798d4a85bd9ffd496a977793a06838de528771e92f04b50b3bda3fa14"
     },
     {
       "path": "READ_ONLY_ADAPTER_ALLOWLIST.json",
@@ -90,8 +95,8 @@
     },
     {
       "path": "RECOVERY.md",
-      "bytes": 16510,
-      "sha256": "b699eeeca7b0e3f5f1931222d9f775b91ce40c9d456bee9ade8b1f0ab25959a8"
+      "bytes": 17086,
+      "sha256": "d19d8bcd6397b43b3b111192fae52c7553ef918e9b88bee5709331290101510a"
     },
     {
       "path": "SCENARIO_FIXTURE_CONTRACT.json",
@@ -110,13 +115,13 @@
     },
     {
       "path": "STATUS.json",
-      "bytes": 43728,
-      "sha256": "787baed90e7923ffe6d2926fbaeb57bb36e6e612752b0e4125bc1d9f593ed833"
+      "bytes": 48042,
+      "sha256": "8d0434c3d2bffe2270d2a6960e6a3f22b90393b0118d44a000a6acfbc4b77d6b"
     },
     {
       "path": "STATUS.md",
-      "bytes": 35729,
-      "sha256": "39ecdeab161397ccee790ff0137d73920f1bab23c7624dc63d7690b08c972465"
+      "bytes": 36581,
+      "sha256": "a6341d5cb61c1b05c60986ecd134bd01f7a764a2f61e6bf2fba68976b2dd5aad"
     },
     {
       "path": "UI_DESIGN_TOKENS.md",
@@ -409,6 +414,11 @@
       "sha256": "6ea3b9f0030ad11d77518425bc3468b92bffe4c25bc0e8c866a5f6e229b2b2d4"
     },
     {
+      "path": "evidence/P3-04-FINAL/OWNER_QUALIFICATION_REVIEW.json",
+      "bytes": 19616,
+      "sha256": "46084e7f00b217f3e83211f32ffcded64022c843cf6ac983987a3db06b2f5062"
+    },
+    {
       "path": "evidence/P3-04-R1/01_FINDINGS.md",
       "bytes": 10484,
       "sha256": "4ebf11ae7ed25b03bc007b7509769e6b4e93d892ba74a130805208db825a6d74"
@@ -689,8 +699,8 @@
   "ui_files": [
     {
       "path": "ENGINEERING_STUDIO_USER_AND_INTEGRATION_GUIDE.md",
-      "bytes": 26658,
-      "sha256": "473ab368859288844147c8677c04d2f54b7b6c7ce69ed0c32cbb61868bff61ae"
+      "bytes": 27648,
+      "sha256": "ef92ce710a9c10be281a1c6563154d4305a124cf287c719b9c5f829150d15dd1"
     },
     {
       "path": "README.md",

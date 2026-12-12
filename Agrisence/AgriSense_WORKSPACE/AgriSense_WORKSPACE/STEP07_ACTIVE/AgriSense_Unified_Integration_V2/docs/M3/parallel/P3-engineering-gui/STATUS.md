@@ -1,3 +1,13 @@
+# P3 Engineering GUI — Current Independent Acceptance
+
+**Checkpoint:** `P3-04_FINAL_INDEPENDENT_MOCK_ACCEPTANCE`
+**Disposition:** `P3_MOCK_QUALIFICATION_ACCEPTED`
+**Qualified subject:** `027b690b70b0b466871a37ddebd801d43604d66d`
+
+159/159 Node/DOM and 56/56 actual Chromium cases passed on first attempt. No remaining mandatory bounded MOCK blocker. See [`P3_FINAL_MOCK_ACCEPTANCE.md`](P3_FINAL_MOCK_ACCEPTANCE.md) and [`evidence/P3-04-FINAL/OWNER_QUALIFICATION_REVIEW.json`](evidence/P3-04-FINAL/OWNER_QUALIFICATION_REVIEW.json). `MOCK_LANE_ACCEPTED=true`; `FULL_BACKEND_INTEGRATION_ACCEPTED=false`; no project, production, physical or merge approval. READ_ONLY_BACKEND stays disabled. The material below is preserved as historical checkpoint evidence; earlier NOT_RUN, failure and pending statements are superseded for this qualified subject.
+
+---
+
 # P3 Engineering GUI — Status
 
 **Checkpoint:** `P3-04-R2-R2_REAL_BROWSER_FAILURE_CLOSURE`
