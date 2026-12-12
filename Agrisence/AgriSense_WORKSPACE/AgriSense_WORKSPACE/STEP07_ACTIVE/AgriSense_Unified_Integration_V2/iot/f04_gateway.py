@@ -719,17 +719,14 @@ class Gateway:
             return {'domain_reconciled': False,
                     'domain_reconciliation': 'no_durable_command'}
 
-        outcome = getattr(message.body, 'outcome', None)
-        if message.kind == 'ack':
-            outcome = getattr(message.body, 'status', None)
-        # The device-observed instant is an ADMITTED receipt field, already validated to
-        # bind this receipt to this wire. It is the only honest end of the execution
-        # interval; nothing here substitutes a clock reading taken later.
-        observed_at = getattr(message.body, 'observed_at', None)
+        # NO summary is forwarded from here. The body's outcome and observed_at are
+        # claims from this call site; the coordinator resolves the authoritative values
+        # from the APPLIED durable receipt row in the accepted F03 owner. Passing them
+        # along would make this boundary a second, weaker receipt authority, and a live
+        # path that disagrees with the restart path about what the device said.
         try:
             result = self._domain_coordinator.reconcile_on_receipt(
-                command, kind=message.kind, outcome=outcome,
-                observed_at=observed_at)
+                command, kind=message.kind)
         except Exception as exc:                      # noqa: BLE001
             # Outstanding work, resumable by a reconciliation worker, and it must not
             # be retried on the wire.

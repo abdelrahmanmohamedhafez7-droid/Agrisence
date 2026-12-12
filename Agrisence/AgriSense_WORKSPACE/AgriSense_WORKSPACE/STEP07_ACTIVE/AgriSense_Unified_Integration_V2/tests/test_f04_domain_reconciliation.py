@@ -288,18 +288,29 @@ def test_R1_one_correlated_pump_lifecycle_through_the_normal_runtime(
                                    command_id=command.command_id, sha=wire_sha)))
             assert result_counters.receipts_recorded >= 1, result_counters.as_dict()
 
-            # --- the domain reconciled on the RESULT, and reached a real state ----
+            # --- the domain reconciled on the RESULT, truthfully ------------------
+            # The device said `completed`, and it carries STATE evidence, not execution
+            # evidence: no delivered volume, no pump-running duration. (That is what
+            # `_pump_result_body` documents and what the accepted F03 durable owner
+            # retains.) So the coordinator must NOT confirm: reserved water is an
+            # authorization, and send-to-result is not a run.
             after = service.get(link.operation_id)
-            assert after['status'] == 'confirmed', (
-                f'the correlated operation did not reach a durable final state: '
+            assert after['status'] != 'confirmed', (
+                f'the operation was confirmed without execution evidence: '
                 f'{after["status"]}')
+            # It reached the furthest state the evidence actually supports.
+            assert after['status'] in ('awaiting_confirmation', 'simulated_running',
+                                       'command_acknowledged', 'command_created'), (
+                f'unexpected post-result state: {after["status"]}')
 
-            # Water conservation: reserved + delivered + uncertain, from the
-            # service's own accounting rather than from anything the wire said.
+            # Water conservation on the service's OWN accounting: the reservation is
+            # still reserved. Nothing was turned into delivered water by arithmetic.
             acct = service.accounting_for_resource(command.resource_key)
-            assert acct['delivered_today_ml'] > 0, acct
-            assert acct['uncertain_today_ml'] == 0, (
-                f'a confirmed cycle left uncertain water behind: {acct}')
+            assert acct['delivered_today_ml'] == 0, (
+                f'delivered water was manufactured without execution evidence: {acct}')
+            assert acct['reserved_today_ml'] > 0 or acct['uncertain_today_ml'] > 0, (
+                f'the authorized reservation was neither delivered nor retained as '
+                f'uncertain; it was silently dropped: {acct}')
     finally:
         try:
             device.disconnect()
@@ -324,7 +335,8 @@ def test_R2_an_unprepared_command_is_refused_before_any_transmission(tmp_path):
     from iot import f03_outbox
     from iot.f04_gateway import Gateway
     from iot.f04_domain_reconciliation import (
-        DomainReconciliationCoordinator, domains_for, pump_domain)
+        DomainReconciliationCoordinator, DomainReconciliationRefused,
+        domains_for, pump_domain)
     from test_f04_pump_connected import _fresh_tank, _irrigation_block
     from iot.f03_contracts import (CommandSubmission, DeviceIdentity,
                                    FixtureAuthorization, LedgerScope,
@@ -633,10 +645,18 @@ def test_R4_each_window_lane_reconciles_on_its_own_operation(
 
             after = vent.project_operation(link.operation_id, farm=FARM, plot=PLOT,
                                            window=lane, now=clock())
-            assert after['status'] == 'confirmed', (
-                f'the correlated vent operation did not reach a durable final state: '
-                f'{after["status"]!r}; mismatch_reason={after.get("mismatch_reason")!r} '
-                f'evidence={after.get("mismatch_evidence")!r}')
+            # DEPENDENCY D1 blocks this lane and the lane says so honestly.
+            #
+            # The device DID report a position, but the accepted F03 durable owner reads
+            # `body.reported_state` while the frozen F01 contract carries it at
+            # `body.evidence.reported_state`. The durable payload therefore retains
+            # `reported_state: null`. This coordinator will not substitute the command's
+            # desired_state for the missing report, so the lane stops at the furthest
+            # state its actual evidence supports. D1 is a protected F03 interface, and
+            # is reported rather than worked around.
+            assert after['status'] == 'result_pending', (
+                f'expected result_pending while D1 is open, got {after["status"]!r}; '
+                f'mismatch_reason={after.get("mismatch_reason")!r}')
             # And the position is recorded as REPORTED, never as measured. Read the
             # persisted row -- the projection deliberately does not surface a
             # confirmed-position claim it cannot substantiate on this hardware.
@@ -645,7 +665,12 @@ def test_R4_each_window_lane_reconciles_on_its_own_operation(
                     'SELECT reported_state FROM vent_simulation_states WHERE resource_key=?',
                     (command.resource_key,)).fetchone()
             assert row is not None, 'no persisted vent state for the lane'
-            assert row[0] == 'open', row[0]
+            # The DEVICE reported 'closed' (the lane's initialized position). The command
+            # desired 'open'. The persisted state must be the REPORTED one; recording
+            # 'open' here would be the desired-state substitution S02 forbids.
+            assert row[0] == 'closed', (
+                f'the persisted position {row[0]!r} is not the one the device reported '
+                f'("closed"); it looks like the command desired_state was substituted')
 
             # Water conservation has no analogue here; the honest analogue is that the
             # seam never claims a measured position, so read the persisted quality.
@@ -725,10 +750,11 @@ def test_R5_a_window_result_never_claims_a_measured_position(
 
             after = vent.project_operation(link.operation_id, farm=FARM, plot=PLOT,
                                            window='a', now=clock())
-            assert after['status'] == 'confirmed', after['status']
-            # The persisted record must not present this as a MEASURED position. The
-            # provenance the seam wrote is the synthetic fixture marker; a real limit
-            # switch would have a hardware provenance and there is none on this box.
+            # DEPENDENCY D1 (see R4). The invariant this control exists for still holds
+            # and is asserted directly: whatever the vent domain records can never be a
+            # MEASURED position, because this inventory has no limit switch. What it
+            # must not do is manufacture a confirmed position from an absent report.
+            assert after['status'] == 'result_pending', after['status']
             import json as _json
             with vent.store._connect() as conn:
                 payload = conn.execute(
@@ -736,24 +762,18 @@ def test_R5_a_window_result_never_claims_a_measured_position(
                     '  WHERE operation_id=?', (link.operation_id,)).fetchone()
             assert payload is not None, 'no persisted vent operation'
             record = _json.loads(payload[0])
-            # The confirm event nests its evidence under ``intent.evidence``; the
-            # outcome envelope carries ``status_after``. Read the confirm event itself
-            # rather than assuming the last event is the one being asserted about.
             confirms = [e for e in (record.get('events') or [])
                         if e.get('event_type') == 'confirm']
-            assert confirms, 'no confirm event was recorded on the operation'
-            payload_inner = confirms[-1].get('payload') or {}
-            evidence = (payload_inner.get('intent') or {}).get('evidence') or {}
-            provenance = evidence.get('provenance')
-            reported_state = evidence.get('reported_state')
-            quality = evidence.get('reported_quality')
-            assert payload_inner.get('status_after') == 'confirmed', payload_inner.get(
-                'status_after')
-            assert 'synthetic' in str(provenance).lower() or 'simulation' in str(
-                provenance).lower(), (
-                f'the operation records provenance {provenance!r}, which would present a '
-                f'synthetic position as a measured one')
-            assert reported_state == 'open'
+            # No confirmation exists, so nothing can claim a measured position. This is
+            # the assertion that matters and it is causal: a manufactured confirmation
+            # would create the event this asserts is absent.
+            assert not confirms, (
+                'a confirm event exists, so a position was recorded from evidence the '
+                'device never supplied')
+            reported = record.get('reported_state')
+            assert reported is None, (
+                f'the vent record carries reported_state={reported!r} although the '
+                f'durable receipt retained no reported position')
     finally:
         try:
             device.disconnect()
@@ -935,9 +955,17 @@ def test_R7_crash_after_receipt_before_domain_reconciliation_resumes_without_res
             advanced = [r for r in resumed if r.get('domain_advanced')]
             assert advanced, f'no domain advance on resume: {resumed}'
             after = service.get(link.operation_id)
-            assert after['status'] == 'confirmed', (
-                f'the resumed reconciliation did not finish the domain: '
+            # S01: the result carried state evidence, not execution evidence, so the
+            # resume advances to the furthest supportable state and does NOT confirm.
+            # The restart path uses the SAME evidence semantics as the live path; if it
+            # confirmed here while the live path refused, the two would disagree about
+            # what the device said -- which is the defect S03 exists to prevent.
+            assert after['status'] != 'confirmed', (
+                f'the resumed reconciliation confirmed without execution evidence: '
                 f'{after["status"]!r} from {resumed}')
+            assert after['status'] == 'awaiting_confirmation', (
+                f'the resumed reconciliation did not reach the furthest supportable '
+                f'state: {after["status"]!r} from {resumed}')
 
             # --- the two things resume must NOT do --------------------------------
             after_rows = f03_outbox.outbox_rows(ledger, command.command_id)
@@ -965,8 +993,9 @@ def test_R8_repeated_post_restart_reconciliation_is_idempotent(tmp_path):
     The reconciliation event id is derived per (command, kind), so the accepted service
     resolves the replay rather than transitioning again.
     """
-    from iot.f04_domain_reconciliation import (DomainReconciliationCoordinator,
-                                               _RECONCILE_EVENT_PREFIX)
+    from iot.f04_domain_reconciliation import (
+        DomainReconciliationCoordinator, DomainReconciliationRefused,
+        _RECONCILE_EVENT_PREFIX)
     from iot.f03_domain import DomainLinkStore
 
     service = _pump_service(tmp_path, 'r8.sqlite')
@@ -1015,18 +1044,43 @@ def test_R8_repeated_post_restart_reconciliation_is_idempotent(tmp_path):
     run_s = max(10.0, min(60.0, float(recorded['authorized_runtime_s']) - 15.0))
     clock.advance(run_s)
     observed = clock.now_utc
+    # S03: a caller summary cannot authorize a domain transition. Prove it BEFORE
+    # giving the coordinator any durable evidence.
+    with pytest.raises(DomainReconciliationRefused) as no_evidence:
+        coord.reconcile_on_receipt(command, kind='result', outcome='completed',
+                                   observed_at=observed)
+    assert no_evidence.value.reason == 'no_admitted_durable_receipt', \
+        no_evidence.value.reason
+
+    # Now admit a REAL durable result through the accepted F03 owner.
+    from iot import f03_inbox
+    wire_sha = f03_connected_digest(ledger, command.command_id)
+    applied = f03_inbox.apply_result(ledger, f03_inbox.ResultEvidenceIdentity(
+        command_id=command.command_id, command_sha256=wire_sha,
+        outcome='completed', observed_at_utc=observed,
+        evidence_source='dev-1', evidence_quality='ok',
+        reported_state=None, provenance='synthetic_fixture', synthetic=True),
+        now_utc=clock.now_utc)
+    assert applied.outcome in ('applied', 'duplicate'), applied
+
     first = coord.reconcile_on_receipt(command, kind='result', outcome='completed',
                                        observed_at=observed)
-    assert first['domain_advanced'] is True, first
+    # It MAY advance to awaiting_confirmation -- that is the furthest legitimate state.
+    # What it must never do is CONFIRM on invented execution evidence.
+    assert first['axis'] == 'execution_evidence_unavailable', first['axis']
+    assert first['domain_outcome'] == 'unconfirmed', first
+    assert first['status'] != 'confirmed', first['status']
+    assert first['delivered_ml'] is None, first
+    assert first['execution_duration_s'] is None, first
     settled = service.get(correlation.operation_id)
-    assert settled['status'] == 'confirmed', settled['status']
+    # The furthest state the actual evidence supports. NOT confirmed: the result carries
+    # state evidence, not delivered volume or pump-running duration.
+    assert settled['status'] != 'confirmed', settled['status']
     version_after_first = settled['version']
 
     # --- second and third passes: same call, same event id ---------------------
-    second = coord.reconcile_on_receipt(command, kind='result', outcome='completed',
-                                        observed_at=observed)
-    third = coord.reconcile_on_receipt(command, kind='result', outcome='completed',
-                                       observed_at=observed)
+    second = coord.reconcile_on_receipt(command, kind='result')
+    third = coord.reconcile_on_receipt(command, kind='result')
     for n, again in ((2, second), (3, third)):
         assert again['domain_advanced'] is False, (
             f'pass {n} applied another domain transition: {again}')
@@ -1035,13 +1089,27 @@ def test_R8_repeated_post_restart_reconciliation_is_idempotent(tmp_path):
     assert final['version'] == version_after_first, (
         f'a repeated reconciliation bumped the operation version '
         f'{version_after_first} -> {final["version"]}')
-    # Exactly one confirm event exists on the operation.
+    assert final['status'] == settled['status'], (
+        f'a repeated reconciliation changed the domain state '
+        f'{settled["status"]!r} -> {final["status"]!r}')
+    # NOT ONE confirm event exists, and that is the idempotency proof in the corrected
+    # semantics: a confirmation is forbidden here, and three passes must not creep
+    # toward one. The replay property is asserted on the domain's own record count --
+    # the cycle advanced once (start/stop), and passes two and three added nothing.
     with service.store._connect() as conn:
         confirms = conn.execute(
             "SELECT COUNT(*) FROM pump_simulation_events "
             " WHERE operation_id=? AND event_type='confirm'",
             (correlation.operation_id,)).fetchone()[0]
-    assert confirms == 1, f'{confirms} confirm events after three reconciliation passes'
+        cycle_events = conn.execute(
+            "SELECT COUNT(*) FROM pump_simulation_events "
+            " WHERE operation_id=? AND event_type IN ('start','stop')",
+            (correlation.operation_id,)).fetchone()[0]
+    assert confirms == 0, (
+        f'{confirms} confirm events exist although no execution evidence was admitted')
+    assert cycle_events == 2, (
+        f'the cycle was applied {cycle_events} times; repeated reconciliation '
+        f'double-applied the domain transitions')
     assert _RECONCILE_EVENT_PREFIX in (f'%s' % correlation.reconcile_event_id), (
         'the reconcile event id is not derived from the command; a second pass could '
         'not resolve the same event')
@@ -1281,13 +1349,26 @@ def test_R12_lost_ack_still_reconciles_on_the_result_alone(tmp_path):
         f'the operation advanced without any receipt: {settled["status"]}')
 
     clock.advance(30.0)
-    result = coord.reconcile_on_receipt(
-        command, kind='result', outcome='completed', observed_at=clock.now_utc)
+    # S03: admit the durable result first. A summary cannot drive this.
+    from iot import f03_inbox
+    applied = f03_inbox.apply_result(ledger, f03_inbox.ResultEvidenceIdentity(
+        command_id=command.command_id,
+        command_sha256=f03_connected_digest(ledger, command.command_id),
+        outcome='completed', observed_at_utc=clock.now_utc,
+        evidence_source='dev-1', evidence_quality='ok',
+        reported_state=None, provenance='synthetic_fixture', synthetic=True),
+        now_utc=clock.now_utc)
+    assert applied.outcome in ('applied', 'duplicate'), applied
+    result = coord.reconcile_on_receipt(command, kind='result')
 
     assert result['domain_advanced'] is True, result
     after = service.get(correlation.operation_id)
-    assert after['status'] == 'confirmed', (
-        f'a lost ACK left the operation incomplete: {after["status"]} from {result}')
+    # The reconciler walked the whole cycle on the result alone -- but it stops at the
+    # furthest state the evidence supports. S01: no execution evidence, no confirmation.
+    assert after['status'] != 'confirmed', (
+        f'a lost ACK was turned into a confirmation without execution evidence: '
+        f'{after["status"]} from {result}')
+    assert after['status'] == 'awaiting_confirmation', after['status']
     # The reconciler walked the acknowledgement itself -- it did not invent one.
     assert [s for s, _ in result['steps']][:1] == ['acknowledge'], result['steps']
 
@@ -1543,3 +1624,631 @@ def test_R15_processed_and_newly_durable_are_separate_counters(tmp_path):
     assert counters.ingress_refused == 1, counters.as_dict()
     assert counters.ingress_processed == 2, counters.as_dict()
     assert counters.ingress_newly_admitted == 1, counters.as_dict()
+
+
+# =========================================================================== #
+# Durable evidence helpers
+#
+# S03 requires that domain reconciliation be driven by the ACCEPTED DURABLE RECEIPT,
+# never by a caller's summary. These helpers admit a real receipt into the accepted F03
+# inbox, so a control that wants a domain transition has to produce the evidence a
+# device would have produced rather than describe one.
+# =========================================================================== #
+def _admit_durable_result(*, ledger, gateway, run, clock, verifier, command,
+                          outcome='completed', reported_state=None,
+                          observed_at=None, sequence=0, event_id=None,
+                          quality='ok', provenance='synthetic_fixture'):
+    """Publish a real result frame and let the normal path admit it durably."""
+    payload = _receipt_frame(
+        command=command, sha=f03_connected_digest(ledger, command.command_id),
+        kind='result', sequence=sequence,
+        event_id=event_id or f'res-{time.time_ns()}',
+        body=_pump_result_body(command_id=command.command_id,
+                               sha=f03_connected_digest(ledger, command.command_id),
+                               outcome=outcome, reported_state=reported_state or 'running'))
+    seen, counters, runtime = _one_frame_capturing(
+        _device_for(run), gateway, run, clock, verifier, payload)
+    return seen, counters
+
+
+def _device_for(run):
+    return L.client_connect(run, device_cert=run.device_certs['d1'],
+                            device_key=run.device_keys['d1'],
+                            client_id=f'dev-{time.time_ns()}')
+
+
+# =========================================================================== #
+# S01–S04 — the finite causal controls Central required
+# =========================================================================== #
+def _durable_result_command(tmp_path, *, name):
+    """A pump command with a REAL durable, applied result receipt behind it."""
+    from iot import f03_inbox
+    from iot.f04_domain_reconciliation import DomainReconciliationCoordinator
+    service = _pump_service(tmp_path, f'{name}.sqlite')
+    ledger = L.admitted_ledger(tmp_path, name=f'{name}-led')
+    record_f03_authority(ledger, device_id='dev-1')
+    clock = L.clock_at_live()
+    clock.advance(5)
+    authority = _prepare_pump(ledger, service, f'req-{name}', now=_live_iso())
+    command = _issue(ledger, authority, f'req-{name}')
+    coord = DomainReconciliationCoordinator(
+        ledger_conn=ledger, domains=_pump_bindings(service),
+        clock=lambda: clock().isoformat().replace('+00:00', 'Z'))
+    correlation = coord.correlate(command)
+    from iot import f03_outbox
+
+    class _Ok:
+        def send(self, *, command, attempt_no, now_utc):
+            pass
+
+    claim = f03_outbox.claim_next(ledger, owner_token=f'{name}-o', now_utc=clock.now_utc)
+    f03_outbox.dispatch(ledger, claim, _Ok(), now_utc=clock.now_utc)
+    coord.resolve_after_wire(command, correlation=correlation)
+    clock.advance(30.0)
+    applied = f03_inbox.apply_result(ledger, f03_inbox.ResultEvidenceIdentity(
+        command_id=command.command_id,
+        command_sha256=f03_connected_digest(ledger, command.command_id),
+        outcome='completed', observed_at_utc=clock.now_utc,
+        evidence_source='dev-1', evidence_quality='ok',
+        reported_state=None, provenance='synthetic_fixture', synthetic=True),
+        now_utc=clock.now_utc)
+    assert applied.outcome in ('applied', 'duplicate'), applied
+    return service, ledger, coord, command, correlation, clock
+
+
+def test_S01_1_reserved_water_without_execution_evidence_is_not_delivered(tmp_path):
+    """A reservation is an authorization. It is not water that moved.
+
+    The old code confirmed with ``delivered_ml = record['reservation_ml']``. This control
+    would fail against that: the pump's own accounting would show delivered water that
+    no device ever reported.
+    """
+    service, ledger, coord, command, correlation, clock = _durable_result_command(
+        tmp_path, name='s01-1')
+    before = service.accounting_for_resource(command.resource_key)
+    result = coord.reconcile_on_receipt(command, kind='result')
+    after = service.accounting_for_resource(command.resource_key)
+
+    assert result['domain_outcome'] == 'unconfirmed', result
+    assert result['delivered_ml'] is None, (
+        f'a reservation was reported as delivered water: {result}')
+    assert after['delivered_today_ml'] == before['delivered_today_ml'] == 0, (
+        f'delivered water appeared without execution evidence: {before} -> {after}')
+    # And the reservation was not silently discarded either.
+    assert result['reservation_ml'] > 0, result
+    assert result['status'] != 'confirmed', result['status']
+
+
+def test_S01_2_transport_delay_cannot_become_pump_runtime(tmp_path):
+    """Send-to-result elapsed time is not pump-running duration.
+
+    The interval includes network delay, command waiting, device scheduling and result
+    reporting. The control advances the clock a long way and requires that the number
+    still never becomes ``execution_duration_s``.
+    """
+    service, ledger, coord, command, correlation, clock = _durable_result_command(
+        tmp_path, name='s01-2')
+    # A deliberately large send-to-result gap -- but still within the operation's
+    # immutable authorized runtime, because exceeding it is a DIFFERENT (and correct)
+    # refusal: an overrun is a flow fault. This control is about the substitution, so
+    # the interval must be one the operation was authorized for.
+    recorded = service.get(correlation.operation_id)
+    budget = float(recorded['authorized_runtime_s'])
+    clock.advance(max(30.0, budget - 20.0))
+    result = coord.reconcile_on_receipt(command, kind='result')
+
+    assert result['execution_duration_s'] is None, (
+        f'transport delay was recorded as pump runtime: {result}')
+    assert result['observed_interval_s'] > 0, (
+        'the control did not actually create an interval to refuse')
+    assert result['domain_outcome'] == 'unconfirmed', result
+
+
+def test_S01_3_insufficient_evidence_reports_downstream_dependency(tmp_path):
+    """When the contract cannot express execution evidence, say so precisely."""
+    service, ledger, coord, command, correlation, clock = _durable_result_command(
+        tmp_path, name='s01-3')
+    result = coord.reconcile_on_receipt(command, kind='result')
+    dependency = result.get('remaining_dependency') or ''
+    # The dependency must name the actual interface, not a vague "needs work".
+    assert 'ResultEvidenceIdentity' in dependency, dependency
+    assert 'delivered_ml' in dependency, dependency
+    # And the operation is resumable rather than stranded.
+    assert result['status'] == 'awaiting_confirmation', result['status']
+
+
+def _s02_lane_after_result(trusted_broker_world, tmp_path, *, lane, desired_state,
+                           reported_state, reported_quality='ok'):
+    """Drive ONE window lane through the real connected path and return its state.
+
+    Uses the same broker world, gateway and runtime as R4 -- a real command, a real
+    durable receipt, the real reconciler. Nothing is hand-built, so the reported
+    position the reconciler sees is the one the device actually published.
+    """
+    import iot.f04_broker_verifier as BV
+    from iot import f03_connected
+    from iot.f03_domain import DomainLinkStore
+    from test_f04_window_connected import (_issue_window, _window_frame,
+                                           _window_ack_body, _window_result_body)
+
+    run = trusted_broker_world['run']
+    clock = _daytime_clock()
+    verifier = L.verifier_for(run, clock)
+    vent = _vent_service(tmp_path, f's02-{lane}-{reported_state}-{reported_quality}.sqlite')
+    _init_lanes(vent, before=clock())
+    ledger = L.admitted_ledger(
+        tmp_path, name=f's02-{lane}-{reported_state}-{reported_quality}-led')
+    record_f03_authority(ledger, device_id='dev-1')
+    command = _issue_window(ledger, vent, clock, window=lane,
+                            request_id=f'req-s02-{lane}-{reported_state}',
+                            desired_state=desired_state)
+    sha = f03_connected.issued_wire_digest(ledger, command.command_id)
+
+    transport = L.transport(run, clock, verifier,
+                            client_id=f's02-{lane}-{time.time_ns()}-gw')
+    root = L.provision(tmp_path, name=f's02-{lane}-{time.time_ns()}-f02')
+    L.open_session(root)
+    from iot.f02_b23_executor import SimulationExecutor
+    executor = SimulationExecutor(root, environment=BROKER_ENV, capacity=8)
+    device = L.client_connect(run, device_cert=run.device_certs['d1'],
+                              device_key=run.device_keys['d1'],
+                              client_id=f's02-{lane}-{time.time_ns()}-dev')
+    try:
+        with executor:
+            gateway = _correlated_gateway(
+                executor=executor, transport=transport, clock=clock, ledger=ledger,
+                bindings=_vent_bindings(vent))
+            transport.connect()
+            transport.subscribe(L.TRUSTED + '#', qos=1)
+            BV.install(verifier)
+            time.sleep(0.3)
+            rt = L.runtime_for(gateway, transport, clock,
+                               receive_timeout_s=0.2, idle_sleep_s=0.01)
+            rt.run(max_loops=30)
+
+            _one_frame(device, gateway, run, clock, verifier,
+                _window_frame(command=command, sha=sha, kind='ack', sequence=0,
+                              event_id=f'ack-s02-{lane}',
+                              body=_window_ack_body(), window=lane))
+            observed = clock.now_utc
+            body = _window_result_body(
+                command_id=command.command_id, sha=sha, window=lane,
+                observed_at=observed, reported_state=reported_state)
+            if reported_quality != 'ok':
+                body['evidence']['reported_quality'] = reported_quality
+            _one_frame(device, gateway, run, clock, verifier,
+                _window_frame(command=command, sha=sha, kind='result', sequence=1,
+                              event_id=f'res-s02-{lane}', body=body, window=lane))
+
+        link = DomainLinkStore(ledger).get(command.command_id)
+        assert link is not None and link.resolved, link
+        after = vent.project_operation(link.operation_id, farm=FARM, plot=PLOT,
+                                       window=lane, now=clock())
+        return after
+    finally:
+        try:
+            device.disconnect()
+        except Exception:                     # noqa: BLE001
+            pass
+        try:
+            transport.close()
+        except Exception:                     # noqa: BLE001
+            pass
+
+
+def test_S02_4_desired_open_with_reported_closed_cannot_become_confirmed_open(
+        trusted_broker_world, tmp_path):
+    """The worst substitution: a device that did the opposite of its command.
+
+    Desired OPEN with reported CLOSED used to be recorded as "confirmed OPEN, quality
+    ok". The event log is inspected directly, because that is where the fabricated
+    confirmation would have recorded the position.
+    """
+    after = _s02_lane_after_result(
+        trusted_broker_world, tmp_path, lane='a', desired_state='open',
+        reported_state='closed')
+    assert after['status'] != 'confirmed', (
+        f'a desired OPEN with reported CLOSED became a confirmation: {after["status"]}')
+    # The projection does not surface a reported position at all here, which is the
+    # point: no position was recorded, so none can be reported.
+    assert after.get('reported_state') != 'open', (
+        f'the desired position was recorded as the reported position: '
+        f'{after.get("reported_state")!r}')
+
+
+def test_S02_5_weak_quality_cannot_become_a_confirmed_position(
+        trusted_broker_world, tmp_path):
+    """A position the device reports at uncertain quality is not a confirmation."""
+    after = _s02_lane_after_result(
+        trusted_broker_world, tmp_path, lane='b', desired_state='open',
+        reported_state='open', reported_quality='uncertain')
+    assert after['status'] != 'confirmed', (
+        f'uncertain-quality evidence became a confirmed position: {after["status"]}')
+
+
+def test_S03_7_a_fabricated_summary_cannot_confirm_without_a_durable_receipt(
+        tmp_path):
+    """A caller-supplied outcome is a claim, not an admission.
+
+    Several controls used to call ``reconcile_on_receipt(command, outcome='completed')``
+    and confirm an operation the device said nothing about. That is the defect.
+    """
+    import iot.f04_domain_reconciliation as DR
+    from iot.f04_domain_reconciliation import DomainReconciliationCoordinator
+    service = _pump_service(tmp_path, 's03-7.sqlite')
+    ledger = L.admitted_ledger(tmp_path, name='s03-7-led')
+    record_f03_authority(ledger, device_id='dev-1')
+    clock = L.clock_at_live()
+    clock.advance(5)
+    authority = _prepare_pump(ledger, service, 'req-s03-7', now=_live_iso())
+    command = _issue(ledger, authority, 'req-s03-7')
+    coord = DomainReconciliationCoordinator(
+        ledger_conn=ledger, domains=_pump_bindings(service),
+        clock=lambda: clock().isoformat().replace('+00:00', 'Z'))
+    correlation = coord.correlate(command)
+    # Resolve the wire step as a real dispatch would, so the refusal under test is the
+    # EVIDENCE refusal and not the (earlier, different) correlation refusal. Dispatch
+    # through the outbox so the SENT instant is a durable server-side fact.
+    from iot import f03_outbox
+
+    class _Ok:
+        def send(self, *, command, attempt_no, now_utc):
+            pass
+
+    claim = f03_outbox.claim_next(ledger, owner_token='s03-7', now_utc=clock.now_utc)
+    f03_outbox.dispatch(ledger, claim, _Ok(), now_utc=clock.now_utc)
+    coord.resolve_after_wire(command, correlation=correlation)
+    clock.advance(30.0)
+
+    before = _pump_version(service, correlation.operation_id)
+    with pytest.raises(DR.DomainReconciliationRefused) as refused:
+        coord.reconcile_on_receipt(command, kind='result', outcome='completed',
+                                   observed_at=_live_iso())
+    assert refused.value.reason == 'no_admitted_durable_receipt', refused.value.reason
+    assert _pump_version(service, correlation.operation_id) == before, (
+        'a fabricated summary changed durable domain state')
+
+
+def test_S03_8_a_summary_contradicting_the_durable_receipt_is_refused(tmp_path):
+    """Even WITH a durable receipt, a disagreeing summary is refused."""
+    import iot.f04_domain_reconciliation as DR
+    service, ledger, coord, command, correlation, clock = _durable_result_command(
+        tmp_path, name='s03-8')
+    before = _pump_version(service, correlation.operation_id)
+    with pytest.raises(DR.DomainReconciliationRefused) as refused:
+        coord.reconcile_on_receipt(command, kind='result', outcome='failed')
+    assert refused.value.reason == 'summary_contradicts_durable_receipt', \
+        refused.value.reason
+    assert _pump_version(service, correlation.operation_id) == before
+
+
+def test_S04_9_two_identical_result_deliveries_one_durable_receipt_one_effect(
+        trusted_broker_world, tmp_path):
+    """The receipt side of R14: one durable receipt, one application effect.
+
+    The counters must not let a reader conclude two durable facts existed.
+    """
+    import iot.f04_broker_verifier as BV
+    from iot import f03_inbox
+
+    run = trusted_broker_world['run']
+    clock = L.clock_at_live()
+    verifier = L.verifier_for(run, clock)
+    ledger = L.admitted_ledger(tmp_path, name='s04-9-led')
+    service = _pump_service(tmp_path, 's04-9.sqlite')
+    record_f03_authority(ledger, device_id='dev-1')
+    clock.advance(5)
+    authority = _prepare_pump(ledger, service, 'req-s04-9', now=_live_iso())
+    command = _issue(ledger, authority, 'req-s04-9')
+    sha = f03_connected_digest(ledger, command.command_id)
+
+    transport = L.transport(run, clock, verifier, client_id='s04-9-gw')
+    root = L.provision(tmp_path, name='s04-9-f02')
+    L.open_session(root)
+    from iot.f02_b23_executor import SimulationExecutor
+    executor = SimulationExecutor(root, environment=BROKER_ENV, capacity=8)
+    device = L.client_connect(run, device_cert=run.device_certs['d1'],
+                              device_key=run.device_keys['d1'], client_id='s04-9-dev')
+    try:
+        with executor:
+            gateway = _correlated_gateway(
+                executor=executor, transport=transport, clock=clock, ledger=ledger,
+                bindings=_pump_bindings(service))
+            transport.connect()
+            transport.subscribe(L.TRUSTED + '#', qos=1)
+            BV.install(verifier)
+            time.sleep(0.4)
+            rt = L.runtime_for(gateway, transport, clock,
+                               receive_timeout_s=0.2, idle_sleep_s=0.01)
+            rt.run(max_loops=30)
+            before = f03_inbox.receipt_count(ledger, command.command_id)
+
+            payload = _receipt_frame(
+                command=command, sha=sha, kind='result', sequence=0,
+                event_id='res-s04-9',
+                body=_pump_result_body(command_id=command.command_id, sha=sha))
+            _, c1, _ = _one_frame_capturing(device, gateway, run, clock, verifier, payload)
+            _, c2, _ = _one_frame_capturing(device, gateway, run, clock, verifier, payload)
+
+            after = f03_inbox.receipt_count(ledger, command.command_id)
+            assert after - before == 1, (
+                f'two identical deliveries created {after - before} durable receipts')
+            # The second delivery was processed and understood as a replay.
+            assert c2.receipts_processed == 1, c2.as_dict()
+            assert c2.receipts_newly_durable == 0, (
+                f'the redelivery was counted as a NEW durable receipt: {c2.as_dict()}')
+            assert c1.receipts_newly_durable == 1, c1.as_dict()
+    finally:
+        try:
+            device.disconnect()
+        except Exception:                     # noqa: BLE001
+            pass
+        try:
+            transport.close()
+        except Exception:                     # noqa: BLE001
+            pass
+
+
+# --------------------------------------------------------------------------- #
+# S02 fixtures — a real vent operation to reconcile against
+# --------------------------------------------------------------------------- #
+FARM = globals().get('FARM', 'Farm-A')
+PLOT = globals().get('PLOT', 'Plot-1')
+
+
+def _vent_service_for_s02(tmp_path, name='s02-vent.sqlite'):
+    return _vent_service(tmp_path, name)
+
+
+class _WindowCommandStub:
+    """A command shape with a recorded desired_state and a resource key."""
+
+    def __init__(self, *, command_id, desired_state, window='a'):
+        from iot.f03_contracts import command_resource_key
+        self.command_id = command_id
+        self.intent = 'window_state'
+        self.parameters = {'desired_state': desired_state}
+        self.resource_type = 'window'
+        self.resource_key = command_resource_key(
+            resource_type='window', farm=FARM, plot=PLOT, window=window)
+        self.window = window
+
+
+def _window_command_stub(*, desired_state, window='a', command_id='cmd-s02'):
+    return _WindowCommandStub(command_id=command_id, desired_state=desired_state,
+                              window=window)
+
+
+def _window_binding_for(service, *, reported_state, reported_quality='ok',
+                        window='a'):
+    """A lane binding carrying the DEVICE's reported evidence.
+
+    This is exactly what ``reconcile_on_receipt`` attaches from the durable payload; the
+    control sets it directly so the reconciler can be exercised as the pure projection
+    it is at this boundary.
+    """
+    from iot.f04_domain_reconciliation import window_domain
+    binding = window_domain(
+        service=service, farm=FARM, plot=PLOT, window=window,
+        inputs=lambda when: _vent_inputs(window, now=when))
+    binding['reported_state'] = reported_state
+    binding['reported_quality'] = reported_quality
+    binding['reported_provenance'] = 'synthetic_fixture'
+    binding['_result_supports_reported_state'] = reported_state is not None
+    return binding
+
+
+def clock_at_live_dt():
+    from datetime import datetime, timezone
+    return datetime.now(timezone.utc)
+
+
+def _vent_version(service, operation_id):
+    with service.store._connect() as conn:
+        row = conn.execute('SELECT payload FROM vent_simulation_operations '
+                           ' WHERE operation_id=?', (operation_id,)).fetchone()
+    if row is None:
+        return None
+    import json as _json
+    return _json.loads(row[0]).get('version')
+
+
+def _pump_version(service, operation_id):
+    record = service.get(operation_id)
+    return None if record is None else record.get('version')
+
+
+# =========================================================================== #
+# S02 — the pure projection, exercised against a REAL vent operation
+#
+# Central permits an explicit isolated component test of the projection, provided it
+# does not stand in for a connected durable-receipt control. These controls create a
+# real operation inside the accepted vent service, then drive ``reconcile_window``
+# directly. They do NOT claim to prove the connected path; R4 and S02_4/S02_5 cover
+# that, and D1 is reported separately.
+# =========================================================================== #
+_S02_NOW = {}
+
+
+def _s02_now():
+    return _S02_NOW.get('now')
+
+
+def _s02_operation(tmp_path, *, window='a', desired_state='open', name='s02'):
+    """A real vent operation, advanced to result_pending, and its correlation link."""
+    from datetime import datetime, timedelta, timezone
+    from types import SimpleNamespace
+
+    service = _vent_service(tmp_path, f'{name}.sqlite')
+    when = _daytime(datetime.now(timezone.utc)) - timedelta(minutes=10)
+    _init_lanes(service, before=when)
+    now = _daytime(datetime.now(timezone.utc))
+    _S02_NOW['now'] = now
+    fields = _vent_inputs(window, now=now)
+    created = service.create_operation(
+        event_id=f'{name}-create', farm=FARM, plot=PLOT, crop='tomato',
+        stage='vegetative', environment='greenhouse',
+        weather_safety=fields['weather_safety'], air_t=fields['air_t'],
+        air_rh=fields['air_rh'], outside_t=fields.get('outside_t'),
+        outside_rh=fields.get('outside_rh'), desired_state=desired_state,
+        window=window, simulation=True, simulation_confirmed=True, now=now)
+    operation_id = created['operation_id']
+    service.acknowledge_operation(
+        event_id=f'{name}-ack', operation_id=operation_id, farm=FARM, plot=PLOT,
+        expected_version=created['version'], window=window,
+        simulation=True, simulation_confirmed=True, now=now)
+    acknowledged = service.project_operation(operation_id, farm=FARM, plot=PLOT,
+                                             window=window, now=now)
+    started = service.start_operation(
+        event_id=f'{name}-start', operation_id=operation_id, farm=FARM, plot=PLOT,
+        expected_version=acknowledged['version'], window=window,
+        air_t=fields['air_t'], air_rh=fields['air_rh'],
+        outside_t=fields.get('outside_t'), outside_rh=fields.get('outside_rh'),
+        weather_safety=fields['weather_safety'],
+        simulation=True, simulation_confirmed=True, now=now)
+    service.mark_result_pending(
+        event_id=f'{name}-pending', operation_id=operation_id, farm=FARM, plot=PLOT,
+        expected_version=started['version'], window=window,
+        simulation=True, simulation_confirmed=True, now=now)
+    from iot.f03_contracts import command_resource_key
+    link = SimpleNamespace(
+        operation_id=operation_id,
+        resource_key=command_resource_key(resource_type='window', farm=FARM,
+                                          plot=PLOT, window=window),
+        resolved=True)
+    return service, link
+
+
+def _s02_binding(service, *, window='a', reported_state, reported_quality='ok'):
+    """A lane binding carrying exactly the evidence the caller supplies.
+
+    This is the shape ``reconcile_on_receipt`` builds from the durable payload.
+    """
+    from iot.f04_domain_reconciliation import window_domain
+    binding = window_domain(
+        service=service, farm=FARM, plot=PLOT, window=window,
+        inputs=lambda when: _vent_inputs(window, now=when))
+    binding['reported_state'] = reported_state
+    binding['reported_quality'] = reported_quality
+    binding['reported_provenance'] = 'synthetic_fixture'
+    binding['_result_supports_reported_state'] = reported_state is not None
+    return binding
+
+
+def _s02_command(*, desired_state, window='a', command_id='cmd-s02-proj'):
+    from iot.f03_contracts import command_resource_key
+    cmd = _WindowCommandStub(command_id=command_id, desired_state=desired_state,
+                             window=window)
+    return cmd
+
+
+def test_S02_P1_desired_open_reported_closed_cannot_confirm_open(tmp_path):
+    """THE substitution: desired OPEN, device reports CLOSED.
+
+    Against the original code this control fails: it recorded a confirmed OPEN with
+    quality 'ok'. Here the contradiction must be preserved and no position recorded.
+    """
+    import iot.f04_domain_reconciliation as DR
+    service, link = _s02_operation(tmp_path, name='s02p1', desired_state='open')
+    command = _s02_command(desired_state='open')
+    before = _vent_version(service, link.operation_id)
+
+    out = DR.reconcile_window(
+        link=link, kind='result', outcome='completed', event_id='s02p1',
+        now_utc=_s02_now().isoformat().replace('+00:00','Z'),
+        binding=_s02_binding(service, reported_state='closed'),
+        command=command)
+
+    assert out['axis'] == 'reported_state_contradicts_desired', out
+    assert out['reported_state'] == 'closed', out
+    assert out['desired_state'] == 'open', out
+    assert out['domain_outcome'] == 'unconfirmed', out
+    assert out['status'] != 'confirmed', out
+    assert _vent_version(service, link.operation_id) == before, (
+        'the contradiction changed durable vent state')
+
+
+def test_S02_P2_unknown_or_absent_or_weak_evidence_cannot_confirm(tmp_path):
+    """No position, unknown position, and weak quality are three different refusals."""
+    import iot.f04_domain_reconciliation as DR
+    command = _s02_command(desired_state='open')
+
+    # (a) absent position -- the old code reached for desired_state here
+    service, link = _s02_operation(tmp_path, name='s02p2a', desired_state='open')
+    before = _vent_version(service, link.operation_id)
+    out = DR.reconcile_window(
+        link=link, kind='result', outcome='completed', event_id='s02p2a',
+        now_utc=_s02_now().isoformat().replace('+00:00','Z'),
+        binding=_s02_binding(service, reported_state=None), command=command)
+    assert out['axis'] in ('no_reported_position', 'reported_state_unsupported'), out
+    assert out['status'] != 'confirmed', out
+    assert _vent_version(service, link.operation_id) == before
+
+    # (b) the device reports "unknown"
+    service, link = _s02_operation(tmp_path, name='s02p2b', desired_state='open')
+    out = DR.reconcile_window(
+        link=link, kind='result', outcome='completed', event_id='s02p2b',
+        now_utc=_s02_now().isoformat().replace('+00:00','Z'),
+        binding=_s02_binding(service, reported_state='unknown'), command=command)
+    assert out['axis'] == 'reported_position_unknown', out
+    assert out['status'] != 'confirmed', out
+
+    # (c) correct position, weak quality
+    service, link = _s02_operation(tmp_path, name='s02p2c', desired_state='open')
+    out = DR.reconcile_window(
+        link=link, kind='result', outcome='completed', event_id='s02p2c',
+        now_utc=_s02_now().isoformat().replace('+00:00','Z'),
+        binding=_s02_binding(service, reported_state='open',
+                             reported_quality='uncertain'), command=command)
+    assert out['axis'] == 'reported_quality_insufficient', out
+    assert out['status'] != 'confirmed', out
+
+
+def test_S02_P3_a_consistent_report_confirms_on_the_reported_position(tmp_path):
+    """The positive: real, sufficient device evidence does complete the lifecycle.
+
+    Without this, the refusals above would be indistinguishable from a reconciler that
+    simply never confirms anything.
+    """
+    import iot.f04_domain_reconciliation as DR
+    service, link = _s02_operation(tmp_path, name='s02p3', desired_state='open')
+    command = _s02_command(desired_state='open')
+    out = DR.reconcile_window(
+        link=link, kind='result', outcome='completed', event_id='s02p3',
+        now_utc=_s02_now().isoformat().replace('+00:00','Z'),
+        binding=_s02_binding(service, reported_state='open',
+                             reported_quality='ok'), command=command)
+    assert out['domain_advanced'] is True, out
+    assert out['status'] == 'confirmed', out
+    assert out['reported_state'] == 'open', out
+    assert out['physical_position_confirmed'] is False, (
+        'a synthetic position must not be presented as a physical confirmation')
+
+
+def test_S02_P4_window_lanes_are_independent_projections(tmp_path):
+    """Lane B's evidence cannot advance lane A, and vice versa."""
+    import iot.f04_domain_reconciliation as DR
+    service, link_a = _s02_operation(tmp_path, window='a', name='s02p4a',
+                                     desired_state='open')
+    service_b, link_b = _s02_operation(tmp_path, window='b', name='s02p4b',
+                                       desired_state='open')
+    cmd_a = _s02_command(desired_state='open', window='a')
+    cmd_b = _s02_command(desired_state='open', window='b', command_id='cmd-s02-proj-b')
+
+    before_b = _vent_version(service, link_b.operation_id)
+    DR.reconcile_window(
+        link=link_a, kind='result', outcome='completed', event_id='s02p4a',
+        now_utc=_s02_now().isoformat().replace('+00:00','Z'),
+        binding=_s02_binding(service, window='a', reported_state='open'),
+        command=cmd_a)
+    assert _vent_version(service, link_b.operation_id) == before_b, (
+        'a Window A result advanced Window B')
+
+    before_a = _vent_version(service, link_a.operation_id)
+    DR.reconcile_window(
+        link=link_b, kind='result', outcome='completed', event_id='s02p4b',
+        now_utc=_s02_now().isoformat().replace('+00:00','Z'),
+        binding=_s02_binding(service_b, window='b', reported_state='open'),
+        command=cmd_b)
+    assert _vent_version(service, link_a.operation_id) == before_a, (
+        'a Window B result advanced Window A')

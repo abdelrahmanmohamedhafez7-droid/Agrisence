@@ -187,18 +187,25 @@ def _classify_ingest(outcome, disposition=None) -> IngressClassification:
     return IngressClassification('unknown', unknown=True)
 
 
-def _classify_receipt(outcome) -> IngressClassification:
+def _classify_receipt(outcome, *, duplicate=False) -> IngressClassification:
     """Classify an F03 receipt outcome in its own vocabulary.
 
     ``acknowledged`` means the device says it received the command. It does not mean
     the command succeeded, and it does not mean the domain operation completed.
     ``recorded`` means the device's result was recorded. Only the domain reconciler
     turns either into completion.
+
+    ``duplicate`` is the inbox's own verdict that this is an IDENTICAL_REPLAY of a
+    receipt already stored. It is a property OF the delivery, independent of whether the
+    boundary processed it -- exactly as on the ingress side. Carrying it here is what
+    lets a redelivery be counted as processed without being counted as new.
     """
     if outcome == 'acknowledged':
-        return IngressClassification('acknowledged', admitted=True, acknowledged=True)
+        return IngressClassification('acknowledged', admitted=True, acknowledged=True,
+                                     duplicate=duplicate)
     if outcome == 'recorded':
-        return IngressClassification('recorded', admitted=True, recorded=True)
+        return IngressClassification('recorded', admitted=True, recorded=True,
+                                     duplicate=duplicate)
     if outcome == 'refused':
         return IngressClassification('refused')
     if outcome == 'reconciliation_required':
@@ -237,6 +244,12 @@ class RuntimeCounters:
     ingress_duplicate: int = 0
     receipts_admitted: int = 0
     receipts_refused: int = 0
+    #: Receipt deliveries the boundary PROCESSED, including identical replays.
+    receipts_processed: int = 0
+    #: Of those, the ones that produced a NEW durable receipt row. A redelivery of the
+    #: same receipt must not move this; that is the whole point of the counter.
+    receipts_newly_durable: int = 0
+    #: Kept unchanged for continuity: the acknowledged-disposition count.
     receipts_acknowledged: int = 0
     receipts_recorded: int = 0
     receipts_uncertain: int = 0
@@ -284,13 +297,31 @@ class RuntimeCounters:
             self.reconciliation_required += 1
 
     def count_receipt(self, classification: IngressClassification) -> None:
+        """Count one receipt delivery, separating PROCESSED from NEWLY DURABLE.
+
+        R14 shows one durable receipt across two network deliveries. If the receipt side
+        counted both as admissions, a reader taking ``receipts_acknowledged == 2`` would
+        conclude two durable facts existed. They would be wrong, and the counters would
+        have said so.
+
+        So: a redelivery resolved as a duplicate advances ``receipts_processed`` and
+        leaves ``receipts_newly_durable`` alone. ``reconciliation_required`` remains
+        distinct -- it is an authority state, not a delivery.
+        """
         if classification.acknowledged:
+            self.receipts_processed += 1
             self.receipts_acknowledged += 1
             self.receipts_admitted += 1
+            if not classification.duplicate:
+                self.receipts_newly_durable += 1
         elif classification.recorded:
+            self.receipts_processed += 1
             self.receipts_recorded += 1
             self.receipts_admitted += 1
+            if not classification.duplicate:
+                self.receipts_newly_durable += 1
         elif classification.unknown:
+            self.receipts_processed += 1
             self.receipts_uncertain += 1
         else:
             self.receipts_refused += 1
@@ -547,7 +578,13 @@ class ContinuousRuntime:
                 # C2: admit_receipt returns 'acknowledged' for an ACK and 'recorded'
                 # for a result, plus 'reconciliation_required' when the ordering
                 # boundary saw authority move. None of those is 'accepted'.
-                classification = _classify_receipt(outcome.get('outcome'))
+                # The inbox's applied verdict distinguishes an IDENTICAL_REPLAY from a
+                # first-time application. Without it the receipt side cannot tell a
+                # redelivery from a second durable fact.
+                applied = outcome.get('applied') or {}
+                duplicated = applied.get('outcome') == 'duplicate'
+                classification = _classify_receipt(outcome.get('outcome'),
+                                                  duplicate=duplicated)
                 self._counters.count_receipt(classification)
                 self._record(index, 'receipt', kind=kind, admitted=classification.admitted,
                              outcome=outcome.get('outcome'),

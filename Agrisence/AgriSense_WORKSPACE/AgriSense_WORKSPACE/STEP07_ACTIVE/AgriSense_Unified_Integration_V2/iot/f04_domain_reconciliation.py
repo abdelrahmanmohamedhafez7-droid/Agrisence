@@ -469,18 +469,29 @@ class DomainReconciliationCoordinator:
         return None
 
     # -- step 4: reconcile (receipt-driven, idempotent) ---------------------- #
-    def reconcile_on_receipt(self, command, *, kind: str, outcome: str,
+    def reconcile_on_receipt(self, command, *, kind: str, outcome: Optional[str] = None,
                              observed_at: Optional[str] = None) -> dict:
-        """Advance the domain operation from an ADMITTED RECEIPT, never from the wire.
+        """Advance the domain operation from an ADMITTED DURABLE RECEIPT, never a summary.
 
-        ``kind`` is ``'ack'`` or ``'result'`` and ``outcome`` is the receipt boundary's
-        verdict for it. The domain advance is driven by what the DEVICE said, which is
-        the only statement that can justify it.
+        The old signature accepted ``outcome`` and ``observed_at`` and trusted them. That
+        made a caller-supplied summary able to authorize a domain confirmation: several
+        controls simply constructed ``outcome='completed'`` and confirmed an operation
+        the device never reported anything about. A summary is not evidence, and an
+        argument is not an admission.
 
-        Idempotent: the correlation event is derived from the command id, and the
-        accepted service resolves a replay of the same event rather than applying a
-        second transition. Re-running after a restart is therefore safe and is a
-        different act from re-transmitting, which never happens here.
+        Evidence now resolves from the ACCEPTED DURABLE OWNER -- the ``f03_operation_inbox``
+        row that ``apply_result``/``apply_ack`` actually stored, with ``applied=1``. The
+        verdict and the device instant are read out of that row's payload. ``outcome``
+        and ``observed_at``, if passed, are treated as CLAIMS to be checked against the
+        durable row and refused on mismatch; they are never a source of truth.
+
+        Live processing and restart processing therefore share one evidence semantics:
+        both resolve from the same durable row, so a restart cannot change what the
+        domain concluded.
+
+        Idempotent: the correlation event is derived from the command id and the receipt
+        kind, so a replay resolves the same event rather than applying a second
+        transition. Re-running is safe and is a different act from re-transmitting.
         """
         from iot import f03_domain
 
@@ -498,6 +509,46 @@ class DomainReconciliationCoordinator:
                 'reconcile', 'operation_missing',
                 f'the correlated operation {link.operation_id!r} is not readable')
 
+        # ------------------------------------------------------------------ #
+        # Resolve the AUTHORITATIVE receipt evidence from the durable owner.
+        # ------------------------------------------------------------------ #
+        from iot import f03_inbox
+
+        durable = self._admitted_receipt(command.command_id, kind)
+        if durable is None:
+            raise DomainReconciliationRefused(
+                'reconcile', 'no_admitted_durable_receipt',
+                f'command {command.command_id!r} has no APPLIED {kind!r} receipt in the '
+                f'durable owner; a caller summary cannot authorize a domain transition')
+        _receipt_id, kind, _sha, payload_json, _received = durable
+        payload = _receipt_payload(payload_json)
+        if payload is None:
+            raise DomainReconciliationRefused(
+                'reconcile', 'receipt_payload_unreadable',
+                f'the durable {kind!r} receipt payload could not be parsed; nothing may '
+                f'be concluded from it')
+        if payload.get('command_id') not in (None, command.command_id):
+            raise DomainReconciliationRefused(
+                'reconcile', 'receipt_command_mismatch',
+                f'the durable receipt names command {payload.get("command_id")!r}, not '
+                f'{command.command_id!r}')
+        # The durable verdict is the device's own statement.
+        authoritative_outcome = _receipt_verdict(kind, payload_json)
+        authoritative_observed = _receipt_observed_at(payload_json)
+        if outcome is not None and outcome != authoritative_outcome:
+            raise DomainReconciliationRefused(
+                'reconcile', 'summary_contradicts_durable_receipt',
+                f'the caller described the outcome as {outcome!r} but the durable {kind!r} '
+                f'receipt says {authoritative_outcome!r}')
+        if observed_at is not None and authoritative_observed is not None \
+                and observed_at != authoritative_observed:
+            raise DomainReconciliationRefused(
+                'reconcile', 'summary_contradicts_durable_instant',
+                f'the caller described the instant as {observed_at!r} but the durable '
+                f'{kind!r} receipt says {authoritative_observed!r}')
+        outcome = authoritative_outcome
+        observed_at = authoritative_observed
+
         # The reconciliation event is NORMALISED per command and per receipt kind, so a
         # redelivered receipt resolves the same event instead of proposing a second
         # transition. Derived, never supplied.
@@ -507,6 +558,14 @@ class DomainReconciliationCoordinator:
         # not the wall clock at reconciliation time.
         binding = dict(binding)
         binding['sent_at'] = _durable_sent_at(self._conn, command.command_id)
+        # What the DEVICE reported, taken from the durable payload. Absent fields stay
+        # absent: ``_result_payload`` retains reported_state/quality/provenance when the
+        # contract supplies them, and this lane reports None otherwise.
+        binding = dict(binding)
+        binding['reported_state'] = payload.get('reported_state')
+        binding['reported_quality'] = payload.get('reported_quality')
+        binding['reported_provenance'] = payload.get('provenance')
+        binding['_result_supports_reported_state'] = 'reported_state' in payload
         result = binding['reconciler'](
             link=link, kind=kind, outcome=outcome, event_id=event_id,
             binding=binding, now_utc=self._now(), observed_at=observed_at,
@@ -515,6 +574,25 @@ class DomainReconciliationCoordinator:
         return result
 
     # -- restart recovery --------------------------------------------------- #
+    def _admitted_receipt(self, command_id: str, kind: str):
+        """The APPLIED durable receipt for this command and kind, or None.
+
+        ``applied=1`` is the admission. A row recorded as ``recorded_historical`` was
+        deliberately NOT applied to the command's state, so it must not be able to
+        advance the domain either. There is no second ledger and no second authority:
+        this reads the accepted F03 owner, read-only.
+        """
+        from iot import f03_inbox
+
+        for receipt in f03_inbox.receipts_for(self._conn, command_id):
+            receipt_id, receipt_kind, sha, payload_json, received_at, applied = receipt
+            if receipt_kind != kind:
+                continue
+            if not applied:
+                continue
+            return (receipt_id, receipt_kind, sha, payload_json, received_at)
+        return None
+
     def resume_domain_reconciliation(self, *, limit: int = 100) -> list:
         """Resume DOMAIN reconciliation from durable receipts, after a crash.
 
@@ -772,29 +850,54 @@ def reconcile_pump(*, link, kind, outcome, event_id, binding, now_utc,
         return {'domain_advanced': bool(steps), 'axis': 'stopped_without_confirmation',
                 'status': record.get('status'), 'steps': steps}
 
-    # Confirm on the operation's OWN authorized dose and the measured interval. The
-    # service recomputes the duration from its own start/stop events and refuses a
-    # mismatch, so this number is checked rather than trusted.
-    evidence = {
-        'delivered_ml': float(record['reservation_ml']),
-        'flow_ml_per_min': float(record['reservation_ml']) / max(elapsed / 60.0, 1e-6),
-        'timestamp': t_end.isoformat().replace('+00:00', 'Z'),
-        'quality': 'ok',
-        'calibration_provenance': 'synthetic_fixture',
-        'synthetic': True,
-        'execution_duration_s': elapsed,
-    }
-    record = service.transition(
-        link.operation_id, event_type='confirm', event_id=f'{event_id}:confirm',
-        expected_version=record['version'], evidence=evidence,
-        farm=binding['farm'], plot=binding['plot'],
-        simulation=True, simulation_confirmed=True, now=t_end)
-    steps.append(('confirm', record.get('status')))
-    return {'domain_advanced': True, 'axis': 'result_completed_confirmed',
+    # ------------------------------------------------------------------ #
+    # THE CONFIRMATION NEEDS EXECUTION EVIDENCE, AND THE COORDINATOR HAS NONE.
+    #
+    # This block used to confirm by substitution, and both substitutions were the same
+    # error in two places:
+    #
+    #   delivered_ml        = record['reservation_ml']      reserved water as delivered
+    #   flow_ml_per_min     = reservation / (elapsed/60)    a quotient of a reservation
+    #   execution_duration_s= t_end - sent_at               send-to-result as pump runtime
+    #
+    # A reservation is an AUTHORIZATION, not water that moved. And the gap between the
+    # outbox's SENT instant and the device's observed instant is network delay + command
+    # waiting + device scheduling + result reporting. It is an elapsed WALL interval, not
+    # a measured pump-running interval. Labelling either with synthetic provenance does
+    # not make it execution evidence -- the label was describing the fixture, not
+    # licensing the substitution.
+    #
+    # What execution evidence would be: the device's own reported delivered volume and
+    # its own running duration, correlated to this admitted command and this accepted
+    # result. The frozen F01 result contract CAN carry exactly that
+    # (``PumpResultEvidence.delivered_ml`` / ``flow_ml_per_min`` /
+    # ``execution_duration_s``), but the accepted F03 durable-owner interface that
+    # admits results here does NOT carry those fields forward: ``ResultEvidenceIdentity``
+    # and ``_result_payload`` retain source/quality/reported_state/provenance/synthetic
+    # only. So at the point of reconciliation the coordinator genuinely does not hold
+    # execution evidence, and no amount of arithmetic on the reservation recovers it.
+    #
+    # Therefore: stop at ``awaiting_confirmation`` and say so. The operation keeps its
+    # actual persisted state, remains resumable, and is NOT confirmed. An unconfirmed
+    # operation is a smaller failure than a confirmed one carrying invented physics.
+    # ------------------------------------------------------------------ #
+    observed_interval_s = elapsed
+    return {'domain_advanced': bool(steps), 'axis': 'execution_evidence_unavailable',
             'status': record.get('status'), 'steps': steps,
-            'delivered_ml': record.get('delivered_ml'),
-            'execution_duration_s': elapsed,
-            'device_outcome': outcome}
+            'domain_outcome': 'unconfirmed',
+            'device_outcome': outcome,
+            'observed_interval_s': observed_interval_s,
+            'reservation_ml': record.get('reservation_ml'),
+            'delivered_ml': None,
+            'execution_duration_s': None,
+            'reason': ('the admitted result carries no device-reported delivered volume '
+                       'or pump-running duration, and the coordinator will not derive '
+                       'either from the reservation or from the send-to-result '
+                       'interval; the domain outcome is unconfirmed'),
+            'remaining_dependency': (
+                'F03 durable result evidence must carry PumpResultEvidence.delivered_ml, '
+                'flow_ml_per_min and execution_duration_s through '
+                'ResultEvidenceIdentity/_result_payload'), }
 
 
 def reconcile_window(*, link, kind, outcome, event_id, binding, now_utc,
@@ -891,21 +994,70 @@ def reconcile_window(*, link, kind, outcome, event_id, binding, now_utc,
         return {'domain_advanced': bool(steps), 'axis': 'not_advanceable',
                 'status': status, 'steps': steps, 'device_outcome': outcome}
 
-    # The reported position is the command's own recorded desired_state -- the state the
-    # device was instructed to reach. It is not a binding default and not a guess: a
-    # coordinator that supplied "open" on its own authority would be asserting a position
-    # the device never reported. The QUALITY, however, is the binding's to state: the vent
-    # service refuses to confirm anything but ``ok``, so a binding defaulting to
-    # ``uncertain`` would fail every operation it touched. A caller with weaker evidence
-    # passes a weaker quality and gets an honest ``failed`` -- which is the gate working.
-    reported = (command.parameters or {}).get('desired_state')
-    if reported not in ('open', 'closed'):
-        raise DomainReconciliationRefused(
-            'reconcile', 'no_recorded_desired_state',
-            f'the command records desired_state={reported!r}; a confirmed position '
-            f'cannot be derived from it')
-    quality = binding.get('reported_quality') or 'uncertain'
-    provenance = binding.get('provenance') or 'synthetic_fixture'
+    # ------------------------------------------------------------------ #
+    # THE REPORTED POSITION MUST BE WHAT THE DEVICE REPORTED.
+    #
+    # This used to take ``command.parameters['desired_state']`` -- the state the device
+    # was INSTRUCTED to reach -- and pair it with a binding quality defaulting to 'ok'.
+    # That manufacture is the worst kind: it produces a CONFIRMED synthetic position for
+    # the one case that matters most, a device that reported the opposite of its
+    # instruction. Desired OPEN plus reported CLOSED became "confirmed OPEN, quality ok",
+    # and nothing anywhere recorded the contradiction.
+    #
+    # Desired state is an authorization. Reported state is evidence. They are different
+    # facts about different things and one cannot stand in for the other, least of all
+    # when they disagree.
+    #
+    # The reported position, its quality, its observation instant and its provenance now
+    # all come from the admitted device result. If the result does not carry usably
+    # consistent window evidence, the operation is NOT confirmed and keeps its actual
+    # state. Window A and Window B remain independently bound and independently judged.
+    # ------------------------------------------------------------------ #
+    desired = (command.parameters or {}).get('desired_state')
+    reported = _reported_window_state(binding)
+    quality = _reported_window_quality(binding)
+    supported = getattr(binding, '_result_supports_reported_state', True)
+    if not supported:
+        return {'domain_advanced': bool(steps), 'axis': 'reported_state_unsupported',
+                'status': status, 'steps': steps, 'device_outcome': outcome,
+                'desired_state': desired, 'reported_state': reported,
+                'domain_outcome': 'unconfirmed',
+                'reason': ('the admitted result does not carry a reported window '
+                           'position; the commanded desired_state is an authorization '
+                           'and will not be reported as an observation')}
+    if reported not in ('open', 'closed', 'unknown'):
+        return {'domain_advanced': bool(steps), 'axis': 'no_reported_position',
+                'status': status, 'steps': steps, 'device_outcome': outcome,
+                'desired_state': desired, 'reported_state': reported,
+                'domain_outcome': 'unconfirmed',
+                'reason': ('the admitted result carries no reported window position; a '
+                           'confirmed position will not be derived from the command')}
+    if reported == 'unknown':
+        # The device does not know where the window is. That is not a position.
+        return {'domain_advanced': bool(steps), 'axis': 'reported_position_unknown',
+                'status': status, 'steps': steps, 'device_outcome': outcome,
+                'desired_state': desired, 'reported_state': reported,
+                'domain_outcome': 'unconfirmed',
+                'reason': ('the device reported its position as unknown; that is not a '
+                           'confirmed position in either direction')}
+    if desired in ('open', 'closed') and reported != desired:
+        # The single most important case: the device did the opposite of the command.
+        return {'domain_advanced': bool(steps), 'axis': 'reported_state_contradicts_desired',
+                'status': status, 'steps': steps, 'device_outcome': outcome,
+                'desired_state': desired, 'reported_state': reported,
+                'domain_outcome': 'unconfirmed',
+                'reason': (f'the device reported {reported!r} against a desired_state of '
+                           f'{desired!r}; the contradiction is preserved, not resolved '
+                           f'into a confirmation')}
+    if quality not in ('ok', 'good'):
+        return {'domain_advanced': bool(steps), 'axis': 'reported_quality_insufficient',
+                'status': status, 'steps': steps, 'device_outcome': outcome,
+                'desired_state': desired, 'reported_state': reported,
+                'reported_quality': quality,
+                'domain_outcome': 'unconfirmed',
+                'reason': (f'the device reported the position at quality {quality!r}; '
+                           f'insufficient quality cannot be confirmed into a position')}
+    provenance = _reported_window_provenance(binding)
     after = service.confirm_result(
         event_id=f'{event_id}:confirm', operation_id=link.operation_id,
         farm=binding['farm'], plot=binding['plot'],
@@ -919,6 +1071,38 @@ def reconcile_window(*, link, kind, outcome, event_id, binding, now_utc,
             'status': after.get('status'), 'steps': steps,
             'reported_state': reported, 'device_outcome': outcome,
             'physical_position_confirmed': False}
+
+
+# --------------------------------------------------------------------------- #
+# Device-reported evidence resolution
+#
+# These read the ADMITTED RESULT, and only the admitted result. The coordinator supplies
+# no default: an absent field resolves to None, and None never becomes a confirmation.
+# --------------------------------------------------------------------------- #
+def _reported_window_state(binding):
+    """The window position the DEVICE reported, or None. Never the command's wish."""
+    return binding.get('reported_state')
+
+
+def _reported_window_quality(binding):
+    """The quality the DEVICE attached to its own report, or None."""
+    return binding.get('reported_quality')
+
+
+def _reported_window_provenance(binding):
+    return binding.get('reported_provenance')
+
+
+def _receipt_payload(payload_json):
+    """The DURABLE receipt payload, parsed. The only authoritative receipt record."""
+    import json
+    if payload_json is None:
+        return None
+    try:
+        body = json.loads(payload_json) if isinstance(payload_json, (str, bytes)) else payload_json
+    except (TypeError, ValueError):
+        return None
+    return body if isinstance(body, dict) else None
 
 
 # --------------------------------------------------------------------------- #
