@@ -6,8 +6,8 @@ import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..");
-const DOCS = path.resolve(ROOT, "..", "docs", "M3", "parallel", "P3-engineering-gui");
-const readJson = (relative) => JSON.parse(fs.readFileSync(path.join(DOCS, relative), "utf8"));
+const CONTRACTS = path.join(HERE, "contracts");
+const readJson = (relative) => JSON.parse(fs.readFileSync(path.join(CONTRACTS, relative), "utf8"));
 
 import { PAGE_ORDER, rendererFor } from "../src/pages/index.js";
 import { SCENARIOS } from "../src/fixtures/scenarios.js";

@@ -1,18 +1,17 @@
 {
   "schema": "p3-engineering-gui/status/v3",
   "lane": "P3",
-  "checkpoint": "P3-03D_R1_CORRECTIONS",
+  "checkpoint": "P3-04_DELIVERY_PACKAGE",
   "assignment": "Assignment 05 \u2014 P3-03 incremental checkpoint B: overview, sensor studio, six-journey builder and diagnostics",
   "subject": "Interactive workflow pages built on the hardened P3-03A shell",
-  "final_disposition": "P3_03_FUNCTIONAL_MOCK_CANDIDATE_PUBLISHED_BROWSER_QUALIFICATION_BLOCKED",
-  "revision_disposition": "P3_03D_R1_CORRECTIONS_APPLIED",
+  "final_disposition": "P3_BLOCKED_WITH_ACTUAL_EVIDENCE",
+  "revision_disposition": "P3_04_DELIVERY_PACKAGE_PREPARED",
   "disposition_reasons": [
-    "P3-01 and P3-01-R1 were accepted as bounded inputs; no discovery work was repeated.",
-    "The shell is implemented under engineering_gui/ with nine navigable pages, two source profiles (MOCK default; READ_ONLY_BACKEND declared and disabled), EN/AR switching and light/dark themes.",
-    "The browser MOCK profile renders deterministic fixtures and executes no simulation code; the backend simulation services are SQLite-backed and are not run here.",
-    "The candidate was validated locally (55/55 package tests, 41/41 structural checks, 5/5 negative controls, static-server checks) and published by a normal fast-forward to refs/heads/parallel/p3-engineering-gui.",
-    "Real browser execution remains blocked, so this is a partial checkpoint with an actual blocker rather than a browser-qualified release.",
-    "A stale untracked duplicate of engineering_gui/src/components/status.js outside the authorized roots was removed before publication; it was never committed and was not part of the published tree."
+    "P3-03D-R1 closed the browser-suite, DOM-accounting, view-state, alert-timeline, journey-reconciliation and version-identity gaps without claiming browser execution.",
+    "P3-04 packages the functional MOCK studio with a 27-section user and integration guide, an Egyptian Arabic quick-start, clean-extraction verification and final matrices.",
+    "The mandatory real-browser qualification remains NOT_RUN: no browser binary is available, the Chromium download is blocked, and a prior administrator-blocked navigation was not repeated.",
+    "No capability status was upgraded; READ_ONLY_BACKEND remains disabled; no backend, device or owner-data operation was added.",
+    "Lane and project acceptance remain false; independent P3 review is required."
   ],
   "lane_accepted": false,
   "project_accepted": false,
@@ -55,14 +54,18 @@
     "P3-03D-R1: added src/viewState.js as the single agrisense.view-state/v1 contract; export and page rendering consume the same snapshot.",
     "P3-03D-R1: alert timeline now follows the selected scenario; All filters and explicit unavailable resource/event-type fields added.",
     "P3-03D-R1: journey contracts separate view inputs, MOCK-editable fields, pinned backend requirements and unavailable capabilities.",
-    "P3-03D-R1: unified package.json and SHELL_VERSION on 0.1.0 with an automated consistency test."
+    "P3-03D-R1: unified package.json and SHELL_VERSION on 0.1.0 with an automated consistency test.",
+    "P3-04: authored ENGINEERING_STUDIO_USER_AND_INTEGRATION_GUIDE.md with 27 numbered topics and an Egyptian Arabic quick-start; aligned README quick-start.",
+    "P3-04: verified a standalone clean extraction of engineering_gui/ (123 tests, 120 pass, 0 fail, 3 explicit skips; server smoke 200/200/404/404/404).",
+    "P3-04: authored P3_04_FINAL_MATRICES.md, P3_04_DELIVERY_REPORT.md and P3_LANE_CLOSEOUT_CANDIDATE.md.",
+    "P3-04: recorded the browser boundary, package inventory, test accounting and delivery scope under evidence/P3-04/."
   ],
   "remaining": [
-    "Independent review of this checkpoint.",
+    "Independent review of this delivery.",
+    "Real-browser execution of rendering, responsive geometry, keyboard and accessibility (no browser engine available).",
     "Assistive-technology pass not performed.",
     "READ_ONLY_BACKEND remains disabled until a private isolated test backend and its isolation proof exist.",
-    "Actual isolated backend and its isolation proof (not present; READ_ONLY_BACKEND stays disabled).",
-    "Real-browser confirmation of rendering, responsive geometry, keyboard and accessibility (no browser engine available)."
+    "Actual isolated backend and its isolation proof (not present)."
   ],
   "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "base_tree": "2857740bc8733b6db5336f855138c854a476c451",
@@ -464,6 +467,43 @@
       ],
       "browser_execution": "NOT_RUN",
       "note": "Discovery is not browser evidence; no rendering, responsive-geometry or accessibility result is claimed."
+    },
+    "p3_04_node_suite": {
+      "command": "node --test tests/*.mjs",
+      "exit_code": 0,
+      "registered": 123,
+      "passed": 120,
+      "failed": 0,
+      "skipped": 3,
+      "blocked": 0,
+      "scope": "dependency-free Node suites; three jsdom-dependent interaction tests skipped because jsdom is not installed"
+    },
+    "p3_04_clean_extraction": {
+      "method": "standalone copy of engineering_gui/ excluding node_modules/ and playwright-report/",
+      "exit_code": 0,
+      "registered": 123,
+      "passed": 120,
+      "failed": 0,
+      "skipped": 3,
+      "server_smoke": {
+        "index": 200,
+        "module": 200,
+        "missing": 404,
+        "dotfile": 404,
+        "traversal": 404
+      }
+    },
+    "p3_04_browser": {
+      "command": "npx playwright test --list",
+      "exit_code": 0,
+      "discovered": 50,
+      "executed": 0,
+      "status": "NOT_RUN",
+      "note": "Discovery is not browser execution; no rendering or accessibility result is claimed."
+    },
+    "p3_04_structural_validator": {
+      "result": "41/41 checks passed",
+      "exit_code": 0
     }
   },
   "blockers": [

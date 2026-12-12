@@ -1,4 +1,4 @@
-# AgriSense Engineering Studio (P3-02)
+# AgriSense Engineering Studio — P3 engineering GUI
 
 A standalone, fixture-driven review shell for the AgriSense AI V1 engineering
 GUI lane. It is deliberately small: semantic HTML, native ES modules, one
@@ -11,6 +11,10 @@ stylesheet set, no framework and **zero runtime dependencies**.
 ## Quick start
 
 Requirements: Node.js 20 or newer. No package installation is required.
+The full user and integration guide is
+[`ENGINEERING_STUDIO_USER_AND_INTEGRATION_GUIDE.md`](ENGINEERING_STUDIO_USER_AND_INTEGRATION_GUIDE.md);
+the browser-qualification boundary is documented in
+[`tests/browser/README.md`](tests/browser/README.md).
 
 ```bash
 cd engineering_gui

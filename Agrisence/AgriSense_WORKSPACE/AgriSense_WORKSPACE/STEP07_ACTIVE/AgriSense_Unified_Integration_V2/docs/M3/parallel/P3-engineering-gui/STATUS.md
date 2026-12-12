@@ -1,9 +1,9 @@
 # P3 Engineering GUI — Status
 
-**Checkpoint:** `P3-03D_R1_CORRECTIONS`
-**Entry head:** `570e2a451b1bdb0187058a96ad389cd7c1e5a288`
-**Entry tree:** `e0b9446b7a7b5b7cc4a4476b55ea57dd9c3da86a`
-**Disposition:** `P3_03_FUNCTIONAL_MOCK_CANDIDATE_PUBLISHED_BROWSER_QUALIFICATION_BLOCKED`
+**Checkpoint:** `P3-04_DELIVERY_PACKAGE`
+**Entry head:** `f8cb3a447fa8086727149727534630a431661169`
+**Entry tree:** `3d44ff27311f56fd7663f373144ef659fa4538bc`
+**Disposition:** `P3_BLOCKED_WITH_ACTUAL_EVIDENCE` / `FUNCTIONAL_MOCK_DELIVERY_READY_BROWSER_QUALIFICATION_PENDING`
 
 This document describes the P3-02 foundation as published. It is not an
 acceptance, not a production-readiness statement and not a claim of browser or
@@ -390,3 +390,49 @@ P3-03D-R1 was published by a normal fast-forward from `570e2a45…` to
 the local tree, and the regenerated manifest covers 73 delivery and 58 UI files;
 `validate_p3_01_r1.py` reports 41/41 checks. The receipt is
 `evidence/P3-03D-R1/08_PUBLICATION_RECEIPT.md`.
+
+
+## 14. P3-04 — User and integration delivery package
+
+P3-04 packages the shell for review and integration without changing its
+functional or safety posture.
+
+**User guide.** `engineering_gui/ENGINEERING_STUDIO_USER_AND_INTEGRATION_GUIDE.md`
+contains 27 numbered sections covering purpose and non-claims, architecture,
+prerequisites and clean checkout, launch, the static-server HTTP contract,
+routing and page map, source profiles, fixture provenance, each page, reset,
+export, localization, theme, accessibility, security, the read-only integration
+contract, testing and troubleshooting. It ends with an Egyptian Arabic
+quick-start. The README quick-start was aligned with it and retains its own
+Egyptian Arabic section.
+
+**Portability.** A standalone extraction of `engineering_gui/` (excluding
+`node_modules/` and `playwright-report/`) runs the documented test command and
+the documented launch command. The dependency-free suite reports 123 registered,
+120 passed, 0 failed and 3 explicit jsdom-dependent skips. A static-server smoke
+from the extraction returned 200 for `index.html` and `src/main.js`, and 404 for
+a missing file, `.git/config` and `../package.json`.
+
+**Final matrices.** `P3_04_FINAL_MATRICES.md` records 148 cumulative
+capability-record entries across the historical matrix arrays (no
+`IMPLEMENTED_VERIFIED` upgrade), six journeys, fifteen channels, six reading
+scenarios, seven irrigation variants, eight ventilation pairs, four camera
+scenarios and five alert bundles. It also records the 123-test Node accounting
+and the 50-discovered-test browser accounting separately.
+
+**Browser boundary.** The Playwright suite remains `NOT_RUN`. Its 50 tests were
+discovered with `playwright test --list`; `npm ci`, `node --check` and config
+module loading also passed. No screenshot, visual comparison, responsive
+geometry or assistive-technology result is claimed.
+
+## 15. Review status
+
+`lane_accepted`, `project_accepted`, `production_ready` and
+`physical_commissioning_performed` remain **false**. The closeout candidate is
+`P3_BLOCKED_WITH_ACTUAL_EVIDENCE` with subtype
+`FUNCTIONAL_MOCK_DELIVERY_READY_BROWSER_QUALIFICATION_PENDING`. The lane is not
+accepted by this delivery; independent P3 review remains required, and the
+executor cannot authorise final independent Central acceptance.
+`general_central_review_required` remains **false** because no General Central
+escalation condition is identified; ordinary independent P3 review is the
+correct next step.

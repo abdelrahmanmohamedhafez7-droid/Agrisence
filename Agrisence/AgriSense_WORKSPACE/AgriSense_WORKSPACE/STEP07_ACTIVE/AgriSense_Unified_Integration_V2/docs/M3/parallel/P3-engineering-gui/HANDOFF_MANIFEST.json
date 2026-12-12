@@ -1,16 +1,16 @@
 {
   "schema": "p3-engineering-gui/handoff-manifest/v3",
-  "checkpoint": "P3-03D_R1_CORRECTIONS",
+  "checkpoint": "P3-04_DELIVERY_PACKAGE",
   "subject_commit": null,
-  "prior_subject_commit": "570e2a451b1bdb0187058a96ad389cd7c1e5a288",
+  "prior_subject_commit": "f8cb3a447fa8086727149727534630a431661169",
   "note": "Lists every artefact in the delivery root except itself, plus the engineering_gui/ sources it depends on. The manifest's own hash depends on its own content, so it is excluded deliberately; a reader can recompute all other entries and detect drift. subject_commit is filled in only by a separate publication receipt commit, so no containing commit embeds its own SHA.",
   "verification": {
     "method": "sha256 recomputed over working-tree bytes at authoring time; re-verified against the published tree after the fast-forward push",
     "scope": "files only; directories are not listed"
   },
   "counts": {
-    "files": 74,
-    "ui_files": 58
+    "files": 82,
+    "ui_files": 63
   },
   "files": [
     {
@@ -20,8 +20,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 14471,
-      "sha256": "c4d6a7ffc2925115c5501af3d185daf7a5c53444f62ad7147f617150a860514c"
+      "bytes": 15724,
+      "sha256": "fdf34e28e84b80b8e9f4254e4d5d071a28dc186d9c1e52d200dd135c67ad7dd7"
     },
     {
       "path": "FEATURE_CONTRACT_MATRIX.json",
@@ -50,13 +50,28 @@
     },
     {
       "path": "P3_03_VERIFICATION_REPORT.md",
-      "bytes": 5708,
-      "sha256": "382c4622e4b865d63d4cc1605bfe94191428fee933361382319ed1efdda8b5d4"
+      "bytes": 6329,
+      "sha256": "a75b84ff55ba98eac3d576bc9905714a26231add15959835d7f848a6cfa20dff"
+    },
+    {
+      "path": "P3_04_DELIVERY_REPORT.md",
+      "bytes": 4020,
+      "sha256": "85c5daf1d5e32e158b69501d97c5fb92433795e11c90e44df6532d32d51175ab"
+    },
+    {
+      "path": "P3_04_FINAL_MATRICES.md",
+      "bytes": 4067,
+      "sha256": "86a3f8a4972f1b44bb80d5b9920f16981388f583541e0089d5908f72c78d0a61"
     },
     {
       "path": "P3_ARCHITECTURE_PROPOSAL.md",
       "bytes": 23648,
       "sha256": "f064651f84aee3f852adab5e70ea0f74a8696f494c53942667a58fef7b329f24"
+    },
+    {
+      "path": "P3_LANE_CLOSEOUT_CANDIDATE.md",
+      "bytes": 3196,
+      "sha256": "711bd0de89e1732afda2765846d5b96b9d5f7c6ded8d0ee7e859477ccbcb19f5"
     },
     {
       "path": "READ_ONLY_ADAPTER_ALLOWLIST.json",
@@ -65,8 +80,8 @@
     },
     {
       "path": "RECOVERY.md",
-      "bytes": 12065,
-      "sha256": "85a1d3ca84c138fe989179eaa79edde890e58b6a9c71cd5700a5a8cf83e65d67"
+      "bytes": 13586,
+      "sha256": "63b4c2b4f0cfa84870b9d6c84cc0a689d147b9d59704c7a4bdc1e1b8afddc7be"
     },
     {
       "path": "SCENARIO_FIXTURE_CONTRACT.json",
@@ -85,13 +100,13 @@
     },
     {
       "path": "STATUS.json",
-      "bytes": 32247,
-      "sha256": "3cde569c65d6078228c154696ec6d155775854d92393725e006e2681b08a3c77"
+      "bytes": 33558,
+      "sha256": "d38959fb03b16ced0b50ea8f4cbcac37c6a33f3a2323a1bd918df849ce422e7b"
     },
     {
       "path": "STATUS.md",
-      "bytes": 20705,
-      "sha256": "a23257005a734d8403856613fe45e8710c0230ca48bcc2c1750841945f27ff2e"
+      "bytes": 23216,
+      "sha256": "983a752b859c9a3123551654a7e4bfe238871db632b9e4cdf11da0aa47a7cbb6"
     },
     {
       "path": "UI_DESIGN_TOKENS.md",
@@ -382,15 +397,45 @@
       "path": "evidence/P3-03D/03_SCOPE_AND_PUBLICATION.md",
       "bytes": 2073,
       "sha256": "6ea3b9f0030ad11d77518425bc3468b92bffe4c25bc0e8c866a5f6e229b2b2d4"
+    },
+    {
+      "path": "evidence/P3-04/01_PACKAGE_INVENTORY.md",
+      "bytes": 1937,
+      "sha256": "ecd9403b979898af26d7a3dce2f839cb0c39ba7ff4b46d20a165c81d378070d7"
+    },
+    {
+      "path": "evidence/P3-04/02_CLEAN_CHECKOUT.md",
+      "bytes": 1540,
+      "sha256": "e069b23afe2b1f24484b5c5ac0bd191e17fe6b51333c11448d5b461cb9c06249"
+    },
+    {
+      "path": "evidence/P3-04/03_TEST_ACCOUNTING.md",
+      "bytes": 1479,
+      "sha256": "3d11b8d71f3ba3357db5a11de12858563891fc38acbd816265c8d55bc0887599"
+    },
+    {
+      "path": "evidence/P3-04/04_BROWSER_BOUNDARY.md",
+      "bytes": 2338,
+      "sha256": "f4b70304b6e0aa342673de9f382c936872f1471985c30ce849daacd7f0ef4e82"
+    },
+    {
+      "path": "evidence/P3-04/05_DELIVERY_SCOPE.md",
+      "bytes": 1491,
+      "sha256": "dc567cc703a43325ed3d03757345b5641a2161f5120451c7ba9c0e7c4cf15318"
     }
   ],
   "ui_root": "engineering_gui/",
   "ui_files_note": "Source files of the standalone shell, hashed for reproducibility. They are not part of the delivery-root document set and are excluded from the files array.",
   "ui_files": [
     {
+      "path": "ENGINEERING_STUDIO_USER_AND_INTEGRATION_GUIDE.md",
+      "bytes": 21045,
+      "sha256": "a4844df291ad250c50f749025baa9f9d9770343b31e76acba0435e8a71308175"
+    },
+    {
       "path": "README.md",
-      "bytes": 4939,
-      "sha256": "c0aa68ab697b375491c0fc7d932969529b19cba645260eb1cb4a399dddf45c76"
+      "bytes": 5203,
+      "sha256": "59c76217aa843783520a0fc0146c518b7c4788f6b803bd4b46696b52c474c50c"
     },
     {
       "path": "assets/components.css",
@@ -619,8 +664,23 @@
     },
     {
       "path": "tests/contracts.test.mjs",
-      "bytes": 4221,
-      "sha256": "b67c7b7055c26877346898a4b6f18d25bb89e7088340366c51e50d62dc2b38b3"
+      "bytes": 4187,
+      "sha256": "b89dfea80c7972e9873d546339e5d8652e97a50bc4528535a1c86ddb46e00980"
+    },
+    {
+      "path": "tests/contracts/README.md",
+      "bytes": 555,
+      "sha256": "d56cc62349041391a93057c1a96f132de318d69c2c49f55cb638273d017fa119"
+    },
+    {
+      "path": "tests/contracts/SCENARIO_FIXTURE_CONTRACT.json",
+      "bytes": 5862,
+      "sha256": "2ea226718dd07f774fb64091659be29ab020a2bfd3f770c87d792992c22b67fb"
+    },
+    {
+      "path": "tests/contracts/UI_PAGE_CONTRACTS.json",
+      "bytes": 11159,
+      "sha256": "9532d07b751412d68c399b03eeedd6892b59fdcab4876960bada65fe648aa5dd"
     },
     {
       "path": "tests/domain.test.mjs",
@@ -651,6 +711,11 @@
       "path": "tests/operational.test.mjs",
       "bytes": 8365,
       "sha256": "50eaa1baad8de45d77696da24e21aa4a4503dab994968021d429186c93f13c9f"
+    },
+    {
+      "path": "tests/packageIntegrity.test.mjs",
+      "bytes": 3015,
+      "sha256": "a7c384699f5bee0b41e4a707c0e786ed49fcc1af9cab15af95760fc607644fdc"
     },
     {
       "path": "tests/profile.test.mjs",

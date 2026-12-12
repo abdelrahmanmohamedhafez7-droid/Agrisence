@@ -100,3 +100,14 @@ The alert timeline is rebuilt from the selected scenario, and the six journey
 contracts distinguish view inputs, MOCK-editable fields, pinned backend
 requirements and unavailable capabilities. `package.json` and `SHELL_VERSION`
 both read `0.1.0`, enforced by `tests/version.test.mjs`.
+
+## 8. P3-04 delivery package
+
+P3-04 adds the user and integration guide, Egyptian Arabic quick-start,
+clean-extraction verification and final matrices. The dependency-free suite
+reports 123 registered, 120 passed, 0 failed and 3 explicit jsdom skips; a
+standalone extraction reproduces those counts and passes the static-server
+smoke checks. The Playwright suite remains discovered-but-not-executed (50
+tests), and no browser, rendering, responsive-geometry or accessibility result
+is claimed. The closeout candidate is
+`P3_BLOCKED_WITH_ACTUAL_EVIDENCE` / `FUNCTIONAL_MOCK_DELIVERY_READY_BROWSER_QUALIFICATION_PENDING`.

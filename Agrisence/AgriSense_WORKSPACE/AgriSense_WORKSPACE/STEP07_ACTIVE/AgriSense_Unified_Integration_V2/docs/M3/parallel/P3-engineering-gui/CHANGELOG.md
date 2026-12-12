@@ -249,3 +249,12 @@ P3-02 documentation set.
 - **Alerts** — timeline is scenario-bound; All filters and unavailable-field labels added.
 - **Journeys** — contracts now separate view inputs, MOCK-editable fields, pinned backend requirements and unavailable capabilities.
 - **Version** — `package.json` and `SHELL_VERSION` unified on `0.1.0`, enforced by `tests/version.test.mjs`.
+
+## P3-04 — User and integration delivery package
+
+- **Guide** — added `engineering_gui/ENGINEERING_STUDIO_USER_AND_INTEGRATION_GUIDE.md` with 27 numbered topics covering purpose, non-claims, architecture, clean checkout, launch, HTTP contract, routing, all nine pages, profiles, fixtures, reset, export, localization, theme, accessibility, security, read-only integration, testing and troubleshooting, plus an Egyptian Arabic quick-start.
+- **README** — aligned the quick-start with the guide and retained the Egyptian Arabic section.
+- **Portability** — verified a standalone extraction of `engineering_gui/`; bundled contract copies keep documentation-contract tests executable without the delivery-root docs tree.
+- **Matrices** — added `P3_04_FINAL_MATRICES.md` with cumulative capability-record accounting (148 entries, no `IMPLEMENTED_VERIFIED` upgrade), journey/scenario counts and separate Node/browser test accounting.
+- **Evidence** — added `evidence/P3-04/` records for package inventory, clean checkout, test accounting, browser boundary and delivery scope.
+- **Disposition** — retained `P3_BLOCKED_WITH_ACTUAL_EVIDENCE` / `FUNCTIONAL_MOCK_DELIVERY_READY_BROWSER_QUALIFICATION_PENDING`; no lane or project acceptance claimed.

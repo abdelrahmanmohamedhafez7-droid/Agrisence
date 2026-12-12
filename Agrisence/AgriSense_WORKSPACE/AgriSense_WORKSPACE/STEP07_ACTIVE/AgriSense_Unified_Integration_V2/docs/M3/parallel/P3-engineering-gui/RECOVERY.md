@@ -401,3 +401,48 @@ The fallbacks were replaced with `{ skip: "jsdom is not installed" }`; the
 conditional crop-mismatch assertion was made unconditional; the ventilation
 test now asserts `data-combined-success="false"` and the fault count. Reporting
 separates registered, passed, failed, skipped and blocked counts.
+
+## R12 — Standalone extraction exposed an external documentation dependency
+
+**Symptom**
+
+Running `node --test tests/*.mjs` from a standalone copy of `engineering_gui/`
+failed four documentation-contract tests with `ENOENT` because
+`tests/contracts.test.mjs` resolved `../docs/M3/parallel/P3-engineering-gui`.
+
+**Cause**
+
+The application package was portable, but four tests depended on the delivery
+root's documentation tree.
+
+**Recovery**
+
+Bundled byte-for-byte copies of `UI_PAGE_CONTRACTS.json` and
+`SCENARIO_FIXTURE_CONTRACT.json` under `engineering_gui/tests/contracts/`, with
+a README stating that the canonical documents remain in the delivery root and
+must be updated together. The test now reads the bundled copies; the standalone
+extraction passes 120 tests with 3 explicit jsdom skips.
+
+**Result**
+
+The dependency-free suite is reproducible from a clean `engineering_gui/`
+extraction. The duplication is deliberate and documented; the canonical
+documents remain the publication source of truth.
+
+## R13 — Generated Playwright report appeared in the package
+
+**Symptom**
+
+`playwright test --list` created a `tests/browser/playwright-report/` directory.
+A manifest scan then reported an unlisted UI file.
+
+**Recovery**
+
+Removed the generated report directory and excluded `playwright-report/` from
+manifest generation. Report artefacts are runtime output, not source; they are
+not committed.
+
+**Result**
+
+The manifest covers source and documentation only; repeated `--list` runs no
+longer affect coverage.
