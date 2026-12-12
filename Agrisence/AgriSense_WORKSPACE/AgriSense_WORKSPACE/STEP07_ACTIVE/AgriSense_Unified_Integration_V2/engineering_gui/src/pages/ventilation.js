@@ -25,6 +25,9 @@ export function renderVentilation(container, ctx) {
 
   const body = document.createElement("div");
   body.className = "page__body";
+  const combinedSuccess = windows.length > 0 && summary.successes === windows.length && summary.faults === 0 && summary.unknowns === 0 && summary.conflicts === 0;
+  body.dataset.combinedSuccess = String(combinedSuccess);
+  container.dataset.combinedSuccess = String(combinedSuccess);
   body.appendChild(dataSourceLine("MOCK", "MOCK"));
   body.appendChild(callout("warning", "No open-field ventilation", "This shell exposes no open-field greenhouse ventilation control. The fixtures describe window identities only; nothing is commanded."));
 
@@ -81,7 +84,7 @@ export function renderVentilation(container, ctx) {
     ["faults or blocks", String(summary.faults)],
     ["unknown", String(summary.unknowns)],
     ["conflicting", String(summary.conflicts ?? 0)],
-    ["combined success asserted", "no"]
+    ["combined success asserted", String(combinedSuccess)]
   ]));
   pair.appendChild(callout("fault", "No aggregate success", "If either window is not confirmed, the pair is not reported as successful. There is no averaging, no “1 of 2 ok” headline and no fallback to a single-window verdict."));
   body.appendChild(pair);

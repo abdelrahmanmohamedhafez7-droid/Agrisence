@@ -124,11 +124,13 @@ const domTest = jsdom
 
       const page = window.document.getElementById("page-ventilation");
       assert.equal(window.document.querySelectorAll("[data-outcome]").length, 2, "two independent windows render");
+      assert.equal(window.document.getElementById("page-ventilation").dataset.combinedSuccess, "true", "both nominal windows are confirmed");
       const buttons = Array.from(window.document.querySelectorAll("#page-ventilation button"));
       const bothUnavailable = buttons.find((button) => button.textContent.startsWith("both unavailable"));
       bothUnavailable.click();
       assert.equal(window.document.querySelectorAll("[data-outcome]").length, 2);
-      assert.match(window.document.getElementById("page-ventilation").textContent, /combined success asserted/);
+      assert.equal(window.document.getElementById("page-ventilation").dataset.combinedSuccess, "false", "a partial failure is never combined success");
+      assert.equal(window.document.querySelectorAll("[data-outcome='fault']").length, 1, "only the failed window carries the fault outcome");
 
       window.location.hash = "#/irrigation";
       window.dispatchEvent(new window.Event("hashchange"));
@@ -143,7 +145,5 @@ const domTest = jsdom
       scenario.click();
       assert.match(alertPage.textContent, /Partial delivery feedback/);
     })
-  : test("operational scenario switching (skipped: jsdom not installed)", () => {
-      assert.ok(true);
-    });
+  : test("operational scenario switching", { skip: "jsdom is not installed" }, () => {});
 domTest;

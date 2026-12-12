@@ -25,11 +25,19 @@ export function renderAlerts(container, ctx) {
   const scenarios = ctx.snapshot?.alerts ?? {};
   const variant = ctx.alertVariant && scenarios[ctx.alertVariant] ? ctx.alertVariant : "sequence";
   const source = ctx.alerts ?? scenarios[variant] ?? [];
-  const filters = { source: ctx.alertSource ?? "", severity: ctx.alertSeverity ?? "", lifecycle: ctx.alertLifecycle ?? "" };
+  const filters = {
+    source: ctx.alertSource ?? "",
+    severity: ctx.alertSeverity ?? "",
+    lifecycle: ctx.alertLifecycle ?? "",
+    resource: ctx.alertResource ?? "",
+    eventType: ctx.alertEventType ?? ""
+  };
   const alerts = source.filter((alert) => {
     if (filters.source && (alert.severitySource ?? SEVERITY_SOURCES.SYNTHETIC) !== filters.source) return false;
     if (filters.severity && alert.severity !== filters.severity) return false;
     if (filters.lifecycle && alert.lifecycle !== filters.lifecycle) return false;
+    if (filters.resource && (alert.resourceId ?? "") !== filters.resource) return false;
+    if (filters.eventType && (alert.eventType ?? "") !== filters.eventType) return false;
     return true;
   });
   const deduped = dedupeAlerts(alerts);
@@ -61,7 +69,7 @@ export function renderAlerts(container, ctx) {
   filterBar.className = "sensor-filters";
   const sourceFilter = document.createElement("select");
   sourceFilter.setAttribute("aria-label", "Filter alerts by severity source");
-  for (const [value, label] of [["synthetic", "synthetic severity"], ["reported", "reported severity"]]) {
+  for (const [value, label] of [["", "All sources"], ["synthetic", "synthetic severity"], ["reported", "reported severity"]]) {
     const option = document.createElement("option");
     option.value = value;
     option.textContent = label;
@@ -72,10 +80,10 @@ export function renderAlerts(container, ctx) {
   filterBar.appendChild(sourceFilter);
   const severityFilter = document.createElement("select");
   severityFilter.setAttribute("aria-label", "Filter alerts by severity");
-  for (const value of ["fault", "warning", "info"]) {
+  for (const value of ["", "fault", "warning", "info"]) {
     const option = document.createElement("option");
     option.value = value;
-    option.textContent = value;
+    option.textContent = value === "" ? "All severities" : value;
     severityFilter.appendChild(option);
   }
   severityFilter.value = filters.severity;
@@ -83,15 +91,38 @@ export function renderAlerts(container, ctx) {
   filterBar.appendChild(severityFilter);
   const lifecycleFilter = document.createElement("select");
   lifecycleFilter.setAttribute("aria-label", "Filter alerts by lifecycle state");
-  for (const value of ALERT_LIFECYCLE) {
+  for (const value of ["", ...ALERT_LIFECYCLE]) {
     const option = document.createElement("option");
     option.value = value;
-    option.textContent = ALERT_LIFECYCLE_LABELS[value];
+    option.textContent = value === "" ? "All lifecycle states" : ALERT_LIFECYCLE_LABELS[value];
     lifecycleFilter.appendChild(option);
   }
   lifecycleFilter.value = filters.lifecycle;
   lifecycleFilter.addEventListener("change", (event) => ctx.onAlertFilter?.({ lifecycle: event.target.value }));
   filterBar.appendChild(lifecycleFilter);
+  const resourceFilter = document.createElement("select");
+  resourceFilter.setAttribute("aria-label", "Filter alerts by resource");
+  const resourceOption = document.createElement("option");
+  resourceOption.value = "";
+  resourceOption.textContent = "All resources (not exposed by this fixture)";
+  resourceFilter.appendChild(resourceOption);
+  resourceFilter.value = filters.resource;
+  resourceFilter.disabled = true;
+  filterBar.appendChild(resourceFilter);
+  const eventTypeFilter = document.createElement("select");
+  eventTypeFilter.setAttribute("aria-label", "Filter alerts by event type");
+  const eventTypeOption = document.createElement("option");
+  eventTypeOption.value = "";
+  eventTypeOption.textContent = "All event types (not exposed by this fixture)";
+  eventTypeFilter.appendChild(eventTypeOption);
+  eventTypeFilter.value = filters.eventType;
+  eventTypeFilter.disabled = true;
+  filterBar.appendChild(eventTypeFilter);
+  const clear = el("button", "button button--quiet");
+  clear.type = "button";
+  clear.textContent = "Clear filters";
+  clear.addEventListener("click", () => ctx.onAlertFilter?.({ source: "", severity: "", lifecycle: "", resource: "", eventType: "" }));
+  filterBar.appendChild(clear);
   body.appendChild(filterBar);
 
   const grid = document.createElement("div");
@@ -150,8 +181,19 @@ export function renderAlerts(container, ctx) {
   ]));
   body.appendChild(boundary);
 
-  const timelineSection = section("Event timeline", "operation records only");
-  const ordered = orderTimeline(ctx.timeline ?? []);
+  const identityNote = el("p", "small muted");
+  identityNote.textContent = "Resource and event-type filters are labelled unavailable because this fixture does not expose those fields; no resource identifier is invented.";
+  body.appendChild(identityNote);
+
+  const timelineSection = section("Event timeline", "records from the selected scenario only");
+  const scenarioTimeline = (ctx.snapshot?.alerts?.[variant] ?? alerts).map((alert) => ({
+    id: `${alert.id}-${alert.lifecycle}`,
+    at: alert.at,
+    kind: alert.lifecycle,
+    provenance: alert.severitySource ?? "synthetic",
+    label: alert.detail ?? alert.title
+  }));
+  const ordered = orderTimeline(scenarioTimeline);
   timelineSection.appendChild(timelineList(ordered.entries, ordered));
   body.appendChild(timelineSection);
 

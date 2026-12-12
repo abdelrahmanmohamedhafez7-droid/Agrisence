@@ -71,3 +71,32 @@ design.
   must be re-derived from source before any real binding.
 - The validator's feature-reference set is extended per checkpoint; a future
   record type not added there will fail `scenario_feature_references`.
+
+## 7. P3-03D-R1 correction pass
+
+After the P3-03D checkpoint, the browser suite was repaired rather than
+suppressed. The accidental `EOF`/shell-text tail was removed, the undefined
+`...use` spread was replaced with a scoped `baseUse`, and the port contract was
+unified on `QUALIFICATION_PORT`. The repaired spec registers 50 tests (25 per
+project). Static gates passed: `npm ci` from the committed lockfile, `node
+--check` on both browser files, module loading of the config, and
+`npx playwright test --list` (50 discovered, exit 0). Browser execution remains
+`NOT_RUN`; discovery is not browser evidence.
+
+The DOM suite was re-accounted rather than masked. The `assert.ok(true)` fallbacks
+became explicit skips, the conditional crop-mismatch assertion became
+unconditional, and the ventilation test now asserts the combined-success value
+(`data-combined-success="false"`) and the fault count. `node --test tests/*.mjs`
+reports 117 registered, 114 passed, 0 failed, 3 skipped, 0 blocked.
+
+`src/viewState.js` now supplies one `agrisense.view-state/v1` snapshot to page
+rendering, fixture matching and export. `BASELINE_FIXTURE_REFERENCE` remains
+separate from `MATCHING_FIXTURE_OUTCOME`, which is null for missing or mismatched
+inputs. Export uses explicit projections, RFC-4180 quoting and formula
+protection for leading whitespace and control characters; JSON and CSV are
+generated from the same payload.
+
+The alert timeline is rebuilt from the selected scenario, and the six journey
+contracts distinguish view inputs, MOCK-editable fields, pinned backend
+requirements and unavailable capabilities. `package.json` and `SHELL_VERSION`
+both read `0.1.0`, enforced by `tests/version.test.mjs`.

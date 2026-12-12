@@ -122,7 +122,35 @@ export function renderSettings(container, ctx) {
   const reset = el("button", "button");
   reset.type = "button";
   reset.textContent = "Reset session-local scenarios";
-  reset.addEventListener("click", () => ctx.onResetScenarios?.());
+  reset.addEventListener("click", () => {
+    if (reset.dataset.confirming === "true") return;
+    reset.dataset.confirming = "true";
+    const confirmRow = document.createElement("div");
+    confirmRow.className = "reset-confirm";
+    confirmRow.setAttribute("role", "group");
+    confirmRow.setAttribute("aria-label", "Confirm local reset");
+    const question = el("p", "small");
+    question.textContent = "This clears local synthetic state in this tab only. Locale and theme are preserved.";
+    const cancel = el("button", "button button--quiet");
+    cancel.type = "button";
+    cancel.textContent = "Cancel";
+    cancel.addEventListener("click", () => {
+      confirmRow.remove();
+      reset.dataset.confirming = "false";
+      reset.textContent = "Reset session-local scenarios";
+      reset.focus();
+    });
+    const confirm = el("button", "button");
+    confirm.type = "button";
+    confirm.textContent = "Confirm reset";
+    confirm.addEventListener("click", () => {
+      confirmRow.remove();
+      ctx.onResetScenarios?.();
+    });
+    confirmRow.append(question, cancel, confirm);
+    recovery.appendChild(confirmRow);
+    cancel.focus();
+  });
   recovery.appendChild(reset);
   body.appendChild(recovery);
 

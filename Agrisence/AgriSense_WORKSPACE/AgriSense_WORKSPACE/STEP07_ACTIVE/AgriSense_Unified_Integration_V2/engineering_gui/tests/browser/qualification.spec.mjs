@@ -1,7 +1,9 @@
 import { test, expect } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 
-const PORT = Number(process.env.PORT ?? 8080);
+const PORT = Number(process.env.QUALIFICATION_PORT ?? process.env.PORT ?? 8080);
 const BASE = `http://127.0.0.1:${PORT}`;
+const BASE_ORIGIN = new URL(BASE).origin;
 
 const PAGES = [
   "overview",
@@ -15,15 +17,29 @@ const PAGES = [
   "settings"
 ];
 
+function originOf(url) {
+  try { return new URL(url).origin; } catch { return ""; }
+}
+
 function recordPage(page) {
-  const state = { consoleErrors: [], pageErrors: [], externalRequests: [], failedRequests: [] };
+  const state = {
+    consoleErrors: [],
+    pageErrors: [],
+    externalRequests: [],
+    failedRequests: [],
+    nonGetRequests: []
+  };
   page.on("console", (message) => {
     if (message.type() === "error") state.consoleErrors.push(message.text());
   });
   page.on("pageerror", (error) => state.pageErrors.push(String(error)));
   page.on("request", (request) => {
     const url = request.url();
-    if (!url.startsWith(BASE) && !url.startsWith("data:") && !url.startsWith("blob:")) {
+    const origin = originOf(url);
+    if (origin === BASE_ORIGIN && request.method() !== "GET") {
+      state.nonGetRequests.push(`${request.method()} ${url}`);
+    }
+    if (origin !== BASE_ORIGIN && !url.startsWith("data:") && !url.startsWith("blob:")) {
       state.externalRequests.push(url);
     }
   });
@@ -31,6 +47,11 @@ function recordPage(page) {
     state.failedRequests.push(`${request.url()} ${request.failure()?.errorText ?? ""}`);
   });
   return state;
+}
+
+async function goto(page, name) {
+  await page.click(`[data-page-link="${name}"]`);
+  await expect(page.locator(`#page-${name}`)).toBeVisible();
 }
 
 test.describe("AgriSense engineering GUI — browser qualification", () => {
@@ -42,17 +63,16 @@ test.describe("AgriSense engineering GUI — browser qualification", () => {
 
   for (const pageName of PAGES) {
     test(`navigates to ${pageName} and renders one visible page`, async ({ page }) => {
-      await page.click(`[data-page-link="${pageName}"]`);
-      await expect(page.locator(`#page-${pageName}`)).toBeVisible();
+      await goto(page, pageName);
       const visible = await page.locator(".page:not([hidden])").count();
       expect(visible).toBe(1);
       expect(page.state.pageErrors).toEqual([]);
+      expect(page.state.consoleErrors).toEqual([]);
     });
   }
 
   test("back and forward navigation restore pages", async ({ page }) => {
-    await page.click('[data-page-link="sensors"]');
-    await expect(page.locator("#page-sensors")).toBeVisible();
+    await goto(page, "sensors");
     await page.goBack();
     await expect(page.locator("#page-overview")).toBeVisible();
     await page.goForward();
@@ -60,7 +80,7 @@ test.describe("AgriSense engineering GUI — browser qualification", () => {
   });
 
   test("repeated typing preserves focus, caret and complete input", async ({ page }) => {
-    await page.click('[data-page-link="sensors"]');
+    await goto(page, "sensors");
     const search = page.locator('[data-focus-key="sensor-search"]');
     await search.click();
     await search.press("End");
@@ -73,7 +93,7 @@ test.describe("AgriSense engineering GUI — browser qualification", () => {
   });
 
   test("channel selection exposes a pressed state and a detail panel", async ({ page }) => {
-    await page.click('[data-page-link="sensors"]');
+    await goto(page, "sensors");
     const button = page.locator('[data-channel="temperature"]');
     await expect(button).toHaveAttribute("aria-pressed", "false");
     await button.click();
@@ -82,7 +102,7 @@ test.describe("AgriSense engineering GUI — browser qualification", () => {
   });
 
   test("sensor scenarios switch without losing channel identities", async ({ page }) => {
-    await page.click('[data-page-link="sensors"]');
+    await goto(page, "sensors");
     const scenario = page.locator('[data-focus-key="sensor-scenario"]');
     await scenario.selectOption("missing");
     await expect(page.locator("#page-sensors")).toContainText("flow_pulses is absent");
@@ -91,25 +111,26 @@ test.describe("AgriSense engineering GUI — browser qualification", () => {
     await expect(page.locator("#page-sensors")).toContainText("Freshness is reported separately");
   });
 
-  test("journey selection renders contract and applicability for all six journeys", async ({ page }) => {
-    await page.click('[data-page-link="journeys"]');
+  test("journey selection renders a contract for all six journeys", async ({ page }) => {
+    await goto(page, "journeys");
     const cards = page.locator("[data-journey]");
     await expect(cards).toHaveCount(6);
     for (let index = 0; index < 6; index += 1) {
       await cards.nth(index).click();
-      await expect(page.locator("#page-journeys")).toContainText("Journey contract");
-      await expect(page.locator("#page-journeys")).toContainText("Component applicability");
+      const pageText = page.locator("#page-journeys");
+      await expect(pageText).toContainText("Journey contract");
+      await expect(pageText).toContainText("Component applicability");
+      await expect(pageText).toContainText("fixture-required input");
     }
   });
 
   test("journey crop mismatch suppresses the fixture result", async ({ page }) => {
-    await page.click('[data-page-link="journeys"]');
+    await goto(page, "journeys");
     const crop = page.locator('[aria-label="Crop for this scenario view"]');
     await crop.selectOption("cucumber");
     const text = await page.locator("#page-journeys").textContent();
-    if (text.includes("tomato")) {
-      await expect(page.locator("#page-journeys")).toContainText("NO_CORRESPONDING_FIXTURE_RESULT");
-    }
+    expect(text).toContain("NO_CORRESPONDING_FIXTURE_RESULT");
+    expect(text).toContain("fixture match");
   });
 
   test("theme and locale switch with synchronized pressed state", async ({ page }) => {
@@ -127,90 +148,155 @@ test.describe("AgriSense engineering GUI — browser qualification", () => {
     await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
   });
 
-  test("responsive layout and scrollable tables at mobile width", async ({ page }) => {
+  test("responsive layout keeps critical controls inside the viewport", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.click('[data-page-link="sensors"]');
+    await goto(page, "settings");
+    const clipped = await page.evaluate(() => {
+      const width = document.documentElement.clientWidth;
+      const selectors = ["#profile-select", "#locale-toggle", "#theme-toggle", ".button-row button"];
+      return selectors.flatMap((selector) => Array.from(document.querySelectorAll(selector)).map((element) => {
+        const rect = element.getBoundingClientRect();
+        return { selector, left: rect.left, right: rect.right };
+      })).filter((rect) => rect.left < -1 || rect.right > width + 1);
+    });
+    expect(clipped).toEqual([]);
     const wrap = page.locator(".table-wrap").first();
     await expect(wrap).toBeVisible();
     const overflow = await wrap.evaluate((node) => getComputedStyle(node).overflowX);
     expect(["auto", "scroll"]).toContain(overflow);
-    await expect(page.locator("#page-sensors")).toBeVisible();
   });
 
-  test("keyboard navigation reaches channel buttons", async ({ page }) => {
-    await page.click('[data-page-link="sensors"]');
+  test("keyboard navigation reaches a channel button and activates it", async ({ page }) => {
+    await goto(page, "sensors");
     let tag = "";
-    for (let index = 0; index < 40 && tag !== "BUTTON"; index += 1) {
+    let channel = "";
+    for (let index = 0; index < 60 && tag !== "BUTTON"; index += 1) {
       await page.keyboard.press("Tab");
       tag = await page.evaluate(() => document.activeElement?.tagName ?? "");
+      channel = await page.evaluate(() => document.activeElement?.dataset?.channel ?? "");
     }
     expect(tag).toBe("BUTTON");
+    expect(channel).toBe("temperature");
     await page.keyboard.press("Space");
+    await expect(page.locator('[data-channel="temperature"]')).toHaveAttribute("aria-pressed", "true");
   });
 
   test("ventilation A/B partial failure is not aggregated", async ({ page }) => {
-    await page.click('[data-page-link="ventilation"]');
+    await goto(page, "ventilation");
     const buttons = page.locator("#page-ventilation button");
     const count = await buttons.count();
+    let clicked = false;
     for (let index = 0; index < count; index += 1) {
       const label = await buttons.nth(index).textContent();
       if (label.startsWith("a fault")) {
         await buttons.nth(index).click();
-        await expect(page.locator("#page-ventilation")).toContainText("combined success asserted");
-        return;
+        clicked = true;
+        break;
       }
     }
-    throw new Error("no a-fault scenario button rendered");
+    expect(clicked).toBe(true);
+    const pageNode = page.locator("#page-ventilation");
+    await expect(pageNode).toHaveAttribute("data-combined-success", "false");
+    await expect(page.locator('#page-ventilation [data-outcome="fault"]')).toHaveCount(1);
+    await expect(pageNode).toContainText("no aggregate success");
   });
 
-  test("profile rejection and recovery", async ({ page }) => {
+  test("profile rejection and forced-invalid recovery", async ({ page }) => {
     const select = page.locator("#profile-select");
     await select.selectOption("READ_ONLY_BACKEND");
     await expect(select).toHaveValue("MOCK");
     await expect(page.locator("#main-content")).toContainText("disabled");
-    await page.locator("text=Return to MOCK fixtures").click();
-    await expect(page.locator("#main-content")).toBeVisible();
+    await select.evaluate((node) => {
+      node.value = "constructor";
+      node.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    await expect(select).toHaveValue("MOCK");
+    expect(page.state.pageErrors).toEqual([]);
   });
 
-  test("confirmed local reset clears local selections", async ({ page }) => {
-    await page.click('[data-page-link="sensors"]');
+  test("confirmed local reset clears local selections and cancel preserves them", async ({ page }) => {
+    await goto(page, "sensors");
     await page.locator('[data-focus-key="sensor-search"]').fill("temperature");
-    await page.click('[data-page-link="diagnostics"]');
-    await page.click("text=Reset session-local scenarios");
-    await page.click('[data-page-link="sensors"]');
+    await goto(page, "settings");
+    const reset = page.locator("text=Reset session-local scenarios");
+    await reset.click();
+    const confirmGroup = page.locator(".reset-confirm");
+    await expect(confirmGroup).toBeVisible();
+    await expect(confirmGroup).toHaveAttribute("role", "group");
+    await confirmGroup.locator("text=Cancel").click();
+    await expect(confirmGroup).toHaveCount(0);
+    await goto(page, "sensors");
+    await expect(page.locator('[data-focus-key="sensor-search"]')).toHaveValue("temperature");
+    await goto(page, "settings");
+    await page.locator("text=Reset session-local scenarios").click();
+    await page.locator(".reset-confirm text=Confirm reset").click();
+    await expect(page.locator(".reset-confirm")).toHaveCount(0);
+    await goto(page, "sensors");
     await expect(page.locator('[data-focus-key="sensor-search"]')).toHaveValue("");
   });
 
-  test("JSON and CSV downloads produce non-empty files", async ({ page }) => {
+  test("alert timeline follows the selected scenario", async ({ page }) => {
+    await goto(page, "alerts");
+    const timeline = page.locator("#page-alerts .timeline");
+    await expect(timeline).toBeVisible();
+    await page.locator('#page-alerts button', { hasText: "partial failure" }).click();
+    await expect(page.locator("#page-alerts")).toContainText("Partial delivery feedback");
+    await expect(timeline).not.toContainText("Reconnected after transport interruption");
+    await page.locator('#page-alerts button', { hasText: "reconnection" }).click();
+    await expect(page.locator("#page-alerts")).toContainText("Reconnected after transport interruption");
+    await expect(timeline).not.toContainText("Partial delivery feedback");
+  });
+
+  test("alert filters expose All options and can be cleared", async ({ page }) => {
+    await goto(page, "alerts");
+    const optionLabels = await page.evaluate(() => Array.from(document.querySelectorAll("#page-alerts select")).map((select) => Array.from(select.options).map((option) => option.textContent)));
+    expect(optionLabels.some((labels) => labels.includes("All sources"))).toBe(true);
+    expect(optionLabels.some((labels) => labels.includes("All severities"))).toBe(true);
+    expect(optionLabels.some((labels) => labels.includes("All lifecycle states"))).toBe(true);
+    const clear = page.locator("#page-alerts text=Clear filters");
+    await expect(clear).toBeVisible();
+    await clear.click();
+    await expect(page.locator("#page-alerts")).toContainText("records in this fixture");
+  });
+
+  test("JSON and CSV downloads contain the serialized current view", async ({ page }) => {
     const fs = await import("node:fs/promises");
-    await page.click('[data-page-link="diagnostics"]');
+    await goto(page, "settings");
     const [jsonDownload] = await Promise.all([
       page.waitForEvent("download"),
       page.click("text=Download JSON")
     ]);
-    expect(jsonDownload.suggestedFilename()).toContain("agrisense-workspace-export.json");
+    expect(jsonDownload.suggestedFilename()).toBe("agrisense-workspace-export.json");
     const jsonText = await fs.readFile(await jsonDownload.path(), "utf8");
-    expect(jsonText).toContain("syntheticMarker");
+    const payload = JSON.parse(jsonText);
+    expect(payload.schema).toBe("agrisense.workspace-export/v1");
+    expect(payload.syntheticMarker).toBe(true);
+    expect(payload.generator.version).toBe("0.1.0");
+    expect(payload.fixture.matchStatus).toBe("MATCHING_FIXTURE_OUTCOME");
+    expect(payload.sourceProfile).toBe("MOCK");
+    expect(payload.capabilityLabels.readOnlyBackend).toBe("disabled");
+    expect(jsonText).not.toMatch(/token|password|api[_-]?key/i);
 
     const [csvDownload] = await Promise.all([
       page.waitForEvent("download"),
       page.click("text=Download CSV")
     ]);
-    expect(csvDownload.suggestedFilename()).toContain("agrisense-workspace-export.csv");
+    expect(csvDownload.suggestedFilename()).toBe("agrisense-workspace-export.csv");
     const csvText = await fs.readFile(await csvDownload.path(), "utf8");
-    expect(csvText).toContain("section,key,value,type");
+    expect(csvText.startsWith("section,key,value,type\r\n")).toBe(true);
+    expect(csvText.endsWith("\r\n")).toBe(true);
+    expect(csvText).toContain("fixture,matchStatus,MATCHING_FIXTURE_OUTCOME");
+    expect(csvText).not.toMatch(/token|password/i);
   });
 
-  test("no unexpected external or failed requests", async ({ page }) => {
+  test("no external, failed or non-GET backend requests", async ({ page }) => {
     for (const name of PAGES) {
-      await page.click(`[data-page-link="${name}"]`);
-      await expect(page.locator(`#page-${name}`)).toBeVisible();
+      await goto(page, name);
     }
     expect(page.state.externalRequests).toEqual([]);
     expect(page.state.failedRequests).toEqual([]);
+    expect(page.state.nonGetRequests).toEqual([]);
     expect(page.state.pageErrors).toEqual([]);
     expect(page.state.consoleErrors).toEqual([]);
   });
 });
-EOF
-node --check /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/engineering_gui/tests/browser/qualification.spec.mjs && echo ok

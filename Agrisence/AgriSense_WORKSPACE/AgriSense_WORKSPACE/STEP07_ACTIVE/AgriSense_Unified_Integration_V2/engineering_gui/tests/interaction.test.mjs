@@ -125,9 +125,7 @@ const domTest = jsdom
       assert.equal(pressed.getAttribute("aria-pressed"), "true");
       assert.match(window.document.getElementById("page-sensors").textContent, /raw value/);
     })
-  : test("sensor filtering and selection (skipped: jsdom not installed)", () => {
-      assert.ok(true);
-    });
+  : test("sensor filtering and selection", { skip: "jsdom is not installed" }, () => {});
 
 const domTest2 = jsdom
   ? test("journey selection and sensor scenario switching render their contracts", async () => {
@@ -158,9 +156,8 @@ const domTest2 = jsdom
       cropSelect.value = "cucumber";
       cropSelect.dispatchEvent(new window.Event("change", { bubbles: true }));
       const mismatched = window.document.getElementById("page-journeys").textContent;
-      if (mismatched.includes("tomato")) {
-        assert.match(mismatched, /NO_CORRESPONDING_FIXTURE_RESULT/);
-      }
+      assert.match(mismatched, /NO_CORRESPONDING_FIXTURE_RESULT/, "a crop mismatch suppresses the fixture result");
+      assert.match(mismatched, /fixture match/, "the fixture-match fact row remains visible");
 
       window.location.hash = "#/sensors";
       window.dispatchEvent(new window.Event("hashchange"));
@@ -172,9 +169,7 @@ const domTest2 = jsdom
       assert.match(sensorText, /missing: flow_pulses is absent/);
       assert.equal(window.document.querySelectorAll("[data-channel]").length, 15, "all fifteen channels remain selectable");
     })
-  : test("journey and scenario interaction (skipped: jsdom not installed)", () => {
-      assert.ok(true);
-    });
+  : test("journey and scenario interaction", { skip: "jsdom is not installed" }, () => {});
 
 domTest;
 domTest2;

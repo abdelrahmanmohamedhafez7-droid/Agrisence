@@ -1,16 +1,16 @@
 {
   "schema": "p3-engineering-gui/handoff-manifest/v3",
-  "checkpoint": "P3-02_UX_AND_ARCHITECTURE",
+  "checkpoint": "P3-03D_R1_CORRECTIONS",
   "subject_commit": null,
-  "prior_subject_commit": "2be24d273bd4b9d7448af9357d1fd4e32e80ca46",
+  "prior_subject_commit": "570e2a451b1bdb0187058a96ad389cd7c1e5a288",
   "note": "Lists every artefact in the delivery root except itself, plus the engineering_gui/ sources it depends on. The manifest's own hash depends on its own content, so it is excluded deliberately; a reader can recompute all other entries and detect drift. subject_commit is filled in only by a separate publication receipt commit, so no containing commit embeds its own SHA.",
   "verification": {
     "method": "sha256 recomputed over working-tree bytes at authoring time; re-verified against the published tree after the fast-forward push",
     "scope": "files only; directories are not listed"
   },
   "counts": {
-    "files": 66,
-    "ui_files": 56
+    "files": 73,
+    "ui_files": 58
   },
   "files": [
     {
@@ -20,8 +20,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 13236,
-      "sha256": "15e84daeb1ff9b36a4beee1b28b6d632b96ef7e68b05ef3af4d793a716d3d2d8"
+      "bytes": 14471,
+      "sha256": "c4d6a7ffc2925115c5501af3d185daf7a5c53444f62ad7147f617150a860514c"
     },
     {
       "path": "FEATURE_CONTRACT_MATRIX.json",
@@ -50,8 +50,8 @@
     },
     {
       "path": "P3_03_VERIFICATION_REPORT.md",
-      "bytes": 4015,
-      "sha256": "e14b6540a50f8e65c79067158d368b712020d1a89fea9fe4124291b237eada97"
+      "bytes": 5708,
+      "sha256": "382c4622e4b865d63d4cc1605bfe94191428fee933361382319ed1efdda8b5d4"
     },
     {
       "path": "P3_ARCHITECTURE_PROPOSAL.md",
@@ -65,8 +65,8 @@
     },
     {
       "path": "RECOVERY.md",
-      "bytes": 10576,
-      "sha256": "515bac395fb1fa517820991e37eb94bf1a21f5838d37ab4321540155f9527461"
+      "bytes": 12065,
+      "sha256": "85a1d3ca84c138fe989179eaa79edde890e58b6a9c71cd5700a5a8cf83e65d67"
     },
     {
       "path": "SCENARIO_FIXTURE_CONTRACT.json",
@@ -85,13 +85,13 @@
     },
     {
       "path": "STATUS.json",
-      "bytes": 29808,
-      "sha256": "dbd89e4554fbd447fb4de588fd2a5eed997a90a2caa9a8b608efaa37c4085869"
+      "bytes": 31429,
+      "sha256": "8d0b0867fecd3ae37c6619dda785841a4705813301e11a4af3ce2982578f2714"
     },
     {
       "path": "STATUS.md",
-      "bytes": 17682,
-      "sha256": "4454e6bc1fb495f016e5c611bbc70fb2f772359379049b47e840ecbcdf8b262a"
+      "bytes": 20361,
+      "sha256": "d6ac5844f3455418cd37adf951fc2172dce528131c8a52d63e59f12ee045111a"
     },
     {
       "path": "UI_DESIGN_TOKENS.md",
@@ -329,6 +329,41 @@
       "sha256": "2250253980178b35bc14ec7f21f42e343f2574ef6b47fd55760f9fab97634ad6"
     },
     {
+      "path": "evidence/P3-03D-R1/01_BROWSER_SUITE_REPAIR.md",
+      "bytes": 2793,
+      "sha256": "d9f62fb9a23de320e276f9aa03f5d9eb73471cebcad2b26c8c83e6d0e5acb096"
+    },
+    {
+      "path": "evidence/P3-03D-R1/02_DOM_TEST_ACCOUNTING.md",
+      "bytes": 1299,
+      "sha256": "3de867c315c13707bc7fe444fb47b7dbc0e80f7d174b91c48713c4a036c808fb"
+    },
+    {
+      "path": "evidence/P3-03D-R1/03_VIEW_STATE_EXPORT.md",
+      "bytes": 1335,
+      "sha256": "a5ac52c654e978e8ec22a7efd985c0b0d98b3e2f5c6e09718af46bf336bf5320"
+    },
+    {
+      "path": "evidence/P3-03D-R1/04_ALERTS_TIMELINE.md",
+      "bytes": 1071,
+      "sha256": "e8aa3c9d99b39d82c548c70f0c3805f7c7bee7dd0c9b97a81d2e6c8da383e39a"
+    },
+    {
+      "path": "evidence/P3-03D-R1/05_JOURNEY_RECONCILIATION.md",
+      "bytes": 986,
+      "sha256": "dd1104f956556c0767ff34c806d5405aba06f1bbd3c6bd47253a26bc34b447b6"
+    },
+    {
+      "path": "evidence/P3-03D-R1/06_VERSION_IDENTITY.md",
+      "bytes": 583,
+      "sha256": "41f15c050056fb8dcb920a5d3782f8aa1faee785a3ad04c05d1f3262fce4cbbe"
+    },
+    {
+      "path": "evidence/P3-03D-R1/07_SCOPE_AND_PUBLICATION.md",
+      "bytes": 1096,
+      "sha256": "cc4eef474ade3997a39fa5da929387dca4fd4a1303e10b50732036c09ecb31b4"
+    },
+    {
       "path": "evidence/P3-03D/01_NINE_PAGE_AUDIT.md",
       "bytes": 1753,
       "sha256": "fe2d8a81b15cad95d369a7d010ffdc986666466bc89bb6aae300e19cbb745c36"
@@ -429,8 +464,8 @@
     },
     {
       "path": "src/domain/journeyContract.js",
-      "bytes": 2868,
-      "sha256": "ae079d6b579825331d2a2fd536ab73ef10f986ea3bb215eb2b009247c33db3ce"
+      "bytes": 3939,
+      "sha256": "d64b51d6e96172f1ebfd3bb77891cd027c7c0de84a8a06a3e4b60d377e0e7d30"
     },
     {
       "path": "src/domain/journeys.js",
@@ -444,8 +479,8 @@
     },
     {
       "path": "src/export.js",
-      "bytes": 6409,
-      "sha256": "7925c7a9184c89101d1bf05cf9072c8741bd229496ae4f1cde68579aacb8f68b"
+      "bytes": 5078,
+      "sha256": "edd3ffe73ac4eb584198633e289142adb18f00488a76dc7b7088e94f7d2dddbf"
     },
     {
       "path": "src/fixtures/channels.js",
@@ -469,13 +504,13 @@
     },
     {
       "path": "src/main.js",
-      "bytes": 13938,
-      "sha256": "36ea45bff11a72bd1e43c0946218a3abcab6bbfa9e2b4f2bea7cb9b835941991"
+      "bytes": 14426,
+      "sha256": "d651ceee729b2436c56d3831622c03efde2ed5996822b65ee080cdca2a32eb85"
     },
     {
       "path": "src/pages/alerts.js",
-      "bytes": 8337,
-      "sha256": "7e07bad2ab44fd63d2ccedee364ca4319aa542484643c6fd8689a70b7cc0395f"
+      "bytes": 10493,
+      "sha256": "51778496fe23e3c69d53ffaa89e31bf46cdd497c89924d93474221bf0bdc5a18"
     },
     {
       "path": "src/pages/camera.js",
@@ -504,8 +539,8 @@
     },
     {
       "path": "src/pages/journeys.js",
-      "bytes": 9029,
-      "sha256": "79809e6ae58b989570d6672cdd3d5fa535b28d0eae47a45f7b01120db273ec01"
+      "bytes": 9664,
+      "sha256": "9ae1b84266be46d9172c46e40a482b7dbfc9a286e3fc3b809d8c429901cee91a"
     },
     {
       "path": "src/pages/overview.js",
@@ -519,13 +554,13 @@
     },
     {
       "path": "src/pages/settings.js",
-      "bytes": 8957,
-      "sha256": "6f77922c95884bb13ce8d0293c0341dc07908a68d2af3ff8bd6fec77296c7d62"
+      "bytes": 10052,
+      "sha256": "478b6b6eb9f586668faee56e7e2bc8bd7f6136e21d3a284c2c5a2416d3de6b15"
     },
     {
       "path": "src/pages/ventilation.js",
-      "bytes": 4942,
-      "sha256": "230b7adf31d8a694c40018c70a607487806302eab49cbe8a28e005a5a613af8f"
+      "bytes": 5245,
+      "sha256": "232c680ed53f0755ba142f8dd5260b2221ccbbfa642cdd6dcfe0c00fafaf1e27"
     },
     {
       "path": "src/router.js",
@@ -548,9 +583,14 @@
       "sha256": "29afeddbe4935cfb450c2ab0849cc2d169de327b01cba1262a7fa1711c691379"
     },
     {
+      "path": "src/viewState.js",
+      "bytes": 4831,
+      "sha256": "5f5f6fa48c06bb06776c03e35a957df3783d769fe8a210ed481712adb62f7caa"
+    },
+    {
       "path": "tests/browser/README.md",
-      "bytes": 2542,
-      "sha256": "1c17faee8810b0f3046fe0939130b1eff63353e75452983de0ad4f6de64a2d54"
+      "bytes": 3368,
+      "sha256": "aea933f4b30b5395ad5ff01e9c686ec9276af5d0cd73cf912e8e0dbb789369c8"
     },
     {
       "path": "tests/browser/package-lock.json",
@@ -564,13 +604,13 @@
     },
     {
       "path": "tests/browser/playwright.config.mjs",
-      "bytes": 1002,
-      "sha256": "0118203f5e630113f44e8b2031ea9f27f645780776c2079bcca68d8d88300faf"
+      "bytes": 1112,
+      "sha256": "bb1f3b320249638b51083d00d0f3196be707abf8350903a9a560252b4e918696"
     },
     {
       "path": "tests/browser/qualification.spec.mjs",
-      "bytes": 9381,
-      "sha256": "e6b501793b21fe5dd07acefaa45dfc629f463d9f680ce9aea25d6c772e75d340"
+      "bytes": 13369,
+      "sha256": "b8f9286aa6c48aeef4da87755c608f4f586cf50f958f33cd5f6a7e8dd7d435f7"
     },
     {
       "path": "tests/contracts.test.mjs",
@@ -584,8 +624,8 @@
     },
     {
       "path": "tests/export.test.mjs",
-      "bytes": 4919,
-      "sha256": "be46de0f7a8d70604e1aae51d96c5b4b04233c638b81be4ddbf4ec3211738680"
+      "bytes": 7026,
+      "sha256": "5ba05d2e7a42ca81c343a704fb2fd0991ecae3d7decabf849adeea4283ddd3f4"
     },
     {
       "path": "tests/fixtures.test.mjs",
@@ -599,13 +639,13 @@
     },
     {
       "path": "tests/interaction.test.mjs",
-      "bytes": 8571,
-      "sha256": "d1889229e3115d29aa7846800acde997763c67c1978aede35f32aece865b0e41"
+      "bytes": 8616,
+      "sha256": "770ef4b7d417b26b535e59ba4418a700b543342959e0116df0485ccd13b8e106"
     },
     {
       "path": "tests/operational.test.mjs",
-      "bytes": 8065,
-      "sha256": "91bae5650d2ac807b601fb953685fd55e1a547ba7f70de498da21cc3bb811a13"
+      "bytes": 8365,
+      "sha256": "50eaa1baad8de45d77696da24e21aa4a4503dab994968021d429186c93f13c9f"
     },
     {
       "path": "tests/profile.test.mjs",
@@ -621,6 +661,11 @@
       "path": "tests/staticStructure.test.mjs",
       "bytes": 5736,
       "sha256": "118b1de201c86aa047409cc9ab8ff8d65fc3b879f4155037872691590ca0f259"
+    },
+    {
+      "path": "tests/version.test.mjs",
+      "bytes": 905,
+      "sha256": "2f91fca51bc75938c97501dd3644090052280d7b3eb5e60e2d6270ca3f8372b1"
     },
     {
       "path": "tests/workflowPages.test.mjs",

@@ -240,3 +240,12 @@ P3-02 documentation set.
 - `P3_03_IMPLEMENTATION_REPORT.md` and `P3_03_VERIFICATION_REPORT.md` completed.
 - Browser qualification remains NOT_RUN; no rendering or accessibility claim is
   made.
+
+## P3-03D-R1 — Qualification and delivery consistency corrections
+
+- **Browser suite** — removed shell-text contamination from `qualification.spec.mjs`; replaced the undefined `...use` spread in `playwright.config.mjs` with a scoped `baseUse`; unified `QUALIFICATION_PORT` across config, server env and spec; registered 50 tests across desktop and mobile projects. Static gates (`npm ci`, `node --check`, config load, `playwright test --list`) passed; browser execution remains NOT_RUN.
+- **DOM tests** — replaced `assert.ok(true)` fallbacks with explicit skips; conditional crop-mismatch assertion made unconditional; ventilation test now asserts the combined-success value and fault count.
+- **View state** — added `src/viewState.js` (`agrisense.view-state/v1`); `src/export.js` now serializes that snapshot with explicit projections, RFC-4180 quoting and extended formula protection.
+- **Alerts** — timeline is scenario-bound; All filters and unavailable-field labels added.
+- **Journeys** — contracts now separate view inputs, MOCK-editable fields, pinned backend requirements and unavailable capabilities.
+- **Version** — `package.json` and `SHELL_VERSION` unified on `0.1.0`, enforced by `tests/version.test.mjs`.

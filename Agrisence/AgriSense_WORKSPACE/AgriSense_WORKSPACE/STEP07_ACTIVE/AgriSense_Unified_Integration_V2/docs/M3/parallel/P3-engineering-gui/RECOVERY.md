@@ -360,3 +360,44 @@ bytes and hash.
 Regenerate `HANDOFF_MANIFEST.json` after validator changes, then re-run the
 validator. The manifest's own entry is excluded by design, so regenerating it
 never invalidates itself.
+
+## R10 — Browser qualification blocked by environment policy
+
+**Symptom**
+
+`npx playwright install chromium` fails with `Download failure, code=1`; a
+previous real-browser navigation failed with `net::ERR_BLOCKED_BY_ADMINISTRATOR`.
+
+**Cause**
+
+No browser binary is installed and the browser download/navigation hosts are
+outside the environment allowlist. This is a policy boundary, not a suite defect.
+
+**Recovery used**
+
+The suite was repaired and verified statically instead: `npm ci` from the
+committed lockfile, `node --check` on every `.mjs`, module loading of
+`playwright.config.mjs`, and `npx playwright test --list` (50 tests discovered).
+The blocked download and the administrator-blocked navigation were **not**
+repeated.
+
+**Result**
+
+`browser_qualification: NOT_RUN` remains the honest disposition. Discovery is
+not browser execution; no rendering, responsive-geometry or assistive-
+technology result is claimed. A later approved environment can run the suite
+without redesign.
+
+## R11 — No-op DOM assertions
+
+**Symptom**
+
+jsdom-dependent tests fell back to `assert.ok(true)` when jsdom was absent, so
+the suite could report a pass without exercising the DOM.
+
+**Recovery**
+
+The fallbacks were replaced with `{ skip: "jsdom is not installed" }`; the
+conditional crop-mismatch assertion was made unconditional; the ventilation
+test now asserts `data-combined-success="false"` and the fault count. Reporting
+separates registered, passed, failed, skipped and blocked counts.

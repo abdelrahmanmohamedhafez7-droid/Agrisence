@@ -19,6 +19,7 @@ import { createMockSource } from "./api/mockAdapter.js";
 import { SourceError } from "./api/errors.js";
 import { PAGE_ORDER, rendererFor } from "./pages/index.js";
 import { buildExportPayload, exportFile } from "./export.js";
+import { buildViewState } from "./viewState.js";
 
 const dom = {
   main: document.getElementById("main-content"),
@@ -39,7 +40,7 @@ const profile = new ProfileController(DEFAULT_PROFILE);
 const state = new SourceState(DEFAULT_PROFILE);
 const source = createMockSource();
 /** Mirrors package.json "version"; kept literal so the browser bundle stays dependency-free. */
-const SHELL_VERSION = "1.0.0";
+const SHELL_VERSION = "0.1.0";
 
 /**
  * A filter change must not destroy the element the user is typing into. The
@@ -108,13 +109,24 @@ function resetScenarios() {
 }
 
 function downloadExport(format) {
-  const payload = buildExportPayload({
+  const view = buildViewState({
     snapshot,
     scenario: currentScenario(),
+    journeyId: selectedJourney,
+    selectedJourney,
+    journeyDraft,
+    sensorScenario,
     overrides,
-    alerts: snapshot?.alerts?.[alertVariant] ?? [],
-    version: SHELL_VERSION
+    irrigationVariant,
+    windowVariant,
+    cameraVariant,
+    alertVariant,
+    alertSource,
+    alertSeverity,
+    alertLifecycle,
+    alerts: snapshot?.alerts?.[alertVariant] ?? []
   });
+  const payload = buildExportPayload({ ...view, version: SHELL_VERSION });
   const file = exportFile(payload, format);
   const url = URL.createObjectURL(new Blob([file.body], { type: file.mime }));
   const link = document.createElement("a");
@@ -364,7 +376,15 @@ dom.profile.addEventListener("change", (event) => {
     return;
   }
   if (next === profile.profile) return;
-  profile.select(next);
+  try {
+    profile.select(next);
+  } catch (error) {
+    lastError = error;
+    state.unavailable(error);
+    event.target.value = profile.profile;
+    render({ announce: true });
+    return;
+  }
   state.clearForProfile(next);
   render({ announce: true });
 });

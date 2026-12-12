@@ -22,6 +22,21 @@ available in this environment:
 Nothing in this repository claims browser execution, visual rendering,
 responsive geometry or assistive-technology output from these tests.
 
+## Static gates completed
+
+The following gates ran on 2026-12-12 and passed without launching a browser:
+
+- `npm ci` installed the pinned `@playwright/test` 1.49.1 from the committed
+  lockfile (3 packages).
+- `node --check qualification.spec.mjs` and `node --check playwright.config.mjs`
+  passed.
+- Loading `playwright.config.mjs` as a module resolved two projects
+  (`chromium-desktop`, `chromium-mobile`), `baseURL` and webServer URL
+  `http://127.0.0.1:8080`, and the absolute `serve.mjs` command.
+- `npx playwright test --list` discovered 50 tests (25 per project) without
+  downloading or launching a browser. Discovery is therefore not browser-dependent
+  and is not reported as a browser pass.
+
 ## Install and run
 
 ```bash
@@ -32,8 +47,10 @@ npm test               # desktop + mobile projects
 ```
 
 `playwright.config.mjs` starts `../serve.mjs` on 127.0.0.1:8080 (override with
-`QUALIFICATION_PORT`) and shuts it down afterwards. `reuseExistingServer` is
-enabled outside CI, so an already running instance can be reused.
+`QUALIFICATION_PORT`) and shuts it down afterwards; the same value is exported
+to the spec as `PORT` and `QUALIFICATION_PORT` is read first, so spec and config
+always agree. `reuseExistingServer` is enabled outside CI, so an already running
+instance can be reused.
 
 Useful variants:
 

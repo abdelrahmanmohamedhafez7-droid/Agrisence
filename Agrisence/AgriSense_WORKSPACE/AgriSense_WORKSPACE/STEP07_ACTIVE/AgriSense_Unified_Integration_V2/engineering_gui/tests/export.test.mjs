@@ -1,97 +1,141 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import {
-  EXPORT_SCHEMA,
-  buildExportPayload,
-  exportFile,
-  flattenExport,
-  protectCsvCell,
-  toCsv,
-  toJson
-} from "../src/export.js";
+import { buildExportPayload, exportFile, flattenExport, protectCsvCell, toCsv, toJson } from "../src/export.js";
+import { buildViewState, MATCH_STATUS } from "../src/viewState.js";
 
-const BASE_CTX = Object.freeze({
-  version: "1.0.0",
-  snapshot: Object.freeze({
-    source: "MOCK",
-    bundleId: "agrisense-mock-bundle-v1",
-    asOf: "2026-12-12T09:15:05Z",
-    provenance: "synthetic",
-    networkCalls: 0
-  }),
-  overrides: Object.freeze({ temperature: 31.5, float_low: false }),
-  alerts: Object.freeze([
-    Object.freeze({ id: "alert-00021", at: "2026-12-12T09:12:04Z", lifecycle: "acknowledged", severity: "warning", severitySource: "synthetic", title: "Soil moisture below threshold" })
-  ]),
-  scenario: Object.freeze({
-    id: "j3-open-field-monitor",
-    journeyId: "open_field:monitor_existing_crop",
-    actuation: "none",
-    crop: Object.freeze({ id: "cucumber" }),
-    model: Object.freeze({ id: "crop-router/cucumber", status: "configured" }),
-    degraded: false,
-    readings: Object.freeze([]),
-    windows: Object.freeze([]),
-    alerts: Object.freeze([])
-  })
+const SNAPSHOT = Object.freeze({
+  source: "MOCK",
+  bundleId: "agrisense-mock-bundle-v1",
+  asOf: "2026-12-12T09:15:05Z",
+  provenance: "synthetic",
+  networkCalls: 0
 });
 
-test("the payload carries identity, synthetic markers and capability labels", () => {
-  const payload = buildExportPayload(BASE_CTX);
-  assert.equal(payload.schema, EXPORT_SCHEMA);
+const SCENARIO = Object.freeze({
+  id: "j1-open-field-plant",
+  journeyId: "open_field:plant_selected_crop",
+  actuation: "none",
+  crop: Object.freeze({ id: "tomato" }),
+  model: Object.freeze({ id: "crop-router/tomato", status: "configured" }),
+  readings: Object.freeze([]),
+  windows: Object.freeze([]),
+  alerts: Object.freeze([])
+});
+
+function context(overrides = {}) {
+  return {
+    snapshot: SNAPSHOT,
+    scenario: SCENARIO,
+    journeyId: SCENARIO.journeyId,
+    journeyDraft: Object.freeze({ cropId: "tomato", note: "" }),
+    sensorScenario: "nominal",
+    overrides: Object.freeze({}),
+    irrigationVariant: "completed",
+    windowVariant: "both_nominal",
+    cameraVariant: "unavailable",
+    alertVariant: "sequence",
+    alerts: Object.freeze([]),
+    ...overrides
+  };
+}
+
+test("the payload carries identity, view state and synthetic markers", () => {
+  const payload = buildExportPayload(context());
+  assert.equal(payload.schema, "agrisense.workspace-export/v1");
   assert.equal(payload.sourceProfile, "MOCK");
   assert.equal(payload.subject.bundleId, "agrisense-mock-bundle-v1");
   assert.equal(payload.syntheticMarker, true);
   assert.equal(payload.generator.synthetic, true);
+  assert.equal(payload.fixture.matchStatus, MATCH_STATUS.MATCHED);
+  assert.equal(payload.fixture.matchingOutcome.available, true);
+  assert.equal(payload.sensor.scenario, "nominal");
+  assert.equal(payload.operational.irrigationVariant, "completed");
   assert.equal(payload.capabilityLabels.readOnlyBackend, "disabled");
-  assert.equal(payload.localInputs.length, 2);
-  assert.equal(payload.localInputs[0].channel, "temperature");
-  assert.equal(payload.scenario.actuation, "none");
+});
+
+test("an unmatched crop never exports a matching outcome", () => {
+  const payload = buildExportPayload(context({ journeyDraft: Object.freeze({ cropId: "cucumber", note: "" }) }));
+  assert.equal(payload.fixture.matchStatus, MATCH_STATUS.MISMATCH);
+  assert.equal(payload.fixture.matchingOutcome, null);
+  assert.equal(payload.fixture.baseline.crop, "tomato");
+});
+
+test("a missing required crop is reported as missing, not as matched", () => {
+  const payload = buildExportPayload(context({ journeyDraft: Object.freeze({ cropId: "", note: "" }) }));
+  assert.equal(payload.fixture.matchStatus, MATCH_STATUS.MISSING);
+  assert.equal(payload.fixture.matchingOutcome, null);
+  assert.ok(payload.fixture.matchReason.includes("requires a crop"));
 });
 
 test("the payload excludes credentials, tokens and private paths", () => {
-  const json = toJson(buildExportPayload(BASE_CTX));
+  const json = toJson(buildExportPayload(context()));
   assert.doesNotMatch(json, /token/i);
   assert.doesNotMatch(json, /password/i);
   assert.doesNotMatch(json, /\/home\//);
   assert.doesNotMatch(json, /serve\.mjs/);
 });
 
+test("null, zero and false survive serialization as distinct values", () => {
+  const payload = buildExportPayload(context({ overrides: Object.freeze({ temperature: 0, float_low: false, flow_pulses: null }) }));
+  const values = payload.sensor.overrides.map((entry) => [entry.channel, entry.value]);
+  assert.deepEqual(values, [["temperature", 0], ["float_low", false], ["flow_pulses", null]]);
+  const json = toJson(payload);
+  assert.ok(json.includes('"channel": "temperature"'));
+  assert.ok(json.includes('"value": 0'));
+  assert.ok(json.includes('"value": false'));
+  assert.ok(json.includes('"value": null'));
+});
+
 test("CSV quoting survives commas, quotation marks and line breaks", () => {
-  const payload = buildExportPayload({ ...BASE_CTX, overrides: Object.freeze({ note: 'a,"b"' }) });
+  const payload = buildExportPayload(context({ journeyDraft: Object.freeze({ cropId: "tomato", note: 'a,"b"' }) }));
   const csv = toCsv(payload);
   assert.ok(csv.startsWith("section,key,value,type\r\n"));
   assert.ok(csv.endsWith("\r\n"));
-  const line = csv.split("\r\n").find((row) => row.includes('"a,""b"""'));
-  assert.ok(line, "the embedded quote is doubled and the field is quoted");
-  const newline = toCsv(buildExportPayload({ ...BASE_CTX, overrides: Object.freeze({ note: "line1\nline2" }) }));
-  assert.ok(newline.includes('"line1\nline2"'), "newlines are preserved inside a quoted field");
+  assert.ok(csv.includes('"a,""b"""'), "the embedded quote is doubled and the field is quoted");
+  const newline = toCsv(buildExportPayload(context({ journeyDraft: Object.freeze({ cropId: "tomato", note: "line1\nline2" }) })));
+  assert.ok(newline.includes('"line1\nline2"'), "newlines stay inside a quoted field");
 });
 
-test("formula-like text is neutralised in the value column", () => {
-  for (const value of ["=SUM(A1)", "+1", "-2", "@cmd", "\tcmd", "=HYPERLINK(1)"]) {
+test("formula-like text is neutralised, including leading whitespace and control characters", () => {
+  for (const value of ["=SUM(A1)", "+1", "-2", "@cmd", "\tcmd", "  =1+1", "\u00a0+1"]) {
     const protectedValue = protectCsvCell(value);
-    assert.equal(protectedValue.startsWith("'"), true, `${value} must be prefixed`);
+    assert.ok(protectedValue.startsWith("'"), `${value} must be prefixed`);
     assert.ok(protectedValue.includes(value));
   }
-  const csv = toCsv(buildExportPayload({ ...BASE_CTX, overrides: Object.freeze({ note: "=1+1" }) }));
-  assert.ok(csv.includes("'=1+1"), "the serialized cell is protected");
+  const csv = toCsv(buildExportPayload(context({ journeyDraft: Object.freeze({ cropId: "tomato", note: " =1+1" }) })));
+  assert.ok(csv.includes("' =1+1"), "the serialized cell is protected");
   assert.equal(protectCsvCell("0"), "0");
   assert.equal(protectCsvCell(false), "false");
   assert.equal(protectCsvCell(null), "");
+  assert.equal(protectCsvCell("42"), "42");
 });
 
-test("flattenExport is deterministic and keeps numeric-looking ids intact", () => {
-  const rows = flattenExport(buildExportPayload(BASE_CTX));
+test("flattenExport is deterministic and keeps keys stable", () => {
+  const rows = flattenExport(buildExportPayload(context()));
   assert.ok(rows.length > 10);
   const keys = rows.map((row) => `${row.section}/${row.key}`);
   assert.deepEqual(keys, [...keys].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)));
   assert.ok(rows.some((row) => row.key === "sourceProfile" && row.value === "MOCK"));
 });
 
+test("variant selections are recorded in the export", () => {
+  const payload = buildExportPayload(context({
+    sensorScenario: "missing",
+    irrigationVariant: "expired",
+    windowVariant: "a_fault_b_nominal",
+    cameraVariant: "nonImageBuffer",
+    alertVariant: "reboot"
+  }));
+  assert.equal(payload.sensor.scenario, "missing");
+  assert.equal(payload.operational.irrigationVariant, "expired");
+  assert.equal(payload.operational.windowVariant, "a_fault_b_nominal");
+  assert.equal(payload.operational.cameraVariant, "nonImageBuffer");
+  assert.equal(payload.operational.alertVariant, "reboot");
+});
+
 test("exportFile names and media types are explicit", () => {
-  const payload = buildExportPayload(BASE_CTX);
+  const payload = buildExportPayload(context());
   const json = exportFile(payload, "json");
   assert.equal(json.filename, "agrisense-workspace-export.json");
   assert.equal(json.mime, "application/json");
@@ -102,12 +146,11 @@ test("exportFile names and media types are explicit", () => {
   assert.throws(() => exportFile(payload, "xlsx"), /unsupported export format/);
 });
 
-test("unsupported and skipped components are labelled, not omitted", () => {
-  const payload = buildExportPayload({
-    ...BASE_CTX,
-    scenario: Object.freeze({ ...BASE_CTX.scenario, degraded: true, model: Object.freeze({ id: "crop-router/wheat", status: "unsupported" }), camera: Object.freeze({ captureStatus: "UNAVAILABLE" }) })
-  });
-  assert.ok(payload.unsupportedOrSkipped.some((item) => item.includes("unsupported model")));
-  assert.ok(payload.unsupportedOrSkipped.some((item) => item.includes("capture unavailable")));
-  assert.equal(payload.scenario.degraded, true);
+test("view state distinguishes baseline reference from matching outcome", () => {
+  const view = buildViewState(context());
+  assert.equal(view.fixture.baseline.actuation, "none");
+  assert.equal(view.fixture.matchingOutcome.readings, 0);
+  const unmatched = buildViewState(context({ journeyDraft: Object.freeze({ cropId: "cucumber" }) }));
+  assert.equal(unmatched.fixture.matchingOutcome, null);
+  assert.equal(unmatched.fixture.baseline.crop, "tomato");
 });

@@ -2,6 +2,7 @@
 import { badge, callout, table, timelineList, el, kvList } from "../components/status.js";
 import { JOURNEY_IDS, getJourney } from "../domain/journeys.js";
 import { contractFor } from "../domain/journeyContract.js";
+import { resolveFixtureMatch } from "../viewState.js";
 import { orderTimeline } from "../state/timeline.js";
 import { pageHeader, provenanceFooter, dataSourceLine, section } from "./common.js";
 
@@ -36,6 +37,8 @@ export function renderJourneys(container, ctx) {
   const selectedId = ctx.selectedJourney ?? JOURNEY_IDS[0];
   const scenario = ctx.snapshot ? ctx.snapshot.journeys?.find((j) => j.id === selectedId) : null;
   const scenarioRecord = ctx.scenario ?? null;
+  const draftCropEarly = (ctx.journeyDraft ?? {}).cropId ?? "";
+  const match = resolveFixtureMatch(scenarioRecord, draftCropEarly);
 
   const draft = ctx.journeyDraft ?? { cropId: "", note: "" };
   const cropOptions = Array.from(new Set(ctx.journeyCrops ?? []));
@@ -80,6 +83,7 @@ export function renderJourneys(container, ctx) {
     ["environment", selectedId.split(":")[0]],
     ["intent", selectedId.split(":")[1]],
     ["fixture", scenario?.fixtureId ?? "—"],
+    ["fixture match", match.status === "MATCHING_FIXTURE_OUTCOME" ? "matching fixture outcome" : match.status === "NO_CROP_CONSTRAINT" ? "no crop constraint" : match.status],
     ["actuation", "none"],
     ["request issued by selection", "none"]
   ]);
@@ -89,8 +93,10 @@ export function renderJourneys(container, ctx) {
   if (contract) {
     detail.appendChild(section("Journey contract", "what this view may require, and what it cannot execute"));
     detail.appendChild(table(["Contract item", "Value"], [
-      ["required input", contract.requiredInputs.length ? contract.requiredInputs.join(", ") : "none"],
+      ["fixture-required input", contract.requiredInputs.length ? contract.requiredInputs.join(", ") : "none"],
       ["optional input", contract.optionalInputs.join(", ")],
+      ["editable in this view", (contract.mockEditable ?? ["crop", "note"]).join(", ")],
+      ["backend contract (pinned source)", `${contract.backend?.source ?? "fixture"} — required: ${(contract.backend?.required ?? []).join(", ") || "none"}; optional: ${(contract.backend?.optional ?? []).join(", ") || "none"}`],
       ["unavailable in this shell", contract.unavailableInputs.join(", ")],
       ["restriction", contract.restriction]
     ]));
@@ -120,19 +126,16 @@ export function renderJourneys(container, ctx) {
     detail.appendChild(table(["Component", "Fixture basis", "Status"], rows));
   }
 
-  const fixtureCrop = scenarioRecord?.crop?.id ?? null;
   const draftCrop = draft.cropId ?? "";
-  const cropMissing = fixtureCrop !== null && draftCrop === "";
-  const cropMismatch = draftCrop !== "" && draftCrop !== fixtureCrop;
 
-  if (cropMissing) {
+  if (match.status === "REQUIRED_INPUT_MISSING") {
     detail.appendChild(callout("warning", "Required input missing", "Select the crop this view is inspecting. No fixture result is asserted until a crop is chosen."));
   }
-  if (cropMismatch) {
+  if (match.status === "NO_CORRESPONDING_FIXTURE_RESULT") {
     detail.appendChild(callout("unavailable", "NO_CORRESPONDING_FIXTURE_RESULT",
       "The selected crop does not match the fixture scenario. The shell will not invent a recommendation or a computed result for an edited input; only the user's selection is shown."));
   }
-  if (scenarioRecord && !cropMissing && !cropMismatch) {
+  if (scenarioRecord && match.status !== "REQUIRED_INPUT_MISSING" && match.status !== "NO_CORRESPONDING_FIXTURE_RESULT") {
     const meta = table(["Field", "Value"], [
       ["crop", scenarioRecord.crop ? `${scenarioRecord.crop.id} (${scenarioRecord.crop.modelStatus})` : "—"],
       ["model", scenarioRecord.model ? `${scenarioRecord.model.id} · ${scenarioRecord.model.status}` : "—"],

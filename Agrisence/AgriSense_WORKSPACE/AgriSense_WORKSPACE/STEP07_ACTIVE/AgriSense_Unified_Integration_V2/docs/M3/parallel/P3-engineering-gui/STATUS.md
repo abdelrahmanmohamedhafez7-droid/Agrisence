@@ -1,9 +1,9 @@
 # P3 Engineering GUI — Status
 
-**Checkpoint:** `P3-02_UX_AND_ARCHITECTURE`
-**Entry head:** `0b8f9c17e5c90bed00f4ff51e4ec4d19bae105ce`
-**Entry tree:** `a466ca7cf98862e4736a1e7d8bb75a59e74266a9`
-**Disposition:** `P3_02_UX_ARCHITECTURE_PUBLISHED_PENDING_INDEPENDENT_REVIEW`
+**Checkpoint:** `P3-03D_R1_CORRECTIONS`
+**Entry head:** `570e2a451b1bdb0187058a96ad389cd7c1e5a288`
+**Entry tree:** `e0b9446b7a7b5b7cc4a4476b55ea57dd9c3da86a`
+**Disposition:** `P3_03_FUNCTIONAL_MOCK_CANDIDATE_PUBLISHED_BROWSER_QUALIFICATION_BLOCKED`
 
 This document describes the P3-02 foundation as published. It is not an
 acceptance, not a production-readiness statement and not a claim of browser or
@@ -333,3 +333,54 @@ pinned dependency and lockfile. It was **not executed**: no browser binary is
 available and the Chromium download is blocked by the environment. The
 disposition therefore remains
 `P3_03_FUNCTIONAL_MOCK_CANDIDATE_PUBLISHED_BROWSER_QUALIFICATION_BLOCKED`.
+
+
+## 12. P3-03D-R1 — Qualification and delivery consistency corrections
+
+This correction pass closes the gaps left after the P3-03D verification
+checkpoint. It does not upgrade any capability status and does not claim
+browser acceptance.
+
+**Browser suite.** The accidental `EOF` and shell-text contamination was
+removed from `qualification.spec.mjs`; the undefined `...use` spread in
+`playwright.config.mjs` was replaced by a scoped `baseUse` object; the webServer
+command, base URL and port env were unified on `QUALIFICATION_PORT`. The suite
+now registers 50 tests across desktop and mobile projects. `npm ci` from the
+committed lockfile, module loading of the config and `npx playwright test
+--list` all succeeded without launching a browser. Real-browser execution
+remains `NOT_RUN`: no browser binary is present, the Chromium download is
+blocked, and the earlier administrator-blocked navigation was not repeated.
+Discovery is not browser evidence.
+
+**DOM accounting.** The `assert.ok(true)` jsdom fallbacks were replaced by
+explicit skips. `node --test tests/*.mjs` reports 117 registered, 114 passed,
+0 failed, 3 skipped, 0 blocked. The skips are jsdom-dependent interaction tests;
+they are never counted as passes.
+
+**View consistency.** `src/viewState.js` is the single `agrisense.view-state/v1`
+contract used by page rendering, fixture matching and export. The baseline
+fixture reference is kept distinct from the matching outcome, which is `null`
+for missing or mismatched inputs. Export serializes explicit field projections
+from that snapshot, with RFC-4180 CSV quoting, formula protection for leading
+whitespace/control characters, numeric/boolean/null preservation and an explicit
+synthetic marker.
+
+**Alerts and timeline.** The timeline is rebuilt from the selected scenario's
+records instead of always `snapshot.alerts.sequence`; switching scenarios
+replaces the timeline. All-severity, all-source and all-lifecycle options are
+available, with resource and event-type filters labelled unavailable rather than
+invented.
+
+**Journeys.** The six contracts distinguish view inputs, MOCK-editable fields,
+the pinned backend requirement and unavailable capabilities; the page renders
+them separately and uses one match function for callouts and facts.
+
+**Version.** `package.json` and `SHELL_VERSION` both read `0.1.0`; a version test
+enforces the equality and the non-production-readiness boundary.
+
+## 13. Review status
+
+`lane_accepted`, `project_accepted`, `production_ready` and
+`physical_commissioning_performed` remain **false**. The lane is not accepted by
+this correction pass; independent P3 review remains required. No final
+acceptance is claimed.

@@ -10,6 +10,8 @@ export const JOURNEY_CONTRACTS = Object.freeze({
     requiredInputs: ["crop"],
     optionalInputs: ["local note"],
     unavailableInputs: ["seed command", "irrigation command", "actuator command"],
+    backend: { required: ["crop selection for the fixture crop"], optional: ["journey note (view-only)"], source: "fixture scenario j1-open-field-plant" },
+    mockEditable: ["crop", "note"],
     restriction: "Preplant view: no seed, irrigation or actuator command is issued; the fixture renders a plan only.",
     components: Object.freeze(["model_presence", "actuation"])
   }),
@@ -17,6 +19,8 @@ export const JOURNEY_CONTRACTS = Object.freeze({
     requiredInputs: [],
     optionalInputs: ["local note"],
     unavailableInputs: ["ranking output", "inference result"],
+    backend: { required: [], optional: ["journey note (view-only)"], source: "fixture scenario j2-open-field-recommend" },
+    mockEditable: ["note"],
     restriction: "Open-field recommendation view: the shell lists configured crops; it does not rank them or run a model.",
     components: Object.freeze(["ranking"])
   }),
@@ -24,6 +28,8 @@ export const JOURNEY_CONTRACTS = Object.freeze({
     requiredInputs: ["crop"],
     optionalInputs: ["local note"],
     unavailableInputs: ["control command", "irrigation command"],
+    backend: { required: ["existing crop identifier"], optional: ["journey note (view-only)"], source: "fixture scenario j3-open-field-monitor" },
+    mockEditable: ["crop", "note"],
     restriction: "Open-field monitoring: no greenhouse ventilation applies and nothing is commanded.",
     components: Object.freeze(["monitoring", "irrigation_lifecycle"])
   }),
@@ -31,6 +37,8 @@ export const JOURNEY_CONTRACTS = Object.freeze({
     requiredInputs: ["crop"],
     optionalInputs: ["local note"],
     unavailableInputs: ["valve command", "window command", "inference"],
+    backend: { required: ["crop selection for the fixture crop"], optional: ["journey note (view-only)"], source: "fixture scenario j4-greenhouse-plant" },
+    mockEditable: ["crop", "note"],
     restriction: "Greenhouse planting: the irrigation and window records are fixtures; no command is issued.",
     components: Object.freeze(["model_presence", "actuation", "irrigation_lifecycle", "ventilation"])
   }),
@@ -38,6 +46,8 @@ export const JOURNEY_CONTRACTS = Object.freeze({
     requiredInputs: [],
     optionalInputs: ["local note"],
     unavailableInputs: ["ranking output", "inference result", "fallback model substitution"],
+    backend: { required: [], optional: ["journey note (view-only)"], source: "fixture scenario j5-greenhouse-recommend (unsupported crop)" },
+    mockEditable: ["note"],
     restriction: "Unsupported-crop case: the requested crop has no trained model; the shell reports the gap and does not substitute another model.",
     components: Object.freeze(["ranking", "model_presence"])
   }),
@@ -45,6 +55,8 @@ export const JOURNEY_CONTRACTS = Object.freeze({
     requiredInputs: ["crop"],
     optionalInputs: ["local note"],
     unavailableInputs: ["capture execution", "diagnosis", "window command"],
+    backend: { required: ["existing crop identifier"], optional: ["journey note (view-only)"], source: "fixture scenario j6-greenhouse-monitor" },
+    mockEditable: ["crop", "note"],
     restriction: "Greenhouse monitoring: a heartbeat is not a capture; the capture blocker is preserved and no diagnosis is fabricated.",
     components: Object.freeze(["monitoring", "camera_capture"])
   })
