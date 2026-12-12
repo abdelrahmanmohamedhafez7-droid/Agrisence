@@ -9,7 +9,7 @@
     "scope": "files only; directories are not listed"
   },
   "counts": {
-    "files": 47,
+    "files": 48,
     "ui_files": 47
   },
   "files": [
@@ -75,8 +75,8 @@
     },
     {
       "path": "STATUS.json",
-      "bytes": 23249,
-      "sha256": "1de64f2d50541af4116aa438aef8421f4301e3e4265f333f3796868d930b2922"
+      "bytes": 23876,
+      "sha256": "14e27f44a50af78e14b326c9686d71a4822a7cec9b8837c023231eb1ca9b9716"
     },
     {
       "path": "STATUS.md",
@@ -247,6 +247,11 @@
       "path": "evidence/P3-03B/05_LIMITATIONS.md",
       "bytes": 657,
       "sha256": "e4e8b9dfd0a6ba1edc759c99cbb4fb7763f8181ab82a926d65328dd0108a2a06"
+    },
+    {
+      "path": "evidence/P3-03B/06_SCOPE_AND_PUBLICATION.md",
+      "bytes": 3562,
+      "sha256": "75ad75c53f4df56254068e5dfdd40a5e4478ad788206766a4c30d5e190c87297"
     }
   ],
   "ui_root": "engineering_gui/",

@@ -4,8 +4,8 @@
   "checkpoint": "P3-03B_CORE_WORKFLOWS",
   "assignment": "Assignment 05 — P3-03 incremental checkpoint B: overview, sensor studio, six-journey builder and diagnostics",
   "subject": "Interactive workflow pages built on the hardened P3-03A shell",
-  "final_disposition": "P3_03B_CORE_WORKFLOWS_LOCAL_VALIDATION_COMPLETE_PENDING_PUBLICATION",
-  "revision_disposition": "P3_03B_CORE_WORKFLOWS_IMPLEMENTED_NOT_YET_PUBLISHED",
+  "final_disposition": "P3_03_PARTIAL_CHECKPOINT_PUBLISHED_WITH_ACTUAL_BLOCKER",
+  "revision_disposition": "P3_03B_CORE_WORKFLOWS_PUBLISHED",
   "disposition_reasons": [
     "P3-01 and P3-01-R1 were accepted as bounded inputs; no discovery work was repeated.",
     "The shell is implemented under engineering_gui/ with nine navigable pages, two source profiles (MOCK default; READ_ONLY_BACKEND declared and disabled), EN/AR switching and light/dark themes.",
@@ -53,15 +53,13 @@
   ],
   "remaining": [
     "Independent review of this checkpoint.",
-    "Real-browser acceptance (layout, keyboard, locale, theme, read-only-disabled behaviour) remains an open gate.",
     "Assistive-technology pass not performed.",
     "READ_ONLY_BACKEND remains disabled until a private isolated test backend and its isolation proof exist.",
     "P3-03 full functional implementation (not authorized by this checkpoint).",
-    "Real-browser confirmation of focus, selection and keyboard behaviour (no browser engine available).",
     "Actual isolated backend and its isolation proof (not present; READ_ONLY_BACKEND stays disabled).",
     "Full P3-03 functional pages (P3-03B/C/D).",
-    "Real-browser confirmation of table scrolling, editing and keyboard navigation.",
-    "P3-03C operational diagnostics (irrigation, ventilation A/B, camera, alerts, settings/export)."
+    "P3-03C operational diagnostics (irrigation, ventilation A/B, camera, alerts, settings/export).",
+    "Real-browser confirmation of table scrolling, editing and keyboard navigation (no browser engine available)."
   ],
   "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "base_tree": "2857740bc8733b6db5336f855138c854a476c451",
@@ -249,9 +247,26 @@
     },
     "p3_03b": {
       "mode": "normal fast-forward only; no force-push, no merge commit, no tag, no PR",
-      "content_commit": null,
-      "status": "pending_publication",
-      "note": "Content commit not yet created. SHA, tree, parent and readback fields are filled by the publication receipt commit; no commit embeds its own SHA."
+      "content_commit": "99889519c9e6f1d324fbfdea52fff1e8af6cf814",
+      "content_tree": "a55c67fe1ae14a387b8d7be41a6631473b514a9e",
+      "content_parent": "547ba8313fe87e6ca0d614a0c4a9828198abe733",
+      "push_range": "547ba831..99889519",
+      "readback_command": "git ls-remote --heads origin refs/heads/parallel/p3-engineering-gui",
+      "readback_head": "99889519c9e6f1d324fbfdea52fff1e8af6cf814",
+      "readback_tree": "a55c67fe1ae14a387b8d7be41a6631473b514a9e",
+      "commits_from_base": 12,
+      "changed_files": 20,
+      "changed_files_outside_owned_roots": 0,
+      "manifest_entries_total": 94,
+      "manifest_entries_delivery_root": 47,
+      "manifest_entries_ui": 47,
+      "manifest_size_mismatches": 0,
+      "manifest_sha256_mismatches": 0,
+      "manifest_completeness": "complete; only the manifest itself is excluded by design",
+      "test_suite": "84 tests, 84 pass, 0 fail",
+      "validator": "41/41 checks passed, exit 0",
+      "browser_qualification": "NOT_RUN (jsdom DOM harness only)",
+      "evidence": "evidence/P3-03B/06_SCOPE_AND_PUBLICATION.md"
     }
   },
   "dependency_pins": {
@@ -427,7 +442,7 @@
       "browser": "not run"
     }
   },
-  "publication_state_at_commit_time": "not_published",
+  "publication_state_at_commit_time": "published",
   "browser_runtime_qualification": {
     "status": "NOT_RUN",
     "reason": "no browser binary available; Playwright-managed Chromium 131.0.6778.33 download failed with 'Download failure, code=1' because the browser CDN is outside the allowed network allowlist",
