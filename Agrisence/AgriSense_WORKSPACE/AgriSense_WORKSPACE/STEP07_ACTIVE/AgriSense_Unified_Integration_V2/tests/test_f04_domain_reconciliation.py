@@ -160,6 +160,24 @@ def _settle(device, transport, runtime, *, seconds=0.5, loops=60):
     return runtime.run(max_loops=loops)
 
 
+def _one_frame_capturing(device, gateway, run, clock, verifier, payload):
+    """Drain one frame and return the gateway's own admitted outcomes for it."""
+    seen = []
+    original = gateway.admit_receipt
+
+    def _capture(delivery, *, source_id=None):
+        out = original(delivery, source_id=source_id)
+        seen.append(out)
+        return out
+
+    gateway.admit_receipt = _capture
+    try:
+        counters, runtime = _one_frame(device, gateway, run, clock, verifier, payload)
+    finally:
+        gateway.admit_receipt = original
+    return seen, counters, runtime
+
+
 def _one_frame(device, gateway, run, clock, verifier, payload):
     """Publish one frame; drain it on a transport+runtime pair that owns the close."""
     transport = L.transport(run, clock, verifier, client_id=f'recon-{time.time_ns()}')
@@ -1367,3 +1385,161 @@ def test_R13_missing_and_contradictory_identity_refuse_before_transmission(tmp_p
     assert good.domain_effect is False, (
         'a pump correlation mutated the domain; it is supposed to only read the '
         'accepted preparation')
+
+
+# =========================================================================== #
+# R14 — duplicate accounting: processed vs newly durable
+# =========================================================================== #
+def test_R14_two_deliveries_one_durable_fact_one_duplicate(
+        trusted_broker_world, tmp_path):
+    """Central's bounded residual: a duplicate is processed, not a new durable fact.
+
+    The accepted Gateway pairing is preserved exactly — ``outcome='accepted'`` with
+    ``disposition='duplicate'``. What must not follow from it is a second admission.
+    So: two network deliveries, ONE new durable fact, one duplicate, no second
+    application effect.
+    """
+    import iot.f04_broker_verifier as BV
+    from iot.f04_gateway import Gateway
+    from iot import f03_connected
+
+    run = trusted_broker_world['run']
+    clock = L.clock_at_live()
+    verifier = L.verifier_for(run, clock)
+    ledger = L.admitted_ledger(tmp_path, name='r14-led')
+    record_f03_authority(ledger, device_id='dev-1')
+    clock.advance(5)
+    authority = _prepare_pump(ledger, service := _pump_service(tmp_path), 'req-r14',
+                              now=_live_iso())
+    command = _issue(ledger, authority, 'req-r14')
+    sha = f03_connected_digest(ledger, command.command_id)
+
+    transport = L.transport(run, clock, verifier, client_id='r14-gw')
+    root = L.provision(tmp_path, name='r14-f02')
+    L.open_session(root)
+    from iot.f02_b23_executor import SimulationExecutor
+    executor = SimulationExecutor(root, environment=BROKER_ENV, capacity=8)
+    device = L.client_connect(run, device_cert=run.device_certs['d1'],
+                              device_key=run.device_keys['d1'], client_id='r14-dev')
+    try:
+        with executor:
+            gateway = _correlated_gateway(
+                executor=executor, transport=transport, clock=clock, ledger=ledger,
+                bindings=_pump_bindings(service))
+            transport.connect()
+            transport.subscribe(L.TRUSTED + '#', qos=1)
+            BV.install(verifier)
+            time.sleep(0.4)
+            runtime = L.runtime_for(gateway, transport, clock,
+                                    receive_timeout_s=0.2, idle_sleep_s=0.01)
+            dispatch_counters = runtime.run(max_loops=30)
+            assert dispatch_counters.outbox_dispatched >= 1, dispatch_counters.as_dict()
+
+            # --- two network deliveries of the SAME ack ---------------------------
+            payload = _receipt_frame(
+                command=command, sha=sha, kind='ack', sequence=0,
+                event_id='ack-r14', body={'status': 'received'})
+            from iot import f03_inbox
+            before_receipts = f03_inbox.receipt_count(ledger, command.command_id)
+
+            # Drain once per delivery: publishing both before draining would measure
+            # batching rather than deduplication. The gateway's admitted outcome is
+            # captured for each, because the disposition is the gateway's fact.
+            first_out, c1, _ = _one_frame_capturing(
+                device, gateway, run, clock, verifier, payload)
+            second_out, c2, _ = _one_frame_capturing(
+                device, gateway, run, clock, verifier, payload)
+
+            after_receipts = f03_inbox.receipt_count(ledger, command.command_id)
+            durable_delta = after_receipts - before_receipts
+
+            # --- ONE new durable fact --------------------------------------------
+            assert durable_delta == 1, (
+                f'two deliveries of one ACK created {durable_delta} durable receipts; '
+                f'a redelivery must not create a second durable fact')
+            # --- and it was understood as a duplicate, not as a refusal -----------
+            # Counters live on the RUNTIME instance, and each delivery above was
+            # drained by its own runtime, so a shared counter cannot answer this.
+            #
+            # The duplicate is recognised where it is actually decided: the accepted
+            # inbox reports the SAME receipt as an identical replay, and the gateway
+            # still answers ``acknowledged`` -- because the ACK was genuinely received
+            # and understood, not because a second fact was created. Both facts are
+            # asserted together, since either one alone would be misleading.
+            second = second_out[0]
+            assert second['outcome'] == 'acknowledged', second
+            applied2 = second['applied']
+            assert applied2['outcome'] == 'duplicate', (
+                f'the second delivery was not recognised as a duplicate: {applied2}')
+            assert applied2['reason'] == 'IDENTICAL_REPLAY', applied2
+            # The first delivery is the ONE that created the durable fact.
+            first = first_out[0]
+            assert first['outcome'] == 'acknowledged', first
+            assert first['applied']['outcome'] != 'duplicate', first['applied']
+            # And the same receipt identity is what made it a replay: a redelivery is
+            # the same receipt, not a new one.
+            assert first['applied']['receipt_id'] == applied2['receipt_id'], (
+                'the two deliveries did not resolve to the same receipt id')
+            # The duplicate produced no second application effect, and no second
+            # durable fact.
+            assert c2.receipts_acknowledged == 1, c2.as_dict()
+            assert c1.receipts_acknowledged == 1, c1.as_dict()
+    finally:
+        try:
+            device.disconnect()
+        except Exception:                     # noqa: BLE001
+            pass
+        try:
+            transport.close()
+        except Exception:                     # noqa: BLE001
+            pass
+
+
+def test_R15_processed_and_newly_durable_are_separate_counters(tmp_path):
+    """The two counter families, asserted directly and mutation-sensitively.
+
+    ``ingress_processed`` counts deliveries handled (duplicates included);
+    ``ingress_newly_admitted`` counts deliveries that became a new durable fact. A
+    duplicate moves the first and not the second. If this collapsed back into a single
+    counter, the two-delivery/one-fact property would become unsayable.
+    """
+    from iot.f04_runtime import ContinuousRuntime, _classify_ingest
+
+    class _T:
+        class _config:
+            trusted_prefix = L.TRUSTED
+            require_trusted_forwarding = True
+
+        def receive(self, timeout_s):
+            return None
+
+        def close(self):
+            pass
+
+    from iot.f04_gateway import Gateway
+    gateway = Gateway(executor=None, environment=BROKER_ENV, transport=_T(),
+                      clock=lambda: L.clock_at_live()(), ledger_conn=None,
+                      backend_root=None, enforce_preflight=False,
+                      node_topics={'up': 'agrisense/up/{node_id}',
+                                   'down': 'agrisense/down/{node_id}'})
+    counters = ContinuousRuntime(gateway=gateway, transport=_T(),
+                                 clock=L.clock_at_live()).counters
+
+    # The exact accepted pairing: accepted + duplicate.
+    counters.count_ingest(_classify_ingest('accepted', 'duplicate'))
+    assert counters.ingress_processed == 1, counters.as_dict()
+    assert counters.ingress_duplicate == 1, counters.as_dict()
+    assert counters.ingress_newly_admitted == 0, (
+        f'a duplicate was counted as a new durable fact: {counters.as_dict()}')
+
+    # A genuinely new delivery.
+    counters.count_ingest(_classify_ingest('accepted', 'new'))
+    assert counters.ingress_processed == 2, counters.as_dict()
+    assert counters.ingress_newly_admitted == 1, counters.as_dict()
+    assert counters.ingress_duplicate == 1, counters.as_dict()
+
+    # A refusal is neither processed nor newly durable.
+    counters.count_ingest(_classify_ingest('refused'))
+    assert counters.ingress_refused == 1, counters.as_dict()
+    assert counters.ingress_processed == 2, counters.as_dict()
+    assert counters.ingress_newly_admitted == 1, counters.as_dict()

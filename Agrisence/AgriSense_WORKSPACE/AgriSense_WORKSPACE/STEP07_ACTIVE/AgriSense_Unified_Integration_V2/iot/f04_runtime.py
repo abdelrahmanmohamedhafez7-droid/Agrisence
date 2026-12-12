@@ -225,6 +225,13 @@ class RuntimeCounters:
     """
 
     ingress_delivered: int = 0
+    #: Deliveries the ingress boundary PROCESSED. Includes duplicates: the boundary did
+    #: handle them, and conflating "handled" with "new" is the defect this fixes.
+    ingress_processed: int = 0
+    #: Deliveries that produced a NEW durable fact. A duplicate never does.
+    ingress_newly_admitted: int = 0
+    #: ``ingress_admitted`` counts the accepted disposition and is kept for continuity.
+    #: Read ``ingress_newly_admitted`` when the question is "how many new facts".
     ingress_admitted: int = 0
     ingress_refused: int = 0
     ingress_duplicate: int = 0
@@ -243,14 +250,35 @@ class RuntimeCounters:
     idle_polls: int = 0
 
     def count_ingest(self, classification: IngressClassification) -> None:
-        # A duplicate can also be admitted (the boundary processed it and recognised it
-        # as seen before). Counting them as mutually exclusive was why the duplicate
-        # counter stayed at zero on a real QoS1 redelivery.
+        """Count one inbound delivery, separating PROCESSED from NEWLY DURABLE.
+
+        The accepted Gateway pairing is unchanged: ``outcome='accepted'`` with
+        ``disposition='duplicate'``. But "accepted" means the boundary processed the
+        delivery, NOT that it created a durable fact. A QoS1 redelivery is processed
+        and creates nothing.
+
+        So the two questions are answered by two counters and neither is derived from
+        the other:
+
+        * ``ingress_processed`` -- deliveries handled, duplicates included;
+        * ``ingress_newly_admitted`` -- deliveries that became a NEW durable fact.
+
+        A duplicate therefore advances ``ingress_processed`` and ``ingress_duplicate``
+        and leaves ``ingress_newly_admitted`` untouched. ``ingress_admitted`` is kept
+        as the accepted-disposition count so no existing reader's meaning changes.
+        """
         if classification.duplicate:
             self.ingress_duplicate += 1
         if classification.admitted:
+            self.ingress_processed += 1
             self.ingress_admitted += 1
-        if not classification.admitted and not classification.duplicate:
+            # A duplicate was processed but produced no new durable fact.
+            if not classification.duplicate:
+                self.ingress_newly_admitted += 1
+        elif classification.duplicate:
+            # A duplicate the boundary did not accept is still processed, not refused.
+            self.ingress_processed += 1
+        else:
             self.ingress_refused += 1
         if classification.reconciliation_required:
             self.reconciliation_required += 1
