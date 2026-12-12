@@ -1272,3 +1272,98 @@ def test_R12_lost_ack_still_reconciles_on_the_result_alone(tmp_path):
         f'a lost ACK left the operation incomplete: {after["status"]} from {result}')
     # The reconciler walked the acknowledgement itself -- it did not invent one.
     assert [s for s, _ in result['steps']][:1] == ['acknowledge'], result['steps']
+
+
+# =========================================================================== #
+# R13 — missing and contradictory identity must refuse BEFORE the wire
+# =========================================================================== #
+def test_R13_missing_and_contradictory_identity_refuse_before_transmission(tmp_path):
+    """Every identity defect is a PRE-wire refusal, and each names its own cause.
+
+    Central's obligation (3) lists "missing/contradictory identity" beside crash and
+    revocation. The distinction that matters: an identity defect is established
+    positively, so nothing may be transmitted and nothing may be made retry-eligible.
+    A correlation refusal that still used the wire would be the worst of both -- it
+    would have moved the domain for a command whose authority was never established.
+    """
+    from iot.f04_domain_reconciliation import (DomainReconciliationCoordinator,
+                                               DomainReconciliationRefused)
+    from iot.f03_domain import DomainLinkStore
+
+    service = _pump_service(tmp_path, 'r13.sqlite')
+    ledger = L.admitted_ledger(tmp_path, name='r13-led')
+    record_f03_authority(ledger, device_id='dev-1')
+    clock = L.clock_at_live()
+    clock.advance(5)
+    authority = _prepare_pump(ledger, service, 'req-r13', now=_live_iso())
+    command = _issue(ledger, authority, 'req-r13')
+
+    coord = DomainReconciliationCoordinator(
+        ledger_conn=ledger, domains=_pump_bindings(service),
+        clock=lambda: clock().isoformat().replace('+00:00', 'Z'))
+
+    # --- 1. CONTRADICTORY identity: the command names a different resource --------
+    # The binding is a claim about itself; the durable command decides. A coordinator
+    # that trusted the binding over the command would dispatch a lane-B pump command
+    # into the lane-A owner.
+    from dataclasses import replace
+    wrong_resource = replace(command, resource_key='v1:["other-farm","other-plot"]')
+    with pytest.raises(DomainReconciliationRefused) as caught:
+        coord.correlate(wrong_resource)
+    assert caught.value.reason == 'resource_mismatch', caught.value.reason
+    # Nothing durable was written for it.
+    assert DomainLinkStore(ledger).get(command.command_id) is None
+
+    # --- 2. MISSING identity: no prepared intent at all ---------------------------
+    missing = replace(command, request_id='req-never-prepared', command_id='cmd-ghost')
+    with pytest.raises(DomainReconciliationRefused) as caught:
+        coord.correlate(missing)
+    assert caught.value.reason == 'no_preparation', caught.value.reason
+    assert DomainLinkStore(ledger).get('cmd-ghost') is None
+
+    # --- 3. A WINDOW command that records no desired_state ------------------------
+    # The coordinator will not choose a position on the device's behalf.
+    from iot.f03_contracts import command_resource_key
+    vent = _vent_service(tmp_path, 'r13-vent.sqlite')
+    _init_lanes(vent)
+    from iot.f04_domain_reconciliation import domains_for, window_domain
+    from test_f03_cp03_connected import _vent_inputs
+    lane_binding = domains_for(window_domain(
+        service=vent, farm=FARM, plot=PLOT, window='a',
+        inputs=lambda when: _vent_inputs('a', now=when)))
+    vent_coord = DomainReconciliationCoordinator(
+        ledger_conn=ledger, domains=lane_binding,
+        clock=lambda: clock().isoformat().replace('+00:00', 'Z'))
+    window_key = command_resource_key(resource_type='window', farm=FARM, plot=PLOT,
+                                     window='a')
+    window_cmd = replace(
+        command, resource_type='window', resource_key=window_key,
+        intent='window_state', parameters={}, command_id='cmd-nodesired',
+        request_id='req-nodesired')
+    with pytest.raises(DomainReconciliationRefused) as caught:
+        vent_coord.correlate(window_cmd)
+    assert caught.value.reason == 'no_recorded_desired_state', caught.value.reason
+    assert DomainLinkStore(ledger).get('cmd-nodesired') is None
+
+    # --- 4. A WINDOW command whose evidence contradicts its recorded intent ------
+    disagreeing = domains_for(window_domain(
+        service=vent, farm=FARM, plot=PLOT, window='a',
+        inputs=lambda when: {**_vent_inputs('a', now=when),
+                             'desired_state': 'closed'}))
+    vent_coord2 = DomainReconciliationCoordinator(
+        ledger_conn=ledger, domains=disagreeing,
+        clock=lambda: clock().isoformat().replace('+00:00', 'Z'))
+    intent_cmd = replace(window_cmd, parameters={'desired_state': 'open'},
+                         command_id='cmd-disagree', request_id='req-disagree')
+    with pytest.raises(DomainReconciliationRefused) as caught:
+        vent_coord2.correlate(intent_cmd)
+    assert caught.value.reason == 'desired_state_disagrees_with_command', (
+        caught.value.reason)
+
+    # --- the original command is still perfectly dispatchable --------------------
+    # None of the refusals above poisoned the good correlation.
+    good = coord.correlate(command)
+    assert good.operation_id == authority['operation_id'], good
+    assert good.domain_effect is False, (
+        'a pump correlation mutated the domain; it is supposed to only read the '
+        'accepted preparation')
