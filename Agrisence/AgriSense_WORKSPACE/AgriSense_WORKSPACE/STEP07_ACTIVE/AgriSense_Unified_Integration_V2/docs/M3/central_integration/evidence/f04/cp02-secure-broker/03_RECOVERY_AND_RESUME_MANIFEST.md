@@ -13,16 +13,16 @@ created or modified. `PUSH_AUTHORIZED=false` was honoured for this turn.
 
 | Fact | Value |
 |---|---|
-| Local HEAD | `59f125134425e71973743a7d0f14b34e6c204c6c` |
-| Local HEAD tree | `49207509f33e3899d66a3c153c64bb75533ad548` |
+| Local HEAD | `d83d25b7f03b2364aff37a5a1902e82146e9f5bf` |
+| Local HEAD tree | `a22973c86b81441e23e4b621cb56a90feb9537be` |
 | Local execution branch | `arena/803721a2-agrisence` (Arena-generated; **not** a publication target) |
 | Authorized publication target | `refs/heads/arena/b7904c38-agrisence` |
 | Authorized entry (remote, re-verified unchanged) | `9c7f748259ee19f7634b79a1fe3b891a67b5bbf0` |
 | Merge base HEAD / authorized entry | `9c7f7482…` — **exact** |
-| Commits from authorized entry to candidate | **6** |
+| Commits from authorized entry to candidate | **7** |
 | Worktree at handoff | **clean** (0 modified, 0 untracked) |
-| Executable candidate commit | `6d66f706` (last commit that changes production code) |
-| Evidence-only commits after it | `cea62253` (test fixes + resumption suite), `59f12513` (evidence packet) |
+| Executable candidate commit | `6d66f706` (last commit that changes **production** code) |
+| Test/evidence commits after it | `cea62253` (test fixes + resumption suite), `59f12513` (evidence packet), `d83d25b7` (item K control + conftest fixture + R1 evidence) |
 
 Full parent chain, oldest first:
 
@@ -33,6 +33,7 @@ Full parent chain, oldest first:
 6d66f706  <- 8b3d2b2d   stage E: P1-P10, R1-R8 vs real broker     [EXECUTABLE CANDIDATE]
 cea62253  <- 6d66f706   stage E2: resumption, 3.1.1 connect path, ACL flush
 59f12513  <- cea62253   evidence packet
+d83d25b7  <- 59f12513   CP02-R1: item K chain, conftest verifier isolation, R1 evidence
 ```
 
 ## 2. The bundle
@@ -40,19 +41,19 @@ cea62253  <- 6d66f706   stage E2: resumption, 3.1.1 connect path, ACL flush
 Produced locally with `git bundle`; **not** published.
 
 ```
-path    : /tmp/cp02-candidate.bundle        (outside the repository; regenerable)
-bytes   : 119978
-sha256  : 3f1250d21bda28fbac9e567bcbaa5aefa1c0cee680951e2db07609675e83c45f
-contains: 59f125134425e71973743a7d0f14b34e6c204c6c
+path    : /tmp/cp02-final.bundle             (outside the repository; regenerable)
+bytes   : 157192
+sha256  : 503908e18290429100b61dc3979c44e3eac8a06539478fe0881be63ba2361626
+contains: d83d25b7f03b2364aff37a5a1902e82146e9f5bf
 requires: 9c7f748259ee19f7634b79a1fe3b891a67b5bbf0   (the authorized entry)
-verify  : git bundle verify /tmp/cp02-candidate.bundle
+verify  : git bundle verify /tmp/cp02-final.bundle
 ```
 
 `git bundle verify` output at handoff:
 
 ```
 The bundle contains this ref:
-59f125134425e71973743a7d0f14b34e6c204c6c HEAD
+d83d25b7f03b2364aff37a5a1902e82146e9f5bf HEAD
 The bundle requires this ref:
 9c7f748259ee19f7634b79a1fe3b891a67b5bbf0
 ```
@@ -64,7 +65,7 @@ entry**, so it cannot be used to smuggle in ancestors and it cannot apply to any
 time from the repository as long as the local branch survives:
 
 ```
-git bundle create /tmp/cp02-candidate.bundle 9c7f7482..HEAD
+git bundle create /tmp/cp02-final.bundle 9c7f7482..HEAD
 ```
 
 No credentials, private keys, owner data, temporary databases or consumed authorizations are
@@ -80,15 +81,15 @@ cd agrisence-cp02
 git checkout -b cp02-review 9c7f748259ee19f7634b79a1fe3b891a67b5bbf0
 
 # 2. Apply the candidate.
-git fetch /path/to/cp02-candidate.bundle HEAD:cp02-candidate
+git fetch /path/to/cp02-final.bundle HEAD:cp02-candidate
 #    -- or, with the local branch reachable:
 git fetch origin arena/803721a2-agrisence
 
-git log --oneline 9c7f7482..cp02-candidate      # expect exactly 6 commits
-git rev-parse cp02-candidate^{tree}             # expect 49207509f33e3899d66a3c153c64bb75533ad548
+git log --oneline 9c7f7482..cp02-candidate      # expect exactly 7 commits
+git rev-parse cp02-candidate^{tree}             # expect a22973c86b81441e23e4b621cb56a90feb9537be
 ```
 
-If the tree hash matches `49207509…`, the reconstruction is byte-identical to the reviewed
+If the tree hash matches `a22973c8…`, the reconstruction is byte-identical to the reviewed
 candidate. Nothing else needs to be trusted.
 
 ## 4. Portable runtime recovery
