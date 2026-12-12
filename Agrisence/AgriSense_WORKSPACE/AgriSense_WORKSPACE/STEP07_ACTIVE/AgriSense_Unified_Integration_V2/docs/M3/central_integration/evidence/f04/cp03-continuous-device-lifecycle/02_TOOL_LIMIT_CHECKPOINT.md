@@ -31,9 +31,10 @@ continuation can resume without repeating G0 or G1.
 | Remote Central HEAD | `a349807e…` — **unchanged at CP03 start** |
 | Local branch | `arena/803721a2-agrisence` |
 
-The exact local HEAD/tree at this checkpoint is deliberately **not** written here; see the
-delivery message. Same reason as CP02-R2: a file cannot state the hash of the commit containing
-it.
+**Tested candidate** (all populations ran here): commit `b6c243fe`, parent `a349807e`.
+The later commit is evidence-only and is reported at delivery, not here — a file cannot state
+the hash of the commit containing it. `03_LINEAGE_CORRECTION.md` records why the first attempt
+was on the wrong base.
 
 ## Environment (G0)
 
