@@ -214,6 +214,14 @@ class Attestation:
     issued_at_utc: str
     expires_at_utc: str
     redeemed: bool = False
+    # Message binding (CP03 A3). Recorded at issue time and ENFORCED at redemption.
+    # Before this, the payload digest lived only in ``evidence``, which nothing on the
+    # consuming path could enforce -- so a valid attestation for one message could
+    # authorize different bytes or a different topic. Empty for the TLS path, which
+    # binds through its nonce instead and never carried a payload digest.
+    payload_sha256: str = ''
+    source_topic: str = ''
+    broker_publisher: str = ''
 
 
 @dataclass
@@ -344,6 +352,9 @@ class BrokerVerifier:
                 challenge_id='',
                 issued_at_utc=self._iso(now),
                 expires_at_utc=self._iso(expires),
+                payload_sha256=hashlib.sha256(payload).hexdigest(),
+                source_topic=str(decision.get('source_topic') or ''),
+                broker_publisher=publisher,
             )
             self._counters['attestations_issued'] += 1
         context = AuthenticatedPrincipalContext(
@@ -600,7 +611,8 @@ class BrokerVerifier:
     # ------------------------------------------------------------------ #
     # 3. Redemption (called by f04_principal, never by a caller directly)
     # ------------------------------------------------------------------ #
-    def consume_attestation(self, attestation_id: str, *, context) -> None:
+    def consume_attestation(self, attestation_id: str, *, context,
+                            delivery=None) -> None:
         """Redeem one attestation. Called exactly once per admitted context.
 
         Raises ``EvidenceRefused`` for an unknown, expired, already-redeemed, or
@@ -633,6 +645,39 @@ class BrokerVerifier:
                 raise EvidenceRefused(
                     'the attestation was issued for a different credential version '
                     'than this context claims')
+
+            # CP03 A3 -- message binding. When the attestation was issued on the
+            # broker-forward path it names the exact bytes it authorized. The caller
+            # must present the delivery it is about to act on, and a mismatch is a
+            # refusal: an attestation for one message must never admit different
+            # bytes or a different topic.
+            if attestation.payload_sha256:
+                # The caller must present the delivery it is about to act on. The
+                # context is frozen by design, so the binding cannot ride inside it
+                # -- which also means it cannot be rewritten by anyone holding the
+                # context. Both facts are wanted.
+                presented = delivery
+                if presented is None:
+                    self._counters['refusals'] += 1
+                    raise EvidenceRefused(
+                        'this attestation is bound to specific application bytes but '
+                        'the context presents no delivery to check them against; '
+                        'refusing rather than assuming the binding holds')
+                actual = hashlib.sha256(presented.raw_payload).hexdigest()
+                if actual != attestation.payload_sha256:
+                    self._counters['refusals'] += 1
+                    raise EvidenceRefused(
+                        'the attestation authorizes different application bytes than '
+                        'the delivery now presented; an attestation is bound to one '
+                        'message and cannot be moved to another')
+                presented_topic = getattr(presented, 'observed_topic', None)
+                if attestation.source_topic and presented_topic != attestation.source_topic:
+                    self._counters['refusals'] += 1
+                    raise EvidenceRefused(
+                        f'the attestation authorizes source topic '
+                        f'{attestation.source_topic!r} but the delivery is on '
+                        f'{presented_topic!r}; a valid attestation for one topic '
+                        f'cannot authorize another')
             attestation.redeemed = True
             self._redeemed.add(attestation_id)
             self._counters['attestations_redeemed'] += 1

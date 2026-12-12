@@ -117,7 +117,8 @@ class DerivedPrincipal:
 
 
 def derive_f02_principal(context: AuthenticatedPrincipalContext, *,
-                         environment: str) -> DerivedPrincipal:
+                         environment: str,
+                         delivery=None) -> DerivedPrincipal:
     """Convert a trusted transport context into the exact F02 principal type.
 
     Refusals, each for its own reason:
@@ -173,7 +174,8 @@ def derive_f02_principal(context: AuthenticatedPrincipalContext, *,
         # already redeemed, or bound to a different principal/environment than this
         # context claims -- the verifier owns those rules and this boundary does not
         # re-implement them.
-        verifier.consume_attestation(attestation_id, context=context)
+        verifier.consume_attestation(attestation_id, context=context,
+                                     delivery=delivery)
 
         principal = SyntheticPrincipal(
             environment=context.environment,

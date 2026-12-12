@@ -73,7 +73,7 @@ from pathlib import Path
 
 from iot import f01_contracts as F01
 from iot.f02_b23_executor import IngressBytes, SimulationExecutor
-from iot.f04_principal import derive_f02_principal
+from iot.f04_principal import BROKER_ENVIRONMENT, derive_f02_principal
 from iot.f04_stages import (
     F02_REASON_TO_STAGE,
     GatewayRefused,
@@ -285,10 +285,27 @@ class Gateway:
                 'startup', 'profile_unresolved', boundary='f04_gateway',
                 detail=profile_error or 'unknown'))
 
-        if environment != 'sim':
+        # CP03: the CP01-era guard admitted only the isolated simulation environment,
+        # because CP01 shipped no network authenticator. CP02 supplied one (broker-
+        # origin publisher identity) and CP03 consumes it, so the BROKER environment
+        # is now legitimately servable -- but only under a STRICTER condition than
+        # 'sim' carries: the transport must actually be network-facing. A gateway
+        # running in the broker environment over a non-network transport would be
+        # claiming network identity for a synthetic double, which is precisely the
+        # confusion this boundary exists to prevent. Any other environment is still
+        # refused, unchanged.
+        if environment not in ('sim', BROKER_ENVIRONMENT):
             raise StartupRefused(GatewayRefusal(
                 'startup', 'environment_not_isolated', boundary='f04_gateway',
                 detail=environment))
+        if environment == BROKER_ENVIRONMENT and not bool(
+                getattr(transport, 'is_network_facing', False)):
+            raise StartupRefused(GatewayRefusal(
+                'startup', 'broker_environment_requires_network_transport',
+                boundary='f04_gateway',
+                detail=f'transport={getattr(transport, "name", type(transport).__name__)!r} '
+                       f'reports is_network_facing=False: the broker environment '
+                       f'cannot be served by a non-network transport'))
 
         if not callable(clock):
             raise StartupRefused(GatewayRefusal(
@@ -335,7 +352,8 @@ class Gateway:
         # 1. Principal: the only trusted identity input.
         try:
             derived = derive_f02_principal(delivery.principal_context,
-                                           environment=self._environment)
+                                           environment=self._environment,
+                                           delivery=delivery)
         except TransportRefused as exc:
             return self._refusal(GatewayRefusal(
                 'principal', 'principal_not_derivable', boundary='f04_principal',
@@ -522,7 +540,8 @@ class Gateway:
         #    well-formed and then never used to establish authority.
         try:
             derived = derive_f02_principal(delivery.principal_context,
-                                           environment=self._environment)
+                                           environment=self._environment,
+                                           delivery=delivery)
         except TransportRefused as exc:
             return self._refusal(GatewayRefusal(
                 'principal', 'principal_not_derivable', boundary='f04_principal',

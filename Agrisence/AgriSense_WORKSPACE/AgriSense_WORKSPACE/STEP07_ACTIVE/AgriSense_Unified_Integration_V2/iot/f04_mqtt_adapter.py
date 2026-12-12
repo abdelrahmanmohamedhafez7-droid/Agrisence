@@ -113,6 +113,11 @@ class BrokerConfig:
     #: of being reconstructed from this subscriber's TLS session. Empty means the
     #: legacy reconstructed path, which is weaker and is refused for admission.
     trusted_prefix: str = ''
+    #: CP03 A2. When true this transport will ONLY accept broker-forwarded envelopes;
+    #: the legacy direct-topic path becomes a refusal rather than a fallback. The
+    #: integrated runtime sets this. Historical diagnostic lanes leave it false so
+    #: their established behaviour is unchanged.
+    require_trusted_forwarding: bool = False
 
     #: ``clean_start`` (MQTT 5 ``Clean Start``). False asks to resume; the BROKER
     #: decides, and ``session_present`` reports its decision.
@@ -221,8 +226,27 @@ class MqttTransport(TransportPort):
     # ------------------------------------------------------------------ #
     # Connection
     # ------------------------------------------------------------------ #
+    def _refuse_unsatisfiable_forwarding(self, operation: str) -> None:
+        """CP03 A2: fail at the boundary, not per-message.
+
+        A transport told to require broker-origin forwarding but configured with no
+        forwarding namespace cannot receive anything at all: the plugin moves
+        matching publishes OUT of the upstream topics, so subscribing to them yields
+        silence rather than a refusal. Failing here makes the misconfiguration a
+        startup error with a cause, instead of an idle consumer that looks healthy.
+        """
+        if self._config.require_trusted_forwarding and not self._config.trusted_prefix:
+            raise MqttTransportRefused(
+                f'refusing to {operation}: this transport requires broker-origin '
+                f'publisher identity (require_trusted_forwarding=True) but no '
+                f'trusted forwarding namespace is configured. Subscriber-side '
+                f'reconstruction is not an acceptable substitute, and the upstream '
+                f'path cannot be used because the forwarder moves those publishes '
+                f'out of it')
+
     def connect(self, *, timeout_s: float = 15.0) -> dict:
         """Connect over TLS. Refuses to proceed without a usable TLS handshake."""
+        self._refuse_unsatisfiable_forwarding('connect')
         try:
             import paho.mqtt.client as mqtt
         except ImportError as exc:                    # pragma: no cover - env specific
@@ -368,6 +392,7 @@ class MqttTransport(TransportPort):
         prove reachability with a real publish (see the integration evidence), never
         with the SUBACK alone.
         """
+        self._refuse_unsatisfiable_forwarding(f'subscribe {topic!r}')
         if self._client is None:
             raise MqttTransportUnavailable('not connected')
         self._suback_wait = threading.Event()
@@ -554,6 +579,17 @@ class MqttTransport(TransportPort):
             # publisher rather than from this connection's TLS peer subject, which
             # would name the subscriber -- a different entity entirely.
             return self._convert_trusted(message, evidence, deliver_on=deliver_on)
+        if self._config.require_trusted_forwarding:
+            # CP03 A2. The integrated runtime must never fall back to reconstructing
+            # the publisher from the subscriber's own session: that reconstruction
+            # cannot distinguish "device-one published this" from "we connected on
+            # behalf of device-one", which is exactly the CP02-R1 defect. A missing
+            # forwarding configuration is a refusal, not a degradation.
+            raise MqttTransportRefused(
+                f'refusing to receive {message.topic!r}: no trusted forwarding '
+                f'namespace is configured on this transport and the integrated '
+                f'runtime requires broker-origin publisher identity. Subscriber-side '
+                f'reconstruction is not an acceptable substitute')
         if not connection_id:
             # No broker-attributable publisher for this delivery. Most commonly a
             # RETAINED message replayed to a fresh subscriber: nothing published it
@@ -604,12 +640,12 @@ class MqttTransport(TransportPort):
             received_at_utc=message.received_at_utc)
         try:
             verified = self._verifier.verify_broker_forward(
-                decision, payload=message.payload)
+                decision, payload=envelope['payload'])
         except EvidenceRefused as exc:
             raise MqttTransportRefused(
                 f'the broker forwarded a publisher for {envelope["source_topic"]!r} '
                 f'that this boundary will not accept: {exc}') from exc
-        return TransportDelivery(
+        delivery = TransportDelivery(
             raw_payload=envelope['payload'],
             principal_context=verified.context,
             observed_topic=envelope['source_topic'],
@@ -619,6 +655,11 @@ class MqttTransport(TransportPort):
             user_properties={},
             message_expiry_s=message.expiry_s_remaining(),
         )
+        # CP03 A3: the attestation was issued for these exact application bytes and
+        # this exact source topic. The delivery is what the gateway must present at
+        # redemption; it is returned here rather than stashed on the (frozen)
+        # context, so the binding is checked against the message actually consumed.
+        return delivery
 
     # ------------------------------------------------------------------ #
     # Outbound
