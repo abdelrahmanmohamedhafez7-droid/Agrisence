@@ -1,0 +1,62 @@
+recorded_utc=2026-12-12T20:22:58Z
+uid=1001
+gid=1001
+repo_branch=arena/fc6ee1ee-agrisence
+repo_head=80566961087b781c12fe86725f4d2ade1109ed22
+
+--- memory ---
+               total        used        free      shared  buff/cache   available
+Mem:      4131278848   428691456   816033792     1081344  3180843008  3702587392
+Swap:              0           0           0
+
+--- affinity ---
+[0, 1]
+
+--- filesystem ---
+Filesystem       1B-blocks       Used   Available Use% Mounted on
+/dev/root      21834924032 3658489856 17891221504  17% /
+
+--- inodes ---
+Filesystem      Inodes IUsed   IFree IUse% Mounted on
+/dev/root      5714800 60725 5654075    2% /
+
+--- root identities ---
+/tmp/p1-cp06-r4-runtime.RR3QScP0 mode=700 uid=1001 gid=1001 type=directory inode=534382 dev=65024
+/tmp/p1-cp06-r4-broker.gtcuSz2w mode=700 uid=1001 gid=1001 type=directory inode=534431 dev=65024
+/tmp/p1-cp06-r4-evidence.kwWdSO4p mode=700 uid=1001 gid=1001 type=directory inode=534432 dev=65024
+
+--- recovery process ---
+    PID    PPID STAT     ELAPSED COMMAND
+
+--- private target entries ---
+/tmp/p1-cp06-r4-runtime.RR3QScP0
+build-tools d 128
+cp03-configure.log f 28179
+cp03-gl.exit f 2
+cp03-native.exit f 2
+cpython-3.12.12.tar.gz f 27742753
+deps d 128
+glvnd-build d 4096
+python312 d 60
+src d 4096
+venv d 128
+xorg-build d 4096
+/tmp/p1-cp06-r4-broker.gtcuSz2w
+/tmp/p1-cp06-r4-evidence.kwWdSO4p
+C01.attempt.json f 1843
+C01.json f 1843
+C02.attempt.json f 1121
+C02.json f 1121
+C03.attempt.json f 12125
+C03.json f 12125
+C04.attempt.json f 25031
+C04.json f 25031
+C05.attempt.json f 8056
+C05.json f 8056
+C06.attempt.json f 12154
+C06.json f 12154
+C07.attempt.json f 10612
+C07.json f 10612
+C08.attempt.json f 330345
+lock f 0
+target.json f 236

@@ -1,0 +1,330 @@
+{
+  "candidate_source": "RECOVERY_INPUT_LOCK.json#packages, in locked order, excluding bundled pip==25.0.1",
+  "command_trace_count": 114,
+  "failure_location": "in-process verified-wheel inspection after the last successful tag-probe subprocess; no pip install command for the next candidate is recorded",
+  "first_failure": "Blocked: verified named-wheel installation failed: wheel filename tags disagree with WHEEL metadata",
+  "independent_archive_inspection": "locked-wheel-inspection-lightgbm-4.6.0.json",
+  "last_subprocess_command": {
+    "argv": [
+      "/tmp/p1-cp06-r4-runtime.RR3QScP0/venv/bin/python",
+      "-IB",
+      "-c",
+      "import json,sys; from pip._vendor.packaging.tags import sys_tags; print(json.dumps({\"implementation\":sys.implementation.name,\"version\":list(sys.version_info[:3]),\"tags\":sorted(map(str,sys_tags()))}))"
+    ],
+    "exit_status": 0,
+    "seconds": 0.067
+  },
+  "last_subprocess_command_index": 113,
+  "last_successful_pin": "libclang==18.1.1",
+  "locked_external_candidate_count": 122,
+  "next_candidate_position": 38,
+  "next_locked_candidate": {
+    "filename": "lightgbm-4.6.0-py3-none-manylinux_2_28_x86_64.whl",
+    "identification": "The attempt trace plus immutable lock order identifies this candidate; the exact locked archive was separately downloaded by URL, matched by SHA-256, and inspected. See locked-wheel-inspection-lightgbm-4.6.0.json.",
+    "pin": "lightgbm==4.6.0",
+    "sha256": "cb19b5afea55b5b61cbb2131095f50538bd608a00655f23ad5d25ae3e3bf1c8d",
+    "url": "https://files.pythonhosted.org/packages/42/86/dabda8fbcb1b00bcfb0003c3776e8ade1aa7b413dff0a2c08f457dace22f/lightgbm-4.6.0-py3-none-manylinux_2_28_x86_64.whl"
+  },
+  "raw_stage_attempt": "C08.attempt.json",
+  "stage": "C08",
+  "stage_status": "FAIL",
+  "successful_pip_install_command_count": 37,
+  "successfully_installed_candidates": [
+    {
+      "candidate_position": 1,
+      "filename": "absl_py-2.5.1-py3-none-any.whl",
+      "installed_distribution": "absl-py-2.5.1",
+      "pin": "absl-py==2.5.1",
+      "pip_exit_status": 0,
+      "pip_install_command_index": 3
+    },
+    {
+      "candidate_position": 2,
+      "filename": "annotated_doc-0.0.7-py3-none-any.whl",
+      "installed_distribution": "annotated-doc-0.0.7",
+      "pin": "annotated-doc==0.0.7",
+      "pip_exit_status": 0,
+      "pip_install_command_index": 6
+    },
+    {
+      "candidate_position": 3,
+      "filename": "annotated_types-0.8.0-py3-none-any.whl",
+      "installed_distribution": "annotated-types-0.8.0",
+      "pin": "annotated-types==0.8.0",
+      "pip_exit_status": 0,
+      "pip_install_command_index": 9
+    },
+    {
+      "candidate_position": 4,
+      "filename": "anyio-4.16.0-py3-none-any.whl",
+      "installed_distribution": "anyio-4.16.0",
+      "pin": "anyio==4.16.0",
+      "pip_exit_status": 0,
+      "pip_install_command_index": 12
+    },
+    {
+      "candidate_position": 5,
+      "filename": "astunparse-1.6.3-py2.py3-none-any.whl",
+      "installed_distribution": "astunparse-1.6.3",
+      "pin": "astunparse==1.6.3",
+      "pip_exit_status": 0,
+      "pip_install_command_index": 15
+    },
+    {
+      "candidate_position": 6,
+      "filename": "attrs-26.1.0-py3-none-any.whl",
+      "installed_distribution": "attrs-26.1.0",
+      "pin": "attrs==26.1.0",
+      "pip_exit_status": 0,
+      "pip_install_command_index": 18
+    },
+    {
+      "candidate_position": 7,
+      "filename": "catboost-1.2.8-cp312-cp312-manylinux2014_x86_64.whl",
+      "installed_distribution": "catboost-1.2.8",
+      "pin": "catboost==1.2.8",
+      "pip_exit_status": 0,
+      "pip_install_command_index": 21
+    },
+    {
+      "candidate_position": 8,
+      "filename": "certifi-2026.11.20-py3-none-any.whl",
+      "installed_distribution": "certifi-2026.11.20",
+      "pin": "certifi==2026.11.20",
+      "pip_exit_status": 0,
+      "pip_install_command_index": 24
+    },
+    {
+      "candidate_position": 9,
+      "filename": "charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl",
+      "installed_distribution": "charset-normalizer-3.5.3",
+      "pin": "charset-normalizer==3.5.3",
+      "pip_exit_status": 0,
+      "pip_install_command_index": 27
+    },
+    {
+      "candidate_position": 10,
+      "filename": "click-8.5.1-py3-none-any.whl",
+      "installed_distribution": "click-8.5.1",
+      "pin": "click==8.5.1",
+      "pip_exit_status": 0,
+      "pip_install_command_index": 30
+    },
+    {
+      "candidate_position": 11,
+      "filename": "contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "installed_distribution": "contourpy-1.4.0",
+      "pin": "contourpy==1.4.0",
+      "pip_exit_status": 0,
+      "pip_install_command_index": 33
+    },
+    {
+      "candidate_position": 12,
+      "filename": "cuda_bindings-13.5.0-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+      "installed_distribution": "cuda-bindings-13.5.0",
+      "pin": "cuda-bindings==13.5.0",
+      "pip_exit_status": 0,
+      "pip_install_command_index": 36
+    },
+    {
+      "candidate_position": 13,
+      "filename": "cuda_pathfinder-1.9.1-py3-none-any.whl",
+      "installed_distribution": "cuda-pathfinder-1.9.1",
+      "pin": "cuda-pathfinder==1.9.1",
+      "pip_exit_status": 0,
+      "pip_install_command_index": 39
+    },
+    {
+      "candidate_position": 14,
+      "filename": "cuda_toolkit-13.0.2-py2.py3-none-any.whl",
+      "installed_distribution": "cuda-toolkit-13.0.2",
+      "pin": "cuda-toolkit==13.0.2",
+      "pip_exit_status": 0,
+      "pip_install_command_index": 42
+    },
+    {
+      "candidate_position": 15,
+      "filename": "cycler-0.12.1-py3-none-any.whl",
+      "installed_distribution": "cycler-0.12.1",
+      "pin": "cycler==0.12.1",
+      "pip_exit_status": 0,
+      "pip_install_command_index": 45
+    },
+    {
+      "candidate_position": 16,
+      "filename": "fastapi-0.165.0-py3-none-any.whl",
+      "installed_distribution": "fastapi-0.165.0",
+      "pin": "fastapi==0.165.0",
+      "pip_exit_status": 0,
+      "pip_install_command_index": 48
+    },
+    {
+      "candidate_position": 17,
+      "filename": "filelock-4.3.2-py3-none-any.whl",
+      "installed_distribution": "filelock-4.3.2",
+      "pin": "filelock==4.3.2",
+      "pip_exit_status": 0,
+      "pip_install_command_index": 51
+    },
+    {
+      "candidate_position": 18,
+      "filename": "flatbuffers-25.12.19-py2.py3-none-any.whl",
+      "installed_distribution": "flatbuffers-25.12.19",
+      "pin": "flatbuffers==25.12.19",
+      "pip_exit_status": 0,
+      "pip_install_command_index": 54
+    },
+    {
+      "candidate_position": 19,
+      "filename": "fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "installed_distribution": "fonttools-4.69.1",
+      "pin": "fonttools==4.69.1",
+      "pip_exit_status": 0,
+      "pip_install_command_index": 57
+    },
+    {
+      "candidate_position": 20,
+      "filename": "fsspec-2026.9.0-py3-none-any.whl",
+      "installed_distribution": "fsspec-2026.9.0",
+      "pin": "fsspec==2026.9.0",
+      "pip_exit_status": 0,
+      "pip_install_command_index": 60
+    },
+    {
+      "candidate_position": 21,
+      "filename": "gast-0.7.0-py3-none-any.whl",
+      "installed_distribution": "gast-0.7.0",
+      "pin": "gast==0.7.0",
+      "pip_exit_status": 0,
+      "pip_install_command_index": 63
+    },
+    {
+      "candidate_position": 22,
+      "filename": "google_pasta-0.2.0-py3-none-any.whl",
+      "installed_distribution": "google-pasta-0.2.0",
+      "pin": "google-pasta==0.2.0",
+      "pip_exit_status": 0,
+      "pip_install_command_index": 66
+    },
+    {
+      "candidate_position": 23,
+      "filename": "graphviz-0.21-py3-none-any.whl",
+      "installed_distribution": "graphviz-0.21",
+      "pin": "graphviz==0.21",
+      "pip_exit_status": 0,
+      "pip_install_command_index": 69
+    },
+    {
+      "candidate_position": 24,
+      "filename": "grpcio-1.85.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "installed_distribution": "grpcio-1.85.4",
+      "pin": "grpcio==1.85.4",
+      "pip_exit_status": 0,
+      "pip_install_command_index": 72
+    },
+    {
+      "candidate_position": 25,
+      "filename": "h11-0.16.0-py3-none-any.whl",
+      "installed_distribution": "h11-0.16.0",
+      "pin": "h11==0.16.0",
+      "pip_exit_status": 0,
+      "pip_install_command_index": 75
+    },
+    {
+      "candidate_position": 26,
+      "filename": "h5py-3.16.0-cp312-cp312-manylinux_2_28_x86_64.whl",
+      "installed_distribution": "h5py-3.16.0",
+      "pin": "h5py==3.16.0",
+      "pip_exit_status": 0,
+      "pip_install_command_index": 78
+    },
+    {
+      "candidate_position": 27,
+      "filename": "httpcore-1.0.9-py3-none-any.whl",
+      "installed_distribution": "httpcore-1.0.9",
+      "pin": "httpcore==1.0.9",
+      "pip_exit_status": 0,
+      "pip_install_command_index": 81
+    },
+    {
+      "candidate_position": 28,
+      "filename": "httptools-0.9.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl",
+      "installed_distribution": "httptools-0.9.0",
+      "pin": "httptools==0.9.0",
+      "pip_exit_status": 0,
+      "pip_install_command_index": 84
+    },
+    {
+      "candidate_position": 29,
+      "filename": "httpx-0.29.0-py3-none-any.whl",
+      "installed_distribution": "httpx-0.29.0",
+      "pin": "httpx==0.29.0",
+      "pip_exit_status": 0,
+      "pip_install_command_index": 87
+    },
+    {
+      "candidate_position": 30,
+      "filename": "idna-3.20-py3-none-any.whl",
+      "installed_distribution": "idna-3.20",
+      "pin": "idna==3.20",
+      "pip_exit_status": 0,
+      "pip_install_command_index": 90
+    },
+    {
+      "candidate_position": 31,
+      "filename": "iniconfig-2.3.1-py3-none-any.whl",
+      "installed_distribution": "iniconfig-2.3.1",
+      "pin": "iniconfig==2.3.1",
+      "pip_exit_status": 0,
+      "pip_install_command_index": 93
+    },
+    {
+      "candidate_position": 32,
+      "filename": "jinja2-3.1.6-py3-none-any.whl",
+      "installed_distribution": "Jinja2-3.1.6",
+      "pin": "Jinja2==3.1.6",
+      "pip_exit_status": 0,
+      "pip_install_command_index": 96
+    },
+    {
+      "candidate_position": 33,
+      "filename": "jsonschema-4.26.0-py3-none-any.whl",
+      "installed_distribution": "jsonschema-4.26.0",
+      "pin": "jsonschema==4.26.0",
+      "pip_exit_status": 0,
+      "pip_install_command_index": 99
+    },
+    {
+      "candidate_position": 34,
+      "filename": "jsonschema_specifications-2025.9.1-py3-none-any.whl",
+      "installed_distribution": "jsonschema-specifications-2025.9.1",
+      "pin": "jsonschema-specifications==2025.9.1",
+      "pip_exit_status": 0,
+      "pip_install_command_index": 102
+    },
+    {
+      "candidate_position": 35,
+      "filename": "keras-3.13.2-py3-none-any.whl",
+      "installed_distribution": "keras-3.13.2",
+      "pin": "keras==3.13.2",
+      "pip_exit_status": 0,
+      "pip_install_command_index": 105
+    },
+    {
+      "candidate_position": 36,
+      "filename": "kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "installed_distribution": "kiwisolver-1.5.1",
+      "pin": "kiwisolver==1.5.1",
+      "pip_exit_status": 0,
+      "pip_install_command_index": 108
+    },
+    {
+      "candidate_position": 37,
+      "filename": "libclang-18.1.1-py2.py3-none-manylinux2010_x86_64.whl",
+      "installed_distribution": "libclang-18.1.1",
+      "pin": "libclang==18.1.1",
+      "pip_exit_status": 0,
+      "pip_install_command_index": 111
+    }
+  ]
+}

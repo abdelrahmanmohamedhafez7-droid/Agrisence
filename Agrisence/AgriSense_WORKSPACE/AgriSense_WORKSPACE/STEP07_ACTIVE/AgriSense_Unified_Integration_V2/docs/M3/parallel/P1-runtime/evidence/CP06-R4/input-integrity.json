@@ -1,0 +1,25 @@
+{
+  "C08_real_pip_check_run": false,
+  "C08_scientific_import_probes_run": false,
+  "C08_unchanged_preflight_verified": false,
+  "bundled_pip": {
+    "archive_member": "cpython-3.12.12/Lib/ensurepip/_bundled/pip-25.0.1-py3-none-any.whl",
+    "bytes": 1841526,
+    "sha256": "c46efd13b6aa8279f33f2864459c8ce587ea6a1a59ee20de055868d8f7688f7f",
+    "version": "25.0.1"
+  },
+  "canonical_expected_pth_sha256": "2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224",
+  "canonical_expected_scientific_freeze_sha256": "75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597",
+  "entry": "80566961087b781c12fe86725f4d2ade1109ed22",
+  "final_C08_freeze_generated": false,
+  "final_C08_pth_digest_verified": false,
+  "input_lock_sha256": "063eeeca0231865878beebd852491d2a57075f5e69b5b87bd9793a7ccceb1d43",
+  "lock_files_modified": false,
+  "locked_scientific_external_wheels": 122,
+  "observed_C08_initial_freeze": "pip==25.0.1\n",
+  "observed_C08_initial_freeze_sha256": "6f2dfd3e7106a07c571ea485df61d85fb1a5dc749c1ad6c93bf84f4f4dd2b52d",
+  "pytest_candidate_index_in_packages": 86,
+  "pytest_pin": "pytest==9.2.0",
+  "scientific_requirements_line_count": 122,
+  "scientific_requirements_sha256": "7dfd80a42a82759a1196a3137fbd0e4431947935f17203f2d50ce303b23673e2"
+}

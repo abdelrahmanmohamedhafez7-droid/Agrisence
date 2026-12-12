@@ -1,0 +1,18 @@
+{
+  "operation": "recover",
+  "subject": "80566961087b781c12fe86725f4d2ade1109ed22",
+  "prefix": "/tmp/p1-cp06-r4-runtime.RR3QScP0",
+  "disposition": "BLOCKED",
+  "first_failure": "verified named-wheel installation failed: wheel filename tags disagree with WHEEL metadata",
+  "stage": "C08",
+  "completed_stages": [
+    "C01",
+    "C02",
+    "C03",
+    "C04",
+    "C05",
+    "C06",
+    "C07"
+  ],
+  "scratch_removed": true
+}

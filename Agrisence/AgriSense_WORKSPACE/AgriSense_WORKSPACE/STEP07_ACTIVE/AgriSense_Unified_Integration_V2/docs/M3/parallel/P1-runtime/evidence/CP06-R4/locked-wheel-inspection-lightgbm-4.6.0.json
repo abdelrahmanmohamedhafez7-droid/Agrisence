@@ -1,0 +1,62 @@
+{
+  "WHEEL_metadata_tag_expansion": [
+    "py3-none-linux_x86_64"
+  ],
+  "archive_metadata": {
+    "metadata_path": "lightgbm-4.6.0.dist-info/METADATA",
+    "name": "lightgbm",
+    "raw_metadata_encoding_note": "The embedded UTF-8/ASCII string preserves every source byte, including the terminal blank line; encode as ASCII and compare wheel_metadata_sha256.",
+    "raw_tag_headers": [
+      "py3-none-linux_x86_64"
+    ],
+    "raw_wheel_metadata_text": "Wheel-Version: 1.0\nGenerator: scikit-build-core 0.10.7\nRoot-Is-Purelib: false\nTag: py3-none-linux_x86_64\n\n",
+    "version": "4.6.0",
+    "wheel_metadata_bytes": 106,
+    "wheel_metadata_sha256": "f7500c694fe3499b3db6a0c36dbc1ef817ab28f9e62d2c561fd7481a0283a2d3",
+    "wheel_path": "lightgbm-4.6.0.dist-info/WHEEL"
+  },
+  "candidate": {
+    "expected_sha256": "cb19b5afea55b5b61cbb2131095f50538bd608a00655f23ad5d25ae3e3bf1c8d",
+    "filename": "lightgbm-4.6.0-py3-none-manylinux_2_28_x86_64.whl",
+    "pin": "lightgbm==4.6.0",
+    "url": "https://files.pythonhosted.org/packages/42/86/dabda8fbcb1b00bcfb0003c3776e8ade1aa7b413dff0a2c08f457dace22f/lightgbm-4.6.0-py3-none-manylinux_2_28_x86_64.whl"
+  },
+  "conclusion": "Direct archive inspection of the SHA-256-authenticated lock artifact reproduces the exact C08 rejection; the mismatch is not merely inferred from command order. No bypass, replacement candidate, lock edit, or recovery rerun was performed.",
+  "diagnostic": "Read-only inspection of the exact lightgbm wheel locked for the first failed C08 candidate.",
+  "downloaded_archive": {
+    "archive_committed": false,
+    "bytes": 3569831,
+    "matches_locked_hash": true,
+    "private_temp_path": "/tmp/p1-cp06-r4-lightgbm-4.6.0.whl",
+    "sha256": "cb19b5afea55b5b61cbb2131095f50538bd608a00655f23ad5d25ae3e3bf1c8d"
+  },
+  "entry": "80566961087b781c12fe86725f4d2ade1109ed22",
+  "filename_tag_expansion": [
+    "py3-none-manylinux_2_28_x86_64"
+  ],
+  "input_lock_sha256": "063eeeca0231865878beebd852491d2a57075f5e69b5b87bd9793a7ccceb1d43",
+  "inspection_scope": {
+    "executed_or_imported_wheel_payload": false,
+    "installed_wheel": false,
+    "modified_input_lock": false,
+    "modified_repository_implementation": false,
+    "used_zip_metadata_only": true
+  },
+  "inspection_time_utc": "2026-12-12T20:26:50.115629Z",
+  "observed_tag_failure": {
+    "WHEEL_declares": "linux_x86_64",
+    "filename_claims": "manylinux_2_28_x86_64",
+    "result": "no common expanded PEP 425 tag"
+  },
+  "published_inspector": {
+    "operation": "inspect_wheel(path, locked candidate)",
+    "path": "scripts/parallel/p1-runtime/verified_wheels.py",
+    "result": {
+      "matches_C08_blocker": true,
+      "message": "wheel filename tags disagree with WHEEL metadata",
+      "outcome": "WheelError"
+    },
+    "sha256": "637b415b0895d209fef8d5c0ffd4959a0e86b8acc7515a5cf34274ec66bcb2b7"
+  },
+  "tag_intersection": []
+}

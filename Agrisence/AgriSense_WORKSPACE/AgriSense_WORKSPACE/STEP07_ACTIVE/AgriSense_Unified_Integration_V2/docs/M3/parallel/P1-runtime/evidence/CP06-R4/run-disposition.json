@@ -1,0 +1,117 @@
+{
+  "completed_stages": [
+    "C01",
+    "C02",
+    "C03",
+    "C04",
+    "C05",
+    "C06",
+    "C07"
+  ],
+  "controller_exit_status": 20,
+  "entry": "80566961087b781c12fe86725f4d2ade1109ed22",
+  "first_blocker": "Blocked: verified named-wheel installation failed: wheel filename tags disagree with WHEEL metadata",
+  "operation": "recover --cold",
+  "overall_disposition": "BLOCKED",
+  "qualification": "NOT_RUN",
+  "resume_idempotence": "NOT_RUN",
+  "run": "P1-04-CP06-R4 corrected full cold recovery",
+  "safety": {
+    "CP06_R4_evidence_contains_private_keys_databases_wheel_archives_or_runtime_binaries": false,
+    "E_path": "/tmp/p1-cp06-r4-evidence.kwWdSO4p",
+    "P1_05_started": false,
+    "Q_path": "/tmp/p1-cp06-r4-broker.gtcuSz2w",
+    "R_path": "/tmp/p1-cp06-r4-runtime.RR3QScP0",
+    "broker_root_empty_after_failure": true,
+    "model_training": false,
+    "physical_actuation": false,
+    "private_roots_distinct_and_outside_repository": true,
+    "private_roots_mode_octal": "0700",
+    "private_roots_owner_uid": 1001,
+    "remote_writes": false,
+    "runtime_root_contains_build_and_partial_C08_venv": true,
+    "runtime_roots_deleted": false,
+    "shared_input_lock_modified": false
+  },
+  "stages": [
+    {
+      "attempt": "C01.attempt.json",
+      "receipt": "C01.json",
+      "stage": "C01",
+      "status": "PASS"
+    },
+    {
+      "attempt": "C02.attempt.json",
+      "receipt": "C02.json",
+      "stage": "C02",
+      "status": "PASS"
+    },
+    {
+      "attempt": "C03.attempt.json",
+      "receipt": "C03.json",
+      "stage": "C03",
+      "status": "PASS"
+    },
+    {
+      "attempt": "C04.attempt.json",
+      "receipt": "C04.json",
+      "stage": "C04",
+      "status": "PASS"
+    },
+    {
+      "attempt": "C05.attempt.json",
+      "receipt": "C05.json",
+      "stage": "C05",
+      "status": "PASS"
+    },
+    {
+      "attempt": "C06.attempt.json",
+      "receipt": "C06.json",
+      "stage": "C06",
+      "status": "PASS"
+    },
+    {
+      "attempt": "C07.attempt.json",
+      "receipt": "C07.json",
+      "stage": "C07",
+      "status": "PASS"
+    },
+    {
+      "attempt": "C08.attempt.json",
+      "first_failure": "Blocked: verified named-wheel installation failed: wheel filename tags disagree with WHEEL metadata",
+      "receipt": null,
+      "stage": "C08",
+      "status": "FAIL"
+    },
+    {
+      "attempt": null,
+      "receipt": null,
+      "stage": "C09",
+      "status": "NOT_REACHED"
+    },
+    {
+      "attempt": null,
+      "receipt": null,
+      "stage": "C10",
+      "status": "NOT_REACHED"
+    },
+    {
+      "attempt": null,
+      "receipt": null,
+      "stage": "C11",
+      "status": "NOT_REACHED"
+    },
+    {
+      "attempt": null,
+      "receipt": null,
+      "stage": "C12",
+      "status": "NOT_REACHED"
+    },
+    {
+      "attempt": null,
+      "receipt": null,
+      "stage": "C13",
+      "status": "NOT_REACHED"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "python3",
+    "-B",
+    "scripts/parallel/p1-runtime/recover_runtime.py",
+    "recover",
+    "/tmp/p1-cp06-r4-runtime.RR3QScP0",
+    "--cold",
+    "--broker",
+    "/tmp/p1-cp06-r4-broker.gtcuSz2w",
+    "--evidence",
+    "/tmp/p1-cp06-r4-evidence.kwWdSO4p",
+    "--entry",
+    "80566961087b781c12fe86725f4d2ade1109ed22"
+  ],
+  "command": "python3 -B scripts/parallel/p1-runtime/recover_runtime.py recover /tmp/p1-cp06-r4-runtime.RR3QScP0 --cold --broker /tmp/p1-cp06-r4-broker.gtcuSz2w --evidence /tmp/p1-cp06-r4-evidence.kwWdSO4p --entry 80566961087b781c12fe86725f4d2ade1109ed22",
+  "controller_result_file": "controller-result.json",
+  "controller_result_sha256": "ebc05639032708524796161be95711ff59157f6860e566a0777dc7c95c73f3d9",
+  "entry": "80566961087b781c12fe86725f4d2ade1109ed22",
+  "exit_status": 20,
+  "initial_host_inventory_utc": "2026-12-12T20:11:27Z",
+  "input_cache_argument": null,
+  "operation": "recover --cold",
+  "pid": 3211,
+  "process_id": "cp06-r4-cold-recovery-6443cb68",
+  "working_directory": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2"
+}

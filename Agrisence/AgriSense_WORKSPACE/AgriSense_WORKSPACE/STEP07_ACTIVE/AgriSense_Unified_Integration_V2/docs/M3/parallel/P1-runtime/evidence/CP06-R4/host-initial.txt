@@ -1,0 +1,72 @@
+recorded_utc=2026-12-12T20:11:27Z
+uid=1001
+gid=1001
+home=/home/user
+repo_root=/home/user/Agrisence
+branch=arena/fc6ee1ee-agrisence
+head=80566961087b781c12fe86725f4d2ade1109ed22
+head_tree=acc85933e6d5ec42f4f5de98b15d0cbe8318d838
+head_parent=e3ddb2309ec0b800d4b8e178d147ffa59cdaf11d
+shallow=false
+
+--- uname ---
+Linux e2b.local 6.1.158+ #1 SMP PREEMPT_DYNAMIC Mon May 11 18:48:24 UTC 2026 x86_64 GNU/Linux
+
+--- os-release ---
+PRETTY_NAME="Debian GNU/Linux 12 (bookworm)"
+NAME="Debian GNU/Linux"
+VERSION_ID="12"
+VERSION="12 (bookworm)"
+VERSION_CODENAME=bookworm
+ID=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+
+--- libc ---
+glibc 2.36
+ldd (Debian GLIBC 2.36-9+deb12u14) 2.36
+
+--- tools ---
+Python 3.11.2
+gcc (Debian 12.2.0-14+deb12u1) 12.2.0
+GNU Make 4.3
+git version 2.39.5
+curl 7.88.1 (x86_64-pc-linux-gnu) libcurl/7.88.1 OpenSSL/3.0.20 zlib/1.2.13 brotli/1.0.9 zstd/1.5.4 libidn2/2.3.3 libpsl/0.21.2 (+libidn2/2.3.3) libssh2/1.10.0 nghttp2/1.52.0 librtmp/2.3 OpenLDAP/2.5.13
+tar (GNU tar) 1.34
+
+This is perl 5, version 36, subversion 0 (v5.36.0) built for x86_64-linux-gnu-thread-multi
+(with 60 registered patches, see perl -V for more detail)
+GNU readelf (GNU Binutils for Debian) 2.40
+GNU bash, version 5.2.15(1)-release (x86_64-pc-linux-gnu)
+
+--- ABI packages ---
+libffi8=3.4.4-1
+liblzma5=5.4.1-1
+libx11-6=2:1.8.4-2+deb12u2
+libxext6=2:1.3.4-1+b1
+
+--- host libraries ---
+lrwxrwxrwx 1 root root 15 Oct 24  2022 /usr/lib/x86_64-linux-gnu/libffi.so.8 -> libffi.so.8.1.2
+lrwxrwxrwx 1 root root 16 Apr  3  2025 /usr/lib/x86_64-linux-gnu/liblzma.so.5 -> liblzma.so.5.4.1
+lrwxrwxrwx 1 root root 15 Oct  3  2023 /usr/lib/x86_64-linux-gnu/libX11.so.6 -> libX11.so.6.4.0
+lrwxrwxrwx 1 root root 16 Sep 18  2022 /usr/lib/x86_64-linux-gnu/libXext.so.6 -> libXext.so.6.4.0
+
+--- CPU/memory ---
+affinity=[0, 1]
+affinity_slots=2
+MemTotal:        4034452 kB
+MemAvailable:    3726320 kB
+               total        used        free      shared  buff/cache   available
+Mem:      4131278848   315527168  3181871104     1081344   865738752  3815751680
+Swap:              0           0           0
+
+--- filesystems ---
+TARGET SOURCE   FSTYPE OPTIONS
+/      /dev/vda ext4   rw,relatime,discard
+Filesystem       1B-blocks       Used   Available Use% Mounted on
+/dev/root      21834924032 1531760640 20017950720   8% /
+/dev/root      21834924032 1531760640 20017950720   8% /
+Filesystem      Inodes IUsed   IFree IUse% Mounted on
+/dev/root      5714800 26014 5688786    1% /
+/dev/root      5714800 26014 5688786    1% /

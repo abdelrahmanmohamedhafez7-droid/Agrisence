@@ -1,0 +1,49 @@
+{
+  "P1_05_started": false,
+  "completed_stages": [
+    "C01",
+    "C02",
+    "C03",
+    "C04",
+    "C05",
+    "C06",
+    "C07"
+  ],
+  "first_blocked_stage": "C08",
+  "qualification": {
+    "reason": "C09 and subsequent qualification stages were not reached; no separate qualify operation was run.",
+    "status": "NOT_RUN"
+  },
+  "reason": "The supported sequential cold-recovery driver stopped on the first C08 failure.",
+  "resume_idempotence": {
+    "reason": "Cold recovery did not succeed; successful resume/idempotence is authorized only after cold success.",
+    "status": "NOT_RUN"
+  },
+  "stages": [
+    {
+      "receipt_created": false,
+      "stage": "C09",
+      "status": "NOT_REACHED"
+    },
+    {
+      "receipt_created": false,
+      "stage": "C10",
+      "status": "NOT_REACHED"
+    },
+    {
+      "receipt_created": false,
+      "stage": "C11",
+      "status": "NOT_REACHED"
+    },
+    {
+      "receipt_created": false,
+      "stage": "C12",
+      "status": "NOT_REACHED"
+    },
+    {
+      "receipt_created": false,
+      "stage": "C13",
+      "status": "NOT_REACHED"
+    }
+  ]
+}

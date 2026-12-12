@@ -1,0 +1,45 @@
+{
+  "CP06_R2_parent": "e3ddb2309ec0b800d4b8e178d147ffa59cdaf11d",
+  "CP06_R2_parent_with_full_index": {
+    "bytes": 315133,
+    "command": "git -C /home/user/Agrisence diff --binary --full-index e3ddb2309ec0b800d4b8e178d147ffa59cdaf11d 80566961087b781c12fe86725f4d2ade1109ed22",
+    "sha256": "3317f133525721bb7749bd93670389a39bb8deb97f8fa529aa33d57e96f79627"
+  },
+  "authoritative_patch": {
+    "bytes": 514403,
+    "format": "Git binary diff, generated with --binary; --full-index intentionally omitted to match the recorded patch artifact",
+    "from": "8b8c345557965899daeaeec0193658f95b5cd51a",
+    "reproducible_command": "git -C /home/user/Agrisence diff --binary 8b8c345557965899daeaeec0193658f95b5cd51a 80566961087b781c12fe86725f4d2ade1109ed22",
+    "scratch_artifact": "/tmp/p1-cp06-base-to-entry-expected.patch (not committed; can be regenerated from the recorded command)",
+    "sha256": "7245c80cc4c7c8a25dcedf910533ebd681ff360855e20b84fa8534bcf26001c5",
+    "to": "80566961087b781c12fe86725f4d2ade1109ed22"
+  },
+  "branch_base": "8b8c345557965899daeaeec0193658f95b5cd51a",
+  "branch_base_with_full_index": {
+    "bytes": 518429,
+    "command": "git -C /home/user/Agrisence diff --binary --full-index 8b8c345557965899daeaeec0193658f95b5cd51a 80566961087b781c12fe86725f4d2ade1109ed22",
+    "sha256": "c5fa2eec8dd8d1c64cd9f9be3e19c5e986e4415c39f5c4ad84b2fe85870c75aa"
+  },
+  "conclusion": "The earlier byte/hash discrepancy is fully resolved. The actual branch base 8b8c345... and git diff --binary without --full-index reproduce the 514403-byte expected patch exactly. Applying that exact patch to a temporary detached worktree recreates the published entry tree acc85933... byte-for-byte at the Git object-tree level. The earlier comparison used the CP06-R2 parent e3ddb23... and --full-index; both endpoint and formatting option differed.",
+  "printed_expected_patch": {
+    "bytes": 514403,
+    "sha256": "7245c80cc4c7c8a25dcedf910533ebd681ff360855e20b84fa8534bcf26001c5"
+  },
+  "published_entry": "80566961087b781c12fe86725f4d2ade1109ed22",
+  "reconstruction_verification": {
+    "apply_command": "git -C <temporary-worktree> apply --index --binary /tmp/p1-cp06-base-to-entry-expected.patch",
+    "cached_diff_against_entry_exit_status": 0,
+    "method": "Created a temporary detached Git worktree at the branch base; applied the patch with git apply --index --binary; wrote the index tree.",
+    "published_entry_tree": "acc85933e6d5ec42f4f5de98b15d0cbe8318d838",
+    "reconstructed_tree": "acc85933e6d5ec42f4f5de98b15d0cbe8318d838",
+    "session_branch_head_or_index_modified_by_reconstruction": false,
+    "temporary_detached_worktree_removed": true,
+    "tree_match": true,
+    "worktree_vs_index_diff_exit_status": 0
+  },
+  "reproduced_expected_patch": {
+    "bytes": 514403,
+    "command": "git -C /home/user/Agrisence diff --binary 8b8c345557965899daeaeec0193658f95b5cd51a 80566961087b781c12fe86725f4d2ade1109ed22",
+    "sha256": "7245c80cc4c7c8a25dcedf910533ebd681ff360855e20b84fa8534bcf26001c5"
+  }
+}
