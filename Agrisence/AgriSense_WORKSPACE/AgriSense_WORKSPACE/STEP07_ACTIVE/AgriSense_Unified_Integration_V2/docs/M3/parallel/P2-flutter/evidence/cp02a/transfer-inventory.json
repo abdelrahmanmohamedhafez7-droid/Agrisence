@@ -1,0 +1,264 @@
+{
+  "checkpoint": "P2_CP02A_FLUTTER_ARCHITECTURE_AND_DESIGN",
+  "applies_to_entry_commit": "28b9fabcc47a5a9cc627799a7107b39a89ba6f87",
+  "applies_to_entry_tree": "8c7f1b325b70daea41f97ee0cd56acf8e950b557",
+  "target_ref": "refs/heads/parallel/p2-flutter-handoff",
+  "arena_branch_anchor": "89832b6a0c685fc0198ac3f81f751c877b470bd2",
+  "owned_prefix": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/",
+  "file_count": 36,
+  "files": [
+    {
+      "relative_path": "CHANGELOG.md",
+      "op": "M",
+      "bytes": 3270,
+      "sha256": "fda827663287f82c500af17fbec579c9e432449252e27a8826c7cfc098310cb5",
+      "git_blob": "6b50f4e748bf786bbf9413fa5827ad6cd8cf75ef"
+    },
+    {
+      "relative_path": "DESIGN_SYSTEM_AR_EN.md",
+      "op": "A",
+      "bytes": 11178,
+      "sha256": "62dead2a77db9209ef70db15014dca6dc15689e2c728c3332dc400795b25a189",
+      "git_blob": "4f9bd264942e6d2171d16bd1bbb725ec136f4cc1"
+    },
+    {
+      "relative_path": "FLUTTER_TEAM_IMPLEMENTATION_AND_INTEGRATION_GUIDE.md",
+      "op": "A",
+      "bytes": 19699,
+      "sha256": "bdf0ffaecb09884201a924c756f24f994b1cca199ca2614c698b8c074a9cc8df",
+      "git_blob": "2187ec52da18cb0ea37f708ef77af1082fef9560"
+    },
+    {
+      "relative_path": "HANDOFF_MANIFEST.json",
+      "op": "M",
+      "bytes": 2881,
+      "sha256": "7024615506a3f8801d6f8f1ecf3b8774f70a6868354df5aa338e453c9e5ff74b",
+      "git_blob": "c73647d60dc4bee06ae34b3f50ecf597e351d27a"
+    },
+    {
+      "relative_path": "README.md",
+      "op": "M",
+      "bytes": 3519,
+      "sha256": "42c4f28007d5de7363964658fb26024d2a13caa69fac6cedfc8ecd6fea893c52",
+      "git_blob": "72eeae4f5f61ecda1edd3ff571938db2a5aabac6"
+    },
+    {
+      "relative_path": "RECOVERY.md",
+      "op": "M",
+      "bytes": 1977,
+      "sha256": "6d0fd28599d0651c0939b75828d6af9102c9340bae032aa8bfd87f38265a33b3",
+      "git_blob": "dea873e734669a9185b1e2e4cbd045231d6b9dec"
+    },
+    {
+      "relative_path": "SCREEN_FLOW_AND_CONFORMANCE_MATRIX.md",
+      "op": "A",
+      "bytes": 12069,
+      "sha256": "0be0706028c5a01d8483046fcf7999964bcc7caf01d64c75fe407e89a2fdb867",
+      "git_blob": "88f0344d9b00bb0f9bff38d10b891a85bcaef03c"
+    },
+    {
+      "relative_path": "STATUS.json",
+      "op": "M",
+      "bytes": 2556,
+      "sha256": "df27f196fed41964ddd75f40d773368588207672cf8453e90e0f702f76c87b5c",
+      "git_blob": "3634caa1866d57b61df949a339109feef5ee6d11"
+    },
+    {
+      "relative_path": "STATUS.md",
+      "op": "M",
+      "bytes": 5172,
+      "sha256": "5b6fc80706176f31e947f361d9f02ae09ee7252d7e1bd421ef853bcbf68d4550",
+      "git_blob": "a015ca0a792dce746641ab879d5fd8cf180e6dc2"
+    },
+    {
+      "relative_path": "architecture/FLUTTER_APPLICATION_ARCHITECTURE.md",
+      "op": "A",
+      "bytes": 22335,
+      "sha256": "1a451431168d14e68bdd79e13a97dbb533f1e471dbbf1ed11c7381416eeb39a0",
+      "git_blob": "439d4a72a4a24dc0f99a99237dfc76bc7f3c281d"
+    },
+    {
+      "relative_path": "conformance/test_cp01_r4_conformance.py",
+      "op": "M",
+      "bytes": 2898,
+      "sha256": "bdfdb5aa5d663085a94a5586205af1b3de36400215182a65ab2d10e21869bfc1",
+      "git_blob": "348734055ba3574ce36ceeacbd93cc824cdb5a2f"
+    },
+    {
+      "relative_path": "conformance/test_cp02a_conformance.py",
+      "op": "A",
+      "bytes": 1576,
+      "sha256": "f4158c8a2e9fc264ae3ebf2c83f6398f9db60eef5f1f044a88d9362f73471db9",
+      "git_blob": "9444135e39ee6017906025ee51fc0beab92c3020"
+    },
+    {
+      "relative_path": "conformance/validate_cp01_r4.py",
+      "op": "M",
+      "bytes": 28541,
+      "sha256": "ba189b0d8adaf9e6d5bbaf76b0fb0fe94864869768326ca773aafbaa84326744",
+      "git_blob": "658ae5b3764cf0f625b1b217d3c189f6ad136c3e"
+    },
+    {
+      "relative_path": "conformance/validate_cp02a.py",
+      "op": "A",
+      "bytes": 18701,
+      "sha256": "11e8d49274d213955e1bc26ae3c835799f9389a7c44149f94e461e0e328ebc4e",
+      "git_blob": "56cd5c36d6d9e73f3f0adcdc95a6a7918b73a80b"
+    },
+    {
+      "relative_path": "contracts/endpoint-inventory.json",
+      "op": "M",
+      "bytes": 206383,
+      "sha256": "27384c9d954eba9dda6ff71f5dfe0adeb65086754cbd59133ebc6ac4b8a74d56",
+      "git_blob": "c8c886a32f7d9a3aaefa785b0bbfff36b7ff4765"
+    },
+    {
+      "relative_path": "design/NAVIGATION_AND_USER_FLOWS.md",
+      "op": "A",
+      "bytes": 12690,
+      "sha256": "12c455862962a502d58520d73493ad243e3a83553c4b8c591b71e4e09512e008",
+      "git_blob": "9aba1d9f0a5b5e0213f975b4b9c06c086d78d370"
+    },
+    {
+      "relative_path": "design/design-tokens.json",
+      "op": "A",
+      "bytes": 12831,
+      "sha256": "184e3aacf4e93dc74510bb7899bc049f6fea6a953e42ae49ba9cd40d8fe50b58",
+      "git_blob": "4d281a84c59262301643a913839f792454212060"
+    },
+    {
+      "relative_path": "design/journey-screen-map.json",
+      "op": "A",
+      "bytes": 8993,
+      "sha256": "aed4857851962c2b809dcbaa91db947335688bc980057c84b70cc94fbd4fcb06",
+      "git_blob": "5b2bc55f46d7c6d83e7fb7da8f2a063e4b904664"
+    },
+    {
+      "relative_path": "design/localization-contract.json",
+      "op": "A",
+      "bytes": 7693,
+      "sha256": "4113dedd607bc85fa61cdfb4c58d7e43615322999b5f7a96a3ea9c7e0b29b7bb",
+      "git_blob": "54aa9df1210965bde839d814a701841d267c98cc"
+    },
+    {
+      "relative_path": "design/screen-contracts.json",
+      "op": "A",
+      "bytes": 127940,
+      "sha256": "c489b1b2cc1d16a6edbff725996159561447a8615a72d233048b521f1ef19ffb",
+      "git_blob": "4c04b852968e8946fab4cfa720e038cbe0d69337"
+    },
+    {
+      "relative_path": "evidence/cp01-final-review/cp01-final-review-note.md",
+      "op": "A",
+      "bytes": 2500,
+      "sha256": "1b5ed3de4232244d3e41b15672e2273d79970082dadd390d815dfd929d9bf492",
+      "git_blob": "f04854157d91d3068fc59d21e6e81b7d906f65b2"
+    },
+    {
+      "relative_path": "evidence/cp01-final-review/cp01-production-flag-correction.json",
+      "op": "A",
+      "bytes": 9854,
+      "sha256": "855536380dab974a2cdcf258cfffa5277d1d2dc1ce5db983ec2b4d439f65656c",
+      "git_blob": "cdff32a96e6bd838e5c01ff155359fab1c12eafe"
+    },
+    {
+      "relative_path": "evidence/cp02a/TRANSFER_INSTRUCTIONS.md",
+      "op": "A",
+      "bytes": 1967,
+      "sha256": "66140510510875a8db522be7976c2fddc16ba58c165507facf195ee9692e8442",
+      "git_blob": "09a93693e67df78bb9363ec5bb854074a2d30744"
+    },
+    {
+      "relative_path": "evidence/cp02a/entry-integrity-record.json",
+      "op": "A",
+      "bytes": 927,
+      "sha256": "c6c16b37c203cb2e9268ca6e2d3bd696996e98747b0b97ad6262ddfcbd00834d",
+      "git_blob": "0d094ce4f61ab33ba0665386f2bcfb1cc828e42f"
+    },
+    {
+      "relative_path": "evidence/cp02a/remote-refs-snapshot.txt",
+      "op": "A",
+      "bytes": 3234,
+      "sha256": "6e897e2a2e9f001a58c68f4725b8aeca0a6fbb19e718981c42f46e1ea8376bed",
+      "git_blob": "02ee3795c183847bf91fab5e7a154362f885ac28"
+    },
+    {
+      "relative_path": "manifests/contract-manifest.json",
+      "op": "M",
+      "bytes": 3430,
+      "sha256": "4bd7436e9bb9ad3f1c298628e88e0c4167ec3c5bf89fdbf0c9d9bf901698dd0b",
+      "git_blob": "00323ba6b782b8e44d284ec83a5b923bdd1030de"
+    },
+    {
+      "relative_path": "screens/README.md",
+      "op": "A",
+      "bytes": 1514,
+      "sha256": "6217a649ad48e8d8f1f752b9d1ef5212b5ff4cc9139f833e7e8a579103422589",
+      "git_blob": "7b592aea28510fe77e61d54e0fc80a16c39e2239"
+    },
+    {
+      "relative_path": "screens/family-a-bootstrap-onboarding.md",
+      "op": "A",
+      "bytes": 12417,
+      "sha256": "078fe2406703b1dea1f7f37fd3f3629626e7f0f381282ba7733aac2559ea9020",
+      "git_blob": "4452d67522d5ee0a4dad9c05e4109ddfad4fbd56"
+    },
+    {
+      "relative_path": "screens/family-b-farm-crop-context.md",
+      "op": "A",
+      "bytes": 14625,
+      "sha256": "ba84165bd4ab7264e6f33bfd4a6701be6b4296e35e7f453114ddad597de0f853",
+      "git_blob": "6684beaa6f966af66b69a6fde6d0daceb1cdce60"
+    },
+    {
+      "relative_path": "screens/family-c-pre-planting.md",
+      "op": "A",
+      "bytes": 7050,
+      "sha256": "bd2cd5c996a37a12f55b07a610a7cdc8612c4f2994911d5e7a546700903d1f25",
+      "git_blob": "00d3e15672185abdcd9d70187aa082d28e404006"
+    },
+    {
+      "relative_path": "screens/family-d-cultivation-monitoring.md",
+      "op": "A",
+      "bytes": 12808,
+      "sha256": "1f155c5a732d127fec543d4570ea3b0330d1d08ef391bfa436f74ba39208977e",
+      "git_blob": "70722ba9550f45a23181e9d960defc39dc25dd1c"
+    },
+    {
+      "relative_path": "screens/family-e-irrigation.md",
+      "op": "A",
+      "bytes": 9806,
+      "sha256": "dab1e34b41d6f64371c60f376505531484fc5f6e7e9a527885ac11af53edfa43",
+      "git_blob": "6153e060a0883ae1e6f8f4d8ae877f69ec152a02"
+    },
+    {
+      "relative_path": "screens/family-f-greenhouse-ventilation.md",
+      "op": "A",
+      "bytes": 9623,
+      "sha256": "41f18cf8c03f69a7370f2ca572a9b2315a57f60e142a0ebfe75d22457e30d186",
+      "git_blob": "2418a6f1eca4bff6518ee8339fbe1b421ffa29f7"
+    },
+    {
+      "relative_path": "screens/family-g-camera-disease.md",
+      "op": "A",
+      "bytes": 10119,
+      "sha256": "1aaf62633021b93a387c1af3a8d7aaadb32f3345bdf32dffc2ffbbd76de0a0b6",
+      "git_blob": "d82e578c5986780318d6b85595f18d2c259f6087"
+    },
+    {
+      "relative_path": "screens/family-h-automation-alerts.md",
+      "op": "A",
+      "bytes": 6672,
+      "sha256": "1bb01ba80bd1bbd3cc4a10ebf65458aeb6faec99ee013d10cb6e61b64735bebc",
+      "git_blob": "74f9140fe52bf243d399535d94d07888c94f842f"
+    },
+    {
+      "relative_path": "screens/family-i-reports-settings.md",
+      "op": "A",
+      "bytes": 12475,
+      "sha256": "e4d57812c962c8ef8f73e8aa7a748f074cc61b2a6f24e81797f5c5117165f8cc",
+      "git_blob": "f3083654f163ef021b097a8440e18a8f98a0cbf7"
+    }
+  ],
+  "note": "Excludes manifests/artifact-manifest.json and self to avoid circular hashes."
+}

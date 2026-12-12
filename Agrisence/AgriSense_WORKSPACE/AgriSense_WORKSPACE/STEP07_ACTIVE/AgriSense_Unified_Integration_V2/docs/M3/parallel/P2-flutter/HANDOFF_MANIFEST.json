@@ -1,5 +1,5 @@
 {
-  "checkpoint": "P2_CP01_R4_CONTRACT_QUALIFICATION",
+  "checkpoint": "P2_CP02A_FLUTTER_ARCHITECTURE_AND_DESIGN",
   "artifact_root": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/",
   "source_base": {
     "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
@@ -11,114 +11,35 @@
     "tree": "a9908afe9ba9d231e8e1aa1e240b98e36ac9a269",
     "parent": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3"
   },
+  "published_cp01_r4_entry": {
+    "commit": "28b9fabcc47a5a9cc627799a7107b39a89ba6f87",
+    "tree": "8c7f1b325b70daea41f97ee0cd56acf8e950b557",
+    "parent": "89832b6a0c685fc0198ac3f81f751c877b470bd2"
+  },
   "a4_reference": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
   "publication_target": {
     "ref": "refs/heads/parallel/p2-flutter-handoff",
-    "current_remote_head": "89832b6a0c685fc0198ac3f81f751c877b470bd2",
-    "r4_patch_ready": true,
-    "r4_transfer_inventory": "evidence/cp01-r4/transfer-inventory.json",
-    "remote_write_performed_by_r4_allocation": false
+    "current_remote_head": "28b9fabcc47a5a9cc627799a7107b39a89ba6f87",
+    "cp02a_patch_ready": true,
+    "cp02a_transfer_inventory": "evidence/cp02a/transfer-inventory.json",
+    "remote_write_performed_by_allocation": false
   },
   "integrity_manifest": "manifests/artifact-manifest.json",
-  "required_artifact_filename_mappings": [
-    {
-      "required_path": "README.md",
-      "provided_path": "README.md",
-      "status": "EXACT_PATH"
-    },
-    {
-      "required_path": "STATUS.md",
-      "provided_path": "STATUS.md",
-      "status": "EXACT_PATH"
-    },
-    {
-      "required_path": "STATUS.json",
-      "provided_path": "STATUS.json",
-      "status": "EXACT_PATH"
-    },
-    {
-      "required_path": "HANDOFF_MANIFEST.json",
-      "provided_path": "HANDOFF_MANIFEST.json",
-      "status": "EXACT_PATH"
-    },
-    {
-      "required_path": "CHANGELOG.md",
-      "provided_path": "CHANGELOG.md",
-      "status": "EXACT_PATH"
-    },
-    {
-      "required_path": "RECOVERY.md",
-      "provided_path": "RECOVERY.md",
-      "status": "EXACT_PATH"
-    },
-    {
-      "required_path": "SOURCE_PROVENANCE.json",
-      "provided_path": "SOURCE_PROVENANCE.json",
-      "status": "BYTE_IDENTICAL_COPY_OF_manifests/source-manifest.json"
-    },
-    {
-      "required_path": "A4_REUSE_AND_COMPATIBILITY_REPORT.md",
-      "provided_path": "compatibility/A4-reuse-and-compatibility.md",
-      "status": "JUSTIFIED_FILENAME_MAPPING",
-      "justification": "Same complete read-only A4 reuse/compatibility report; preserved original path."
-    },
-    {
-      "required_path": "API_ENDPOINT_INVENTORY.json",
-      "provided_path": "contracts/endpoint-inventory.json",
-      "status": "JUSTIFIED_FILENAME_MAPPING",
-      "justification": "Extended in CP01-R4 to complete source-grounded 57-route census (56 visible + 1 hidden)."
-    },
-    {
-      "required_path": "OPENAPI_CURRENT.json",
-      "provided_path": "contracts/openapi-current.json",
-      "status": "JUSTIFIED_FILENAME_MAPPING",
-      "justification": "Preserved byte-identical raw OpenAPI document from pinned source."
-    },
-    {
-      "required_path": "CONTRACT_MANIFEST.json",
-      "provided_path": "manifests/contract-manifest.json",
-      "status": "JUSTIFIED_FILENAME_MAPPING",
-      "justification": "Updated with CP01-R4 verified current fixture count and probe provenance."
-    },
-    {
-      "required_path": "CURRENT_FUTURE_CONTRACT_GAP_MATRIX.md",
-      "provided_path": "gaps/current-future-gap-matrix.md",
-      "status": "JUSTIFIED_FILENAME_MAPPING",
-      "justification": "Same current/future/blocked contract gap matrix."
-    },
-    {
-      "required_path": "JOURNEY_RULE_MODEL_APPLICABILITY.md",
-      "provided_path": "journeys/journey-rule-model-applicability.md",
-      "status": "JUSTIFIED_FILENAME_MAPPING",
-      "justification": "Same six-journey, rule/model applicability and safety analysis."
-    },
-    {
-      "required_path": "schemas/current/",
-      "provided_path": "schemas/current/",
-      "status": "PRESERVED_VERBATIM_COMPONENT_EXTRACTIONS"
-    },
-    {
-      "required_path": "fixtures/current/",
-      "provided_path": "fixtures/current/",
-      "status": "POPULATED_IN_R4_VERIFIED_RUNTIME_FIXTURES",
-      "justification": "9 verified runtime fixtures (8 GET 200 + 1 POST 422) plus fixture-manifest.json; proposed mocks remain excluded."
-    },
-    {
-      "required_path": "evidence/cp01/",
-      "provided_path": "evidence/cp01/",
-      "status": "PRESERVED_CP01_RAW_EVIDENCE"
-    },
-    {
-      "required_path": "evidence/cp01-r4/",
-      "provided_path": "evidence/cp01-r4/",
-      "status": "ADDED_CP01_R4_QUALIFICATION_EVIDENCE"
-    },
-    {
-      "required_path": "conformance/",
-      "provided_path": "conformance/",
-      "status": "ADDED_CP01_R4_REPRODUCIBLE_PROBE_AND_CONFORMANCE_SUITE"
-    }
-  ],
+  "deliverables": {
+    "architecture": "architecture/FLUTTER_APPLICATION_ARCHITECTURE.md",
+    "design_system": "DESIGN_SYSTEM_AR_EN.md",
+    "design_tokens": "design/design-tokens.json",
+    "localization_contract": "design/localization-contract.json",
+    "navigation_and_flows": "design/NAVIGATION_AND_USER_FLOWS.md",
+    "journey_screen_map": "design/journey-screen-map.json",
+    "screen_contracts": "design/screen-contracts.json",
+    "screen_matrix": "SCREEN_FLOW_AND_CONFORMANCE_MATRIX.md",
+    "screens_directory": "screens/",
+    "main_team_guide": "FLUTTER_TEAM_IMPLEMENTATION_AND_INTEGRATION_GUIDE.md",
+    "cp01_final_correction_evidence": "evidence/cp01-final-review/",
+    "cp02a_evidence": "evidence/cp02a/",
+    "conformance": "conformance/"
+  },
   "contract_snapshot": {
     "openapi_version": "3.1.0",
     "api_version": "1.2.4",
@@ -126,23 +47,27 @@
     "operations": 56,
     "schemas": 22,
     "registered_source_routes": 57,
-    "schema_hidden_route": "GET /health"
+    "production_eligible_routes": 0
   },
-  "fixture_status": {
-    "verified_current_fixture_files": 9,
-    "fixture_manifest": "fixtures/current/fixture-manifest.json",
-    "note": "8 read-only GET 200 fixtures + 1 negative POST 422 extra_forbidden validation fixture; no fabricated positive workflows."
+  "design_snapshot": {
+    "journeys": 6,
+    "screens": 40,
+    "screen_families": 9,
+    "proposed_future_contracts": 27,
+    "production_approved_screens": 0
   },
   "acceptance": {
     "lane_accepted": false,
-    "project_accepted": false
+    "project_accepted": false,
+    "external_team_released": false
   },
   "scope": {
-    "changed_paths": "All CP01-R4 changes are confined exclusively to docs/M3/parallel/P2-flutter/.",
+    "changed_paths": "All CP02A changes are confined exclusively to docs/M3/parallel/P2-flutter/.",
     "shared_source_changed": false,
     "a4_changed_or_rerun": false,
     "flutter_runtime_verified": false,
+    "mock_server_implemented": false,
     "physical_actuation_performed": false
   },
-  "next_action": "INDEPENDENT_P2_CENTRAL_CP01_FINAL_REVIEW"
+  "next_action": "INDEPENDENT_P2_CENTRAL_CP02A_REVIEW"
 }

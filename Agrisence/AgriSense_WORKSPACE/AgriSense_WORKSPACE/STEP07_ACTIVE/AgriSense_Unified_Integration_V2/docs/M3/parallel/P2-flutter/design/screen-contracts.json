@@ -1,0 +1,2897 @@
+{
+  "schema_version": "1.0.0",
+  "checkpoint": "P2_CP02A_FLUTTER_ARCHITECTURE_AND_DESIGN",
+  "production_exposure_approved_count": 0,
+  "screen_count": 40,
+  "proposed_future_contracts": {
+    "G01-AUTH-LOGIN-V1": {
+      "group": "G01",
+      "method": "POST",
+      "path": "/api/v2/auth/login",
+      "status": "PROPOSED_MOCK_ONLY"
+    },
+    "G01-AUTH-LOGOUT-V1": {
+      "group": "G01",
+      "method": "POST",
+      "path": "/api/v2/auth/logout",
+      "status": "PROPOSED_MOCK_ONLY"
+    },
+    "G01-AUTH-REFRESH-V1": {
+      "group": "G01",
+      "method": "POST",
+      "path": "/api/v2/auth/refresh",
+      "status": "PROPOSED_MOCK_ONLY"
+    },
+    "G01-MEMBERSHIPS-V1": {
+      "group": "G01",
+      "method": "GET",
+      "path": "/api/v2/auth/memberships",
+      "status": "PROPOSED_MOCK_ONLY"
+    },
+    "G01-FARMS-LIST-V1": {
+      "group": "G01",
+      "method": "GET",
+      "path": "/api/v2/farms",
+      "status": "PROPOSED_MOCK_ONLY"
+    },
+    "G01-UNITS-LIST-V1": {
+      "group": "G01",
+      "method": "GET",
+      "path": "/api/v2/farms/{farm_id}/units",
+      "status": "PROPOSED_MOCK_ONLY"
+    },
+    "G01-DEVICES-LIST-V1": {
+      "group": "G01",
+      "method": "GET",
+      "path": "/api/v2/units/{unit_id}/devices",
+      "status": "PROPOSED_MOCK_ONLY"
+    },
+    "G01-SESSIONS-LIST-V1": {
+      "group": "G01",
+      "method": "GET",
+      "path": "/api/v2/units/{unit_id}/crop-sessions",
+      "status": "PROPOSED_MOCK_ONLY"
+    },
+    "G01-IMAGE-HISTORY-V1": {
+      "group": "G01",
+      "method": "GET",
+      "path": "/api/v2/units/{unit_id}/disease-images",
+      "status": "PROPOSED_MOCK_ONLY"
+    },
+    "G01-REPORTS-EXPORT-V1": {
+      "group": "G01",
+      "method": "GET",
+      "path": "/api/v2/units/{unit_id}/reports",
+      "status": "PROPOSED_MOCK_ONLY"
+    },
+    "G02-AUTOMATION-STATUS-V1": {
+      "group": "G02",
+      "method": "GET",
+      "path": "/api/v2/units/{unit_id}/automation/status",
+      "status": "PROPOSED_MOCK_ONLY"
+    },
+    "G02-SCHEDULER-JOBS-V1": {
+      "group": "G02",
+      "method": "GET",
+      "path": "/api/v2/units/{unit_id}/scheduler/jobs",
+      "status": "PROPOSED_MOCK_ONLY"
+    },
+    "G02-AUTOMATION-PAUSE-V1": {
+      "group": "G02",
+      "method": "POST",
+      "path": "/api/v2/units/{unit_id}/automation/pause",
+      "status": "PROPOSED_MOCK_ONLY"
+    },
+    "G02-PUMP-INTENT-V1": {
+      "group": "G02",
+      "method": "POST",
+      "path": "/api/v2/units/{unit_id}/irrigation/intent",
+      "status": "PROPOSED_MOCK_ONLY"
+    },
+    "G02-PUMP-STOP-V1": {
+      "group": "G02",
+      "method": "POST",
+      "path": "/api/v2/units/{unit_id}/irrigation/stop",
+      "status": "PROPOSED_MOCK_ONLY"
+    },
+    "G02-VENT-INTENT-V1": {
+      "group": "G02",
+      "method": "POST",
+      "path": "/api/v2/units/{unit_id}/ventilation/{window_id}/intent",
+      "status": "PROPOSED_MOCK_ONLY"
+    },
+    "G02-TELEMETRY-HISTORY-V1": {
+      "group": "G02",
+      "method": "GET",
+      "path": "/api/v2/units/{unit_id}/readings/history",
+      "status": "PROPOSED_MOCK_ONLY"
+    },
+    "G03-CAMERA-CAPTURE-V1": {
+      "group": "G03",
+      "method": "POST",
+      "path": "/api/v2/units/{unit_id}/camera/capture",
+      "status": "PROPOSED_MOCK_ONLY"
+    },
+    "G03-CAMERA-CAPTURE-STATUS-V1": {
+      "group": "G03",
+      "method": "GET",
+      "path": "/api/v2/units/{unit_id}/camera/captures/{capture_id}",
+      "status": "PROPOSED_MOCK_ONLY"
+    },
+    "G03-IMAGE-UPLOAD-V1": {
+      "group": "G03",
+      "method": "POST",
+      "path": "/api/v2/units/{unit_id}/disease/uploads",
+      "status": "PROPOSED_MOCK_ONLY"
+    },
+    "G03-DISEASE-JOB-V1": {
+      "group": "G03",
+      "method": "GET",
+      "path": "/api/v2/units/{unit_id}/disease/jobs/{job_id}",
+      "status": "PROPOSED_MOCK_ONLY"
+    },
+    "G04-ALERTS-LIST-V1": {
+      "group": "G04",
+      "method": "GET",
+      "path": "/api/v2/units/{unit_id}/alerts",
+      "status": "PROPOSED_MOCK_ONLY"
+    },
+    "G04-ALERTS-ACK-V1": {
+      "group": "G04",
+      "method": "POST",
+      "path": "/api/v2/alerts/{alert_id}/acknowledge",
+      "status": "PROPOSED_MOCK_ONLY"
+    },
+    "G04-ALERTS-RESOLVE-V1": {
+      "group": "G04",
+      "method": "POST",
+      "path": "/api/v2/alerts/{alert_id}/resolve",
+      "status": "PROPOSED_MOCK_ONLY"
+    },
+    "G04-NOTIF-PREFS-V1": {
+      "group": "G04",
+      "method": "PUT",
+      "path": "/api/v2/users/me/notification-preferences",
+      "status": "PROPOSED_MOCK_ONLY"
+    },
+    "G05-COMPONENTS-ROLLOUT-V1": {
+      "group": "G05",
+      "method": "GET",
+      "path": "/api/v2/admin/components/versions",
+      "status": "PROPOSED_MOCK_ONLY"
+    },
+    "G06-PREPLANT-PERSIST-V1": {
+      "group": "G06",
+      "method": "POST",
+      "path": "/api/v2/units/{unit_id}/pre-planting/records",
+      "status": "PROPOSED_MOCK_ONLY"
+    }
+  },
+  "screens": [
+    {
+      "screen_id": "SCR-A01",
+      "family": "A_BOOTSTRAP_ONBOARDING",
+      "name_en": "Splash & Service Availability",
+      "name_ar": "شاشة البداية وتوافر الخدمة",
+      "purpose": "Check local preferences and probe backend /api/v1/health and /api/v1/integration/status before routing.",
+      "route_proposal": "/bootstrap/splash",
+      "applicable_journeys": [
+        "J1",
+        "J2",
+        "J3",
+        "J4",
+        "J5",
+        "J6"
+      ],
+      "entry_conditions": [
+        "App cold start or manual environment reset."
+      ],
+      "authorization_boundaries": "Public/dev bootstrap candidate; no G01 token required for /api/v1/health; never triggers silent mock fallback.",
+      "layout_and_components": [
+        "AgriLoadingSkeleton",
+        "AgriStatusBanner",
+        "LocaleThemeSelector"
+      ],
+      "required_inputs": [
+        "EnvConfig.baseUrl",
+        "EnvConfig.contractProfile"
+      ],
+      "validation_and_units": "Connect timeout <=10s; baseUrl must be HTTPS in non-local staging/approved profiles.",
+      "current_endpoint_ids": [
+        "ep_v1_health_get",
+        "ep_v1_integration_status_get"
+      ],
+      "proposed_contract_ids": [],
+      "feature_availability_state": "CURRENT_OBSERVED_BOUNDED_RESPONSE",
+      "production_exposure_approved": false,
+      "data_to_ui_mapping": {
+        "health.status": "Service readiness badge",
+        "health.api_version": "Footer contract version",
+        "integration.components": "Feature availability gate map"
+      },
+      "user_interactions": [
+        "Tap Retry on failed probe",
+        "Switch to Offline Read-Only Mode if cached snapshot exists"
+      ],
+      "happy_path": "Cold start probes /api/v1/health (200) and /api/v1/integration/status (200), then routes to SCR-A02 (first run) or SCR-A04/SCR-B01.",
+      "states": {
+        "loading": "Show brand header + AgriLoadingSkeleton while health check executes.",
+        "empty": "NOT_APPLICABLE: Bootstrap probe either returns health JSON or fails with connection error.",
+        "stale": "NOT_APPLICABLE: Live startup probe is never served from stale cache as fresh readiness.",
+        "unknown": "If status field is unrecognized, display Unknown Service Status warning badge.",
+        "degraded": "If /api/v1/integration/status shows partial/unloaded ML models, route forward with degraded capability flags.",
+        "unsupported": "If API major version mismatches pinned contract, block live actions with upgrade-required banner.",
+        "offline": "Show Offline Banner; allow browsing scoped read-only cache only if prior snapshot exists.",
+        "unauthorized": "If staging gateway returns 401/403 before health, route to SCR-A04 Sign-In gate.",
+        "error_and_retry": "Display normalized AppFailure + Request ID + Retry button; never auto-switch to mocks."
+      },
+      "accessibility_and_localization": "EN LTR / AR RTL centered logo + accessible status announcement; works in Light/Dark without color-only cues.",
+      "negative_acceptance_tests": [
+        "Verify live /api/v1/health 503 does NOT silently switch to mock fixtures.",
+        "Verify language/theme load prior to network call."
+      ],
+      "definition_of_done": "Splash resolves health/capability state cleanly in 2x2 matrix and enforces explicit retry on network error.",
+      "safety_invariants": {
+        "allow_preplant_actuation": false,
+        "allow_open_field_ventilation": false,
+        "window_a_and_b_independent": true,
+        "camera_upload_separate_from_inference": true,
+        "silent_mock_fallback_forbidden": true
+      }
+    },
+    {
+      "screen_id": "SCR-A02",
+      "family": "A_BOOTSTRAP_ONBOARDING",
+      "name_en": "First-Run Language & Theme Setup",
+      "name_ar": "إعداد اللغة والمظهر لأول مرة",
+      "purpose": "Allow farmer to choose English/Arabic and Light/Dark/System independently before entering workflows.",
+      "route_proposal": "/bootstrap/preferences",
+      "applicable_journeys": [
+        "J1",
+        "J2",
+        "J3",
+        "J4",
+        "J5",
+        "J6"
+      ],
+      "entry_conditions": [
+        "First launch or persisted preferences missing."
+      ],
+      "authorization_boundaries": "Local device preference only; no backend call or auth required.",
+      "layout_and_components": [
+        "AgriPageHeader",
+        "LocaleThemeSelector"
+      ],
+      "required_inputs": [
+        "selectedLocale (en|ar)",
+        "selectedThemeMode (light|dark|system)"
+      ],
+      "validation_and_units": "Only supported locales (en, ar) and theme modes persisted locally.",
+      "current_endpoint_ids": [],
+      "proposed_contract_ids": [],
+      "feature_availability_state": "CURRENT_SOURCE_BACKED_CANDIDATE",
+      "production_exposure_approved": false,
+      "data_to_ui_mapping": {
+        "selectedLocale": "App locale & LTR/RTL directionality",
+        "selectedThemeMode": "Material ThemeMode"
+      },
+      "user_interactions": [
+        "Select English or العربية",
+        "Select Light, Dark, or System",
+        "Tap Continue"
+      ],
+      "happy_path": "User selects Arabic + Dark, previews immediate RTL dark layout, persists settings, and advances to SCR-A03.",
+      "states": {
+        "loading": "NOT_APPLICABLE: Local synchronous/SharedPreferences initialization.",
+        "empty": "NOT_APPLICABLE: Two fixed locale choices and three theme choices always present.",
+        "stale": "NOT_APPLICABLE: Local UI preference.",
+        "unknown": "If stored preference string is corrupted, reset cleanly to en + system.",
+        "degraded": "NOT_APPLICABLE: Offline-capable local screen.",
+        "unsupported": "NOT_APPLICABLE: Both EN/AR and Light/Dark are always supported.",
+        "offline": "Fully functional offline.",
+        "unauthorized": "NOT_APPLICABLE: Pre-auth local preference screen.",
+        "error_and_retry": "If local storage write fails, show inline persistence warning and allow session continuation."
+      },
+      "accessibility_and_localization": "48dp+ radio cards; immediate Directionality flip on locale tap; WCAG contrast verified in both themes.",
+      "negative_acceptance_tests": [
+        "Verify changing language does not overwrite themeMode.",
+        "Verify changing themeMode does not overwrite language."
+      ],
+      "definition_of_done": "2x2 combinations persist across simulated app restart without altering each other.",
+      "safety_invariants": {
+        "allow_preplant_actuation": false,
+        "allow_open_field_ventilation": false,
+        "window_a_and_b_independent": true,
+        "camera_upload_separate_from_inference": true,
+        "silent_mock_fallback_forbidden": true
+      }
+    },
+    {
+      "screen_id": "SCR-A03",
+      "family": "A_BOOTSTRAP_ONBOARDING",
+      "name_en": "Product & Safety Onboarding",
+      "name_ar": "التعريف بالمنصة وحدود السلامة",
+      "purpose": "Communicate six-journey scope, advisory vs actuation boundaries, sensor limitations, and uncommissioned hardware status.",
+      "route_proposal": "/bootstrap/onboarding",
+      "applicable_journeys": [
+        "J1",
+        "J2",
+        "J3",
+        "J4",
+        "J5",
+        "J6"
+      ],
+      "entry_conditions": [
+        "First run after SCR-A02 or opened from Help."
+      ],
+      "authorization_boundaries": "Local educational gate; no mutation endpoints.",
+      "layout_and_components": [
+        "AgriPageHeader",
+        "AgriStatusBanner"
+      ],
+      "required_inputs": [
+        "acknowledgedSafetyDisclosure (bool)"
+      ],
+      "validation_and_units": "User acknowledgment boolean persisted locally.",
+      "current_endpoint_ids": [],
+      "proposed_contract_ids": [],
+      "feature_availability_state": "CURRENT_SOURCE_BACKED_CANDIDATE",
+      "production_exposure_approved": false,
+      "data_to_ui_mapping": {
+        "acknowledgedSafetyDisclosure": "Enables Continue CTA"
+      },
+      "user_interactions": [
+        "Swipe onboarding pages",
+        "Acknowledge advisory/safety limits",
+        "Continue to SCR-A04 or SCR-B01"
+      ],
+      "happy_path": "Farmer reads J1-J6 capabilities, non-actuation disclosure, and continues.",
+      "states": {
+        "loading": "NOT_APPLICABLE: Static localized onboarding content.",
+        "empty": "NOT_APPLICABLE: Bundled localized copy.",
+        "stale": "NOT_APPLICABLE: Static content.",
+        "unknown": "NOT_APPLICABLE: No dynamic telemetry.",
+        "degraded": "NOT_APPLICABLE: Works independently of backend.",
+        "unsupported": "NOT_APPLICABLE: Static educational screen.",
+        "offline": "Fully readable offline.",
+        "unauthorized": "NOT_APPLICABLE: Pre-auth educational step.",
+        "error_and_retry": "Local persistence warning only if acknowledgment write fails."
+      },
+      "accessibility_and_localization": "Readable step indicators in LTR/RTL; screen-reader traversal of each safety boundary.",
+      "negative_acceptance_tests": [
+        "Verify onboarding does not imply physical pump/window actuation is commissioned."
+      ],
+      "definition_of_done": "Onboarding renders localized safety boundaries cleanly across EN/AR and Light/Dark.",
+      "safety_invariants": {
+        "allow_preplant_actuation": false,
+        "allow_open_field_ventilation": false,
+        "window_a_and_b_independent": true,
+        "camera_upload_separate_from_inference": true,
+        "silent_mock_fallback_forbidden": true
+      }
+    },
+    {
+      "screen_id": "SCR-A04",
+      "family": "A_BOOTSTRAP_ONBOARDING",
+      "name_en": "Sign-In, Logout & Session Expiry Gate",
+      "name_ar": "تسجيل الدخول وحالة الجلسة",
+      "purpose": "Present proposed G01 authentication, token refresh failure, logout, and explicit dev-candidate anonymous banner when G01 is absent.",
+      "route_proposal": "/auth/session",
+      "applicable_journeys": [
+        "J1",
+        "J2",
+        "J3",
+        "J4",
+        "J5",
+        "J6"
+      ],
+      "entry_conditions": [
+        "Auth required in staging/prod profile or 401/session-expired event."
+      ],
+      "authorization_boundaries": "PROPOSED_MOCK_ONLY until G01 auth is implemented; never embeds static adapter or admin credentials.",
+      "layout_and_components": [
+        "AgriPageHeader",
+        "AgriStatusBanner",
+        "SafetyConfirmDialog"
+      ],
+      "required_inputs": [
+        "usernameOrPhone",
+        "password"
+      ],
+      "validation_and_units": "Non-empty credentials; password masked; zero token logging.",
+      "current_endpoint_ids": [],
+      "proposed_contract_ids": [
+        "G01-AUTH-LOGIN-V1",
+        "G01-AUTH-LOGOUT-V1",
+        "G01-AUTH-REFRESH-V1"
+      ],
+      "feature_availability_state": "PROPOSED_MOCK_ONLY",
+      "production_exposure_approved": false,
+      "data_to_ui_mapping": {
+        "session.status": "Signed-in / Expired / Dev-No-Auth banner",
+        "session.expires_at_utc": "Farm-tz expiry hint"
+      },
+      "user_interactions": [
+        "Submit sign-in (disabled in live candidate mode until G01 exists)",
+        "Sign out (clears scoped cache)"
+      ],
+      "happy_path": "In MockContractProfile (CP02B), submits G01-AUTH-LOGIN-V1 and routes to SCR-A05; in live candidate mode without G01, disables login with clear unavailable notice.",
+      "states": {
+        "loading": "Disable submit button and show inline spinner during auth request.",
+        "empty": "NOT_APPLICABLE: Credential inputs always rendered.",
+        "stale": "NOT_APPLICABLE: Session state is evaluated live.",
+        "unknown": "If session status is ambiguous after refresh, treat as unauthenticated and require re-auth.",
+        "degraded": "If refresh endpoint fails 5xx, warn user without dropping unsaved read-only draft.",
+        "unsupported": "In live Wave 1 backend without G01, explicitly state public auth is not yet available.",
+        "offline": "Disable sign-in CTA with Offline Banner.",
+        "unauthorized": "HTTP 401/403 displays localized invalid-credentials or session-expired message.",
+        "error_and_retry": "Normalized error banner with Retry; clears sensitive field on 401."
+      },
+      "accessibility_and_localization": "Autofill hints, password visibility toggle >=48dp, localized error announcements.",
+      "negative_acceptance_tests": [
+        "Verify logout clears ScopedReadCache completely.",
+        "Verify live mode never uses X-Agrisence-Trusted-Adapter-Token."
+      ],
+      "definition_of_done": "Sign-in/expiry state machine implemented and disabled cleanly when G01 live contract is absent.",
+      "safety_invariants": {
+        "allow_preplant_actuation": false,
+        "allow_open_field_ventilation": false,
+        "window_a_and_b_independent": true,
+        "camera_upload_separate_from_inference": true,
+        "silent_mock_fallback_forbidden": true
+      }
+    },
+    {
+      "screen_id": "SCR-A05",
+      "family": "A_BOOTSTRAP_ONBOARDING",
+      "name_en": "Proposed Membership & Role Selection",
+      "name_ar": "اختيار العضوية والدور الوظيفي",
+      "purpose": "Display user farm memberships and RBAC role scopes (Farmer, Agronomist, Technician) once G01 is active.",
+      "route_proposal": "/auth/membership",
+      "applicable_journeys": [
+        "J1",
+        "J2",
+        "J3",
+        "J4",
+        "J5",
+        "J6"
+      ],
+      "entry_conditions": [
+        "Authenticated G01 session with >=1 membership."
+      ],
+      "authorization_boundaries": "PROPOSED_MOCK_ONLY; farm/plot query params in current backend are scope partitions only, not RBAC.",
+      "layout_and_components": [
+        "AgriPageHeader",
+        "FarmUnitCard",
+        "AgriStatusBanner"
+      ],
+      "required_inputs": [
+        "selectedMembershipId",
+        "selectedRole"
+      ],
+      "validation_and_units": "Single active membership selection.",
+      "current_endpoint_ids": [],
+      "proposed_contract_ids": [
+        "G01-MEMBERSHIPS-V1"
+      ],
+      "feature_availability_state": "PROPOSED_MOCK_ONLY",
+      "production_exposure_approved": false,
+      "data_to_ui_mapping": {
+        "memberships[].farm_name": "Card title",
+        "memberships[].role": "Localized role chip (wire enum preserved)"
+      },
+      "user_interactions": [
+        "Select membership",
+        "Switch role if multi-role",
+        "Continue to SCR-B01"
+      ],
+      "happy_path": "User picks farm membership and transitions to SCR-B01 with active tenant/role scope.",
+      "states": {
+        "loading": "AgriLoadingSkeleton cards.",
+        "empty": "Show 'No farm memberships assigned' empty state with support instructions.",
+        "stale": "Show cache age pill if displaying last membership list.",
+        "unknown": "Unknown backend role maps to read-only restricted display.",
+        "degraded": "Warn if role permissions list partially loaded; default least privilege.",
+        "unsupported": "Disabled/unavailable badge in Wave 1 live candidate profile until G01.",
+        "offline": "Read-only cached memberships only if already signed in.",
+        "unauthorized": "401 redirects to SCR-A04.",
+        "error_and_retry": "Error banner + Retry button."
+      },
+      "accessibility_and_localization": "Role badges use icon + text + contrast; RTL trailing chevron flips cleanly.",
+      "negative_acceptance_tests": [
+        "Verify unknown role never elevates privileges to admin/engineering actions."
+      ],
+      "definition_of_done": "Role selection enforces least-privilege defaults and clears downstream unit cache on switch.",
+      "safety_invariants": {
+        "allow_preplant_actuation": false,
+        "allow_open_field_ventilation": false,
+        "window_a_and_b_independent": true,
+        "camera_upload_separate_from_inference": true,
+        "silent_mock_fallback_forbidden": true
+      }
+    },
+    {
+      "screen_id": "SCR-B01",
+      "family": "B_FARM_CROP_CONTEXT",
+      "name_en": "Farm Selection",
+      "name_ar": "اختيار المزرعة",
+      "purpose": "Select active farm scope partition (farm ID + farm timezone) before plot/greenhouse selection.",
+      "route_proposal": "/context/farms",
+      "applicable_journeys": [
+        "J1",
+        "J2",
+        "J3",
+        "J4",
+        "J5",
+        "J6"
+      ],
+      "entry_conditions": [
+        "Bootstrap complete (and G01 membership active when enabled)."
+      ],
+      "authorization_boundaries": "Proposed G01 farm directory; current backend accepts optional farm string partition without tenant auth.",
+      "layout_and_components": [
+        "AgriPageHeader",
+        "FarmUnitCard",
+        "AgriStatusBanner"
+      ],
+      "required_inputs": [
+        "selectedFarmId"
+      ],
+      "validation_and_units": "Non-empty trimmed farm_id string matching backend scope rules.",
+      "current_endpoint_ids": [
+        "ep_v1_integration_status_get"
+      ],
+      "proposed_contract_ids": [
+        "G01-FARMS-LIST-V1"
+      ],
+      "feature_availability_state": "PROPOSED_MOCK_ONLY",
+      "production_exposure_approved": false,
+      "data_to_ui_mapping": {
+        "farms[].farm_id": "Scope identifier",
+        "farms[].timezone": "Local display timezone"
+      },
+      "user_interactions": [
+        "Select farm",
+        "Search/filter farms",
+        "Refresh list"
+      ],
+      "happy_path": "User selects a farm, updating ContextSelectionState and routing to SCR-B02.",
+      "states": {
+        "loading": "Skeleton list of farm cards.",
+        "empty": "Empty state explaining no farms configured.",
+        "stale": "Stale pill with timestamp if loaded from scoped read cache.",
+        "unknown": "If farm timezone is missing, label timestamps as UTC explicitly.",
+        "degraded": "Show warning if unit counts failed to load alongside farm list.",
+        "unsupported": "If G01 farm listing unavailable in dev candidate mode, allow explicit dev scope selection banner clearly marked non-auth.",
+        "offline": "Allow selecting cached read-only farm snapshot; disable live refresh.",
+        "unauthorized": "401/403 routes to SCR-A04 or shows access denied.",
+        "error_and_retry": "Error banner + Retry."
+      },
+      "accessibility_and_localization": "48dp+ list cards; clear timezone disclosure in EN/AR.",
+      "negative_acceptance_tests": [
+        "Verify farm selection clears previous farm's sensor/workflow cache."
+      ],
+      "definition_of_done": "Farm selection isolates downstream scope keys and timezone display.",
+      "safety_invariants": {
+        "allow_preplant_actuation": false,
+        "allow_open_field_ventilation": false,
+        "window_a_and_b_independent": true,
+        "camera_upload_separate_from_inference": true,
+        "silent_mock_fallback_forbidden": true
+      }
+    },
+    {
+      "screen_id": "SCR-B02",
+      "family": "B_FARM_CROP_CONTEXT",
+      "name_en": "Plot or Greenhouse Selection",
+      "name_ar": "اختيار القطعة الحقلية أو الصوبة",
+      "purpose": "Select an open_field plot or greenhouse unit, locking downstream environment guards (J1-J3 vs J4-J6).",
+      "route_proposal": "/context/units",
+      "applicable_journeys": [
+        "J1",
+        "J2",
+        "J3",
+        "J4",
+        "J5",
+        "J6"
+      ],
+      "entry_conditions": [
+        "Farm selected on SCR-B01."
+      ],
+      "authorization_boundaries": "Proposed G01 unit list; sets immutable backend environment enum (open_field | greenhouse).",
+      "layout_and_components": [
+        "AgriPageHeader",
+        "FarmUnitCard",
+        "AgriStatusBanner"
+      ],
+      "required_inputs": [
+        "selectedUnitId",
+        "environment (open_field|greenhouse)"
+      ],
+      "validation_and_units": "Unit environment must be strictly open_field or greenhouse.",
+      "current_endpoint_ids": [
+        "ep_v1_workflow_plan_get"
+      ],
+      "proposed_contract_ids": [
+        "G01-UNITS-LIST-V1"
+      ],
+      "feature_availability_state": "PROPOSED_MOCK_ONLY",
+      "production_exposure_approved": false,
+      "data_to_ui_mapping": {
+        "units[].plot_id": "Unit scope ID",
+        "units[].environment": "Open Field vs Greenhouse badge"
+      },
+      "user_interactions": [
+        "Filter Open Field / Greenhouse",
+        "Select unit",
+        "Choose Pre-Planting vs Existing Cultivation"
+      ],
+      "happy_path": "Selecting an open_field plot routes to J1/J2/J3 and blocks ventilation; selecting a greenhouse routes to J4/J5/J6.",
+      "states": {
+        "loading": "Skeleton cards.",
+        "empty": "No plots or greenhouses registered under this farm.",
+        "stale": "Stale badge with last sync age.",
+        "unknown": "Unknown environment enum blocks navigation into monitoring/ventilation with explicit warning.",
+        "degraded": "Show partial device count warning if telemetry metadata omitted.",
+        "unsupported": "NOT_APPLICABLE once unit environment is open_field or greenhouse.",
+        "offline": "Read-only cached unit list.",
+        "unauthorized": "403 membership mismatch banner.",
+        "error_and_retry": "Error banner + Retry."
+      },
+      "accessibility_and_localization": "Distinct icons for Open Field vs Greenhouse + localized text label.",
+      "negative_acceptance_tests": [
+        "Verify selecting open_field unit disables and blocks /ventilation/* routes."
+      ],
+      "definition_of_done": "Environment selection drives strict route guards across J1-J6.",
+      "safety_invariants": {
+        "allow_preplant_actuation": false,
+        "allow_open_field_ventilation": false,
+        "window_a_and_b_independent": true,
+        "camera_upload_separate_from_inference": true,
+        "silent_mock_fallback_forbidden": true
+      }
+    },
+    {
+      "screen_id": "SCR-B03",
+      "family": "B_FARM_CROP_CONTEXT",
+      "name_en": "Device & Sensor Presentation",
+      "name_ar": "عرض الأجهزة والمستشعرات",
+      "purpose": "Show registered sensors, mapping, IoT commissioning mode (disabled vs simulated), and owner hardware limitations.",
+      "route_proposal": "/context/devices",
+      "applicable_journeys": [
+        "J3",
+        "J6"
+      ],
+      "entry_conditions": [
+        "Farm and unit selected."
+      ],
+      "authorization_boundaries": "Read-only candidate GETs (/api/v1/iot/status, /api/v1/sensors/registry, /api/v1/sensors/mapping); engineering routes excluded from mutation.",
+      "layout_and_components": [
+        "AgriPageHeader",
+        "SensorMetricCard",
+        "FreshnessQualityBadge",
+        "AgriStatusBanner"
+      ],
+      "required_inputs": [],
+      "validation_and_units": "Read-only view.",
+      "current_endpoint_ids": [
+        "ep_v1_iot_status_get",
+        "ep_v1_sensors_registry_get",
+        "ep_v1_sensors_mapping_get"
+      ],
+      "proposed_contract_ids": [
+        "G01-DEVICES-LIST-V1"
+      ],
+      "feature_availability_state": "CURRENT_OBSERVED_BOUNDED_RESPONSE",
+      "production_exposure_approved": false,
+      "data_to_ui_mapping": {
+        "iot_status.mode": "Commissioning badge (disabled=Not Commissioned)",
+        "sensors_registry": "Sensor list + role",
+        "sensors_mapping": "Unit-to-sensor binding"
+      },
+      "user_interactions": [
+        "Inspect sensor specs",
+        "Refresh IoT status",
+        "Open sensor detail SCR-D03"
+      ],
+      "happy_path": "Displays BME280, BH1750, YF-S401, float switches, MQ135, SG90 servos, ESP32-CAM with explicit hardware/calibration limitations.",
+      "states": {
+        "loading": "Skeleton list.",
+        "empty": "No sensors mapped to selected unit.",
+        "stale": "Stale timestamp badge.",
+        "unknown": "Unmapped sensor type marked Unknown Hardware Role.",
+        "degraded": "If iot/status shows mode=disabled or actuation_enabled=false, display clear Hardware Not Commissioned banner.",
+        "unsupported": "Mark uncalibrated sensors (flow pulse, MQ135, lux) as non-convertible.",
+        "offline": "Read-only cached registry snapshot.",
+        "unauthorized": "401/403 handled cleanly.",
+        "error_and_retry": "Error banner + Retry."
+      },
+      "accessibility_and_localization": "Every limitation pill pairs icon + localized warning text.",
+      "negative_acceptance_tests": [
+        "Verify mode=disabled never renders an 'Actuation Ready' indicator."
+      ],
+      "definition_of_done": "Device presentation truthfully displays commissioning mode and calibration caveats.",
+      "safety_invariants": {
+        "allow_preplant_actuation": false,
+        "allow_open_field_ventilation": false,
+        "window_a_and_b_independent": true,
+        "camera_upload_separate_from_inference": true,
+        "silent_mock_fallback_forbidden": true
+      }
+    },
+    {
+      "screen_id": "SCR-B04",
+      "family": "B_FARM_CROP_CONTEXT",
+      "name_en": "Crop-Session Selection",
+      "name_ar": "اختيار موسم أو جلسة الزراعة",
+      "purpose": "Select existing active cultivation session (J3/J6) or start a new pre-planting evaluation session (J1/J2/J4/J5).",
+      "route_proposal": "/context/crop-sessions",
+      "applicable_journeys": [
+        "J1",
+        "J2",
+        "J3",
+        "J4",
+        "J5",
+        "J6"
+      ],
+      "entry_conditions": [
+        "Unit selected on SCR-B02."
+      ],
+      "authorization_boundaries": "Proposed G01 session persistence; current workflow uses stateless request + farm/plot scope.",
+      "layout_and_components": [
+        "AgriPageHeader",
+        "CropSessionCard",
+        "AgriStatusBanner"
+      ],
+      "required_inputs": [
+        "selectedSessionId OR newPrePlantingIntent"
+      ],
+      "validation_and_units": "Session stage and crop enum preserved untranslated.",
+      "current_endpoint_ids": [
+        "ep_v1_profiles_crops_get",
+        "ep_v1_workflow_plan_get"
+      ],
+      "proposed_contract_ids": [
+        "G01-SESSIONS-LIST-V1"
+      ],
+      "feature_availability_state": "PROPOSED_MOCK_ONLY",
+      "production_exposure_approved": false,
+      "data_to_ui_mapping": {
+        "sessions[].crop": "Localized crop name",
+        "sessions[].stage": "Growth stage badge",
+        "sessions[].journey": "J1-J6 label"
+      },
+      "user_interactions": [
+        "Open existing monitoring session (J3/J6)",
+        "Start pre-planting evaluation (J1/J2/J4/J5)"
+      ],
+      "happy_path": "Selecting an existing greenhouse session opens SCR-D02 (J6); starting pre-planting opens SCR-B05/SCR-B06.",
+      "states": {
+        "loading": "Skeleton cards.",
+        "empty": "No active cultivation sessions; offer Pre-Planting CTA.",
+        "stale": "Stale session list badge.",
+        "unknown": "Unknown stage renders raw stage code safely with warning.",
+        "degraded": "Warn if climate buffer status unavailable.",
+        "unsupported": "Disable monitoring action for disabled crops (wheat, maize).",
+        "offline": "Cached read-only session list.",
+        "unauthorized": "401/403 routed cleanly.",
+        "error_and_retry": "Error + Retry."
+      },
+      "accessibility_and_localization": "48dp+ cards; clear J1-J6 intent distinction.",
+      "negative_acceptance_tests": [
+        "Verify selecting a pre-planting session never navigates to pump/ventilation controls."
+      ],
+      "definition_of_done": "Session routing enforces pre-planting vs existing-cultivation separation.",
+      "safety_invariants": {
+        "allow_preplant_actuation": false,
+        "allow_open_field_ventilation": false,
+        "window_a_and_b_independent": true,
+        "camera_upload_separate_from_inference": true,
+        "silent_mock_fallback_forbidden": true
+      }
+    },
+    {
+      "screen_id": "SCR-B05",
+      "family": "B_FARM_CROP_CONTEXT",
+      "name_en": "Crop Catalog & Eligibility Browser",
+      "name_ar": "دليل المحاصيل وأهلية النماذج",
+      "purpose": "Browse the 20 crop profiles (18 enabled, 2 archived: wheat/maize; 9 greenhouse-compatible) while keeping catalog eligibility strictly separate from trained-model pipeline availability.",
+      "route_proposal": "/context/crops",
+      "applicable_journeys": [
+        "J1",
+        "J2",
+        "J4",
+        "J5"
+      ],
+      "entry_conditions": [
+        "Farm/unit context or standalone catalog browsing."
+      ],
+      "authorization_boundaries": "Current observed read-only GET /api/v1/profiles/crops + candidate GET /api/v1/models/registry.",
+      "layout_and_components": [
+        "AgriPageHeader",
+        "FarmUnitCard",
+        "SuitabilityIndicatorCard",
+        "AgriStatusBanner"
+      ],
+      "required_inputs": [
+        "searchQuery",
+        "filterEnvironment (all|open_field|greenhouse)"
+      ],
+      "validation_and_units": "Read-only filter; disabled crops cannot be chosen for active recommendation.",
+      "current_endpoint_ids": [
+        "ep_v1_profiles_crops_get",
+        "ep_v1_profiles_crops_by_id_get",
+        "ep_v1_models_registry_get",
+        "ep_v1_models_crops_get"
+      ],
+      "proposed_contract_ids": [],
+      "feature_availability_state": "CURRENT_OBSERVED_BOUNDED_RESPONSE",
+      "production_exposure_approved": false,
+      "data_to_ui_mapping": {
+        "crops[].crop_id": "Key",
+        "crops[].enabled": "Active vs Archived pill",
+        "crops[].greenhouse_supported": "Environment pill",
+        "models_registry": "Separate Climate/Disease ML badge (tomato/cucumber only)"
+      },
+      "user_interactions": [
+        "Search crops",
+        "View crop profile details",
+        "Select enabled crop for J1/J4"
+      ],
+      "happy_path": "User views 20 profiles, sees wheat/maize archived, sees 9 greenhouse-enabled profiles, and sees explicit badge showing ML climate/disease pipelines exist ONLY for tomato and cucumber.",
+      "states": {
+        "loading": "Skeleton crop list.",
+        "empty": "No crops match filter.",
+        "stale": "Stale timestamp if cached.",
+        "unknown": "Missing model_registry status displays 'Model Pipeline Status Unknown' rather than assuming support.",
+        "degraded": "If /models/registry fails while /profiles/crops succeeds, show catalog with explicit 'ML Pipeline Availability Unavailable' warning.",
+        "unsupported": "Archived crops (wheat, maize) and non-ML crops disable ML-only badges cleanly.",
+        "offline": "Read-only cached catalog snapshot.",
+        "unauthorized": "NOT_APPLICABLE for current dev read-only endpoints; handles 401/403 if gateway-protected.",
+        "error_and_retry": "Error banner + Retry."
+      },
+      "accessibility_and_localization": "Two distinct badges on every card: 'Catalog Eligibility' and 'Trained ML Support' — never merged.",
+      "negative_acceptance_tests": [
+        "Verify greenhouse-compatible catalog crop without ML pipeline does NOT display 'Climate AI Ready'."
+      ],
+      "definition_of_done": "Catalog vs trained-model distinction verified across all 20 profiles.",
+      "safety_invariants": {
+        "allow_preplant_actuation": false,
+        "allow_open_field_ventilation": false,
+        "window_a_and_b_independent": true,
+        "camera_upload_separate_from_inference": true,
+        "silent_mock_fallback_forbidden": true
+      }
+    },
+    {
+      "screen_id": "SCR-B06",
+      "family": "B_FARM_CROP_CONTEXT",
+      "name_en": "Soil, Site & Supported Weather Input Form",
+      "name_ar": "نموذج بيانات التربة والموقع والطقس",
+      "purpose": "Collect validated soil, growing medium, measurement method, optional weather/coordinates, and planting date/intent inputs for PrePlantingRequest / WorkflowRequest.",
+      "route_proposal": "/context/site-inputs",
+      "applicable_journeys": [
+        "J1",
+        "J2",
+        "J4",
+        "J5"
+      ],
+      "entry_conditions": [
+        "Unit selected (open_field or greenhouse); optional crop chosen (J1/J4) or cleared (J2/J5)."
+      ],
+      "authorization_boundaries": "Submits to candidate POST /api/v1/pre-planting/evaluate or /api/v1/workflow/evaluate; no client-side rule computation.",
+      "layout_and_components": [
+        "AgriPageHeader",
+        "AgriStatusBanner"
+      ],
+      "required_inputs": [
+        "soil_ph",
+        "nitrogen_mg_kg",
+        "phosphorus_mg_kg",
+        "potassium_mg_kg",
+        "soil_moisture_pct",
+        "soil_type/growing_medium",
+        "weather_source",
+        "weather_latitude/longitude",
+        "planting_date",
+        "planting_intent"
+      ],
+      "validation_and_units": "Finite numbers; soil pH 0-14; moisture 0-100%; ISO YYYY-MM-DD planting_date; month 1-12; missing fields omitted (never defaulted to 0).",
+      "current_endpoint_ids": [
+        "ep_v1_providers_get",
+        "ep_v1_pre_planting_evaluate_post",
+        "ep_v1_workflow_evaluate_post"
+      ],
+      "proposed_contract_ids": [],
+      "feature_availability_state": "CURRENT_SOURCE_BACKED_CANDIDATE",
+      "production_exposure_approved": false,
+      "data_to_ui_mapping": {
+        "providers": "Explicit selectable weather_source options",
+        "422 detail[]": "Inline field validation errors"
+      },
+      "user_interactions": [
+        "Enter soil measurements",
+        "Optionally pick weather provider",
+        "Submit to backend evaluation"
+      ],
+      "happy_path": "Validated inputs submit to backend and navigate to SCR-C01 (J1/J4) or SCR-C02 (J2/J5).",
+      "states": {
+        "loading": "Disable submit + show evaluating indicator.",
+        "empty": "Empty optional fields remain null/omitted in JSON.",
+        "stale": "Warn if pre-filled weather data is stale.",
+        "unknown": "Unknown weather provider is not silently substituted.",
+        "degraded": "If /api/v1/providers unavailable, allow manual weather entry with unverified-manual disclosure.",
+        "unsupported": "Hide greenhouse_observations/greenhouse_capability fields when environment == open_field.",
+        "offline": "Disable submit CTA with Offline Banner (no offline rule fallback).",
+        "unauthorized": "401/403 prompts SCR-A04.",
+        "error_and_retry": "Map HTTP 422 Pydantic loc[] errors to exact localized form fields."
+      },
+      "accessibility_and_localization": "Labeled inputs with explicit units in EN/AR; error summary announced to screen readers.",
+      "negative_acceptance_tests": [
+        "Verify blank numeric field sends null/omitted instead of 0.",
+        "Verify greenhouse_capability is never sent on open_field."
+      ],
+      "definition_of_done": "Form enforces strict PrePlantingRequest/WorkflowRequest schema rules and maps 422 errors accurately.",
+      "safety_invariants": {
+        "allow_preplant_actuation": false,
+        "allow_open_field_ventilation": false,
+        "window_a_and_b_independent": true,
+        "camera_upload_separate_from_inference": true,
+        "silent_mock_fallback_forbidden": true
+      }
+    },
+    {
+      "screen_id": "SCR-C01",
+      "family": "C_PRE_PLANTING",
+      "name_en": "Selected-Crop Suitability Assessment (J1 & J4)",
+      "name_ar": "تقييم ملاءمة المحصول المختار",
+      "purpose": "Render backend Rule 1 + weather/greenhouse context + Rule 2 suitability output for a selected crop without actuation.",
+      "route_proposal": "/pre-planting/selected",
+      "applicable_journeys": [
+        "J1",
+        "J4"
+      ],
+      "entry_conditions": [
+        "environment in {open_field, greenhouse}, scenario=plant_selected_crop, crop != null."
+      ],
+      "authorization_boundaries": "Candidate POST endpoints; advisory only; NEVER exposes pump or window actuation.",
+      "layout_and_components": [
+        "AgriPageHeader",
+        "SuitabilityIndicatorCard",
+        "AgriStatusBanner"
+      ],
+      "required_inputs": [],
+      "validation_and_units": "Backend response rendered verbatim; missing values shown as '--'.",
+      "current_endpoint_ids": [
+        "ep_v1_pre_planting_evaluate_post",
+        "ep_v1_workflow_evaluate_post"
+      ],
+      "proposed_contract_ids": [
+        "G06-PREPLANT-PERSIST-V1"
+      ],
+      "feature_availability_state": "CURRENT_SOURCE_BACKED_CANDIDATE",
+      "production_exposure_approved": false,
+      "data_to_ui_mapping": {
+        "suitability": "Verdict badge",
+        "limiting_factors": "Reason list",
+        "safety": "Pre-plant non-actuation note"
+      },
+      "user_interactions": [
+        "Inspect suitability breakdown",
+        "Open SCR-C03 Details",
+        "Adjust inputs on SCR-B06"
+      ],
+      "happy_path": "Displays backend suitability verdict, seasonal warnings, and explicit Advisory-Only banner.",
+      "states": {
+        "loading": "AgriLoadingSkeleton cards.",
+        "empty": "If backend returns no limiting factors, show 'No limiting factors reported' without inventing details.",
+        "stale": "Show evaluation timestamp + inputs snapshot age.",
+        "unknown": "Unknown verdict string renders raw backend status with warning.",
+        "degraded": "Show partial context notice if weather resolution failed during evaluation.",
+        "unsupported": "Unsupported/archived crop renders backend rejection clearly without fallback crop.",
+        "offline": "Cached prior evaluation read-only; re-evaluate disabled.",
+        "unauthorized": "401/403 handled via SCR-A04.",
+        "error_and_retry": "422/500 error banner + Retry."
+      },
+      "accessibility_and_localization": "Non-color-only verdict icons + RTL/LTR layout; zero actuation buttons in DOM.",
+      "negative_acceptance_tests": [
+        "Verify zero pump/ventilation action buttons exist on J1 and J4."
+      ],
+      "definition_of_done": "J1/J4 selected-crop output renders truthfully with zero actuation affordances.",
+      "safety_invariants": {
+        "allow_preplant_actuation": false,
+        "allow_open_field_ventilation": false,
+        "window_a_and_b_independent": true,
+        "camera_upload_separate_from_inference": true,
+        "silent_mock_fallback_forbidden": true
+      }
+    },
+    {
+      "screen_id": "SCR-C02",
+      "family": "C_PRE_PLANTING",
+      "name_en": "Ranked Crop Alternatives (J2 & J5)",
+      "name_ar": "المقارنة والبدائل المرتبة للمحاصيل",
+      "purpose": "Render backend-ranked crop recommendations when no crop was pre-selected (scenario=recommend_crop).",
+      "route_proposal": "/pre-planting/ranked",
+      "applicable_journeys": [
+        "J2",
+        "J5"
+      ],
+      "entry_conditions": [
+        "scenario=recommend_crop, crop=null."
+      ],
+      "authorization_boundaries": "Candidate POST endpoints; backend owns ranking; zero client-side sorting/filtering overrides.",
+      "layout_and_components": [
+        "AgriPageHeader",
+        "SuitabilityIndicatorCard",
+        "AgriStatusBanner"
+      ],
+      "required_inputs": [],
+      "validation_and_units": "Preserve server rank order verbatim.",
+      "current_endpoint_ids": [
+        "ep_v1_pre_planting_evaluate_post",
+        "ep_v1_workflow_evaluate_post"
+      ],
+      "proposed_contract_ids": [
+        "G06-PREPLANT-PERSIST-V1"
+      ],
+      "feature_availability_state": "CURRENT_SOURCE_BACKED_CANDIDATE",
+      "production_exposure_approved": false,
+      "data_to_ui_mapping": {
+        "recommendations[]": "Ordered rank list",
+        "recommendations[].crop": "Localized crop name",
+        "recommendations[].score": "Backend score"
+      },
+      "user_interactions": [
+        "Tap ranked crop to open SCR-C03",
+        "Re-run with edited inputs"
+      ],
+      "happy_path": "Displays ranked crops in backend order with separate ML-pipeline availability chips.",
+      "states": {
+        "loading": "Skeleton list.",
+        "empty": "Empty ranking state ('No suitable crops matched constraints') with edit-inputs CTA.",
+        "stale": "Timestamped cached result pill.",
+        "unknown": "Unknown rank field handled safely.",
+        "degraded": "Weather fallback/unavailable notice if weather provider failed.",
+        "unsupported": "Disabled crops never synthetically inserted.",
+        "offline": "Cached ranking snapshot read-only.",
+        "unauthorized": "401/403 handled cleanly.",
+        "error_and_retry": "Error banner + Retry."
+      },
+      "accessibility_and_localization": "Clear rank numbers (1, 2, 3...) + score + model support distinction.",
+      "negative_acceptance_tests": [
+        "Verify client never re-sorts or fabricates rankings when backend returns empty list."
+      ],
+      "definition_of_done": "Backend ranking order and pre-plant non-actuation invariants verified.",
+      "safety_invariants": {
+        "allow_preplant_actuation": false,
+        "allow_open_field_ventilation": false,
+        "window_a_and_b_independent": true,
+        "camera_upload_separate_from_inference": true,
+        "silent_mock_fallback_forbidden": true
+      }
+    },
+    {
+      "screen_id": "SCR-C03",
+      "family": "C_PRE_PLANTING",
+      "name_en": "Suitability Details, Reasons & Limitations",
+      "name_ar": "تفاصيل الملاءمة والأسباب والقيود العلمية",
+      "purpose": "Show detailed soil/climate factor evaluations, season/region trust provenance, and scientific disclaimers for any pre-planting result.",
+      "route_proposal": "/pre-planting/details",
+      "applicable_journeys": [
+        "J1",
+        "J2",
+        "J4",
+        "J5"
+      ],
+      "entry_conditions": [
+        "Pre-planting evaluation result selected from SCR-C01 or SCR-C02."
+      ],
+      "authorization_boundaries": "Read-only drilldown of backend pre-planting payload.",
+      "layout_and_components": [
+        "AgriPageHeader",
+        "SuitabilityIndicatorCard",
+        "AgriStatusBanner"
+      ],
+      "required_inputs": [],
+      "validation_and_units": "No user inputs.",
+      "current_endpoint_ids": [
+        "ep_v1_profiles_crops_by_id_get",
+        "ep_v1_pre_planting_evaluate_post"
+      ],
+      "proposed_contract_ids": [],
+      "feature_availability_state": "CURRENT_SOURCE_BACKED_CANDIDATE",
+      "production_exposure_approved": false,
+      "data_to_ui_mapping": {
+        "factor_checks[]": "Parameter vs optimal range rows",
+        "region_trust": "Trusted farm_locations vs caller-declared unverified label",
+        "limitations[]": "Scientific limitations"
+      },
+      "user_interactions": [
+        "Expand factor checks",
+        "Compare against crop profile thresholds"
+      ],
+      "happy_path": "Farmer inspects why a crop scored suitable/conditional/unsuitable plus region trust provenance.",
+      "states": {
+        "loading": "Skeleton detail sections.",
+        "empty": "Empty factor list message.",
+        "stale": "Displays parent evaluation timestamp.",
+        "unknown": "Unverified caller-declared month/region explicitly labeled 'Unverified Caller Input'.",
+        "degraded": "Missing weather factors labeled '-- (unavailable)'.",
+        "unsupported": "Displays explicit note if crop lacks climate/disease ML pipeline.",
+        "offline": "Works from cached parent evaluation.",
+        "unauthorized": "401/403 handled cleanly.",
+        "error_and_retry": "Profile detail fetch error banner + Retry."
+      },
+      "accessibility_and_localization": "Structured table accessible to screen readers in LTR/RTL.",
+      "negative_acceptance_tests": [
+        "Verify caller-declared region is never labeled as verified farm geography."
+      ],
+      "definition_of_done": "Detailed reasons, provenance, and limitations render accurately with zero actuation.",
+      "safety_invariants": {
+        "allow_preplant_actuation": false,
+        "allow_open_field_ventilation": false,
+        "window_a_and_b_independent": true,
+        "camera_upload_separate_from_inference": true,
+        "silent_mock_fallback_forbidden": true
+      }
+    },
+    {
+      "screen_id": "SCR-D01",
+      "family": "D_CULTIVATION_MONITORING",
+      "name_en": "Open-Field Monitoring Dashboard (J3)",
+      "name_ar": "لوحة مراقبة الحقل المكشوف",
+      "purpose": "Primary dashboard for existing open-field crops showing weather/soil telemetry, optional Rule 4 irrigation summary, optional Rule 5 disease card, and zero greenhouse ventilation UI.",
+      "route_proposal": "/monitoring/open-field",
+      "applicable_journeys": [
+        "J3"
+      ],
+      "entry_conditions": [
+        "Unit environment == open_field, active crop session."
+      ],
+      "authorization_boundaries": "Candidate workflow/monitoring endpoints; ventilation endpoints strictly forbidden.",
+      "layout_and_components": [
+        "AgriPageHeader",
+        "SensorMetricCard",
+        "FreshnessQualityBadge",
+        "IrrigationAccountingCard",
+        "CameraInferenceStatusCard",
+        "AgriStatusBanner"
+      ],
+      "required_inputs": [],
+      "validation_and_units": "Display only; missing metrics render '--'.",
+      "current_endpoint_ids": [
+        "ep_v1_workflow_monitor_post",
+        "ep_v1_workflow_evaluate_post",
+        "ep_v1_irrigation_state_get",
+        "ep_v1_providers_get"
+      ],
+      "proposed_contract_ids": [
+        "G01-SESSIONS-LIST-V1",
+        "G04-ALERTS-LIST-V1"
+      ],
+      "feature_availability_state": "CURRENT_SOURCE_BACKED_CANDIDATE",
+      "production_exposure_approved": false,
+      "data_to_ui_mapping": {
+        "weather": "Weather card + provenance",
+        "rule4": "Independent irrigation advisory card",
+        "disease": "Independent camera/R5 card"
+      },
+      "user_interactions": [
+        "Refresh monitoring snapshot",
+        "Drill into SCR-D03/D04",
+        "Open Irrigation SCR-E01",
+        "Open Disease SCR-G01"
+      ],
+      "happy_path": "Renders open-field weather, soil, irrigation advisory, and crop-health entry cleanly without any greenhouse ventilation UI.",
+      "states": {
+        "loading": "Skeleton dashboard grid.",
+        "empty": "No monitoring observations recorded yet.",
+        "stale": "Stale badge on cards exceeding cadence threshold.",
+        "unknown": "Unknown sensor/irrigation state shown explicitly.",
+        "degraded": "If Rule 4 or weather failed, isolate warning to that card while keeping others visible.",
+        "unsupported": "Greenhouse climate forecast & Rule 3 ventilation permanently absent (NOT_APPLICABLE for open_field).",
+        "offline": "Read-only cached dashboard + Offline Banner.",
+        "unauthorized": "401/403 handled via SCR-A04.",
+        "error_and_retry": "Normalized error banner + Retry."
+      },
+      "accessibility_and_localization": "Responsive 1/2/3-col grid; no ventilation route or tab reachable.",
+      "negative_acceptance_tests": [
+        "Verify Rule 3 / Window A / Window B widgets NEVER mount in J3."
+      ],
+      "definition_of_done": "J3 dashboard keeps branches isolated and excludes greenhouse ventilation.",
+      "safety_invariants": {
+        "allow_preplant_actuation": false,
+        "allow_open_field_ventilation": false,
+        "window_a_and_b_independent": true,
+        "camera_upload_separate_from_inference": true,
+        "silent_mock_fallback_forbidden": true
+      }
+    },
+    {
+      "screen_id": "SCR-D02",
+      "family": "D_CULTIVATION_MONITORING",
+      "name_en": "Greenhouse Monitoring Dashboard (J6)",
+      "name_ar": "لوحة مراقبة الصوبة الزراعية",
+      "purpose": "Primary dashboard for existing greenhouse crops presenting indoor sensors, 10-min climate forecast status, and strictly separate Rule 3, Rule 4, and Rule 5 branch cards.",
+      "route_proposal": "/monitoring/greenhouse",
+      "applicable_journeys": [
+        "J6"
+      ],
+      "entry_conditions": [
+        "Unit environment == greenhouse, active crop session."
+      ],
+      "authorization_boundaries": "Candidate monitoring endpoints; physical actuation blocked until commissioned.",
+      "layout_and_components": [
+        "AgriPageHeader",
+        "SensorMetricCard",
+        "FreshnessQualityBadge",
+        "VentilationWindowCard",
+        "IrrigationAccountingCard",
+        "CameraInferenceStatusCard",
+        "AgriStatusBanner"
+      ],
+      "required_inputs": [],
+      "validation_and_units": "Never combine R3/R4/R5 or Window A/B into a single status.",
+      "current_endpoint_ids": [
+        "ep_v1_workflow_monitor_post",
+        "ep_v1_workflow_evaluate_post",
+        "ep_v1_iot_status_get",
+        "ep_v1_irrigation_state_get",
+        "ep_v1_models_registry_get"
+      ],
+      "proposed_contract_ids": [
+        "G01-SESSIONS-LIST-V1",
+        "G04-ALERTS-LIST-V1"
+      ],
+      "feature_availability_state": "CURRENT_SOURCE_BACKED_CANDIDATE",
+      "production_exposure_approved": false,
+      "data_to_ui_mapping": {
+        "indoor_sensors": "BME280/BH1750/MQ135 cards",
+        "climate_forecast": "10-min forecast card (tomato/cucumber only)",
+        "rule3": "Separate Rule 3 card",
+        "rule4": "Separate Rule 4 card",
+        "rule5": "Separate Rule 5 card"
+      },
+      "user_interactions": [
+        "Refresh",
+        "Open SCR-D05 Climate & Branches",
+        "Open SCR-F01 Ventilation",
+        "Open SCR-E01 Irrigation",
+        "Open SCR-G01 Camera"
+      ],
+      "happy_path": "Displays independent indoor metrics, climate pipeline status, and separate R3/R4/R5 cards with Window A and Window B clearly distinct.",
+      "states": {
+        "loading": "Skeleton dashboard.",
+        "empty": "No greenhouse readings recorded yet; prompt telemetry cadence.",
+        "stale": "Readings older than 5-min cadence marked Stale.",
+        "unknown": "Unknown Window A/B physical states labeled Unknown.",
+        "degraded": "Failure in one branch (e.g. climate model not loaded) leaves R4/R5 unaffected.",
+        "unsupported": "Non-tomato/cucumber crops mark climate forecast Unsupported (no fallback).",
+        "offline": "Read-only cached snapshot + Offline Banner.",
+        "unauthorized": "401/403 handled cleanly.",
+        "error_and_retry": "Error banner + Retry."
+      },
+      "accessibility_and_localization": "Separate landmark regions for R3, R4, R5, Window A, and Window B.",
+      "negative_acceptance_tests": [
+        "Verify failure in Rule 3 does not hide or fail Rule 4 or Rule 5."
+      ],
+      "definition_of_done": "J6 dashboard enforces R3/R4/R5 and Window A/B separation across all states.",
+      "safety_invariants": {
+        "allow_preplant_actuation": false,
+        "allow_open_field_ventilation": false,
+        "window_a_and_b_independent": true,
+        "camera_upload_separate_from_inference": true,
+        "silent_mock_fallback_forbidden": true
+      }
+    },
+    {
+      "screen_id": "SCR-D03",
+      "family": "D_CULTIVATION_MONITORING",
+      "name_en": "Sensor Detail, Provenance & Freshness",
+      "name_ar": "تفاصيل المستشعر والمصدر والحداثة",
+      "purpose": "Show detailed metadata, unit, provenance, calibration state, physical hardware caveats (BH1750/BME280/MQ135/YF-S401/float), and latest reading for one sensor.",
+      "route_proposal": "/monitoring/sensors/:sensorId",
+      "applicable_journeys": [
+        "J3",
+        "J6"
+      ],
+      "entry_conditions": [
+        "Sensor selected from SCR-B03 or SCR-D01/D02."
+      ],
+      "authorization_boundaries": "Read-only sensor registry/status inspection.",
+      "layout_and_components": [
+        "AgriPageHeader",
+        "SensorMetricCard",
+        "FreshnessQualityBadge",
+        "AgriStatusBanner"
+      ],
+      "required_inputs": [
+        "sensorId"
+      ],
+      "validation_and_units": "Preserve raw values/units; never convert lux->PPFD/Iglob, MQ135->CO2 ppm, or uncalibrated pulses->litres.",
+      "current_endpoint_ids": [
+        "ep_v1_sensors_registry_get",
+        "ep_v1_sensors_mapping_get",
+        "ep_v1_iot_status_get"
+      ],
+      "proposed_contract_ids": [],
+      "feature_availability_state": "CURRENT_SOURCE_BACKED_CANDIDATE",
+      "production_exposure_approved": false,
+      "data_to_ui_mapping": {
+        "sensor.type": "Hardware model",
+        "sensor.unit": "Native unit",
+        "sensor.calibration_status": "Calibrated vs Uncalibrated badge",
+        "sensor.last_reading": "Value + UTC->local time"
+      },
+      "user_interactions": [
+        "Refresh sensor state",
+        "Open SCR-D04 history filtered to sensor"
+      ],
+      "happy_path": "Displays exact sensor capabilities, provenance, freshness age, and scientific limitations.",
+      "states": {
+        "loading": "Skeleton detail card.",
+        "empty": "No samples received for this sensor.",
+        "stale": "Stale warning with exact elapsed duration.",
+        "unknown": "Missing calibration or unknown sensor state labeled explicitly.",
+        "degraded": "Noisy/out-of-range flagged Suspect.",
+        "unsupported": "Unsupported derived conversions explicitly disabled with explanation.",
+        "offline": "Read-only cached last reading.",
+        "unauthorized": "401/403 handled cleanly.",
+        "error_and_retry": "Error banner + Retry."
+      },
+      "accessibility_and_localization": "Tabular figures for numbers/timestamps; non-color-only quality badges.",
+      "negative_acceptance_tests": [
+        "Verify BH1750 detail never displays PPFD or Iglob conversion.",
+        "Verify MQ135 never displays true CO2 ppm."
+      ],
+      "definition_of_done": "Sensor caveats and raw-unit preservation verified.",
+      "safety_invariants": {
+        "allow_preplant_actuation": false,
+        "allow_open_field_ventilation": false,
+        "window_a_and_b_independent": true,
+        "camera_upload_separate_from_inference": true,
+        "silent_mock_fallback_forbidden": true
+      }
+    },
+    {
+      "screen_id": "SCR-D04",
+      "family": "D_CULTIVATION_MONITORING",
+      "name_en": "Current & Historical Observations",
+      "name_ar": "القراءات الحالية والتاريخية",
+      "purpose": "Display chronological sensor observations as time-series charts and an accessible tabular view without interpolating missing gaps to zero.",
+      "route_proposal": "/monitoring/history",
+      "applicable_journeys": [
+        "J3",
+        "J6"
+      ],
+      "entry_conditions": [
+        "Active unit selected."
+      ],
+      "authorization_boundaries": "Proposed G02 paginated history contract; current backend holds 6-sample climate buffer without public paginated read GET.",
+      "layout_and_components": [
+        "AgriPageHeader",
+        "AgriTimeSeriesChart",
+        "FreshnessQualityBadge",
+        "AgriStatusBanner"
+      ],
+      "required_inputs": [
+        "timeRange (1h|6h|24h|7d)",
+        "selectedSeries"
+      ],
+      "validation_and_units": "UTC wire timestamps rendered in farm timezone; missing intervals remain visual gaps.",
+      "current_endpoint_ids": [
+        "ep_v1_sensors_mapping_get"
+      ],
+      "proposed_contract_ids": [
+        "G02-TELEMETRY-HISTORY-V1"
+      ],
+      "feature_availability_state": "PROPOSED_MOCK_ONLY",
+      "production_exposure_approved": false,
+      "data_to_ui_mapping": {
+        "series[].timestamp_utc": "X-axis farm local time",
+        "series[].value": "Plotted point (null=gap)",
+        "series[].quality": "Point quality marker"
+      },
+      "user_interactions": [
+        "Switch time window",
+        "Toggle Chart / Accessible Table",
+        "Inspect data point tooltip"
+      ],
+      "happy_path": "Displays chart with clear missing-data gaps and toggleable data table.",
+      "states": {
+        "loading": "Chart skeleton.",
+        "empty": "No historical samples in selected time range.",
+        "stale": "Shows latest sample age banner.",
+        "unknown": "Unknown quality points rendered with distinct hollow marker.",
+        "degraded": "Partial series gap warning.",
+        "unsupported": "Unavailable in live Wave 1 until G02 history GET exists (shows boundary note).",
+        "offline": "Cached read-only recent series.",
+        "unauthorized": "401/403 handled cleanly.",
+        "error_and_retry": "Error banner + Retry."
+      },
+      "accessibility_and_localization": "Full accessible table alternative for screen readers; LTR time progression preserved.",
+      "negative_acceptance_tests": [
+        "Verify null observations create chart gaps rather than plotting 0."
+      ],
+      "definition_of_done": "Time-series & accessible table preserve missing data and timezone accuracy.",
+      "safety_invariants": {
+        "allow_preplant_actuation": false,
+        "allow_open_field_ventilation": false,
+        "window_a_and_b_independent": true,
+        "camera_upload_separate_from_inference": true,
+        "silent_mock_fallback_forbidden": true
+      }
+    },
+    {
+      "screen_id": "SCR-D05",
+      "family": "D_CULTIVATION_MONITORING",
+      "name_en": "Climate Prediction & Branch Separation (R3 / R4 / R5)",
+      "name_ar": "تنبؤ المناخ وفصل المسارات (R3 / R4 / R5)",
+      "purpose": "Present the 10-min greenhouse climate forecast requirements (6 samples, 5-min cadence, 10 features, tomato/cucumber only, CatBoost diagnostic vs persistence policy) and separate R3/R4/R5 outputs.",
+      "route_proposal": "/monitoring/climate-branches",
+      "applicable_journeys": [
+        "J6"
+      ],
+      "entry_conditions": [
+        "Unit environment == greenhouse."
+      ],
+      "authorization_boundaries": "Candidate /api/v1/cycle, /api/v1/workflow/evaluate, /api/v1/models/registry; diagnostic CatBoost never labeled as deployed temp forecast.",
+      "layout_and_components": [
+        "AgriPageHeader",
+        "AgriTimeSeriesChart",
+        "FreshnessQualityBadge",
+        "AgriStatusBanner"
+      ],
+      "required_inputs": [
+        "optional run_climate_cycle intent"
+      ],
+      "validation_and_units": "6 cadenced samples at 5-min spacing; finite physical bounds; tomato/cucumber only.",
+      "current_endpoint_ids": [
+        "ep_v1_cycle_post",
+        "ep_v1_workflow_evaluate_post",
+        "ep_v1_models_registry_get",
+        "ep_v1_models_get"
+      ],
+      "proposed_contract_ids": [],
+      "feature_availability_state": "CURRENT_SOURCE_BACKED_CANDIDATE",
+      "production_exposure_approved": false,
+      "data_to_ui_mapping": {
+        "climate.temperature_policy": "persistence_fallback vs GRU",
+        "climate.buffer_ready": "x/6 samples badge",
+        "branches.rule3": "Ventilation branch card",
+        "branches.rule4": "Irrigation branch card",
+        "branches.rule5": "Disease advisory branch card"
+      },
+      "user_interactions": [
+        "Inspect 6-sample buffer readiness",
+        "Compare R3/R4/R5 independent outcomes"
+      ],
+      "happy_path": "Shows 6/6 cadenced readiness, exact model policy (tomato persistence temp / GRU RH; cucumber 122-feature LightGBM/XGBoost/ET), and independent R3/R4/R5 cards.",
+      "states": {
+        "loading": "Skeleton branch cards.",
+        "empty": "Buffer at 0/6 samples — explains 30-min cadence requirement.",
+        "stale": "Cadence broken / stale samples invalidate climate inference cleanly.",
+        "unknown": "Unloaded model status shown as Unknown/Not Loaded.",
+        "degraded": "If climate model fails or buffer <6, R4 irrigation & R5 disease remain independently readable.",
+        "unsupported": "Any crop other than tomato or cucumber shows Unsupported Climate Pipeline (no fallback).",
+        "offline": "Cached last forecast read-only.",
+        "unauthorized": "401/403 handled cleanly.",
+        "error_and_retry": "422/500 error banner + Retry."
+      },
+      "accessibility_and_localization": "Three distinct cards for R3, R4, R5 with explicit status icons and localized labels.",
+      "negative_acceptance_tests": [
+        "Verify tomato diagnostic CatBoost output is never shown as deployed temperature forecast.",
+        "Verify unsupported crop never uses tomato/cucumber model."
+      ],
+      "definition_of_done": "Climate policy and R3/R4/R5 branch isolation verified.",
+      "safety_invariants": {
+        "allow_preplant_actuation": false,
+        "allow_open_field_ventilation": false,
+        "window_a_and_b_independent": true,
+        "camera_upload_separate_from_inference": true,
+        "silent_mock_fallback_forbidden": true
+      }
+    },
+    {
+      "screen_id": "SCR-E01",
+      "family": "E_IRRIGATION",
+      "name_en": "Water Availability, Safety & Rule 4 Recommendation",
+      "name_ar": "توافر المياه والأمان وتوصية الري (Rule 4)",
+      "purpose": "Show backend irrigation state, float-switch discrete level (never tank %), safety interlocks, and Rule 4 recommendation separately from actuation.",
+      "route_proposal": "/irrigation/overview",
+      "applicable_journeys": [
+        "J3",
+        "J6"
+      ],
+      "entry_conditions": [
+        "Existing cultivation J3 or J6 (blocked on pre-planting J1/J2/J4/J5)."
+      ],
+      "authorization_boundaries": "Candidate GET /api/v1/irrigation/state; recommendation != water delivered.",
+      "layout_and_components": [
+        "AgriPageHeader",
+        "IrrigationAccountingCard",
+        "FreshnessQualityBadge",
+        "AgriStatusBanner"
+      ],
+      "required_inputs": [],
+      "validation_and_units": "Float switches shown strictly as discrete states (low_ok / low_triggered / contradictory / unknown); never percent.",
+      "current_endpoint_ids": [
+        "ep_v1_irrigation_state_get",
+        "ep_v1_workflow_evaluate_post"
+      ],
+      "proposed_contract_ids": [],
+      "feature_availability_state": "CURRENT_SOURCE_BACKED_CANDIDATE",
+      "production_exposure_approved": false,
+      "data_to_ui_mapping": {
+        "irrigation_state.daily_used_litres": "Used today (if calibrated)",
+        "irrigation_state.tank_switches": "Discrete float state",
+        "rule4.recommended_dose": "Advisory dose"
+      },
+      "user_interactions": [
+        "Refresh irrigation state",
+        "Open SCR-E02 Pump Lifecycle",
+        "Open SCR-E03 Accounting"
+      ],
+      "happy_path": "Displays discrete water safety status and backend Rule 4 recommendation clearly separated from physical execution.",
+      "states": {
+        "loading": "Skeleton cards.",
+        "empty": "No irrigation recommendations generated yet.",
+        "stale": "Stale tank/state timestamp badge.",
+        "unknown": "Contradictory or missing float switches render Tank Water State Unknown.",
+        "degraded": "Open-field evaluation without simulation opt-in notes advisory/simulation limitation.",
+        "unsupported": "Pre-planting journeys J1/J2/J4/J5 block this screen completely.",
+        "offline": "Read-only cached irrigation state; action buttons disabled.",
+        "unauthorized": "401/403 handled cleanly.",
+        "error_and_retry": "Error banner + Retry."
+      },
+      "accessibility_and_localization": "Non-color-only safety status; explicit units.",
+      "negative_acceptance_tests": [
+        "Verify two float switches never render a tank percentage like '50%' or '75%'."
+      ],
+      "definition_of_done": "Discrete float representation and advisory-vs-delivery separation verified.",
+      "safety_invariants": {
+        "allow_preplant_actuation": false,
+        "allow_open_field_ventilation": false,
+        "window_a_and_b_independent": true,
+        "camera_upload_separate_from_inference": true,
+        "silent_mock_fallback_forbidden": true
+      }
+    },
+    {
+      "screen_id": "SCR-E02",
+      "family": "E_IRRIGATION",
+      "name_en": "Pump Operation Lifecycle",
+      "name_ar": "دورة حياة تشغيل المضخة",
+      "purpose": "Display pump operation lifecycle states (requested -> authorized -> dispatched -> acknowledged -> confirmed/unknown) with explicit simulation/uncommissioned disclosure.",
+      "route_proposal": "/irrigation/pump-lifecycle",
+      "applicable_journeys": [
+        "J3",
+        "J6"
+      ],
+      "entry_conditions": [
+        "Existing cultivation J3 or J6."
+      ],
+      "authorization_boundaries": "Simulation lifecycle routes are SIMULATION_ONLY and excluded from normal farmer production execution; hardware is BLOCKED.",
+      "layout_and_components": [
+        "AgriPageHeader",
+        "OperationLifecycleTimeline",
+        "AgriStatusBanner"
+      ],
+      "required_inputs": [],
+      "validation_and_units": "Preserve exact lifecycle state string; requested/dispatched != confirmed.",
+      "current_endpoint_ids": [
+        "ep_v1_pump_sim_operations_get",
+        "ep_v1_pump_sim_operation_by_id_get",
+        "ep_v1_iot_status_get"
+      ],
+      "proposed_contract_ids": [],
+      "feature_availability_state": "SIMULATION_ONLY",
+      "production_exposure_approved": false,
+      "data_to_ui_mapping": {
+        "operation.state": "Timeline step",
+        "operation.expires_at_utc": "Expiry countdown",
+        "iot_status.mode": "Hardware blocked/disabled badge"
+      },
+      "user_interactions": [
+        "Inspect operation timeline",
+        "Filter operations by state"
+      ],
+      "happy_path": "Shows operation timeline distinguishing requested, dispatched, acknowledged, and confirmed vs unknown.",
+      "states": {
+        "loading": "Skeleton timeline.",
+        "empty": "No pump operations recorded.",
+        "stale": "Stale operation snapshot badge.",
+        "unknown": "Dispatched without confirmation renders 'Physical Confirmation Unknown'.",
+        "degraded": "Uncommissioned hardware banner always visible while iot_status.mode=disabled.",
+        "unsupported": "Simulation mutation controls disabled in farmer UI.",
+        "offline": "Cached read-only operation history.",
+        "unauthorized": "401/403 handled cleanly.",
+        "error_and_retry": "Error banner + Retry."
+      },
+      "accessibility_and_localization": "Timeline direction mirrors in RTL; step states have icon + label.",
+      "negative_acceptance_tests": [
+        "Verify 'dispatched' never renders a green 'Completed' checkmark."
+      ],
+      "definition_of_done": "Operation timeline preserves state distinctions and simulation disclosure.",
+      "safety_invariants": {
+        "allow_preplant_actuation": false,
+        "allow_open_field_ventilation": false,
+        "window_a_and_b_independent": true,
+        "camera_upload_separate_from_inference": true,
+        "silent_mock_fallback_forbidden": true
+      }
+    },
+    {
+      "screen_id": "SCR-E03",
+      "family": "E_IRRIGATION",
+      "name_en": "Reserved, Delivered & Uncertain Water Accounting",
+      "name_ar": "محاسبة المياه المحجوزة والمسلّمة وغير المؤكدة",
+      "purpose": "Present water accounting buckets (reserved, confirmed delivered, uncertain/unreconciled) and block litre conversion when YF-S401 is uncalibrated.",
+      "route_proposal": "/irrigation/water-accounting",
+      "applicable_journeys": [
+        "J3",
+        "J6"
+      ],
+      "entry_conditions": [
+        "Existing cultivation J3 or J6."
+      ],
+      "authorization_boundaries": "Simulation accounting GET is SIMULATION_READ_ONLY; confirmed-dose POST is TRUSTED_INTERNAL_ADAPTER_ONLY (never exposed to Flutter).",
+      "layout_and_components": [
+        "AgriPageHeader",
+        "IrrigationAccountingCard",
+        "FreshnessQualityBadge",
+        "AgriStatusBanner"
+      ],
+      "required_inputs": [],
+      "validation_and_units": "Uncalibrated pulses shown as raw pulse counts only; never converted to litres.",
+      "current_endpoint_ids": [
+        "ep_v1_pump_sim_accounting_get",
+        "ep_v1_irrigation_state_get"
+      ],
+      "proposed_contract_ids": [],
+      "feature_availability_state": "SIMULATION_ONLY",
+      "production_exposure_approved": false,
+      "data_to_ui_mapping": {
+        "accounting.reserved_litres": "Reserved bucket",
+        "accounting.delivered_litres": "Confirmed delivered bucket",
+        "accounting.uncertain_litres": "Uncertain/unreconciled bucket"
+      },
+      "user_interactions": [
+        "Inspect accounting breakdown",
+        "Inspect flow sensor calibration status"
+      ],
+      "happy_path": "Displays separate reserved, delivered, and uncertain water rows cleanly.",
+      "states": {
+        "loading": "Skeleton accounting rows.",
+        "empty": "Zero recorded water cycles yet.",
+        "stale": "Stale accounting sync warning.",
+        "unknown": "Uncertain volume highlighted when flow sensor unconfirmed.",
+        "degraded": "Uncalibrated YF-S401 hides litre totals and displays raw pulses + calibration warning.",
+        "unsupported": "Trusted internal write (/api/v1/irrigation/confirmed-dose) never exposed in UI.",
+        "offline": "Read-only cached accounting snapshot.",
+        "unauthorized": "401/403 handled cleanly.",
+        "error_and_retry": "Error banner + Retry."
+      },
+      "accessibility_and_localization": "Tabular numbers for all volumes/pulses; clear EN/AR unit labels.",
+      "negative_acceptance_tests": [
+        "Verify uncalibrated YF-S401 pulses are never displayed as litres."
+      ],
+      "definition_of_done": "Water accounting keeps buckets and calibration state unambiguous.",
+      "safety_invariants": {
+        "allow_preplant_actuation": false,
+        "allow_open_field_ventilation": false,
+        "window_a_and_b_independent": true,
+        "camera_upload_separate_from_inference": true,
+        "silent_mock_fallback_forbidden": true
+      }
+    },
+    {
+      "screen_id": "SCR-E04",
+      "family": "E_IRRIGATION",
+      "name_en": "Approved Manual/Scheduled Intent, Stop & Reconciliation",
+      "name_ar": "طلب التشغيل اليدوي أو المجدول والإيقاف والمطابقة",
+      "purpose": "Present future G02 approved irrigation schedule/manual intent, safe stop request, dose/runtime limits, and reconciliation when commissioned; blocked in Wave 1.",
+      "route_proposal": "/irrigation/schedule-control",
+      "applicable_journeys": [
+        "J6"
+      ],
+      "entry_conditions": [
+        "Existing greenhouse (or authorized J3) with future G02 + commissioned hardware."
+      ],
+      "authorization_boundaries": "PROPOSED_MOCK_ONLY + BLOCKED while hardware is uncommissioned and G02 is unapproved.",
+      "layout_and_components": [
+        "AgriPageHeader",
+        "SafetyConfirmDialog",
+        "OperationLifecycleTimeline",
+        "AgriStatusBanner"
+      ],
+      "required_inputs": [
+        "requestedDoseOrRuntime",
+        "commandExpirySeconds"
+      ],
+      "validation_and_units": "Positive bounded runtime/dose; requires explicit confirmation modal; no offline queuing.",
+      "current_endpoint_ids": [
+        "ep_v1_iot_status_get"
+      ],
+      "proposed_contract_ids": [
+        "G02-PUMP-INTENT-V1",
+        "G02-PUMP-STOP-V1"
+      ],
+      "feature_availability_state": "BLOCKED",
+      "production_exposure_approved": false,
+      "data_to_ui_mapping": {
+        "iot_status.actuation_enabled": "Hard gate disabling controls when false",
+        "intent.expiry": "Command TTL"
+      },
+      "user_interactions": [
+        "View blocked/commissioning explanation",
+        "(Mock profile only) Submit intent or Stop"
+      ],
+      "happy_path": "In live Wave 1, displays clear 'Hardware Not Commissioned / Contract Pending G02' disabled state; in CP02B mock mode, demonstrates confirmation -> requested -> dispatched -> reconciliation.",
+      "states": {
+        "loading": "Skeleton control card.",
+        "empty": "No scheduled irrigation intents.",
+        "stale": "Block action if telemetry is stale.",
+        "unknown": "Show reconciliation prompt if previous command ended in unknown state.",
+        "degraded": "Disabled when float-switch interlock triggered.",
+        "unsupported": "Disabled in Wave 1 live candidate profile (BLOCKED).",
+        "offline": "Hard disabled offline (never queue actuation offline).",
+        "unauthorized": "401/403 handled cleanly.",
+        "error_and_retry": "Refusal reason banner + Retry."
+      },
+      "accessibility_and_localization": "12dp+ spacing between Stop and Start buttons; >=48dp touch targets.",
+      "negative_acceptance_tests": [
+        "Verify controls are disabled offline.",
+        "Verify controls are disabled when iot_status.actuation_enabled=false."
+      ],
+      "definition_of_done": "Safe intent gating, non-queuing offline rule, and blocked Wave 1 disclosure verified.",
+      "safety_invariants": {
+        "allow_preplant_actuation": false,
+        "allow_open_field_ventilation": false,
+        "window_a_and_b_independent": true,
+        "camera_upload_separate_from_inference": true,
+        "silent_mock_fallback_forbidden": true
+      }
+    },
+    {
+      "screen_id": "SCR-F01",
+      "family": "F_GREENHOUSE_VENTILATION",
+      "name_en": "Greenhouse Ventilation Overview & Weather/Dwell Constraints",
+      "name_ar": "نظرة عامة على تهوية الصوبة وقيود الطقس والتشغيل",
+      "purpose": "Summarize Rule 3 ventilation advisory, weather/rain/wind interlocks, minimum dwell constraints, and independent Window A and Window B summary cards.",
+      "route_proposal": "/ventilation/overview",
+      "applicable_journeys": [
+        "J6"
+      ],
+      "entry_conditions": [
+        "Unit environment == greenhouse AND existing cultivation J6 (HARD BLOCKED on J1-J5)."
+      ],
+      "authorization_boundaries": "Simulation-read candidate /api/v1/vent-simulation/state; hardware BLOCKED; never accessible in open_field.",
+      "layout_and_components": [
+        "AgriPageHeader",
+        "VentilationWindowCard",
+        "FreshnessQualityBadge",
+        "AgriStatusBanner"
+      ],
+      "required_inputs": [],
+      "validation_and_units": "Window A and Window B rendered as two distinct cards; PWM never shown as physical angle.",
+      "current_endpoint_ids": [
+        "ep_v1_vent_sim_state_get",
+        "ep_v1_iot_status_get",
+        "ep_v1_workflow_evaluate_post"
+      ],
+      "proposed_contract_ids": [],
+      "feature_availability_state": "SIMULATION_ONLY",
+      "production_exposure_approved": false,
+      "data_to_ui_mapping": {
+        "window_a": "Independent Window A card",
+        "window_b": "Independent Window B card",
+        "dwell_constraint": "Dwell timer",
+        "weather_safety": "Rain/wind interlock status"
+      },
+      "user_interactions": [
+        "Open Window A SCR-F02",
+        "Open Window B SCR-F03",
+        "Inspect Interlocks SCR-F04"
+      ],
+      "happy_path": "Displays Rule 3 summary, weather/dwell constraints, and two separate cards for Window A and Window B.",
+      "states": {
+        "loading": "Skeleton two-window layout.",
+        "empty": "No ventilation evaluations recorded yet.",
+        "stale": "Stale vent state badge.",
+        "unknown": "Missing position feedback displays 'Physical Position Unknown'.",
+        "degraded": "Missing outdoor wind/rain sensor triggers weather safety unknown warning.",
+        "unsupported": "HARD BLOCKED on open_field plots (J1-J3) and pre-planting (J4/J5).",
+        "offline": "Read-only cached summary; controls disabled.",
+        "unauthorized": "401/403 handled cleanly.",
+        "error_and_retry": "Error banner + Retry."
+      },
+      "accessibility_and_localization": "Two separate semantic landmarks for Window A and Window B in LTR/RTL.",
+      "negative_acceptance_tests": [
+        "Verify open_field plot cannot mount or navigate to SCR-F01."
+      ],
+      "definition_of_done": "Window A/B separation and open-field hard block verified.",
+      "safety_invariants": {
+        "allow_preplant_actuation": false,
+        "allow_open_field_ventilation": false,
+        "window_a_and_b_independent": true,
+        "camera_upload_separate_from_inference": true,
+        "silent_mock_fallback_forbidden": true
+      }
+    },
+    {
+      "screen_id": "SCR-F02",
+      "family": "F_GREENHOUSE_VENTILATION",
+      "name_en": "Window A Independent Control & Lifecycle",
+      "name_ar": "التحكم المستقل ودورة حياة النافذة أ",
+      "purpose": "Present Window A's independent requested target, confirmed vs unknown physical position, dwell state, and separate lifecycle history.",
+      "route_proposal": "/ventilation/window-a",
+      "applicable_journeys": [
+        "J6"
+      ],
+      "entry_conditions": [
+        "Greenhouse J6 context."
+      ],
+      "authorization_boundaries": "Simulation lifecycle read/evaluate only in Wave 1; physical SG90 actuator BLOCKED; proposed G02 intent disabled.",
+      "layout_and_components": [
+        "AgriPageHeader",
+        "VentilationWindowCard",
+        "OperationLifecycleTimeline",
+        "SafetyConfirmDialog",
+        "AgriStatusBanner"
+      ],
+      "required_inputs": [
+        "windowId=window_a (immutable)",
+        "requestedTargetPct (mock/G02 only)"
+      ],
+      "validation_and_units": "Requested target != confirmed physical position; PWM duty != physical angle.",
+      "current_endpoint_ids": [
+        "ep_v1_vent_sim_state_get",
+        "ep_v1_vent_sim_operation_by_id_get",
+        "ep_v1_iot_status_get"
+      ],
+      "proposed_contract_ids": [
+        "G02-VENT-INTENT-V1"
+      ],
+      "feature_availability_state": "BLOCKED",
+      "production_exposure_approved": false,
+      "data_to_ui_mapping": {
+        "window_a.requested_target": "Requested position",
+        "window_a.confirmed_position": "Confirmed or Unknown",
+        "window_a.history[]": "Window A only timeline"
+      },
+      "user_interactions": [
+        "Inspect Window A history",
+        "View blocked/commissioning gate"
+      ],
+      "happy_path": "Shows Window A state and history completely isolated from Window B.",
+      "states": {
+        "loading": "Skeleton Window A card.",
+        "empty": "No Window A operations recorded.",
+        "stale": "Stale Window A state badge.",
+        "unknown": "No position encoder -> 'Physical Position Unknown (Commanded Only)'.",
+        "degraded": "Interlock/dwell active notice.",
+        "unsupported": "Blocked on open_field or pre-planting; blocked in live Wave 1 hardware.",
+        "offline": "Read-only cached Window A state.",
+        "unauthorized": "401/403 handled cleanly.",
+        "error_and_retry": "Error banner + Retry."
+      },
+      "accessibility_and_localization": "Explicit 'Window A / النافذة أ' heading; never shares status with Window B.",
+      "negative_acceptance_tests": [
+        "Verify Window A request never mutates Window B displayed state."
+      ],
+      "definition_of_done": "Window A isolation and requested-vs-confirmed clarity verified.",
+      "safety_invariants": {
+        "allow_preplant_actuation": false,
+        "allow_open_field_ventilation": false,
+        "window_a_and_b_independent": true,
+        "camera_upload_separate_from_inference": true,
+        "silent_mock_fallback_forbidden": true
+      }
+    },
+    {
+      "screen_id": "SCR-F03",
+      "family": "F_GREENHOUSE_VENTILATION",
+      "name_en": "Window B Independent Control & Lifecycle",
+      "name_ar": "التحكم المستقل ودورة حياة النافذة ب",
+      "purpose": "Present Window B's independent requested target, confirmed vs unknown physical position, dwell state, and separate lifecycle history.",
+      "route_proposal": "/ventilation/window-b",
+      "applicable_journeys": [
+        "J6"
+      ],
+      "entry_conditions": [
+        "Greenhouse J6 context."
+      ],
+      "authorization_boundaries": "Simulation lifecycle read-only in Wave 1; physical SG90 actuator BLOCKED; proposed G02 intent disabled.",
+      "layout_and_components": [
+        "AgriPageHeader",
+        "VentilationWindowCard",
+        "OperationLifecycleTimeline",
+        "SafetyConfirmDialog",
+        "AgriStatusBanner"
+      ],
+      "required_inputs": [
+        "windowId=window_b (immutable)",
+        "requestedTargetPct (mock/G02 only)"
+      ],
+      "validation_and_units": "Requested target != confirmed physical position; PWM duty != physical angle.",
+      "current_endpoint_ids": [
+        "ep_v1_vent_sim_state_get",
+        "ep_v1_vent_sim_operation_by_id_get",
+        "ep_v1_iot_status_get"
+      ],
+      "proposed_contract_ids": [
+        "G02-VENT-INTENT-V1"
+      ],
+      "feature_availability_state": "BLOCKED",
+      "production_exposure_approved": false,
+      "data_to_ui_mapping": {
+        "window_b.requested_target": "Requested position",
+        "window_b.confirmed_position": "Confirmed or Unknown",
+        "window_b.history[]": "Window B only timeline"
+      },
+      "user_interactions": [
+        "Inspect Window B history",
+        "View blocked/commissioning gate"
+      ],
+      "happy_path": "Shows Window B state and history completely isolated from Window A.",
+      "states": {
+        "loading": "Skeleton Window B card.",
+        "empty": "No Window B operations recorded.",
+        "stale": "Stale Window B state badge.",
+        "unknown": "No position encoder -> 'Physical Position Unknown (Commanded Only)'.",
+        "degraded": "Interlock/dwell active notice.",
+        "unsupported": "Blocked on open_field or pre-planting; blocked in live Wave 1 hardware.",
+        "offline": "Read-only cached Window B state.",
+        "unauthorized": "401/403 handled cleanly.",
+        "error_and_retry": "Error banner + Retry."
+      },
+      "accessibility_and_localization": "Explicit 'Window B / النافذة ب' heading; never shares status with Window A.",
+      "negative_acceptance_tests": [
+        "Verify Window B request never alters Window A history."
+      ],
+      "definition_of_done": "Window B isolation and requested-vs-confirmed clarity verified.",
+      "safety_invariants": {
+        "allow_preplant_actuation": false,
+        "allow_open_field_ventilation": false,
+        "window_a_and_b_independent": true,
+        "camera_upload_separate_from_inference": true,
+        "silent_mock_fallback_forbidden": true
+      }
+    },
+    {
+      "screen_id": "SCR-F04",
+      "family": "F_GREENHOUSE_VENTILATION",
+      "name_en": "Interlocks, Refusal Reasons & Requested-vs-Confirmed Audit",
+      "name_ar": "الأقفال الوقائية وأسباب الرفض وتدقيق الحالة المؤكدة",
+      "purpose": "Detail active weather/safety interlocks, engineering overrides (read-only), refusal codes, and requested vs confirmed/unknown comparison for Window A and Window B.",
+      "route_proposal": "/ventilation/interlocks",
+      "applicable_journeys": [
+        "J6"
+      ],
+      "entry_conditions": [
+        "Greenhouse J6 context."
+      ],
+      "authorization_boundaries": "Simulation-read GETs (/vent-simulation/overrides, /vent-simulation/state); override mutation routes are SIMULATION_LIFECYCLE_ONLY and hidden from farmer execution.",
+      "layout_and_components": [
+        "AgriPageHeader",
+        "AlertIncidentCard",
+        "AgriStatusBanner"
+      ],
+      "required_inputs": [],
+      "validation_and_units": "Display exact refusal reasons and override expiry UTC->local.",
+      "current_endpoint_ids": [
+        "ep_v1_vent_sim_overrides_get",
+        "ep_v1_vent_sim_override_by_id_get",
+        "ep_v1_vent_sim_state_get"
+      ],
+      "proposed_contract_ids": [],
+      "feature_availability_state": "SIMULATION_ONLY",
+      "production_exposure_approved": false,
+      "data_to_ui_mapping": {
+        "interlocks[]": "Active interlock badges",
+        "refusal_reasons[]": "Localized refusal explanations",
+        "overrides[]": "Active read-only engineering overrides"
+      },
+      "user_interactions": [
+        "Filter Window A vs Window B audit entries",
+        "Inspect refusal reason details"
+      ],
+      "happy_path": "Shows clear side-by-side Requested vs Confirmed/Unknown state table and active interlocks.",
+      "states": {
+        "loading": "Skeleton audit table.",
+        "empty": "No active interlocks or refusals recorded.",
+        "stale": "Stale interlock snapshot warning.",
+        "unknown": "Unknown physical feedback explicitly flagged in audit column.",
+        "degraded": "Weather sensor unavailable triggers fail-safe interlock warning.",
+        "unsupported": "Blocked on open_field J1-J3 and pre-planting J4/J5.",
+        "offline": "Read-only cached interlock audit.",
+        "unauthorized": "401/403 handled cleanly.",
+        "error_and_retry": "Error banner + Retry."
+      },
+      "accessibility_and_localization": "Icon + localized text for every refusal; accessible table in EN/AR.",
+      "negative_acceptance_tests": [
+        "Verify farmer UI cannot activate or release engineering overrides."
+      ],
+      "definition_of_done": "Interlocks, refusal reasons, and requested-vs-confirmed audit verified.",
+      "safety_invariants": {
+        "allow_preplant_actuation": false,
+        "allow_open_field_ventilation": false,
+        "window_a_and_b_independent": true,
+        "camera_upload_separate_from_inference": true,
+        "silent_mock_fallback_forbidden": true
+      }
+    },
+    {
+      "screen_id": "SCR-G01",
+      "family": "G_CAMERA_DISEASE",
+      "name_en": "Camera Capture Request & Pending/Failed Status",
+      "name_ar": "طلب التقاط صورة الكاميرا وحالة التنفيذ",
+      "purpose": "Initiate or inspect remote camera capture requests (or local image selection) with explicit pending/failed states; ESP32-CAM commissioning is BLOCKED in Wave 1.",
+      "route_proposal": "/disease/capture",
+      "applicable_journeys": [
+        "J3",
+        "J6"
+      ],
+      "entry_conditions": [
+        "Existing cultivation J3 or J6; active crop selected."
+      ],
+      "authorization_boundaries": "Proposed G03 camera capture lifecycle; hardware ESP32-CAM currently BLOCKED (not commissioned).",
+      "layout_and_components": [
+        "AgriPageHeader",
+        "CameraInferenceStatusCard",
+        "AgriStatusBanner"
+      ],
+      "required_inputs": [
+        "crop_type",
+        "captureMode (camera_request|gallery_upload)"
+      ],
+      "validation_and_units": "JPEG/PNG only; camera presence does not imply valid leaf frame.",
+      "current_endpoint_ids": [
+        "ep_v1_image_guidance_by_crop_get",
+        "ep_v1_iot_status_get"
+      ],
+      "proposed_contract_ids": [
+        "G03-CAMERA-CAPTURE-V1",
+        "G03-CAMERA-CAPTURE-STATUS-V1"
+      ],
+      "feature_availability_state": "PROPOSED_MOCK_ONLY",
+      "production_exposure_approved": false,
+      "data_to_ui_mapping": {
+        "guidance": "Crop photography tips",
+        "capture.status": "requested | pending | captured | failed | blocked"
+      },
+      "user_interactions": [
+        "Review framing guidance",
+        "Select local image for upload SCR-G02",
+        "(G03/Mock) Request ESP32-CAM capture"
+      ],
+      "happy_path": "Displays framing guidance and allows selecting a leaf image (or G03 capture request in mock mode) -> moves to SCR-G02.",
+      "states": {
+        "loading": "Pending capture progress state.",
+        "empty": "No capture requests submitted yet.",
+        "stale": "Expired capture request marked Stale/Timed Out.",
+        "unknown": "Capture status unknown after timeout.",
+        "degraded": "Low-light / focus warning guidance.",
+        "unsupported": "Remote ESP32-CAM trigger disabled while hardware is BLOCKED (not commissioned).",
+        "offline": "Offline Banner; capture/upload disabled.",
+        "unauthorized": "401/403 handled cleanly.",
+        "error_and_retry": "Capture failed banner + Retry."
+      },
+      "accessibility_and_localization": "Clear framing guidance in EN/AR; accessible capture/pick buttons >=48dp.",
+      "negative_acceptance_tests": [
+        "Verify remote camera trigger stays disabled while iot_status.mode=disabled."
+      ],
+      "definition_of_done": "Capture pending/failed/blocked states behave cleanly without simulating photo receipt.",
+      "safety_invariants": {
+        "allow_preplant_actuation": false,
+        "allow_open_field_ventilation": false,
+        "window_a_and_b_independent": true,
+        "camera_upload_separate_from_inference": true,
+        "silent_mock_fallback_forbidden": true
+      }
+    },
+    {
+      "screen_id": "SCR-G02",
+      "family": "G_CAMERA_DISEASE",
+      "name_en": "Image Upload & Server Receipt Status",
+      "name_ar": "رفع الصورة وحالة استلام الخادم",
+      "purpose": "Handle multipart leaf image upload and explicitly show 'Uploaded — Server Receipt Only (Not Yet Diagnosed)' before any separate inference runs.",
+      "route_proposal": "/disease/upload-receipt",
+      "applicable_journeys": [
+        "J3",
+        "J6"
+      ],
+      "entry_conditions": [
+        "Leaf image selected/captured in SCR-G01."
+      ],
+      "authorization_boundaries": "Strict separation: upload receipt NEVER presents disease diagnosis.",
+      "layout_and_components": [
+        "AgriPageHeader",
+        "CameraInferenceStatusCard",
+        "AgriStatusBanner"
+      ],
+      "required_inputs": [
+        "imageFile (JPEG/PNG)",
+        "crop_type"
+      ],
+      "validation_and_units": "Validate JPEG/PNG MIME, pixel/file limits before upload; EXIF handled server-side.",
+      "current_endpoint_ids": [
+        "ep_v1_image_guidance_by_crop_get"
+      ],
+      "proposed_contract_ids": [
+        "G03-IMAGE-UPLOAD-V1"
+      ],
+      "feature_availability_state": "PROPOSED_MOCK_ONLY",
+      "production_exposure_approved": false,
+      "data_to_ui_mapping": {
+        "upload.receipt_id": "Receipt ID",
+        "upload.received_at_utc": "Receipt timestamp",
+        "upload.diagnosis_status": "Fixed: NOT_DIAGNOSED_RECEIPT_ONLY"
+      },
+      "user_interactions": [
+        "Upload image",
+        "Proceed to SCR-G03 Inference"
+      ],
+      "happy_path": "Server confirms image receipt; UI displays explicit 'Receipt Confirmed — Inference Pending/Not Started' badge and button to trigger/view SCR-G03.",
+      "states": {
+        "loading": "Upload progress bar (percentage of bytes transferred only).",
+        "empty": "No file selected prompt.",
+        "stale": "Old receipt warns user before re-running inference.",
+        "unknown": "Interrupted upload -> Upload Status Unknown (verify before retry).",
+        "degraded": "Corrupt/oversized file rejected client/server-side with exact message.",
+        "unsupported": "Unsupported file format (e.g., HEIC/SVG) rejected before upload.",
+        "offline": "Upload blocked offline.",
+        "unauthorized": "401/403 handled cleanly.",
+        "error_and_retry": "Upload failed banner + Retry."
+      },
+      "accessibility_and_localization": "Explicit bilingual warning: upload receipt is NOT a disease diagnosis.",
+      "negative_acceptance_tests": [
+        "Verify upload success NEVER renders a disease label or green 'Healthy' diagnosis badge."
+      ],
+      "definition_of_done": "Upload receipt strictly separated from Rule 5/model inference across all states.",
+      "safety_invariants": {
+        "allow_preplant_actuation": false,
+        "allow_open_field_ventilation": false,
+        "window_a_and_b_independent": true,
+        "camera_upload_separate_from_inference": true,
+        "silent_mock_fallback_forbidden": true
+      }
+    },
+    {
+      "screen_id": "SCR-G03",
+      "family": "G_CAMERA_DISEASE",
+      "name_en": "Rule 5 Inference Lifecycle, Results & Limitations",
+      "name_ar": "دورة حياة تحليل الأمراض والنتائج والقيود",
+      "purpose": "Execute/inspect disease model inference (tomato/cucumber only; development/validation-blocked caveats) and optional Rule 5 bounded advisory guidance.",
+      "route_proposal": "/disease/inference",
+      "applicable_journeys": [
+        "J3",
+        "J6"
+      ],
+      "entry_conditions": [
+        "Valid uploaded image + supported crop (tomato or cucumber)."
+      ],
+      "authorization_boundaries": "Candidate POST /api/v1/disease/predict & /api/v1/rules/5/evaluate + proposed G03 async job; development-only models (tomato validation-blocked, cucumber external validation pending).",
+      "layout_and_components": [
+        "AgriPageHeader",
+        "CameraInferenceStatusCard",
+        "OperationLifecycleTimeline",
+        "AgriStatusBanner"
+      ],
+      "required_inputs": [
+        "crop_type",
+        "optional disease_model_version"
+      ],
+      "validation_and_units": "Only tomato (probability confidence) or cucumber (percent confidence); never run Rule 5 on missing/corrupt image.",
+      "current_endpoint_ids": [
+        "ep_v1_disease_predict_post",
+        "ep_v1_rules_5_evaluate_post",
+        "ep_v1_models_registry_get",
+        "ep_v1_guidance_coverage_get"
+      ],
+      "proposed_contract_ids": [
+        "G03-DISEASE-JOB-V1"
+      ],
+      "feature_availability_state": "CURRENT_SOURCE_BACKED_CANDIDATE",
+      "production_exposure_approved": false,
+      "data_to_ui_mapping": {
+        "prediction.label": "Localized class + raw enum",
+        "prediction.confidence": "Exact unit (percent vs probability)",
+        "prediction.model_status": "Development/validation caveat banner",
+        "rule5.advisory": "Optional bounded guidance (never prescription)"
+      },
+      "user_interactions": [
+        "Run/poll inference",
+        "Inspect model caveats & Rule 5 advisory",
+        "View SCR-G04 History"
+      ],
+      "happy_path": "Displays model version, confidence with exact unit, validation status banner, and separate bounded Rule 5 advisory.",
+      "states": {
+        "loading": "Inference queued/running timeline.",
+        "empty": "No inference run for current receipt yet.",
+        "stale": "Older inference marked with capture/model version timestamp.",
+        "unknown": "Abstained / inconclusive output renders 'Inconclusive — Specialist Review Recommended'.",
+        "degraded": "Tomato v1 carries mandatory 'Validation Blocked — Development Only' banner; Cucumber carries 'External Validation Pending'.",
+        "unsupported": "Crops other than tomato/cucumber show Unsupported Disease Model (Rule 5 never runs as fallback).",
+        "offline": "Cached prior inference read-only; new inference disabled.",
+        "unauthorized": "401/403 handled cleanly.",
+        "error_and_retry": "422/500 error banner + Retry."
+      },
+      "accessibility_and_localization": "Distinct icon + text for Abstained, Unsupported, and Development-Only caveats.",
+      "negative_acceptance_tests": [
+        "Verify unsupported crop does NOT fall back to Rule 5 generic advice.",
+        "Verify upload receipt never skips to inferred result."
+      ],
+      "definition_of_done": "Inference lifecycle, confidence unit distinction, and Rule 5 disclaimers verified.",
+      "safety_invariants": {
+        "allow_preplant_actuation": false,
+        "allow_open_field_ventilation": false,
+        "window_a_and_b_independent": true,
+        "camera_upload_separate_from_inference": true,
+        "silent_mock_fallback_forbidden": true
+      }
+    },
+    {
+      "screen_id": "SCR-G04",
+      "family": "G_CAMERA_DISEASE",
+      "name_en": "Access-Controlled Disease & Image History",
+      "name_ar": "سجل صور وفحوصات الأمراض المحمي بصلاحيات",
+      "purpose": "Show unit-scoped historical leaf uploads and inference records under G01 access control.",
+      "route_proposal": "/disease/history",
+      "applicable_journeys": [
+        "J3",
+        "J6"
+      ],
+      "entry_conditions": [
+        "Authenticated G01 session with permission to view unit images."
+      ],
+      "authorization_boundaries": "PROPOSED_MOCK_ONLY (G01/G03 required); no unauthenticated image history exposure.",
+      "layout_and_components": [
+        "AgriPageHeader",
+        "CameraInferenceStatusCard",
+        "AgriStatusBanner"
+      ],
+      "required_inputs": [
+        "filterStatus (all|receipt_only|advisory|abstained)"
+      ],
+      "validation_and_units": "Thumbnails fetched only with valid authorized session; never logged.",
+      "current_endpoint_ids": [],
+      "proposed_contract_ids": [
+        "G01-IMAGE-HISTORY-V1"
+      ],
+      "feature_availability_state": "PROPOSED_MOCK_ONLY",
+      "production_exposure_approved": false,
+      "data_to_ui_mapping": {
+        "items[].captured_at_utc": "Farm-tz timestamp",
+        "items[].receipt_vs_inference": "Distinct status pill",
+        "items[].model_version": "Version chip"
+      },
+      "user_interactions": [
+        "Filter history",
+        "Open item detail SCR-G03"
+      ],
+      "happy_path": "Displays authorized unit disease/image timeline distinguishing receipt-only vs inferred items.",
+      "states": {
+        "loading": "Skeleton history cards.",
+        "empty": "No disease image history for this unit.",
+        "stale": "Stale list warning.",
+        "unknown": "Records lacking inference state labeled 'Receipt Only / Unanalyzed'.",
+        "degraded": "Failed thumbnail load renders placeholder without crashing.",
+        "unsupported": "Disabled in live Wave 1 until G01/G03 endpoints exist.",
+        "offline": "Cached metadata list only (no unencrypted image persistence if disallowed).",
+        "unauthorized": "401/403 blocks image thumbnails completely.",
+        "error_and_retry": "Error banner + Retry."
+      },
+      "accessibility_and_localization": "Alt-text / semantic labels for thumbnails in EN/AR.",
+      "negative_acceptance_tests": [
+        "Verify unauthenticated state never renders cached private farm thumbnails."
+      ],
+      "definition_of_done": "Authorized history gating and receipt-vs-inference distinction verified.",
+      "safety_invariants": {
+        "allow_preplant_actuation": false,
+        "allow_open_field_ventilation": false,
+        "window_a_and_b_independent": true,
+        "camera_upload_separate_from_inference": true,
+        "silent_mock_fallback_forbidden": true
+      }
+    },
+    {
+      "screen_id": "SCR-H01",
+      "family": "H_AUTOMATION_ALERTS",
+      "name_en": "Monitoring, Automation & Scheduler Status",
+      "name_ar": "حالة المراقبة والأتمتة والجدولة",
+      "purpose": "Present automation scheduler state, durable job history (G02), and safe pause/stop intent presentation.",
+      "route_proposal": "/automation/status",
+      "applicable_journeys": [
+        "J3",
+        "J6"
+      ],
+      "entry_conditions": [
+        "Existing cultivation J3 or J6."
+      ],
+      "authorization_boundaries": "PROPOSED_MOCK_ONLY for durable scheduler/pause (G02); reads candidate /api/v1/integration/status & /api/v1/iot/status.",
+      "layout_and_components": [
+        "AgriPageHeader",
+        "OperationLifecycleTimeline",
+        "SafetyConfirmDialog",
+        "AgriStatusBanner"
+      ],
+      "required_inputs": [
+        "pauseReason (optional)"
+      ],
+      "validation_and_units": "Pause/stop requires explicit confirmation dialog.",
+      "current_endpoint_ids": [
+        "ep_v1_integration_status_get",
+        "ep_v1_iot_status_get"
+      ],
+      "proposed_contract_ids": [
+        "G02-AUTOMATION-STATUS-V1",
+        "G02-SCHEDULER-JOBS-V1",
+        "G02-AUTOMATION-PAUSE-V1"
+      ],
+      "feature_availability_state": "PROPOSED_MOCK_ONLY",
+      "production_exposure_approved": false,
+      "data_to_ui_mapping": {
+        "scheduler.state": "Running / Paused / Unavailable",
+        "jobs[]": "Job run timeline",
+        "iot_status.mode": "Commissioning badge"
+      },
+      "user_interactions": [
+        "Inspect job runs",
+        "(G02/Mock) Request safe automation pause/stop"
+      ],
+      "happy_path": "Displays scheduler job history and safe pause intent flow (disabled in live Wave 1 until G02).",
+      "states": {
+        "loading": "Skeleton status + job list.",
+        "empty": "No scheduled jobs recorded.",
+        "stale": "Stale heartbeat warning.",
+        "unknown": "Missed scheduler heartbeat -> 'Scheduler State Unknown'.",
+        "degraded": "Partial subsystem health notice.",
+        "unsupported": "Pause/scheduler mutation disabled in Wave 1 live candidate profile until G02.",
+        "offline": "Read-only cached status; pause/resume disabled.",
+        "unauthorized": "401/403 handled cleanly.",
+        "error_and_retry": "Error banner + Retry."
+      },
+      "accessibility_and_localization": "Clear pause/stop confirmation modal with >=48dp targets.",
+      "negative_acceptance_tests": [
+        "Verify pause intent cannot be queued offline."
+      ],
+      "definition_of_done": "Scheduler status and safe pause gating verified.",
+      "safety_invariants": {
+        "allow_preplant_actuation": false,
+        "allow_open_field_ventilation": false,
+        "window_a_and_b_independent": true,
+        "camera_upload_separate_from_inference": true,
+        "silent_mock_fallback_forbidden": true
+      }
+    },
+    {
+      "screen_id": "SCR-H02",
+      "family": "H_AUTOMATION_ALERTS",
+      "name_en": "Alerts, Incidents, Acknowledgement & Resolution",
+      "name_ar": "التنبيهات والحوادث والإقرار والحل",
+      "purpose": "List farm/unit alerts and incidents with severity, UTC->local timestamps, acknowledgement, and resolution lifecycle.",
+      "route_proposal": "/alerts/incidents",
+      "applicable_journeys": [
+        "J3",
+        "J6"
+      ],
+      "entry_conditions": [
+        "Unit context selected."
+      ],
+      "authorization_boundaries": "PROPOSED_MOCK_ONLY (G04 required); no silent alert dismissal.",
+      "layout_and_components": [
+        "AgriPageHeader",
+        "AlertIncidentCard",
+        "AgriStatusBanner"
+      ],
+      "required_inputs": [
+        "severityFilter",
+        "acknowledgementNote"
+      ],
+      "validation_and_units": "Severity icon + text always paired; acknowledgement records actor + timestamp.",
+      "current_endpoint_ids": [],
+      "proposed_contract_ids": [
+        "G04-ALERTS-LIST-V1",
+        "G04-ALERTS-ACK-V1",
+        "G04-ALERTS-RESOLVE-V1"
+      ],
+      "feature_availability_state": "PROPOSED_MOCK_ONLY",
+      "production_exposure_approved": false,
+      "data_to_ui_mapping": {
+        "alerts[].severity": "Critical/High/Medium/Low badge",
+        "alerts[].status": "Open/Acknowledged/Resolved",
+        "alerts[].created_at_utc": "Farm-tz timestamp"
+      },
+      "user_interactions": [
+        "Filter by severity",
+        "Acknowledge alert (G04/Mock)",
+        "Mark resolved (G04/Mock)"
+      ],
+      "happy_path": "Displays active incidents, allows acknowledging/resolving under G04/Mock profile, and preserves audit trail.",
+      "states": {
+        "loading": "Skeleton alert cards.",
+        "empty": "No active alerts or incidents.",
+        "stale": "Stale alert feed warning.",
+        "unknown": "Unknown severity defaults to High-attention neutral warning.",
+        "degraded": "Notification delivery failure flagged on incident card.",
+        "unsupported": "Disabled/unavailable badge in live Wave 1 until G04 backend exists.",
+        "offline": "Cached read-only alerts; ack/resolve disabled.",
+        "unauthorized": "401/403 handled cleanly.",
+        "error_and_retry": "Error banner + Retry."
+      },
+      "accessibility_and_localization": "Non-color-only severity badges (shape/icon + text + contrast).",
+      "negative_acceptance_tests": [
+        "Verify ack/resolve disabled in live Wave 1 without G04 and disabled offline."
+      ],
+      "definition_of_done": "Alert lifecycle, non-color-only severity, and G04 gate verified.",
+      "safety_invariants": {
+        "allow_preplant_actuation": false,
+        "allow_open_field_ventilation": false,
+        "window_a_and_b_independent": true,
+        "camera_upload_separate_from_inference": true,
+        "silent_mock_fallback_forbidden": true
+      }
+    },
+    {
+      "screen_id": "SCR-H03",
+      "family": "H_AUTOMATION_ALERTS",
+      "name_en": "Notification Preferences & Provider Delivery Status",
+      "name_ar": "تفضيلات الإشعارات وحالة مزودي التوصيل",
+      "purpose": "Configure alert delivery channels and surface explicit provider unavailability / delivery failures (no assumed FCM/WebSocket).",
+      "route_proposal": "/alerts/preferences",
+      "applicable_journeys": [
+        "J3",
+        "J6"
+      ],
+      "entry_conditions": [
+        "Authenticated G01/G04 session (or settings view)."
+      ],
+      "authorization_boundaries": "PROPOSED_MOCK_ONLY (G04 required); FCM/WebSockets not established in Wave 1.",
+      "layout_and_components": [
+        "AgriPageHeader",
+        "AgriStatusBanner"
+      ],
+      "required_inputs": [
+        "channelToggles (in_app|sms|push)",
+        "minimumSeverity"
+      ],
+      "validation_and_units": "No live push token claimed without G04 provider registration.",
+      "current_endpoint_ids": [],
+      "proposed_contract_ids": [
+        "G04-NOTIF-PREFS-V1"
+      ],
+      "feature_availability_state": "PROPOSED_MOCK_ONLY",
+      "production_exposure_approved": false,
+      "data_to_ui_mapping": {
+        "channels[].provider_status": "Available / Unavailable / Delivery Failed",
+        "preferences": "Saved channel switches"
+      },
+      "user_interactions": [
+        "Inspect provider availability",
+        "(G04/Mock) Update channel preferences"
+      ],
+      "happy_path": "Displays honest provider status and preference toggles (disabled in live Wave 1 until G04).",
+      "states": {
+        "loading": "Skeleton toggles.",
+        "empty": "No external notification providers configured.",
+        "stale": "Stale preference sync notice.",
+        "unknown": "Unconfirmed delivery channel state marked Unknown.",
+        "degraded": "Delivery failure count/reason displayed explicitly.",
+        "unsupported": "Push/FCM/WebSocket marked Unavailable in Wave 1.",
+        "offline": "Read-only view; saving disabled.",
+        "unauthorized": "401/403 handled cleanly.",
+        "error_and_retry": "Error banner + Retry."
+      },
+      "accessibility_and_localization": "48dp+ switch rows with explicit channel descriptions.",
+      "negative_acceptance_tests": [
+        "Verify app never claims live push notifications work when G04 is absent."
+      ],
+      "definition_of_done": "Honest notification provider disclosure verified.",
+      "safety_invariants": {
+        "allow_preplant_actuation": false,
+        "allow_open_field_ventilation": false,
+        "window_a_and_b_independent": true,
+        "camera_upload_separate_from_inference": true,
+        "silent_mock_fallback_forbidden": true
+      }
+    },
+    {
+      "screen_id": "SCR-I01",
+      "family": "I_REPORTS_SETTINGS",
+      "name_en": "Scoped Histories & Reports",
+      "name_ar": "التقارير والسجلات المحددة بالنطاق",
+      "purpose": "View/export scoped unit summaries across pre-planting, telemetry, irrigation accounting, ventilation audits, and disease advisories.",
+      "route_proposal": "/reports",
+      "applicable_journeys": [
+        "J1",
+        "J2",
+        "J3",
+        "J4",
+        "J5",
+        "J6"
+      ],
+      "entry_conditions": [
+        "Farm & unit selected."
+      ],
+      "authorization_boundaries": "PROPOSED_MOCK_ONLY (G01/G06 export) + local read-only summary.",
+      "layout_and_components": [
+        "AgriPageHeader",
+        "AgriStatusBanner"
+      ],
+      "required_inputs": [
+        "reportPeriod",
+        "reportScope"
+      ],
+      "validation_and_units": "Reports strictly scoped to active (farm, unit) and never mix units.",
+      "current_endpoint_ids": [
+        "ep_v1_profiles_crops_get"
+      ],
+      "proposed_contract_ids": [
+        "G01-REPORTS-EXPORT-V1"
+      ],
+      "feature_availability_state": "PROPOSED_MOCK_ONLY",
+      "production_exposure_approved": false,
+      "data_to_ui_mapping": {
+        "report.scope": "Farm/unit header",
+        "report.generated_at_utc": "Timestamp",
+        "report.sections[]": "Scoped summaries"
+      },
+      "user_interactions": [
+        "Select date window",
+        "Review summary sections",
+        "(G01/Mock) Export report"
+      ],
+      "happy_path": "Displays scoped summary report clearly distinguishing observed vs simulated vs advisory metrics.",
+      "states": {
+        "loading": "Skeleton report sections.",
+        "empty": "No records in selected period.",
+        "stale": "Indicates snapshot timestamp.",
+        "unknown": "Unknown metrics preserved as '--'.",
+        "degraded": "Partial report sections marked incomplete.",
+        "unsupported": "Remote PDF/CSV export disabled until G01-REPORTS-EXPORT-V1.",
+        "offline": "Displays cached scoped snapshot if available.",
+        "unauthorized": "401/403 prevents cross-farm data access.",
+        "error_and_retry": "Error banner + Retry."
+      },
+      "accessibility_and_localization": "Localized headings and RTL-safe tabular summary.",
+      "negative_acceptance_tests": [
+        "Verify switching farm/unit clears prior report view immediately."
+      ],
+      "definition_of_done": "Scoped report isolation verified.",
+      "safety_invariants": {
+        "allow_preplant_actuation": false,
+        "allow_open_field_ventilation": false,
+        "window_a_and_b_independent": true,
+        "camera_upload_separate_from_inference": true,
+        "silent_mock_fallback_forbidden": true
+      }
+    },
+    {
+      "screen_id": "SCR-I02",
+      "family": "I_REPORTS_SETTINGS",
+      "name_en": "Account & Application Settings",
+      "name_ar": "الحساب وإعدادات التطبيق",
+      "purpose": "Central hub for account status, appearance/language, network/cache, authorized diagnostics, and component management.",
+      "route_proposal": "/settings",
+      "applicable_journeys": [
+        "J1",
+        "J2",
+        "J3",
+        "J4",
+        "J5",
+        "J6"
+      ],
+      "entry_conditions": [
+        "App shell mounted."
+      ],
+      "authorization_boundaries": "Local navigation hub; sensitive sub-screens enforce role/dev gates.",
+      "layout_and_components": [
+        "AgriPageHeader",
+        "AgriStatusBanner"
+      ],
+      "required_inputs": [],
+      "validation_and_units": "Read-only hub.",
+      "current_endpoint_ids": [
+        "ep_v1_health_get"
+      ],
+      "proposed_contract_ids": [],
+      "feature_availability_state": "CURRENT_OBSERVED_BOUNDED_RESPONSE",
+      "production_exposure_approved": false,
+      "data_to_ui_mapping": {
+        "session.summary": "Signed-in user or Dev Candidate banner",
+        "app.version": "Build info"
+      },
+      "user_interactions": [
+        "Open Language & Theme SCR-I03",
+        "Open Network & Cache SCR-I04",
+        "Open Diagnostics SCR-I05",
+        "Sign Out SCR-A04"
+      ],
+      "happy_path": "Routes cleanly to each settings sub-screen.",
+      "states": {
+        "loading": "NOT_APPLICABLE: Static settings menu + local state.",
+        "empty": "NOT_APPLICABLE: Settings groups always present.",
+        "stale": "NOT_APPLICABLE: Local settings hub.",
+        "unknown": "Unknown session state shows Sign-In prompt.",
+        "degraded": "Shows offline/degraded indicator pill if backend unreachable.",
+        "unsupported": "Diagnostics / Component screens hidden or badged unless authorized.",
+        "offline": "Fully navigable offline.",
+        "unauthorized": "Authorized-only tiles gated.",
+        "error_and_retry": "Local sign-out/cache error toast if needed."
+      },
+      "accessibility_and_localization": "48dp+ list tiles, trailing chevron mirrored in RTL.",
+      "negative_acceptance_tests": [
+        "Verify farmer role does not see unauthorized engineering/admin mutation actions."
+      ],
+      "definition_of_done": "Settings hub navigation and gating verified.",
+      "safety_invariants": {
+        "allow_preplant_actuation": false,
+        "allow_open_field_ventilation": false,
+        "window_a_and_b_independent": true,
+        "camera_upload_separate_from_inference": true,
+        "silent_mock_fallback_forbidden": true
+      }
+    },
+    {
+      "screen_id": "SCR-I03",
+      "family": "I_REPORTS_SETTINGS",
+      "name_en": "Language (EN/AR) & Theme (Light/Dark) Settings",
+      "name_ar": "إعدادات اللغة والمظهر",
+      "purpose": "Switch and persist English LTR / Arabic RTL and Light / Dark / System theme independently at any time.",
+      "route_proposal": "/settings/appearance",
+      "applicable_journeys": [
+        "J1",
+        "J2",
+        "J3",
+        "J4",
+        "J5",
+        "J6"
+      ],
+      "entry_conditions": [
+        "Entered from SCR-I02."
+      ],
+      "authorization_boundaries": "Local preference only.",
+      "layout_and_components": [
+        "AgriPageHeader",
+        "LocaleThemeSelector"
+      ],
+      "required_inputs": [
+        "locale (en|ar)",
+        "themeMode (light|dark|system)"
+      ],
+      "validation_and_units": "Independent persisted keys; changing one never resets the other.",
+      "current_endpoint_ids": [],
+      "proposed_contract_ids": [],
+      "feature_availability_state": "CURRENT_SOURCE_BACKED_CANDIDATE",
+      "production_exposure_approved": false,
+      "data_to_ui_mapping": {
+        "locale": "Active language",
+        "themeMode": "Active theme"
+      },
+      "user_interactions": [
+        "Toggle Language",
+        "Toggle Theme"
+      ],
+      "happy_path": "Live-updates UI directionality and theme immediately without losing route stack.",
+      "states": {
+        "loading": "NOT_APPLICABLE: Synchronous local preference state.",
+        "empty": "NOT_APPLICABLE: Fixed options.",
+        "stale": "NOT_APPLICABLE: Local state.",
+        "unknown": "Corrupted stored key resets safely to default.",
+        "degraded": "NOT_APPLICABLE.",
+        "unsupported": "NOT_APPLICABLE.",
+        "offline": "Works offline.",
+        "unauthorized": "NOT_APPLICABLE.",
+        "error_and_retry": "Inline warning if storage write fails."
+      },
+      "accessibility_and_localization": "Immediate RTL/LTR and contrast-verified Light/Dark transition.",
+      "negative_acceptance_tests": [
+        "Verify toggling EN->AR preserves Dark mode; toggling Light->Dark preserves Arabic."
+      ],
+      "definition_of_done": "2x2 language x theme independence verified.",
+      "safety_invariants": {
+        "allow_preplant_actuation": false,
+        "allow_open_field_ventilation": false,
+        "window_a_and_b_independent": true,
+        "camera_upload_separate_from_inference": true,
+        "silent_mock_fallback_forbidden": true
+      }
+    },
+    {
+      "screen_id": "SCR-I04",
+      "family": "I_REPORTS_SETTINGS",
+      "name_en": "Network, Help, Privacy & Cache Management",
+      "name_ar": "الشبكة والمساعدة والخصوصية وإدارة الذاكرة المؤقتة",
+      "purpose": "Display active contract profile (Mock vs Candidate Live), base URL, TLS status, privacy boundaries, help docs, and manual read-only cache clear.",
+      "route_proposal": "/settings/network-cache",
+      "applicable_journeys": [
+        "J1",
+        "J2",
+        "J3",
+        "J4",
+        "J5",
+        "J6"
+      ],
+      "entry_conditions": [
+        "Entered from SCR-I02."
+      ],
+      "authorization_boundaries": "Never exposes global TLS bypass; never switches failing live backend to mock automatically.",
+      "layout_and_components": [
+        "AgriPageHeader",
+        "SafetyConfirmDialog",
+        "AgriStatusBanner"
+      ],
+      "required_inputs": [
+        "devProfileSwitch (dev builds only)"
+      ],
+      "validation_and_units": "Production/release builds lock contractProfile to live.",
+      "current_endpoint_ids": [
+        "ep_v1_health_get",
+        "ep_v1_integration_status_get"
+      ],
+      "proposed_contract_ids": [],
+      "feature_availability_state": "CURRENT_OBSERVED_BOUNDED_RESPONSE",
+      "production_exposure_approved": false,
+      "data_to_ui_mapping": {
+        "env.contractProfile": "Mock vs Candidate Live pill",
+        "cache.entry_count": "Cached read-only items"
+      },
+      "user_interactions": [
+        "Clear scoped read-only cache",
+        "Test backend reachability",
+        "View privacy/help notes"
+      ],
+      "happy_path": "Farmer inspects connection mode and clears cached read-only entries safely.",
+      "states": {
+        "loading": "Reachability check spinner.",
+        "empty": "Cache count 0 items.",
+        "stale": "Shows oldest cached item timestamp.",
+        "unknown": "Unknown reachability until ping completes.",
+        "degraded": "TLS/certificate warning if invalid cert detected (never bypassed).",
+        "unsupported": "Dev mock-profile toggle hidden/disabled in release builds.",
+        "offline": "Offline status displayed; Clear Cache still works.",
+        "unauthorized": "NOT_APPLICABLE for cache clear.",
+        "error_and_retry": "Ping failure displays normalized error + Retry."
+      },
+      "accessibility_and_localization": "Clear explanation of read-only cache vs non-queued actuation.",
+      "negative_acceptance_tests": [
+        "Verify no 'Ignore SSL/TLS Errors' toggle exists anywhere."
+      ],
+      "definition_of_done": "TLS integrity and manual profile separation verified.",
+      "safety_invariants": {
+        "allow_preplant_actuation": false,
+        "allow_open_field_ventilation": false,
+        "window_a_and_b_independent": true,
+        "camera_upload_separate_from_inference": true,
+        "silent_mock_fallback_forbidden": true
+      }
+    },
+    {
+      "screen_id": "SCR-I05",
+      "family": "I_REPORTS_SETTINGS",
+      "name_en": "Authorized Diagnostics",
+      "name_ar": "التشخيصات المصرح بها",
+      "purpose": "Show redacted client/API diagnostic logs, backend /api/v1/integration/status, and /api/v1/components for authorized support/engineering roles.",
+      "route_proposal": "/settings/diagnostics",
+      "applicable_journeys": [
+        "J3",
+        "J6"
+      ],
+      "entry_conditions": [
+        "Authorized role (or explicit dev build gate)."
+      ],
+      "authorization_boundaries": "Read-only diagnostics; LogRedactor strips all tokens/headers/images; never exposes trusted-adapter secrets.",
+      "layout_and_components": [
+        "AgriPageHeader",
+        "AgriStatusBanner"
+      ],
+      "required_inputs": [],
+      "validation_and_units": "Tokens/secrets strictly redacted as [REDACTED].",
+      "current_endpoint_ids": [
+        "ep_v1_integration_status_get",
+        "ep_v1_components_get",
+        "ep_v1_iot_contracts_get",
+        "ep_v1_workflow_dependencies_get"
+      ],
+      "proposed_contract_ids": [],
+      "feature_availability_state": "CURRENT_SOURCE_BACKED_CANDIDATE",
+      "production_exposure_approved": false,
+      "data_to_ui_mapping": {
+        "diagnostics.logs[]": "Redacted recent HTTP statuses & requestIds",
+        "components": "Backend component status"
+      },
+      "user_interactions": [
+        "Inspect redacted logs",
+        "Copy sanitized diagnostic bundle"
+      ],
+      "happy_path": "Authorized engineer reviews redacted request IDs and backend component readiness.",
+      "states": {
+        "loading": "Skeleton diagnostic cards.",
+        "empty": "No diagnostic events recorded in session.",
+        "stale": "Timestamped backend component snapshot.",
+        "unknown": "Unknown component state rendered verbatim.",
+        "degraded": "Shows degraded component warnings.",
+        "unsupported": "Hidden/blocked for standard Farmer role.",
+        "offline": "Local redacted ring buffer remains readable offline.",
+        "unauthorized": "403 / non-authorized role blocked from opening screen.",
+        "error_and_retry": "Error banner + Retry."
+      },
+      "accessibility_and_localization": "Monospace LTR formatting for request IDs inside RTL layout.",
+      "negative_acceptance_tests": [
+        "Verify Bearer tokens and X-Agrisence-Trusted-Adapter-Token never appear unredacted in logs or export."
+      ],
+      "definition_of_done": "Redaction and role gating verified.",
+      "safety_invariants": {
+        "allow_preplant_actuation": false,
+        "allow_open_field_ventilation": false,
+        "window_a_and_b_independent": true,
+        "camera_upload_separate_from_inference": true,
+        "silent_mock_fallback_forbidden": true
+      }
+    },
+    {
+      "screen_id": "SCR-I06",
+      "family": "I_REPORTS_SETTINGS",
+      "name_en": "Proposed Component-Version Management",
+      "name_ar": "إدارة إصدارات المكونات المقترحة",
+      "purpose": "Future G05 view of model/component versions and reload/rollout governance; read-only/blocked in Wave 1 farmer app.",
+      "route_proposal": "/settings/components",
+      "applicable_journeys": [
+        "J6"
+      ],
+      "entry_conditions": [
+        "Authorized admin/engineering role + G05 contract."
+      ],
+      "authorization_boundaries": "PROPOSED_MOCK_ONLY (G05); current /reload, /models/crops PUT/DELETE, /profiles PUT/DELETE are ENGINEERING_ADMIN_CONFIG_MUTATION and forbidden in farmer UI.",
+      "layout_and_components": [
+        "AgriPageHeader",
+        "AgriStatusBanner"
+      ],
+      "required_inputs": [],
+      "validation_and_units": "Read-only visibility in Wave 1; mutation endpoints excluded from farmer app.",
+      "current_endpoint_ids": [
+        "ep_v1_components_get",
+        "ep_v1_models_registry_get"
+      ],
+      "proposed_contract_ids": [
+        "G05-COMPONENTS-ROLLOUT-V1"
+      ],
+      "feature_availability_state": "PROPOSED_MOCK_ONLY",
+      "production_exposure_approved": false,
+      "data_to_ui_mapping": {
+        "components[].version": "Active version",
+        "components[].status": "Loaded / Unloaded / Blocked"
+      },
+      "user_interactions": [
+        "View active component versions"
+      ],
+      "happy_path": "Displays read-only version inventory and marks G05 rollout governance unavailable in Wave 1.",
+      "states": {
+        "loading": "Skeleton component table.",
+        "empty": "No components reported.",
+        "stale": "Stale snapshot warning.",
+        "unknown": "Unknown version status labeled explicitly.",
+        "degraded": "Unloaded model components flagged.",
+        "unsupported": "Admin mutation endpoints (/reload, PUT, DELETE) permanently excluded from farmer UI.",
+        "offline": "Cached version snapshot read-only.",
+        "unauthorized": "Non-admin role receives 403 / access denied.",
+        "error_and_retry": "Error banner + Retry."
+      },
+      "accessibility_and_localization": "Accessible table with localized status pills.",
+      "negative_acceptance_tests": [
+        "Verify /api/v1/models/reload and DELETE routes are never exposed as farmer buttons."
+      ],
+      "definition_of_done": "Admin mutation exclusion and G05 proposal clarity verified.",
+      "safety_invariants": {
+        "allow_preplant_actuation": false,
+        "allow_open_field_ventilation": false,
+        "window_a_and_b_independent": true,
+        "camera_upload_separate_from_inference": true,
+        "silent_mock_fallback_forbidden": true
+      }
+    }
+  ]
+}

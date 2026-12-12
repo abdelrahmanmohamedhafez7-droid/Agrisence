@@ -1,0 +1,473 @@
+{
+  "schema_version": "1.0.0",
+  "checkpoint": "P2_CP02A_FLUTTER_ARCHITECTURE_AND_DESIGN",
+  "owner_palette_anchor": {
+    "light": {
+      "background": "#F5F7F2",
+      "surface": "#FFFFFF",
+      "primary": "#236345",
+      "secondary": "#507C39",
+      "earth_accent": "#95683E",
+      "on_surface": "#172820"
+    },
+    "dark": {
+      "background": "#101B15",
+      "surface": "#1A2820",
+      "primary": "#9DDBAA",
+      "secondary": "#C0D99B",
+      "earth_accent": "#D3AB78",
+      "on_surface": "#E5EFE6"
+    }
+  },
+  "themes": {
+    "light": {
+      "bg_canvas": "#F5F7F2",
+      "surface_primary": "#FFFFFF",
+      "surface_secondary": "#EDF2EA",
+      "surface_elevated": "#FFFFFF",
+      "action_primary": "#236345",
+      "on_action_primary": "#FFFFFF",
+      "action_primary_container": "#D8EBDD",
+      "on_action_primary_container": "#123826",
+      "action_secondary": "#507C39",
+      "action_secondary_text_safe": "#42682E",
+      "on_action_secondary": "#FFFFFF",
+      "earth_accent": "#95683E",
+      "earth_accent_text_safe": "#7D532D",
+      "on_earth_accent": "#FFFFFF",
+      "text_primary": "#172820",
+      "text_secondary": "#384B41",
+      "text_muted": "#475C52",
+      "text_disabled": "#6C7D74",
+      "border_subtle": "#C6D1CA",
+      "border_strong": "#6B7E74",
+      "focus_ring": "#195238",
+      "state_success_fg": "#1F6B43",
+      "state_success_bg": "#E4F2EA",
+      "state_warning_fg": "#8A5300",
+      "state_warning_bg": "#FDF0D5",
+      "state_error_fg": "#B3261E",
+      "state_error_bg": "#FBEAEA",
+      "state_info_fg": "#1D5C87",
+      "state_info_bg": "#E3F0F8",
+      "state_stale_fg": "#6B532B",
+      "state_stale_bg": "#F5EFE3",
+      "state_unknown_fg": "#4F5B66",
+      "state_unknown_bg": "#ECEFF2",
+      "state_degraded_fg": "#7C4A03",
+      "state_degraded_bg": "#F9ECDC",
+      "state_unavailable_fg": "#57615C",
+      "state_unavailable_bg": "#E8ECE9",
+      "sensor_quality_verified": "#1F6B43",
+      "sensor_quality_uncalibrated": "#8A5300",
+      "sensor_quality_suspect": "#B3261E",
+      "sensor_quality_missing": "#4F5B66",
+      "safety_refusal_fg": "#9C1E17",
+      "safety_refusal_bg": "#FCE8E6",
+      "safety_pending_fg": "#1D5C87",
+      "safety_pending_bg": "#E3F0F8",
+      "chart_series_1_temp": "#236345",
+      "chart_series_2_humidity": "#1D5C87",
+      "chart_series_3_soil_moisture": "#7D532D",
+      "chart_series_4_threshold": "#B3261E",
+      "chart_selected_highlight": "#195238"
+    },
+    "dark": {
+      "bg_canvas": "#101B15",
+      "surface_primary": "#1A2820",
+      "surface_secondary": "#223329",
+      "surface_elevated": "#24372C",
+      "action_primary": "#9DDBAA",
+      "on_action_primary": "#0E2618",
+      "action_primary_container": "#214B35",
+      "on_action_primary_container": "#D8EBDD",
+      "action_secondary": "#C0D99B",
+      "action_secondary_text_safe": "#C0D99B",
+      "on_action_secondary": "#18240D",
+      "earth_accent": "#D3AB78",
+      "earth_accent_text_safe": "#D3AB78",
+      "on_earth_accent": "#261909",
+      "text_primary": "#E5EFE6",
+      "text_secondary": "#C4D4C7",
+      "text_muted": "#A4B8AA",
+      "text_disabled": "#84988B",
+      "border_subtle": "#344A3D",
+      "border_strong": "#6B8073",
+      "focus_ring": "#B8ECC3",
+      "state_success_fg": "#8CD6A0",
+      "state_success_bg": "#1B3826",
+      "state_warning_fg": "#F2B84B",
+      "state_warning_bg": "#3D2D12",
+      "state_error_fg": "#F29B96",
+      "state_error_bg": "#44201E",
+      "state_info_fg": "#8AC4EA",
+      "state_info_bg": "#183344",
+      "state_stale_fg": "#D6B77A",
+      "state_stale_bg": "#362D1D",
+      "state_unknown_fg": "#AAB7C2",
+      "state_unknown_bg": "#272F36",
+      "state_degraded_fg": "#E6AD63",
+      "state_degraded_bg": "#3B2B17",
+      "state_unavailable_fg": "#A8B5AD",
+      "state_unavailable_bg": "#26312B",
+      "sensor_quality_verified": "#8CD6A0",
+      "sensor_quality_uncalibrated": "#F2B84B",
+      "sensor_quality_suspect": "#F29B96",
+      "sensor_quality_missing": "#AAB7C2",
+      "safety_refusal_fg": "#F5ACA8",
+      "safety_refusal_bg": "#4B1E1B",
+      "safety_pending_fg": "#8AC4EA",
+      "safety_pending_bg": "#183344",
+      "chart_series_1_temp": "#9DDBAA",
+      "chart_series_2_humidity": "#8AC4EA",
+      "chart_series_3_soil_moisture": "#D3AB78",
+      "chart_series_4_threshold": "#F29B96",
+      "chart_selected_highlight": "#C0D99B"
+    }
+  },
+  "contrast_checks": [
+    {
+      "id": "light_text_primary_on_surface",
+      "theme": "light",
+      "fg": "text_primary",
+      "bg": "surface_primary",
+      "min_required": 4.5,
+      "calculated_ratio": 15.43,
+      "adjusted": false
+    },
+    {
+      "id": "light_text_primary_on_bg",
+      "theme": "light",
+      "fg": "text_primary",
+      "bg": "bg_canvas",
+      "min_required": 4.5,
+      "calculated_ratio": 14.31,
+      "adjusted": false
+    },
+    {
+      "id": "light_action_primary_on_surface",
+      "theme": "light",
+      "fg": "action_primary",
+      "bg": "surface_primary",
+      "min_required": 4.5,
+      "calculated_ratio": 7.14,
+      "adjusted": false
+    },
+    {
+      "id": "light_on_action_primary",
+      "theme": "light",
+      "fg": "on_action_primary",
+      "bg": "action_primary",
+      "min_required": 4.5,
+      "calculated_ratio": 7.14,
+      "adjusted": false
+    },
+    {
+      "id": "light_action_secondary_adjusted",
+      "theme": "light",
+      "fg": "action_secondary_text_safe",
+      "bg": "surface_secondary",
+      "min_required": 4.5,
+      "calculated_ratio": 5.69,
+      "adjusted": true,
+      "note": "Darkened from #507C39 to #42682E when placed over tinted surface_secondary (#EDF2EA) or filled badges."
+    },
+    {
+      "id": "light_earth_accent_adjusted",
+      "theme": "light",
+      "fg": "earth_accent_text_safe",
+      "bg": "surface_secondary",
+      "min_required": 4.5,
+      "calculated_ratio": 5.88,
+      "adjusted": true,
+      "note": "Darkened from #95683E to #7D532D for >= 4.5:1 over surface_secondary (#EDF2EA)."
+    },
+    {
+      "id": "light_text_muted_on_surface",
+      "theme": "light",
+      "fg": "text_muted",
+      "bg": "surface_primary",
+      "min_required": 4.5,
+      "calculated_ratio": 7.19,
+      "adjusted": false
+    },
+    {
+      "id": "light_border_strong_on_surface",
+      "theme": "light",
+      "fg": "border_strong",
+      "bg": "surface_primary",
+      "min_required": 3.0,
+      "calculated_ratio": 4.32,
+      "adjusted": false
+    },
+    {
+      "id": "light_state_success",
+      "theme": "light",
+      "fg": "state_success_fg",
+      "bg": "state_success_bg",
+      "min_required": 4.5,
+      "calculated_ratio": 5.61,
+      "adjusted": false
+    },
+    {
+      "id": "light_state_warning",
+      "theme": "light",
+      "fg": "state_warning_fg",
+      "bg": "state_warning_bg",
+      "min_required": 4.5,
+      "calculated_ratio": 5.61,
+      "adjusted": false
+    },
+    {
+      "id": "light_state_error",
+      "theme": "light",
+      "fg": "state_error_fg",
+      "bg": "state_error_bg",
+      "min_required": 4.5,
+      "calculated_ratio": 5.62,
+      "adjusted": false
+    },
+    {
+      "id": "light_state_info",
+      "theme": "light",
+      "fg": "state_info_fg",
+      "bg": "state_info_bg",
+      "min_required": 4.5,
+      "calculated_ratio": 6.17,
+      "adjusted": false
+    },
+    {
+      "id": "light_state_stale",
+      "theme": "light",
+      "fg": "state_stale_fg",
+      "bg": "state_stale_bg",
+      "min_required": 4.5,
+      "calculated_ratio": 6.33,
+      "adjusted": false
+    },
+    {
+      "id": "light_state_unknown",
+      "theme": "light",
+      "fg": "state_unknown_fg",
+      "bg": "state_unknown_bg",
+      "min_required": 4.5,
+      "calculated_ratio": 6.02,
+      "adjusted": false
+    },
+    {
+      "id": "dark_text_primary_on_surface",
+      "theme": "dark",
+      "fg": "text_primary",
+      "bg": "surface_primary",
+      "min_required": 4.5,
+      "calculated_ratio": 13.02,
+      "adjusted": false
+    },
+    {
+      "id": "dark_text_primary_on_bg",
+      "theme": "dark",
+      "fg": "text_primary",
+      "bg": "bg_canvas",
+      "min_required": 4.5,
+      "calculated_ratio": 14.98,
+      "adjusted": false
+    },
+    {
+      "id": "dark_action_primary_on_surface",
+      "theme": "dark",
+      "fg": "action_primary",
+      "bg": "surface_primary",
+      "min_required": 4.5,
+      "calculated_ratio": 9.61,
+      "adjusted": false
+    },
+    {
+      "id": "dark_on_action_primary",
+      "theme": "dark",
+      "fg": "on_action_primary",
+      "bg": "action_primary",
+      "min_required": 4.5,
+      "calculated_ratio": 10.04,
+      "adjusted": false
+    },
+    {
+      "id": "dark_action_secondary_on_surface",
+      "theme": "dark",
+      "fg": "action_secondary",
+      "bg": "surface_primary",
+      "min_required": 4.5,
+      "calculated_ratio": 9.97,
+      "adjusted": false
+    },
+    {
+      "id": "dark_earth_accent_on_surface",
+      "theme": "dark",
+      "fg": "earth_accent",
+      "bg": "surface_primary",
+      "min_required": 4.5,
+      "calculated_ratio": 7.21,
+      "adjusted": false
+    },
+    {
+      "id": "dark_text_muted_on_surface",
+      "theme": "dark",
+      "fg": "text_muted",
+      "bg": "surface_primary",
+      "min_required": 4.5,
+      "calculated_ratio": 7.32,
+      "adjusted": false
+    },
+    {
+      "id": "dark_border_strong_on_surface",
+      "theme": "dark",
+      "fg": "border_strong",
+      "bg": "surface_primary",
+      "min_required": 3.0,
+      "calculated_ratio": 3.63,
+      "adjusted": false
+    },
+    {
+      "id": "dark_state_success",
+      "theme": "dark",
+      "fg": "state_success_fg",
+      "bg": "state_success_bg",
+      "min_required": 4.5,
+      "calculated_ratio": 7.46,
+      "adjusted": false
+    },
+    {
+      "id": "dark_state_warning",
+      "theme": "dark",
+      "fg": "state_warning_fg",
+      "bg": "state_warning_bg",
+      "min_required": 4.5,
+      "calculated_ratio": 7.41,
+      "adjusted": false
+    },
+    {
+      "id": "dark_state_error",
+      "theme": "dark",
+      "fg": "state_error_fg",
+      "bg": "state_error_bg",
+      "min_required": 4.5,
+      "calculated_ratio": 6.73,
+      "adjusted": false
+    },
+    {
+      "id": "dark_state_info",
+      "theme": "dark",
+      "fg": "state_info_fg",
+      "bg": "state_info_bg",
+      "min_required": 4.5,
+      "calculated_ratio": 7.0,
+      "adjusted": false
+    },
+    {
+      "id": "dark_state_stale",
+      "theme": "dark",
+      "fg": "state_stale_fg",
+      "bg": "state_stale_bg",
+      "min_required": 4.5,
+      "calculated_ratio": 7.04,
+      "adjusted": false
+    },
+    {
+      "id": "dark_state_unknown",
+      "theme": "dark",
+      "fg": "state_unknown_fg",
+      "bg": "state_unknown_bg",
+      "min_required": 4.5,
+      "calculated_ratio": 6.64,
+      "adjusted": false
+    }
+  ],
+  "typography": {
+    "latin_font_family_proposal": "Noto Sans",
+    "arabic_font_family_proposal": "Noto Sans Arabic",
+    "tabular_figures_required_for": [
+      "sensor_values",
+      "timestamps",
+      "water_litres",
+      "durations",
+      "percentages"
+    ],
+    "scale": {
+      "display_sm": {
+        "size_sp": 28,
+        "line_height": 1.25,
+        "weight": 700
+      },
+      "headline_md": {
+        "size_sp": 22,
+        "line_height": 1.3,
+        "weight": 700
+      },
+      "title_lg": {
+        "size_sp": 18,
+        "line_height": 1.35,
+        "weight": 600
+      },
+      "title_md": {
+        "size_sp": 16,
+        "line_height": 1.4,
+        "weight": 600
+      },
+      "body_lg": {
+        "size_sp": 16,
+        "line_height": 1.5,
+        "weight": 400
+      },
+      "body_md": {
+        "size_sp": 14,
+        "line_height": 1.5,
+        "weight": 400
+      },
+      "label_md": {
+        "size_sp": 13,
+        "line_height": 1.35,
+        "weight": 600
+      },
+      "caption_sm": {
+        "size_sp": 12,
+        "line_height": 1.35,
+        "weight": 500
+      }
+    }
+  },
+  "spacing_dp": {
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "xxl": 32,
+    "page_horizontal_compact": 16,
+    "page_horizontal_expanded": 24,
+    "card_gap": 12
+  },
+  "radius_dp": {
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "pill": 999
+  },
+  "elevation_dp": {
+    "flat": 0,
+    "card": 1,
+    "sticky_bar": 2,
+    "modal": 6
+  },
+  "touch_targets_dp": {
+    "minimum_interactive": 48,
+    "minimum_gap_between_destructive_and_primary": 12
+  },
+  "responsive_breakpoints_dp": {
+    "compact_phone_max": 599,
+    "medium_tablet_min": 600,
+    "expanded_desktop_min": 1024
+  },
+  "non_color_only_policy": {
+    "required": true,
+    "rule": "Every semantic state (safety refusal, stale data, unknown physical confirmation, uncalibrated sensor, authorization block, offline) must combine distinct icon + localized text label + accessible color contrast."
+  }
+}

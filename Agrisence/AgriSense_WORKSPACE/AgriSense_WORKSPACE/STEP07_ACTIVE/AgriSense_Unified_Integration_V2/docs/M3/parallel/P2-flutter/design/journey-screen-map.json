@@ -1,0 +1,196 @@
+{
+  "schema_version": "1.0.0",
+  "checkpoint": "P2_CP02A_FLUTTER_ARCHITECTURE_AND_DESIGN",
+  "backend_workflow_endpoint_id": "ep_v1_workflow_evaluate_post",
+  "journeys": [
+    {
+      "journey_id": "J1",
+      "title_en": "Open field — Pre-planting — Selected crop",
+      "title_ar": "حقل مكشوف — ما قبل الزراعة — محصول محدد",
+      "backend_environment": "open_field",
+      "backend_scenario": "plant_selected_crop",
+      "applicable_contexts": ["open_field_plot", "pre_planting_planning"],
+      "required_inputs": ["environment=open_field", "scenario=plant_selected_crop", "crop", "soil_metrics", "optional_weather_or_location", "optional_planting_date_intent"],
+      "navigation_sequence": ["SCR-A01", "SCR-B01", "SCR-B02", "SCR-B05", "SCR-B06", "SCR-C01", "SCR-C03"],
+      "current_endpoint_ids": [
+        "ep_v1_profiles_crops_get",
+        "ep_v1_profiles_crops_by_id_get",
+        "ep_v1_providers_get",
+        "ep_v1_workflow_plan_get",
+        "ep_v1_pre_planting_evaluate_post",
+        "ep_v1_workflow_evaluate_post"
+      ],
+      "proposed_future_contract_ids": ["G01-FARMS-LIST-V1", "G01-UNITS-LIST-V1", "G06-PREPLANT-PERSIST-V1"],
+      "unavailable_operations": [
+        "greenhouse_ventilation_controls",
+        "pump_or_valve_actuation",
+        "climate_model_forecast",
+        "disease_image_inference"
+      ],
+      "allow_preplant_actuation": false,
+      "allow_greenhouse_ventilation": false
+    },
+    {
+      "journey_id": "J2",
+      "title_en": "Open field — Pre-planting — Ranked alternatives",
+      "title_ar": "حقل مكشوف — ما قبل الزراعة — محاصيل بديلة مرتبة",
+      "backend_environment": "open_field",
+      "backend_scenario": "recommend_crop",
+      "applicable_contexts": ["open_field_plot", "pre_planting_discovery"],
+      "required_inputs": ["environment=open_field", "scenario=recommend_crop", "crop=null", "soil_metrics", "optional_weather_or_location"],
+      "navigation_sequence": ["SCR-A01", "SCR-B01", "SCR-B02", "SCR-B06", "SCR-C02", "SCR-C03"],
+      "current_endpoint_ids": [
+        "ep_v1_profiles_crops_get",
+        "ep_v1_providers_get",
+        "ep_v1_workflow_plan_get",
+        "ep_v1_pre_planting_evaluate_post",
+        "ep_v1_workflow_evaluate_post"
+      ],
+      "proposed_future_contract_ids": ["G01-FARMS-LIST-V1", "G01-UNITS-LIST-V1", "G06-PREPLANT-PERSIST-V1"],
+      "unavailable_operations": [
+        "greenhouse_ventilation_controls",
+        "pump_or_valve_actuation",
+        "client_side_crop_ranking"
+      ],
+      "allow_preplant_actuation": false,
+      "allow_greenhouse_ventilation": false
+    },
+    {
+      "journey_id": "J3",
+      "title_en": "Open field — Existing cultivation",
+      "title_ar": "حقل مكشوف — زراعة قائمة",
+      "backend_environment": "open_field",
+      "backend_scenario": "monitor_existing_crop",
+      "applicable_contexts": ["open_field_plot", "active_crop_session"],
+      "required_inputs": ["environment=open_field", "scenario=monitor_existing_crop", "crop", "soil_or_weather_context", "optional_irrigation_opt_in", "optional_leaf_image_for_disease"],
+      "navigation_sequence": ["SCR-A01", "SCR-B01", "SCR-B02", "SCR-B04", "SCR-D01", "SCR-D03", "SCR-D04", "SCR-E01", "SCR-G01", "SCR-G02", "SCR-G03", "SCR-H02"],
+      "current_endpoint_ids": [
+        "ep_v1_profiles_crops_get",
+        "ep_v1_providers_get",
+        "ep_v1_guidance_coverage_get",
+        "ep_v1_image_guidance_by_crop_get",
+        "ep_v1_irrigation_state_get",
+        "ep_v1_models_get",
+        "ep_v1_workflow_plan_get",
+        "ep_v1_workflow_evaluate_post",
+        "ep_v1_workflow_monitor_post",
+        "ep_v1_disease_predict_post",
+        "ep_v1_rules_5_evaluate_post"
+      ],
+      "proposed_future_contract_ids": ["G01-SESSIONS-LIST-V1", "G02-SCHEDULER-JOBS-V1", "G03-CAMERA-CAPTURE-V1", "G03-DISEASE-JOB-V1", "G04-ALERTS-LIST-V1"],
+      "unavailable_operations": [
+        "greenhouse_ventilation_controls",
+        "rule3_greenhouse_ventilation",
+        "greenhouse_climate_prediction",
+        "live_hardware_pump_actuation"
+      ],
+      "allow_preplant_actuation": false,
+      "allow_greenhouse_ventilation": false
+    },
+    {
+      "journey_id": "J4",
+      "title_en": "Greenhouse — Pre-planting — Selected crop",
+      "title_ar": "صوبة زراعية — ما قبل الزراعة — محصول محدد",
+      "backend_environment": "greenhouse",
+      "backend_scenario": "plant_selected_crop",
+      "applicable_contexts": ["greenhouse_unit", "pre_planting_planning"],
+      "required_inputs": ["environment=greenhouse", "scenario=plant_selected_crop", "crop", "soil_or_growing_medium", "optional_greenhouse_observations", "optional_greenhouse_capability"],
+      "navigation_sequence": ["SCR-A01", "SCR-B01", "SCR-B02", "SCR-B05", "SCR-B06", "SCR-C01", "SCR-C03"],
+      "current_endpoint_ids": [
+        "ep_v1_profiles_crops_get",
+        "ep_v1_profiles_crops_by_id_get",
+        "ep_v1_workflow_plan_get",
+        "ep_v1_pre_planting_evaluate_post",
+        "ep_v1_workflow_evaluate_post"
+      ],
+      "proposed_future_contract_ids": ["G01-FARMS-LIST-V1", "G01-UNITS-LIST-V1", "G06-PREPLANT-PERSIST-V1"],
+      "unavailable_operations": [
+        "pump_or_valve_actuation",
+        "window_a_b_actuation",
+        "climate_cycle_actuation"
+      ],
+      "allow_preplant_actuation": false,
+      "allow_greenhouse_ventilation": false
+    },
+    {
+      "journey_id": "J5",
+      "title_en": "Greenhouse — Pre-planting — Ranked alternatives",
+      "title_ar": "صوبة زراعية — ما قبل الزراعة — محاصيل بديلة مرتبة",
+      "backend_environment": "greenhouse",
+      "backend_scenario": "recommend_crop",
+      "applicable_contexts": ["greenhouse_unit", "pre_planting_discovery"],
+      "required_inputs": ["environment=greenhouse", "scenario=recommend_crop", "crop=null", "soil_or_growing_medium", "optional_greenhouse_observations"],
+      "navigation_sequence": ["SCR-A01", "SCR-B01", "SCR-B02", "SCR-B06", "SCR-C02", "SCR-C03"],
+      "current_endpoint_ids": [
+        "ep_v1_profiles_crops_get",
+        "ep_v1_workflow_plan_get",
+        "ep_v1_pre_planting_evaluate_post",
+        "ep_v1_workflow_evaluate_post"
+      ],
+      "proposed_future_contract_ids": ["G01-FARMS-LIST-V1", "G01-UNITS-LIST-V1", "G06-PREPLANT-PERSIST-V1"],
+      "unavailable_operations": [
+        "pump_or_valve_actuation",
+        "window_a_b_actuation",
+        "client_side_crop_ranking"
+      ],
+      "allow_preplant_actuation": false,
+      "allow_greenhouse_ventilation": false
+    },
+    {
+      "journey_id": "J6",
+      "title_en": "Greenhouse — Existing cultivation",
+      "title_ar": "صوبة زراعية — زراعة قائمة",
+      "backend_environment": "greenhouse",
+      "backend_scenario": "monitor_existing_crop",
+      "applicable_contexts": ["greenhouse_unit", "active_crop_session"],
+      "required_inputs": ["environment=greenhouse", "scenario=monitor_existing_crop", "crop", "cadenced_readings_for_climate_if_requested", "optional_irrigation_block", "optional_leaf_image_for_disease"],
+      "navigation_sequence": [
+        "SCR-A01", "SCR-B01", "SCR-B02", "SCR-B03", "SCR-B04",
+        "SCR-D02", "SCR-D03", "SCR-D04", "SCR-D05",
+        "SCR-E01", "SCR-E02", "SCR-E03", "SCR-E04",
+        "SCR-F01", "SCR-F02", "SCR-F03", "SCR-F04",
+        "SCR-G01", "SCR-G02", "SCR-G03", "SCR-G04",
+        "SCR-H01", "SCR-H02", "SCR-H03", "SCR-I01"
+      ],
+      "current_endpoint_ids": [
+        "ep_v1_config_get",
+        "ep_v1_guidance_coverage_get",
+        "ep_v1_image_guidance_by_crop_get",
+        "ep_v1_iot_status_get",
+        "ep_v1_irrigation_state_get",
+        "ep_v1_models_get",
+        "ep_v1_models_crops_get",
+        "ep_v1_models_registry_get",
+        "ep_v1_profiles_crops_get",
+        "ep_v1_sensors_mapping_get",
+        "ep_v1_sensors_registry_get",
+        "ep_v1_workflow_plan_get",
+        "ep_v1_readings_post",
+        "ep_v1_readings_batch_post",
+        "ep_v1_cycle_post",
+        "ep_v1_workflow_evaluate_post",
+        "ep_v1_workflow_monitor_post",
+        "ep_v1_disease_predict_post",
+        "ep_v1_rules_5_evaluate_post"
+      ],
+      "proposed_future_contract_ids": [
+        "G01-SESSIONS-LIST-V1",
+        "G02-SCHEDULER-JOBS-V1",
+        "G02-PUMP-INTENT-V1",
+        "G02-VENT-INTENT-V1",
+        "G03-CAMERA-CAPTURE-V1",
+        "G03-DISEASE-JOB-V1",
+        "G04-ALERTS-LIST-V1"
+      ],
+      "unavailable_operations": [
+        "live_hardware_pump_actuation_until_commissioned",
+        "live_window_a_b_actuation_until_commissioned",
+        "climate_model_for_unconfigured_crops"
+      ],
+      "allow_preplant_actuation": false,
+      "allow_greenhouse_ventilation": true,
+      "independent_branches": ["rule3_ventilation", "rule4_irrigation", "rule5_disease_optional"],
+      "independent_windows": ["window_a", "window_b"]
+    }
+  ]
+}

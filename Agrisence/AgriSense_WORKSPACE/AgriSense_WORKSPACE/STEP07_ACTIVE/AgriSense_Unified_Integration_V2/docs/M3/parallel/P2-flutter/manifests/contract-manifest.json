@@ -1,7 +1,8 @@
 {
-  "manifest": "P2 CP01-R4 contract manifest",
+  "manifest": "P2 CP02A contract manifest",
   "backend_base": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "published_cp01_entry": "89832b6a0c685fc0198ac3f81f751c877b470bd2",
+  "published_cp01_r4_entry": "28b9fabcc47a5a9cc627799a7107b39a89ba6f87",
   "openapi": {
     "status": "EXTRACTED_FROM_PINNED_IMPORT_AND_REPRODUCED_IN_R4",
     "version": "3.1.0",
@@ -24,6 +25,8 @@
         "handler": "legacy_disease_health"
       }
     ],
+    "production_eligible_route_count": 0,
+    "cp01_production_flag_correction": "evidence/cp01-final-review/cp01-production-flag-correction.json",
     "raw_full_document_in_owned_root": true,
     "raw_document_path": "contracts/openapi-current.json",
     "raw_document_bytes": 106799,
@@ -64,14 +67,15 @@
     "p2_negative_validation_fixtures": 1,
     "p2_total_verified_current_fixtures": 9,
     "proposed_mock_fixtures_implemented": 0,
-    "note": "All 9 current fixtures are runtime-observed sanitized payloads verified in both historical CP01 and reproducible R4 probes. A4 fixtures and proposed mocks remain excluded."
+    "note": "All 9 current fixtures remain unchanged from R4. Proposed G01-G06 mock fixtures are specified by ID in design/screen-contracts.json and deferred to CP02B."
   },
   "security_and_safety_notes": [
+    "All 57 current routes have ui_exposure_eligible_for_production=false (0 production-approved routes).",
     "OpenAPI routes are not a public authorization contract.",
     "The internal trusted-adapter token (X-Agrisence-Trusted-Adapter-Token / AGRISENSE_TRUSTED_ADAPTER_TOKEN) is not public authentication.",
     "Pump/vent lifecycle contracts are simulation-only.",
     "Physical hardware and actuation are disabled/not commissioned.",
     "Window A and Window B remain separate; requests do not prove physical position."
   ],
-  "completeness_note": "The full raw OpenAPI document is preserved unchanged. contracts/endpoint-inventory.json provides the source-grounded 57-route census with OBSERVED_RUNTIME_RESPONSE vs SOURCE_DERIVED_RESPONSE distinctions, parameters, error statuses, auth/scope, side effects, idempotency, and UI eligibility. Response DTOs in OpenAPI remain generic {}."
+  "completeness_note": "Raw OpenAPI and all 22 component schemas remain unchanged. contracts/endpoint-inventory.json reflects the CP01 final metadata correction (0/57 production-eligible) and is mapped cleanly to all 40 screens in design/screen-contracts.json."
 }

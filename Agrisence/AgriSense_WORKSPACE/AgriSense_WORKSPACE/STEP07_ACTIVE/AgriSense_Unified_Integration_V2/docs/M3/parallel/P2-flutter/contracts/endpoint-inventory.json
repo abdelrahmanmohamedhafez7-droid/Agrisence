@@ -81,8 +81,10 @@
         "operation_registered": true,
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
-        "ui_exposure_eligible_for_production": true,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "ui_exposure_eligible_for_production": false,
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_CANDIDATE_READ_ONLY",
+        "approval_dependency": "Requires G01 auth/tenant scope + contract DTO freeze before production UI exposure"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -159,8 +161,10 @@
         "operation_registered": true,
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
-        "ui_exposure_eligible_for_production": true,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "ui_exposure_eligible_for_production": false,
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_CANDIDATE_READ_ONLY",
+        "approval_dependency": "Requires G01 auth/tenant scope + contract DTO freeze before production UI exposure"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -235,8 +239,10 @@
         "operation_registered": true,
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
-        "ui_exposure_eligible_for_production": true,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "ui_exposure_eligible_for_production": false,
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_CANDIDATE_READ_ONLY",
+        "approval_dependency": "Requires G01 auth/tenant scope + contract DTO freeze before production UI exposure"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -307,8 +313,10 @@
         "operation_registered": true,
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
-        "ui_exposure_eligible_for_production": true,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "ui_exposure_eligible_for_production": false,
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_CANDIDATE_READ_ONLY",
+        "approval_dependency": "Requires G01 auth/tenant scope + contract DTO freeze before production UI exposure"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -384,8 +392,10 @@
         "operation_registered": true,
         "positive_runtime_verified": true,
         "negative_validation_verified": false,
-        "ui_exposure_eligible_for_production": true,
-        "verification_scope": "Verified HTTP 200 read-only response in isolated CP01 & R4 ASGI TestClient only; not deployed/Flutter verification."
+        "ui_exposure_eligible_for_production": false,
+        "verification_scope": "Verified HTTP 200 read-only response in isolated CP01 & R4 ASGI TestClient only; not deployed/Flutter verification.",
+        "development_exposure_classification": "DEV_CANDIDATE_READ_ONLY",
+        "approval_dependency": "Requires G01 auth/tenant scope + contract DTO freeze before production UI exposure"
       },
       "runtime_probe": "HTTP 200; isolated ASGI TestClient (CP01 & R4); no live network",
       "dependencies_and_limitations": [
@@ -472,8 +482,10 @@
         "operation_registered": true,
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
-        "ui_exposure_eligible_for_production": true,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "ui_exposure_eligible_for_production": false,
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_CANDIDATE_READ_ONLY",
+        "approval_dependency": "Requires G01 auth/tenant scope + contract DTO freeze before production UI exposure"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -551,8 +563,10 @@
         "operation_registered": true,
         "positive_runtime_verified": true,
         "negative_validation_verified": false,
-        "ui_exposure_eligible_for_production": true,
-        "verification_scope": "Verified HTTP 200 read-only response in isolated CP01 & R4 ASGI TestClient only; not deployed/Flutter verification."
+        "ui_exposure_eligible_for_production": false,
+        "verification_scope": "Verified HTTP 200 read-only response in isolated CP01 & R4 ASGI TestClient only; not deployed/Flutter verification.",
+        "development_exposure_classification": "DEV_CANDIDATE_READ_ONLY",
+        "approval_dependency": "Requires G01 auth/tenant scope + contract DTO freeze before production UI exposure"
       },
       "runtime_probe": "HTTP 200; isolated ASGI TestClient (CP01 & R4); no live network",
       "dependencies_and_limitations": [
@@ -624,7 +638,9 @@
         "positive_runtime_verified": true,
         "negative_validation_verified": false,
         "ui_exposure_eligible_for_production": false,
-        "verification_scope": "Verified HTTP 200 read-only response in isolated CP01 & R4 ASGI TestClient only; not deployed/Flutter verification."
+        "verification_scope": "Verified HTTP 200 read-only response in isolated CP01 & R4 ASGI TestClient only; not deployed/Flutter verification.",
+        "development_exposure_classification": "DEV_ENGINEERING_READ_ONLY_NON_FARMER",
+        "approval_dependency": "Engineering/diagnostics read-only; requires G01/role gating and excluded from default farmer UI"
       },
       "runtime_probe": "HTTP 200; isolated ASGI TestClient (CP01 & R4); no live network",
       "dependencies_and_limitations": [
@@ -698,8 +714,10 @@
         "operation_registered": true,
         "positive_runtime_verified": true,
         "negative_validation_verified": false,
-        "ui_exposure_eligible_for_production": true,
-        "verification_scope": "Verified HTTP 200 read-only response in isolated CP01 & R4 ASGI TestClient only; not deployed/Flutter verification."
+        "ui_exposure_eligible_for_production": false,
+        "verification_scope": "Verified HTTP 200 read-only response in isolated CP01 & R4 ASGI TestClient only; not deployed/Flutter verification.",
+        "development_exposure_classification": "DEV_CANDIDATE_READ_ONLY",
+        "approval_dependency": "Requires G01 auth/tenant scope + contract DTO freeze before production UI exposure"
       },
       "runtime_probe": "HTTP 200; isolated ASGI TestClient (CP01 & R4); no live network",
       "dependencies_and_limitations": [
@@ -871,8 +889,10 @@
         "operation_registered": true,
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
-        "ui_exposure_eligible_for_production": true,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "ui_exposure_eligible_for_production": false,
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_CANDIDATE_READ_ONLY",
+        "approval_dependency": "Requires G01 auth/tenant scope + contract DTO freeze before production UI exposure"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -943,8 +963,10 @@
         "operation_registered": true,
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
-        "ui_exposure_eligible_for_production": true,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "ui_exposure_eligible_for_production": false,
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_CANDIDATE_READ_ONLY",
+        "approval_dependency": "Requires G01 auth/tenant scope + contract DTO freeze before production UI exposure"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -1019,8 +1041,10 @@
         "operation_registered": true,
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
-        "ui_exposure_eligible_for_production": true,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "ui_exposure_eligible_for_production": false,
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_CANDIDATE_READ_ONLY",
+        "approval_dependency": "Requires G01 auth/tenant scope + contract DTO freeze before production UI exposure"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -1101,8 +1125,10 @@
         "operation_registered": true,
         "positive_runtime_verified": true,
         "negative_validation_verified": false,
-        "ui_exposure_eligible_for_production": true,
-        "verification_scope": "Verified HTTP 200 read-only response in isolated CP01 & R4 ASGI TestClient only; not deployed/Flutter verification."
+        "ui_exposure_eligible_for_production": false,
+        "verification_scope": "Verified HTTP 200 read-only response in isolated CP01 & R4 ASGI TestClient only; not deployed/Flutter verification.",
+        "development_exposure_classification": "DEV_CANDIDATE_READ_ONLY",
+        "approval_dependency": "Requires G01 auth/tenant scope + contract DTO freeze before production UI exposure"
       },
       "runtime_probe": "HTTP 200; isolated ASGI TestClient (CP01 & R4); no live network",
       "dependencies_and_limitations": [
@@ -1176,8 +1202,10 @@
         "operation_registered": true,
         "positive_runtime_verified": true,
         "negative_validation_verified": false,
-        "ui_exposure_eligible_for_production": true,
-        "verification_scope": "Verified HTTP 200 read-only response in isolated CP01 & R4 ASGI TestClient only; not deployed/Flutter verification."
+        "ui_exposure_eligible_for_production": false,
+        "verification_scope": "Verified HTTP 200 read-only response in isolated CP01 & R4 ASGI TestClient only; not deployed/Flutter verification.",
+        "development_exposure_classification": "DEV_CANDIDATE_READ_ONLY",
+        "approval_dependency": "Requires G01 auth/tenant scope + contract DTO freeze before production UI exposure"
       },
       "runtime_probe": "HTTP 200; isolated ASGI TestClient (CP01 & R4); no live network",
       "dependencies_and_limitations": [
@@ -1266,8 +1294,10 @@
         "operation_registered": true,
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
-        "ui_exposure_eligible_for_production": true,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "ui_exposure_eligible_for_production": false,
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_CANDIDATE_READ_ONLY",
+        "approval_dependency": "Requires G01 auth/tenant scope + contract DTO freeze before production UI exposure"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -1338,8 +1368,10 @@
         "operation_registered": true,
         "positive_runtime_verified": true,
         "negative_validation_verified": false,
-        "ui_exposure_eligible_for_production": true,
-        "verification_scope": "Verified HTTP 200 read-only response in isolated CP01 & R4 ASGI TestClient only; not deployed/Flutter verification."
+        "ui_exposure_eligible_for_production": false,
+        "verification_scope": "Verified HTTP 200 read-only response in isolated CP01 & R4 ASGI TestClient only; not deployed/Flutter verification.",
+        "development_exposure_classification": "DEV_CANDIDATE_READ_ONLY",
+        "approval_dependency": "Requires G01 auth/tenant scope + contract DTO freeze before production UI exposure"
       },
       "runtime_probe": "HTTP 200; isolated ASGI TestClient (CP01 & R4); no live network",
       "dependencies_and_limitations": [
@@ -1470,7 +1502,9 @@
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
         "ui_exposure_eligible_for_production": false,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_SIMULATION_READ_ONLY_NON_FARMER",
+        "approval_dependency": "Simulation/commissioning read-only; not production farmer telemetry"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -1577,7 +1611,9 @@
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
         "ui_exposure_eligible_for_production": false,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_SIMULATION_READ_ONLY_NON_FARMER",
+        "approval_dependency": "Simulation/commissioning read-only; not production farmer telemetry"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -1676,7 +1712,9 @@
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
         "ui_exposure_eligible_for_production": false,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_SIMULATION_READ_ONLY_NON_FARMER",
+        "approval_dependency": "Simulation/commissioning read-only; not production farmer telemetry"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -1746,8 +1784,10 @@
         "operation_registered": true,
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
-        "ui_exposure_eligible_for_production": true,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "ui_exposure_eligible_for_production": false,
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_CANDIDATE_READ_ONLY",
+        "approval_dependency": "Requires G01 auth/tenant scope + contract DTO freeze before production UI exposure"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -1817,8 +1857,10 @@
         "operation_registered": true,
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
-        "ui_exposure_eligible_for_production": true,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "ui_exposure_eligible_for_production": false,
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_CANDIDATE_READ_ONLY",
+        "approval_dependency": "Requires G01 auth/tenant scope + contract DTO freeze before production UI exposure"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -1970,7 +2012,9 @@
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
         "ui_exposure_eligible_for_production": false,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_SIMULATION_READ_ONLY_NON_FARMER",
+        "approval_dependency": "Simulation/commissioning read-only; not production farmer telemetry"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -2108,7 +2152,9 @@
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
         "ui_exposure_eligible_for_production": false,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_SIMULATION_READ_ONLY_NON_FARMER",
+        "approval_dependency": "Simulation/commissioning read-only; not production farmer telemetry"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -2245,7 +2291,9 @@
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
         "ui_exposure_eligible_for_production": false,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_SIMULATION_READ_ONLY_NON_FARMER",
+        "approval_dependency": "Simulation/commissioning read-only; not production farmer telemetry"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -2385,7 +2433,9 @@
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
         "ui_exposure_eligible_for_production": false,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_SIMULATION_READ_ONLY_NON_FARMER",
+        "approval_dependency": "Simulation/commissioning read-only; not production farmer telemetry"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -2459,7 +2509,9 @@
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
         "ui_exposure_eligible_for_production": false,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_ENGINEERING_READ_ONLY_NON_FARMER",
+        "approval_dependency": "Engineering/diagnostics read-only; requires G01/role gating and excluded from default farmer UI"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -2536,8 +2588,10 @@
         "operation_registered": true,
         "positive_runtime_verified": true,
         "negative_validation_verified": false,
-        "ui_exposure_eligible_for_production": true,
-        "verification_scope": "Verified HTTP 200 read-only response in isolated CP01 & R4 ASGI TestClient only; not deployed/Flutter verification."
+        "ui_exposure_eligible_for_production": false,
+        "verification_scope": "Verified HTTP 200 read-only response in isolated CP01 & R4 ASGI TestClient only; not deployed/Flutter verification.",
+        "development_exposure_classification": "DEV_CANDIDATE_READ_ONLY",
+        "approval_dependency": "Requires G01 auth/tenant scope + contract DTO freeze before production UI exposure"
       },
       "runtime_probe": "HTTP 200; isolated ASGI TestClient (CP01 & R4); no live network",
       "dependencies_and_limitations": [
@@ -2638,8 +2692,10 @@
         "operation_registered": true,
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
-        "ui_exposure_eligible_for_production": true,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "ui_exposure_eligible_for_production": false,
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_CANDIDATE_ADVISORY_EVALUATION",
+        "approval_dependency": "Requires G01 auth + G03/G06 runtime qualification + typed DTO freeze before production UI exposure"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -2791,8 +2847,10 @@
         "operation_registered": true,
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
-        "ui_exposure_eligible_for_production": true,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "ui_exposure_eligible_for_production": false,
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_CANDIDATE_ADVISORY_EVALUATION",
+        "approval_dependency": "Requires G01 auth + G03/G06 runtime qualification + typed DTO freeze before production UI exposure"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -2899,7 +2957,9 @@
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
         "ui_exposure_eligible_for_production": false,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_TRUSTED_INTERNAL_ADAPTER_NON_FARMER",
+        "approval_dependency": "Internal trusted-adapter header gated; never exposed to Flutter client"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -2974,7 +3034,9 @@
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
         "ui_exposure_eligible_for_production": false,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_ENGINEERING_ADMIN_NON_FARMER",
+        "approval_dependency": "Engineering/admin mutation; requires G05/role gating and excluded from farmer UI"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -3076,8 +3138,10 @@
         "operation_registered": true,
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
-        "ui_exposure_eligible_for_production": true,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "ui_exposure_eligible_for_production": false,
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_CANDIDATE_ADVISORY_EVALUATION",
+        "approval_dependency": "Requires G01 auth + G03/G06 runtime qualification + typed DTO freeze before production UI exposure"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -3151,7 +3215,9 @@
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
         "ui_exposure_eligible_for_production": false,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_ENGINEERING_ADMIN_NON_FARMER",
+        "approval_dependency": "Engineering/admin mutation; requires G05/role gating and excluded from farmer UI"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -3253,7 +3319,9 @@
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
         "ui_exposure_eligible_for_production": false,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_SIMULATION_LIFECYCLE_NON_FARMER",
+        "approval_dependency": "Simulation/commissioning only; blocked from production farmer UI"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -3364,7 +3432,9 @@
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
         "ui_exposure_eligible_for_production": false,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_SIMULATION_LIFECYCLE_NON_FARMER",
+        "approval_dependency": "Simulation/commissioning only; blocked from production farmer UI"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -3453,8 +3523,10 @@
         "operation_registered": true,
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
-        "ui_exposure_eligible_for_production": true,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "ui_exposure_eligible_for_production": false,
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_CANDIDATE_TELEMETRY_INGEST",
+        "approval_dependency": "Requires G01 auth/device binding + contract review before production UI exposure"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -3547,8 +3619,10 @@
         "operation_registered": true,
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
-        "ui_exposure_eligible_for_production": true,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "ui_exposure_eligible_for_production": false,
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_CANDIDATE_TELEMETRY_INGEST",
+        "approval_dependency": "Requires G01 auth/device binding + contract review before production UI exposure"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -3638,7 +3712,9 @@
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
         "ui_exposure_eligible_for_production": false,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_ENGINEERING_ADVANCED_ADVISORY",
+        "approval_dependency": "Engineering/advanced advisory evaluation; requires G03/G06 validation and contract review"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -3714,7 +3790,9 @@
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
         "ui_exposure_eligible_for_production": false,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_ENGINEERING_ADMIN_NON_FARMER",
+        "approval_dependency": "Engineering/admin mutation; requires G05/role gating and excluded from farmer UI"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -3814,7 +3892,9 @@
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
         "ui_exposure_eligible_for_production": false,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_SIMULATION_READ_ONLY_NON_FARMER",
+        "approval_dependency": "Simulation/commissioning read-only; not production farmer telemetry"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -3917,7 +3997,9 @@
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
         "ui_exposure_eligible_for_production": false,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_SIMULATION_LIFECYCLE_NON_FARMER",
+        "approval_dependency": "Simulation/commissioning only; blocked from production farmer UI"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -4025,7 +4107,9 @@
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
         "ui_exposure_eligible_for_production": false,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_SIMULATION_LIFECYCLE_NON_FARMER",
+        "approval_dependency": "Simulation/commissioning only; blocked from production farmer UI"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -4143,7 +4227,9 @@
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
         "ui_exposure_eligible_for_production": false,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_SIMULATION_LIFECYCLE_NON_FARMER",
+        "approval_dependency": "Simulation/commissioning only; blocked from production farmer UI"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -4260,7 +4346,9 @@
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
         "ui_exposure_eligible_for_production": false,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_SIMULATION_LIFECYCLE_NON_FARMER",
+        "approval_dependency": "Simulation/commissioning only; blocked from production farmer UI"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -4363,7 +4451,9 @@
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
         "ui_exposure_eligible_for_production": false,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_SIMULATION_LIFECYCLE_NON_FARMER",
+        "approval_dependency": "Simulation/commissioning only; blocked from production farmer UI"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -4480,7 +4570,9 @@
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
         "ui_exposure_eligible_for_production": false,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_SIMULATION_LIFECYCLE_NON_FARMER",
+        "approval_dependency": "Simulation/commissioning only; blocked from production farmer UI"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -4583,10 +4675,14 @@
         "operation_registered": true,
         "positive_runtime_verified": false,
         "negative_validation_verified": true,
-        "ui_exposure_eligible_for_production": true,
-        "verification_scope": "Verified only negative extra_forbidden HTTP 422 validation rejection before handler in CP01 & R4; positive J1-J6 workflow execution is IMPLEMENTED_NOT_VERIFIED."
+        "ui_exposure_eligible_for_production": false,
+        "verification_scope": "Verified only negative extra_forbidden HTTP 422 validation rejection before handler in CP01 & R4; positive J1-J6 workflow execution is IMPLEMENTED_NOT_VERIFIED.",
+        "development_exposure_classification": "DEV_CANDIDATE_ADVISORY_EVALUATION",
+        "approval_dependency": "Requires G01 auth + G03/G06 runtime qualification + typed DTO freeze before production UI exposure",
+        "positive_execution_classification": "IMPLEMENTED_NOT_VERIFIED",
+        "classification_scope_note": "classification='IMPLEMENTED_VERIFIED' applies strictly to the observed negative extra_forbidden HTTP 422 Pydantic rejection before handler execution; positive workflow evaluation across J1-J6 is IMPLEMENTED_NOT_VERIFIED and unapproved for production."
       },
-      "runtime_probe": "Negative validation-only request: HTTP 422 for extra forbidden property (CP01 & R4); climate buffer remained 0",
+      "runtime_probe": "Negative validation-only control ONLY: HTTP 422 for extra forbidden property (CP01 & R4); climate buffer remained 0. Successful workflow execution was NOT verified.",
       "dependencies_and_limitations": [
         "Only negative extra-field 422 verified at runtime; positive execution across J1-J6 remains IMPLEMENTED_NOT_VERIFIED."
       ]
@@ -4721,8 +4817,10 @@
         "operation_registered": true,
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
-        "ui_exposure_eligible_for_production": true,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "ui_exposure_eligible_for_production": false,
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_CANDIDATE_ADVISORY_EVALUATION",
+        "approval_dependency": "Requires G01 auth + G03/G06 runtime qualification + typed DTO freeze before production UI exposure"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -4818,7 +4916,9 @@
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
         "ui_exposure_eligible_for_production": false,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_TRUSTED_INTERNAL_ADAPTER_NON_FARMER",
+        "approval_dependency": "Internal trusted-adapter header gated; never exposed to Flutter client"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -4911,7 +5011,9 @@
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
         "ui_exposure_eligible_for_production": false,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_ENGINEERING_ADMIN_NON_FARMER",
+        "approval_dependency": "Engineering/admin mutation; requires G05/role gating and excluded from farmer UI"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -5004,7 +5106,9 @@
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
         "ui_exposure_eligible_for_production": false,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_ENGINEERING_ADMIN_NON_FARMER",
+        "approval_dependency": "Engineering/admin mutation; requires G05/role gating and excluded from farmer UI"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -5099,7 +5203,9 @@
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
         "ui_exposure_eligible_for_production": false,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_ENGINEERING_ADMIN_NON_FARMER",
+        "approval_dependency": "Engineering/admin mutation; requires G05/role gating and excluded from farmer UI"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -5189,7 +5295,9 @@
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
         "ui_exposure_eligible_for_production": false,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_ENGINEERING_ADMIN_NON_FARMER",
+        "approval_dependency": "Engineering/admin mutation; requires G05/role gating and excluded from farmer UI"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -5279,7 +5387,9 @@
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
         "ui_exposure_eligible_for_production": false,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_ENGINEERING_ADMIN_NON_FARMER",
+        "approval_dependency": "Engineering/admin mutation; requires G05/role gating and excluded from farmer UI"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -5381,7 +5491,9 @@
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
         "ui_exposure_eligible_for_production": false,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_ENGINEERING_ADMIN_NON_FARMER",
+        "approval_dependency": "Engineering/admin mutation; requires G05/role gating and excluded from farmer UI"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -5473,7 +5585,9 @@
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
         "ui_exposure_eligible_for_production": false,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_ENGINEERING_ADMIN_NON_FARMER",
+        "approval_dependency": "Engineering/admin mutation; requires G05/role gating and excluded from farmer UI"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -5547,7 +5661,9 @@
         "positive_runtime_verified": false,
         "negative_validation_verified": false,
         "ui_exposure_eligible_for_production": false,
-        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4."
+        "verification_scope": "Static source and OpenAPI registration verified; runtime execution not performed in CP01/R4.",
+        "development_exposure_classification": "DEV_LEGACY_HIDDEN_NON_FARMER",
+        "approval_dependency": "Hidden legacy route; excluded from production Flutter UI"
       },
       "runtime_probe": "NOT_EXECUTED",
       "dependencies_and_limitations": [
@@ -5561,5 +5677,13 @@
     "`PUT /api/v1/irrigation/state` and `POST /api/v1/irrigation/confirmed-dose` require the internal `X-Agrisence-Trusted-Adapter-Token` header (fail-closed 403) and are never public Flutter actions.",
     "Pump and vent simulation lifecycle endpoints are software-only state machines (`SIMULATION_ONLY`) and must not be exposed as farmer-facing physical controls.",
     "Engineering/admin configuration mutations (`PUT`/`DELETE` models/profiles/sensors, `POST` reloads, `DELETE /api/v1/readings`) have no production UI exposure eligibility."
-  ]
+  ],
+  "checkpoint": "P2_CP02A_FLUTTER_ARCHITECTURE_AND_DESIGN",
+  "production_exposure_policy": {
+    "all_routes_production_eligible": false,
+    "production_eligible_route_count": 0,
+    "total_routes": 57,
+    "correction_reference": "evidence/cp01-final-review/cp01-production-flag-correction.json",
+    "policy_note": "All 57 current routes have verification.ui_exposure_eligible_for_production=false. This Wave 1 P2 lane is a development-only interface package; no public G01-G06 authorization or production exposure approval is granted."
+  }
 }

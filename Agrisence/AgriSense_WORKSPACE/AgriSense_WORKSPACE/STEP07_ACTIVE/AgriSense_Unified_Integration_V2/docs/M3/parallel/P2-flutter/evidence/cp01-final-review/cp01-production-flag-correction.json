@@ -1,0 +1,249 @@
+{
+  "checkpoint": "P2_CP01_FINAL_METADATA_CORRECTION_IN_CP02A",
+  "published_r4_entry_preserved_in_git": "28b9fabcc47a5a9cc627799a7107b39a89ba6f87",
+  "total_routes": 57,
+  "routes_corrected_from_true_to_false": 25,
+  "production_eligible_route_count_after_correction": 0,
+  "workflow_evaluate_clarification": {
+    "endpoint_id": "ep_v1_workflow_evaluate_post",
+    "classification": "IMPLEMENTED_VERIFIED",
+    "positive_runtime_verified": false,
+    "negative_validation_verified": true,
+    "positive_execution_classification": "IMPLEMENTED_NOT_VERIFIED",
+    "clarification": "Verified ONLY for observed negative extra_forbidden HTTP 422 rejection; positive workflow execution is NOT verified."
+  },
+  "corrected_endpoints": [
+    {
+      "endpoint_id": "ep_root_get",
+      "method": "GET",
+      "path": "/",
+      "prior_ui_exposure_eligible_for_production": true,
+      "corrected_ui_exposure_eligible_for_production": false,
+      "consumer_classification": "PUBLIC_CANDIDATE_READ_ONLY",
+      "classification": "IMPLEMENTED_NOT_VERIFIED"
+    },
+    {
+      "endpoint_id": "ep_v1_components_get",
+      "method": "GET",
+      "path": "/api/v1/components",
+      "prior_ui_exposure_eligible_for_production": true,
+      "corrected_ui_exposure_eligible_for_production": false,
+      "consumer_classification": "PUBLIC_CANDIDATE_READ_ONLY",
+      "classification": "IMPLEMENTED_NOT_VERIFIED"
+    },
+    {
+      "endpoint_id": "ep_v1_config_get",
+      "method": "GET",
+      "path": "/api/v1/config",
+      "prior_ui_exposure_eligible_for_production": true,
+      "corrected_ui_exposure_eligible_for_production": false,
+      "consumer_classification": "PUBLIC_CANDIDATE_READ_ONLY",
+      "classification": "IMPLEMENTED_NOT_VERIFIED"
+    },
+    {
+      "endpoint_id": "ep_v1_guidance_coverage_get",
+      "method": "GET",
+      "path": "/api/v1/guidance/coverage",
+      "prior_ui_exposure_eligible_for_production": true,
+      "corrected_ui_exposure_eligible_for_production": false,
+      "consumer_classification": "PUBLIC_CANDIDATE_READ_ONLY",
+      "classification": "IMPLEMENTED_NOT_VERIFIED"
+    },
+    {
+      "endpoint_id": "ep_v1_health_get",
+      "method": "GET",
+      "path": "/api/v1/health",
+      "prior_ui_exposure_eligible_for_production": true,
+      "corrected_ui_exposure_eligible_for_production": false,
+      "consumer_classification": "PUBLIC_CANDIDATE_READ_ONLY",
+      "classification": "IMPLEMENTED_VERIFIED"
+    },
+    {
+      "endpoint_id": "ep_v1_image_guidance_by_crop_get",
+      "method": "GET",
+      "path": "/api/v1/image-guidance/{crop_type}",
+      "prior_ui_exposure_eligible_for_production": true,
+      "corrected_ui_exposure_eligible_for_production": false,
+      "consumer_classification": "PUBLIC_CANDIDATE_READ_ONLY",
+      "classification": "IMPLEMENTED_NOT_VERIFIED"
+    },
+    {
+      "endpoint_id": "ep_v1_integration_status_get",
+      "method": "GET",
+      "path": "/api/v1/integration/status",
+      "prior_ui_exposure_eligible_for_production": true,
+      "corrected_ui_exposure_eligible_for_production": false,
+      "consumer_classification": "PUBLIC_CANDIDATE_READ_ONLY",
+      "classification": "IMPLEMENTED_VERIFIED"
+    },
+    {
+      "endpoint_id": "ep_v1_iot_status_get",
+      "method": "GET",
+      "path": "/api/v1/iot/status",
+      "prior_ui_exposure_eligible_for_production": true,
+      "corrected_ui_exposure_eligible_for_production": false,
+      "consumer_classification": "PUBLIC_CANDIDATE_READ_ONLY",
+      "classification": "IMPLEMENTED_VERIFIED"
+    },
+    {
+      "endpoint_id": "ep_v1_irrigation_state_get",
+      "method": "GET",
+      "path": "/api/v1/irrigation/state",
+      "prior_ui_exposure_eligible_for_production": true,
+      "corrected_ui_exposure_eligible_for_production": false,
+      "consumer_classification": "PUBLIC_CANDIDATE_READ_ONLY",
+      "classification": "IMPLEMENTED_NOT_VERIFIED"
+    },
+    {
+      "endpoint_id": "ep_v1_models_get",
+      "method": "GET",
+      "path": "/api/v1/models",
+      "prior_ui_exposure_eligible_for_production": true,
+      "corrected_ui_exposure_eligible_for_production": false,
+      "consumer_classification": "PUBLIC_CANDIDATE_READ_ONLY",
+      "classification": "IMPLEMENTED_NOT_VERIFIED"
+    },
+    {
+      "endpoint_id": "ep_v1_models_crops_get",
+      "method": "GET",
+      "path": "/api/v1/models/crops",
+      "prior_ui_exposure_eligible_for_production": true,
+      "corrected_ui_exposure_eligible_for_production": false,
+      "consumer_classification": "PUBLIC_CANDIDATE_READ_ONLY",
+      "classification": "IMPLEMENTED_NOT_VERIFIED"
+    },
+    {
+      "endpoint_id": "ep_v1_models_registry_get",
+      "method": "GET",
+      "path": "/api/v1/models/registry",
+      "prior_ui_exposure_eligible_for_production": true,
+      "corrected_ui_exposure_eligible_for_production": false,
+      "consumer_classification": "PUBLIC_CANDIDATE_READ_ONLY",
+      "classification": "IMPLEMENTED_VERIFIED"
+    },
+    {
+      "endpoint_id": "ep_v1_profiles_crops_get",
+      "method": "GET",
+      "path": "/api/v1/profiles/crops",
+      "prior_ui_exposure_eligible_for_production": true,
+      "corrected_ui_exposure_eligible_for_production": false,
+      "consumer_classification": "PUBLIC_CANDIDATE_READ_ONLY",
+      "classification": "IMPLEMENTED_VERIFIED"
+    },
+    {
+      "endpoint_id": "ep_v1_profiles_crops_by_id_get",
+      "method": "GET",
+      "path": "/api/v1/profiles/crops/{crop_id}",
+      "prior_ui_exposure_eligible_for_production": true,
+      "corrected_ui_exposure_eligible_for_production": false,
+      "consumer_classification": "PUBLIC_CANDIDATE_READ_ONLY",
+      "classification": "IMPLEMENTED_NOT_VERIFIED"
+    },
+    {
+      "endpoint_id": "ep_v1_providers_get",
+      "method": "GET",
+      "path": "/api/v1/providers",
+      "prior_ui_exposure_eligible_for_production": true,
+      "corrected_ui_exposure_eligible_for_production": false,
+      "consumer_classification": "PUBLIC_CANDIDATE_READ_ONLY",
+      "classification": "IMPLEMENTED_VERIFIED"
+    },
+    {
+      "endpoint_id": "ep_v1_sensors_mapping_get",
+      "method": "GET",
+      "path": "/api/v1/sensors/mapping",
+      "prior_ui_exposure_eligible_for_production": true,
+      "corrected_ui_exposure_eligible_for_production": false,
+      "consumer_classification": "PUBLIC_CANDIDATE_READ_ONLY",
+      "classification": "IMPLEMENTED_NOT_VERIFIED"
+    },
+    {
+      "endpoint_id": "ep_v1_sensors_registry_get",
+      "method": "GET",
+      "path": "/api/v1/sensors/registry",
+      "prior_ui_exposure_eligible_for_production": true,
+      "corrected_ui_exposure_eligible_for_production": false,
+      "consumer_classification": "PUBLIC_CANDIDATE_READ_ONLY",
+      "classification": "IMPLEMENTED_NOT_VERIFIED"
+    },
+    {
+      "endpoint_id": "ep_v1_workflow_plan_get",
+      "method": "GET",
+      "path": "/api/v1/workflow/plan",
+      "prior_ui_exposure_eligible_for_production": true,
+      "corrected_ui_exposure_eligible_for_production": false,
+      "consumer_classification": "PUBLIC_CANDIDATE_READ_ONLY",
+      "classification": "IMPLEMENTED_VERIFIED"
+    },
+    {
+      "endpoint_id": "ep_v1_cycle_post",
+      "method": "POST",
+      "path": "/api/v1/cycle",
+      "prior_ui_exposure_eligible_for_production": true,
+      "corrected_ui_exposure_eligible_for_production": false,
+      "consumer_classification": "PUBLIC_CANDIDATE_ADVISORY_EVALUATION",
+      "classification": "IMPLEMENTED_NOT_VERIFIED"
+    },
+    {
+      "endpoint_id": "ep_v1_disease_predict_post",
+      "method": "POST",
+      "path": "/api/v1/disease/predict",
+      "prior_ui_exposure_eligible_for_production": true,
+      "corrected_ui_exposure_eligible_for_production": false,
+      "consumer_classification": "PUBLIC_CANDIDATE_ADVISORY_EVALUATION",
+      "classification": "IMPLEMENTED_NOT_VERIFIED"
+    },
+    {
+      "endpoint_id": "ep_v1_pre_planting_evaluate_post",
+      "method": "POST",
+      "path": "/api/v1/pre-planting/evaluate",
+      "prior_ui_exposure_eligible_for_production": true,
+      "corrected_ui_exposure_eligible_for_production": false,
+      "consumer_classification": "PUBLIC_CANDIDATE_ADVISORY_EVALUATION",
+      "classification": "IMPLEMENTED_NOT_VERIFIED"
+    },
+    {
+      "endpoint_id": "ep_v1_readings_post",
+      "method": "POST",
+      "path": "/api/v1/readings",
+      "prior_ui_exposure_eligible_for_production": true,
+      "corrected_ui_exposure_eligible_for_production": false,
+      "consumer_classification": "PUBLIC_CANDIDATE_TELEMETRY_INGEST",
+      "classification": "IMPLEMENTED_NOT_VERIFIED"
+    },
+    {
+      "endpoint_id": "ep_v1_readings_batch_post",
+      "method": "POST",
+      "path": "/api/v1/readings/batch",
+      "prior_ui_exposure_eligible_for_production": true,
+      "corrected_ui_exposure_eligible_for_production": false,
+      "consumer_classification": "PUBLIC_CANDIDATE_TELEMETRY_INGEST",
+      "classification": "IMPLEMENTED_NOT_VERIFIED"
+    },
+    {
+      "endpoint_id": "ep_v1_workflow_evaluate_post",
+      "method": "POST",
+      "path": "/api/v1/workflow/evaluate",
+      "prior_ui_exposure_eligible_for_production": true,
+      "corrected_ui_exposure_eligible_for_production": false,
+      "consumer_classification": "PUBLIC_CANDIDATE_ADVISORY_EVALUATION",
+      "classification": "IMPLEMENTED_VERIFIED"
+    },
+    {
+      "endpoint_id": "ep_v1_workflow_monitor_post",
+      "method": "POST",
+      "path": "/api/v1/workflow/monitor",
+      "prior_ui_exposure_eligible_for_production": true,
+      "corrected_ui_exposure_eligible_for_production": false,
+      "consumer_classification": "PUBLIC_CANDIDATE_ADVISORY_EVALUATION",
+      "classification": "IMPLEMENTED_NOT_VERIFIED"
+    }
+  ],
+  "preserved_r4_evidence_untouched": [
+    "evidence/cp01/",
+    "evidence/cp01-r4/",
+    "contracts/openapi-current.json",
+    "schemas/current/",
+    "fixtures/current/"
+  ]
+}

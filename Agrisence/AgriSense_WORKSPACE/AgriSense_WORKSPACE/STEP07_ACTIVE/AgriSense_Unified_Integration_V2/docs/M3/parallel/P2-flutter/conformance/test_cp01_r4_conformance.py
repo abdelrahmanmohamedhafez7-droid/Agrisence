@@ -11,6 +11,7 @@ from validate_cp01_r4 import (
     validate_credentials_and_scope,
     validate_endpoint_inventory,
     validate_fixtures,
+    validate_historical_r4_transfer_inventory,
     validate_original_evidence_preservation,
     validate_schemas,
     validate_source_identities,
@@ -25,7 +26,20 @@ REPO_ROOT = Path(
 
 def test_original_cp01_evidence_preserved():
     res = validate_original_evidence_preservation(P2_ROOT, REPO_ROOT)
-    assert res["preserved_files_checked"] >= 35
+    assert res["preserved_files_checked"] >= 50
+
+
+def test_historical_r4_transfer_inventory():
+    res = validate_historical_r4_transfer_inventory(P2_ROOT, REPO_ROOT)
+    assert res["historical_r4_transfer_files"] == 33
+
+
+def test_zero_production_eligible_routes():
+    import json
+    inv = json.loads((P2_ROOT / "contracts/endpoint-inventory.json").read_text())
+    all_eps = inv["operations"] + inv["source_only_routes"]
+    assert len(all_eps) == 57
+    assert sum(1 for e in all_eps if e["verification"]["ui_exposure_eligible_for_production"]) == 0
 
 
 def test_source_pins_and_tree():
@@ -76,4 +90,5 @@ def test_negative_controls_in_isolated_copies():
         "incorrect_fixture_provenance",
         "incorrect_manifest_hash",
         "unclassified_proposed_live_capability",
+        "unapproved_production_exposure_candidate_route",
     }

@@ -1,0 +1,20 @@
+{
+  "checkpoint": "P2_CP02A_FLUTTER_ARCHITECTURE_AND_DESIGN",
+  "verified_at_utc": "2026-12-12T17:10:00Z",
+  "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
+  "publication_target": "refs/heads/parallel/p2-flutter-handoff",
+  "expected_base": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "expected_base_tree": "2857740bc8733b6db5336f855138c854a476c451",
+  "expected_entry": "28b9fabcc47a5a9cc627799a7107b39a89ba6f87",
+  "expected_entry_tree": "8c7f1b325b70daea41f97ee0cd56acf8e950b557",
+  "expected_entry_parent": "89832b6a0c685fc0198ac3f81f751c877b470bd2",
+  "entry_integrity_at_start": {
+    "total_package_files": 78,
+    "artifact_manifest_entries": 77,
+    "r4_transfer_inventory_entries": 33,
+    "total_package_bytes": 664167,
+    "all_files_matched_expected_entry_byte_for_byte": true,
+    "base_to_entry_delta_exclusively_under_p2": true
+  },
+  "remote_snapshot": "evidence/cp02a/remote-refs-snapshot.txt"
+}

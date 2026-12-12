@@ -14,7 +14,8 @@ from pathlib import Path
 
 EXPECTED_BASE_COMMIT = "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3"
 EXPECTED_BASE_TREE = "2857740bc8733b6db5336f855138c854a476c451"
-EXPECTED_ENTRY_COMMIT = "89832b6a0c685fc0198ac3f81f751c877b470bd2"
+EXPECTED_R4_ENTRY_COMMIT = "28b9fabcc47a5a9cc627799a7107b39a89ba6f87"
+EXPECTED_CP01_ENTRY_COMMIT = "89832b6a0c685fc0198ac3f81f751c877b470bd2"
 EXPECTED_OPENAPI_SHA256 = "8c86923bf41a9c2d5d220ca948dafe1fb1dc46c963aa5a8faeda5089df431cf8"
 OWNED_PREFIX = (
     "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/"
@@ -104,16 +105,16 @@ def validate_original_evidence_preservation(p2_root: Path, repo_root: Path) -> d
         "SOURCE_PROVENANCE.json",
         "manifests/source-manifest.json",
     ]
-    for sub in ("evidence/cp01", "schemas/current"):
+    for sub in ("evidence/cp01", "evidence/cp01-r4", "schemas/current", "fixtures/current"):
         for f in sorted((p2_root / sub).rglob("*")):
             if f.is_file():
                 preserved_paths.append(f.relative_to(p2_root).as_posix())
 
     for rel in preserved_paths:
-        expected = _git(repo_root, "show", f"{EXPECTED_ENTRY_COMMIT}:{OWNED_PREFIX}{rel}")
+        expected = _git(repo_root, "show", f"{EXPECTED_R4_ENTRY_COMMIT}:{OWNED_PREFIX}{rel}")
         actual = (p2_root / rel).read_bytes()
         if actual != expected:
-            raise ValidationFailure(f"Preserved CP01 artifact mutated: {rel}")
+            raise ValidationFailure(f"Preserved CP01/R4 artifact mutated: {rel}")
 
     return {"preserved_files_checked": len(preserved_paths), "openapi_sha256": EXPECTED_OPENAPI_SHA256}
 
@@ -227,6 +228,17 @@ def validate_endpoint_inventory(p2_root: Path, repo_root: Path | None = None) ->
                 raise ValidationFailure(f"Unverified route marked IMPLEMENTED_VERIFIED: {pair}")
             if rc["status"] == "OBSERVED_RUNTIME_RESPONSE":
                 raise ValidationFailure(f"Unverified route marked OBSERVED_RUNTIME_RESPONSE: {pair}")
+
+        if ep["verification"].get("ui_exposure_eligible_for_production") is not False:
+            raise ValidationFailure(
+                f"Production exposure must be false in development-only P2 package: {pair}"
+            )
+        if not ep["verification"].get("development_exposure_classification") or not ep["verification"].get("approval_dependency"):
+            raise ValidationFailure(f"Missing development_exposure_classification/approval_dependency on {pair}")
+
+        if ep["endpoint_id"] == "ep_v1_workflow_evaluate_post":
+            if ep["verification"].get("positive_execution_classification") != "IMPLEMENTED_NOT_VERIFIED":
+                raise ValidationFailure("ep_v1_workflow_evaluate_post must set positive_execution_classification='IMPLEMENTED_NOT_VERIFIED'")
 
         if ep["consumer_classification"] in {
             "ENGINEERING_ADMIN_CONFIG_MUTATION",
@@ -399,28 +411,68 @@ def validate_credentials_and_scope(p2_root: Path, repo_root: Path) -> dict:
     return {"files_scanned_for_credentials": scanned, "changed_paths_under_p2": len(porcelain)}
 
 
+def validate_historical_r4_transfer_inventory(p2_root: Path, repo_root: Path) -> dict:
+    """Validate preserved historical R4 transfer inventory against 89832b6a -> 28b9fabcc."""
+    inv_path = p2_root / "evidence" / "cp01-r4" / "transfer-inventory.json"
+    inv = _load_json(inv_path)
+    if inv.get("applies_to_entry_commit") != EXPECTED_CP01_ENTRY_COMMIT:
+        raise ValidationFailure("Historical R4 transfer-inventory applies_to_entry_commit mismatch")
+    r4_diff = _git(
+        repo_root, "diff", "--name-status", EXPECTED_CP01_ENTRY_COMMIT, EXPECTED_R4_ENTRY_COMMIT
+    ).decode("utf-8").splitlines()
+    r4_ops = {
+        p[len(OWNED_PREFIX):]: op
+        for line in r4_diff
+        for op, p in [line.split("\t", 1)]
+        if p.startswith(OWNED_PREFIX)
+        and p[len(OWNED_PREFIX):] not in {"manifests/artifact-manifest.json", "evidence/cp01-r4/transfer-inventory.json"}
+    }
+    listed = {e["relative_path"]: e for e in inv.get("files", [])}
+    if set(listed.keys()) != set(r4_ops.keys()):
+        raise ValidationFailure("Historical R4 transfer-inventory mismatch vs 89832b6a..28b9fabcc")
+    for rel, entry in listed.items():
+        data = _git(repo_root, "show", f"{EXPECTED_R4_ENTRY_COMMIT}:{OWNED_PREFIX}{rel}")
+        if entry["bytes"] != len(data) or entry["sha256"] != _sha256_bytes(data) or entry["git_blob"] != _git_blob_sha(data):
+            raise ValidationFailure(f"Historical R4 transfer blob/hash mismatch on {rel}")
+    return {"historical_r4_transfer_files": len(listed)}
+
+
 def validate_transfer_inventory(p2_root: Path, repo_root: Path) -> dict:
-    inv_rel = "evidence/cp01-r4/transfer-inventory.json"
+    inv_rel = "evidence/cp02a/transfer-inventory.json"
     inv_path = p2_root / inv_rel
     inv = _load_json(inv_path)
-    if inv.get("applies_to_entry_commit") != EXPECTED_ENTRY_COMMIT:
+    if inv.get("applies_to_entry_commit") != EXPECTED_R4_ENTRY_COMMIT:
         raise ValidationFailure("transfer-inventory applies_to_entry_commit mismatch")
 
-    diff_lines = _git(repo_root, "diff", "--name-status", EXPECTED_ENTRY_COMMIT).decode("utf-8").splitlines()
-    untracked = _git(repo_root, "ls-files", "--others", "--exclude-standard").decode("utf-8").splitlines()
+    tree_lines = _git(
+        repo_root, "ls-tree", "-r", EXPECTED_R4_ENTRY_COMMIT, "--", OWNED_PREFIX
+    ).decode("utf-8").splitlines()
+    r4_blobs = {}
+    for line in tree_lines:
+        meta, full_path = line.split("\t", 1)
+        _mode, _kind, blob_sha = meta.split()
+        r4_blobs[full_path[len(OWNED_PREFIX):]] = blob_sha
 
-    actual = {}
-    for line in diff_lines:
-        op, p = line.split("\t", 1)
-        if p.startswith(OWNED_PREFIX):
-            actual[p[len(OWNED_PREFIX):]] = op
-    for p in untracked:
-        if p.startswith(OWNED_PREFIX):
-            actual[p[len(OWNED_PREFIX):]] = "A"
+    disk_files = {
+        p.relative_to(p2_root).as_posix()
+        for p in p2_root.rglob("*")
+        if p.is_file() and "__pycache__" not in p.parts and not p.name.endswith(".pyc")
+    }
 
     excluded = {"manifests/artifact-manifest.json", inv_rel}
+    actual_non_excluded = {}
+    for rel in sorted((set(r4_blobs.keys()) | disk_files) - excluded):
+        in_r4 = rel in r4_blobs
+        on_disk = rel in disk_files
+        if in_r4 and not on_disk:
+            actual_non_excluded[rel] = "D"
+        elif not in_r4 and on_disk:
+            actual_non_excluded[rel] = "A"
+        elif in_r4 and on_disk:
+            if _git_blob_sha((p2_root / rel).read_bytes()) != r4_blobs[rel]:
+                actual_non_excluded[rel] = "M"
+
     expected_listed = {e["relative_path"]: e for e in inv.get("files", [])}
-    actual_non_excluded = {k: v for k, v in actual.items() if k not in excluded}
 
     if set(expected_listed.keys()) != set(actual_non_excluded.keys()):
         raise ValidationFailure(
@@ -431,7 +483,7 @@ def validate_transfer_inventory(p2_root: Path, repo_root: Path) -> dict:
     for rel, entry in expected_listed.items():
         data = (p2_root / rel).read_bytes()
         if entry["op"] != actual_non_excluded[rel]:
-            raise ValidationFailure(f"Transfer op mismatch on {rel}")
+            raise ValidationFailure(f"Transfer op mismatch on {rel}: {entry['op']} != {actual_non_excluded[rel]}")
         if entry["bytes"] != len(data) or entry["sha256"] != _sha256_bytes(data) or entry["git_blob"] != _git_blob_sha(data):
             raise ValidationFailure(f"Transfer hash/blob mismatch on {rel}")
 
@@ -498,6 +550,19 @@ def run_negative_controls(p2_root: Path) -> dict:
             raise ValidationFailure("Negative control failed: unclassified_proposed_live_capability was not caught")
         inv_path.write_text(orig_inv, encoding="utf-8")
 
+        # 5. Unapproved production exposure on an otherwise valid candidate route
+        inv = json.loads(orig_inv)
+        target_op = next(op for op in inv["operations"] if op["endpoint_id"] == "ep_v1_health_get")
+        target_op["verification"]["ui_exposure_eligible_for_production"] = True
+        inv_path.write_text(json.dumps(inv), encoding="utf-8")
+        try:
+            validate_endpoint_inventory(tmp_p2)
+        except ValidationFailure as exc:
+            results["unapproved_production_exposure_candidate_route"] = {"caught": True, "error": str(exc)}
+        else:
+            raise ValidationFailure("Negative control failed: unapproved_production_exposure_candidate_route was not caught")
+        inv_path.write_text(orig_inv, encoding="utf-8")
+
     return results
 
 
@@ -505,6 +570,7 @@ def run_all(p2_root: Path, *, check_transfer: bool = True) -> dict:
     repo_root = Path(_git(p2_root, "rev-parse", "--show-toplevel").decode().strip())
     positive = {
         "original_evidence_preservation": validate_original_evidence_preservation(p2_root, repo_root),
+        "historical_r4_transfer_inventory": validate_historical_r4_transfer_inventory(p2_root, repo_root),
         "source_identities": validate_source_identities(p2_root, repo_root),
         "endpoint_inventory": validate_endpoint_inventory(p2_root, repo_root),
         "schemas": validate_schemas(p2_root),
