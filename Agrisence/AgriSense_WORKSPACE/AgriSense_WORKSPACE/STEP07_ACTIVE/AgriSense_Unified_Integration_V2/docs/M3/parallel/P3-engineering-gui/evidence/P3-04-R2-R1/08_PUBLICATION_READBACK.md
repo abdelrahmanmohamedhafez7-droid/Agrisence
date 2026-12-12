@@ -6,16 +6,16 @@
 | Prior remote tip | `8c92ac6def5d0abee2344ee9bff031cf4df43717` |
 | Code commit | `82c07135215732f68a19d57894be998638edc87b` |
 | Evidence commit | `7d94f29cc19a8e4ec8b16b519d884876c62e3653` |
-| Final tip | `f52b8c1ee3e3978ad3bd1acf80826537e6d0dec9` |
+| Final tip | `45a5a7e0bdd93c250f59b1bd048fceaf98ac7003` |
 | Code tree | `e1fe09c1e109e1f4f61ac1d3fca2c3bd67245689` |
-| Final tree | `765c49883c37f7724a5f0bf302887df3b2114be3` |
+| Final tree | `0d9b024ec67fb901d27d6dc3c94bd3bdec1c0bfc` |
 | Parent | `8c92ac6def5d0abee2344ee9bff031cf4df43717` |
-| Remote readback | `f52b8c1ee3e3978ad3bd1acf80826537e6d0dec9\trefs/heads/parallel/p3-engineering-gui` |
+| Remote readback | `45a5a7e0bdd93c250f59b1bd048fceaf98ac7003\trefs/heads/parallel/p3-engineering-gui` |
 
 ## Verification
 
 * `git ls-remote` showed the expected transitions `8c92ac6..82c0713` and
-  `7d94f29..f52b8c1`; the final readback matches the local tip.
+  `f52b8c1..45a5a7e`; the final readback matches the local tip.
 * The committed delta from the prior tip contains only paths under
   `engineering_gui/` and `docs/M3/parallel/P3-engineering-gui/`; no shared
   backend source is touched.
