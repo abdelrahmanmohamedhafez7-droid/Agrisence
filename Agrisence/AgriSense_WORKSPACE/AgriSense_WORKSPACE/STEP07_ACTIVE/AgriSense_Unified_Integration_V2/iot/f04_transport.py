@@ -65,7 +65,23 @@ class TransportUnavailable(TransportError):
 # --------------------------------------------------------------------------- #
 #: The only delivery kinds a transport may report. A transport that delivers
 #: something else is not expressing a new capability; it is expressing a bug.
-DELIVERY_KINDS = ('telemetry', 'heartbeat', 'ack', 'result')
+#:
+#: CP02 adds ``command`` (additive, and the only CP02 change to this constant).
+#: The omission was a real defect rather than a naming preference: a down-channel
+#: command was previously framed as ``telemetry`` because that was the closest
+#: existing member, which made the transport's own report about *what it was
+#: carrying* false. A carrier that cannot say "this is a command" cannot be
+#: audited for carrying one, and the F01 validator's own ``kind='command'`` had no
+#: transport-level counterpart. The simulation contract is preserved: existing
+#: members are unchanged, ``SimulationTransport`` still refuses to claim a
+#: network, and nothing here grants authority.
+DELIVERY_KINDS = ('telemetry', 'heartbeat', 'ack', 'result', 'command')
+
+#: The subset of :data:`DELIVERY_KINDS` that is admissible on the INBOUND side.
+#: A device never sends a command up, so admitting one would be a channel
+#: contradiction rather than a new capability. Kept as a separate, explicit
+#: constant so the outbound addition cannot silently widen the ingress boundary.
+INBOUND_DELIVERY_KINDS = ('telemetry', 'heartbeat', 'ack', 'result')
 
 #: Outcomes a dispatch attempt can produce. Deliberately distinct from a *domain*
 #: outcome: ``DISPATCHED`` says the transport accepted the bytes for onward
@@ -220,6 +236,52 @@ class OutboundFrame:
                 f'outbound delivery_kind {self.delivery_kind!r} is not accepted')
         if not isinstance(self.topic, str) or not self.topic:
             raise TransportRefused('outbound topic must be a non-empty string')
+        if self.message_expiry_s is not None:
+            # CP02: an outbound expiry is a *lifetime*, and a zero or negative
+            # lifetime would mean "already expired" or "expires before it is sent",
+            # which a carrier cannot express honestly. Absent (None) means the
+            # carrier applies no expiry, which the broker adapter refuses for
+            # commands rather than allowing an unbounded one.
+            if type(self.message_expiry_s) is not int or self.message_expiry_s < 1:
+                raise TransportRefused(
+                    'outbound message_expiry_s must be a positive integer or None')
+
+    @classmethod
+    def for_command(cls, *, raw_payload: bytes, topic: str, expires_at_utc: str,
+                    now_utc: str, correlation_data: Optional[bytes] = None):
+        """Build a command frame whose expiry is the command's REMAINING lifetime.
+
+        The remaining lifetime -- not the original lifetime, not a fixed constant --
+        is the only value that is true when a command is dispatched after sitting in
+        the outbox. Computing it here, from the command's own durable
+        ``expires_at_utc`` and the server clock, keeps the arithmetic in one place
+        and makes an already-expired command unexpressible rather than merely
+        discouraged: a non-positive remaining lifetime raises instead of becoming a
+        frame the carrier would silently drop or, worse, deliver.
+        """
+        from datetime import datetime, timezone
+
+        def _parse(value: str) -> datetime:
+            text = value.replace('Z', '+00:00')
+            parsed = datetime.fromisoformat(text)
+            if parsed.tzinfo is None:
+                raise TransportRefused(
+                    f'{value!r} is not a timezone-aware UTC instant')
+            return parsed.astimezone(timezone.utc)
+
+        expires = _parse(expires_at_utc)
+        now = _parse(now_utc)
+        remaining = (expires - now).total_seconds()
+        if remaining <= 0:
+            raise TransportRefused(
+                f'the command expired at {expires_at_utc!r}; no positive remaining '
+                f'lifetime exists and an expired command must not be framed for '
+                f'carriage')
+        # Ceil so a sub-second remainder is not truncated to a zero expiry that the
+        # carrier would read as "no lifetime at all".
+        expiry_s = max(1, int(-(-remaining // 1)))
+        return cls(raw_payload=raw_payload, topic=topic, delivery_kind='command',
+                   message_expiry_s=expiry_s, correlation_data=correlation_data)
 
 
 @dataclass(frozen=True)

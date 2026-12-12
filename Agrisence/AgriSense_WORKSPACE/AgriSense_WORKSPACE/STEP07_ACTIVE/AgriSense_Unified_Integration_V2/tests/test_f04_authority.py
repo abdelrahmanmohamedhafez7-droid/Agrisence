@@ -10,6 +10,8 @@ import os
 
 import pytest
 
+import iot.f03_connected as connected_module
+
 import iot.f03_schema as f03_schema
 from iot import f01_contracts as F01
 from iot import f03_connected as connected
@@ -163,21 +165,88 @@ def _bound_command(conn, *, request_id='req-f04-1'):
 
 
 def test_issue_command_records_and_binds_the_wire_digest(tmp_path):
+    """A3: a command that did NOT exist is created, framed, bound and queued.
+
+    Replaces the CP01 test, which pre-created the command through ``ledger.submit``
+    and then handed ``issue_command`` a frame naming it. That exercised a replay of an
+    existing row and could not fail for the reason its name claimed. This one asserts
+    the ledger is EMPTY before the call, so creation is what is under test.
+    """
+    from iot.f03_contracts import (CommandSubmission, DeviceIdentity,
+                                   FixtureAuthorization, LedgerScope,
+                                   OperationIdentity, ResourceIdentity,
+                                   command_resource_key)
     root = tmp_path / 'ledger'; root.mkdir(mode=0o700)
+    assignment = S.f03_assignment(root)
+    with f03_schema.admit_owned(assignment) as conn:
+        S.record_f03_authority(conn)
+        gw = Gateway(executor=None, environment=S.ENVIRONMENT,
+                     transport=SimulationTransport(environment=S.ENVIRONMENT),
+                     clock=S.DEFAULT_CLOCK, ledger_conn=conn,
+                     node_topics={'up': 'agrisense/up/{node_id}',
+                                  'down': 'agrisense/down/{node_id}'})
+        assert conn.execute(
+            'SELECT count(*) FROM f03_command_ledger').fetchone()[0] == 0, \
+            'the ledgers must be empty before issue_command for this to be creation'
+
+        sc = LedgerScope(mode='simulation', environment=S.ENVIRONMENT,
+                         tenant_id=S.TENANT, farm=S.FARM, plot=S.PLOT)
+        sub = CommandSubmission(
+            scope=sc, request_id='req-fresh-issue',
+            device=DeviceIdentity(node_id=S.NODE, device_id='dev-1'),
+            resource=ResourceIdentity(
+                resource_type='pump', farm=S.FARM, plot=S.PLOT, window=None,
+                resource_key=command_resource_key(resource_type='pump', farm=S.FARM,
+                                                  plot=S.PLOT)),
+            operation=OperationIdentity('op-fresh', 1), intent='pump_run',
+            parameters={'authorized_runtime_s': round(150.0 / 105.0 * 60.0, 1)},
+            expires_at_utc='2026-12-06T01:00:00Z',
+            authorization=FixtureAuthorization(kind='simulation_fixture',
+                                               reference='fixture-auth-fresh'))
+
+        result = gw.issue_command(submission=sub)
+
+        assert result.command is not None
+        command_id = result.command.command_id
+        # Created, exactly once.
+        assert conn.execute('SELECT count(*) FROM f03_command_ledger').fetchone()[0] == 1
+        import iot.f03_ledger as _ledger
+        command = _ledger.get_command(conn, command_id)
+        assert command.disposition == 'AUTHORIZED'
+        # The issued bytes are durably bound and re-derivable.
+        digest = connected.issued_wire_digest(conn, command_id)
+        assert digest is not None and len(digest) == 64
+        # The binding names the SESSION/CREDENTIAL the live authority holds, so the
+        # frame describes what was recorded rather than what was asked.
+        row = conn.execute(
+            'SELECT wire_session_id, wire_credential_id, wire_issuer_node, '
+            '       wire_authority_revision FROM f03_command_ledger '
+            ' WHERE command_id=?', (command_id,)).fetchone()
+        assert row[0] == 's1' and row[1] == 'cred-1' and row[2] == S.NODE, row
+        # A valid outbox intent exists and is PENDING.
+        pending = conn.execute(
+            "SELECT count(*) FROM f03_command_outbox WHERE command_id=? "
+            "AND state='PENDING'", (command_id,)).fetchone()[0]
+        assert pending == 1
+        # Repeating the identical submission creates NO duplicate and does not rebind.
+        again = gw.issue_command(submission=sub)
+        assert again.command.command_id == command_id
+        assert conn.execute(
+            'SELECT count(*) FROM f03_command_ledger').fetchone()[0] == 1
+        assert connected.issued_wire_digest(conn, command_id) == digest
+
+
+def test_issue_command_refuses_a_caller_supplied_frame(tmp_path):
+    """A3: the caller may not supply the frame. That was the CP01 defect."""
+    root = tmp_path / 'ledger2'; root.mkdir(mode=0o700)
     assignment = S.f03_assignment(root)
     with f03_schema.admit_owned(assignment) as conn:
         gw = Gateway(executor=None, environment=S.ENVIRONMENT,
                      transport=SimulationTransport(environment=S.ENVIRONMENT),
                      clock=S.DEFAULT_CLOCK, ledger_conn=conn)
-        # Build the same command independently to get its wire frame.
-        command, authority, wire_msg, sha, sub = _bound_command(conn)
-        # submit_connected is the real entry point; the command already exists so
-        # this resolves to the existing row rather than issuing a second message.
-        result = gw.issue_command(submission=sub, wire_frame=wire_msg,
-                                  authority=authority)
-        assert result.command is not None
-        assert connected.issued_wire_digest(conn, command.command_id) == sha
-
+        with pytest.raises(GatewayRefused) as exc:
+            gw.issue_command(submission=object(), wire_frame={'content': {}})
+        assert exc.value.refusal.reason == 'caller_supplied_wire_frame'
 
 def test_issue_command_requires_an_admitted_ledger():
     gw = Gateway(executor=None, environment=S.ENVIRONMENT,

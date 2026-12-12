@@ -1,0 +1,531 @@
+"""F04 MQTT adapter: a real Mosquitto transport that implements ``TransportPort``.
+
+WHAT THIS IS
+------------
+The network-facing transport the gateway never knew it needed. It speaks MQTT to a
+real broker, carries the gateway's exact bytes, and produces an
+``AuthenticatedPrincipalContext`` *only* by asking the verifier to authenticate
+evidence the broker produced.
+
+WHAT IT REFUSES TO DO
+---------------------
+* It does not build a principal from the payload, the topic, a user property, the
+  client id, or a label the caller chose. All of those are device-controlled; a
+  device that can name itself in a field has not authenticated.
+* It does not treat *its own* TLS identity as evidence of the publisher's. The
+  adapter's certificate authenticates the adapter to the broker. What arrives on a
+  subscription was published by somebody else, and the identity of that somebody is
+  established by the broker's decision about *their* connection.
+* It does not mark an outcome ``dispatched`` unless the broker acknowledged the
+  PUBLISH at the requested QoS.
+* It does not equate MQTT 3.1.1 and MQTT 5 semantics. Message expiry and session
+  expiry exist only in MQTT 5; on 3.1.1 there is no wire field for them, so the
+  adapter refuses to *claim* them and records the protocol it actually negotiated.
+
+THE PAHO DEPENDENCY IS OPTIONAL AT IMPORT
+-----------------------------------------
+The adapter is importable without ``paho-mqtt`` so that the isolated simulation and
+the gateway's unit tests do not need a broker client installed. Constructing a
+``MqttTransport`` without paho raises a named, attributable refusal rather than an
+ImportError from deep inside a call.
+"""
+from __future__ import annotations
+
+import threading
+import time
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
+from typing import Optional
+
+from iot.f04_broker_verifier import (
+    BrokerVerifier,
+    EvidenceRefused,
+    TransportEvidence,
+)
+from iot.f04_transport import (
+    DispatchResult,
+    OutboundFrame,
+    TransportDelivery,
+    TransportPort,
+    TransportRefused,
+    TransportUnavailable,
+)
+
+__all__ = [
+    'BrokerConfig',
+    'MqttTransport',
+    'MqttTransportRefused',
+    'ReceivedMessage',
+    'MQTT_VERSION_5',
+    'MQTT_VERSION_3_1_1',
+    'PROTOCOL_SEMANTICS',
+]
+
+MQTT_VERSION_5 = 'mqtt5'
+MQTT_VERSION_3_1_1 = 'mqtt311'
+
+#: What each protocol can and cannot express. Recorded in evidence so a reader never
+#: has to infer whether "expiry" meant anything on the negotiated version.
+PROTOCOL_SEMANTICS = {
+    MQTT_VERSION_5: {
+        'message_expiry': True,
+        'session_expiry': True,
+        'publish_expiry_property': 'Message Expiry Interval',
+        'receipt_of_expiry': 'broker discards; client never sees the message',
+    },
+    MQTT_VERSION_3_1_1: {
+        'message_expiry': False,
+        'session_expiry': False,
+        'publish_expiry_property': None,
+        'receipt_of_expiry': 'no wire mechanism; an expired command is only '
+                             'distinguishable by its own F01 expires_at field',
+    },
+}
+
+
+class MqttTransportRefused(TransportRefused):
+    """The adapter declined before or instead of carrying a message."""
+
+
+@dataclass(frozen=True)
+class BrokerConfig:
+    """Everything needed to reach a broker, and nothing device-supplied."""
+
+    host: str = '127.0.0.1'
+    port: int = 8883
+    ca_cert: str = ''
+    certfile: str = ''
+    keyfile: str = ''
+    protocol: str = MQTT_VERSION_5
+    client_id: str = ''            # the GATEWAY's own id, never a device's
+    tls_minimum: str = 'TLSv1.2'
+    username: str | None = None    # gateway's own broker credential
+    password: str | None = None
+
+    def __post_init__(self):
+        if self.protocol not in PROTOCOL_SEMANTICS:
+            raise MqttTransportRefused(
+                f'protocol {self.protocol!r} is not one this adapter can reason '
+                f'about; MQTT 3.1.1 and 5 have different expiry and session '
+                f'semantics and the adapter will not conflate them')
+        if not self.ca_cert:
+            raise MqttTransportRefused(
+                'a pinned CA bundle is required; validating against the system '
+                'trust store lets any public CA mint a server identity')
+        if self.host not in ('127.0.0.1', 'localhost', '::1'):
+            raise MqttTransportRefused(
+                f'the CP02 broker is loopback-only; refusing host {self.host!r}. A '
+                f'non-loopback listener is a deployment decision this checkpoint '
+                f'has not made')
+        if not (1 <= int(self.port) <= 65535):
+            raise MqttTransportRefused('port out of range')
+
+
+@dataclass(frozen=True)
+class ReceivedMessage:
+    """One message as paho handed it over, before any gateway interpretation."""
+
+    topic: str
+    payload: bytes
+    qos: int
+    retain: bool
+    properties: Optional[object] = None
+    received_at_utc: str = ''
+    dup: bool = False
+    mid: Optional[int] = None
+
+    def expiry_s_remaining(self) -> Optional[int]:
+        """MQTT 5 Message Expiry Interval, if present. None on 3.1.1 by definition."""
+        props = self.properties
+        if props is None:
+            return None
+        value = getattr(props, 'MessageExpiryInterval', None)
+        return None if value is None else int(value)
+
+
+class MqttTransport(TransportPort):
+    """A real MQTT transport over TLS. Implements the same two-method port.
+
+    ``receive`` drains a queue filled by paho's callback thread. ``dispatch``
+    publishes and waits for the broker's acknowledgement, mapping the outcome onto
+    the transport vocabulary honestly: an accepted PUBLISH is ``dispatched`` (the
+    BROKER has the bytes), never a device delivery and never a domain result.
+    """
+
+    name = 'mqtt'
+
+    def __init__(self, *, config: BrokerConfig, verifier: BrokerVerifier,
+                 clock, environment: str = 'broker',
+                 expect_publisher_evidence: bool = True):
+        self._config = config
+        self._verifier = verifier
+        self._clock = clock
+        self._environment = environment
+        self._expect_evidence = expect_publisher_evidence
+        self._queue: list[tuple[ReceivedMessage, TransportEvidence, str]] = []
+        self._lock = threading.Lock()
+        self._sent: list[dict] = []
+        self._closed = False
+        self._connected = False
+        self._client = None
+        self._protocol = None
+        self._session_present = None
+        self._connect_error: str | None = None
+        self._ack_events: dict[int, threading.Event] = {}
+        self._ack_results: dict[int, int] = {}
+        self._subscribed_topics: list[str] = []
+        self._suback_rejections: list[tuple[str, int]] = []
+        self._negotiated = {}
+
+    # -- introspection ------------------------------------------------------ #
+    @property
+    def is_network_facing(self) -> bool:
+        return True
+
+    @property
+    def protocol_semantics(self) -> dict:
+        return dict(PROTOCOL_SEMANTICS[self._config.protocol])
+
+    @property
+    def session_present(self):
+        return self._session_present
+
+    @property
+    def subscribed_topics(self) -> tuple[str, ...]:
+        return tuple(self._subscribed_topics)
+
+    @property
+    def suback_rejections(self) -> tuple[tuple[str, int], ...]:
+        return tuple(self._suback_rejections)
+
+    @property
+    def sent(self) -> tuple[dict, ...]:
+        return tuple(self._sent)
+
+    # ------------------------------------------------------------------ #
+    # Connection
+    # ------------------------------------------------------------------ #
+    def connect(self, *, timeout_s: float = 15.0) -> dict:
+        """Connect over TLS. Refuses to proceed without a usable TLS handshake."""
+        try:
+            import paho.mqtt.client as mqtt
+        except ImportError as exc:                    # pragma: no cover - env specific
+            raise MqttTransportUnavailable(
+                'paho-mqtt is not installed in this environment; the adapter cannot '
+                'reach a broker and will not pretend to') from exc
+
+        import ssl
+
+        api = mqtt.Client
+        if self._config.protocol == MQTT_VERSION_5:
+            try:
+                client = api(mqtt.CallbackAPIVersion.VERSION2,
+                             client_id=self._config.client_id,
+                             protocol=mqtt.MQTTv5)
+            except (AttributeError, TypeError):
+                client = api(client_id=self._config.client_id, protocol=mqtt.MQTTv5)
+        else:
+            try:
+                client = api(mqtt.CallbackAPIVersion.VERSION2,
+                             client_id=self._config.client_id,
+                             protocol=mqtt.MQTTv311)
+            except (AttributeError, TypeError):
+                client = api(client_id=self._config.client_id, protocol=mqtt.MQTTv311)
+
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        context.minimum_version = ssl.TLSVersion.TLSv1_2
+        # The pinned CA, and ONLY the pinned CA. Loading the system store here would
+        # reintroduce the trust this bundle exists to replace.
+        context.load_verify_locations(cafile=self._config.ca_cert)
+        context.check_hostname = True
+        context.verify_mode = ssl.CERT_REQUIRED
+        if self._config.certfile and self._config.keyfile:
+            context.load_cert_chain(certfile=self._config.certfile,
+                                    keyfile=self._config.keyfile)
+        client.tls_set_context(context)
+        if self._config.username is not None:
+            client.username_pw_set(self._config.username, self._config.password)
+
+        client.on_connect = self._on_connect
+        client.on_message = self._on_message
+        client.on_publish = self._on_publish
+        client.on_subscribe = self._on_subscribe
+        client.on_disconnect = self._on_disconnect
+
+        self._client = client
+        try:
+            client.connect(self._config.host, int(self._config.port),
+                           keepalive=30)
+        except Exception as exc:                      # noqa: BLE001
+            self._connect_error = f'{type(exc).__name__}: {exc}'
+            raise MqttTransportUnavailable(
+                f'the broker at {self._config.host}:{self._config.port} could not be '
+                f'reached: {self._connect_error}') from exc
+        client.loop_start()
+
+        deadline = time.monotonic() + timeout_s
+        while time.monotonic() < deadline:
+            if self._connected or self._connect_error:
+                break
+            time.sleep(0.02)
+        if self._connect_error:
+            client.loop_stop()
+            raise MqttTransportRefused(
+                f'the broker refused the connection: {self._connect_error}')
+        if not self._connected:
+            client.loop_stop()
+            raise MqttTransportUnavailable(
+                'the broker did not complete a connection within the timeout')
+        return {
+            'connected': True,
+            'host': self._config.host,
+            'port': self._config.port,
+            'protocol': self._config.protocol,
+            'protocol_semantics': self.protocol_semantics,
+            'session_present': self._session_present,
+            'negotiated': dict(self._negotiated),
+            'network_facing': True,
+        }
+
+    def _on_connect(self, client, userdata, flags, reason_code, properties=None):
+        code = int(getattr(reason_code, 'value', reason_code) or 0)
+        if code != 0:
+            self._connect_error = f'CONNACK reason code {code}'
+            return
+        self._connected = True
+        session_present = getattr(flags, 'session_present', None)
+        if session_present is None and isinstance(flags, dict):
+            session_present = flags.get('session present')
+        self._session_present = bool(session_present)
+        self._protocol = self._config.protocol
+        # Record what the TLS session actually negotiated, not what was requested.
+        try:
+            sock = client.socket()
+            if sock is not None:
+                self._negotiated = {
+                    'tls_version': sock.version(),
+                    'cipher': (sock.cipher() or [None])[0],
+                    'has_peer_certificate': bool(sock.getpeercert()),
+                }
+        except Exception:                             # noqa: BLE001 - evidence only
+            self._negotiated = {}
+
+    def _on_disconnect(self, client, userdata, *args):
+        self._connected = False
+
+    def subscribe(self, topic: str, *, qos: int = 1, timeout_s: float = 10.0) -> dict:
+        """Subscribe and report the ACTUAL SUBACK outcome.
+
+        A granted QoS is not proof that the subscription can see what it should: ACLs
+        can drop messages the broker still sets a SUBACK for. Callers must therefore
+        prove reachability with a real publish (see the integration evidence), never
+        with the SUBACK alone.
+        """
+        if self._client is None:
+            raise MqttTransportUnavailable('not connected')
+        self._suback_wait = threading.Event()
+        self._suback_result = None
+        result, mid = self._client.subscribe(topic, qos=qos)
+        if result != 0:
+            raise MqttTransportRefused(f'subscribe failed with code {result}')
+        granted = self._wait_suback(timeout_s)
+        if granted is None:
+            raise MqttTransportUnavailable('no SUBACK arrived within the timeout')
+        if granted >= 0x80:
+            self._suback_rejections.append((topic, granted))
+            raise MqttTransportRefused(
+                f'the broker rejected the subscription to {topic!r} with SUBACK '
+                f'code {granted}')
+        self._subscribed_topics.append(topic)
+        return {'topic': topic, 'granted_qos': granted, 'mid': mid,
+                'suback_is_not_reachability': True}
+
+    def _on_subscribe(self, client, userdata, mid, reason_codes, properties=None):
+        try:
+            codes = list(reason_codes)
+            self._suback_result = int(getattr(codes[0], 'value', codes[0]))
+        except Exception:                             # noqa: BLE001
+            self._suback_result = -1
+        self._suback_wait.set()
+
+    def _wait_suback(self, timeout_s):
+        wait = getattr(self, '_suback_wait', None)
+        if wait is None or not wait.wait(timeout_s):
+            return None
+        return self._suback_result
+
+    # ------------------------------------------------------------------ #
+    # Inbound
+    # ------------------------------------------------------------------ #
+    def _on_message(self, client, userdata, msg):
+        message = ReceivedMessage(
+            topic=msg.topic,
+            payload=bytes(msg.payload),
+            qos=msg.qos,
+            retain=bool(msg.retain),
+            properties=getattr(msg, 'properties', None),
+            received_at_utc=self._now_iso(),
+            dup=bool(getattr(msg, 'dup', False)),
+            mid=getattr(msg, 'mid', None),
+        )
+        # Evidence is assembled from the CONNECTION that published, not from this
+        # message's content. The adapter cannot know the publisher's TLS subject by
+        # inspecting a packet; it is reported by the broker out-of-band and consumed
+        # here. When it is unavailable the message is still queued -- but it will be
+        # refused at principal derivation, because no attested context exists.
+        evidence, connection_id = self._publisher_evidence(message)
+        with self._lock:
+            self._queue.append((message, evidence, connection_id))
+
+    def _publisher_evidence(self, message):
+        """Publisher evidence supplied by the broker, or evidence-of-nothing.
+
+        The broker's authentication report is not carried in the MQTT packet. In this
+        deployment it is delivered by the verifier bridge out-of-band (see
+        ``scripts/f04_broker``); when it is absent we hand over evidence that says
+        so, and ``BrokerVerifier.verify`` refuses it. We never synthesize ``True``.
+        """
+        bridge = getattr(self._verifier, 'publisher_decision', None)
+        if bridge is None:
+            return (TransportEvidence(broker_authenticated=None, tls_peer_subject=None,
+                                      connection_id='', broker_instance='',
+                                      mutual_tls=False), '')
+        return bridge(message)
+
+    def _now_iso(self) -> str:
+        value = self._clock()
+        if isinstance(value, str):
+            return value
+        if isinstance(value, datetime):
+            return value.astimezone(timezone.utc).isoformat().replace('+00:00', 'Z')
+        raise MqttTransportRefused('the adapter clock returned an unusable instant')
+
+    def receive(self, *, timeout_s: float | None = None,
+                deliver_on=None) -> Optional[TransportDelivery]:
+        """Return at most one delivery, converting evidence into a principal.
+
+        Conversion goes through ``BrokerVerifier.verify`` -- the adapter cannot
+        produce an ``AuthenticatedPrincipalContext`` any other way, which is what
+        keeps the adapter from being an authenticator.
+        """
+        deadline = None if timeout_s is None else time.monotonic() + timeout_s
+        while True:
+            with self._lock:
+                item = self._queue.pop(0) if self._queue else None
+            if item is not None:
+                return self._convert(*item, deliver_on=deliver_on)
+            if deadline is not None and time.monotonic() >= deadline:
+                return None
+            if self._closed:
+                raise TransportUnavailable('the MQTT transport is closed')
+            time.sleep(0.02)
+
+    def _convert(self, message: ReceivedMessage, evidence: TransportEvidence,
+                 connection_id: str, *, deliver_on=None) -> Optional[TransportDelivery]:
+        """Turn one broker message into a gateway delivery, or refuse it.
+
+        The nonce is NOT supplied by the device. It is requested from the verifier for
+        this connection and presented alongside the broker's decision; a device that
+        does not hold a live challenge cannot have its message converted, because the
+        verifier will refuse the evidence.
+        """
+        challenge = self._verifier.issue_challenge(connection_id=connection_id or '')
+        try:
+            verified = self._verifier.verify(
+                evidence, nonce=challenge['nonce'],
+                presented_connection_id=evidence.connection_id)
+        except EvidenceRefused as exc:
+            raise MqttTransportRefused(
+                f'the broker could not attest a publisher for {message.topic!r}: '
+                f'{exc}') from exc
+        delivery_kind = deliver_on or 'telemetry'
+        return TransportDelivery(
+            raw_payload=message.payload,
+            principal_context=verified.context,
+            observed_topic=message.topic,
+            delivered_at_utc=message.received_at_utc,
+            delivery_kind=delivery_kind,
+            client_id=None,
+            user_properties={},
+            message_expiry_s=message.expiry_s_remaining(),
+        )
+
+    # ------------------------------------------------------------------ #
+    # Outbound
+    # ------------------------------------------------------------------ #
+    def dispatch(self, frame: OutboundFrame, *,
+                 timeout_s: float | None = None) -> DispatchResult:
+        """Publish one frame and report what the BROKER did with it."""
+        if self._closed:
+            raise TransportUnavailable('the MQTT transport is closed')
+        if self._client is None:
+            raise TransportUnavailable('the MQTT transport is not connected')
+        if not isinstance(frame, OutboundFrame):
+            raise MqttTransportRefused('dispatch requires an OutboundFrame')
+
+        properties = None
+        if frame.message_expiry_s is not None:
+            if self._config.protocol != MQTT_VERSION_5:
+                # Refusing is the honest option: MQTT 3.1.1 has no expiry property,
+                # so accepting the frame would silently drop a guarantee the caller
+                # believes it has.
+                raise MqttTransportRefused(
+                    'this adapter is speaking MQTT 3.1.1, which has no message '
+                    'expiry property; a frame carrying an expiry cannot be carried '
+                    'with that guarantee and will not be sent without it')
+            try:
+                from paho.mqtt.properties import Properties
+                from paho.mqtt.packettypes import PacketTypes
+                properties = Properties(PacketTypes.PUBLISH)
+                properties.MessageExpiryInterval = int(frame.message_expiry_s)
+            except Exception:                         # noqa: BLE001
+                properties = None
+
+        event = threading.Event()
+        info = self._client.publish(frame.topic, payload=frame.raw_payload,
+                                    qos=1, retain=False, properties=properties)
+        if info.rc != 0:
+            raise MqttTransportRefused(f'publish rejected locally with rc={info.rc}')
+        self._ack_events[info.mid] = event
+
+        wait_for = 10.0 if timeout_s is None else timeout_s
+        if not event.wait(wait_for):
+            # The broker never acknowledged. Whether the bytes left is UNKNOWN; the
+            # caller must treat this as interrupted, not as a clean refusal.
+            raise MqttTransportUnavailable(
+                'no PUBACK arrived before the timeout; transmission is indeterminate')
+
+        self._sent.append({'topic': frame.topic, 'delivery_kind': frame.delivery_kind,
+                           'message_expiry_s': frame.message_expiry_s,
+                           'wire_sha256': _sha256(frame.raw_payload),
+                           'mid': info.mid,
+                           'protocol': self._config.protocol})
+        return DispatchResult(outcome='dispatched', reason='',
+                              transport_reference=str(info.mid),
+                              delivered_at_utc=self._now_iso())
+
+    def _on_publish(self, client, userdata, mid, *args):
+        event = self._ack_events.get(mid)
+        if event is not None:
+            event.set()
+
+    # ------------------------------------------------------------------ #
+    def close(self) -> None:
+        self._closed = True
+        if self._client is not None:
+            try:
+                self._client.disconnect()
+                self._client.loop_stop()
+            except Exception:                         # noqa: BLE001
+                pass
+        with self._lock:
+            self._queue.clear()
+
+
+class MqttTransportUnavailable(TransportUnavailable):
+    """The broker could not be reached or did not acknowledge in time."""
+
+
+def _sha256(payload: bytes) -> str:
+    import hashlib
+    return hashlib.sha256(payload).hexdigest()

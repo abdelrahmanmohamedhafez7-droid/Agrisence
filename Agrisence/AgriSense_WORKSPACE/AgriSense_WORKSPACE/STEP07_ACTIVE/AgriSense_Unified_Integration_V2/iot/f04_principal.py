@@ -41,12 +41,52 @@ class PrincipalRefused(TransportRefused):
 #: explicitly so a production environment cannot be selected by a caller.
 ISOLATED_ENVIRONMENT = 'sim'
 
+#: CP02: the environment in which a VERIFIED broker context may be converted. It is
+#: distinct from ``ISOLATED_ENVIRONMENT`` on purpose. The simulation and the broker
+#: contexts must never be interchangeable: a context built by the harness and one
+#: attested by a real broker are different facts, and making them share a name is
+#: how a test double quietly becomes production evidence.
+BROKER_ENVIRONMENT = 'broker'
+
 #: Sources this module will convert. Anything else is not a context this codebase
 #: is able to validate, and pretending otherwise would be the bypass.
 _ACCEPTED_SOURCES = frozenset({
     'server_owned_isolated_simulation',   # the CP01 test double
-    'broker_authenticated_channel',       # a future independently-verified adapter
+    'broker_authenticated_channel',       # CP02: only from an attested verifier
 })
+
+#: CP02: the provenance key the verifier stamps on a context IT produced. Its
+#: presence is not trusted by itself -- the verifier records each issued attestation
+#: and ``consume_attestation`` will redeem a given one exactly once. This is a
+#: defence against the specific failure mode Central named: an in-process caller
+#: constructing a context whose ``assertion_source`` merely says it was verified.
+ATTESTATION_KEY = 'broker_attestation_id'
+
+#: The verifier attestation this module is willing to honour. Set by
+#: ``iot.f04_broker_verifier`` at import time. It is ``None`` until a verifier has
+#: actually been installed in this process, so a context can never be accepted
+#: merely because a module was importable.
+_ATTESTATION_VERIFIER = None
+
+
+def install_attestation_verifier(verifier) -> None:
+    """Register the ONE verifier whose attestations this boundary will honour.
+
+    Called by ``iot.f04_broker_verifier`` when its module is initialised. There is
+    deliberately no way to pass a different verifier per call: two verifiers would
+    mean two definitions of "authenticated", and the weaker one would be the real
+    boundary.
+    """
+    global _ATTESTATION_VERIFIER
+    if _ATTESTATION_VERIFIER is not None and _ATTESTATION_VERIFIER is not verifier:
+        raise PrincipalRefused(
+            'a different attestation verifier is already installed; replacing it '
+            'would silently change what this process accepts as authenticated')
+    _ATTESTATION_VERIFIER = verifier
+
+
+def _attestation_verifier():
+    return _ATTESTATION_VERIFIER
 
 
 @dataclass(frozen=True)
@@ -85,6 +125,51 @@ def derive_f02_principal(context: AuthenticatedPrincipalContext, *,
         raise PrincipalRefused(
             f'assertion source {context.assertion_source!r} is not one this boundary '
             f'can validate')
+
+    if context.is_network_authenticated():
+        # CP02 bounded relaxation. Still refused unless every one of the following
+        # is true, and each one closes a distinct way of faking it:
+        #
+        #   1. a verifier is installed in this process (not merely importable);
+        #   2. the context carries an attestation id that verifier issued;
+        #   3. the verifier has not already redeemed that attestation (one use);
+        #   4. the context's environment is the BROKER environment, never 'sim'.
+        #
+        # Absent all four this is the CP01 refusal, unchanged: an unverifiable
+        # network-authenticated claim is refused rather than trusted.
+        verifier = _attestation_verifier()
+        if verifier is None:
+            raise PrincipalRefused(
+                'a broker-authenticated principal cannot be accepted here: no '
+                'attestation verifier is installed in this process, so the claim is '
+                'unverifiable and is refused rather than trusted')
+        attestation_id = context.provenance.get(ATTESTATION_KEY)
+        if not isinstance(attestation_id, str) or not attestation_id:
+            raise PrincipalRefused(
+                'a broker-authenticated context carries no verifier attestation; a '
+                'label is not an authentication and is refused')
+        if environment != BROKER_ENVIRONMENT:
+            raise PrincipalRefused(
+                f'a broker-authenticated context is only admissible in the '
+                f'{BROKER_ENVIRONMENT!r} environment, not {environment!r}; the '
+                f'isolated simulation environment cannot accept network identity')
+        if context.environment != environment:
+            raise PrincipalRefused(
+                f'principal environment {context.environment!r} does not match the '
+                f'ingress environment {environment!r}')
+        # Single-use redemption. Raises if the attestation is unknown, expired,
+        # already redeemed, or bound to a different principal/environment than this
+        # context claims -- the verifier owns those rules and this boundary does not
+        # re-implement them.
+        verifier.consume_attestation(attestation_id, context=context)
+
+        principal = SyntheticPrincipal(
+            environment=context.environment,
+            principal_ref=context.principal_ref,
+            credential_version=context.credential_version,
+        )
+        return DerivedPrincipal(principal=principal, context=context)
+
     if environment != ISOLATED_ENVIRONMENT:
         raise PrincipalRefused(
             'CP01 has no network authenticator; only the isolated simulation '
@@ -93,16 +178,6 @@ def derive_f02_principal(context: AuthenticatedPrincipalContext, *,
         raise PrincipalRefused(
             f'principal environment {context.environment!r} does not match the '
             f'ingress environment {environment!r}')
-    # A context that *claims* a broker authenticated it cannot be accepted in CP01,
-    # because CP01 ships no broker and therefore no code that could have verified
-    # such a claim. Accepting the label would be trusting an assertion rather than
-    # a mechanism: any in-process caller could construct it. The type exists for
-    # CP02, where a real adapter will produce it and a real verifier will check it.
-    if context.is_network_authenticated():
-        raise PrincipalRefused(
-            'a broker-authenticated principal cannot be accepted in CP01: no '
-            'verified broker adapter exists, so the claim is unverifiable and is '
-            'refused rather than trusted')
 
     principal = SyntheticPrincipal(
         environment=context.environment,

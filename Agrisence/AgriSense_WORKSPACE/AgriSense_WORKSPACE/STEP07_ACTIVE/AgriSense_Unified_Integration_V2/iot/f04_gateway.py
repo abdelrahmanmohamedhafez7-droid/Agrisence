@@ -80,6 +80,9 @@ from iot.f04_stages import (
     PreflightObservation,
     StartupRefused,
 )
+from iot.f04_connected_authority import (
+    ReconciliationRequired,
+)
 from iot.f04_transport import (
     AuthenticatedPrincipalContext,
     OutboundFrame,
@@ -88,6 +91,44 @@ from iot.f04_transport import (
     TransportPort,
     TransportRefused,
 )
+
+
+class _ConsumptionRefused(Exception):
+    """Carries a gateway refusal out of the coordinator's consume callback."""
+
+    def __init__(self, refusal):
+        super().__init__(refusal.reason)
+        self.refusal = refusal
+
+
+class _CorrespondenceRefused(_ConsumptionRefused):
+    """The receipt did not correspond to the command's established authority."""
+
+
+class _FrameCommand:
+    """The minimal command view ``build_connected_command`` needs, from a submission.
+
+    Deliberately NOT a ledger row and not a stand-in for one: it exists only between
+    minting a command id and that row being created, so the issued frame can be built
+    before the row exists without the caller supplying a command id. Every field is
+    copied from the caller's submission, and the command id is the gateway's own --
+    a caller cannot choose it.
+    """
+
+    __slots__ = ('command_id', 'operation_id', 'operation_version', 'resource_type',
+                 'resource_key', 'intent', 'parameters', 'expires_at_utc', 'node_id')
+
+    def __init__(self, *, command_id, operation_id, operation_version, resource_type,
+                 resource_key, intent, parameters, expires_at_utc, node_id):
+        self.command_id = command_id
+        self.operation_id = operation_id
+        self.operation_version = operation_version
+        self.resource_type = resource_type
+        self.resource_key = resource_key
+        self.intent = intent
+        self.parameters = parameters
+        self.expires_at_utc = expires_at_utc
+        self.node_id = node_id
 
 
 #: The profile the domain layer needs in order to produce any scientific verdict.
@@ -181,9 +222,25 @@ class Gateway:
             self._preflight = Gateway.preflight(
                 backend_root=backend_root or _default_backend_root(),
                 environment=environment, transport=transport, clock=clock)
+        # CP02 A1: the server-owned ordering coordinator. Constructed here, by the
+        # gateway, and by nothing else -- a transport or an adapter has no business
+        # holding an authority lease. It owns no durable state and decides no
+        # authority; it orders admission against revocation so that an admitted
+        # receipt provably cannot have been revoked between the authority read and
+        # F03 consumption.
+        from iot.f04_connected_authority import ConnectedAuthorityCoordinator
+        self._coordinator = ConnectedAuthorityCoordinator(
+            executor=executor, clock=clock, ledger_conn=ledger_conn,
+            # The complete projection replaces the incomplete one. Narrow on
+            # purpose: only receipts consult it.
+        )
         self._received = 0
         self._refused = 0
         self._stage_counts: dict[str, int] = {}
+        # CP02 A3: monotonic per-gateway issue sequence, so two commands issued in
+        # the same instant still carry distinct F01 sequence numbers. In memory on
+        # purpose: it is not durable state and must not become a second ledger.
+        self._issue_sequence = 0
 
     # -- introspection for evidence ------------------------------------------ #
     @property
@@ -621,81 +678,294 @@ class Gateway:
 
         self._received += 1
 
-        # 4. F02 authority for THIS principal and THIS command. Establishes who is
-        #    speaking before F03 decides whether what they said is applicable.
+        # 4. CP02 A1: the authority ordering boundary. The complete projection is
+        #    read first (it refuses rather than omitting a field), then the node's
+        #    exclusive lease is taken, and the authority read + F03 consumption +
+        #    authority re-read all happen *inside* it. A revocation for this node
+        #    cannot commit between the read and the consumption, which is what turns
+        #    "detected afterwards" into "excluded during".
         try:
-            before = self._revalidate_receipt_authority(derived, message=message,
-                                                        phase='pre_consumption')
-        except ReceiptAuthorityRefused as exc:
-            return self._refusal(exc.refusal)
+            projection = self._coordinator.expected_authority(
+                message.body.command_id)
+            return self._admit_receipt_ordered(
+                derived=derived, message=message, delivery=delivery,
+                projection=projection, source_id=source_id)
+        except ReconciliationRequired as exc:
+            return self._reconciliation_refusal(exc.charge)
 
+    def _admit_receipt_ordered(self, *, derived, message, delivery, projection,
+                               source_id):
+        """The ordered admission body. Runs entirely inside the node's lease."""
         from iot import f03_connected as connected
+        from iot.f04_connected_authority import (OrderingRefused,
+                                                 ReconciliationRequired)
+
+        node_id = projection.get('node_id') or getattr(message, 'node_id', '')
+        state = {'applied': None}
+
+        def _consume(authority_state):
+            # CP02 A1 also closes the correspondence gap: the receipt must agree with
+            # the COMPLETE projection, and a projection field with no value refuses
+            # rather than being skipped.
+            self._require_correspondence(state={'authority': authority_state},
+                                         message=message, projection=projection)
+            try:
+                applied = connected.admit_connected_receipt(
+                    self._ledger_conn, message, now_utc=self._now(),
+                    source_id=source_id)
+            except Exception as exc:              # noqa: BLE001
+                raise _ConsumptionRefused(
+                    GatewayRefusal(
+                        'domain', 'connected_receipt_refused',
+                        boundary='f03_connected',
+                        detail=f'{type(exc).__name__}: {str(exc)[:180]}',
+                        side_effect_attempted=True)) from exc
+            state['applied'] = applied
+            # Re-read inside the lease: the receipt must be seen to be a fact before
+            # the authority that permitted it can move.
+            return applied
+
         try:
-            applied = connected.admit_connected_receipt(
-                self._ledger_conn, message, now_utc=self._now(), source_id=source_id)
-        except Exception as exc:              # noqa: BLE001
+            ordered = self._coordinator.admit_under_lease(
+                node_id=node_id, principal=derived.principal,
+                session_id=getattr(message, 'session_id', None),
+                message=message, consume=_consume)
+        except _ConsumptionRefused as exc:
+            return self._refusal(exc.refusal)
+        except OrderingRefused as exc:
+            # The supported F02 boundary refused this principal. That is an authority
+            # refusal with a reason, not an ambiguous state -- and the durable effect
+            # it would have permitted never happened, because consumption never ran.
             return self._refusal(GatewayRefusal(
-                'domain', 'connected_receipt_refused', boundary='f03_connected',
-                detail=f'{type(exc).__name__}: {str(exc)[:180]}',
-                side_effect_attempted=True))
-
-        # 5. Linearization boundary. The F02 store cannot be locked together with the
-        #    F03 store, so the honest guarantee is not atomicity but *detectability*:
-        #    re-read F02 after consumption and refuse unless nothing moved. A receipt
-        #    that was authorized at step 4 and observed to be revoked at step 5 is
-        #    reported as refused, and the caller is told the two stores disagreed
-        #    rather than being told the ACK succeeded.
-        try:
-            after = self._revalidate_receipt_authority(derived, message=message,
-                                                       phase='post_consumption')
-        except ReceiptAuthorityRefused as exc:
-            return {**self._refusal(exc.refusal),
-                    'superseded_by_concurrent_change': True,
-                    'authority_linearization': 'f02_moved_during_f03_consumption',
-                    'applied_before_detection': applied}
-
-        if before.evidence() != after.evidence():
-            return {**self._refusal(GatewayRefusal(
-                'authority', 'authority_changed_during_consumption',
+                'authority', 'f02_receipt_authority_refused',
                 boundary='f02_sessions',
-                detail='F02 authority differed before and after F03 consumption; the '
-                       'two snapshots must agree for the receipt to be admissible',
-                side_effect_attempted=True)),
-                'superseded_by_concurrent_change': True,
-                'authority_linearization': 'f02_moved_during_f03_consumption',
-                'applied_before_detection': applied}
+                detail=f'{str(exc)[:200]}',
+                context={'linearization': 'pre_admission_authority_refused',
+                         'consumption_ran': False}))
 
         return {'outcome': 'acknowledged' if message.kind == 'ack' else 'recorded',
-                'stage': None, 'reason': '', 'applied': applied,
+                'stage': None, 'reason': '', 'applied': ordered['applied'],
                 'ack_is_completion': False,
-                'f02_receipt_authority': before.evidence(),
+                'f02_receipt_authority': ordered['authority'],
                 'authority_corroborated_pre_and_post': True,
+                'authority_linearization': ordered['ordering'],
+                'authority_ordering': {
+                    'ordering': ordered['ordering'],
+                    'lease_generation': ordered['lease_generation'],
+                    'revocation_excluded_during_admission':
+                        ordered['revocation_excluded_during_admission'],
+                    'cross_store_atomicity': ordered['cross_store_atomicity'],
+                    'linearization_point': ordered['linearization_point'],
+                },
+                'superseded_by_concurrent_change': False,
                 'wire_bytes_sha256': _sha256(delivery.raw_payload)}
+
+    def _reconciliation_refusal(self, charge):
+        """An authority state that cannot be established. Deliberately NOT retryable."""
+        self._refused += 1
+        self._stage_counts['reconciliation'] = \
+            self._stage_counts.get('reconciliation', 0) + 1
+        return {'outcome': 'reconciliation_required', 'stage': 'reconciliation',
+                'reason': charge.subject, 'detail': charge.detail,
+                'boundary': 'f04_connected_authority',
+                'retry_eligible': False,
+                'established_disposition': False,
+                'ack_is_completion': False,
+                'charge': charge.as_evidence()}
+
+    def _require_correspondence(self, *, state, message, projection):
+        """The receipt must agree with the COMPLETE projection, field by field.
+
+        A projection field with no value refuses. CP01-R1's loop skipped a missing
+        expectation (``if theirs is None: continue``), which meant an incomplete
+        projection silently satisfied correspondence for every field it did not
+        carry -- the loop looked like an enforcement and behaved like an absence.
+        """
+        from iot.f04_connected_authority import ReconciliationCharge
+
+        authority = state['authority']
+        observed = {
+            'node_id': authority.node_id,
+            'session_id': authority.session_id,
+            'boot_id': authority.boot_id,
+            'credential_version': authority.credential_version,
+            'binding_revision': authority.binding_revision,
+        }
+        # Fields F02 owns are compared to the F02 read; fields the ledger owns are
+        # compared to the ledger projection. Both halves are required.
+        for field in ('node_id', 'session_id', 'boot_id', 'binding_revision'):
+            expected_value = projection.get(field)
+            if expected_value is None:
+                raise ReconciliationRequired(ReconciliationCharge(
+                    node_id=str(projection.get('node_id') or ''),
+                    subject=f'{field}_missing_from_projection',
+                    detail=f'the command projection carries no {field}; a receipt '
+                           f'cannot be shown to correspond to a command whose {field} '
+                           f'was never established',
+                    observed={'projection': dict(projection)}))
+            if str(observed[field]) != str(expected_value):
+                raise _CorrespondenceRefused(GatewayRefusal(
+                    'authority', f'receipt_{field}_not_the_command_{field}',
+                    boundary='f02_sessions',
+                    detail=f'F02 current {field} is {observed[field]!r} but the '
+                           f'command was issued under {expected_value!r}'))
+        # The message's own claim must also agree with the current F02 authority.
+        for field in ('node_id', 'boot_id', 'session_id', 'binding_revision'):
+            if str(getattr(message, field, None)) != str(observed[field]):
+                raise _CorrespondenceRefused(GatewayRefusal(
+                    'authority', f'receipt_{field}_not_current_in_f02',
+                    boundary='f02_sessions',
+                    detail=f'message {field} contradicts the current F02 {field}'))
 
 
     # ------------------------------------------------------------------ #
     # Outbound: F03 command bridge
     # ------------------------------------------------------------------ #
-    def issue_command(self, *, submission, wire_frame: dict, authority):
-        """Submit and bind one command through the real F03 connected path.
+    def issue_command(self, *, submission, wire_frame: dict | None = None,
+                      authority=None):
+        """Issue ONE command end to end from a submission that names no command.
 
-        ``submit_connected`` both records the ledger row and binds the exact issued
-        wire message, so a command that reached the outbox without a wire digest did
-        not come through here.
+        CP02 A3. CP01 exposed ``submit_connected(submission, wire_frame=...)``, which
+        required the caller to supply a frame *naming a command id that did not exist
+        yet*. Every caller therefore had to pre-create the command through
+        ``ledger.submit`` and hand the frame back in -- which is exactly what the CP01
+        "gateway integration" test did. It proved that a replay could re-resolve an
+        existing row. It did not prove that a command could be created, prepared,
+        bound and queued, and its own name said otherwise.
+
+        This is the real orchestration, in this order:
+
+        1. refuse if the ledger is not admitted;
+        2. refuse a caller-supplied frame -- accepting one would let a command id or a
+           body be smuggled back in, restoring the defect;
+        3. read the *current* F03 authority for the submission's node from durable
+           state and refuse if there is none: a command cannot be issued to a
+           connection the ledger does not currently consider authorized, and the
+           authority is never taken from a caller argument;
+        4. mint the command id **here** and build the exact F01 frame from the
+           submission and that identity -- so the frame is derived, not supplied;
+        5. submit with that explicit id, which records the ledger row and its outbox
+           intent in ONE transaction;
+        6. verify the durable row is the command that was framed, and that the issued
+           wire binding is exactly the bytes that were built.
+
+        A residue cannot dispatch. If step 5 succeeds and step 6 fails, the command
+        exists with no issued wire; both ``f03_outbox``'s issued-wire gate and the
+        adapter's own re-read refuse it, and that is asserted rather than assumed.
+
+        Repetition is idempotent and creates nothing new: the same request resolves to
+        the same command, and ``bind_issued_wire`` refuses a second, different
+        binding.
         """
         if self._ledger_conn is None:
             raise GatewayRefused(GatewayRefusal(
                 'bridge', 'no_admitted_ledger', boundary='f03_connected'))
+        if wire_frame is not None:
+            raise GatewayRefused(GatewayRefusal(
+                'bridge', 'caller_supplied_wire_frame', boundary='f03_connected',
+                detail='issue_command derives the issued frame from the submission and '
+                       'the durable command; a caller-supplied frame would let a '
+                       'command id or a body bypass that derivation'))
+        if submission is None:
+            raise GatewayRefused(GatewayRefusal(
+                'bridge', 'submission_required', boundary='f03_connected'))
+
+        import uuid
+
         from iot import f03_connected as connected
+        from iot import f03_ledger as ledger
+
+        node_id = getattr(getattr(submission, 'device', None), 'node_id', None)
+        if not node_id:
+            raise GatewayRefused(GatewayRefusal(
+                'bridge', 'submission_names_no_node', boundary='f03_connected'))
+
+        # 3. Current authority, from durable state. Never a caller argument, and
+        #    the optional ``authority=`` parameter exists only for backwards
+        #    compatibility and is ignored in favour of the durable read.
         try:
-            return connected.submit_connected(
-                self._ledger_conn, submission, now_utc=self._now(),
-                authority=authority, wire=wire_frame)
+            current = connected.current_authority(self._ledger_conn, node_id)
         except Exception as exc:              # noqa: BLE001
             raise GatewayRefused(GatewayRefusal(
-                'domain', 'submit_connected_refused', boundary='f03_connected',
+                'authority', 'no_current_authority_for_issue',
+                boundary='f03_connected',
+                detail=f'{type(exc).__name__}: {str(exc)[:180]}',
+                side_effect_attempted=False)) from exc
+        if authority is not None and getattr(authority, 'authority_revision', None) \
+                != current.authority_revision:
+            raise GatewayRefused(GatewayRefusal(
+                'authority', 'caller_authority_is_not_current', boundary='f03_connected',
+                detail='the supplied authority differs from the durable current '
+                       'authority; the durable one is used and the disagreement is '
+                       'reported rather than silently preferred either way'))
+
+        now = self._now()
+        command_id = 'cmd-' + uuid.uuid4().hex
+
+        # 4. The frame is derived from the submission and the identity we minted.
+        try:
+            frame = connected.build_connected_command(
+                command=_FrameCommand(command_id=command_id,
+                                      operation_id=getattr(
+                                          getattr(submission, 'operation', None),
+                                          'operation_id', ''),
+                                      operation_version=int(getattr(
+                                          getattr(submission, 'operation', None),
+                                          'version', 1)),
+                                      resource_type=submission.resource.resource_type,
+                                      resource_key=submission.resource.resource_key,
+                                      intent=submission.intent,
+                                      parameters=dict(submission.parameters or {}),
+                                      expires_at_utc=submission.expires_at_utc,
+                                      node_id=node_id),
+                command_boot_id=current.boot_id,
+                session_id=current.session_id,
+                sequence=int(getattr(self, '_issue_sequence', 0)) + 1,
+                event_id=f'ev-out-{command_id}',
+                binding_revision=current.binding_revision,
+                mode='simulation',
+                environment=self._environment,
+                sent_at_utc=now)
+        except Exception as exc:              # noqa: BLE001
+            raise GatewayRefused(GatewayRefusal(
+                'bridge', 'issued_frame_not_buildable', boundary='f03_wire',
+                detail=f'{type(exc).__name__}: {str(exc)[:180]}',
+                side_effect_attempted=False)) from exc
+
+        # 5. Submit with the explicit id, so the frame and the row name one command.
+        try:
+            result = ledger.submit(self._ledger_conn, submission, now_utc=now,
+                                   command_id=command_id)
+        except Exception as exc:              # noqa: BLE001
+            raise GatewayRefused(GatewayRefusal(
+                'domain', 'submit_refused', boundary='f03_ledger',
                 detail=f'{type(exc).__name__}: {str(exc)[:180]}',
                 side_effect_attempted=True)) from exc
+
+        # A replay resolves to the EXISTING command. Its frame was issued for that
+        # command; rebuilding for the minted id would be a second issue, which is not
+        # what a retry means.
+        if result.command is None or result.command.command_id != command_id:
+            return result
+
+        # 6. Bind the exact bytes and verify the binding is what was built.
+        try:
+            digest = connected.bind_issued_wire(
+                self._ledger_conn, command_id=command_id, frame=frame, now_utc=now)
+        except Exception as exc:              # noqa: BLE001
+            raise GatewayRefused(GatewayRefusal(
+                'domain', 'issued_wire_binding_refused', boundary='f03_connected',
+                detail=f'{type(exc).__name__}: {str(exc)[:180]}',
+                side_effect_attempted=True)) from exc
+        durable = connected.issued_wire_digest(self._ledger_conn, command_id)
+        if durable is None or durable != digest:
+            raise GatewayRefused(GatewayRefusal(
+                'domain', 'issued_wire_binding_not_durable', boundary='f03_ledger',
+                detail='the issued wire digest was not durably recorded; the command '
+                       'must not be dispatchable',
+                side_effect_attempted=True))
+        self._issue_sequence = getattr(self, '_issue_sequence', 0) + 1
+        return result
 
     def dispatch_claimed(self, claim, *, owner_token: str):
         """Dispatch one claimed attempt through the REAL durable F03 outbox path.
@@ -806,6 +1076,13 @@ class Gateway:
         return {'outcome': 'refused', 'stage': refusal.stage,
                 'reason': refusal.reason, 'detail': refusal.detail,
                 'boundary': refusal.boundary,
+                # CP02: a refusal is NEVER a completion, and it says so explicitly
+                # rather than by omission. A caller reading only for the absence of a
+                # success flag must not be able to mistake silence for acceptance;
+                # and a receipt refused after the ordering boundary saw authority
+                # move must not be retried as if nothing had happened.
+                'ack_is_completion': False,
+                'established_disposition': False,
                 'refusal': refusal.as_evidence()}
 
 
@@ -865,7 +1142,7 @@ class _OutboxTransportAdapter:
                 'adapter asked to send a different command than its claim')
 
         row = self._conn.execute(
-            "SELECT wire_payload, wire_payload_sha256, wire_sha256 "
+            "SELECT wire_payload, wire_payload_sha256, wire_sha256, expires_at_utc "
             "FROM f03_command_ledger WHERE command_id=?", (self._command_id,)).fetchone()
         if row is None or row[0] is None:
             raise outbox.DispatchInterrupted(
@@ -877,8 +1154,25 @@ class _OutboxTransportAdapter:
             raise outbox.DispatchInterrupted(
                 'persisted issued wire is internally inconsistent')
 
-        frame = OutboundFrame(raw_payload=payload, topic=self._topic,
-                              delivery_kind='telemetry')
+        # CP02 A4, two corrections at the same site:
+        #
+        # 1. The frame is a COMMAND, not telemetry. Reporting ``telemetry`` made the
+        #    transport's own statement about what it carried false, which is how a
+        #    command came to be auditable only by inference.
+        # 2. The expiry is the command's REMAINING legitimate lifetime, from its own
+        #    durable ``expires_at_utc`` and the server clock -- not the original
+        #    lifetime, and not a constant. A command that expired in the outbox has no
+        #    positive remainder, and ``OutboundFrame.for_command`` refuses to build a
+        #    frame for it. That is a definite refusal, not an interruption: nothing
+        #    was transmitted and nothing may be.
+        try:
+            frame = OutboundFrame.for_command(
+                raw_payload=payload, topic=self._topic,
+                expires_at_utc=row[3], now_utc=now_utc)
+        except TransportRefused as exc:
+            raise outbox.DispatchFailure(
+                f'command_expired_before_dispatch: {exc}') from exc
+
         try:
             result = self._transport.dispatch(frame)
         except TransportError as exc:

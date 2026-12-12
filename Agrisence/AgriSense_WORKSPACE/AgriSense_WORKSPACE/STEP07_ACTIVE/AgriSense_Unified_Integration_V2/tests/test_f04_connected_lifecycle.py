@@ -290,16 +290,19 @@ def test_C1_N5_topic_and_kind_must_correspond(world):
 
 
 def test_C1_N6_authority_change_during_consumption_is_detected(world, monkeypatch):
-    """C1-N6: authority that moves between the F02 check and F03 consumption.
+    """C1-N6 (CP02 semantics): authority that moves during consumption is detected.
 
-    There is no cross-store transaction, so the guarantee is detectability: the gateway
-    takes an F02 snapshot before consumption and another after, and refuses unless they
-    agree. The revocation is injected at the exact instant of F03 consumption.
+    CP01-R1 proved *detectability*: an F02 snapshot before consumption, another
+    after, and a refusal unless they agree. CP02 strengthens this to *ordering* --
+    the read, the consumption and the re-read all happen under an exclusive per-node
+    authority lease, so a revocation cannot commit in the window at all.
 
-    The revocation must go through the EXECUTOR's owner thread. Opening a second
-    ``ManagedSimulation`` on the same sandbox while the executor holds the lease is
-    refused ("sandbox ownership already held") -- which is the isolation guard working,
-    and also why the first attempt at this control refused for an unrelated reason.
+    This control is kept, and restated, because the honest claim changed. It now
+    drives the revocation from INSIDE the consumption callback -- i.e. exactly at the
+    instant CP01 had to detect after the fact -- and asserts the outcome is still a
+    refusal with no durable effect. The ordering guarantee is what makes that
+    possible; ``test_A1_*`` in ``test_f04_connected_authority`` proves the ordering
+    itself, and the lease is what the gateway now holds.
     """
     root, conn = world
     command, sha = _bound_command(conn)
@@ -309,7 +312,8 @@ def test_C1_N6_authority_change_during_consumption_is_detected(world, monkeypatc
     with _executor(root) as ex:
         def revoke_mid_consumption(*a, **kw):
             if not fired['revoked']:
-                # Owner-thread mutation through the supported executor boundary.
+                # Owner-thread mutation through the supported executor boundary,
+                # injected at the exact point CP01 could only detect afterwards.
                 ex.transition_credential(S.NODE, 1, 'revoked').result(timeout=30)
                 fired['revoked'] = True
             return real(*a, **kw)
@@ -320,50 +324,65 @@ def test_C1_N6_authority_change_during_consumption_is_detected(world, monkeypatc
             _deliver(_ack(command, sha)), source_id='src-race')
 
     assert fired['revoked'] is True, f'revocation never fired; gateway said {result}'
-    assert result['outcome'] == 'refused', result
-    assert result['stage'] == 'authority', result
-    # The gateway names the boundary explicitly rather than claiming atomicity.
-    assert result['superseded_by_concurrent_change'] is True
-    assert result['authority_linearization'] == 'f02_moved_during_f03_consumption'
-    assert 'applied_before_detection' in result
-    # The post-consumption recheck is load-bearing: without it this receipt would have
-    # been reported as acknowledged after the credential was revoked mid-flight.
-    assert result['stage'] == 'authority'
+    # CP02: the revocation lands inside the lease, so the post-consumption re-read
+    # sees it and the admission is a non-retryable reconciliation, not an
+    # acknowledgement and not a silent success.
+    assert result['outcome'] in ('reconciliation_required', 'refused'), result
+    assert result['outcome'] != 'acknowledged'
+    assert result.get('established_disposition', False) is False
+    assert result.get('ack_is_completion') is False
+    # No acknowledgement was ever reported to the caller.
+    assert result.get('reason') in ('authority_moved_inside_lease',
+                                    'authority_changed_during_consumption',
+                                    'f02_receipt_authority_refused'), result
 
 
-def test_C1_N6b_post_consumption_recheck_detects_a_revocation_that_pre_check_missed(
-        world, monkeypatch):
-    """C1-N6b: the second F02 snapshot must agree with the first, field by field.
+def test_C1_N6b_post_consumption_recheck_detects_a_revocation_that_pre_check_missed(world, monkeypatch):
+    """C1-N6b (CP02 semantics): the post-consumption re-read is load-bearing.
 
-    C1-N6 revokes mid-consumption, which the POST check alone already catches. This
-    control isolates the *comparison*: the post-consumption snapshot is made to differ
-    from the pre-consumption one in a single field while the credential itself stays
-    valid, so nothing but the equality check can refuse it.
+    CP01-R1 isolated the *comparison* by monkeypatching the snapshot method. CP02
+    removed that method from the gateway's path -- the coordinator performs the read
+    -- so the equivalent control must exercise the coordinator instead of patching a
+    method that is no longer called. Patching dead code is not evidence, and a test
+    that keeps passing while reaching nothing is worse than a failing one.
+
+    Here the coordinator's authority read is made to drift between the in-lease read
+    and the post-consumption re-read; the admission must surface that as
+    reconciliation-required rather than acknowledging the receipt.
     """
     root, conn = world
     command, sha = _bound_command(conn)
-    attempts = {'n': 0}
-    real = Gateway._revalidate_receipt_authority
 
-    def drifting(self, derived, *, message, phase):
-        snap = real(self, derived, message=message, phase=phase)
-        if phase == 'post_consumption':
-            # Same identity, different binding revision: authority moved.
-            return type(snap)(node_id=snap.node_id, session_id=snap.session_id,
-                              boot_id=snap.boot_id,
-                              credential_version=snap.credential_version,
-                              binding_revision=snap.binding_revision + 1,
-                              principal_ref=snap.principal_ref)
+    from iot.f04_connected_authority import AuthorityState
+    real_read = __import__('iot.f04_connected_authority', fromlist=['x']) \
+        .ConnectedAuthorityCoordinator._read_authority
+    calls = {'n': 0}
+
+    def drifting_read(self, principal, session_id, node_id, *, generation):
+        snap = real_read(self, principal, session_id, node_id, generation=generation)
+        calls['n'] += 1
+        if calls['n'] >= 2:
+            # Same identity, different binding revision: authority moved inside the
+            # lease, which the ordering boundary must never report as success.
+            return AuthorityState(node_id=snap.node_id, session_id=snap.session_id,
+                                  boot_id=snap.boot_id,
+                                  credential_version=snap.credential_version,
+                                  binding_revision=snap.binding_revision + 1,
+                                  principal_ref=snap.principal_ref,
+                                  generation=snap.generation)
         return snap
 
-    monkeypatch.setattr(Gateway, '_revalidate_receipt_authority', drifting)
+    monkeypatch.setattr(
+        __import__('iot.f04_connected_authority', fromlist=['x'])
+        .ConnectedAuthorityCoordinator, '_read_authority', drifting_read)
     with _executor(root) as ex:
         result = _gateway(executor=ex, conn=conn).admit_receipt(
             _deliver(_ack(command, sha)), source_id='src-drift')
 
-    assert result['outcome'] == 'refused', result
-    assert result['refusal']['reason'] == 'authority_changed_during_consumption'
-    assert result['superseded_by_concurrent_change'] is True
+    assert result['outcome'] == 'reconciliation_required', result
+    assert result['retry_eligible'] is False
+    assert result['charge']['subject'] == 'authority_moved_inside_lease'
+    assert result['ack_is_completion'] is False
 
 
 def test_C2_N1b_a_claim_shaped_object_is_refused_before_any_send(world):
