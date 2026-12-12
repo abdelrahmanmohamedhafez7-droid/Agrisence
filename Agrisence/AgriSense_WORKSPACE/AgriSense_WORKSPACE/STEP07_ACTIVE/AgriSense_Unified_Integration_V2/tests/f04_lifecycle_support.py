@@ -155,6 +155,19 @@ def clock():
     return BrokerClock()
 
 
+def clock_at_live():
+    """A movable broker clock anchored at the real current time.
+
+    The pump domain timestamps operations on the real clock, while the F03 ledger keeps
+    a durable trusted-time high-water mark and refuses to move backwards. A fixed past
+    anchor is therefore earlier than the operations being claimed, and claims are
+    refused. Anchoring at live time puts both sides on one clock without fabricating an
+    instant.
+    """
+    from datetime import datetime, timezone
+    return BrokerClock(start=datetime.now(timezone.utc).replace(microsecond=0))
+
+
 def verifier_for(run, clock, *, node=NODE, principal='principal', version=1,
                  device_id='d1', tls_subject='device-one'):
     return BrokerVerifier(enrollments=[EnrollmentMapping(
