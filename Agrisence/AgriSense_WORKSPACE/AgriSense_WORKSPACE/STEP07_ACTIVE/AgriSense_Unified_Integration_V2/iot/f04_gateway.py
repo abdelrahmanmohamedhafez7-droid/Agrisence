@@ -158,7 +158,7 @@ class Gateway:
     def __init__(self, *, executor: SimulationExecutor, environment: str,
                  transport: TransportPort, clock,
                  ledger_conn=None, node_topics=None, backend_root=None,
-                 enforce_preflight: bool = True):
+                 enforce_preflight: bool = True, domain_domains=None):
         if not isinstance(environment, str) or not environment:
             raise GatewayRefused(GatewayRefusal('startup', 'environment_required',
                                                 boundary='f04_gateway'))
@@ -193,6 +193,18 @@ class Gateway:
         # authority; it orders admission against revocation so that an admitted
         # receipt provably cannot have been revoked between the authority read and
         # F03 consumption.
+        # CP03 correlation/reconciliation: the server-owned domain seam. The domain
+        # bindings are supplied at TRUSTED CONSTRUCTION TIME and are resolved by
+        # server-owned resource identity -- never per command, never by the device.
+        # ``None`` means this gateway owns no domain effect, which is the correct
+        # configuration for an isolated F02-only ingress control and is recorded as
+        # such rather than silently disabling correlation on an integrated path.
+        from iot.f04_domain_reconciliation import DomainReconciliationCoordinator
+        self._domain_coordinator = DomainReconciliationCoordinator(
+            ledger_conn=ledger_conn, domains=domain_domains or {}, clock=clock)
+        #: Recorded, not inferred: whether this gateway is required to correlate a
+        #: dispatch to a domain operation.
+        self._domain_correlation_required = bool(domain_domains)
         from iot.f04_connected_authority import ConnectedAuthorityCoordinator
         self._coordinator = ConnectedAuthorityCoordinator(
             executor=executor, clock=clock, ledger_conn=ledger_conn,
@@ -633,9 +645,26 @@ class Gateway:
                 context={'linearization': 'pre_admission_authority_refused',
                          'consumption_ran': False}))
 
+        # ------------------------------------------------------------------ #
+        # CP03: the SECOND effect. The receipt is durably applied; now the DOMAIN
+        # may advance. This is a separate act with a separate verdict, and it is
+        # driven by what the DEVICE said -- never by the fact that a wire was used.
+        #
+        # Idempotent: the reconciliation event is derived from the command identity
+        # and receipt kind, so a redelivered receipt resolves the same event. A
+        # failure here does NOT un-apply the receipt: the receipt is a durable fact
+        # and the reconciliation is resumable, which is why it is reported as
+        # outstanding rather than rolled back.
+        # ------------------------------------------------------------------ #
+        domain = {'domain_reconciled': False, 'domain_reconciliation': 'not_configured'}
+        if self._domain_correlation_required:
+            domain = self._reconcile_receipt_effect(
+                message=message, applied=ordered['applied'])
+
         return {'outcome': 'acknowledged' if message.kind == 'ack' else 'recorded',
                 'stage': None, 'reason': '', 'applied': ordered['applied'],
                 'ack_is_completion': False,
+                **domain,
                 'f02_receipt_authority': ordered['authority'],
                 'authority_corroborated_pre_and_post': True,
                 'authority_linearization': ordered['ordering'],
@@ -649,6 +678,73 @@ class Gateway:
                 },
                 'superseded_by_concurrent_change': False,
                 'wire_bytes_sha256': _sha256(delivery.raw_payload)}
+
+    def _reconcile_receipt_effect(self, *, message, applied):
+        """Advance the domain from an ADMITTED receipt, or report the work outstanding.
+
+        Separated from admission on purpose. Admission answers "is this a true
+        statement by the device about this command?"; reconciliation answers "what may
+        the domain now do about it?". Collapsing them would let a receipt boundary
+        silently become an execution authority.
+
+        A refusal here is NOT a receipt refusal. The receipt is already durable, and
+        reporting failure as though the receipt had been rejected would invite a
+        redelivery that the inbox would (correctly) classify as a duplicate -- losing
+        the distinction between "we could not advance" and "the device lied".
+        """
+        from iot import f03_ledger as ledger_mod
+
+        # The command identity comes from the ADMITTED message body -- the value the
+        # receipt boundary already verified to bind this receipt to an issued wire.
+        # ``applied`` is the inbox's own record and does not necessarily carry it, so
+        # reading it first produced an empty id and silently reported
+        # 'no_durable_command' -- a false negative that would leave every reconciled
+        # operation stranded. Read the body first; fall back to the inbox record only
+        # if the body genuinely has no identity.
+        command_id = getattr(message.body, 'command_id', None)
+        if not command_id and isinstance(applied, dict):
+            command_id = applied.get('command_id')
+        if not command_id:
+            command_id = getattr(applied, 'command_id', None)
+        if not command_id:
+            return {'domain_reconciled': False,
+                    'domain_reconciliation': 'no_command_identity'}
+        try:
+            command = ledger_mod.get_command(self._ledger_conn, command_id)
+        except Exception as exc:                      # noqa: BLE001
+            return {'domain_reconciled': False,
+                    'domain_reconciliation': 'command_unreadable',
+                    'domain_detail': f'{type(exc).__name__}: {exc}'[:160]}
+        if command is None:
+            return {'domain_reconciled': False,
+                    'domain_reconciliation': 'no_durable_command'}
+
+        outcome = getattr(message.body, 'outcome', None)
+        if message.kind == 'ack':
+            outcome = getattr(message.body, 'status', None)
+        # The device-observed instant is an ADMITTED receipt field, already validated to
+        # bind this receipt to this wire. It is the only honest end of the execution
+        # interval; nothing here substitutes a clock reading taken later.
+        observed_at = getattr(message.body, 'observed_at', None)
+        try:
+            result = self._domain_coordinator.reconcile_on_receipt(
+                command, kind=message.kind, outcome=outcome,
+                observed_at=observed_at)
+        except Exception as exc:                      # noqa: BLE001
+            # Outstanding work, resumable by a reconciliation worker, and it must not
+            # be retried on the wire.
+            return {'domain_reconciled': False,
+                    'domain_reconciliation': 'unfinished',
+                    'domain_retry_eligible': False,
+                    'domain_resumable': True,
+                    'domain_detail': f'{type(exc).__name__}: {exc}'[:200]}
+        return {'domain_reconciled': bool(result.get('domain_advanced')),
+                'domain_reconciliation': result.get('axis'),
+                'domain_status': result.get('status'),
+                'domain_effect_is_not_device_execution': True,
+                'wire_transmission_is_not_domain_confirmation': True,
+                'domain_retry_eligible': False,
+                'domain_resumable': not result.get('domain_advanced')}
 
     def _reconciliation_refusal(self, charge):
         """An authority state that cannot be established. Deliberately NOT retryable."""
@@ -899,6 +995,33 @@ class Gateway:
 
         from iot import f03_outbox as outbox
 
+        # ------------------------------------------------------------------ #
+        # CP03: correlate BEFORE the wire, as a separate named effect.
+        #
+        # The correlation step performs NO domain transition -- it reads the
+        # accepted F03 preparation and records the durable link. So a transport
+        # refusal that follows it has nothing to unwind, which is exactly why the
+        # ordering is correlate-then-transmit and not the reverse.
+        # ------------------------------------------------------------------ #
+        correlation = None
+        if self._domain_correlation_required:
+            try:
+                correlation = self._domain_coordinator.correlate(claim.command)
+            except Exception as exc:                  # noqa: BLE001
+                # A correlation refusal happens BEFORE any transmission, so it is a
+                # clean refusal: nothing left the host and nothing moved in the
+                # domain. It must never be reported as safely retryable on a wire
+                # that was never used.
+                return {**self._refusal(GatewayRefusal(
+                    'domain', 'domain_correlation_refused',
+                    boundary='f04_domain_reconciliation',
+                    detail=f'{type(exc).__name__}: {exc}'[:200],
+                    side_effect_attempted=False)),
+                    'domain_correlated': False,
+                    'wire': 'not_attempted',
+                    'domain_effect_is_not_device_execution': True,
+                    'ack_is_completion': False}
+
         adapter = _OutboxTransportAdapter(
             transport=self._transport, conn=self._ledger_conn,
             command_id=claim.command.command_id, attempt_no=claim.attempt_no,
@@ -912,15 +1035,45 @@ class Gateway:
             # The adapter reported that it may have transmitted. The attempt stays
             # CLAIMED and is never resent automatically. This must NOT be reported as a
             # refusal: that would invite a retry of a possibly-delivered command.
+            if correlation is not None:
+                # Possibly-sent is exactly the state the durable link must describe:
+                # the domain operation is known and bound, the wire outcome is unknown,
+                # and the command is NOT retryable merely because the link resolved.
+                self._domain_coordinator.resolve_after_wire(
+                    claim.command, correlation=correlation)
             return {'outcome': 'possibly_sent', 'verdict_class': 'uncertain',
                     'retry_eligible': False, 'physical_delivery': False,
                     'ack_is_completion': False,
+                    'wire': 'possibly_sent',
+                    'domain_correlated': bool(correlation is not None),
+                    'domain_effect_is_not_device_execution': True,
+                    'wire_transmission_is_not_domain_confirmation': True,
                     'reason': 'dispatch interrupted after possible transmission',
                     'durable_state': 'CLAIMED (reservation retained)'}
+
+        # The wire step has an outcome. Record the correlation as resolved ONLY for a
+        # command that actually reached the wire, so the durable link describes what
+        # happened rather than what was attempted.
+        wire_verdict = ('transmitted' if outcome.outcome in ('dispatched', 'sent')
+                        else 'refused')
+        if correlation is not None:
+            if wire_verdict == 'transmitted':
+                self._domain_coordinator.resolve_after_wire(
+                    claim.command, correlation=correlation)
+            else:
+                self._domain_coordinator.abandon_before_wire(
+                    claim.command, correlation=correlation, reason=outcome.reason)
 
         return {
             'outcome': outcome.outcome,
             'reason': outcome.reason,
+            # The two effects, named separately. A caller reading only one must not be
+            # able to mistake a wire result for a domain result.
+            'wire': wire_verdict,
+            'domain_correlated': bool(correlation is not None),
+            'domain_effect_is_not_device_execution': True,
+            'wire_transmission_is_not_domain_confirmation': True,
+            'ack_is_completion': False,
             # A definite transport refusal reaches us as outcome='failed' with reason
             # TRANSPORT_REFUSED -- it is a TRANSPORT verdict, never a domain one. Any
             # other non-dispatched outcome is an outbox/domain gate and stays 'domain'.

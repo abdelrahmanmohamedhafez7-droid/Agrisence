@@ -177,7 +177,8 @@ def verifier_for(run, clock, *, node=NODE, principal='principal', version=1,
 
 
 def integrated_gateway(*, executor, environment, transport, clock, ledger_conn,
-                       enforce_preflight=True, backend_root=None, node_topics=None):
+                       enforce_preflight=True, backend_root=None, node_topics=None,
+                       domain_domains=None):
     """The one construction path an integrated runtime is allowed to use.
 
     C3: ``enforce_preflight`` is a keyword with a *secure* default here. The G3 control
@@ -194,7 +195,8 @@ def integrated_gateway(*, executor, environment, transport, clock, ledger_conn,
     }
     return Gateway(executor=executor, environment=environment, transport=transport,
                    clock=clock, ledger_conn=ledger_conn, node_topics=topics,
-                   backend_root=backend_root, enforce_preflight=enforce_preflight)
+                   backend_root=backend_root, enforce_preflight=enforce_preflight,
+                   domain_domains=domain_domains)
 
 
 def runtime_for(gateway, transport, clock, **kwargs):
