@@ -4,7 +4,7 @@
   "checkpoint": "P3-03B_CORE_WORKFLOWS",
   "assignment": "Assignment 05 — P3-03 incremental checkpoint B: overview, sensor studio, six-journey builder and diagnostics",
   "subject": "Interactive workflow pages built on the hardened P3-03A shell",
-  "final_disposition": "P3_03_PARTIAL_CHECKPOINT_PUBLISHED_WITH_ACTUAL_BLOCKER",
+  "final_disposition": "P3_03_FUNCTIONAL_MOCK_CANDIDATE_PUBLISHED_BROWSER_QUALIFICATION_BLOCKED",
   "revision_disposition": "P3_03D_VERIFICATION_PUBLISHED",
   "disposition_reasons": [
     "P3-01 and P3-01-R1 were accepted as bounded inputs; no discovery work was repeated.",
@@ -316,11 +316,26 @@
     },
     "p3_03d": {
       "mode": "normal fast-forward only; no force-push, no merge commit, no tag, no PR",
-      "content_commit": null,
-      "content_tree": null,
-      "content_parent": null,
-      "status": "pending_publication",
-      "note": "Content commit not yet created; SHA, tree, parent and readback fields are filled by the publication receipt commit."
+      "content_commit": "92b39e7361831d469d34e0056a8f845cc63e486c",
+      "content_tree": "d95fbda63c11a838feba7319a260de12eb12cf28",
+      "content_parent": "43d13641a93c4230ca15f2f143113c60706bbcd8",
+      "push_range": "43d13641..92b39e73",
+      "readback_command": "git ls-remote --heads origin refs/heads/parallel/p3-engineering-gui",
+      "readback_head": "92b39e7361831d469d34e0056a8f845cc63e486c",
+      "readback_tree": "d95fbda63c11a838feba7319a260de12eb12cf28",
+      "commits_from_base": 18,
+      "changed_files": 14,
+      "changed_files_outside_owned_roots": 0,
+      "manifest_entries_total": 122,
+      "manifest_entries_delivery_root": 66,
+      "manifest_entries_ui": 56,
+      "manifest_entries_total_at_content_commit": 121,
+      "manifest_size_mismatches": 0,
+      "manifest_sha256_mismatches": 0,
+      "test_suite": "111 tests, 111 pass, 0 fail",
+      "validator": "41/41 checks passed, exit 0",
+      "browser_qualification": "NOT_RUN",
+      "evidence": "evidence/P3-03D/03_SCOPE_AND_PUBLICATION.md"
     }
   },
   "dependency_pins": {
