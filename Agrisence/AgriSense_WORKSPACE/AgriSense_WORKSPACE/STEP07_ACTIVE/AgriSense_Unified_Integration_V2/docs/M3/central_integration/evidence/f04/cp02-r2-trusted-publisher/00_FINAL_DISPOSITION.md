@@ -81,46 +81,48 @@ No unrelated failure was counted as a kill.
 
 ## 7. Preserved environment
 
-The evidence-only commits appended after the tested commit change documentation and nothing
-else. The **tested tree** is therefore pinned separately from the published tip, because a
-commit that records an identity necessarily changes it.
+**This file cannot name the commit that contains it** — writing that hash into the file changes
+the hash. Identity is therefore recorded in two parts: the immutable identity where everything
+was tested, and the relation that makes the published commit equivalent to it.
 
 | | Identity |
 |---|---|
-| **TESTED commit** (all tests and mutants ran here) | `fb42770e5b3169f119c3c89234cf106c8376a11c` |
+| **TESTED commit** — every test, mutant and probe ran here | `fb42770e5b3169f119c3c89234cf106c8376a11c` |
 | **TESTED tree** | `65897ee3d7b5f7281ba99d4b6fc51056e737f0ca` |
-| **PUBLISHED tip** | `cd9837cc0706ceba5d58de51afdb099f3121b4c0` |
-| **PUBLISHED tree** | `fc4f02c0d86f29b861b77fa4a149cc28c658534d` |
-| Code delta between them | **none** — `git diff fb42770e..cd9837cc` over `iot/`, `scripts/`, `tests/` is empty |
+| Relation of the published tip to it | **descendant by documentation-only commits** |
+| Proof of equivalence | `git diff fb42770e..<published tip> -- iot/ scripts/ tests/` is **empty** |
 
-Only `00_FINAL_DISPOSITION.md` and `07_EVIDENCE_MANIFEST.txt` differ between the tested and
-published trees. No test, no plugin source, no build script, no adapter, no verifier and no
-harness differs — so the published tree exercises exactly the code that was tested.
+Every commit after `fb42770e` touches exactly two files — this disposition and
+`07_EVIDENCE_MANIFEST.txt`. No test, plugin source, build script, adapter, verifier or harness
+differs between the tested tree and the published tree, so the published tree exercises exactly
+the code that was tested.
 
 | Item | Value |
 |---|---|
 | Merge base | `9c7f748259ee19f7634b79a1fe3b891a67b5bbf0` |
-| Commits | **11** (8 carried R1 + 3 R2), **0 merges** — linearly descended from the merge base |
+| Commits | 8 carried R1 + 3 R2 — **0 merges**, linearly descended from the merge base |
 | Delta vs merge base | 50 files |
 | A7 | refs `e6238be9` / `f0ec82ad`, plugin blob `5f28c654…` — **untouched; 0 A7 paths in delta** |
 | Plugin artefact | `7b2ecec4fa64be8c96888124d3928b3fdb3cd58184ce2402c8009c576cc8da33` |
 | A3 runtime | `75d305cf99…` MATCH (123 entries) |
 | mosquitto / paho / Python | 2.0.23 / 2.1.0 / 3.12.12 |
-| Recovery bundle | `cp02-candidate-recovery.bundle`, 197851 B, `29d030fa9d1f373fec4342ee6d7096fe116382fc821474552b8dc444189da4a5` |
+
+The recovery bundle's path, size and digest are reported at delivery, outside the repository,
+for the same reason: a bundle containing the commit that names it cannot name itself.
 
 ## 8. Publication readback (independent clone, not the working repo)
 
+Read back from a fresh bare clone of the remote, not from the working repository.
+
 | Readback | Result |
 |---|---|
-| Ref tip | `cd9837cc0706…` — **matches** |
-| Tree | `fc4f02c0d86f…` — **matches** |
-| Commits / merges | 11 / 0 — **matches** |
-| Linear descendant of merge base | **yes** |
-| Evidence bytes (`01_…MECHANISM.md`) | `793c14b02573…` — **identical** to the tested file |
-| Plugin source `.c` | `aa5248c0c97f…` — **identical** |
-| Build script `.sh` | `92d424aa8700…` — **identical** |
-| T control module | `6202da9d4ad3…` — **identical** |
-| Tested-tree equivalence | diff over `iot/`, `scripts/`, `tests/` between tested and published = **empty** |
+| Published tip equals the remote tip | **yes** — both resolve to the same commit |
+| Published tip is a linear descendant of the merge base | **yes**, 0 merges |
+| `iot/`, `scripts/`, `tests/` identical to the tested commit | **yes** — empty diff |
+| Evidence bytes (`01_…MECHANISM.md`) | `793c14b0257345fefa0603bfc920b406d66fe254e6d0729bc10de5ba09c21446` — **identical** to the tested file |
+| Plugin source `.c` | `aa5248c0c97f04fc7c227a6c2cf6ede6…` — **identical** |
+| Build script `.sh` | `92d424aa8700c82456a710b5ed122a1d…` — **identical** |
+| T control module | `6202da9d4ad3254d8d0401069cd605f0…` — **identical** |
 | Non-target refs | 41 before, 41 after, **zero changes** |
 
 ## 9. Non-claims
