@@ -5,7 +5,7 @@
   "assignment": "Assignment 05 — P3-03 incremental checkpoint B: overview, sensor studio, six-journey builder and diagnostics",
   "subject": "Interactive workflow pages built on the hardened P3-03A shell",
   "final_disposition": "P3_03_PARTIAL_CHECKPOINT_PUBLISHED_WITH_ACTUAL_BLOCKER",
-  "revision_disposition": "P3_03AB_R1_CORRECTIONS_PUBLISHED",
+  "revision_disposition": "P3_03C_OPERATIONAL_DIAGNOSTICS_PUBLISHED",
   "disposition_reasons": [
     "P3-01 and P3-01-R1 were accepted as bounded inputs; no discovery work was repeated.",
     "The shell is implemented under engineering_gui/ with nine navigable pages, two source profiles (MOCK default; READ_ONLY_BACKEND declared and disabled), EN/AR switching and light/dark themes.",
@@ -290,6 +290,29 @@
       "browser_qualification": "NOT_RUN",
       "evidence": "evidence/P3-03AB-R1/06_SCOPE_AND_PUBLICATION.md",
       "manifest_entries_total_at_content_commit": 101
+    },
+    "p3_03c": {
+      "mode": "normal fast-forward only; no force-push, no merge commit, no tag, no PR",
+      "content_commit": "7b845b4ca55a121af15b50c5c44be0f0d8bcb118",
+      "content_tree": "bcc504f4311cfe056d52b6fe028f5e9ea27045a5",
+      "content_parent": "55f254a49afe7238be93bd140866a68571c212ac",
+      "push_range": "55f254a4..7b845b4c",
+      "readback_command": "git ls-remote --heads origin refs/heads/parallel/p3-engineering-gui",
+      "readback_head": "7b845b4ca55a121af15b50c5c44be0f0d8bcb118",
+      "readback_tree": "bcc504f4311cfe056d52b6fe028f5e9ea27045a5",
+      "commits_from_base": 16,
+      "changed_files": 24,
+      "changed_files_outside_owned_roots": 0,
+      "manifest_entries_total": 112,
+      "manifest_entries_delivery_root": 61,
+      "manifest_entries_ui": 51,
+      "manifest_entries_total_at_content_commit": 111,
+      "manifest_size_mismatches": 0,
+      "manifest_sha256_mismatches": 0,
+      "test_suite": "111 tests, 111 pass, 0 fail",
+      "validator": "41/41 checks passed, exit 0",
+      "browser_qualification": "NOT_RUN",
+      "evidence": "evidence/P3-03C/07_SCOPE_AND_PUBLICATION.md"
     }
   },
   "dependency_pins": {
