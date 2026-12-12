@@ -5,6 +5,12 @@ import { dedupeAlerts, latestLifecycle } from "../fixtures/operations.js";
 import { orderTimeline } from "../state/timeline.js";
 import { pageHeader, provenanceFooter, dataSourceLine, section } from "./common.js";
 
+const SEVERITY_BADGE = Object.freeze({
+  fault: ["fault", "Fault"],
+  warning: ["warning", "Warning"],
+  info: ["unknown", "Information"]
+});
+
 const LIFECYCLE_BADGE = Object.freeze({
   intent: ["unknown", "Intent"],
   feedback: ["warning", "Feedback"],
@@ -16,7 +22,16 @@ const LIFECYCLE_BADGE = Object.freeze({
 });
 
 export function renderAlerts(container, ctx) {
-  const alerts = ctx.alerts ?? ctx.snapshot?.alerts?.sequence ?? [];
+  const scenarios = ctx.snapshot?.alerts ?? {};
+  const variant = ctx.alertVariant && scenarios[ctx.alertVariant] ? ctx.alertVariant : "sequence";
+  const source = ctx.alerts ?? scenarios[variant] ?? [];
+  const filters = { source: ctx.alertSource ?? "", severity: ctx.alertSeverity ?? "", lifecycle: ctx.alertLifecycle ?? "" };
+  const alerts = source.filter((alert) => {
+    if (filters.source && (alert.severitySource ?? SEVERITY_SOURCES.SYNTHETIC) !== filters.source) return false;
+    if (filters.severity && alert.severity !== filters.severity) return false;
+    if (filters.lifecycle && alert.lifecycle !== filters.lifecycle) return false;
+    return true;
+  });
   const deduped = dedupeAlerts(alerts);
   const latest = latestLifecycle(alerts);
   container.appendChild(pageHeader(ctx.t("page.alerts.title"),
@@ -28,6 +43,56 @@ export function renderAlerts(container, ctx) {
   body.className = "page__body";
   body.appendChild(dataSourceLine("MOCK", "MOCK"));
   body.appendChild(callout("synthetic", "Synthetic severity", "Severity values in this fixture are invented for interface testing. They are not device-reported faults and must never be mixed with a real reported fault in the same list without a visible separator."));
+
+  const scenarioBar = document.createElement("div");
+  scenarioBar.className = "sensor-filters";
+  for (const key of Object.keys(scenarios)) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "button button--small";
+    button.textContent = key.replaceAll("_", " ");
+    button.setAttribute("aria-pressed", String(variant === key));
+    button.addEventListener("click", () => ctx.onAlertVariant?.(key));
+    scenarioBar.appendChild(button);
+  }
+  body.appendChild(scenarioBar);
+
+  const filterBar = document.createElement("div");
+  filterBar.className = "sensor-filters";
+  const sourceFilter = document.createElement("select");
+  sourceFilter.setAttribute("aria-label", "Filter alerts by severity source");
+  for (const [value, label] of [["synthetic", "synthetic severity"], ["reported", "reported severity"]]) {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    sourceFilter.appendChild(option);
+  }
+  sourceFilter.value = filters.source;
+  sourceFilter.addEventListener("change", (event) => ctx.onAlertFilter?.({ source: event.target.value }));
+  filterBar.appendChild(sourceFilter);
+  const severityFilter = document.createElement("select");
+  severityFilter.setAttribute("aria-label", "Filter alerts by severity");
+  for (const value of ["fault", "warning", "info"]) {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = value;
+    severityFilter.appendChild(option);
+  }
+  severityFilter.value = filters.severity;
+  severityFilter.addEventListener("change", (event) => ctx.onAlertFilter?.({ severity: event.target.value }));
+  filterBar.appendChild(severityFilter);
+  const lifecycleFilter = document.createElement("select");
+  lifecycleFilter.setAttribute("aria-label", "Filter alerts by lifecycle state");
+  for (const value of ALERT_LIFECYCLE) {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = ALERT_LIFECYCLE_LABELS[value];
+    lifecycleFilter.appendChild(option);
+  }
+  lifecycleFilter.value = filters.lifecycle;
+  lifecycleFilter.addEventListener("change", (event) => ctx.onAlertFilter?.({ lifecycle: event.target.value }));
+  filterBar.appendChild(lifecycleFilter);
+  body.appendChild(filterBar);
 
   const grid = document.createElement("div");
   grid.className = "alert-grid";
@@ -42,7 +107,7 @@ export function renderAlerts(container, ctx) {
     card.appendChild(head);
     const meta = document.createElement("div");
     meta.className = "alert__meta";
-    meta.appendChild(badge("warning", `${alert.severity} · ${alert.severitySource}`));
+    meta.appendChild(badge(SEVERITY_BADGE[alert.severity]?.[0] ?? "warning", `${alert.severity} · ${alert.severitySource}`));
     meta.appendChild(el("span", null, alert.at ?? "—"));
     meta.appendChild(el("span", null, `delivery: not attempted`));
     card.appendChild(meta);
@@ -57,6 +122,10 @@ export function renderAlerts(container, ctx) {
     grid.appendChild(card);
   }
   body.appendChild(grid);
+
+  const scenarioNote = el("p", "small muted");
+  scenarioNote.textContent = `Scenario "${variant.replaceAll("_", " ")}": filters narrow the rendered records only; the scenario label identifies the synthetic bundle and is not a backend filter.`;
+  body.appendChild(scenarioNote);
 
   const lifecycle = section("Lifecycle vocabulary", "closed list; duplicates are not new alerts");
   lifecycle.appendChild(table(["State", "Meaning in this shell"], ALERT_LIFECYCLE.map((state) => [state, ALERT_LIFECYCLE_LABELS[state]])));

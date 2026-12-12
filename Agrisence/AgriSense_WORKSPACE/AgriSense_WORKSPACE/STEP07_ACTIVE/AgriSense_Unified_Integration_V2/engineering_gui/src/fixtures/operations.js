@@ -68,11 +68,59 @@ const IRRIGATION_BLOCKED = Object.freeze({
   ]
 });
 
+const IRRIGATION_ACKNOWLEDGED = Object.freeze({
+  operationId: "op-irr-0007",
+  resourceId: "zone-north-bed-2",
+  commandId: "cmd-irr-0007-01",
+  state: "acknowledged",
+  water: { reservedMl: 1200, deliveredMl: null, uncertainMl: null },
+  history: [
+    { at: "2026-12-12T09:02:00Z", state: "desired", detail: "Desired volume entered." },
+    { at: "2026-12-12T09:02:05Z", state: "authorized", detail: "Authorization recorded." },
+    { at: "2026-12-12T09:02:06Z", state: "acknowledged", detail: "Valve controller acknowledged the command; no delivery report follows." }
+  ]
+});
+
+const IRRIGATION_DUPLICATE = Object.freeze({
+  operationId: "op-irr-0008",
+  resourceId: "zone-east-bed-1",
+  commandId: "cmd-irr-0008-01",
+  state: "acknowledged",
+  water: { reservedMl: 800, deliveredMl: null, uncertainMl: null },
+  duplicateAcks: 2,
+  history: [
+    { at: "2026-12-12T09:03:00Z", state: "desired", detail: "Desired volume entered." },
+    { at: "2026-12-12T09:03:04Z", state: "authorized", detail: "Authorization recorded." },
+    { at: "2026-12-12T09:03:05Z", state: "acknowledged", detail: "Acknowledgement received." },
+    { at: "2026-12-12T09:03:05Z", state: "acknowledged", detail: "Identical acknowledgement repeated by the fixture; counted once for delivery purposes." }
+  ]
+});
+
+const IRRIGATION_STOPPED = Object.freeze({
+  operationId: "op-irr-0003",
+  resourceId: "zone-north-bed-1",
+  commandId: "cmd-irr-0003-01",
+  state: "confirmed",
+  water: { reservedMl: 900, deliveredMl: 882, uncertainMl: 0 },
+  stopCorrelation: { commandId: "cmd-irr-0003-stop", correlated: true, detail: "Stop command correlated to the same operation id; delivered volume unchanged." },
+  history: [
+    { at: "2026-12-12T08:40:00Z", state: "desired", detail: "Desired volume entered." },
+    { at: "2026-12-12T08:40:04Z", state: "authorized", detail: "Authorization recorded." },
+    { at: "2026-12-12T08:40:05Z", state: "acknowledged", detail: "Controller acknowledged." },
+    { at: "2026-12-12T08:41:30Z", state: "running", detail: "Flow reported by the controller." },
+    { at: "2026-12-12T08:42:10Z", state: "stop_requested", detail: "Stop requested; correlation recorded against the same operation." },
+    { at: "2026-12-12T08:43:10Z", state: "confirmed", detail: "Physical confirmation recorded." }
+  ]
+});
+
 export const IRRIGATION_FIXTURES = Object.freeze({
   completed: IRRIGATION_COMPLETED,
   unknown: IRRIGATION_UNKNOWN,
   expired: IRRIGATION_EXPIRED,
-  blocked: IRRIGATION_BLOCKED
+  blocked: IRRIGATION_BLOCKED,
+  acknowledged: IRRIGATION_ACKNOWLEDGED,
+  duplicate: IRRIGATION_DUPLICATE,
+  stopped: IRRIGATION_STOPPED
 });
 
 export function irrigationStateLabel(state) {
@@ -133,6 +181,77 @@ const WINDOW_B_UNKNOWN = Object.freeze({
   ]
 });
 
+const WINDOW_A_FAULT = Object.freeze({
+  id: "window-A",
+  label: "Window A · north ridge",
+  state: "fault",
+  outcome: "fault",
+  operationId: "op-vent-0009",
+  desiredState: "open",
+  position: { kind: "unconfirmed", note: "Position feedback unavailable after the driver fault." },
+  history: [
+    { at: "2026-12-12T09:01:10Z", state: "commanded", detail: "Open command issued to the fixture adapter." },
+    { at: "2026-12-12T09:01:11Z", state: "fault", detail: "Driver reported an obstruction; no acknowledgement." }
+  ]
+});
+
+const WINDOW_B_SUCCESS = Object.freeze({
+  id: "window-B",
+  label: "Window B · east ridge",
+  state: "open",
+  outcome: "success",
+  operationId: "op-vent-0010",
+  desiredState: "open",
+  position: { kind: "reported", value: "open", note: "Reported position; still not a physical measurement." },
+  history: [
+    { at: "2026-12-12T09:01:10Z", state: "commanded", detail: "Open command issued to the fixture adapter." },
+    { at: "2026-12-12T09:01:11Z", state: "acknowledged", detail: "Acknowledgement received." },
+    { at: "2026-12-12T09:01:19Z", state: "open", detail: "Open position reported." }
+  ]
+});
+
+const WINDOW_A_UNKNOWN = Object.freeze({
+  id: "window-A",
+  label: "Window A · north ridge",
+  state: "unknown",
+  outcome: "unknown",
+  operationId: "op-vent-0011",
+  desiredState: "open",
+  position: { kind: "unconfirmed", note: "No feedback within the reporting interval." },
+  history: [
+    { at: "2026-12-12T09:01:20Z", state: "commanded", detail: "Open command issued." },
+    { at: "2026-12-12T09:01:25Z", state: "unknown", detail: "No feedback within the reporting interval." }
+  ]
+});
+
+const WINDOW_A_STALE = Object.freeze({
+  id: "window-A",
+  label: "Window A · north ridge",
+  state: "unknown",
+  outcome: "unknown",
+  operationId: "op-vent-0012",
+  desiredState: "open",
+  position: { kind: "stale", note: "Last report is older than the reporting window; not treated as current." },
+  history: [
+    { at: "2026-12-12T08:58:00Z", state: "moving", detail: "Movement reported." },
+    { at: "2026-12-12T09:01:20Z", state: "unknown", detail: "No newer feedback; the earlier report is stale." }
+  ]
+});
+
+const WINDOW_B_CONFLICT = Object.freeze({
+  id: "window-B",
+  label: "Window B · east ridge",
+  state: "unknown",
+  outcome: "conflict",
+  operationId: "op-vent-0013",
+  desiredState: "open",
+  position: { kind: "conflicting", note: "Two sources disagree; no position is asserted." },
+  history: [
+    { at: "2026-12-12T09:01:30Z", state: "acknowledged", detail: "One source acknowledges the command." },
+    { at: "2026-12-12T09:01:31Z", state: "unknown", detail: "A second source reports no movement; the reports conflict." }
+  ]
+});
+
 export const WINDOW_FIXTURES = Object.freeze({
   A_success: WINDOW_A_SUCCESS,
   B_fault: WINDOW_B_FAULT,
@@ -141,7 +260,13 @@ export const WINDOW_FIXTURES = Object.freeze({
 });
 
 export const WINDOW_PAIR_FIXTURES = Object.freeze({
+  both_nominal: Object.freeze([WINDOW_A_SUCCESS, WINDOW_B_SUCCESS]),
+  a_fault_b_nominal: Object.freeze([WINDOW_A_FAULT, WINDOW_B_SUCCESS]),
+  b_fault_a_nominal: Object.freeze([WINDOW_A_SUCCESS, WINDOW_B_FAULT]),
   independent_failure: Object.freeze([WINDOW_A_SUCCESS, WINDOW_B_FAULT]),
+  both_unavailable: Object.freeze([WINDOW_A_UNKNOWN, WINDOW_B_UNKNOWN]),
+  unconfirmed_position: Object.freeze([WINDOW_A_UNKNOWN, WINDOW_B_SUCCESS]),
+  stale_conflicting: Object.freeze([WINDOW_A_STALE, WINDOW_B_CONFLICT]),
   blocked_and_unknown: Object.freeze([WINDOW_A_BLOCKED, WINDOW_B_UNKNOWN])
 });
 
@@ -154,11 +279,13 @@ export function summariseWindowPair(windows) {
   const successes = outcomes.filter((o) => o === "success").length;
   const faults = outcomes.filter((o) => o === "fault" || o === "blocked").length;
   const unknowns = outcomes.filter((o) => o === "unknown").length;
+  const conflicts = outcomes.filter((o) => o === "conflict").length;
   return Object.freeze({
     outcomes,
     successes,
     faults,
     unknowns,
+    conflicts,
     aggregateSuccess: false,
     note: "No combined success is asserted while any window is not confirmed."
   });
@@ -301,7 +428,88 @@ const ALERT_SEQUENCE = Object.freeze([
   }
 ]);
 
-export const ALERT_FIXTURES = Object.freeze({ sequence: ALERT_SEQUENCE });
+const ALERT_RECONNECT = Object.freeze([
+  {
+    id: "alert-00026",
+    title: "Reconnected after transport interruption",
+    severity: "info",
+    severitySource: "reported",
+    lifecycle: "intent",
+    at: "2026-12-12T09:21:03Z",
+    detail: "Session reconnected; cached alerts were retained and no new values were invented."
+  },
+  {
+    id: "alert-00021",
+    title: "Soil moisture below threshold",
+    severity: "warning",
+    severitySource: "synthetic",
+    lifecycle: "acknowledged",
+    at: "2026-12-12T09:21:04Z",
+    detail: "The previously acknowledged alert remains acknowledged after reconnection."
+  }
+]);
+
+const ALERT_REBOOT = Object.freeze([
+  {
+    id: "alert-00027",
+    title: "Controller rebooted",
+    severity: "info",
+    severitySource: "reported",
+    lifecycle: "intent",
+    at: "2026-12-12T09:22:00Z",
+    detail: "Fixture reports a reboot; in-memory state is reported as unknown rather than restored."
+  },
+  {
+    id: "alert-00021",
+    title: "Soil moisture below threshold",
+    severity: "warning",
+    severitySource: "synthetic",
+    lifecycle: "unknown_offline",
+    at: "2026-12-12T09:22:01Z",
+    detail: "After the reboot the acknowledgement state is unknown; it is not silently reset to intent."
+  }
+]);
+
+const ALERT_PARTIAL = Object.freeze([
+  {
+    id: "alert-00028",
+    title: "Partial delivery feedback",
+    severity: "warning",
+    severitySource: "reported",
+    lifecycle: "feedback",
+    at: "2026-12-12T09:23:00Z",
+    detail: "One channel reported a delivery attempt; the other did not. Partial feedback is not treated as full delivery."
+  },
+  {
+    id: "alert-00028",
+    title: "Partial delivery feedback",
+    severity: "warning",
+    severitySource: "reported",
+    lifecycle: "unknown_offline",
+    at: "2026-12-12T09:23:01Z",
+    detail: "The unanswered channel is unknown; no success is inferred from the partial report."
+  }
+]);
+
+const ALERT_UNKNOWN_DELIVERY = Object.freeze([
+  {
+    id: "alert-00029",
+    title: "Delivery outcome unknown",
+    severity: "warning",
+    severitySource: "reported",
+    lifecycle: "unknown_offline",
+    at: "2026-12-12T09:24:00Z",
+    detail: "The adapter returned no delivery confirmation; the outcome is unknown, not delivered and not failed."
+  }
+]);
+
+export const ALERT_FIXTURES = Object.freeze({
+  sequence: ALERT_SEQUENCE,
+  reconnection: ALERT_RECONNECT,
+  reboot: ALERT_REBOOT,
+  partialFailure: ALERT_PARTIAL,
+  unknownDelivery: ALERT_UNKNOWN_DELIVERY
+});
 
 export function dedupeAlerts(alerts) {
   const seen = new Map();

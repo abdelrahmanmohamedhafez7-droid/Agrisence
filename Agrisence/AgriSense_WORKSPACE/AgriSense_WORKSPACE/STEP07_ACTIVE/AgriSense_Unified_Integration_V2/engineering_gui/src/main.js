@@ -18,6 +18,7 @@ import { SourceState, STATE } from "./state/sourceState.js";
 import { createMockSource } from "./api/mockAdapter.js";
 import { SourceError } from "./api/errors.js";
 import { PAGE_ORDER, rendererFor } from "./pages/index.js";
+import { buildExportPayload, exportFile } from "./export.js";
 
 const dom = {
   main: document.getElementById("main-content"),
@@ -37,6 +38,8 @@ const router = new Router(pageFromHash(typeof window === "undefined" ? "" : wind
 const profile = new ProfileController(DEFAULT_PROFILE);
 const state = new SourceState(DEFAULT_PROFILE);
 const source = createMockSource();
+/** Mirrors package.json "version"; kept literal so the browser bundle stays dependency-free. */
+const SHELL_VERSION = "1.0.0";
 
 /**
  * A filter change must not destroy the element the user is typing into. The
@@ -87,6 +90,59 @@ function setJourneyDraft(patch) {
   render();
 }
 
+function resetScenarios() {
+  overrides = Object.freeze({});
+  journeyDraft = Object.freeze({ cropId: "", note: "" });
+  sensorScenario = "nominal";
+  irrigationVariant = "completed";
+  cameraVariant = "unavailable";
+  windowVariant = "both_nominal";
+  alertVariant = "sequence";
+  alertSource = "";
+  alertSeverity = "";
+  alertLifecycle = "";
+  editorMessage = null;
+  query = "";
+  qualityFilter = "";
+  render();
+}
+
+function downloadExport(format) {
+  const payload = buildExportPayload({
+    snapshot,
+    scenario: currentScenario(),
+    overrides,
+    alerts: snapshot?.alerts?.[alertVariant] ?? [],
+    version: SHELL_VERSION
+  });
+  const file = exportFile(payload, format);
+  const url = URL.createObjectURL(new Blob([file.body], { type: file.mime }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = file.filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  editorMessage = `${file.filename} exported from the current view.`;
+  render();
+}
+
+function copyError() {
+  const text = lastError ? `${lastError.code ?? "ERROR"}: ${lastError.message ?? ""}` : "";
+  const done = () => { editorMessage = "Error text copied to the clipboard."; render(); };
+  const failed = () => { editorMessage = "Clipboard unavailable; the error remains visible below."; render(); };
+  try {
+    if (navigator?.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(failed);
+      return;
+    }
+    throw new Error("no clipboard");
+  } catch {
+    failed();
+  }
+}
+
 function resetToMock() {
   lastError = null;
   state.reset();
@@ -101,6 +157,11 @@ let query = "";
 let qualityFilter = "";
 let irrigationVariant = "completed";
 let cameraVariant = "unavailable";
+let windowVariant = "both_nominal";
+let alertVariant = "sequence";
+let alertSource = "";
+let alertSeverity = "";
+let alertLifecycle = "";
 let overrides = Object.freeze({});
 let editorMessage = null;
 let sensorScenario = "nominal";
@@ -206,6 +267,7 @@ function render({ announce = false } = {}) {
     error: lastError,
     t: (key) => locale.t(key),
     locale: locale.locale,
+    version: SHELL_VERSION,
     localeDirection: locale.direction,
     theme: theme.theme,
     selectedJourney,
@@ -229,17 +291,33 @@ function render({ announce = false } = {}) {
     overrides,
     onSetOverride: (channel, value) => setOverride(channel, value),
     onResetOverrides: resetOverrides,
+    onResetScenarios: resetScenarios,
+    onCopyError: copyError,
+    onExport: downloadExport,
     journeyDraft,
     onJourneyDraft: setJourneyDraft,
     journeyCrops: journeyCrops(),
     scenario: currentScenario(),
     irrigationVariant,
     onIrrigationVariant: (value) => { irrigationVariant = value; render(); },
-    windows: snapshot?.windowPairs?.independent_failure ?? [],
+    windowVariant,
+    onWindowVariant: (value) => { windowVariant = typeof value === "string" ? value : "both_nominal"; render(); },
+    windows: snapshot?.windowPairs?.[windowVariant] ?? [],
     camera: snapshot?.camera?.[cameraVariant] ?? null,
     cameraVariant,
     onCameraVariant: (value) => { cameraVariant = value; render(); },
-    alerts: snapshot?.alerts?.sequence ?? [],
+    alertVariant,
+    alertSource,
+    alertSeverity,
+    alertLifecycle,
+    onAlertVariant: (value) => { alertVariant = typeof value === "string" ? value : "sequence"; render(); },
+    onAlertFilter: (patch) => {
+      if (typeof patch.source === "string") alertSource = patch.source;
+      if (typeof patch.severity === "string") alertSeverity = patch.severity;
+      if (typeof patch.lifecycle === "string") alertLifecycle = patch.lifecycle;
+      render();
+    },
+    alerts: snapshot?.alerts?.[alertVariant] ?? [],
     timeline: snapshot?.alerts?.sequence?.map((alert) => ({ id: `${alert.id}-${alert.lifecycle}`, at: alert.at, kind: alert.lifecycle, provenance: "synthetic", label: alert.detail })) ?? []
   };
 

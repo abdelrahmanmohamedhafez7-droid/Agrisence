@@ -68,6 +68,26 @@ export function renderIrrigation(container, ctx) {
   }
   body.appendChild(water);
 
+  if (typeof fixture.duplicateAcks === "number" && fixture.duplicateAcks > 1) {
+    body.appendChild(callout("warning", "Duplicate acknowledgement",
+      `${fixture.duplicateAcks} identical acknowledgements were received. They are counted once for delivery purposes; duplication is not evidence of extra water.`));
+  }
+
+  const correlation = section("Correlation", "how a stop or repeat relates to this operation");
+  const correlationRows = [];
+  if (fixture.stopCorrelation) {
+    correlationRows.push(["stop command", fixture.stopCorrelation.commandId ?? "—"]);
+    correlationRows.push(["correlated to this operation", fixture.stopCorrelation.correlated ? "yes" : "no"]);
+    correlationRows.push(["effect on delivered volume", fixture.stopCorrelation.detail ?? "—"]);
+  } else {
+    correlationRows.push(["stop command", "none in this record"]);
+  }
+  if (typeof fixture.duplicateAcks === "number" && fixture.duplicateAcks > 1) {
+    correlationRows.push(["duplicate acknowledgements", String(fixture.duplicateAcks)]);
+  }
+  correlation.appendChild(table(["Item", "Value"], correlationRows));
+  body.appendChild(correlation);
+
   const lifecycle = section("Lifecycle", "states observed in this record");
   const list = document.createElement("ol");
   list.className = "lifecycle";

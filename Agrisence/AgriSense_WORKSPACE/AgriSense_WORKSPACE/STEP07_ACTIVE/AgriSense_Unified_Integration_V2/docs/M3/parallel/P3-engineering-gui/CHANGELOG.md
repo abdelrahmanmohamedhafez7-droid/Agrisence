@@ -213,3 +213,21 @@ P3-02 documentation set.
 - **Six-Journey Builder** — per-journey contract and component applicability.
 - **Tests** — `readOnlyAdapter` 17 assertions, `profile` 11, `httpServer` 10;
   suite now 97.
+
+## P3-03C — Operational diagnostics and export
+
+- **Irrigation** — seven lifecycle variants; separate reserved/delivered/
+  uncertain accounting; duplicate acknowledgement and stop-correlation
+  records.
+- **Ventilation A & B** — eight independent pairs; per-window position
+  statements; no aggregate success.
+- **Camera** — four scenarios; stage separation; non-image buffers labelled
+  and never decoded; no fabricated diagnosis.
+- **Alerts & timeline** — five bundles (reconnection, reboot, partial failure,
+  unknown delivery); source, severity and lifecycle filters.
+- **Settings** — compatibility/adapter availability, version provenance,
+  session-local reset and clipboard error copy.
+- **Export** — `src/export.js` with JSON/CSV serialization, RFC-4180 quoting,
+  formula-injection protection and explicit synthetic markers.
+- **Tests** — `tests/operational.test.mjs` (7) and `tests/export.test.mjs` (7);
+  suite now 110.

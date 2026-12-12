@@ -112,16 +112,26 @@
       ],
       "variants": [
         "completed",
+        "acknowledged",
         "unknown",
         "expired",
-        "blocked"
+        "blocked",
+        "duplicate",
+        "stopped"
       ],
-      "invariant": "reservedMl, deliveredMl and uncertainMl are separate fields; deliveredMl is null whenever no physical confirmation exists"
+      "invariant": "reservedMl, deliveredMl and uncertainMl are separate fields; deliveredMl is null whenever no physical confirmation exists",
+      "variants_note": "duplicate and stopped demonstrate repeated acknowledgements and stop correlation; neither changes delivered volume"
     },
     "ventilation_windows": {
       "source": "WINDOW_PAIR_FIXTURES",
       "pairs": [
+        "both_nominal",
+        "a_fault_b_nominal",
+        "b_fault_a_nominal",
         "independent_failure",
+        "both_unavailable",
+        "unconfirmed_position",
+        "stale_conflicting",
         "blocked_and_unknown"
       ],
       "invariant": "each window has its own id, state and history; summariseWindowPair never returns aggregateSuccess = true"
@@ -147,7 +157,14 @@
         "duplicate",
         "unknown_offline"
       ],
-      "invariant": "severitySource records whether severity is synthetic or reported; duplicate records share an alert id and are never merged into a new alert"
+      "invariant": "severitySource records whether severity is synthetic or reported; duplicate records share an alert id and are never merged into a new alert",
+      "scenarios": [
+        "sequence",
+        "reconnection",
+        "reboot",
+        "partialFailure",
+        "unknownDelivery"
+      ]
     },
     "recovery": {
       "source": "RECOVERY_FIXTURE",

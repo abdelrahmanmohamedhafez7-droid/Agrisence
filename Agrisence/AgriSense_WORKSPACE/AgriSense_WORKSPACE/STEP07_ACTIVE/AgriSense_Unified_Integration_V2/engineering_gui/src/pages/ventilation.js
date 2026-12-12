@@ -9,11 +9,14 @@ const OUTCOME_BADGE = Object.freeze({
   fault: ["fault", "Fault"],
   blocked: ["warning", "Blocked"],
   partial: ["warning", "Partial"],
+  conflict: ["unknown", "Conflicting"],
   unknown: ["unknown", "Unknown"]
 });
 
 export function renderVentilation(container, ctx) {
-  const windows = ctx.windows ?? ctx.snapshot?.windowPairs?.independent_failure ?? [];
+  const pairs = ctx.snapshot?.windowPairs ?? {};
+  const variant = ctx.windowVariant && pairs[ctx.windowVariant] ? ctx.windowVariant : "both_nominal";
+  const windows = ctx.windows ?? pairs[variant] ?? [];
   const summary = summariseWindowPair(windows);
   container.appendChild(pageHeader(ctx.t("page.ventilation.title"),
     "Windows A and B are separate resources with separate identities, states and histories. A failure in one is never averaged into a combined success.", {
@@ -25,6 +28,19 @@ export function renderVentilation(container, ctx) {
   body.appendChild(dataSourceLine("MOCK", "MOCK"));
   body.appendChild(callout("warning", "No open-field ventilation", "This shell exposes no open-field greenhouse ventilation control. The fixtures describe window identities only; nothing is commanded."));
 
+  const variantBar = document.createElement("div");
+  variantBar.className = "sensor-filters";
+  for (const key of Object.keys(pairs)) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "button button--small";
+    button.textContent = `${key.replaceAll("_", " ")} · ${summariseWindowPair(pairs[key]).outcomes.join(" / ")}`;
+    button.setAttribute("aria-pressed", String(variant === key));
+    button.addEventListener("click", () => ctx.onWindowVariant?.(key));
+    variantBar.appendChild(button);
+  }
+  body.appendChild(variantBar);
+
   const grid = document.createElement("div");
   grid.className = "window-grid";
   for (const window of windows) {
@@ -34,6 +50,17 @@ export function renderVentilation(container, ctx) {
     card.appendChild(el("p", "window__identity", `${window.id} · ${window.label}`));
     card.appendChild(el("p", "window__state", VENT_WINDOW_LABELS[window.state] ?? window.state));
     card.appendChild(badge(OUTCOME_BADGE[window.outcome]?.[0] ?? "unknown", OUTCOME_BADGE[window.outcome]?.[1] ?? window.outcome));
+    const position = window.position ?? { kind: "unconfirmed", note: "No position reported." };
+    const positionLabel = position.kind === "reported" ? `reported ${position.value}`
+      : position.kind === "stale" ? "stale report — not current"
+        : position.kind === "conflicting" ? "conflicting reports — none asserted"
+          : "unconfirmed";
+    card.appendChild(table(["Attribute", "Value"], [
+      ["operation", window.operationId ?? "—"],
+      ["desired state", window.desiredState ?? "—"],
+      ["reported state", VENT_WINDOW_LABELS[window.state] ?? window.state],
+      ["position", `${positionLabel} · ${position.note ?? ""}`]
+    ]));
     const history = document.createElement("ul");
     history.className = "window__history";
     for (const step of window.history) {
@@ -53,6 +80,7 @@ export function renderVentilation(container, ctx) {
     ["confirmed successes", String(summary.successes)],
     ["faults or blocks", String(summary.faults)],
     ["unknown", String(summary.unknowns)],
+    ["conflicting", String(summary.conflicts ?? 0)],
     ["combined success asserted", "no"]
   ]));
   pair.appendChild(callout("fault", "No aggregate success", "If either window is not confirmed, the pair is not reported as successful. There is no averaging, no “1 of 2 ok” headline and no fallback to a single-window verdict."));

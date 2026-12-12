@@ -1081,6 +1081,129 @@ classification, and planned test type.
 * **Execution:** `tests/workflowPages.test.mjs`; DOM variant skipped without jsdom.
 
 
+### S90 — Irrigation acknowledgement is not delivery
+
+* **Provenance:** `engineering_gui/src/fixtures/operations.js`.
+* **Applicable features:** P3-C-09.
+* **Preconditions:** none.
+* **Input:** select the `acknowledged` variant.
+* **Expected behaviour:** state `acknowledged`, `deliveredMl` null, explicit
+  "Acknowledgement is not delivery" callout.
+* **Safety invariant:** ACK is never converted to delivered volume.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** unit test.
+* **Execution:** `tests/operational.test.mjs` asserts null delivery for
+  non-confirmed fixtures.
+
+### S91 — Duplicate acknowledgements do not add water
+
+* **Provenance:** `engineering_gui/src/fixtures/operations.js`.
+* **Applicable features:** P3-C-09.
+* **Preconditions:** `duplicate` variant.
+* **Input:** render the variant.
+* **Expected behaviour:** `duplicateAcks === 2`, delivered volume still null,
+  duplicate warning shown.
+* **Safety invariant:** repetition is not additional delivery.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** unit test.
+* **Execution:** `tests/operational.test.mjs`.
+
+### S92 — Stop correlation stays within one operation
+
+* **Provenance:** `engineering_gui/src/fixtures/operations.js`.
+* **Applicable features:** P3-C-09.
+* **Preconditions:** `stopped` variant.
+* **Input:** render the variant.
+* **Expected behaviour:** stop command id correlated to the same operation id;
+  delivered volume unchanged.
+* **Safety invariant:** a stop does not rewrite the delivered quantity.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** unit test.
+* **Execution:** `tests/operational.test.mjs`.
+
+### S93 — Independent window outcomes are never aggregated
+
+* **Provenance:** `engineering_gui/src/fixtures/operations.js`.
+* **Applicable features:** P3-C-10.
+* **Preconditions:** none.
+* **Input:** every pair in `WINDOW_PAIR_FIXTURES`.
+* **Expected behaviour:** two distinct window identities; `aggregateSuccess`
+  false in every case; counts reported separately.
+* **Safety invariant:** partial failure is not success.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** unit test.
+* **Execution:** `tests/operational.test.mjs`.
+
+### S94 — Position is never inferred from PWM
+
+* **Provenance:** `engineering_gui/src/pages/ventilation.js`.
+* **Applicable features:** P3-C-10.
+* **Preconditions:** a pair with unconfirmed position.
+* **Input:** render `unconfirmed_position`.
+* **Expected behaviour:** position labelled unconfirmed; no angle or PWM
+  derivation appears.
+* **Safety invariant:** no physical position is invented.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** static assertion plus DOM harness.
+* **Execution:** page renders `position.kind` labels; DOM variant skipped
+  without jsdom.
+
+### S95 — Non-image buffers are never decoded as JPEG
+
+* **Provenance:** `engineering_gui/src/pages/camera.js`.
+* **Applicable features:** P3-C-11.
+* **Preconditions:** `nonImageBuffer` variant.
+* **Input:** render the variant.
+* **Expected behaviour:** labelled placeholder, no image receipt, explicit
+  "Not decoded as JPEG" note.
+* **Safety invariant:** no byte sequence is decoded or displayed as a
+  photograph.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** static assertion plus DOM harness.
+* **Execution:** `tests/operational.test.mjs`.
+
+### S96 — Heartbeat is not capture and diagnosis is never fabricated
+
+* **Provenance:** `engineering_gui/src/pages/camera.js`.
+* **Applicable features:** P3-C-11.
+* **Preconditions:** `heartbeatOnly` and `imageReceivedNoDiagnosis`.
+* **Input:** render both variants.
+* **Expected behaviour:** heartbeat labelled liveness only; diagnosis absent
+  in every fixture.
+* **Safety invariant:** no healthy/diseased conclusion is drawn.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** unit test.
+* **Execution:** `tests/operational.test.mjs`.
+
+### S97 — Alert filters narrow synthetic records only
+
+* **Provenance:** `engineering_gui/src/pages/alerts.js`.
+* **Applicable features:** P3-C-12.
+* **Preconditions:** `partialFailure` scenario.
+* **Input:** apply source, severity and lifecycle filters.
+* **Expected behaviour:** only matching records render; scenario label remains
+  a synthetic bundle identifier.
+* **Safety invariant:** filtering never invents an ordering or a backend
+  query.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** static assertion plus DOM harness.
+* **Execution:** `tests/operational.test.mjs`.
+
+### S98 — Local reset and export stay local
+
+* **Provenance:** `engineering_gui/src/main.js`, `engineering_gui/src/export.js`.
+* **Applicable features:** P3-C-13, P3-C-14.
+* **Preconditions:** a loaded fixture view.
+* **Input:** click "Reset session-local scenarios"; generate JSON and CSV.
+* **Expected behaviour:** reset clears local selections with no fetch; exports
+  contain the synthetic marker and no credential-like strings.
+* **Safety invariant:** neither action contacts a backend or deletes stored
+  data.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** unit test plus byte-level export assertions.
+* **Execution:** `tests/operational.test.mjs`, `tests/export.test.mjs`.
+
+
 ## 3. Coverage summary
 
 | Dimension | Coverage |
@@ -1148,6 +1271,15 @@ classification, and planned test type.
 | Symlink alias containment | S87 |
 | Sensor scenarios | S88 |
 | Journey contracts | S89 |
+| Irrigation ACK boundary | S90 |
+| Duplicate acknowledgements | S91 |
+| Stop correlation | S92 |
+| Ventilation aggregation | S93 |
+| Unconfirmed position | S94 |
+| Non-image buffer handling | S95 |
+| Heartbeat versus capture | S96 |
+| Alert filters | S97 |
+| Local reset and export | S98 |
 | Sensor series gaps | S74 |
 | Local synthetic override validation | S75 |
 | Journey mismatch and required input | S76, S77 |
@@ -1167,6 +1299,8 @@ classification, and planned test type.
 * S37–S39 encode the P3-01-R1 correction that transport admissibility and
   side-effect safety are separate dimensions; they do not change any capability
   status recorded in the feature matrix.
+* S90–S98 are P3-03C operational scenarios; each was exercised by unit,
+  static or byte-level assertions. None is browser evidence.
 * S81–S89 are P3-03AB-R1 correction scenarios; each was exercised by unit,
   static or HTTP-integration assertions. None is browser evidence.
 * S74–S80 are P3-03B workflow scenarios. They were exercised with unit tests

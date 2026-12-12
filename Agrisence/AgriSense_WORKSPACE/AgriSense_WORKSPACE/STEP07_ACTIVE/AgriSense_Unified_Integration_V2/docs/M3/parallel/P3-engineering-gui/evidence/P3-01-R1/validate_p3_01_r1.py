@@ -221,7 +221,8 @@ def main() -> int:
     all_feature_ids = set(ids) | {record.get("feature_id") for record in matrix.get("p3_02_records", [])} \
         | {record.get("feature_id") for record in matrix.get("p3_03a_records", [])} \
         | {record.get("feature_id") for record in matrix.get("p3_03b_records", [])} \
-        | {record.get("feature_id") for record in matrix.get("p3_03ab_r1_records", [])}
+        | {record.get("feature_id") for record in matrix.get("p3_03ab_r1_records", [])} \
+        | {record.get("feature_id") for record in matrix.get("p3_03c_records", [])}
     unknown = sorted(referenced - all_feature_ids)
     check("scenario_feature_references", not unknown, f"unknown={unknown}")
     scenarios = sorted(set(re.findall(r"^### (S\d{2})", scenario_text, re.M)))

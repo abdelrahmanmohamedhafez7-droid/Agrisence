@@ -3,6 +3,8 @@ import { badge, callout, kvList, table, el } from "../components/status.js";
 import { translate, translationCoverage } from "../locale.js";
 import { THEMES } from "../theme.js";
 import { PROFILES, describeProfile } from "../api/profile.js";
+import { READ_ONLY_ENDPOINT_COUNT, RESPONSE_CONTRACTS } from "../api/readOnlyAdapter.js";
+import { buildExportPayload, exportFile } from "../export.js";
 import { pageHeader, provenanceFooter } from "./common.js";
 
 export function renderSettings(container, ctx) {
@@ -69,6 +71,73 @@ export function renderSettings(container, ctx) {
     ["Fixture-only data", "No scientific, agronomic or safety conclusion may be drawn."]
   ]));
   body.appendChild(limits);
+
+  const exportSection = document.createElement("section");
+  exportSection.className = "card";
+  exportSection.appendChild(el("h2", "card__title", "Export this view"));
+  exportSection.appendChild(el("p", "small", "JSON and CSV are generated from the current fixture view and session-local inputs only. They carry an explicit synthetic marker and exclude credentials, tokens, filesystem paths and owner data."));
+  const exportRow = document.createElement("div");
+  exportRow.className = "button-row";
+  for (const format of ["json", "csv"]) {
+    const button = el("button", "button");
+    button.type = "button";
+    button.textContent = format === "json" ? "Download JSON" : "Download CSV";
+    button.addEventListener("click", () => ctx.onExport?.(format));
+    exportRow.appendChild(button);
+  }
+  exportSection.appendChild(exportRow);
+  body.appendChild(exportSection);
+
+  const compatibility = document.createElement("section");
+  compatibility.className = "card";
+  compatibility.appendChild(el("h2", "card__title", "Compatibility and adapter availability"));
+  compatibility.appendChild(table(["Item", "State", "Note"], [
+    ["Model compatibility verdict", "not asserted", "No explicit verdict is exposed by the pinned source."],
+    ["Read-only adapter", "present but disabled", "Inert unless both authorization and isolation are established."],
+    ["Pinned response contracts", `${Object.keys(RESPONSE_CONTRACTS).length} of ${READ_ONLY_ENDPOINT_COUNT} templates`, "Only contracted endpoints could ever execute; none is reachable from MOCK."],
+    ["Proposed templates", `${READ_ONLY_ENDPOINT_COUNT}`, "Proposal inventory, not runtime-verified routes."]
+  ]));
+  body.appendChild(compatibility);
+
+  const provenance = document.createElement("section");
+  provenance.className = "card";
+  provenance.appendChild(el("h2", "card__title", "Version provenance"));
+  provenance.appendChild(kvList([
+    ["shell version", ctx.version ?? "unversioned"],
+    ["fixture bundle", ctx.snapshot?.bundleId ?? "not loaded"],
+    ["fixture as-of", ctx.snapshot?.asOf ?? "—"],
+    ["recorded at", ctx.snapshot ? "fixture timestamp" : "—"]
+  ]));
+  body.appendChild(provenance);
+
+  const recovery = document.createElement("section");
+  recovery.className = "card";
+  recovery.appendChild(el("h2", "card__title", "Session-local reset"));
+  recovery.appendChild(table(["Action", "Effect"], [
+    ["Reset scenarios", "clears local overrides, journey draft, scenario selections and alert filters in this tab"],
+    ["Backend calls", "none — the reset never contacts a backend endpoint"],
+    ["Owner data", "untouched — no stored record is deleted"],
+    ["Real devices", "untouched — no command is issued"]
+  ]));
+  const reset = el("button", "button");
+  reset.type = "button";
+  reset.textContent = "Reset session-local scenarios";
+  reset.addEventListener("click", () => ctx.onResetScenarios?.());
+  recovery.appendChild(reset);
+  body.appendChild(recovery);
+
+  if (ctx.error) {
+    const copy = el("button", "button");
+    copy.type = "button";
+    copy.textContent = "Copy error information";
+    copy.addEventListener("click", () => ctx.onCopyError?.(ctx.error));
+    const errorCard = document.createElement("section");
+    errorCard.className = "card";
+    errorCard.appendChild(el("h2", "card__title", "Last error"));
+    errorCard.appendChild(callout("fault", ctx.error.code ?? "error", ctx.error.message ?? "unknown"));
+    errorCard.appendChild(copy);
+    body.appendChild(errorCard);
+  }
 
   const docs = document.createElement("section");
   docs.className = "card";

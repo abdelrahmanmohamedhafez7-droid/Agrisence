@@ -65,6 +65,7 @@ export function renderCamera(container, ctx) {
     ["heartbeat meaning", "liveness signal only; it does not imply that a capture path works"]
   ]));
   body.appendChild(identity);
+  body.appendChild(callout("warning", "Heartbeat is not capture", "A heartbeat proves liveness only. It says nothing about whether a capture request can be admitted or whether an image was received."));
 
   const stageList = section("Pipeline stages", "each stage reports only what exists");
   const stageRows = CAMERA_STAGES.map((stage) => {
@@ -103,6 +104,9 @@ export function renderCamera(container, ctx) {
     frame.appendChild(placeholder);
   }
   frameSection.appendChild(frame);
+  if (buffer.kind !== CAMERA_BUFFER_KINDS.IMAGE) {
+    frameSection.appendChild(callout("unavailable", "Not decoded as JPEG", "The shell never decodes a buffer whose kind is not `image`; no canvas, Image element or byte-to-picture path exists in this page."));
+  }
   frameSection.appendChild(table(["Field", "Value"], [
     ["buffer kind", buffer.kind],
     ["buffer bytes", buffer.bytes ?? "—"],

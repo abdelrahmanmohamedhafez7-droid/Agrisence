@@ -385,7 +385,7 @@
     "G04 alert/incident store not implemented",
     "P3-03A: no browser engine; real-browser acceptance remains blocked (see evidence/P3-03A/05_REMAINING_LIMITATIONS.md)"
   ],
-  "next_action": "Continue with P3-03C: irrigation lifecycle, independent ventilation A/B, camera, alerts/timeline, settings and JSON/CSV export.",
+  "next_action": "Publish the P3-03C checkpoint, then run P3-03D complete verification (nine-page audit, executable browser qualification suite, final documentation).",
   "general_central_review_required": false,
   "owner_action_required": false,
   "acceptance_flags": {
@@ -521,5 +521,20 @@
       "journeys: per-journey contract (required/optional/unavailable inputs, restriction, component applicability) rendered for all six journeys."
     ],
     "not_done": "No real backend was enabled; no browser execution was possible; no production or device connectivity was attempted."
+  },
+  "p3_03c_scope": {
+    "pages": [
+      "irrigation",
+      "ventilation",
+      "camera",
+      "alerts",
+      "settings"
+    ],
+    "irrigation": "7 fixture variants; reserved/delivered/uncertain kept separate; ACK never delivery",
+    "ventilation": "8 independent pairs; per-window position statements; aggregateSuccess always false",
+    "camera": "4 scenarios; non-image buffers never decoded; no fabricated diagnosis",
+    "alerts": "5 bundles; source/severity/lifecycle filters; acknowledgement != resolution",
+    "settings": "compatibility, provenance, session-local reset, clipboard error copy",
+    "export": "JSON + CSV with RFC-4180 quoting and formula-injection protection"
   }
 }

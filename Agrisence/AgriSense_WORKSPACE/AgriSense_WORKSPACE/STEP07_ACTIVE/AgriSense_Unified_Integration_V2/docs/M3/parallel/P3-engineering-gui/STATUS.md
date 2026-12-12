@@ -286,3 +286,35 @@ six journeys; ranked-alternative journeys declare no required crop.
 
 No real backend was enabled, no browser was available, and no production or
 device connectivity was attempted.
+
+## 14. P3-03C operational diagnostics and export
+
+**Irrigation.** Seven fixture variants render the full lifecycle vocabulary.
+Acknowledgement, running and raw pulse counts are never converted into
+delivered litres; `deliveredMl` stays `null` unless a physical confirmation
+exists. Duplicate acknowledgements are counted once, and a stop command is
+correlated to the same operation id without rewriting the delivered volume.
+
+**Ventilation A and B.** Eight independent pairs render two separate panels.
+Each panel carries its own identity, operation id, desired state, reported
+state, position statement and history. Position is labelled reported, stale,
+conflicting or unconfirmed; no PWM value is converted into an angle. The pair
+summary reports counts only and never asserts combined success.
+
+**Camera.** Four scenarios keep identity, heartbeat, capture request, capture
+status, upload, image receipt, inference and diagnosis in separate stages. A
+non-image buffer renders as a labelled placeholder and is never decoded; the
+page contains no image-decoding API.
+
+**Alerts and timeline.** Five bundles cover sequence, reconnection, reboot,
+partial failure and unknown delivery. Source, severity and lifecycle filters
+narrow the rendered records; acknowledgement is never treated as resolution,
+and unknown/offline is never converted to zero.
+
+**Settings and export.** The reset control clears session-local selections
+only, with no network request and no stored-data deletion. JSON and CSV
+exports are generated from browser state, carry an explicit synthetic marker,
+exclude credential-like material, quote RFC-4180 fields and neutralise
+formula-like text.
+
+No physical actuator, backend endpoint or owner record was contacted.
