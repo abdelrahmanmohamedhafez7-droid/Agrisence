@@ -396,11 +396,11 @@ an isolation proof that this repository does not supply.
 Two independent test families exist:
 
 - **Dependency-free Node suites** (`npm test`, i.e. `node --test tests/*.mjs`):
-  157 registered test nodes in `tests/*.test.mjs`; 157 pass when the pinned
+  159 registered test nodes in `tests/*.test.mjs`; 159 pass when the pinned
   development-only jsdom tooling is installed (`tests/package.json`, jsdom
   24.1.3). `npm test` (`node --test tests/*.mjs`) also runs the guide-parity
-  helper, registering 158 nodes. In a standalone extraction without jsdom the
-  same population reports 158 registered, 153 passed and 5 explicit skips (four
+  helper, registering 159 nodes. In a standalone extraction without jsdom the
+  same population reports 159 registered, 154 passed and 5 explicit skips (four
   jsdom-dependent interaction cases and the canonical-contract render check);
   skips are never counted as passes. The suite covers domain vocabularies,
   fixtures, profile isolation, read-only adapter refusal rules, HTTP server

@@ -594,6 +594,6 @@ because the fixture does not expose those fields.
 
 The local Arena environment still has no browser binary or Playwright browser
 cache; local browser execution remains NOT_RUN. Local Node/DOM execution is
-158 registered and 158 passed with jsdom 24.1.3, and 158 registered / 153 passed /
+159 registered and 159 passed with jsdom 24.1.3, and 159 registered / 154 passed /
 5 explicit skips without jsdom. The owner-side requalification of the corrected
 candidate remains outstanding; the prior 48/56 result is not overwritten.

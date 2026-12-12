@@ -7,8 +7,8 @@ The historical Node/DOM population remains intact. The R2-R2 change adds one foc
 | Population | Registered | Passed | Failed | Skipped |
 | --- | ---: | ---: | ---: | ---: |
 | Owner-side entry candidate (`33bc78c8`) | 155 | 155 | 0 | 0 |
-| Local R2-R2 candidate, jsdom installed (`tests/*.mjs`) | 158 | 158 | 0 | 0 |
-| Local R2-R2 candidate, dependency-free (`tests/*.mjs`) | 158 | 153 | 0 | 5 |
+| Local R2-R2 candidate, jsdom installed (`tests/*.mjs`) | 159 | 159 | 0 | 0 |
+| Local R2-R2 candidate, dependency-free (`tests/*.mjs`) | 159 | 154 | 0 | 5 |
 
 The five dependency-free skips are four jsdom-dependent interaction cases and the canonical-contract render check. They remain labelled skips, never passes.
 

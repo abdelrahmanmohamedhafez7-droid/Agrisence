@@ -359,3 +359,12 @@ test("the Download handler supplies the selected scenario readings", () => {
   assert.match(source, /readings: readingsForScenario\(snapshot, sensorScenario\)/);
   assert.doesNotMatch(source, /readings: snapshot\?\.nominalReadings/);
 });
+
+test("a negative numeric reading stays numeric rather than becoming formula text", () => {
+  const readings = nominalReadings().map((entry) => entry.channel === "temperature" ? Object.freeze({ ...entry, value: -4.5 }) : entry);
+  const projected = projectSensorState(readings, {});
+  const temperature = projected.readings.find((entry) => entry.channel === "temperature");
+  assert.equal(temperature.value, -4.5);
+  assert.equal(typeof temperature.value, "number");
+  assert.equal(temperature.quality, "good");
+});

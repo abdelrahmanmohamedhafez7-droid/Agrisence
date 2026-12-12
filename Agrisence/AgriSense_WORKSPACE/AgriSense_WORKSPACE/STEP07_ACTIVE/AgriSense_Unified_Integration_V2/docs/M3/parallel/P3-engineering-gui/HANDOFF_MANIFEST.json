@@ -31,7 +31,7 @@
     {
       "path": "ENGINEERING_STUDIO_USER_AND_INTEGRATION_GUIDE.md",
       "bytes": 25702,
-      "sha256": "819dba7cc357f2b1e950bf1da5cf9e3ee9220de5913abf73909d71b774a501a8"
+      "sha256": "0d4ffe444722e8ed3edc258ab3d9dede721b6790d21a0f074096ed2eeca62121"
     },
     {
       "path": "FEATURE_CONTRACT_MATRIX.json",
@@ -111,7 +111,7 @@
     {
       "path": "STATUS.json",
       "bytes": 43037,
-      "sha256": "8770bc1091e15d414228532dd2a097f30e7e988d3880c411e6b2a200bc26629c"
+      "sha256": "9a9d468934f29bdd8839a175e683c009db6b7d3698e81419b9ed1a4456cca6b6"
     },
     {
       "path": "STATUS.md",
@@ -561,12 +561,12 @@
     {
       "path": "evidence/P3-04-R2-R2/05_LOCAL_RESULTS.json",
       "bytes": 1819,
-      "sha256": "88dfa31e3fd7dc8d24eee3ae274582467e5b408770dbf5b8688be65972ec156a"
+      "sha256": "c7fd7f6efd93a396e2fc0f9a9b3010735a0dd553a44deac9330ce77f366979dd"
     },
     {
       "path": "evidence/P3-04-R2-R2/06_TEST_CONSERVATION.md",
       "bytes": 1189,
-      "sha256": "fcc4e1fa90b4e63b3041d7526c1dc138f88bba3ad39180f8790bb2c505fea165"
+      "sha256": "d50de084cbd496c385641082580450be8d6de715f240ea1acac669d84c65a03e"
     },
     {
       "path": "evidence/P3-04-R2-R2/07_BROWSER_FAILURE_PRESERVATION.md",
@@ -581,7 +581,7 @@
     {
       "path": "evidence/P3-04-R2-R2/HANDOFF_MANIFEST.json",
       "bytes": 1730,
-      "sha256": "04c848e596ccd11610d328cc0f7fc2faa95552625ba7225e3e63c46000bd1b6f"
+      "sha256": "59537c59dbf6d00f179c354548c47805ee95767c912cf7e0b747f9c6867eb986"
     },
     {
       "path": "evidence/P3-04-R2/01_CANONICAL_CONTRACT_VERIFICATION.md",
@@ -685,7 +685,7 @@
     {
       "path": "ENGINEERING_STUDIO_USER_AND_INTEGRATION_GUIDE.md",
       "bytes": 25702,
-      "sha256": "819dba7cc357f2b1e950bf1da5cf9e3ee9220de5913abf73909d71b774a501a8"
+      "sha256": "0d4ffe444722e8ed3edc258ab3d9dede721b6790d21a0f074096ed2eeca62121"
     },
     {
       "path": "README.md",
@@ -984,8 +984,8 @@
     },
     {
       "path": "tests/downloadRegression.test.mjs",
-      "bytes": 18489,
-      "sha256": "9aa85a78ab6c9c9dcd0ea8820b9d836742a17db48a6a37a78c6f24fba371936a"
+      "bytes": 19005,
+      "sha256": "f4f8b6ca5c38d90b3f552646ac628ea6266d09ae4a44b4323e026f3610e9bea5"
     },
     {
       "path": "tests/export.test.mjs",

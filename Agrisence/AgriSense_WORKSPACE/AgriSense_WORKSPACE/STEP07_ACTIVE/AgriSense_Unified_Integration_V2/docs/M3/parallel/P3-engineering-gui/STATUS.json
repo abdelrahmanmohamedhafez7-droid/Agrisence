@@ -658,17 +658,17 @@
     "r2r2_local_node_dom": {
       "command": "cd engineering_gui && node --test tests/*.mjs",
       "jsdom": "24.1.3",
-      "registered": 158,
-      "executed": 158,
-      "passed": 158,
+      "registered": 159,
+      "executed": 159,
+      "passed": 159,
       "failed": 0,
       "skipped": 0
     },
     "r2r2_dependency_free": {
       "command": "clean extraction without tests/node_modules && node --test tests/*.mjs",
-      "registered": 158,
-      "executed": 153,
-      "passed": 153,
+      "registered": 159,
+      "executed": 154,
+      "passed": 154,
       "failed": 0,
       "skipped": 5
     },

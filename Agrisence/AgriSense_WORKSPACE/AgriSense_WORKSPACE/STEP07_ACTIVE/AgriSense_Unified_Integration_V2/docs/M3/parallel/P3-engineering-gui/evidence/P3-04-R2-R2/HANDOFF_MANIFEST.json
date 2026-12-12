@@ -32,12 +32,12 @@
     {
       "path": "05_LOCAL_RESULTS.json",
       "bytes": 1819,
-      "sha256": "88dfa31e3fd7dc8d24eee3ae274582467e5b408770dbf5b8688be65972ec156a"
+      "sha256": "c7fd7f6efd93a396e2fc0f9a9b3010735a0dd553a44deac9330ce77f366979dd"
     },
     {
       "path": "06_TEST_CONSERVATION.md",
       "bytes": 1189,
-      "sha256": "fcc4e1fa90b4e63b3041d7526c1dc138f88bba3ad39180f8790bb2c505fea165"
+      "sha256": "d50de084cbd496c385641082580450be8d6de715f240ea1acac669d84c65a03e"
     },
     {
       "path": "07_BROWSER_FAILURE_PRESERVATION.md",
