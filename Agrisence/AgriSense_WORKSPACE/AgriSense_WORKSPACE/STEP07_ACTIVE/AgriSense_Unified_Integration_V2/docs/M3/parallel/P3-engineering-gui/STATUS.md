@@ -436,3 +436,9 @@ executor cannot authorise final independent Central acceptance.
 `general_central_review_required` remains **false** because no General Central
 escalation condition is identified; ordinary independent P3 review is the
 correct next step.
+
+P3-04 was published by a normal fast-forward from `f8cb3a4…` to
+`7e8c9219…` (tree `0d0f669b…`, one commit). The authenticated readback matched
+the local tree; the regenerated manifest covers 83 delivery and 63 UI files,
+and `validate_p3_01_r1.py` reports 41/41 checks. The receipt is
+`evidence/P3-04/06_PUBLICATION_RECEIPT.md`.

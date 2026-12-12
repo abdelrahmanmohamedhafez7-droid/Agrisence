@@ -357,6 +357,21 @@
       "validator": "41/41 checks, exit 0",
       "browser_execution": "NOT_RUN",
       "note": "The receipt is authored after the content commit; no containing commit embeds its own SHA."
+    },
+    "p3_04": {
+      "mode": "normal fast-forward only; no merge commit, no force-push, no tag, no PR",
+      "content_commit": "7e8c92190f409651216225da6aef4ed3596ebd63",
+      "content_tree": "0d0f669b8e60cbcb9e950daaf25e5cdcdc738990",
+      "content_parent": "f8cb3a447fa8086727149727534630a431661169",
+      "push_range": "f8cb3a4..7e8c921",
+      "readback_command": "git ls-remote --heads origin refs/heads/parallel/p3-engineering-gui",
+      "readback_head": "7e8c92190f409651216225da6aef4ed3596ebd63",
+      "remote_tree_equals_local_tree": true,
+      "manifest_entries": 83,
+      "ui_manifest_entries": 63,
+      "validator": "41/41 checks, exit 0",
+      "browser_execution": "NOT_RUN",
+      "note": "The receipt is authored after the content commit; no containing commit embeds its own SHA."
     }
   },
   "dependency_pins": {

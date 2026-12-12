@@ -2,14 +2,14 @@
   "schema": "p3-engineering-gui/handoff-manifest/v3",
   "checkpoint": "P3-04_DELIVERY_PACKAGE",
   "subject_commit": null,
-  "prior_subject_commit": "f8cb3a447fa8086727149727534630a431661169",
+  "prior_subject_commit": "7e8c92190f409651216225da6aef4ed3596ebd63",
   "note": "Lists every artefact in the delivery root except itself, plus the engineering_gui/ sources it depends on. The manifest's own hash depends on its own content, so it is excluded deliberately; a reader can recompute all other entries and detect drift. subject_commit is filled in only by a separate publication receipt commit, so no containing commit embeds its own SHA.",
   "verification": {
     "method": "sha256 recomputed over working-tree bytes at authoring time; re-verified against the published tree after the fast-forward push",
     "scope": "files only; directories are not listed"
   },
   "counts": {
-    "files": 82,
+    "files": 83,
     "ui_files": 63
   },
   "files": [
@@ -100,13 +100,13 @@
     },
     {
       "path": "STATUS.json",
-      "bytes": 33558,
-      "sha256": "d38959fb03b16ced0b50ea8f4cbcac37c6a33f3a2323a1bd918df849ce422e7b"
+      "bytes": 34371,
+      "sha256": "d8cea7adbd1bbca04eb84ff0a9750c3d9d09fc831506aa22a3710e411bdf39bb"
     },
     {
       "path": "STATUS.md",
-      "bytes": 23216,
-      "sha256": "983a752b859c9a3123551654a7e4bfe238871db632b9e4cdf11da0aa47a7cbb6"
+      "bytes": 23551,
+      "sha256": "7ef06d8389b82fa081f3a591084ec252f1890a6ca45532efc0d10fd5f8962915"
     },
     {
       "path": "UI_DESIGN_TOKENS.md",
@@ -422,6 +422,11 @@
       "path": "evidence/P3-04/05_DELIVERY_SCOPE.md",
       "bytes": 1491,
       "sha256": "dc567cc703a43325ed3d03757345b5641a2161f5120451c7ba9c0e7c4cf15318"
+    },
+    {
+      "path": "evidence/P3-04/06_PUBLICATION_RECEIPT.md",
+      "bytes": 1502,
+      "sha256": "891d47c948bb8d0451e45b7aed0e7895a08a4874965047a8ac4c25bb00b4063f"
     }
   ],
   "ui_root": "engineering_gui/",
