@@ -2,7 +2,7 @@
   "schema": "p3-engineering-gui/handoff-manifest/v3",
   "checkpoint": "P3-04_DELIVERY_PACKAGE",
   "subject_commit": null,
-  "prior_subject_commit": "7e8c92190f409651216225da6aef4ed3596ebd63",
+  "prior_subject_commit": "b4eaae600d0aeb5f87cb30d556da40387e289e81",
   "note": "Lists every artefact in the delivery root except itself, plus the engineering_gui/ sources it depends on. The manifest's own hash depends on its own content, so it is excluded deliberately; a reader can recompute all other entries and detect drift. subject_commit is filled in only by a separate publication receipt commit, so no containing commit embeds its own SHA.",
   "verification": {
     "method": "sha256 recomputed over working-tree bytes at authoring time; re-verified against the published tree after the fast-forward push",
@@ -100,8 +100,8 @@
     },
     {
       "path": "STATUS.json",
-      "bytes": 34371,
-      "sha256": "d8cea7adbd1bbca04eb84ff0a9750c3d9d09fc831506aa22a3710e411bdf39bb"
+      "bytes": 34576,
+      "sha256": "4c25e9a55a5fa8d72b992295761fb974cd6292992b6c98283a9f60617ea79e06"
     },
     {
       "path": "STATUS.md",
@@ -425,8 +425,8 @@
     },
     {
       "path": "evidence/P3-04/06_PUBLICATION_RECEIPT.md",
-      "bytes": 1502,
-      "sha256": "891d47c948bb8d0451e45b7aed0e7895a08a4874965047a8ac4c25bb00b4063f"
+      "bytes": 1971,
+      "sha256": "5343248af43e0388b6bdd493d8143a40b1e799274b3b98168b5f4d067c7fae51"
     }
   ],
   "ui_root": "engineering_gui/",
@@ -439,8 +439,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 5203,
-      "sha256": "59c76217aa843783520a0fc0146c518b7c4788f6b803bd4b46696b52c474c50c"
+      "bytes": 5199,
+      "sha256": "6da3a00520c17b1286e2c30569d3593d40f08d650138dd7563c0d053e3feae04"
     },
     {
       "path": "assets/components.css",
@@ -719,8 +719,8 @@
     },
     {
       "path": "tests/packageIntegrity.test.mjs",
-      "bytes": 3015,
-      "sha256": "a7c384699f5bee0b41e4a707c0e786ed49fcc1af9cab15af95760fc607644fdc"
+      "bytes": 3011,
+      "sha256": "35d90a0a38a4a56852a954de5ced804fd5dd8e94d93f8489863496fa467e3cda"
     },
     {
       "path": "tests/profile.test.mjs",

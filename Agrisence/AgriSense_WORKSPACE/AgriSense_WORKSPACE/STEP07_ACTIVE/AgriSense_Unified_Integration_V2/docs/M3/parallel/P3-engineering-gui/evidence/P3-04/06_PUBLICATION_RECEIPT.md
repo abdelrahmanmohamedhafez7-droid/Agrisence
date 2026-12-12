@@ -22,6 +22,18 @@
   paths (83 delivery + 63 UI entries). `validate_p3_01_r1.py` reports 41/41
   checks, exit 0.
 
+## Follow-up correction
+
+A single follow-up commit corrected the Arabic quick-start heading in
+`engineering_gui/README.md` (and the matching package-integrity assertion):
+
+- Follow-up commit: `b4eaae600d0aeb5f87cb30d556da40387e289e81`
+- Follow-up tree: `a4349fa744fd229613bd6d2ade94ba6e18a36d08`
+- Parent: `64ab50402d9178ab2cbcb94f5a3c937baed40af3`
+
+The follow-up is a normal fast-forward and does not alter the functional
+surface, test counts or browser disposition.
+
 ## Verification carried by this commit
 
 - `node --test tests/*.mjs`: 123 registered, 120 passed, 0 failed, 3 skipped,

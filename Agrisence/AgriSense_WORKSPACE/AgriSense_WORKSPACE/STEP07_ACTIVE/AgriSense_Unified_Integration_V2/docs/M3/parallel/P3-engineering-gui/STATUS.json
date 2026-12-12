@@ -371,7 +371,10 @@
       "ui_manifest_entries": 63,
       "validator": "41/41 checks, exit 0",
       "browser_execution": "NOT_RUN",
-      "note": "The receipt is authored after the content commit; no containing commit embeds its own SHA."
+      "note": "The receipt is authored after the content commit; no containing commit embeds its own SHA.",
+      "followup_commit": "b4eaae600d0aeb5f87cb30d556da40387e289e81",
+      "followup_tree": "a4349fa744fd229613bd6d2ade94ba6e18a36d08",
+      "followup_parent": "64ab50402d9178ab2cbcb94f5a3c937baed40af3"
     }
   },
   "dependency_pins": {
