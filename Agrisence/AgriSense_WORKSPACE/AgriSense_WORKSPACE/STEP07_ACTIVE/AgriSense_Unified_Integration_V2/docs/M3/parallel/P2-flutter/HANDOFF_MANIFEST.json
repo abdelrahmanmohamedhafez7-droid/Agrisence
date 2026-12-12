@@ -28,13 +28,14 @@
   },
   "publication_target": {
     "ref": "refs/heads/parallel/p2-flutter-handoff",
-    "current_remote_head": "c04f15199d686a84aeee0f3156414254b35afdcf",
+    "current_remote_head": "4ef826f76b695527dd0322d8dae4053cc8384b33",
     "cp02a_patch_ready": false,
     "cp02a_transfer_inventory": "evidence/cp02a/transfer-inventory.json",
     "remote_write_performed_by_allocation": false,
     "r2b_package_uncommitted": true,
     "r3_package_uncommitted": true,
-    "push_or_pr_performed_in_r3": false
+    "push_or_pr_performed_in_r3": false,
+    "head_semantics": "Reviewed immutable CP03 subject; resolve branch for the later CP04 metadata commit."
   },
   "integrity_manifest": "manifests/artifact-manifest.json",
   "deliverables": {
@@ -69,7 +70,9 @@
     "r3_example_exporter": "conformance/export_integration_examples.py",
     "r3_historical_runner": "conformance/run_historical_campaigns.py",
     "r3_packaging": "conformance/package_cp02b_r3.py",
-    "r3_evidence": "evidence/cp02b-r3/"
+    "r3_evidence": "evidence/cp02b-r3/",
+    "lane_acceptance": "CP04_ACCEPTANCE.json",
+    "central_review_packet": "CENTRAL_REVIEW_PACKET.md"
   },
   "contract_snapshot": {
     "openapi_version": "3.1.0",
@@ -100,15 +103,15 @@
     "runtime_verified": false
   },
   "acceptance": {
-    "lane_accepted": false,
+    "lane_accepted": true,
     "project_accepted": false,
     "external_team_released": false,
     "merge_performed": false,
     "cp03_handoff_declared": true,
-    "cp04_acceptance_declared": false
+    "cp04_acceptance_declared": true
   },
   "scope": {
-    "changed_paths": "All CP02B-R3 changes are confined exclusively to docs/M3/parallel/P2-flutter/.",
+    "changed_paths": "CP03 plus CP04 metadata changes confined exclusively to docs/M3/parallel/P2-flutter/.",
     "shared_source_changed": false,
     "a4_changed_or_rerun": false,
     "flutter_runtime_verified": false,
@@ -118,7 +121,7 @@
     "physical_actuation_performed": false,
     "proposed_schemas_authored": true,
     "proposed_fixtures_authored": true,
-    "mock_adapter_version": "2.0.0",
+    "mock_adapter_version": "3.0.0",
     "mock_loopback_only": true,
     "contract_specific_error_schema_enforced": true,
     "protocol_error_schema": "mock/protocol-error-schema.json",
@@ -129,8 +132,8 @@
     "observed_fixtures_edited": false,
     "production_eligible_routes": 0
   },
-  "next_action": "NONE_PENDING_CENTRAL_REVIEW_OF_CP03",
-  "field_qualification": "112 mappings, 40 screens: 9 observed, 1 presentation-derived, 5 local UI state, 61 proposed (owned and typed against proposed schemas), 36 unresolved fail-closed (classified A-F, not re-categorized); not an accepted backend contract",
+  "next_action": "GENERAL_CENTRAL_INTERFACE_REVIEW_AND_OWNER_RELEASE_DECISION",
+  "field_qualification": "112 mappings, 40 screens: 13 observed, 5 source-derived, 6 presentation-derived, 9 local UI, 61 proposed and 18 unresolved fail-closed; no production contract approval.",
   "r2_partial": {
     "entry": "bf6bd0807774c9263e3a6aa161b09cc89897ede7",
     "status": "PARTIAL_NOT_QUALIFIED",
@@ -187,7 +190,7 @@
     "r2_complete": false
   },
   "r2_complete": true,
-  "lane_accepted": false,
+  "lane_accepted": true,
   "project_accepted": false,
   "external_team_released": false,
   "merge_performed": false,
@@ -309,7 +312,7 @@
     "contract_manifest": {
       "mirror": "CONTRACT_MANIFEST.json",
       "sidecar": "manifests/contract-manifest.json",
-      "sidecar_sha256": "bf4f7de8fb5f64b8651472becb7f913b51180e22bada0815119b080b19567397",
+      "sidecar_sha256": "01b9d2207643487a15827a18c662b4630d9fa5488e1427df7e91a4100690e9d6",
       "flutter_consumable_routes": 23,
       "inventory_eligible_routes": 25,
       "proposed_contracts": 27,
@@ -321,5 +324,8 @@
     "transfer_inventory": "evidence/cp03/transfer-inventory.json",
     "supersession_record": "evidence/cp03/superseded-guides.json"
   },
-  "cp03_complete": true
+  "cp03_complete": true,
+  "review_checkpoint": "P2_CP04_INDEPENDENT_FINAL_ACCEPTANCE",
+  "acceptance_record": "CP04_ACCEPTANCE.json",
+  "central_review_packet": "CENTRAL_REVIEW_PACKET.md"
 }

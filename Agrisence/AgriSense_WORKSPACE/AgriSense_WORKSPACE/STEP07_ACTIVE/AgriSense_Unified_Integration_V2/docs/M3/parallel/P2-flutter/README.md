@@ -3,9 +3,9 @@
 **Checkpoint:** `P2_CP03_FINAL_TEAM_HANDOFF`
 **Package version:** `0.1.0` — classification `DEVELOPMENT_INTERFACE_HANDOFF_CANDIDATE`
 **Entry:** `c8b497cc62f2949009dda33016fab433e2c6d77b` (tree `dc0941de09cac7f5a9473318f84e1e698b97c6ad`, parent `5c46450ba0bf8eeb2be87c9fb216b6837c97928c`)
-**Backend base (pinned):** `ad0ee98dfd76346f7e0e341b0558d8a023cf08d3` (tree `2857940bc8733b6db5336f855138c854a476c451`)
-**Working branch:** `arena/39c0fe61-agrisence` (local, uncommitted, unpublished)
-**Status:** `HANDOFF_CANDIDATE_PENDING_CENTRAL_REVIEW` (`lane_accepted=false`, `project_accepted=false`, `external_team_released=false`, `merge_performed=false`, `production_approved=false`, `flutter_build_performed=false`)
+**Backend base (pinned):** `ad0ee98dfd76346f7e0e341b0558d8a023cf08d3` (tree `2857740bc8733b6db5336f855138c854a476c451`)
+**Published branch:** `parallel/p2-flutter-handoff` — reviewed CP03 subject `4ef826f76b695527dd0322d8dae4053cc8384b33`; CP04 metadata-only acceptance follows.
+**Status:** `LANE_ACCEPTED_BOUNDED` (`lane_accepted=true`, `project_accepted=false`, `external_team_released=false`, `merge_performed=false`, `production_approved=false`, `flutter_build_performed=false`)
 
 This package is what a Flutter team gets if they never see the chat that produced it. One guide, one checklist, one contract manifest, one validator, and the evidence that nothing else moved.
 
@@ -33,7 +33,7 @@ Requires `jsonschema` 4.25.1 (`with rfc3339-validator`) and `pytest` 8.4.2; a ba
 | `manifests/artifact-manifest.json` | integrity record for every file in the package |
 | `conformance/` | the validators and their pytest wrappers, the contract-manifest generator, the packaging tool, the journey runner, the sample client, the example exporter |
 | `contracts/` | `endpoint-inventory.json` (57 routes), `openapi-current.json` (pinned), `proposed/contract-index.json` (27), `SCREEN_FIELD_BINDING_MATRIX.json` (112 bindings, 18 unresolved) |
-| `design/` | screen contracts (40 screens, 9 states each), journey–screen map, design tokens with 28 contrast pairs, localization contract (37 ARB keys) |
+| `design/` | screen contracts (40 screens, 9 states each), journey–screen map, design tokens with 28 contrast pairs, localization contract (47 ARB keys) |
 | `schemas/current` (22 + manifest), `schemas/proposed` (128 + manifest) | OpenAPI component schemas and proposed contract schemas |
 | `fixtures/current` (9), `fixtures/proposed` (263) | observed runtime payloads and synthetic contract fixtures |
 | `mock/` | `server.py` 3.0.0, `scenarios.json`, `SCENARIO_MATRIX.md`, the scenario surfaces |
@@ -45,5 +45,5 @@ Requires `jsonschema` 4.25.1 (`with rfc3339-validator`) and `pytest` 8.4.2; a ba
 
 - Not an implemented application: no Dart or Flutter toolchain was run, no APK exists, and no build is claimed. The Dart in the guide and in `integration/FLUTTER_ADAPTER_CONTRACT.md` is illustrative and labelled not compiled.
 - Not production-approved: `0` of 57 routes are production-eligible, all `production_approved` flags are `false`, and all 27 proposed contracts are `PROPOSED_MOCK_ONLY`.
-- Not accepted: the lane, the project, the external team release and the merge are all `false`. Central review decides; this package only makes review possible.
+- Bounded lane acceptance applies only to this development interface package. Project acceptance, external release, merge and production approval remain `false`. See `CP04_ACCEPTANCE.json` and `CENTRAL_REVIEW_PACKET.md`.
 - Not a substitute for the owner's approval on shared-contract changes, and not a licence to ingest farmer telemetry from the client.

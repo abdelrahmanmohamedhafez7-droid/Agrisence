@@ -1,8 +1,8 @@
 # AgriSense Flutter Team — Implementation, Integration and Delivery Guide
 
 **Package version:** `0.1.0` — **Development interface handoff candidate.** Not approved for production. Not evidence that a Flutter application has been implemented.
-**Document status:** `DEVELOPMENT_INTERFACE_HANDOFF_CANDIDATE` (`lane_accepted=false`, `project_accepted=false`, `external_team_released=false`).
-**Acceptance status: NOT ACCEPTED by any authority.** This document is a candidate for team delivery, not an accepted package: the lane, the project and the external team release are all `false`, and the issuing lane cannot accept its own work.
+**Document status:** `DEVELOPMENT_INTERFACE_HANDOFF_CANDIDATE` (`lane_accepted=true` for this development handoff only; `project_accepted=false`, `external_team_released=false`).
+**Acceptance status: bounded independent P2 review passed.** This development handoff is ready for owner-controlled delivery after the required General Central interface review. See `CP04_ACCEPTANCE.json`. Live integration and the overall project are NOT ACCEPTED; no production approval or external release is implied.
 **Document revision:** `0.1.0` — the consolidated team handover edition (supersedes every earlier draft of this guide).
 **API contract version:** `1.2.4` · OpenAPI `3.1.0` · `48` paths · `56` OpenAPI operations + `1` schema-hidden route = `57` mounted backend routes · **`0` approved for production UI exposure** · `27` proposed `G01`–`G06` contracts, all `PROPOSED_MOCK_ONLY`.
 

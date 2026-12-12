@@ -8,24 +8,36 @@
   "excluded_from_self": [
     "manifests/artifact-manifest.json"
   ],
-  "lane_accepted": false,
+  "lane_accepted": true,
   "project_accepted": false,
   "external_team_released": false,
   "merge_performed": false,
-  "artifact_count": 597,
-  "total_bytes_excluding_manifest": 6480045,
+  "artifact_count": 599,
+  "total_bytes_excluding_manifest": 6472412,
   "artifacts": [
     {
+      "path": "CENTRAL_REVIEW_PACKET.md",
+      "bytes": 2098,
+      "sha256": "e54d93b3ff44ca927eb623927c7285a3e323fb9385deab3ad2f75dc198c56495",
+      "git_blob": "315a363f6489451abde6b016f1efcd258ae2880b"
+    },
+    {
       "path": "CHANGELOG.md",
-      "bytes": 24780,
-      "sha256": "22c346d9085159d80752c4f3bd3460cd31492602dd47e20075ffa3a86a0562b0",
-      "git_blob": "0ed249ab4e44cbc72f8934a468cf71cafe9bcb1c"
+      "bytes": 25246,
+      "sha256": "2f3a90abc7637040352a9b67775a1e3c382ca5f11b0e3882886a37da0dcec740",
+      "git_blob": "08d148144e29fb811ae86c2132df706d9342fec9"
     },
     {
       "path": "CONTRACT_MANIFEST.json",
-      "bytes": 8138,
-      "sha256": "ae82893b1aaa94bef0a5d4836c8787b8add2a9261e35e234288b57ce30e65346",
-      "git_blob": "9090a6ff9d8c4f1dc603abe9857271799440b2be"
+      "bytes": 8137,
+      "sha256": "a9946ce616a7abd71c924b58b0c45f6b50c5a331863a3484cce5eb798a8a5275",
+      "git_blob": "215499785c9bb1de7a75b663159b7639cea52b06"
+    },
+    {
+      "path": "CP04_ACCEPTANCE.json",
+      "bytes": 1556,
+      "sha256": "3b855bc5ddb740c436370eb693305c9dcd535116a16f3afa975d37d6c127335b",
+      "git_blob": "5ce693db40dfbca3ce5f56d0c253a10149814ad4"
     },
     {
       "path": "DESIGN_SYSTEM_AR_EN.md",
@@ -35,9 +47,9 @@
     },
     {
       "path": "FLUTTER_TEAM_IMPLEMENTATION_AND_INTEGRATION_GUIDE.md",
-      "bytes": 208389,
-      "sha256": "e1893ea17bdc9725510e91a9116d1030da0c37695ebb06411a986027b15aacbf",
-      "git_blob": "0edfa2bed103cb144e5139de1797fdd6b4e9ec27"
+      "bytes": 208497,
+      "sha256": "11bd6a45da136960275cdb095a478f80eb5bb08180bd7aa80d3f5e13ad6f41a2",
+      "git_blob": "4bc6ab8677c673ab39ddb3eed6d99c23c4b70d39"
     },
     {
       "path": "FUTURE_CONTRACTS.md",
@@ -47,21 +59,21 @@
     },
     {
       "path": "HANDOFF_MANIFEST.json",
-      "bytes": 12298,
-      "sha256": "9cc2b26bcd398895993c50dc112f9eb3a6d35b01c30329952e44f780d7aafec6",
-      "git_blob": "c0db88cdb1f25171b9cc3fe30c1d6be1c1d03fb8"
+      "bytes": 12640,
+      "sha256": "c9626028523050abc2f33ef8c69538903ea71cb4b3fc78b68a3912dd266cbb1d",
+      "git_blob": "76319c4de960873ee6eaa785228bfeb546b86a0a"
     },
     {
       "path": "README.md",
-      "bytes": 4918,
-      "sha256": "594836626290914ff0b671235c69791db730fa0590b0a1648519a35287d92a5e",
-      "git_blob": "04423a5f0c2bfd1b61ba981f0ecf342daa13a96e"
+      "bytes": 5038,
+      "sha256": "130a887ea9fe7b0deccdef433e8a4aa86f731f2bc4785d9515729492fe3be7e4",
+      "git_blob": "fb507d7d1799a28daf4c6a27d30cb26f7e24f60e"
     },
     {
       "path": "RECOVERY.md",
-      "bytes": 4916,
-      "sha256": "a807e242f6f9b900729fb534352d0338712734475dd3ea88a93e61b2b781e9da",
-      "git_blob": "4b697c6437e0e37e0368ff60da488bbdf26cbfd4"
+      "bytes": 1602,
+      "sha256": "7664f246cd42bb3bbaaabf9e2217b304ecaa20b09db8defad3dcc13f93d5b143",
+      "git_blob": "61c3a6a5263c985a49b30857ddb8be80df7cc18f"
     },
     {
       "path": "SCREEN_FLOW_AND_CONFORMANCE_MATRIX.md",
@@ -77,15 +89,15 @@
     },
     {
       "path": "STATUS.json",
-      "bytes": 8549,
-      "sha256": "2b079fa58726a3e505d293e2a199b04a80d230d98ab2442b9bc11158551daad3",
-      "git_blob": "a25ff7c092427b1184c502222c41171f3a79f9cc"
+      "bytes": 8520,
+      "sha256": "e368d5fa046b3f74022fe7169732d731b90d476cd90da2bdc5e2cd933e86fc95",
+      "git_blob": "d1f8128f3b876595cf4c69e9d617b21f386cf4a8"
     },
     {
       "path": "STATUS.md",
-      "bytes": 10586,
-      "sha256": "8df8356d73e9059a15f2ed735a0432939cc9c0009e87b263798f66d2d1c453b0",
-      "git_blob": "87488cbded00fc36370a35fd04ef961f62e53d0a"
+      "bytes": 1485,
+      "sha256": "a0e9f64b6f3b3ebc7600b00cd50e5765977944442355bc3b82bc0ba44637d2cc",
+      "git_blob": "65c4bcb6d5d0a2a32f5abe1b27b1eff7827eb8f2"
     },
     {
       "path": "TEAM_DELIVERY_CHECKLIST.md",
@@ -119,9 +131,9 @@
     },
     {
       "path": "conformance/build_contract_manifest.py",
-      "bytes": 11944,
-      "sha256": "2bb44e5415c0e636cc2fc3813a870557ba963ed0db6f31de4e14bfb6f5396bc4",
-      "git_blob": "284ed4524945c8a92ecb808a9173ac5d67e71e24"
+      "bytes": 12067,
+      "sha256": "ca7fb15d705fbfe5c625afb5e6bc5ed832107cbf4cc9fe2ff7dc8910b66904bb",
+      "git_blob": "b5ef0c38df9f28d7ac16dea741a8317c8b2a7092"
     },
     {
       "path": "conformance/catalog_runner_cp02b_r2a.py",
@@ -2549,9 +2561,9 @@
     },
     {
       "path": "manifests/contract-manifest.json",
-      "bytes": 7830,
-      "sha256": "01b9d2207643487a15827a18c662b4630d9fa5488e1427df7e91a4100690e9d6",
-      "git_blob": "5294fbc5531d36af5872db6b63c90895cf4312c5"
+      "bytes": 7829,
+      "sha256": "bea1bb8c6d07b8dac08a2efa7941b3f4a10b291f42b9e7c49bb92cd5bcd9c132",
+      "git_blob": "493f2d11b634c85123febdbf624c18ea5295dfd0"
     },
     {
       "path": "manifests/source-manifest.json",
@@ -3597,5 +3609,6 @@
       "sha256": "2483cee3399a9a05d35f4f58f476fdefbbb01163a1f5305f59b6e7cb393425d6",
       "git_blob": "349512a9f2787b8f8d042535965b520bf62ec790"
     }
-  ]
+  ],
+  "review_checkpoint": "P2_CP04_INDEPENDENT_FINAL_ACCEPTANCE"
 }

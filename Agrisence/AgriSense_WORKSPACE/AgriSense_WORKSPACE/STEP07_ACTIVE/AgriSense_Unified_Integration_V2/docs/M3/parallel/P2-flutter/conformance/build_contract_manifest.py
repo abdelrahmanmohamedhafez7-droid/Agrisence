@@ -175,7 +175,7 @@ def build():
             'production_eligible_routes': inventory['production_exposure_policy']['production_eligible_route_count'],
             'production_approved_screens': screens['production_exposure_approved_count'],
             'production_approved_proposed_contracts': 0,
-            'lane_accepted': False,
+            'lane_accepted': (load('CP04_ACCEPTANCE.json').get('verdict') == 'LANE_ACCEPTED_BOUNDED' if (ROOT / 'CP04_ACCEPTANCE.json').is_file() else False),
             'project_accepted': False,
             'external_team_released': False,
         },

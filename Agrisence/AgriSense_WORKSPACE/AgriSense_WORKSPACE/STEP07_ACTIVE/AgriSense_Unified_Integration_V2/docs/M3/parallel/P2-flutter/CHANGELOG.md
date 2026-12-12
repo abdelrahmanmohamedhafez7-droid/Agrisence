@@ -1,5 +1,9 @@
 # P2 Flutter Integration Changelog
 
+## CP04 — independent bounded acceptance
+
+Reviewed published CP03 `4ef826f76b695527dd0322d8dae4053cc8384b33`; 25/25 controls, 12/12 semantic negatives, 68 focused tests passed. Three recovered evidence logs matched all original identities. Corrected review/status metadata and mistyped base-tree references; no contract, mock, fixture or screen implementation change. Development handoff candidate ready; General Central review and owner release remain separate.
+
 ## 2026-12-12 — CP03 final Flutter-team handoff package (local, not accepted)
 
 Checkpoint `P2_CP03_FINAL_TEAM_HANDOFF`.

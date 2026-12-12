@@ -1,0 +1,10 @@
+# P2 — Central review packet
+
+**Decision requested:** approve the development-only Flutter interface handoff for use by the external team; later issue the approved shared G/F05 contract pins for live integration. No merge, external release or production approval is requested implicitly.
+
+- Lane: P2 Flutter. Version: 0.1.0. Independent verdict: LANE_ACCEPTED_BOUNDED; candidate ready.
+- Branch: `parallel/p2-flutter-handoff`. Reviewed CP03 commit: `4ef826f76b695527dd0322d8dae4053cc8384b33`; tree: `88f8b6c78afe83f072208eb078f37064b4d13361`; P2 subtree: `5d0d68432566d4242d4729f797f06a7a32359e9e`. Backend base: `ad0ee98dfd76346f7e0e341b0558d8a023cf08d3`. The subsequent CP04 metadata-only commit records this review.
+- Independent evidence: 15/15 pinned source blobs, 597/597 artifact hashes, 26/26 transfer entries, 3/3 recovered logs, 25/25 CP03 controls, 12/12 semantic negatives and 68/68 focused tests on the recovered exact CP03 payload (Python 3.13.5, jsonschema 4.26.0, pytest 9.0.2). R2B previously demonstrated six journeys, twelve lifecycles and 208 steps. Historical R1B (14) and CP01-R4 (1) failures are disclosed; no green full historical campaign is claimed.
+- Deliverables: `FLUTTER_TEAM_IMPLEMENTATION_AND_INTEGRATION_GUIDE.md`, `TEAM_DELIVERY_CHECKLIST.md`, `CONTRACT_MANIFEST.json`, mock, schemas, fixtures, screen contracts and conformance suite. See `CP04_ACCEPTANCE.json`, `STATUS.md` and `HANDOFF_MANIFEST.json`.
+- Remaining shared dependency: all 27 G01–G06 proposals stay mock-only; 18 field bindings remain unavailable and fail closed; no production-eligible routes, screens or proposed contracts. No actual Flutter app, SDK build, live auth, staging interoperability, model execution or physical operation accepted.
+- Recommended action: approve only the development handoff and nominate the future exact shared contract release. Flutter team can implement and exercise the mock once owner releases the package. General Central retains F04/F05, G01–G06 integration and overall acceptance. Owner retains merge, external release, deployment and physical decisions.

@@ -151,7 +151,7 @@
   },
   "integrity": {
     "artifact_manifest": "manifests/artifact-manifest.json",
-    "artifact_count": 597,
+    "artifact_count": 599,
     "transfer_inventory": "evidence/cp03/transfer-inventory.json"
   },
   "sidecars": {
@@ -179,7 +179,7 @@
     "production_eligible_routes": 0,
     "production_approved_screens": 0,
     "production_approved_proposed_contracts": 0,
-    "lane_accepted": false,
+    "lane_accepted": true,
     "project_accepted": false,
     "external_team_released": false
   }

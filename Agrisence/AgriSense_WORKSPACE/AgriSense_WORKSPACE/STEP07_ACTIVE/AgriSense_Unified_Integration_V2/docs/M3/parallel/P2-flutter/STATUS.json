@@ -1,31 +1,31 @@
 {
   "lane": "P2",
   "checkpoint": "P2_CP03_FINAL_TEAM_HANDOFF",
-  "status": "HANDOFF_CANDIDATE_PENDING_CENTRAL_REVIEW",
+  "status": "LANE_ACCEPTED_BOUNDED",
   "package_version": "0.1.0",
   "classification": "DEVELOPMENT_INTERFACE_HANDOFF_CANDIDATE",
   "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
   "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-  "subject_sha": "c8b497cc62f2949009dda33016fab433e2c6d77b",
-  "subject_tree": "dc0941de09cac7f5a9473318f84e1e698b97c6ad",
-  "subject_parent": "5c46450ba0bf8eeb2be87c9fb216b6837c97928c",
+  "subject_sha": "4ef826f76b695527dd0322d8dae4053cc8384b33",
+  "subject_tree": "88f8b6c78afe83f072208eb078f37064b4d13361",
+  "subject_parent": "c8b497cc62f2949009dda33016fab433e2c6d77b",
   "publication_target": "refs/heads/parallel/p2-flutter-handoff",
   "source_arena_branch": "arena/39c0fe61-agrisence",
-  "input_patch_sha256": null,
-  "input_patch_note": "CP03 is an uncommitted working-tree package; no patch file was produced and nothing was pushed. The entry-to-package delta is recorded in evidence/cp03/transfer-inventory.json and the package integrity in manifests/artifact-manifest.json.",
-  "lane_accepted": false,
+  "input_patch_sha256": "a19f398b929c38aaedd80e271895a9b4681be7f0282a976b4fc9dfbd62807a2d",
+  "input_patch_note": "CP03 cumulative Diff plus three exact recovered logs; published and reviewed at the subject commit.",
+  "lane_accepted": true,
   "project_accepted": false,
   "external_team_released": false,
   "merge_performed": false,
   "production_approved": false,
   "flutter_build_performed": false,
-  "commit_created": false,
-  "remote_refs_written": "none",
+  "commit_created": true,
+  "remote_refs_written": "CP03 publication verified at the reviewed subject",
   "r2_complete": true,
   "r3_complete": true,
   "cp03_complete": true,
   "cp03_handoff_declared": true,
-  "cp04_acceptance_declared": false,
+  "cp04_acceptance_declared": true,
   "completed": [
     "FLUTTER_TEAM_IMPLEMENTATION_AND_INTEGRATION_GUIDE.md: 2782 lines / 208242 bytes, standalone, sections A-I plus an Arabic RTL quick start, an English glossary, a document map and a command reference; no Arena, patch-transfer or checkpoint-recovery instructions",
     "Section D carries all 40 screens, each with purpose, journeys and proposed route, entry conditions, role and scope boundary, inputs and validation, data sources and availability class, required components, user actions, response-to-view mapping, nine named failure and edge states, accessibility and localization, negative acceptance tests, definition of done and machine-checked safety invariants",
@@ -41,10 +41,9 @@
     "Refreshed STATUS.md, STATUS.json, README.md, RECOVERY.md, HANDOFF_MANIFEST.json, CHANGELOG.md, manifests/artifact-manifest.json and evidence/cp03/ for the CP03 checkpoint"
   ],
   "remaining": [
-    "Central review of the CP03 package is pending; no lane, project, external-team or merge acceptance exists",
-    "CP04 acceptance, Flutter implementation, the live adapter and production exposure remain out of scope and unstarted",
-    "The 18 unresolved fail-closed bindings stay unresolved: each needs a backend contract decision that this lane cannot make",
-    "No Dart or Flutter toolchain exists in this environment, so the guide's Dart is illustrative and uncompiled; the team's first milestone is to compile it"
+    "General Central interface review and owner external-release decision; no merge, deployment or project acceptance.",
+    "18 unresolved bindings fail closed; 27 proposed contracts remain mock-only.",
+    "External Flutter team must implement, compile and test the application; no actual live/staging interoperability or physical commissioning is accepted."
   ],
   "test_results": [
     "CP03 controls: 25 of 25 pass, CP03_QUALIFIED (evidence/cp03/qualification.json)",
@@ -56,9 +55,9 @@
     "sample contract client: 6 journeys executed, 0 failed"
   ],
   "blockers": [],
-  "next_action": "NONE_PENDING_CENTRAL_REVIEW_OF_CP03",
+  "next_action": "GENERAL_CENTRAL_INTERFACE_REVIEW_AND_OWNER_RELEASE_DECISION",
   "general_central_review_required": true,
-  "owner_action_required": false,
+  "owner_action_required": true,
   "field_mapping_counts": {
     "current_observed": 13,
     "current_source_derived": 5,
@@ -69,7 +68,7 @@
   },
   "measured": {
     "guide_lines": 2782,
-    "guide_bytes": 208389,
+    "guide_bytes": 208497,
     "guide_sections": 9,
     "guide_screen_contracts": 40,
     "guide_milestones": 17,
@@ -101,14 +100,14 @@
     "journey_steps_failed": 0,
     "sample_client_journeys": 6,
     "sample_client_failures": 0,
-    "package_artifacts": 597,
+    "package_artifacts": 599,
     "transfer_entries": 26,
     "transfer_added": 16,
     "transfer_modified": 10,
     "transfer_deleted": 0,
     "entry_files_carried_over": 581,
-    "contract_manifest_sidecar_sha256": "01b9d2207643487a15827a18c662b4630d9fa5488e1427df7e91a4100690e9d6",
-    "guide_sha256": "e1893ea17bdc9725510e91a9116d1030da0c37695ebb06411a986027b15aacbf",
+    "contract_manifest_sidecar_sha256": "bea1bb8c6d07b8dac08a2efa7941b3f4a10b291f42b9e7c49bb92cd5bcd9c132",
+    "guide_sha256": "11bd6a45da136960275cdb095a478f80eb5bb08180bd7aa80d3f5e13ad6f41a2",
     "checklist_lines": 189,
     "checklist_bytes": 10316,
     "checklist_sha256": "e133af6771766e6a95ec1db31f381cf13bef8fa40255f69adddd1683e10a196b"
@@ -128,5 +127,8 @@
     "entry_verification": "evidence/cp03/entry-verification.json",
     "qualification": "evidence/cp03/qualification.json",
     "test_logs": "evidence/cp03/logs/"
-  }
+  },
+  "review_checkpoint": "P2_CP04_INDEPENDENT_FINAL_ACCEPTANCE",
+  "acceptance_record": "CP04_ACCEPTANCE.json",
+  "central_review_packet": "CENTRAL_REVIEW_PACKET.md"
 }
