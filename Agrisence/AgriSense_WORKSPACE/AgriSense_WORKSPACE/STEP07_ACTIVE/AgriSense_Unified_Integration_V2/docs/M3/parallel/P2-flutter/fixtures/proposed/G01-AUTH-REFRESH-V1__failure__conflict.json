@@ -1,0 +1,90 @@
+{
+  "fixture_id": "G01-AUTH-REFRESH-V1__failure__conflict",
+  "classification": "PROPOSED_MOCK_ONLY",
+  "production_approved": false,
+  "actual_backend_implementation_claim": false,
+  "synthetic_provenance": {
+    "synthetic": true,
+    "generator": "P2 CP02B-R1B proposed fixture generator (deterministic, build-time)",
+    "authored_at_utc": "2026-12-12T09:00:00Z",
+    "source_observation": null,
+    "note": "Synthetic mock-only fixture authored for the R1B proposal; it is not an observed backend response and no runtime verification is claimed."
+  },
+  "contract_id": "G01-AUTH-REFRESH-V1",
+  "contract_version": "1.0.0",
+  "schema_version": "1.0.0",
+  "variant": "failure",
+  "scenario": "CONFLICT",
+  "applicable_screen": "SCR-A04",
+  "http_method": "POST",
+  "mock_path": "/api/v2/auth/refresh",
+  "expected_status": 409,
+  "scope": {
+    "scope_level": "USER",
+    "farm_id": null,
+    "unit_id": null,
+    "environment": null,
+    "timezone": "Africa/Cairo",
+    "window_id": null
+  },
+  "schema_refs": {
+    "request": "urn:agrisense:p2:proposed:contract:G01-AUTH-REFRESH-V1:request:1.0.0",
+    "response": "urn:agrisense:p2:proposed:contract:G01-AUTH-REFRESH-V1:failure:1.0.0"
+  },
+  "request_validation": "VALID",
+  "request": {
+    "path_params": {},
+    "query": {},
+    "headers": {
+      "x-request-id": "req-00000024",
+      "x-correlation-id": "cor-00000024",
+      "x-idempotency-key": "idem-00000024"
+    },
+    "body": {
+      "refresh_token": "mock-refresh-token-0001"
+    }
+  },
+  "response": {
+    "status": 409,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "contract": {
+        "contract_id": "G01-AUTH-REFRESH-V1",
+        "contract_version": "1.0.0",
+        "schema_version": "1.0.0",
+        "classification": "PROPOSED_MOCK_ONLY",
+        "production_approved": false,
+        "actual_backend_implementation_claim": false,
+        "generated_at_utc": "2026-12-12T09:00:00Z"
+      },
+      "request_id": "req-00000024",
+      "correlation_id": "cor-00000024",
+      "scope": {
+        "scope_level": "USER",
+        "farm_id": null,
+        "unit_id": null,
+        "environment": null,
+        "timezone": "Africa/Cairo",
+        "window_id": null
+      },
+      "error": {
+        "code": "CONFLICT",
+        "http_status": 409,
+        "category": "CONFLICT",
+        "message": "The proposed request conflicts with the current resource state.",
+        "retryable": false,
+        "retry_after_seconds": null,
+        "details": [],
+        "capability": null,
+        "related_resource_id": null
+      }
+    }
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "json-sorted-keys-compact-utf8",
+    "sha256": "1fff81abce12b99aa08fe42d2f84a39f9b80c276aea58d90565ef6faaa9eab0f"
+  }
+}

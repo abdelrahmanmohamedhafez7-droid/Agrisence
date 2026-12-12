@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agrisense:p2:proposed:contract:G04-NOTIF-PREFS-V1:request:1.0.0",
+  "title": "G04-NOTIF-PREFS-V1 proposed request",
+  "description": "Proposed mock-only request envelope: path parameters, query parameters, the mock headers that carry request correlation and idempotency, and the JSON body when the contract has one. ",
+  "x-classification": "PROPOSED_MOCK_ONLY",
+  "x-production-approved": false,
+  "x-actual-backend-implementation-claim": false,
+  "x-contract": {
+    "contract_id": "G04-NOTIF-PREFS-V1",
+    "group": "G04",
+    "capability": "notification_preferences",
+    "method": "PUT",
+    "path": "/api/v2/users/me/notification-preferences",
+    "scope": "USER",
+    "authentication_required": true,
+    "roles": [
+      "OWNER",
+      "MANAGER",
+      "OPERATOR",
+      "VIEWER"
+    ],
+    "idempotent": true,
+    "async": false,
+    "classification": "PROPOSED_MOCK_ONLY",
+    "request_kind": "request"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "path_params",
+    "query",
+    "headers",
+    "body"
+  ],
+  "properties": {
+    "path_params": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {}
+    },
+    "query": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {}
+    },
+    "headers": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "x-request-id": {
+          "$ref": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0#/$defs/requestId"
+        },
+        "x-correlation-id": {
+          "$ref": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0#/$defs/correlationId"
+        },
+        "x-idempotency-key": {
+          "$ref": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0#/$defs/idempotencyKey"
+        },
+        "authorization": {
+          "type": "string",
+          "pattern": "^Bearer mock-access-[a-z0-9-]{8,64}$"
+        }
+      },
+      "required": [
+        "x-request-id",
+        "x-idempotency-key",
+        "authorization"
+      ]
+    },
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "preferences": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "channel": {
+                "type": "string",
+                "enum": [
+                  "PUSH",
+                  "SMS",
+                  "EMAIL"
+                ]
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "minimum_severity": {
+                "type": "string",
+                "enum": [
+                  "CRITICAL",
+                  "HIGH",
+                  "MEDIUM",
+                  "LOW"
+                ]
+              }
+            },
+            "required": [
+              "channel",
+              "enabled",
+              "minimum_severity"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 3
+        }
+      },
+      "required": [
+        "preferences"
+      ]
+    }
+  }
+}

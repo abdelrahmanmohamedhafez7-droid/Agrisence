@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agrisense:p2:proposed:common:localized-text:1.0.0",
+  "title": "Proposed mock-only localized text",
+  "description": "Bilingual display text supplied by the proposed backend. Wire enum tokens are never translated; only display text is localized.",
+  "x-classification": "PROPOSED_MOCK_ONLY",
+  "x-production-approved": false,
+  "x-actual-backend-implementation-claim": false,
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "en",
+    "ar"
+  ],
+  "properties": {
+    "en": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+    },
+    "ar": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+    }
+  }
+}

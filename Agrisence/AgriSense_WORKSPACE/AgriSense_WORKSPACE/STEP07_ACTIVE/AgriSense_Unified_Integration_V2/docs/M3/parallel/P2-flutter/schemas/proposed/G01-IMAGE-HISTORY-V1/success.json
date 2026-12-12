@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agrisense:p2:proposed:contract:G01-IMAGE-HISTORY-V1:success:1.0.0",
+  "title": "G01-IMAGE-HISTORY-V1 proposed success response",
+  "description": "Proposed access-controlled image history. Receipt and inference are distinct states and never collapse. This schema describes a proposed mock-only response; it is not a current backend contract and no runtime observation is claimed.",
+  "x-classification": "PROPOSED_MOCK_ONLY",
+  "x-production-approved": false,
+  "x-actual-backend-implementation-claim": false,
+  "x-contract": {
+    "contract_id": "G01-IMAGE-HISTORY-V1",
+    "group": "G01",
+    "capability": "scoped_history",
+    "method": "GET",
+    "path": "/api/v2/units/{unit_id}/disease-images",
+    "scope": "UNIT",
+    "authentication_required": true,
+    "roles": [
+      "OWNER",
+      "MANAGER",
+      "OPERATOR",
+      "VIEWER"
+    ],
+    "idempotent": false,
+    "async": false,
+    "classification": "PROPOSED_MOCK_ONLY",
+    "http_status": 200
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "request_id",
+    "scope",
+    "data"
+  ],
+  "properties": {
+    "contract": {
+      "allOf": [
+        {
+          "$ref": "urn:agrisense:p2:proposed:common:version-info:1.0.0"
+        },
+        {
+          "properties": {
+            "contract_id": {
+              "const": "G01-IMAGE-HISTORY-V1"
+            }
+          }
+        }
+      ]
+    },
+    "request_id": {
+      "$ref": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0#/$defs/requestId"
+    },
+    "correlation_id": {
+      "$ref": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0#/$defs/correlationId"
+    },
+    "scope": {
+      "allOf": [
+        {
+          "$ref": "urn:agrisense:p2:proposed:common:scope-context:1.0.0"
+        },
+        {
+          "properties": {
+            "scope_level": {
+              "const": "UNIT"
+            }
+          }
+        }
+      ]
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "unit_id": {
+          "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/unitId"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "item_id": {
+                "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/itemId"
+              },
+              "capture_id": {
+                "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/captureId"
+              },
+              "receipt_id": {
+                "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/receiptId"
+              },
+              "crop": {
+                "$ref": "urn:agrisense:p2:proposed:common:crop-reference:1.0.0"
+              },
+              "captured_at_utc": {
+                "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/utcTimestamp"
+              },
+              "receipt_vs_inference": {
+                "type": "string",
+                "enum": [
+                  "RECEIPT_ONLY",
+                  "INFERENCE_AVAILABLE",
+                  "INFERENCE_FAILED",
+                  "NOT_INFERRED"
+                ]
+              },
+              "model_version": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 80
+              },
+              "model_status": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "DEVELOPMENT_ONLY_EXTERNAL_VALIDATION_PENDING",
+                  "VALIDATION_BLOCKED_DEVELOPMENT_ONLY",
+                  "DEVELOPMENT_ONLY",
+                  null
+                ]
+              },
+              "job_id": {
+                "oneOf": [
+                  {
+                    "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/jobId"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "item_id",
+              "capture_id",
+              "receipt_id",
+              "crop",
+              "captured_at_utc",
+              "receipt_vs_inference",
+              "model_version",
+              "model_status",
+              "job_id"
+            ],
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "receipt_vs_inference": {
+                      "const": "INFERENCE_AVAILABLE"
+                    }
+                  },
+                  "required": [
+                    "receipt_vs_inference"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "model_version": {
+                      "type": "string"
+                    },
+                    "model_status": {
+                      "type": "string"
+                    },
+                    "job_id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "receipt_vs_inference": {
+                      "enum": [
+                        "RECEIPT_ONLY",
+                        "NOT_INFERRED"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "receipt_vs_inference"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "model_version": {
+                      "type": "null"
+                    },
+                    "model_status": {
+                      "type": "null"
+                    },
+                    "job_id": {
+                      "type": "null"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "maxItems": 100
+        },
+        "pagination": {
+          "$ref": "urn:agrisense:p2:proposed:common:pagination:1.0.0"
+        }
+      },
+      "required": [
+        "unit_id",
+        "items",
+        "pagination"
+      ]
+    }
+  }
+}

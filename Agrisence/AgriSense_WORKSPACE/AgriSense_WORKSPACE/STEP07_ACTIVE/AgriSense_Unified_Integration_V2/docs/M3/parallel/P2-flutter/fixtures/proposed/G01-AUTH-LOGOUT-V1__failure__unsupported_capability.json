@@ -1,0 +1,92 @@
+{
+  "fixture_id": "G01-AUTH-LOGOUT-V1__failure__unsupported_capability",
+  "classification": "PROPOSED_MOCK_ONLY",
+  "production_approved": false,
+  "actual_backend_implementation_claim": false,
+  "synthetic_provenance": {
+    "synthetic": true,
+    "generator": "P2 CP02B-R1B proposed fixture generator (deterministic, build-time)",
+    "authored_at_utc": "2026-12-12T09:00:00Z",
+    "source_observation": null,
+    "note": "Synthetic mock-only fixture authored for the R1B proposal; it is not an observed backend response and no runtime verification is claimed."
+  },
+  "contract_id": "G01-AUTH-LOGOUT-V1",
+  "contract_version": "1.0.0",
+  "schema_version": "1.0.0",
+  "variant": "failure",
+  "scenario": "UNSUPPORTED_CAPABILITY",
+  "applicable_screen": "SCR-A04",
+  "http_method": "POST",
+  "mock_path": "/api/v2/auth/logout",
+  "expected_status": 501,
+  "scope": {
+    "scope_level": "USER",
+    "farm_id": null,
+    "unit_id": null,
+    "environment": null,
+    "timezone": "Africa/Cairo",
+    "window_id": null
+  },
+  "schema_refs": {
+    "request": "urn:agrisense:p2:proposed:contract:G01-AUTH-LOGOUT-V1:request:1.0.0",
+    "response": "urn:agrisense:p2:proposed:contract:G01-AUTH-LOGOUT-V1:failure:1.0.0"
+  },
+  "request_validation": "VALID",
+  "request": {
+    "path_params": {},
+    "query": {},
+    "headers": {
+      "x-request-id": "req-00000015",
+      "x-correlation-id": "cor-00000015",
+      "x-idempotency-key": "idem-00000015",
+      "authorization": "Bearer mock-access-token-0001"
+    },
+    "body": {
+      "auth_session_id": "ses-0001",
+      "revoke_all_sessions": true
+    }
+  },
+  "response": {
+    "status": 501,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "contract": {
+        "contract_id": "G01-AUTH-LOGOUT-V1",
+        "contract_version": "1.0.0",
+        "schema_version": "1.0.0",
+        "classification": "PROPOSED_MOCK_ONLY",
+        "production_approved": false,
+        "actual_backend_implementation_claim": false,
+        "generated_at_utc": "2026-12-12T09:00:00Z"
+      },
+      "request_id": "req-00000015",
+      "correlation_id": "cor-00000015",
+      "scope": {
+        "scope_level": "USER",
+        "farm_id": null,
+        "unit_id": null,
+        "environment": null,
+        "timezone": "Africa/Cairo",
+        "window_id": null
+      },
+      "error": {
+        "code": "UNSUPPORTED_CAPABILITY",
+        "http_status": 501,
+        "category": "CAPABILITY",
+        "message": "The proposed capability is not supported.",
+        "retryable": false,
+        "retry_after_seconds": null,
+        "details": [],
+        "capability": "device_wide_session_revocation",
+        "related_resource_id": null
+      }
+    }
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "json-sorted-keys-compact-utf8",
+    "sha256": "44d34a31c77734202c61426bc1ea82cfe5b64c1c428f4d81420c349f55ff1254"
+  }
+}

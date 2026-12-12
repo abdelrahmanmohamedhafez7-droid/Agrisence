@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-V1:pending:1.0.0",
+  "title": "G03-CAMERA-CAPTURE-V1 proposed pending response",
+  "description": "Proposed pending response. It is the success response narrowed to the pending state; a pending operation is never presented as completed.",
+  "x-classification": "PROPOSED_MOCK_ONLY",
+  "x-production-approved": false,
+  "x-actual-backend-implementation-claim": false,
+  "x-contract": {
+    "contract_id": "G03-CAMERA-CAPTURE-V1",
+    "group": "G03",
+    "capability": "camera_capture",
+    "method": "POST",
+    "path": "/api/v2/units/{unit_id}/camera/capture",
+    "scope": "UNIT",
+    "authentication_required": true,
+    "roles": [
+      "OWNER",
+      "MANAGER",
+      "OPERATOR"
+    ],
+    "idempotent": true,
+    "async": true,
+    "classification": "PROPOSED_MOCK_ONLY",
+    "http_status": 202
+  },
+  "allOf": [
+    {
+      "$ref": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-V1:success:1.0.0"
+    },
+    {
+      "properties": {
+        "data": {
+          "type": "object",
+          "required": [
+            "capture"
+          ],
+          "properties": {
+            "capture": {
+              "type": "object",
+              "required": [
+                "status"
+              ],
+              "properties": {
+                "status": {
+                  "const": "PENDING"
+                }
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "data"
+      ]
+    }
+  ]
+}

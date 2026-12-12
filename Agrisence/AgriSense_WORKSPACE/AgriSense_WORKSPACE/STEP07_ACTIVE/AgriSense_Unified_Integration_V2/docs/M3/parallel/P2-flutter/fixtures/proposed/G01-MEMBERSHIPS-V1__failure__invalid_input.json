@@ -1,0 +1,96 @@
+{
+  "fixture_id": "G01-MEMBERSHIPS-V1__failure__invalid_input",
+  "classification": "PROPOSED_MOCK_ONLY",
+  "production_approved": false,
+  "actual_backend_implementation_claim": false,
+  "synthetic_provenance": {
+    "synthetic": true,
+    "generator": "P2 CP02B-R1B proposed fixture generator (deterministic, build-time)",
+    "authored_at_utc": "2026-12-12T09:00:00Z",
+    "source_observation": null,
+    "note": "Synthetic mock-only fixture authored for the R1B proposal; it is not an observed backend response and no runtime verification is claimed."
+  },
+  "contract_id": "G01-MEMBERSHIPS-V1",
+  "contract_version": "1.0.0",
+  "schema_version": "1.0.0",
+  "variant": "failure",
+  "scenario": "INVALID_INPUT",
+  "applicable_screen": "SCR-A05",
+  "http_method": "GET",
+  "mock_path": "/api/v2/auth/memberships",
+  "expected_status": 422,
+  "scope": {
+    "scope_level": "USER",
+    "farm_id": null,
+    "unit_id": null,
+    "environment": null,
+    "timezone": "Africa/Cairo",
+    "window_id": null
+  },
+  "schema_refs": {
+    "request": "urn:agrisense:p2:proposed:contract:G01-MEMBERSHIPS-V1:no-body:1.0.0",
+    "response": "urn:agrisense:p2:proposed:contract:G01-MEMBERSHIPS-V1:failure:1.0.0"
+  },
+  "request_validation": "INTENTIONALLY_INVALID",
+  "request": {
+    "path_params": {},
+    "query": {
+      "include_inactive": false,
+      "page_size": 0
+    },
+    "headers": {
+      "x-request-id": "req-00000030",
+      "x-correlation-id": "cor-00000030",
+      "authorization": "Bearer mock-access-token-0001"
+    }
+  },
+  "response": {
+    "status": 422,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "contract": {
+        "contract_id": "G01-MEMBERSHIPS-V1",
+        "contract_version": "1.0.0",
+        "schema_version": "1.0.0",
+        "classification": "PROPOSED_MOCK_ONLY",
+        "production_approved": false,
+        "actual_backend_implementation_claim": false,
+        "generated_at_utc": "2026-12-12T09:00:00Z"
+      },
+      "request_id": "req-00000030",
+      "correlation_id": "cor-00000030",
+      "scope": {
+        "scope_level": "USER",
+        "farm_id": null,
+        "unit_id": null,
+        "environment": null,
+        "timezone": "Africa/Cairo",
+        "window_id": null
+      },
+      "error": {
+        "code": "INVALID_INPUT",
+        "http_status": 422,
+        "category": "VALIDATION",
+        "message": "The proposed request is not valid.",
+        "retryable": false,
+        "retry_after_seconds": null,
+        "details": [
+          {
+            "pointer": "/query/page_size",
+            "issue": "page_size must be between 1 and 100",
+            "field": "page_size"
+          }
+        ],
+        "capability": null,
+        "related_resource_id": null
+      }
+    }
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "json-sorted-keys-compact-utf8",
+    "sha256": "51d2dbe9b8a9a3082438ad3e6c9779023b717be5913b894cb10aeea2217782d4"
+  }
+}

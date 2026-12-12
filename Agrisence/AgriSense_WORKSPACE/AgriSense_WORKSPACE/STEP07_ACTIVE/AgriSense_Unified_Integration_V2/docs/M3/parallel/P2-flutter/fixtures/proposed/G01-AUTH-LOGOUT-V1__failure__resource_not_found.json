@@ -1,0 +1,78 @@
+{
+  "fixture_id": "G01-AUTH-LOGOUT-V1__failure__resource_not_found",
+  "classification": "PROPOSED_MOCK_ONLY",
+  "production_approved": false,
+  "actual_backend_implementation_claim": false,
+  "synthetic_provenance": {
+    "synthetic": true,
+    "generator": "P2 CP02B-R1B proposed fixture generator (deterministic, build-time)",
+    "authored_at_utc": "2026-12-12T09:00:00Z",
+    "source_observation": null,
+    "note": "Synthetic mock-only fixture authored for the R1B proposal; it is not an observed backend response and no runtime verification is claimed."
+  },
+  "contract_id": "G01-AUTH-LOGOUT-V1",
+  "contract_version": "1.0.0",
+  "schema_version": "1.0.0",
+  "variant": "failure",
+  "scenario": "RESOURCE_NOT_FOUND",
+  "applicable_screen": "SCR-A04",
+  "http_method": "POST",
+  "mock_path": "/api/v2/auth/logout",
+  "expected_status": 404,
+  "scope": null,
+  "schema_refs": {
+    "request": "urn:agrisense:p2:proposed:contract:G01-AUTH-LOGOUT-V1:request:1.0.0",
+    "response": "urn:agrisense:p2:proposed:contract:G01-AUTH-LOGOUT-V1:failure:1.0.0"
+  },
+  "request_validation": "VALID",
+  "request": {
+    "path_params": {},
+    "query": {},
+    "headers": {
+      "x-request-id": "req-00000014",
+      "x-correlation-id": "cor-00000014",
+      "x-idempotency-key": "idem-00000014",
+      "authorization": "Bearer mock-access-token-0001"
+    },
+    "body": {
+      "auth_session_id": "ses-0001",
+      "revoke_all_sessions": true
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "contract": {
+        "contract_id": "G01-AUTH-LOGOUT-V1",
+        "contract_version": "1.0.0",
+        "schema_version": "1.0.0",
+        "classification": "PROPOSED_MOCK_ONLY",
+        "production_approved": false,
+        "actual_backend_implementation_claim": false,
+        "generated_at_utc": "2026-12-12T09:00:00Z"
+      },
+      "request_id": "req-00000014",
+      "correlation_id": "cor-00000014",
+      "scope": null,
+      "error": {
+        "code": "RESOURCE_NOT_FOUND",
+        "http_status": 404,
+        "category": "NOT_FOUND",
+        "message": "The proposed resource does not exist in this scope.",
+        "retryable": false,
+        "retry_after_seconds": null,
+        "details": [],
+        "capability": null,
+        "related_resource_id": "ses-9999"
+      }
+    }
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "json-sorted-keys-compact-utf8",
+    "sha256": "4d1ee35e933505fb99d3a2d7c74d95245d08456cb8f92dc26909f2aed49eb1ec"
+  }
+}

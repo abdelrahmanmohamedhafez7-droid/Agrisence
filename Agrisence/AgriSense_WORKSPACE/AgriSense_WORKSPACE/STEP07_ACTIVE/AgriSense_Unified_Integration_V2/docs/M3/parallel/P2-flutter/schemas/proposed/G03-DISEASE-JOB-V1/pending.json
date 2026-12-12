@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agrisense:p2:proposed:contract:G03-DISEASE-JOB-V1:pending:1.0.0",
+  "title": "G03-DISEASE-JOB-V1 proposed pending response",
+  "description": "Proposed pending response. It is the success response narrowed to the pending state; a pending operation is never presented as completed.",
+  "x-classification": "PROPOSED_MOCK_ONLY",
+  "x-production-approved": false,
+  "x-actual-backend-implementation-claim": false,
+  "x-contract": {
+    "contract_id": "G03-DISEASE-JOB-V1",
+    "group": "G03",
+    "capability": "disease_inference_job",
+    "method": "GET",
+    "path": "/api/v2/units/{unit_id}/disease/jobs/{job_id}",
+    "scope": "UNIT",
+    "authentication_required": true,
+    "roles": [
+      "OWNER",
+      "MANAGER",
+      "OPERATOR",
+      "VIEWER"
+    ],
+    "idempotent": false,
+    "async": true,
+    "classification": "PROPOSED_MOCK_ONLY",
+    "http_status": 200
+  },
+  "allOf": [
+    {
+      "$ref": "urn:agrisense:p2:proposed:contract:G03-DISEASE-JOB-V1:success:1.0.0"
+    },
+    {
+      "properties": {
+        "data": {
+          "type": "object",
+          "required": [
+            "job",
+            "prediction"
+          ],
+          "properties": {
+            "job": {
+              "type": "object",
+              "required": [
+                "state"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "QUEUED",
+                    "RUNNING"
+                  ]
+                }
+              }
+            },
+            "prediction": {
+              "type": "null"
+            }
+          }
+        }
+      },
+      "required": [
+        "data"
+      ]
+    }
+  ]
+}

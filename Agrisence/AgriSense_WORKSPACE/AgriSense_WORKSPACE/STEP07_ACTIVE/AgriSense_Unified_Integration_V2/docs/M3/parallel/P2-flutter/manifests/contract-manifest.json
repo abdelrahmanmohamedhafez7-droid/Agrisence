@@ -1,5 +1,6 @@
 {
-  "manifest": "P2 CP02A contract manifest",
+  "manifest": "P2 CP02B-R1B contract manifest",
+  "checkpoint": "P2_CP02B_R1B_PROPOSED_SCHEMA_PACKAGE",
   "backend_base": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "published_cp01_entry": "89832b6a0c685fc0198ac3f81f751c877b470bd2",
   "published_cp01_r4_entry": "28b9fabcc47a5a9cc627799a7107b39a89ba6f87",
@@ -66,8 +67,9 @@
     "p2_positive_read_only_fixtures": 8,
     "p2_negative_validation_fixtures": 1,
     "p2_total_verified_current_fixtures": 9,
-    "proposed_mock_fixtures_implemented": 0,
-    "note": "All 9 current fixtures remain unchanged from R4. Proposed G01-G06 mock fixtures are specified by ID in design/screen-contracts.json and deferred to CP02B."
+    "proposed_mock_fixtures_implemented": 263,
+    "proposed_mock_fixture_manifest": "fixtures/proposed/fixture-manifest.json",
+    "note": "All 9 current fixtures remain unchanged from R4. The 263 proposed G01-G06 fixtures under fixtures/proposed/ are synthetic PROPOSED_MOCK_ONLY files; none is an observed runtime response."
   },
   "security_and_safety_notes": [
     "All 57 current routes have ui_exposure_eligible_for_production=false (0 production-approved routes).",
@@ -79,13 +81,19 @@
   ],
   "completeness_note": "Raw OpenAPI and all 22 component schemas remain unchanged. contracts/endpoint-inventory.json reflects the CP01 final metadata correction (0/57 production-eligible) and is mapped cleanly to all 40 screens in design/screen-contracts.json.",
   "field_qualification": {
-    "baseline_entry": "fe8b222f6380639bd9d179203273b6d5aa5d47ed",
+    "baseline_entry": "82ea7df529cdcadc9f05894243866b8c24ead3f9",
     "mapping_count": 112,
     "observed": 9,
+    "source_derived": 0,
     "presentation_alias": 1,
     "local_state_proposed": 5,
     "future_proposed": 61,
     "unresolved": 36,
-    "proposed_schema_implemented": false
+    "proposed_schema_package_present": true,
+    "proposed_schema_package": "schemas/proposed/",
+    "proposed_contract_index": "contracts/proposed/contract-index.json",
+    "unresolved_resolution_report": "evidence/cp02b-r1b/field-resolution-report.json",
+    "backend_implementation_added": false,
+    "runtime_verified": false
   }
 }

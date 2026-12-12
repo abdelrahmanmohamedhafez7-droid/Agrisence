@@ -1,0 +1,116 @@
+{
+  "fixture_id": "G03-CAMERA-CAPTURE-V1__success__unknown_or_unavailable_value",
+  "classification": "PROPOSED_MOCK_ONLY",
+  "production_approved": false,
+  "actual_backend_implementation_claim": false,
+  "synthetic_provenance": {
+    "synthetic": true,
+    "generator": "P2 CP02B-R1B proposed fixture generator (deterministic, build-time)",
+    "authored_at_utc": "2026-12-12T09:00:00Z",
+    "source_observation": null,
+    "note": "Synthetic mock-only fixture authored for the R1B proposal; it is not an observed backend response and no runtime verification is claimed."
+  },
+  "contract_id": "G03-CAMERA-CAPTURE-V1",
+  "contract_version": "1.0.0",
+  "schema_version": "1.0.0",
+  "variant": "success",
+  "scenario": "UNKNOWN_OR_UNAVAILABLE_VALUE",
+  "applicable_screen": "SCR-G01",
+  "http_method": "POST",
+  "mock_path": "/api/v2/units/unit-greenhouse-01/camera/capture",
+  "expected_status": 200,
+  "scope": {
+    "scope_level": "UNIT",
+    "farm_id": "farm-nile-delta-01",
+    "unit_id": "unit-greenhouse-01",
+    "environment": "greenhouse",
+    "timezone": "Africa/Cairo",
+    "window_id": null
+  },
+  "schema_refs": {
+    "request": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-V1:request:1.0.0",
+    "response": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-V1:success:1.0.0"
+  },
+  "request_validation": "VALID",
+  "request": {
+    "path_params": {
+      "unit_id": "unit-greenhouse-01"
+    },
+    "query": {},
+    "headers": {
+      "x-request-id": "req-00000164",
+      "x-correlation-id": "cor-00000164",
+      "x-idempotency-key": "idem-00000164",
+      "authorization": "Bearer mock-access-token-0001"
+    },
+    "body": {
+      "crop_session_id": "cs-tomato-2026a",
+      "crop_id": "tomato",
+      "device_id": "dev-esp32-01"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "contract": {
+        "contract_id": "G03-CAMERA-CAPTURE-V1",
+        "contract_version": "1.0.0",
+        "schema_version": "1.0.0",
+        "classification": "PROPOSED_MOCK_ONLY",
+        "production_approved": false,
+        "actual_backend_implementation_claim": false,
+        "generated_at_utc": "2026-12-12T09:00:00Z"
+      },
+      "request_id": "req-00000164",
+      "correlation_id": "cor-00000164",
+      "scope": {
+        "scope_level": "UNIT",
+        "farm_id": "farm-nile-delta-01",
+        "unit_id": "unit-greenhouse-01",
+        "environment": "greenhouse",
+        "timezone": "Africa/Cairo",
+        "window_id": null
+      },
+      "data": {
+        "capture": {
+          "capture_id": "cap-0002",
+          "crop_session_id": "cs-tomato-2026a",
+          "crop_id": "tomato",
+          "status": "BLOCKED",
+          "requested_at_utc": "2026-12-12T09:00:00Z",
+          "updated_at_utc": "2026-12-12T09:00:00Z",
+          "captured_at_utc": null,
+          "expires_at_utc": "2026-12-12T09:15:00Z",
+          "failure_code": null,
+          "blocked_reason_code": "camera_unavailable",
+          "receipt_id": null
+        },
+        "guidance": {
+          "crop_id": "tomato",
+          "recommended_short_side_px": 1024,
+          "recommendation_only": true,
+          "framing": {
+            "en": "Single leaf, complete and in focus, neutral even lighting.",
+            "ar": "ورقة واحدة كاملة وواضحة مع إضاءة متساوية."
+          },
+          "formats": [
+            "jpg",
+            "jpeg",
+            "png"
+          ],
+          "file_limit_mib": 15,
+          "do_not_resize_to_model_tensor_on_phone": true,
+          "validated_photo_quality_thresholds": false
+        }
+      }
+    }
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "json-sorted-keys-compact-utf8",
+    "sha256": "8be2f9e39aa476d8234e0a6991991af54af47c734d08aa4026cd791e7bf54b6d"
+  }
+}

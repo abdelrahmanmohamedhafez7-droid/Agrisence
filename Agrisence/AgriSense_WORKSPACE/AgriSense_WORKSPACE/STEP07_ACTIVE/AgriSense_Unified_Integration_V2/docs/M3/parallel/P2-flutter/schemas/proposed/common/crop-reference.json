@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agrisense:p2:proposed:common:crop-reference:1.0.0",
+  "title": "Proposed mock-only crop reference",
+  "description": "Crop identity with bilingual display name. crop_id is the wire enum and is never translated.",
+  "x-classification": "PROPOSED_MOCK_ONLY",
+  "x-production-approved": false,
+  "x-actual-backend-implementation-claim": false,
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "crop_id",
+    "display_name"
+  ],
+  "properties": {
+    "crop_id": {
+      "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/cropId"
+    },
+    "display_name": {
+      "$ref": "urn:agrisense:p2:proposed:common:localized-text:1.0.0"
+    }
+  }
+}

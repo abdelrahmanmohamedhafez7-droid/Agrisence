@@ -1,0 +1,243 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agrisense:p2:proposed:contract:G06-PREPLANT-PERSIST-V1:request:1.0.0",
+  "title": "G06-PREPLANT-PERSIST-V1 proposed request",
+  "description": "Proposed mock-only request envelope: path parameters, query parameters, the mock headers that carry request correlation and idempotency, and the JSON body when the contract has one. ",
+  "x-classification": "PROPOSED_MOCK_ONLY",
+  "x-production-approved": false,
+  "x-actual-backend-implementation-claim": false,
+  "x-contract": {
+    "contract_id": "G06-PREPLANT-PERSIST-V1",
+    "group": "G06",
+    "capability": "preplanting_record",
+    "method": "POST",
+    "path": "/api/v2/units/{unit_id}/pre-planting/records",
+    "scope": "UNIT",
+    "authentication_required": true,
+    "roles": [
+      "OWNER",
+      "MANAGER",
+      "OPERATOR"
+    ],
+    "idempotent": true,
+    "async": false,
+    "classification": "PROPOSED_MOCK_ONLY",
+    "request_kind": "request"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "path_params",
+    "query",
+    "headers",
+    "body"
+  ],
+  "properties": {
+    "path_params": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "unit_id": {
+          "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/unitId"
+        }
+      },
+      "required": [
+        "unit_id"
+      ]
+    },
+    "query": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {}
+    },
+    "headers": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "x-request-id": {
+          "$ref": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0#/$defs/requestId"
+        },
+        "x-correlation-id": {
+          "$ref": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0#/$defs/correlationId"
+        },
+        "x-idempotency-key": {
+          "$ref": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0#/$defs/idempotencyKey"
+        },
+        "authorization": {
+          "type": "string",
+          "pattern": "^Bearer mock-access-[a-z0-9-]{8,64}$"
+        }
+      },
+      "required": [
+        "x-request-id",
+        "x-idempotency-key",
+        "authorization"
+      ]
+    },
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "crop_session_id": {
+          "oneOf": [
+            {
+              "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/cropSessionId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "selected_crop_id": {
+          "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/cropId"
+        },
+        "evaluation": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "evaluated_at_utc": {
+              "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/utcTimestamp"
+            },
+            "evaluation_reference": {
+              "type": "string",
+              "pattern": "^eval-[a-z0-9][a-z0-9-]{3,63}$"
+            }
+          },
+          "required": [
+            "evaluated_at_utc",
+            "evaluation_reference"
+          ]
+        },
+        "soil": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ph": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 14
+            },
+            "nitrogen_mg_kg": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "x-unit": "mg/kg"
+            },
+            "phosphorus_mg_kg": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "x-unit": "mg/kg"
+            },
+            "potassium_mg_kg": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "x-unit": "mg/kg"
+            },
+            "moisture_pct": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 100,
+              "x-unit": "%VWC"
+            },
+            "temperature_c": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "x-unit": "°C"
+            }
+          },
+          "required": [
+            "ph",
+            "nitrogen_mg_kg",
+            "phosphorus_mg_kg",
+            "potassium_mg_kg",
+            "moisture_pct",
+            "temperature_c"
+          ]
+        },
+        "site": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "region_code": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{2,31}$"
+            },
+            "farm_region_trusted": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "region_code",
+            "farm_region_trusted"
+          ]
+        },
+        "season": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "month": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            },
+            "planting_date": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "planting_intent": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "FUTURE_PLANTING",
+                "PAST_PLANTING",
+                "CURRENT_PLANTING",
+                "PERENNIAL_ESTABLISHMENT",
+                "MONITORING",
+                null
+              ]
+            }
+          },
+          "required": [
+            "month",
+            "planting_date",
+            "planting_intent"
+          ]
+        }
+      },
+      "required": [
+        "crop_session_id",
+        "selected_crop_id",
+        "evaluation",
+        "soil",
+        "site",
+        "season"
+      ]
+    }
+  }
+}

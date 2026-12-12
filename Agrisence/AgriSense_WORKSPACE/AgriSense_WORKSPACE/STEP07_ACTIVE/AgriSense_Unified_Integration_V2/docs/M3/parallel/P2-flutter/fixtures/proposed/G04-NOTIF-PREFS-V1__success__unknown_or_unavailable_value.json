@@ -1,0 +1,125 @@
+{
+  "fixture_id": "G04-NOTIF-PREFS-V1__success__unknown_or_unavailable_value",
+  "classification": "PROPOSED_MOCK_ONLY",
+  "production_approved": false,
+  "actual_backend_implementation_claim": false,
+  "synthetic_provenance": {
+    "synthetic": true,
+    "generator": "P2 CP02B-R1B proposed fixture generator (deterministic, build-time)",
+    "authored_at_utc": "2026-12-12T09:00:00Z",
+    "source_observation": null,
+    "note": "Synthetic mock-only fixture authored for the R1B proposal; it is not an observed backend response and no runtime verification is claimed."
+  },
+  "contract_id": "G04-NOTIF-PREFS-V1",
+  "contract_version": "1.0.0",
+  "schema_version": "1.0.0",
+  "variant": "success",
+  "scenario": "UNKNOWN_OR_UNAVAILABLE_VALUE",
+  "applicable_screen": "SCR-H03",
+  "http_method": "PUT",
+  "mock_path": "/api/v2/users/me/notification-preferences",
+  "expected_status": 200,
+  "scope": {
+    "scope_level": "USER",
+    "farm_id": null,
+    "unit_id": null,
+    "environment": null,
+    "timezone": "Africa/Cairo",
+    "window_id": null
+  },
+  "schema_refs": {
+    "request": "urn:agrisense:p2:proposed:contract:G04-NOTIF-PREFS-V1:request:1.0.0",
+    "response": "urn:agrisense:p2:proposed:contract:G04-NOTIF-PREFS-V1:success:1.0.0"
+  },
+  "request_validation": "VALID",
+  "request": {
+    "path_params": {},
+    "query": {},
+    "headers": {
+      "x-request-id": "req-00000238",
+      "x-correlation-id": "cor-00000238",
+      "x-idempotency-key": "idem-00000238",
+      "authorization": "Bearer mock-access-token-0001"
+    },
+    "body": {
+      "preferences": [
+        {
+          "channel": "PUSH",
+          "enabled": true,
+          "minimum_severity": "HIGH"
+        },
+        {
+          "channel": "SMS",
+          "enabled": false,
+          "minimum_severity": "CRITICAL"
+        },
+        {
+          "channel": "EMAIL",
+          "enabled": true,
+          "minimum_severity": "MEDIUM"
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "contract": {
+        "contract_id": "G04-NOTIF-PREFS-V1",
+        "contract_version": "1.0.0",
+        "schema_version": "1.0.0",
+        "classification": "PROPOSED_MOCK_ONLY",
+        "production_approved": false,
+        "actual_backend_implementation_claim": false,
+        "generated_at_utc": "2026-12-12T09:00:00Z"
+      },
+      "request_id": "req-00000238",
+      "correlation_id": "cor-00000238",
+      "scope": {
+        "scope_level": "USER",
+        "farm_id": null,
+        "unit_id": null,
+        "environment": null,
+        "timezone": "Africa/Cairo",
+        "window_id": null
+      },
+      "data": {
+        "preferences": [
+          {
+            "channel": "PUSH",
+            "enabled": true,
+            "minimum_severity": "HIGH"
+          },
+          {
+            "channel": "EMAIL",
+            "enabled": true,
+            "minimum_severity": "MEDIUM"
+          }
+        ],
+        "channels": [
+          {
+            "channel": "PUSH",
+            "provider_status": "AVAILABLE",
+            "last_delivery_at_utc": "2026-12-11T09:00:00Z",
+            "failure_code": null
+          },
+          {
+            "channel": "EMAIL",
+            "provider_status": "DELIVERY_FAILED",
+            "last_delivery_at_utc": null,
+            "failure_code": "provider_rejected"
+          }
+        ],
+        "updated_at_utc": "2026-12-12T09:00:00Z"
+      }
+    }
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "json-sorted-keys-compact-utf8",
+    "sha256": "2cfa903b45822bd246deda936699350e1597db0e84dae74da78848ccac11bf8c"
+  }
+}

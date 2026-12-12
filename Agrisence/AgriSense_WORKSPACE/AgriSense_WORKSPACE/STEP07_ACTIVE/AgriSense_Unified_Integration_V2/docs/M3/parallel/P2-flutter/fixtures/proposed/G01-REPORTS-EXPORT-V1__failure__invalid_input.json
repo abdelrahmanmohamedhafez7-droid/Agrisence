@@ -1,0 +1,99 @@
+{
+  "fixture_id": "G01-REPORTS-EXPORT-V1__failure__invalid_input",
+  "classification": "PROPOSED_MOCK_ONLY",
+  "production_approved": false,
+  "actual_backend_implementation_claim": false,
+  "synthetic_provenance": {
+    "synthetic": true,
+    "generator": "P2 CP02B-R1B proposed fixture generator (deterministic, build-time)",
+    "authored_at_utc": "2026-12-12T09:00:00Z",
+    "source_observation": null,
+    "note": "Synthetic mock-only fixture authored for the R1B proposal; it is not an observed backend response and no runtime verification is claimed."
+  },
+  "contract_id": "G01-REPORTS-EXPORT-V1",
+  "contract_version": "1.0.0",
+  "schema_version": "1.0.0",
+  "variant": "failure",
+  "scenario": "INVALID_INPUT",
+  "applicable_screen": "SCR-I01",
+  "http_method": "GET",
+  "mock_path": "/api/v2/units/unit-greenhouse-01/reports",
+  "expected_status": 422,
+  "scope": {
+    "scope_level": "UNIT",
+    "farm_id": "farm-nile-delta-01",
+    "unit_id": "unit-greenhouse-01",
+    "environment": "greenhouse",
+    "timezone": "Africa/Cairo",
+    "window_id": null
+  },
+  "schema_refs": {
+    "request": "urn:agrisense:p2:proposed:contract:G01-REPORTS-EXPORT-V1:no-body:1.0.0",
+    "response": "urn:agrisense:p2:proposed:contract:G01-REPORTS-EXPORT-V1:failure:1.0.0"
+  },
+  "request_validation": "INTENTIONALLY_INVALID",
+  "request": {
+    "path_params": {
+      "unit_id": "unit-greenhouse-01"
+    },
+    "query": {
+      "period_start_utc": "2026-12-11T09:00:00Z",
+      "period_end_utc": "2026-12-12 09:00:00",
+      "report_kind": "SUMMARY"
+    },
+    "headers": {
+      "x-request-id": "req-00000083",
+      "x-correlation-id": "cor-00000083",
+      "authorization": "Bearer mock-access-token-0001"
+    }
+  },
+  "response": {
+    "status": 422,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "contract": {
+        "contract_id": "G01-REPORTS-EXPORT-V1",
+        "contract_version": "1.0.0",
+        "schema_version": "1.0.0",
+        "classification": "PROPOSED_MOCK_ONLY",
+        "production_approved": false,
+        "actual_backend_implementation_claim": false,
+        "generated_at_utc": "2026-12-12T09:00:00Z"
+      },
+      "request_id": "req-00000083",
+      "correlation_id": "cor-00000083",
+      "scope": {
+        "scope_level": "UNIT",
+        "farm_id": "farm-nile-delta-01",
+        "unit_id": "unit-greenhouse-01",
+        "environment": "greenhouse",
+        "timezone": "Africa/Cairo",
+        "window_id": null
+      },
+      "error": {
+        "code": "INVALID_INPUT",
+        "http_status": 422,
+        "category": "VALIDATION",
+        "message": "The proposed request is not valid.",
+        "retryable": false,
+        "retry_after_seconds": null,
+        "details": [
+          {
+            "pointer": "/query/period_end_utc",
+            "issue": "period_end_utc must be a UTC RFC 3339 timestamp with a Z suffix",
+            "field": "period_end_utc"
+          }
+        ],
+        "capability": null,
+        "related_resource_id": null
+      }
+    }
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "json-sorted-keys-compact-utf8",
+    "sha256": "212b0b398775fd50c6e2ae40ae09205a49fd3c8f7ada83d0a1e8e8f5047909ae"
+  }
+}

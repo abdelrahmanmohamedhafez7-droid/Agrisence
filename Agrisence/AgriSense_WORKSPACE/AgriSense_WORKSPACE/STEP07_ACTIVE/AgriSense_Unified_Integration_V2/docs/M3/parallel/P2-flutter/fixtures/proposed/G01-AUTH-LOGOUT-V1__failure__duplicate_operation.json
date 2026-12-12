@@ -1,0 +1,92 @@
+{
+  "fixture_id": "G01-AUTH-LOGOUT-V1__failure__duplicate_operation",
+  "classification": "PROPOSED_MOCK_ONLY",
+  "production_approved": false,
+  "actual_backend_implementation_claim": false,
+  "synthetic_provenance": {
+    "synthetic": true,
+    "generator": "P2 CP02B-R1B proposed fixture generator (deterministic, build-time)",
+    "authored_at_utc": "2026-12-12T09:00:00Z",
+    "source_observation": null,
+    "note": "Synthetic mock-only fixture authored for the R1B proposal; it is not an observed backend response and no runtime verification is claimed."
+  },
+  "contract_id": "G01-AUTH-LOGOUT-V1",
+  "contract_version": "1.0.0",
+  "schema_version": "1.0.0",
+  "variant": "failure",
+  "scenario": "DUPLICATE_OPERATION",
+  "applicable_screen": "SCR-A04",
+  "http_method": "POST",
+  "mock_path": "/api/v2/auth/logout",
+  "expected_status": 409,
+  "scope": {
+    "scope_level": "USER",
+    "farm_id": null,
+    "unit_id": null,
+    "environment": null,
+    "timezone": "Africa/Cairo",
+    "window_id": null
+  },
+  "schema_refs": {
+    "request": "urn:agrisense:p2:proposed:contract:G01-AUTH-LOGOUT-V1:request:1.0.0",
+    "response": "urn:agrisense:p2:proposed:contract:G01-AUTH-LOGOUT-V1:failure:1.0.0"
+  },
+  "request_validation": "VALID",
+  "request": {
+    "path_params": {},
+    "query": {},
+    "headers": {
+      "x-request-id": "req-00000016",
+      "x-correlation-id": "cor-00000016",
+      "x-idempotency-key": "idem-00000016",
+      "authorization": "Bearer mock-access-token-0001"
+    },
+    "body": {
+      "auth_session_id": "ses-0001",
+      "revoke_all_sessions": true
+    }
+  },
+  "response": {
+    "status": 409,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "contract": {
+        "contract_id": "G01-AUTH-LOGOUT-V1",
+        "contract_version": "1.0.0",
+        "schema_version": "1.0.0",
+        "classification": "PROPOSED_MOCK_ONLY",
+        "production_approved": false,
+        "actual_backend_implementation_claim": false,
+        "generated_at_utc": "2026-12-12T09:00:00Z"
+      },
+      "request_id": "req-00000016",
+      "correlation_id": "cor-00000016",
+      "scope": {
+        "scope_level": "USER",
+        "farm_id": null,
+        "unit_id": null,
+        "environment": null,
+        "timezone": "Africa/Cairo",
+        "window_id": null
+      },
+      "error": {
+        "code": "DUPLICATE_OPERATION",
+        "http_status": 409,
+        "category": "IDEMPOTENCY",
+        "message": "The proposed idempotency key was already used for an equivalent operation.",
+        "retryable": false,
+        "retry_after_seconds": null,
+        "details": [],
+        "capability": null,
+        "related_resource_id": "ses-0001"
+      }
+    }
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "json-sorted-keys-compact-utf8",
+    "sha256": "4e7879b08332646ae4ff2374d1363ad0c1879c30232b74ae94e92ce4f072dc48"
+  }
+}

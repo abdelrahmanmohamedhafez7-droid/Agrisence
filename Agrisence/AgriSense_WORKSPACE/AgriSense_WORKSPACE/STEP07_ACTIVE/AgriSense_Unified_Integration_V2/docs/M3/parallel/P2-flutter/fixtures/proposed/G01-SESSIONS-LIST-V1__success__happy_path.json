@@ -1,0 +1,252 @@
+{
+  "fixture_id": "G01-SESSIONS-LIST-V1__success__happy_path",
+  "classification": "PROPOSED_MOCK_ONLY",
+  "production_approved": false,
+  "actual_backend_implementation_claim": false,
+  "synthetic_provenance": {
+    "synthetic": true,
+    "generator": "P2 CP02B-R1B proposed fixture generator (deterministic, build-time)",
+    "authored_at_utc": "2026-12-12T09:00:00Z",
+    "source_observation": null,
+    "note": "Synthetic mock-only fixture authored for the R1B proposal; it is not an observed backend response and no runtime verification is claimed."
+  },
+  "contract_id": "G01-SESSIONS-LIST-V1",
+  "contract_version": "1.0.0",
+  "schema_version": "1.0.0",
+  "variant": "success",
+  "scenario": "HAPPY_PATH",
+  "applicable_screen": "SCR-B04",
+  "http_method": "GET",
+  "mock_path": "/api/v2/units/unit-greenhouse-01/crop-sessions",
+  "expected_status": 200,
+  "scope": {
+    "scope_level": "UNIT",
+    "farm_id": "farm-nile-delta-01",
+    "unit_id": "unit-greenhouse-01",
+    "environment": "greenhouse",
+    "timezone": "Africa/Cairo",
+    "window_id": null
+  },
+  "schema_refs": {
+    "request": "urn:agrisense:p2:proposed:contract:G01-SESSIONS-LIST-V1:no-body:1.0.0",
+    "response": "urn:agrisense:p2:proposed:contract:G01-SESSIONS-LIST-V1:success:1.0.0"
+  },
+  "request_validation": "VALID",
+  "request": {
+    "path_params": {
+      "unit_id": "unit-greenhouse-01"
+    },
+    "query": {
+      "status": "ACTIVE",
+      "page_size": 50
+    },
+    "headers": {
+      "x-request-id": "req-00000062",
+      "x-correlation-id": "cor-00000062",
+      "authorization": "Bearer mock-access-token-0001"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "contract": {
+        "contract_id": "G01-SESSIONS-LIST-V1",
+        "contract_version": "1.0.0",
+        "schema_version": "1.0.0",
+        "classification": "PROPOSED_MOCK_ONLY",
+        "production_approved": false,
+        "actual_backend_implementation_claim": false,
+        "generated_at_utc": "2026-12-12T09:00:00Z"
+      },
+      "request_id": "req-00000062",
+      "correlation_id": "cor-00000062",
+      "scope": {
+        "scope_level": "UNIT",
+        "farm_id": "farm-nile-delta-01",
+        "unit_id": "unit-greenhouse-01",
+        "environment": "greenhouse",
+        "timezone": "Africa/Cairo",
+        "window_id": null
+      },
+      "data": {
+        "unit_id": "unit-greenhouse-01",
+        "environment": "greenhouse",
+        "sessions": [
+          {
+            "crop_session_id": "cs-tomato-2026a",
+            "crop": {
+              "crop_id": "tomato",
+              "display_name": {
+                "en": "Tomato",
+                "ar": "طماطم"
+              }
+            },
+            "stage": "FRUIT_SET",
+            "journey": "J6",
+            "status": "ACTIVE",
+            "started_at_utc": "2026-10-01T06:00:00Z",
+            "snapshot": {
+              "as_of_utc": "2026-12-12T09:00:00Z",
+              "weather": {
+                "state": "KNOWN",
+                "reason_code": null,
+                "provider": "proposed_mock_weather",
+                "fetched_at_utc": "2026-12-12T08:55:00Z",
+                "role": "ADVISORY_EXTERNAL",
+                "air_temperature": {
+                  "value": 27.4,
+                  "unit": "°C",
+                  "unit_status": "DOCUMENTED",
+                  "state": "KNOWN",
+                  "reason_code": null,
+                  "observed_at_utc": "2026-12-12T08:55:00Z"
+                },
+                "relative_humidity": {
+                  "value": 61.0,
+                  "unit": "%RH",
+                  "unit_status": "DOCUMENTED",
+                  "state": "KNOWN",
+                  "reason_code": null,
+                  "observed_at_utc": "2026-12-12T08:55:00Z"
+                },
+                "wind_speed": {
+                  "value": 12.5,
+                  "unit": "km/h",
+                  "unit_status": "DOCUMENTED",
+                  "state": "KNOWN",
+                  "reason_code": null,
+                  "observed_at_utc": "2026-12-12T08:55:00Z"
+                },
+                "precipitation": {
+                  "value": 0.0,
+                  "unit": "mm",
+                  "unit_status": "DOCUMENTED",
+                  "state": "KNOWN",
+                  "reason_code": null,
+                  "observed_at_utc": "2026-12-12T08:55:00Z"
+                }
+              },
+              "indoor_sensors": {
+                "state": "KNOWN",
+                "reason_code": null,
+                "readings": [
+                  {
+                    "sensor_id": "sen-bme280-01",
+                    "feature_key": "Tair",
+                    "quality": "OK",
+                    "measurement": {
+                      "value": 26.8,
+                      "unit": "°C",
+                      "unit_status": "DOCUMENTED",
+                      "state": "KNOWN",
+                      "reason_code": null,
+                      "observed_at_utc": "2026-12-12T08:59:00Z"
+                    }
+                  },
+                  {
+                    "sensor_id": "sen-bme280-01",
+                    "feature_key": "Rhair",
+                    "quality": "OK",
+                    "measurement": {
+                      "value": 64.5,
+                      "unit": "%RH",
+                      "unit_status": "DOCUMENTED",
+                      "state": "KNOWN",
+                      "reason_code": null,
+                      "observed_at_utc": "2026-12-12T08:59:00Z"
+                    }
+                  },
+                  {
+                    "sensor_id": "sen-soil-01",
+                    "feature_key": "soil_moisture",
+                    "quality": "UNCERTAIN",
+                    "measurement": {
+                      "value": 21.0,
+                      "unit": "%VWC",
+                      "unit_status": "DOCUMENTED",
+                      "state": "KNOWN",
+                      "reason_code": null,
+                      "observed_at_utc": "2026-12-12T08:58:00Z"
+                    }
+                  }
+                ]
+              },
+              "climate_forecast": {
+                "state": "KNOWN",
+                "reason_code": null,
+                "model_id": "tomato_v1",
+                "model_status": "EXPERIMENTAL_TEST_UNDERPERFORMANCE",
+                "horizon_minutes": 10,
+                "predicted_air_temperature": {
+                  "value": 27.1,
+                  "unit": "°C",
+                  "unit_status": "DOCUMENTED",
+                  "state": "KNOWN",
+                  "reason_code": null,
+                  "observed_at_utc": "2026-12-12T09:00:00Z"
+                },
+                "predicted_relative_humidity": {
+                  "value": 62.0,
+                  "unit": "%RH",
+                  "unit_status": "DOCUMENTED",
+                  "state": "KNOWN",
+                  "reason_code": null,
+                  "observed_at_utc": "2026-12-12T09:00:00Z"
+                }
+              },
+              "rule3": {
+                "state": "KNOWN",
+                "reason_code": null,
+                "advisory_code": "NO_CHANGE_RECOMMENDED",
+                "ventilation_recommended": false
+              },
+              "rule4": {
+                "state": "KNOWN",
+                "reason_code": null,
+                "decision": "IRRIGATE_RECOMMENDED",
+                "dose": {
+                  "value": 1250.0,
+                  "unit": "mL",
+                  "unit_status": "DOCUMENTED",
+                  "state": "KNOWN",
+                  "reason_code": null,
+                  "observed_at_utc": "2026-12-12T09:00:00Z"
+                },
+                "reasons": [
+                  "Root-zone moisture is below the proposed start threshold."
+                ]
+              },
+              "rule5": {
+                "state": "KNOWN",
+                "reason_code": null,
+                "guidance_status": "PROVISIONAL_UNREVIEWED",
+                "advisory_code": "rule5_tomato_advisory"
+              },
+              "disease": {
+                "state": "KNOWN",
+                "reason_code": null,
+                "capture_id": "cap-0001",
+                "job_id": "job-0001",
+                "prediction_status": "AVAILABLE"
+              }
+            }
+          }
+        ],
+        "pagination": {
+          "page_size": 50,
+          "returned_count": 1,
+          "next_cursor": null,
+          "has_more": false
+        }
+      }
+    }
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "json-sorted-keys-compact-utf8",
+    "sha256": "bd78818962bd23f673ae3d791859a032731d25c706c3b05d725b4aee2d5bbbe8"
+  }
+}

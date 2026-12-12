@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agrisense:p2:proposed:contract:G04-ALERTS-LIST-V1:success:1.0.0",
+  "title": "G04-ALERTS-LIST-V1 proposed success response",
+  "description": "Proposed alert list for one unit. Severity and status are wire enums; open, acknowledged and resolved stay distinct. This schema describes a proposed mock-only response; it is not a current backend contract and no runtime observation is claimed.",
+  "x-classification": "PROPOSED_MOCK_ONLY",
+  "x-production-approved": false,
+  "x-actual-backend-implementation-claim": false,
+  "x-contract": {
+    "contract_id": "G04-ALERTS-LIST-V1",
+    "group": "G04",
+    "capability": "alerts",
+    "method": "GET",
+    "path": "/api/v2/units/{unit_id}/alerts",
+    "scope": "UNIT",
+    "authentication_required": true,
+    "roles": [
+      "OWNER",
+      "MANAGER",
+      "OPERATOR",
+      "VIEWER"
+    ],
+    "idempotent": false,
+    "async": false,
+    "classification": "PROPOSED_MOCK_ONLY",
+    "http_status": 200
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "request_id",
+    "scope",
+    "data"
+  ],
+  "properties": {
+    "contract": {
+      "allOf": [
+        {
+          "$ref": "urn:agrisense:p2:proposed:common:version-info:1.0.0"
+        },
+        {
+          "properties": {
+            "contract_id": {
+              "const": "G04-ALERTS-LIST-V1"
+            }
+          }
+        }
+      ]
+    },
+    "request_id": {
+      "$ref": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0#/$defs/requestId"
+    },
+    "correlation_id": {
+      "$ref": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0#/$defs/correlationId"
+    },
+    "scope": {
+      "allOf": [
+        {
+          "$ref": "urn:agrisense:p2:proposed:common:scope-context:1.0.0"
+        },
+        {
+          "properties": {
+            "scope_level": {
+              "const": "UNIT"
+            }
+          }
+        }
+      ]
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "unit_id": {
+          "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/unitId"
+        },
+        "alerts": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:agrisense:p2:proposed:common:alert-item:1.0.0"
+          },
+          "maxItems": 100
+        },
+        "pagination": {
+          "$ref": "urn:agrisense:p2:proposed:common:pagination:1.0.0"
+        }
+      },
+      "required": [
+        "unit_id",
+        "alerts",
+        "pagination"
+      ]
+    }
+  }
+}

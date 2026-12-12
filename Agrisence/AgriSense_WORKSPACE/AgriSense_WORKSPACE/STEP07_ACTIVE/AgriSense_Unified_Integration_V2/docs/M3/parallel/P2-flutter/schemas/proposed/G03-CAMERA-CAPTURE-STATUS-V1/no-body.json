@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-STATUS-V1:no-body:1.0.0",
+  "title": "G03-CAMERA-CAPTURE-STATUS-V1 proposed request (no body)",
+  "description": "Proposed mock-only request envelope: path parameters, query parameters, the mock headers that carry request correlation and idempotency, and the JSON body when the contract has one. A contract without a body must not carry one.",
+  "x-classification": "PROPOSED_MOCK_ONLY",
+  "x-production-approved": false,
+  "x-actual-backend-implementation-claim": false,
+  "x-contract": {
+    "contract_id": "G03-CAMERA-CAPTURE-STATUS-V1",
+    "group": "G03",
+    "capability": "camera_capture",
+    "method": "GET",
+    "path": "/api/v2/units/{unit_id}/camera/captures/{capture_id}",
+    "scope": "UNIT",
+    "authentication_required": true,
+    "roles": [
+      "OWNER",
+      "MANAGER",
+      "OPERATOR",
+      "VIEWER"
+    ],
+    "idempotent": false,
+    "async": true,
+    "classification": "PROPOSED_MOCK_ONLY",
+    "request_kind": "no-body"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "path_params",
+    "query",
+    "headers"
+  ],
+  "properties": {
+    "path_params": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "unit_id": {
+          "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/unitId"
+        },
+        "capture_id": {
+          "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/captureId"
+        }
+      },
+      "required": [
+        "unit_id",
+        "capture_id"
+      ]
+    },
+    "query": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {}
+    },
+    "headers": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "x-request-id": {
+          "$ref": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0#/$defs/requestId"
+        },
+        "x-correlation-id": {
+          "$ref": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0#/$defs/correlationId"
+        },
+        "authorization": {
+          "type": "string",
+          "pattern": "^Bearer mock-access-[a-z0-9-]{8,64}$"
+        }
+      },
+      "required": [
+        "x-request-id",
+        "authorization"
+      ]
+    },
+    "body": {
+      "type": "null"
+    }
+  }
+}

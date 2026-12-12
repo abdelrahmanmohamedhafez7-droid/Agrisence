@@ -1,5 +1,5 @@
 {
-  "checkpoint": "P2_CP02B_R1A_FIELD_QUALIFICATION",
+  "checkpoint": "P2_CP02B_R1B_PROPOSED_SCHEMA_PACKAGE",
   "artifact_root": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/",
   "source_base": {
     "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
@@ -17,9 +17,18 @@
     "parent": "89832b6a0c685fc0198ac3f81f751c877b470bd2"
   },
   "a4_reference": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+  "r1b_entry": {
+    "commit": "82ea7df529cdcadc9f05894243866b8c24ead3f9",
+    "tree": "dd4330fa84a2d4435a60ebaf3869a6e0af14901d",
+    "parent": "fe8b222f6380639bd9d179203273b6d5aa5d47ed",
+    "working_branch": "arena/9531ab45-agrisence",
+    "entry_integrity_record": "evidence/cp02b-r1b/entry-integrity-record.json",
+    "transfer_inventory": "evidence/cp02b-r1b/transfer-inventory.json",
+    "qualification": "evidence/cp02b-r1b/r1b-package-qualification.md"
+  },
   "publication_target": {
     "ref": "refs/heads/parallel/p2-flutter-handoff",
-    "current_remote_head": "28b9fabcc47a5a9cc627799a7107b39a89ba6f87",
+    "current_remote_head": "82ea7df529cdcadc9f05894243866b8c24ead3f9",
     "cp02a_patch_ready": true,
     "cp02a_transfer_inventory": "evidence/cp02a/transfer-inventory.json",
     "remote_write_performed_by_allocation": false
@@ -38,7 +47,15 @@
     "main_team_guide": "FLUTTER_TEAM_IMPLEMENTATION_AND_INTEGRATION_GUIDE.md",
     "cp01_final_correction_evidence": "evidence/cp01-final-review/",
     "cp02a_evidence": "evidence/cp02a/",
-    "conformance": "conformance/"
+    "conformance": "conformance/",
+    "proposed_schemas": "schemas/proposed/",
+    "proposed_fixtures": "fixtures/proposed/",
+    "proposed_contract_index": "contracts/proposed/contract-index.json",
+    "proposed_field_requirements": "contracts/proposed/FIELD_REQUIREMENTS.json",
+    "future_contracts": "FUTURE_CONTRACTS.md",
+    "field_resolution_report": "evidence/cp02b-r1b/field-resolution-report.json",
+    "r1b_evidence": "evidence/cp02b-r1b/",
+    "r1b_validator": "conformance/validate_cp02b_r1b.py"
   },
   "contract_snapshot": {
     "openapi_version": "3.1.0",
@@ -56,19 +73,35 @@
     "proposed_future_contracts": 27,
     "production_approved_screens": 0
   },
+  "r1b_snapshot": {
+    "proposed_schemas": 128,
+    "proposed_common_schemas": 14,
+    "proposed_contract_schemas": 114,
+    "proposed_synthetic_fixtures": 263,
+    "proposed_contracts": 27,
+    "proposed_field_bindings_typed": 61,
+    "ownership_resolved_in_r1b": 18,
+    "unresolved_fail_closed": 36,
+    "backend_routes_added": 0,
+    "runtime_verified": false
+  },
   "acceptance": {
     "lane_accepted": false,
     "project_accepted": false,
     "external_team_released": false
   },
   "scope": {
-    "changed_paths": "All CP02A changes are confined exclusively to docs/M3/parallel/P2-flutter/.",
+    "changed_paths": "All CP02B-R1B changes are confined exclusively to docs/M3/parallel/P2-flutter/.",
     "shared_source_changed": false,
     "a4_changed_or_rerun": false,
     "flutter_runtime_verified": false,
-    "mock_server_implemented": false,
-    "physical_actuation_performed": false
+    "proposed_contract_mock_server_implemented": false,
+    "fixture_replay_loopback_adapter_present": true,
+    "fixture_replay_loopback_adapter": "mock/server.py",
+    "physical_actuation_performed": false,
+    "proposed_schemas_authored": true,
+    "proposed_fixtures_authored": true
   },
-  "next_action": "P2_CP02B_R1B_PROPOSED_SCHEMA_PACKAGE",
-  "field_qualification": "112 mappings, 36 unresolved fail-closed; not an accepted backend contract"
+  "next_action": "INDEPENDENT_P2_CENTRAL_CP02B_R1B_REVIEW",
+  "field_qualification": "112 mappings, 40 screens: 9 observed, 1 presentation-derived, 5 local UI state, 61 proposed (owned and typed against proposed schemas), 36 unresolved fail-closed (classified A-F, not re-categorized); not an accepted backend contract"
 }

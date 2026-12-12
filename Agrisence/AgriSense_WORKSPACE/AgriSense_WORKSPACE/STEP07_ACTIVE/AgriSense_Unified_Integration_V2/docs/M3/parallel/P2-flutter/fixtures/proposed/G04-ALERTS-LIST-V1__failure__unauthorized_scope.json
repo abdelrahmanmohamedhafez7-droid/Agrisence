@@ -1,0 +1,78 @@
+{
+  "fixture_id": "G04-ALERTS-LIST-V1__failure__unauthorized_scope",
+  "classification": "PROPOSED_MOCK_ONLY",
+  "production_approved": false,
+  "actual_backend_implementation_claim": false,
+  "synthetic_provenance": {
+    "synthetic": true,
+    "generator": "P2 CP02B-R1B proposed fixture generator (deterministic, build-time)",
+    "authored_at_utc": "2026-12-12T09:00:00Z",
+    "source_observation": null,
+    "note": "Synthetic mock-only fixture authored for the R1B proposal; it is not an observed backend response and no runtime verification is claimed."
+  },
+  "contract_id": "G04-ALERTS-LIST-V1",
+  "contract_version": "1.0.0",
+  "schema_version": "1.0.0",
+  "variant": "failure",
+  "scenario": "UNAUTHORIZED_SCOPE",
+  "applicable_screen": "SCR-H02",
+  "http_method": "GET",
+  "mock_path": "/api/v2/units/unit-greenhouse-01/alerts",
+  "expected_status": 403,
+  "scope": null,
+  "schema_refs": {
+    "request": "urn:agrisense:p2:proposed:contract:G04-ALERTS-LIST-V1:no-body:1.0.0",
+    "response": "urn:agrisense:p2:proposed:contract:G04-ALERTS-LIST-V1:failure:1.0.0"
+  },
+  "request_validation": "VALID",
+  "request": {
+    "path_params": {
+      "unit_id": "unit-greenhouse-01"
+    },
+    "query": {
+      "status": "OPEN",
+      "page_size": 50
+    },
+    "headers": {
+      "x-request-id": "req-00000210",
+      "x-correlation-id": "cor-00000210",
+      "authorization": "Bearer mock-access-token-0001"
+    }
+  },
+  "response": {
+    "status": 403,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "contract": {
+        "contract_id": "G04-ALERTS-LIST-V1",
+        "contract_version": "1.0.0",
+        "schema_version": "1.0.0",
+        "classification": "PROPOSED_MOCK_ONLY",
+        "production_approved": false,
+        "actual_backend_implementation_claim": false,
+        "generated_at_utc": "2026-12-12T09:00:00Z"
+      },
+      "request_id": "req-00000210",
+      "correlation_id": "cor-00000210",
+      "scope": null,
+      "error": {
+        "code": "UNAUTHORIZED_SCOPE",
+        "http_status": 403,
+        "category": "AUTHORIZATION",
+        "message": "The proposed session is not authorized for this scope.",
+        "retryable": false,
+        "retry_after_seconds": null,
+        "details": [],
+        "capability": null,
+        "related_resource_id": null
+      }
+    }
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "json-sorted-keys-compact-utf8",
+    "sha256": "22491db17aed5546c48fe3651a4850020e3f9c46495bf8ba7ad454134b4cb2b7"
+  }
+}

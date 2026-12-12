@@ -1,0 +1,256 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agrisense:p2:proposed:contract:G02-VENT-INTENT-V1:success:1.0.0",
+  "title": "G02-VENT-INTENT-V1 proposed success response",
+  "description": "Proposed ventilation intent for exactly one window lane. Window A and Window B are independent; a confirmed position requires independent evidence and is otherwise unknown. This schema describes a proposed mock-only response; it is not a current backend contract and no runtime observation is claimed.",
+  "x-classification": "PROPOSED_MOCK_ONLY",
+  "x-production-approved": false,
+  "x-actual-backend-implementation-claim": false,
+  "x-contract": {
+    "contract_id": "G02-VENT-INTENT-V1",
+    "group": "G02",
+    "capability": "ventilation_control_intent",
+    "method": "POST",
+    "path": "/api/v2/units/{unit_id}/ventilation/{window_id}/intent",
+    "scope": "WINDOW",
+    "authentication_required": true,
+    "roles": [
+      "OWNER",
+      "MANAGER",
+      "OPERATOR"
+    ],
+    "idempotent": true,
+    "async": true,
+    "classification": "PROPOSED_MOCK_ONLY",
+    "http_status": 200
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "request_id",
+    "scope",
+    "data"
+  ],
+  "properties": {
+    "contract": {
+      "allOf": [
+        {
+          "$ref": "urn:agrisense:p2:proposed:common:version-info:1.0.0"
+        },
+        {
+          "properties": {
+            "contract_id": {
+              "const": "G02-VENT-INTENT-V1"
+            }
+          }
+        }
+      ]
+    },
+    "request_id": {
+      "$ref": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0#/$defs/requestId"
+    },
+    "correlation_id": {
+      "$ref": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0#/$defs/correlationId"
+    },
+    "scope": {
+      "allOf": [
+        {
+          "$ref": "urn:agrisense:p2:proposed:common:scope-context:1.0.0"
+        },
+        {
+          "properties": {
+            "scope_level": {
+              "const": "WINDOW"
+            },
+            "environment": {
+              "const": "greenhouse"
+            }
+          }
+        }
+      ]
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "window": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "window_id": {
+              "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/windowId"
+            },
+            "requested_target": {
+              "type": "string",
+              "enum": [
+                "OPEN",
+                "CLOSED"
+              ]
+            },
+            "lifecycle": {
+              "$ref": "urn:agrisense:p2:proposed:common:control-lifecycle:1.0.0#/$defs/stageWithTimestamps"
+            },
+            "expires_at_utc": {
+              "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/utcTimestamp"
+            },
+            "confirmed_position": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "state": {
+                  "$ref": "urn:agrisense:p2:proposed:common:unknown-unavailable:1.0.0#/$defs/valueState"
+                },
+                "reason_code": {
+                  "$ref": "urn:agrisense:p2:proposed:common:unknown-unavailable:1.0.0#/$defs/nullableReasonCode"
+                },
+                "position": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "OPEN",
+                    "CLOSED",
+                    null
+                  ]
+                },
+                "evidence_source": {
+                  "type": "string",
+                  "enum": [
+                    "INDEPENDENT_POSITION_EVIDENCE",
+                    "NONE"
+                  ]
+                },
+                "confirmed_at_utc": {
+                  "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/nullableUtcTimestamp"
+                }
+              },
+              "required": [
+                "state",
+                "reason_code",
+                "position",
+                "evidence_source",
+                "confirmed_at_utc"
+              ],
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "state": {
+                        "const": "KNOWN"
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "position": {
+                        "type": "string"
+                      },
+                      "reason_code": {
+                        "type": "null"
+                      },
+                      "evidence_source": {
+                        "const": "INDEPENDENT_POSITION_EVIDENCE"
+                      },
+                      "confirmed_at_utc": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "state": {
+                        "enum": [
+                          "UNKNOWN",
+                          "UNAVAILABLE",
+                          "NOT_APPLICABLE"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "position": {
+                        "type": "null"
+                      },
+                      "reason_code": {
+                        "type": "string"
+                      },
+                      "evidence_source": {
+                        "const": "NONE"
+                      },
+                      "confirmed_at_utc": {
+                        "type": "null"
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "history": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "event_id": {
+                    "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/eventId"
+                  },
+                  "occurred_at_utc": {
+                    "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/utcTimestamp"
+                  },
+                  "stage": {
+                    "$ref": "urn:agrisense:p2:proposed:common:control-lifecycle:1.0.0#/$defs/stage"
+                  },
+                  "detail_code": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^[a-z][a-z0-9_]{2,63}$"
+                  }
+                },
+                "required": [
+                  "event_id",
+                  "occurred_at_utc",
+                  "stage",
+                  "detail_code"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 200
+            },
+            "execution_authority": {
+              "const": "BACKEND_ONLY"
+            },
+            "client_direct_actuation_permitted": {
+              "const": false
+            }
+          },
+          "required": [
+            "window_id",
+            "requested_target",
+            "lifecycle",
+            "expires_at_utc",
+            "confirmed_position",
+            "history",
+            "execution_authority",
+            "client_direct_actuation_permitted"
+          ]
+        }
+      },
+      "required": [
+        "window"
+      ]
+    }
+  }
+}

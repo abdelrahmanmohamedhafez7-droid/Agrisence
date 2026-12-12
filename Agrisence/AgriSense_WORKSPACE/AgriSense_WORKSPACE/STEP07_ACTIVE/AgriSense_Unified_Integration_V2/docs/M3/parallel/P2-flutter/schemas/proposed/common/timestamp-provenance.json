@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0",
+  "title": "Proposed mock-only timestamp and provenance fields",
+  "description": "UTC timestamp and provenance definitions. Every wire timestamp is UTC with a Z suffix; local rendering uses the scope timezone.",
+  "x-classification": "PROPOSED_MOCK_ONLY",
+  "x-production-approved": false,
+  "x-actual-backend-implementation-claim": false,
+  "$defs": {
+    "utcTimestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+      "description": "RFC 3339 date-time restricted to UTC (Z). Offsets other than Z are rejected."
+    },
+    "nullableUtcTimestamp": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/utcTimestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "durationSeconds": {
+      "type": "number",
+      "minimum": 0,
+      "x-unit": "s",
+      "description": "Duration in seconds."
+    },
+    "nullableDurationSeconds": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/durationSeconds"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "provenanceSource": {
+      "type": "string",
+      "enum": [
+        "MOCK_FIXTURE",
+        "MOCK_SIMULATION",
+        "CLIENT_SUPPLIED",
+        "EXTERNAL_PROVIDER",
+        "UNKNOWN"
+      ]
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "captured_at_utc"
+      ],
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/provenanceSource"
+        },
+        "captured_at_utc": {
+          "$ref": "#/$defs/nullableUtcTimestamp"
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 300
+        }
+      },
+      "description": "Origin of a value. Synthetic mock provenance never claims a live observation."
+    }
+  }
+}

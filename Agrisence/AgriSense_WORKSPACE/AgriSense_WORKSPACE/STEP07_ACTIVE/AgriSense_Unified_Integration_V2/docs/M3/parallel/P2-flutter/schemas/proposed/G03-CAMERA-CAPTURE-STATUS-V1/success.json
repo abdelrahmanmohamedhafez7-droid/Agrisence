@@ -1,0 +1,263 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-STATUS-V1:success:1.0.0",
+  "title": "G03-CAMERA-CAPTURE-STATUS-V1 proposed success response",
+  "description": "Proposed capture status. Requested, pending, captured, failed and blocked are distinct states. This schema describes a proposed mock-only response; it is not a current backend contract and no runtime observation is claimed.",
+  "x-classification": "PROPOSED_MOCK_ONLY",
+  "x-production-approved": false,
+  "x-actual-backend-implementation-claim": false,
+  "x-contract": {
+    "contract_id": "G03-CAMERA-CAPTURE-STATUS-V1",
+    "group": "G03",
+    "capability": "camera_capture",
+    "method": "GET",
+    "path": "/api/v2/units/{unit_id}/camera/captures/{capture_id}",
+    "scope": "UNIT",
+    "authentication_required": true,
+    "roles": [
+      "OWNER",
+      "MANAGER",
+      "OPERATOR",
+      "VIEWER"
+    ],
+    "idempotent": false,
+    "async": true,
+    "classification": "PROPOSED_MOCK_ONLY",
+    "http_status": 200
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "request_id",
+    "scope",
+    "data"
+  ],
+  "properties": {
+    "contract": {
+      "allOf": [
+        {
+          "$ref": "urn:agrisense:p2:proposed:common:version-info:1.0.0"
+        },
+        {
+          "properties": {
+            "contract_id": {
+              "const": "G03-CAMERA-CAPTURE-STATUS-V1"
+            }
+          }
+        }
+      ]
+    },
+    "request_id": {
+      "$ref": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0#/$defs/requestId"
+    },
+    "correlation_id": {
+      "$ref": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0#/$defs/correlationId"
+    },
+    "scope": {
+      "allOf": [
+        {
+          "$ref": "urn:agrisense:p2:proposed:common:scope-context:1.0.0"
+        },
+        {
+          "properties": {
+            "scope_level": {
+              "const": "UNIT"
+            }
+          }
+        }
+      ]
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "capture": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "capture_id": {
+              "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/captureId"
+            },
+            "crop_session_id": {
+              "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/cropSessionId"
+            },
+            "crop_id": {
+              "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/cropId"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "REQUESTED",
+                "PENDING",
+                "CAPTURED",
+                "FAILED",
+                "BLOCKED"
+              ]
+            },
+            "requested_at_utc": {
+              "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/utcTimestamp"
+            },
+            "updated_at_utc": {
+              "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/utcTimestamp"
+            },
+            "captured_at_utc": {
+              "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/nullableUtcTimestamp"
+            },
+            "expires_at_utc": {
+              "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/utcTimestamp"
+            },
+            "failure_code": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[a-z][a-z0-9_]{2,63}$"
+            },
+            "blocked_reason_code": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[a-z][a-z0-9_]{2,63}$"
+            },
+            "receipt_id": {
+              "oneOf": [
+                {
+                  "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/receiptId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "capture_id",
+            "crop_session_id",
+            "crop_id",
+            "status",
+            "requested_at_utc",
+            "updated_at_utc",
+            "captured_at_utc",
+            "expires_at_utc",
+            "failure_code",
+            "blocked_reason_code",
+            "receipt_id"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "const": "CAPTURED"
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "captured_at_utc": {
+                    "type": "string"
+                  },
+                  "failure_code": {
+                    "type": "null"
+                  },
+                  "blocked_reason_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "const": "FAILED"
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "failure_code": {
+                    "type": "string"
+                  },
+                  "captured_at_utc": {
+                    "type": "null"
+                  },
+                  "blocked_reason_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "const": "BLOCKED"
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "blocked_reason_code": {
+                    "type": "string"
+                  },
+                  "captured_at_utc": {
+                    "type": "null"
+                  },
+                  "failure_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "REQUESTED",
+                      "PENDING"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "captured_at_utc": {
+                    "type": "null"
+                  },
+                  "failure_code": {
+                    "type": "null"
+                  },
+                  "blocked_reason_code": {
+                    "type": "null"
+                  },
+                  "receipt_id": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "capture"
+      ]
+    }
+  }
+}

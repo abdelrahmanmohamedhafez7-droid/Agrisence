@@ -1,0 +1,223 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agrisense:p2:proposed:contract:G01-AUTH-LOGIN-V1:success:1.0.0",
+  "title": "G01-AUTH-LOGIN-V1 proposed success response",
+  "description": "Proposed sign-in. Establishes a session whose status and expiry are explicit; no current backend route implements it. This schema describes a proposed mock-only response; it is not a current backend contract and no runtime observation is claimed.",
+  "x-classification": "PROPOSED_MOCK_ONLY",
+  "x-production-approved": false,
+  "x-actual-backend-implementation-claim": false,
+  "x-contract": {
+    "contract_id": "G01-AUTH-LOGIN-V1",
+    "group": "G01",
+    "capability": "authentication",
+    "method": "POST",
+    "path": "/api/v2/auth/login",
+    "scope": "USER",
+    "authentication_required": false,
+    "roles": [],
+    "idempotent": true,
+    "async": false,
+    "classification": "PROPOSED_MOCK_ONLY",
+    "http_status": 200
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "request_id",
+    "scope",
+    "data"
+  ],
+  "properties": {
+    "contract": {
+      "allOf": [
+        {
+          "$ref": "urn:agrisense:p2:proposed:common:version-info:1.0.0"
+        },
+        {
+          "properties": {
+            "contract_id": {
+              "const": "G01-AUTH-LOGIN-V1"
+            }
+          }
+        }
+      ]
+    },
+    "request_id": {
+      "$ref": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0#/$defs/requestId"
+    },
+    "correlation_id": {
+      "$ref": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0#/$defs/correlationId"
+    },
+    "scope": {
+      "allOf": [
+        {
+          "$ref": "urn:agrisense:p2:proposed:common:scope-context:1.0.0"
+        },
+        {
+          "properties": {
+            "scope_level": {
+              "const": "USER"
+            }
+          }
+        }
+      ]
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "session": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "auth_session_id": {
+              "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/authSessionId"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "ACTIVE",
+                "EXPIRED",
+                "SIGNED_OUT"
+              ]
+            },
+            "issued_at_utc": {
+              "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/utcTimestamp"
+            },
+            "expires_at_utc": {
+              "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/nullableUtcTimestamp"
+            },
+            "signed_out_at_utc": {
+              "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/nullableUtcTimestamp"
+            }
+          },
+          "required": [
+            "auth_session_id",
+            "status",
+            "issued_at_utc",
+            "expires_at_utc",
+            "signed_out_at_utc"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "const": "ACTIVE"
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "expires_at_utc": {
+                    "type": "string"
+                  },
+                  "signed_out_at_utc": {
+                    "type": "null"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "const": "EXPIRED"
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "signed_out_at_utc": {
+                    "type": "null"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "const": "SIGNED_OUT"
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "expires_at_utc": {
+                    "type": "null"
+                  },
+                  "signed_out_at_utc": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "tokens": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "access_token": {
+                  "type": "string",
+                  "pattern": "^mock-access-[a-z0-9-]{8,64}$"
+                },
+                "token_type": {
+                  "const": "Bearer"
+                },
+                "expires_in_seconds": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 86400,
+                  "x-unit": "s"
+                }
+              },
+              "required": [
+                "access_token",
+                "token_type",
+                "expires_in_seconds"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "user": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "user_id": {
+              "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/userId"
+            },
+            "display_name": {
+              "$ref": "urn:agrisense:p2:proposed:common:localized-text:1.0.0"
+            }
+          },
+          "required": [
+            "user_id",
+            "display_name"
+          ]
+        }
+      },
+      "required": [
+        "session",
+        "tokens",
+        "user"
+      ]
+    }
+  }
+}

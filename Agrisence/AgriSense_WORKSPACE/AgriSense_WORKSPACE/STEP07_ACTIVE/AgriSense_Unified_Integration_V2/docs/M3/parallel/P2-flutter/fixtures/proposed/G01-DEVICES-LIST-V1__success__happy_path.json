@@ -1,0 +1,129 @@
+{
+  "fixture_id": "G01-DEVICES-LIST-V1__success__happy_path",
+  "classification": "PROPOSED_MOCK_ONLY",
+  "production_approved": false,
+  "actual_backend_implementation_claim": false,
+  "synthetic_provenance": {
+    "synthetic": true,
+    "generator": "P2 CP02B-R1B proposed fixture generator (deterministic, build-time)",
+    "authored_at_utc": "2026-12-12T09:00:00Z",
+    "source_observation": null,
+    "note": "Synthetic mock-only fixture authored for the R1B proposal; it is not an observed backend response and no runtime verification is claimed."
+  },
+  "contract_id": "G01-DEVICES-LIST-V1",
+  "contract_version": "1.0.0",
+  "schema_version": "1.0.0",
+  "variant": "success",
+  "scenario": "HAPPY_PATH",
+  "applicable_screen": "SCR-B03",
+  "http_method": "GET",
+  "mock_path": "/api/v2/units/unit-greenhouse-01/devices",
+  "expected_status": 200,
+  "scope": {
+    "scope_level": "UNIT",
+    "farm_id": "farm-nile-delta-01",
+    "unit_id": "unit-greenhouse-01",
+    "environment": "greenhouse",
+    "timezone": "Africa/Cairo",
+    "window_id": null
+  },
+  "schema_refs": {
+    "request": "urn:agrisense:p2:proposed:contract:G01-DEVICES-LIST-V1:no-body:1.0.0",
+    "response": "urn:agrisense:p2:proposed:contract:G01-DEVICES-LIST-V1:success:1.0.0"
+  },
+  "request_validation": "VALID",
+  "request": {
+    "path_params": {
+      "unit_id": "unit-greenhouse-01"
+    },
+    "query": {
+      "page_size": 50
+    },
+    "headers": {
+      "x-request-id": "req-00000053",
+      "x-correlation-id": "cor-00000053",
+      "authorization": "Bearer mock-access-token-0001"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "contract": {
+        "contract_id": "G01-DEVICES-LIST-V1",
+        "contract_version": "1.0.0",
+        "schema_version": "1.0.0",
+        "classification": "PROPOSED_MOCK_ONLY",
+        "production_approved": false,
+        "actual_backend_implementation_claim": false,
+        "generated_at_utc": "2026-12-12T09:00:00Z"
+      },
+      "request_id": "req-00000053",
+      "correlation_id": "cor-00000053",
+      "scope": {
+        "scope_level": "UNIT",
+        "farm_id": "farm-nile-delta-01",
+        "unit_id": "unit-greenhouse-01",
+        "environment": "greenhouse",
+        "timezone": "Africa/Cairo",
+        "window_id": null
+      },
+      "data": {
+        "unit_id": "unit-greenhouse-01",
+        "sensors_registry": [
+          {
+            "sensor_id": "sen-bme280-01",
+            "device_id": "dev-esp32-01",
+            "role": "AIR_TEMPERATURE",
+            "source_type": "INDOOR_PAYLOAD",
+            "enabled": true,
+            "features": [
+              "Tair",
+              "Rhair"
+            ]
+          },
+          {
+            "sensor_id": "sen-soil-01",
+            "device_id": "dev-esp32-01",
+            "role": "SOIL_MOISTURE",
+            "source_type": "OPTIONAL_SENSOR",
+            "enabled": false,
+            "features": [
+              "soil_moisture"
+            ]
+          }
+        ],
+        "sensors_mapping": [
+          {
+            "sensor_id": "sen-bme280-01",
+            "feature_key": "Tair",
+            "binding_status": "ACTIVE"
+          },
+          {
+            "sensor_id": "sen-bme280-01",
+            "feature_key": "Rhair",
+            "binding_status": "ACTIVE"
+          },
+          {
+            "sensor_id": "sen-soil-01",
+            "feature_key": "soil_moisture",
+            "binding_status": "DISABLED"
+          }
+        ],
+        "pagination": {
+          "page_size": 50,
+          "returned_count": 2,
+          "next_cursor": null,
+          "has_more": false
+        }
+      }
+    }
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "json-sorted-keys-compact-utf8",
+    "sha256": "159c16df96ab486c48e9d76f110f9bc299ed9cda0b3dd32452f1fdd23ec120eb"
+  }
+}

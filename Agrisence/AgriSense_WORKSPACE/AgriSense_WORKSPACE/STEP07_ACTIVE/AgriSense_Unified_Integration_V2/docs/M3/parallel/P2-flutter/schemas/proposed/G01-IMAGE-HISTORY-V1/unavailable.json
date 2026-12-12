@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agrisense:p2:proposed:contract:G01-IMAGE-HISTORY-V1:unavailable:1.0.0",
+  "title": "G01-IMAGE-HISTORY-V1 proposed unavailable response",
+  "description": "Proposed dependency-unavailable response. It is retryable and always carries a retry delay; it is never encoded as a success or as an empty result.",
+  "x-classification": "PROPOSED_MOCK_ONLY",
+  "x-production-approved": false,
+  "x-actual-backend-implementation-claim": false,
+  "x-contract": {
+    "contract_id": "G01-IMAGE-HISTORY-V1",
+    "group": "G01",
+    "capability": "scoped_history",
+    "method": "GET",
+    "path": "/api/v2/units/{unit_id}/disease-images",
+    "scope": "UNIT",
+    "authentication_required": true,
+    "roles": [
+      "OWNER",
+      "MANAGER",
+      "OPERATOR",
+      "VIEWER"
+    ],
+    "idempotent": false,
+    "async": false,
+    "classification": "PROPOSED_MOCK_ONLY",
+    "http_status": [
+      503
+    ],
+    "error_codes": [
+      "PROVIDER_DEGRADED",
+      "SERVICE_UNAVAILABLE"
+    ]
+  },
+  "allOf": [
+    {
+      "$ref": "urn:agrisense:p2:proposed:common:error-envelope:1.0.0"
+    },
+    {
+      "properties": {
+        "contract": {
+          "properties": {
+            "contract_id": {
+              "const": "G01-IMAGE-HISTORY-V1"
+            }
+          }
+        },
+        "scope": {
+          "if": {
+            "type": "object"
+          },
+          "then": {
+            "properties": {
+              "scope_level": {
+                "const": "UNIT"
+              }
+            }
+          }
+        },
+        "error": {
+          "properties": {
+            "code": {
+              "enum": [
+                "PROVIDER_DEGRADED",
+                "SERVICE_UNAVAILABLE"
+              ]
+            }
+          }
+        }
+      },
+      "required": [
+        "contract",
+        "scope",
+        "error"
+      ]
+    }
+  ]
+}

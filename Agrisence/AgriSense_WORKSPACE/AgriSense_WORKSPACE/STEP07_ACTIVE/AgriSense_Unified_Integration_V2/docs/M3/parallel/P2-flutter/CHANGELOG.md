@@ -1,5 +1,21 @@
 # P2 Flutter Integration Changelog
 
+## 2026-12-12 — CP02B-R1B proposed schema package (local, not accepted)
+
+Checkpoint `P2_CP02B_R1B_PROPOSED_SCHEMA_PACKAGE`.
+
+- Qualified the proposed mock-only contract package on working branch `arena/9531ab45-agrisence` from entry `82ea7df529cdcadc9f05894243866b8c24ead3f9` (tree `dd4330fa84a2d4435a60ebaf3869a6e0af14901d`, parent `fe8b222f6380639bd9d179203273b6d5aa5d47ed`). Nothing was committed or published.
+- Recorded entry evidence under `evidence/cp02b-r1b/`: entry integrity record (`120` package files, artifact manifest `119/119`, four historical transfer inventories re-verified against the commits they produced) and a remote-ref snapshot.
+- Added `schemas/proposed/` (`128` JSON Schema 2020-12 files: `14` common, `114` contract) and `fixtures/proposed/` (`263` synthetic fixtures: `54` success, `6` pending, `149` failure, `54` unavailable), each flagged `PROPOSED_MOCK_ONLY` and separated from the observed `fixtures/current/` and `schemas/current/`.
+- Added `contracts/proposed/contract-index.json` and `FUTURE_CONTRACTS.md` for the `27` proposed `G01`–`G06` contracts, with safety constants (`execution_authority=BACKEND_ONLY`, `client_direct_actuation_permitted=false`, no automatic treatment, no diagnosis from an upload receipt, no pre-plant actuation).
+- Typed all `61` `FUTURE_PROPOSED` bindings in `contracts/SCREEN_FIELD_BINDING_MATRIX.json` and `contracts/proposed/FIELD_REQUIREMENTS.{json,md}` against the proposed schemas and resolved `18` multi-candidate owners. Binding counts are unchanged: `9` observed, `0` source-derived, `1` presentation-derived, `5` local UI state, `61` future proposed, `36` unresolved fail-closed.
+- Classified the `36` unresolved bindings `A`–`F` against the pinned backend source in `evidence/cp02b-r1b/field-resolution-report.json` and `FIELD_RESOLUTION_REPORT.md` (`A 4`, `B 9`, `C 1`, `D 11`, `E 4`, `F 7`; `92` source references verified across `17` files). No binding was re-categorized and the report claims no runtime verification.
+- Added `conformance/validate_cp02b_r1b.py` (`14` independent verification items) and `conformance/test_cp02b_r1b.py` (`13` isolated semantic negatives), and `evidence/cp02b-r1b/r1b-package-qualification.md`.
+- Corrected the authorized-diagnostics screen reference in `architecture/FLUTTER_APPLICATION_ARCHITECTURE.md` from `SCR-I06` to `SCR-I05`, matching `design/screen-contracts.json` (`SCR-I05` Authorized Diagnostics, `SCR-I06` Proposed Component-Version Management).
+- Synchronized `STATUS.{json,md}`, `HANDOFF_MANIFEST.json`, `README.md`, `RECOVERY.md`, `gaps/current-future-gap-matrix.md`, `design/screen-contracts.json`, `manifests/contract-manifest.json`, `manifests/artifact-manifest.json` and wrote `evidence/cp02b-r1b/transfer-inventory.json` relative to `82ea7df529cdcadc9f05894243866b8c24ead3f9`.
+- Replaced `HANDOFF_MANIFEST.json` `scope.mock_server_implemented` with `proposed_contract_mock_server_implemented=false` and `fixture_replay_loopback_adapter_present=true`, because the package contains the loopback fixture-replay adapter `mock/server.py` from the CP02B partial recovery.
+- No backend source file was modified, no runtime probe was executed, and no production exposure, lane, project or external-team acceptance was granted.
+
 ## 2026-12-12 — CP02A architecture, bilingual design system, screen contracts & CP01 final correction
 
 - Verified Central publication of CP01-R4 entry `28b9fabcc47a5a9cc627799a7107b39a89ba6f87` (tree `8c7f1b325b70daea41f97ee0cd56acf8e950b557`, parent `89832b6a0c685fc0198ac3f81f751c877b470bd2`, `78` files, `664,167` bytes) onto `refs/heads/parallel/p2-flutter-handoff`.

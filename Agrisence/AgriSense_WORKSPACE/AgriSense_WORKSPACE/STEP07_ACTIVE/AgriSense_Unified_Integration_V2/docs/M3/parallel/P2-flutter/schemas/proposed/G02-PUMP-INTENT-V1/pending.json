@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agrisense:p2:proposed:contract:G02-PUMP-INTENT-V1:pending:1.0.0",
+  "title": "G02-PUMP-INTENT-V1 proposed pending response",
+  "description": "Proposed pending response. It is the success response narrowed to the pending state; a pending operation is never presented as completed.",
+  "x-classification": "PROPOSED_MOCK_ONLY",
+  "x-production-approved": false,
+  "x-actual-backend-implementation-claim": false,
+  "x-contract": {
+    "contract_id": "G02-PUMP-INTENT-V1",
+    "group": "G02",
+    "capability": "irrigation_control_intent",
+    "method": "POST",
+    "path": "/api/v2/units/{unit_id}/irrigation/intent",
+    "scope": "UNIT",
+    "authentication_required": true,
+    "roles": [
+      "OWNER",
+      "MANAGER",
+      "OPERATOR"
+    ],
+    "idempotent": true,
+    "async": true,
+    "classification": "PROPOSED_MOCK_ONLY",
+    "http_status": 202
+  },
+  "allOf": [
+    {
+      "$ref": "urn:agrisense:p2:proposed:contract:G02-PUMP-INTENT-V1:success:1.0.0"
+    },
+    {
+      "properties": {
+        "data": {
+          "type": "object",
+          "required": [
+            "intent"
+          ],
+          "properties": {
+            "intent": {
+              "type": "object",
+              "required": [
+                "lifecycle"
+              ],
+              "properties": {
+                "lifecycle": {
+                  "type": "object",
+                  "required": [
+                    "stage"
+                  ],
+                  "properties": {
+                    "stage": {
+                      "const": "REQUESTED"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "data"
+      ]
+    }
+  ]
+}

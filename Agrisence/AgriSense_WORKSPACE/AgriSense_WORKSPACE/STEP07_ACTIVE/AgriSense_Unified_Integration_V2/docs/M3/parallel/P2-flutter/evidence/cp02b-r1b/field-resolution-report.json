@@ -1,0 +1,1792 @@
+{
+  "checkpoint": "P2_CP02B_R1B_PROPOSED_SCHEMA_PACKAGE",
+  "entry": "82ea7df529cdcadc9f05894243866b8c24ead3f9",
+  "base": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "field_count": 36,
+  "source_kind_reviewed": "UNRESOLVED_FAIL_CLOSED",
+  "matrix_changed": false,
+  "runtime_verified": false,
+  "backend_modified": false,
+  "outcome_taxonomy_origin": "Defined in this package. No external A-F definition was found in the repository or in the R1A evidence; the labels below are the R1B definition and are stated here so that every assignment can be checked against it.",
+  "outcomes": {
+    "A": {
+      "label": "OBSERVED_IN_PINNED_FIXTURE",
+      "definition": "The value is present in a pinned observed fixture of an endpoint the screen already lists, at a provable JSON pointer. Candidate for CURRENT_OBSERVED (single fixture, not exhaustive) after General Central approval.",
+      "count": 4
+    },
+    "B": {
+      "label": "SOURCE_DERIVED_ON_LISTED_READ",
+      "definition": "The pinned source produces the value on a read-only (GET) endpoint the screen already lists, but no pinned fixture contains it and the wire name or shape differs from the screen-local key. Candidate for CURRENT_SOURCE_DERIVED (pointer plus source provenance) or PRESENTATION_DERIVED after General Central approval and runtime verification.",
+      "count": 9
+    },
+    "C": {
+      "label": "SOURCE_BACKED_OTHER_OPERATION",
+      "definition": "The pinned source produces the value only outside the response object the mapping key names (another operation, such as a by-id read instead of the list item). Remains fail-closed for this screen.",
+      "count": 1
+    },
+    "D": {
+      "label": "SOURCE_BACKED_EVALUATION_OR_MUTATION_ONLY",
+      "definition": "The pinned source produces the value only in a request or response of an evaluating or mutating operation (POST/PUT), never in a read projection. Remains fail-closed; no mutation or evaluation may be triggered to display it.",
+      "count": 11
+    },
+    "E": {
+      "label": "CLIENT_LOCAL_NO_WIRE_FIELD",
+      "definition": "No backend field exists; the value is produced by the client (build info, environment profile, cache, redacted log buffer). Candidate for LOCAL_UI_STATE_PROPOSED.",
+      "count": 4
+    },
+    "F": {
+      "label": "NO_SOURCE_LITERAL_NEEDS_CONTRACT",
+      "definition": "No backend literal exists and the value is a server-side concept. Only an approved proposed contract can define it. Remains fail-closed.",
+      "count": 7
+    }
+  },
+  "outcome_counts": {
+    "A": 4,
+    "B": 9,
+    "C": 1,
+    "D": 11,
+    "E": 4,
+    "F": 7
+  },
+  "verification": {
+    "source_references": 92,
+    "source_references_verified": 92,
+    "source_files": 17,
+    "method": "Each source reference was checked against the pinned entry commit: the git blob sha1 of the file equals the sha1 recorded in evidence/cp02b-r1b/entry-integrity-record.json and the named symbol occurs inside the recorded line range."
+  },
+  "fields": [
+    {
+      "screen_id": "SCR-B05",
+      "mapping_key": "crops[].greenhouse_supported",
+      "ui_purpose": "Environment pill",
+      "outcome": "C",
+      "outcome_label": "SOURCE_BACKED_OTHER_OPERATION",
+      "finding": "The list response of GET /api/v1/profiles/crops carries only id, display_name and enabled per item; there is no greenhouse flag. The per-crop document returned by GET /api/v1/profiles/crops/{crop_id} carries supported_environments (a list of environment names; \"greenhouse\" appears for 9 of the 20 pinned crops). The screen-local boolean is not a wire field; it would be a membership test over another operation.",
+      "source": [
+        {
+          "file": "api/app.py",
+          "symbol": "list_crops",
+          "line_start": 679,
+          "line_end": 681,
+          "git_blob_sha1": "3f06c080619ecc19c8b9220e908daebf52ed6cb3"
+        },
+        {
+          "file": "api/app.py",
+          "symbol": "get_crop",
+          "line_start": 684,
+          "line_end": 689,
+          "git_blob_sha1": "3f06c080619ecc19c8b9220e908daebf52ed6cb3"
+        },
+        {
+          "file": "services/profile_service.py",
+          "symbol": "list_crops",
+          "line_start": 59,
+          "line_end": 65,
+          "git_blob_sha1": "4caab9802856cdd8407f5c32aa4685374b6920c6"
+        },
+        {
+          "file": "services/profile_service.py",
+          "symbol": "get_crop",
+          "line_start": 67,
+          "line_end": 71,
+          "git_blob_sha1": "4caab9802856cdd8407f5c32aa4685374b6920c6"
+        },
+        {
+          "file": "config/profiles_dynamic_draft.json",
+          "symbol": "supported_environments",
+          "line_start": 1,
+          "line_end": 3794,
+          "whole_file": true,
+          "git_blob_sha1": "784b4dd61dc9f178c0392b257b537f6d152749b8"
+        }
+      ],
+      "source_pointer": "/supported_environments",
+      "source_operation": "ep_v1_profiles_crops_by_id_get",
+      "source_operation_listed_by_screen": true,
+      "related_source_pointer": null,
+      "observed_fixture": null,
+      "observed_pointer": null,
+      "observed_value_summary": null,
+      "recommended_disposition": "Remains UNRESOLVED_FAIL_CLOSED. Either approve a presentation derivation that fans out one by-id read per crop, or carry the flag on the list item in an approved contract.",
+      "unblock_requirements": [
+        "General Central decision between an N+1 by-id derivation and a list-item contract field",
+        "Definition of cache invalidation for the flag"
+      ],
+      "hazards": [
+        "20 crops mean 20 by-id reads; the profile document is mutable at runtime through PUT and reload, so a cached flag can go stale",
+        "A by-id read of an unknown crop returns 404"
+      ],
+      "proposed_owner_candidate": null,
+      "matrix_source_kind": "UNRESOLVED_FAIL_CLOSED",
+      "matrix_changed": false,
+      "runtime_verified": false,
+      "source_operation_method": "GET",
+      "source_operation_path": "/api/v1/profiles/crops/{crop_id}"
+    },
+    {
+      "screen_id": "SCR-B05",
+      "mapping_key": "models_registry",
+      "ui_purpose": "Separate Climate/Disease ML badge (tomato/cucumber only)",
+      "outcome": "A",
+      "outcome_label": "OBSERVED_IN_PINNED_FIXTURE",
+      "finding": "GET /api/v1/models/registry returns the registry document itself. The pinned fixture shows model_version, input_contract, configured_roles, crop_models (tomato and cucumber with enabled), default_crop and registered_adapter_types. The screen-local key is an alias for the whole response; the \"tomato/cucumber only\" badge is derived from /crop_models/*/enabled.",
+      "source": [
+        {
+          "file": "api/app.py",
+          "symbol": "get_model_registry",
+          "line_start": 524,
+          "line_end": 546,
+          "git_blob_sha1": "3f06c080619ecc19c8b9220e908daebf52ed6cb3"
+        },
+        {
+          "file": "config/model_config.json",
+          "symbol": "deployment_policy",
+          "line_start": 24,
+          "line_end": 34,
+          "git_blob_sha1": "9818ec3049375970a3a593aa3b58fc827fa61f50"
+        },
+        {
+          "file": "config/crop_models.json",
+          "symbol": "crops",
+          "line_start": 4,
+          "line_end": 17,
+          "git_blob_sha1": "c833c5e5ee55de09a30f282265344fb6b8f79b90"
+        }
+      ],
+      "source_pointer": "/",
+      "source_operation": "ep_v1_models_registry_get",
+      "source_operation_listed_by_screen": true,
+      "related_source_pointer": null,
+      "observed_fixture": "fixtures/current/get_api_v1_models_registry.200.json",
+      "observed_pointer": "/",
+      "observed_value_summary": "object with keys ['configured_roles', 'crop_models', 'default_crop', 'input_contract', 'model_version', 'note', 'outputs', 'registered_adapter_types']",
+      "recommended_disposition": "Candidate for CURRENT_OBSERVED with the root pointer (single fixture, not exhaustive) or for PRESENTATION_DERIVED with input /crop_models. Requires approval of the alias and of the badge derivation.",
+      "unblock_requirements": [
+        "Approval of the root alias models_registry -> /",
+        "Approval of the badge derivation from /crop_models/*/enabled"
+      ],
+      "hazards": [
+        "The registry is global and is not farm, unit or crop-session scoped; the badge must not imply that a model is loaded for the user crop"
+      ],
+      "proposed_owner_candidate": null,
+      "matrix_source_kind": "UNRESOLVED_FAIL_CLOSED",
+      "matrix_changed": false,
+      "runtime_verified": false,
+      "source_operation_method": "GET",
+      "source_operation_path": "/api/v1/models/registry"
+    },
+    {
+      "screen_id": "SCR-B06",
+      "mapping_key": "422 detail[]",
+      "ui_purpose": "Inline field validation errors",
+      "outcome": "A",
+      "outcome_label": "OBSERVED_IN_PINNED_FIXTURE",
+      "finding": "The pinned negative fixture for POST /api/v1/workflow/evaluate shows the framework request-validation shape {\"detail\": [{\"type\", \"loc\", \"msg\", \"input\"}]} at /detail. The screen-local key is an alias for /detail with list shape. The list is produced by the framework validation handler, not by pinned application code.",
+      "source": [
+        {
+          "file": "api/unified_workflow.py",
+          "symbol": "WorkflowRequest",
+          "line_start": 69,
+          "line_end": 81,
+          "git_blob_sha1": "448f4a6886b82eeddbf38cc2b6f895c36f25c849"
+        },
+        {
+          "file": "api/unified_workflow.py",
+          "symbol": "evaluate_workflow",
+          "line_start": 1407,
+          "line_end": 1416,
+          "git_blob_sha1": "448f4a6886b82eeddbf38cc2b6f895c36f25c849"
+        }
+      ],
+      "source_pointer": "/detail",
+      "source_operation": "ep_v1_workflow_evaluate_post",
+      "source_operation_listed_by_screen": true,
+      "related_source_pointer": null,
+      "observed_fixture": "fixtures/current/post_api_v1_workflow_evaluate.extra_forbidden.422.json",
+      "observed_pointer": "/detail",
+      "observed_value_summary": "array[1]",
+      "recommended_disposition": "Candidate for CURRENT_OBSERVED with pointer /detail on ep_v1_workflow_evaluate_post (single negative fixture). The client must branch on the JSON type of detail.",
+      "unblock_requirements": [
+        "Approval of the type branch (list versus string) as a client contract",
+        "A decision on which of the two listed POST endpoints the binding names"
+      ],
+      "hazards": [
+        "The list shape is not uniform across 422 responses: application-raised 422s use HTTPException(detail=str) and return {\"detail\": \"<string>\"} (for example evaluate_pre_planting on ValueError, get_irrigation_state, pump and vent handlers)",
+        "A client must never assume a list or index into it blindly"
+      ],
+      "proposed_owner_candidate": null,
+      "matrix_source_kind": "UNRESOLVED_FAIL_CLOSED",
+      "matrix_changed": false,
+      "runtime_verified": false,
+      "source_operation_method": "POST",
+      "source_operation_path": "/api/v1/workflow/evaluate"
+    },
+    {
+      "screen_id": "SCR-C03",
+      "mapping_key": "factor_checks[]",
+      "ui_purpose": "Parameter vs optimal range rows",
+      "outcome": "F",
+      "outcome_label": "NO_SOURCE_LITERAL_NEEDS_CONTRACT",
+      "finding": "No factor_checks literal exists. The pre-planting response carries per-crop criteria records, coverage, critical_criteria and field_provenance; these differ in name and shape from \"parameter versus optimal range rows\".",
+      "source": [
+        {
+          "file": "rules/rule2_comprehensive.py",
+          "symbol": "assess_crop",
+          "line_start": 896,
+          "line_end": 1316,
+          "git_blob_sha1": "1c087b41d81a10a7c07427f031911bbc33ee2fd4"
+        },
+        {
+          "file": "rules/rule2_comprehensive.py",
+          "symbol": "evaluate_crops",
+          "line_start": 1317,
+          "line_end": 1437,
+          "git_blob_sha1": "1c087b41d81a10a7c07427f031911bbc33ee2fd4"
+        }
+      ],
+      "source_pointer": null,
+      "source_operation": "ep_v1_pre_planting_evaluate_post",
+      "source_operation_listed_by_screen": true,
+      "related_source_pointer": "/results/rule2/ranked_crops/*/criteria",
+      "observed_fixture": null,
+      "observed_pointer": null,
+      "observed_value_summary": null,
+      "recommended_disposition": "Remains UNRESOLVED_FAIL_CLOSED. An approved contract must define the row shape (parameter, measured value, optimal range, unit, state).",
+      "unblock_requirements": [
+        "Approved contract defining the factor-check row",
+        "Definition of the unit and range source"
+      ],
+      "hazards": [
+        "The pinned pre-planting response is explicitly advisory (planting_clearance, weather_suitability_scored=false, no_final_crop_recommendation=true); a factor table must not read as a clearance checklist"
+      ],
+      "proposed_owner_candidate": null,
+      "matrix_source_kind": "UNRESOLVED_FAIL_CLOSED",
+      "matrix_changed": false,
+      "runtime_verified": false,
+      "source_operation_method": "POST",
+      "source_operation_path": "/api/v1/pre-planting/evaluate"
+    },
+    {
+      "screen_id": "SCR-C03",
+      "mapping_key": "limitations[]",
+      "ui_purpose": "Scientific limitations",
+      "outcome": "D",
+      "outcome_label": "SOURCE_BACKED_EVALUATION_OR_MUTATION_ONLY",
+      "finding": "limitations exists per ranked crop in the pre-planting evaluation response (results.rule2.ranked_crops[].limitations), not as a screen-level list and not in any GET.",
+      "source": [
+        {
+          "file": "rules/rule2_comprehensive.py",
+          "symbol": "assess_crop",
+          "line_start": 896,
+          "line_end": 1316,
+          "git_blob_sha1": "1c087b41d81a10a7c07427f031911bbc33ee2fd4"
+        },
+        {
+          "file": "rules/rule2_comprehensive.py",
+          "symbol": "evaluate_crops",
+          "line_start": 1317,
+          "line_end": 1437,
+          "git_blob_sha1": "1c087b41d81a10a7c07427f031911bbc33ee2fd4"
+        }
+      ],
+      "source_pointer": "/results/rule2/ranked_crops/*/limitations",
+      "source_operation": "ep_v1_pre_planting_evaluate_post",
+      "source_operation_listed_by_screen": true,
+      "related_source_pointer": null,
+      "observed_fixture": null,
+      "observed_pointer": null,
+      "observed_value_summary": null,
+      "recommended_disposition": "Remains UNRESOLVED_FAIL_CLOSED. Evaluation-only and per-crop, while the screen maps a top-level list.",
+      "unblock_requirements": [
+        "Approved read projection or contract carrying a screen-level limitations list"
+      ],
+      "hazards": [
+        "Limitation text is crop-specific and must not be flattened across crops"
+      ],
+      "proposed_owner_candidate": null,
+      "matrix_source_kind": "UNRESOLVED_FAIL_CLOSED",
+      "matrix_changed": false,
+      "runtime_verified": false,
+      "source_operation_method": "POST",
+      "source_operation_path": "/api/v1/pre-planting/evaluate"
+    },
+    {
+      "screen_id": "SCR-C03",
+      "mapping_key": "region_trust",
+      "ui_purpose": "Trusted farm_locations vs caller-declared unverified label",
+      "outcome": "D",
+      "outcome_label": "SOURCE_BACKED_EVALUATION_OR_MUTATION_ONLY",
+      "finding": "No region_trust literal exists. The pre-planting evaluation response carries context.season_region.farm_region_trusted and, per crop, season_region.region.status (region_supported, region_unsupported, not_declared) with farm_region_source. The value exists only in the POST evaluation response.",
+      "source": [
+        {
+          "file": "services/preplanting_service.py",
+          "symbol": "evaluate_preplanting",
+          "line_start": 418,
+          "line_end": 690,
+          "git_blob_sha1": "b44a43273aa1cd5b1932e573280089c8386fed6d"
+        },
+        {
+          "file": "services/preplanting_service.py",
+          "symbol": "season_region_active",
+          "line_start": 590,
+          "line_end": 593,
+          "git_blob_sha1": "b44a43273aa1cd5b1932e573280089c8386fed6d"
+        },
+        {
+          "file": "services/preplanting_service.py",
+          "symbol": "season_region",
+          "line_start": 638,
+          "line_end": 638,
+          "git_blob_sha1": "b44a43273aa1cd5b1932e573280089c8386fed6d"
+        },
+        {
+          "file": "rules/rule2_comprehensive.py",
+          "symbol": "_season_region_block",
+          "line_start": 1439,
+          "line_end": 1502,
+          "git_blob_sha1": "1c087b41d81a10a7c07427f031911bbc33ee2fd4"
+        }
+      ],
+      "source_pointer": "/context/season_region/farm_region_trusted",
+      "source_operation": "ep_v1_pre_planting_evaluate_post",
+      "source_operation_listed_by_screen": true,
+      "related_source_pointer": null,
+      "observed_fixture": null,
+      "observed_pointer": null,
+      "observed_value_summary": null,
+      "recommended_disposition": "Remains UNRESOLVED_FAIL_CLOSED. Evaluation-only: a read-only screen would have to re-POST an evaluation to display it.",
+      "unblock_requirements": [
+        "Approved read projection or contract carrying the trust flag"
+      ],
+      "hazards": [
+        "The flag is derived from the request context; the UI must not present the region as verified when it is false or null"
+      ],
+      "proposed_owner_candidate": null,
+      "matrix_source_kind": "UNRESOLVED_FAIL_CLOSED",
+      "matrix_changed": false,
+      "runtime_verified": false,
+      "source_operation_method": "POST",
+      "source_operation_path": "/api/v1/pre-planting/evaluate"
+    },
+    {
+      "screen_id": "SCR-D03",
+      "mapping_key": "sensor.calibration_status",
+      "ui_purpose": "Calibrated vs Uncalibrated badge",
+      "outcome": "F",
+      "outcome_label": "NO_SOURCE_LITERAL_NEEDS_CONTRACT",
+      "finding": "No calibration status field exists. Calibration appears only as free text in registry descriptions and in the disabled state of the optional sources.",
+      "source": [
+        {
+          "file": "config/sensors_registry.json",
+          "symbol": "description",
+          "line_start": 1,
+          "line_end": 74,
+          "whole_file": true,
+          "git_blob_sha1": "a6f6b0967739688fa347caddb807e300f1787d28"
+        },
+        {
+          "file": "config/feature_mapping.json",
+          "symbol": "optional_rule_features",
+          "line_start": 1,
+          "line_end": 190,
+          "whole_file": true,
+          "git_blob_sha1": "72f16262b6ef7e33b5284d3f700044acf17e16af"
+        }
+      ],
+      "source_pointer": null,
+      "source_operation": "ep_v1_sensors_registry_get",
+      "source_operation_listed_by_screen": true,
+      "related_source_pointer": null,
+      "observed_fixture": null,
+      "observed_pointer": null,
+      "observed_value_summary": null,
+      "recommended_disposition": "Remains UNRESOLVED_FAIL_CLOSED. Needs an approved contract.",
+      "unblock_requirements": [
+        "Approved contract with a calibration state, date and provenance"
+      ],
+      "hazards": [
+        "A \"Calibrated\" badge must never be derived from description text"
+      ],
+      "proposed_owner_candidate": null,
+      "matrix_source_kind": "UNRESOLVED_FAIL_CLOSED",
+      "matrix_changed": false,
+      "runtime_verified": false,
+      "source_operation_method": "GET",
+      "source_operation_path": "/api/v1/sensors/registry"
+    },
+    {
+      "screen_id": "SCR-D03",
+      "mapping_key": "sensor.last_reading",
+      "ui_purpose": "Value + UTC->local time",
+      "outcome": "F",
+      "outcome_label": "NO_SOURCE_LITERAL_NEEDS_CONTRACT",
+      "finding": "No per-sensor last reading exists in the registry, mapping or IoT status responses. Readings are accepted by POST /api/v1/readings into an in-memory buffer; the pinned IoT status fixture carries only mode and actuation_enabled and the health fixture carries only a global buffered_readings count.",
+      "source": [
+        {
+          "file": "api/app.py",
+          "symbol": "add_reading",
+          "line_start": 2278,
+          "line_end": 2286,
+          "git_blob_sha1": "3f06c080619ecc19c8b9220e908daebf52ed6cb3"
+        },
+        {
+          "file": "api/app.py",
+          "symbol": "iot_status",
+          "line_start": 482,
+          "line_end": 485,
+          "git_blob_sha1": "3f06c080619ecc19c8b9220e908daebf52ed6cb3"
+        },
+        {
+          "file": "api/app.py",
+          "symbol": "health",
+          "line_start": 446,
+          "line_end": 462,
+          "git_blob_sha1": "3f06c080619ecc19c8b9220e908daebf52ed6cb3"
+        }
+      ],
+      "source_pointer": null,
+      "source_operation": null,
+      "source_operation_listed_by_screen": null,
+      "related_source_pointer": null,
+      "observed_fixture": null,
+      "observed_pointer": null,
+      "observed_value_summary": null,
+      "recommended_disposition": "Remains UNRESOLVED_FAIL_CLOSED. Needs an approved telemetry contract.",
+      "unblock_requirements": [
+        "Approved contract exposing a per-sensor reading with timestamp, unit and quality"
+      ],
+      "hazards": [
+        "The global health counter is not a per-sensor reading and is not scope-specific"
+      ],
+      "proposed_owner_candidate": null,
+      "matrix_source_kind": "UNRESOLVED_FAIL_CLOSED",
+      "matrix_changed": false,
+      "runtime_verified": false
+    },
+    {
+      "screen_id": "SCR-D03",
+      "mapping_key": "sensor.type",
+      "ui_purpose": "Hardware model",
+      "outcome": "F",
+      "outcome_label": "NO_SOURCE_LITERAL_NEEDS_CONTRACT",
+      "finding": "No hardware model field exists. The registry carries source_type (legacy_payload, external_payload, optional_sensor, api_provider) and free-text description; neither is a hardware model.",
+      "source": [
+        {
+          "file": "api/app.py",
+          "symbol": "get_sensor_registry",
+          "line_start": 611,
+          "line_end": 613,
+          "git_blob_sha1": "3f06c080619ecc19c8b9220e908daebf52ed6cb3"
+        },
+        {
+          "file": "config/sensors_registry.json",
+          "symbol": "source_type",
+          "line_start": 1,
+          "line_end": 74,
+          "whole_file": true,
+          "git_blob_sha1": "a6f6b0967739688fa347caddb807e300f1787d28"
+        }
+      ],
+      "source_pointer": null,
+      "source_operation": "ep_v1_sensors_registry_get",
+      "source_operation_listed_by_screen": true,
+      "related_source_pointer": "/sensors/*/source_type",
+      "observed_fixture": null,
+      "observed_pointer": null,
+      "observed_value_summary": null,
+      "recommended_disposition": "Remains UNRESOLVED_FAIL_CLOSED. Needs an approved device or sensor contract.",
+      "unblock_requirements": [
+        "Approved contract with a hardware model field and its provenance"
+      ],
+      "hazards": [
+        "source_type is a payload classification and must never be rendered as a hardware model"
+      ],
+      "proposed_owner_candidate": null,
+      "matrix_source_kind": "UNRESOLVED_FAIL_CLOSED",
+      "matrix_changed": false,
+      "runtime_verified": false,
+      "source_operation_method": "GET",
+      "source_operation_path": "/api/v1/sensors/registry"
+    },
+    {
+      "screen_id": "SCR-D03",
+      "mapping_key": "sensor.unit",
+      "ui_purpose": "Native unit",
+      "outcome": "B",
+      "outcome_label": "SOURCE_DERIVED_ON_LISTED_READ",
+      "finding": "The registry response has no unit. The mapping response carries units per feature-source: /features/*/sources/*/unit with sensor_id and unit_status, plus /optional_rule_features/*/unit. The unit is per feature-source, not per sensor, and is null for VentLee, Ventwind, Windsp and Rain with unit_status training_unit_not_documented or training_encoding_not_documented.",
+      "source": [
+        {
+          "file": "api/app.py",
+          "symbol": "get_feature_mapping",
+          "line_start": 616,
+          "line_end": 618,
+          "git_blob_sha1": "3f06c080619ecc19c8b9220e908daebf52ed6cb3"
+        },
+        {
+          "file": "config/feature_mapping.json",
+          "symbol": "unit_status",
+          "line_start": 1,
+          "line_end": 190,
+          "whole_file": true,
+          "git_blob_sha1": "72f16262b6ef7e33b5284d3f700044acf17e16af"
+        }
+      ],
+      "source_pointer": "/features/*/sources/*/unit",
+      "source_operation": "ep_v1_sensors_mapping_get",
+      "source_operation_listed_by_screen": true,
+      "related_source_pointer": null,
+      "observed_fixture": null,
+      "observed_pointer": null,
+      "observed_value_summary": null,
+      "recommended_disposition": "Candidate for CURRENT_SOURCE_DERIVED with a documented join on sensor_id (or PRESENTATION_DERIVED if the join is done client-side). The unit must always be shown with its unit_status.",
+      "unblock_requirements": [
+        "Approval of the sensor_id join",
+        "Approval of the unit_status rendering rule"
+      ],
+      "hazards": [
+        "One sensor has several features with different units (legacy_indoor_payload: degC, %RH, ppm, null, null); a single per-sensor unit is a false simplification",
+        "Iglob is W/m2 with unit_status not_interchangeable_with_lux_or_ppfd",
+        "All optional rule features are disabled"
+      ],
+      "proposed_owner_candidate": null,
+      "matrix_source_kind": "UNRESOLVED_FAIL_CLOSED",
+      "matrix_changed": false,
+      "runtime_verified": false,
+      "source_operation_method": "GET",
+      "source_operation_path": "/api/v1/sensors/mapping"
+    },
+    {
+      "screen_id": "SCR-D05",
+      "mapping_key": "branches.rule3",
+      "ui_purpose": "Ventilation branch card",
+      "outcome": "D",
+      "outcome_label": "SOURCE_BACKED_EVALUATION_OR_MUTATION_ONLY",
+      "finding": "No branches object exists. In the monitoring response the Rule 3 branch state is expressed by executed_components (rule3_team_greenhouse), skipped_components (rule3, rule3_cycle_not_completed), ventilation (an unassessed reason or the cycle ventilation assessment) and environment_monitoring.status.",
+      "source": [
+        {
+          "file": "api/unified_workflow.py",
+          "symbol": "ventilation",
+          "line_start": 1278,
+          "line_end": 1350,
+          "git_blob_sha1": "448f4a6886b82eeddbf38cc2b6f895c36f25c849"
+        },
+        {
+          "file": "api/unified_workflow.py",
+          "symbol": "_unassessed_ventilation",
+          "line_start": 941,
+          "line_end": 949,
+          "git_blob_sha1": "448f4a6886b82eeddbf38cc2b6f895c36f25c849"
+        }
+      ],
+      "source_pointer": "/executed_components",
+      "source_operation": "ep_v1_workflow_evaluate_post",
+      "source_operation_listed_by_screen": true,
+      "related_source_pointer": null,
+      "observed_fixture": null,
+      "observed_pointer": null,
+      "observed_value_summary": null,
+      "recommended_disposition": "Remains UNRESOLVED_FAIL_CLOSED. Evaluation-only and spread over several arrays.",
+      "unblock_requirements": [
+        "Approved read projection or contract with a single branch-state object"
+      ],
+      "hazards": [
+        "A branch card built from component-name arrays is a client interpretation of server bookkeeping"
+      ],
+      "proposed_owner_candidate": null,
+      "matrix_source_kind": "UNRESOLVED_FAIL_CLOSED",
+      "matrix_changed": false,
+      "runtime_verified": false,
+      "source_operation_method": "POST",
+      "source_operation_path": "/api/v1/workflow/evaluate"
+    },
+    {
+      "screen_id": "SCR-D05",
+      "mapping_key": "branches.rule4",
+      "ui_purpose": "Irrigation branch card",
+      "outcome": "D",
+      "outcome_label": "SOURCE_BACKED_EVALUATION_OR_MUTATION_ONLY",
+      "finding": "The rule4_independent block in the POST monitoring response carries evaluated, status, reason, independent_of_climate_model and pump_command_sent=false; when evaluated it also carries details.decision, details.dose_ml, details.estimated_run_s, details.wait_s, details.irrigating_next and details.pump_on=false.",
+      "source": [
+        {
+          "file": "api/unified_workflow.py",
+          "symbol": "_independent_rule4",
+          "line_start": 343,
+          "line_end": 889,
+          "git_blob_sha1": "448f4a6886b82eeddbf38cc2b6f895c36f25c849"
+        },
+        {
+          "file": "api/unified_workflow.py",
+          "symbol": "rule4_independent",
+          "line_start": 1352,
+          "line_end": 1384,
+          "git_blob_sha1": "448f4a6886b82eeddbf38cc2b6f895c36f25c849"
+        }
+      ],
+      "source_pointer": "/rule4_independent",
+      "source_operation": "ep_v1_workflow_evaluate_post",
+      "source_operation_listed_by_screen": true,
+      "related_source_pointer": null,
+      "observed_fixture": null,
+      "observed_pointer": null,
+      "observed_value_summary": null,
+      "recommended_disposition": "Remains UNRESOLVED_FAIL_CLOSED. Evaluation-only.",
+      "unblock_requirements": [
+        "Approved read projection or contract with a branch-state object"
+      ],
+      "hazards": [
+        "Rule 4 is independent of the climate model; the card must not imply that a missing climate branch suppresses it"
+      ],
+      "proposed_owner_candidate": null,
+      "matrix_source_kind": "UNRESOLVED_FAIL_CLOSED",
+      "matrix_changed": false,
+      "runtime_verified": false,
+      "source_operation_method": "POST",
+      "source_operation_path": "/api/v1/workflow/evaluate"
+    },
+    {
+      "screen_id": "SCR-D05",
+      "mapping_key": "branches.rule5",
+      "ui_purpose": "Disease advisory branch card",
+      "outcome": "D",
+      "outcome_label": "SOURCE_BACKED_EVALUATION_OR_MUTATION_ONLY",
+      "finding": "The disease_monitoring block in the POST monitoring response carries status = \"awaiting_leaf_image\", image_endpoint, combined_monitor_endpoint and an optional requested_model_version; skipped_components carries disease_model_no_image and rule5_no_prediction.",
+      "source": [
+        {
+          "file": "api/unified_workflow.py",
+          "symbol": "disease_monitoring",
+          "line_start": 1393,
+          "line_end": 1402,
+          "git_blob_sha1": "448f4a6886b82eeddbf38cc2b6f895c36f25c849"
+        }
+      ],
+      "source_pointer": "/disease_monitoring",
+      "source_operation": "ep_v1_workflow_evaluate_post",
+      "source_operation_listed_by_screen": true,
+      "related_source_pointer": null,
+      "observed_fixture": null,
+      "observed_pointer": null,
+      "observed_value_summary": null,
+      "recommended_disposition": "Remains UNRESOLVED_FAIL_CLOSED. Evaluation-only.",
+      "unblock_requirements": [
+        "Approved read projection or contract with a branch-state object"
+      ],
+      "hazards": [
+        "No diagnosis exists without an image; the card must never show a label or a treatment"
+      ],
+      "proposed_owner_candidate": null,
+      "matrix_source_kind": "UNRESOLVED_FAIL_CLOSED",
+      "matrix_changed": false,
+      "runtime_verified": false,
+      "source_operation_method": "POST",
+      "source_operation_path": "/api/v1/workflow/evaluate"
+    },
+    {
+      "screen_id": "SCR-D05",
+      "mapping_key": "climate.buffer_ready",
+      "ui_purpose": "x/6 samples badge",
+      "outcome": "D",
+      "outcome_label": "SOURCE_BACKED_EVALUATION_OR_MUTATION_ONLY",
+      "finding": "Scoped buffer readiness is reported only in the POST monitoring response: environment_monitoring.status = \"awaiting_six_cadenced_readings\" with received, required, scope and prediction_performed=false. The other statuses are weather_context_only_not_scored (open field), climate_cycle_unavailable, climate_cycle_not_requested, or the completed cycle object. POST /api/v1/cycle raises 409 with the counts only inside an error string.",
+      "source": [
+        {
+          "file": "api/unified_workflow.py",
+          "symbol": "environment_monitoring",
+          "line_start": 1278,
+          "line_end": 1350,
+          "git_blob_sha1": "448f4a6886b82eeddbf38cc2b6f895c36f25c849"
+        },
+        {
+          "file": "api/unified_workflow.py",
+          "symbol": "run_climate_cycle",
+          "line_start": 1291,
+          "line_end": 1292,
+          "git_blob_sha1": "448f4a6886b82eeddbf38cc2b6f895c36f25c849"
+        },
+        {
+          "file": "api/app.py",
+          "symbol": "run_cycle",
+          "line_start": 2399,
+          "line_end": 2412,
+          "git_blob_sha1": "3f06c080619ecc19c8b9220e908daebf52ed6cb3"
+        },
+        {
+          "file": "api/app.py",
+          "symbol": "_buffer_for",
+          "line_start": 388,
+          "line_end": 400,
+          "git_blob_sha1": "3f06c080619ecc19c8b9220e908daebf52ed6cb3"
+        }
+      ],
+      "source_pointer": "/environment_monitoring/received",
+      "source_operation": "ep_v1_workflow_evaluate_post",
+      "source_operation_listed_by_screen": true,
+      "related_source_pointer": null,
+      "observed_fixture": null,
+      "observed_pointer": null,
+      "observed_value_summary": null,
+      "recommended_disposition": "Remains UNRESOLVED_FAIL_CLOSED. Evaluation-only.",
+      "unblock_requirements": [
+        "Approved read projection of the scoped buffer count"
+      ],
+      "hazards": [
+        "/api/v1/health exposes buffered_readings and readings_required (observed), but those are not the scoped buffer used by the workflow and the screen does not list health"
+      ],
+      "proposed_owner_candidate": null,
+      "matrix_source_kind": "UNRESOLVED_FAIL_CLOSED",
+      "matrix_changed": false,
+      "runtime_verified": false,
+      "source_operation_method": "POST",
+      "source_operation_path": "/api/v1/workflow/evaluate"
+    },
+    {
+      "screen_id": "SCR-D05",
+      "mapping_key": "climate.temperature_policy",
+      "ui_purpose": "persistence_fallback vs GRU",
+      "outcome": "A",
+      "outcome_label": "OBSERVED_IN_PINNED_FIXTURE",
+      "finding": "GET /api/v1/models/registry carries configured_roles.temperature.deployment_policy (persistence_fallback in the pinned fixture) and status (experimental_test_underperformance). The source selector accepts only persistence_fallback and catboost.",
+      "source": [
+        {
+          "file": "api/app.py",
+          "symbol": "get_model_registry",
+          "line_start": 524,
+          "line_end": 546,
+          "git_blob_sha1": "3f06c080619ecc19c8b9220e908daebf52ed6cb3"
+        },
+        {
+          "file": "models/prediction_pipeline.py",
+          "symbol": "select_temperature_forecast",
+          "line_start": 54,
+          "line_end": 60,
+          "git_blob_sha1": "aee394ad5cc95e7a482c101bd4adc5e458747b5d"
+        }
+      ],
+      "source_pointer": "/configured_roles/temperature/deployment_policy",
+      "source_operation": "ep_v1_models_registry_get",
+      "source_operation_listed_by_screen": true,
+      "related_source_pointer": null,
+      "observed_fixture": "fixtures/current/get_api_v1_models_registry.200.json",
+      "observed_pointer": "/configured_roles/temperature/deployment_policy",
+      "observed_value_summary": "\"persistence_fallback\"",
+      "recommended_disposition": "Candidate for CURRENT_OBSERVED on ep_v1_models_registry_get (single fixture; global, not scoped).",
+      "unblock_requirements": [
+        "Approval of the binding",
+        "A decision on whether the configured role is sufficient for the card"
+      ],
+      "hazards": [
+        "The registry describes the configured role, not the policy used in a given cycle response",
+        "The humidity role has no deployment_policy key at all"
+      ],
+      "proposed_owner_candidate": null,
+      "matrix_source_kind": "UNRESOLVED_FAIL_CLOSED",
+      "matrix_changed": false,
+      "runtime_verified": false,
+      "source_operation_method": "GET",
+      "source_operation_path": "/api/v1/models/registry"
+    },
+    {
+      "screen_id": "SCR-E01",
+      "mapping_key": "irrigation_state.daily_used_litres",
+      "ui_purpose": "Used today (if calibrated)",
+      "outcome": "B",
+      "outcome_label": "SOURCE_DERIVED_ON_LISTED_READ",
+      "finding": "GET /api/v1/irrigation/state returns {state, persisted, scope}; the state carries daily_used_ml (millilitres). The screen-local key is litres.",
+      "source": [
+        {
+          "file": "api/app.py",
+          "symbol": "get_irrigation_state",
+          "line_start": 820,
+          "line_end": 867,
+          "git_blob_sha1": "3f06c080619ecc19c8b9220e908daebf52ed6cb3"
+        },
+        {
+          "file": "services/persistence.py",
+          "symbol": "validate_irrigation_state",
+          "line_start": 743,
+          "line_end": 763,
+          "git_blob_sha1": "6a9f28a4e0e271f7b23f8604fba401d20a4b490b"
+        },
+        {
+          "file": "services/persistence.py",
+          "symbol": "get_irrigation_state",
+          "line_start": 765,
+          "line_end": 834,
+          "git_blob_sha1": "6a9f28a4e0e271f7b23f8604fba401d20a4b490b"
+        }
+      ],
+      "source_pointer": "/state/daily_used_ml",
+      "source_operation": "ep_v1_irrigation_state_get",
+      "source_operation_listed_by_screen": true,
+      "related_source_pointer": null,
+      "observed_fixture": null,
+      "observed_pointer": null,
+      "observed_value_summary": null,
+      "recommended_disposition": "Candidate for CURRENT_SOURCE_DERIVED with a documented millilitre-to-litre conversion. The \"if calibrated\" condition in the UI purpose has no wire source.",
+      "unblock_requirements": [
+        "Approval of the unit conversion and of the null-state rendering",
+        "A source for the \"calibrated\" condition or removal of the condition"
+      ],
+      "hazards": [
+        "state is null when nothing is persisted (persisted=false); null is not zero",
+        "The derived rollover view sets daily_used_ml=0.0 with rollover_pending=true and state_basis=read_only_derived",
+        "An older requested day is flagged requested_date_before_authoritative",
+        "A future local_datetime is rejected with 422 and a missing trusted timezone returns 503"
+      ],
+      "proposed_owner_candidate": null,
+      "matrix_source_kind": "UNRESOLVED_FAIL_CLOSED",
+      "matrix_changed": false,
+      "runtime_verified": false,
+      "source_operation_method": "GET",
+      "source_operation_path": "/api/v1/irrigation/state"
+    },
+    {
+      "screen_id": "SCR-E01",
+      "mapping_key": "irrigation_state.tank_switches",
+      "ui_purpose": "Discrete float state",
+      "outcome": "F",
+      "outcome_label": "NO_SOURCE_LITERAL_NEEDS_CONTRACT",
+      "finding": "No tank-switch state is returned by the irrigation state read. The water-source contract accepts a float switch only as caller-supplied evidence (tank.float_switch.state closed or open with a required polarity, timestamp, quality and source) and states that a discrete switch does not measure volume; ambiguous evidence (both level_pct and float_switch) is rejected. The policy stores low_tank_pct and tank_max_age_s only.",
+      "source": [
+        {
+          "file": "services/water_source.py",
+          "symbol": "float_switch",
+          "line_start": 1,
+          "line_end": 27,
+          "git_blob_sha1": "290595099f128726568e0670addf91276555dfcd"
+        },
+        {
+          "file": "services/water_source.py",
+          "symbol": "_continuous_tank",
+          "line_start": 118,
+          "line_end": 140,
+          "git_blob_sha1": "290595099f128726568e0670addf91276555dfcd"
+        },
+        {
+          "file": "services/water_source.py",
+          "symbol": "_validate_low_tank_pct",
+          "line_start": 101,
+          "line_end": 115,
+          "git_blob_sha1": "290595099f128726568e0670addf91276555dfcd"
+        },
+        {
+          "file": "services/persistence.py",
+          "symbol": "low_tank_pct",
+          "line_start": 553,
+          "line_end": 554,
+          "git_blob_sha1": "6a9f28a4e0e271f7b23f8604fba401d20a4b490b"
+        }
+      ],
+      "source_pointer": null,
+      "source_operation": null,
+      "source_operation_listed_by_screen": null,
+      "related_source_pointer": null,
+      "observed_fixture": null,
+      "observed_pointer": null,
+      "observed_value_summary": null,
+      "recommended_disposition": "Remains UNRESOLVED_FAIL_CLOSED. Needs an approved contract.",
+      "unblock_requirements": [
+        "Approved contract exposing the switch state with polarity, timestamp and quality"
+      ],
+      "hazards": [
+        "A discrete float state must never be inferred from volume or from a missing switch"
+      ],
+      "proposed_owner_candidate": null,
+      "matrix_source_kind": "UNRESOLVED_FAIL_CLOSED",
+      "matrix_changed": false,
+      "runtime_verified": false
+    },
+    {
+      "screen_id": "SCR-E01",
+      "mapping_key": "rule4.recommended_dose",
+      "ui_purpose": "Advisory dose",
+      "outcome": "D",
+      "outcome_label": "SOURCE_BACKED_EVALUATION_OR_MUTATION_ONLY",
+      "finding": "The GET irrigation state carries no recommendation. The dose exists only in evaluation responses: rule4_independent.details.dose_ml (and lifecycle_authorization.recommended_dose_ml when simulation is requested) in the POST workflow response.",
+      "source": [
+        {
+          "file": "api/unified_workflow.py",
+          "symbol": "_independent_rule4",
+          "line_start": 343,
+          "line_end": 889,
+          "git_blob_sha1": "448f4a6886b82eeddbf38cc2b6f895c36f25c849"
+        },
+        {
+          "file": "rules/rule4_dynamic.py",
+          "symbol": "greenhouse_irrigation_decision",
+          "line_start": 172,
+          "line_end": 393,
+          "git_blob_sha1": "be810d42f173b09e20a33b05f6d6470d971e6404"
+        },
+        {
+          "file": "rules/rule4_dynamic.py",
+          "symbol": "open_field_advice",
+          "line_start": 396,
+          "line_end": 448,
+          "git_blob_sha1": "be810d42f173b09e20a33b05f6d6470d971e6404"
+        }
+      ],
+      "source_pointer": "/rule4_independent/details/dose_ml",
+      "source_operation": "ep_v1_workflow_evaluate_post",
+      "source_operation_listed_by_screen": true,
+      "related_source_pointer": null,
+      "observed_fixture": null,
+      "observed_pointer": null,
+      "observed_value_summary": null,
+      "recommended_disposition": "Remains UNRESOLVED_FAIL_CLOSED. Evaluation-only.",
+      "unblock_requirements": [
+        "Approved read projection or contract carrying the advisory dose"
+      ],
+      "hazards": [
+        "The dose is advisory, in millilitres, with pump_on=false; it is never an actuation authorization"
+      ],
+      "proposed_owner_candidate": null,
+      "matrix_source_kind": "UNRESOLVED_FAIL_CLOSED",
+      "matrix_changed": false,
+      "runtime_verified": false,
+      "source_operation_method": "POST",
+      "source_operation_path": "/api/v1/workflow/evaluate"
+    },
+    {
+      "screen_id": "SCR-E02",
+      "mapping_key": "operation.expires_at_utc",
+      "ui_purpose": "Expiry countdown",
+      "outcome": "F",
+      "outcome_label": "NO_SOURCE_LITERAL_NEEDS_CONTRACT",
+      "finding": "No absolute expiry timestamp exists on a pump operation. The deadline is expressed as durations (authorized_runtime_s, max_run_s, estimated_run_s) with start timestamps (created_at, simulated_started_at); the source states that the runtime deadline is started_at plus max_run_s and \"never a fixed 600s value\".",
+      "source": [
+        {
+          "file": "services/pump_simulation.py",
+          "symbol": "runtime deadline",
+          "line_start": 92,
+          "line_end": 92,
+          "git_blob_sha1": "472fe274546ce59d8daf355bf49be549cfb3d078"
+        },
+        {
+          "file": "services/pump_simulation.py",
+          "symbol": "_deadline_exceeded",
+          "line_start": 704,
+          "line_end": 736,
+          "git_blob_sha1": "472fe274546ce59d8daf355bf49be549cfb3d078"
+        },
+        {
+          "file": "services/pump_simulation.py",
+          "symbol": "authorized_runtime_s",
+          "line_start": 1781,
+          "line_end": 1811,
+          "git_blob_sha1": "472fe274546ce59d8daf355bf49be549cfb3d078"
+        }
+      ],
+      "source_pointer": null,
+      "source_operation": "ep_v1_pump_sim_operation_by_id_get",
+      "source_operation_listed_by_screen": true,
+      "related_source_pointer": null,
+      "observed_fixture": null,
+      "observed_pointer": null,
+      "observed_value_summary": null,
+      "recommended_disposition": "Remains UNRESOLVED_FAIL_CLOSED. A client must not compute a safety deadline from durations; an approved contract must expose a server-computed deadline.",
+      "unblock_requirements": [
+        "Approved contract with a server-computed deadline timestamp"
+      ],
+      "hazards": [
+        "A client-computed countdown would be client-side safety logic"
+      ],
+      "proposed_owner_candidate": null,
+      "matrix_source_kind": "UNRESOLVED_FAIL_CLOSED",
+      "matrix_changed": false,
+      "runtime_verified": false,
+      "source_operation_method": "GET",
+      "source_operation_path": "/api/v1/pump-simulation/operations/{operation_id}"
+    },
+    {
+      "screen_id": "SCR-E02",
+      "mapping_key": "operation.state",
+      "ui_purpose": "Timeline step",
+      "outcome": "B",
+      "outcome_label": "SOURCE_DERIVED_ON_LISTED_READ",
+      "finding": "GET /api/v1/pump-simulation/operations/{operation_id} returns {operation, simulated:true, physical_pump_command:false, actuation_enabled:false}; the state is the wire property status with values command_created, command_acknowledged, simulated_running, awaiting_confirmation, confirmed, failed and cancelled, plus the derived boolean simulated_pump_running. The list endpoint returns operations[] with count.",
+      "source": [
+        {
+          "file": "api/app.py",
+          "symbol": "get_pump_simulation_operation",
+          "line_start": 976,
+          "line_end": 986,
+          "git_blob_sha1": "3f06c080619ecc19c8b9220e908daebf52ed6cb3"
+        },
+        {
+          "file": "api/app.py",
+          "symbol": "list_pump_simulation_operations",
+          "line_start": 989,
+          "line_end": 993,
+          "git_blob_sha1": "3f06c080619ecc19c8b9220e908daebf52ed6cb3"
+        },
+        {
+          "file": "services/pump_simulation.py",
+          "symbol": "TERMINAL_STATES",
+          "line_start": 67,
+          "line_end": 68,
+          "git_blob_sha1": "472fe274546ce59d8daf355bf49be549cfb3d078"
+        },
+        {
+          "file": "services/pump_simulation.py",
+          "symbol": "_dict",
+          "line_start": 625,
+          "line_end": 633,
+          "git_blob_sha1": "472fe274546ce59d8daf355bf49be549cfb3d078"
+        },
+        {
+          "file": "services/pump_simulation.py",
+          "symbol": "command_created",
+          "line_start": 1781,
+          "line_end": 1811,
+          "git_blob_sha1": "472fe274546ce59d8daf355bf49be549cfb3d078"
+        }
+      ],
+      "source_pointer": "/operation/status",
+      "source_operation": "ep_v1_pump_sim_operation_by_id_get",
+      "source_operation_listed_by_screen": true,
+      "related_source_pointer": null,
+      "observed_fixture": null,
+      "observed_pointer": null,
+      "observed_value_summary": null,
+      "recommended_disposition": "Candidate for CURRENT_SOURCE_DERIVED with the rename state -> status. Every response is a simulation-only wrapper.",
+      "unblock_requirements": [
+        "Approval of the rename and of the simulation-only rendering"
+      ],
+      "hazards": [
+        "simulated_running means a simulated pump, never a physical pump",
+        "An unknown id returns 404 and a missing trusted timezone returns 503"
+      ],
+      "proposed_owner_candidate": null,
+      "matrix_source_kind": "UNRESOLVED_FAIL_CLOSED",
+      "matrix_changed": false,
+      "runtime_verified": false,
+      "source_operation_method": "GET",
+      "source_operation_path": "/api/v1/pump-simulation/operations/{operation_id}"
+    },
+    {
+      "screen_id": "SCR-E03",
+      "mapping_key": "accounting.delivered_litres",
+      "ui_purpose": "Confirmed delivered bucket",
+      "outcome": "B",
+      "outcome_label": "SOURCE_DERIVED_ON_LISTED_READ",
+      "finding": "The delivered bucket is delivered_today_ml, with lifetime (delivered_lifetime_ml, and the alias delivered_ml which equals lifetime), current-cycle (current_cycle_delivered_ml) and daily_used_ml.",
+      "source": [
+        {
+          "file": "api/app.py",
+          "symbol": "get_pump_simulation_accounting",
+          "line_start": 996,
+          "line_end": 1022,
+          "git_blob_sha1": "3f06c080619ecc19c8b9220e908daebf52ed6cb3"
+        },
+        {
+          "file": "services/pump_simulation.py",
+          "symbol": "accounting_for_resource",
+          "line_start": 2694,
+          "line_end": 2755,
+          "git_blob_sha1": "472fe274546ce59d8daf355bf49be549cfb3d078"
+        }
+      ],
+      "source_pointer": "/accounting/delivered_today_ml",
+      "source_operation": "ep_v1_pump_sim_accounting_get",
+      "source_operation_listed_by_screen": true,
+      "related_source_pointer": null,
+      "observed_fixture": null,
+      "observed_pointer": null,
+      "observed_value_summary": null,
+      "recommended_disposition": "Candidate for CURRENT_SOURCE_DERIVED with a millilitre-to-litre conversion and an explicit choice of scope.",
+      "unblock_requirements": [
+        "Approval of the scope and of the unit conversion"
+      ],
+      "hazards": [
+        "delivered_ml is the lifetime value while intended_reserved_ml is the today value; the two must not be mixed in one bucket row"
+      ],
+      "proposed_owner_candidate": null,
+      "matrix_source_kind": "UNRESOLVED_FAIL_CLOSED",
+      "matrix_changed": false,
+      "runtime_verified": false,
+      "source_operation_method": "GET",
+      "source_operation_path": "/api/v1/pump-simulation/accounting"
+    },
+    {
+      "screen_id": "SCR-E03",
+      "mapping_key": "accounting.reserved_litres",
+      "ui_purpose": "Reserved bucket",
+      "outcome": "B",
+      "outcome_label": "SOURCE_DERIVED_ON_LISTED_READ",
+      "finding": "GET /api/v1/pump-simulation/accounting returns {accounting, simulated:true, physical_pump_command:false, actuation_enabled:false}; the reserved bucket is reserved_today_ml, with lifetime (reserved_lifetime_ml), current-cycle (current_cycle_reserved_ml) and alias keys (intended_reserved_ml equals today reserved).",
+      "source": [
+        {
+          "file": "api/app.py",
+          "symbol": "get_pump_simulation_accounting",
+          "line_start": 996,
+          "line_end": 1022,
+          "git_blob_sha1": "3f06c080619ecc19c8b9220e908daebf52ed6cb3"
+        },
+        {
+          "file": "services/pump_simulation.py",
+          "symbol": "accounting_for_resource",
+          "line_start": 2694,
+          "line_end": 2755,
+          "git_blob_sha1": "472fe274546ce59d8daf355bf49be549cfb3d078"
+        }
+      ],
+      "source_pointer": "/accounting/reserved_today_ml",
+      "source_operation": "ep_v1_pump_sim_accounting_get",
+      "source_operation_listed_by_screen": true,
+      "related_source_pointer": null,
+      "observed_fixture": null,
+      "observed_pointer": null,
+      "observed_value_summary": null,
+      "recommended_disposition": "Candidate for CURRENT_SOURCE_DERIVED with a millilitre-to-litre conversion and an explicit choice of scope (today, lifetime or current cycle).",
+      "unblock_requirements": [
+        "Approval of the scope and of the unit conversion"
+      ],
+      "hazards": [
+        "Alias keys with different scopes coexist in one object; state_basis is simulation_ledger; resource identity is the canonical (farm, plot) only; a resource_key_query that disagrees with farm/plot returns 422"
+      ],
+      "proposed_owner_candidate": null,
+      "matrix_source_kind": "UNRESOLVED_FAIL_CLOSED",
+      "matrix_changed": false,
+      "runtime_verified": false,
+      "source_operation_method": "GET",
+      "source_operation_path": "/api/v1/pump-simulation/accounting"
+    },
+    {
+      "screen_id": "SCR-E03",
+      "mapping_key": "accounting.uncertain_litres",
+      "ui_purpose": "Uncertain/unreconciled bucket",
+      "outcome": "B",
+      "outcome_label": "SOURCE_DERIVED_ON_LISTED_READ",
+      "finding": "The uncertain bucket is uncertain_today_ml, with lifetime (uncertain_lifetime_ml, and the alias uncertain_ml which equals lifetime) and current-cycle (current_cycle_uncertain_ml); the cycle carries unresolved_uncertainty_ml.",
+      "source": [
+        {
+          "file": "api/app.py",
+          "symbol": "get_pump_simulation_accounting",
+          "line_start": 996,
+          "line_end": 1022,
+          "git_blob_sha1": "3f06c080619ecc19c8b9220e908daebf52ed6cb3"
+        },
+        {
+          "file": "services/pump_simulation.py",
+          "symbol": "accounting_for_resource",
+          "line_start": 2694,
+          "line_end": 2755,
+          "git_blob_sha1": "472fe274546ce59d8daf355bf49be549cfb3d078"
+        }
+      ],
+      "source_pointer": "/accounting/uncertain_today_ml",
+      "source_operation": "ep_v1_pump_sim_accounting_get",
+      "source_operation_listed_by_screen": true,
+      "related_source_pointer": null,
+      "observed_fixture": null,
+      "observed_pointer": null,
+      "observed_value_summary": null,
+      "recommended_disposition": "Candidate for CURRENT_SOURCE_DERIVED with a millilitre-to-litre conversion and an explicit choice of scope.",
+      "unblock_requirements": [
+        "Approval of the scope and of the unit conversion"
+      ],
+      "hazards": [
+        "Uncertain volume is preserved and never silently reconciled; it must not be shown as delivered"
+      ],
+      "proposed_owner_candidate": null,
+      "matrix_source_kind": "UNRESOLVED_FAIL_CLOSED",
+      "matrix_changed": false,
+      "runtime_verified": false,
+      "source_operation_method": "GET",
+      "source_operation_path": "/api/v1/pump-simulation/accounting"
+    },
+    {
+      "screen_id": "SCR-F01",
+      "mapping_key": "dwell_constraint",
+      "ui_purpose": "Dwell timer",
+      "outcome": "D",
+      "outcome_label": "SOURCE_BACKED_EVALUATION_OR_MUTATION_ONLY",
+      "finding": "The dwell block exists only in the controller decision returned by POST /api/v1/vent-simulation/evaluate: decision.dwell_transition with min_open_dwell_s, min_closed_dwell_s, min_transition_interval_s, anti_chatter_interval_s, last_transition_elapsed_s, last_command_attempt_elapsed_s, initialization_confirmed, missing_transition_history and blocked_reason. The GET state projection has no dwell fields.",
+      "source": [
+        {
+          "file": "services/vent_controller.py",
+          "symbol": "dwell_details",
+          "line_start": 1376,
+          "line_end": 1441,
+          "git_blob_sha1": "669ef9dee26f11e69cfa1d8ebf80cf9bb359baae"
+        },
+        {
+          "file": "services/vent_controller.py",
+          "symbol": "dwell_transition",
+          "line_start": 1693,
+          "line_end": 1693,
+          "git_blob_sha1": "669ef9dee26f11e69cfa1d8ebf80cf9bb359baae"
+        },
+        {
+          "file": "api/app.py",
+          "symbol": "evaluate_vent_simulation",
+          "line_start": 1925,
+          "line_end": 1962,
+          "git_blob_sha1": "3f06c080619ecc19c8b9220e908daebf52ed6cb3"
+        }
+      ],
+      "source_pointer": "/decision/dwell_transition",
+      "source_operation": "ep_v1_vent_sim_evaluate_post",
+      "source_operation_listed_by_screen": false,
+      "related_source_pointer": null,
+      "observed_fixture": null,
+      "observed_pointer": null,
+      "observed_value_summary": null,
+      "recommended_disposition": "Remains UNRESOLVED_FAIL_CLOSED. Evaluation-only and on an endpoint the screen does not list.",
+      "unblock_requirements": [
+        "Approved read projection or contract carrying the dwell constraint"
+      ],
+      "hazards": [
+        "Unknown transition history must not silently satisfy dwell (missing_transition_history)"
+      ],
+      "proposed_owner_candidate": null,
+      "matrix_source_kind": "UNRESOLVED_FAIL_CLOSED",
+      "matrix_changed": false,
+      "runtime_verified": false,
+      "source_operation_method": "POST",
+      "source_operation_path": "/api/v1/vent-simulation/evaluate"
+    },
+    {
+      "screen_id": "SCR-F01",
+      "mapping_key": "weather_safety",
+      "ui_purpose": "Rain/wind interlock status",
+      "outcome": "D",
+      "outcome_label": "SOURCE_BACKED_EVALUATION_OR_MUTATION_ONLY",
+      "finding": "Weather safety is caller-supplied evidence on the vent evaluation and operation requests and is echoed in the decision (measurement_safety.weather_safety, safety_gating.weather_movement_eligibility, weather_safety_verified=false); operation records store the weather_safety evidence. No weather-safety block exists in the GET state projection.",
+      "source": [
+        {
+          "file": "api/app.py",
+          "symbol": "evaluate_vent_simulation",
+          "line_start": 1925,
+          "line_end": 1962,
+          "git_blob_sha1": "3f06c080619ecc19c8b9220e908daebf52ed6cb3"
+        },
+        {
+          "file": "services/vent_controller.py",
+          "symbol": "measurement_safety",
+          "line_start": 1697,
+          "line_end": 1724,
+          "git_blob_sha1": "669ef9dee26f11e69cfa1d8ebf80cf9bb359baae"
+        },
+        {
+          "file": "services/vent_simulation.py",
+          "symbol": "weather_safety",
+          "line_start": 2286,
+          "line_end": 2286,
+          "git_blob_sha1": "5ddeb1e8bc542380459e5d7a959944744e7d4402"
+        },
+        {
+          "file": "services/vent_simulation.py",
+          "symbol": "weather_safety",
+          "line_start": 3045,
+          "line_end": 3045,
+          "git_blob_sha1": "5ddeb1e8bc542380459e5d7a959944744e7d4402"
+        }
+      ],
+      "source_pointer": "/decision/measurement_safety/weather_safety",
+      "source_operation": "ep_v1_vent_sim_evaluate_post",
+      "source_operation_listed_by_screen": false,
+      "related_source_pointer": null,
+      "observed_fixture": null,
+      "observed_pointer": null,
+      "observed_value_summary": null,
+      "recommended_disposition": "Remains UNRESOLVED_FAIL_CLOSED. Evaluation or mutation only.",
+      "unblock_requirements": [
+        "Approved read projection or contract carrying weather eligibility"
+      ],
+      "hazards": [
+        "weather_safety_verified is always false: the evidence is caller-declared and never independently verified; the UI must not show a verified interlock"
+      ],
+      "proposed_owner_candidate": null,
+      "matrix_source_kind": "UNRESOLVED_FAIL_CLOSED",
+      "matrix_changed": false,
+      "runtime_verified": false,
+      "source_operation_method": "POST",
+      "source_operation_path": "/api/v1/vent-simulation/evaluate"
+    },
+    {
+      "screen_id": "SCR-F01",
+      "mapping_key": "window_a",
+      "ui_purpose": "Independent Window A card",
+      "outcome": "B",
+      "outcome_label": "SOURCE_DERIVED_ON_LISTED_READ",
+      "finding": "GET /api/v1/vent-simulation/state requires non-empty farm and plot (422 otherwise). When a physical window exists and no window is targeted, the response state is the group projection with windows.a and windows.b, group_status and manual_override.a/b; otherwise it is the single-lane projection. The wrapper adds status, scope, simulated:true, physical_vent_command:false, actuation_enabled:false and fault_assessment.",
+      "source": [
+        {
+          "file": "api/app.py",
+          "symbol": "get_vent_simulation_state",
+          "line_start": 2120,
+          "line_end": 2139,
+          "git_blob_sha1": "3f06c080619ecc19c8b9220e908daebf52ed6cb3"
+        },
+        {
+          "file": "api/app.py",
+          "symbol": "_vent_world_out",
+          "line_start": 1811,
+          "line_end": 1828,
+          "git_blob_sha1": "3f06c080619ecc19c8b9220e908daebf52ed6cb3"
+        },
+        {
+          "file": "services/vent_simulation.py",
+          "symbol": "safety_snapshot",
+          "line_start": 1424,
+          "line_end": 1444,
+          "git_blob_sha1": "5ddeb1e8bc542380459e5d7a959944744e7d4402"
+        },
+        {
+          "file": "services/vent_simulation.py",
+          "symbol": "_project_group_conn",
+          "line_start": 1053,
+          "line_end": 1242,
+          "git_blob_sha1": "5ddeb1e8bc542380459e5d7a959944744e7d4402"
+        },
+        {
+          "file": "services/vent_simulation.py",
+          "symbol": "windows_out",
+          "line_start": 1186,
+          "line_end": 1186,
+          "git_blob_sha1": "5ddeb1e8bc542380459e5d7a959944744e7d4402"
+        },
+        {
+          "file": "services/vent_simulation.py",
+          "symbol": "_project_state_conn",
+          "line_start": 1243,
+          "line_end": 1404,
+          "git_blob_sha1": "5ddeb1e8bc542380459e5d7a959944744e7d4402"
+        }
+      ],
+      "source_pointer": "/state/windows/a",
+      "source_operation": "ep_v1_vent_sim_state_get",
+      "source_operation_listed_by_screen": true,
+      "related_source_pointer": null,
+      "observed_fixture": null,
+      "observed_pointer": null,
+      "observed_value_summary": null,
+      "recommended_disposition": "Candidate for CURRENT_SOURCE_DERIVED with the rename window_a -> state.windows.a. The response shape depends on the query and on whether physical windows exist.",
+      "unblock_requirements": [
+        "Approval of the rename and of the group-shape precondition"
+      ],
+      "hazards": [
+        "The two windows are independent and must never be coupled in the UI",
+        "position_trusted=false or uncertainty=true means the position is unknown",
+        "legacy_reconciliation_pending is database-level truth"
+      ],
+      "proposed_owner_candidate": null,
+      "matrix_source_kind": "UNRESOLVED_FAIL_CLOSED",
+      "matrix_changed": false,
+      "runtime_verified": false,
+      "source_operation_method": "GET",
+      "source_operation_path": "/api/v1/vent-simulation/state"
+    },
+    {
+      "screen_id": "SCR-F01",
+      "mapping_key": "window_b",
+      "ui_purpose": "Independent Window B card",
+      "outcome": "B",
+      "outcome_label": "SOURCE_DERIVED_ON_LISTED_READ",
+      "finding": "Same projection as window_a: the independent Window B lane is state.windows.b in the group projection.",
+      "source": [
+        {
+          "file": "api/app.py",
+          "symbol": "get_vent_simulation_state",
+          "line_start": 2120,
+          "line_end": 2139,
+          "git_blob_sha1": "3f06c080619ecc19c8b9220e908daebf52ed6cb3"
+        },
+        {
+          "file": "services/vent_simulation.py",
+          "symbol": "_project_group_conn",
+          "line_start": 1053,
+          "line_end": 1242,
+          "git_blob_sha1": "5ddeb1e8bc542380459e5d7a959944744e7d4402"
+        },
+        {
+          "file": "services/vent_simulation.py",
+          "symbol": "windows_out",
+          "line_start": 1186,
+          "line_end": 1186,
+          "git_blob_sha1": "5ddeb1e8bc542380459e5d7a959944744e7d4402"
+        }
+      ],
+      "source_pointer": "/state/windows/b",
+      "source_operation": "ep_v1_vent_sim_state_get",
+      "source_operation_listed_by_screen": true,
+      "related_source_pointer": null,
+      "observed_fixture": null,
+      "observed_pointer": null,
+      "observed_value_summary": null,
+      "recommended_disposition": "Candidate for CURRENT_SOURCE_DERIVED with the rename window_b -> state.windows.b.",
+      "unblock_requirements": [
+        "Approval of the rename and of the group-shape precondition"
+      ],
+      "hazards": [
+        "Window B is never derived from Window A; a missing lane is not a closed window"
+      ],
+      "proposed_owner_candidate": null,
+      "matrix_source_kind": "UNRESOLVED_FAIL_CLOSED",
+      "matrix_changed": false,
+      "runtime_verified": false,
+      "source_operation_method": "GET",
+      "source_operation_path": "/api/v1/vent-simulation/state"
+    },
+    {
+      "screen_id": "SCR-F04",
+      "mapping_key": "interlocks[]",
+      "ui_purpose": "Active interlock badges",
+      "outcome": "D",
+      "outcome_label": "SOURCE_BACKED_EVALUATION_OR_MUTATION_ONLY",
+      "finding": "No interlocks array exists. The controller decision carries safety_blocked (boolean) and safety_reasons (list of strings) covering the active-operation interlock, untrusted position, invalid measurements, weather ineligibility, dwell and legacy reconciliation; the state projection carries active_operations, position_trusted, awaiting_reconciliation and legacy_reconciliation_pending.",
+      "source": [
+        {
+          "file": "services/vent_controller.py",
+          "symbol": "safety_reasons",
+          "line_start": 1750,
+          "line_end": 1799,
+          "git_blob_sha1": "669ef9dee26f11e69cfa1d8ebf80cf9bb359baae"
+        },
+        {
+          "file": "services/vent_simulation.py",
+          "symbol": "interlock",
+          "line_start": 1509,
+          "line_end": 1520,
+          "git_blob_sha1": "5ddeb1e8bc542380459e5d7a959944744e7d4402"
+        },
+        {
+          "file": "services/vent_simulation.py",
+          "symbol": "interlock",
+          "line_start": 3069,
+          "line_end": 3069,
+          "git_blob_sha1": "5ddeb1e8bc542380459e5d7a959944744e7d4402"
+        }
+      ],
+      "source_pointer": "/decision/safety_reasons",
+      "source_operation": "ep_v1_vent_sim_evaluate_post",
+      "source_operation_listed_by_screen": false,
+      "related_source_pointer": null,
+      "observed_fixture": null,
+      "observed_pointer": null,
+      "observed_value_summary": null,
+      "recommended_disposition": "Remains UNRESOLVED_FAIL_CLOSED. Evaluation-only; the badge list would be a client rendering of free-text reasons.",
+      "unblock_requirements": [
+        "Approved read projection or contract with typed interlock states"
+      ],
+      "hazards": [
+        "Free-text reasons are not a stable enum and must not be parsed"
+      ],
+      "proposed_owner_candidate": null,
+      "matrix_source_kind": "UNRESOLVED_FAIL_CLOSED",
+      "matrix_changed": false,
+      "runtime_verified": false,
+      "source_operation_method": "POST",
+      "source_operation_path": "/api/v1/vent-simulation/evaluate"
+    },
+    {
+      "screen_id": "SCR-F04",
+      "mapping_key": "overrides[]",
+      "ui_purpose": "Active read-only engineering overrides",
+      "outcome": "B",
+      "outcome_label": "SOURCE_DERIVED_ON_LISTED_READ",
+      "finding": "GET /api/v1/vent-simulation/overrides requires non-empty farm and plot and returns {overrides: [...], status:\"read\", scope, simulated:true, physical_vent_command:false, actuation_enabled:false}; each view carries override_id, farm, plot, scope, requested_position, operator, reason, status (active, released or expired, with expiry derived from expires_at against the server clock), version, duration_s, activated_at, expires_at, released_at, created_by_event_id, control_enabled:false and hardware_actuated:false. The list includes released and expired rows.",
+      "source": [
+        {
+          "file": "api/app.py",
+          "symbol": "list_vent_overrides",
+          "line_start": 2215,
+          "line_end": 2231,
+          "git_blob_sha1": "3f06c080619ecc19c8b9220e908daebf52ed6cb3"
+        },
+        {
+          "file": "api/app.py",
+          "symbol": "get_vent_override",
+          "line_start": 2187,
+          "line_end": 2212,
+          "git_blob_sha1": "3f06c080619ecc19c8b9220e908daebf52ed6cb3"
+        },
+        {
+          "file": "services/vent_simulation.py",
+          "symbol": "_override_view",
+          "line_start": 1630,
+          "line_end": 1662,
+          "git_blob_sha1": "5ddeb1e8bc542380459e5d7a959944744e7d4402"
+        },
+        {
+          "file": "services/vent_simulation.py",
+          "symbol": "list_overrides",
+          "line_start": 2172,
+          "line_end": 2195,
+          "git_blob_sha1": "5ddeb1e8bc542380459e5d7a959944744e7d4402"
+        }
+      ],
+      "source_pointer": "/overrides",
+      "source_operation": "ep_v1_vent_sim_overrides_get",
+      "source_operation_listed_by_screen": true,
+      "related_source_pointer": null,
+      "observed_fixture": null,
+      "observed_pointer": null,
+      "observed_value_summary": null,
+      "recommended_disposition": "Candidate for CURRENT_SOURCE_DERIVED. \"Active\" overrides are a filter on status == \"active\", which is a presentation derivation.",
+      "unblock_requirements": [
+        "Approval of the active filter and of the read-only rendering"
+      ],
+      "hazards": [
+        "An override never enables hardware actuation (control_enabled=false, hardware_actuated=false)",
+        "Unknown and foreign-scope ids share one 404 on the by-id read"
+      ],
+      "proposed_owner_candidate": null,
+      "matrix_source_kind": "UNRESOLVED_FAIL_CLOSED",
+      "matrix_changed": false,
+      "runtime_verified": false,
+      "source_operation_method": "GET",
+      "source_operation_path": "/api/v1/vent-simulation/overrides"
+    },
+    {
+      "screen_id": "SCR-F04",
+      "mapping_key": "refusal_reasons[]",
+      "ui_purpose": "Localized refusal explanations",
+      "outcome": "D",
+      "outcome_label": "SOURCE_BACKED_EVALUATION_OR_MUTATION_ONLY",
+      "finding": "No refusal_reasons literal exists. Refusals are free-text reasons in the evaluation decision (reasons, safety_reasons) and exception messages on create and transition (for example \"manual movement refused - hard safety not satisfied\"); the override list response carries no refusal data.",
+      "source": [
+        {
+          "file": "services/vent_controller.py",
+          "symbol": "reasons",
+          "line_start": 1620,
+          "line_end": 1622,
+          "git_blob_sha1": "669ef9dee26f11e69cfa1d8ebf80cf9bb359baae"
+        },
+        {
+          "file": "services/vent_controller.py",
+          "symbol": "safety_reasons",
+          "line_start": 1786,
+          "line_end": 1799,
+          "git_blob_sha1": "669ef9dee26f11e69cfa1d8ebf80cf9bb359baae"
+        },
+        {
+          "file": "services/vent_simulation.py",
+          "symbol": "manual movement refused",
+          "line_start": 2432,
+          "line_end": 2433,
+          "git_blob_sha1": "5ddeb1e8bc542380459e5d7a959944744e7d4402"
+        },
+        {
+          "file": "services/vent_simulation.py",
+          "symbol": "refusing to start movement",
+          "line_start": 2702,
+          "line_end": 2732,
+          "git_blob_sha1": "5ddeb1e8bc542380459e5d7a959944744e7d4402"
+        }
+      ],
+      "source_pointer": "/decision/reasons",
+      "source_operation": "ep_v1_vent_sim_evaluate_post",
+      "source_operation_listed_by_screen": false,
+      "related_source_pointer": null,
+      "observed_fixture": null,
+      "observed_pointer": null,
+      "observed_value_summary": null,
+      "recommended_disposition": "Remains UNRESOLVED_FAIL_CLOSED. Evaluation or mutation only; free text is not a localizable enum.",
+      "unblock_requirements": [
+        "Approved contract with typed refusal codes and localized text"
+      ],
+      "hazards": [
+        "A localized explanation must not be invented from an English exception string"
+      ],
+      "proposed_owner_candidate": null,
+      "matrix_source_kind": "UNRESOLVED_FAIL_CLOSED",
+      "matrix_changed": false,
+      "runtime_verified": false,
+      "source_operation_method": "POST",
+      "source_operation_path": "/api/v1/vent-simulation/evaluate"
+    },
+    {
+      "screen_id": "SCR-I02",
+      "mapping_key": "app.version",
+      "ui_purpose": "Build info",
+      "outcome": "E",
+      "outcome_label": "CLIENT_LOCAL_NO_WIRE_FIELD",
+      "finding": "app.version is the client build version; no wire field carries it. /api/v1/health carries version (the service version, 1.2.4 in the pinned fixture), which is a different thing.",
+      "source": [
+        {
+          "file": "api/app.py",
+          "symbol": "health",
+          "line_start": 446,
+          "line_end": 462,
+          "git_blob_sha1": "3f06c080619ecc19c8b9220e908daebf52ed6cb3"
+        }
+      ],
+      "source_pointer": null,
+      "source_operation": "ep_v1_health_get",
+      "source_operation_listed_by_screen": true,
+      "related_source_pointer": null,
+      "observed_fixture": "fixtures/current/get_api_v1_health.200.json",
+      "observed_pointer": "/version",
+      "observed_value_summary": null,
+      "recommended_disposition": "Candidate for LOCAL_UI_STATE_PROPOSED (device-local build information).",
+      "unblock_requirements": [
+        "Approval of the local-state binding"
+      ],
+      "hazards": [
+        "The service version must never be shown as the app build"
+      ],
+      "proposed_owner_candidate": null,
+      "matrix_source_kind": "UNRESOLVED_FAIL_CLOSED",
+      "matrix_changed": false,
+      "runtime_verified": false,
+      "source_operation_method": "GET",
+      "source_operation_path": "/api/v1/health"
+    },
+    {
+      "screen_id": "SCR-I02",
+      "mapping_key": "session.summary",
+      "ui_purpose": "Signed-in user or Dev Candidate banner",
+      "outcome": "F",
+      "outcome_label": "NO_SOURCE_LITERAL_NEEDS_CONTRACT",
+      "finding": "No session concept exists in the pinned backend; no inventoried route has authentication. session.summary has no literal.",
+      "source": [],
+      "source_pointer": null,
+      "source_operation": null,
+      "source_operation_listed_by_screen": null,
+      "related_source_pointer": null,
+      "observed_fixture": null,
+      "observed_pointer": null,
+      "observed_value_summary": null,
+      "recommended_disposition": "Remains UNRESOLVED_FAIL_CLOSED. The proposed owner candidate is G01-AUTH-LOGIN-V1 (/data/session), which is mock-only.",
+      "unblock_requirements": [
+        "Approved authentication contract"
+      ],
+      "hazards": [
+        "A \"Signed-in\" banner must never be shown on the pinned backend, which has no authentication"
+      ],
+      "proposed_owner_candidate": null,
+      "matrix_source_kind": "UNRESOLVED_FAIL_CLOSED",
+      "matrix_changed": false,
+      "runtime_verified": false
+    },
+    {
+      "screen_id": "SCR-I04",
+      "mapping_key": "cache.entry_count",
+      "ui_purpose": "Cached read-only items",
+      "outcome": "E",
+      "outcome_label": "CLIENT_LOCAL_NO_WIRE_FIELD",
+      "finding": "The scoped cache is a client-side concept keyed by (contractProfile, userId, farmId, unitId, endpointId, canonicalQuery); no wire field carries an entry count.",
+      "source": [],
+      "source_pointer": null,
+      "source_operation": null,
+      "source_operation_listed_by_screen": null,
+      "related_source_pointer": null,
+      "observed_fixture": null,
+      "observed_pointer": null,
+      "observed_value_summary": null,
+      "recommended_disposition": "Candidate for LOCAL_UI_STATE_PROPOSED.",
+      "unblock_requirements": [
+        "Approval of the local-state binding"
+      ],
+      "hazards": [
+        "The count must be cleared on logout or scope change"
+      ],
+      "proposed_owner_candidate": null,
+      "matrix_source_kind": "UNRESOLVED_FAIL_CLOSED",
+      "matrix_changed": false,
+      "runtime_verified": false
+    },
+    {
+      "screen_id": "SCR-I04",
+      "mapping_key": "env.contractProfile",
+      "ui_purpose": "Mock vs Candidate Live pill",
+      "outcome": "E",
+      "outcome_label": "CLIENT_LOCAL_NO_WIRE_FIELD",
+      "finding": "contractProfile is a client environment setting (profiles mock and approved_staging_candidate); no wire field carries it.",
+      "source": [],
+      "source_pointer": null,
+      "source_operation": null,
+      "source_operation_listed_by_screen": null,
+      "related_source_pointer": null,
+      "observed_fixture": null,
+      "observed_pointer": null,
+      "observed_value_summary": null,
+      "recommended_disposition": "Candidate for LOCAL_UI_STATE_PROPOSED.",
+      "unblock_requirements": [
+        "Approval of the local-state binding"
+      ],
+      "hazards": [
+        "No approved staging configuration exists and no silent fallback is permitted; the pill must not imply a live backend"
+      ],
+      "proposed_owner_candidate": null,
+      "matrix_source_kind": "UNRESOLVED_FAIL_CLOSED",
+      "matrix_changed": false,
+      "runtime_verified": false
+    },
+    {
+      "screen_id": "SCR-I05",
+      "mapping_key": "components",
+      "ui_purpose": "Backend component status",
+      "outcome": "A",
+      "outcome_label": "OBSERVED_IN_PINNED_FIXTURE",
+      "finding": "GET /api/v1/integration/status carries component_registry; the pinned fixture shows authoritative_core_rules (active, previous_active, components with version and type), disease_rule5_and_guidance, disease_models, team_climate_models_registry, legacy_rules_1_4, specialist_approved:false and live_hardware_actuation_enabled:false. The screen-local key is an alias for /component_registry; SCR-A01 already binds integration.component_registry to the same pointer.",
+      "source": [
+        {
+          "file": "api/app.py",
+          "symbol": "unified_integration_status",
+          "line_start": 2690,
+          "line_end": 2701,
+          "git_blob_sha1": "3f06c080619ecc19c8b9220e908daebf52ed6cb3"
+        },
+        {
+          "file": "api/app.py",
+          "symbol": "unified_component_status",
+          "line_start": 2704,
+          "line_end": 2720,
+          "git_blob_sha1": "3f06c080619ecc19c8b9220e908daebf52ed6cb3"
+        }
+      ],
+      "source_pointer": "/component_registry",
+      "source_operation": "ep_v1_integration_status_get",
+      "source_operation_listed_by_screen": true,
+      "related_source_pointer": null,
+      "observed_fixture": "fixtures/current/get_api_v1_integration_status.200.json",
+      "observed_pointer": "/component_registry",
+      "observed_value_summary": "object with keys ['authoritative_core_rules', 'disease_models', 'disease_rule5_and_guidance', 'legacy_rules_1_4', 'live_hardware_actuation_enabled', 'specialist_approved', 'team_climate_models_registry']",
+      "recommended_disposition": "Candidate for CURRENT_OBSERVED on ep_v1_integration_status_get (same wire object as SCR-A01).",
+      "unblock_requirements": [
+        "Approval of the alias on SCR-I05"
+      ],
+      "hazards": [
+        "Component status is diagnostics only and never authorizes a feature; specialist_approved is false"
+      ],
+      "proposed_owner_candidate": null,
+      "matrix_source_kind": "UNRESOLVED_FAIL_CLOSED",
+      "matrix_changed": false,
+      "runtime_verified": false,
+      "source_operation_method": "GET",
+      "source_operation_path": "/api/v1/integration/status"
+    },
+    {
+      "screen_id": "SCR-I05",
+      "mapping_key": "diagnostics.logs[]",
+      "ui_purpose": "Redacted recent HTTP statuses & requestIds",
+      "outcome": "E",
+      "outcome_label": "CLIENT_LOCAL_NO_WIRE_FIELD",
+      "finding": "The redacted log ring buffer is a client-side concept; no wire field carries it. The architecture document places the ring buffer on SCR-I06, while the screen contracts define SCR-I05 as Authorized Diagnostics and SCR-I06 as Component Management.",
+      "source": [],
+      "source_pointer": null,
+      "source_operation": null,
+      "source_operation_listed_by_screen": null,
+      "related_source_pointer": null,
+      "observed_fixture": null,
+      "observed_pointer": null,
+      "observed_value_summary": null,
+      "recommended_disposition": "Candidate for LOCAL_UI_STATE_PROPOSED; documentation sync item between the architecture document and the screen contracts.",
+      "unblock_requirements": [
+        "Approval of the local-state binding",
+        "Reconciliation of the SCR-I05/SCR-I06 ring-buffer placement"
+      ],
+      "hazards": [
+        "Logs must stay redacted; no token, credential or personal identifier may be buffered"
+      ],
+      "proposed_owner_candidate": null,
+      "matrix_source_kind": "UNRESOLVED_FAIL_CLOSED",
+      "matrix_changed": false,
+      "runtime_verified": false
+    }
+  ]
+}

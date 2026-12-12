@@ -1,0 +1,108 @@
+{
+  "fixture_id": "G04-ALERTS-ACK-V1__success__unknown_or_unavailable_value",
+  "classification": "PROPOSED_MOCK_ONLY",
+  "production_approved": false,
+  "actual_backend_implementation_claim": false,
+  "synthetic_provenance": {
+    "synthetic": true,
+    "generator": "P2 CP02B-R1B proposed fixture generator (deterministic, build-time)",
+    "authored_at_utc": "2026-12-12T09:00:00Z",
+    "source_observation": null,
+    "note": "Synthetic mock-only fixture authored for the R1B proposal; it is not an observed backend response and no runtime verification is claimed."
+  },
+  "contract_id": "G04-ALERTS-ACK-V1",
+  "contract_version": "1.0.0",
+  "schema_version": "1.0.0",
+  "variant": "success",
+  "scenario": "UNKNOWN_OR_UNAVAILABLE_VALUE",
+  "applicable_screen": "SCR-H02",
+  "http_method": "POST",
+  "mock_path": "/api/v2/alerts/alt-0002/acknowledge",
+  "expected_status": 200,
+  "scope": {
+    "scope_level": "UNIT",
+    "farm_id": "farm-nile-delta-01",
+    "unit_id": "unit-greenhouse-01",
+    "environment": "greenhouse",
+    "timezone": "Africa/Cairo",
+    "window_id": null
+  },
+  "schema_refs": {
+    "request": "urn:agrisense:p2:proposed:contract:G04-ALERTS-ACK-V1:request:1.0.0",
+    "response": "urn:agrisense:p2:proposed:contract:G04-ALERTS-ACK-V1:success:1.0.0"
+  },
+  "request_validation": "VALID",
+  "request": {
+    "path_params": {
+      "alert_id": "alt-0002"
+    },
+    "query": {},
+    "headers": {
+      "x-request-id": "req-00000216",
+      "x-correlation-id": "cor-00000216",
+      "x-idempotency-key": "idem-00000216",
+      "authorization": "Bearer mock-access-token-0001"
+    },
+    "body": {
+      "note": null
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "contract": {
+        "contract_id": "G04-ALERTS-ACK-V1",
+        "contract_version": "1.0.0",
+        "schema_version": "1.0.0",
+        "classification": "PROPOSED_MOCK_ONLY",
+        "production_approved": false,
+        "actual_backend_implementation_claim": false,
+        "generated_at_utc": "2026-12-12T09:00:00Z"
+      },
+      "request_id": "req-00000216",
+      "correlation_id": "cor-00000216",
+      "scope": {
+        "scope_level": "UNIT",
+        "farm_id": "farm-nile-delta-01",
+        "unit_id": "unit-greenhouse-01",
+        "environment": "greenhouse",
+        "timezone": "Africa/Cairo",
+        "window_id": null
+      },
+      "data": {
+        "alert": {
+          "alert_id": "alt-0004",
+          "severity": "HIGH",
+          "status": "ACKNOWLEDGED",
+          "category": "DISEASE",
+          "title": {
+            "en": "Inference job outcome unknown",
+            "ar": "نتيجة مهمة الاستدلال غير معروفة"
+          },
+          "detail": {
+            "state": "UNKNOWN",
+            "reason_code": "NOT_PROVIDED_BY_SOURCE"
+          },
+          "detail_text": null,
+          "created_at_utc": "2026-12-12T08:57:00Z",
+          "updated_at_utc": "2026-12-12T09:00:00Z",
+          "acknowledged_at_utc": "2026-12-12T09:00:00Z",
+          "resolved_at_utc": null,
+          "farm_id": "farm-nile-delta-01",
+          "unit_id": "unit-greenhouse-01",
+          "crop_session_id": null,
+          "window_id": null,
+          "resolution_code": null
+        }
+      }
+    }
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "json-sorted-keys-compact-utf8",
+    "sha256": "6773cc4fb35036e321e31e52556d29b0a324706b92e77fa9fb7cb42c69302452"
+  }
+}

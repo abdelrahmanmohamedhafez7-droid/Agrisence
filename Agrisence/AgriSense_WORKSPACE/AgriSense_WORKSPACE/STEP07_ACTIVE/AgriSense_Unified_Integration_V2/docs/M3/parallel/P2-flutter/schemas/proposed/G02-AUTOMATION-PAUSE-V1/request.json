@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agrisense:p2:proposed:contract:G02-AUTOMATION-PAUSE-V1:request:1.0.0",
+  "title": "G02-AUTOMATION-PAUSE-V1 proposed request",
+  "description": "Proposed mock-only request envelope: path parameters, query parameters, the mock headers that carry request correlation and idempotency, and the JSON body when the contract has one. ",
+  "x-classification": "PROPOSED_MOCK_ONLY",
+  "x-production-approved": false,
+  "x-actual-backend-implementation-claim": false,
+  "x-contract": {
+    "contract_id": "G02-AUTOMATION-PAUSE-V1",
+    "group": "G02",
+    "capability": "automation_status",
+    "method": "POST",
+    "path": "/api/v2/units/{unit_id}/automation/pause",
+    "scope": "UNIT",
+    "authentication_required": true,
+    "roles": [
+      "OWNER",
+      "MANAGER",
+      "OPERATOR"
+    ],
+    "idempotent": true,
+    "async": false,
+    "classification": "PROPOSED_MOCK_ONLY",
+    "request_kind": "request"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "path_params",
+    "query",
+    "headers",
+    "body"
+  ],
+  "properties": {
+    "path_params": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "unit_id": {
+          "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/unitId"
+        }
+      },
+      "required": [
+        "unit_id"
+      ]
+    },
+    "query": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {}
+    },
+    "headers": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "x-request-id": {
+          "$ref": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0#/$defs/requestId"
+        },
+        "x-correlation-id": {
+          "$ref": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0#/$defs/correlationId"
+        },
+        "x-idempotency-key": {
+          "$ref": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0#/$defs/idempotencyKey"
+        },
+        "authorization": {
+          "type": "string",
+          "pattern": "^Bearer mock-access-[a-z0-9-]{8,64}$"
+        }
+      },
+      "required": [
+        "x-request-id",
+        "x-idempotency-key",
+        "authorization"
+      ]
+    },
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "reason_code": {
+          "type": "string",
+          "enum": [
+            "OPERATOR_PAUSE",
+            "MAINTENANCE",
+            "SAFETY_HOLD",
+            "WEATHER"
+          ]
+        },
+        "duration_seconds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 60,
+          "maximum": 86400,
+          "x-unit": "s"
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "reason_code",
+        "duration_seconds",
+        "note"
+      ]
+    }
+  }
+}

@@ -1,0 +1,405 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agrisense:p2:proposed:contract:G06-PREPLANT-PERSIST-V1:success:1.0.0",
+  "title": "G06-PREPLANT-PERSIST-V1 proposed success response",
+  "description": "Proposed persistence of a pre-planting evaluation. The backend returns the authoritative suitability, limiting factors, safety note and ranked recommendations; the client never ranks or scores crops. This schema describes a proposed mock-only response; it is not a current backend contract and no runtime observation is claimed.",
+  "x-classification": "PROPOSED_MOCK_ONLY",
+  "x-production-approved": false,
+  "x-actual-backend-implementation-claim": false,
+  "x-contract": {
+    "contract_id": "G06-PREPLANT-PERSIST-V1",
+    "group": "G06",
+    "capability": "preplanting_record",
+    "method": "POST",
+    "path": "/api/v2/units/{unit_id}/pre-planting/records",
+    "scope": "UNIT",
+    "authentication_required": true,
+    "roles": [
+      "OWNER",
+      "MANAGER",
+      "OPERATOR"
+    ],
+    "idempotent": true,
+    "async": false,
+    "classification": "PROPOSED_MOCK_ONLY",
+    "http_status": 201
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "request_id",
+    "scope",
+    "data"
+  ],
+  "properties": {
+    "contract": {
+      "allOf": [
+        {
+          "$ref": "urn:agrisense:p2:proposed:common:version-info:1.0.0"
+        },
+        {
+          "properties": {
+            "contract_id": {
+              "const": "G06-PREPLANT-PERSIST-V1"
+            }
+          }
+        }
+      ]
+    },
+    "request_id": {
+      "$ref": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0#/$defs/requestId"
+    },
+    "correlation_id": {
+      "$ref": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0#/$defs/correlationId"
+    },
+    "scope": {
+      "allOf": [
+        {
+          "$ref": "urn:agrisense:p2:proposed:common:scope-context:1.0.0"
+        },
+        {
+          "properties": {
+            "scope_level": {
+              "const": "UNIT"
+            }
+          }
+        }
+      ]
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "record": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "record_id": {
+              "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/recordId"
+            },
+            "persisted_at_utc": {
+              "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/utcTimestamp"
+            },
+            "crop_session_id": {
+              "oneOf": [
+                {
+                  "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/cropSessionId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "selected_crop_id": {
+              "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/cropId"
+            }
+          },
+          "required": [
+            "record_id",
+            "persisted_at_utc",
+            "crop_session_id",
+            "selected_crop_id"
+          ]
+        },
+        "suitability": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "SUITABLE",
+                "CONDITIONALLY_SUITABLE",
+                "UNSUITABLE",
+                "UNKNOWN"
+              ]
+            },
+            "reason_code": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[a-z][a-z0-9_]{2,63}$"
+            },
+            "evaluated_at_utc": {
+              "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/utcTimestamp"
+            },
+            "advisory_only": {
+              "const": true
+            }
+          },
+          "required": [
+            "verdict",
+            "reason_code",
+            "evaluated_at_utc",
+            "advisory_only"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "verdict": {
+                    "const": "UNKNOWN"
+                  }
+                },
+                "required": [
+                  "verdict"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "reason_code": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "limiting_factors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "factor_code": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{2,63}$"
+              },
+              "severity": {
+                "type": "string",
+                "enum": [
+                  "BLOCKING",
+                  "LIMITING",
+                  "INFO"
+                ]
+              },
+              "observed": {
+                "$ref": "urn:agrisense:p2:proposed:common:measurement:1.0.0"
+              },
+              "target_range": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "min": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "max": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "unit": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "minLength": 1,
+                        "maxLength": 24
+                      }
+                    },
+                    "required": [
+                      "min",
+                      "max",
+                      "unit"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "state": {
+                "$ref": "urn:agrisense:p2:proposed:common:unknown-unavailable:1.0.0#/$defs/valueState"
+              },
+              "reason_code": {
+                "$ref": "urn:agrisense:p2:proposed:common:unknown-unavailable:1.0.0#/$defs/nullableReasonCode"
+              }
+            },
+            "required": [
+              "factor_code",
+              "severity",
+              "observed",
+              "target_range",
+              "state",
+              "reason_code"
+            ],
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "state": {
+                      "enum": [
+                        "UNKNOWN",
+                        "UNAVAILABLE",
+                        "NOT_APPLICABLE"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "state"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "target_range": {
+                      "type": "null"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "maxItems": 50
+        },
+        "safety": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "pre_planting_only": {
+              "const": true
+            },
+            "actuation_permitted": {
+              "const": false
+            },
+            "planting_clearance_authorized": {
+              "const": false
+            },
+            "note": {
+              "$ref": "urn:agrisense:p2:proposed:common:localized-text:1.0.0"
+            }
+          },
+          "required": [
+            "pre_planting_only",
+            "actuation_permitted",
+            "planting_clearance_authorized",
+            "note"
+          ]
+        },
+        "recommendations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "rank": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              },
+              "crop": {
+                "$ref": "urn:agrisense:p2:proposed:common:crop-reference:1.0.0"
+              },
+              "score": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 100,
+                "x-unit": "points_0_to_100"
+              },
+              "score_state": {
+                "$ref": "urn:agrisense:p2:proposed:common:unknown-unavailable:1.0.0#/$defs/valueState"
+              },
+              "score_reason_code": {
+                "$ref": "urn:agrisense:p2:proposed:common:unknown-unavailable:1.0.0#/$defs/nullableReasonCode"
+              },
+              "score_basis": {
+                "oneOf": [
+                  {
+                    "const": "COVERAGE_ADJUSTED_WEIGHTED_MEAN_0_TO_100_NOT_PROBABILITY"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "rank",
+              "crop",
+              "score",
+              "score_state",
+              "score_reason_code",
+              "score_basis"
+            ],
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "score_state": {
+                      "const": "KNOWN"
+                    }
+                  },
+                  "required": [
+                    "score_state"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "score": {
+                      "type": "number"
+                    },
+                    "score_reason_code": {
+                      "type": "null"
+                    },
+                    "score_basis": {
+                      "not": {
+                        "type": "null"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "score_state": {
+                      "enum": [
+                        "UNKNOWN",
+                        "UNAVAILABLE",
+                        "NOT_APPLICABLE"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "score_state"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "score": {
+                      "type": "null"
+                    },
+                    "score_reason_code": {
+                      "type": "string"
+                    },
+                    "score_basis": {
+                      "type": "null"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "maxItems": 20
+        }
+      },
+      "required": [
+        "record",
+        "suitability",
+        "limiting_factors",
+        "safety",
+        "recommendations"
+      ]
+    }
+  }
+}

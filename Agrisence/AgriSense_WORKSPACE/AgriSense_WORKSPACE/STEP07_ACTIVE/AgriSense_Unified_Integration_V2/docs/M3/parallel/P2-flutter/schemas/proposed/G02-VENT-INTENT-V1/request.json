@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agrisense:p2:proposed:contract:G02-VENT-INTENT-V1:request:1.0.0",
+  "title": "G02-VENT-INTENT-V1 proposed request",
+  "description": "Proposed mock-only request envelope: path parameters, query parameters, the mock headers that carry request correlation and idempotency, and the JSON body when the contract has one. ",
+  "x-classification": "PROPOSED_MOCK_ONLY",
+  "x-production-approved": false,
+  "x-actual-backend-implementation-claim": false,
+  "x-contract": {
+    "contract_id": "G02-VENT-INTENT-V1",
+    "group": "G02",
+    "capability": "ventilation_control_intent",
+    "method": "POST",
+    "path": "/api/v2/units/{unit_id}/ventilation/{window_id}/intent",
+    "scope": "WINDOW",
+    "authentication_required": true,
+    "roles": [
+      "OWNER",
+      "MANAGER",
+      "OPERATOR"
+    ],
+    "idempotent": true,
+    "async": true,
+    "classification": "PROPOSED_MOCK_ONLY",
+    "request_kind": "request"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "path_params",
+    "query",
+    "headers",
+    "body"
+  ],
+  "properties": {
+    "path_params": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "unit_id": {
+          "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/unitId"
+        },
+        "window_id": {
+          "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/windowId"
+        }
+      },
+      "required": [
+        "unit_id",
+        "window_id"
+      ]
+    },
+    "query": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {}
+    },
+    "headers": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "x-request-id": {
+          "$ref": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0#/$defs/requestId"
+        },
+        "x-correlation-id": {
+          "$ref": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0#/$defs/correlationId"
+        },
+        "x-idempotency-key": {
+          "$ref": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0#/$defs/idempotencyKey"
+        },
+        "authorization": {
+          "type": "string",
+          "pattern": "^Bearer mock-access-[a-z0-9-]{8,64}$"
+        }
+      },
+      "required": [
+        "x-request-id",
+        "x-idempotency-key",
+        "authorization"
+      ]
+    },
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "target": {
+          "type": "string",
+          "enum": [
+            "OPEN",
+            "CLOSED"
+          ]
+        },
+        "reason_code": {
+          "type": "string",
+          "enum": [
+            "OPERATOR_REQUEST",
+            "SCHEDULE",
+            "ADVISORY_FOLLOW_UP"
+          ]
+        },
+        "crop_session_id": {
+          "oneOf": [
+            {
+              "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/cropSessionId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "target",
+        "reason_code",
+        "crop_session_id",
+        "note"
+      ]
+    }
+  }
+}

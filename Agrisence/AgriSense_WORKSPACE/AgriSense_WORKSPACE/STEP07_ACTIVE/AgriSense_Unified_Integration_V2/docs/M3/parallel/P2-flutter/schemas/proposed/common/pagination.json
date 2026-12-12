@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agrisense:p2:proposed:common:pagination:1.0.0",
+  "title": "Proposed mock-only pagination block",
+  "description": "Cursor pagination for proposed list responses. A cursor is opaque and must be echoed verbatim.",
+  "x-classification": "PROPOSED_MOCK_ONLY",
+  "x-production-approved": false,
+  "x-actual-backend-implementation-claim": false,
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "page_size",
+    "returned_count",
+    "next_cursor",
+    "has_more"
+  ],
+  "properties": {
+    "page_size": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "returned_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "next_cursor": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/cursor"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "has_more": {
+      "type": "boolean"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "has_more": {
+            "const": false
+          }
+        },
+        "required": [
+          "has_more"
+        ]
+      },
+      "then": {
+        "properties": {
+          "next_cursor": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "has_more": {
+            "const": true
+          }
+        },
+        "required": [
+          "has_more"
+        ]
+      },
+      "then": {
+        "properties": {
+          "next_cursor": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "cursor": {
+      "type": "string",
+      "pattern": "^cur-[a-z0-9][a-z0-9-]{3,63}$"
+    }
+  }
+}

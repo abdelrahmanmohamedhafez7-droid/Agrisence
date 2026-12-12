@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agrisense:p2:proposed:common:unknown-unavailable:1.0.0",
+  "title": "Proposed mock-only unknown and unavailable representations",
+  "description": "Explicit representations for unknown, unavailable and not-applicable values. An unknown value is never encoded as zero, empty string or success.",
+  "x-classification": "PROPOSED_MOCK_ONLY",
+  "x-production-approved": false,
+  "x-actual-backend-implementation-claim": false,
+  "$defs": {
+    "valueState": {
+      "type": "string",
+      "enum": [
+        "KNOWN",
+        "UNKNOWN",
+        "UNAVAILABLE",
+        "NOT_APPLICABLE"
+      ],
+      "description": "KNOWN: value present. UNKNOWN: the source cannot state it. UNAVAILABLE: a dependency is unavailable. NOT_APPLICABLE: outside this resource or journey."
+    },
+    "unknownReasonCode": {
+      "type": "string",
+      "enum": [
+        "NOT_PROVIDED_BY_SOURCE",
+        "SOURCE_UNAVAILABLE",
+        "NOT_YET_EVALUATED",
+        "OUT_OF_SCOPE",
+        "CONTRACT_NOT_APPROVED",
+        "UNRECOGNIZED_VALUE",
+        "AWAITING_EVIDENCE"
+      ]
+    },
+    "nullableReasonCode": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/unknownReasonCode"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "stateReason": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "reason_code"
+      ],
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/valueState"
+        },
+        "reason_code": {
+          "$ref": "#/$defs/nullableReasonCode"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "KNOWN"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "properties": {
+              "reason_code": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "enum": [
+                  "UNKNOWN",
+                  "UNAVAILABLE",
+                  "NOT_APPLICABLE"
+                ]
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "properties": {
+              "reason_code": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "description": "State of a block that has no scalar value of its own. A non-KNOWN state always carries a reason code."
+    },
+    "quality": {
+      "type": "string",
+      "enum": [
+        "OK",
+        "UNCERTAIN",
+        "UNKNOWN",
+        "MISSING"
+      ]
+    },
+    "unitStatus": {
+      "type": "string",
+      "enum": [
+        "DOCUMENTED",
+        "EXPECTED_TRAINING_UNIT",
+        "TRAINING_UNIT_NOT_DOCUMENTED",
+        "TRAINING_ENCODING_NOT_DOCUMENTED",
+        "MUST_BE_VERIFIED_BEFORE_PROVIDER_ACTIVATION",
+        "NOT_INTERCHANGEABLE_WITH_LUX_OR_PPFD",
+        "UNKNOWN"
+      ],
+      "description": "Qualification of a unit token, aligned with the pinned feature-mapping vocabulary. A unit is never presented as documented when its status says otherwise."
+    }
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agrisense:p2:proposed:contract:G02-AUTOMATION-STATUS-V1:success:1.0.0",
+  "title": "G02-AUTOMATION-STATUS-V1 proposed success response",
+  "description": "Proposed scheduler state for one unit. The state is explicit; an unavailable scheduler is never shown as running. This schema describes a proposed mock-only response; it is not a current backend contract and no runtime observation is claimed.",
+  "x-classification": "PROPOSED_MOCK_ONLY",
+  "x-production-approved": false,
+  "x-actual-backend-implementation-claim": false,
+  "x-contract": {
+    "contract_id": "G02-AUTOMATION-STATUS-V1",
+    "group": "G02",
+    "capability": "automation_status",
+    "method": "GET",
+    "path": "/api/v2/units/{unit_id}/automation/status",
+    "scope": "UNIT",
+    "authentication_required": true,
+    "roles": [
+      "OWNER",
+      "MANAGER",
+      "OPERATOR",
+      "VIEWER"
+    ],
+    "idempotent": false,
+    "async": false,
+    "classification": "PROPOSED_MOCK_ONLY",
+    "http_status": 200
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "request_id",
+    "scope",
+    "data"
+  ],
+  "properties": {
+    "contract": {
+      "allOf": [
+        {
+          "$ref": "urn:agrisense:p2:proposed:common:version-info:1.0.0"
+        },
+        {
+          "properties": {
+            "contract_id": {
+              "const": "G02-AUTOMATION-STATUS-V1"
+            }
+          }
+        }
+      ]
+    },
+    "request_id": {
+      "$ref": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0#/$defs/requestId"
+    },
+    "correlation_id": {
+      "$ref": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0#/$defs/correlationId"
+    },
+    "scope": {
+      "allOf": [
+        {
+          "$ref": "urn:agrisense:p2:proposed:common:scope-context:1.0.0"
+        },
+        {
+          "properties": {
+            "scope_level": {
+              "const": "UNIT"
+            }
+          }
+        }
+      ]
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scheduler": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": [
+                "RUNNING",
+                "PAUSED",
+                "UNAVAILABLE"
+              ]
+            },
+            "reason_code": {
+              "$ref": "urn:agrisense:p2:proposed:common:unknown-unavailable:1.0.0#/$defs/nullableReasonCode"
+            },
+            "updated_at_utc": {
+              "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/utcTimestamp"
+            },
+            "paused_until_utc": {
+              "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/nullableUtcTimestamp"
+            }
+          },
+          "required": [
+            "state",
+            "reason_code",
+            "updated_at_utc",
+            "paused_until_utc"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "UNAVAILABLE"
+                  }
+                },
+                "required": [
+                  "state"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "reason_code": {
+                    "type": "string"
+                  },
+                  "paused_until_utc": {
+                    "type": "null"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "RUNNING"
+                  }
+                },
+                "required": [
+                  "state"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "paused_until_utc": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "execution_authority": {
+          "const": "BACKEND_ONLY"
+        },
+        "client_direct_actuation_permitted": {
+          "const": false
+        }
+      },
+      "required": [
+        "scheduler",
+        "execution_authority",
+        "client_direct_actuation_permitted"
+      ]
+    }
+  }
+}

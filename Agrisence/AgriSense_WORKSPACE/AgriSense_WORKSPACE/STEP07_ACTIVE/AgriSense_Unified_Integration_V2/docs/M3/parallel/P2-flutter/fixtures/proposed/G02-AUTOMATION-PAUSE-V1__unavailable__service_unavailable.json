@@ -1,0 +1,95 @@
+{
+  "fixture_id": "G02-AUTOMATION-PAUSE-V1__unavailable__service_unavailable",
+  "classification": "PROPOSED_MOCK_ONLY",
+  "production_approved": false,
+  "actual_backend_implementation_claim": false,
+  "synthetic_provenance": {
+    "synthetic": true,
+    "generator": "P2 CP02B-R1B proposed fixture generator (deterministic, build-time)",
+    "authored_at_utc": "2026-12-12T09:00:00Z",
+    "source_observation": null,
+    "note": "Synthetic mock-only fixture authored for the R1B proposal; it is not an observed backend response and no runtime verification is claimed."
+  },
+  "contract_id": "G02-AUTOMATION-PAUSE-V1",
+  "contract_version": "1.0.0",
+  "schema_version": "1.0.0",
+  "variant": "unavailable",
+  "scenario": "SERVICE_UNAVAILABLE",
+  "applicable_screen": "SCR-H01",
+  "http_method": "POST",
+  "mock_path": "/api/v2/units/unit-greenhouse-01/automation/pause",
+  "expected_status": 503,
+  "scope": {
+    "scope_level": "UNIT",
+    "farm_id": "farm-nile-delta-01",
+    "unit_id": "unit-greenhouse-01",
+    "environment": "greenhouse",
+    "timezone": "Africa/Cairo",
+    "window_id": null
+  },
+  "schema_refs": {
+    "request": "urn:agrisense:p2:proposed:contract:G02-AUTOMATION-PAUSE-V1:request:1.0.0",
+    "response": "urn:agrisense:p2:proposed:contract:G02-AUTOMATION-PAUSE-V1:unavailable:1.0.0"
+  },
+  "request_validation": "VALID",
+  "request": {
+    "path_params": {
+      "unit_id": "unit-greenhouse-01"
+    },
+    "query": {},
+    "headers": {
+      "x-request-id": "req-00000118",
+      "x-correlation-id": "cor-00000118",
+      "x-idempotency-key": "idem-00000118",
+      "authorization": "Bearer mock-access-token-0001"
+    },
+    "body": {
+      "reason_code": "OPERATOR_PAUSE",
+      "duration_seconds": 3600,
+      "note": null
+    }
+  },
+  "response": {
+    "status": 503,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "contract": {
+        "contract_id": "G02-AUTOMATION-PAUSE-V1",
+        "contract_version": "1.0.0",
+        "schema_version": "1.0.0",
+        "classification": "PROPOSED_MOCK_ONLY",
+        "production_approved": false,
+        "actual_backend_implementation_claim": false,
+        "generated_at_utc": "2026-12-12T09:00:00Z"
+      },
+      "request_id": "req-00000118",
+      "correlation_id": "cor-00000118",
+      "scope": {
+        "scope_level": "UNIT",
+        "farm_id": "farm-nile-delta-01",
+        "unit_id": "unit-greenhouse-01",
+        "environment": "greenhouse",
+        "timezone": "Africa/Cairo",
+        "window_id": null
+      },
+      "error": {
+        "code": "SERVICE_UNAVAILABLE",
+        "http_status": 503,
+        "category": "DEPENDENCY",
+        "message": "The proposed service is temporarily unavailable.",
+        "retryable": true,
+        "retry_after_seconds": 30,
+        "details": [],
+        "capability": null,
+        "related_resource_id": null
+      }
+    }
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "json-sorted-keys-compact-utf8",
+    "sha256": "2a9c847eb16778363c15edbfdd31f4c8afd8588bb81e7356ad4ed00648406e04"
+  }
+}

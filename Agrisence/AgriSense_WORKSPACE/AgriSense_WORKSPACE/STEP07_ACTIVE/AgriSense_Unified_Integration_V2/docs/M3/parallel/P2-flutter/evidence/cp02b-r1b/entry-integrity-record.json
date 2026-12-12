@@ -1,0 +1,146 @@
+{
+  "checkpoint": "P2_CP02B_R1B_PROPOSED_SCHEMA_PACKAGE",
+  "verified_at_utc": "2026-12-12T18:47:56Z",
+  "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
+  "origin": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+  "working_branch": "arena/9531ab45-agrisence",
+  "publication_target": "refs/heads/parallel/p2-flutter-handoff",
+  "expected_base": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "expected_base_tree": "2857740bc8733b6db5336f855138c854a476c451",
+  "expected_base_parent": "a3ee12cd525292a9c8678ed53597bb0321155aba",
+  "expected_entry": "82ea7df529cdcadc9f05894243866b8c24ead3f9",
+  "expected_entry_tree": "dd4330fa84a2d4435a60ebaf3869a6e0af14901d",
+  "expected_entry_parent": "fe8b222f6380639bd9d179203273b6d5aa5d47ed",
+  "base_is_ancestor_of_entry": true,
+  "base_to_entry_commits": [
+    {
+      "commit": "89832b6a0c685fc0198ac3f81f751c877b470bd2",
+      "subject": "P2 CP01: preserve exact recovered Arena checkpoint"
+    },
+    {
+      "commit": "28b9fabcc47a5a9cc627799a7107b39a89ba6f87",
+      "subject": "P2 CP01-R4: preserve qualified contract development checkpoint"
+    },
+    {
+      "commit": "3754cefb48629ea75aed8a775d207e700755f2a1",
+      "subject": "P2 CP02A: publish architecture and design development checkpoint"
+    },
+    {
+      "commit": "fe8b222f6380639bd9d179203273b6d5aa5d47ed",
+      "subject": "P2 CP02B: preserve partial fixture replay and field audit"
+    },
+    {
+      "commit": "82ea7df529cdcadc9f05894243866b8c24ead3f9",
+      "subject": "P2 CP02B-R1A: preserve field qualification development checkpoint"
+    }
+  ],
+  "remote_snapshot": "evidence/cp02b-r1b/remote-refs-snapshot.txt",
+  "remote_ref_inventory_count": 45,
+  "remote_designated_ref": "82ea7df529cdcadc9f05894243866b8c24ead3f9",
+  "remote_p4_handoff_ref": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "remote_main": "d80f903eb4d980c8e21d64447c31fc904f860a86",
+  "entry_integrity_at_start": {
+    "total_package_files": 120,
+    "artifact_manifest_entries": 119,
+    "artifact_manifest_verified": 119,
+    "artifact_manifest_failures": [],
+    "artifact_manifest_total_bytes": 1273970,
+    "all_manifest_entries_matched_entry_byte_for_byte": true,
+    "working_tree_clean_at_start": false,
+    "base_to_entry_out_of_scope_paths": 0,
+    "base_to_entry_owned_changed_paths": 120,
+    "r1a_to_entry_changed_paths": 18,
+    "r1a_to_entry_ops": {
+      "M": 12,
+      "A": 6
+    },
+    "r1a_transfer_inventory_entries": 16,
+    "r1a_transfer_inventory_verified": 16,
+    "r1a_transfer_inventory_failures": []
+  },
+  "immutable_subjects": {
+    "openapi_sha256": "8c86923bf41a9c2d5d220ca948dafe1fb1dc46c963aa5a8faeda5089df431cf8",
+    "openapi_preserved": true,
+    "openapi_component_schema_count": 22,
+    "observed_fixture_count": 9,
+    "observed_fixtures_unchanged_since_cp01_r4": true,
+    "observed_fixture_sha256": {
+      "get_api_v1_health.200.json": "58079d5f651bbaddccfd2dab6b176ff6ab045cf28be24a013dc0eb57cfe9392f",
+      "get_api_v1_integration_status.200.json": "c9914e69d39ce3542812abbdefecd59089c4a87b48d136df2a11812576c0806e",
+      "get_api_v1_iot_contracts.200.json": "48ec30eeaacfdb9db774c488ad4867bf3f769c904ab996341530d6315a1d5c49",
+      "get_api_v1_iot_status.200.json": "159806de2fbac336c6a1437fe7e2592c25b62dca1b340bc7bda90dee8b871b5d",
+      "get_api_v1_models_registry.200.json": "969d3006e6e9a485d055997eb4130ea9541f0dd9536746ffdfcea5e366714cf8",
+      "get_api_v1_profiles_crops.200.json": "dfcc26b04460d2901d3da9c2a4d8683adb7a2afd95aace2a032bac5a240f8eba",
+      "get_api_v1_providers.200.json": "4ebb253e559593074820c5351c83fc56ceb0ac1ca80b73822222aae6ae09d92b",
+      "get_api_v1_workflow_plan.200.json": "b704ba26ae5189d05aed9833ab902c6bc04b26f856f5e17fbda8557f441b716e",
+      "post_api_v1_workflow_evaluate.extra_forbidden.422.json": "8985be2da95aeb67a5cf88139d5b850344e9f94dac194ebb5b186048b627e79f"
+    }
+  },
+  "historical_inventories": [
+    {
+      "inventory": "evidence/cp01-r4/transfer-inventory.json",
+      "subject_commit": "28b9fabcc47a5a9cc627799a7107b39a89ba6f87",
+      "entries": 33,
+      "verified": 33,
+      "failures": []
+    },
+    {
+      "inventory": "evidence/cp02a/transfer-inventory.json",
+      "subject_commit": "3754cefb48629ea75aed8a775d207e700755f2a1",
+      "entries": 36,
+      "verified": 36,
+      "failures": []
+    },
+    {
+      "inventory": "evidence/cp02b/transfer-inventory.json",
+      "subject_commit": "fe8b222f6380639bd9d179203273b6d5aa5d47ed",
+      "entries": 10,
+      "verified": 10,
+      "failures": []
+    },
+    {
+      "inventory": "evidence/cp02b-r1a/transfer-inventory.json",
+      "subject_commit": "82ea7df529cdcadc9f05894243866b8c24ead3f9",
+      "entries": 16,
+      "verified": 16,
+      "failures": []
+    }
+  ],
+  "historical_inventory_note": "Each historical inventory is verified against the commit its transfer produced (the child of its own anchor), not against the anchor named inside the inventory.",
+  "reviewed_source_blob_sha1": {
+    "api/app.py": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+    "api/unified_workflow.py": "448f4a6886b82eeddbf38cc2b6f895c36f25c849",
+    "services/preplanting_service.py": "b44a43273aa1cd5b1932e573280089c8386fed6d",
+    "services/profile_service.py": "4caab9802856cdd8407f5c32aa4685374b6920c6",
+    "services/persistence.py": "6a9f28a4e0e271f7b23f8604fba401d20a4b490b",
+    "services/water_source.py": "290595099f128726568e0670addf91276555dfcd",
+    "services/pump_simulation.py": "472fe274546ce59d8daf355bf49be549cfb3d078",
+    "services/vent_simulation.py": "5ddeb1e8bc542380459e5d7a959944744e7d4402",
+    "services/vent_fault_assessment.py": "b1b9ac63e050dafd70081abb294b230de4d54e77",
+    "services/vent_controller.py": "669ef9dee26f11e69cfa1d8ebf80cf9bb359baae",
+    "services/weather_provider.py": "56e436f7c70412d5b6555c83b183955afa9e1c85",
+    "rules/common.py": "dd94c67119afe81e68a4250e0d230d76e0312e2d",
+    "rules/rule1_soil_analysis.py": "6043f9bb3ffa76d7d010a4358142b8bcee1c07b3",
+    "rules/rule2_comprehensive.py": "1c087b41d81a10a7c07427f031911bbc33ee2fd4",
+    "rules/rule4_dynamic.py": "be810d42f173b09e20a33b05f6d6470d971e6404",
+    "data_collection/sensors_manager.py": "256f93ba9206f24406fe3b83f0808ddb92076a0b",
+    "models/prediction_pipeline.py": "aee394ad5cc95e7a482c101bd4adc5e458747b5d",
+    "config/profiles_dynamic_draft.json": "784b4dd61dc9f178c0392b257b537f6d152749b8",
+    "config/sensors_registry.json": "a6f6b0967739688fa347caddb807e300f1787d28",
+    "config/feature_mapping.json": "72f16262b6ef7e33b5284d3f700044acf17e16af",
+    "agrisense/api.py": "e9c8084498353f2f21e910a047a6fd201c714136",
+    "agrisense/images.py": "c8f9461a1f1ee5f4217c3cfd761b1f13c8ba80ed",
+    "agrisense/registry.py": "c0990f68910af5966cb5689d403d1f5eee18327a",
+    "agrisense/adapters.py": "b6fd0b882987e8e1d9912ad3c28a16f5e2ed8ef7",
+    "agrisense/rules_bridge.py": "bfd0701b96a8b975312c24cc9485b98b5c3061c0",
+    "model_registry.json": "0b002bfc617017c78a62a191ca0b6881887b97ac",
+    "config/model_config.json": "9818ec3049375970a3a593aa3b58fc827fa61f50",
+    "config/crop_models.json": "c833c5e5ee55de09a30f282265344fb6b8f79b90"
+  },
+  "reviewed_source_blob_sha1_missing": [],
+  "scope": {
+    "backend_source_modified": false,
+    "runtime_probe_executed": false,
+    "production_exposure_approved": false
+  }
+}

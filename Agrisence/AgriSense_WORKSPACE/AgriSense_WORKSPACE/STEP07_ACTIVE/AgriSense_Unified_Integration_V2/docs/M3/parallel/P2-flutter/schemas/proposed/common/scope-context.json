@@ -1,0 +1,242 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agrisense:p2:proposed:common:scope-context:1.0.0",
+  "title": "Proposed mock-only scope context",
+  "description": "Resource scope carried by proposed responses. Scope is a partition and display context; it is not a claim of tenant enforcement in the pinned backend.",
+  "x-classification": "PROPOSED_MOCK_ONLY",
+  "x-production-approved": false,
+  "x-actual-backend-implementation-claim": false,
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "scope_level",
+    "farm_id",
+    "unit_id",
+    "environment",
+    "timezone",
+    "window_id"
+  ],
+  "properties": {
+    "scope_level": {
+      "type": "string",
+      "enum": [
+        "USER",
+        "FARM",
+        "UNIT",
+        "WINDOW",
+        "ADMIN"
+      ]
+    },
+    "farm_id": {
+      "oneOf": [
+        {
+          "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/farmId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "unit_id": {
+      "oneOf": [
+        {
+          "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/unitId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "environment": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "open_field",
+            "greenhouse"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "timezone": {
+      "$ref": "#/$defs/ianaTimezone"
+    },
+    "window_id": {
+      "oneOf": [
+        {
+          "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/windowId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "scope_level": {
+            "const": "USER"
+          }
+        },
+        "required": [
+          "scope_level"
+        ]
+      },
+      "then": {
+        "properties": {
+          "farm_id": {
+            "type": "null"
+          },
+          "unit_id": {
+            "type": "null"
+          },
+          "environment": {
+            "type": "null"
+          },
+          "window_id": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scope_level": {
+            "const": "ADMIN"
+          }
+        },
+        "required": [
+          "scope_level"
+        ]
+      },
+      "then": {
+        "properties": {
+          "farm_id": {
+            "type": "null"
+          },
+          "unit_id": {
+            "type": "null"
+          },
+          "environment": {
+            "type": "null"
+          },
+          "window_id": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scope_level": {
+            "const": "FARM"
+          }
+        },
+        "required": [
+          "scope_level"
+        ]
+      },
+      "then": {
+        "properties": {
+          "farm_id": {
+            "type": "string"
+          },
+          "unit_id": {
+            "type": "null"
+          },
+          "environment": {
+            "type": "null"
+          },
+          "window_id": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scope_level": {
+            "enum": [
+              "UNIT",
+              "WINDOW"
+            ]
+          }
+        },
+        "required": [
+          "scope_level"
+        ]
+      },
+      "then": {
+        "properties": {
+          "farm_id": {
+            "type": "string"
+          },
+          "unit_id": {
+            "type": "string"
+          },
+          "environment": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scope_level": {
+            "const": "WINDOW"
+          }
+        },
+        "required": [
+          "scope_level"
+        ]
+      },
+      "then": {
+        "properties": {
+          "window_id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scope_level": {
+            "enum": [
+              "USER",
+              "FARM",
+              "UNIT",
+              "ADMIN"
+            ]
+          }
+        },
+        "required": [
+          "scope_level"
+        ]
+      },
+      "then": {
+        "properties": {
+          "window_id": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "ianaTimezone": {
+      "type": "string",
+      "pattern": "^[A-Za-z_]+(/[A-Za-z0-9_+.-]+)*$",
+      "description": "IANA timezone name used only for local rendering of UTC timestamps."
+    }
+  }
+}

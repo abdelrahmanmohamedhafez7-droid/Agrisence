@@ -37,3 +37,13 @@
 ## Acceptance state
 
 `lane_accepted=false`; `project_accepted=false`. CP01 remains a reviewable development checkpoint only. No gap marked `BLOCKED` is to be bypassed by local Flutter logic or mock data.
+
+## CP02B-R1B update (2026-12-12)
+
+Checkpoint `P2_CP02B_R1B_PROPOSED_SCHEMA_PACKAGE`, entry `82ea7df529cdcadc9f05894243866b8c24ead3f9`. The CP01 classifications above are unchanged.
+
+- **Future G01–G06/shared capability:** the `27` proposed contracts now have proposed mock-only JSON Schemas (`schemas/proposed/`, `128` files), synthetic fixtures (`fixtures/proposed/`, `263` files), a contract index (`contracts/proposed/contract-index.json`) and typed ownership for `61` proposed field bindings. They remain `PROPOSED_MOCK_ONLY`: no backend route, no runtime observation, no production approval. The `BLOCKED` implementation classification still stands.
+- **Field qualification:** `112` bindings over `40` screens — `9` current observed, `0` current source-derived, `1` presentation-derived, `5` local UI state, `61` future proposed, `36` unresolved fail-closed.
+- **Unresolved bindings:** the `36` fail-closed bindings are classified `A 4`, `B 9`, `C 1`, `D 11`, `E 4`, `F 7` in `evidence/cp02b-r1b/FIELD_RESOLUTION_REPORT.md`. None was re-categorized; the matrix still records no endpoint and no pointer for them.
+- **Errors, auth, alerts, pagination, live streams:** the R1B error envelope and the proposed auth, alert and pagination contracts are proposals for review. The pinned backend still has no public user auth/session lifecycle, no alert delivery and no pagination or WebSocket contract.
+- **Do not infer:** that a proposed schema describes the backend; that an unresolved field is a backend DTO; that a synthetic fixture is an observed response; or that R1B closes any CP01 gap.

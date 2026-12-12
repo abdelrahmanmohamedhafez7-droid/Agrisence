@@ -1,0 +1,2858 @@
+{
+  "checkpoint": "P2_CP02B_R1B_PROPOSED_SCHEMA_PACKAGE",
+  "classification": "PROPOSED_MOCK_ONLY",
+  "production_approved": false,
+  "actual_backend_implementation_claim": false,
+  "runtime_verified": false,
+  "contract_count": 27,
+  "contract_version": "1.0.0",
+  "schema_namespace": "urn:agrisense:p2:proposed",
+  "groups": [
+    {
+      "group": "G01",
+      "title": "Identity, scope and scoped records",
+      "contract_count": 10
+    },
+    {
+      "group": "G02",
+      "title": "Automation, control intents and telemetry",
+      "contract_count": 7
+    },
+    {
+      "group": "G03",
+      "title": "Camera, upload and disease inference",
+      "contract_count": 4
+    },
+    {
+      "group": "G04",
+      "title": "Alerts and notifications",
+      "contract_count": 4
+    },
+    {
+      "group": "G05",
+      "title": "Component rollout administration",
+      "contract_count": 1
+    },
+    {
+      "group": "G06",
+      "title": "Pre-planting record persistence",
+      "contract_count": 1
+    }
+  ],
+  "contracts": [
+    {
+      "contract_id": "G01-AUTH-LOGIN-V1",
+      "group": "G01",
+      "capability": "authentication",
+      "title": "Sign in and establish a proposed session",
+      "description": "Proposed sign-in. Establishes a session whose status and expiry are explicit; no current backend route implements it.",
+      "method": "POST",
+      "path": "/api/v2/auth/login",
+      "scope": "USER",
+      "authentication_required": false,
+      "roles": [],
+      "idempotent": true,
+      "async": false,
+      "success_status": 200,
+      "pending_status": null,
+      "failure_codes": [
+        "INVALID_INPUT",
+        "INVALID_CREDENTIALS",
+        "UNSUPPORTED_CAPABILITY",
+        "DUPLICATE_OPERATION"
+      ],
+      "unavailable_codes": [
+        "PROVIDER_DEGRADED",
+        "SERVICE_UNAVAILABLE"
+      ],
+      "dependencies": [],
+      "unsupported_capability": "federated_sso_login",
+      "screens": [
+        "SCR-A04"
+      ],
+      "safety_invariants": [
+        "No current backend authentication exists; this proposal is not an authorization claim.",
+        "Mock tokens are synthetic strings and carry no authority."
+      ],
+      "schemas": {
+        "request": {
+          "path": "schemas/proposed/G01-AUTH-LOGIN-V1/request.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-AUTH-LOGIN-V1:request:1.0.0"
+        },
+        "success": {
+          "path": "schemas/proposed/G01-AUTH-LOGIN-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-AUTH-LOGIN-V1:success:1.0.0"
+        },
+        "failure": {
+          "path": "schemas/proposed/G01-AUTH-LOGIN-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-AUTH-LOGIN-V1:failure:1.0.0"
+        },
+        "unavailable": {
+          "path": "schemas/proposed/G01-AUTH-LOGIN-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-AUTH-LOGIN-V1:unavailable:1.0.0"
+        }
+      },
+      "fixtures": {
+        "count": 8,
+        "by_variant": {
+          "failure": 4,
+          "success": 2,
+          "unavailable": 2
+        },
+        "ids": [
+          "G01-AUTH-LOGIN-V1__success__happy_path",
+          "G01-AUTH-LOGIN-V1__success__unknown_or_unavailable_value",
+          "G01-AUTH-LOGIN-V1__failure__invalid_input",
+          "G01-AUTH-LOGIN-V1__failure__unauthenticated",
+          "G01-AUTH-LOGIN-V1__failure__unsupported_capability",
+          "G01-AUTH-LOGIN-V1__failure__duplicate_operation",
+          "G01-AUTH-LOGIN-V1__unavailable__provider_degraded",
+          "G01-AUTH-LOGIN-V1__unavailable__service_unavailable"
+        ]
+      }
+    },
+    {
+      "contract_id": "G01-AUTH-LOGOUT-V1",
+      "group": "G01",
+      "capability": "authentication",
+      "title": "Sign out of a proposed session",
+      "description": "Proposed sign-out. The session becomes SIGNED_OUT and has no expiry afterwards.",
+      "method": "POST",
+      "path": "/api/v2/auth/logout",
+      "scope": "USER",
+      "authentication_required": true,
+      "roles": [
+        "OWNER",
+        "MANAGER",
+        "OPERATOR",
+        "VIEWER"
+      ],
+      "idempotent": true,
+      "async": false,
+      "success_status": 200,
+      "pending_status": null,
+      "failure_codes": [
+        "INVALID_INPUT",
+        "UNAUTHENTICATED",
+        "UNAUTHORIZED_SCOPE",
+        "RESOURCE_NOT_FOUND",
+        "UNSUPPORTED_CAPABILITY",
+        "DUPLICATE_OPERATION"
+      ],
+      "unavailable_codes": [
+        "PROVIDER_DEGRADED",
+        "SERVICE_UNAVAILABLE"
+      ],
+      "dependencies": [],
+      "unsupported_capability": "device_wide_session_revocation",
+      "screens": [
+        "SCR-A04"
+      ],
+      "safety_invariants": [
+        "Sign-out never deletes scoped farm data on the device; the client clears its scoped cache separately."
+      ],
+      "schemas": {
+        "request": {
+          "path": "schemas/proposed/G01-AUTH-LOGOUT-V1/request.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-AUTH-LOGOUT-V1:request:1.0.0"
+        },
+        "success": {
+          "path": "schemas/proposed/G01-AUTH-LOGOUT-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-AUTH-LOGOUT-V1:success:1.0.0"
+        },
+        "failure": {
+          "path": "schemas/proposed/G01-AUTH-LOGOUT-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-AUTH-LOGOUT-V1:failure:1.0.0"
+        },
+        "unavailable": {
+          "path": "schemas/proposed/G01-AUTH-LOGOUT-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-AUTH-LOGOUT-V1:unavailable:1.0.0"
+        }
+      },
+      "fixtures": {
+        "count": 10,
+        "by_variant": {
+          "failure": 6,
+          "success": 2,
+          "unavailable": 2
+        },
+        "ids": [
+          "G01-AUTH-LOGOUT-V1__success__happy_path",
+          "G01-AUTH-LOGOUT-V1__success__unknown_or_unavailable_value",
+          "G01-AUTH-LOGOUT-V1__failure__invalid_input",
+          "G01-AUTH-LOGOUT-V1__failure__unauthenticated",
+          "G01-AUTH-LOGOUT-V1__failure__unauthorized_scope",
+          "G01-AUTH-LOGOUT-V1__failure__resource_not_found",
+          "G01-AUTH-LOGOUT-V1__failure__unsupported_capability",
+          "G01-AUTH-LOGOUT-V1__failure__duplicate_operation",
+          "G01-AUTH-LOGOUT-V1__unavailable__provider_degraded",
+          "G01-AUTH-LOGOUT-V1__unavailable__service_unavailable"
+        ]
+      }
+    },
+    {
+      "contract_id": "G01-AUTH-REFRESH-V1",
+      "group": "G01",
+      "capability": "authentication",
+      "title": "Refresh a proposed session",
+      "description": "Proposed token refresh. Returns the same session block as sign-in with a new expiry.",
+      "method": "POST",
+      "path": "/api/v2/auth/refresh",
+      "scope": "USER",
+      "authentication_required": false,
+      "roles": [],
+      "idempotent": true,
+      "async": false,
+      "success_status": 200,
+      "pending_status": null,
+      "failure_codes": [
+        "INVALID_INPUT",
+        "SESSION_EXPIRED",
+        "UNSUPPORTED_CAPABILITY",
+        "CONFLICT",
+        "DUPLICATE_OPERATION"
+      ],
+      "unavailable_codes": [
+        "PROVIDER_DEGRADED",
+        "SERVICE_UNAVAILABLE"
+      ],
+      "dependencies": [],
+      "unsupported_capability": "silent_session_extension",
+      "screens": [
+        "SCR-A04"
+      ],
+      "safety_invariants": [
+        "A refresh never silently extends a session that the backend has already expired."
+      ],
+      "schemas": {
+        "request": {
+          "path": "schemas/proposed/G01-AUTH-REFRESH-V1/request.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-AUTH-REFRESH-V1:request:1.0.0"
+        },
+        "success": {
+          "path": "schemas/proposed/G01-AUTH-REFRESH-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-AUTH-REFRESH-V1:success:1.0.0"
+        },
+        "failure": {
+          "path": "schemas/proposed/G01-AUTH-REFRESH-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-AUTH-REFRESH-V1:failure:1.0.0"
+        },
+        "unavailable": {
+          "path": "schemas/proposed/G01-AUTH-REFRESH-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-AUTH-REFRESH-V1:unavailable:1.0.0"
+        }
+      },
+      "fixtures": {
+        "count": 9,
+        "by_variant": {
+          "failure": 5,
+          "success": 2,
+          "unavailable": 2
+        },
+        "ids": [
+          "G01-AUTH-REFRESH-V1__success__happy_path",
+          "G01-AUTH-REFRESH-V1__success__unknown_or_unavailable_value",
+          "G01-AUTH-REFRESH-V1__failure__invalid_input",
+          "G01-AUTH-REFRESH-V1__failure__unauthenticated",
+          "G01-AUTH-REFRESH-V1__failure__unsupported_capability",
+          "G01-AUTH-REFRESH-V1__failure__conflict",
+          "G01-AUTH-REFRESH-V1__failure__duplicate_operation",
+          "G01-AUTH-REFRESH-V1__unavailable__provider_degraded",
+          "G01-AUTH-REFRESH-V1__unavailable__service_unavailable"
+        ]
+      }
+    },
+    {
+      "contract_id": "G01-MEMBERSHIPS-V1",
+      "group": "G01",
+      "capability": "membership_and_scope",
+      "title": "List proposed farm memberships",
+      "description": "Proposed memberships of the signed-in user. Roles are wire enums and are never translated.",
+      "method": "GET",
+      "path": "/api/v2/auth/memberships",
+      "scope": "USER",
+      "authentication_required": true,
+      "roles": [
+        "OWNER",
+        "MANAGER",
+        "OPERATOR",
+        "VIEWER"
+      ],
+      "idempotent": false,
+      "async": false,
+      "success_status": 200,
+      "pending_status": null,
+      "failure_codes": [
+        "INVALID_INPUT",
+        "UNAUTHENTICATED",
+        "UNAUTHORIZED_SCOPE",
+        "UNSUPPORTED_CAPABILITY"
+      ],
+      "unavailable_codes": [
+        "PROVIDER_DEGRADED",
+        "SERVICE_UNAVAILABLE"
+      ],
+      "dependencies": [],
+      "unsupported_capability": "cross_organization_membership_search",
+      "screens": [
+        "SCR-A05"
+      ],
+      "safety_invariants": [
+        "Membership is a proposed authorization input; the pinned backend has no membership enforcement."
+      ],
+      "schemas": {
+        "no-body": {
+          "path": "schemas/proposed/G01-MEMBERSHIPS-V1/no-body.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-MEMBERSHIPS-V1:no-body:1.0.0"
+        },
+        "success": {
+          "path": "schemas/proposed/G01-MEMBERSHIPS-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-MEMBERSHIPS-V1:success:1.0.0"
+        },
+        "failure": {
+          "path": "schemas/proposed/G01-MEMBERSHIPS-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-MEMBERSHIPS-V1:failure:1.0.0"
+        },
+        "unavailable": {
+          "path": "schemas/proposed/G01-MEMBERSHIPS-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-MEMBERSHIPS-V1:unavailable:1.0.0"
+        }
+      },
+      "fixtures": {
+        "count": 8,
+        "by_variant": {
+          "failure": 4,
+          "success": 2,
+          "unavailable": 2
+        },
+        "ids": [
+          "G01-MEMBERSHIPS-V1__success__happy_path",
+          "G01-MEMBERSHIPS-V1__success__unknown_or_unavailable_value",
+          "G01-MEMBERSHIPS-V1__failure__invalid_input",
+          "G01-MEMBERSHIPS-V1__failure__unauthenticated",
+          "G01-MEMBERSHIPS-V1__failure__unauthorized_scope",
+          "G01-MEMBERSHIPS-V1__failure__unsupported_capability",
+          "G01-MEMBERSHIPS-V1__unavailable__provider_degraded",
+          "G01-MEMBERSHIPS-V1__unavailable__service_unavailable"
+        ]
+      }
+    },
+    {
+      "contract_id": "G01-FARMS-LIST-V1",
+      "group": "G01",
+      "capability": "membership_and_scope",
+      "title": "List proposed farms",
+      "description": "Proposed farm list with the timezone used for local rendering of UTC timestamps.",
+      "method": "GET",
+      "path": "/api/v2/farms",
+      "scope": "USER",
+      "authentication_required": true,
+      "roles": [
+        "OWNER",
+        "MANAGER",
+        "OPERATOR",
+        "VIEWER"
+      ],
+      "idempotent": false,
+      "async": false,
+      "success_status": 200,
+      "pending_status": null,
+      "failure_codes": [
+        "INVALID_INPUT",
+        "UNAUTHENTICATED",
+        "UNAUTHORIZED_SCOPE",
+        "UNSUPPORTED_CAPABILITY"
+      ],
+      "unavailable_codes": [
+        "PROVIDER_DEGRADED",
+        "SERVICE_UNAVAILABLE"
+      ],
+      "dependencies": [],
+      "unsupported_capability": "unscoped_farm_directory",
+      "screens": [
+        "SCR-B01"
+      ],
+      "safety_invariants": [
+        "Farm scope is a partition, never a tenant authorization claim."
+      ],
+      "schemas": {
+        "no-body": {
+          "path": "schemas/proposed/G01-FARMS-LIST-V1/no-body.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-FARMS-LIST-V1:no-body:1.0.0"
+        },
+        "success": {
+          "path": "schemas/proposed/G01-FARMS-LIST-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-FARMS-LIST-V1:success:1.0.0"
+        },
+        "failure": {
+          "path": "schemas/proposed/G01-FARMS-LIST-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-FARMS-LIST-V1:failure:1.0.0"
+        },
+        "unavailable": {
+          "path": "schemas/proposed/G01-FARMS-LIST-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-FARMS-LIST-V1:unavailable:1.0.0"
+        }
+      },
+      "fixtures": {
+        "count": 8,
+        "by_variant": {
+          "failure": 4,
+          "success": 2,
+          "unavailable": 2
+        },
+        "ids": [
+          "G01-FARMS-LIST-V1__success__happy_path",
+          "G01-FARMS-LIST-V1__success__unknown_or_unavailable_value",
+          "G01-FARMS-LIST-V1__failure__invalid_input",
+          "G01-FARMS-LIST-V1__failure__unauthenticated",
+          "G01-FARMS-LIST-V1__failure__unauthorized_scope",
+          "G01-FARMS-LIST-V1__failure__unsupported_capability",
+          "G01-FARMS-LIST-V1__unavailable__provider_degraded",
+          "G01-FARMS-LIST-V1__unavailable__service_unavailable"
+        ]
+      }
+    },
+    {
+      "contract_id": "G01-UNITS-LIST-V1",
+      "group": "G01",
+      "capability": "membership_and_scope",
+      "title": "List proposed units of a farm",
+      "description": "Proposed plot and greenhouse units of one farm. The environment is explicit and drives journey boundaries.",
+      "method": "GET",
+      "path": "/api/v2/farms/{farm_id}/units",
+      "scope": "FARM",
+      "authentication_required": true,
+      "roles": [
+        "OWNER",
+        "MANAGER",
+        "OPERATOR",
+        "VIEWER"
+      ],
+      "idempotent": false,
+      "async": false,
+      "success_status": 200,
+      "pending_status": null,
+      "failure_codes": [
+        "INVALID_INPUT",
+        "UNAUTHENTICATED",
+        "UNAUTHORIZED_SCOPE",
+        "RESOURCE_NOT_FOUND",
+        "UNSUPPORTED_CAPABILITY"
+      ],
+      "unavailable_codes": [
+        "PROVIDER_DEGRADED",
+        "SERVICE_UNAVAILABLE"
+      ],
+      "dependencies": [],
+      "unsupported_capability": "unit_geometry_export",
+      "screens": [
+        "SCR-B02"
+      ],
+      "safety_invariants": [
+        "Open-field units never expose greenhouse ventilation in any downstream contract."
+      ],
+      "schemas": {
+        "no-body": {
+          "path": "schemas/proposed/G01-UNITS-LIST-V1/no-body.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-UNITS-LIST-V1:no-body:1.0.0"
+        },
+        "success": {
+          "path": "schemas/proposed/G01-UNITS-LIST-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-UNITS-LIST-V1:success:1.0.0"
+        },
+        "failure": {
+          "path": "schemas/proposed/G01-UNITS-LIST-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-UNITS-LIST-V1:failure:1.0.0"
+        },
+        "unavailable": {
+          "path": "schemas/proposed/G01-UNITS-LIST-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-UNITS-LIST-V1:unavailable:1.0.0"
+        }
+      },
+      "fixtures": {
+        "count": 9,
+        "by_variant": {
+          "failure": 5,
+          "success": 2,
+          "unavailable": 2
+        },
+        "ids": [
+          "G01-UNITS-LIST-V1__success__happy_path",
+          "G01-UNITS-LIST-V1__success__unknown_or_unavailable_value",
+          "G01-UNITS-LIST-V1__failure__invalid_input",
+          "G01-UNITS-LIST-V1__failure__unauthenticated",
+          "G01-UNITS-LIST-V1__failure__unauthorized_scope",
+          "G01-UNITS-LIST-V1__failure__resource_not_found",
+          "G01-UNITS-LIST-V1__failure__unsupported_capability",
+          "G01-UNITS-LIST-V1__unavailable__provider_degraded",
+          "G01-UNITS-LIST-V1__unavailable__service_unavailable"
+        ]
+      }
+    },
+    {
+      "contract_id": "G01-DEVICES-LIST-V1",
+      "group": "G01",
+      "capability": "device_context",
+      "title": "List proposed device and sensor context of a unit",
+      "description": "Proposed sensor registry and unit-to-sensor mapping. Roles are proposed classifications, not hardware models.",
+      "method": "GET",
+      "path": "/api/v2/units/{unit_id}/devices",
+      "scope": "UNIT",
+      "authentication_required": true,
+      "roles": [
+        "OWNER",
+        "MANAGER",
+        "OPERATOR",
+        "VIEWER"
+      ],
+      "idempotent": false,
+      "async": false,
+      "success_status": 200,
+      "pending_status": null,
+      "failure_codes": [
+        "INVALID_INPUT",
+        "UNAUTHENTICATED",
+        "UNAUTHORIZED_SCOPE",
+        "RESOURCE_NOT_FOUND",
+        "UNSUPPORTED_CAPABILITY"
+      ],
+      "unavailable_codes": [
+        "PROVIDER_DEGRADED",
+        "SERVICE_UNAVAILABLE"
+      ],
+      "dependencies": [],
+      "unsupported_capability": "direct_device_diagnostics",
+      "screens": [
+        "SCR-B03"
+      ],
+      "safety_invariants": [
+        "The client never talks to devices directly; this contract is a read-only context view."
+      ],
+      "schemas": {
+        "no-body": {
+          "path": "schemas/proposed/G01-DEVICES-LIST-V1/no-body.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-DEVICES-LIST-V1:no-body:1.0.0"
+        },
+        "success": {
+          "path": "schemas/proposed/G01-DEVICES-LIST-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-DEVICES-LIST-V1:success:1.0.0"
+        },
+        "failure": {
+          "path": "schemas/proposed/G01-DEVICES-LIST-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-DEVICES-LIST-V1:failure:1.0.0"
+        },
+        "unavailable": {
+          "path": "schemas/proposed/G01-DEVICES-LIST-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-DEVICES-LIST-V1:unavailable:1.0.0"
+        }
+      },
+      "fixtures": {
+        "count": 9,
+        "by_variant": {
+          "failure": 5,
+          "success": 2,
+          "unavailable": 2
+        },
+        "ids": [
+          "G01-DEVICES-LIST-V1__success__happy_path",
+          "G01-DEVICES-LIST-V1__success__unknown_or_unavailable_value",
+          "G01-DEVICES-LIST-V1__failure__invalid_input",
+          "G01-DEVICES-LIST-V1__failure__unauthenticated",
+          "G01-DEVICES-LIST-V1__failure__unauthorized_scope",
+          "G01-DEVICES-LIST-V1__failure__resource_not_found",
+          "G01-DEVICES-LIST-V1__failure__unsupported_capability",
+          "G01-DEVICES-LIST-V1__unavailable__provider_degraded",
+          "G01-DEVICES-LIST-V1__unavailable__service_unavailable"
+        ]
+      }
+    },
+    {
+      "contract_id": "G01-SESSIONS-LIST-V1",
+      "group": "G01",
+      "capability": "crop_sessions",
+      "title": "List proposed crop sessions with their latest monitoring snapshot",
+      "description": "Proposed crop-session list. Each session embeds the latest read-only snapshot (weather, indoor sensors, climate forecast and independent Rule 3/4/5 cards) so a dashboard needs one scoped read. The snapshot never authorizes actuation.",
+      "method": "GET",
+      "path": "/api/v2/units/{unit_id}/crop-sessions",
+      "scope": "UNIT",
+      "authentication_required": true,
+      "roles": [
+        "OWNER",
+        "MANAGER",
+        "OPERATOR",
+        "VIEWER"
+      ],
+      "idempotent": false,
+      "async": false,
+      "success_status": 200,
+      "pending_status": null,
+      "failure_codes": [
+        "INVALID_INPUT",
+        "UNAUTHENTICATED",
+        "UNAUTHORIZED_SCOPE",
+        "RESOURCE_NOT_FOUND",
+        "UNSUPPORTED_CAPABILITY"
+      ],
+      "unavailable_codes": [
+        "PROVIDER_DEGRADED",
+        "SERVICE_UNAVAILABLE"
+      ],
+      "dependencies": [
+        "weather_provider",
+        "climate_model",
+        "rule_engine"
+      ],
+      "unsupported_capability": "live_stream_subscription",
+      "screens": [
+        "SCR-B04",
+        "SCR-D01",
+        "SCR-D02"
+      ],
+      "safety_invariants": [
+        "Rule 3, Rule 4 and Rule 5 are independent cards; one unavailable branch never hides another.",
+        "Open-field sessions never expose greenhouse ventilation, indoor sensors or the climate forecast.",
+        "The snapshot is advisory; it never authorizes a pump or vent command."
+      ],
+      "schemas": {
+        "no-body": {
+          "path": "schemas/proposed/G01-SESSIONS-LIST-V1/no-body.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-SESSIONS-LIST-V1:no-body:1.0.0"
+        },
+        "success": {
+          "path": "schemas/proposed/G01-SESSIONS-LIST-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-SESSIONS-LIST-V1:success:1.0.0"
+        },
+        "failure": {
+          "path": "schemas/proposed/G01-SESSIONS-LIST-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-SESSIONS-LIST-V1:failure:1.0.0"
+        },
+        "unavailable": {
+          "path": "schemas/proposed/G01-SESSIONS-LIST-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-SESSIONS-LIST-V1:unavailable:1.0.0"
+        }
+      },
+      "fixtures": {
+        "count": 9,
+        "by_variant": {
+          "failure": 5,
+          "success": 2,
+          "unavailable": 2
+        },
+        "ids": [
+          "G01-SESSIONS-LIST-V1__success__happy_path",
+          "G01-SESSIONS-LIST-V1__success__unknown_or_unavailable_value",
+          "G01-SESSIONS-LIST-V1__failure__invalid_input",
+          "G01-SESSIONS-LIST-V1__failure__unauthenticated",
+          "G01-SESSIONS-LIST-V1__failure__unauthorized_scope",
+          "G01-SESSIONS-LIST-V1__failure__resource_not_found",
+          "G01-SESSIONS-LIST-V1__failure__unsupported_capability",
+          "G01-SESSIONS-LIST-V1__unavailable__provider_degraded",
+          "G01-SESSIONS-LIST-V1__unavailable__service_unavailable"
+        ]
+      }
+    },
+    {
+      "contract_id": "G01-IMAGE-HISTORY-V1",
+      "group": "G01",
+      "capability": "scoped_history",
+      "title": "List proposed disease image history",
+      "description": "Proposed access-controlled image history. Receipt and inference are distinct states and never collapse.",
+      "method": "GET",
+      "path": "/api/v2/units/{unit_id}/disease-images",
+      "scope": "UNIT",
+      "authentication_required": true,
+      "roles": [
+        "OWNER",
+        "MANAGER",
+        "OPERATOR",
+        "VIEWER"
+      ],
+      "idempotent": false,
+      "async": false,
+      "success_status": 200,
+      "pending_status": null,
+      "failure_codes": [
+        "INVALID_INPUT",
+        "UNAUTHENTICATED",
+        "UNAUTHORIZED_SCOPE",
+        "RESOURCE_NOT_FOUND",
+        "UNSUPPORTED_CAPABILITY"
+      ],
+      "unavailable_codes": [
+        "PROVIDER_DEGRADED",
+        "SERVICE_UNAVAILABLE"
+      ],
+      "dependencies": [],
+      "unsupported_capability": "bulk_image_download",
+      "screens": [
+        "SCR-G04"
+      ],
+      "safety_invariants": [
+        "Image history is access-controlled and scoped; an image receipt is never presented as a diagnosis."
+      ],
+      "schemas": {
+        "no-body": {
+          "path": "schemas/proposed/G01-IMAGE-HISTORY-V1/no-body.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-IMAGE-HISTORY-V1:no-body:1.0.0"
+        },
+        "success": {
+          "path": "schemas/proposed/G01-IMAGE-HISTORY-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-IMAGE-HISTORY-V1:success:1.0.0"
+        },
+        "failure": {
+          "path": "schemas/proposed/G01-IMAGE-HISTORY-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-IMAGE-HISTORY-V1:failure:1.0.0"
+        },
+        "unavailable": {
+          "path": "schemas/proposed/G01-IMAGE-HISTORY-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-IMAGE-HISTORY-V1:unavailable:1.0.0"
+        }
+      },
+      "fixtures": {
+        "count": 9,
+        "by_variant": {
+          "failure": 5,
+          "success": 2,
+          "unavailable": 2
+        },
+        "ids": [
+          "G01-IMAGE-HISTORY-V1__success__happy_path",
+          "G01-IMAGE-HISTORY-V1__success__unknown_or_unavailable_value",
+          "G01-IMAGE-HISTORY-V1__failure__invalid_input",
+          "G01-IMAGE-HISTORY-V1__failure__unauthenticated",
+          "G01-IMAGE-HISTORY-V1__failure__unauthorized_scope",
+          "G01-IMAGE-HISTORY-V1__failure__resource_not_found",
+          "G01-IMAGE-HISTORY-V1__failure__unsupported_capability",
+          "G01-IMAGE-HISTORY-V1__unavailable__provider_degraded",
+          "G01-IMAGE-HISTORY-V1__unavailable__service_unavailable"
+        ]
+      }
+    },
+    {
+      "contract_id": "G01-REPORTS-EXPORT-V1",
+      "group": "G01",
+      "capability": "scoped_history",
+      "title": "Read a proposed scoped report",
+      "description": "Proposed scoped report. A report may be pending; a pending report has no generation timestamp and no sections.",
+      "method": "GET",
+      "path": "/api/v2/units/{unit_id}/reports",
+      "scope": "UNIT",
+      "authentication_required": true,
+      "roles": [
+        "OWNER",
+        "MANAGER",
+        "OPERATOR",
+        "VIEWER"
+      ],
+      "idempotent": false,
+      "async": true,
+      "success_status": 200,
+      "pending_status": 202,
+      "failure_codes": [
+        "INVALID_INPUT",
+        "UNAUTHENTICATED",
+        "UNAUTHORIZED_SCOPE",
+        "RESOURCE_NOT_FOUND",
+        "UNSUPPORTED_CAPABILITY"
+      ],
+      "unavailable_codes": [
+        "PROVIDER_DEGRADED",
+        "SERVICE_UNAVAILABLE"
+      ],
+      "dependencies": [
+        "report_generator"
+      ],
+      "unsupported_capability": "unscoped_report_export",
+      "screens": [
+        "SCR-I01"
+      ],
+      "safety_invariants": [
+        "A report is scoped to one unit and period; it never aggregates across farms."
+      ],
+      "schemas": {
+        "no-body": {
+          "path": "schemas/proposed/G01-REPORTS-EXPORT-V1/no-body.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-REPORTS-EXPORT-V1:no-body:1.0.0"
+        },
+        "success": {
+          "path": "schemas/proposed/G01-REPORTS-EXPORT-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-REPORTS-EXPORT-V1:success:1.0.0"
+        },
+        "pending": {
+          "path": "schemas/proposed/G01-REPORTS-EXPORT-V1/pending.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-REPORTS-EXPORT-V1:pending:1.0.0"
+        },
+        "failure": {
+          "path": "schemas/proposed/G01-REPORTS-EXPORT-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-REPORTS-EXPORT-V1:failure:1.0.0"
+        },
+        "unavailable": {
+          "path": "schemas/proposed/G01-REPORTS-EXPORT-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-REPORTS-EXPORT-V1:unavailable:1.0.0"
+        }
+      },
+      "fixtures": {
+        "count": 10,
+        "by_variant": {
+          "failure": 5,
+          "pending": 1,
+          "success": 2,
+          "unavailable": 2
+        },
+        "ids": [
+          "G01-REPORTS-EXPORT-V1__success__happy_path",
+          "G01-REPORTS-EXPORT-V1__success__unknown_or_unavailable_value",
+          "G01-REPORTS-EXPORT-V1__pending__pending_operation",
+          "G01-REPORTS-EXPORT-V1__failure__invalid_input",
+          "G01-REPORTS-EXPORT-V1__failure__unauthenticated",
+          "G01-REPORTS-EXPORT-V1__failure__unauthorized_scope",
+          "G01-REPORTS-EXPORT-V1__failure__resource_not_found",
+          "G01-REPORTS-EXPORT-V1__failure__unsupported_capability",
+          "G01-REPORTS-EXPORT-V1__unavailable__provider_degraded",
+          "G01-REPORTS-EXPORT-V1__unavailable__service_unavailable"
+        ]
+      }
+    },
+    {
+      "contract_id": "G02-AUTOMATION-STATUS-V1",
+      "group": "G02",
+      "capability": "automation_status",
+      "title": "Read proposed automation and scheduler status",
+      "description": "Proposed scheduler state for one unit. The state is explicit; an unavailable scheduler is never shown as running.",
+      "method": "GET",
+      "path": "/api/v2/units/{unit_id}/automation/status",
+      "scope": "UNIT",
+      "authentication_required": true,
+      "roles": [
+        "OWNER",
+        "MANAGER",
+        "OPERATOR",
+        "VIEWER"
+      ],
+      "idempotent": false,
+      "async": false,
+      "success_status": 200,
+      "pending_status": null,
+      "failure_codes": [
+        "INVALID_INPUT",
+        "UNAUTHENTICATED",
+        "UNAUTHORIZED_SCOPE",
+        "RESOURCE_NOT_FOUND",
+        "UNSUPPORTED_CAPABILITY"
+      ],
+      "unavailable_codes": [
+        "PROVIDER_DEGRADED",
+        "SERVICE_UNAVAILABLE"
+      ],
+      "dependencies": [
+        "scheduler"
+      ],
+      "unsupported_capability": "scheduler_job_mutation",
+      "screens": [
+        "SCR-H01"
+      ],
+      "safety_invariants": [
+        "Status is read-only; the client never starts, pauses or resumes a scheduler directly."
+      ],
+      "schemas": {
+        "no-body": {
+          "path": "schemas/proposed/G02-AUTOMATION-STATUS-V1/no-body.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-AUTOMATION-STATUS-V1:no-body:1.0.0"
+        },
+        "success": {
+          "path": "schemas/proposed/G02-AUTOMATION-STATUS-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-AUTOMATION-STATUS-V1:success:1.0.0"
+        },
+        "failure": {
+          "path": "schemas/proposed/G02-AUTOMATION-STATUS-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-AUTOMATION-STATUS-V1:failure:1.0.0"
+        },
+        "unavailable": {
+          "path": "schemas/proposed/G02-AUTOMATION-STATUS-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-AUTOMATION-STATUS-V1:unavailable:1.0.0"
+        }
+      },
+      "fixtures": {
+        "count": 9,
+        "by_variant": {
+          "failure": 5,
+          "success": 2,
+          "unavailable": 2
+        },
+        "ids": [
+          "G02-AUTOMATION-STATUS-V1__success__happy_path",
+          "G02-AUTOMATION-STATUS-V1__success__unknown_or_unavailable_value",
+          "G02-AUTOMATION-STATUS-V1__failure__invalid_input",
+          "G02-AUTOMATION-STATUS-V1__failure__unauthenticated",
+          "G02-AUTOMATION-STATUS-V1__failure__unauthorized_scope",
+          "G02-AUTOMATION-STATUS-V1__failure__resource_not_found",
+          "G02-AUTOMATION-STATUS-V1__failure__unsupported_capability",
+          "G02-AUTOMATION-STATUS-V1__unavailable__provider_degraded",
+          "G02-AUTOMATION-STATUS-V1__unavailable__service_unavailable"
+        ]
+      }
+    },
+    {
+      "contract_id": "G02-SCHEDULER-JOBS-V1",
+      "group": "G02",
+      "capability": "automation_status",
+      "title": "List proposed scheduler jobs",
+      "description": "Proposed job timeline for one unit. Job states are distinct; an unknown outcome is never shown as success.",
+      "method": "GET",
+      "path": "/api/v2/units/{unit_id}/scheduler/jobs",
+      "scope": "UNIT",
+      "authentication_required": true,
+      "roles": [
+        "OWNER",
+        "MANAGER",
+        "OPERATOR",
+        "VIEWER"
+      ],
+      "idempotent": false,
+      "async": false,
+      "success_status": 200,
+      "pending_status": null,
+      "failure_codes": [
+        "INVALID_INPUT",
+        "UNAUTHENTICATED",
+        "UNAUTHORIZED_SCOPE",
+        "RESOURCE_NOT_FOUND",
+        "UNSUPPORTED_CAPABILITY"
+      ],
+      "unavailable_codes": [
+        "PROVIDER_DEGRADED",
+        "SERVICE_UNAVAILABLE"
+      ],
+      "dependencies": [
+        "scheduler"
+      ],
+      "unsupported_capability": "job_retry_trigger",
+      "screens": [
+        "SCR-H01"
+      ],
+      "safety_invariants": [
+        "A job timeline is read-only; the client never retries or reschedules a job."
+      ],
+      "schemas": {
+        "no-body": {
+          "path": "schemas/proposed/G02-SCHEDULER-JOBS-V1/no-body.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-SCHEDULER-JOBS-V1:no-body:1.0.0"
+        },
+        "success": {
+          "path": "schemas/proposed/G02-SCHEDULER-JOBS-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-SCHEDULER-JOBS-V1:success:1.0.0"
+        },
+        "failure": {
+          "path": "schemas/proposed/G02-SCHEDULER-JOBS-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-SCHEDULER-JOBS-V1:failure:1.0.0"
+        },
+        "unavailable": {
+          "path": "schemas/proposed/G02-SCHEDULER-JOBS-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-SCHEDULER-JOBS-V1:unavailable:1.0.0"
+        }
+      },
+      "fixtures": {
+        "count": 9,
+        "by_variant": {
+          "failure": 5,
+          "success": 2,
+          "unavailable": 2
+        },
+        "ids": [
+          "G02-SCHEDULER-JOBS-V1__success__happy_path",
+          "G02-SCHEDULER-JOBS-V1__success__unknown_or_unavailable_value",
+          "G02-SCHEDULER-JOBS-V1__failure__invalid_input",
+          "G02-SCHEDULER-JOBS-V1__failure__unauthenticated",
+          "G02-SCHEDULER-JOBS-V1__failure__unauthorized_scope",
+          "G02-SCHEDULER-JOBS-V1__failure__resource_not_found",
+          "G02-SCHEDULER-JOBS-V1__failure__unsupported_capability",
+          "G02-SCHEDULER-JOBS-V1__unavailable__provider_degraded",
+          "G02-SCHEDULER-JOBS-V1__unavailable__service_unavailable"
+        ]
+      }
+    },
+    {
+      "contract_id": "G02-AUTOMATION-PAUSE-V1",
+      "group": "G02",
+      "capability": "automation_status",
+      "title": "Request a proposed scheduler pause",
+      "description": "Proposed pause request. The response states whether the pause became effective; a request is never reported as an applied pause.",
+      "method": "POST",
+      "path": "/api/v2/units/{unit_id}/automation/pause",
+      "scope": "UNIT",
+      "authentication_required": true,
+      "roles": [
+        "OWNER",
+        "MANAGER",
+        "OPERATOR"
+      ],
+      "idempotent": true,
+      "async": false,
+      "success_status": 200,
+      "pending_status": null,
+      "failure_codes": [
+        "INVALID_INPUT",
+        "UNAUTHENTICATED",
+        "UNAUTHORIZED_SCOPE",
+        "RESOURCE_NOT_FOUND",
+        "UNSUPPORTED_CAPABILITY",
+        "CONFLICT",
+        "DUPLICATE_OPERATION"
+      ],
+      "unavailable_codes": [
+        "PROVIDER_DEGRADED",
+        "SERVICE_UNAVAILABLE"
+      ],
+      "dependencies": [
+        "scheduler"
+      ],
+      "unsupported_capability": "permanent_scheduler_shutdown",
+      "screens": [
+        "SCR-H01"
+      ],
+      "safety_invariants": [
+        "A pause request never bypasses backend safety holds; the backend remains the only authority."
+      ],
+      "schemas": {
+        "request": {
+          "path": "schemas/proposed/G02-AUTOMATION-PAUSE-V1/request.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-AUTOMATION-PAUSE-V1:request:1.0.0"
+        },
+        "success": {
+          "path": "schemas/proposed/G02-AUTOMATION-PAUSE-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-AUTOMATION-PAUSE-V1:success:1.0.0"
+        },
+        "failure": {
+          "path": "schemas/proposed/G02-AUTOMATION-PAUSE-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-AUTOMATION-PAUSE-V1:failure:1.0.0"
+        },
+        "unavailable": {
+          "path": "schemas/proposed/G02-AUTOMATION-PAUSE-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-AUTOMATION-PAUSE-V1:unavailable:1.0.0"
+        }
+      },
+      "fixtures": {
+        "count": 11,
+        "by_variant": {
+          "failure": 7,
+          "success": 2,
+          "unavailable": 2
+        },
+        "ids": [
+          "G02-AUTOMATION-PAUSE-V1__success__happy_path",
+          "G02-AUTOMATION-PAUSE-V1__success__unknown_or_unavailable_value",
+          "G02-AUTOMATION-PAUSE-V1__failure__invalid_input",
+          "G02-AUTOMATION-PAUSE-V1__failure__unauthenticated",
+          "G02-AUTOMATION-PAUSE-V1__failure__unauthorized_scope",
+          "G02-AUTOMATION-PAUSE-V1__failure__resource_not_found",
+          "G02-AUTOMATION-PAUSE-V1__failure__unsupported_capability",
+          "G02-AUTOMATION-PAUSE-V1__failure__conflict",
+          "G02-AUTOMATION-PAUSE-V1__failure__duplicate_operation",
+          "G02-AUTOMATION-PAUSE-V1__unavailable__provider_degraded",
+          "G02-AUTOMATION-PAUSE-V1__unavailable__service_unavailable"
+        ]
+      }
+    },
+    {
+      "contract_id": "G02-PUMP-INTENT-V1",
+      "group": "G02",
+      "capability": "irrigation_control_intent",
+      "title": "Create a proposed irrigation intent",
+      "description": "Proposed irrigation intent. An intent is a request with an explicit lifecycle; it never implies that water was delivered.",
+      "method": "POST",
+      "path": "/api/v2/units/{unit_id}/irrigation/intent",
+      "scope": "UNIT",
+      "authentication_required": true,
+      "roles": [
+        "OWNER",
+        "MANAGER",
+        "OPERATOR"
+      ],
+      "idempotent": true,
+      "async": true,
+      "success_status": 200,
+      "pending_status": 202,
+      "failure_codes": [
+        "INVALID_INPUT",
+        "UNAUTHENTICATED",
+        "UNAUTHORIZED_SCOPE",
+        "RESOURCE_NOT_FOUND",
+        "UNSUPPORTED_CAPABILITY",
+        "CONFLICT",
+        "DUPLICATE_OPERATION"
+      ],
+      "unavailable_codes": [
+        "PROVIDER_DEGRADED",
+        "SERVICE_UNAVAILABLE"
+      ],
+      "dependencies": [
+        "irrigation_controller"
+      ],
+      "unsupported_capability": "direct_pump_actuation",
+      "screens": [
+        "SCR-E04"
+      ],
+      "safety_invariants": [
+        "An intent is a request; requested, authorized, dispatched, acknowledged, confirmed, failed and unknown never collapse into success.",
+        "The client never computes a dose; the backend authorizes the volume and may cap or refuse it.",
+        "No direct device authority: the client cannot actuate a pump."
+      ],
+      "schemas": {
+        "request": {
+          "path": "schemas/proposed/G02-PUMP-INTENT-V1/request.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-PUMP-INTENT-V1:request:1.0.0"
+        },
+        "success": {
+          "path": "schemas/proposed/G02-PUMP-INTENT-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-PUMP-INTENT-V1:success:1.0.0"
+        },
+        "pending": {
+          "path": "schemas/proposed/G02-PUMP-INTENT-V1/pending.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-PUMP-INTENT-V1:pending:1.0.0"
+        },
+        "failure": {
+          "path": "schemas/proposed/G02-PUMP-INTENT-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-PUMP-INTENT-V1:failure:1.0.0"
+        },
+        "unavailable": {
+          "path": "schemas/proposed/G02-PUMP-INTENT-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-PUMP-INTENT-V1:unavailable:1.0.0"
+        }
+      },
+      "fixtures": {
+        "count": 12,
+        "by_variant": {
+          "failure": 7,
+          "pending": 1,
+          "success": 2,
+          "unavailable": 2
+        },
+        "ids": [
+          "G02-PUMP-INTENT-V1__success__happy_path",
+          "G02-PUMP-INTENT-V1__success__unknown_or_unavailable_value",
+          "G02-PUMP-INTENT-V1__pending__pending_operation",
+          "G02-PUMP-INTENT-V1__failure__invalid_input",
+          "G02-PUMP-INTENT-V1__failure__unauthenticated",
+          "G02-PUMP-INTENT-V1__failure__unauthorized_scope",
+          "G02-PUMP-INTENT-V1__failure__resource_not_found",
+          "G02-PUMP-INTENT-V1__failure__unsupported_capability",
+          "G02-PUMP-INTENT-V1__failure__conflict",
+          "G02-PUMP-INTENT-V1__failure__duplicate_operation",
+          "G02-PUMP-INTENT-V1__unavailable__provider_degraded",
+          "G02-PUMP-INTENT-V1__unavailable__service_unavailable"
+        ]
+      }
+    },
+    {
+      "contract_id": "G02-PUMP-STOP-V1",
+      "group": "G02",
+      "capability": "irrigation_control_intent",
+      "title": "Request a proposed irrigation stop",
+      "description": "Proposed stop request for an irrigation intent. A stop is not proof of a physical stop; the lifecycle stage stays explicit.",
+      "method": "POST",
+      "path": "/api/v2/units/{unit_id}/irrigation/stop",
+      "scope": "UNIT",
+      "authentication_required": true,
+      "roles": [
+        "OWNER",
+        "MANAGER",
+        "OPERATOR"
+      ],
+      "idempotent": true,
+      "async": false,
+      "success_status": 200,
+      "pending_status": null,
+      "failure_codes": [
+        "INVALID_INPUT",
+        "UNAUTHENTICATED",
+        "UNAUTHORIZED_SCOPE",
+        "RESOURCE_NOT_FOUND",
+        "UNSUPPORTED_CAPABILITY",
+        "CONFLICT",
+        "DUPLICATE_OPERATION"
+      ],
+      "unavailable_codes": [
+        "PROVIDER_DEGRADED",
+        "SERVICE_UNAVAILABLE"
+      ],
+      "dependencies": [
+        "irrigation_controller"
+      ],
+      "unsupported_capability": "emergency_hardware_cutoff",
+      "screens": [
+        "SCR-E04"
+      ],
+      "safety_invariants": [
+        "A stop request is not proof of a physical stop; the lifecycle stage stays explicit.",
+        "No direct device authority: the client cannot cut power or close a valve."
+      ],
+      "schemas": {
+        "request": {
+          "path": "schemas/proposed/G02-PUMP-STOP-V1/request.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-PUMP-STOP-V1:request:1.0.0"
+        },
+        "success": {
+          "path": "schemas/proposed/G02-PUMP-STOP-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-PUMP-STOP-V1:success:1.0.0"
+        },
+        "failure": {
+          "path": "schemas/proposed/G02-PUMP-STOP-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-PUMP-STOP-V1:failure:1.0.0"
+        },
+        "unavailable": {
+          "path": "schemas/proposed/G02-PUMP-STOP-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-PUMP-STOP-V1:unavailable:1.0.0"
+        }
+      },
+      "fixtures": {
+        "count": 11,
+        "by_variant": {
+          "failure": 7,
+          "success": 2,
+          "unavailable": 2
+        },
+        "ids": [
+          "G02-PUMP-STOP-V1__success__happy_path",
+          "G02-PUMP-STOP-V1__success__unknown_or_unavailable_value",
+          "G02-PUMP-STOP-V1__failure__invalid_input",
+          "G02-PUMP-STOP-V1__failure__unauthenticated",
+          "G02-PUMP-STOP-V1__failure__unauthorized_scope",
+          "G02-PUMP-STOP-V1__failure__resource_not_found",
+          "G02-PUMP-STOP-V1__failure__unsupported_capability",
+          "G02-PUMP-STOP-V1__failure__conflict",
+          "G02-PUMP-STOP-V1__failure__duplicate_operation",
+          "G02-PUMP-STOP-V1__unavailable__provider_degraded",
+          "G02-PUMP-STOP-V1__unavailable__service_unavailable"
+        ]
+      }
+    },
+    {
+      "contract_id": "G02-VENT-INTENT-V1",
+      "group": "G02",
+      "capability": "ventilation_control_intent",
+      "title": "Create a proposed ventilation intent for one window",
+      "description": "Proposed ventilation intent for exactly one window lane. Window A and Window B are independent; a confirmed position requires independent evidence and is otherwise unknown.",
+      "method": "POST",
+      "path": "/api/v2/units/{unit_id}/ventilation/{window_id}/intent",
+      "scope": "WINDOW",
+      "authentication_required": true,
+      "roles": [
+        "OWNER",
+        "MANAGER",
+        "OPERATOR"
+      ],
+      "idempotent": true,
+      "async": true,
+      "success_status": 200,
+      "pending_status": 202,
+      "failure_codes": [
+        "INVALID_INPUT",
+        "UNAUTHENTICATED",
+        "UNAUTHORIZED_SCOPE",
+        "RESOURCE_NOT_FOUND",
+        "UNSUPPORTED_CAPABILITY",
+        "CONFLICT",
+        "DUPLICATE_OPERATION"
+      ],
+      "unavailable_codes": [
+        "PROVIDER_DEGRADED",
+        "SERVICE_UNAVAILABLE"
+      ],
+      "dependencies": [
+        "ventilation_controller"
+      ],
+      "unsupported_capability": "coupled_window_motion",
+      "screens": [
+        "SCR-F02",
+        "SCR-F03"
+      ],
+      "safety_invariants": [
+        "Window A and Window B are independent; an intent addresses exactly one window.",
+        "A confirmed position requires independent position evidence; a requested target or a PWM duty is never shown as a confirmed position.",
+        "No direct device authority: the client cannot move a window."
+      ],
+      "schemas": {
+        "request": {
+          "path": "schemas/proposed/G02-VENT-INTENT-V1/request.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-VENT-INTENT-V1:request:1.0.0"
+        },
+        "success": {
+          "path": "schemas/proposed/G02-VENT-INTENT-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-VENT-INTENT-V1:success:1.0.0"
+        },
+        "pending": {
+          "path": "schemas/proposed/G02-VENT-INTENT-V1/pending.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-VENT-INTENT-V1:pending:1.0.0"
+        },
+        "failure": {
+          "path": "schemas/proposed/G02-VENT-INTENT-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-VENT-INTENT-V1:failure:1.0.0"
+        },
+        "unavailable": {
+          "path": "schemas/proposed/G02-VENT-INTENT-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-VENT-INTENT-V1:unavailable:1.0.0"
+        }
+      },
+      "fixtures": {
+        "count": 12,
+        "by_variant": {
+          "failure": 7,
+          "pending": 1,
+          "success": 2,
+          "unavailable": 2
+        },
+        "ids": [
+          "G02-VENT-INTENT-V1__success__happy_path",
+          "G02-VENT-INTENT-V1__success__unknown_or_unavailable_value",
+          "G02-VENT-INTENT-V1__pending__pending_operation",
+          "G02-VENT-INTENT-V1__failure__invalid_input",
+          "G02-VENT-INTENT-V1__failure__unauthenticated",
+          "G02-VENT-INTENT-V1__failure__unauthorized_scope",
+          "G02-VENT-INTENT-V1__failure__resource_not_found",
+          "G02-VENT-INTENT-V1__failure__unsupported_capability",
+          "G02-VENT-INTENT-V1__failure__conflict",
+          "G02-VENT-INTENT-V1__failure__duplicate_operation",
+          "G02-VENT-INTENT-V1__unavailable__provider_degraded",
+          "G02-VENT-INTENT-V1__unavailable__service_unavailable"
+        ]
+      }
+    },
+    {
+      "contract_id": "G02-TELEMETRY-HISTORY-V1",
+      "group": "G02",
+      "capability": "telemetry_history",
+      "title": "Read proposed telemetry history",
+      "description": "Proposed time series for one sensor feature. A gap is an explicit null with a non-OK quality and is never plotted as zero.",
+      "method": "GET",
+      "path": "/api/v2/units/{unit_id}/readings/history",
+      "scope": "UNIT",
+      "authentication_required": true,
+      "roles": [
+        "OWNER",
+        "MANAGER",
+        "OPERATOR",
+        "VIEWER"
+      ],
+      "idempotent": false,
+      "async": false,
+      "success_status": 200,
+      "pending_status": null,
+      "failure_codes": [
+        "INVALID_INPUT",
+        "UNAUTHENTICATED",
+        "UNAUTHORIZED_SCOPE",
+        "RESOURCE_NOT_FOUND",
+        "UNSUPPORTED_CAPABILITY"
+      ],
+      "unavailable_codes": [
+        "PROVIDER_DEGRADED",
+        "SERVICE_UNAVAILABLE"
+      ],
+      "dependencies": [
+        "telemetry_store"
+      ],
+      "unsupported_capability": "raw_sensor_stream_export",
+      "screens": [
+        "SCR-D04"
+      ],
+      "safety_invariants": [
+        "A missing point is a gap, never zero.",
+        "Units are never converted between lux, PPFD and global irradiance."
+      ],
+      "schemas": {
+        "no-body": {
+          "path": "schemas/proposed/G02-TELEMETRY-HISTORY-V1/no-body.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-TELEMETRY-HISTORY-V1:no-body:1.0.0"
+        },
+        "success": {
+          "path": "schemas/proposed/G02-TELEMETRY-HISTORY-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-TELEMETRY-HISTORY-V1:success:1.0.0"
+        },
+        "failure": {
+          "path": "schemas/proposed/G02-TELEMETRY-HISTORY-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-TELEMETRY-HISTORY-V1:failure:1.0.0"
+        },
+        "unavailable": {
+          "path": "schemas/proposed/G02-TELEMETRY-HISTORY-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-TELEMETRY-HISTORY-V1:unavailable:1.0.0"
+        }
+      },
+      "fixtures": {
+        "count": 9,
+        "by_variant": {
+          "failure": 5,
+          "success": 2,
+          "unavailable": 2
+        },
+        "ids": [
+          "G02-TELEMETRY-HISTORY-V1__success__happy_path",
+          "G02-TELEMETRY-HISTORY-V1__success__unknown_or_unavailable_value",
+          "G02-TELEMETRY-HISTORY-V1__failure__invalid_input",
+          "G02-TELEMETRY-HISTORY-V1__failure__unauthenticated",
+          "G02-TELEMETRY-HISTORY-V1__failure__unauthorized_scope",
+          "G02-TELEMETRY-HISTORY-V1__failure__resource_not_found",
+          "G02-TELEMETRY-HISTORY-V1__failure__unsupported_capability",
+          "G02-TELEMETRY-HISTORY-V1__unavailable__provider_degraded",
+          "G02-TELEMETRY-HISTORY-V1__unavailable__service_unavailable"
+        ]
+      }
+    },
+    {
+      "contract_id": "G03-CAMERA-CAPTURE-V1",
+      "group": "G03",
+      "capability": "camera_capture",
+      "title": "Request a proposed camera capture",
+      "description": "Proposed capture request. The response carries the request status and the crop photography guidance; it never carries an image or a diagnosis.",
+      "method": "POST",
+      "path": "/api/v2/units/{unit_id}/camera/capture",
+      "scope": "UNIT",
+      "authentication_required": true,
+      "roles": [
+        "OWNER",
+        "MANAGER",
+        "OPERATOR"
+      ],
+      "idempotent": true,
+      "async": true,
+      "success_status": 200,
+      "pending_status": 202,
+      "failure_codes": [
+        "INVALID_INPUT",
+        "UNAUTHENTICATED",
+        "UNAUTHORIZED_SCOPE",
+        "RESOURCE_NOT_FOUND",
+        "UNSUPPORTED_CAPABILITY",
+        "CONFLICT",
+        "DUPLICATE_OPERATION"
+      ],
+      "unavailable_codes": [
+        "PROVIDER_DEGRADED",
+        "SERVICE_UNAVAILABLE"
+      ],
+      "dependencies": [
+        "camera_gateway"
+      ],
+      "unsupported_capability": "background_burst_capture",
+      "screens": [
+        "SCR-G01"
+      ],
+      "safety_invariants": [
+        "A capture request is not an image and not a diagnosis.",
+        "Photography guidance is a recommendation, never a validated quality threshold."
+      ],
+      "schemas": {
+        "request": {
+          "path": "schemas/proposed/G03-CAMERA-CAPTURE-V1/request.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-V1:request:1.0.0"
+        },
+        "success": {
+          "path": "schemas/proposed/G03-CAMERA-CAPTURE-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-V1:success:1.0.0"
+        },
+        "pending": {
+          "path": "schemas/proposed/G03-CAMERA-CAPTURE-V1/pending.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-V1:pending:1.0.0"
+        },
+        "failure": {
+          "path": "schemas/proposed/G03-CAMERA-CAPTURE-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-V1:failure:1.0.0"
+        },
+        "unavailable": {
+          "path": "schemas/proposed/G03-CAMERA-CAPTURE-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-V1:unavailable:1.0.0"
+        }
+      },
+      "fixtures": {
+        "count": 12,
+        "by_variant": {
+          "failure": 7,
+          "pending": 1,
+          "success": 2,
+          "unavailable": 2
+        },
+        "ids": [
+          "G03-CAMERA-CAPTURE-V1__success__happy_path",
+          "G03-CAMERA-CAPTURE-V1__success__unknown_or_unavailable_value",
+          "G03-CAMERA-CAPTURE-V1__pending__pending_operation",
+          "G03-CAMERA-CAPTURE-V1__failure__invalid_input",
+          "G03-CAMERA-CAPTURE-V1__failure__unauthenticated",
+          "G03-CAMERA-CAPTURE-V1__failure__unauthorized_scope",
+          "G03-CAMERA-CAPTURE-V1__failure__resource_not_found",
+          "G03-CAMERA-CAPTURE-V1__failure__unsupported_capability",
+          "G03-CAMERA-CAPTURE-V1__failure__conflict",
+          "G03-CAMERA-CAPTURE-V1__failure__duplicate_operation",
+          "G03-CAMERA-CAPTURE-V1__unavailable__provider_degraded",
+          "G03-CAMERA-CAPTURE-V1__unavailable__service_unavailable"
+        ]
+      }
+    },
+    {
+      "contract_id": "G03-CAMERA-CAPTURE-STATUS-V1",
+      "group": "G03",
+      "capability": "camera_capture",
+      "title": "Read a proposed camera capture status",
+      "description": "Proposed capture status. Requested, pending, captured, failed and blocked are distinct states.",
+      "method": "GET",
+      "path": "/api/v2/units/{unit_id}/camera/captures/{capture_id}",
+      "scope": "UNIT",
+      "authentication_required": true,
+      "roles": [
+        "OWNER",
+        "MANAGER",
+        "OPERATOR",
+        "VIEWER"
+      ],
+      "idempotent": false,
+      "async": true,
+      "success_status": 200,
+      "pending_status": 200,
+      "failure_codes": [
+        "INVALID_INPUT",
+        "UNAUTHENTICATED",
+        "UNAUTHORIZED_SCOPE",
+        "RESOURCE_NOT_FOUND",
+        "UNSUPPORTED_CAPABILITY"
+      ],
+      "unavailable_codes": [
+        "PROVIDER_DEGRADED",
+        "SERVICE_UNAVAILABLE"
+      ],
+      "dependencies": [
+        "camera_gateway"
+      ],
+      "unsupported_capability": "capture_retry_trigger",
+      "screens": [
+        "SCR-G01"
+      ],
+      "safety_invariants": [
+        "A captured image is not an upload receipt and not a diagnosis; the three states stay separate."
+      ],
+      "schemas": {
+        "no-body": {
+          "path": "schemas/proposed/G03-CAMERA-CAPTURE-STATUS-V1/no-body.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-STATUS-V1:no-body:1.0.0"
+        },
+        "success": {
+          "path": "schemas/proposed/G03-CAMERA-CAPTURE-STATUS-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-STATUS-V1:success:1.0.0"
+        },
+        "pending": {
+          "path": "schemas/proposed/G03-CAMERA-CAPTURE-STATUS-V1/pending.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-STATUS-V1:pending:1.0.0"
+        },
+        "failure": {
+          "path": "schemas/proposed/G03-CAMERA-CAPTURE-STATUS-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-STATUS-V1:failure:1.0.0"
+        },
+        "unavailable": {
+          "path": "schemas/proposed/G03-CAMERA-CAPTURE-STATUS-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-STATUS-V1:unavailable:1.0.0"
+        }
+      },
+      "fixtures": {
+        "count": 10,
+        "by_variant": {
+          "failure": 5,
+          "pending": 1,
+          "success": 2,
+          "unavailable": 2
+        },
+        "ids": [
+          "G03-CAMERA-CAPTURE-STATUS-V1__success__happy_path",
+          "G03-CAMERA-CAPTURE-STATUS-V1__success__unknown_or_unavailable_value",
+          "G03-CAMERA-CAPTURE-STATUS-V1__pending__pending_operation",
+          "G03-CAMERA-CAPTURE-STATUS-V1__failure__invalid_input",
+          "G03-CAMERA-CAPTURE-STATUS-V1__failure__unauthenticated",
+          "G03-CAMERA-CAPTURE-STATUS-V1__failure__unauthorized_scope",
+          "G03-CAMERA-CAPTURE-STATUS-V1__failure__resource_not_found",
+          "G03-CAMERA-CAPTURE-STATUS-V1__failure__unsupported_capability",
+          "G03-CAMERA-CAPTURE-STATUS-V1__unavailable__provider_degraded",
+          "G03-CAMERA-CAPTURE-STATUS-V1__unavailable__service_unavailable"
+        ]
+      }
+    },
+    {
+      "contract_id": "G03-IMAGE-UPLOAD-V1",
+      "group": "G03",
+      "capability": "image_upload_receipt",
+      "title": "Upload a proposed disease image and receive a receipt",
+      "description": "Proposed upload metadata contract. The response is a receipt only; inference is a separate resource and is never implied by a receipt. The binary transfer is outside JSON Schema; this contract validates its metadata.",
+      "method": "POST",
+      "path": "/api/v2/units/{unit_id}/disease/uploads",
+      "scope": "UNIT",
+      "authentication_required": true,
+      "roles": [
+        "OWNER",
+        "MANAGER",
+        "OPERATOR"
+      ],
+      "idempotent": true,
+      "async": false,
+      "success_status": 201,
+      "pending_status": null,
+      "failure_codes": [
+        "INVALID_INPUT",
+        "UNAUTHENTICATED",
+        "UNAUTHORIZED_SCOPE",
+        "RESOURCE_NOT_FOUND",
+        "UNSUPPORTED_CAPABILITY",
+        "CONFLICT",
+        "DUPLICATE_OPERATION"
+      ],
+      "unavailable_codes": [
+        "PROVIDER_DEGRADED",
+        "SERVICE_UNAVAILABLE"
+      ],
+      "dependencies": [
+        "object_storage"
+      ],
+      "unsupported_capability": "client_side_image_transcoding",
+      "screens": [
+        "SCR-G02"
+      ],
+      "safety_invariants": [
+        "A receipt is not a diagnosis; R5 inference is a separate resource.",
+        "The client never runs inference locally."
+      ],
+      "schemas": {
+        "request": {
+          "path": "schemas/proposed/G03-IMAGE-UPLOAD-V1/request.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G03-IMAGE-UPLOAD-V1:request:1.0.0"
+        },
+        "success": {
+          "path": "schemas/proposed/G03-IMAGE-UPLOAD-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G03-IMAGE-UPLOAD-V1:success:1.0.0"
+        },
+        "failure": {
+          "path": "schemas/proposed/G03-IMAGE-UPLOAD-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G03-IMAGE-UPLOAD-V1:failure:1.0.0"
+        },
+        "unavailable": {
+          "path": "schemas/proposed/G03-IMAGE-UPLOAD-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G03-IMAGE-UPLOAD-V1:unavailable:1.0.0"
+        }
+      },
+      "fixtures": {
+        "count": 11,
+        "by_variant": {
+          "failure": 7,
+          "success": 2,
+          "unavailable": 2
+        },
+        "ids": [
+          "G03-IMAGE-UPLOAD-V1__success__happy_path",
+          "G03-IMAGE-UPLOAD-V1__success__unknown_or_unavailable_value",
+          "G03-IMAGE-UPLOAD-V1__failure__invalid_input",
+          "G03-IMAGE-UPLOAD-V1__failure__unauthenticated",
+          "G03-IMAGE-UPLOAD-V1__failure__unauthorized_scope",
+          "G03-IMAGE-UPLOAD-V1__failure__resource_not_found",
+          "G03-IMAGE-UPLOAD-V1__failure__unsupported_capability",
+          "G03-IMAGE-UPLOAD-V1__failure__conflict",
+          "G03-IMAGE-UPLOAD-V1__failure__duplicate_operation",
+          "G03-IMAGE-UPLOAD-V1__unavailable__provider_degraded",
+          "G03-IMAGE-UPLOAD-V1__unavailable__service_unavailable"
+        ]
+      }
+    },
+    {
+      "contract_id": "G03-DISEASE-JOB-V1",
+      "group": "G03",
+      "capability": "disease_inference_job",
+      "title": "Read a proposed disease inference job",
+      "description": "Proposed inference job read model. Confidence is a probability in the unit interval; an inconclusive prediction has no label and no confidence value. Rule 5 guidance is bounded and never a prescription.",
+      "method": "GET",
+      "path": "/api/v2/units/{unit_id}/disease/jobs/{job_id}",
+      "scope": "UNIT",
+      "authentication_required": true,
+      "roles": [
+        "OWNER",
+        "MANAGER",
+        "OPERATOR",
+        "VIEWER"
+      ],
+      "idempotent": false,
+      "async": true,
+      "success_status": 200,
+      "pending_status": 200,
+      "failure_codes": [
+        "INVALID_INPUT",
+        "UNAUTHENTICATED",
+        "UNAUTHORIZED_SCOPE",
+        "RESOURCE_NOT_FOUND",
+        "UNSUPPORTED_CAPABILITY"
+      ],
+      "unavailable_codes": [
+        "PROVIDER_DEGRADED",
+        "SERVICE_UNAVAILABLE"
+      ],
+      "dependencies": [
+        "disease_model"
+      ],
+      "unsupported_capability": "client_side_inference",
+      "screens": [
+        "SCR-G03"
+      ],
+      "safety_invariants": [
+        "A prediction is experimental and is never a confirmed diagnosis.",
+        "Rule 5 guidance never contains a pesticide dose, a fertilizer dose or a device command.",
+        "The client never duplicates scientific inference."
+      ],
+      "schemas": {
+        "no-body": {
+          "path": "schemas/proposed/G03-DISEASE-JOB-V1/no-body.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G03-DISEASE-JOB-V1:no-body:1.0.0"
+        },
+        "success": {
+          "path": "schemas/proposed/G03-DISEASE-JOB-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G03-DISEASE-JOB-V1:success:1.0.0"
+        },
+        "pending": {
+          "path": "schemas/proposed/G03-DISEASE-JOB-V1/pending.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G03-DISEASE-JOB-V1:pending:1.0.0"
+        },
+        "failure": {
+          "path": "schemas/proposed/G03-DISEASE-JOB-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G03-DISEASE-JOB-V1:failure:1.0.0"
+        },
+        "unavailable": {
+          "path": "schemas/proposed/G03-DISEASE-JOB-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G03-DISEASE-JOB-V1:unavailable:1.0.0"
+        }
+      },
+      "fixtures": {
+        "count": 10,
+        "by_variant": {
+          "failure": 5,
+          "pending": 1,
+          "success": 2,
+          "unavailable": 2
+        },
+        "ids": [
+          "G03-DISEASE-JOB-V1__success__happy_path",
+          "G03-DISEASE-JOB-V1__success__unknown_or_unavailable_value",
+          "G03-DISEASE-JOB-V1__pending__pending_operation",
+          "G03-DISEASE-JOB-V1__failure__invalid_input",
+          "G03-DISEASE-JOB-V1__failure__unauthenticated",
+          "G03-DISEASE-JOB-V1__failure__unauthorized_scope",
+          "G03-DISEASE-JOB-V1__failure__resource_not_found",
+          "G03-DISEASE-JOB-V1__failure__unsupported_capability",
+          "G03-DISEASE-JOB-V1__unavailable__provider_degraded",
+          "G03-DISEASE-JOB-V1__unavailable__service_unavailable"
+        ]
+      }
+    },
+    {
+      "contract_id": "G04-ALERTS-LIST-V1",
+      "group": "G04",
+      "capability": "alerts",
+      "title": "List proposed alerts",
+      "description": "Proposed alert list for one unit. Severity and status are wire enums; open, acknowledged and resolved stay distinct.",
+      "method": "GET",
+      "path": "/api/v2/units/{unit_id}/alerts",
+      "scope": "UNIT",
+      "authentication_required": true,
+      "roles": [
+        "OWNER",
+        "MANAGER",
+        "OPERATOR",
+        "VIEWER"
+      ],
+      "idempotent": false,
+      "async": false,
+      "success_status": 200,
+      "pending_status": null,
+      "failure_codes": [
+        "INVALID_INPUT",
+        "UNAUTHENTICATED",
+        "UNAUTHORIZED_SCOPE",
+        "RESOURCE_NOT_FOUND",
+        "UNSUPPORTED_CAPABILITY"
+      ],
+      "unavailable_codes": [
+        "PROVIDER_DEGRADED",
+        "SERVICE_UNAVAILABLE"
+      ],
+      "dependencies": [
+        "alert_provider"
+      ],
+      "unsupported_capability": "cross_unit_alert_aggregation",
+      "screens": [
+        "SCR-H02",
+        "SCR-D01",
+        "SCR-D02"
+      ],
+      "safety_invariants": [
+        "An alert is scoped to one unit; the client never merges alerts across farms."
+      ],
+      "schemas": {
+        "no-body": {
+          "path": "schemas/proposed/G04-ALERTS-LIST-V1/no-body.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G04-ALERTS-LIST-V1:no-body:1.0.0"
+        },
+        "success": {
+          "path": "schemas/proposed/G04-ALERTS-LIST-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G04-ALERTS-LIST-V1:success:1.0.0"
+        },
+        "failure": {
+          "path": "schemas/proposed/G04-ALERTS-LIST-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G04-ALERTS-LIST-V1:failure:1.0.0"
+        },
+        "unavailable": {
+          "path": "schemas/proposed/G04-ALERTS-LIST-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G04-ALERTS-LIST-V1:unavailable:1.0.0"
+        }
+      },
+      "fixtures": {
+        "count": 9,
+        "by_variant": {
+          "failure": 5,
+          "success": 2,
+          "unavailable": 2
+        },
+        "ids": [
+          "G04-ALERTS-LIST-V1__success__happy_path",
+          "G04-ALERTS-LIST-V1__success__unknown_or_unavailable_value",
+          "G04-ALERTS-LIST-V1__failure__invalid_input",
+          "G04-ALERTS-LIST-V1__failure__unauthenticated",
+          "G04-ALERTS-LIST-V1__failure__unauthorized_scope",
+          "G04-ALERTS-LIST-V1__failure__resource_not_found",
+          "G04-ALERTS-LIST-V1__failure__unsupported_capability",
+          "G04-ALERTS-LIST-V1__unavailable__provider_degraded",
+          "G04-ALERTS-LIST-V1__unavailable__service_unavailable"
+        ]
+      }
+    },
+    {
+      "contract_id": "G04-ALERTS-ACK-V1",
+      "group": "G04",
+      "capability": "alerts",
+      "title": "Acknowledge a proposed alert",
+      "description": "Proposed acknowledgement. Acknowledgement records that an operator saw the alert; it does not resolve it.",
+      "method": "POST",
+      "path": "/api/v2/alerts/{alert_id}/acknowledge",
+      "scope": "UNIT",
+      "authentication_required": true,
+      "roles": [
+        "OWNER",
+        "MANAGER",
+        "OPERATOR"
+      ],
+      "idempotent": true,
+      "async": false,
+      "success_status": 200,
+      "pending_status": null,
+      "failure_codes": [
+        "INVALID_INPUT",
+        "UNAUTHENTICATED",
+        "UNAUTHORIZED_SCOPE",
+        "RESOURCE_NOT_FOUND",
+        "UNSUPPORTED_CAPABILITY",
+        "CONFLICT",
+        "DUPLICATE_OPERATION"
+      ],
+      "unavailable_codes": [
+        "PROVIDER_DEGRADED",
+        "SERVICE_UNAVAILABLE"
+      ],
+      "dependencies": [
+        "alert_provider"
+      ],
+      "unsupported_capability": "bulk_acknowledgement",
+      "screens": [
+        "SCR-H02"
+      ],
+      "safety_invariants": [
+        "Acknowledgement is not resolution; the two states stay distinct."
+      ],
+      "schemas": {
+        "request": {
+          "path": "schemas/proposed/G04-ALERTS-ACK-V1/request.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G04-ALERTS-ACK-V1:request:1.0.0"
+        },
+        "success": {
+          "path": "schemas/proposed/G04-ALERTS-ACK-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G04-ALERTS-ACK-V1:success:1.0.0"
+        },
+        "failure": {
+          "path": "schemas/proposed/G04-ALERTS-ACK-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G04-ALERTS-ACK-V1:failure:1.0.0"
+        },
+        "unavailable": {
+          "path": "schemas/proposed/G04-ALERTS-ACK-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G04-ALERTS-ACK-V1:unavailable:1.0.0"
+        }
+      },
+      "fixtures": {
+        "count": 11,
+        "by_variant": {
+          "failure": 7,
+          "success": 2,
+          "unavailable": 2
+        },
+        "ids": [
+          "G04-ALERTS-ACK-V1__success__happy_path",
+          "G04-ALERTS-ACK-V1__success__unknown_or_unavailable_value",
+          "G04-ALERTS-ACK-V1__failure__invalid_input",
+          "G04-ALERTS-ACK-V1__failure__unauthenticated",
+          "G04-ALERTS-ACK-V1__failure__unauthorized_scope",
+          "G04-ALERTS-ACK-V1__failure__resource_not_found",
+          "G04-ALERTS-ACK-V1__failure__unsupported_capability",
+          "G04-ALERTS-ACK-V1__failure__conflict",
+          "G04-ALERTS-ACK-V1__failure__duplicate_operation",
+          "G04-ALERTS-ACK-V1__unavailable__provider_degraded",
+          "G04-ALERTS-ACK-V1__unavailable__service_unavailable"
+        ]
+      }
+    },
+    {
+      "contract_id": "G04-ALERTS-RESOLVE-V1",
+      "group": "G04",
+      "capability": "alerts",
+      "title": "Resolve a proposed alert",
+      "description": "Proposed resolution of an acknowledged alert with an explicit resolution code.",
+      "method": "POST",
+      "path": "/api/v2/alerts/{alert_id}/resolve",
+      "scope": "UNIT",
+      "authentication_required": true,
+      "roles": [
+        "OWNER",
+        "MANAGER",
+        "OPERATOR"
+      ],
+      "idempotent": true,
+      "async": false,
+      "success_status": 200,
+      "pending_status": null,
+      "failure_codes": [
+        "INVALID_INPUT",
+        "UNAUTHENTICATED",
+        "UNAUTHORIZED_SCOPE",
+        "RESOURCE_NOT_FOUND",
+        "UNSUPPORTED_CAPABILITY",
+        "CONFLICT",
+        "DUPLICATE_OPERATION"
+      ],
+      "unavailable_codes": [
+        "PROVIDER_DEGRADED",
+        "SERVICE_UNAVAILABLE"
+      ],
+      "dependencies": [
+        "alert_provider"
+      ],
+      "unsupported_capability": "silent_alert_deletion",
+      "screens": [
+        "SCR-H02"
+      ],
+      "safety_invariants": [
+        "Resolution requires an explicit code; an alert is never silently removed."
+      ],
+      "schemas": {
+        "request": {
+          "path": "schemas/proposed/G04-ALERTS-RESOLVE-V1/request.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G04-ALERTS-RESOLVE-V1:request:1.0.0"
+        },
+        "success": {
+          "path": "schemas/proposed/G04-ALERTS-RESOLVE-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G04-ALERTS-RESOLVE-V1:success:1.0.0"
+        },
+        "failure": {
+          "path": "schemas/proposed/G04-ALERTS-RESOLVE-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G04-ALERTS-RESOLVE-V1:failure:1.0.0"
+        },
+        "unavailable": {
+          "path": "schemas/proposed/G04-ALERTS-RESOLVE-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G04-ALERTS-RESOLVE-V1:unavailable:1.0.0"
+        }
+      },
+      "fixtures": {
+        "count": 11,
+        "by_variant": {
+          "failure": 7,
+          "success": 2,
+          "unavailable": 2
+        },
+        "ids": [
+          "G04-ALERTS-RESOLVE-V1__success__happy_path",
+          "G04-ALERTS-RESOLVE-V1__success__unknown_or_unavailable_value",
+          "G04-ALERTS-RESOLVE-V1__failure__invalid_input",
+          "G04-ALERTS-RESOLVE-V1__failure__unauthenticated",
+          "G04-ALERTS-RESOLVE-V1__failure__unauthorized_scope",
+          "G04-ALERTS-RESOLVE-V1__failure__resource_not_found",
+          "G04-ALERTS-RESOLVE-V1__failure__unsupported_capability",
+          "G04-ALERTS-RESOLVE-V1__failure__conflict",
+          "G04-ALERTS-RESOLVE-V1__failure__duplicate_operation",
+          "G04-ALERTS-RESOLVE-V1__unavailable__provider_degraded",
+          "G04-ALERTS-RESOLVE-V1__unavailable__service_unavailable"
+        ]
+      }
+    },
+    {
+      "contract_id": "G04-NOTIF-PREFS-V1",
+      "group": "G04",
+      "capability": "notification_preferences",
+      "title": "Replace proposed notification preferences",
+      "description": "Proposed full replacement of the signed-in user's notification preferences, with the delivery status of each channel.",
+      "method": "PUT",
+      "path": "/api/v2/users/me/notification-preferences",
+      "scope": "USER",
+      "authentication_required": true,
+      "roles": [
+        "OWNER",
+        "MANAGER",
+        "OPERATOR",
+        "VIEWER"
+      ],
+      "idempotent": true,
+      "async": false,
+      "success_status": 200,
+      "pending_status": null,
+      "failure_codes": [
+        "INVALID_INPUT",
+        "UNAUTHENTICATED",
+        "UNSUPPORTED_CAPABILITY",
+        "DUPLICATE_OPERATION"
+      ],
+      "unavailable_codes": [
+        "PROVIDER_DEGRADED",
+        "SERVICE_UNAVAILABLE"
+      ],
+      "dependencies": [
+        "notification_providers"
+      ],
+      "unsupported_capability": "third_party_channel_onboarding",
+      "screens": [
+        "SCR-H03"
+      ],
+      "safety_invariants": [
+        "Preferences are a full replacement; the client never assumes a channel is available without checking provider_status."
+      ],
+      "schemas": {
+        "request": {
+          "path": "schemas/proposed/G04-NOTIF-PREFS-V1/request.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G04-NOTIF-PREFS-V1:request:1.0.0"
+        },
+        "success": {
+          "path": "schemas/proposed/G04-NOTIF-PREFS-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G04-NOTIF-PREFS-V1:success:1.0.0"
+        },
+        "failure": {
+          "path": "schemas/proposed/G04-NOTIF-PREFS-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G04-NOTIF-PREFS-V1:failure:1.0.0"
+        },
+        "unavailable": {
+          "path": "schemas/proposed/G04-NOTIF-PREFS-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G04-NOTIF-PREFS-V1:unavailable:1.0.0"
+        }
+      },
+      "fixtures": {
+        "count": 8,
+        "by_variant": {
+          "failure": 4,
+          "success": 2,
+          "unavailable": 2
+        },
+        "ids": [
+          "G04-NOTIF-PREFS-V1__success__happy_path",
+          "G04-NOTIF-PREFS-V1__success__unknown_or_unavailable_value",
+          "G04-NOTIF-PREFS-V1__failure__invalid_input",
+          "G04-NOTIF-PREFS-V1__failure__unauthenticated",
+          "G04-NOTIF-PREFS-V1__failure__unsupported_capability",
+          "G04-NOTIF-PREFS-V1__failure__duplicate_operation",
+          "G04-NOTIF-PREFS-V1__unavailable__provider_degraded",
+          "G04-NOTIF-PREFS-V1__unavailable__service_unavailable"
+        ]
+      }
+    },
+    {
+      "contract_id": "G05-COMPONENTS-ROLLOUT-V1",
+      "group": "G05",
+      "capability": "component_rollout",
+      "title": "List proposed component versions",
+      "description": "Proposed administrative view of component versions and rollout status. It is diagnostics, not a feature authorization gate.",
+      "method": "GET",
+      "path": "/api/v2/admin/components/versions",
+      "scope": "ADMIN",
+      "authentication_required": true,
+      "roles": [
+        "OWNER",
+        "MANAGER"
+      ],
+      "idempotent": false,
+      "async": false,
+      "success_status": 200,
+      "pending_status": null,
+      "failure_codes": [
+        "INVALID_INPUT",
+        "UNAUTHENTICATED",
+        "UNAUTHORIZED_SCOPE",
+        "UNSUPPORTED_CAPABILITY"
+      ],
+      "unavailable_codes": [
+        "PROVIDER_DEGRADED",
+        "SERVICE_UNAVAILABLE"
+      ],
+      "dependencies": [
+        "component_registry"
+      ],
+      "unsupported_capability": "remote_component_activation",
+      "screens": [
+        "SCR-I06"
+      ],
+      "safety_invariants": [
+        "Component status is diagnostics only and never authorizes a feature.",
+        "The client never activates, rolls back or reloads a component."
+      ],
+      "schemas": {
+        "no-body": {
+          "path": "schemas/proposed/G05-COMPONENTS-ROLLOUT-V1/no-body.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G05-COMPONENTS-ROLLOUT-V1:no-body:1.0.0"
+        },
+        "success": {
+          "path": "schemas/proposed/G05-COMPONENTS-ROLLOUT-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G05-COMPONENTS-ROLLOUT-V1:success:1.0.0"
+        },
+        "failure": {
+          "path": "schemas/proposed/G05-COMPONENTS-ROLLOUT-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G05-COMPONENTS-ROLLOUT-V1:failure:1.0.0"
+        },
+        "unavailable": {
+          "path": "schemas/proposed/G05-COMPONENTS-ROLLOUT-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G05-COMPONENTS-ROLLOUT-V1:unavailable:1.0.0"
+        }
+      },
+      "fixtures": {
+        "count": 8,
+        "by_variant": {
+          "failure": 4,
+          "success": 2,
+          "unavailable": 2
+        },
+        "ids": [
+          "G05-COMPONENTS-ROLLOUT-V1__success__happy_path",
+          "G05-COMPONENTS-ROLLOUT-V1__success__unknown_or_unavailable_value",
+          "G05-COMPONENTS-ROLLOUT-V1__failure__invalid_input",
+          "G05-COMPONENTS-ROLLOUT-V1__failure__unauthenticated",
+          "G05-COMPONENTS-ROLLOUT-V1__failure__unauthorized_scope",
+          "G05-COMPONENTS-ROLLOUT-V1__failure__unsupported_capability",
+          "G05-COMPONENTS-ROLLOUT-V1__unavailable__provider_degraded",
+          "G05-COMPONENTS-ROLLOUT-V1__unavailable__service_unavailable"
+        ]
+      }
+    },
+    {
+      "contract_id": "G06-PREPLANT-PERSIST-V1",
+      "group": "G06",
+      "capability": "preplanting_record",
+      "title": "Persist a proposed pre-planting record",
+      "description": "Proposed persistence of a pre-planting evaluation. The backend returns the authoritative suitability, limiting factors, safety note and ranked recommendations; the client never ranks or scores crops.",
+      "method": "POST",
+      "path": "/api/v2/units/{unit_id}/pre-planting/records",
+      "scope": "UNIT",
+      "authentication_required": true,
+      "roles": [
+        "OWNER",
+        "MANAGER",
+        "OPERATOR"
+      ],
+      "idempotent": true,
+      "async": false,
+      "success_status": 201,
+      "pending_status": null,
+      "failure_codes": [
+        "INVALID_INPUT",
+        "UNAUTHENTICATED",
+        "UNAUTHORIZED_SCOPE",
+        "RESOURCE_NOT_FOUND",
+        "UNSUPPORTED_CAPABILITY",
+        "CONFLICT",
+        "DUPLICATE_OPERATION"
+      ],
+      "unavailable_codes": [
+        "PROVIDER_DEGRADED",
+        "SERVICE_UNAVAILABLE"
+      ],
+      "dependencies": [
+        "evaluation_engine",
+        "record_store"
+      ],
+      "unsupported_capability": "preplant_actuation",
+      "screens": [
+        "SCR-C01",
+        "SCR-C02"
+      ],
+      "safety_invariants": [
+        "Pre-plant journeys cannot actuate: actuation_permitted is always false.",
+        "A suitability verdict is advisory and is never a planting clearance.",
+        "The client never ranks or scores crops; ranking and scores come from the backend."
+      ],
+      "schemas": {
+        "request": {
+          "path": "schemas/proposed/G06-PREPLANT-PERSIST-V1/request.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G06-PREPLANT-PERSIST-V1:request:1.0.0"
+        },
+        "success": {
+          "path": "schemas/proposed/G06-PREPLANT-PERSIST-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G06-PREPLANT-PERSIST-V1:success:1.0.0"
+        },
+        "failure": {
+          "path": "schemas/proposed/G06-PREPLANT-PERSIST-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G06-PREPLANT-PERSIST-V1:failure:1.0.0"
+        },
+        "unavailable": {
+          "path": "schemas/proposed/G06-PREPLANT-PERSIST-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G06-PREPLANT-PERSIST-V1:unavailable:1.0.0"
+        }
+      },
+      "fixtures": {
+        "count": 11,
+        "by_variant": {
+          "failure": 7,
+          "success": 2,
+          "unavailable": 2
+        },
+        "ids": [
+          "G06-PREPLANT-PERSIST-V1__success__happy_path",
+          "G06-PREPLANT-PERSIST-V1__success__unknown_or_unavailable_value",
+          "G06-PREPLANT-PERSIST-V1__failure__invalid_input",
+          "G06-PREPLANT-PERSIST-V1__failure__unauthenticated",
+          "G06-PREPLANT-PERSIST-V1__failure__unauthorized_scope",
+          "G06-PREPLANT-PERSIST-V1__failure__resource_not_found",
+          "G06-PREPLANT-PERSIST-V1__failure__unsupported_capability",
+          "G06-PREPLANT-PERSIST-V1__failure__conflict",
+          "G06-PREPLANT-PERSIST-V1__failure__duplicate_operation",
+          "G06-PREPLANT-PERSIST-V1__unavailable__provider_degraded",
+          "G06-PREPLANT-PERSIST-V1__unavailable__service_unavailable"
+        ]
+      }
+    }
+  ],
+  "field_ownership": {
+    "field_count": 61,
+    "resolved_in_r1b": 18,
+    "note": "Ownership is a proposal for General Central review. No current endpoint is claimed and no runtime verification was performed.",
+    "fields": [
+      {
+        "screen_id": "SCR-A04",
+        "mapping_key": "session.status",
+        "owner_contract_id": "G01-AUTH-LOGIN-V1",
+        "response_pointer": "/data/session/status",
+        "request_constraints": null,
+        "ownership_basis": "RESOLVED_IN_R1B",
+        "resolution": "The session block is defined by sign-in. Logout and refresh return the same block but do not define it; they remain candidate readers. No current endpoint is claimed and no runtime verification was performed.",
+        "note": null
+      },
+      {
+        "screen_id": "SCR-A04",
+        "mapping_key": "session.expires_at_utc",
+        "owner_contract_id": "G01-AUTH-LOGIN-V1",
+        "response_pointer": "/data/session/expires_at_utc",
+        "request_constraints": null,
+        "ownership_basis": "RESOLVED_IN_R1B",
+        "resolution": "The session block is defined by sign-in. Logout and refresh return the same block but do not define it; they remain candidate readers. No current endpoint is claimed and no runtime verification was performed.",
+        "note": "Null only when the proposed session is EXPIRED or SIGNED_OUT."
+      },
+      {
+        "screen_id": "SCR-A05",
+        "mapping_key": "memberships[].farm_name",
+        "owner_contract_id": "G01-MEMBERSHIPS-V1",
+        "response_pointer": "/data/memberships/*/farm_name",
+        "request_constraints": null,
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": null
+      },
+      {
+        "screen_id": "SCR-A05",
+        "mapping_key": "memberships[].role",
+        "owner_contract_id": "G01-MEMBERSHIPS-V1",
+        "response_pointer": "/data/memberships/*/role",
+        "request_constraints": null,
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": "Wire enum; the role token is never translated."
+      },
+      {
+        "screen_id": "SCR-B01",
+        "mapping_key": "farms[].farm_id",
+        "owner_contract_id": "G01-FARMS-LIST-V1",
+        "response_pointer": "/data/farms/*/farm_id",
+        "request_constraints": null,
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": null
+      },
+      {
+        "screen_id": "SCR-B01",
+        "mapping_key": "farms[].timezone",
+        "owner_contract_id": "G01-FARMS-LIST-V1",
+        "response_pointer": "/data/farms/*/timezone",
+        "request_constraints": null,
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": "Used only to render UTC timestamps locally."
+      },
+      {
+        "screen_id": "SCR-B02",
+        "mapping_key": "units[].plot_id",
+        "owner_contract_id": "G01-UNITS-LIST-V1",
+        "response_pointer": "/data/units/*/plot_id",
+        "request_constraints": null,
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": null
+      },
+      {
+        "screen_id": "SCR-B02",
+        "mapping_key": "units[].environment",
+        "owner_contract_id": "G01-UNITS-LIST-V1",
+        "response_pointer": "/data/units/*/environment",
+        "request_constraints": null,
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": "Drives the journey boundary; open-field units never expose greenhouse ventilation."
+      },
+      {
+        "screen_id": "SCR-B03",
+        "mapping_key": "sensors_registry",
+        "owner_contract_id": "G01-DEVICES-LIST-V1",
+        "response_pointer": "/data/sensors_registry",
+        "request_constraints": null,
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": "Proposed role classification only; not a hardware model and not a calibration claim."
+      },
+      {
+        "screen_id": "SCR-B03",
+        "mapping_key": "sensors_mapping",
+        "owner_contract_id": "G01-DEVICES-LIST-V1",
+        "response_pointer": "/data/sensors_mapping",
+        "request_constraints": null,
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": null
+      },
+      {
+        "screen_id": "SCR-B04",
+        "mapping_key": "sessions[].crop",
+        "owner_contract_id": "G01-SESSIONS-LIST-V1",
+        "response_pointer": "/data/sessions/*/crop",
+        "request_constraints": null,
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": null
+      },
+      {
+        "screen_id": "SCR-B04",
+        "mapping_key": "sessions[].stage",
+        "owner_contract_id": "G01-SESSIONS-LIST-V1",
+        "response_pointer": "/data/sessions/*/stage",
+        "request_constraints": null,
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": null
+      },
+      {
+        "screen_id": "SCR-B04",
+        "mapping_key": "sessions[].journey",
+        "owner_contract_id": "G01-SESSIONS-LIST-V1",
+        "response_pointer": "/data/sessions/*/journey",
+        "request_constraints": null,
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": "Open-field units carry J1-J3 only; greenhouse units carry J4-J6 only."
+      },
+      {
+        "screen_id": "SCR-G04",
+        "mapping_key": "items[].captured_at_utc",
+        "owner_contract_id": "G01-IMAGE-HISTORY-V1",
+        "response_pointer": "/data/items/*/captured_at_utc",
+        "request_constraints": null,
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": null
+      },
+      {
+        "screen_id": "SCR-G04",
+        "mapping_key": "items[].receipt_vs_inference",
+        "owner_contract_id": "G01-IMAGE-HISTORY-V1",
+        "response_pointer": "/data/items/*/receipt_vs_inference",
+        "request_constraints": null,
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": "Receipt and inference are distinct states and never collapse."
+      },
+      {
+        "screen_id": "SCR-G04",
+        "mapping_key": "items[].model_version",
+        "owner_contract_id": "G01-IMAGE-HISTORY-V1",
+        "response_pointer": "/data/items/*/model_version",
+        "request_constraints": null,
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": "Null unless inference is available."
+      },
+      {
+        "screen_id": "SCR-I01",
+        "mapping_key": "report.scope",
+        "owner_contract_id": "G01-REPORTS-EXPORT-V1",
+        "response_pointer": "/data/report/scope",
+        "request_constraints": null,
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": null
+      },
+      {
+        "screen_id": "SCR-I01",
+        "mapping_key": "report.generated_at_utc",
+        "owner_contract_id": "G01-REPORTS-EXPORT-V1",
+        "response_pointer": "/data/report/generated_at_utc",
+        "request_constraints": null,
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": "Null while the report is PENDING or FAILED."
+      },
+      {
+        "screen_id": "SCR-I01",
+        "mapping_key": "report.sections[]",
+        "owner_contract_id": "G01-REPORTS-EXPORT-V1",
+        "response_pointer": "/data/report/sections",
+        "request_constraints": null,
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": "Empty while the report is PENDING."
+      },
+      {
+        "screen_id": "SCR-D04",
+        "mapping_key": "series[].timestamp_utc",
+        "owner_contract_id": "G02-TELEMETRY-HISTORY-V1",
+        "response_pointer": "/data/series/*/timestamp_utc",
+        "request_constraints": null,
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": null
+      },
+      {
+        "screen_id": "SCR-D04",
+        "mapping_key": "series[].value",
+        "owner_contract_id": "G02-TELEMETRY-HISTORY-V1",
+        "response_pointer": "/data/series/*/value",
+        "request_constraints": null,
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": "Null marks a gap and is never plotted as zero."
+      },
+      {
+        "screen_id": "SCR-D04",
+        "mapping_key": "series[].quality",
+        "owner_contract_id": "G02-TELEMETRY-HISTORY-V1",
+        "response_pointer": "/data/series/*/quality",
+        "request_constraints": null,
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": null
+      },
+      {
+        "screen_id": "SCR-E04",
+        "mapping_key": "intent.expiry",
+        "owner_contract_id": "G02-PUMP-INTENT-V1",
+        "response_pointer": "/data/intent/expires_at_utc",
+        "request_constraints": null,
+        "ownership_basis": "RESOLVED_IN_R1B",
+        "resolution": "The expiry timestamp is defined on the irrigation intent created by the intent contract; the stop response always returns a null expiry because a stopped intent no longer expires.",
+        "note": "The screen-local name intent.expiry maps to the wire property expires_at_utc."
+      },
+      {
+        "screen_id": "SCR-F02",
+        "mapping_key": "window_a.requested_target",
+        "owner_contract_id": "G02-VENT-INTENT-V1",
+        "response_pointer": "/data/window/requested_target",
+        "request_constraints": {
+          "path_params.window_id": "a"
+        },
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": "A requested target is never a confirmed position."
+      },
+      {
+        "screen_id": "SCR-F02",
+        "mapping_key": "window_a.confirmed_position",
+        "owner_contract_id": "G02-VENT-INTENT-V1",
+        "response_pointer": "/data/window/confirmed_position",
+        "request_constraints": {
+          "path_params.window_id": "a"
+        },
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": "KNOWN only with independent position evidence; otherwise UNKNOWN."
+      },
+      {
+        "screen_id": "SCR-F02",
+        "mapping_key": "window_a.history[]",
+        "owner_contract_id": "G02-VENT-INTENT-V1",
+        "response_pointer": "/data/window/history",
+        "request_constraints": {
+          "path_params.window_id": "a"
+        },
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": "Window A timeline only; Window B is independent."
+      },
+      {
+        "screen_id": "SCR-F03",
+        "mapping_key": "window_b.requested_target",
+        "owner_contract_id": "G02-VENT-INTENT-V1",
+        "response_pointer": "/data/window/requested_target",
+        "request_constraints": {
+          "path_params.window_id": "b"
+        },
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": "A requested target is never a confirmed position."
+      },
+      {
+        "screen_id": "SCR-F03",
+        "mapping_key": "window_b.confirmed_position",
+        "owner_contract_id": "G02-VENT-INTENT-V1",
+        "response_pointer": "/data/window/confirmed_position",
+        "request_constraints": {
+          "path_params.window_id": "b"
+        },
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": "KNOWN only with independent position evidence; otherwise UNKNOWN."
+      },
+      {
+        "screen_id": "SCR-F03",
+        "mapping_key": "window_b.history[]",
+        "owner_contract_id": "G02-VENT-INTENT-V1",
+        "response_pointer": "/data/window/history",
+        "request_constraints": {
+          "path_params.window_id": "b"
+        },
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": "Window B timeline only; Window A is independent."
+      },
+      {
+        "screen_id": "SCR-H01",
+        "mapping_key": "scheduler.state",
+        "owner_contract_id": "G02-AUTOMATION-STATUS-V1",
+        "response_pointer": "/data/scheduler/state",
+        "request_constraints": null,
+        "ownership_basis": "RESOLVED_IN_R1B",
+        "resolution": "Scheduler state is defined by the automation status read; the jobs list and the pause request return related but separate blocks.",
+        "note": null
+      },
+      {
+        "screen_id": "SCR-H01",
+        "mapping_key": "jobs[]",
+        "owner_contract_id": "G02-SCHEDULER-JOBS-V1",
+        "response_pointer": "/data/jobs",
+        "request_constraints": null,
+        "ownership_basis": "RESOLVED_IN_R1B",
+        "resolution": "The job timeline is defined by the scheduler jobs list; the status read and the pause request never carry jobs.",
+        "note": null
+      },
+      {
+        "screen_id": "SCR-G01",
+        "mapping_key": "guidance",
+        "owner_contract_id": "G03-CAMERA-CAPTURE-V1",
+        "response_pointer": "/data/guidance",
+        "request_constraints": null,
+        "ownership_basis": "RESOLVED_IN_R1B",
+        "resolution": "Photography guidance is returned by the capture request; the capture status read never carries guidance.",
+        "note": "Recommendation only; never a validated photo-quality threshold."
+      },
+      {
+        "screen_id": "SCR-G01",
+        "mapping_key": "capture.status",
+        "owner_contract_id": "G03-CAMERA-CAPTURE-STATUS-V1",
+        "response_pointer": "/data/capture/status",
+        "request_constraints": null,
+        "ownership_basis": "RESOLVED_IN_R1B",
+        "resolution": "The full status enumeration (requested, pending, captured, failed, blocked) is defined by the capture status read; the capture request returns only its request-time subset.",
+        "note": null
+      },
+      {
+        "screen_id": "SCR-G02",
+        "mapping_key": "upload.receipt_id",
+        "owner_contract_id": "G03-IMAGE-UPLOAD-V1",
+        "response_pointer": "/data/upload/receipt_id",
+        "request_constraints": null,
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": null
+      },
+      {
+        "screen_id": "SCR-G02",
+        "mapping_key": "upload.received_at_utc",
+        "owner_contract_id": "G03-IMAGE-UPLOAD-V1",
+        "response_pointer": "/data/upload/received_at_utc",
+        "request_constraints": null,
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": null
+      },
+      {
+        "screen_id": "SCR-G02",
+        "mapping_key": "upload.diagnosis_status",
+        "owner_contract_id": "G03-IMAGE-UPLOAD-V1",
+        "response_pointer": "/data/upload/diagnosis_status",
+        "request_constraints": null,
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": "Fixed value; a receipt is never a diagnosis."
+      },
+      {
+        "screen_id": "SCR-G03",
+        "mapping_key": "prediction.label",
+        "owner_contract_id": "G03-DISEASE-JOB-V1",
+        "response_pointer": "/data/prediction/label",
+        "request_constraints": null,
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": "The parent prediction object is null until the job has succeeded."
+      },
+      {
+        "screen_id": "SCR-G03",
+        "mapping_key": "prediction.confidence",
+        "owner_contract_id": "G03-DISEASE-JOB-V1",
+        "response_pointer": "/data/prediction/confidence",
+        "request_constraints": null,
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": "Probability in the unit interval; null when the prediction is inconclusive."
+      },
+      {
+        "screen_id": "SCR-G03",
+        "mapping_key": "prediction.model_status",
+        "owner_contract_id": "G03-DISEASE-JOB-V1",
+        "response_pointer": "/data/prediction/model_status",
+        "request_constraints": null,
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": null
+      },
+      {
+        "screen_id": "SCR-G03",
+        "mapping_key": "rule5.advisory",
+        "owner_contract_id": "G03-DISEASE-JOB-V1",
+        "response_pointer": "/data/rule5/advisory",
+        "request_constraints": null,
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": "Bounded guidance only; never a prescription and never a device command."
+      },
+      {
+        "screen_id": "SCR-H02",
+        "mapping_key": "alerts[].severity",
+        "owner_contract_id": "G04-ALERTS-LIST-V1",
+        "response_pointer": "/data/alerts/*/severity",
+        "request_constraints": null,
+        "ownership_basis": "RESOLVED_IN_R1B",
+        "resolution": "Alert item fields are defined by the alert list; acknowledge and resolve return the same item shape with a constrained status.",
+        "note": null
+      },
+      {
+        "screen_id": "SCR-H02",
+        "mapping_key": "alerts[].status",
+        "owner_contract_id": "G04-ALERTS-LIST-V1",
+        "response_pointer": "/data/alerts/*/status",
+        "request_constraints": null,
+        "ownership_basis": "RESOLVED_IN_R1B",
+        "resolution": "Alert item fields are defined by the alert list; acknowledge and resolve return the same item shape with a constrained status.",
+        "note": null
+      },
+      {
+        "screen_id": "SCR-H02",
+        "mapping_key": "alerts[].created_at_utc",
+        "owner_contract_id": "G04-ALERTS-LIST-V1",
+        "response_pointer": "/data/alerts/*/created_at_utc",
+        "request_constraints": null,
+        "ownership_basis": "RESOLVED_IN_R1B",
+        "resolution": "Alert item fields are defined by the alert list; acknowledge and resolve return the same item shape with a constrained status.",
+        "note": null
+      },
+      {
+        "screen_id": "SCR-H03",
+        "mapping_key": "channels[].provider_status",
+        "owner_contract_id": "G04-NOTIF-PREFS-V1",
+        "response_pointer": "/data/channels/*/provider_status",
+        "request_constraints": null,
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": null
+      },
+      {
+        "screen_id": "SCR-H03",
+        "mapping_key": "preferences",
+        "owner_contract_id": "G04-NOTIF-PREFS-V1",
+        "response_pointer": "/data/preferences",
+        "request_constraints": null,
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": null
+      },
+      {
+        "screen_id": "SCR-I06",
+        "mapping_key": "components[].version",
+        "owner_contract_id": "G05-COMPONENTS-ROLLOUT-V1",
+        "response_pointer": "/data/components/*/version",
+        "request_constraints": null,
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": null
+      },
+      {
+        "screen_id": "SCR-I06",
+        "mapping_key": "components[].status",
+        "owner_contract_id": "G05-COMPONENTS-ROLLOUT-V1",
+        "response_pointer": "/data/components/*/status",
+        "request_constraints": null,
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": "Diagnostics only; component status never authorizes a feature."
+      },
+      {
+        "screen_id": "SCR-C01",
+        "mapping_key": "suitability",
+        "owner_contract_id": "G06-PREPLANT-PERSIST-V1",
+        "response_pointer": "/data/suitability",
+        "request_constraints": null,
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": "Advisory verdict only; never a planting clearance."
+      },
+      {
+        "screen_id": "SCR-C01",
+        "mapping_key": "limiting_factors",
+        "owner_contract_id": "G06-PREPLANT-PERSIST-V1",
+        "response_pointer": "/data/limiting_factors",
+        "request_constraints": null,
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": null
+      },
+      {
+        "screen_id": "SCR-C01",
+        "mapping_key": "safety",
+        "owner_contract_id": "G06-PREPLANT-PERSIST-V1",
+        "response_pointer": "/data/safety",
+        "request_constraints": null,
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": "Actuation is always not permitted on pre-planting records."
+      },
+      {
+        "screen_id": "SCR-C02",
+        "mapping_key": "recommendations[]",
+        "owner_contract_id": "G06-PREPLANT-PERSIST-V1",
+        "response_pointer": "/data/recommendations",
+        "request_constraints": null,
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": "Backend ranking; the client never ranks or scores crops."
+      },
+      {
+        "screen_id": "SCR-C02",
+        "mapping_key": "recommendations[].crop",
+        "owner_contract_id": "G06-PREPLANT-PERSIST-V1",
+        "response_pointer": "/data/recommendations/*/crop",
+        "request_constraints": null,
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": null
+      },
+      {
+        "screen_id": "SCR-C02",
+        "mapping_key": "recommendations[].score",
+        "owner_contract_id": "G06-PREPLANT-PERSIST-V1",
+        "response_pointer": "/data/recommendations/*/score",
+        "request_constraints": null,
+        "ownership_basis": "SINGLE_CANDIDATE_IN_R1A",
+        "resolution": null,
+        "note": "Null unless score_state is KNOWN; a score is not a probability."
+      },
+      {
+        "screen_id": "SCR-D01",
+        "mapping_key": "weather",
+        "owner_contract_id": "G01-SESSIONS-LIST-V1",
+        "response_pointer": "/data/sessions/*/snapshot/weather",
+        "request_constraints": null,
+        "ownership_basis": "RESOLVED_IN_R1B",
+        "resolution": "The monitoring snapshot is defined by the crop-session list. The alert list never carries weather, sensor or rule values and remains a candidate reader for alert cards only. The screen's current_endpoint_ids are unchanged; no current endpoint is claimed and no runtime verification was performed.",
+        "note": "Advisory external weather; never a planting clearance."
+      },
+      {
+        "screen_id": "SCR-D01",
+        "mapping_key": "rule4",
+        "owner_contract_id": "G01-SESSIONS-LIST-V1",
+        "response_pointer": "/data/sessions/*/snapshot/rule4",
+        "request_constraints": null,
+        "ownership_basis": "RESOLVED_IN_R1B",
+        "resolution": "The monitoring snapshot is defined by the crop-session list. The alert list never carries weather, sensor or rule values and remains a candidate reader for alert cards only. The screen's current_endpoint_ids are unchanged; no current endpoint is claimed and no runtime verification was performed.",
+        "note": "Independent irrigation advisory; never an actuation authorization."
+      },
+      {
+        "screen_id": "SCR-D01",
+        "mapping_key": "disease",
+        "owner_contract_id": "G01-SESSIONS-LIST-V1",
+        "response_pointer": "/data/sessions/*/snapshot/disease",
+        "request_constraints": null,
+        "ownership_basis": "RESOLVED_IN_R1B",
+        "resolution": "The monitoring snapshot is defined by the crop-session list. The alert list never carries weather, sensor or rule values and remains a candidate reader for alert cards only. The screen's current_endpoint_ids are unchanged; no current endpoint is claimed and no runtime verification was performed.",
+        "note": "Capture and job state only; never a diagnosis."
+      },
+      {
+        "screen_id": "SCR-D02",
+        "mapping_key": "indoor_sensors",
+        "owner_contract_id": "G01-SESSIONS-LIST-V1",
+        "response_pointer": "/data/sessions/*/snapshot/indoor_sensors",
+        "request_constraints": null,
+        "ownership_basis": "RESOLVED_IN_R1B",
+        "resolution": "The monitoring snapshot is defined by the crop-session list. The alert list never carries weather, sensor or rule values and remains a candidate reader for alert cards only. The screen's current_endpoint_ids are unchanged; no current endpoint is claimed and no runtime verification was performed.",
+        "note": "NOT_APPLICABLE on open-field sessions."
+      },
+      {
+        "screen_id": "SCR-D02",
+        "mapping_key": "climate_forecast",
+        "owner_contract_id": "G01-SESSIONS-LIST-V1",
+        "response_pointer": "/data/sessions/*/snapshot/climate_forecast",
+        "request_constraints": null,
+        "ownership_basis": "RESOLVED_IN_R1B",
+        "resolution": "The monitoring snapshot is defined by the crop-session list. The alert list never carries weather, sensor or rule values and remains a candidate reader for alert cards only. The screen's current_endpoint_ids are unchanged; no current endpoint is claimed and no runtime verification was performed.",
+        "note": "NOT_APPLICABLE on open-field sessions; model status is always explicit."
+      },
+      {
+        "screen_id": "SCR-D02",
+        "mapping_key": "rule3",
+        "owner_contract_id": "G01-SESSIONS-LIST-V1",
+        "response_pointer": "/data/sessions/*/snapshot/rule3",
+        "request_constraints": null,
+        "ownership_basis": "RESOLVED_IN_R1B",
+        "resolution": "The monitoring snapshot is defined by the crop-session list. The alert list never carries weather, sensor or rule values and remains a candidate reader for alert cards only. The screen's current_endpoint_ids are unchanged; no current endpoint is claimed and no runtime verification was performed.",
+        "note": "NOT_APPLICABLE on open-field sessions; advisory only."
+      },
+      {
+        "screen_id": "SCR-D02",
+        "mapping_key": "rule4",
+        "owner_contract_id": "G01-SESSIONS-LIST-V1",
+        "response_pointer": "/data/sessions/*/snapshot/rule4",
+        "request_constraints": null,
+        "ownership_basis": "RESOLVED_IN_R1B",
+        "resolution": "The monitoring snapshot is defined by the crop-session list. The alert list never carries weather, sensor or rule values and remains a candidate reader for alert cards only. The screen's current_endpoint_ids are unchanged; no current endpoint is claimed and no runtime verification was performed.",
+        "note": "Independent of Rule 3; advisory only."
+      },
+      {
+        "screen_id": "SCR-D02",
+        "mapping_key": "rule5",
+        "owner_contract_id": "G01-SESSIONS-LIST-V1",
+        "response_pointer": "/data/sessions/*/snapshot/rule5",
+        "request_constraints": null,
+        "ownership_basis": "RESOLVED_IN_R1B",
+        "resolution": "The monitoring snapshot is defined by the crop-session list. The alert list never carries weather, sensor or rule values and remains a candidate reader for alert cards only. The screen's current_endpoint_ids are unchanged; no current endpoint is claimed and no runtime verification was performed.",
+        "note": "Bounded guidance status only; never a prescription."
+      }
+    ]
+  }
+}

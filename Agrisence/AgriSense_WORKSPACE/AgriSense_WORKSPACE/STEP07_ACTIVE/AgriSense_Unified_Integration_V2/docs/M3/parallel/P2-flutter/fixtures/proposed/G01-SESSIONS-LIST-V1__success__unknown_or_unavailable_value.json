@@ -1,0 +1,210 @@
+{
+  "fixture_id": "G01-SESSIONS-LIST-V1__success__unknown_or_unavailable_value",
+  "classification": "PROPOSED_MOCK_ONLY",
+  "production_approved": false,
+  "actual_backend_implementation_claim": false,
+  "synthetic_provenance": {
+    "synthetic": true,
+    "generator": "P2 CP02B-R1B proposed fixture generator (deterministic, build-time)",
+    "authored_at_utc": "2026-12-12T09:00:00Z",
+    "source_observation": null,
+    "note": "Synthetic mock-only fixture authored for the R1B proposal; it is not an observed backend response and no runtime verification is claimed."
+  },
+  "contract_id": "G01-SESSIONS-LIST-V1",
+  "contract_version": "1.0.0",
+  "schema_version": "1.0.0",
+  "variant": "success",
+  "scenario": "UNKNOWN_OR_UNAVAILABLE_VALUE",
+  "applicable_screen": "SCR-B04",
+  "http_method": "GET",
+  "mock_path": "/api/v2/units/unit-open-field-01/crop-sessions",
+  "expected_status": 200,
+  "scope": {
+    "scope_level": "UNIT",
+    "farm_id": "farm-nile-delta-01",
+    "unit_id": "unit-open-field-01",
+    "environment": "open_field",
+    "timezone": "Africa/Cairo",
+    "window_id": null
+  },
+  "schema_refs": {
+    "request": "urn:agrisense:p2:proposed:contract:G01-SESSIONS-LIST-V1:no-body:1.0.0",
+    "response": "urn:agrisense:p2:proposed:contract:G01-SESSIONS-LIST-V1:success:1.0.0"
+  },
+  "request_validation": "VALID",
+  "request": {
+    "path_params": {
+      "unit_id": "unit-open-field-01"
+    },
+    "query": {
+      "status": "ACTIVE",
+      "page_size": 50
+    },
+    "headers": {
+      "x-request-id": "req-00000063",
+      "x-correlation-id": "cor-00000063",
+      "authorization": "Bearer mock-access-token-0001"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "contract": {
+        "contract_id": "G01-SESSIONS-LIST-V1",
+        "contract_version": "1.0.0",
+        "schema_version": "1.0.0",
+        "classification": "PROPOSED_MOCK_ONLY",
+        "production_approved": false,
+        "actual_backend_implementation_claim": false,
+        "generated_at_utc": "2026-12-12T09:00:00Z"
+      },
+      "request_id": "req-00000063",
+      "correlation_id": "cor-00000063",
+      "scope": {
+        "scope_level": "UNIT",
+        "farm_id": "farm-nile-delta-01",
+        "unit_id": "unit-open-field-01",
+        "environment": "open_field",
+        "timezone": "Africa/Cairo",
+        "window_id": null
+      },
+      "data": {
+        "unit_id": "unit-open-field-01",
+        "environment": "open_field",
+        "sessions": [
+          {
+            "crop_session_id": "cs-pepper-2026a",
+            "crop": {
+              "crop_id": "pepper",
+              "display_name": {
+                "en": "Pepper",
+                "ar": "فلفل"
+              }
+            },
+            "stage": "VEGETATIVE",
+            "journey": "J3",
+            "status": "ACTIVE",
+            "started_at_utc": "2026-10-01T06:00:00Z",
+            "snapshot": {
+              "as_of_utc": "2026-12-12T09:00:00Z",
+              "weather": {
+                "state": "UNAVAILABLE",
+                "reason_code": "SOURCE_UNAVAILABLE",
+                "provider": null,
+                "fetched_at_utc": null,
+                "role": "ADVISORY_EXTERNAL",
+                "air_temperature": {
+                  "value": null,
+                  "unit": null,
+                  "unit_status": "UNKNOWN",
+                  "state": "UNAVAILABLE",
+                  "reason_code": "SOURCE_UNAVAILABLE",
+                  "observed_at_utc": null
+                },
+                "relative_humidity": {
+                  "value": null,
+                  "unit": null,
+                  "unit_status": "UNKNOWN",
+                  "state": "UNAVAILABLE",
+                  "reason_code": "SOURCE_UNAVAILABLE",
+                  "observed_at_utc": null
+                },
+                "wind_speed": {
+                  "value": null,
+                  "unit": null,
+                  "unit_status": "UNKNOWN",
+                  "state": "UNAVAILABLE",
+                  "reason_code": "SOURCE_UNAVAILABLE",
+                  "observed_at_utc": null
+                },
+                "precipitation": {
+                  "value": null,
+                  "unit": null,
+                  "unit_status": "UNKNOWN",
+                  "state": "UNAVAILABLE",
+                  "reason_code": "SOURCE_UNAVAILABLE",
+                  "observed_at_utc": null
+                }
+              },
+              "indoor_sensors": {
+                "state": "NOT_APPLICABLE",
+                "reason_code": "OUT_OF_SCOPE",
+                "readings": []
+              },
+              "climate_forecast": {
+                "state": "NOT_APPLICABLE",
+                "reason_code": "OUT_OF_SCOPE",
+                "model_id": null,
+                "model_status": null,
+                "horizon_minutes": null,
+                "predicted_air_temperature": {
+                  "value": null,
+                  "unit": null,
+                  "unit_status": "UNKNOWN",
+                  "state": "NOT_APPLICABLE",
+                  "reason_code": "OUT_OF_SCOPE",
+                  "observed_at_utc": null
+                },
+                "predicted_relative_humidity": {
+                  "value": null,
+                  "unit": null,
+                  "unit_status": "UNKNOWN",
+                  "state": "NOT_APPLICABLE",
+                  "reason_code": "OUT_OF_SCOPE",
+                  "observed_at_utc": null
+                }
+              },
+              "rule3": {
+                "state": "NOT_APPLICABLE",
+                "reason_code": "OUT_OF_SCOPE",
+                "advisory_code": null,
+                "ventilation_recommended": null
+              },
+              "rule4": {
+                "state": "UNKNOWN",
+                "reason_code": "NOT_YET_EVALUATED",
+                "decision": null,
+                "dose": {
+                  "value": null,
+                  "unit": null,
+                  "unit_status": "UNKNOWN",
+                  "state": "UNKNOWN",
+                  "reason_code": "NOT_YET_EVALUATED",
+                  "observed_at_utc": null
+                },
+                "reasons": []
+              },
+              "rule5": {
+                "state": "UNKNOWN",
+                "reason_code": "NOT_YET_EVALUATED",
+                "guidance_status": null,
+                "advisory_code": null
+              },
+              "disease": {
+                "state": "KNOWN",
+                "reason_code": null,
+                "capture_id": "cap-0002",
+                "job_id": null,
+                "prediction_status": "PENDING"
+              }
+            }
+          }
+        ],
+        "pagination": {
+          "page_size": 50,
+          "returned_count": 1,
+          "next_cursor": null,
+          "has_more": false
+        }
+      }
+    }
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "json-sorted-keys-compact-utf8",
+    "sha256": "83f8614254e035a5bfa408ff6d686723fed3408f1e192bcd19f750da0ecab3cb"
+  }
+}

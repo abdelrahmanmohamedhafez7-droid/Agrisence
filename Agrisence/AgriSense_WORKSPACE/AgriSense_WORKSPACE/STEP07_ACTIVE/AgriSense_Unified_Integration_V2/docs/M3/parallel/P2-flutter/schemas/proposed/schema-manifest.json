@@ -1,0 +1,794 @@
+{
+  "artifact": "P2 CP02B-R1B proposed mock-only schema package",
+  "checkpoint": "P2_CP02B_R1B_PROPOSED_SCHEMA_PACKAGE",
+  "classification": "PROPOSED_MOCK_ONLY",
+  "production_approved": false,
+  "actual_backend_implementation_claim": false,
+  "runtime_verified": false,
+  "json_schema_dialect": "https://json-schema.org/draft/2020-12/schema",
+  "schema_namespace": "urn:agrisense:p2:proposed",
+  "schema_version": "1.0.0",
+  "resolution": "Every $id is a URN and every $ref is resolved from this package through a local registry. No network resolution is required or attempted.",
+  "common_schema_count": 14,
+  "contract_schema_count": 114,
+  "schema_count": 128,
+  "common": [
+    {
+      "name": "resource-identity",
+      "path": "schemas/proposed/common/resource-identity.json",
+      "schema_id": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0"
+    },
+    {
+      "name": "scope-context",
+      "path": "schemas/proposed/common/scope-context.json",
+      "schema_id": "urn:agrisense:p2:proposed:common:scope-context:1.0.0"
+    },
+    {
+      "name": "timestamp-provenance",
+      "path": "schemas/proposed/common/timestamp-provenance.json",
+      "schema_id": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0"
+    },
+    {
+      "name": "unknown-unavailable",
+      "path": "schemas/proposed/common/unknown-unavailable.json",
+      "schema_id": "urn:agrisense:p2:proposed:common:unknown-unavailable:1.0.0"
+    },
+    {
+      "name": "operation-correlation",
+      "path": "schemas/proposed/common/operation-correlation.json",
+      "schema_id": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0"
+    },
+    {
+      "name": "version-info",
+      "path": "schemas/proposed/common/version-info.json",
+      "schema_id": "urn:agrisense:p2:proposed:common:version-info:1.0.0"
+    },
+    {
+      "name": "error-envelope",
+      "path": "schemas/proposed/common/error-envelope.json",
+      "schema_id": "urn:agrisense:p2:proposed:common:error-envelope:1.0.0"
+    },
+    {
+      "name": "pagination",
+      "path": "schemas/proposed/common/pagination.json",
+      "schema_id": "urn:agrisense:p2:proposed:common:pagination:1.0.0"
+    },
+    {
+      "name": "localized-text",
+      "path": "schemas/proposed/common/localized-text.json",
+      "schema_id": "urn:agrisense:p2:proposed:common:localized-text:1.0.0"
+    },
+    {
+      "name": "crop-reference",
+      "path": "schemas/proposed/common/crop-reference.json",
+      "schema_id": "urn:agrisense:p2:proposed:common:crop-reference:1.0.0"
+    },
+    {
+      "name": "measurement",
+      "path": "schemas/proposed/common/measurement.json",
+      "schema_id": "urn:agrisense:p2:proposed:common:measurement:1.0.0"
+    },
+    {
+      "name": "control-lifecycle",
+      "path": "schemas/proposed/common/control-lifecycle.json",
+      "schema_id": "urn:agrisense:p2:proposed:common:control-lifecycle:1.0.0"
+    },
+    {
+      "name": "alert-item",
+      "path": "schemas/proposed/common/alert-item.json",
+      "schema_id": "urn:agrisense:p2:proposed:common:alert-item:1.0.0"
+    },
+    {
+      "name": "fixture-envelope",
+      "path": "schemas/proposed/common/fixture-envelope.json",
+      "schema_id": "urn:agrisense:p2:proposed:common:fixture-envelope:1.0.0"
+    }
+  ],
+  "contracts": [
+    {
+      "contract_id": "G01-AUTH-LOGIN-V1",
+      "schemas": [
+        {
+          "kind": "request",
+          "path": "schemas/proposed/G01-AUTH-LOGIN-V1/request.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-AUTH-LOGIN-V1:request:1.0.0"
+        },
+        {
+          "kind": "success",
+          "path": "schemas/proposed/G01-AUTH-LOGIN-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-AUTH-LOGIN-V1:success:1.0.0"
+        },
+        {
+          "kind": "failure",
+          "path": "schemas/proposed/G01-AUTH-LOGIN-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-AUTH-LOGIN-V1:failure:1.0.0"
+        },
+        {
+          "kind": "unavailable",
+          "path": "schemas/proposed/G01-AUTH-LOGIN-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-AUTH-LOGIN-V1:unavailable:1.0.0"
+        }
+      ]
+    },
+    {
+      "contract_id": "G01-AUTH-LOGOUT-V1",
+      "schemas": [
+        {
+          "kind": "request",
+          "path": "schemas/proposed/G01-AUTH-LOGOUT-V1/request.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-AUTH-LOGOUT-V1:request:1.0.0"
+        },
+        {
+          "kind": "success",
+          "path": "schemas/proposed/G01-AUTH-LOGOUT-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-AUTH-LOGOUT-V1:success:1.0.0"
+        },
+        {
+          "kind": "failure",
+          "path": "schemas/proposed/G01-AUTH-LOGOUT-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-AUTH-LOGOUT-V1:failure:1.0.0"
+        },
+        {
+          "kind": "unavailable",
+          "path": "schemas/proposed/G01-AUTH-LOGOUT-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-AUTH-LOGOUT-V1:unavailable:1.0.0"
+        }
+      ]
+    },
+    {
+      "contract_id": "G01-AUTH-REFRESH-V1",
+      "schemas": [
+        {
+          "kind": "request",
+          "path": "schemas/proposed/G01-AUTH-REFRESH-V1/request.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-AUTH-REFRESH-V1:request:1.0.0"
+        },
+        {
+          "kind": "success",
+          "path": "schemas/proposed/G01-AUTH-REFRESH-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-AUTH-REFRESH-V1:success:1.0.0"
+        },
+        {
+          "kind": "failure",
+          "path": "schemas/proposed/G01-AUTH-REFRESH-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-AUTH-REFRESH-V1:failure:1.0.0"
+        },
+        {
+          "kind": "unavailable",
+          "path": "schemas/proposed/G01-AUTH-REFRESH-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-AUTH-REFRESH-V1:unavailable:1.0.0"
+        }
+      ]
+    },
+    {
+      "contract_id": "G01-MEMBERSHIPS-V1",
+      "schemas": [
+        {
+          "kind": "no-body",
+          "path": "schemas/proposed/G01-MEMBERSHIPS-V1/no-body.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-MEMBERSHIPS-V1:no-body:1.0.0"
+        },
+        {
+          "kind": "success",
+          "path": "schemas/proposed/G01-MEMBERSHIPS-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-MEMBERSHIPS-V1:success:1.0.0"
+        },
+        {
+          "kind": "failure",
+          "path": "schemas/proposed/G01-MEMBERSHIPS-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-MEMBERSHIPS-V1:failure:1.0.0"
+        },
+        {
+          "kind": "unavailable",
+          "path": "schemas/proposed/G01-MEMBERSHIPS-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-MEMBERSHIPS-V1:unavailable:1.0.0"
+        }
+      ]
+    },
+    {
+      "contract_id": "G01-FARMS-LIST-V1",
+      "schemas": [
+        {
+          "kind": "no-body",
+          "path": "schemas/proposed/G01-FARMS-LIST-V1/no-body.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-FARMS-LIST-V1:no-body:1.0.0"
+        },
+        {
+          "kind": "success",
+          "path": "schemas/proposed/G01-FARMS-LIST-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-FARMS-LIST-V1:success:1.0.0"
+        },
+        {
+          "kind": "failure",
+          "path": "schemas/proposed/G01-FARMS-LIST-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-FARMS-LIST-V1:failure:1.0.0"
+        },
+        {
+          "kind": "unavailable",
+          "path": "schemas/proposed/G01-FARMS-LIST-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-FARMS-LIST-V1:unavailable:1.0.0"
+        }
+      ]
+    },
+    {
+      "contract_id": "G01-UNITS-LIST-V1",
+      "schemas": [
+        {
+          "kind": "no-body",
+          "path": "schemas/proposed/G01-UNITS-LIST-V1/no-body.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-UNITS-LIST-V1:no-body:1.0.0"
+        },
+        {
+          "kind": "success",
+          "path": "schemas/proposed/G01-UNITS-LIST-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-UNITS-LIST-V1:success:1.0.0"
+        },
+        {
+          "kind": "failure",
+          "path": "schemas/proposed/G01-UNITS-LIST-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-UNITS-LIST-V1:failure:1.0.0"
+        },
+        {
+          "kind": "unavailable",
+          "path": "schemas/proposed/G01-UNITS-LIST-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-UNITS-LIST-V1:unavailable:1.0.0"
+        }
+      ]
+    },
+    {
+      "contract_id": "G01-DEVICES-LIST-V1",
+      "schemas": [
+        {
+          "kind": "no-body",
+          "path": "schemas/proposed/G01-DEVICES-LIST-V1/no-body.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-DEVICES-LIST-V1:no-body:1.0.0"
+        },
+        {
+          "kind": "success",
+          "path": "schemas/proposed/G01-DEVICES-LIST-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-DEVICES-LIST-V1:success:1.0.0"
+        },
+        {
+          "kind": "failure",
+          "path": "schemas/proposed/G01-DEVICES-LIST-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-DEVICES-LIST-V1:failure:1.0.0"
+        },
+        {
+          "kind": "unavailable",
+          "path": "schemas/proposed/G01-DEVICES-LIST-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-DEVICES-LIST-V1:unavailable:1.0.0"
+        }
+      ]
+    },
+    {
+      "contract_id": "G01-SESSIONS-LIST-V1",
+      "schemas": [
+        {
+          "kind": "no-body",
+          "path": "schemas/proposed/G01-SESSIONS-LIST-V1/no-body.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-SESSIONS-LIST-V1:no-body:1.0.0"
+        },
+        {
+          "kind": "success",
+          "path": "schemas/proposed/G01-SESSIONS-LIST-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-SESSIONS-LIST-V1:success:1.0.0"
+        },
+        {
+          "kind": "failure",
+          "path": "schemas/proposed/G01-SESSIONS-LIST-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-SESSIONS-LIST-V1:failure:1.0.0"
+        },
+        {
+          "kind": "unavailable",
+          "path": "schemas/proposed/G01-SESSIONS-LIST-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-SESSIONS-LIST-V1:unavailable:1.0.0"
+        }
+      ]
+    },
+    {
+      "contract_id": "G01-IMAGE-HISTORY-V1",
+      "schemas": [
+        {
+          "kind": "no-body",
+          "path": "schemas/proposed/G01-IMAGE-HISTORY-V1/no-body.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-IMAGE-HISTORY-V1:no-body:1.0.0"
+        },
+        {
+          "kind": "success",
+          "path": "schemas/proposed/G01-IMAGE-HISTORY-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-IMAGE-HISTORY-V1:success:1.0.0"
+        },
+        {
+          "kind": "failure",
+          "path": "schemas/proposed/G01-IMAGE-HISTORY-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-IMAGE-HISTORY-V1:failure:1.0.0"
+        },
+        {
+          "kind": "unavailable",
+          "path": "schemas/proposed/G01-IMAGE-HISTORY-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-IMAGE-HISTORY-V1:unavailable:1.0.0"
+        }
+      ]
+    },
+    {
+      "contract_id": "G01-REPORTS-EXPORT-V1",
+      "schemas": [
+        {
+          "kind": "no-body",
+          "path": "schemas/proposed/G01-REPORTS-EXPORT-V1/no-body.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-REPORTS-EXPORT-V1:no-body:1.0.0"
+        },
+        {
+          "kind": "success",
+          "path": "schemas/proposed/G01-REPORTS-EXPORT-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-REPORTS-EXPORT-V1:success:1.0.0"
+        },
+        {
+          "kind": "pending",
+          "path": "schemas/proposed/G01-REPORTS-EXPORT-V1/pending.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-REPORTS-EXPORT-V1:pending:1.0.0"
+        },
+        {
+          "kind": "failure",
+          "path": "schemas/proposed/G01-REPORTS-EXPORT-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-REPORTS-EXPORT-V1:failure:1.0.0"
+        },
+        {
+          "kind": "unavailable",
+          "path": "schemas/proposed/G01-REPORTS-EXPORT-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G01-REPORTS-EXPORT-V1:unavailable:1.0.0"
+        }
+      ]
+    },
+    {
+      "contract_id": "G02-AUTOMATION-STATUS-V1",
+      "schemas": [
+        {
+          "kind": "no-body",
+          "path": "schemas/proposed/G02-AUTOMATION-STATUS-V1/no-body.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-AUTOMATION-STATUS-V1:no-body:1.0.0"
+        },
+        {
+          "kind": "success",
+          "path": "schemas/proposed/G02-AUTOMATION-STATUS-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-AUTOMATION-STATUS-V1:success:1.0.0"
+        },
+        {
+          "kind": "failure",
+          "path": "schemas/proposed/G02-AUTOMATION-STATUS-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-AUTOMATION-STATUS-V1:failure:1.0.0"
+        },
+        {
+          "kind": "unavailable",
+          "path": "schemas/proposed/G02-AUTOMATION-STATUS-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-AUTOMATION-STATUS-V1:unavailable:1.0.0"
+        }
+      ]
+    },
+    {
+      "contract_id": "G02-SCHEDULER-JOBS-V1",
+      "schemas": [
+        {
+          "kind": "no-body",
+          "path": "schemas/proposed/G02-SCHEDULER-JOBS-V1/no-body.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-SCHEDULER-JOBS-V1:no-body:1.0.0"
+        },
+        {
+          "kind": "success",
+          "path": "schemas/proposed/G02-SCHEDULER-JOBS-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-SCHEDULER-JOBS-V1:success:1.0.0"
+        },
+        {
+          "kind": "failure",
+          "path": "schemas/proposed/G02-SCHEDULER-JOBS-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-SCHEDULER-JOBS-V1:failure:1.0.0"
+        },
+        {
+          "kind": "unavailable",
+          "path": "schemas/proposed/G02-SCHEDULER-JOBS-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-SCHEDULER-JOBS-V1:unavailable:1.0.0"
+        }
+      ]
+    },
+    {
+      "contract_id": "G02-AUTOMATION-PAUSE-V1",
+      "schemas": [
+        {
+          "kind": "request",
+          "path": "schemas/proposed/G02-AUTOMATION-PAUSE-V1/request.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-AUTOMATION-PAUSE-V1:request:1.0.0"
+        },
+        {
+          "kind": "success",
+          "path": "schemas/proposed/G02-AUTOMATION-PAUSE-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-AUTOMATION-PAUSE-V1:success:1.0.0"
+        },
+        {
+          "kind": "failure",
+          "path": "schemas/proposed/G02-AUTOMATION-PAUSE-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-AUTOMATION-PAUSE-V1:failure:1.0.0"
+        },
+        {
+          "kind": "unavailable",
+          "path": "schemas/proposed/G02-AUTOMATION-PAUSE-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-AUTOMATION-PAUSE-V1:unavailable:1.0.0"
+        }
+      ]
+    },
+    {
+      "contract_id": "G02-PUMP-INTENT-V1",
+      "schemas": [
+        {
+          "kind": "request",
+          "path": "schemas/proposed/G02-PUMP-INTENT-V1/request.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-PUMP-INTENT-V1:request:1.0.0"
+        },
+        {
+          "kind": "success",
+          "path": "schemas/proposed/G02-PUMP-INTENT-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-PUMP-INTENT-V1:success:1.0.0"
+        },
+        {
+          "kind": "pending",
+          "path": "schemas/proposed/G02-PUMP-INTENT-V1/pending.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-PUMP-INTENT-V1:pending:1.0.0"
+        },
+        {
+          "kind": "failure",
+          "path": "schemas/proposed/G02-PUMP-INTENT-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-PUMP-INTENT-V1:failure:1.0.0"
+        },
+        {
+          "kind": "unavailable",
+          "path": "schemas/proposed/G02-PUMP-INTENT-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-PUMP-INTENT-V1:unavailable:1.0.0"
+        }
+      ]
+    },
+    {
+      "contract_id": "G02-PUMP-STOP-V1",
+      "schemas": [
+        {
+          "kind": "request",
+          "path": "schemas/proposed/G02-PUMP-STOP-V1/request.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-PUMP-STOP-V1:request:1.0.0"
+        },
+        {
+          "kind": "success",
+          "path": "schemas/proposed/G02-PUMP-STOP-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-PUMP-STOP-V1:success:1.0.0"
+        },
+        {
+          "kind": "failure",
+          "path": "schemas/proposed/G02-PUMP-STOP-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-PUMP-STOP-V1:failure:1.0.0"
+        },
+        {
+          "kind": "unavailable",
+          "path": "schemas/proposed/G02-PUMP-STOP-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-PUMP-STOP-V1:unavailable:1.0.0"
+        }
+      ]
+    },
+    {
+      "contract_id": "G02-VENT-INTENT-V1",
+      "schemas": [
+        {
+          "kind": "request",
+          "path": "schemas/proposed/G02-VENT-INTENT-V1/request.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-VENT-INTENT-V1:request:1.0.0"
+        },
+        {
+          "kind": "success",
+          "path": "schemas/proposed/G02-VENT-INTENT-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-VENT-INTENT-V1:success:1.0.0"
+        },
+        {
+          "kind": "pending",
+          "path": "schemas/proposed/G02-VENT-INTENT-V1/pending.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-VENT-INTENT-V1:pending:1.0.0"
+        },
+        {
+          "kind": "failure",
+          "path": "schemas/proposed/G02-VENT-INTENT-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-VENT-INTENT-V1:failure:1.0.0"
+        },
+        {
+          "kind": "unavailable",
+          "path": "schemas/proposed/G02-VENT-INTENT-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-VENT-INTENT-V1:unavailable:1.0.0"
+        }
+      ]
+    },
+    {
+      "contract_id": "G02-TELEMETRY-HISTORY-V1",
+      "schemas": [
+        {
+          "kind": "no-body",
+          "path": "schemas/proposed/G02-TELEMETRY-HISTORY-V1/no-body.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-TELEMETRY-HISTORY-V1:no-body:1.0.0"
+        },
+        {
+          "kind": "success",
+          "path": "schemas/proposed/G02-TELEMETRY-HISTORY-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-TELEMETRY-HISTORY-V1:success:1.0.0"
+        },
+        {
+          "kind": "failure",
+          "path": "schemas/proposed/G02-TELEMETRY-HISTORY-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-TELEMETRY-HISTORY-V1:failure:1.0.0"
+        },
+        {
+          "kind": "unavailable",
+          "path": "schemas/proposed/G02-TELEMETRY-HISTORY-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G02-TELEMETRY-HISTORY-V1:unavailable:1.0.0"
+        }
+      ]
+    },
+    {
+      "contract_id": "G03-CAMERA-CAPTURE-V1",
+      "schemas": [
+        {
+          "kind": "request",
+          "path": "schemas/proposed/G03-CAMERA-CAPTURE-V1/request.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-V1:request:1.0.0"
+        },
+        {
+          "kind": "success",
+          "path": "schemas/proposed/G03-CAMERA-CAPTURE-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-V1:success:1.0.0"
+        },
+        {
+          "kind": "pending",
+          "path": "schemas/proposed/G03-CAMERA-CAPTURE-V1/pending.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-V1:pending:1.0.0"
+        },
+        {
+          "kind": "failure",
+          "path": "schemas/proposed/G03-CAMERA-CAPTURE-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-V1:failure:1.0.0"
+        },
+        {
+          "kind": "unavailable",
+          "path": "schemas/proposed/G03-CAMERA-CAPTURE-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-V1:unavailable:1.0.0"
+        }
+      ]
+    },
+    {
+      "contract_id": "G03-CAMERA-CAPTURE-STATUS-V1",
+      "schemas": [
+        {
+          "kind": "no-body",
+          "path": "schemas/proposed/G03-CAMERA-CAPTURE-STATUS-V1/no-body.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-STATUS-V1:no-body:1.0.0"
+        },
+        {
+          "kind": "success",
+          "path": "schemas/proposed/G03-CAMERA-CAPTURE-STATUS-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-STATUS-V1:success:1.0.0"
+        },
+        {
+          "kind": "pending",
+          "path": "schemas/proposed/G03-CAMERA-CAPTURE-STATUS-V1/pending.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-STATUS-V1:pending:1.0.0"
+        },
+        {
+          "kind": "failure",
+          "path": "schemas/proposed/G03-CAMERA-CAPTURE-STATUS-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-STATUS-V1:failure:1.0.0"
+        },
+        {
+          "kind": "unavailable",
+          "path": "schemas/proposed/G03-CAMERA-CAPTURE-STATUS-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-STATUS-V1:unavailable:1.0.0"
+        }
+      ]
+    },
+    {
+      "contract_id": "G03-IMAGE-UPLOAD-V1",
+      "schemas": [
+        {
+          "kind": "request",
+          "path": "schemas/proposed/G03-IMAGE-UPLOAD-V1/request.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G03-IMAGE-UPLOAD-V1:request:1.0.0"
+        },
+        {
+          "kind": "success",
+          "path": "schemas/proposed/G03-IMAGE-UPLOAD-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G03-IMAGE-UPLOAD-V1:success:1.0.0"
+        },
+        {
+          "kind": "failure",
+          "path": "schemas/proposed/G03-IMAGE-UPLOAD-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G03-IMAGE-UPLOAD-V1:failure:1.0.0"
+        },
+        {
+          "kind": "unavailable",
+          "path": "schemas/proposed/G03-IMAGE-UPLOAD-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G03-IMAGE-UPLOAD-V1:unavailable:1.0.0"
+        }
+      ]
+    },
+    {
+      "contract_id": "G03-DISEASE-JOB-V1",
+      "schemas": [
+        {
+          "kind": "no-body",
+          "path": "schemas/proposed/G03-DISEASE-JOB-V1/no-body.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G03-DISEASE-JOB-V1:no-body:1.0.0"
+        },
+        {
+          "kind": "success",
+          "path": "schemas/proposed/G03-DISEASE-JOB-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G03-DISEASE-JOB-V1:success:1.0.0"
+        },
+        {
+          "kind": "pending",
+          "path": "schemas/proposed/G03-DISEASE-JOB-V1/pending.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G03-DISEASE-JOB-V1:pending:1.0.0"
+        },
+        {
+          "kind": "failure",
+          "path": "schemas/proposed/G03-DISEASE-JOB-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G03-DISEASE-JOB-V1:failure:1.0.0"
+        },
+        {
+          "kind": "unavailable",
+          "path": "schemas/proposed/G03-DISEASE-JOB-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G03-DISEASE-JOB-V1:unavailable:1.0.0"
+        }
+      ]
+    },
+    {
+      "contract_id": "G04-ALERTS-LIST-V1",
+      "schemas": [
+        {
+          "kind": "no-body",
+          "path": "schemas/proposed/G04-ALERTS-LIST-V1/no-body.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G04-ALERTS-LIST-V1:no-body:1.0.0"
+        },
+        {
+          "kind": "success",
+          "path": "schemas/proposed/G04-ALERTS-LIST-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G04-ALERTS-LIST-V1:success:1.0.0"
+        },
+        {
+          "kind": "failure",
+          "path": "schemas/proposed/G04-ALERTS-LIST-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G04-ALERTS-LIST-V1:failure:1.0.0"
+        },
+        {
+          "kind": "unavailable",
+          "path": "schemas/proposed/G04-ALERTS-LIST-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G04-ALERTS-LIST-V1:unavailable:1.0.0"
+        }
+      ]
+    },
+    {
+      "contract_id": "G04-ALERTS-ACK-V1",
+      "schemas": [
+        {
+          "kind": "request",
+          "path": "schemas/proposed/G04-ALERTS-ACK-V1/request.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G04-ALERTS-ACK-V1:request:1.0.0"
+        },
+        {
+          "kind": "success",
+          "path": "schemas/proposed/G04-ALERTS-ACK-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G04-ALERTS-ACK-V1:success:1.0.0"
+        },
+        {
+          "kind": "failure",
+          "path": "schemas/proposed/G04-ALERTS-ACK-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G04-ALERTS-ACK-V1:failure:1.0.0"
+        },
+        {
+          "kind": "unavailable",
+          "path": "schemas/proposed/G04-ALERTS-ACK-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G04-ALERTS-ACK-V1:unavailable:1.0.0"
+        }
+      ]
+    },
+    {
+      "contract_id": "G04-ALERTS-RESOLVE-V1",
+      "schemas": [
+        {
+          "kind": "request",
+          "path": "schemas/proposed/G04-ALERTS-RESOLVE-V1/request.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G04-ALERTS-RESOLVE-V1:request:1.0.0"
+        },
+        {
+          "kind": "success",
+          "path": "schemas/proposed/G04-ALERTS-RESOLVE-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G04-ALERTS-RESOLVE-V1:success:1.0.0"
+        },
+        {
+          "kind": "failure",
+          "path": "schemas/proposed/G04-ALERTS-RESOLVE-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G04-ALERTS-RESOLVE-V1:failure:1.0.0"
+        },
+        {
+          "kind": "unavailable",
+          "path": "schemas/proposed/G04-ALERTS-RESOLVE-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G04-ALERTS-RESOLVE-V1:unavailable:1.0.0"
+        }
+      ]
+    },
+    {
+      "contract_id": "G04-NOTIF-PREFS-V1",
+      "schemas": [
+        {
+          "kind": "request",
+          "path": "schemas/proposed/G04-NOTIF-PREFS-V1/request.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G04-NOTIF-PREFS-V1:request:1.0.0"
+        },
+        {
+          "kind": "success",
+          "path": "schemas/proposed/G04-NOTIF-PREFS-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G04-NOTIF-PREFS-V1:success:1.0.0"
+        },
+        {
+          "kind": "failure",
+          "path": "schemas/proposed/G04-NOTIF-PREFS-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G04-NOTIF-PREFS-V1:failure:1.0.0"
+        },
+        {
+          "kind": "unavailable",
+          "path": "schemas/proposed/G04-NOTIF-PREFS-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G04-NOTIF-PREFS-V1:unavailable:1.0.0"
+        }
+      ]
+    },
+    {
+      "contract_id": "G05-COMPONENTS-ROLLOUT-V1",
+      "schemas": [
+        {
+          "kind": "no-body",
+          "path": "schemas/proposed/G05-COMPONENTS-ROLLOUT-V1/no-body.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G05-COMPONENTS-ROLLOUT-V1:no-body:1.0.0"
+        },
+        {
+          "kind": "success",
+          "path": "schemas/proposed/G05-COMPONENTS-ROLLOUT-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G05-COMPONENTS-ROLLOUT-V1:success:1.0.0"
+        },
+        {
+          "kind": "failure",
+          "path": "schemas/proposed/G05-COMPONENTS-ROLLOUT-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G05-COMPONENTS-ROLLOUT-V1:failure:1.0.0"
+        },
+        {
+          "kind": "unavailable",
+          "path": "schemas/proposed/G05-COMPONENTS-ROLLOUT-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G05-COMPONENTS-ROLLOUT-V1:unavailable:1.0.0"
+        }
+      ]
+    },
+    {
+      "contract_id": "G06-PREPLANT-PERSIST-V1",
+      "schemas": [
+        {
+          "kind": "request",
+          "path": "schemas/proposed/G06-PREPLANT-PERSIST-V1/request.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G06-PREPLANT-PERSIST-V1:request:1.0.0"
+        },
+        {
+          "kind": "success",
+          "path": "schemas/proposed/G06-PREPLANT-PERSIST-V1/success.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G06-PREPLANT-PERSIST-V1:success:1.0.0"
+        },
+        {
+          "kind": "failure",
+          "path": "schemas/proposed/G06-PREPLANT-PERSIST-V1/failure.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G06-PREPLANT-PERSIST-V1:failure:1.0.0"
+        },
+        {
+          "kind": "unavailable",
+          "path": "schemas/proposed/G06-PREPLANT-PERSIST-V1/unavailable.json",
+          "schema_id": "urn:agrisense:p2:proposed:contract:G06-PREPLANT-PERSIST-V1:unavailable:1.0.0"
+        }
+      ]
+    }
+  ]
+}

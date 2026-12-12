@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agrisense:p2:proposed:contract:G02-VENT-INTENT-V1:failure:1.0.0",
+  "title": "G02-VENT-INTENT-V1 proposed failure response",
+  "description": "Proposed failure response. The error code is restricted to the failure codes this contract declares; a failure is never encoded as a success or as an unknown value.",
+  "x-classification": "PROPOSED_MOCK_ONLY",
+  "x-production-approved": false,
+  "x-actual-backend-implementation-claim": false,
+  "x-contract": {
+    "contract_id": "G02-VENT-INTENT-V1",
+    "group": "G02",
+    "capability": "ventilation_control_intent",
+    "method": "POST",
+    "path": "/api/v2/units/{unit_id}/ventilation/{window_id}/intent",
+    "scope": "WINDOW",
+    "authentication_required": true,
+    "roles": [
+      "OWNER",
+      "MANAGER",
+      "OPERATOR"
+    ],
+    "idempotent": true,
+    "async": true,
+    "classification": "PROPOSED_MOCK_ONLY",
+    "http_status": [
+      401,
+      403,
+      404,
+      409,
+      422,
+      501
+    ],
+    "error_codes": [
+      "INVALID_INPUT",
+      "UNAUTHENTICATED",
+      "UNAUTHORIZED_SCOPE",
+      "RESOURCE_NOT_FOUND",
+      "UNSUPPORTED_CAPABILITY",
+      "CONFLICT",
+      "DUPLICATE_OPERATION"
+    ]
+  },
+  "allOf": [
+    {
+      "$ref": "urn:agrisense:p2:proposed:common:error-envelope:1.0.0"
+    },
+    {
+      "properties": {
+        "contract": {
+          "properties": {
+            "contract_id": {
+              "const": "G02-VENT-INTENT-V1"
+            }
+          }
+        },
+        "scope": {
+          "if": {
+            "type": "object"
+          },
+          "then": {
+            "properties": {
+              "scope_level": {
+                "const": "WINDOW"
+              },
+              "environment": {
+                "const": "greenhouse"
+              }
+            }
+          }
+        },
+        "error": {
+          "properties": {
+            "code": {
+              "enum": [
+                "INVALID_INPUT",
+                "UNAUTHENTICATED",
+                "UNAUTHORIZED_SCOPE",
+                "RESOURCE_NOT_FOUND",
+                "UNSUPPORTED_CAPABILITY",
+                "CONFLICT",
+                "DUPLICATE_OPERATION"
+              ]
+            }
+          }
+        }
+      },
+      "required": [
+        "contract",
+        "scope",
+        "error"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "fixture_id": "G03-CAMERA-CAPTURE-V1__failure__invalid_input",
+  "classification": "PROPOSED_MOCK_ONLY",
+  "production_approved": false,
+  "actual_backend_implementation_claim": false,
+  "synthetic_provenance": {
+    "synthetic": true,
+    "generator": "P2 CP02B-R1B proposed fixture generator (deterministic, build-time)",
+    "authored_at_utc": "2026-12-12T09:00:00Z",
+    "source_observation": null,
+    "note": "Synthetic mock-only fixture authored for the R1B proposal; it is not an observed backend response and no runtime verification is claimed."
+  },
+  "contract_id": "G03-CAMERA-CAPTURE-V1",
+  "contract_version": "1.0.0",
+  "schema_version": "1.0.0",
+  "variant": "failure",
+  "scenario": "INVALID_INPUT",
+  "applicable_screen": "SCR-G01",
+  "http_method": "POST",
+  "mock_path": "/api/v2/units/unit-greenhouse-01/camera/capture",
+  "expected_status": 422,
+  "scope": {
+    "scope_level": "UNIT",
+    "farm_id": "farm-nile-delta-01",
+    "unit_id": "unit-greenhouse-01",
+    "environment": "greenhouse",
+    "timezone": "Africa/Cairo",
+    "window_id": null
+  },
+  "schema_refs": {
+    "request": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-V1:request:1.0.0",
+    "response": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-V1:failure:1.0.0"
+  },
+  "request_validation": "INTENTIONALLY_INVALID",
+  "request": {
+    "path_params": {
+      "unit_id": "unit-greenhouse-01"
+    },
+    "query": {},
+    "headers": {
+      "x-request-id": "req-00000166",
+      "x-correlation-id": "cor-00000166",
+      "x-idempotency-key": "idem-00000166",
+      "authorization": "Bearer mock-access-token-0001"
+    },
+    "body": {
+      "crop_session_id": "cs-tomato-2026a",
+      "crop_id": "Tomato!",
+      "device_id": "dev-esp32-01"
+    }
+  },
+  "response": {
+    "status": 422,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "contract": {
+        "contract_id": "G03-CAMERA-CAPTURE-V1",
+        "contract_version": "1.0.0",
+        "schema_version": "1.0.0",
+        "classification": "PROPOSED_MOCK_ONLY",
+        "production_approved": false,
+        "actual_backend_implementation_claim": false,
+        "generated_at_utc": "2026-12-12T09:00:00Z"
+      },
+      "request_id": "req-00000166",
+      "correlation_id": "cor-00000166",
+      "scope": {
+        "scope_level": "UNIT",
+        "farm_id": "farm-nile-delta-01",
+        "unit_id": "unit-greenhouse-01",
+        "environment": "greenhouse",
+        "timezone": "Africa/Cairo",
+        "window_id": null
+      },
+      "error": {
+        "code": "INVALID_INPUT",
+        "http_status": 422,
+        "category": "VALIDATION",
+        "message": "The proposed request is not valid.",
+        "retryable": false,
+        "retry_after_seconds": null,
+        "details": [
+          {
+            "pointer": "/body/crop_id",
+            "issue": "crop_id must match the proposed crop identifier pattern",
+            "field": "crop_id"
+          }
+        ],
+        "capability": null,
+        "related_resource_id": null
+      }
+    }
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "json-sorted-keys-compact-utf8",
+    "sha256": "27249f15a8ccaf6a0351754bec389233dcc3f395f989437f4fa5e3df5aff9a63"
+  }
+}

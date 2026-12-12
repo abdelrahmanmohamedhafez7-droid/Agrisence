@@ -1,0 +1,892 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agrisense:p2:proposed:contract:G01-SESSIONS-LIST-V1:success:1.0.0",
+  "title": "G01-SESSIONS-LIST-V1 proposed success response",
+  "description": "Proposed crop-session list. Each session embeds the latest read-only snapshot (weather, indoor sensors, climate forecast and independent Rule 3/4/5 cards) so a dashboard needs one scoped read. The snapshot never authorizes actuation. This schema describes a proposed mock-only response; it is not a current backend contract and no runtime observation is claimed.",
+  "x-classification": "PROPOSED_MOCK_ONLY",
+  "x-production-approved": false,
+  "x-actual-backend-implementation-claim": false,
+  "x-contract": {
+    "contract_id": "G01-SESSIONS-LIST-V1",
+    "group": "G01",
+    "capability": "crop_sessions",
+    "method": "GET",
+    "path": "/api/v2/units/{unit_id}/crop-sessions",
+    "scope": "UNIT",
+    "authentication_required": true,
+    "roles": [
+      "OWNER",
+      "MANAGER",
+      "OPERATOR",
+      "VIEWER"
+    ],
+    "idempotent": false,
+    "async": false,
+    "classification": "PROPOSED_MOCK_ONLY",
+    "http_status": 200
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "request_id",
+    "scope",
+    "data"
+  ],
+  "properties": {
+    "contract": {
+      "allOf": [
+        {
+          "$ref": "urn:agrisense:p2:proposed:common:version-info:1.0.0"
+        },
+        {
+          "properties": {
+            "contract_id": {
+              "const": "G01-SESSIONS-LIST-V1"
+            }
+          }
+        }
+      ]
+    },
+    "request_id": {
+      "$ref": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0#/$defs/requestId"
+    },
+    "correlation_id": {
+      "$ref": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0#/$defs/correlationId"
+    },
+    "scope": {
+      "allOf": [
+        {
+          "$ref": "urn:agrisense:p2:proposed:common:scope-context:1.0.0"
+        },
+        {
+          "properties": {
+            "scope_level": {
+              "const": "UNIT"
+            }
+          }
+        }
+      ]
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "unit_id": {
+          "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/unitId"
+        },
+        "environment": {
+          "type": "string",
+          "enum": [
+            "open_field",
+            "greenhouse"
+          ]
+        },
+        "sessions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "crop_session_id": {
+                "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/cropSessionId"
+              },
+              "crop": {
+                "$ref": "urn:agrisense:p2:proposed:common:crop-reference:1.0.0"
+              },
+              "stage": {
+                "type": "string",
+                "enum": [
+                  "SEEDLING",
+                  "VEGETATIVE",
+                  "FLOWERING",
+                  "FRUIT_SET",
+                  "RIPENING",
+                  "HARVEST",
+                  "DORMANT"
+                ]
+              },
+              "journey": {
+                "type": "string",
+                "enum": [
+                  "J1",
+                  "J2",
+                  "J3",
+                  "J4",
+                  "J5",
+                  "J6"
+                ]
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "ACTIVE",
+                  "ARCHIVED"
+                ]
+              },
+              "started_at_utc": {
+                "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/utcTimestamp"
+              },
+              "snapshot": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "as_of_utc": {
+                    "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/utcTimestamp"
+                  },
+                  "weather": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "state": {
+                        "$ref": "urn:agrisense:p2:proposed:common:unknown-unavailable:1.0.0#/$defs/valueState"
+                      },
+                      "reason_code": {
+                        "$ref": "urn:agrisense:p2:proposed:common:unknown-unavailable:1.0.0#/$defs/nullableReasonCode"
+                      },
+                      "provider": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 80
+                      },
+                      "fetched_at_utc": {
+                        "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/nullableUtcTimestamp"
+                      },
+                      "role": {
+                        "const": "ADVISORY_EXTERNAL"
+                      },
+                      "air_temperature": {
+                        "$ref": "urn:agrisense:p2:proposed:common:measurement:1.0.0"
+                      },
+                      "relative_humidity": {
+                        "$ref": "urn:agrisense:p2:proposed:common:measurement:1.0.0"
+                      },
+                      "wind_speed": {
+                        "$ref": "urn:agrisense:p2:proposed:common:measurement:1.0.0"
+                      },
+                      "precipitation": {
+                        "$ref": "urn:agrisense:p2:proposed:common:measurement:1.0.0"
+                      }
+                    },
+                    "required": [
+                      "state",
+                      "reason_code",
+                      "provider",
+                      "fetched_at_utc",
+                      "role",
+                      "air_temperature",
+                      "relative_humidity",
+                      "wind_speed",
+                      "precipitation"
+                    ],
+                    "allOf": [
+                      {
+                        "if": {
+                          "properties": {
+                            "state": {
+                              "const": "KNOWN"
+                            }
+                          },
+                          "required": [
+                            "state"
+                          ]
+                        },
+                        "then": {
+                          "properties": {
+                            "provider": {
+                              "type": "string"
+                            },
+                            "fetched_at_utc": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "if": {
+                          "properties": {
+                            "state": {
+                              "enum": [
+                                "UNKNOWN",
+                                "UNAVAILABLE",
+                                "NOT_APPLICABLE"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "state"
+                          ]
+                        },
+                        "then": {
+                          "properties": {
+                            "provider": {
+                              "type": "null"
+                            },
+                            "fetched_at_utc": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "indoor_sensors": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "state": {
+                        "$ref": "urn:agrisense:p2:proposed:common:unknown-unavailable:1.0.0#/$defs/valueState"
+                      },
+                      "reason_code": {
+                        "$ref": "urn:agrisense:p2:proposed:common:unknown-unavailable:1.0.0#/$defs/nullableReasonCode"
+                      },
+                      "readings": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "sensor_id": {
+                              "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/sensorId"
+                            },
+                            "feature_key": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z][A-Za-z0-9_]{1,31}$"
+                            },
+                            "measurement": {
+                              "$ref": "urn:agrisense:p2:proposed:common:measurement:1.0.0"
+                            },
+                            "quality": {
+                              "$ref": "urn:agrisense:p2:proposed:common:unknown-unavailable:1.0.0#/$defs/quality"
+                            }
+                          },
+                          "required": [
+                            "sensor_id",
+                            "feature_key",
+                            "measurement",
+                            "quality"
+                          ]
+                        },
+                        "maxItems": 64
+                      }
+                    },
+                    "required": [
+                      "state",
+                      "reason_code",
+                      "readings"
+                    ]
+                  },
+                  "climate_forecast": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "state": {
+                        "$ref": "urn:agrisense:p2:proposed:common:unknown-unavailable:1.0.0#/$defs/valueState"
+                      },
+                      "reason_code": {
+                        "$ref": "urn:agrisense:p2:proposed:common:unknown-unavailable:1.0.0#/$defs/nullableReasonCode"
+                      },
+                      "model_id": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 80
+                      },
+                      "model_status": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "enum": [
+                          "EXPERIMENTAL_TEST_UNDERPERFORMANCE",
+                          "DEVELOPMENT_ONLY",
+                          "VALIDATION_BLOCKED_DEVELOPMENT_ONLY",
+                          "EXTERNAL_VALIDATION_PENDING",
+                          null
+                        ]
+                      },
+                      "horizon_minutes": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 1,
+                        "maximum": 1440,
+                        "x-unit": "min"
+                      },
+                      "predicted_air_temperature": {
+                        "$ref": "urn:agrisense:p2:proposed:common:measurement:1.0.0"
+                      },
+                      "predicted_relative_humidity": {
+                        "$ref": "urn:agrisense:p2:proposed:common:measurement:1.0.0"
+                      }
+                    },
+                    "required": [
+                      "state",
+                      "reason_code",
+                      "model_id",
+                      "model_status",
+                      "horizon_minutes",
+                      "predicted_air_temperature",
+                      "predicted_relative_humidity"
+                    ],
+                    "allOf": [
+                      {
+                        "if": {
+                          "properties": {
+                            "state": {
+                              "const": "KNOWN"
+                            }
+                          },
+                          "required": [
+                            "state"
+                          ]
+                        },
+                        "then": {
+                          "properties": {
+                            "model_id": {
+                              "type": "string"
+                            },
+                            "model_status": {
+                              "type": "string"
+                            },
+                            "horizon_minutes": {
+                              "type": "integer"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "if": {
+                          "properties": {
+                            "state": {
+                              "enum": [
+                                "UNKNOWN",
+                                "UNAVAILABLE",
+                                "NOT_APPLICABLE"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "state"
+                          ]
+                        },
+                        "then": {
+                          "properties": {
+                            "model_id": {
+                              "type": "null"
+                            },
+                            "model_status": {
+                              "type": "null"
+                            },
+                            "horizon_minutes": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "rule3": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "state": {
+                        "$ref": "urn:agrisense:p2:proposed:common:unknown-unavailable:1.0.0#/$defs/valueState"
+                      },
+                      "reason_code": {
+                        "$ref": "urn:agrisense:p2:proposed:common:unknown-unavailable:1.0.0#/$defs/nullableReasonCode"
+                      },
+                      "advisory_code": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "enum": [
+                          "VENTILATION_RECOMMENDED",
+                          "NO_CHANGE_RECOMMENDED",
+                          "VENTILATION_NOT_ADVISED",
+                          null
+                        ]
+                      },
+                      "ventilation_recommended": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "state",
+                      "reason_code",
+                      "advisory_code",
+                      "ventilation_recommended"
+                    ],
+                    "allOf": [
+                      {
+                        "if": {
+                          "properties": {
+                            "state": {
+                              "const": "KNOWN"
+                            }
+                          },
+                          "required": [
+                            "state"
+                          ]
+                        },
+                        "then": {
+                          "properties": {
+                            "advisory_code": {
+                              "type": "string"
+                            },
+                            "ventilation_recommended": {
+                              "type": "boolean"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "if": {
+                          "properties": {
+                            "state": {
+                              "enum": [
+                                "UNKNOWN",
+                                "UNAVAILABLE",
+                                "NOT_APPLICABLE"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "state"
+                          ]
+                        },
+                        "then": {
+                          "properties": {
+                            "advisory_code": {
+                              "type": "null"
+                            },
+                            "ventilation_recommended": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "rule4": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "state": {
+                        "$ref": "urn:agrisense:p2:proposed:common:unknown-unavailable:1.0.0#/$defs/valueState"
+                      },
+                      "reason_code": {
+                        "$ref": "urn:agrisense:p2:proposed:common:unknown-unavailable:1.0.0#/$defs/nullableReasonCode"
+                      },
+                      "decision": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "enum": [
+                          "IRRIGATE_RECOMMENDED",
+                          "HOLD",
+                          "INSUFFICIENT_DATA",
+                          "STOP_RECOMMENDED",
+                          null
+                        ]
+                      },
+                      "dose": {
+                        "$ref": "urn:agrisense:p2:proposed:common:measurement:1.0.0"
+                      },
+                      "reasons": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "maxLength": 300
+                        },
+                        "maxItems": 20
+                      }
+                    },
+                    "required": [
+                      "state",
+                      "reason_code",
+                      "decision",
+                      "dose",
+                      "reasons"
+                    ],
+                    "allOf": [
+                      {
+                        "if": {
+                          "properties": {
+                            "state": {
+                              "const": "KNOWN"
+                            }
+                          },
+                          "required": [
+                            "state"
+                          ]
+                        },
+                        "then": {
+                          "properties": {
+                            "decision": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "if": {
+                          "properties": {
+                            "state": {
+                              "enum": [
+                                "UNKNOWN",
+                                "UNAVAILABLE",
+                                "NOT_APPLICABLE"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "state"
+                          ]
+                        },
+                        "then": {
+                          "properties": {
+                            "decision": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "rule5": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "state": {
+                        "$ref": "urn:agrisense:p2:proposed:common:unknown-unavailable:1.0.0#/$defs/valueState"
+                      },
+                      "reason_code": {
+                        "$ref": "urn:agrisense:p2:proposed:common:unknown-unavailable:1.0.0#/$defs/nullableReasonCode"
+                      },
+                      "guidance_status": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "enum": [
+                          "AVAILABLE",
+                          "PROVISIONAL_UNREVIEWED",
+                          "NOT_MAPPED",
+                          "INCONCLUSIVE",
+                          "NO_CLASSIFICATION",
+                          "REQUIRES_EXPERT_REVIEW",
+                          null
+                        ]
+                      },
+                      "advisory_code": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "pattern": "^[a-z][a-z0-9_]{2,63}$"
+                      }
+                    },
+                    "required": [
+                      "state",
+                      "reason_code",
+                      "guidance_status",
+                      "advisory_code"
+                    ],
+                    "allOf": [
+                      {
+                        "if": {
+                          "properties": {
+                            "state": {
+                              "const": "KNOWN"
+                            }
+                          },
+                          "required": [
+                            "state"
+                          ]
+                        },
+                        "then": {
+                          "properties": {
+                            "guidance_status": {
+                              "type": "string"
+                            },
+                            "advisory_code": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "if": {
+                          "properties": {
+                            "state": {
+                              "enum": [
+                                "UNKNOWN",
+                                "UNAVAILABLE",
+                                "NOT_APPLICABLE"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "state"
+                          ]
+                        },
+                        "then": {
+                          "properties": {
+                            "guidance_status": {
+                              "type": "null"
+                            },
+                            "advisory_code": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "disease": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "state": {
+                        "$ref": "urn:agrisense:p2:proposed:common:unknown-unavailable:1.0.0#/$defs/valueState"
+                      },
+                      "reason_code": {
+                        "$ref": "urn:agrisense:p2:proposed:common:unknown-unavailable:1.0.0#/$defs/nullableReasonCode"
+                      },
+                      "capture_id": {
+                        "oneOf": [
+                          {
+                            "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/captureId"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "job_id": {
+                        "oneOf": [
+                          {
+                            "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/jobId"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "prediction_status": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "enum": [
+                          "NOT_REQUESTED",
+                          "PENDING",
+                          "AVAILABLE",
+                          "FAILED",
+                          null
+                        ]
+                      }
+                    },
+                    "required": [
+                      "state",
+                      "reason_code",
+                      "capture_id",
+                      "job_id",
+                      "prediction_status"
+                    ],
+                    "allOf": [
+                      {
+                        "if": {
+                          "properties": {
+                            "state": {
+                              "const": "KNOWN"
+                            }
+                          },
+                          "required": [
+                            "state"
+                          ]
+                        },
+                        "then": {
+                          "properties": {
+                            "prediction_status": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "if": {
+                          "properties": {
+                            "state": {
+                              "enum": [
+                                "UNKNOWN",
+                                "UNAVAILABLE",
+                                "NOT_APPLICABLE"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "state"
+                          ]
+                        },
+                        "then": {
+                          "properties": {
+                            "prediction_status": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "as_of_utc",
+                  "weather",
+                  "indoor_sensors",
+                  "climate_forecast",
+                  "rule3",
+                  "rule4",
+                  "rule5",
+                  "disease"
+                ]
+              }
+            },
+            "required": [
+              "crop_session_id",
+              "crop",
+              "stage",
+              "journey",
+              "status",
+              "started_at_utc",
+              "snapshot"
+            ]
+          },
+          "maxItems": 100
+        },
+        "pagination": {
+          "$ref": "urn:agrisense:p2:proposed:common:pagination:1.0.0"
+        }
+      },
+      "required": [
+        "unit_id",
+        "environment",
+        "sessions",
+        "pagination"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "environment": {
+                "const": "open_field"
+              }
+            },
+            "required": [
+              "environment"
+            ]
+          },
+          "then": {
+            "properties": {
+              "sessions": {
+                "items": {
+                  "properties": {
+                    "journey": {
+                      "enum": [
+                        "J1",
+                        "J2",
+                        "J3"
+                      ]
+                    },
+                    "snapshot": {
+                      "properties": {
+                        "rule3": {
+                          "properties": {
+                            "state": {
+                              "const": "NOT_APPLICABLE"
+                            },
+                            "advisory_code": {
+                              "type": "null"
+                            },
+                            "ventilation_recommended": {
+                              "type": "null"
+                            }
+                          }
+                        },
+                        "indoor_sensors": {
+                          "properties": {
+                            "state": {
+                              "const": "NOT_APPLICABLE"
+                            },
+                            "readings": {
+                              "maxItems": 0
+                            }
+                          }
+                        },
+                        "climate_forecast": {
+                          "properties": {
+                            "state": {
+                              "const": "NOT_APPLICABLE"
+                            },
+                            "model_id": {
+                              "type": "null"
+                            },
+                            "model_status": {
+                              "type": "null"
+                            },
+                            "horizon_minutes": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "environment": {
+                "const": "greenhouse"
+              }
+            },
+            "required": [
+              "environment"
+            ]
+          },
+          "then": {
+            "properties": {
+              "sessions": {
+                "items": {
+                  "properties": {
+                    "journey": {
+                      "enum": [
+                        "J4",
+                        "J5",
+                        "J6"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

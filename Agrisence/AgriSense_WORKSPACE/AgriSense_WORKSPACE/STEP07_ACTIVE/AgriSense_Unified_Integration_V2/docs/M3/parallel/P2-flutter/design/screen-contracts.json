@@ -1,6 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "checkpoint": "P2_CP02A_FLUTTER_ARCHITECTURE_AND_DESIGN",
+  "checkpoint": "P2_CP02B_R1B_PROPOSED_SCHEMA_PACKAGE",
+  "content_origin_checkpoint": "P2_CP02A_FLUTTER_ARCHITECTURE_AND_DESIGN",
   "production_exposure_approved_count": 0,
   "screen_count": 40,
   "proposed_future_contracts": {

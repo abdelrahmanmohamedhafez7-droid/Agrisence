@@ -1,0 +1,96 @@
+{
+  "fixture_id": "G01-AUTH-REFRESH-V1__success__unknown_or_unavailable_value",
+  "classification": "PROPOSED_MOCK_ONLY",
+  "production_approved": false,
+  "actual_backend_implementation_claim": false,
+  "synthetic_provenance": {
+    "synthetic": true,
+    "generator": "P2 CP02B-R1B proposed fixture generator (deterministic, build-time)",
+    "authored_at_utc": "2026-12-12T09:00:00Z",
+    "source_observation": null,
+    "note": "Synthetic mock-only fixture authored for the R1B proposal; it is not an observed backend response and no runtime verification is claimed."
+  },
+  "contract_id": "G01-AUTH-REFRESH-V1",
+  "contract_version": "1.0.0",
+  "schema_version": "1.0.0",
+  "variant": "success",
+  "scenario": "UNKNOWN_OR_UNAVAILABLE_VALUE",
+  "applicable_screen": "SCR-A04",
+  "http_method": "POST",
+  "mock_path": "/api/v2/auth/refresh",
+  "expected_status": 200,
+  "scope": {
+    "scope_level": "USER",
+    "farm_id": null,
+    "unit_id": null,
+    "environment": null,
+    "timezone": "Africa/Cairo",
+    "window_id": null
+  },
+  "schema_refs": {
+    "request": "urn:agrisense:p2:proposed:contract:G01-AUTH-REFRESH-V1:request:1.0.0",
+    "response": "urn:agrisense:p2:proposed:contract:G01-AUTH-REFRESH-V1:success:1.0.0"
+  },
+  "request_validation": "VALID",
+  "request": {
+    "path_params": {},
+    "query": {},
+    "headers": {
+      "x-request-id": "req-00000020",
+      "x-correlation-id": "cor-00000020",
+      "x-idempotency-key": "idem-00000020"
+    },
+    "body": {
+      "refresh_token": "mock-refresh-token-0001"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "contract": {
+        "contract_id": "G01-AUTH-REFRESH-V1",
+        "contract_version": "1.0.0",
+        "schema_version": "1.0.0",
+        "classification": "PROPOSED_MOCK_ONLY",
+        "production_approved": false,
+        "actual_backend_implementation_claim": false,
+        "generated_at_utc": "2026-12-12T09:00:00Z"
+      },
+      "request_id": "req-00000020",
+      "correlation_id": "cor-00000020",
+      "scope": {
+        "scope_level": "USER",
+        "farm_id": null,
+        "unit_id": null,
+        "environment": null,
+        "timezone": "Africa/Cairo",
+        "window_id": null
+      },
+      "data": {
+        "session": {
+          "auth_session_id": "ses-0001",
+          "status": "EXPIRED",
+          "issued_at_utc": "2026-12-12T09:00:00Z",
+          "expires_at_utc": null,
+          "signed_out_at_utc": null
+        },
+        "tokens": null,
+        "user": {
+          "user_id": "usr-farmer-01",
+          "display_name": {
+            "en": "Synthetic Farmer",
+            "ar": "مزارع افتراضي"
+          }
+        }
+      }
+    }
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "json-sorted-keys-compact-utf8",
+    "sha256": "3f1698c6035a446154fdf7febbffc88993a738abe12cf4c97b80a22d81d5d5b3"
+  }
+}

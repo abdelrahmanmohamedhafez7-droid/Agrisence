@@ -1,0 +1,269 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agrisense:p2:proposed:common:alert-item:1.0.0",
+  "title": "Proposed mock-only alert item",
+  "description": "Alert or incident item shared by the proposed alert list, acknowledge and resolve contracts. Acknowledgement and resolution are distinct states with distinct timestamps.",
+  "x-classification": "PROPOSED_MOCK_ONLY",
+  "x-production-approved": false,
+  "x-actual-backend-implementation-claim": false,
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "alert_id",
+    "severity",
+    "status",
+    "category",
+    "title",
+    "detail",
+    "detail_text",
+    "created_at_utc",
+    "updated_at_utc",
+    "acknowledged_at_utc",
+    "resolved_at_utc",
+    "farm_id",
+    "unit_id",
+    "crop_session_id",
+    "window_id",
+    "resolution_code"
+  ],
+  "properties": {
+    "alert_id": {
+      "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/alertId"
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "CRITICAL",
+        "HIGH",
+        "MEDIUM",
+        "LOW"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "OPEN",
+        "ACKNOWLEDGED",
+        "RESOLVED"
+      ]
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "IRRIGATION",
+        "VENTILATION",
+        "CLIMATE",
+        "DISEASE",
+        "DEVICE",
+        "SECURITY",
+        "SYSTEM"
+      ]
+    },
+    "title": {
+      "$ref": "urn:agrisense:p2:proposed:common:localized-text:1.0.0"
+    },
+    "detail": {
+      "$ref": "urn:agrisense:p2:proposed:common:unknown-unavailable:1.0.0#/$defs/stateReason"
+    },
+    "detail_text": {
+      "oneOf": [
+        {
+          "$ref": "urn:agrisense:p2:proposed:common:localized-text:1.0.0"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "created_at_utc": {
+      "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/utcTimestamp"
+    },
+    "updated_at_utc": {
+      "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/utcTimestamp"
+    },
+    "acknowledged_at_utc": {
+      "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/nullableUtcTimestamp"
+    },
+    "resolved_at_utc": {
+      "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/nullableUtcTimestamp"
+    },
+    "farm_id": {
+      "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/farmId"
+    },
+    "unit_id": {
+      "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/unitId"
+    },
+    "crop_session_id": {
+      "oneOf": [
+        {
+          "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/cropSessionId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "window_id": {
+      "oneOf": [
+        {
+          "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/windowId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "resolution_code": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "FIXED",
+            "FALSE_ALARM",
+            "NOT_ACTIONABLE",
+            "DUPLICATE",
+            "EXPIRED"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "detail": {
+            "properties": {
+              "state": {
+                "const": "KNOWN"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          }
+        },
+        "required": [
+          "detail"
+        ]
+      },
+      "then": {
+        "properties": {
+          "detail_text": {
+            "not": {
+              "type": "null"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "detail": {
+            "properties": {
+              "state": {
+                "enum": [
+                  "UNKNOWN",
+                  "UNAVAILABLE",
+                  "NOT_APPLICABLE"
+                ]
+              }
+            },
+            "required": [
+              "state"
+            ]
+          }
+        },
+        "required": [
+          "detail"
+        ]
+      },
+      "then": {
+        "properties": {
+          "detail_text": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "OPEN"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "acknowledged_at_utc": {
+            "type": "null"
+          },
+          "resolved_at_utc": {
+            "type": "null"
+          },
+          "resolution_code": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "ACKNOWLEDGED"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "acknowledged_at_utc": {
+            "type": "string"
+          },
+          "resolved_at_utc": {
+            "type": "null"
+          },
+          "resolution_code": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "RESOLVED"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "acknowledged_at_utc": {
+            "type": "string"
+          },
+          "resolved_at_utc": {
+            "type": "string"
+          },
+          "resolution_code": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ]
+}

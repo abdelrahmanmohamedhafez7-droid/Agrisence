@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agrisense:p2:proposed:contract:G05-COMPONENTS-ROLLOUT-V1:success:1.0.0",
+  "title": "G05-COMPONENTS-ROLLOUT-V1 proposed success response",
+  "description": "Proposed administrative view of component versions and rollout status. It is diagnostics, not a feature authorization gate. This schema describes a proposed mock-only response; it is not a current backend contract and no runtime observation is claimed.",
+  "x-classification": "PROPOSED_MOCK_ONLY",
+  "x-production-approved": false,
+  "x-actual-backend-implementation-claim": false,
+  "x-contract": {
+    "contract_id": "G05-COMPONENTS-ROLLOUT-V1",
+    "group": "G05",
+    "capability": "component_rollout",
+    "method": "GET",
+    "path": "/api/v2/admin/components/versions",
+    "scope": "ADMIN",
+    "authentication_required": true,
+    "roles": [
+      "OWNER",
+      "MANAGER"
+    ],
+    "idempotent": false,
+    "async": false,
+    "classification": "PROPOSED_MOCK_ONLY",
+    "http_status": 200
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "request_id",
+    "scope",
+    "data"
+  ],
+  "properties": {
+    "contract": {
+      "allOf": [
+        {
+          "$ref": "urn:agrisense:p2:proposed:common:version-info:1.0.0"
+        },
+        {
+          "properties": {
+            "contract_id": {
+              "const": "G05-COMPONENTS-ROLLOUT-V1"
+            }
+          }
+        }
+      ]
+    },
+    "request_id": {
+      "$ref": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0#/$defs/requestId"
+    },
+    "correlation_id": {
+      "$ref": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0#/$defs/correlationId"
+    },
+    "scope": {
+      "allOf": [
+        {
+          "$ref": "urn:agrisense:p2:proposed:common:scope-context:1.0.0"
+        },
+        {
+          "properties": {
+            "scope_level": {
+              "const": "ADMIN"
+            }
+          }
+        }
+      ]
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "components": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "component_id": {
+                "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/componentId"
+              },
+              "component_key": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{2,63}$"
+              },
+              "version": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "LOADED",
+                  "UNLOADED",
+                  "BLOCKED"
+                ]
+              },
+              "blocked_reason_code": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[a-z][a-z0-9_]{2,63}$"
+              },
+              "last_changed_at_utc": {
+                "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/utcTimestamp"
+              },
+              "health": {
+                "$ref": "urn:agrisense:p2:proposed:common:unknown-unavailable:1.0.0#/$defs/stateReason"
+              }
+            },
+            "required": [
+              "component_id",
+              "component_key",
+              "version",
+              "status",
+              "blocked_reason_code",
+              "last_changed_at_utc",
+              "health"
+            ],
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "status": {
+                      "const": "BLOCKED"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "blocked_reason_code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "status": {
+                      "enum": [
+                        "LOADED",
+                        "UNLOADED"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "blocked_reason_code": {
+                      "type": "null"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "maxItems": 100
+        },
+        "pagination": {
+          "$ref": "urn:agrisense:p2:proposed:common:pagination:1.0.0"
+        }
+      },
+      "required": [
+        "components",
+        "pagination"
+      ]
+    }
+  }
+}

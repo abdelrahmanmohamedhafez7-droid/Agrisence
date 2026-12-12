@@ -1,0 +1,268 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-V1:success:1.0.0",
+  "title": "G03-CAMERA-CAPTURE-V1 proposed success response",
+  "description": "Proposed capture request. The response carries the request status and the crop photography guidance; it never carries an image or a diagnosis. This schema describes a proposed mock-only response; it is not a current backend contract and no runtime observation is claimed.",
+  "x-classification": "PROPOSED_MOCK_ONLY",
+  "x-production-approved": false,
+  "x-actual-backend-implementation-claim": false,
+  "x-contract": {
+    "contract_id": "G03-CAMERA-CAPTURE-V1",
+    "group": "G03",
+    "capability": "camera_capture",
+    "method": "POST",
+    "path": "/api/v2/units/{unit_id}/camera/capture",
+    "scope": "UNIT",
+    "authentication_required": true,
+    "roles": [
+      "OWNER",
+      "MANAGER",
+      "OPERATOR"
+    ],
+    "idempotent": true,
+    "async": true,
+    "classification": "PROPOSED_MOCK_ONLY",
+    "http_status": 200
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "request_id",
+    "scope",
+    "data"
+  ],
+  "properties": {
+    "contract": {
+      "allOf": [
+        {
+          "$ref": "urn:agrisense:p2:proposed:common:version-info:1.0.0"
+        },
+        {
+          "properties": {
+            "contract_id": {
+              "const": "G03-CAMERA-CAPTURE-V1"
+            }
+          }
+        }
+      ]
+    },
+    "request_id": {
+      "$ref": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0#/$defs/requestId"
+    },
+    "correlation_id": {
+      "$ref": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0#/$defs/correlationId"
+    },
+    "scope": {
+      "allOf": [
+        {
+          "$ref": "urn:agrisense:p2:proposed:common:scope-context:1.0.0"
+        },
+        {
+          "properties": {
+            "scope_level": {
+              "const": "UNIT"
+            }
+          }
+        }
+      ]
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "capture": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "capture_id": {
+              "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/captureId"
+            },
+            "crop_session_id": {
+              "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/cropSessionId"
+            },
+            "crop_id": {
+              "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/cropId"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "REQUESTED",
+                "PENDING",
+                "BLOCKED"
+              ]
+            },
+            "requested_at_utc": {
+              "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/utcTimestamp"
+            },
+            "updated_at_utc": {
+              "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/utcTimestamp"
+            },
+            "captured_at_utc": {
+              "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/nullableUtcTimestamp"
+            },
+            "expires_at_utc": {
+              "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/utcTimestamp"
+            },
+            "failure_code": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[a-z][a-z0-9_]{2,63}$"
+            },
+            "blocked_reason_code": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[a-z][a-z0-9_]{2,63}$"
+            },
+            "receipt_id": {
+              "oneOf": [
+                {
+                  "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/receiptId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "capture_id",
+            "crop_session_id",
+            "crop_id",
+            "status",
+            "requested_at_utc",
+            "updated_at_utc",
+            "captured_at_utc",
+            "expires_at_utc",
+            "failure_code",
+            "blocked_reason_code",
+            "receipt_id"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "const": "BLOCKED"
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "blocked_reason_code": {
+                    "type": "string"
+                  },
+                  "captured_at_utc": {
+                    "type": "null"
+                  },
+                  "failure_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "REQUESTED",
+                      "PENDING"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "blocked_reason_code": {
+                    "type": "null"
+                  },
+                  "captured_at_utc": {
+                    "type": "null"
+                  },
+                  "failure_code": {
+                    "type": "null"
+                  },
+                  "receipt_id": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "guidance": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "crop_id": {
+              "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/cropId"
+            },
+            "recommended_short_side_px": {
+              "type": "integer",
+              "minimum": 96,
+              "maximum": 8192,
+              "x-unit": "px"
+            },
+            "recommendation_only": {
+              "const": true
+            },
+            "framing": {
+              "$ref": "urn:agrisense:p2:proposed:common:localized-text:1.0.0"
+            },
+            "formats": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "jpg",
+                  "jpeg",
+                  "png"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 3,
+              "uniqueItems": true
+            },
+            "file_limit_mib": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 64,
+              "x-unit": "MiB"
+            },
+            "do_not_resize_to_model_tensor_on_phone": {
+              "const": true
+            },
+            "validated_photo_quality_thresholds": {
+              "const": false
+            }
+          },
+          "required": [
+            "crop_id",
+            "recommended_short_side_px",
+            "recommendation_only",
+            "framing",
+            "formats",
+            "file_limit_mib",
+            "do_not_resize_to_model_tensor_on_phone",
+            "validated_photo_quality_thresholds"
+          ]
+        }
+      },
+      "required": [
+        "capture",
+        "guidance"
+      ]
+    }
+  }
+}

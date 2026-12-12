@@ -1,16 +1,14 @@
-# P2 CP02B partial recovery — NOT ACCEPTED
+# P2 CP02B-R1B proposed schema package — NOT ACCEPTED
 
-Subject / patch anchor: `3754cefb48629ea75aed8a775d207e700755f2a1`.
-Only a partial development snapshot; no CP02B, lane, project or external-team acceptance.
-The original Arena report and transfer inventory are preserved under `evidence/cp02b/`.
-The preceding CP02A coordination and validator records are historical at their immutable checkpoint.
+Checkpoint `P2_CP02B_R1B_PROPOSED_SCHEMA_PACKAGE`. Subject / entry anchor: `82ea7df529cdcadc9f05894243866b8c24ead3f9` (tree `dd4330fa84a2d4435a60ebaf3869a6e0af14901d`, parent `fe8b222f6380639bd9d179203273b6d5aa5d47ed`).
+Local development snapshot on `arena/9531ab45-agrisence`; no CP02B, lane, project or external-team acceptance and no publication onto `refs/heads/parallel/p2-flutter-handoff`.
+The original Arena report and transfer inventory are preserved under `evidence/cp02b/`; the CP02A, CP02B and CP02B-R1A records are historical at their immutable checkpoints.
 
-Central independently applied the 11-file patch, verified all 10 transfer entries, and replayed the loopback mock: four GET 200, unknown GET 404, POST 403, client exit 0. This is fixture replay only, not live backend conformance.
-112 bindings: 9 observed, 61 proposed unverified, 37 derived/current unverified, 5 local UI unverified. All 103 unresolved bindings remain fail-closed.
-The refreshed artifact manifest covers this partial snapshot; it is an integrity record, not a passing CP02B conformance result.
-No real hardware, production exposure, Flutter build, external release or merge is approved.
+R1B adds proposed mock-only JSON Schemas (`schemas/proposed/`, 128 files), synthetic fixtures (`fixtures/proposed/`, 263 files), a contract index for the 27 proposed `G01`–`G06` contracts, and typed ownership for all 61 proposed field bindings. Nothing here is a backend implementation, a runtime observation or a production approval.
+112 bindings, 40 screens: 9 current observed; 0 current source-derived; 1 presentation-derived; 5 proposed local state; 61 future proposed; 36 unresolved fail-closed. The 36 unresolved bindings are classified A–F in `evidence/cp02b-r1b/FIELD_RESOLUTION_REPORT.md` and stay fail-closed.
+No backend source file was modified, no runtime probe was executed, and no real hardware, production exposure, Flutter build, external release or merge is approved.
 
-NEXT_ACTION=P2_CP02B_R1A_FIELD_QUALIFICATION
+NEXT_ACTION=INDEPENDENT_P2_CENTRAL_CP02B_R1B_REVIEW
 
-## R1A local qualification
-Published partial recovery entry: `fe8b222f6380639bd9d179203273b6d5aa5d47ed`. 112 mappings, 40 screens: 9 current observed; 0 current source-derived; 1 presentation-derived; 5 proposed local state; 61 future proposed; 36 unresolved fail-closed. No production route or screen approved. Next action: `P2_CP02B_R1B_PROPOSED_SCHEMA_PACKAGE`, subject to Central review. Lane/project/external release remain false.
+## R1A local qualification (historical)
+Published partial recovery entry: `fe8b222f6380639bd9d179203273b6d5aa5d47ed`. 112 mappings, 40 screens: 9 current observed; 0 current source-derived; 1 presentation-derived; 5 proposed local state; 61 future proposed; 36 unresolved fail-closed. No production route or screen approved. Lane/project/external release remain false.

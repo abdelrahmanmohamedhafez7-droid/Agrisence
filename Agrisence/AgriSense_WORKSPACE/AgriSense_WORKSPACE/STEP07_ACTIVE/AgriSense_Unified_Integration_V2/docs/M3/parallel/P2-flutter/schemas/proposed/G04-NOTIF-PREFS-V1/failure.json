@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agrisense:p2:proposed:contract:G04-NOTIF-PREFS-V1:failure:1.0.0",
+  "title": "G04-NOTIF-PREFS-V1 proposed failure response",
+  "description": "Proposed failure response. The error code is restricted to the failure codes this contract declares; a failure is never encoded as a success or as an unknown value.",
+  "x-classification": "PROPOSED_MOCK_ONLY",
+  "x-production-approved": false,
+  "x-actual-backend-implementation-claim": false,
+  "x-contract": {
+    "contract_id": "G04-NOTIF-PREFS-V1",
+    "group": "G04",
+    "capability": "notification_preferences",
+    "method": "PUT",
+    "path": "/api/v2/users/me/notification-preferences",
+    "scope": "USER",
+    "authentication_required": true,
+    "roles": [
+      "OWNER",
+      "MANAGER",
+      "OPERATOR",
+      "VIEWER"
+    ],
+    "idempotent": true,
+    "async": false,
+    "classification": "PROPOSED_MOCK_ONLY",
+    "http_status": [
+      401,
+      409,
+      422,
+      501
+    ],
+    "error_codes": [
+      "INVALID_INPUT",
+      "UNAUTHENTICATED",
+      "UNSUPPORTED_CAPABILITY",
+      "DUPLICATE_OPERATION"
+    ]
+  },
+  "allOf": [
+    {
+      "$ref": "urn:agrisense:p2:proposed:common:error-envelope:1.0.0"
+    },
+    {
+      "properties": {
+        "contract": {
+          "properties": {
+            "contract_id": {
+              "const": "G04-NOTIF-PREFS-V1"
+            }
+          }
+        },
+        "scope": {
+          "if": {
+            "type": "object"
+          },
+          "then": {
+            "properties": {
+              "scope_level": {
+                "const": "USER"
+              }
+            }
+          }
+        },
+        "error": {
+          "properties": {
+            "code": {
+              "enum": [
+                "INVALID_INPUT",
+                "UNAUTHENTICATED",
+                "UNSUPPORTED_CAPABILITY",
+                "DUPLICATE_OPERATION"
+              ]
+            }
+          }
+        }
+      },
+      "required": [
+        "contract",
+        "scope",
+        "error"
+      ]
+    }
+  ]
+}

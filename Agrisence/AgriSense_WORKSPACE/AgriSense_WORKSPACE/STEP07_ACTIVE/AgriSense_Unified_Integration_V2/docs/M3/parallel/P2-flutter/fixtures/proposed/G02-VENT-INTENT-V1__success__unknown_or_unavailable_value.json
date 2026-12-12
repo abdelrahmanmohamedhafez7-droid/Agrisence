@@ -1,0 +1,140 @@
+{
+  "fixture_id": "G02-VENT-INTENT-V1__success__unknown_or_unavailable_value",
+  "classification": "PROPOSED_MOCK_ONLY",
+  "production_approved": false,
+  "actual_backend_implementation_claim": false,
+  "synthetic_provenance": {
+    "synthetic": true,
+    "generator": "P2 CP02B-R1B proposed fixture generator (deterministic, build-time)",
+    "authored_at_utc": "2026-12-12T09:00:00Z",
+    "source_observation": null,
+    "note": "Synthetic mock-only fixture authored for the R1B proposal; it is not an observed backend response and no runtime verification is claimed."
+  },
+  "contract_id": "G02-VENT-INTENT-V1",
+  "contract_version": "1.0.0",
+  "schema_version": "1.0.0",
+  "variant": "success",
+  "scenario": "UNKNOWN_OR_UNAVAILABLE_VALUE",
+  "applicable_screen": "SCR-F02",
+  "http_method": "POST",
+  "mock_path": "/api/v2/units/unit-greenhouse-01/ventilation/a/intent",
+  "expected_status": 200,
+  "scope": {
+    "scope_level": "WINDOW",
+    "farm_id": "farm-nile-delta-01",
+    "unit_id": "unit-greenhouse-01",
+    "environment": "greenhouse",
+    "timezone": "Africa/Cairo",
+    "window_id": "a"
+  },
+  "schema_refs": {
+    "request": "urn:agrisense:p2:proposed:contract:G02-VENT-INTENT-V1:request:1.0.0",
+    "response": "urn:agrisense:p2:proposed:contract:G02-VENT-INTENT-V1:success:1.0.0"
+  },
+  "request_validation": "VALID",
+  "request": {
+    "path_params": {
+      "unit_id": "unit-greenhouse-01",
+      "window_id": "a"
+    },
+    "query": {},
+    "headers": {
+      "x-request-id": "req-00000143",
+      "x-correlation-id": "cor-00000143",
+      "x-idempotency-key": "idem-00000143",
+      "authorization": "Bearer mock-access-token-0001"
+    },
+    "body": {
+      "target": "OPEN",
+      "reason_code": "OPERATOR_REQUEST",
+      "crop_session_id": "cs-tomato-2026a",
+      "note": null
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "contract": {
+        "contract_id": "G02-VENT-INTENT-V1",
+        "contract_version": "1.0.0",
+        "schema_version": "1.0.0",
+        "classification": "PROPOSED_MOCK_ONLY",
+        "production_approved": false,
+        "actual_backend_implementation_claim": false,
+        "generated_at_utc": "2026-12-12T09:00:00Z"
+      },
+      "request_id": "req-00000143",
+      "correlation_id": "cor-00000143",
+      "scope": {
+        "scope_level": "WINDOW",
+        "farm_id": "farm-nile-delta-01",
+        "unit_id": "unit-greenhouse-01",
+        "environment": "greenhouse",
+        "timezone": "Africa/Cairo",
+        "window_id": "a"
+      },
+      "data": {
+        "window": {
+          "window_id": "a",
+          "requested_target": "OPEN",
+          "lifecycle": {
+            "stage": "UNKNOWN",
+            "timestamps": {
+              "requested_at_utc": "2026-12-12T09:00:00Z",
+              "authorized_at_utc": "2026-12-12T09:01:00Z",
+              "dispatched_at_utc": "2026-12-12T09:02:00Z",
+              "acknowledged_at_utc": "2026-12-12T09:03:00Z",
+              "confirmed_at_utc": null,
+              "failed_at_utc": null,
+              "cancelled_at_utc": null
+            }
+          },
+          "expires_at_utc": "2026-12-12T09:15:00Z",
+          "confirmed_position": {
+            "state": "UNKNOWN",
+            "reason_code": "AWAITING_EVIDENCE",
+            "position": null,
+            "evidence_source": "NONE",
+            "confirmed_at_utc": null
+          },
+          "history": [
+            {
+              "event_id": "evt-0006",
+              "occurred_at_utc": "2026-12-12T09:00:00Z",
+              "stage": "REQUESTED",
+              "detail_code": null
+            },
+            {
+              "event_id": "evt-0007",
+              "occurred_at_utc": "2026-12-12T09:01:00Z",
+              "stage": "AUTHORIZED",
+              "detail_code": null
+            },
+            {
+              "event_id": "evt-0008",
+              "occurred_at_utc": "2026-12-12T09:02:00Z",
+              "stage": "DISPATCHED",
+              "detail_code": null
+            },
+            {
+              "event_id": "evt-0009",
+              "occurred_at_utc": "2026-12-12T09:03:00Z",
+              "stage": "ACKNOWLEDGED",
+              "detail_code": null
+            }
+          ],
+          "execution_authority": "BACKEND_ONLY",
+          "client_direct_actuation_permitted": false
+        }
+      }
+    }
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "json-sorted-keys-compact-utf8",
+    "sha256": "5a02f54b8afd76d4edae9dfd8e6c9cd595d51e7bf60eba6d43a1c8c626d61931"
+  }
+}

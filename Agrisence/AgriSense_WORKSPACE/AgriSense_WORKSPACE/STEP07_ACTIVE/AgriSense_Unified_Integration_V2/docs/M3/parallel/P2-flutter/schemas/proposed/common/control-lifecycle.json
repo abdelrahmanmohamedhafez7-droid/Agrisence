@@ -1,0 +1,398 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agrisense:p2:proposed:common:control-lifecycle:1.0.0",
+  "title": "Proposed mock-only control lifecycle",
+  "description": "Lifecycle stages of a proposed control intent. Requested, authorized, dispatched, acknowledged, confirmed, failed, unknown and cancelled are distinct states and never collapse into a generic success.",
+  "x-classification": "PROPOSED_MOCK_ONLY",
+  "x-production-approved": false,
+  "x-actual-backend-implementation-claim": false,
+  "$defs": {
+    "stage": {
+      "type": "string",
+      "enum": [
+        "REQUESTED",
+        "AUTHORIZED",
+        "DISPATCHED",
+        "ACKNOWLEDGED",
+        "CONFIRMED",
+        "FAILED",
+        "UNKNOWN",
+        "CANCELLED"
+      ],
+      "description": "REQUESTED: accepted for evaluation. AUTHORIZED: policy and safety checks passed. DISPATCHED: sent to the controller. ACKNOWLEDGED: the controller accepted the command. CONFIRMED: independent evidence confirms the outcome. FAILED: the operation failed. UNKNOWN: the outcome cannot be stated. CANCELLED: stopped before confirmation; not proof of a physical stop."
+    },
+    "stageTimestamps": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requested_at_utc",
+        "authorized_at_utc",
+        "dispatched_at_utc",
+        "acknowledged_at_utc",
+        "confirmed_at_utc",
+        "failed_at_utc",
+        "cancelled_at_utc"
+      ],
+      "properties": {
+        "requested_at_utc": {
+          "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/utcTimestamp"
+        },
+        "authorized_at_utc": {
+          "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/nullableUtcTimestamp"
+        },
+        "dispatched_at_utc": {
+          "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/nullableUtcTimestamp"
+        },
+        "acknowledged_at_utc": {
+          "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/nullableUtcTimestamp"
+        },
+        "confirmed_at_utc": {
+          "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/nullableUtcTimestamp"
+        },
+        "failed_at_utc": {
+          "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/nullableUtcTimestamp"
+        },
+        "cancelled_at_utc": {
+          "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/nullableUtcTimestamp"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "dispatched_at_utc": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "dispatched_at_utc"
+            ]
+          },
+          "then": {
+            "properties": {
+              "authorized_at_utc": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "acknowledged_at_utc": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "acknowledged_at_utc"
+            ]
+          },
+          "then": {
+            "properties": {
+              "dispatched_at_utc": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "confirmed_at_utc": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "confirmed_at_utc"
+            ]
+          },
+          "then": {
+            "properties": {
+              "acknowledged_at_utc": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "description": "Stage timestamps. A stage is never timestamped unless every stage before it is timestamped too."
+    },
+    "stageWithTimestamps": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stage",
+        "timestamps"
+      ],
+      "properties": {
+        "stage": {
+          "$ref": "#/$defs/stage"
+        },
+        "timestamps": {
+          "$ref": "#/$defs/stageTimestamps"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "stage": {
+                "const": "REQUESTED"
+              }
+            },
+            "required": [
+              "stage"
+            ]
+          },
+          "then": {
+            "properties": {
+              "timestamps": {
+                "properties": {
+                  "authorized_at_utc": {
+                    "type": "null"
+                  },
+                  "dispatched_at_utc": {
+                    "type": "null"
+                  },
+                  "acknowledged_at_utc": {
+                    "type": "null"
+                  },
+                  "confirmed_at_utc": {
+                    "type": "null"
+                  },
+                  "failed_at_utc": {
+                    "type": "null"
+                  },
+                  "cancelled_at_utc": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "stage": {
+                "const": "AUTHORIZED"
+              }
+            },
+            "required": [
+              "stage"
+            ]
+          },
+          "then": {
+            "properties": {
+              "timestamps": {
+                "properties": {
+                  "authorized_at_utc": {
+                    "type": "string"
+                  },
+                  "dispatched_at_utc": {
+                    "type": "null"
+                  },
+                  "acknowledged_at_utc": {
+                    "type": "null"
+                  },
+                  "confirmed_at_utc": {
+                    "type": "null"
+                  },
+                  "failed_at_utc": {
+                    "type": "null"
+                  },
+                  "cancelled_at_utc": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "stage": {
+                "const": "DISPATCHED"
+              }
+            },
+            "required": [
+              "stage"
+            ]
+          },
+          "then": {
+            "properties": {
+              "timestamps": {
+                "properties": {
+                  "dispatched_at_utc": {
+                    "type": "string"
+                  },
+                  "acknowledged_at_utc": {
+                    "type": "null"
+                  },
+                  "confirmed_at_utc": {
+                    "type": "null"
+                  },
+                  "failed_at_utc": {
+                    "type": "null"
+                  },
+                  "cancelled_at_utc": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "stage": {
+                "const": "ACKNOWLEDGED"
+              }
+            },
+            "required": [
+              "stage"
+            ]
+          },
+          "then": {
+            "properties": {
+              "timestamps": {
+                "properties": {
+                  "acknowledged_at_utc": {
+                    "type": "string"
+                  },
+                  "confirmed_at_utc": {
+                    "type": "null"
+                  },
+                  "failed_at_utc": {
+                    "type": "null"
+                  },
+                  "cancelled_at_utc": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "stage": {
+                "const": "CONFIRMED"
+              }
+            },
+            "required": [
+              "stage"
+            ]
+          },
+          "then": {
+            "properties": {
+              "timestamps": {
+                "properties": {
+                  "confirmed_at_utc": {
+                    "type": "string"
+                  },
+                  "failed_at_utc": {
+                    "type": "null"
+                  },
+                  "cancelled_at_utc": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "stage": {
+                "const": "FAILED"
+              }
+            },
+            "required": [
+              "stage"
+            ]
+          },
+          "then": {
+            "properties": {
+              "timestamps": {
+                "properties": {
+                  "failed_at_utc": {
+                    "type": "string"
+                  },
+                  "confirmed_at_utc": {
+                    "type": "null"
+                  },
+                  "cancelled_at_utc": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "stage": {
+                "const": "CANCELLED"
+              }
+            },
+            "required": [
+              "stage"
+            ]
+          },
+          "then": {
+            "properties": {
+              "timestamps": {
+                "properties": {
+                  "cancelled_at_utc": {
+                    "type": "string"
+                  },
+                  "confirmed_at_utc": {
+                    "type": "null"
+                  },
+                  "failed_at_utc": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "stage": {
+                "const": "UNKNOWN"
+              }
+            },
+            "required": [
+              "stage"
+            ]
+          },
+          "then": {
+            "properties": {
+              "timestamps": {
+                "properties": {
+                  "confirmed_at_utc": {
+                    "type": "null"
+                  },
+                  "failed_at_utc": {
+                    "type": "null"
+                  },
+                  "cancelled_at_utc": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

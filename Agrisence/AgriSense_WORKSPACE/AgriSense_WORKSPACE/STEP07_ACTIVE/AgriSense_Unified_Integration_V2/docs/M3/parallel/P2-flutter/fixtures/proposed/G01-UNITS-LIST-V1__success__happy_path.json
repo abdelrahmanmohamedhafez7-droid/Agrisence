@@ -1,0 +1,105 @@
+{
+  "fixture_id": "G01-UNITS-LIST-V1__success__happy_path",
+  "classification": "PROPOSED_MOCK_ONLY",
+  "production_approved": false,
+  "actual_backend_implementation_claim": false,
+  "synthetic_provenance": {
+    "synthetic": true,
+    "generator": "P2 CP02B-R1B proposed fixture generator (deterministic, build-time)",
+    "authored_at_utc": "2026-12-12T09:00:00Z",
+    "source_observation": null,
+    "note": "Synthetic mock-only fixture authored for the R1B proposal; it is not an observed backend response and no runtime verification is claimed."
+  },
+  "contract_id": "G01-UNITS-LIST-V1",
+  "contract_version": "1.0.0",
+  "schema_version": "1.0.0",
+  "variant": "success",
+  "scenario": "HAPPY_PATH",
+  "applicable_screen": "SCR-B02",
+  "http_method": "GET",
+  "mock_path": "/api/v2/farms/farm-nile-delta-01/units",
+  "expected_status": 200,
+  "scope": {
+    "scope_level": "FARM",
+    "farm_id": "farm-nile-delta-01",
+    "unit_id": null,
+    "environment": null,
+    "timezone": "Africa/Cairo",
+    "window_id": null
+  },
+  "schema_refs": {
+    "request": "urn:agrisense:p2:proposed:contract:G01-UNITS-LIST-V1:no-body:1.0.0",
+    "response": "urn:agrisense:p2:proposed:contract:G01-UNITS-LIST-V1:success:1.0.0"
+  },
+  "request_validation": "VALID",
+  "request": {
+    "path_params": {
+      "farm_id": "farm-nile-delta-01"
+    },
+    "query": {
+      "page_size": 50
+    },
+    "headers": {
+      "x-request-id": "req-00000044",
+      "x-correlation-id": "cor-00000044",
+      "authorization": "Bearer mock-access-token-0001"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "contract": {
+        "contract_id": "G01-UNITS-LIST-V1",
+        "contract_version": "1.0.0",
+        "schema_version": "1.0.0",
+        "classification": "PROPOSED_MOCK_ONLY",
+        "production_approved": false,
+        "actual_backend_implementation_claim": false,
+        "generated_at_utc": "2026-12-12T09:00:00Z"
+      },
+      "request_id": "req-00000044",
+      "correlation_id": "cor-00000044",
+      "scope": {
+        "scope_level": "FARM",
+        "farm_id": "farm-nile-delta-01",
+        "unit_id": null,
+        "environment": null,
+        "timezone": "Africa/Cairo",
+        "window_id": null
+      },
+      "data": {
+        "farm_id": "farm-nile-delta-01",
+        "units": [
+          {
+            "unit_id": "unit-greenhouse-01",
+            "plot_id": "plot-north-01",
+            "display_name": "Synthetic Greenhouse North",
+            "environment": "greenhouse",
+            "timezone": "Africa/Cairo"
+          },
+          {
+            "unit_id": "unit-open-field-01",
+            "plot_id": "plot-east-02",
+            "display_name": "Synthetic Open Field East",
+            "environment": "open_field",
+            "timezone": "Africa/Cairo"
+          }
+        ],
+        "pagination": {
+          "page_size": 50,
+          "returned_count": 2,
+          "next_cursor": null,
+          "has_more": false
+        }
+      }
+    }
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "json-sorted-keys-compact-utf8",
+    "sha256": "9011ec08fc9f9b95d6ad6e428e19cb3b23c98c48a7892de4c14548437b6bd235"
+  }
+}

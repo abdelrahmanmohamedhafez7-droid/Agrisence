@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agrisense:p2:proposed:common:measurement:1.0.0",
+  "title": "Proposed mock-only measurement",
+  "description": "A single measured or derived quantity with an explicit state. A value that is not KNOWN is null and never zero.",
+  "x-classification": "PROPOSED_MOCK_ONLY",
+  "x-production-approved": false,
+  "x-actual-backend-implementation-claim": false,
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "value",
+    "unit",
+    "unit_status",
+    "state",
+    "reason_code",
+    "observed_at_utc"
+  ],
+  "properties": {
+    "value": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "unit": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 24
+    },
+    "unit_status": {
+      "$ref": "urn:agrisense:p2:proposed:common:unknown-unavailable:1.0.0#/$defs/unitStatus"
+    },
+    "state": {
+      "$ref": "urn:agrisense:p2:proposed:common:unknown-unavailable:1.0.0#/$defs/valueState"
+    },
+    "reason_code": {
+      "$ref": "urn:agrisense:p2:proposed:common:unknown-unavailable:1.0.0#/$defs/nullableReasonCode"
+    },
+    "observed_at_utc": {
+      "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/nullableUtcTimestamp"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "KNOWN"
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "value": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "reason_code": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "UNKNOWN",
+              "UNAVAILABLE",
+              "NOT_APPLICABLE"
+            ]
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "value": {
+            "type": "null"
+          },
+          "reason_code": {
+            "type": "string"
+          },
+          "observed_at_utc": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ]
+}

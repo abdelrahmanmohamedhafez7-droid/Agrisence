@@ -1,0 +1,97 @@
+{
+  "fixture_id": "G02-PUMP-INTENT-V1__failure__conflict",
+  "classification": "PROPOSED_MOCK_ONLY",
+  "production_approved": false,
+  "actual_backend_implementation_claim": false,
+  "synthetic_provenance": {
+    "synthetic": true,
+    "generator": "P2 CP02B-R1B proposed fixture generator (deterministic, build-time)",
+    "authored_at_utc": "2026-12-12T09:00:00Z",
+    "source_observation": null,
+    "note": "Synthetic mock-only fixture authored for the R1B proposal; it is not an observed backend response and no runtime verification is claimed."
+  },
+  "contract_id": "G02-PUMP-INTENT-V1",
+  "contract_version": "1.0.0",
+  "schema_version": "1.0.0",
+  "variant": "failure",
+  "scenario": "CONFLICT",
+  "applicable_screen": "SCR-E04",
+  "http_method": "POST",
+  "mock_path": "/api/v2/units/unit-greenhouse-01/irrigation/intent",
+  "expected_status": 409,
+  "scope": {
+    "scope_level": "UNIT",
+    "farm_id": "farm-nile-delta-01",
+    "unit_id": "unit-greenhouse-01",
+    "environment": "greenhouse",
+    "timezone": "Africa/Cairo",
+    "window_id": null
+  },
+  "schema_refs": {
+    "request": "urn:agrisense:p2:proposed:contract:G02-PUMP-INTENT-V1:request:1.0.0",
+    "response": "urn:agrisense:p2:proposed:contract:G02-PUMP-INTENT-V1:failure:1.0.0"
+  },
+  "request_validation": "VALID",
+  "request": {
+    "path_params": {
+      "unit_id": "unit-greenhouse-01"
+    },
+    "query": {},
+    "headers": {
+      "x-request-id": "req-00000127",
+      "x-correlation-id": "cor-00000127",
+      "x-idempotency-key": "idem-00000127",
+      "authorization": "Bearer mock-access-token-0001"
+    },
+    "body": {
+      "crop_session_id": "cs-tomato-2026a",
+      "trigger": "MANUAL",
+      "requested_volume_ml": 1500,
+      "reason_code": "OPERATOR_REQUEST",
+      "note": null
+    }
+  },
+  "response": {
+    "status": 409,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "contract": {
+        "contract_id": "G02-PUMP-INTENT-V1",
+        "contract_version": "1.0.0",
+        "schema_version": "1.0.0",
+        "classification": "PROPOSED_MOCK_ONLY",
+        "production_approved": false,
+        "actual_backend_implementation_claim": false,
+        "generated_at_utc": "2026-12-12T09:00:00Z"
+      },
+      "request_id": "req-00000127",
+      "correlation_id": "cor-00000127",
+      "scope": {
+        "scope_level": "UNIT",
+        "farm_id": "farm-nile-delta-01",
+        "unit_id": "unit-greenhouse-01",
+        "environment": "greenhouse",
+        "timezone": "Africa/Cairo",
+        "window_id": null
+      },
+      "error": {
+        "code": "CONFLICT",
+        "http_status": 409,
+        "category": "CONFLICT",
+        "message": "The proposed request conflicts with the current resource state.",
+        "retryable": false,
+        "retry_after_seconds": null,
+        "details": [],
+        "capability": null,
+        "related_resource_id": null
+      }
+    }
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "json-sorted-keys-compact-utf8",
+    "sha256": "22ec88d4c156a0333f033e9e15528cbb382c6278294915e0ec488a34330b1a6e"
+  }
+}

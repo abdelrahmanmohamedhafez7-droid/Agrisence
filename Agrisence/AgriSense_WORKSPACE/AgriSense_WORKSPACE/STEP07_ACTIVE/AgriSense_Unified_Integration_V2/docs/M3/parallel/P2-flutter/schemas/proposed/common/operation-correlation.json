@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0",
+  "title": "Proposed mock-only operation correlation identifiers",
+  "description": "Request, correlation and idempotency identifiers used to correlate proposed operations without collapsing requested and confirmed states.",
+  "x-classification": "PROPOSED_MOCK_ONLY",
+  "x-production-approved": false,
+  "x-actual-backend-implementation-claim": false,
+  "$defs": {
+    "requestId": {
+      "type": "string",
+      "pattern": "^req-[a-z0-9][a-z0-9-]{7,63}$",
+      "description": "Per-request correlation identifier echoed in every proposed response."
+    },
+    "correlationId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^cor-[a-z0-9][a-z0-9-]{7,63}$",
+      "description": "Optional client correlation identifier spanning several requests."
+    },
+    "idempotencyKey": {
+      "type": "string",
+      "pattern": "^idem-[a-z0-9][a-z0-9-]{7,63}$",
+      "minLength": 13,
+      "maxLength": 69,
+      "description": "Client-supplied idempotency key for proposed mutations."
+    },
+    "nullableIdempotencyKey": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/idempotencyKey"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "relatedResourceId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-z]{2,4}-[a-z0-9][a-z0-9-]{2,60}$",
+      "description": "Identifier of the resource an error refers to (for example the original operation of a duplicate request)."
+    }
+  }
+}

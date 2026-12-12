@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agrisense:p2:proposed:contract:G01-MEMBERSHIPS-V1:success:1.0.0",
+  "title": "G01-MEMBERSHIPS-V1 proposed success response",
+  "description": "Proposed memberships of the signed-in user. Roles are wire enums and are never translated. This schema describes a proposed mock-only response; it is not a current backend contract and no runtime observation is claimed.",
+  "x-classification": "PROPOSED_MOCK_ONLY",
+  "x-production-approved": false,
+  "x-actual-backend-implementation-claim": false,
+  "x-contract": {
+    "contract_id": "G01-MEMBERSHIPS-V1",
+    "group": "G01",
+    "capability": "membership_and_scope",
+    "method": "GET",
+    "path": "/api/v2/auth/memberships",
+    "scope": "USER",
+    "authentication_required": true,
+    "roles": [
+      "OWNER",
+      "MANAGER",
+      "OPERATOR",
+      "VIEWER"
+    ],
+    "idempotent": false,
+    "async": false,
+    "classification": "PROPOSED_MOCK_ONLY",
+    "http_status": 200
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "request_id",
+    "scope",
+    "data"
+  ],
+  "properties": {
+    "contract": {
+      "allOf": [
+        {
+          "$ref": "urn:agrisense:p2:proposed:common:version-info:1.0.0"
+        },
+        {
+          "properties": {
+            "contract_id": {
+              "const": "G01-MEMBERSHIPS-V1"
+            }
+          }
+        }
+      ]
+    },
+    "request_id": {
+      "$ref": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0#/$defs/requestId"
+    },
+    "correlation_id": {
+      "$ref": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0#/$defs/correlationId"
+    },
+    "scope": {
+      "allOf": [
+        {
+          "$ref": "urn:agrisense:p2:proposed:common:scope-context:1.0.0"
+        },
+        {
+          "properties": {
+            "scope_level": {
+              "const": "USER"
+            }
+          }
+        }
+      ]
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "memberships": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "membership_id": {
+                "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/membershipId"
+              },
+              "farm_id": {
+                "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/farmId"
+              },
+              "farm_name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "role": {
+                "type": "string",
+                "enum": [
+                  "OWNER",
+                  "MANAGER",
+                  "OPERATOR",
+                  "VIEWER"
+                ]
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "ACTIVE",
+                  "INVITED",
+                  "SUSPENDED"
+                ]
+              },
+              "granted_at_utc": {
+                "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/nullableUtcTimestamp"
+              }
+            },
+            "required": [
+              "membership_id",
+              "farm_id",
+              "farm_name",
+              "role",
+              "status",
+              "granted_at_utc"
+            ]
+          },
+          "maxItems": 100
+        },
+        "pagination": {
+          "$ref": "urn:agrisense:p2:proposed:common:pagination:1.0.0"
+        }
+      },
+      "required": [
+        "memberships",
+        "pagination"
+      ]
+    }
+  }
+}

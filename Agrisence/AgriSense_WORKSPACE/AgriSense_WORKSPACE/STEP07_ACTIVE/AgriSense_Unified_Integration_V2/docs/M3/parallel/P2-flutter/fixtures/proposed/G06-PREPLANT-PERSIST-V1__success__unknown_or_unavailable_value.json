@@ -1,0 +1,160 @@
+{
+  "fixture_id": "G06-PREPLANT-PERSIST-V1__success__unknown_or_unavailable_value",
+  "classification": "PROPOSED_MOCK_ONLY",
+  "production_approved": false,
+  "actual_backend_implementation_claim": false,
+  "synthetic_provenance": {
+    "synthetic": true,
+    "generator": "P2 CP02B-R1B proposed fixture generator (deterministic, build-time)",
+    "authored_at_utc": "2026-12-12T09:00:00Z",
+    "source_observation": null,
+    "note": "Synthetic mock-only fixture authored for the R1B proposal; it is not an observed backend response and no runtime verification is claimed."
+  },
+  "contract_id": "G06-PREPLANT-PERSIST-V1",
+  "contract_version": "1.0.0",
+  "schema_version": "1.0.0",
+  "variant": "success",
+  "scenario": "UNKNOWN_OR_UNAVAILABLE_VALUE",
+  "applicable_screen": "SCR-C01",
+  "http_method": "POST",
+  "mock_path": "/api/v2/units/unit-greenhouse-01/pre-planting/records",
+  "expected_status": 201,
+  "scope": {
+    "scope_level": "UNIT",
+    "farm_id": "farm-nile-delta-01",
+    "unit_id": "unit-greenhouse-01",
+    "environment": "greenhouse",
+    "timezone": "Africa/Cairo",
+    "window_id": null
+  },
+  "schema_refs": {
+    "request": "urn:agrisense:p2:proposed:contract:G06-PREPLANT-PERSIST-V1:request:1.0.0",
+    "response": "urn:agrisense:p2:proposed:contract:G06-PREPLANT-PERSIST-V1:success:1.0.0"
+  },
+  "request_validation": "VALID",
+  "request": {
+    "path_params": {
+      "unit_id": "unit-greenhouse-01"
+    },
+    "query": {},
+    "headers": {
+      "x-request-id": "req-00000254",
+      "x-correlation-id": "cor-00000254",
+      "x-idempotency-key": "idem-00000254",
+      "authorization": "Bearer mock-access-token-0001"
+    },
+    "body": {
+      "crop_session_id": "cs-tomato-2026a",
+      "selected_crop_id": "tomato",
+      "evaluation": {
+        "evaluated_at_utc": "2026-12-12T08:55:00Z",
+        "evaluation_reference": "eval-0001"
+      },
+      "soil": {
+        "ph": 6.1,
+        "nitrogen_mg_kg": 42.0,
+        "phosphorus_mg_kg": 18.5,
+        "potassium_mg_kg": 210.0,
+        "moisture_pct": 22.0,
+        "temperature_c": 24.5
+      },
+      "site": {
+        "region_code": "nile_delta",
+        "farm_region_trusted": true
+      },
+      "season": {
+        "month": 12,
+        "planting_date": "2026-12-20",
+        "planting_intent": "FUTURE_PLANTING"
+      }
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "contract": {
+        "contract_id": "G06-PREPLANT-PERSIST-V1",
+        "contract_version": "1.0.0",
+        "schema_version": "1.0.0",
+        "classification": "PROPOSED_MOCK_ONLY",
+        "production_approved": false,
+        "actual_backend_implementation_claim": false,
+        "generated_at_utc": "2026-12-12T09:00:00Z"
+      },
+      "request_id": "req-00000254",
+      "correlation_id": "cor-00000254",
+      "scope": {
+        "scope_level": "UNIT",
+        "farm_id": "farm-nile-delta-01",
+        "unit_id": "unit-greenhouse-01",
+        "environment": "greenhouse",
+        "timezone": "Africa/Cairo",
+        "window_id": null
+      },
+      "data": {
+        "record": {
+          "record_id": "rec-0002",
+          "persisted_at_utc": "2026-12-12T09:00:00Z",
+          "crop_session_id": null,
+          "selected_crop_id": "pepper"
+        },
+        "suitability": {
+          "verdict": "UNKNOWN",
+          "reason_code": "insufficient_evidence",
+          "evaluated_at_utc": "2026-12-12T08:55:00Z",
+          "advisory_only": true
+        },
+        "limiting_factors": [
+          {
+            "factor_code": "soil_ph",
+            "severity": "LIMITING",
+            "observed": {
+              "value": null,
+              "unit": null,
+              "unit_status": "UNKNOWN",
+              "state": "UNKNOWN",
+              "reason_code": "NOT_PROVIDED_BY_SOURCE",
+              "observed_at_utc": null
+            },
+            "target_range": null,
+            "state": "UNKNOWN",
+            "reason_code": "NOT_PROVIDED_BY_SOURCE"
+          }
+        ],
+        "safety": {
+          "pre_planting_only": true,
+          "actuation_permitted": false,
+          "planting_clearance_authorized": false,
+          "note": {
+            "en": "Pre-planting record only; no irrigation or ventilation can be started from it.",
+            "ar": "سجل ما قبل الزراعة فقط؛ لا يمكن بدء الري أو التهوية منه."
+          }
+        },
+        "recommendations": [
+          {
+            "rank": 1,
+            "crop": {
+              "crop_id": "pepper",
+              "display_name": {
+                "en": "Pepper",
+                "ar": "فلفل"
+              }
+            },
+            "score": null,
+            "score_state": "UNKNOWN",
+            "score_reason_code": "NOT_PROVIDED_BY_SOURCE",
+            "score_basis": null
+          }
+        ]
+      }
+    }
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "json-sorted-keys-compact-utf8",
+    "sha256": "17bbca891f6d4c2c2c1f93a273fc7dadab56550a4a2adab2c8e2f04b4f7681c5"
+  }
+}

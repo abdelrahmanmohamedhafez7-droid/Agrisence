@@ -1,0 +1,295 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agrisense:p2:proposed:contract:G02-PUMP-STOP-V1:success:1.0.0",
+  "title": "G02-PUMP-STOP-V1 proposed success response",
+  "description": "Proposed stop request for an irrigation intent. A stop is not proof of a physical stop; the lifecycle stage stays explicit. This schema describes a proposed mock-only response; it is not a current backend contract and no runtime observation is claimed.",
+  "x-classification": "PROPOSED_MOCK_ONLY",
+  "x-production-approved": false,
+  "x-actual-backend-implementation-claim": false,
+  "x-contract": {
+    "contract_id": "G02-PUMP-STOP-V1",
+    "group": "G02",
+    "capability": "irrigation_control_intent",
+    "method": "POST",
+    "path": "/api/v2/units/{unit_id}/irrigation/stop",
+    "scope": "UNIT",
+    "authentication_required": true,
+    "roles": [
+      "OWNER",
+      "MANAGER",
+      "OPERATOR"
+    ],
+    "idempotent": true,
+    "async": false,
+    "classification": "PROPOSED_MOCK_ONLY",
+    "http_status": 200
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "request_id",
+    "scope",
+    "data"
+  ],
+  "properties": {
+    "contract": {
+      "allOf": [
+        {
+          "$ref": "urn:agrisense:p2:proposed:common:version-info:1.0.0"
+        },
+        {
+          "properties": {
+            "contract_id": {
+              "const": "G02-PUMP-STOP-V1"
+            }
+          }
+        }
+      ]
+    },
+    "request_id": {
+      "$ref": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0#/$defs/requestId"
+    },
+    "correlation_id": {
+      "$ref": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0#/$defs/correlationId"
+    },
+    "scope": {
+      "allOf": [
+        {
+          "$ref": "urn:agrisense:p2:proposed:common:scope-context:1.0.0"
+        },
+        {
+          "properties": {
+            "scope_level": {
+              "const": "UNIT"
+            }
+          }
+        }
+      ]
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "intent": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "intent_id": {
+              "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/intentId"
+            },
+            "crop_session_id": {
+              "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/cropSessionId"
+            },
+            "lifecycle": {
+              "$ref": "urn:agrisense:p2:proposed:common:control-lifecycle:1.0.0#/$defs/stageWithTimestamps"
+            },
+            "expires_at_utc": {
+              "type": "null"
+            },
+            "trigger": {
+              "type": "string",
+              "enum": [
+                "MANUAL",
+                "SCHEDULED"
+              ]
+            },
+            "authorized_volume": {
+              "$ref": "urn:agrisense:p2:proposed:common:measurement:1.0.0"
+            },
+            "failure_code": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[a-z][a-z0-9_]{2,63}$"
+            },
+            "execution_authority": {
+              "const": "BACKEND_ONLY"
+            },
+            "client_direct_actuation_permitted": {
+              "const": false
+            }
+          },
+          "required": [
+            "intent_id",
+            "crop_session_id",
+            "lifecycle",
+            "expires_at_utc",
+            "trigger",
+            "authorized_volume",
+            "failure_code",
+            "execution_authority",
+            "client_direct_actuation_permitted"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "lifecycle": {
+                    "properties": {
+                      "stage": {
+                        "enum": [
+                          "FAILED"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "stage"
+                    ]
+                  }
+                },
+                "required": [
+                  "lifecycle"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "failure_code": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "lifecycle": {
+                    "properties": {
+                      "stage": {
+                        "enum": [
+                          "REQUESTED",
+                          "AUTHORIZED",
+                          "DISPATCHED",
+                          "ACKNOWLEDGED",
+                          "CONFIRMED",
+                          "UNKNOWN",
+                          "CANCELLED"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "stage"
+                    ]
+                  }
+                },
+                "required": [
+                  "lifecycle"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "failure_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "stop": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "requested_at_utc": {
+              "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/utcTimestamp"
+            },
+            "acknowledged_at_utc": {
+              "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/nullableUtcTimestamp"
+            },
+            "stop_acknowledged": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "requested_at_utc",
+            "acknowledged_at_utc",
+            "stop_acknowledged"
+          ]
+        }
+      },
+      "required": [
+        "intent",
+        "stop"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "lifecycle": {
+                "properties": {
+                  "stage": {
+                    "enum": [
+                      "CANCELLED"
+                    ]
+                  }
+                },
+                "required": [
+                  "stage"
+                ]
+              }
+            },
+            "required": [
+              "lifecycle"
+            ]
+          },
+          "then": {
+            "properties": {
+              "stop": {
+                "properties": {
+                  "stop_acknowledged": {
+                    "const": true
+                  },
+                  "acknowledged_at_utc": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "lifecycle": {
+                "properties": {
+                  "stage": {
+                    "enum": [
+                      "REQUESTED",
+                      "AUTHORIZED",
+                      "DISPATCHED",
+                      "ACKNOWLEDGED",
+                      "CONFIRMED",
+                      "FAILED",
+                      "UNKNOWN"
+                    ]
+                  }
+                },
+                "required": [
+                  "stage"
+                ]
+              }
+            },
+            "required": [
+              "lifecycle"
+            ]
+          },
+          "then": {
+            "properties": {
+              "stop": {
+                "properties": {
+                  "stop_acknowledged": {
+                    "const": false
+                  },
+                  "acknowledged_at_utc": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0",
+  "title": "Proposed mock-only resource identities",
+  "description": "Typed resource identifiers shared by the proposed G01-G06 contracts. Prefixes keep resource types non-interchangeable; values are synthetic mock identifiers, never real owner data.",
+  "x-classification": "PROPOSED_MOCK_ONLY",
+  "x-production-approved": false,
+  "x-actual-backend-implementation-claim": false,
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{2,63}$",
+      "description": "Lower-case synthetic identifier; no whitespace, no personal data."
+    },
+    "farmId": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/identifier"
+        }
+      ],
+      "title": "Farm identifier",
+      "description": "Scope identifier of a proposed farm resource.",
+      "pattern": "^farm-[a-z0-9][a-z0-9-]{2,60}$"
+    },
+    "unitId": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/identifier"
+        }
+      ],
+      "title": "Unit identifier",
+      "description": "Scope identifier of a proposed plot or greenhouse unit.",
+      "pattern": "^unit-[a-z0-9][a-z0-9-]{2,60}$"
+    },
+    "plotId": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/identifier"
+        }
+      ],
+      "title": "Plot identifier",
+      "description": "Plot scope identifier as displayed to the farmer; distinct from unitId.",
+      "pattern": "^plot-[a-z0-9][a-z0-9-]{2,60}$"
+    },
+    "deviceId": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/identifier"
+        }
+      ],
+      "title": "Device identifier",
+      "description": "Identifier of a proposed device-context record.",
+      "pattern": "^dev-[a-z0-9][a-z0-9-]{2,60}$"
+    },
+    "sensorId": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/identifier"
+        }
+      ],
+      "title": "Sensor identifier",
+      "description": "Identifier of a proposed sensor within a device context.",
+      "pattern": "^sen-[a-z0-9][a-z0-9-]{2,60}$"
+    },
+    "cropSessionId": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/identifier"
+        }
+      ],
+      "title": "Crop-session identifier",
+      "description": "Identifier of a proposed crop session.",
+      "pattern": "^cs-[a-z0-9][a-z0-9-]{2,60}$"
+    },
+    "authSessionId": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/identifier"
+        }
+      ],
+      "title": "Authentication session identifier",
+      "description": "Identifier of a proposed authentication session; not a token claim.",
+      "pattern": "^ses-[a-z0-9][a-z0-9-]{2,60}$"
+    },
+    "membershipId": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/identifier"
+        }
+      ],
+      "title": "Membership identifier",
+      "description": "Identifier of a proposed farm membership.",
+      "pattern": "^mem-[a-z0-9][a-z0-9-]{2,60}$"
+    },
+    "userId": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/identifier"
+        }
+      ],
+      "title": "User identifier",
+      "description": "Identifier of a proposed user; never a real owner identity.",
+      "pattern": "^usr-[a-z0-9][a-z0-9-]{2,60}$"
+    },
+    "alertId": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/identifier"
+        }
+      ],
+      "title": "Alert identifier",
+      "description": "Identifier of a proposed alert or incident.",
+      "pattern": "^alt-[a-z0-9][a-z0-9-]{2,60}$"
+    },
+    "captureId": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/identifier"
+        }
+      ],
+      "title": "Capture identifier",
+      "description": "Identifier of a proposed camera capture request.",
+      "pattern": "^cap-[a-z0-9][a-z0-9-]{2,60}$"
+    },
+    "receiptId": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/identifier"
+        }
+      ],
+      "title": "Upload receipt identifier",
+      "description": "Identifier of a proposed image upload receipt.",
+      "pattern": "^rcp-[a-z0-9][a-z0-9-]{2,60}$"
+    },
+    "jobId": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/identifier"
+        }
+      ],
+      "title": "Job identifier",
+      "description": "Identifier of a proposed asynchronous job.",
+      "pattern": "^job-[a-z0-9][a-z0-9-]{2,60}$"
+    },
+    "intentId": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/identifier"
+        }
+      ],
+      "title": "Intent identifier",
+      "description": "Identifier of a proposed control intent (a request, never a confirmation).",
+      "pattern": "^int-[a-z0-9][a-z0-9-]{2,60}$"
+    },
+    "recordId": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/identifier"
+        }
+      ],
+      "title": "Record identifier",
+      "description": "Identifier of a proposed persisted journey record.",
+      "pattern": "^rec-[a-z0-9][a-z0-9-]{2,60}$"
+    },
+    "reportId": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/identifier"
+        }
+      ],
+      "title": "Report identifier",
+      "description": "Identifier of a proposed scoped report.",
+      "pattern": "^rep-[a-z0-9][a-z0-9-]{2,60}$"
+    },
+    "componentId": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/identifier"
+        }
+      ],
+      "title": "Component identifier",
+      "description": "Identifier of a proposed component registry entry.",
+      "pattern": "^cmp-[a-z0-9][a-z0-9-]{2,60}$"
+    },
+    "itemId": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/identifier"
+        }
+      ],
+      "title": "Item identifier",
+      "description": "Identifier of a proposed history item.",
+      "pattern": "^itm-[a-z0-9][a-z0-9-]{2,60}$"
+    },
+    "eventId": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/identifier"
+        }
+      ],
+      "title": "Event identifier",
+      "description": "Identifier of a proposed lifecycle event.",
+      "pattern": "^evt-[a-z0-9][a-z0-9-]{2,60}$"
+    },
+    "windowId": {
+      "type": "string",
+      "enum": [
+        "a",
+        "b"
+      ],
+      "title": "Window identifier",
+      "description": "Independent ventilation window lane. Window A and Window B are never coupled."
+    },
+    "cropId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{1,31}$",
+      "title": "Crop identifier",
+      "description": "Proposed crop identifier. Mock fixtures use only identifiers of the pinned 20-crop catalog; the catalog itself is not a proposed contract."
+    }
+  }
+}

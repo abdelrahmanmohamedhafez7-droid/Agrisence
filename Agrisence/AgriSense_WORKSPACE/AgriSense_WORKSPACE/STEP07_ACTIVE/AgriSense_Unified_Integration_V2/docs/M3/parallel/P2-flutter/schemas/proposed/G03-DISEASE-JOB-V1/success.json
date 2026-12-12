@@ -1,0 +1,508 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agrisense:p2:proposed:contract:G03-DISEASE-JOB-V1:success:1.0.0",
+  "title": "G03-DISEASE-JOB-V1 proposed success response",
+  "description": "Proposed inference job read model. Confidence is a probability in the unit interval; an inconclusive prediction has no label and no confidence value. Rule 5 guidance is bounded and never a prescription. This schema describes a proposed mock-only response; it is not a current backend contract and no runtime observation is claimed.",
+  "x-classification": "PROPOSED_MOCK_ONLY",
+  "x-production-approved": false,
+  "x-actual-backend-implementation-claim": false,
+  "x-contract": {
+    "contract_id": "G03-DISEASE-JOB-V1",
+    "group": "G03",
+    "capability": "disease_inference_job",
+    "method": "GET",
+    "path": "/api/v2/units/{unit_id}/disease/jobs/{job_id}",
+    "scope": "UNIT",
+    "authentication_required": true,
+    "roles": [
+      "OWNER",
+      "MANAGER",
+      "OPERATOR",
+      "VIEWER"
+    ],
+    "idempotent": false,
+    "async": true,
+    "classification": "PROPOSED_MOCK_ONLY",
+    "http_status": 200
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "request_id",
+    "scope",
+    "data"
+  ],
+  "properties": {
+    "contract": {
+      "allOf": [
+        {
+          "$ref": "urn:agrisense:p2:proposed:common:version-info:1.0.0"
+        },
+        {
+          "properties": {
+            "contract_id": {
+              "const": "G03-DISEASE-JOB-V1"
+            }
+          }
+        }
+      ]
+    },
+    "request_id": {
+      "$ref": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0#/$defs/requestId"
+    },
+    "correlation_id": {
+      "$ref": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0#/$defs/correlationId"
+    },
+    "scope": {
+      "allOf": [
+        {
+          "$ref": "urn:agrisense:p2:proposed:common:scope-context:1.0.0"
+        },
+        {
+          "properties": {
+            "scope_level": {
+              "const": "UNIT"
+            }
+          }
+        }
+      ]
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "job": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "job_id": {
+              "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/jobId"
+            },
+            "receipt_id": {
+              "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/receiptId"
+            },
+            "capture_id": {
+              "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/captureId"
+            },
+            "crop": {
+              "$ref": "urn:agrisense:p2:proposed:common:crop-reference:1.0.0"
+            },
+            "state": {
+              "type": "string",
+              "enum": [
+                "QUEUED",
+                "RUNNING",
+                "SUCCEEDED",
+                "FAILED",
+                "UNKNOWN"
+              ]
+            },
+            "created_at_utc": {
+              "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/utcTimestamp"
+            },
+            "updated_at_utc": {
+              "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/utcTimestamp"
+            },
+            "failure_code": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[a-z][a-z0-9_]{2,63}$"
+            }
+          },
+          "required": [
+            "job_id",
+            "receipt_id",
+            "capture_id",
+            "crop",
+            "state",
+            "created_at_utc",
+            "updated_at_utc",
+            "failure_code"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "FAILED"
+                  }
+                },
+                "required": [
+                  "state"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "failure_code": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "QUEUED",
+                      "RUNNING",
+                      "SUCCEEDED"
+                    ]
+                  }
+                },
+                "required": [
+                  "state"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "failure_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "prediction": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "label": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "raw_class": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "maxLength": 120
+                    },
+                    "display": {
+                      "oneOf": [
+                        {
+                          "$ref": "urn:agrisense:p2:proposed:common:localized-text:1.0.0"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "raw_class",
+                    "display"
+                  ]
+                },
+                "confidence": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 1,
+                  "x-unit": "probability_0_to_1"
+                },
+                "confidence_unit": {
+                  "const": "PROBABILITY_0_TO_1"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "CLASSIFIED",
+                    "INCONCLUSIVE"
+                  ]
+                },
+                "model_version": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "model_status": {
+                  "type": "string",
+                  "enum": [
+                    "DEVELOPMENT_ONLY_EXTERNAL_VALIDATION_PENDING",
+                    "VALIDATION_BLOCKED_DEVELOPMENT_ONLY",
+                    "DEVELOPMENT_ONLY"
+                  ]
+                }
+              },
+              "required": [
+                "label",
+                "confidence",
+                "confidence_unit",
+                "status",
+                "model_version",
+                "model_status"
+              ],
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "status": {
+                        "const": "CLASSIFIED"
+                      }
+                    },
+                    "required": [
+                      "status"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "label": {
+                        "properties": {
+                          "raw_class": {
+                            "type": "string"
+                          },
+                          "display": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      },
+                      "confidence": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "status": {
+                        "const": "INCONCLUSIVE"
+                      }
+                    },
+                    "required": [
+                      "status"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "label": {
+                        "properties": {
+                          "raw_class": {
+                            "type": "null"
+                          },
+                          "display": {
+                            "type": "null"
+                          }
+                        }
+                      },
+                      "confidence": {
+                        "type": "null"
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rule5": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "advisory": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "state": {
+                  "$ref": "urn:agrisense:p2:proposed:common:unknown-unavailable:1.0.0#/$defs/valueState"
+                },
+                "reason_code": {
+                  "$ref": "urn:agrisense:p2:proposed:common:unknown-unavailable:1.0.0#/$defs/nullableReasonCode"
+                },
+                "guidance_status": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "AVAILABLE",
+                    "PROVISIONAL_UNREVIEWED",
+                    "NOT_MAPPED",
+                    "INCONCLUSIVE",
+                    "NO_CLASSIFICATION",
+                    "REQUIRES_EXPERT_REVIEW",
+                    null
+                  ]
+                },
+                "text": {
+                  "oneOf": [
+                    {
+                      "$ref": "urn:agrisense:p2:proposed:common:localized-text:1.0.0"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reviewed": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "prescription_generated": {
+                  "const": false
+                },
+                "automatic_treatment": {
+                  "const": false
+                },
+                "diagnosis_confirmed": {
+                  "const": false
+                }
+              },
+              "required": [
+                "state",
+                "reason_code",
+                "guidance_status",
+                "text",
+                "reviewed",
+                "prescription_generated",
+                "automatic_treatment",
+                "diagnosis_confirmed"
+              ],
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "state": {
+                        "const": "KNOWN"
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "guidance_status": {
+                        "type": "string"
+                      },
+                      "text": {
+                        "not": {
+                          "type": "null"
+                        }
+                      },
+                      "reviewed": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "state": {
+                        "enum": [
+                          "UNKNOWN",
+                          "UNAVAILABLE",
+                          "NOT_APPLICABLE"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "guidance_status": {
+                        "type": "null"
+                      },
+                      "text": {
+                        "type": "null"
+                      },
+                      "reviewed": {
+                        "type": "null"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "required": [
+            "advisory"
+          ]
+        }
+      },
+      "required": [
+        "job",
+        "prediction",
+        "rule5"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "job": {
+                "properties": {
+                  "state": {
+                    "const": "SUCCEEDED"
+                  }
+                },
+                "required": [
+                  "state"
+                ]
+              }
+            },
+            "required": [
+              "job"
+            ]
+          },
+          "then": {
+            "properties": {
+              "prediction": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "job": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "QUEUED",
+                      "RUNNING",
+                      "FAILED",
+                      "UNKNOWN"
+                    ]
+                  }
+                },
+                "required": [
+                  "state"
+                ]
+              }
+            },
+            "required": [
+              "job"
+            ]
+          },
+          "then": {
+            "properties": {
+              "prediction": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,278 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agrisense:p2:proposed:contract:G02-SCHEDULER-JOBS-V1:success:1.0.0",
+  "title": "G02-SCHEDULER-JOBS-V1 proposed success response",
+  "description": "Proposed job timeline for one unit. Job states are distinct; an unknown outcome is never shown as success. This schema describes a proposed mock-only response; it is not a current backend contract and no runtime observation is claimed.",
+  "x-classification": "PROPOSED_MOCK_ONLY",
+  "x-production-approved": false,
+  "x-actual-backend-implementation-claim": false,
+  "x-contract": {
+    "contract_id": "G02-SCHEDULER-JOBS-V1",
+    "group": "G02",
+    "capability": "automation_status",
+    "method": "GET",
+    "path": "/api/v2/units/{unit_id}/scheduler/jobs",
+    "scope": "UNIT",
+    "authentication_required": true,
+    "roles": [
+      "OWNER",
+      "MANAGER",
+      "OPERATOR",
+      "VIEWER"
+    ],
+    "idempotent": false,
+    "async": false,
+    "classification": "PROPOSED_MOCK_ONLY",
+    "http_status": 200
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "request_id",
+    "scope",
+    "data"
+  ],
+  "properties": {
+    "contract": {
+      "allOf": [
+        {
+          "$ref": "urn:agrisense:p2:proposed:common:version-info:1.0.0"
+        },
+        {
+          "properties": {
+            "contract_id": {
+              "const": "G02-SCHEDULER-JOBS-V1"
+            }
+          }
+        }
+      ]
+    },
+    "request_id": {
+      "$ref": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0#/$defs/requestId"
+    },
+    "correlation_id": {
+      "$ref": "urn:agrisense:p2:proposed:common:operation-correlation:1.0.0#/$defs/correlationId"
+    },
+    "scope": {
+      "allOf": [
+        {
+          "$ref": "urn:agrisense:p2:proposed:common:scope-context:1.0.0"
+        },
+        {
+          "properties": {
+            "scope_level": {
+              "const": "UNIT"
+            }
+          }
+        }
+      ]
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "unit_id": {
+          "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/unitId"
+        },
+        "jobs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "job_id": {
+                "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/jobId"
+              },
+              "job_type": {
+                "type": "string",
+                "enum": [
+                  "IRRIGATION_EVALUATION",
+                  "VENTILATION_EVALUATION",
+                  "TELEMETRY_POLL",
+                  "REPORT_GENERATION",
+                  "MODEL_REFRESH"
+                ]
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "SCHEDULED",
+                  "RUNNING",
+                  "SUCCEEDED",
+                  "FAILED",
+                  "SKIPPED",
+                  "UNKNOWN"
+                ]
+              },
+              "scheduled_at_utc": {
+                "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/utcTimestamp"
+              },
+              "started_at_utc": {
+                "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/nullableUtcTimestamp"
+              },
+              "finished_at_utc": {
+                "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/nullableUtcTimestamp"
+              },
+              "window_id": {
+                "oneOf": [
+                  {
+                    "$ref": "urn:agrisense:p2:proposed:common:resource-identity:1.0.0#/$defs/windowId"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "outcome_code": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[a-z][a-z0-9_]{2,63}$"
+              }
+            },
+            "required": [
+              "job_id",
+              "job_type",
+              "state",
+              "scheduled_at_utc",
+              "started_at_utc",
+              "finished_at_utc",
+              "window_id",
+              "outcome_code"
+            ],
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "state": {
+                      "const": "SCHEDULED"
+                    }
+                  },
+                  "required": [
+                    "state"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "started_at_utc": {
+                      "type": "null"
+                    },
+                    "finished_at_utc": {
+                      "type": "null"
+                    },
+                    "outcome_code": {
+                      "type": "null"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "state": {
+                      "const": "RUNNING"
+                    }
+                  },
+                  "required": [
+                    "state"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "started_at_utc": {
+                      "type": "string"
+                    },
+                    "finished_at_utc": {
+                      "type": "null"
+                    },
+                    "outcome_code": {
+                      "type": "null"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "state": {
+                      "enum": [
+                        "SUCCEEDED",
+                        "FAILED",
+                        "SKIPPED"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "state"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "started_at_utc": {
+                      "type": "string"
+                    },
+                    "finished_at_utc": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "state": {
+                      "const": "FAILED"
+                    }
+                  },
+                  "required": [
+                    "state"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "outcome_code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "state": {
+                      "const": "UNKNOWN"
+                    }
+                  },
+                  "required": [
+                    "state"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "finished_at_utc": {
+                      "type": "null"
+                    },
+                    "outcome_code": {
+                      "type": "null"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "maxItems": 100
+        },
+        "pagination": {
+          "$ref": "urn:agrisense:p2:proposed:common:pagination:1.0.0"
+        }
+      },
+      "required": [
+        "unit_id",
+        "jobs",
+        "pagination"
+      ]
+    }
+  }
+}

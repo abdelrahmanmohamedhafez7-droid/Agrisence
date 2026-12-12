@@ -1,0 +1,232 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agrisense:p2:proposed:common:fixture-envelope:1.0.0",
+  "title": "Proposed mock-only synthetic fixture envelope",
+  "description": "Structure of every file under fixtures/proposed/. A fixture is synthetic and mock-only; it is never an observed backend response. The request and response body members are validated by the contract schemas named in schema_refs (delegated validation); this envelope validates the fixture metadata.",
+  "x-classification": "PROPOSED_MOCK_ONLY",
+  "x-production-approved": false,
+  "x-actual-backend-implementation-claim": false,
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "fixture_id",
+    "classification",
+    "production_approved",
+    "actual_backend_implementation_claim",
+    "synthetic_provenance",
+    "contract_id",
+    "contract_version",
+    "schema_version",
+    "variant",
+    "scenario",
+    "applicable_screen",
+    "http_method",
+    "mock_path",
+    "expected_status",
+    "scope",
+    "schema_refs",
+    "request_validation",
+    "request",
+    "response",
+    "integrity"
+  ],
+  "properties": {
+    "fixture_id": {
+      "type": "string",
+      "pattern": "^G0[1-6]-[A-Z0-9-]+-V[0-9]+__[a-z0-9_]+__[a-z0-9_]+$"
+    },
+    "classification": {
+      "const": "PROPOSED_MOCK_ONLY"
+    },
+    "production_approved": {
+      "const": false
+    },
+    "actual_backend_implementation_claim": {
+      "const": false
+    },
+    "synthetic_provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "synthetic",
+        "generator",
+        "authored_at_utc",
+        "source_observation",
+        "note"
+      ],
+      "properties": {
+        "synthetic": {
+          "const": true
+        },
+        "generator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "authored_at_utc": {
+          "$ref": "urn:agrisense:p2:proposed:common:timestamp-provenance:1.0.0#/$defs/utcTimestamp"
+        },
+        "source_observation": {
+          "type": "null"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "contract_id": {
+      "type": "string",
+      "pattern": "^G0[1-6]-[A-Z0-9-]+-V[0-9]+$"
+    },
+    "contract_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "variant": {
+      "type": "string",
+      "enum": [
+        "success",
+        "pending",
+        "failure",
+        "unavailable"
+      ]
+    },
+    "scenario": {
+      "type": "string",
+      "enum": [
+        "HAPPY_PATH",
+        "INVALID_INPUT",
+        "UNAUTHORIZED_SCOPE",
+        "UNAUTHENTICATED",
+        "RESOURCE_NOT_FOUND",
+        "UNSUPPORTED_CAPABILITY",
+        "UNKNOWN_OR_UNAVAILABLE_VALUE",
+        "CONFLICT",
+        "DUPLICATE_OPERATION",
+        "PROVIDER_DEGRADED",
+        "SERVICE_UNAVAILABLE",
+        "PENDING_OPERATION"
+      ]
+    },
+    "applicable_screen": {
+      "type": "string",
+      "pattern": "^SCR-[A-I][0-9]{2}$"
+    },
+    "http_method": {
+      "type": "string",
+      "enum": [
+        "GET",
+        "POST",
+        "PUT"
+      ]
+    },
+    "mock_path": {
+      "type": "string",
+      "pattern": "^/api/v2/"
+    },
+    "expected_status": {
+      "type": "integer",
+      "minimum": 200,
+      "maximum": 599
+    },
+    "scope": {
+      "oneOf": [
+        {
+          "$ref": "urn:agrisense:p2:proposed:common:scope-context:1.0.0"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "schema_refs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request",
+        "response"
+      ],
+      "properties": {
+        "request": {
+          "type": "string",
+          "pattern": "^urn:agrisense:p2:proposed:contract:.*:(request|no-body):1\\.0\\.0$"
+        },
+        "response": {
+          "type": "string",
+          "pattern": "^urn:agrisense:p2:proposed:contract:.*:(success|pending|failure|unavailable):1\\.0\\.0$"
+        }
+      }
+    },
+    "request_validation": {
+      "type": "string",
+      "enum": [
+        "VALID",
+        "INTENTIONALLY_INVALID"
+      ]
+    },
+    "request": {
+      "type": "object",
+      "x-delegated-validation": "schema_refs.request",
+      "description": "Proposed request (path_params, query, headers and optional body); validated by the contract request schema."
+    },
+    "response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "headers",
+        "body"
+      ],
+      "properties": {
+        "status": {
+          "type": "integer",
+          "minimum": 200,
+          "maximum": 599
+        },
+        "headers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "content-type"
+          ],
+          "properties": {
+            "content-type": {
+              "const": "application/json"
+            }
+          }
+        },
+        "body": {
+          "type": "object",
+          "x-delegated-validation": "schema_refs.response",
+          "description": "Proposed response body; validated by the contract response schema."
+        }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithm",
+        "canonicalization",
+        "sha256"
+      ],
+      "properties": {
+        "algorithm": {
+          "const": "sha256"
+        },
+        "canonicalization": {
+          "const": "json-sorted-keys-compact-utf8"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "description": "sha256 of this fixture object with the integrity member removed, serialized as compact UTF-8 JSON with sorted keys."
+    }
+  }
+}
