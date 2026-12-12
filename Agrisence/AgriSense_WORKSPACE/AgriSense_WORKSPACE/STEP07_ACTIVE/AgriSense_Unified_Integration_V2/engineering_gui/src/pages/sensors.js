@@ -1,5 +1,5 @@
 /** Sensor Studio: the fifteen channels, each field kept separate. */
-import { badge, table, sparkline, stateCard } from "../components/status.js";
+import { badge, table, sparkline, stateCard, el } from "../components/status.js";
 import { CHANNEL_IDS, CHANNEL_DEFINITIONS, QUALITY, PROVENANCE } from "../domain/channels.js";
 import { freshnessOf } from "../fixtures/channels.js";
 import { pageHeader, provenanceFooter, dataSourceLine, section } from "./common.js";
@@ -41,12 +41,14 @@ export function renderSensors(container, ctx) {
   filters.className = "sensor-filters";
   const search = document.createElement("input");
   search.type = "search";
+  search.dataset.focusKey = "sensor-search";
   search.placeholder = "Filter channels…";
   search.setAttribute("aria-label", "Filter channels");
   search.value = query;
   search.addEventListener("input", (event) => ctx.onFilterChange?.({ query: event.target.value }));
   filters.appendChild(search);
   const select = document.createElement("select");
+  select.dataset.focusKey = "sensor-quality";
   select.setAttribute("aria-label", "Filter by quality");
   while (select.firstChild) select.removeChild(select.firstChild);
   const all = document.createElement("option");
@@ -67,10 +69,11 @@ export function renderSensors(container, ctx) {
   const rows = filtered.map((reading) => {
     const def = CHANNEL_DEFINITIONS[reading.channel];
     const freshness = freshnessOf(reading);
-    const valueText = reading.value === null || reading.value === undefined ? "—" : `${reading.value}${def.unit && def.unit !== "count" && def.unit !== "boolean" ? ` ${def.unit}` : ""}`;
+    const absent = reading.value === null || reading.value === undefined;
+    const valueText = absent ? "—" : `${reading.value}${def.unit && def.unit !== "count" && def.unit !== "boolean" ? ` ${def.unit}` : ""}`;
     return [
-      { text: `${reading.channel}`, missing: false },
-      { text: valueText, missing: !reading.value },
+      { channel: reading.channel },
+      { text: valueText, missing: absent },
       { text: def.unit },
       { text: reading.provenance },
       { badge: QUALITY_BADGE[reading.quality] ? { kind: QUALITY_BADGE[reading.quality][0], label: QUALITY_BADGE[reading.quality][1] } : { kind: "unknown", label: reading.quality } },
@@ -79,10 +82,47 @@ export function renderSensors(container, ctx) {
     ];
   });
 
-  body.appendChild(table(["Channel", "Raw value", "Unit", "Provenance", "Quality", "Freshness", "Marker"], rows,
-    `${filtered.length} of ${readings.length} readings shown. A dash means no value; it is not zero.`));
+  const tableWrap = el("div", "table-wrap");
+  const tableNode = el("table");
+  tableNode.appendChild(el("caption", null, `${filtered.length} of ${readings.length} readings shown. A dash means no value; it is not zero.`));
+  const thead = el("thead");
+  const headRow = el("tr");
+  for (const header of ["Channel", "Raw value", "Unit", "Provenance", "Quality", "Freshness", "Marker"]) {
+    headRow.appendChild(el("th", null, header));
+  }
+  thead.appendChild(headRow);
+  tableNode.appendChild(thead);
+  const tbody = el("tbody");
+  for (const row of rows) {
+    const tr = el("tr");
+    const channelCell = el("td");
+    const button = el("button", "channel-select");
+    button.type = "button";
+    button.dataset.channel = row[0].channel;
+    button.dataset.focusKey = `channel-${row.channel}`;
+    button.setAttribute("aria-pressed", String(ctx.selectedChannel === row[0].channel));
+    button.textContent = row.channel;
+    button.addEventListener("click", () => ctx.onSelectChannel?.(row[0].channel));
+    channelCell.appendChild(button);
+    tr.appendChild(channelCell);
+    for (const cell of row.slice(1)) {
+      const td = el("td");
+      if (typeof cell === "string" || typeof cell === "number") td.textContent = cell;
+      else if (cell && typeof cell === "object") {
+        if (cell.badge) td.appendChild(badge(cell.badge.kind, cell.badge.label));
+        if (cell.text !== undefined && cell.text !== null) td.appendChild(document.createTextNode(String(cell.text)));
+        if (cell.missing) td.dataset.missing = "true";
+      }
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  }
+  tableNode.appendChild(tbody);
+  tableWrap.appendChild(tableNode);
+  body.appendChild(tableWrap);
 
   const detail = section("Selected channel", "the same record, unpacked");
+  detail.dataset.live = "polite";
   const selected = ctx.selectedChannel && readings.find((r) => r.channel === ctx.selectedChannel);
   if (!selected) {
     detail.appendChild(document.createElement("p"));
@@ -90,6 +130,7 @@ export function renderSensors(container, ctx) {
     body.appendChild(detail);
   } else {
     const def = CHANNEL_DEFINITIONS[selected.channel];
+    detail.appendChild(badge("synthetic", `selected: ${selected.channel}`));
     detail.appendChild(table(["Field", "Value"], [
       ["channel", selected.channel],
       ["raw value", selected.value === null ? "—" : String(selected.value)],

@@ -174,3 +174,46 @@ SHA-256 mismatches) and the remote inventory (30 heads, 0 tags) — is recorded 
 (`publication.p3_02`). The receipt and this status update are carried by a
 follow-up metadata commit; no commit embeds its own SHA, and the manifest
 excludes its own hash by construction.
+
+## 11. P3-03A hardening
+
+This section records the first incremental P3-03 checkpoint. It does not
+upgrade any capability status and does not claim browser acceptance.
+
+**Server.** `serve.mjs` now binds `127.0.0.1` by default and refuses a non-loopback
+binding unless `ALLOW_NON_LOOPBACK=1` is explicitly set. The raw request target
+is validated before URL parsing; dotfiles and hidden path components, raw and
+encoded traversal, double-encoded sequences, encoded separators, malformed
+percent encoding, control characters and null bytes are refused with controlled
+4xx responses. An explicit allowlist (`index.html`, `assets/`, `src/`) replaces
+"any file inside the root", and `realpath` containment still guards symlinks.
+The previous claim that a 404 for `/.git/config` demonstrated dotfile
+protection was withdrawn: the independent review reproduced the serving of an
+existing hidden file against the published P3-02 server, and the corrected
+server refuses it (see `evidence/P3-03A/01_REVIEW_DEFECT_REPRODUCTION.md` and
+`02_SERVER_HTTP_CONTROLS.md`).
+
+**Interaction.** Typing in the Sensor Studio filter no longer destroys focus or
+the typed value: the focused control is identified before the page rebuild and
+restored afterwards with its caret position. Channel rows are now buttons that
+report `aria-pressed` and open a selected-record table. Missing values use
+explicit `null`/`undefined` checks, so a legitimate `0` or `false` is no longer
+rendered as absent.
+
+**States and controls.** A disabled-profile attempt now produces an explicit
+unavailable state with a one-click return to `MOCK`; it issues no request and
+does not corrupt fixture data. Locale and theme toggles synchronize
+`aria-pressed` with the active value, and the static chrome and navigation
+translate through the existing message dictionary.
+
+**Adapter.** Endpoint lookup uses own-property membership, so inherited names
+such as `constructor` cannot resolve. A loopback origin alone no longer enables
+access: an explicit authorization or a verified isolation record is required.
+Where an endpoint contract is pinned, response projection keeps named fields;
+generic key filtering remains only as a documented fallback and is no longer
+described as a guarantee of secret-free output. Unknown parameters are rejected
+rather than silently ignored.
+
+**Tests.** `npm test` runs 87 assertions across eight files (55 P3-02 assertions
+plus 10 HTTP integration tests, 9 interaction invariants and 5 additional
+adapter tests). No browser was exercised.

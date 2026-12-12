@@ -156,3 +156,25 @@ P3-02 documentation set.
 - **Verification** — 55 dependency-free unit and static tests (`npm test`),
   plus a separate jsdom render smoke test covering all nine pages. No browser
   engine was available; no browser acceptance is claimed.
+
+## P3-03A — Hardening and foundational interaction fixes
+
+- **Static server** — loopback-by-default binding (`HOST` defaults to
+  `127.0.0.1`; non-loopback refused unless `ALLOW_NON_LOOPBACK=1`); raw request
+  target validated before URL parsing; dotfiles and hidden path components,
+  raw/encoded/double-encoded traversal, encoded separators, malformed percent
+  encoding, control characters and null bytes refused with 4xx; explicit asset
+  allowlist (`index.html`, `assets/`, `src/`); symlink containment retained.
+  `tests/httpServer.test.mjs` adds 10 HTTP-level positive and negative controls,
+  including an existing hidden marker file and a symlink escape.
+- **Interaction** — focus and caret preservation across Sensor Studio
+  re-renders; accessible channel selection with `aria-pressed` and a selected
+  record table; missing-value rendering now uses explicit `null`/`undefined`
+  checks so `0` and `false` stay visible.
+- **States and controls** — disabled-profile attempts produce an explicit
+  unavailable state with a one-click return to `MOCK`; locale and theme toggles
+  synchronize `aria-pressed`; static chrome and navigation labels translate.
+- **Adapter** — own-property endpoint lookup, isolation-gated enablement,
+  per-endpoint response projections, and rejection of unknown parameters.
+- **Evidence** — `evidence/P3-03A/` records the defect reproduction, HTTP
+  controls, interaction evidence, adapter results and remaining limitations.

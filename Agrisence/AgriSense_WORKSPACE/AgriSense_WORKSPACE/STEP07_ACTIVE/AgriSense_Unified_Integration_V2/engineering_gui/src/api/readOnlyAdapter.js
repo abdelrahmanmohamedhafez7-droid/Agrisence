@@ -75,9 +75,19 @@ export function validateIdentifier(name, value) {
   return value;
 }
 
+export function hasEndpoint(key) {
+  return typeof key === "string" && Object.prototype.hasOwnProperty.call(READ_ONLY_ENDPOINTS, key);
+}
+
+export function endpointKeys() {
+  return Object.freeze(Object.keys(READ_ONLY_ENDPOINTS));
+}
+
 export function resolveEndpoint(key) {
+  if (!hasEndpoint(key)) {
+    throw new SourceError(`endpoint not on the allowlist: ${String(key)}`, ERROR_CODES.UNKNOWN_ENDPOINT);
+  }
   const endpoint = READ_ONLY_ENDPOINTS[key];
-  if (!endpoint) throw new SourceError(`endpoint not on the allowlist: ${String(key)}`, ERROR_CODES.UNKNOWN_ENDPOINT);
   if (endpoint.path.includes("{param}")) {
     for (const [name, rule] of Object.entries(endpoint.params)) {
       if (!rule.pattern) throw new SourceError(`endpoint ${key} lacks an identifier rule`, ERROR_CODES.UNKNOWN_ENDPOINT);
@@ -99,6 +109,15 @@ export function buildRequestUrl(key, params = {}, origin) {
       throw new SourceError(`identifier ${name} for ${key} does not match ${rule.pattern}`, ERROR_CODES.INVALID_IDENTIFIER);
     }
     pathname = pathname.replace(`{${name}}`, encodeURIComponent(raw));
+  }
+  const allowedParams = new Set([
+    ...Object.keys(endpoint.params ?? {}),
+    ...(endpoint.query ?? [])
+  ]);
+  for (const name of Object.keys(params)) {
+    if (!allowedParams.has(name)) {
+      throw new SourceError(`parameter ${name} is not accepted by ${key}`, ERROR_CODES.INVALID_IDENTIFIER);
+    }
   }
   const base = validateOrigin(origin);
   const search = new URLSearchParams();
@@ -126,8 +145,32 @@ export function validateOrigin(origin) {
   return url.origin;
 }
 
-/** Removes fields that could leak host paths, configuration or secrets. */
-const SENSITIVE_KEY = /(path|file|secret|token|password|credential|config|env|key)/i;
+/**
+ * Explicit per-endpoint projections. Where an endpoint declares one, only the
+ * named top-level fields survive; generic key filtering is retained only as a
+ * documented fallback for endpoints whose contract is not yet pinned.
+ */
+const PROJECTIONS = Object.freeze({
+  health: ["status", "version", "bufferLength"],
+  "iot-status": ["connected", "adapters"],
+  "irrigation-state": ["day", "state", "water"],
+  "vent-state": ["state", "windows"],
+  components: ["components", "ruleVersions"],
+  "profiles-crops": ["profiles", "count"]
+});
+
+function projectPayload(keys, payload) {
+  if (payload === null || typeof payload !== "object") return payload;
+  if (Array.isArray(payload)) return payload.map((entry) => projectPayload(keys, entry));
+  const out = {};
+  for (const [name, value] of Object.entries(payload)) {
+    if (keys.includes(name)) out[name] = projectPayload(keys, value);
+  }
+  return out;
+}
+
+/** Fallback filter for endpoints without a pinned projection. */
+const SENSITIVE_KEY = /(path|file|secret|token|password|credential|config|env|private)/i;
 
 export function sanitizeResponse(payload) {
   if (payload === null || typeof payload !== "object") return payload;
@@ -140,15 +183,35 @@ export function sanitizeResponse(payload) {
   return out;
 }
 
+export function projectResponse(key, payload) {
+  const keys = PROJECTIONS[key];
+  return keys ? projectPayload(keys, payload) : sanitizeResponse(payload);
+}
+
 export class ReadOnlyBackendAdapter {
-  constructor({ origin = null, fetchImpl = globalThis.fetch, timeoutMs = 5000 } = {}) {
+  /**
+   * @param {object} options
+   * @param {string|null} options.origin loopback origin; a hostname alone proves nothing
+   * @param {boolean} [options.allowBackendAccess=false] explicit operator authorization
+   * @param {{verified?: boolean, isolatedStore?: boolean, note?: string}|null} [options.isolation]
+   *        record of the isolation proof for the private test backend
+   */
+  constructor({ origin = null, fetchImpl = globalThis.fetch, timeoutMs = 5000,
+    allowBackendAccess = false, isolation = null } = {}) {
     this.origin = origin;
     this.fetchImpl = fetchImpl;
     this.timeoutMs = timeoutMs;
+    this.allowBackendAccess = allowBackendAccess === true;
+    this.isolation = isolation ?? null;
+  }
+
+  get isolationVerified() {
+    return this.isolation !== null && this.isolation.verified === true && this.isolation.isolatedStore === true;
   }
 
   get enabled() {
     if (!this.origin) return false;
+    if (!this.allowBackendAccess && !this.isolationVerified) return false;
     try { validateOrigin(this.origin); return true; } catch { return false; }
   }
 
@@ -184,21 +247,32 @@ export class ReadOnlyBackendAdapter {
     if (!response.ok) throw new httpError(response.status, url);
     let payload;
     try { payload = await response.json(); } catch { throw new SourceError("backend returned invalid JSON", ERROR_CODES.HTTP_STATUS); }
+    const projected = hasProjection(key);
     return Object.freeze({
       key,
       url,
       generation,
       profile,
-      data: sanitizeResponse(payload),
-      sanitized: true
+      data: projected ? projectResponse(key, payload) : sanitizeResponse(payload),
+      projected,
+      sanitized: !projected
     });
   }
+}
+
+function hasProjection(key) {
+  return hasEndpoint(key) && Object.prototype.hasOwnProperty.call(PROJECTIONS, key);
 }
 
 function httpError(status, url) {
   return new SourceError(`backend returned HTTP ${status}`, ERROR_CODES.HTTP_STATUS, { status, url });
 }
 
-export function createReadOnlyAdapter(config) {
-  return new ReadOnlyBackendAdapter({ origin: config?.origin ?? null, timeoutMs: config?.timeoutMs ?? 5000 });
+export function createReadOnlyAdapter(config = {}) {
+  return new ReadOnlyBackendAdapter({
+    origin: config?.origin ?? null,
+    timeoutMs: config?.timeoutMs ?? 5000,
+    allowBackendAccess: config?.allowBackendAccess === true,
+    isolation: config?.isolation ?? null
+  });
 }

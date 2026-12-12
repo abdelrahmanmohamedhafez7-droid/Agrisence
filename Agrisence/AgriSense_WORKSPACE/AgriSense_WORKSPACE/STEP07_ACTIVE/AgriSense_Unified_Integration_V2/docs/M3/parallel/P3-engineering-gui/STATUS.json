@@ -1,11 +1,11 @@
 {
-  "schema": "p3-engineering-gui/status/v2",
+  "schema": "p3-engineering-gui/status/v3",
   "lane": "P3",
-  "checkpoint": "P3-02_UX_AND_ARCHITECTURE",
-  "assignment": "Assignment 02 — Part B: P3-02 UX and executable architecture foundation",
-  "subject": "Standalone engineering shell under engineering_gui/ plus the P3-02 documentation set",
-  "final_disposition": "P3_02_PARTIAL_CHECKPOINT_PUBLISHED_WITH_ACTUAL_BLOCKER",
-  "revision_disposition": "P3_02_FOUNDATION_IMPLEMENTED_VALIDATED_AND_PUBLISHED",
+  "checkpoint": "P3-03A_HARDENING",
+  "assignment": "Assignment 05 — P3-03 incremental checkpoint A: server security, interaction and adapter hardening",
+  "subject": "Hardening of the published P3-02 shell: static-server boundary, focus/selection behaviour and read-only adapter authorization",
+  "final_disposition": "P3_03A_HARDENING_LOCAL_VALIDATION_COMPLETE_PENDING_PUBLICATION",
+  "revision_disposition": "P3_03A_HARDENING_IMPLEMENTED_NOT_YET_PUBLISHED",
   "disposition_reasons": [
     "P3-01 and P3-01-R1 were accepted as bounded inputs; no discovery work was repeated.",
     "The shell is implemented under engineering_gui/ with nine navigable pages, two source profiles (MOCK default; READ_ONLY_BACKEND declared and disabled), EN/AR switching and light/dark themes.",
@@ -35,14 +35,25 @@
     "Simulator persistence correction applied to architecture documents and decisions (SQLite-backed backend services are not executed in the browser).",
     "P3-02 documentation set and fixture contract added; P3-02 records appended to the feature matrix without altering P3-01 records.",
     "P3-02 scenarios S40–S59 added to the scenario matrix.",
-    "R1 validator extended with committed-delta scope, staged-delta scope, manifest completeness and five negative controls."
+    "R1 validator extended with committed-delta scope, staged-delta scope, manifest completeness and five negative controls.",
+    "serve.mjs hardened: loopback default, non-loopback refusal, raw-target validation, dotfile/hidden-path denial, single-decode traversal policy, asset allowlist, controlled 4xx errors.",
+    "HTTP integration tests added (10) covering positive and negative controls against real handler responses.",
+    "Sensor filter focus and caret preservation implemented; channel selection implemented with aria-pressed and a selected-record table.",
+    "Missing-value rendering corrected to explicit null/undefined checks; zero and false remain visible.",
+    "Locale and theme toggles now synchronize aria-pressed; static chrome and navigation translate.",
+    "Profile failure exposes an explicit unavailable state with a one-click return to MOCK; no request is issued.",
+    "Read-only adapter: own-property endpoint lookup, isolation-gated enablement, per-endpoint response projections, unknown-parameter rejection.",
+    "P3-03A evidence directory added under evidence/P3-03A/."
   ],
   "remaining": [
     "Independent review of this checkpoint.",
     "Real-browser acceptance (layout, keyboard, locale, theme, read-only-disabled behaviour) remains an open gate.",
     "Assistive-technology pass not performed.",
     "READ_ONLY_BACKEND remains disabled until a private isolated test backend and its isolation proof exist.",
-    "P3-03 full functional implementation (not authorized by this checkpoint)."
+    "P3-03 full functional implementation (not authorized by this checkpoint).",
+    "Real-browser confirmation of focus, selection and keyboard behaviour (no browser engine available).",
+    "Actual isolated backend and its isolation proof (not present; READ_ONLY_BACKEND stays disabled).",
+    "Full P3-03 functional pages (P3-03B/C/D)."
   ],
   "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "base_tree": "2857740bc8733b6db5336f855138c854a476c451",
@@ -256,6 +267,28 @@
     "real_browser": {
       "status": "NOT_RUN",
       "reason": "no browser binary in the environment; the Playwright-managed Chromium download was refused by the network allowlist (registry.npmjs.org reachable, browser CDN not)"
+    },
+    "p3_03a": {
+      "command": "cd engineering_gui && npm test",
+      "exit_code": 0,
+      "passed": 87,
+      "failed": 0,
+      "files": {
+        "contracts": 5,
+        "domain": 10,
+        "fixtures": 13,
+        "httpServer": 10,
+        "interaction": 9,
+        "profile": 8,
+        "readOnlyAdapter": 13,
+        "staticStructure": 9
+      },
+      "scope": "unit, static and HTTP-level assertions; no browser execution"
+    },
+    "p3_03a_http_probe": {
+      "command": "curl --path-as-is against the P3-03A server",
+      "result": "dotfile marker 404; raw and encoded traversal 400; double-encoded 400; malformed percent 400; symlink escape 403/404; POST 405; non-loopback bind refused",
+      "exit_code": 0
     }
   },
   "blockers": [
@@ -265,9 +298,10 @@
     "L-08: F04 G5 CAPTURE_ADMISSION_BLOCKER",
     "G01 tenant/ownership model not accepted; owner-data connectivity therefore excluded",
     "G03 capture admission not implemented",
-    "G04 alert/incident store not implemented"
+    "G04 alert/incident store not implemented",
+    "P3-03A: no browser engine; real-browser acceptance remains blocked (see evidence/P3-03A/05_REMAINING_LIMITATIONS.md)"
   ],
-  "next_action": "Independent review of the P3-02 foundation; browser acceptance and backend enablement remain separate gates.",
+  "next_action": "Publish the P3-03A hardening checkpoint, then continue with P3-03B (overview, sensor studio, journeys, diagnostics).",
   "general_central_review_required": false,
   "owner_action_required": false,
   "acceptance_flags": {
@@ -347,10 +381,34 @@
       "browser": "not run"
     }
   },
-  "publication_state_at_commit_time": "published",
+  "publication_state_at_commit_time": "not_published",
   "browser_runtime_qualification": {
     "status": "NOT_RUN",
     "reason": "no browser binary available; Playwright-managed Chromium 131.0.6778.33 download failed with 'Download failure, code=1' because the browser CDN is outside the allowed network allowlist",
     "asserted": false
+  },
+  "p3_03a_scope": {
+    "server": {
+      "default_host": "127.0.0.1",
+      "non_loopback": "refused unless ALLOW_NON_LOOPBACK=1",
+      "allowlist": [
+        "index.html",
+        "assets/",
+        "src/"
+      ]
+    },
+    "interaction": {
+      "filter_focus_preserved": true,
+      "channel_selection": true,
+      "profile_recovery": true,
+      "locale_theme_pressed_state": true
+    },
+    "adapter": {
+      "own_property_lookup": true,
+      "isolation_required": true,
+      "projections": true,
+      "unknown_parameters_rejected": true
+    },
+    "browser_engine": "none available; DOM-level jsdom harness only"
   }
 }

@@ -695,6 +695,184 @@ classification, and planned test type.
 * **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
 * **Planned test type:** static test.
 
+### S60 — Server binds loopback by default
+
+* **Provenance:** `engineering_gui/serve.mjs` (P3-03A).
+* **Applicable features:** P3-A-10.
+* **Preconditions:** clean checkout; no `HOST` environment variable.
+* **Input:** start the server and read the startup banner.
+* **Expected behaviour:** binds `127.0.0.1`; no public listener.
+* **Safety invariant:** the review surface is not reachable from untrusted
+  interfaces by default.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** HTTP integration test (`tests/httpServer.test.mjs`).
+* **Execution:** executed; banner reports `127.0.0.1`.
+
+### S61 — Non-loopback binding is refused
+
+* **Provenance:** `engineering_gui/serve.mjs` (P3-03A).
+* **Applicable features:** P3-A-10.
+* **Preconditions:** `HOST=0.0.0.0`.
+* **Input:** start the server.
+* **Expected behaviour:** process exits non-zero with a refusal message; no
+  listener is created.
+* **Safety invariant:** exposing a public listener requires separate
+  authorization (`ALLOW_NON_LOOPBACK=1`), never a default.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** process-level test.
+* **Execution:** executed; exit code 1, stderr contains `refusing to bind`.
+
+### S62 — An existing hidden file is not served
+
+* **Provenance:** `engineering_gui/tests/httpServer.test.mjs` (P3-03A).
+* **Applicable features:** P3-A-10.
+* **Preconditions:** a harmless marker file is created inside the served root.
+* **Input:** `GET /.p3-review-marker`.
+* **Expected behaviour:** 404 and the marker body is not returned.
+* **Safety invariant:** dotfile protection does not depend on file existence.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** HTTP integration test.
+* **Execution:** executed; 404, marker content absent; marker removed afterwards.
+
+### S63 — Raw traversal segments are refused
+
+* **Provenance:** `engineering_gui/tests/httpServer.test.mjs` (P3-03A).
+* **Applicable features:** P3-A-10.
+* **Preconditions:** none.
+* **Input:** `GET /../package.json`, `GET /src/../package.json`.
+* **Expected behaviour:** 400.
+* **Safety invariant:** `..` never reaches filesystem resolution.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** HTTP integration test.
+* **Execution:** executed; both 400.
+
+### S64 — Encoded traversal is refused before normalisation
+
+* **Provenance:** `engineering_gui/serve.mjs` (P3-03A).
+* **Applicable features:** P3-A-10.
+* **Preconditions:** none.
+* **Input:** `GET /%2e%2e/package.json`, `GET /src/%2e%2e/package.json`.
+* **Expected behaviour:** 400.
+* **Safety invariant:** the raw target is validated before URL parsing.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** HTTP integration test.
+* **Execution:** executed; both 400.
+
+### S65 — Double-encoded traversal is refused
+
+* **Provenance:** `engineering_gui/tests/httpServer.test.mjs` (P3-03A).
+* **Applicable features:** P3-A-10.
+* **Preconditions:** none.
+* **Input:** `GET /%252e%252e/package.json`.
+* **Expected behaviour:** 400; no second decode is performed.
+* **Safety invariant:** decoding once prevents path-interpretation ambiguity.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** HTTP integration test.
+* **Execution:** executed; 400.
+
+### S66 — Encoded separators and malformed escapes are refused
+
+* **Provenance:** `engineering_gui/tests/httpServer.test.mjs` (P3-03A).
+* **Applicable features:** P3-A-10.
+* **Preconditions:** none.
+* **Input:** `GET /..%2f..%2fetc/passwd`, `GET /%2e%2e%5c%2e%2e%5cetc%5cpasswd`, `GET /%zz`, `GET /%00`.
+* **Expected behaviour:** 400 (the malformed case previously produced 500).
+* **Safety invariant:** no ambiguous separators; no control characters.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** HTTP integration test.
+* **Execution:** executed; all 400.
+
+### S67 — Symlink escape is refused
+
+* **Provenance:** `engineering_gui/tests/httpServer.test.mjs` (P3-03A).
+* **Applicable features:** P3-A-10.
+* **Preconditions:** a symlink inside the root points at a file outside it.
+* **Input:** `GET /.p3-link-outside`.
+* **Expected behaviour:** 403 or 404; outside content absent.
+* **Safety invariant:** `realpath` containment is enforced after resolution.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** HTTP integration test (skipped where symlinks are
+  unavailable).
+* **Execution:** executed; link removed afterwards.
+
+### S68 — The asset allowlist excludes repository files
+
+* **Provenance:** `engineering_gui/serve.mjs` (P3-03A).
+* **Applicable features:** P3-A-10.
+* **Preconditions:** none.
+* **Input:** `GET /package.json`, `/tests/domain.test.mjs`, `/README.md`.
+* **Expected behaviour:** 404.
+* **Safety invariant:** only `index.html`, `assets/` and `src/` are servable.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** HTTP integration test.
+* **Execution:** executed; all 404.
+
+### S69 — Sensor filter preserves focus and typed input
+
+* **Provenance:** `engineering_gui/src/main.js`, `src/pages/sensors.js` (P3-03A).
+* **Applicable features:** P3-B-17.
+* **Preconditions:** `#/sensors` rendered.
+* **Input:** focus the filter, type `temp`.
+* **Expected behaviour:** the rebuilt input keeps `value="temp"` and focus.
+* **Safety invariant:** typing is never interrupted by a re-render.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** DOM harness plus static test.
+* **Execution:** DOM harness passed; `tests/interaction.test.mjs` 9/9.
+
+### S70 — Channel selection is exposed and keyboard-operable
+
+* **Provenance:** `engineering_gui/src/pages/sensors.js` (P3-03A).
+* **Applicable features:** P3-B-18.
+* **Preconditions:** `#/sensors` rendered.
+* **Input:** activate the `temperature` row button.
+* **Expected behaviour:** `aria-pressed="true"` on the rebuilt button and the
+  selected record's field table appears.
+* **Safety invariant:** selection changes only local presentation.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** DOM harness.
+* **Execution:** DOM harness passed; static test asserts the wiring.
+
+### S71 — Missing, zero and false remain distinct
+
+* **Provenance:** `engineering_gui/src/pages/sensors.js` (P3-03A).
+* **Applicable features:** P3-B-19.
+* **Preconditions:** a `0` reading and a `null` reading both present.
+* **Input:** render the table.
+* **Expected behaviour:** `0` displays as `0`; `null` displays as an em dash.
+* **Safety invariant:** missing never becomes zero.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** source assertion plus fixture inspection.
+* **Execution:** `tests/interaction.test.mjs` asserts the explicit
+  null/undefined check; no fabricated zero.
+
+### S72 — Locale and theme controls report their pressed state
+
+* **Provenance:** `engineering_gui/src/main.js`, `src/locale.js` (P3-03A).
+* **Applicable features:** P3-B-20.
+* **Preconditions:** `#/sensors` rendered.
+* **Input:** activate the locale and theme toggles.
+* **Expected behaviour:** `lang`/`dir`, `aria-pressed` and `data-theme` change
+  together; navigation labels translate.
+* **Safety invariant:** state is not conveyed by label alone.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** DOM harness.
+* **Execution:** DOM harness passed.
+
+### S73 — Adapter refuses inherited keys and unverified loopback origins
+
+* **Provenance:** `engineering_gui/src/api/readOnlyAdapter.js` (P3-03A).
+* **Applicable features:** P3-C-05, P3-C-06.
+* **Preconditions:** none.
+* **Input:** resolve `constructor`; construct an adapter with a loopback origin
+  and no isolation record.
+* **Expected behaviour:** `UNKNOWN_ENDPOINT`; `enabled === false`.
+* **Safety invariant:** a loopback hostname is not proof of an isolated test
+  backend.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** unit test.
+* **Execution:** executed; `tests/readOnlyAdapter.test.mjs` 13/13.
+
+
 ## 3. Coverage summary
 
 | Dimension | Coverage |
@@ -742,6 +920,17 @@ classification, and planned test type.
 | Static server containment | S57 |
 | Accessibility structure | S58 |
 | Dependency and asset discipline | S59 |
+| Server loopback default and binding refusal | S60, S61 |
+| Hidden-file refusal (existing file) | S62 |
+| Raw and encoded traversal | S63, S64 |
+| Double-encoded traversal and separators | S65, S66 |
+| Symlink escape | S67 |
+| Asset allowlist boundaries | S68 |
+| Filter focus and typed-input preservation | S69 |
+| Channel selection accessibility | S70 |
+| Missing versus zero/false | S71 |
+| Locale and theme pressed state | S72 |
+| Adapter key and isolation gating | S73 |
 | Non-GET or unverified-route eligibility | S38 |
 
 ## 4. Explicit non-claims
@@ -755,6 +944,10 @@ classification, and planned test type.
 * S37–S39 encode the P3-01-R1 correction that transport admissibility and
   side-effect safety are separate dimensions; they do not change any capability
   status recorded in the feature matrix.
+* S60–S73 are P3-03A hardening scenarios. Several were executed as HTTP or
+  unit assertions; the DOM-level checks were run in a scratch harness and are
+  not browser evidence. No scenario in this block claims real-browser or
+  assistive-technology acceptance.
 * S40–S59 are P3-02 shell scenarios. They specify behaviour of the engineering
   studio under MOCK; none of them was executed in a browser, and several are
   deliberately marked `IMPLEMENTED_NOT_VERIFIED` because only unit or static

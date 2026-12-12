@@ -8,6 +8,9 @@ import {
   validateIdentifier,
   validateOrigin,
   sanitizeResponse,
+  projectResponse,
+  hasEndpoint,
+  endpointKeys,
   resolveEndpoint,
   ReadOnlyBackendAdapter
 } from "../src/api/readOnlyAdapter.js";
@@ -24,6 +27,12 @@ test("the adapter exposes eighteen symbolic GET templates", () => {
   }
   assert.equal(resolveEndpoint("health").path, "/api/v1/health");
   assert.throws(() => resolveEndpoint("../../admin"), /not on the allowlist/);
+  // Prototype-inherited names must never be mistaken for allowlisted keys.
+  for (const inherited of ["constructor", "toString", "hasOwnProperty", "__proto__"]) {
+    assert.equal(hasEndpoint(inherited), false, `${inherited} must not resolve`);
+    assert.throws(() => resolveEndpoint(inherited), /not on the allowlist/);
+  }
+  assert.deepEqual(endpointKeys().length, 18);
 });
 
 test("symbolic identifiers are encoded, never interpolated raw", () => {
@@ -51,9 +60,20 @@ test("only loopback origins without credentials are accepted", () => {
 });
 
 test("query parameters are restricted to the endpoint allowlist", () => {
-  const url = buildRequestUrl("irrigation-state", { day: "2026-12-12", token: "leak" }, ORIGIN);
-  assert.equal(url.includes("token"), false);
-  assert.equal(buildRequestUrl("health", { day: "2026-12-12" }, ORIGIN), `${ORIGIN}/api/v1/health`);
+  const url = buildRequestUrl("irrigation-state", { day: "2026-12-12" }, ORIGIN);
+  assert.equal(url, `${ORIGIN}/api/v1/irrigation/state?day=2026-12-12`);
+  assert.throws(() => buildRequestUrl("irrigation-state", { day: "2026-12-12", token: "leak" }, ORIGIN),
+    /not accepted/);
+  assert.throws(() => buildRequestUrl("health", { day: "2026-12-12" }, ORIGIN), /not accepted/);
+});
+
+test("explicit projections keep only named fields", () => {
+  const projected = projectResponse("health", {
+    status: "ok", version: "1.4", bufferLength: 7, db_path: "/var/lib/x.sqlite", token: "abc"
+  });
+  assert.deepEqual(projected, { status: "ok", version: "1.4", bufferLength: 7 });
+  const fallback = projectResponse("config", { status: "ok", db_path: "/var/lib/x.sqlite" });
+  assert.deepEqual(fallback, { status: "ok" });
 });
 
 test("response sanitisation drops internal paths and credentials", () => {
@@ -72,13 +92,26 @@ test("the adapter is inert without a configured origin", async () => {
   await assert.rejects(() => adapter.request("health"), /not configured/);
 });
 
+test("a loopback origin alone does not enable backend access", async () => {
+  const adapter = new ReadOnlyBackendAdapter({ origin: ORIGIN, fetchImpl: async () => ({ ok: true, status: 200, json: async () => ({}) }) });
+  assert.equal(adapter.enabled, false);
+  await assert.rejects(() => adapter.request("health"), /not configured/);
+  const verified = new ReadOnlyBackendAdapter({
+    origin: ORIGIN,
+    isolation: { verified: true, isolatedStore: true, note: "private test store" },
+    fetchImpl: async () => ({ ok: true, status: 200, json: async () => ({ status: "ok" }) })
+  });
+  assert.equal(verified.enabled, true);
+  assert.equal(verified.isolationVerified, true);
+});
+
 test("the adapter performs a GET with redirects and credentials refused", async () => {
   const seen = [];
   const fetchImpl = async (url, options) => {
     seen.push({ url, options });
     return { ok: true, status: 200, json: async () => ({ status: "ok", value: 1 }) };
   };
-  const adapter = new ReadOnlyBackendAdapter({ origin: ORIGIN, fetchImpl });
+  const adapter = new ReadOnlyBackendAdapter({ origin: ORIGIN, fetchImpl, allowBackendAccess: true });
   const result = await adapter.request("health", {}, { generation: 3, profile: "READ_ONLY_BACKEND" });
   assert.equal(result.data.status, "ok");
   assert.equal(seen[0].options.method, "GET");
@@ -90,15 +123,25 @@ test("the adapter performs a GET with redirects and credentials refused", async 
 test("HTTP failures surface as typed errors with no fallback", async () => {
   const adapter = new ReadOnlyBackendAdapter({
     origin: ORIGIN,
+    allowBackendAccess: true,
     fetchImpl: async () => ({ ok: false, status: 503, json: async () => ({}) })
   });
   await assert.rejects(() => adapter.request("health"), (error) => error.code === "HTTP_STATUS" && error.details.status === 503);
 });
 
 test("network failures and aborts are distinguishable", async () => {
-  const failing = new ReadOnlyBackendAdapter({ origin: ORIGIN, fetchImpl: async () => { throw new Error("ECONNREFUSED"); } });
+  const failing = new ReadOnlyBackendAdapter({ origin: ORIGIN, allowBackendAccess: true, fetchImpl: async () => { throw new Error("ECONNREFUSED"); } });
   await assert.rejects(() => failing.request("health"), (error) => error.code === "NETWORK");
   const controller = new AbortController();
   controller.abort();
   await assert.rejects(() => failing.request("health", {}, { signal: controller.signal }), /cancelled/);
+});
+
+test("invalid JSON and unexpected shapes are rejected", async () => {
+  const adapter = new ReadOnlyBackendAdapter({
+    origin: ORIGIN,
+    allowBackendAccess: true,
+    fetchImpl: async () => ({ ok: true, status: 200, json: async () => { throw new SyntaxError("bad"); } })
+  });
+  await assert.rejects(() => adapter.request("health"), /invalid JSON/);
 });

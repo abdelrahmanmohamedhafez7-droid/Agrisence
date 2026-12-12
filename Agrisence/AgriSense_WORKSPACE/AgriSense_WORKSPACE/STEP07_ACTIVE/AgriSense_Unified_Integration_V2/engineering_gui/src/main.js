@@ -38,6 +38,45 @@ const profile = new ProfileController(DEFAULT_PROFILE);
 const state = new SourceState(DEFAULT_PROFILE);
 const source = createMockSource();
 
+/**
+ * A filter change must not destroy the element the user is typing into. The
+ * renderer rebuilds the page, so the focused control is identified before the
+ * rebuild and restored afterwards, together with its caret position.
+ */
+function captureFocus() {
+  const active = document.activeElement;
+  if (!active || !dom.main.contains(active)) return null;
+  const key = active.dataset?.focusKey || active.id;
+  if (!key) return null;
+  const token = { key };
+  if (typeof active.selectionStart === "number") {
+    token.start = active.selectionStart;
+    token.end = active.selectionEnd ?? active.selectionStart;
+  }
+  return token;
+}
+
+function restoreFocus(token) {
+  if (!token) return;
+  const candidates = dom.main.querySelectorAll("[data-focus-key], [id]");
+  for (const node of candidates) {
+    const key = node.dataset?.focusKey || node.id;
+    if (key !== token.key) continue;
+    if (typeof node.focus === "function") node.focus({ preventScroll: true });
+    if (token.start !== null && typeof node.setSelectionRange === "function") {
+      try { node.setSelectionRange(token.start, token.end); } catch { /* not text-entry */ }
+    }
+    return;
+  }
+}
+
+function resetToMock() {
+  lastError = null;
+  state.reset();
+  profile.select("MOCK");
+  refresh();
+}
+
 let snapshot = null;
 let selectedJourney = null;
 let selectedChannel = null;
@@ -99,6 +138,13 @@ function renderSourceFailure(container, ctx) {
   noteNode.className = "small muted";
   noteNode.textContent = "No fallback to another source is performed. The MOCK profile remains available and unaffected.";
   container.appendChild(noteNode);
+
+  const recovery = document.createElement("button");
+  recovery.type = "button";
+  recovery.className = "button";
+  recovery.textContent = "Return to MOCK fixtures";
+  recovery.addEventListener("click", () => resetToMock());
+  container.appendChild(recovery);
 }
 
 function render({ announce = false } = {}) {
@@ -116,6 +162,7 @@ function render({ announce = false } = {}) {
   dom.source.setAttribute("aria-label", `Active source: ${state.profile}`);
 
   const container = dom.pages.get(pageId);
+  const focusToken = captureFocus();
   while (container.firstChild) container.removeChild(container.firstChild);
 
   const ctx = {
@@ -136,6 +183,7 @@ function render({ announce = false } = {}) {
       render();
     },
     onSelectJourney: (id) => { selectedJourney = id; render(); },
+    onSelectChannel: (channel) => { selectedChannel = channel; render(); },
     scenario: currentScenario(),
     irrigationVariant,
     onIrrigationVariant: (value) => { irrigationVariant = value; render(); },
@@ -157,6 +205,7 @@ function render({ announce = false } = {}) {
     return;
   }
   renderer(container, ctx);
+  restoreFocus(focusToken);
   if (announce) dom.announce.textContent = `Showing ${pageId}`;
 }
 
@@ -183,9 +232,7 @@ dom.profile.addEventListener("change", (event) => {
       "READ_ONLY_BACKEND is disabled until a private isolated test backend is configured and verified",
       "PROFILE_DISABLED"
     );
-    state.state = STATE.UNAVAILABLE;
-    state.error = lastError;
-    state.actionsEnabled = false;
+    state.unavailable(lastError);
     event.target.value = "MOCK";
     render({ announce: true });
     return;
@@ -199,6 +246,9 @@ dom.profile.addEventListener("change", (event) => {
 dom.localeToggle.addEventListener("click", () => {
   const next = locale.locale === "en" ? "ar" : "en";
   locale.set(next);
+  applyDocumentLocale(next);
+  dom.localeToggle.setAttribute("aria-pressed", String(next === "ar"));
+  dom.localeToggle.textContent = next === "ar" ? "EN" : "AR";
   render();
 });
 

@@ -63,6 +63,23 @@ export class SourceState {
     this.actionsEnabled = false;
   }
 
+  /** A profile that is declared but cannot be used is an explicit unavailable state. */
+  unavailable(error) {
+    this.state = STATE.UNAVAILABLE;
+    this.error = error ?? null;
+    this.data = null;
+    this.actionsEnabled = false;
+  }
+
+  /** Returns the same profile to a clean loading state without inventing data. */
+  reset() {
+    this.state = STATE.LOADING;
+    this.error = null;
+    this.data = null;
+    this.actionsEnabled = false;
+    this.staleSince = null;
+  }
+
   clearForProfile(nextProfile) {
     this.generation += 1;
     this.profile = nextProfile;

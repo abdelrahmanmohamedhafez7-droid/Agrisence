@@ -12,19 +12,35 @@
         "enabled": false,
         "origin": null,
         "require_loopback": true,
-        "allowed_methods": ["GET"],
-        "allowlist_file": "docs/M3/parallel/P3-engineering-gui/READ_ONLY_ADAPTER_ALLOWLIST.json"
+        "allowed_methods": [
+          "GET"
+        ],
+        "allowlist_file": "docs/M3/parallel/P3-engineering-gui/READ_ONLY_ADAPTER_ALLOWLIST.json",
+        "requires_isolation_proof": true,
+        "allow_backend_access": false,
+        "isolation": {
+          "verified": false,
+          "isolatedStore": false,
+          "note": "no isolated test backend exists in this workspace"
+        }
       }
     }
   },
   "ui": {
     "locale_default": "en",
-    "supported_locales": ["en", "ar"],
+    "supported_locales": [
+      "en",
+      "ar"
+    ],
     "theme_default": "light",
-    "theme_supported": ["light", "dark"]
+    "theme_supported": [
+      "light",
+      "dark"
+    ]
   },
   "isolation": {
     "note": "A future isolated backend simulator must use a dedicated store and must not share owner data. It is not the READ_ONLY_BACKEND profile.",
-    "simulator": "not_implemented"
+    "simulator": "not_implemented",
+    "backend_access": "denied until an isolation proof records verified=true and isolatedStore=true"
   }
 }

@@ -17,8 +17,9 @@ cd engineering_gui
 node serve.mjs
 ```
 
-Then open <http://127.0.0.1:8080>. The server binds `0.0.0.0` so it also works
-behind a preview proxy; override the port with `PORT=9000 node serve.mjs`.
+Then open <http://127.0.0.1:8080>. The server binds loopback only by default;
+override the port with `PORT=9000 node serve.mjs`. A non-loopback binding is
+refused unless `ALLOW_NON_LOOPBACK=1` is set explicitly.
 
 To run the tests:
 

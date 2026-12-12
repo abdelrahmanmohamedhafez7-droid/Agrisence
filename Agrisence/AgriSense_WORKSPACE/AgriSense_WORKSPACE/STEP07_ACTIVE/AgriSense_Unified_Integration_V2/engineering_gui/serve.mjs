@@ -3,12 +3,22 @@
  * Dependency-free static server for the engineering studio.
  *
  * Usage:  node serve.mjs [port]      (default 8080, or PORT env)
- * Binds 0.0.0.0 so the sandbox preview proxy can reach it.
  *
- * Security posture: serves only files inside this directory, rejects
- * traversal and encoded-dot tricks, refuses symlinks that escape the root,
- * and never exposes dotfiles or the repository's parent directories.
+ * Security posture (P3-03A):
+ *   - binds to loopback by default (HOST=127.0.0.1) and refuses a non-loopback
+ *     binding unless a separate explicit opt-in is present;
+ *   - validates the raw request target BEFORE any URL normalisation, so encoded
+ *     traversal survives long enough to be recognised and refused;
+ *   - denies dotfiles and hidden path components, raw and encoded traversal,
+ *     double-encoded sequences, ambiguous separators, malformed percent
+ *     encoding, null bytes and control characters;
+ *   - resolves symlinks and refuses anything that escapes the served root;
+ *   - serves an explicit allowlist (index.html, assets/, src/) instead of "any
+ *     file that happens to exist inside this directory";
+ *   - answers malformed or prohibited paths with controlled 4xx responses and
+ *     never echoes filesystem paths.
  */
+
 import http from "node:http";
 import fs from "node:fs";
 import fsp from "node:fs/promises";
@@ -17,8 +27,13 @@ import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = HERE;
+const DEFAULT_HOST = "127.0.0.1";
+const LOOPBACK_HOSTS = new Set(["127.0.0.1", "127.0.0.2", "::1", "localhost"]);
 const PORT = Number(process.env.PORT ?? process.argv[2] ?? 8080);
-const HOST = process.env.HOST ?? "0.0.0.0";
+
+const DEFAULT_DENIED = new Set([
+  "node_modules", "__pycache__", ".git", ".hg", ".svn", ".cache", ".arena"
+]);
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -31,25 +46,104 @@ const MIME = {
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
   ".webp": "image/webp",
-  ".ico": "image/x-icon",
-  ".md": "text/markdown; charset=utf-8",
-  ".txt": "text/plain; charset=utf-8",
-  ".woff2": "font/woff2"
+  ".ico": "image/x-icon"
 };
 
-const HOP_BY_HOP = new Set([
-  "connection", "keep-alive", "proxy-authenticate", "proxy-authorization",
-  "te", "trailers", "transfer-encoding", "upgrade"
-]);
-
-function send(res, status, headers, body) {
-  res.writeHead(status, headers);
-  res.end(body);
+class HttpError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
 }
 
-async function resolveSafe(relPath) {
-  const decoded = decodeURIComponent(relPath.split("?")[0]);
-  const candidate = path.resolve(ROOT, "." + path.posix.normalize(decoded));
+/** A non-loopback bind is a separate authorization, not a default. */
+function resolveHost() {
+  const requested = process.env.HOST ?? DEFAULT_HOST;
+  if (LOOPBACK_HOSTS.has(requested)) return requested;
+  if (process.env.ALLOW_NON_LOOPBACK === "1") return requested;
+  throw new Error(
+    `refusing to bind ${requested}: this server defaults to ${DEFAULT_HOST} and exposes no public listener ` +
+    "without an explicit ALLOW_NON_LOOPBACK=1 authorization"
+  );
+}
+
+const HOST = resolveHost();
+
+function decodeSegment(segment) {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    throw new HttpError(400, "Malformed percent encoding");
+  }
+}
+
+/**
+ * Validate the raw request target before URL parsing normalises it away.
+ * Returns the decoded pathname (still starting with "/") and the raw query.
+ */
+function validateRawTarget(rawTarget) {
+  if (typeof rawTarget !== "string" || rawTarget.length === 0) {
+    throw new HttpError(400, "Missing request target");
+  }
+  if (/[\u0000-\u001f\u007f]/.test(rawTarget)) {
+    throw new HttpError(400, "Control characters are not permitted in a request target");
+  }
+  if (rawTarget.includes("\\")) {
+    throw new HttpError(400, "Backslash separators are not permitted");
+  }
+
+  const hashIndex = rawTarget.indexOf("#");
+  const withoutFragment = hashIndex === -1 ? rawTarget : rawTarget.slice(0, hashIndex);
+  const queryIndex = withoutFragment.indexOf("?");
+  const rawPath = queryIndex === -1 ? withoutFragment : withoutFragment.slice(0, queryIndex);
+  const query = queryIndex === -1 ? "" : withoutFragment.slice(queryIndex + 1);
+
+  if (!rawPath.startsWith("/")) throw new HttpError(400, "Request target must be an absolute path");
+
+  const segments = rawPath.split("/");
+  for (const rawSegment of segments) {
+    if (rawSegment === "") continue;
+    if (/%25/i.test(rawSegment)) {
+      throw new HttpError(400, "Double-encoded path segments are not permitted");
+    }
+    const decoded = decodeSegment(rawSegment);
+    if (decoded === "." || decoded === "..") {
+      throw new HttpError(400, "Traversal segments are not permitted");
+    }
+    if (/[\u0000-\u001f\u007f]/.test(decoded)) {
+      throw new HttpError(400, "Control characters are not permitted in path segments");
+    }
+    if (decoded.includes("/") || decoded.includes("\\")) {
+      throw new HttpError(400, "Encoded separators are not permitted");
+    }
+    if (decoded.startsWith(".")) {
+      throw new HttpError(404, "Hidden files and directories are not served");
+    }
+    if (DEFAULT_DENIED.has(decoded)) {
+      throw new HttpError(404, "This path is not part of the standalone UI");
+    }
+  }
+
+  const decodedPath = segments.map((segment) => (segment === "" ? "" : decodeSegment(segment))).join("/");
+  return { pathname: decodedPath, query };
+}
+
+/** Explicit allowlist: the standalone UI assets, not "anything under the root". */
+function isServable(relativePath) {
+  const normalized = path.posix.normalize(relativePath).replace(/^\/+/, "");
+  if (normalized === "" || normalized === ".") return true;
+  if (normalized === "index.html") return true;
+  return normalized.startsWith("assets/") || normalized.startsWith("src/");
+}
+
+async function resolveServable(decodedPath) {
+  const relative = decodedPath.replace(/^\/+/, "");
+  const normalized = path.posix.normalize(relative);
+  if (normalized.startsWith("../") || normalized === ".." || normalized.includes("/../")) {
+    return { kind: "outside" };
+  }
+  if (!isServable(normalized)) return { kind: "not_allowed" };
+  const candidate = path.resolve(ROOT, normalized);
   if (candidate !== ROOT && !candidate.startsWith(ROOT + path.sep)) return { kind: "outside" };
   try {
     const real = await fsp.realpath(candidate);
@@ -60,48 +154,78 @@ async function resolveSafe(relPath) {
   }
 }
 
+function send(res, status, headers, body) {
+  res.writeHead(status, headers);
+  res.end(body);
+}
+
+function plain(message, extra = {}) {
+  return { "content-type": "text/plain; charset=utf-8", ...extra };
+}
+
 const server = http.createServer(async (req, res) => {
   try {
     if (req.method !== "GET" && req.method !== "HEAD") {
-      send(res, 405, { "content-type": "text/plain; charset=utf-8", allow: "GET, HEAD" }, "Method Not Allowed\n");
+      send(res, 405, plain("Method Not Allowed\n", { allow: "GET, HEAD" }), "Method Not Allowed\n");
       return;
     }
-    const url = new URL(req.url, "http://localhost");
-    let rel = decodeURIComponent(url.pathname);
-    if (rel.endsWith("/")) rel += "index.html";
-    const resolved = await resolveSafe(rel);
-    if (resolved.kind === "outside") { send(res, 403, { "content-type": "text/plain; charset=utf-8" }, "Forbidden\n"); return; }
-    let file = resolved.path;
-    let stat;
-    try { stat = await fsp.stat(file); } catch { stat = null; }
-    if (stat && stat.isDirectory()) {
-      file = path.join(file, "index.html");
-      try { stat = await fsp.stat(file); } catch { stat = null; }
+
+    const { pathname } = validateRawTarget(req.url ?? "");
+    const relative = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
+    const resolved = await resolveServable(relative);
+
+    if (resolved.kind === "outside") {
+      send(res, 403, plain("Forbidden\n"), "Forbidden\n");
+      return;
     }
+    if (resolved.kind === "not_allowed") {
+      send(res, 404, plain("Not Found\n"), "Not Found\n");
+      return;
+    }
+
+    let stat = null;
+    try { stat = await fsp.stat(resolved.path); } catch { stat = null; }
     if (!stat || !stat.isFile()) {
-      send(res, 404, { "content-type": "text/plain; charset=utf-8" }, "Not Found\n");
+      send(res, 404, plain("Not Found\n"), "Not Found\n");
       return;
     }
+
     const headers = {
-      "content-type": MIME[path.extname(file).toLowerCase()] ?? "application/octet-stream",
+      "content-type": MIME[path.extname(resolved.path).toLowerCase()] ?? "application/octet-stream",
       "content-length": String(stat.size),
       "x-content-type-options": "nosniff",
       "referrer-policy": "no-referrer",
-      "cache-control": path.basename(file) === "index.html" ? "no-store" : "public, max-age=60"
+      "cross-origin-resource-policy": "same-origin",
+      "cache-control": path.basename(resolved.path) === "index.html" ? "no-store" : "public, max-age=60"
     };
-    if (req.method === "HEAD") { res.writeHead(200, headers); res.end(); return; }
-    const body = await fsp.readFile(file);
+    if (req.method === "HEAD") {
+      res.writeHead(200, headers);
+      res.end();
+      return;
+    }
+    const body = await fsp.readFile(resolved.path);
     send(res, 200, headers, body);
-  } catch (err) {
-    send(res, 500, { "content-type": "text/plain; charset=utf-8" }, "Internal Server Error\n");
+  } catch (error) {
+    if (error instanceof HttpError) {
+      send(res, error.status, plain(`${error.message}\n`), `${error.message}\n`);
+      return;
+    }
+    send(res, 400, plain(400, "Bad Request\n"), "Bad Request\n");
   }
 });
 
-server.listen(PORT, HOST, () => {
-  console.log(`AgriSense engineering studio listening on http://${HOST}:${PORT}`);
-  console.log(`Serving ${ROOT}`);
-});
+try {
+  server.listen(PORT, HOST, () => {
+    console.log(`AgriSense engineering studio listening on http://${HOST}:${PORT}`);
+    console.log(`Serving ${ROOT}`);
+  });
+} catch (error) {
+  console.error(`failed to start: ${error.message}`);
+  process.exit(1);
+}
 
 for (const sig of ["SIGINT", "SIGTERM"]) {
   process.on(sig, () => server.close(() => process.exit(0)));
 }
+
+export { server, ROOT, HOST, PORT };

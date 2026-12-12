@@ -103,9 +103,15 @@ test("the package declares no runtime dependencies", () => {
   assert.equal(pkg.scripts.start.includes("serve.mjs"), true);
 });
 
-test("the server refuses traversal and exposes no dotfiles", () => {
+test("the server refuses traversal, hides dotfiles and binds to loopback by default", () => {
   const server = read("serve.mjs");
   assert.match(server, /startsWith\(ROOT \+ path\.sep\)/);
   assert.match(server, /realpath/);
-  assert.match(server, /0\.0\.0\.0/);
+  assert.match(server, /DEFAULT_HOST = "127\.0\.0\.1"/);
+  assert.match(server, /ALLOW_NON_LOOPBACK/);
+  assert.match(server, /startsWith\("\.\.\/"\)/);
+  assert.match(server, /Hidden files and directories are not served/);
+  assert.match(server, /Double-encoded path segments are not permitted/);
+  assert.match(server, /Malformed percent encoding/);
+  assert.match(server, /isServable/);
 });
