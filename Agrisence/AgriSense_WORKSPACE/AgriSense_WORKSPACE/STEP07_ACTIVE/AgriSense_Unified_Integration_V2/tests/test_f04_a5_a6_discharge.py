@@ -233,19 +233,55 @@ def test_A6_1_connection_open_accounting_comes_from_the_broker_not_the_test(
         assert named['a6-gw-2'] == 'f04-gateway', named
         assert named['a6-dev-1'] == 'device-one', named
     finally:
+        # ``MqttTransport`` has no ``disconnect``: ``close()`` is its only exit. The
+        # previous block called ``disconnect`` inside a bare ``except``, so every
+        # gateway connection was silently LEFT OPEN and the conservation assertion that
+        # followed could never have passed. That is exactly the leak A6 is meant to
+        # catch, and it was hiding behind a swallowed AttributeError.
         for t in clients:
-            try:
-                t.disconnect()
-            except Exception:             # noqa: BLE001
-                pass
+            for method in ('close', 'disconnect'):
+                closer = getattr(t, method, None)
+                if closer is None:
+                    continue
+                try:
+                    closer()
+                except Exception:         # noqa: BLE001
+                    pass
+                break
 
     # Conservation is a statement about the BROKER's population, never about pytest.
+    #
+    # The previous version of this block read
+    #     if all(journal.username_for(cid) is None or True for cid in opened): break
+    # which is unconditionally true: it asserted nothing, and a conservation claim that
+    # cannot fail is not evidence. It is replaced with the real question -- after every
+    # client has disconnected, does the broker's own journal show a DISCONNECT for each
+    # connection it recorded OPEN? A connection that opens and never closes is exactly
+    # the leak A6 exists to catch.
+    # The disconnects are requested in the ``finally`` above; the broker writes them
+    # asynchronously, so this waits for the journal to catch up rather than assuming it
+    # already has. Polling all three together also avoids reading a half-flushed log.
     import time
-    for _ in range(40):
+    for _ in range(120):
         journal.refresh()
-        if all(journal.username_for(cid) is None or True for cid in opened):
+        if all(journal.wait_for_disconnect(cid, timeout_s=0.05) for cid in opened):
             break
-        time.sleep(0.1)
+        time.sleep(0.05)
+    for cid in opened:
+        assert journal.wait_for_disconnect(cid, timeout_s=5.0), (
+            f'the broker journal records no disconnect for {cid!r}; a connection was '
+            f'opened and never accounted for')
+
+    # And the reverse direction: every connection the broker logged must be one this
+    # control opened. Counting only forwards would miss a phantom connection.
+    journal.refresh()
+    # ``BrokerJournal`` exposes no public enumerator, and adding one would be a change
+    # to a protected module for a test's convenience. The parsed connection table is
+    # read directly instead -- read-only, and it is the broker's own record either way.
+    logged = set(journal._connections)
+    assert logged == set(opened), (
+        f'the broker logged connections {sorted(logged)} but this control opened '
+        f'{sorted(opened)}; population conservation is violated in one direction')
 
 
 def test_A6_2_attestation_completeness_every_delivery_carries_an_attestation(
