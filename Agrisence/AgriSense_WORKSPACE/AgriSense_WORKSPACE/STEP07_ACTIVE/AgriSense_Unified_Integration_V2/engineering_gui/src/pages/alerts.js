@@ -1,7 +1,7 @@
 /** Alerts & Event Timeline: intent, feedback, acknowledgement and resolution stay distinct. */
 import { badge, callout, table, timelineList, el } from "../components/status.js";
 import { ALERT_LIFECYCLE, ALERT_LIFECYCLE_LABELS, SEVERITY_SOURCES } from "../domain/states.js";
-import { dedupeAlerts, latestLifecycle } from "../fixtures/operations.js";
+import { dedupeAlerts, latestLifecycle, summariseAlertRecords } from "../fixtures/operations.js";
 import { orderTimeline } from "../state/timeline.js";
 import { pageHeader, provenanceFooter, dataSourceLine, section } from "./common.js";
 
@@ -162,13 +162,19 @@ export function renderAlerts(container, ctx) {
   lifecycle.appendChild(table(["State", "Meaning in this shell"], ALERT_LIFECYCLE.map((state) => [state, ALERT_LIFECYCLE_LABELS[state]])));
   body.appendChild(lifecycle);
 
-  const dedupe = section("Duplicate handling", "same id, same alert");
-  const duplicateCount = alerts.length - latest.size;
+  const dedupe = section("Duplicate handling", "lifecycle transitions are not duplicates");
+  const summary = summariseAlertRecords(alerts);
   dedupe.appendChild(table(["Measure", "Value"], [
-    ["records in this fixture", String(alerts.length)],
-    ["distinct alert ids", String(latest.size)],
-    ["records treated as duplicates", String(duplicateCount)],
-    ["deduplication rule", "first occurrence wins for display; later records are marked duplicate, never merged into a new alert"]
+    ["records in this fixture", String(summary.records)],
+    ["distinct alert ids", String(summary.distinctIds)],
+    ["distinct lifecycle states", String(summary.distinctLifecycleStates)],
+    ["lifecycle transitions", String(summary.lifecycleTransitions)],
+    ["true duplicate records", String(summary.trueDuplicateRecords)],
+    ["acknowledged records", String(summary.acknowledged)],
+    ["resolved records", String(summary.resolved)],
+    ["expired records", String(summary.expired)],
+    ["unknown/offline records", String(summary.unknownOffline)],
+    ["deduplication rule", "only repeated id+lifecycle records are duplicates; distinct lifecycle states remain separate events"]
   ]));
   body.appendChild(dedupe);
 

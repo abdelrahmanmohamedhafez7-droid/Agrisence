@@ -1,11 +1,11 @@
 {
   "schema": "p3-engineering-gui/status/v3",
   "lane": "P3",
-  "checkpoint": "P3-04_DELIVERY_PACKAGE",
+  "checkpoint": "P3-04-R1_FINITE_CLOSEOUT_CORRECTIONS",
   "assignment": "Assignment 05 \u2014 P3-03 incremental checkpoint B: overview, sensor studio, six-journey builder and diagnostics",
   "subject": "Interactive workflow pages built on the hardened P3-03A shell",
   "final_disposition": "P3_BLOCKED_WITH_ACTUAL_EVIDENCE",
-  "revision_disposition": "P3_04_DELIVERY_PACKAGE_PREPARED",
+  "revision_disposition": "P3_04_R1_FINITE_CLOSEOUT_CORRECTIONS_APPLIED",
   "disposition_reasons": [
     "P3-03D-R1 closed the browser-suite, DOM-accounting, view-state, alert-timeline, journey-reconciliation and version-identity gaps without claiming browser execution.",
     "P3-04 packages the functional MOCK studio with a 27-section user and integration guide, an Egyptian Arabic quick-start, clean-extraction verification and final matrices.",
@@ -58,7 +58,14 @@
     "P3-04: authored ENGINEERING_STUDIO_USER_AND_INTEGRATION_GUIDE.md with 27 numbered topics and an Egyptian Arabic quick-start; aligned README quick-start.",
     "P3-04: verified a standalone clean extraction of engineering_gui/ (123 tests, 120 pass, 0 fail, 3 explicit skips; server smoke 200/200/404/404/404).",
     "P3-04: authored P3_04_FINAL_MATRICES.md, P3_04_DELIVERY_REPORT.md and P3_LANE_CLOSEOUT_CANDIDATE.md.",
-    "P3-04: recorded the browser boundary, package inventory, test accounting and delivery scope under evidence/P3-04/."
+    "P3-04: recorded the browser boundary, package inventory, test accounting and delivery scope under evidence/P3-04/.",
+    "P3-04-R1 F01: corrected the Playwright webServer path to resolve engineering_gui/serve.mjs, set reuseExistingServer=false, and added a browser-independent startup/port-conflict preflight.",
+    "P3-04-R1 F02: corrected the export browser test to select a matching journey/crop before expecting MATCHING_FIXTURE_OUTCOME, and added explicit initial-state and unmatched-crop cases.",
+    "P3-04-R1 F03: isolated DOM application bootstraps per test with distinct module URLs; added a pinned jsdom 24.1.3 development-only package and lockfile; DOM suite now executes.",
+    "P3-04-R1 F04: resetScenarios() now clears selected journey and channel in addition to documented session-local state; browser reset test covers cancel/confirm with non-default selections.",
+    "P3-04-R1 F05: export excludes free-text notes, records selected irrigation/window/camera/alert fixtures, marks fixture outcomes as unevaluated baselines, and records local sensor edits separately.",
+    "P3-04-R1 F06: journey backend metadata now cites the pinned read-only allowlist instead of fixture scenarios; alert duplicate accounting separates lifecycle transitions from repeated records.",
+    "P3-04-R1 F07: authoritative guide published at docs/M3/parallel/P3-engineering-gui/ENGINEERING_STUDIO_USER_AND_INTEGRATION_GUIDE.md with a byte-parity check against the portable UI copy."
   ],
   "remaining": [
     "Independent review of this delivery.",
@@ -494,7 +501,8 @@
       "failed": 0,
       "skipped": 3,
       "blocked": 0,
-      "scope": "dependency-free Node suites; three jsdom-dependent interaction tests skipped because jsdom is not installed"
+      "scope": "dependency-free Node suites; three jsdom-dependent interaction tests skipped because jsdom is not installed",
+      "note": "historical P3-04 measurement; re-measured in P3-04-R1 with the same command"
     },
     "p3_04_clean_extraction": {
       "method": "standalone copy of engineering_gui/ excluding node_modules/ and playwright-report/",
@@ -522,6 +530,64 @@
     "p3_04_structural_validator": {
       "result": "41/41 checks passed",
       "exit_code": 0
+    },
+    "p3_04_r1_dom_suite": {
+      "command": "cd engineering_gui/tests && npm ci && npm test   (node --test *.test.mjs)",
+      "exit_code": 0,
+      "registered": 126,
+      "passed": 126,
+      "failed": 0,
+      "skipped": 0,
+      "blocked": 0,
+      "jsdom": "24.1.3",
+      "scope": "all Node suites including three DOM-enabled interaction tests"
+    },
+    "p3_04_r1_dom_extraction": {
+      "command": "node --test tests/*.test.mjs from a standalone engineering_gui/ extraction without tests/node_modules",
+      "exit_code": 0,
+      "registered": 126,
+      "passed": 123,
+      "failed": 0,
+      "skipped": 3,
+      "blocked": 0,
+      "note": "the three jsdom-dependent cases skip explicitly; the helper script checkGuideParity.mjs is excluded by the *.test.mjs glob"
+    },
+    "p3_04_r1_browser_preflight": {
+      "command": "cd engineering_gui/tests/browser && npm ci && npm run preflight",
+      "exit_code": 0,
+      "server": "engineering_gui/serve.mjs",
+      "reuseExistingServer": false,
+      "assets": {
+        "index": 200,
+        "main.js": 200,
+        "tokens.css": 200,
+        "missing": 404
+      },
+      "occupied_port": "rejected"
+    },
+    "p3_04_r1_browser_discovery": {
+      "command": "npx playwright test --list",
+      "exit_code": 0,
+      "discovered": 54,
+      "executed": 0,
+      "status": "NOT_RUN",
+      "note": "Discovery and preflight are not browser execution; no rendering or accessibility result is claimed."
+    },
+    "p3_04_r1_dom_tooling": {
+      "package": "engineering_gui/tests/package.json",
+      "lockfile": "engineering_gui/tests/package-lock.json",
+      "dev_dependency": {
+        "jsdom": "24.1.3"
+      },
+      "packages_installed": 63,
+      "runtime_dependency": false,
+      "installed_with": "npm install --no-audit --no-fund (then reproduced with npm ci)",
+      "excluded_from_version_control": "engineering_gui/tests/node_modules/"
+    },
+    "p3_04_r1_node_glob": {
+      "before": "node --test tests/*.mjs (included checkGuideParity.mjs as an extra test file)",
+      "after": "node --test tests/*.test.mjs",
+      "effect": "the helper script is no longer counted as a test; the suite remains 126 registered"
     }
   },
   "blockers": [
@@ -534,7 +600,7 @@
     "G04 alert/incident store not implemented",
     "P3-03A: no browser engine; real-browser acceptance remains blocked (see evidence/P3-03A/05_REMAINING_LIMITATIONS.md)"
   ],
-  "next_action": "P3-03 candidate review boundary reached; no further implementation in this lane. Next external step is independent P3-03 review; P3-04 acceptance remains unauthorized.",
+  "next_action": "Independent P3 closeout review; real-browser qualification remains NOT_RUN pending an approved browser environment.",
   "general_central_review_required": false,
   "owner_action_required": false,
   "acceptance_flags": {
@@ -694,5 +760,6 @@
       "P3_03_VERIFICATION_REPORT.md"
     ],
     "browser_qualification": "NOT_RUN"
-  }
+  },
+  "production_ready": false
 }

@@ -1,8 +1,8 @@
 # P3 Engineering GUI — Status
 
-**Checkpoint:** `P3-04_DELIVERY_PACKAGE`
-**Entry head:** `f8cb3a447fa8086727149727534630a431661169`
-**Entry tree:** `3d44ff27311f56fd7663f373144ef659fa4538bc`
+**Checkpoint:** `P3-04-R1_FINITE_CLOSEOUT_CORRECTIONS`
+**Entry head:** `b75030a9861e92ba94b8c998ff69aa0db19bc95c`
+**Entry tree:** `69a5b3ba91693d88038f7f0126b54d2d2687802f`
 **Disposition:** `P3_BLOCKED_WITH_ACTUAL_EVIDENCE` / `FUNCTIONAL_MOCK_DELIVERY_READY_BROWSER_QUALIFICATION_PENDING`
 
 This document describes the P3-02 foundation as published. It is not an
@@ -397,8 +397,11 @@ the local tree, and the regenerated manifest covers 73 delivery and 58 UI files;
 P3-04 packages the shell for review and integration without changing its
 functional or safety posture.
 
-**User guide.** `engineering_gui/ENGINEERING_STUDIO_USER_AND_INTEGRATION_GUIDE.md`
-contains 27 numbered sections covering purpose and non-claims, architecture,
+**User guide.** The authoritative guide is
+`docs/M3/parallel/P3-engineering-gui/ENGINEERING_STUDIO_USER_AND_INTEGRATION_GUIDE.md`;
+`engineering_gui/ENGINEERING_STUDIO_USER_AND_INTEGRATION_GUIDE.md` is a
+byte-identical portable copy checked by `tests/checkGuideParity.mjs`. It contains
+27 numbered sections covering purpose and non-claims, architecture,
 prerequisites and clean checkout, launch, the static-server HTTP contract,
 routing and page map, source profiles, fixture provenance, each page, reset,
 export, localization, theme, accessibility, security, the read-only integration
@@ -408,8 +411,10 @@ Egyptian Arabic section.
 
 **Portability.** A standalone extraction of `engineering_gui/` (excluding
 `node_modules/` and `playwright-report/`) runs the documented test command and
-the documented launch command. The dependency-free suite reports 123 registered,
-120 passed, 0 failed and 3 explicit jsdom-dependent skips. A static-server smoke
+the documented launch command. The dependency-free suite reports 126 registered,
+123 passed, 0 failed and 3 explicit jsdom-dependent skips; with the pinned
+development-only jsdom tooling installed the same suite reports 126 registered
+and 126 passed. A static-server smoke
 from the extraction returned 200 for `index.html` and `src/main.js`, and 404 for
 a missing file, `.git/config` and `../package.json`.
 
@@ -442,3 +447,65 @@ P3-04 was published by a normal fast-forward from `f8cb3a4…` to
 the local tree; the regenerated manifest covers 83 delivery and 63 UI files,
 and `validate_p3_01_r1.py` reports 41/41 checks. The receipt is
 `evidence/P3-04/06_PUBLICATION_RECEIPT.md`.
+
+
+## 15. P3-04-R1 — Finite closeout corrections
+
+The independent review findings were corrected without opening a new
+implementation phase or changing any safety default.
+
+**F01 — browser server configuration.** `playwright.config.mjs` now resolves
+`engineering_gui/serve.mjs` (the prior `../serve.mjs` resolved to a nonexistent
+`tests/serve.mjs`), pins `cwd` to the application root and sets
+`reuseExistingServer: false`. `tests/browser/preflight.mjs` verifies the
+resolved server, a clean loopback startup, 200 responses for `index.html`,
+`src/main.js` and `assets/tokens.css`, a 404 for a missing asset, and rejection
+of a port already occupied by another process. The preflight runs without a
+browser.
+
+**F02 — browser expectations.** The export test now explicitly selects the
+open-field plant journey and a matching tomato crop before asserting
+`MATCHING_FIXTURE_OUTCOME`. Separate browser cases assert
+`REQUIRED_INPUT_MISSING` with a null matching outcome for the initial state and
+`NO_CORRESPONDING_FIXTURE_RESULT` for an unmatched cucumber selection.
+Locators were corrected for the actual DOM (channel buttons versus channel
+inputs, and the camel-case `partialFailure` scenario key).
+
+**F03 — DOM isolation.** The two DOM tests in `interaction.test.mjs` now import
+fresh application module URLs (`?dom=filter`, `?dom=journeys`) so each test
+binds to its own document; the second test no longer sees the first test's
+cached application instance. A pinned development-only tooling package
+(`tests/package.json` + `tests/package-lock.json`, jsdom 24.1.3) was added and
+installed. `cd engineering_gui/tests && npm ci && npm test` executes all three
+DOM tests; the full suite reports 126 registered and 126 passed. A standalone
+extraction without that development-only package still reports 126 registered,
+123 passed and 3 explicit skips.
+
+**F04 — reset contract.** `resetScenarios()` now clears `selectedJourney` and
+`selectedChannel` as well as the documented session-local fields. The browser
+reset test selects a non-default channel and journey, verifies Cancel preserves
+both, then verifies Confirm clears both. Locale and theme remain untouched.
+
+**F05 — export consistency.** The default export excludes the free-text journey
+note (`freeTextNoteExcluded: true`). It now serialises the selected irrigation
+lifecycle and water accounting, both independent window outcomes, camera stage
+state and the selected alert variant/events. Fixture outcomes carry
+`evaluated: false` and a baseline basis, while local sensor edits are recorded
+separately under `fixture.localEdits`; an edit is never presented as a new
+scientific evaluation. Export tests cover missing, matching and unmatched crops,
+non-default variants, partial A/B failure, null/zero/false values, private-marker
+exclusion and CSV/JSON consistency.
+
+**F06 — contract reconciliation.** Journey backend metadata now cites
+`READ_ONLY_ADAPTER_ALLOWLIST.json` v3 and states that no journey-specific
+execution schema is pinned; fixture constraints and MOCK-editable inputs remain
+separate. Alert duplicate accounting now distinguishes distinct lifecycle
+states and lifecycle transitions from repeated `id+lifecycle` records; distinct
+lifecycle transitions are no longer counted as duplicates.
+
+**F07 — delivery location and status.** The authoritative guide is now
+`docs/M3/parallel/P3-engineering-gui/ENGINEERING_STUDIO_USER_AND_INTEGRATION_GUIDE.md`;
+the UI package retains a byte-identical portable copy, checked by
+`engineering_gui/tests/checkGuideParity.mjs`. `STATUS.json` no longer claims a
+P3-03 review boundary; its next action is independent P3 closeout review plus
+the genuinely remaining browser qualification. The lane remains unaccepted.

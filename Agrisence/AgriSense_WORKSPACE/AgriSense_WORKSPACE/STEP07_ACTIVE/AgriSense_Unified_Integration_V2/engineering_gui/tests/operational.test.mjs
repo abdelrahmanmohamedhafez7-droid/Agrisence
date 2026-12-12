@@ -130,7 +130,8 @@ const domTest = jsdom
       bothUnavailable.click();
       assert.equal(window.document.querySelectorAll("[data-outcome]").length, 2);
       assert.equal(window.document.getElementById("page-ventilation").dataset.combinedSuccess, "false", "a partial failure is never combined success");
-      assert.equal(window.document.querySelectorAll("[data-outcome='fault']").length, 1, "only the failed window carries the fault outcome");
+      assert.equal(window.document.querySelectorAll("[data-outcome='fault']").length, 0, "the both-unavailable variant carries no fault outcome");
+      assert.equal(window.document.querySelectorAll("[data-outcome='unknown']").length, 2, "both windows remain unknown");
 
       window.location.hash = "#/irrigation";
       window.dispatchEvent(new window.Event("hashchange"));
@@ -141,7 +142,7 @@ const domTest = jsdom
       window.location.hash = "#/alerts";
       window.dispatchEvent(new window.Event("hashchange"));
       const alertPage = window.document.getElementById("page-alerts");
-      const scenario = Array.from(window.document.querySelectorAll("#page-alerts button")).find((button) => button.textContent.includes("partial failure"));
+      const scenario = Array.from(window.document.querySelectorAll("#page-alerts button")).find((button) => button.textContent.includes("partialFailure"));
       scenario.click();
       assert.match(alertPage.textContent, /Partial delivery feedback/);
     })

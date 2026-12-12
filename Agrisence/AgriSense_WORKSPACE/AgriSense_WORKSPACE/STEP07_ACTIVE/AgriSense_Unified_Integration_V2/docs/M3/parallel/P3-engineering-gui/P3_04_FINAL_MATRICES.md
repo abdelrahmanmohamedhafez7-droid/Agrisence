@@ -42,8 +42,9 @@ unchanged; no new backend route, schema or registry entry was added.
 
 | Suite | Registered | Passed | Failed | Skipped | Blocked |
 |---|---:|---:|---:|---:|---:|
-| Dependency-free Node suites (`node --test tests/*.mjs`) | 123 | 120 | 0 | 3 | 0 |
-| Playwright browser suite (`playwright test --list`) | 50 | not run | not run | not run | not run |
+| Dependency-free Node suites with pinned DOM tooling (`node --test tests/*.test.mjs`) | 126 | 126 | 0 | 0 | 0 |
+| Dependency-free Node suites in a standalone extraction without DOM tooling | 123 | 120 | 0 | 3 | 0 |
+| Playwright browser suite (`playwright test --list`) | 54 | not run | not run | not run | not run |
 
 The three Node skips are jsdom-dependent interaction tests; jsdom is not part of
 the dependency-free runtime. A skip is not a passing behavioral test. The 50
@@ -57,9 +58,11 @@ assistive-technology result is claimed.
 | `node --check` on every `engineering_gui/**/*.mjs` | pass |
 | `npm ci` in `tests/browser` from committed lockfile | pass (3 packages) |
 | Module load of `playwright.config.mjs` | pass; 2 projects, base URL `http://127.0.0.1:8080` |
-| `npx playwright test --list` | pass; 50 tests discovered |
+| `npx playwright test --list` | pass; 54 tests discovered |
+| Browser server preflight (`node tests/browser/preflight.mjs`) | pass; server starts, assets 200, occupied port rejected |
 | `validate_p3_01_r1.py` | 41/41 checks, exit 0 |
-| Clean-extraction Node suite | 123 registered, 120 passed, 0 failed, 3 skipped |
+| Clean-extraction Node suite without DOM tooling | 126 registered, 123 passed, 0 failed, 3 skipped |
+| DOM-enabled Node suite | 126 registered, 126 passed, 0 failed, 0 skipped |
 | Clean-extraction static-server smoke | index 200, module 200, missing 404, dotfile 404, traversal 404 |
 
 ## 5. Delivery inventory

@@ -10,7 +10,11 @@ export const JOURNEY_CONTRACTS = Object.freeze({
     requiredInputs: ["crop"],
     optionalInputs: ["local note"],
     unavailableInputs: ["seed command", "irrigation command", "actuator command"],
-    backend: { required: ["crop selection for the fixture crop"], optional: ["journey note (view-only)"], source: "fixture scenario j1-open-field-plant" },
+    backend: {
+      canonicalInputs: "not pinned for this journey; the read-only adapter exposes only allowlisted GET data routes",
+      allowlistedReads: ["/api/v1/profiles/crops"],
+      source: "READ_ONLY_ADAPTER_ALLOWLIST.json v3; no journey-specific request schema or execution endpoint is pinned"
+    },
     mockEditable: ["crop", "note"],
     restriction: "Preplant view: no seed, irrigation or actuator command is issued; the fixture renders a plan only.",
     components: Object.freeze(["model_presence", "actuation"])
@@ -19,7 +23,11 @@ export const JOURNEY_CONTRACTS = Object.freeze({
     requiredInputs: [],
     optionalInputs: ["local note"],
     unavailableInputs: ["ranking output", "inference result"],
-    backend: { required: [], optional: ["journey note (view-only)"], source: "fixture scenario j2-open-field-recommend" },
+    backend: {
+      canonicalInputs: "not pinned; no ranking or inference endpoint is eligible for READ_ONLY_BACKEND",
+      allowlistedReads: [],
+      source: "READ_ONLY_ADAPTER_ALLOWLIST.json v3; ranking is explicitly unavailable in this shell"
+    },
     mockEditable: ["note"],
     restriction: "Open-field recommendation view: the shell lists configured crops; it does not rank them or run a model.",
     components: Object.freeze(["ranking"])
@@ -28,7 +36,11 @@ export const JOURNEY_CONTRACTS = Object.freeze({
     requiredInputs: ["crop"],
     optionalInputs: ["local note"],
     unavailableInputs: ["control command", "irrigation command"],
-    backend: { required: ["existing crop identifier"], optional: ["journey note (view-only)"], source: "fixture scenario j3-open-field-monitor" },
+    backend: {
+      canonicalInputs: "not pinned for this journey; an existing crop identifier is required by the fixture view only",
+      allowlistedReads: ["/api/v1/sensors/registry"],
+      source: "READ_ONLY_ADAPTER_ALLOWLIST.json v3; no journey-specific request schema is pinned"
+    },
     mockEditable: ["crop", "note"],
     restriction: "Open-field monitoring: no greenhouse ventilation applies and nothing is commanded.",
     components: Object.freeze(["monitoring", "irrigation_lifecycle"])
@@ -37,7 +49,11 @@ export const JOURNEY_CONTRACTS = Object.freeze({
     requiredInputs: ["crop"],
     optionalInputs: ["local note"],
     unavailableInputs: ["valve command", "window command", "inference"],
-    backend: { required: ["crop selection for the fixture crop"], optional: ["journey note (view-only)"], source: "fixture scenario j4-greenhouse-plant" },
+    backend: {
+      canonicalInputs: "not pinned for this journey; crop selection is a fixture-view constraint, not a backend execution request",
+      allowlistedReads: ["/api/v1/profiles/crops"],
+      source: "READ_ONLY_ADAPTER_ALLOWLIST.json v3; no journey-specific request schema is pinned"
+    },
     mockEditable: ["crop", "note"],
     restriction: "Greenhouse planting: the irrigation and window records are fixtures; no command is issued.",
     components: Object.freeze(["model_presence", "actuation", "irrigation_lifecycle", "ventilation"])
@@ -46,7 +62,11 @@ export const JOURNEY_CONTRACTS = Object.freeze({
     requiredInputs: [],
     optionalInputs: ["local note"],
     unavailableInputs: ["ranking output", "inference result", "fallback model substitution"],
-    backend: { required: [], optional: ["journey note (view-only)"], source: "fixture scenario j5-greenhouse-recommend (unsupported crop)" },
+    backend: {
+      canonicalInputs: "not pinned; no ranking, fallback substitution or inference endpoint is eligible for READ_ONLY_BACKEND",
+      allowlistedReads: [],
+      source: "READ_ONLY_ADAPTER_ALLOWLIST.json v3; unsupported-crop behavior is a fixture limitation, not a backend promise"
+    },
     mockEditable: ["note"],
     restriction: "Unsupported-crop case: the requested crop has no trained model; the shell reports the gap and does not substitute another model.",
     components: Object.freeze(["ranking", "model_presence"])
@@ -55,7 +75,11 @@ export const JOURNEY_CONTRACTS = Object.freeze({
     requiredInputs: ["crop"],
     optionalInputs: ["local note"],
     unavailableInputs: ["capture execution", "diagnosis", "window command"],
-    backend: { required: ["existing crop identifier"], optional: ["journey note (view-only)"], source: "fixture scenario j6-greenhouse-monitor" },
+    backend: {
+      canonicalInputs: "not pinned for this journey; an existing crop identifier is required by the fixture view only",
+      allowlistedReads: ["/api/v1/sensors/registry"],
+      source: "READ_ONLY_ADAPTER_ALLOWLIST.json v3; no journey-specific request schema is pinned"
+    },
     mockEditable: ["crop", "note"],
     restriction: "Greenhouse monitoring: a heartbeat is not a capture; the capture blocker is preserved and no diagnosis is fabricated.",
     components: Object.freeze(["monitoring", "camera_capture"])

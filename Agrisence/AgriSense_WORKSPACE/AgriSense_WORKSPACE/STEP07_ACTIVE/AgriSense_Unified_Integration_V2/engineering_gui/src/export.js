@@ -115,7 +115,13 @@ export function buildExportPayload(viewOrContext = {}) {
     }),
     sourceProfile: view.identity.source,
     subject: view.identity,
-    journey: view.journey,
+    journey: Object.freeze({
+      journeyId: view.journey.journeyId,
+      selectedJourney: view.journey.selectedJourney,
+      cropId: view.journey.cropId,
+      editableInputs: view.journey.editableInputs,
+      freeTextNoteExcluded: true
+    }),
     sensor: view.sensor,
     operational: view.operational,
     fixture: view.fixture,

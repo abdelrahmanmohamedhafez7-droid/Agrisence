@@ -105,9 +105,10 @@ both read `0.1.0`, enforced by `tests/version.test.mjs`.
 
 P3-04 adds the user and integration guide, Egyptian Arabic quick-start,
 clean-extraction verification and final matrices. The dependency-free suite
-reports 123 registered, 120 passed, 0 failed and 3 explicit jsdom skips; a
-standalone extraction reproduces those counts and passes the static-server
-smoke checks. The Playwright suite remains discovered-but-not-executed (50
-tests), and no browser, rendering, responsive-geometry or accessibility result
-is claimed. The closeout candidate is
+reports 126 registered and 126 passed with the pinned jsdom 24.1.3 tooling; a
+standalone extraction without that development-only dependency reports 123
+registered, 123 passed, 0 failed and 3 explicit jsdom skips, and passes the
+static-server smoke checks. The Playwright suite remains discovered-but-not-
+executed (54 tests), and no browser, rendering, responsive-geometry or
+accessibility result is claimed. The closeout candidate is
 `P3_BLOCKED_WITH_ACTUAL_EVIDENCE` / `FUNCTIONAL_MOCK_DELIVERY_READY_BROWSER_QUALIFICATION_PENDING`.

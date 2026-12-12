@@ -30,12 +30,13 @@ evidence-backed blocked disposition is the accurate one.
   accounting and no fabricated outcomes.
 - Session-local reset behind an accessible two-step confirmation.
 - Deterministic JSON/CSV export from the current view-state snapshot.
-- Dependency-free Node test suite: 123 registered, 120 passed, 0 failed,
-  3 explicit skips.
+- Dependency-free Node test suite: 126 registered, 126 passed, 0 failed when
+  the pinned jsdom tooling is installed; 3 explicit skips in a standalone
+  extraction without that development-only dependency.
 - Clean-checkout verification: the same suite passes from a standalone
   extraction with no dependency tree.
 - Structural validator: 41/41 checks, exit 0.
-- Playwright suite: 50 tests discovered; static gates pass.
+- Playwright suite: 54 tests discovered; static gates and server preflight pass.
 
 ## 3. What is not ready
 

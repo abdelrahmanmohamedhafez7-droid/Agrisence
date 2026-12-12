@@ -18,7 +18,8 @@ qualification.
 
 | Document | Purpose |
 |---|---|
-| `engineering_gui/ENGINEERING_STUDIO_USER_AND_INTEGRATION_GUIDE.md` | 27-section user and integration guide covering purpose, non-claims, architecture, launch, routing, every page, profiles, fixtures, reset, export, localization, accessibility, security, backend integration, testing and troubleshooting. Includes an Egyptian Arabic quick-start. |
+| `docs/M3/parallel/P3-engineering-gui/ENGINEERING_STUDIO_USER_AND_INTEGRATION_GUIDE.md` | Authoritative 27-section user and integration guide covering purpose, non-claims, architecture, launch, routing, every page, profiles, fixtures, reset, export, localization, accessibility, security, backend integration, testing and troubleshooting. Includes an Egyptian Arabic quick-start. |
+| `engineering_gui/ENGINEERING_STUDIO_USER_AND_INTEGRATION_GUIDE.md` | Byte-identical portable copy for the standalone UI package; `tests/checkGuideParity.mjs` verifies parity when the documentation tree is present. |
 | `engineering_gui/README.md` | Setup, launch, data rules, security posture and the Egyptian Arabic quick-start; now points to the full guide and the browser boundary. |
 | `P3_04_FINAL_MATRICES.md` | Capability-record accounting, journey/scenario counts, test accounting and static-gate results. |
 | `P3_04_DELIVERY_REPORT.md` | This report. |
@@ -29,11 +30,12 @@ qualification.
 
 | Gate | Result |
 |---|---|
-| Dependency-free Node suite | 123 registered; 120 passed; 0 failed; 3 skipped; 0 blocked |
+| Dependency-free Node suite with pinned DOM tooling | 126 registered; 126 passed; 0 failed; 0 skipped; 0 blocked |
+| Standalone extraction without DOM tooling | 126 registered; 123 passed; 0 failed; 3 explicit skips |
 | Clean-extraction Node suite | Same counts; exit 0 |
 | Static server smoke from extraction | index 200, module 200, missing 404, dotfile 404, traversal 404 |
 | Structural validator | 41/41 checks, exit 0 |
-| Browser static gates | `npm ci`, `node --check`, config load, `playwright test --list` (50 discovered) all pass |
+| Browser static gates | `npm ci`, `node --check`, config load, server preflight and `playwright test --list` (54 discovered) all pass |
 | Browser execution | **Not run** — no browser binary; download and navigation blocked |
 
 The three Node skips are jsdom-dependent interaction tests. They are explicit

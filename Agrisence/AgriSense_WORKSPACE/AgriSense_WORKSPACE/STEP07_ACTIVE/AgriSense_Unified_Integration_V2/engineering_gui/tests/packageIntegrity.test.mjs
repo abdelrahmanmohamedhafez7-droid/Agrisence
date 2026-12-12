@@ -28,7 +28,8 @@ test("the package is private, dependency-free and version-locked", async () => {
   assert.equal(pkg.version, "0.1.0");
   assert.deepEqual(pkg.dependencies ?? {}, {});
   assert.deepEqual(pkg.devDependencies ?? {}, {});
-  assert.match(pkg.scripts.test, /node --test tests\/\*\.mjs/);
+  assert.match(pkg.scripts.test, /node --test tests\/\*\.test\.mjs/);
+  assert.doesNotMatch(pkg.scripts.test, /interaction|operational/);
 });
 
 test("the guide documents the twenty-seven required topics", async () => {
@@ -68,4 +69,18 @@ test("the browser suite stays outside the dependency-free runtime", async () => 
   assert.doesNotMatch(pkg.scripts.test, /browser|playwright/);
   const browserPackage = JSON.parse(await read("tests/browser/package.json"));
   assert.equal(browserPackage.devDependencies["@playwright/test"], "1.49.1");
+});
+
+test("journey backend metadata cites the pinned allowlist, not a fixture", async () => {
+  const contract = await read("src/domain/journeyContract.js");
+  assert.doesNotMatch(contract, /fixture scenario j\d/);
+  assert.match(contract, /READ_ONLY_ADAPTER_ALLOWLIST\.json v3/);
+});
+
+test("the DOM tooling package is pinned and separately locked", async () => {
+  const domPackage = JSON.parse(await read("tests/package.json"));
+  assert.equal(domPackage.devDependencies.jsdom, "24.1.3");
+  const lock = JSON.parse(await read("tests/package-lock.json"));
+  assert.equal(lock.packages["node_modules/jsdom"].version, "24.1.3");
+  assert.match(await read("tests/checkGuideParity.mjs"), /guide parity OK/);
 });

@@ -29,7 +29,7 @@ authorization. Override the port with `PORT=9000 node serve.mjs`; a non-loopback
 To run the tests:
 
 ```bash
-npm test          # node --test tests/*.mjs
+npm test          # node --test tests/*.test.mjs
 ```
 
 `npm start` is an alias for `node serve.mjs`.

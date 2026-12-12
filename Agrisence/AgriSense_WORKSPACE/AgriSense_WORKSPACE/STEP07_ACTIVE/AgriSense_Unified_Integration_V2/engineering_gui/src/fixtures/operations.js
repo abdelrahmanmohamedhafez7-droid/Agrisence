@@ -520,6 +520,29 @@ export function dedupeAlerts(alerts) {
   return seen;
 }
 
+export function summariseAlertRecords(alerts) {
+  const ids = new Set();
+  const lifecycleKeys = new Map();
+  for (const alert of alerts) {
+    ids.add(alert.id);
+    const key = `${alert.id}\u0000${alert.lifecycle}`;
+    lifecycleKeys.set(key, (lifecycleKeys.get(key) ?? 0) + 1);
+  }
+  let trueDuplicateRecords = 0;
+  for (const count of lifecycleKeys.values()) trueDuplicateRecords += Math.max(0, count - 1);
+  return Object.freeze({
+    records: alerts.length,
+    distinctIds: ids.size,
+    distinctLifecycleStates: lifecycleKeys.size,
+    lifecycleTransitions: Math.max(0, lifecycleKeys.size - ids.size),
+    trueDuplicateRecords,
+    acknowledged: alerts.filter((alert) => alert.lifecycle === "acknowledged").length,
+    resolved: alerts.filter((alert) => alert.lifecycle === "resolved").length,
+    expired: alerts.filter((alert) => alert.lifecycle === "expired").length,
+    unknownOffline: alerts.filter((alert) => alert.lifecycle === "unknown_offline").length
+  });
+}
+
 export function latestLifecycle(alerts) {
   const map = new Map();
   for (const alert of alerts) {

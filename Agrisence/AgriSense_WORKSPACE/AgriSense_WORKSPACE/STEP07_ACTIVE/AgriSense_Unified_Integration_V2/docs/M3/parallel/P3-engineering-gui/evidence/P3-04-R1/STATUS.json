@@ -1,0 +1,39 @@
+{
+  "schema": "p3-engineering-gui/p3-04-r1-evidence-status/v1",
+  "checkpoint": "P3-04-R1_FINITE_CLOSEOUT_CORRECTIONS",
+  "entry": {
+    "head": "b75030a9861e92ba94b8c998ff69aa0db19bc95c",
+    "tree": "69a5b3ba91693d88038f7f0126b54d2d2687802f",
+    "parent": "b4eaae600d0aeb5f87cb30d556da40387e289e81",
+    "branch": "arena/596f9a6f-agrisence"
+  },
+  "findings": {
+    "F01": "corrected",
+    "F02": "corrected",
+    "F03": "corrected",
+    "F04": "corrected",
+    "F05": "corrected",
+    "F06": "corrected",
+    "F07": "corrected"
+  },
+  "tests": {
+    "dom_enabled": {"registered": 126, "passed": 126, "failed": 0, "skipped": 0},
+    "dom_less_extraction": {"registered": 123, "passed": 120, "failed": 0, "skipped": 3},
+    "browser_discovered": 54,
+    "browser_executed": 0,
+    "browser_execution": "NOT_RUN"
+  },
+  "accounting": {
+    "skipped_is_not_passed": true,
+    "static_is_not_dom": true,
+    "dom_is_not_browser": true,
+    "no_fabricated_screenshots": true
+  },
+  "acceptance": {
+    "lane_accepted": false,
+    "project_accepted": false,
+    "production_ready": false,
+    "physical_commissioning_performed": false
+  },
+  "next_action": "Independent P3 closeout review plus any genuinely remaining browser qualification in an approved browser environment."
+}

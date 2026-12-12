@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 import { SCENARIOS, SCENARIO_BY_JOURNEY, scenarioForJourney } from "../src/fixtures/scenarios.js";
 import { nominalReadings, edgeCaseReadings, missingChannels, freshnessOf, FIXTURE_AS_OF } from "../src/fixtures/channels.js";
-import { IRRIGATION_FIXTURES, WINDOW_PAIR_FIXTURES, summariseWindowPair, CAMERA_FIXTURES, ALERT_FIXTURES, latestLifecycle, dedupeAlerts, RECOVERY_FIXTURE } from "../src/fixtures/operations.js";
+import { IRRIGATION_FIXTURES, WINDOW_PAIR_FIXTURES, summariseWindowPair, CAMERA_FIXTURES, ALERT_FIXTURES, latestLifecycle, dedupeAlerts, summariseAlertRecords, RECOVERY_FIXTURE } from "../src/fixtures/operations.js";
 import { JOURNEY_IDS } from "../src/domain/journeys.js";
 import { IRRIGATION_STATES, ALERT_LIFECYCLE, CAMERA_BUFFER_KINDS } from "../src/domain/states.js";
 
@@ -93,6 +93,11 @@ test("duplicate alert records are counted, not merged", () => {
   const alerts = ALERT_FIXTURES.sequence;
   const deduped = dedupeAlerts(alerts);
   assert.equal(deduped.get("alert-00021").length, 5);
+  const summary = summariseAlertRecords(alerts);
+  assert.equal(summary.records, alerts.length);
+  assert.equal(summary.trueDuplicateRecords, 0, "the duplicate lifecycle is a distinct state, not a repeated record");
+  assert.equal(summary.lifecycleTransitions, 4);
+  assert.equal(summary.distinctLifecycleStates, 7);
   assert.equal(latestLifecycle(alerts).size, 3);
 });
 

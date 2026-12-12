@@ -96,7 +96,7 @@ export function renderJourneys(container, ctx) {
       ["fixture-required input", contract.requiredInputs.length ? contract.requiredInputs.join(", ") : "none"],
       ["optional input", contract.optionalInputs.join(", ")],
       ["editable in this view", (contract.mockEditable ?? ["crop", "note"]).join(", ")],
-      ["backend contract (pinned source)", `${contract.backend?.source ?? "fixture"} — required: ${(contract.backend?.required ?? []).join(", ") || "none"}; optional: ${(contract.backend?.optional ?? []).join(", ") || "none"}`],
+      ["backend contract (pinned source)", `${contract.backend?.source ?? "no pinned backend contract"} — canonical inputs: ${contract.backend?.canonicalInputs ?? "not pinned"}; allowlisted reads: ${(contract.backend?.allowlistedReads ?? []).join(", ") || "none"}`],
       ["unavailable in this shell", contract.unavailableInputs.join(", ")],
       ["restriction", contract.restriction]
     ]));

@@ -372,16 +372,19 @@ an isolation proof that this repository does not supply.
 
 Two independent test families exist:
 
-- **Dependency-free Node suites** (`npm test`, i.e. `node --test tests/*.mjs`):
-  123 registered tests; 120 pass and 3 are skipped because `jsdom` is not
-  installed. The skips are explicit and are never counted as passes. The suite
-  covers domain vocabularies, fixtures, profile isolation, read-only adapter
-  refusal rules, HTTP server behaviour, static structure and export
+- **Dependency-free Node suites** (`npm test`, i.e. `node --test tests/*.test.mjs`):
+  126 registered tests; 126 pass when the pinned development-only jsdom
+  tooling is installed (`tests/package.json`, jsdom 24.1.3). In a standalone
+  extraction without that tooling the same suite reports 126 registered, 123
+  passed and 3 explicit skips; the skips are never counted as passes. The
+  suite covers domain vocabularies, fixtures, profile isolation, read-only
+  adapter refusal rules, HTTP server behaviour, static structure and export
   serialization.
 - **Playwright browser suite** (`tests/browser/`): pinned
-  `@playwright/test` 1.49.1 with a committed lockfile. It registers 50 tests
-  across desktop and mobile projects. `npm ci`, config module loading and
-  `playwright test --list` succeed; **the tests were not executed** because no
+  `@playwright/test` 1.49.1 with a committed lockfile. It registers 54 tests
+  across desktop and mobile projects. `npm ci`, config module loading,
+  the browser-independent server preflight and `playwright test --list`
+  succeed; **the tests were not executed** because no
   browser binary is available and the Chromium download is blocked. Discovery is
   not browser evidence.
 

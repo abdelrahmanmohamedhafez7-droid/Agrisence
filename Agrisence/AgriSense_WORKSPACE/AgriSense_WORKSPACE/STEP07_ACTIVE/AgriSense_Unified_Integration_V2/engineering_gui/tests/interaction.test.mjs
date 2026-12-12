@@ -106,7 +106,7 @@ const domTest = jsdom
       try { Object.defineProperty(globalThis, "location", { value: window.location, configurable: true }); } catch { /* read-only */ }
       globalThis.Event = window.Event;
 
-      await import(`file://${path.join(ROOT, "src/main.js")}`);
+      await import(`file://${path.join(ROOT, "src/main.js")}?dom=filter`);
 
       const search = window.document.querySelector('[data-focus-key="sensor-search"]');
       assert.ok(search, "the filter input exists");
@@ -141,7 +141,7 @@ const domTest2 = jsdom
       try { Object.defineProperty(globalThis, "sessionStorage", { value: window.sessionStorage, configurable: true }); } catch { /* read-only */ }
       try { Object.defineProperty(globalThis, "location", { value: window.location, configurable: true }); } catch { /* read-only */ }
       globalThis.Event = window.Event;
-      await import(`file://${path.join(ROOT, "src/main.js")}`);
+      await import(`file://${path.join(ROOT, "src/main.js")}?dom=journeys`);
 
       const cards = Array.from(window.document.querySelectorAll("[data-journey]"));
       assert.equal(cards.length, 6, "six journey cards render");
@@ -151,7 +151,8 @@ const domTest2 = jsdom
         assert.match(page.textContent, /Journey contract/, `${card.dataset.journey} renders its contract`);
         assert.match(page.textContent, /Component applicability/, `${card.dataset.journey} renders applicability`);
       }
-      // Crop mismatch must suppress the fixture result.
+      // Return to a crop-constrained journey before testing a mismatch.
+      cards[0].click();
       const cropSelect = window.document.querySelector('[aria-label="Crop for this scenario view"]');
       cropSelect.value = "cucumber";
       cropSelect.dispatchEvent(new window.Event("change", { bubbles: true }));
@@ -167,7 +168,7 @@ const domTest2 = jsdom
       scenarioSelect.dispatchEvent(new window.Event("change", { bubbles: true }));
       const sensorText = window.document.getElementById("page-sensors").textContent;
       assert.match(sensorText, /missing: flow_pulses is absent/);
-      assert.equal(window.document.querySelectorAll("[data-channel]").length, 15, "all fifteen channels remain selectable");
+      assert.equal(window.document.querySelectorAll("button.channel-select").length, 15, "all fifteen channels remain selectable");
     })
   : test("journey and scenario interaction", { skip: "jsdom is not installed" }, () => {});
 

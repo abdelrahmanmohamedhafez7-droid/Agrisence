@@ -94,10 +94,10 @@ test.describe("AgriSense engineering GUI — browser qualification", () => {
 
   test("channel selection exposes a pressed state and a detail panel", async ({ page }) => {
     await goto(page, "sensors");
-    const button = page.locator('[data-channel="temperature"]');
+    const button = page.locator('button[data-channel="temperature"]');
     await expect(button).toHaveAttribute("aria-pressed", "false");
     await button.click();
-    await expect(page.locator('[data-channel="temperature"]')).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator('button[data-channel="temperature"]')).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator("#page-sensors")).toContainText("raw value");
   });
 
@@ -106,7 +106,7 @@ test.describe("AgriSense engineering GUI — browser qualification", () => {
     const scenario = page.locator('[data-focus-key="sensor-scenario"]');
     await scenario.selectOption("missing");
     await expect(page.locator("#page-sensors")).toContainText("flow_pulses is absent");
-    await expect(page.locator("[data-channel]")).toHaveCount(15);
+    await expect(page.locator("button.channel-select")).toHaveCount(15);
     await scenario.selectOption("stale");
     await expect(page.locator("#page-sensors")).toContainText("Freshness is reported separately");
   });
@@ -178,7 +178,7 @@ test.describe("AgriSense engineering GUI — browser qualification", () => {
     expect(tag).toBe("BUTTON");
     expect(channel).toBe("temperature");
     await page.keyboard.press("Space");
-    await expect(page.locator('[data-channel="temperature"]')).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator('button[data-channel="temperature"]')).toHaveAttribute("aria-pressed", "true");
   });
 
   test("ventilation A/B partial failure is not aggregated", async ({ page }) => {
@@ -217,6 +217,9 @@ test.describe("AgriSense engineering GUI — browser qualification", () => {
   test("confirmed local reset clears local selections and cancel preserves them", async ({ page }) => {
     await goto(page, "sensors");
     await page.locator('[data-focus-key="sensor-search"]').fill("temperature");
+    await page.locator('button[data-channel="temperature"]').click();
+    await goto(page, "journeys");
+    await page.locator('[data-journey="open_field:plant_selected_crop"]').click();
     await goto(page, "settings");
     const reset = page.locator("text=Reset session-local scenarios");
     await reset.click();
@@ -227,19 +230,25 @@ test.describe("AgriSense engineering GUI — browser qualification", () => {
     await expect(confirmGroup).toHaveCount(0);
     await goto(page, "sensors");
     await expect(page.locator('[data-focus-key="sensor-search"]')).toHaveValue("temperature");
+    await expect(page.locator('button[data-channel="temperature"]')).toHaveAttribute("aria-pressed", "true");
+    await goto(page, "journeys");
+    await expect(page.locator('[data-journey="open_field:plant_selected_crop"]')).toHaveAttribute("aria-pressed", "true");
     await goto(page, "settings");
     await page.locator("text=Reset session-local scenarios").click();
     await page.locator(".reset-confirm text=Confirm reset").click();
     await expect(page.locator(".reset-confirm")).toHaveCount(0);
     await goto(page, "sensors");
     await expect(page.locator('[data-focus-key="sensor-search"]')).toHaveValue("");
+    await expect(page.locator('button[data-channel="temperature"]')).toHaveAttribute("aria-pressed", "false");
+    await goto(page, "journeys");
+    await expect(page.locator('[data-journey="open_field:plant_selected_crop"]')).toHaveAttribute("aria-pressed", "false");
   });
 
   test("alert timeline follows the selected scenario", async ({ page }) => {
     await goto(page, "alerts");
     const timeline = page.locator("#page-alerts .timeline");
     await expect(timeline).toBeVisible();
-    await page.locator('#page-alerts button', { hasText: "partial failure" }).click();
+    await page.locator('#page-alerts button', { hasText: "partialFailure" }).click();
     await expect(page.locator("#page-alerts")).toContainText("Partial delivery feedback");
     await expect(timeline).not.toContainText("Reconnected after transport interruption");
     await page.locator('#page-alerts button', { hasText: "reconnection" }).click();
@@ -261,6 +270,9 @@ test.describe("AgriSense engineering GUI — browser qualification", () => {
 
   test("JSON and CSV downloads contain the serialized current view", async ({ page }) => {
     const fs = await import("node:fs/promises");
+    await goto(page, "journeys");
+    await page.locator('[data-journey="open_field:plant_selected_crop"]').click();
+    await page.locator('[aria-label="Crop for this scenario view"]').selectOption("tomato");
     await goto(page, "settings");
     const [jsonDownload] = await Promise.all([
       page.waitForEvent("download"),
@@ -287,6 +299,35 @@ test.describe("AgriSense engineering GUI — browser qualification", () => {
     expect(csvText.endsWith("\r\n")).toBe(true);
     expect(csvText).toContain("fixture,matchStatus,MATCHING_FIXTURE_OUTCOME");
     expect(csvText).not.toMatch(/token|password/i);
+  });
+
+  test("initial journey state reports a required crop as missing", async ({ page }) => {
+    const fs = await import("node:fs/promises");
+    await goto(page, "settings");
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.click("text=Download JSON")
+    ]);
+    const payload = JSON.parse(await fs.readFile(await download.path(), "utf8"));
+    expect(payload.fixture.matchStatus).toBe("REQUIRED_INPUT_MISSING");
+    expect(payload.fixture.matchingOutcome).toBeNull();
+    expect(payload.fixture.localEdits).toEqual([]);
+  });
+
+  test("an unmatched crop exports no matching outcome", async ({ page }) => {
+    const fs = await import("node:fs/promises");
+    await goto(page, "journeys");
+    await page.locator('[data-journey="open_field:plant_selected_crop"]').click();
+    await page.locator('[aria-label="Crop for this scenario view"]').selectOption("cucumber");
+    await goto(page, "settings");
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.click("text=Download JSON")
+    ]);
+    const payload = JSON.parse(await fs.readFile(await download.path(), "utf8"));
+    expect(payload.fixture.matchStatus).toBe("NO_CORRESPONDING_FIXTURE_RESULT");
+    expect(payload.fixture.matchingOutcome).toBeNull();
+    expect(payload.fixture.baseline.crop).toBe("tomato");
   });
 
   test("no external, failed or non-GET backend requests", async ({ page }) => {

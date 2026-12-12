@@ -53,11 +53,64 @@ export function matchingFixtureOutcome(scenario, match) {
   if (!scenario || !match || match.status !== MATCH_STATUS.MATCHED) return null;
   return Object.freeze({
     available: true,
+    evaluated: false,
+    basis: "fixture baseline; local edits are not a scientific evaluation",
     id: scenario.id ?? null,
     readings: scenario.readings?.length ?? 0,
     windows: scenario.windows?.length ?? 0,
     irrigationState: scenario.irrigation?.state ?? null,
     cameraStatus: scenario.camera?.captureStatus ?? null
+  });
+}
+
+function projectIrrigation(fixture) {
+  if (!fixture) return null;
+  return Object.freeze({
+    operationId: fixture.operationId ?? null,
+    resourceId: fixture.resourceId ?? null,
+    commandId: fixture.commandId ?? null,
+    state: fixture.state ?? null,
+    water: fixture.water ? Object.freeze({
+      reservedMl: fixture.water.reservedMl ?? null,
+      deliveredMl: fixture.water.deliveredMl ?? null,
+      uncertainMl: fixture.water.uncertainMl ?? null
+    }) : null,
+    duplicateAcks: fixture.duplicateAcks ?? null,
+    stopCorrelation: fixture.stopCorrelation ? Object.freeze({ correlated: fixture.stopCorrelation.correlated === true }) : null,
+    blockedReason: fixture.blockedReason ?? null
+  });
+}
+
+function projectWindow(windowRecord) {
+  if (!windowRecord) return null;
+  const position = windowRecord.position ?? {};
+  return Object.freeze({
+    id: windowRecord.id ?? null,
+    state: windowRecord.state ?? null,
+    outcome: windowRecord.outcome ?? null,
+    operationId: windowRecord.operationId ?? null,
+    desiredState: windowRecord.desiredState ?? null,
+    positionKind: position.kind ?? "unconfirmed",
+    positionValue: position.value ?? null,
+    positionNote: position.note ?? null,
+    history: Object.freeze((windowRecord.history ?? []).map((step) => Object.freeze({
+      at: step.at ?? null,
+      state: step.state ?? null,
+      detail: step.detail ?? null
+    })))
+  });
+}
+
+function projectCamera(camera) {
+  if (!camera) return null;
+  return Object.freeze({
+    cameraId: camera.cameraId ?? null,
+    captureStatus: camera.captureStatus ?? null,
+    captureBlocker: camera.captureBlocker ?? null,
+    bufferKind: camera.buffer?.kind ?? null,
+    bufferBytes: camera.buffer?.bytes ?? null,
+    inferenceState: camera.inference?.state ?? null,
+    diagnosisPresent: camera.diagnosis != null
   });
 }
 
@@ -95,6 +148,9 @@ export function buildViewState(input = {}) {
       windowVariant: input.windowVariant ?? null,
       cameraVariant: input.cameraVariant ?? null,
       alertVariant: input.alertVariant ?? null,
+      irrigation: projectIrrigation(input.snapshot?.irrigation?.[input.irrigationVariant]),
+      windows: Object.freeze((input.snapshot?.windowPairs?.[input.windowVariant] ?? []).map(projectWindow)),
+      camera: projectCamera(input.snapshot?.camera?.[input.cameraVariant]),
       alertFilters: Object.freeze({
         source: input.alertSource ?? "",
         severity: input.alertSeverity ?? "",
@@ -107,6 +163,7 @@ export function buildViewState(input = {}) {
       baseline: baselineFixtureReference(scenario),
       matchStatus: match.status,
       matchReason: match.reason,
+      localEdits: Object.freeze(Object.keys(overrides).map((channel) => Object.freeze({ channel, value: overrides[channel] === undefined ? null : overrides[channel] }))),
       matchingOutcome: matchingFixtureOutcome(scenario, match)
     }),
     events: Object.freeze(alerts.map((alert) => Object.freeze({

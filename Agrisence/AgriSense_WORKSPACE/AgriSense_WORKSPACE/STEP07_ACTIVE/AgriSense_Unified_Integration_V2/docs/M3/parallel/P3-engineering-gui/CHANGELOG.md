@@ -258,3 +258,42 @@ P3-02 documentation set.
 - **Matrices** — added `P3_04_FINAL_MATRICES.md` with cumulative capability-record accounting (148 entries, no `IMPLEMENTED_VERIFIED` upgrade), journey/scenario counts and separate Node/browser test accounting.
 - **Evidence** — added `evidence/P3-04/` records for package inventory, clean checkout, test accounting, browser boundary and delivery scope.
 - **Disposition** — retained `P3_BLOCKED_WITH_ACTUAL_EVIDENCE` / `FUNCTIONAL_MOCK_DELIVERY_READY_BROWSER_QUALIFICATION_PENDING`; no lane or project acceptance claimed.
+
+## P3-04-R1 — Finite closeout corrections
+
+- **F01 Browser server** — `playwright.config.mjs` now resolves
+  `engineering_gui/serve.mjs`, pins `cwd` to the application root and sets
+  `reuseExistingServer: false`. `tests/browser/preflight.mjs` (run via
+  `npm run preflight`) proves server identity, loopback startup, 200 responses
+  for required assets, 404 for a missing asset and rejection of an occupied port
+  without launching a browser.
+- **F02 Browser expectations** — the export test selects a matching journey and
+  crop before expecting `MATCHING_FIXTURE_OUTCOME`; separate cases assert
+  `REQUIRED_INPUT_MISSING` with a null outcome and
+  `NO_CORRESPONDING_FIXTURE_RESULT` for an unmatched crop. Locators were
+  re-inspected against the rendered DOM.
+- **F03 DOM reproducibility** — per-test module URLs (`?dom=filter`,
+  `?dom=journeys`) isolate application bootstraps; a pinned development-only
+  jsdom 24.1.3 tooling package and lockfile were added under `tests/`. The
+  application package remains dependency-free and `tests/node_modules` is not
+  committed.
+- **F04 Reset contract** — `resetScenarios()` now clears `selectedJourney` and
+  `selectedChannel`; the browser reset test covers non-default selections,
+  Cancel preservation and Confirm clearing.
+- **F05 Export consistency** — free-text notes are excluded from the default
+  export; irrigation, window, camera and alert projections are explicit;
+  fixture outcomes are marked `evaluated: false`; local sensor edits are
+  recorded separately.
+- **F06 Contract reconciliation** — journey backend metadata cites
+  `READ_ONLY_ADAPTER_ALLOWLIST.json` v3 instead of fixture scenario ids;
+  `canonicalInputs` and `allowlistedReads` are rendered on the journeys page.
+  Alert accounting separates lifecycle transitions from repeated records.
+- **F07 Delivery location** — the authoritative guide moved to
+  `docs/M3/parallel/P3-engineering-gui/ENGINEERING_STUDIO_USER_AND_INTEGRATION_GUIDE.md`;
+  the portable copy is byte-checked by `tests/checkGuideParity.mjs`.
+- **Status** — `STATUS.json` no longer cites a P3-03 review boundary or an
+  unauthorized P3-04; `checkpoint` is `P3-04-R1_FINITE_CLOSEOUT_CORRECTIONS`
+  and `production_ready` is `false`.
+- **Evidence** — added `evidence/P3-04-R1/` with findings, source evidence,
+  command results, preflight, DOM isolation, reset/export behaviour, delivery
+  path verification and remaining blockers.

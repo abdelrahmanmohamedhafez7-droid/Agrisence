@@ -93,6 +93,8 @@ function setJourneyDraft(patch) {
 
 function resetScenarios() {
   overrides = Object.freeze({});
+  selectedChannel = null;
+  selectedJourney = null;
   journeyDraft = Object.freeze({ cropId: "", note: "" });
   sensorScenario = "nominal";
   irrigationVariant = "completed";

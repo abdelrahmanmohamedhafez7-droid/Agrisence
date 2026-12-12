@@ -1,0 +1,256 @@
+{
+  "schema": "p3-engineering-gui/p3-04-r1-validation/v1",
+  "generated_at": "2026-12-12T18:21:36.843Z",
+  "environment": {
+    "node": "v22.22.3",
+    "platform": "linux-x64",
+    "browser": "no browser available; real-browser execution NOT_RUN",
+    "jsdom": "24.1.3 (development-only test tooling)"
+  },
+  "commands": [
+    {
+      "name": "dom_enabled_full_suite",
+      "command": "node --test tests/*.test.mjs",
+      "cwd": "engineering_gui",
+      "exit_code": 0,
+      "signal": null,
+      "counts": {
+        "tests": 126,
+        "pass": 126,
+        "fail": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "stdout_tail": "# pass 126\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 7701.023968",
+      "stderr_tail": ""
+    },
+    {
+      "name": "dom_tooling_install",
+      "command": "npm ci",
+      "cwd": "engineering_gui/tests",
+      "exit_code": 0,
+      "signal": null,
+      "counts": {},
+      "stdout_tail": "added 63 packages, and audited 64 packages in 918ms\n\n13 packages are looking for funding\n  run `npm fund` for details\n\nfound 0 vulnerabilities",
+      "stderr_tail": "npm warn deprecated whatwg-encoding@3.1.1: Use @exodus/bytes instead for a more spec-conformant and faster implementation"
+    },
+    {
+      "name": "dom_tooling_suite",
+      "command": "npm test",
+      "cwd": "engineering_gui/tests",
+      "exit_code": 0,
+      "signal": null,
+      "counts": {
+        "tests": 126,
+        "pass": 126,
+        "fail": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "stdout_tail": "# pass 126\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 8262.261851",
+      "stderr_tail": ""
+    },
+    {
+      "name": "dependency_free_extraction_suite",
+      "command": "node --test tests/*.test.mjs",
+      "cwd": "../../../../../../../../tmp/agrisence-gui-clean-2C4SIh",
+      "exit_code": 0,
+      "signal": null,
+      "counts": {
+        "tests": 126,
+        "pass": 123,
+        "fail": 0,
+        "skipped": 3,
+        "todo": 0
+      },
+      "stdout_tail": "# pass 123\n# fail 0\n# cancelled 0\n# skipped 3\n# todo 0\n# duration_ms 6571.131454",
+      "stderr_tail": ""
+    },
+    {
+      "name": "syntax_main.js",
+      "command": "node --check src/main.js",
+      "cwd": "engineering_gui",
+      "exit_code": 0,
+      "signal": null,
+      "counts": {},
+      "stdout_tail": "",
+      "stderr_tail": ""
+    },
+    {
+      "name": "syntax_viewState.js",
+      "command": "node --check src/viewState.js",
+      "cwd": "engineering_gui",
+      "exit_code": 0,
+      "signal": null,
+      "counts": {},
+      "stdout_tail": "",
+      "stderr_tail": ""
+    },
+    {
+      "name": "syntax_export.js",
+      "command": "node --check src/export.js",
+      "cwd": "engineering_gui",
+      "exit_code": 0,
+      "signal": null,
+      "counts": {},
+      "stdout_tail": "",
+      "stderr_tail": ""
+    },
+    {
+      "name": "syntax_operations.js",
+      "command": "node --check src/fixtures/operations.js",
+      "cwd": "engineering_gui",
+      "exit_code": 0,
+      "signal": null,
+      "counts": {},
+      "stdout_tail": "",
+      "stderr_tail": ""
+    },
+    {
+      "name": "syntax_journeyContract.js",
+      "command": "node --check src/domain/journeyContract.js",
+      "cwd": "engineering_gui",
+      "exit_code": 0,
+      "signal": null,
+      "counts": {},
+      "stdout_tail": "",
+      "stderr_tail": ""
+    },
+    {
+      "name": "syntax_settings.js",
+      "command": "node --check src/pages/settings.js",
+      "cwd": "engineering_gui",
+      "exit_code": 0,
+      "signal": null,
+      "counts": {},
+      "stdout_tail": "",
+      "stderr_tail": ""
+    },
+    {
+      "name": "syntax_alerts.js",
+      "command": "node --check src/pages/alerts.js",
+      "cwd": "engineering_gui",
+      "exit_code": 0,
+      "signal": null,
+      "counts": {},
+      "stdout_tail": "",
+      "stderr_tail": ""
+    },
+    {
+      "name": "syntax_journeys.js",
+      "command": "node --check src/pages/journeys.js",
+      "cwd": "engineering_gui",
+      "exit_code": 0,
+      "signal": null,
+      "counts": {},
+      "stdout_tail": "",
+      "stderr_tail": ""
+    },
+    {
+      "name": "syntax_irrigation.js",
+      "command": "node --check src/pages/irrigation.js",
+      "cwd": "engineering_gui",
+      "exit_code": 0,
+      "signal": null,
+      "counts": {},
+      "stdout_tail": "",
+      "stderr_tail": ""
+    },
+    {
+      "name": "syntax_ventilation.js",
+      "command": "node --check src/pages/ventilation.js",
+      "cwd": "engineering_gui",
+      "exit_code": 0,
+      "signal": null,
+      "counts": {},
+      "stdout_tail": "",
+      "stderr_tail": ""
+    },
+    {
+      "name": "syntax_camera.js",
+      "command": "node --check src/pages/camera.js",
+      "cwd": "engineering_gui",
+      "exit_code": 0,
+      "signal": null,
+      "counts": {},
+      "stdout_tail": "",
+      "stderr_tail": ""
+    },
+    {
+      "name": "syntax_sensors.js",
+      "command": "node --check src/pages/sensors.js",
+      "cwd": "engineering_gui",
+      "exit_code": 0,
+      "signal": null,
+      "counts": {},
+      "stdout_tail": "",
+      "stderr_tail": ""
+    },
+    {
+      "name": "syntax_overview.js",
+      "command": "node --check src/pages/overview.js",
+      "cwd": "engineering_gui",
+      "exit_code": 0,
+      "signal": null,
+      "counts": {},
+      "stdout_tail": "",
+      "stderr_tail": ""
+    },
+    {
+      "name": "browser_server_preflight",
+      "command": "node preflight.mjs",
+      "cwd": "engineering_gui/tests/browser",
+      "exit_code": 0,
+      "signal": null,
+      "counts": {},
+      "stdout_tail": "browser server preflight OK on 127.0.0.1:44693",
+      "stderr_tail": ""
+    },
+    {
+      "name": "browser_discovery",
+      "command": "npx playwright test --list",
+      "cwd": "engineering_gui/tests/browser",
+      "exit_code": 0,
+      "signal": null,
+      "counts": {},
+      "stdout_tail": "  [chromium-mobile] \u203a qualification.spec.mjs:259:3 \u203a AgriSense engineering GUI \u2014 browser qualification \u203a alert filters expose All options and can be cleared\n  [chromium-mobile] \u203a qualification.spec.mjs:271:3 \u203a AgriSense engineering GUI \u2014 browser qualification \u203a JSON and CSV downloads contain the serialized current view\n  [chromium-mobile] \u203a qualification.spec.mjs:304:3 \u203a AgriSense engineering GUI \u2014 browser qualification \u203a initial journey state reports a required crop as missing\n  [chromium-mobile] \u203a qualification.spec.mjs:317:3 \u203a AgriSense engineering GUI \u2014 browser qualification \u203a an unmatched crop exports no matching outcome\n  [chromium-mobile] \u203a qualification.spec.mjs:333:3 \u203a AgriSense engineering GUI \u2014 browser qualification \u203a no external, failed or non-GET backend requests\nTotal: 54 tests in 1 file",
+      "stderr_tail": ""
+    },
+    {
+      "name": "guide_parity",
+      "command": "node tests/checkGuideParity.mjs",
+      "cwd": "engineering_gui",
+      "exit_code": 0,
+      "signal": null,
+      "counts": {},
+      "stdout_tail": "guide parity OK: 21247 bytes",
+      "stderr_tail": ""
+    },
+    {
+      "name": "structural_validator",
+      "command": "python3 docs/M3/parallel/P3-engineering-gui/evidence/P3-01-R1/validate_p3_01_r1.py --entry b75030a9861e92ba94b8c998ff69aa0db19bc95c",
+      "cwd": ".",
+      "exit_code": 0,
+      "signal": null,
+      "counts": {
+        "passed": 41,
+        "failed": 0
+      },
+      "stdout_tail": "41/41 checks passed (manifest coverage, digests, committed/staged scope)",
+      "stderr_tail": ""
+    }
+  ],
+  "totals": {
+    "commands": 21,
+    "passed": 21,
+    "failed": 0
+  },
+  "accounting_note": "Static syntax checks, DOM checks and browser discovery are reported separately. A discovery or preflight success is never counted as browser execution.",
+  "structural_validator": {
+    "command": "python3 docs/M3/parallel/P3-engineering-gui/evidence/P3-01-R1/validate_p3_01_r1.py --entry b75030a9861e92ba94b8c998ff69aa0db19bc95c",
+    "exit_code": 0,
+    "passed": 41,
+    "failed": 0,
+    "note": "manifest entries and coverage re-verified after the final manifest recomputation; source-analysis and structural checks only, not runtime or browser verification"
+  }
+}

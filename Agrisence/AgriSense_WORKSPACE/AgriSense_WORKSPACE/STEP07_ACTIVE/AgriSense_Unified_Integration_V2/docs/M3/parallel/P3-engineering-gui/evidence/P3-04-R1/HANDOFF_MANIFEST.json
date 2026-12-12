@@ -1,0 +1,78 @@
+{
+  "schema": "p3-engineering-gui/evidence-manifest/v1",
+  "checkpoint": "P3-04-R1_FINITE_CLOSEOUT_CORRECTIONS",
+  "note": "Evidence files for P3-04-R1. This manifest is excluded from its own coverage; digests are recomputed over the working tree.",
+  "verification": {
+    "method": "sha256 recomputed over working-tree bytes; paths are relative to this evidence directory"
+  },
+  "counts": {
+    "files": 13
+  },
+  "files": [
+    {
+      "path": "01_FINDINGS.md",
+      "bytes": 10484,
+      "sha256": "4ebf11ae7ed25b03bc007b7509769e6b4e93d892ba74a130805208db825a6d74"
+    },
+    {
+      "path": "02_SOURCE_EVIDENCE.md",
+      "bytes": 6635,
+      "sha256": "2c07d6a626fa9a2cc6bf70194e479c85b4928dc08a6f676271bdd6741f7491b8"
+    },
+    {
+      "path": "04_SERVER_PREFLIGHT.md",
+      "bytes": 1560,
+      "sha256": "64aa05e0ab80616fa76d8cbcb3cae618f6e4b9ef06290d71190240555c5879db"
+    },
+    {
+      "path": "05_DOM_ISOLATION.md",
+      "bytes": 2098,
+      "sha256": "f15f6132a66fb83847cbd3f1df66f5ebd34f6abef3e51366d3c88a8cc80ad56d"
+    },
+    {
+      "path": "06_RESET_AND_EXPORT.md",
+      "bytes": 3342,
+      "sha256": "0ec4485b308530921ac6481446f1779c581cd350390e08d1cea720357916f16b"
+    },
+    {
+      "path": "07_DELIVERY_PATH.md",
+      "bytes": 2580,
+      "sha256": "138d65588dfd901ed81ef6a35d41345afe96448a72b9b9ab060a5ba2510f4c74"
+    },
+    {
+      "path": "08_REMAINING_BLOCKERS.md",
+      "bytes": 2242,
+      "sha256": "34d1490efed2ec27eb915b200953a7bc8fae8077447659b6bf991925ca903ec9"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 797,
+      "sha256": "fd4d13baf6cb43d90f93b4fa6d1e405aa4d8b1f415d33354f7ff08e067c5750b"
+    },
+    {
+      "path": "RECOVERY.md",
+      "bytes": 1847,
+      "sha256": "317bafc785beb9dc6988fda10c1176f74f641ea7f779c8da5d6007f37dde260d"
+    },
+    {
+      "path": "STATUS.json",
+      "bytes": 1276,
+      "sha256": "aad77b94781d26b903bdaccd3fb3b78fc04f1e474bada621fd12fedc628fbd1d"
+    },
+    {
+      "path": "STATUS.md",
+      "bytes": 2175,
+      "sha256": "657de4d66da77b0645630fa5fd1e9465c5e4788215efbfb9313fb9f4a09023ab"
+    },
+    {
+      "path": "VALIDATION_RESULTS.json",
+      "bytes": 8264,
+      "sha256": "d366cd71c3ad086194d87981be6c6496380161400fd22010f088eeef7802b908"
+    },
+    {
+      "path": "run_validation.mjs",
+      "bytes": 4799,
+      "sha256": "7452ad91437daac85669d7539554d7f0c9214c18970f936fa9ff1f12c132dcef"
+    }
+  ]
+}
