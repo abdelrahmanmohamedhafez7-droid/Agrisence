@@ -1,0 +1,18 @@
+No broken requirements found.
+75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597  -
+Freeze bytes unchanged
+123 /tmp/r1freeze-after
+pytest==9.2.0
+60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2  -
+2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224  /home/user/p1-runtime/candidate-p102/venv/lib/python3.12/site-packages/distutils-precedence.pth
+27162c7b0c23aa9596f5097cdeac4b10e97d5a5bc82fc57337280862a8d78022  /home/user/p1-broker-cp05/mosquitto-2.0.23/src/mosquitto
+1698538bdb852b3105ea17bd304b86bc567a08150700a1b3938b6eed628e97e0  /home/user/p1-broker-cp05/mosquitto-2.0.23/lib/libmosquitto.so.1
+f77c6cd8ed9269cca349ddf9c598bc9e4f51bedb60335daaa55f14e5e52990c3  /home/user/p1-broker-cp05/f04_identity_forward.so
+Native versions and ctypes verified; canonical Paho absent
+10184426867	/home/user/p1-runtime/candidate-p102
+37279074	/home/user/p1-broker-cp05
+               total        used        free      shared  buff/cache   available
+Mem:            3939         380         161           1        3680        3558
+Swap:              0           0           0
+Filesystem     1024-blocks     Used Available Capacity Mounted on
+/dev/root         21323168 12101744   8942896      58% /

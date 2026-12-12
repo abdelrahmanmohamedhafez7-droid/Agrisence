@@ -1,0 +1,221 @@
+{
+  "controller_baseline": {
+    "pid": 44389,
+    "state": "R",
+    "parent": 44388,
+    "group": 44388,
+    "session": 1229,
+    "start_ticks": 247318,
+    "exe": "/home/user/p1-runtime/candidate-p102/python312/bin/python3.12",
+    "fds": [
+      {
+        "fd": 0,
+        "target": "redacted",
+        "kind": "redacted_other"
+      },
+      {
+        "fd": 1,
+        "target": "redacted",
+        "kind": "redacted_other"
+      },
+      {
+        "fd": 2,
+        "target": "pipe:[76159]",
+        "kind": "pipe"
+      },
+      {
+        "fd": 4,
+        "target": "redacted",
+        "kind": "redacted_other"
+      },
+      {
+        "fd": 7,
+        "target": "redacted",
+        "kind": "redacted_other"
+      },
+      {
+        "fd": 8,
+        "target": "redacted",
+        "kind": "redacted_other"
+      }
+    ],
+    "children": []
+  },
+  "pid": 44390,
+  "command": [
+    "/home/user/p1-runtime/candidate-p102/venv/bin/python",
+    "-E",
+    "-s",
+    "-S",
+    "-B",
+    "/tmp/r1.LpEu/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3/a3_launch.py",
+    "--mode",
+    "server",
+    "--port",
+    "57717"
+  ],
+  "assigned_db": "/tmp/p1-cp05-a3-esuhi6vw/assignments/proc-cp05/state.sqlite3",
+  "db_absent_before": true,
+  "health_status": 200,
+  "guard_pass": true,
+  "backend_live": {
+    "pid": 44390,
+    "state": "S",
+    "parent": 44389,
+    "group": 44390,
+    "session": 44390,
+    "start_ticks": 247326,
+    "exe": "/home/user/p1-runtime/candidate-p102/python312/bin/python3.12",
+    "fds": [
+      {
+        "fd": 0,
+        "target": "redacted",
+        "kind": "redacted_other"
+      },
+      {
+        "fd": 1,
+        "target": "/tmp/p1-cp05-a3-esuhi6vw/startup.log",
+        "kind": "log"
+      },
+      {
+        "fd": 2,
+        "target": "/tmp/p1-cp05-a3-esuhi6vw/startup.log",
+        "kind": "log"
+      },
+      {
+        "fd": 3,
+        "target": "redacted",
+        "kind": "redacted_other"
+      },
+      {
+        "fd": 4,
+        "target": "redacted",
+        "kind": "redacted_other"
+      },
+      {
+        "fd": 5,
+        "target": "pipe:[77090]",
+        "kind": "pipe"
+      },
+      {
+        "fd": 6,
+        "target": "pipe:[77090]",
+        "kind": "pipe"
+      },
+      {
+        "fd": 7,
+        "target": "pipe:[77091]",
+        "kind": "pipe"
+      },
+      {
+        "fd": 8,
+        "target": "pipe:[77091]",
+        "kind": "pipe"
+      },
+      {
+        "fd": 9,
+        "target": "redacted",
+        "kind": "redacted_other"
+      },
+      {
+        "fd": 10,
+        "target": "socket:[77092]",
+        "tcp": null,
+        "kind": "other_socket"
+      },
+      {
+        "fd": 11,
+        "target": "socket:[77093]",
+        "tcp": null,
+        "kind": "other_socket"
+      },
+      {
+        "fd": 12,
+        "target": "socket:[77094]",
+        "tcp": {
+          "address": "127.0.0.1",
+          "port": 57717,
+          "state": "0A",
+          "inode": "77094"
+        },
+        "kind": "listener"
+      },
+      {
+        "fd": 13,
+        "target": "redacted",
+        "kind": "redacted_other"
+      }
+    ],
+    "children": []
+  },
+  "listener": false,
+  "database_descriptors_pass": true,
+  "assigned_identity": {
+    "dev": 65024,
+    "ino": 19556
+  },
+  "first_failure": "backend readiness, guard or expected listener failed",
+  "startup_log_tail": "{\"A3_LAUNCH\": \"READY\", \"duration_seconds\": 0.022, \"mode\": \"server\", \"pth_verified\": [\"distutils-precedence.pth\"], \"sys_path\": [\"/tmp/r1.LpEu/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2\", \"/tmp/r1.LpEu/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3\", \"/home/user/p1-runtime/candidate-p102/python312/lib/python312.zip\", \"/home/user/p1-runtime/candidate-p102/python312/lib/python3.12\", \"/home/user/p1-runtime/candidate-p102/python312/lib/python3.12/lib-dynload\", \"/home/user/p1-runtime/candidate-p102/venv/lib/python3.12/site-packages\"]}\n",
+  "exit": -15,
+  "cleanup": {
+    "pass_": true,
+    "surviving_pids": [],
+    "extra_descriptors": [],
+    "surviving_listeners": [],
+    "surviving_connected_sockets": [],
+    "controller_after": {
+      "pid": 44389,
+      "state": "R",
+      "parent": 44388,
+      "group": 44388,
+      "session": 1229,
+      "start_ticks": 247318,
+      "exe": "/home/user/p1-runtime/candidate-p102/python312/bin/python3.12",
+      "fds": [
+        {
+          "fd": 0,
+          "target": "redacted",
+          "kind": "redacted_other"
+        },
+        {
+          "fd": 1,
+          "target": "redacted",
+          "kind": "redacted_other"
+        },
+        {
+          "fd": 2,
+          "target": "pipe:[76159]",
+          "kind": "pipe"
+        },
+        {
+          "fd": 4,
+          "target": "redacted",
+          "kind": "redacted_other"
+        },
+        {
+          "fd": 7,
+          "target": "redacted",
+          "kind": "redacted_other"
+        },
+        {
+          "fd": 8,
+          "target": "redacted",
+          "kind": "redacted_other"
+        }
+      ],
+      "children": []
+    }
+  },
+  "scratch_removed": true,
+  "repository_database_count": 2,
+  "repository_databases_unchanged": true,
+  "repository_database_comparison_fields": [
+    "device",
+    "inode",
+    "mode",
+    "size",
+    "mtime_ns",
+    "ctime_ns"
+  ],
+  "disposition": "FAIL"
+}

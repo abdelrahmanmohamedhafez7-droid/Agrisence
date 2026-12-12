@@ -3,3 +3,9 @@
 Preserve the qualified scientific runtime at `/home/user/p1-runtime/candidate-p102` and private broker tools at `/home/user/p1-broker-cp05`. `transport_controls.sh` and `startup_probe.py` rerun only the selected bounded controls using disposable scratch. Do not treat the absolute paths as portable. Reverify source, binary and distribution identities before reusing the private broker. No Paho in the scientific venv. No P1-04 or P1-05 started.
 
 Next: Central review; capture live broker PID/socket and descriptor correlation and separately scoped fixed-window negative delivery if required before transport acceptance.
+
+## CP05-R1 continuation
+
+Preserve both private prefixes. Review `evidence/CP05-R1/` before authorizing recovery. The runtime is qualified in this allocation; portable recovery remains untested.
+
+Published CP05 entry: `97fb1fc032cedd9f61a6fdaa930bf86de45d74a7`.

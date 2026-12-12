@@ -1,9 +1,9 @@
 {
   "lane": "P1",
-  "checkpoint": "P1-03-CP05",
+  "checkpoint": "P1-03-CP05-R1",
   "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-  "subject_sha": "7a1f016237b437742cf306d8bd851ffef228482c",
-  "subject_role": "Published CP04 entry, not containing commit",
+  "subject_sha": "97fb1fc032cedd9f61a6fdaa930bf86de45d74a7",
+  "subject_role": "Published CP05 entry, not containing commit",
   "status": "DEVELOPMENT_CHECKPOINT",
   "lane_accepted": false,
   "project_accepted": false,
@@ -12,13 +12,16 @@
     "Private F04 forwarding plugin",
     "Five focused TLS/MQTT controls",
     "A3 loopback health and assigned database attestation",
-    "Canonical freeze preservation"
+    "Canonical freeze preservation",
+    "Fixed-window MQTT5 denial and exact rightful delivery",
+    "Live PID/socket and descriptor checks",
+    "Guarded readiness, controlled failure and owned cleanup"
   ],
   "remaining": [
-    "Central review and transport evidence gaps",
-    "P1-04",
+    "Central review",
+    "P1-04 portable recovery",
     "P1-05",
-    "RT02 and Central regression"
+    "A6, RT02 and Central final regression"
   ],
   "dependency_pins": {
     "base": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
@@ -28,13 +31,12 @@
     "published_cp01": "d9afea99d1945f54eec22c9f08cddc4af9ad3acf",
     "published_cp02": "0af2fcb8b87f36c1b7740a77374ec14573182a99",
     "published_cp03": "d08dcb59ae1d117d4b0d67c86e7081a194a74200",
-    "published_cp04": "7a1f016237b437742cf306d8bd851ffef228482c"
+    "published_cp04": "7a1f016237b437742cf306d8bd851ffef228482c",
+    "published_cp05": "97fb1fc032cedd9f61a6fdaa930bf86de45d74a7"
   },
-  "test_results": "evidence/CP05-D/controls.txt",
-  "blockers": [
-    "Central review; capture live broker PID/socket and descriptor correlation and separately scoped fixed-window negative delivery if required before transport acceptance"
-  ],
-  "next_action": "Central review; capture live broker PID/socket and descriptor correlation and separately scoped fixed-window negative delivery if required before transport acceptance",
+  "test_results": "evidence/CP05-R1/",
+  "blockers": [],
+  "next_action": "Independent P1 Central review; await explicit direction before portable recovery",
   "general_central_review_required": true,
   "owner_action_required": false,
   "published_cp01": "d9afea99d1945f54eec22c9f08cddc4af9ad3acf",
@@ -43,6 +45,8 @@
   "published_cp02": "0af2fcb8b87f36c1b7740a77374ec14573182a99",
   "published_cp03": "d08dcb59ae1d117d4b0d67c86e7081a194a74200",
   "published_cp04": "7a1f016237b437742cf306d8bd851ffef228482c",
-  "p1_03_technical_candidate_ready": false,
-  "pytest_central_disposition": "Preserve pytest==9.2.0 as canonical; no extra test distributions"
+  "p1_03_technical_candidate_ready": true,
+  "pytest_central_disposition": "Preserve pytest==9.2.0 as canonical; no extra test distributions",
+  "published_cp05": "97fb1fc032cedd9f61a6fdaa930bf86de45d74a7",
+  "published_cp05_tree": "4ae8cfb41dfad03b3c31d796532ecd76a32ee629"
 }

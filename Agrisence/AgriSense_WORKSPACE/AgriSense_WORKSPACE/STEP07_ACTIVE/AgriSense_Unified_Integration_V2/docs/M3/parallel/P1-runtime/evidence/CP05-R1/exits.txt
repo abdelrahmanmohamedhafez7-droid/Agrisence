@@ -1,0 +1,4 @@
+mqtt-normal=0
+backend-normal=0
+mqtt-failure=17
+backend-failure=16

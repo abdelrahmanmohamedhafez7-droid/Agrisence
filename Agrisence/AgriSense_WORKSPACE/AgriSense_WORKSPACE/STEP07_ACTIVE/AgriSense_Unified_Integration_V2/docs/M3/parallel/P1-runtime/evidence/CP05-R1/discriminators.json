@@ -1,0 +1,12 @@
+{
+  "positive_sanity": true,
+  "wrong_socket_owner_rejected": true,
+  "missing_listener_rejected": true,
+  "non_loopback_listener_rejected": true,
+  "short_window_rejected": true,
+  "missing_rightful_delivery_rejected": true,
+  "unauthorized_delivery_rejected": true,
+  "disconnected_client_rejected": true,
+  "surviving_child_rejected": true,
+  "surviving_descriptor_rejected": true
+}

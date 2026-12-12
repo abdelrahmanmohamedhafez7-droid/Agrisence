@@ -242,5 +242,7 @@
       "gpu_devices": []
     }
   },
-  "cp05_preservation": "evidence/CP05-F/preservation.txt"
+  "cp05_preservation": "evidence/CP05-F/preservation.txt",
+  "cp05_r1_preservation": "evidence/CP05-R1/preservation.txt",
+  "published_cp05": "97fb1fc032cedd9f61a6fdaa930bf86de45d74a7"
 }
