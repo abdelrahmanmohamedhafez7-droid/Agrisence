@@ -130,6 +130,7 @@ feature records refer to a smaller set of distinct templates.
 
 * No browser acceptance: no browser engine was available, so no visual,
   interaction, responsive-layout or assistive-technology result is claimed.
+  The disposition is deliberately `P3_02_PARTIAL_CHECKPOINT_PUBLISHED_WITH_ACTUAL_BLOCKER`.
 * No backend verification: no FastAPI/pydantic runtime was available, so no
   backend import or request was exercised.
 * No scientific claim: fixtures are invented values; nothing here is a
@@ -161,8 +162,15 @@ The R1 correction record, its validator and its results remain under
 
 ## 10. Publication
 
-P3-02 is published on the same branch by normal fast-forward only. The
-publication readback — commit, tree, parent, manifest bytes and remote inventory —
-is recorded in `evidence/P3-02/` and in `STATUS.json` (`publication.p3_02`)
-after the push. No commit embeds its own SHA; the publication tip is recorded in
-a separate receipt.
+P3-02 was published by a normal fast-forward to
+`refs/heads/parallel/p3-engineering-gui`: `0b8f9c17…` → `db44d24c…`, one commit
+from the entry commit and eight from the immutable base. The published tree is
+`270b0bfb…`; its immediate parent is the P3-01/R1 tip.
+
+The authenticated readback — remote head, fetched tree, parent, ancestry, path
+scope, 79 manifest entries re-hashed from published blobs (0 size mismatches, 0
+SHA-256 mismatches) and the remote inventory (30 heads, 0 tags) — is recorded in
+`evidence/P3-02/08_PUBLICATION_RECEIPT.md` and in `STATUS.json`
+(`publication.p3_02`). The receipt and this status update are carried by a
+follow-up metadata commit; no commit embeds its own SHA, and the manifest
+excludes its own hash by construction.

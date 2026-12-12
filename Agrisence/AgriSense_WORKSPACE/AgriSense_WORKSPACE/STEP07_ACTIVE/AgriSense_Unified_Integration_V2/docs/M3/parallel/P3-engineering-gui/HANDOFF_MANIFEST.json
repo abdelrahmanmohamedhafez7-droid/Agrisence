@@ -9,7 +9,7 @@
     "scope": "files only; directories are not listed"
   },
   "counts": {
-    "files": 35,
+    "files": 36,
     "ui_files": 44
   },
   "files": [
@@ -75,13 +75,13 @@
     },
     {
       "path": "STATUS.json",
-      "bytes": 16032,
-      "sha256": "9bbb05a3043976a57a88828fba504335ff39ad133f9299a2f46a88f390eba45b"
+      "bytes": 17555,
+      "sha256": "38f36a2a787bbaec3f9ccbd60485924f567f4f1ff2688fd20d8dc3ab50574bbf"
     },
     {
       "path": "STATUS.md",
-      "bytes": 8508,
-      "sha256": "493c24f6fff585af9465a35005ce515797bb71022d49c5fcd13fbce3e213249f"
+      "bytes": 9032,
+      "sha256": "643187c85b2bcc4ca38cc8f60f7c5e40bb35d6c8d1c2a3d514af50c8aeecfdaf"
     },
     {
       "path": "UI_DESIGN_TOKENS.md",
@@ -187,6 +187,11 @@
       "path": "evidence/P3-02/07_KNOWN_LIMITATIONS.md",
       "bytes": 4126,
       "sha256": "2faeaf3b67a62f475903747394d0bd4dc5a873c3f8bb9f27f0ddac554a472f99"
+    },
+    {
+      "path": "evidence/P3-02/08_PUBLICATION_RECEIPT.md",
+      "bytes": 3845,
+      "sha256": "c835186d381600ce31ca1435436a84656a390fa5a5ab67ffc6c01702f8a61006"
     }
   ],
   "ui_root": "engineering_gui/",

@@ -4,14 +4,15 @@
   "checkpoint": "P3-02_UX_AND_ARCHITECTURE",
   "assignment": "Assignment 02 — Part B: P3-02 UX and executable architecture foundation",
   "subject": "Standalone engineering shell under engineering_gui/ plus the P3-02 documentation set",
-  "final_disposition": "P3_02_CANDIDATE_VALIDATED_PENDING_AUTHENTICATED_PUBLICATION",
-  "revision_disposition": "P3_02_FOUNDATION_LOCAL_VALIDATION_COMPLETE_NOT_YET_PUBLISHED",
+  "final_disposition": "P3_02_PARTIAL_CHECKPOINT_PUBLISHED_WITH_ACTUAL_BLOCKER",
+  "revision_disposition": "P3_02_FOUNDATION_IMPLEMENTED_VALIDATED_AND_PUBLISHED",
   "disposition_reasons": [
     "P3-01 and P3-01-R1 were accepted as bounded inputs; no discovery work was repeated.",
     "The shell is implemented under engineering_gui/ with nine navigable pages, two source profiles (MOCK default; READ_ONLY_BACKEND declared and disabled), EN/AR switching and light/dark themes.",
     "The browser MOCK profile renders deterministic fixtures and executes no simulation code; the backend simulation services are SQLite-backed and are not run here.",
-    "No browser engine was available in this environment, so browser acceptance is not claimed; unit, static and DOM-render checks are recorded separately.",
-    "This commit is the candidate for authenticated fast-forward publication; the published disposition is recorded in a follow-up receipt commit."
+    "The candidate was validated locally (55/55 package tests, 41/41 structural checks, 5/5 negative controls, static-server checks) and published by a normal fast-forward to refs/heads/parallel/p3-engineering-gui.",
+    "Real browser execution remains blocked, so this is a partial checkpoint with an actual blocker rather than a browser-qualified release.",
+    "A stale untracked duplicate of engineering_gui/src/components/status.js outside the authorized roots was removed before publication; it was never committed and was not part of the published tree."
   ],
   "lane_accepted": false,
   "project_accepted": false,
@@ -184,9 +185,28 @@
       "validator_checks_passed": "31/31"
     },
     "p3_02": {
-      "mode": "fast-forward only; no merge commit, no force-push, no tag, no PR",
-      "content_commit": null,
-      "note": "Filled in from the authenticated readback after this checkpoint is published; no containing commit embeds its own SHA."
+      "mode": "normal fast-forward only; no force-push, no merge commit, no tag, no PR",
+      "content_commit": "db44d24cf0d363a86d2210a990bdd5ad7c76d089",
+      "content_tree": "270b0bfb8f70a6a18927bb73ee99498b02dec6f8",
+      "content_parent": "0b8f9c17e5c90bed00f4ff51e4ec4d19bae105ce",
+      "remote_ref": "refs/heads/parallel/p3-engineering-gui",
+      "readback_command": "git ls-remote --heads origin refs/heads/parallel/p3-engineering-gui",
+      "readback_head": "db44d24cf0d363a86d2210a990bdd5ad7c76d089",
+      "readback_tree": "270b0bfb8f70a6a18927bb73ee99498b02dec6f8",
+      "commits_from_entry": 1,
+      "commits_from_base": 8,
+      "changed_files": 70,
+      "changed_files_outside_owned_roots": 0,
+      "manifest_entries_total": 79,
+      "manifest_entries_delivery_root": 35,
+      "manifest_entries_ui": 44,
+      "manifest_size_mismatches": 0,
+      "manifest_sha256_mismatches": 0,
+      "manifest_completeness": "complete; only the manifest itself is excluded by design",
+      "remote_heads_total": 30,
+      "remote_tags": 0,
+      "receipt": "evidence/P3-02/08_PUBLICATION_RECEIPT.md",
+      "note": "The receipt and this status update are recorded in a follow-up metadata commit; no commit embeds its own SHA."
     }
   },
   "dependency_pins": {
@@ -327,5 +347,10 @@
       "browser": "not run"
     }
   },
-  "publication_state_at_commit_time": "not_published"
+  "publication_state_at_commit_time": "published",
+  "browser_runtime_qualification": {
+    "status": "NOT_RUN",
+    "reason": "no browser binary available; Playwright-managed Chromium 131.0.6778.33 download failed with 'Download failure, code=1' because the browser CDN is outside the allowed network allowlist",
+    "asserted": false
+  }
 }
