@@ -1,0 +1,63 @@
+{
+  "schema": "p3-engineering-gui/evidence-manifest/v1",
+  "checkpoint": "P3_04_R2-R1_CAUSAL_EXPORT_CLOSURE",
+  "note": "Evidence files for P3-04-R2-R1. This manifest is excluded from its own coverage; digests are recomputed over the working tree.",
+  "verification": {
+    "method": "sha256 recomputed over working-tree bytes; paths are relative to this evidence directory"
+  },
+  "counts": {
+    "files": 10
+  },
+  "files": [
+    {
+      "path": "01_DEFECT_AND_SCOPE.md",
+      "bytes": 2069,
+      "sha256": "2bb78fe4656257a88bee511a7bde49cb1eb1abe8975736736732c09013514827"
+    },
+    {
+      "path": "02_SHARED_PROJECTION.md",
+      "bytes": 1909,
+      "sha256": "9c75aa36b90179da3edaea9a3074c85d512e2da7bd073aebe28b93a073dde0f6"
+    },
+    {
+      "path": "03_TEST_NODE_CONSERVATION.md",
+      "bytes": 1197,
+      "sha256": "0c48d943037d3a3c27af58bebc3b1fc7f46224c3ef4a8e70e3aec80ac98b6421"
+    },
+    {
+      "path": "04_NODE_DOM_RESULTS.json",
+      "bytes": 1845,
+      "sha256": "5e948cd135ac52457dd14ab0c770b5262efee00343650104aefd40abad1f9e96"
+    },
+    {
+      "path": "05_OPERATIONAL_RECONCILIATION.md",
+      "bytes": 2355,
+      "sha256": "dfc2c5bf900d2b92c4df669681df00f75c8fd9c2c312d327bad1f8bdac3174e9"
+    },
+    {
+      "path": "06_CANONICAL_PROVENANCE.md",
+      "bytes": 1951,
+      "sha256": "acdf4205f384e33b33102c3c2419bede40a216bd8eac879d6977972074ddf89e"
+    },
+    {
+      "path": "07_MOCK_ISOLATION.md",
+      "bytes": 689,
+      "sha256": "9af280b90ed6569c50e6e544b7c592f33b3c311603a75a0e88694fec8ca56367"
+    },
+    {
+      "path": "08_PUBLICATION_READBACK.md",
+      "bytes": 1506,
+      "sha256": "c5b68708d3b58b07a0351aa2a795b9a1a271416cb86f5f3883bf305694c20d69"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 760,
+      "sha256": "e54d08cfaf70e32bc98befc698355a8ec95da4c5c9379ec6c67a9aa0c3564e0f"
+    },
+    {
+      "path": "STATUS.json",
+      "bytes": 1212,
+      "sha256": "8c3a2f15db747d2f0546c8d3a0753ba5f59234245162c17bdc71d436d2b63f13"
+    }
+  ]
+}

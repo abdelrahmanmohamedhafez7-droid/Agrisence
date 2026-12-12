@@ -1,0 +1,65 @@
+{
+  "schema": "p3-engineering-gui/p3-04-r2-r1-node-results/v1",
+  "checkpoint": "P3_04_R2-R1_CAUSAL_EXPORT_CLOSURE",
+  "commands": [
+    {
+      "command": "cd engineering_gui && node --test tests/*.test.mjs",
+      "exit_code": 0,
+      "jsdom": "24.1.3 (tests/node_modules)",
+      "registered": 154,
+      "executed": 154,
+      "passed": 154,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "command": "cd engineering_gui && node --test tests/*.mjs",
+      "exit_code": 0,
+      "jsdom": "24.1.3 (tests/node_modules)",
+      "registered": 155,
+      "executed": 155,
+      "passed": 155,
+      "failed": 0,
+      "skipped": 0,
+      "note": "includes the guide-parity helper node"
+    },
+    {
+      "command": "clean extraction without tests/node_modules && node --test tests/*.mjs",
+      "exit_code": 0,
+      "jsdom": "absent",
+      "registered": 155,
+      "executed": 150,
+      "passed": 150,
+      "failed": 0,
+      "skipped": 5,
+      "note": "four jsdom interaction cases plus the canonical-contract render check skip explicitly"
+    }
+  ],
+  "domRegression": {
+    "file": "engineering_gui/tests/downloadRegression.test.mjs",
+    "status": "EXECUTED",
+    "browserUsed": false,
+    "captured": [
+      "real Download JSON handler",
+      "real Download CSV handler",
+      "Blob bytes",
+      "rendered rows",
+      "selected-channel detail"
+    ],
+    "scenariosCycled": 6,
+    "overridesApplied": true,
+    "overridesCleared": true
+  },
+  "accounting": {
+    "skipped_is_not_passed": true,
+    "historicalTestsRemoved": 0,
+    "historicalTestsWeakened": 0
+  },
+  "browser": {
+    "spec": "engineering_gui/tests/browser/download.spec.mjs",
+    "discovered": 56,
+    "executed": 0,
+    "runtime": "NOT_RUN",
+    "blocker": "no browser binary or Playwright browser cache; previously blocked download not repeated"
+  }
+}

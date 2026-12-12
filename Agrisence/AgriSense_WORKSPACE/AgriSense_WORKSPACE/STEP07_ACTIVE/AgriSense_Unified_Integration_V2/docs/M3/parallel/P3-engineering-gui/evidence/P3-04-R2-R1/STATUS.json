@@ -1,0 +1,37 @@
+{
+  "schema": "p3-engineering-gui/p3-04-r2-r1-evidence-status/v1",
+  "checkpoint": "P3_04_R2-R1_CAUSAL_EXPORT_CLOSURE",
+  "entry": {
+    "head": "82c07135215732f68a19d57894be998638edc87b",
+    "tree": "e1fe09c1e109e1f4f61ac1d3fca2c3bd67245689",
+    "parent": "8c92ac6def5d0abee2344ee9bff031cf4df43717",
+    "immutableBase": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3"
+  },
+  "canonicalContract": {
+    "requestFieldCount": 25,
+    "journeyCount": 6,
+    "machineReadableBytes": 17887,
+    "byteParityCopies": 2,
+    "provenanceKeys": 7
+  },
+  "tests": {
+    "candidateDomEnabled": {"registered": 154, "passed": 154, "failed": 0, "skipped": 0},
+    "candidateDependencyFree": {"registered": 155, "passed": 150, "failed": 0, "skipped": 5},
+    "addedNodes": 11,
+    "removedOrWeakenedNodes": 0
+  },
+  "browser": {
+    "preflight": "PASS",
+    "discovered": 56,
+    "executed": 0,
+    "runtime": "NOT_RUN",
+    "blocker": "no browser binary or Playwright browser cache; previously blocked download not repeated"
+  },
+  "acceptance": {
+    "lane_accepted": false,
+    "project_accepted": false,
+    "production_ready": false,
+    "physical_commissioning_performed": false,
+    "readOnlyBackendActivated": false
+  }
+}
