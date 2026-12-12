@@ -209,7 +209,7 @@
       "ultralytics": {
         "exit": 0,
         "seconds": 1.694,
-        "stdout": "Creating new Ultralytics Settings v0.0.8 file \u2705 \nView Ultralytics Settings with 'yolo settings' or at '/home/user/p1-runtime/candidate-p102/cp04-h9saof3p/Ultralytics/settings.json'\nUpdate Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/usage/settings.\n8.4.192 /home/user/p1-runtime/candidate-p102/venv/lib/python3.12/site-packages/ultralytics/__init__.py\nAUTOINSTALL False",
+        "stdout": "Creating new Ultralytics Settings v0.0.8 file ✅ \nView Ultralytics Settings with 'yolo settings' or at '/home/user/p1-runtime/candidate-p102/cp04-h9saof3p/Ultralytics/settings.json'\nUpdate Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/usage/settings.\n8.4.192 /home/user/p1-runtime/candidate-p102/venv/lib/python3.12/site-packages/ultralytics/__init__.py\nAUTOINSTALL False",
         "stderr": ""
       },
       "pi_heif": {
@@ -248,5 +248,32 @@
   "cp06_final_warm_qualification": "evidence/CP06-C/resume-qualification/result.json",
   "published_cp05_r1": "2af1351f6b2c531c3d72e5ab03acec81e13722e6",
   "cp06_r1_working_preservation": "evidence/CP06-R1/working-preservation.txt",
-  "published_cp06": "0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f"
+  "published_cp06": "0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f",
+  "published_cp06_r1": "8b8c345557965899daeaeec0193658f95b5cd51a",
+  "published_cp06_r1_tree": "9d96136584e321a772762047c12b9a7b4182c432",
+  "actual_current_scope": "Historical CP06 producing-allocation runtime; retained for provenance and not used to qualify the CP06-R2 independent runtime.",
+  "cp06_r2_independent_execution": {
+    "entry": "8b8c345557965899daeaeec0193658f95b5cd51a",
+    "entry_tree": "9d96136584e321a772762047c12b9a7b4182c432",
+    "entry_parent": "0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f",
+    "local_execution_branch": "arena/fc6ee1ee-agrisence",
+    "evidence": "evidence/CP06-R2/",
+    "completed_stages": [
+      "C01",
+      "C02",
+      "C03"
+    ],
+    "first_incomplete_stage": "C04",
+    "native_archives_verified": 11,
+    "build_tool_candidate_wheels_hash_verified": 6,
+    "scientific_wheels_verified": 0,
+    "new_runtime_qualified": false,
+    "cold_recovery_exit": 20,
+    "cold_resume_exit": 20,
+    "runtime_qualified": false,
+    "full_cold_recovery_tested": false,
+    "observed_build_tools_freeze_sha256": "d1b12108beeac36d1472879fae4cd944ef333d1635686a276ebfa7218313b16e",
+    "expected_build_tools_freeze_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
+    "blocker": "C04 exact freeze mismatch after hash-enforced direct-URL installs; C05-C13 not reached"
+  }
 }

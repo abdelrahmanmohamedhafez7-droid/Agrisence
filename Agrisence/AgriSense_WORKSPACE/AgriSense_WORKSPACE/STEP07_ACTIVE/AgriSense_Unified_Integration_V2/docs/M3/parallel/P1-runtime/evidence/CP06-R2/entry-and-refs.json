@@ -1,0 +1,40 @@
+{
+  "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
+  "remote_url": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+  "local_execution_branch": "arena/fc6ee1ee-agrisence",
+  "local_execution_branch_status": "active",
+  "local_head_at_entry": "8b8c345557965899daeaeec0193658f95b5cd51a",
+  "local_tree_at_entry": "9d96136584e321a772762047c12b9a7b4182c432",
+  "local_parent_at_entry": "0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f",
+  "authorized_remote_ref": "refs/heads/parallel/p1-runtime-recovery",
+  "remote_ref_readback_at_entry": "8b8c345557965899daeaeec0193658f95b5cd51a",
+  "remote_entry_readback_match": true,
+  "entry_tree_match": true,
+  "entry_parent_match": true,
+  "entry_checkout_clean_before_execution": true,
+  "published_cp06_r1": "8b8c345557965899daeaeec0193658f95b5cd51a",
+  "expected_parent": "0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f",
+  "remote_branch_inventory_file": "evidence/CP06-R2/remote-refs-capture.tsv",
+  "remote_ref_inventory_count": 30,
+  "protected_refs_status": "evidence/CP06-R2/protected-refs-status.json",
+  "protected_refs_unchanged_at_capture": true,
+  "initial_git_shallow": true,
+  "initial_parent_object_present": false,
+  "first_c01_blocker": "shallow checkout lacked parent object 0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f",
+  "history_recovery_command": "git fetch --no-tags --deepen=1 origin refs/heads/parallel/p1-runtime-recovery",
+  "history_recovery_exit": 0,
+  "parent_object_present_after_fetch": true,
+  "c01_passed_after_resume": true,
+  "remote_write_performed": false,
+  "evidence_capture_utc": "2026-12-12T18:26:07.070498+00:00",
+  "remote_ref_inventory_at_evidence_capture": "remote-refs-capture.tsv",
+  "remote_ref_inventory_at_final_check": "remote-refs-final.tsv",
+  "remote_ref_changes_during_execution": {
+    "refs/heads/parallel/p3-engineering-gui": {
+      "entry": "0c333f02600512420fdfd71015bfc29c4e4b14cb",
+      "final": "6b3ba17734614eee4793861cd3528a8637f32942"
+    }
+  },
+  "protected_refs_status_final": "PASS",
+  "independent_lane_advance_observed": "refs/heads/parallel/p3-engineering-gui advanced from 0c333f02600512420fdfd71015bfc29c4e4b14cb to 6b3ba17734614eee4793861cd3528a8637f32942; observed only, not modified"
+}

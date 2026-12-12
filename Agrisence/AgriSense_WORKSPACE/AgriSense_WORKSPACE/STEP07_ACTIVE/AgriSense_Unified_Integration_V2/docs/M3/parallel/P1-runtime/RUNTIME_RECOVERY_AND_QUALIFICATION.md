@@ -52,3 +52,10 @@ The probe denies Python socket operations and subprocess creation; it does not c
 ## CP06-R1 cold mode
 
 The bounded `--seed-from` path above is unchanged. `recover_runtime.py recover|resume <prefix> --cold --broker <prefix> --evidence <prefix> --entry <published SHA>` now selects the full cold driver. For preparation, stages, exact syntax, interruption rules and measured implementation limits, use [COLD_RECOVERY_EXECUTION_PACKET.md](COLD_RECOVERY_EXECUTION_PACKET.md). `qualify_packages.py --new-runtime` is reserved for independent semantic and target-relative linkage qualification; warm qualification retains historical preservation checks. Cold execution remains untested end to end.
+
+
+## CP06-R2 independent-allocation result
+
+The actual cold entrypoint was invoked against fresh private targets on `arena/fc6ee1ee-agrisence`, pinned to published entry `8b8c345557965899daeaeec0193658f95b5cd51a`. C01-C03 passed after recovering the missing shallow-history parent; all 11 exact locked native archives were acquired and rehashed. C04 installed six exact-version, hash-enforced build-tool wheel candidates but failed its byte-exact live build-tools freeze gate because direct-URL installation produces PEP 610 freeze lines rather than the accepted canonical `name==version` lines. The expected freeze digest remains unchanged.
+
+No new CPython, scientific package set, native qualification, broker, transport/startup, model inference, complementary controls, final preservation, or full resume was executed. The independent runtime is **not qualified**, full cold recovery is **not tested**, and P1-04 is **not technically candidate-ready**. Preserve `evidence/CP06-R2/` and the external partial targets; the documented correction is a proposal for Independent Central only and was not applied.

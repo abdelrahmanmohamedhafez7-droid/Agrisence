@@ -1,0 +1,64 @@
+{
+  "stage": "C02",
+  "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+  "attempt_started": true,
+  "status": "PASS",
+  "commands": [
+    {
+      "argv": [
+        "dpkg-query",
+        "-W",
+        "-f=${Version}",
+        "libffi8"
+      ],
+      "exit": 0,
+      "seconds": 0.003,
+      "tail": "3.4.4-1"
+    },
+    {
+      "argv": [
+        "dpkg-query",
+        "-W",
+        "-f=${Version}",
+        "liblzma5"
+      ],
+      "exit": 0,
+      "seconds": 0.003,
+      "tail": "5.4.1-1"
+    },
+    {
+      "argv": [
+        "python3.11",
+        "-I",
+        "-m",
+        "ensurepip",
+        "--version"
+      ],
+      "exit": 0,
+      "seconds": 0.065,
+      "tail": "pip 23.0.1\n"
+    },
+    {
+      "argv": [
+        "python3.11",
+        "-IB",
+        "-m",
+        "venv",
+        "/tmp/p1-cold-anqu7447/host-venv-check"
+      ],
+      "exit": 0,
+      "seconds": 2.172,
+      "tail": ""
+    }
+  ],
+  "prior_status": null,
+  "free_bytes": 20028989440,
+  "data": {
+    "available_ram_kib": 3726876,
+    "affinity": [
+      0,
+      1
+    ],
+    "free_bytes": 20003614720
+  }
+}

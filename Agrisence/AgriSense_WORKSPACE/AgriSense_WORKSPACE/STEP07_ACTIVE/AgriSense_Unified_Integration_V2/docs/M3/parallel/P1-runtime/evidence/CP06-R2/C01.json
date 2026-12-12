@@ -1,0 +1,70 @@
+{
+  "stage": "C01",
+  "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+  "attempt_started": true,
+  "status": "PASS",
+  "commands": [
+    {
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit": 0,
+      "seconds": 0.003,
+      "tail": "8b8c345557965899daeaeec0193658f95b5cd51a\n"
+    },
+    {
+      "argv": [
+        "git",
+        "merge-base",
+        "--is-ancestor",
+        "0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f",
+        "8b8c345557965899daeaeec0193658f95b5cd51a"
+      ],
+      "exit": 0,
+      "seconds": 0.003,
+      "tail": ""
+    },
+    {
+      "argv": [
+        "git",
+        "status",
+        "--porcelain",
+        "--untracked-files=all"
+      ],
+      "exit": 0,
+      "seconds": 0.016,
+      "tail": ""
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--exit-code",
+        "0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f",
+        "8b8c345557965899daeaeec0193658f95b5cd51a",
+        "--",
+        "scripts/f02_b3_2_runtime",
+        "scripts/f04_broker",
+        "tests",
+        "artifacts",
+        "models",
+        "agrisense",
+        "config",
+        "model_registry.json",
+        "requirements-unified.txt",
+        "docs/M3/evidence/f02-b3-2-execution/pip-freeze-before-tests.txt",
+        "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P1-runtime/RECOVERY_INPUT_LOCK.json",
+        "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P1-runtime/RECOVERY_WHEELS.requirements.txt"
+      ],
+      "exit": 0,
+      "seconds": 0.004,
+      "tail": ""
+    }
+  ],
+  "prior_status": null,
+  "data": {
+    "entry": "8b8c345557965899daeaeec0193658f95b5cd51a"
+  }
+}

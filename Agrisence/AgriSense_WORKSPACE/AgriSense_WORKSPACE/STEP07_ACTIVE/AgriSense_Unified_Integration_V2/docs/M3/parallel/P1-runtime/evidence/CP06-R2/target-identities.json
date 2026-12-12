@@ -1,0 +1,74 @@
+{
+  "umask_at_creation": "0077",
+  "runtime": {
+    "path": "/home/user/p1-cp06-r2-runtime.587XKmx3",
+    "absolute": true,
+    "realpath": "/home/user/p1-cp06-r2-runtime.587XKmx3",
+    "symlink": false,
+    "owner_uid": 1001,
+    "mode_octal": "0700",
+    "device": 65024,
+    "inode": 528622,
+    "initially_empty": true,
+    "current_top_level": [
+      "build-tools",
+      "cpython-3.12.12.tar.gz",
+      "src"
+    ],
+    "current_logical_bytes": 531788096
+  },
+  "broker": {
+    "path": "/home/user/p1-cp06-r2-broker.vsZRsOTf",
+    "absolute": true,
+    "realpath": "/home/user/p1-cp06-r2-broker.vsZRsOTf",
+    "symlink": false,
+    "owner_uid": 1001,
+    "mode_octal": "0700",
+    "device": 65024,
+    "inode": 534160,
+    "initially_empty": true,
+    "current_top_level": [],
+    "current_logical_bytes": 0
+  },
+  "evidence": {
+    "path": "/home/user/p1-cp06-r2-evidence.H2sLRfyY",
+    "absolute": true,
+    "realpath": "/home/user/p1-cp06-r2-evidence.H2sLRfyY",
+    "symlink": false,
+    "owner_uid": 1001,
+    "mode_octal": "0700",
+    "device": 65024,
+    "inode": 534161,
+    "initially_empty": true,
+    "current_top_level": [
+      "C01.attempt.json",
+      "C01.json",
+      "C01.previous-1797099592439504379.json",
+      "C02.attempt.json",
+      "C02.json",
+      "C03.attempt.json",
+      "C03.json",
+      "C04.attempt.json",
+      "lock",
+      "target.json"
+    ],
+    "current_logical_bytes": 38145
+  },
+  "initial_empty_state_verified_by_find": true,
+  "all_roots_real_owner_private_mode_0700": true,
+  "pairwise_distinct_and_nonoverlapping": true,
+  "outside_repository": true,
+  "outside_active_backend": true,
+  "previous_producing_allocation_roots": {
+    "/home/user/p1-runtime/candidate-p102": {
+      "present_at_initial_gate": false,
+      "modified": false
+    },
+    "/home/user/p1-broker-cp05": {
+      "present_at_initial_gate": false,
+      "modified": false
+    }
+  },
+  "previous_runtime_used": false,
+  "identity_capture_utc": "2026-12-12T18:26:07.070498+00:00"
+}

@@ -1,10 +1,10 @@
 {
   "lane": "P1",
-  "checkpoint": "P1-04-CP06-R1",
+  "checkpoint": "P1-04-CP06-R2",
   "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-  "subject_sha": "0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f",
-  "subject_role": "Published CP06 entry, not containing commit",
-  "status": "DEVELOPMENT_CHECKPOINT",
+  "subject_sha": "8b8c345557965899daeaeec0193658f95b5cd51a",
+  "subject_role": "Authenticated published CP06-R1 entry used by the CP06-R2 fresh-allocation execution; local result commit is a descendant and is not embedded here",
+  "status": "COLD_RECOVERY_BLOCKED_AT_C04",
   "lane_accepted": false,
   "project_accepted": false,
   "completed": [
@@ -14,13 +14,18 @@
     "CP06 warm recovery and idempotent resume",
     "CP06 separate-root archives and functional zlib",
     "CP06 four real-model smoke cases",
-    "CP06-R1 C01\u2013C13 cold stage implementation and focused controls"
+    "CP06-R1 C01–C13 cold stage implementation and focused controls",
+    "CP06-R2 authenticated entry and fresh private targets established",
+    "CP06-R2 C01-C03 passed after shallow-history recovery",
+    "CP06-R2 all 11 locked native source archives verified from fresh acquisition",
+    "CP06-R2 six exact-version build-tool candidate wheel hashes verified and installed"
   ],
   "remaining": [
-    "Full cold reconstruction in a fresh allocation",
-    "Independent consuming-allocation qualification",
-    "P1-05 pending separate authorization",
-    "General Central A6, RT02 and final integration"
+    "Independent Central review of the narrowly scoped C04 freeze/install incompatibility",
+    "Corrected published entry and fresh-allocation continuation through C04-C13",
+    "Independent new-runtime, broker, startup, real-model and final preservation qualification",
+    "P1-05 requires separate authorization",
+    "General Central A6, RT02 and final integration remain residuals"
   ],
   "dependency_pins": {
     "base": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
@@ -33,20 +38,21 @@
     "published_cp04": "7a1f016237b437742cf306d8bd851ffef228482c",
     "published_cp05": "97fb1fc032cedd9f61a6fdaa930bf86de45d74a7",
     "published_cp05_r1": "2af1351f6b2c531c3d72e5ab03acec81e13722e6",
-    "published_cp06": "0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f"
+    "published_cp06": "0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f",
+    "published_cp06_r1": "8b8c345557965899daeaeec0193658f95b5cd51a"
   },
-  "test_results": "evidence/CP06-R1/",
+  "test_results": "evidence/CP06-R2/",
   "blockers": [
-    "Fresh allocation requires initial 15 GiB available and stage-specific headroom",
-    "Full end-to-end automation and consuming-allocation qualification not yet executed",
-    "SQLite exact-byte branch availability can change; require matching archive if unavailable"
+    "C04 build-tools live freeze check fails: direct-URL installs produce PEP 610 URL-form pip freeze lines; exact six versions and candidate wheel hashes were verified, but the measured freeze differs from the accepted canonical six-pin digest",
+    "C05-C13 were not reached; no new scientific runtime, canonical package set, broker, transport/startup or model qualification exists",
+    "Current partial target.json is bound to published entry 8b8c345557965899daeaeec0193658f95b5cd51a; preserve these outputs and do not edit receipts or restart automatically"
   ],
-  "next_action": "Authenticate the next Central publication in a fresh compatible allocation and execute the cold packet; do not start P1-05",
+  "next_action": "Independent Central review the evidence/CP06-R2 C04 correction proposal. Publish a corrected exact entry before authorizing continuation; preserve the current partial roots. Do not begin P1-05.",
   "general_central_review_required": true,
   "owner_action_required": false,
   "published_cp01": "d9afea99d1945f54eec22c9f08cddc4af9ad3acf",
   "cp01_development_accepted": true,
-  "runtime_qualified": true,
+  "runtime_qualified": false,
   "published_cp02": "0af2fcb8b87f36c1b7740a77374ec14573182a99",
   "published_cp03": "d08dcb59ae1d117d4b0d67c86e7081a194a74200",
   "published_cp04": "7a1f016237b437742cf306d8bd851ffef228482c",
@@ -58,10 +64,35 @@
   "published_cp05_r1_tree": "d365c203fef1b0eeb566b1a323290c41d9dc28dc",
   "p1_03_technical_qualification_accepted": true,
   "p1_04_technical_candidate_ready": false,
-  "portable_recovery_scope": "Same-allocation warm recovery/resume; separate-root verified archives and zlib only",
+  "portable_recovery_scope": "CP06-R2 C01-C03 and verified native source intake only; no new runtime; complete cold recovery, cross-host transfer and clean-host portability remain untested",
   "full_cold_recovery_tested": false,
   "clean_host_transfer_tested": false,
   "published_cp06": "0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f",
   "published_cp06_tree": "aef9ec698ee82850f9b94290d31e310d659dc6ee",
-  "cold_pipeline_implementation_status": "C01-C13 implemented; focused controls passed; full pipeline pending actual consuming-allocation execution"
+  "cold_pipeline_implementation_status": "C01-C03 passed in an independent allocation; C04 fails its pinned build-tools freeze check due to direct-URL metadata formatting; C05-C13 not reached",
+  "producing_allocation_runtime_qualified": true,
+  "independent_allocation_established": true,
+  "previous_runtime_used": false,
+  "fresh_allocation_reproducibility": false,
+  "published_cp06_r1": "8b8c345557965899daeaeec0193658f95b5cd51a",
+  "published_cp06_r1_tree": "9d96136584e321a772762047c12b9a7b4182c432",
+  "local_execution_branch": "arena/fc6ee1ee-agrisence",
+  "cold_recover_exit": 20,
+  "cold_resume_exit": 20,
+  "completed_cold_stages": [
+    "C01",
+    "C02",
+    "C03"
+  ],
+  "first_incomplete_stage": "C04",
+  "build_tools_freeze_expected_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
+  "build_tools_freeze_observed_sha256": "d1b12108beeac36d1472879fae4cd944ef333d1635686a276ebfa7218313b16e",
+  "scientific_wheels_verified": 0,
+  "build_tool_candidates_hash_verified": 6,
+  "remote_write_performed": false,
+  "merge_performed": false,
+  "production_deployed": false,
+  "physical_actuation_performed": false,
+  "actual_execution_branch": "arena/fc6ee1ee-agrisence",
+  "evidence_scope_note": "The existing actual_current and CP04/CP05 qualifications refer to the previously accepted producing allocation. They are not measurements of the CP06-R2 roots."
 }

@@ -1,0 +1,69 @@
+{
+  "captured_utc": "2026-12-12T18:23:52.951839+00:00",
+  "final_captured_utc": "2026-12-12T18:28:02.642594+00:00",
+  "remote": "origin",
+  "entry_or_post-resume_inventory": "remote-refs-capture.tsv",
+  "final_inventory": "remote-refs-final.tsv",
+  "entry_branch_heads": 30,
+  "final_branch_heads": 30,
+  "ref_changes": {
+    "refs/heads/parallel/p3-engineering-gui": {
+      "entry": "0c333f02600512420fdfd71015bfc29c4e4b14cb",
+      "final": "6b3ba17734614eee4793861cd3528a8637f32942"
+    }
+  },
+  "protected_exact_refs_at_entry_and_final": {
+    "refs/heads/parallel/p1-runtime-recovery": {
+      "expected": "8b8c345557965899daeaeec0193658f95b5cd51a",
+      "entry": "8b8c345557965899daeaeec0193658f95b5cd51a",
+      "final": "8b8c345557965899daeaeec0193658f95b5cd51a",
+      "entry_match": true,
+      "final_match": true
+    },
+    "refs/heads/main": {
+      "expected": "d80f903eb4d980c8e21d64447c31fc904f860a86",
+      "entry": "d80f903eb4d980c8e21d64447c31fc904f860a86",
+      "final": "d80f903eb4d980c8e21d64447c31fc904f860a86",
+      "entry_match": true,
+      "final_match": true
+    }
+  },
+  "protected_lane_identities_at_entry_and_final": {
+    "A7_final": {
+      "expected": "e6238be926f1ea35b73d4f76ea0bab2b3039a66e",
+      "entry_refs": [
+        "refs/heads/arena/2992a1da-agrisence"
+      ],
+      "final_refs": [
+        "refs/heads/arena/2992a1da-agrisence"
+      ],
+      "entry_present": true,
+      "final_present": true
+    },
+    "A3_final": {
+      "expected": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+      "entry_refs": [
+        "refs/heads/arena/eb780cb6-agrisence"
+      ],
+      "final_refs": [
+        "refs/heads/arena/eb780cb6-agrisence"
+      ],
+      "entry_present": true,
+      "final_present": true
+    },
+    "A4_final": {
+      "expected": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "entry_refs": [
+        "refs/heads/arena/ab4efc72-agrisence"
+      ],
+      "final_refs": [
+        "refs/heads/arena/ab4efc72-agrisence"
+      ],
+      "entry_present": true,
+      "final_present": true
+    }
+  },
+  "protected_refs_status": "PASS",
+  "independent_authorized_ref_advance": "refs/heads/parallel/p3-engineering-gui advanced from 0c333f02600512420fdfd71015bfc29c4e4b14cb to 6b3ba17734614eee4793861cd3528a8637f32942; observed only, not modified",
+  "remote_write_performed": false
+}

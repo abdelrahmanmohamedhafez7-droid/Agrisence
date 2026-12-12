@@ -24,3 +24,8 @@ Published CP05-R1: `2af1351f6b2c531c3d72e5ab03acec81e13722e6`.
 CP06-R1 adds complete cold orchestration, an independent new-runtime qualification mode, bounded provenance checks and a fresh-allocation execution packet.
 
 Published CP06 entry: `0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f`.
+
+
+## CP06-R2 — independent cold execution (bounded blocker)
+
+Authenticated the CP06-R1 entry and actual Arena branch; established fresh private roots; passed C01-C03; verified all 11 native source archives including the exact SQLite branch-response digest. C04 installed six hash-verified build-tool candidate wheels but failed because pip's direct-URL freeze representation does not match the accepted pinned freeze. Preserved failure and partial outputs; C05-C13 not reached. No new runtime qualification, P1-04 acceptance, remote write, or P1-05. See `evidence/CP06-R2/`.

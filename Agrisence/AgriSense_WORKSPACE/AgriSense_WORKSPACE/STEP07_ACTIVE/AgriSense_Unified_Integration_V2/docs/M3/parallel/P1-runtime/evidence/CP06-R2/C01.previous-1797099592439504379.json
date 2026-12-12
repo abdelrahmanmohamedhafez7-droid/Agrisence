@@ -1,0 +1,33 @@
+{
+  "stage": "C01",
+  "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+  "attempt_started": true,
+  "status": "FAIL",
+  "commands": [
+    {
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit": 0,
+      "seconds": 0.004,
+      "tail": "8b8c345557965899daeaeec0193658f95b5cd51a\n"
+    },
+    {
+      "argv": [
+        "git",
+        "merge-base",
+        "--is-ancestor",
+        "0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f",
+        "8b8c345557965899daeaeec0193658f95b5cd51a"
+      ],
+      "exit": 128,
+      "seconds": 0.003,
+      "tail": "fatal: Not a valid commit name 0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f\n"
+    }
+  ],
+  "prior_status": null,
+  "first_failure": "Blocked: C01: git exit 128: fatal: Not a valid commit name 0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f\n",
+  "cleanup": "controller scratch removed on unwind; verified inputs and partial outputs retained"
+}

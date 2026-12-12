@@ -21,3 +21,10 @@ Published CP05-R1: `2af1351f6b2c531c3d72e5ab03acec81e13722e6`.
 Use `COLD_RECOVERY_EXECUTION_PACKET.md` after the next Central authorization and publication. Do not touch the producing runtime or repeat CP06 warm or model smoke just to duplicate evidence.
 
 Published CP06 entry: `0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f`.
+
+
+## CP06-R2 — preserve the bounded cold attempt
+
+The fresh execution on published entry `8b8c345557965899daeaeec0193658f95b5cd51a` passed C01-C03 and stopped at C04 with `build-tools freeze mismatch`. The exact receipts, resources, roots, all 11 source archive identities, six build-tool input hashes, and proposed narrow correction are in `evidence/CP06-R2/`.
+
+Preserve the external partial roots as-is: runtime `/home/user/p1-cp06-r2-runtime.587XKmx3`, broker `/home/user/p1-cp06-r2-broker.vsZRsOTf`, evidence `/home/user/p1-cp06-r2-evidence.H2sLRfyY`. Do not delete the acquired archives or failed build-tools output, edit `target.json`, manufacture C04 completion, or run C05-C13 with the current implementation. `target.json` binds this attempt to the published entry. Await Independent Central review and a corrected published entry; remeasure resources and select fresh roots only under new authorization. No P1-05 started.

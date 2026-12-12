@@ -1,0 +1,130 @@
+{
+  "host": {
+    "kernel": "Linux-6.1.158+-x86_64-with-glibc2.36",
+    "machine": "x86_64",
+    "glibc": [
+      "glibc",
+      "2.36"
+    ],
+    "packages": [
+      "libffi8 3.4.4-1",
+      "liblzma5 5.4.1-1",
+      "libx11-6 2:1.8.4-2+deb12u2",
+      "libxext6 2:1.3.4-1+b1"
+    ],
+    "python3_11": "Python 3.11.2",
+    "gcc": "gcc (Debian 12.2.0-14+deb12u1) 12.2.0",
+    "make": "GNU Make 4.3",
+    "git": "git version 2.39.5",
+    "perl": "Perl v5.36.0",
+    "curl": "curl 7.88.1 (x86_64-pc-linux-gnu) libcurl/7.88.1 OpenSSL/3.0.20 zlib/1.2.13 brotli/1.0.9 zstd/1.5.4 libidn2/2.3.3 libpsl/0.21.2 (+libidn2/2.3.3) libssh2/1.10.0 nghttp2/1.52.0 librtmp/2.3 OpenLDAP/2.5.13",
+    "tar": "tar (GNU tar) 1.34",
+    "readelf": "GNU readelf (GNU Binutils for Debian) 2.40",
+    "objdump": "GNU objdump (GNU Binutils for Debian) 2.40",
+    "bash": "GNU bash, version 5.2.15(1)-release (x86_64-pc-linux-gnu)",
+    "python3_11_venv": "PASS (python3.11 -IB -m venv --help and C02 private venv check)",
+    "procfs_present": true
+  },
+  "entry_measurement": {
+    "filesystem_identity": {
+      "df_device": "/dev/root",
+      "findmnt_source": "/dev/vda",
+      "mountpoint": "/",
+      "type": "ext4",
+      "shared_by_repository_runtime_broker_evidence_and_tmp": true
+    },
+    "available_disk_bytes_before_targets": 20029169664,
+    "available_disk_gib_before_targets": 18.654,
+    "minimum_initial_gate_bytes": 16106127360,
+    "minimum_initial_gate_pass": true,
+    "preferred_20_gib_threshold_bytes": 21474836480,
+    "preferred_20_gib_met": false,
+    "available_ram_kib": 3758976,
+    "mem_total_kib": 4034452,
+    "cpu_affinity": [
+      0,
+      1
+    ],
+    "free_inodes": 5689065,
+    "previous_runtime_root_present": false,
+    "previous_broker_root_present": false
+  },
+  "c02_live_receipt": {
+    "stage": "C02",
+    "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+    "attempt_started": true,
+    "status": "PASS",
+    "commands": [
+      {
+        "argv": [
+          "dpkg-query",
+          "-W",
+          "-f=${Version}",
+          "libffi8"
+        ],
+        "exit": 0,
+        "seconds": 0.003,
+        "tail": "3.4.4-1"
+      },
+      {
+        "argv": [
+          "dpkg-query",
+          "-W",
+          "-f=${Version}",
+          "liblzma5"
+        ],
+        "exit": 0,
+        "seconds": 0.003,
+        "tail": "5.4.1-1"
+      },
+      {
+        "argv": [
+          "python3.11",
+          "-I",
+          "-m",
+          "ensurepip",
+          "--version"
+        ],
+        "exit": 0,
+        "seconds": 0.065,
+        "tail": "pip 23.0.1\n"
+      },
+      {
+        "argv": [
+          "python3.11",
+          "-IB",
+          "-m",
+          "venv",
+          "/tmp/p1-cold-anqu7447/host-venv-check"
+        ],
+        "exit": 0,
+        "seconds": 2.172,
+        "tail": ""
+      }
+    ],
+    "prior_status": null,
+    "free_bytes": 20028989440,
+    "data": {
+      "available_ram_kib": 3726876,
+      "affinity": [
+        0,
+        1
+      ],
+      "free_bytes": 20003614720
+    }
+  },
+  "after_c04": {
+    "available_disk_bytes_at_capture": 19491995648,
+    "available_ram_kib_at_capture": 3699376,
+    "free_inodes_at_capture": 5686671,
+    "cpu_affinity": [
+      0,
+      1
+    ],
+    "runtime_root_logical_bytes": 531788096,
+    "broker_root_logical_bytes": 0,
+    "evidence_root_logical_bytes": 38145,
+    "c08_11_gib_gate_reached": false
+  },
+  "resource_disposition": "Initial 15 GiB gate passed; actual free space was below the preferred 20 GiB. C02 RAM/CPU/inode and ABI gates passed. C08 was not reached; no later build headroom is asserted."
+}

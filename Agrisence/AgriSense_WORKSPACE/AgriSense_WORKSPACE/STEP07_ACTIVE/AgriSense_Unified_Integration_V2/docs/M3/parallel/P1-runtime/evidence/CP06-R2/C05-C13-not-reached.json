@@ -1,0 +1,27 @@
+{
+  "status": "NOT_REACHED",
+  "first_blocker": "C04 build-tools freeze mismatch",
+  "stages": {
+    "C05": "Native foundation was not built.",
+    "C06": "CPython 3.12.12 was not built; no new interpreter or ctypes qualification exists.",
+    "C07": "GLVND 1.6.0 was not built or qualified.",
+    "C08": "Canonical packages were not acquired or installed; 122 external scientific wheel references remain unverified in this allocation; no package freeze, PTH, pip check or imports were produced.",
+    "C09": "--new-runtime qualification was not executed; no new runtime qualification result or native binary identities exist.",
+    "C10": "Mosquitto tag/commit/archive, broker build, plugin, and Paho installation were not acquired or executed.",
+    "C11": "Transport controls, MQTT fixed-window negative observation and guarded A3 readiness were not run; no broker/startup evidence is claimed.",
+    "C12": "Four real-model inference cases and six complementary controls were not run; no output values or artifact-preservation result is claimed.",
+    "C13": "Final fingerprint/preservation receipt and full successful resume were not reached."
+  },
+  "tomato_climate_real_inference": "NOT_RUN",
+  "cucumber_climate_real_inference": "NOT_RUN",
+  "tomato_disease_real_inference": "NOT_RUN",
+  "cucumber_disease_real_inference": "NOT_RUN",
+  "model_artifact_preservation": "NOT_TESTED",
+  "model_complementary_controls": "NOT_RUN",
+  "broker_version": "NOT_BUILT",
+  "paho_version": "NOT_INSTALLED",
+  "transport_controls": "NOT_RUN",
+  "a3_readiness": "NOT_RUN",
+  "new_runtime_qualification": "NOT_RUN",
+  "final_runtime_preservation": "NOT_RUN"
+}

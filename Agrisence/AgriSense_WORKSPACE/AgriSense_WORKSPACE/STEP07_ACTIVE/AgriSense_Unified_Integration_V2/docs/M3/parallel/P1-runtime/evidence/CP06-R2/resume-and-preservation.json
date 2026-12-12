@@ -1,0 +1,18 @@
+{
+  "supported_resume_invoked": true,
+  "same_runtime_broker_evidence_roots_and_entry_used": true,
+  "c01_revalidated_and_passed_after_fetch": true,
+  "c02_completed": true,
+  "c03_completed": true,
+  "c04_failed_and_partial_build_tools_preserved": true,
+  "source_archives_preserved": true,
+  "target_json_preserved": true,
+  "stage_receipts_and_attempt_journals_preserved": true,
+  "controller_scratch_removed": true,
+  "runtime_root_cleanup_performed": false,
+  "broker_root_cleanup_performed": false,
+  "quarantined_outputs_deleted": false,
+  "previous_runtime_touched": false,
+  "full_resume_idempotence": "NOT_ESTABLISHED",
+  "resume_after_future_corrected_publication": "Current target.json is bound to entry 8b8c345557965899daeaeec0193658f95b5cd51a. Do not edit it. A future changed published entry requires new target identities under the current C01 contract; preserve these partial roots."
+}

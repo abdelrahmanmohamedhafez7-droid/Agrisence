@@ -1,0 +1,32 @@
+{
+  "recover": {
+    "command": "python3 -B scripts/parallel/p1-runtime/recover_runtime.py recover /home/user/p1-cp06-r2-runtime.587XKmx3 --cold --broker /home/user/p1-cp06-r2-broker.vsZRsOTf --evidence /home/user/p1-cp06-r2-evidence.H2sLRfyY --entry 8b8c345557965899daeaeec0193658f95b5cd51a",
+    "exit": 20,
+    "stage": "C01",
+    "result": "C01 ancestry check could not resolve the required parent object in the initially shallow checkout."
+  },
+  "history_read_recovery": {
+    "command": "git fetch --no-tags --deepen=1 origin refs/heads/parallel/p1-runtime-recovery",
+    "exit": 0,
+    "remote_write": false
+  },
+  "resume_preflight_typo": {
+    "command": "resume attempted with misspelled broker path /home/user/p1-cp06-rp2-broker.vsZRsOTf",
+    "exit": 20,
+    "stage_started": false,
+    "target_mutation": false,
+    "note": "Corrected before the actual C01-C03 resume run."
+  },
+  "resume": {
+    "command": "python3 -B scripts/parallel/p1-runtime/recover_runtime.py resume /home/user/p1-cp06-r2-runtime.587XKmx3 --cold --broker /home/user/p1-cp06-r2-broker.vsZRsOTf --evidence /home/user/p1-cp06-r2-evidence.H2sLRfyY --entry 8b8c345557965899daeaeec0193658f95b5cd51a",
+    "exit": 20,
+    "completed_stages": [
+      "C01",
+      "C02",
+      "C03"
+    ],
+    "first_failure": "C04: build-tools freeze mismatch"
+  },
+  "all_commands_used_existing_published_entrypoint_and_driver": true,
+  "no_manual_stage_completion_or_receipt_fabrication": true
+}

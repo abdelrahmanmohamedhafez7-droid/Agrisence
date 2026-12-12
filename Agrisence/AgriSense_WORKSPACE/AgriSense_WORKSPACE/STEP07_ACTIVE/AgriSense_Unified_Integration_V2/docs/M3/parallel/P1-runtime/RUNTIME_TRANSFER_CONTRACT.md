@@ -22,3 +22,12 @@ Source license filenames and declaration fields are provenance only, not redistr
 ## CP06-R1 executable orchestration
 
 The manual cold sequence above describes the source of the stage recipes. For execution use [COLD_RECOVERY_EXECUTION_PACKET.md](COLD_RECOVERY_EXECUTION_PACKET.md) and the implemented `--cold` driver, with the stronger initial 15 GiB gate and stage-specific checks. An immutable SQLite source commit was identified; neither tested immutable archive encoding matched the required gzip digest. Use the hash-verified branch response or an approved exact-byte archive. No consuming-allocation result is claimed.
+
+
+## CP06-R2 measured consuming-allocation result
+
+The independent allocation was x86-64 Linux with glibc 2.36, libffi 3.4.4, liblzma 5.4.1, real libX11/libXext, Python 3.11.2 with venv, GCC/make and the required tools. Initial filesystem free space was 20,029,169,664 bytes (18.65 GiB): the 15 GiB gate passed, but the preferred 20 GiB was not available. C02 observed 3,726,876 KiB available RAM and affinity `[0,1]`; inode and ABI checks passed.
+
+C01-C03 passed after a read-only one-parent fetch repaired the shallow checkout. C03 verified all 11 pinned archives from newly acquired bytes, including the SQLite branch response at exactly 4,450,968 bytes and SHA-256 `33b67f7b24829f36517922892089d0038c05f2a673b527f02be64552a5f2a1e4`. C04 downloaded/installed all six exact-version build-tool candidates with the locked index hashes. The driver's exact `pip freeze --all` check failed because direct URL installs are rendered as PEP 610 `name @ URL#sha256=...` entries, while the accepted digest `60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2` represents the canonical six `name==version` lines. This does not establish historical CP02 archive-byte identity. Do not weaken or rewrite the freeze contract; review the wheelhouse/install correction in `evidence/CP06-R2/build-tools-input-audit.json`.
+
+The C08 11 GiB gate was not reached during this run; post-C04 free-space snapshots do not guarantee later headroom after native builds. No scientific wheels, new runtime, broker, MQTT/A3 startup, model inference, or cross-host transfer was qualified. Preserve the partial roots and receipts. Resume against a changed published entry is not established; the current `target.json` is entry-bound. See `evidence/CP06-R2/` for measured host, target, stage and blocker records.

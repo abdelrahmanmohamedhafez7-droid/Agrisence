@@ -1,0 +1,22 @@
+{
+  "result": "PASS (independent post-generation verifier required and run immediately after manifest generation)",
+  "subject_sha": "8b8c345557965899daeaeec0193658f95b5cd51a",
+  "manifest_self_excluded": true,
+  "scope": [
+    "docs/M3/parallel/P1-runtime/**",
+    "scripts/parallel/p1-runtime/**"
+  ],
+  "non_self_files_expected": 159,
+  "docs_files_expected": 145,
+  "script_files_expected": 14,
+  "checks": [
+    "exact path coverage",
+    "no duplicate manifest paths",
+    "SHA-256 equality",
+    "byte-count equality",
+    "manifest subject pin equality"
+  ],
+  "local_final_commit_sha_embedded": false,
+  "validation_scope_note": "Manifest integrity only; does not imply runtime qualification or P1-04 acceptance.",
+  "recorded_utc": "2026-12-12T18:28:10.517425+00:00"
+}
