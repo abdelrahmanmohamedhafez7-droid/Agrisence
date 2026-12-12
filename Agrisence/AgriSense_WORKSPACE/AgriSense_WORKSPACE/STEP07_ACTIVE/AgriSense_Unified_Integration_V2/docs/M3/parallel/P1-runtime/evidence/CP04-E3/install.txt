@@ -1,0 +1,14 @@
+python -IB -m pip --isolated install --no-cache-dir --index-url https://pypi.org/simple --report PRIVATE -c docs/M3/evidence/cp06-2/pip-freeze-before.txt pi-heif==1.4.0 jsonschema==4.26.0
+exit=0
+Collecting rpds-py>=0.25.0 (from jsonschema==4.26.0)
+  Downloading rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.1 kB)
+Requirement already satisfied: typing-extensions>=4.4.0 in /home/user/p1-runtime/candidate-p102/venv/lib/python3.12/site-packages (from referencing>=0.28.4->jsonschema==4.26.0) (4.16.0)
+Downloading pi_heif-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (1.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.5/1.5 MB 48.1 MB/s eta 0:00:00
+Downloading jsonschema-4.26.0-py3-none-any.whl (90 kB)
+Downloading attrs-26.1.0-py3-none-any.whl (67 kB)
+Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+Downloading referencing-0.37.0-py3-none-any.whl (26 kB)
+Downloading rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (371 kB)
+Installing collected packages: rpds-py, pi-heif, attrs, referencing, jsonschema-specifications, jsonschema
+Successfully installed attrs-26.1.0 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 pi-heif-1.4.0 referencing-0.37.0 rpds-py-2026.9.1

@@ -647,5 +647,6 @@
     "Model artifacts deferred to P1-04"
   ],
   "cp02_a_receipts": "evidence/CP02-A/archive-intake.json",
-  "cp03_reuse_receipt": "evidence/CP03-B/native-build.txt"
+  "cp03_reuse_receipt": "evidence/CP03-B/native-build.txt",
+  "cp04_package_sources": "evidence/CP04-E1/source-identities.txt"
 }

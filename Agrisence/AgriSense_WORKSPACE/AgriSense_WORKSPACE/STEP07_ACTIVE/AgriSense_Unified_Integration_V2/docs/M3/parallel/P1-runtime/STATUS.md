@@ -1,7 +1,5 @@
-# P1-02-CP03 — local development
+# P1-02-CP04 — local checkpoint
 
-Published CP02: `0af2fcb8b87f36c1b7740a77374ec14573182a99`. No Arena remote write.
+Published CP03: `d08dcb59ae1d117d4b0d67c86e7081a194a74200`. Native runtime reused. Package stage exits: `{'e1': 0, 'e2': 0, 'e3': 0}`. Canonical qualification: `True`.
 
-Completed: CP03-B native foundation and functional libffi passed; CP03-C canonical CPython 3.12.12 native identities, ctypes and critical linkage passed; CP03-D GLVND 1.6.0 build, real X11 linkage and headless GLX symbol probe passed.
-
-Next: CP03-E: establish canonical packages using the pinned runtime.sh order, then verify freeze, PTH, imports and same-runtime preflight. Runtime not qualified.
+Next: Independent Central review; no further lane execution.

@@ -1,19 +1,19 @@
 {
   "lane": "P1",
-  "checkpoint": "P1-02-CP03",
+  "checkpoint": "P1-02-CP04",
   "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-  "subject_sha": "0af2fcb8b87f36c1b7740a77374ec14573182a99",
-  "subject_role": "Published CP02 entry, not containing commit",
+  "subject_sha": "d08dcb59ae1d117d4b0d67c86e7081a194a74200",
+  "subject_role": "Published CP03 entry, not containing commit",
   "status": "DEVELOPMENT_CHECKPOINT",
   "lane_accepted": false,
   "project_accepted": false,
   "completed": [
-    "CP03-B native foundation and functional libffi passed",
-    "CP03-C canonical CPython 3.12.12 native identities, ctypes and critical linkage passed",
-    "CP03-D GLVND 1.6.0 build, real X11 linkage and headless GLX symbol probe passed"
+    "E1 exit 0",
+    "E2 exit 0",
+    "E3 exit 0"
   ],
   "remaining": [
-    "Uncompleted CP03 stages",
+    "Central review",
     "P1-03 through P1-05",
     "RT02 and Central regression"
   ],
@@ -23,17 +23,17 @@
     "a3_tested_candidate": "697f140e8cdc3cb4715f5704aedce6ba84b636c0",
     "general_central": "d62fd8313f1ff9d566c381ac1e784a943cdc9d33",
     "published_cp01": "d9afea99d1945f54eec22c9f08cddc4af9ad3acf",
-    "published_cp02": "0af2fcb8b87f36c1b7740a77374ec14573182a99"
+    "published_cp02": "0af2fcb8b87f36c1b7740a77374ec14573182a99",
+    "published_cp03": "d08dcb59ae1d117d4b0d67c86e7081a194a74200"
   },
-  "test_results": "evidence/CP03-B/foundation-probes.txt",
-  "blockers": [
-    "Canonical same-runtime qualification incomplete"
-  ],
-  "next_action": "CP03-E: establish canonical packages using the pinned runtime.sh order, then verify freeze, PTH, imports and same-runtime preflight",
+  "test_results": "evidence/CP04-QUALIFICATION/result.json",
+  "blockers": [],
+  "next_action": "Independent Central review; no further lane execution",
   "general_central_review_required": true,
   "owner_action_required": false,
   "published_cp01": "d9afea99d1945f54eec22c9f08cddc4af9ad3acf",
   "cp01_development_accepted": true,
-  "runtime_qualified": false,
-  "published_cp02": "0af2fcb8b87f36c1b7740a77374ec14573182a99"
+  "runtime_qualified": true,
+  "published_cp02": "0af2fcb8b87f36c1b7740a77374ec14573182a99",
+  "published_cp03": "d08dcb59ae1d117d4b0d67c86e7081a194a74200"
 }

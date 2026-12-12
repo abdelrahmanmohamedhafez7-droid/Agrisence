@@ -1,0 +1,11 @@
+Baseline pip freeze --all captured before installation: pip==25.0.1; pip check: No broken requirements found.
+pip 25.0.1 from /home/user/p1-runtime/candidate-p102/venv/lib/python3.12/site-packages/pip (python 3.12)
+1001 700 directory /home/user/p1-runtime/candidate-p102
+Filesystem     1024-blocks    Used Available Capacity Mounted on
+/dev/root         21323168 3289304  17755336      16% /
+Filesystem      Inodes IUsed   IFree IUse% Mounted on
+/dev/root      5714800 56216 5658584    1% /
+               total        used        free      shared  buff/cache   available
+Mem:            3939         421        1048           1        2743        3518
+Swap:              0           0           0
+pid 37445's current affinity list: 0,1

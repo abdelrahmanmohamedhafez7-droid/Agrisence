@@ -1,0 +1,9 @@
+Filesystem     1024-blocks     Used Available Capacity Mounted on
+/dev/root         21323168 11644196   9400444      56% /
+Filesystem      Inodes  IUsed   IFree IUse% Mounted on
+/dev/root      5714800 126843 5587957    3% /
+               total        used        free      shared  buff/cache   available
+Mem:            3939         369         684           1        3168        3570
+Swap:              0           0           0
+pid 42664's current affinity list: 0,1
+10184426867	/home/user/p1-runtime/candidate-p102
