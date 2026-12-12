@@ -9,7 +9,7 @@
     "scope": "files only; directories are not listed"
   },
   "counts": {
-    "files": 53,
+    "files": 54,
     "ui_files": 48
   },
   "files": [
@@ -75,8 +75,8 @@
     },
     {
       "path": "STATUS.json",
-      "bytes": 25313,
-      "sha256": "3a3430acee5b05dcb15c7ad262773922c509dcc8465a973f88d6960e8646b0a0"
+      "bytes": 26394,
+      "sha256": "3b5e59178f36db99d3a4882dd0b09a458c9d72113532cf21d5708c6da85c80a5"
     },
     {
       "path": "STATUS.md",
@@ -247,6 +247,11 @@
       "path": "evidence/P3-03AB-R1/05_WORKFLOW_EVIDENCE.md",
       "bytes": 2597,
       "sha256": "d3c7aaa20446b01c3c2c648cc4e86ec902b514ec10e297420e793db51d6ff1d5"
+    },
+    {
+      "path": "evidence/P3-03AB-R1/06_SCOPE_AND_PUBLICATION.md",
+      "bytes": 3378,
+      "sha256": "0cff508e8afc1c991381225402fca74f135d2ec5532d6b3e86982ee189d3d36a"
     },
     {
       "path": "evidence/P3-03B/01_DOM_RENDER_EVIDENCE.md",
