@@ -15,3 +15,9 @@ Published CP05 entry: `97fb1fc032cedd9f61a6fdaa930bf86de45d74a7`.
 Resume at the full cold recovery gate in `RUNTIME_TRANSFER_CONTRACT.md`; see `RUNTIME_RECOVERY_AND_QUALIFICATION.md` for tested warm and separate-root commands. Do not replace the working runtime.
 
 Published CP05-R1: `2af1351f6b2c531c3d72e5ab03acec81e13722e6`.
+
+## CP06-R1
+
+Use `COLD_RECOVERY_EXECUTION_PACKET.md` after the next Central authorization and publication. Do not touch the producing runtime or repeat CP06 warm or model smoke just to duplicate evidence.
+
+Published CP06 entry: `0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f`.

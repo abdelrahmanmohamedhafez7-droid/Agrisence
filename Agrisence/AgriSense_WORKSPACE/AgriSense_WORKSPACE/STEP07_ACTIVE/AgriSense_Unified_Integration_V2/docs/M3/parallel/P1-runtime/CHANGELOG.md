@@ -18,3 +18,9 @@ Published CP05 entry: `97fb1fc032cedd9f61a6fdaa930bf86de45d74a7`.
 CP06 adds the recovery input lock, bounded recovery CLI, actual warm and alternate-root archive/zlib tests, and four real model smoke results.
 
 Published CP05-R1: `2af1351f6b2c531c3d72e5ab03acec81e13722e6`.
+
+## CP06-R1
+
+CP06-R1 adds complete cold orchestration, an independent new-runtime qualification mode, bounded provenance checks and a fresh-allocation execution packet.
+
+Published CP06 entry: `0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f`.

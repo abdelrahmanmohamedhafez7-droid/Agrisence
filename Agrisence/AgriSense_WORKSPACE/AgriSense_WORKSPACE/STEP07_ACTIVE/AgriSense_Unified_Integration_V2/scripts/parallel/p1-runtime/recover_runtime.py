@@ -176,9 +176,22 @@ def main():
     cli.add_argument('prefix',type=Path); cli.add_argument('--broker',type=Path)
     cli.add_argument('--seed-from',type=Path); cli.add_argument('--evidence',type=Path)
     cli.add_argument('--zlib-subset',action='store_true'); cli.add_argument('--fail-build',action='store_true')
+    cli.add_argument('--cold',action='store_true'); cli.add_argument('--entry'); cli.add_argument('--input-cache',type=Path)
     a=cli.parse_args(); os.umask(0o077); result={'operation':a.operation,'subject':SUBJECT,'prefix':str(a.prefix)}
+    cold=None
     try:
         repo=Path(run('git','rev-parse','--show-toplevel').decode().strip())
+        if a.cold:
+            if a.operation not in ('recover','resume') or a.seed_from or a.zlib_subset or a.fail_build:
+                raise Blocked('--cold supports only recover/resume without subset options')
+            sys.modules.setdefault('recover_runtime', sys.modules[__name__])
+            from cold_recovery import Cold
+            result['subject']=a.entry
+            cold=Cold(a,repo)
+            result.update(cold.run())
+            print(json.dumps(result,indent=2)); return 0
+        if a.entry or a.input_cache:
+            raise Blocked('--entry and --input-cache require --cold')
         run('git','merge-base','--is-ancestor',SUBJECT,'HEAD')
         args=['git','diff','--quiet',SUBJECT,'--','scripts/f02_b3_2_runtime','scripts/f04_broker','tests/test_m3_b_real_models.py','requirements-unified.txt','docs/M3/evidence/cp06-2/pip-freeze-before.txt']
         run(*args)
@@ -223,8 +236,12 @@ def main():
                         ROOT/'scripts/parallel/p1-runtime/qualify_packages.py',a.prefix,a.evidence,env=env,seconds=220)
                     result['qualification']='PASS'
         result['disposition']='PASS'; code=0
-    except (Blocked,OSError,subprocess.TimeoutExpired,ValueError) as exc:
-        result.update(disposition='BLOCKED',first_failure=str(exc)); code=20
+    except (Blocked,OSError,subprocess.TimeoutExpired,ValueError,KeyError,StopIteration,KeyboardInterrupt) as exc:
+        result.update(disposition='BLOCKED',first_failure=str(exc) or type(exc).__name__); code=20
+        if cold is not None:
+            result.update(stage=cold.stage,completed_stages=cold.complete)
+            if hasattr(cold,'scratch'):
+                result['scratch_removed']=not cold.scratch.exists()
         if result.get('stage_scratch'):
             result['cleanup_pass']=not Path(result['stage_scratch']).exists()
         if a.seed_from and a.zlib_subset:

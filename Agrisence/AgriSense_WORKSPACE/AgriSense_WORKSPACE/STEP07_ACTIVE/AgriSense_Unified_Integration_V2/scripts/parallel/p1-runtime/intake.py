@@ -65,7 +65,7 @@ def inspect(path, chromium):
     return dict(license_members=licenses, header_file_count=len(headers), required_headers={k: headers[k] for k in sorted(REQUIRED) if k in headers})
 
 
-def acquire(item, prefix):
+def acquire(item, prefix, *, floor=FLOOR):
     name = item['name']
     result = {k: item[k] for k in ('name', 'url', 'version_or_ref', 'expected_sha256', 'distribution', 'extraction')}
     result.update(status='BLOCKED', acquisition_exit=None)
@@ -83,14 +83,16 @@ def acquire(item, prefix):
             source = dst if dst.exists() else tmp
             result['acquisition'] = 'reused cached bytes'
         else:
-            if shutil.disk_usage(prefix).free < FLOOR:
-                raise ValueError('free space below conservative 15 GiB floor')
+            if shutil.disk_usage(prefix).free < floor:
+                raise ValueError(f'free space below acquisition floor: {floor} bytes')
             proc = subprocess.run(['curl', '-fLsS', '--max-time', '90', '--max-filesize', str(CACHE), item['url'], '-o', str(tmp)], capture_output=True, text=True, timeout=95)
             result.update(acquisition='new download', acquisition_exit=proc.returncode)
             if proc.returncode:
                 raise ValueError(proc.stderr.strip())
             source = tmp
         result.update(actual_sha256=digest(source), actual_bytes=source.stat().st_size)
+        if item.get('actual_bytes') is not None and result['actual_bytes'] != item['actual_bytes']:
+            raise ValueError('archive byte count mismatch; not promoted')
         if result['actual_sha256'] != item['expected_sha256']:
             raise ValueError('archive SHA-256 mismatch; not promoted')
         result.update(inspect(source, name == 'chromium-net.tar.gz'))

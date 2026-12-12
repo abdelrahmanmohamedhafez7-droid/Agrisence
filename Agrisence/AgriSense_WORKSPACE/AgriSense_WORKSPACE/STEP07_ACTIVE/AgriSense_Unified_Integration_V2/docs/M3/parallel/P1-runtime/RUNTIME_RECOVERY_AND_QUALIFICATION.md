@@ -48,3 +48,7 @@ done
 ```
 
 The probe denies Python socket operations and subprocess creation; it does not claim a general native-code sandbox. No production services or device interfaces were used. The positive paths call prediction code in-process, and advisory endpoint requests use the in-process test client. Outputs, fixture node IDs, timings, peak RSS, version records and digests are in `evidence/CP06-E/results.json`. Climate temperature is °C and RH is percent; disease adapter confidence is normalized to [0,1]. Tomato climate v1.2.3 uses real GRU for RH and real CatBoost for diagnostic temperature; deployed temperature intentionally uses persistence. Cucumber uses the native v1 ensemble (manifest schema 2.0.0), with current plus predicted delta. The disease cases used a synthetic solid-color image; no accuracy or treatment-effect claim follows. No separate integrated physical-actuation campaign ran.
+
+## CP06-R1 cold mode
+
+The bounded `--seed-from` path above is unchanged. `recover_runtime.py recover|resume <prefix> --cold --broker <prefix> --evidence <prefix> --entry <published SHA>` now selects the full cold driver. For preparation, stages, exact syntax, interruption rules and measured implementation limits, use [COLD_RECOVERY_EXECUTION_PACKET.md](COLD_RECOVERY_EXECUTION_PACKET.md). `qualify_packages.py --new-runtime` is reserved for independent semantic and target-relative linkage qualification; warm qualification retains historical preservation checks. Cold execution remains untested end to end.

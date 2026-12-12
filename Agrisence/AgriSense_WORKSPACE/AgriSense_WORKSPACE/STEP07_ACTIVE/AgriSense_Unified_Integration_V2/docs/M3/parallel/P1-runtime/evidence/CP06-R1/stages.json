@@ -1,0 +1,196 @@
+[
+  {
+    "stage": "C01",
+    "prerequisites": [],
+    "free_bytes": 0,
+    "deadline_seconds": 30,
+    "implementation": "cold_recovery.Cold.execute",
+    "full_actual_execution": "PENDING_FRESH_ALLOCATION"
+  },
+  {
+    "stage": "C02",
+    "prerequisites": [
+      "C01"
+    ],
+    "free_bytes": 16106127360,
+    "deadline_seconds": 30,
+    "implementation": "cold_recovery.Cold.execute",
+    "full_actual_execution": "PENDING_FRESH_ALLOCATION"
+  },
+  {
+    "stage": "C03",
+    "prerequisites": [
+      "C01",
+      "C02"
+    ],
+    "free_bytes": 796917760,
+    "deadline_seconds": 1400,
+    "implementation": "cold_recovery.Cold.execute",
+    "full_actual_execution": "PENDING_FRESH_ALLOCATION"
+  },
+  {
+    "stage": "C04",
+    "prerequisites": [
+      "C01",
+      "C02",
+      "C03"
+    ],
+    "free_bytes": 268435456,
+    "deadline_seconds": 900,
+    "implementation": "cold_recovery.Cold.execute",
+    "full_actual_execution": "PENDING_FRESH_ALLOCATION"
+  },
+  {
+    "stage": "C05",
+    "prerequisites": [
+      "C01",
+      "C02",
+      "C03",
+      "C04"
+    ],
+    "free_bytes": 943718400,
+    "deadline_seconds": 3600,
+    "implementation": "cold_recovery.Cold.execute",
+    "full_actual_execution": "PENDING_FRESH_ALLOCATION"
+  },
+  {
+    "stage": "C06",
+    "prerequisites": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05"
+    ],
+    "free_bytes": 1468006400,
+    "deadline_seconds": 4800,
+    "implementation": "cold_recovery.Cold.execute",
+    "full_actual_execution": "PENDING_FRESH_ALLOCATION"
+  },
+  {
+    "stage": "C07",
+    "prerequisites": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06"
+    ],
+    "free_bytes": 268435456,
+    "deadline_seconds": 900,
+    "implementation": "cold_recovery.Cold.execute",
+    "full_actual_execution": "PENDING_FRESH_ALLOCATION"
+  },
+  {
+    "stage": "C08",
+    "prerequisites": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07"
+    ],
+    "free_bytes": 11811160064,
+    "deadline_seconds": 14400,
+    "implementation": "cold_recovery.Cold.execute",
+    "full_actual_execution": "PENDING_FRESH_ALLOCATION"
+  },
+  {
+    "stage": "C09",
+    "prerequisites": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08"
+    ],
+    "free_bytes": 536870912,
+    "deadline_seconds": 360,
+    "implementation": "cold_recovery.Cold.execute",
+    "full_actual_execution": "PENDING_FRESH_ALLOCATION"
+  },
+  {
+    "stage": "C10",
+    "prerequisites": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08",
+      "C09"
+    ],
+    "free_bytes": 536870912,
+    "deadline_seconds": 1500,
+    "implementation": "cold_recovery.Cold.execute",
+    "full_actual_execution": "PENDING_FRESH_ALLOCATION"
+  },
+  {
+    "stage": "C11",
+    "prerequisites": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08",
+      "C09",
+      "C10"
+    ],
+    "free_bytes": 268435456,
+    "deadline_seconds": 360,
+    "implementation": "cold_recovery.Cold.execute",
+    "full_actual_execution": "PENDING_FRESH_ALLOCATION"
+  },
+  {
+    "stage": "C12",
+    "prerequisites": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08",
+      "C09",
+      "C10",
+      "C11"
+    ],
+    "free_bytes": 536870912,
+    "deadline_seconds": 1200,
+    "implementation": "cold_recovery.Cold.execute",
+    "full_actual_execution": "PENDING_FRESH_ALLOCATION"
+  },
+  {
+    "stage": "C13",
+    "prerequisites": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08",
+      "C09",
+      "C10",
+      "C11",
+      "C12"
+    ],
+    "free_bytes": 67108864,
+    "deadline_seconds": 180,
+    "implementation": "cold_recovery.Cold.execute",
+    "full_actual_execution": "PENDING_FRESH_ALLOCATION"
+  }
+]

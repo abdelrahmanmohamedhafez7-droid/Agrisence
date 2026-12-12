@@ -1,0 +1,101 @@
+{
+  "scope": "real clean checkout/CLI invocation; no build attempted",
+  "c01": {
+    "stage": "C01",
+    "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+    "attempt_started": true,
+    "status": "PASS",
+    "commands": [
+      {
+        "argv": [
+          "git",
+          "rev-parse",
+          "HEAD"
+        ],
+        "exit": 0,
+        "seconds": 0.004,
+        "tail": "c89a7afc768ac01007454121b536c551f0f2e1ca\n"
+      },
+      {
+        "argv": [
+          "git",
+          "merge-base",
+          "--is-ancestor",
+          "0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f",
+          "c89a7afc768ac01007454121b536c551f0f2e1ca"
+        ],
+        "exit": 0,
+        "seconds": 0.004,
+        "tail": ""
+      },
+      {
+        "argv": [
+          "git",
+          "status",
+          "--porcelain",
+          "--untracked-files=all"
+        ],
+        "exit": 0,
+        "seconds": 0.032,
+        "tail": ""
+      },
+      {
+        "argv": [
+          "git",
+          "diff",
+          "--exit-code",
+          "0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f",
+          "c89a7afc768ac01007454121b536c551f0f2e1ca",
+          "--",
+          "scripts/f02_b3_2_runtime",
+          "scripts/f04_broker",
+          "tests",
+          "artifacts",
+          "models",
+          "agrisense",
+          "config",
+          "model_registry.json",
+          "requirements-unified.txt",
+          "docs/M3/evidence/f02-b3-2-execution/pip-freeze-before-tests.txt",
+          "/tmp/c61.3rn1/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P1-runtime/RECOVERY_INPUT_LOCK.json",
+          "/tmp/c61.3rn1/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P1-runtime/RECOVERY_WHEELS.requirements.txt"
+        ],
+        "exit": 0,
+        "seconds": 0.004,
+        "tail": ""
+      }
+    ],
+    "prior_status": "PASS",
+    "data": {
+      "entry": "c89a7afc768ac01007454121b536c551f0f2e1ca"
+    }
+  },
+  "c02": {
+    "stage": "C02",
+    "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+    "attempt_started": true,
+    "status": "FAIL",
+    "commands": [],
+    "prior_status": null,
+    "first_failure": "Blocked: insufficient storage: 7791853568 available, 16106127360 required",
+    "cleanup": "controller scratch removed on unwind; verified inputs and partial outputs retained"
+  },
+  "recover_exit": 20,
+  "resume_exit": 20,
+  "recover": {
+    "operation": "recover",
+    "subject": "2af1351f6b2c531c3d72e5ab03acec81e13722e6",
+    "prefix": "/tmp/c61-gate.kTjn/runtime",
+    "disposition": "BLOCKED",
+    "first_failure": "insufficient storage: 7791857664 available, 16106127360 required"
+  },
+  "resume": {
+    "operation": "resume",
+    "subject": "2af1351f6b2c531c3d72e5ab03acec81e13722e6",
+    "prefix": "/tmp/c61-gate.kTjn/runtime",
+    "disposition": "BLOCKED",
+    "first_failure": "insufficient storage: 7791853568 available, 16106127360 required"
+  },
+  "targets_untouched": true,
+  "c03_not_started": true
+}

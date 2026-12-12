@@ -25,6 +25,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('prefix', type=Path)
     parser.add_argument('evidence', type=Path)
+    parser.add_argument('--new-runtime', action='store_true', help='qualify current-prefix binaries instead of checking historical preservation')
     args = parser.parse_args()
     r, output = args.prefix, args.evidence
     repo = next(p for p in ROOT.parents if (p / '.git').exists())
@@ -52,16 +53,19 @@ def main():
                 rc, out, err = None, b'', type(exc).__name__.encode()
             data[key] = dict(exit=rc, seconds=round(time.monotonic()-start, 3), stdout=out.decode(errors='replace').strip(), stderr=err.decode(errors='replace').strip())
             return out
-        historical = json.loads((DOC / 'evidence/CP03-C/python-probes.json').read_bytes())
-        prior = next(iter(historical.values()))
         unchanged = {}
-        for key, item in [('python', {'stdout': prior['resolved'], 'binary': prior['binary']})]+list(prior['modules'].items()):
-            if 'binary' in item:
-                path = Path(item['stdout'].splitlines()[-1]); unchanged[str(path)] = path.is_file() and digest(path.read_bytes()) == item['binary']['sha256']
-        for rel in ['CP03-B/foundation-probes.txt','CP03-D/glvnd-probes.txt']:
-            for sha, path in re.findall(r'^([a-f0-9]{64})  (/[^\n]+)$', (DOC/'evidence'/rel).read_text(), re.M):
-                f = Path(path); unchanged[path] = f.is_file() and digest(f.read_bytes()) == sha
-        data['native_binary_preservation'] = unchanged
+        if not args.new_runtime:
+            historical = json.loads((DOC / 'evidence/CP03-C/python-probes.json').read_bytes())
+            prior = next(iter(historical.values()))
+            unchanged = {}
+            for key, item in [('python', {'stdout': prior['resolved'], 'binary': prior['binary']})]+list(prior['modules'].items()):
+                if 'binary' in item:
+                    path = Path(item['stdout'].splitlines()[-1]); unchanged[str(path)] = path.is_file() and digest(path.read_bytes()) == item['binary']['sha256']
+            for rel in ['CP03-B/foundation-probes.txt','CP03-D/glvnd-probes.txt']:
+                for sha, path in re.findall(r'^([a-f0-9]{64})  (/[^\n]+)$', (DOC/'evidence'/rel).read_text(), re.M):
+                    f = Path(path); unchanged[path] = f.is_file() and digest(f.read_bytes()) == sha
+            data['native_binary_preservation'] = unchanged
+        data['mode'] = 'new-runtime' if args.new_runtime else 'warm-preservation'
         code = ('import sys,sqlite3,ssl,zlib,bz2,lzma,_ctypes,ctypes,json; f=ctypes.CDLL(None).strlen; '
                 'f.argtypes=[ctypes.c_char_p]; f.restype=ctypes.c_size_t; assert f(b"P1")==2; '
                 'print(json.dumps(dict(prefix=sys.prefix, base=sys.base_prefix, python=sys.version.split()[0], sqlite=sqlite3.sqlite_version, '
@@ -74,6 +78,19 @@ def main():
         for mod, file in actual.get('native',{}).items():
             soname, directory = links[mod]
             ld=run('ldd_'+mod,['ldd',file]); elf=run('readelf_'+mod,['readelf','-d',file]); linkage &= f'{soname} => '.encode() in ld and (directory is None or f'{soname} => {directory}/'.encode() in ld) and b'(RUNPATH)' in elf and str(r/'deps/lib').encode() in elf
+        if args.new_runtime:
+            measured = {}
+            for file in [p.resolve(), *map(Path, actual.get('native', {}).values()),
+                         *(r/'deps/lib'/f for f in ('libGL.so.1','libGLX.so.0','libGLdispatch.so.0','libsqlite3.so.0','libz.so.1')),
+                         *(r/'deps/lib64'/f for f in ('libssl.so.3','libcrypto.so.3'))]:
+                resolved = file.resolve()
+                if not resolved.is_relative_to(r) or not resolved.is_file():
+                    linkage = False
+                else:
+                    measured[str(resolved.relative_to(r))] = digest(resolved.read_bytes())
+            linkage &= set(actual.get('native', {})) == set(links)
+            linkage &= all(Path(f).resolve().is_relative_to(r/'python312/lib/python3.12/lib-dynload') for f in actual.get('native', {}).values())
+            data['measured_native_binaries'] = measured
         run('glx', ['bash', ROOT/'scripts/parallel/p1-runtime/native_stage.sh', 'gl-check'])
         build=run('build_tools_freeze',[r/'build-tools/bin/python','-IB','-m','pip','freeze','--all'])
         freeze=run('freeze',[p,'-IB','-m','pip','freeze','--all']); (output/'actual-freeze.txt').write_bytes(freeze)

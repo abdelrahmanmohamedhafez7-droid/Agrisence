@@ -1,0 +1,11 @@
+branch.tar.gz 4450968 33b67f7b24829f36517922892089d0038c05f2a673b527f02be64552a5f2a1e4
+uncompressed 1e36d6136b69f235fcf7393a1550950090041ae67e415717ca834e4c719de973
+commit.tar.gz 4451001 c083783da6c04f5b7a7c92cabe7525d3bd5adca9f435f92c79bf781de448cb53
+uncompressed 5b2c372cdb7f3c83f00a93aa6a40dfbb50e1327d76b39e323b537330814e46b5
+git-archive.tar.gz 4448196 0bca4704f4f1f23a996bccf93f79fd5f3c5dc9f530a67488b95575121735da1d
+uncompressed 1e36d6136b69f235fcf7393a1550950090041ae67e415717ca834e4c719de973
+Historical archive embedded commit: 5c6e22554f8d30f94161611583ec72e46d4081ce
+Branch URL: https://codeload.github.com/weiwenhao/nature-sqlite/tar.gz/refs/heads/main
+Commit URL: https://codeload.github.com/weiwenhao/nature-sqlite/tar.gz/5c6e22554f8d30f94161611583ec72e46d4081ce
+Immutable git archive and branch archive expand to identical tar bytes, but compressed byte digests differ. Only the hash-matching branch response or a verified copy satisfies the current compressed archive gate.
+Mosquitto pinned Git archive recomputation: 891a7002b8b42c3509f0005005bcc2232152cbd1208b1d95199abe3912269b21  -

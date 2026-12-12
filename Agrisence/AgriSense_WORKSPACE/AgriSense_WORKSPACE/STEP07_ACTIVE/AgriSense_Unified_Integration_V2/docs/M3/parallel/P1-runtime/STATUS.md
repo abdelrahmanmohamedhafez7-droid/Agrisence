@@ -15,3 +15,9 @@ Published CP05 entry: `97fb1fc032cedd9f61a6fdaa930bf86de45d74a7`.
 P1-04 CP06: warm recovery and idempotent resume passed, verified archive/zlib separate-root subset passed, and all four committed real model smoke cases passed. Full cold recovery and cross-host transfer are untested; the candidate is incomplete. Independent Central technically accepted P1-03 for its bounded scope.
 
 Published CP05-R1: `2af1351f6b2c531c3d72e5ab03acec81e13722e6`.
+
+## CP06-R1
+
+CP06-R1 implements the C01–C13 cold path and passes focused implementation controls. CP06 warm, separate-root subset and model smoke results remain accepted. Actual full cold recovery and consuming-allocation qualification await a new allocation; P1-04 is not technically accepted.
+
+Published CP06 entry: `0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f`.

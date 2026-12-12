@@ -18,3 +18,7 @@ The venv resolves into `<prefix>/python312`; its shebangs and configuration enco
 6. Independently qualify the rebuilt layout (native source/version, functional ctypes/headless GLX, actual ELF linkage, ML imports, CPython baseline, and guarded readiness as applicable) and run the real model smoke from `RUNTIME_RECOVERY_AND_QUALIFICATION.md`. Warm `qualify_packages.py` includes preservation comparisons against producing-allocation binaries; it is not an alternate-prefix acceptance gate. For a newly reconstructed runtime, record independent measured binaries and paths rather than weakening the historical checks or reporting them as passed.
 
 Source license filenames and declaration fields are provenance only, not redistribution clearance. A6 reconciliation, RT02 and final regression remain General Central responsibilities. Portable recovery is tested only for same-allocation warm reuse and separate-root verified archive/zlib reconstruction; no complete clean-host or cross-host qualification was attempted.
+
+## CP06-R1 executable orchestration
+
+The manual cold sequence above describes the source of the stage recipes. For execution use [COLD_RECOVERY_EXECUTION_PACKET.md](COLD_RECOVERY_EXECUTION_PACKET.md) and the implemented `--cold` driver, with the stronger initial 15 GiB gate and stage-specific checks. An immutable SQLite source commit was identified; neither tested immutable archive encoding matched the required gzip digest. Use the hash-verified branch response or an approved exact-byte archive. No consuming-allocation result is claimed.

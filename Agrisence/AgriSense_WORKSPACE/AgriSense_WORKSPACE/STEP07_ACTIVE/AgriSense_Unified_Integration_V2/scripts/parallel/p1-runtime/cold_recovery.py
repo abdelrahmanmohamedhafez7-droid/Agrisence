@@ -1,0 +1,485 @@
+"""Complete cold stage driver behind recover_runtime.py --cold.
+
+A receipt authorizes only recovery of work started by this driver; completion
+always requires live probes and, for expensive campaigns, matching input digests.
+"""
+from contextlib import ExitStack
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+from urllib.parse import urlparse
+
+from intake import acquire
+from recover_runtime import (Blocked, DOC, ROOT, assert_freeze, file_at, private,
+                             require_storage, sha, verified, verify_archives)
+
+BASE = '0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f'
+GIB = 1024**3
+S = ROOT/'scripts/parallel/p1-runtime'
+H = ROOT/'scripts/f02_b3_2_runtime'
+IDS = tuple(f'C{i:02}' for i in range(1,14))
+DISK = dict(zip(IDS, (0,15*GIB,760*1024**2,256*1024**2,900*1024**2,
+                     1400*1024**2,256*1024**2,11*GIB,512*1024**2,
+                     512*1024**2,256*1024**2,512*1024**2,64*1024**2)))
+TIME = dict(zip(IDS, (30,30,1400,900,3600,4800,900,14400,360,1500,360,1200,180)))
+SPECS = {
+    'C04':('build-tools',),
+    'C05':('deps','src/zlib','src/openssl','src/sqlite','src/bzip','src/xz','src/ffi','cp03-native.exit'),
+    'C06':('src/cpython','python312','venv','cp03-configure.log'),
+    'C07':('src/glvnd','src/xorgproto','xorg-build','glvnd-build','cp03-gl.exit'),
+}
+
+
+def atomic(path, record):
+    fd, tmp = tempfile.mkstemp(prefix='.receipt-', dir=path.parent)
+    try:
+        with os.fdopen(fd,'w') as stream:
+            json.dump(record,stream,indent=2); stream.write('\n'); stream.flush(); os.fsync(stream.fileno())
+        os.replace(tmp,path)
+    finally:
+        Path(tmp).unlink(missing_ok=True)
+
+
+def wheel(url, digest):
+    u=urlparse(url)
+    if (u.scheme,u.netloc)!=('https','files.pythonhosted.org') or u.query or u.fragment or not u.path.endswith('.whl') or not re.fullmatch('[0-9a-f]{64}',digest):
+        raise Blocked('invalid pinned wheel reference')
+    return url+'#sha256='+digest
+
+
+def executable(prefix):
+    p=prefix/'venv/bin/python'
+    expected=prefix/'python312/bin/python3.12'
+    if (prefix/'venv/bin').resolve()!=prefix/'venv/bin' or p.resolve()!=expected or not expected.is_file() or expected.resolve()!=expected:
+        raise Blocked('new runtime interpreter does not resolve into this target')
+    return p
+
+
+def predecessor(stage, complete):
+    if tuple(complete)!=IDS[:IDS.index(stage)]:
+        raise Blocked(f'out-of-order or missing prerequisite for {stage}')
+
+
+def protect(paths):
+    forbidden=(Path('/home/user/p1-runtime/candidate-p102'),Path('/home/user/p1-broker-cp05'))
+    for index,p in enumerate(paths):
+        for q in (*forbidden,*paths[:index]):
+            if p==q or p in q.parents or q in p.parents:
+                raise Blocked('target overlaps working installation or another private root')
+
+
+class Cold:
+    def __init__(self,a,repo):
+        self.a=a; self.r=a.prefix; self.q=a.broker; self.e=a.evidence; self.repo=repo
+        if not all((self.q,self.e,a.entry)):
+            raise Blocked('--cold requires --broker, --evidence and --entry')
+        roots=(self.r,self.q,self.e)
+        if any(not p.is_absolute() or p.resolve()!=p for p in roots):
+            raise Blocked('cold roots must be real absolute paths')
+        protect(roots)
+        for p in roots:
+            private(p,repo)
+        if (self.e/'lock').is_symlink() or ((self.e/'lock').exists() and not (self.e/'lock').is_file()):
+            raise Blocked('unsafe evidence lock')
+        self.lock=json.loads((DOC/'RECOVERY_INPUT_LOCK.json').read_bytes())
+        self.p=None; self.stage='C01'; self.complete=[]; self.logs=None
+        self.contract=hashlib.sha256((DOC/'RECOVERY_INPUT_LOCK.json').read_bytes()+(DOC/'RECOVERY_WHEELS.requirements.txt').read_bytes()).hexdigest()
+
+    def call(self,*argv,cwd=ROOT,stdin=None,limit=None,env=None):
+        left=self.deadline-time.monotonic()
+        if left<=0:
+            raise Blocked(f'{self.stage} deadline exceeded')
+        argv=list(map(str,argv)); start=time.monotonic(); code=None
+        with tempfile.TemporaryFile() as output:
+            child=subprocess.Popen(argv,cwd=cwd,env=env or self.env,stdin=stdin,stdout=output,stderr=subprocess.STDOUT,start_new_session=True)
+            try:
+                code=child.wait(timeout=min(left,limit or left))
+            except BaseException:
+                if child.poll() is None:
+                    os.killpg(child.pid,signal.SIGKILL)
+                    child.wait(timeout=10)
+                raise
+            finally:
+                size=output.seek(0,os.SEEK_END)
+                output.seek(max(0,size-8*1024**2)); text=output.read().decode(errors='replace')
+                self.logs.append(dict(argv=argv,exit=code,seconds=round(time.monotonic()-start,3),tail=text[-5000:]))
+        if code:
+            raise Blocked(f'{self.stage}: {Path(argv[0]).name} exit {code}: {text[-600:]}')
+        return text
+
+    def rscript(self,path,*args):
+        return self.call('bash',path,*args)
+
+    def write_marker(self,base,name):
+        path=base/name
+        if path.exists() or path.is_symlink():
+            if file_at(base,name).read_bytes()!=b'0\n':
+                raise Blocked(f'invalid stage marker: {name}')
+        else:
+            with path.open('x') as out:
+                out.write('0\n')
+
+    def quarantine(self,stage,root,entries,prior):
+        present=[root/f for f in entries if (root/f).exists() or (root/f).is_symlink()]
+        if not present:
+            return []
+        if not prior or prior.get('attempt_started') is not True or prior.get('contract')!=self.contract:
+            raise Blocked(f'{stage}: existing unclaimed outputs; refusing to overwrite: {present}')
+        if any(p.is_symlink() or p.resolve()!=p for p in present):
+            raise Blocked('symlink in interrupted outputs')
+        holder=Path(tempfile.mkdtemp(prefix=f'.quarantine-{stage}-',dir=root))
+        for index,p in enumerate(present):
+            p.rename(holder/f'{index}-{p.name}')
+        return [str(holder)]
+
+    def stage_receipt(self,stage):
+        p=self.e/f'{stage}.json'
+        if p.exists() or p.is_symlink():
+            return json.loads(file_at(self.e,p.name).read_bytes())
+        return None
+
+    def pip(self,p,requirements,*,reinstall=False):
+        with tempfile.NamedTemporaryFile(mode='w',dir=self.scratch) as req:
+            req.write(requirements); req.flush()
+            self.call(p,'-IB','-m','pip','--isolated','install','--disable-pip-version-check','--no-cache-dir',
+                      '--no-index','--no-deps','--require-hashes','--retries','1','--timeout','60',
+                      *(['--force-reinstall'] if reinstall else []),'-r',req.name)
+
+    def python_live(self, *, base_only=False):
+        if base_only:
+            p=file_at(self.r,'python312/bin/python3.12')
+        else:
+            p=self.p=executable(self.r)
+        code='''import ctypes,sqlite3,ssl,sys,zlib
+assert (sys.version.split()[0], sqlite3.sqlite_version, ssl.OPENSSL_VERSION.split()[1],zlib.ZLIB_VERSION,zlib.ZLIB_RUNTIME_VERSION)==('3.12.12','3.50.4','3.0.20','1.3.1','1.3.1')
+assert sqlite3.connect(':memory:').execute('select sqlite_source_id()').fetchone()[0]==sys.argv[2]
+assert sys.prefix==sys.argv[1]+'/'+sys.argv[3] and sys.base_prefix==sys.argv[1]+'/python312'
+f=ctypes.CDLL(None).strlen; f.argtypes=[ctypes.c_char_p]; f.restype=ctypes.c_size_t; assert f(b'cold')==4
+print(sys.executable,sys.prefix,sys.base_prefix)
+'''
+        self.call(p,'-IB','-c',code,self.r,self.lock['canonical']['sqlite_source_id'],'python312' if base_only else 'venv')
+
+    def packages_live(self):
+        self.p=executable(self.r)
+        assert_freeze(self.call(self.p,'-IB','-m','pip','freeze','--all').encode(),self.lock)
+        rel='venv/lib/python3.12/site-packages/distutils-precedence.pth'
+        pth=verified(self.r,rel,self.lock['canonical']['pth_sha256'])
+        if set(pth.parent.glob('*.pth'))!={pth}:
+            raise Blocked('unexpected PTH files')
+        self.call(self.p,'-IB','-m','pip','check')
+
+    def build_tools_live(self):
+        p=self.r/'build-tools/bin/python'
+        if not p.is_file() or (p.parent.parent).resolve()!=self.r/'build-tools':
+            raise Blocked('missing private build-tools interpreter')
+        if self.call(p,'-IB','-m','pip','freeze','--all')!=self.lock['build_tools_freeze']:
+            raise Blocked('build-tools freeze mismatch')
+        self.call(p,'-IB','-c','import sys; assert sys.version_info[:2]==(3,11) and sys.prefix==sys.argv[1]',self.r/'build-tools')
+        for name in ('meson','ninja','pkgconf','pkg-config'):
+            self.call(self.r/f'build-tools/bin/{name}','--version')
+
+    def fingerprints(self):
+        payload={}
+        dirs=(self.r/'venv/lib/python3.12/site-packages',self.r/'python312',self.r/'deps',self.q/'client/lib/python3.12/site-packages')
+        for root in dirs:
+            if root.resolve()!=root or not root.is_dir():
+                raise Blocked('missing or escaped fingerprint root')
+            for p in sorted(root.rglob('*')):
+                if p.is_symlink():
+                    target=p.resolve()
+                    system=Path('/usr/lib/x86_64-linux-gnu')
+                    if not any(target.is_relative_to(root) for root in (self.r,self.q,system)):
+                        raise Blocked(f'fingerprint link escapes permitted roots: {p}')
+                    payload[str(p)]=['link',os.readlink(p),sha(p.resolve()) if p.is_file() else None]
+                elif p.is_file():
+                    payload[str(p)]=['file',sha(p)]
+        for p in self.broker_paths():
+            payload[str(p)]=['file',sha(p)]
+        return hashlib.sha256(json.dumps(payload,sort_keys=True).encode()).hexdigest()
+
+    def broker_paths(self):
+        b=self.q/'mosquitto-2.0.23'
+        return (b/'src/mosquitto',b/'lib/libmosquitto.so.1',self.q/'f04_identity_forward.so')
+
+    def broker_live(self):
+        b,lib,plug=self.broker_paths()
+        for p in (b,lib,plug):
+            file_at(self.q,p.relative_to(self.q))
+        if 'mosquitto version 2.0.23' not in self.call(b,'-h'):
+            raise Blocked('Mosquitto version mismatch')
+        for f,need in ((b,f'libssl.so.3 => {self.r}/deps/lib64/'),(lib,f'libssl.so.3 => {self.r}/deps/lib64/'),(plug,f'libmosquitto.so.1 => {lib}')):
+            if need not in self.call('ldd',f):
+                raise Blocked(f'broker linkage mismatch: {f}')
+        p=self.q/'client/bin/python'
+        if p.resolve()!=(self.r/'python312/bin/python3.12'):
+            raise Blocked('wrong private Paho interpreter')
+        self.call(p,'-IB','-c','import sys,importlib.metadata as m; assert sys.prefix==sys.argv[1]; assert m.version("paho-mqtt")=="2.1.0"',self.q/'client')
+        self.call(self.p,'-IB','-c','import importlib.util as u; assert u.find_spec("paho") is None')
+        return {str(p.relative_to(self.q)):sha(p) for p in self.broker_paths()}
+
+    def build_broker(self,prior):
+        b=self.lock['broker']; archive=self.q/'mosquitto-2.0.23.tar.gz'
+        if not archive.exists() and not archive.is_symlink():
+            with tempfile.TemporaryDirectory(prefix='mosquitto-',dir=self.scratch) as t:
+                t=Path(t); upstream=t/'upstream'; tag='v2.0.23'
+                self.call('git','clone','--quiet','--depth','1','--branch',tag,'https://github.com/eclipse-mosquitto/mosquitto.git',upstream)
+                if self.call('git','-C',upstream,'rev-parse',f'refs/tags/{tag}').strip()!=b['annotated_tag'] or self.call('git','-C',upstream,'rev-parse',f'{tag}^{{commit}}').strip()!=b['commit']:
+                    raise Blocked('authenticated Mosquitto tag or peeled commit mismatch')
+                self.call('git','-C',upstream,'archive','--format=tar.gz','--prefix=mosquitto-2.0.23/',f'--output={t/archive.name}',b['commit'])
+                candidate=verified(t,archive.name,b['archive_sha256'])
+                with tempfile.TemporaryDirectory(prefix='.archive-',dir=self.q) as pending:
+                    copy=Path(pending)/archive.name; shutil.copyfile(candidate,copy)
+                    verified(Path(pending),archive.name,b['archive_sha256']); os.replace(copy,archive)
+        verified(self.q,archive.name,b['archive_sha256'])
+        self.quarantine('C10',self.q,('mosquitto-2.0.23','client','f04_identity_forward.so'),prior)
+        self.call('tar','-xf',archive,'-C',self.q)
+        src=self.q/'mosquitto-2.0.23'; d=self.r/'deps'
+        flags=('WITH_DOCS=no','WITH_WEBSOCKETS=no','WITH_CJSON=no','WITH_SRV=no','WITH_TLS=yes',f'CPPFLAGS=-I{d}/include',f'LDFLAGS=-L{d}/lib64 -Wl,-rpath,{d}/lib64')
+        for part in ('lib','src'):
+            self.call('make','-j2','-C',src/part,*flags)
+        plugin=ROOT/'scripts/f04_broker/f04_identity_forward.c'
+        if self.call('git','hash-object',plugin).strip()!=b['plugin_source_blob']:
+            raise Blocked('immutable forwarding plugin source mismatch')
+        self.rscript(ROOT/'scripts/f04_broker/build_f04_plugin.sh',src,self.q/'f04_identity_forward.so')
+        self.call(self.p,'-IB','-m','venv',self.q/'client')
+        paho=b['paho']['download_info']
+        self.pip(self.q/'client/bin/python','paho-mqtt @ '+wheel(paho['url'],paho['archive_info']['hashes']['sha256'])+'\n')
+
+    def qualify(self,receipt):
+        # Re-run live semantic gates when entering a new attempt; measurements are
+        # compared against this target's own prior qualification, never old paths.
+        output=Path(tempfile.mkdtemp(prefix='qualification-',dir=self.e))
+        gate=self.r/'runtime-preflight-freeze.txt'
+        if gate.exists() or gate.is_symlink():
+            file_at(self.r,gate.name)
+        self.call(sys.executable,'-B',S/'qualify_packages.py',self.r,output,'--new-runtime')
+        data=json.loads((output/'result.json').read_bytes())
+        if not data['qualified'] or data['mode']!='new-runtime':
+            raise Blocked('new runtime qualification contract failed')
+        measured=data['measured_native_binaries']
+        if receipt and receipt.get('status')=='PASS' and receipt.get('data',{}).get('native_binaries')!=measured:
+            raise Blocked('new-runtime binary changed since its previous qualification')
+        return dict(native_binaries=measured,qualification=str(output.relative_to(self.e)))
+
+    def smoke(self):
+        artifacts=json.loads((DOC/'evidence/CP06-E/artifacts.json').read_bytes())
+        for rel,x in artifacts.items():
+            verified(ROOT,rel,x['sha256'],x['bytes'])
+        cases=[]
+        for n in range(1,11):
+            with tempfile.TemporaryDirectory(prefix='model-',dir=self.scratch) as t:
+                env=dict(self.env,HOME=t,TMPDIR=t,XDG_CACHE_HOME=t,XDG_CONFIG_HOME=t,TORCH_HOME=t,KERAS_HOME=t,YOLO_CONFIG_DIR=t,AGRISENSE_DB_PATH=t+'/probe.sqlite3')
+                text=self.call(self.p,'-IB',S/'model_smoke.py',n,env=env,limit=100)
+                row=json.loads(next(l.split('=',1)[1] for l in text.splitlines() if l.startswith('SMOKE_RESULT=')))
+                if row['exit']!=0 or (n<=4 and not row['outputs']) or Path(row['resolved'])!=self.p.resolve():
+                    raise Blocked(f'real model case {n} did not satisfy result contract')
+                cases.append(row)
+        for rel,x in artifacts.items():
+            verified(ROOT,rel,x['sha256'],x['bytes'])
+        return cases
+
+    def execute(self,stage,prior,record):
+        r=self.r
+        if stage=='C01':
+            if not re.fullmatch('[0-9a-f]{40}',self.a.entry):
+                raise Blocked('entry must be the exact published commit SHA')
+            if self.call('git','rev-parse','HEAD').strip()!=self.a.entry:
+                raise Blocked('checkout is not the requested publication')
+            self.call('git','merge-base','--is-ancestor',BASE,self.a.entry)
+            if self.call('git','status','--porcelain','--untracked-files=all').strip():
+                raise Blocked('cold checkout is not clean')
+            self.call('git','diff','--exit-code',BASE,self.a.entry,'--','scripts/f02_b3_2_runtime','scripts/f04_broker','tests','artifacts','models','agrisense','config','model_registry.json','requirements-unified.txt','docs/M3/evidence/f02-b3-2-execution/pip-freeze-before-tests.txt',DOC/'RECOVERY_INPUT_LOCK.json',DOC/'RECOVERY_WHEELS.requirements.txt')
+            return {'entry':self.a.entry}
+        if stage=='C02':
+            if platform.system()!='Linux' or platform.machine()!='x86_64' or platform.libc_ver()[0]!='glibc' or tuple(map(int,platform.libc_ver()[1].split('.')))<(2,36):
+                raise Blocked('requires x86-64 Linux with compatible glibc >=2.36')
+            for tool in ('gcc','cc','make','git','tar','curl','perl','readelf','ldd','bash','dpkg-query','python3.11'):
+                if not shutil.which(tool,path=self.env['PATH']):
+                    raise Blocked(f'missing host tool: {tool}')
+            for pkg,version in (('libffi8','3.4.4-'),('liblzma5','5.4.1-')):
+                if not self.call('dpkg-query','-W','-f=${Version}',pkg).startswith(version):
+                    raise Blocked(f'host ABI mismatch: {pkg}')
+            for lib in ('libffi.so.8','liblzma.so.5','libX11.so.6','libXext.so.6'):
+                if not Path('/usr/lib/x86_64-linux-gnu',lib).is_file():
+                    raise Blocked(f'missing host library: {lib}')
+            self.call('python3.11','-I','-m','ensurepip','--version')
+            self.call('python3.11','-IB','-m','venv',self.scratch/'host-venv-check')
+            mem=int(next(l.split()[1] for l in Path('/proc/meminfo').read_text().splitlines() if l.startswith('MemAvailable:')))
+            if mem<2_500_000 or len(os.sched_getaffinity(0))<2 or os.statvfs(r).f_favail<100000:
+                raise Blocked('insufficient RAM, CPU slots or inodes')
+            return dict(available_ram_kib=mem,affinity=sorted(os.sched_getaffinity(0)),free_bytes=shutil.disk_usage(r).free)
+        if stage=='C03':
+            src=r/'src'; src.mkdir(exist_ok=True,mode=0o700); private(src,self.repo)
+            rows=[]
+            for x in self.lock['archives']:
+                rel=x['cache_relative']; p=r/rel
+                if p.exists() or p.is_symlink():
+                    verified(r,rel,x['expected_sha256'],x['actual_bytes']); rows.append([rel,'REUSED']); continue
+                if self.a.input_cache:
+                    c=self.a.input_cache/rel
+                    if c.exists() or c.is_symlink():
+                        verified(self.a.input_cache,rel,x['expected_sha256'],x['actual_bytes'])
+                        with tempfile.TemporaryDirectory(dir=p.parent) as t:
+                            tmp=Path(t)/p.name; shutil.copyfile(c,tmp); verified(Path(t),p.name,x['expected_sha256'],x['actual_bytes']); os.replace(tmp,p)
+                        rows.append([rel,'CACHE_COPY']); continue
+                out=acquire(x,r,floor=x['actual_bytes']+256*1024**2)
+                record.setdefault('intake',[]).append(out)
+                if out['status']!='VERIFIED':
+                    raise Blocked(f"native input unavailable: {rel}; expected {x['actual_bytes']} bytes SHA-256 {x['expected_sha256']}")
+                rows.append([rel,'ACQUIRED'])
+            verify_archives(r,self.lock)
+            return {'archives':rows}
+        if stage in SPECS:
+            check={'C04':self.build_tools_live,'C05':lambda:self.rscript(S/'native_stage.sh','foundation-check'),'C06':lambda:self.python_live(base_only=bool(self.stage_receipt('C08.attempt'))),'C07':lambda:self.rscript(S/'native_stage.sh','gl-check')}[stage]
+            try:
+                if not prior:
+                    raise Blocked('fresh stage requires provenance from this invocation')
+                check()
+                return {'action':'REUSE'}
+            except Blocked:
+                if prior and prior.get('status')=='PASS':
+                    raise Blocked(f'{stage}: previously verified component changed; manual diagnosis required')
+            require_storage(r,DISK[stage]); record['quarantine']=self.quarantine(stage,r,SPECS[stage],prior)
+            if stage=='C04':
+                self.call('python3.11','-IB','-m','venv',r/'build-tools')
+                req=''.join(f"{x['pin'].split('==')[0]} @ {wheel(x['url'],x['sha256'])}\n" for x in self.lock['build_tool_wheel_candidates'])
+                self.pip(r/'build-tools/bin/python',req,reinstall=True)
+            if stage=='C05':
+                verify_archives(r,self.lock); self.rscript(H/'build-native.sh'); self.write_marker(r,'cp03-native.exit')
+            if stage=='C06':
+                verify_archives(r,self.lock); self.rscript(S/'native_stage.sh','configure'); self.rscript(S/'native_stage.sh','python')
+            if stage=='C07':
+                verify_archives(r,self.lock); self.rscript(S/'native_stage.sh','gl'); self.write_marker(r,'cp03-gl.exit')
+            check(); return {'action':'BUILD'}
+        if stage=='C08':
+            try:
+                self.packages_live(); return {'action':'REUSE'}
+            except Blocked:
+                if prior and prior.get('status')=='PASS':
+                    raise
+            require_storage(r,DISK[stage])
+            # Fresh venv from the new CPython, never copy or mutate the working venv.
+            if prior:
+                record['quarantine']=self.quarantine(stage,r,('venv',),prior)
+                self.call(r/'python312/bin/python3.12','-IB','-m','venv',r/'venv')
+                self.p=executable(r)
+            else:
+                baseline=self.call(self.p,'-IB','-m','pip','freeze','--all')
+                if baseline!='pip==25.0.1\n':
+                    raise Blocked('C08 expected fresh ensurepip venv')
+            bundled=self.lock['bundled_pip']; member=bundled['archive_member'].split('/Lib/',1)[1]
+            verified(r,'python312/lib/python3.12/'+member,bundled['sha256'],bundled['bytes'])
+            expected=[]
+            for x in self.lock['packages']:
+                if x['pin']=='pip==25.0.1':
+                    continue
+                info=x['provenance']; expected.append(f"{x['pin'].split('==')[0]} @ {wheel(info['url'],info['archive_info']['hashes']['sha256'])}")
+            lines=[l for l in (DOC/'RECOVERY_WHEELS.requirements.txt').read_text().splitlines() if l and not l.startswith('#')]
+            if len(lines)!=122 or lines!=expected:
+                raise Blocked('scientific requirements differ from locked wheel population')
+            for line in lines:
+                require_storage(r,768*1024**2); self.pip(self.p,line+'\n')
+            self.packages_live(); return {'action':'INSTALL','external_wheels':len(lines)}
+        if stage=='C09':
+            return self.qualify(prior)
+        if stage=='C10':
+            if prior and prior.get('status')=='PASS':
+                measured=self.broker_live()
+                if measured!=prior.get('data',{}).get('binaries'):
+                    raise Blocked('new broker binary changed since qualification')
+                verified(self.q,'mosquitto-2.0.23.tar.gz',self.lock['broker']['archive_sha256'])
+                return {'action':'REUSE','binaries':measured}
+            require_storage(self.q,DISK[stage]); self.build_broker(prior)
+            return {'action':'BUILD','binaries':self.broker_live()}
+        if stage in ('C11','C12'):
+            fingerprint=self.fingerprints()
+            if prior and prior.get('status')=='PASS' and prior.get('data',{}).get('fingerprint')==fingerprint:
+                return {**prior['data'],'action':'REUSE'}
+            if stage=='C11':
+                if (self.q/'f04_identity_forward.so').stat().st_mtime_ns < (ROOT/'scripts/f04_broker/f04_identity_forward.c').stat().st_mtime_ns:
+                    raise Blocked('immutable F04 fixture would rebuild a stale plugin; review before proceeding')
+                text=self.rscript(S/'transport_controls.sh',r,self.q)
+                if not re.search(r'\b5 passed\b',text) or 'skipped' in text:
+                    raise Blocked('focused forwarding/TLS population did not pass completely')
+                mqtt=json.loads(self.call(self.p,'-EBs',S/'transport_r1.py',self.q))
+                startup=json.loads(self.call(self.p,'-EBs',S/'startup_probe.py',r))
+                if mqtt.get('disposition')!='PASS' or startup.get('disposition')!='PASS':
+                    raise Blocked('focused fixed-window transport or A3 startup failed')
+                data=dict(mqtt=mqtt,startup=startup,forwarding_log=text)
+            else:
+                data=dict(model_cases=self.smoke())
+            if fingerprint!=self.fingerprints():
+                raise Blocked('runtime fingerprint changed across focused execution')
+            return dict(action='EXECUTE',fingerprint=fingerprint,**data)
+        self.packages_live(); self.python_live(); current=self.broker_live()
+        if current!=self.stage_receipt('C10')['data']['binaries'] or self.fingerprints()!=self.stage_receipt('C12')['data']['fingerprint']:
+            raise Blocked('final preservation mismatch')
+        verify_archives(r,self.lock)
+        return {'disposition':'COLD_RUNTIME_QUALIFIED','subject':self.a.entry,'fingerprint':self.stage_receipt('C12')['data']['fingerprint']}
+
+    def run(self):
+        if self.a.input_cache:
+            private(self.a.input_cache,self.repo)
+            for target in (self.r,self.q,self.e):
+                cache=self.a.input_cache
+                if target==cache or target in cache.parents or cache in target.parents:
+                    raise Blocked('input cache overlaps target roots')
+        fd=os.open(self.e/'lock',os.O_CREAT|os.O_RDWR|os.O_NOFOLLOW,0o600)
+        with os.fdopen(fd,'a') as lock:
+            try:
+                fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            except BlockingIOError as exc:
+                raise Blocked('another cold invocation owns this evidence root') from exc
+            # Also lock target directories so distinct evidence roots cannot race.
+            with ExitStack() as handles:
+                for target in (self.r,self.q):
+                    fd=os.open(target,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
+                    handles.callback(os.close,fd)
+                    fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
+                mapping=dict(runtime=str(self.r),broker=str(self.q),entry=self.a.entry,contract=self.contract)
+                meta=self.e/'target.json'
+                if self.a.operation=='recover' and (any(self.r.iterdir()) or any(self.q.iterdir()) or any(p.name!='lock' for p in self.e.iterdir())):
+                    raise Blocked('initial recover requires three empty roots; use --input-cache for archive seeds')
+                if meta.exists() or meta.is_symlink():
+                    if json.loads(file_at(self.e,meta.name).read_bytes())!=mapping:
+                        raise Blocked('resume target/contract mismatch')
+                else:
+                    if any(self.r.iterdir()) or any(self.q.iterdir()):
+                        raise Blocked('nonempty target roots without recovery identity')
+                    atomic(meta,mapping)
+                with tempfile.TemporaryDirectory(prefix='p1-cold-') as t:
+                    self.scratch=Path(t); self.env=dict(PATH='/usr/bin:/bin',HOME=t,TMPDIR=t,XDG_CACHE_HOME=t,YOLO_CONFIG_DIR=t,AGRISENSE_DB_PATH=t+'/cold.sqlite3',AGRISENCE_RUNTIME_ROOT=str(self.r),LD_LIBRARY_PATH=f'{self.r}/deps/lib:{self.r}/deps/lib64',OPENSSL_CONF=str(self.r/'src/openssl/apps/openssl.cnf'),YOLO_AUTOINSTALL='False',CUDA_VISIBLE_DEVICES='-1',OMP_NUM_THREADS='1',OPENBLAS_NUM_THREADS='1',TF_NUM_INTRAOP_THREADS='1',TF_NUM_INTEROP_THREADS='1',TF_CPP_MIN_LOG_LEVEL='2',PYTEST_DISABLE_PLUGIN_AUTOLOAD='1',PYTHONDONTWRITEBYTECODE='1',GIT_TERMINAL_PROMPT='0',GIT_CONFIG_NOSYSTEM='1')
+                    for stage in IDS:
+                        predecessor(stage,self.complete); self.stage=stage; self.deadline=time.monotonic()+TIME[stage]; self.logs=[]
+                        prior=self.stage_receipt(stage); out=self.e/f'{stage}.json'
+                        # Keep valid prior measurements if a revalidation is interrupted.
+                        journal=self.e/f'{stage}.attempt.json'
+                        attempt=dict(stage=stage,contract=self.contract,attempt_started=True,status='RUNNING',commands=self.logs,prior_status=prior.get('status') if prior else None)
+                        last_attempt=self.stage_receipt(stage+'.attempt')
+                        if any(r and r.get('contract')!=self.contract for r in (prior,last_attempt)):
+                            raise Blocked(f'{stage}: previous record belongs to a different contract')
+                        if last_attempt and last_attempt.get('status')!='PASS':
+                            atomic(self.e/f'{stage}.previous-{time.time_ns()}.json',last_attempt)
+                        if prior is None:
+                            prior=last_attempt
+                        atomic(journal,attempt)
+                        try:
+                            if stage in ('C02','C03','C09','C11','C12','C13') and not (stage in ('C02','C03') and self.a.operation=='resume' and prior and prior.get('status')=='PASS'):
+                                attempt['free_bytes']=require_storage(self.r,DISK[stage])
+                            data=self.execute(stage,prior,attempt)
+                        except BaseException as exc:
+                            attempt.update(status='FAIL',first_failure=f'{type(exc).__name__}: {exc}',cleanup='controller scratch removed on unwind; verified inputs and partial outputs retained')
+                            atomic(journal,attempt)
+                            raise
+                        attempt.update(status='PASS',data=data); atomic(out,attempt); atomic(journal,attempt); self.complete.append(stage)
+        return {'disposition':'COLD_RUNTIME_QUALIFIED','stages':self.complete,'evidence':str(self.e),'scratch_removed':not self.scratch.exists()}

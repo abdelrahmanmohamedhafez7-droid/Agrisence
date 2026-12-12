@@ -1,0 +1,86 @@
+{
+  "exact_order": {
+    "pass": true,
+    "actual": "True"
+  },
+  "missing_prerequisite": {
+    "pass": true,
+    "actual": "out-of-order or missing prerequisite for C03"
+  },
+  "wrong_target": {
+    "pass": true,
+    "actual": "target overlaps working installation or another private root"
+  },
+  "working_runtime_protection": {
+    "pass": true,
+    "actual": "target overlaps working installation or another private root"
+  },
+  "insufficient_storage": {
+    "pass": true,
+    "actual": "insufficient storage: 7791845376 available, 1237940039285380274899124224 required"
+  },
+  "input_digest_mismatch": {
+    "pass": true,
+    "actual": "input identity mismatch: archive"
+  },
+  "cache_symlink_rejected": {
+    "pass": true,
+    "actual": "unexpected symlink or escape: escape"
+  },
+  "wheel_origin_rejected": {
+    "pass": true,
+    "actual": "invalid pinned wheel reference"
+  },
+  "incorrect_freeze": {
+    "pass": true,
+    "actual": "canonical freeze mismatch"
+  },
+  "invalid_completion_marker": {
+    "pass": true,
+    "actual": "invalid stage marker: marker"
+  },
+  "historical_interpreter_substitution": {
+    "pass": true,
+    "actual": "new runtime interpreter does not resolve into this target"
+  },
+  "failed_stage_exit_propagates": {
+    "pass": true,
+    "actual": "C05: false exit 1: "
+  },
+  "actual_nonzero_recorded": {
+    "pass": true,
+    "actual": "True"
+  },
+  "unclaimed_outputs_preserved": {
+    "pass": true,
+    "actual": "C05: existing unclaimed outputs; refusing to overwrite: [PosixPath('/tmp/p1-cold-controls-_jgj23az/runtime/deps')]"
+  },
+  "interrupted_stage_is_not_complete": {
+    "pass": true,
+    "actual": "True"
+  },
+  "quarantine_rollback_preserves_bytes": {
+    "pass": true,
+    "actual": "True"
+  },
+  "resume_selects_first_missing_stage": {
+    "pass": true,
+    "actual": "True"
+  },
+  "resume_reuse_validates_live": {
+    "pass": true,
+    "actual": "True"
+  },
+  "broker_version_mismatch": {
+    "pass": true,
+    "actual": "Mosquitto version mismatch"
+  },
+  "broker_native_linkage_mismatch": {
+    "pass": true,
+    "actual": "broker linkage mismatch: /tmp/p1-cold-controls-_jgj23az/broker/mosquitto-2.0.23/src/mosquitto"
+  },
+  "wrong_pth": {
+    "pass": true,
+    "actual": "input identity mismatch: venv/lib/python3.12/site-packages/distutils-precedence.pth"
+  }
+}
