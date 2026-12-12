@@ -308,3 +308,7 @@ fast-forward push, after the accepted content commit:
   31/31 checks passed; `evidence/P3-01-R1/VALIDATION_RESULTS.json` records the
   same result. These are structural checks, not runtime verification.
 * **Worktree:** clean after the push; no staged or unstaged file remains.
+
+The readback statements above were written into a metadata-only follow-up
+commit on this branch; that commit changes no evidence file and does not alter
+the revision commit identity recorded here.
