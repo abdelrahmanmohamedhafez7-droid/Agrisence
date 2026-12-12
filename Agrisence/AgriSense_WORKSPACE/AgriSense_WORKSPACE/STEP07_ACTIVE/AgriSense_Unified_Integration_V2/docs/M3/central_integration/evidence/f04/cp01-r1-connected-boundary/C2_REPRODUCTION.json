@@ -1,0 +1,12 @@
+{
+  "probe": "C2 durable dispatch bypass",
+  "checks": {
+    "bypass_signature_accepted": false,
+    "bypass_signature_error": "Gateway.dispatch_claimed() got an unexpected keyword argument 'encoded_wire'",
+    "bytes_reached_transport": false,
+    "no_ledger_dispatch": "no_admitted_ledger",
+    "nothing_sent_without_durable_outbox": true
+  },
+  "C2_BYPASS_CONFIRMED": false,
+  "C2_BYPASS_UNEXPRESSIBLE": true
+}

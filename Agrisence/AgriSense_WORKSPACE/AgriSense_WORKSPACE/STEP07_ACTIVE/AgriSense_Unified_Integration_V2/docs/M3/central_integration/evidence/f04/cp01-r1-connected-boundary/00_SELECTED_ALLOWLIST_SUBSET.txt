@@ -1,0 +1,54 @@
+F04 CP01-R1 — SELECTED ALLOWLIST SUBSET, PINNED BEFORE ANY EDIT
+==============================================================
+Entry HEAD   fcc42192bd6a291032ddeac97f4ae6f3f3d84ae5
+Entry TREE   d33baa8e0acad0667e239ba907f72341c34b9e9a
+Entry PARENT 73b7c6c1057342af83225b1844b0c3e0cb0b1123
+
+SELECTED — existing F04 production paths (max allowed, §3)
+  iot/f04_gateway.py     C1 receipt authority, C2 durable dispatch, C3 startup/outcome
+  iot/f04_principal.py   C1 principal->receipt correspondence
+  iot/f04_stages.py      refusal stages for the new guards
+
+NOT SELECTED — preserved explicitly
+  iot/f04_transport.py   BLOB PINNED 1a7bb7a5160de9d2f0fa895ab029bd0fd352464f
+                         NO CHANGE. Any needed change is returned to Central.
+  iot/f04_gateway.py     CP01 blob 95babe5979e0ecdb6256a8aa67de5bc0be0076d2
+                         (this is the file being corrected; recorded for identity)
+
+SELECTED — existing F04 test paths (strengthening permitted)
+  tests/f04_test_support.py
+  tests/test_f04_gateway.py
+  tests/test_f04_authority.py
+  tests/test_f04_causal_controls.py
+
+NOT SELECTED (preserved)
+  tests/test_f04_transport.py   no change expected
+
+SELECTED — one permitted new test file
+  tests/test_f04_connected_lifecycle.py
+
+SELECTED — new additive evidence directory
+  docs/M3/central_integration/evidence/f04/cp01-r1-connected-boundary/
+
+PROHIBITED IN THIS ASSIGNMENT
+  iot/f01_*, iot/f02_*, iot/f03_*    frozen production
+  domain services, services/*         frozen
+  rules/*, profiles, model artifacts  frozen
+  existing historical tests           frozen
+  accepted evidence directories       frozen
+  any new schema or migration         NOT AUTHORIZED
+  CP02 broker implementation          NOT AUTHORIZED
+
+FROZEN BLOB PINS VERIFIED AT ENTRY
+  iot/f02_ingest.py          8d42790ced6b202bf4705d02aaa2d951c66239d1
+  iot/f02_b23_executor.py    0e5c803facfc721f442f9ce03438d8a3cf6f5197
+  iot/f02_b23_validation.py  2b903ade4d8c38eb22248600f7573d428f75543c
+  iot/f01_contracts.py       33b3d6330de56f6df14e97790a25e30c21a0f45f
+  iot/f03_connected.py       5142eea4fbe6e0f22930fa40a75f48bc0f054faa
+  iot/f03_schema.py          076f9773d4ff9afdd050f250f118ee499b5c8883
+  iot/f03_wire.py            da9f8d5b80257a49d030e06515fb5ffff43e4cb8
+  iot/f03_ledger.py          c7f87495863fea2d71b0f38de389661c85da1f92
+  iot/f03_outbox.py          4b8340b90d7ecc807705814898e46f4e46e46a02
+  rules/common.py            dd94c67119afe81e68a4250e0d230d76e0312e2d
+  rules/rule3_dynamic.py     5e898d120da87ed0832246f01cbb16e4533ae8f4
+  services/vent_controller.py 669ef9dee26f11e69cfa1d8ebf80cf9bb359baae

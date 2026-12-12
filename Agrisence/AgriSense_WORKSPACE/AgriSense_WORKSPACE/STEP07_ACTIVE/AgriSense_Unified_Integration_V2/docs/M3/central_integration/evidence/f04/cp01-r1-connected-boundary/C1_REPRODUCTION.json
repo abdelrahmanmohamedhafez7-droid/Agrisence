@@ -1,0 +1,27 @@
+{
+  "inbox_after_impostor": 0,
+  "impostor_f02_authority_for_node_n": "REFUSED: synthetic authority unavailable",
+  "C1_P_correct_principal": {
+    "outcome": "acknowledged",
+    "stage": null,
+    "reason": ""
+  },
+  "C1_N1_foreign_principal": {
+    "outcome": "refused",
+    "stage": "authority",
+    "reason": "f02_receipt_authority_refused",
+    "detail": "ProvisioningError: synthetic authority unavailable"
+  },
+  "receipts_before": 0,
+  "receipts_after": 1,
+  "durable_inbox_rows": [
+    [
+      "cmd-133e512d903f42698e200d96d36806af",
+      "ack",
+      1,
+      "{\"command_id\":\"cmd-133e512d903f42698e200d96d36806af\",\"command_sha256\":\"7485433adcb44c180bde7af9a728554ab3627042a9b5ca24cd60797a9298bb69\",\"kind\":\"ack\",\"stable_receipt_id\":\"ack-stable:c7672af995879b63e7b9ba49f73dad959737bf7fece89ec583105e0d528240a2\",\"status\":\"received\"}"
+    ]
+  ],
+  "IMPOSTOR_FIRST_created_durable_row": false,
+  "FINDING_CONFIRMED": false
+}
