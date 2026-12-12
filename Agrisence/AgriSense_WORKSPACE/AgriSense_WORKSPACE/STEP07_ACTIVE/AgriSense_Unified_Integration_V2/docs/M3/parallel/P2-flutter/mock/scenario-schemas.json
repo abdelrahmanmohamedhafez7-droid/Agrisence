@@ -1,0 +1,589 @@
+{
+  "document": "CP02B-R2B mock scenario namespace schemas",
+  "classification": "MOCK_ONLY",
+  "namespace": "urn:agrisense:p2:mock:scenario",
+  "version": "1.0.0",
+  "production_approved": false,
+  "actual_backend_implementation_claim": false,
+  "development_mock_namespace": true,
+  "approval_dependency": "These interfaces are scenario-only development surfaces of the loopback mock. They are not current backend routes, are not additional proposed contracts and must not be treated as approved contracts or as evidence of backend behaviour.",
+  "schemas": {
+    "session": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:agrisense:p2:mock:scenario:session:1.0.0",
+      "title": "Mock scenario session snapshot",
+      "description": "Current synthetic session, role, membership and scope. A diagnostic surface of the mock only; it is not an identity provider and grants no real authority.",
+      "x-classification": "MOCK_ONLY",
+      "x-production-approved": false,
+      "x-actual-backend-implementation-claim": false,
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "environment",
+        "mode",
+        "namespace",
+        "schema_version",
+        "production_approved",
+        "authenticated",
+        "precondition",
+        "session",
+        "account",
+        "role",
+        "membership",
+        "farms",
+        "units",
+        "preconditions_available"
+      ],
+      "properties": {
+        "environment": {
+          "const": "MOCK_ONLY"
+        },
+        "mode": {
+          "const": "scenario"
+        },
+        "namespace": {
+          "const": "urn:agrisense:p2:mock:scenario"
+        },
+        "schema_version": {
+          "const": "1.0.0"
+        },
+        "production_approved": {
+          "const": false
+        },
+        "actual_backend_implementation_claim": {
+          "const": false
+        },
+        "authenticated": {
+          "type": "boolean"
+        },
+        "reason_code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "precondition": {
+          "type": "string"
+        },
+        "preconditions_available": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "session": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "account": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "role": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "membership": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "farms": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "units": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "alert_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "state": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:agrisense:p2:mock:scenario:state:1.0.0",
+      "title": "Mock scenario state snapshot",
+      "description": "Complete synthetic state used by stateful scenario mode: accounts, sessions, operations, windows, captures, inference jobs, alerts and scheduler.",
+      "x-classification": "MOCK_ONLY",
+      "x-production-approved": false,
+      "x-actual-backend-implementation-claim": false,
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "environment",
+        "mode",
+        "namespace",
+        "schema_version",
+        "production_approved",
+        "precondition",
+        "accounts",
+        "sessions",
+        "operations",
+        "windows",
+        "captures",
+        "uploads",
+        "jobs",
+        "alerts",
+        "scheduler",
+        "notifications",
+        "timeline"
+      ],
+      "properties": {
+        "environment": {
+          "const": "MOCK_ONLY"
+        },
+        "mode": {
+          "const": "scenario"
+        },
+        "namespace": {
+          "const": "urn:agrisense:p2:mock:scenario"
+        },
+        "schema_version": {
+          "const": "1.0.0"
+        },
+        "production_approved": {
+          "const": false
+        },
+        "actual_backend_implementation_claim": {
+          "const": false
+        },
+        "precondition": {
+          "type": "string"
+        },
+        "accounts": {
+          "type": "object"
+        },
+        "sessions": {
+          "type": "object"
+        },
+        "operations": {
+          "type": "object"
+        },
+        "windows": {
+          "type": "object"
+        },
+        "captures": {
+          "type": "object"
+        },
+        "uploads": {
+          "type": "object"
+        },
+        "jobs": {
+          "type": "object"
+        },
+        "alerts": {
+          "type": "object"
+        },
+        "scheduler": {
+          "type": "object"
+        },
+        "notifications": {
+          "type": "object"
+        },
+        "timeline": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "operation": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:agrisense:p2:mock:scenario:operation:1.0.0",
+      "title": "Mock synthetic operation record",
+      "description": "Synthetic lifecycle record with separate reserved, delivered and uncertain water quantities. Unknown quantities stay null and are never converted to zero.",
+      "x-classification": "MOCK_ONLY",
+      "x-production-approved": false,
+      "x-actual-backend-implementation-claim": false,
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "environment",
+        "mode",
+        "namespace",
+        "schema_version",
+        "production_approved",
+        "provenance",
+        "operation"
+      ],
+      "properties": {
+        "environment": {
+          "const": "MOCK_ONLY"
+        },
+        "mode": {
+          "const": "scenario"
+        },
+        "namespace": {
+          "const": "urn:agrisense:p2:mock:scenario"
+        },
+        "schema_version": {
+          "const": "1.0.0"
+        },
+        "production_approved": {
+          "const": false
+        },
+        "actual_backend_implementation_claim": {
+          "const": false
+        },
+        "provenance": {
+          "const": "SYNTHETIC_STATEFUL_SCENARIO"
+        },
+        "operation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation_id",
+            "kind",
+            "stage",
+            "history",
+            "water",
+            "physical_state_is_synthetic"
+          ],
+          "properties": {
+            "operation_id": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "IRRIGATION",
+                "WINDOW"
+              ]
+            },
+            "unit_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "window_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "target": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "stage": {
+              "type": "string",
+              "enum": [
+                "REQUESTED",
+                "AUTHORIZED",
+                "DISPATCHED",
+                "ACKNOWLEDGED",
+                "CONFIRMED",
+                "FAILED",
+                "UNKNOWN",
+                "CANCELLED"
+              ]
+            },
+            "reason_code": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "history": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            "physical_state_is_synthetic": {
+              "const": true
+            },
+            "water": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "reserved_ml",
+                "delivered_ml",
+                "uncertain_ml",
+                "state"
+              ],
+              "properties": {
+                "reserved_ml": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "delivered_ml": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "uncertain_ml": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "unit": {
+                  "type": "string",
+                  "enum": [
+                    "mL"
+                  ]
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "KNOWN",
+                    "PARTIAL",
+                    "UNKNOWN",
+                    "RESERVED",
+                    "NOT_APPLICABLE"
+                  ]
+                },
+                "reason_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "journeyCatalogue": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:agrisense:p2:mock:scenario:journeyCatalogue:1.0.0",
+      "title": "Mock journey catalogue",
+      "description": "Executable synthetic journey sequences. A read-only prefix is not accepted as a journey: every entry carries ordered HTTP steps.",
+      "x-classification": "MOCK_ONLY",
+      "x-production-approved": false,
+      "x-actual-backend-implementation-claim": false,
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "environment",
+        "mode",
+        "namespace",
+        "schema_version",
+        "production_approved",
+        "journeys"
+      ],
+      "properties": {
+        "environment": {
+          "const": "MOCK_ONLY"
+        },
+        "mode": {
+          "const": "scenario"
+        },
+        "namespace": {
+          "const": "urn:agrisense:p2:mock:scenario"
+        },
+        "schema_version": {
+          "const": "1.0.0"
+        },
+        "production_approved": {
+          "const": false
+        },
+        "actual_backend_implementation_claim": {
+          "const": false
+        },
+        "journeys": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "environment",
+              "stage",
+              "selection",
+              "steps",
+              "contracts"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "environment": {
+                "type": "string",
+                "enum": [
+                  "open_field",
+                  "greenhouse"
+                ]
+              },
+              "stage": {
+                "type": "string"
+              },
+              "selection": {
+                "type": "string",
+                "enum": [
+                  "SELECTED_CROP",
+                  "RANKED_ALTERNATIVES",
+                  "EXISTING_CULTIVATION"
+                ]
+              },
+              "steps": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "contracts": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "unavailable": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "lifecycle": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:agrisense:p2:mock:scenario:lifecycle:1.0.0",
+      "title": "Mock synthetic capture or inference-job lifecycle record",
+      "description": "Capture and inference-job state only. A capture is not an image receipt and a receipt is not a diagnosis.",
+      "x-classification": "MOCK_ONLY",
+      "x-production-approved": false,
+      "x-actual-backend-implementation-claim": false,
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "environment",
+        "mode",
+        "namespace",
+        "schema_version",
+        "production_approved",
+        "provenance",
+        "record"
+      ],
+      "properties": {
+        "environment": {
+          "const": "MOCK_ONLY"
+        },
+        "mode": {
+          "const": "scenario"
+        },
+        "namespace": {
+          "const": "urn:agrisense:p2:mock:scenario"
+        },
+        "schema_version": {
+          "const": "1.0.0"
+        },
+        "production_approved": {
+          "const": false
+        },
+        "actual_backend_implementation_claim": {
+          "const": false
+        },
+        "provenance": {
+          "const": "SYNTHETIC_STATEFUL_SCENARIO"
+        },
+        "record": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "identifier",
+            "kind",
+            "state",
+            "history"
+          ],
+          "properties": {
+            "identifier": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "CAPTURE",
+                "INFERENCE_JOB",
+                "PAUSE"
+              ]
+            },
+            "unit_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "crop_session_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "crop_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "capture_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "receipt_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "state": {
+              "type": "string"
+            },
+            "outcome": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "reason_code": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "history": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            "physical_state_is_synthetic": {
+              "const": true
+            }
+          }
+        }
+      }
+    }
+  }
+}

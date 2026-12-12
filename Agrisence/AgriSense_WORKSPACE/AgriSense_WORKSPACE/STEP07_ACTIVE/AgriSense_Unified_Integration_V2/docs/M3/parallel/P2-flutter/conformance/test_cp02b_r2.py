@@ -84,7 +84,10 @@ def test_client_journey_prefixes(server):
     port=server.rsplit(':',1)[1]
     p=subprocess.run([sys.executable,str(ROOT/'conformance/sample_contract_client.py'),'--profile','mock','--port',port],capture_output=True,text=True,timeout=20)
     assert p.returncode == 0, p.stderr
-    assert all(j+' INCOMPLETE:' in p.stdout for j in ('J1','J2','J3','J4','J5','J6'))
+    # CP02B-R2B completed the sample client: it now executes all six journeys end to end instead of
+    # reporting incomplete fixture prefixes. The stronger assertion replaces the R2 prefix check.
+    assert all(j+' PASSED' in p.stdout for j in ('J1','J2','J3','J4','J5','J6')), p.stdout
+    assert '6 journeys executed, 0 failed' in p.stdout
     rejected=subprocess.run([sys.executable,str(ROOT/'conformance/sample_contract_client.py'),'--profile','approved_staging_candidate','--port',port],capture_output=True,text=True,timeout=20)
     assert rejected.returncode != 0 and 'only explicit loopback' in rejected.stderr
 

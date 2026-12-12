@@ -188,6 +188,10 @@ Every screen defines entry conditions, authorization boundaries, components, inp
 
 The 112 screen mappings are design requirements, not 112 backend DTO fields. Nine pointers occur in isolated observed responses; one local `crop_id` alias copies observed `/crops/*/id`, five are proposed device-local state properties, 61 require future approved mock-only contracts and 36 remain unavailable. See `contracts/proposed/FIELD_REQUIREMENTS.json` for untyped future requirements; do not decode them as live wire responses. `health.version` and `integration.component_registry` are the SCR-A01 observed spellings; registry presence never grants actuation authorization. No scientific derivation or mock fallback is permitted in widgets.
 
-### CP02B-R2 progress (partial)
+### CP02B-R2B progress (mock qualification complete; integration chapters still reserved)
 
-Local loopback fixture adapter and strict timestamps exist; six scenario definitions currently execute only read-only context prefixes. This does **not** complete CP02B-R2, integration chapters, Flutter interoperability or CP03. `mock/README.md`, `mock/SCENARIO_MATRIX.md`, and `evidence/cp02b-r2/` describe actual results and gaps. No external release or production approval.
+The loopback mock now has two explicit modes. Replay mode reproduces the 263 recorded synthetic fixtures deterministically (255 matched, 8 explicit replay-only disposals, 0 failed, 263 schema-validated, 9/9 observed replays). Scenario mode adds synthetic state: sessions, roles, membership, farm/unit scope, operation lifecycles, captures, receipts, inference jobs, alerts and the scheduler. All eight former replay-only refusals are now produced from that state, and the six journeys in `mock/scenarios.json` run end to end (208 ordered loopback requests across J1–J6 and twelve lifecycle scenarios, 0 failing steps).
+
+What this qualifies: the mock adapter's contract behaviour and the synthetic journey scripts, measured by `conformance/validate_cp02b_r2b.py` (43/43 controls) and `conformance/test_cp02b_r2b.py`.
+
+What this does **not** qualify: Flutter screens or widgets, offline caching, retry queues, real hardware, real inference, staging connectivity, CP03 chapters, external team execution or any production approval. Section 10 remains reserved; R3 integration qualification has not started. See `mock/README.md`, `mock/SCENARIO_MATRIX.md` and `evidence/cp02b-r2b/` for measured results and residual limits.

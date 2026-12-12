@@ -1,6 +1,6 @@
-# CP02B-R2A loopback synthetic mock — qualified for the 27 proposed contracts, R2 not complete
+# CP02B-R2B loopback synthetic mock — stateful scenario mode qualified (R2 complete, not accepted)
 
-This is the single loopback mock adapter `mock/server.py` (version `2.0.0`). It is NOT a backend, a release, an acceptance or a hardware interface. Python 3.11 and the locked dependencies are required. From this P2 directory:
+This is the single loopback mock adapter `mock/server.py` (version `3.0.0`). It is NOT a backend, a release, an acceptance or a hardware interface. Python 3.11 and the locked dependencies are required. From this P2 directory:
 
 ```sh
 python3 -m venv .venv
@@ -9,53 +9,85 @@ pip install -r mock/requirements.txt
 python mock/server.py --host 127.0.0.1 --port 8765
 # separate terminal:
 curl http://127.0.0.1:8765/mock/health
-python conformance/catalog_runner_cp02b_r2a.py       # all 263 fixtures over HTTP + 9 observed replays
-python conformance/validate_cp02b_r2a.py            # 19 semantic negative controls
+.venv/bin/python conformance/catalog_runner_cp02b_r2a.py          # replay catalogue: 263 fixtures + 9 observed
+.venv/bin/python conformance/validate_cp02b_r2a.py                # 19 replay semantic negative controls
+.venv/bin/python conformance/validate_cp02b_r2b.py                # 43 stateful scenario controls
+.venv/bin/python conformance/journey_runner_cp02b_r2b.py          # six journeys + twelve lifecycle scenarios
+.venv/bin/python conformance/sample_contract_client.py --profile mock --port 8765 --reuse
 ```
 
-Health reports `MOCK_ONLY`, `checkpoint: P2_CP02B_R2A_MOCK_CONTRACT_QUALIFICATION`, the protocol schema id, `production_approved: false` and `live_fallback: false`. Bind is restricted to `127.0.0.1` and a port from 1024 to 65535; any other bind refuses to start. No external network, service, database or device is contacted. To clear synthetic idempotency state:
+Health reports `MOCK_ONLY`, `checkpoint: P2_CP02B_R2B_JOURNEY_LIFECYCLE_QUALIFICATION`, `modes: ["replay","scenario"]`, the scenario namespace `urn:agrisense:p2:mock:scenario`, the eight preconditions, the six journey ids, `production_approved: false` and `live_fallback: false`. Bind is restricted to `127.0.0.1` and a port from 1024 to 65535; any other bind refuses to start. No external network, service, database or device is contacted.
 
-```sh
-curl -X POST -H 'X-Mock-Reset: reset-local-only' http://127.0.0.1:8765/mock/reset
-```
+## Two modes, both explicitly mock-only
 
-## Contract responses
+| Mode | Selector | What it proves | What it never proves |
+|---|---|---|---|
+| `replay` (default) | no header, or `X-Mock-Mode: replay` | a recorded synthetic fixture is reproduced deterministically | authorization, lifecycle progression, or any generated behaviour |
+| `scenario` | `X-Mock-Mode: scenario` | refusals and resources are derived from synthetic session/scope/operation state | any real account, backend, hardware effect or diagnosis |
 
-The 27 proposed routes match `contracts/proposed/contract-index.json` exactly: method dispatch, parameterised path matching, typed query validation, required headers and body/no-body enforcement are all checked before a fixture is selected. Success and pending responses carry `contract.classification: PROPOSED_MOCK_ONLY`, `production_approved: false` and `actual_backend_implementation_claim: false`.
+`X-Mock-Fixture` is a replay-mode selector only. In scenario mode it is refused (`422 FIXTURE_INPUT_MISMATCH`, "fixture selection cannot be combined with stateful scenario mode") so that a recorded refusal can never stand in for a generated one. An unregistered `X-Mock-Mode` value is refused rather than downgraded. `X-Mock-Journey: J1…J6` names the synthetic journey context; it selects context, never authority.
 
-```sh
-curl -H 'x-request-id: req-00000001' -H 'authorization: Bearer mock-access-token-0001' \
-  http://127.0.0.1:8765/api/v2/farms
-```
+## Scenario surfaces (mock-only, versioned, not production schemas)
 
-Deterministic fixture selection: the adapter fills only *omitted optional* query parameters from the recorded happy-path request, then selects the first matching fixture in the fixed order `success`, `pending`, `failure`, `unavailable` by fixture id. Optional `X-Mock-Fixture` selects one fixture explicitly; the submitted path, query, body and authorization must equal that fixture exactly, otherwise the request is refused rather than answered with a different payload.
+| Surface | Method | Purpose |
+|---|---|---|
+| `/mock/scenario/session` | GET | the synthetic session, account, role, membership, farms and units the bearer token resolves to |
+| `/mock/scenario/state` | GET | the full synthetic state (accounts, sessions, operations, windows, captures, uploads, jobs, alerts, scheduler, timeline) |
+| `/mock/scenario/state` | POST | apply a documented precondition; requires `X-Mock-Scenario: apply-local-only` |
+| `/mock/scenario/journeys` | GET | the journey catalogue as served |
+| `/mock/scenario/operations/{id}` | GET | lifecycle record for an irrigation intent or a window intent |
+| `/mock/scenario/lifecycles/{id}` | GET | lifecycle record for a capture, an inference job or an automation pause |
+| `/mock/scenario/operations/{id}/advance` | POST | advance one deterministic stage; requires `X-Mock-Scenario: apply-local-only` |
 
-## Order of checks and the refusals they produce
+Response bodies are validated against `mock/scenario-schemas.json` (`urn:agrisense:p2:mock:scenario`, `MOCK_ONLY`, `x-production-approved: false`) before they are sent, exactly like contract responses.
 
-1. Transport: body length limit 1 MiB, `Transfer-Encoding` refused, `application/json` required, JSON must parse.
-2. `authentication_required` contracts: `Bearer mock-access-token-0001` only.
-3. Request schema (`schemas/proposed/<contract>/{request,no-body}.json`): path parameters, query types and body, with a property-level pointer such as `/body/identifier`.
-4. Farm/unit scope: catalogue farms and units, `farm-nile-delta-01`, `unit-greenhouse-01`, `unit-open-field-01` authorized; `farm-other-99`, `farm-fayoum-02`, `unit-other-99` refused.
-5. Referential identifiers: identifiers unknown to any recorded positive fixture are refused instead of being answered with a payload for a different resource.
-6. Actuation context: `X-Mock-Journey: J3` with `unit-open-field-01` or `J6` with `unit-greenhouse-01`; `J1`, `J2`, `J4`, `J5` refuse actuation and an open-field unit refuses window ventilation. This header selects synthetic context, not real authority.
-7. Idempotency: a repeated key with the same operation is `DUPLICATE_OPERATION`, a repeated key with a different operation is `CONFLICT`.
+Preconditions: `default`, `membership-suspended`, `credential-rotated`, `session-expired`, `session-revoked`, `session-other-owner`, `alert-foreign-owner`, `farmer-role`. Applying a precondition or calling `POST /mock/reset` with `X-Mock-Reset: reset-local-only` clears synthetic idempotency records too: reset is local-only and never touches anything outside the process.
 
-Every refusal after step 2 is returned in the **contract's own** `failure` or `unavailable` schema and is validated before it is sent; a code the contract does not declare is never emitted, and no invalid operation returns `200`. Unresolved protocol failures (unknown route, wrong method, unknown fixture, request/fixture mismatch, replay mode required, replay mismatch, reset denied, framing, malformed body, internal fixture defect) use the separate versioned schema `urn:agrisense:p2:mock:protocol-error:1.0.0` in `mock/protocol-error-schema.json`. They are never presented as contract errors. No secret, filesystem path or exception text is returned.
+## Order of checks in scenario mode
 
-## Observed replays
+1. Authentication: the bearer token is resolved to a synthetic session; missing, unknown, expired or signed-out sessions are refused before anything else.
+2. Request schema (`schemas/proposed/<contract>/{request,no-body}.json`), with property-level pointers.
+3. Authorization from state: operator-only surfaces, membership status, farm and unit scope (path **and** body identities), role gates. No header grants a role.
+4. Journey context: pre-planting journeys (`J1`, `J2`, `J4`, `J5`) never actuate; an open-field unit never vents a greenhouse window; `J3` cannot act on a greenhouse unit and `J6` cannot act on an open-field unit; actuation without a declared journey is refused.
+5. Resource identity: captures, receipts, jobs, intents and alerts must belong to the acting synthetic account, and a crop session must match the addressed unit.
+6. Idempotency: a repeated key with the same operation is `DUPLICATE_OPERATION`, a repeated key with a different operation is `CONFLICT`.
+7. Response construction from state, then response schema validation, then send.
 
-Observed fixtures require `X-Mock-Replay: observed` and the exact recorded request:
+Refusals are expressed only with codes the addressed contract declares. When a state condition has no dedicated contract code (for example an expired session on a contract that declares only `UNAUTHENTICATED`), the refusal is expressed with the declared code and the message states the synthetic reason and the mapping; it is never invented as a new status. Refusals that no contract can express are refused with the separate protocol schema `urn:agrisense:p2:mock:protocol-error:1.0.0`.
 
-```sh
-curl -H 'X-Mock-Replay: observed' http://127.0.0.1:8765/api/v1/health
-```
+## Lifecycle semantics
 
-The replay envelope has `environment`, `provenance: OBSERVED_CURRENT_FIXTURE_REPLAY`, `fixture_id`, `production_approved: false` and `data`. **Unwrap `data`** for the exact historical response; this is not a backend call. The one historical POST is allowed only for the exact recorded invalid request and replays its 422 without evaluation.
+The proposed lifecycle enum has eight stages (`REQUESTED`, `AUTHORIZED`, `DISPATCHED`, `ACKNOWLEDGED`, `CONFIRMED`, `FAILED`, `UNKNOWN`, `CANCELLED`). The R2B qualification maps the operational vocabulary onto it and documents the gap rather than editing the schema:
+
+| Operational state | Mock expression | Note |
+|---|---|---|
+| Requested / Pending | `202` with `stage: REQUESTED` | submission is not confirmation |
+| Denied | contract refusal (`403`/`409`) | no operation record is created |
+| Authorized | `AUTHORIZE` event → `AUTHORIZED` | reserved water only |
+| Dispatched / Acknowledged | `DISPATCH`, `ACKNOWLEDGE` events | one stage per explicit event |
+| Confirmed | `CONFIRM` event | measured synthetic delivery reported |
+| Failed | `FAIL` event | delivered unknown, uncertain = reserved |
+| Unknown / Expired | `EXPIRE` event | delivered unknown |
+| Stopped | `STOP` event / `irrigation/stop` | `CANCELLED`, no invented volume |
+| Duplicate / conflict | `409 CONFLICT` | terminal transitions refused |
+
+Water is reported as three separate quantities in documented wire units: `reserved_ml`, `delivered_ml`, `uncertain_ml`, plus a `state` of `RESERVED`, `KNOWN`, `PARTIAL`, `UNKNOWN` or `NOT_APPLICABLE`. An unknown quantity is `null`; it is never coerced to zero. Window A and window B progress independently; a green status on one window says nothing about the other. A capture, an image receipt and an inference job are three separate records: a receipt carries `diagnosis_status: NOT_DIAGNOSED_RECEIPT_ONLY` and no inference identity, an abstained job returns `INCONCLUSIVE` with no label, no confidence and no prescription. Pause and recovery are explicit scheduler states; the pause surface only reports `PAUSED` and recovery is observed through `automation/status` after an explicit `RESUME` event on the pause record.
+
+## Deterministic replay (unchanged from R2A)
+
+The 27 proposed routes match `contracts/proposed/contract-index.json` exactly: method dispatch, parameterised path matching, typed query validation, required headers and body/no-body enforcement are all checked before a fixture is selected. Success and pending responses carry `contract.classification: PROPOSED_MOCK_ONLY`, `production_approved: false` and `actual_backend_implementation_claim: false`. Optional `X-Mock-Fixture` selects one recorded fixture explicitly; the submitted path, query, body and authorization must equal that fixture exactly, otherwise the request is refused rather than answered with a different payload. Observed replays require `X-Mock-Replay: observed` and the exact recorded request; unwrap `data`.
+
+## Qualification state (measured at this checkpoint)
+
+- Replay catalogue rerun: `263` entries attempted, `255` matched, `8` explicit replay-only with a stated reason, `0` failed, `263` schema-validated, `9/9` observed replays, `99` generated checks with `91` passing (the eight remaining generated checks are the same documented replay-only disposals, not regressions). Evidence: `evidence/cp02b-r2b/catalog-rerun.json`.
+- Scenario qualification: `43/43` controls pass, all `8` former replay-only cases are now produced by synthetic state, `18` stateful discriminators are declared and exercised, `R2B_QUALIFIED`. Evidence: `evidence/cp02b-r2b/scenario-qualification.json`.
+- Journeys: `6` journeys (`J1` 10 steps, `J2` 9, `J3` 21, `J4` 12, `J5` 15, `J6` 41) and `12` lifecycle scenarios, `208` ordered real HTTP requests, `0` failing steps. Evidence: `evidence/cp02b-r2b/journey-results.json`.
+- R2A controls retained: `19/19`. Field bindings: `18` unresolved stay fail-closed.
+
+`lane_accepted=false`, `project_accepted=false`, `external_team_released=false`, `merge_performed=false`. Nothing in this package is a production approval, a Flutter implementation or an offline-cache implementation; caching is Flutter's obligation and the mock only documents read-only outcomes.
 
 ## Boundaries
 
-Mutations only track in-memory idempotency keys; there is no state machine, no device and no physical actuation. No fallback to a live backend exists, and none can be enabled by a header. Flutter may parse only marked mock envelopes with an explicit mock profile and must not queue offline commands or infer hardware success. Android emulators normally have host networking indirection, but loopback on a host is not reachable through that alias unless a separately approved, appropriately bound proxy is configured; this server intentionally refuses non-loopback binds. iOS simulators and physical devices have platform-specific network boundaries; do not claim reachability or automatically open networking. No production use, no real credentials, no owner database.
+Mutations only change in-memory synthetic state; there is no device, no physical actuation and no model execution. No fallback to a live backend exists and none can be enabled by a header. Flutter may parse only marked mock envelopes with an explicit `mock` profile and must not queue offline commands or infer hardware success. Android emulators normally have host networking indirection, but loopback on a host is not reachable through that alias unless a separately approved, appropriately bound proxy is configured; this server intentionally refuses non-loopback binds. iOS simulators and physical devices have platform-specific network boundaries; do not claim reachability or automatically open networking. No production use, no real credentials, no owner database.
 
-## Qualification state
-
-`263` synthetic fixtures were exercised over loopback HTTP: `255` matched the recorded outcome, `8` recorded refusals that a deterministic adapter cannot derive from the request are replayed with an explicit fixture and a stated reason, `0` failed, and `263` responses were schema-validated. `9/9` observed fixtures replayed with exact payload equality, and `19/19` semantic negative controls pass. **R2 is not complete**: the six journeys are still read-only prefixes and R2B journey lifecycle qualification is outstanding. See `evidence/cp02b-r2a/` and `SCENARIO_MATRIX.md`.
+See `mock/SCENARIO_MATRIX.md` for the six journeys, the twelve lifecycle scenarios, the eighteen discriminators and the residual limits.

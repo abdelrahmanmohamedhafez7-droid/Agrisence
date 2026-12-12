@@ -1,0 +1,624 @@
+{
+  "checkpoint": "P2_CP02B_R2B_JOURNEY_LIFECYCLE_QUALIFICATION",
+  "mode": "loopback HTTP stateful scenario qualification",
+  "classification": "MOCK_ONLY",
+  "production_approved": false,
+  "actual_backend_implementation_claim": false,
+  "control_count": 43,
+  "control_pass_count": 43,
+  "control_fail_count": 0,
+  "replay_only_cases_closed": 8,
+  "replay_only_cases_target": 8,
+  "stateful_discriminators_declared": 18,
+  "stateful_discriminators_target": 18,
+  "controls": [
+    {
+      "control_id": "R2B-01",
+      "name": "six journeys named J1-J6 exist exactly once",
+      "expected": "J1..J6",
+      "observed": [
+        "J1",
+        "J2",
+        "J3",
+        "J4",
+        "J5",
+        "J6"
+      ],
+      "result": "PASS"
+    },
+    {
+      "control_id": "R2B-02",
+      "name": "catalogue is explicitly mock-only and not production approved",
+      "expected": {
+        "classification": "MOCK_ONLY",
+        "production_approved": false
+      },
+      "observed": {
+        "classification": "MOCK_ONLY",
+        "production_approved": false
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "R2B-03",
+      "name": "every referenced contract, fixture and request path exists",
+      "expected": "no dangling references",
+      "observed": {
+        "contracts": [],
+        "fixtures": [],
+        "paths": []
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "R2B-04",
+      "name": "open field and greenhouse never collapse, and selected is never ranked",
+      "expected": "six distinct journeys",
+      "observed": [
+        "greenhouse/EXISTING_CULTIVATION/NOT_APPLICABLE",
+        "greenhouse/PRE_PLANTING/RANKED_ALTERNATIVES",
+        "greenhouse/PRE_PLANTING/SELECTED_CROP",
+        "open_field/EXISTING_CULTIVATION/NOT_APPLICABLE",
+        "open_field/PRE_PLANTING/RANKED_ALTERNATIVES",
+        "open_field/PRE_PLANTING/SELECTED_CROP"
+      ],
+      "result": "PASS"
+    },
+    {
+      "control_id": "R2B-05",
+      "name": "pre-planting journeys never reach a successful actuation",
+      "expected": "no successful pump or window intent",
+      "observed": [],
+      "result": "PASS"
+    },
+    {
+      "control_id": "R2B-06",
+      "name": "an open-field journey never exposes greenhouse ventilation",
+      "expected": "no successful ventilation call",
+      "observed": [],
+      "result": "PASS"
+    },
+    {
+      "control_id": "R2B-07",
+      "name": "each journey documents its unavailable operations",
+      "expected": "every journey lists at least three",
+      "observed": {
+        "J1": 4,
+        "J2": 3,
+        "J3": 4,
+        "J4": 3,
+        "J5": 3,
+        "J6": 3
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "R2B-08",
+      "name": "the scenario namespace is a separate mock-only namespace",
+      "expected": "MOCK_ONLY schemas in urn:agrisense:p2:mock:scenario",
+      "observed": {
+        "schemas": [
+          "journeyCatalogue",
+          "lifecycle",
+          "operation",
+          "session",
+          "state"
+        ],
+        "ids": [
+          "urn:agrisense:p2:mock:scenario:journeyCatalogue:1.0.0",
+          "urn:agrisense:p2:mock:scenario:lifecycle:1.0.0",
+          "urn:agrisense:p2:mock:scenario:operation:1.0.0",
+          "urn:agrisense:p2:mock:scenario:session:1.0.0",
+          "urn:agrisense:p2:mock:scenario:state:1.0.0"
+        ]
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "R2B-09",
+      "name": "reserved, delivered and uncertain water are separate and unknown is not zero",
+      "expected": "state enum carries RESERVED/UNKNOWN and no zero substitution",
+      "observed": [
+        "KNOWN",
+        "PARTIAL",
+        "UNKNOWN",
+        "RESERVED",
+        "NOT_APPLICABLE"
+      ],
+      "result": "PASS"
+    },
+    {
+      "control_id": "R2B-10",
+      "name": "scenario lifecycle records cover captures, inference jobs and pauses",
+      "expected": [
+        "CAPTURE",
+        "INFERENCE_JOB",
+        "PAUSE"
+      ],
+      "observed": [
+        "CAPTURE",
+        "INFERENCE_JOB",
+        "PAUSE"
+      ],
+      "result": "PASS"
+    },
+    {
+      "control_id": "R2B-18",
+      "name": "replay and scenario modes are both advertised and named",
+      "expected": [
+        "replay",
+        "scenario"
+      ],
+      "observed": {
+        "modes": [
+          "replay",
+          "scenario"
+        ],
+        "checkpoint": "P2_CP02B_R2B_JOURNEY_LIFECYCLE_QUALIFICATION",
+        "namespace": "urn:agrisense:p2:mock:scenario",
+        "journeys": [
+          "J1",
+          "J2",
+          "J3",
+          "J4",
+          "J5",
+          "J6"
+        ]
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "R2B-19",
+      "name": "deterministic replay mode still serves an explicit recorded fixture",
+      "expected": "200 with the PROPOSED_MOCK_ONLY classification",
+      "observed": {
+        "status": 200,
+        "classification": "PROPOSED_MOCK_ONLY"
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "R2B-20",
+      "name": "an unregistered mock mode is refused instead of silently downgraded",
+      "expected": "422 FIXTURE_INPUT_MISMATCH",
+      "observed": {
+        "status": 422,
+        "code": "FIXTURE_INPUT_MISMATCH"
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "R2B-21",
+      "name": "reset requires an explicit local-only acknowledgement",
+      "expected": "403 RESET_DENIED without X-Mock-Scenario",
+      "observed": {
+        "status": 403,
+        "code": "RESET_DENIED"
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "R2B-22",
+      "name": "an unknown precondition is refused, not ignored",
+      "expected": "422 FIXTURE_INPUT_MISMATCH",
+      "observed": {
+        "status": 422,
+        "code": "FIXTURE_INPUT_MISMATCH"
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "R2B-23",
+      "name": "the scenario session surface names the synthetic account and its scope",
+      "expected": "usr-farmer-01 with farm-nile-delta-01",
+      "observed": {
+        "status": 200,
+        "account": "usr-farmer-01",
+        "farms": [
+          "farm-nile-delta-01"
+        ]
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "R2B-11",
+      "name": "login refusal is produced from the stored credential",
+      "expected": "401 INVALID_CREDENTIALS then 200 for the real credential",
+      "observed": {
+        "refusal": 401,
+        "code": "INVALID_CREDENTIALS",
+        "success": 200
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "R2B-12",
+      "name": "refresh enforces the synthetic session precondition",
+      "expected": "401 while expired, 200 after reset",
+      "observed": {
+        "expired": 401,
+        "code": "SESSION_EXPIRED",
+        "reset": 200
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "R2B-13",
+      "name": "logout refuses a session owned by another synthetic account",
+      "expected": "403 UNAUTHORIZED_SCOPE, 200 for the owner",
+      "observed": {
+        "foreign": 403,
+        "code": "UNAUTHORIZED_SCOPE",
+        "owner": 200
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "R2B-14",
+      "name": "membership suspension refuses scoped reads from state",
+      "expected": "403 UNAUTHORIZED_SCOPE while suspended, 200 when active",
+      "observed": {
+        "G01-FARMS-LIST-V1": {
+          "suspended": 403,
+          "code": "UNAUTHORIZED_SCOPE",
+          "active": 200
+        },
+        "G01-MEMBERSHIPS-V1": {
+          "suspended": 403,
+          "code": "UNAUTHORIZED_SCOPE",
+          "active": 200
+        }
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "R2B-15",
+      "name": "alert ownership is checked against the stored synthetic alert",
+      "expected": "403 for a foreign alert, 200 for the owner",
+      "observed": {
+        "G04-ALERTS-ACK-V1": {
+          "foreign": 403,
+          "code": "UNAUTHORIZED_SCOPE",
+          "owner": 200
+        },
+        "G04-ALERTS-RESOLVE-V1": {
+          "foreign": 403,
+          "code": "UNAUTHORIZED_SCOPE",
+          "owner": 200
+        }
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "R2B-16",
+      "name": "an operator surface is refused for a synthetic FARMER role",
+      "expected": "403 UNAUTHORIZED_SCOPE, 200 for OPERATOR",
+      "observed": {
+        "farmer": 403,
+        "code": "UNAUTHORIZED_SCOPE",
+        "operator": 200
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "R2B-17",
+      "name": "a fixture selector cannot reach the mock in scenario mode",
+      "expected": "422 naming the fixture/scenario conflict, and reset restores the plain success path",
+      "observed": {
+        "selector": 422,
+        "code": "FIXTURE_INPUT_MISMATCH",
+        "message": "fixture selection cannot be combined with stateful scenario mode",
+        "plain": 200
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "R2B-24",
+      "name": "a submitted intent is pending, never a physical confirmation",
+      "expected": "202 REQUESTED with reserved water and no delivered volume",
+      "observed": {
+        "status": 202,
+        "stage": "REQUESTED",
+        "water": {
+          "reserved_ml": 1500,
+          "delivered_ml": null,
+          "uncertain_ml": null,
+          "unit": "mL",
+          "state": "RESERVED",
+          "reason_code": null
+        }
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "R2B-25",
+      "name": "confirmation reports delivered water and a repeat transition is refused",
+      "expected": "CONFIRMED with measured delivery, then 422",
+      "observed": {
+        "stage": "CONFIRMED",
+        "water": {
+          "reserved_ml": 1500,
+          "delivered_ml": 1500,
+          "uncertain_ml": 0,
+          "unit": "mL",
+          "state": "KNOWN",
+          "reason_code": null
+        },
+        "terminal": 422,
+        "code": "FIXTURE_INPUT_MISMATCH"
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "R2B-26",
+      "name": "a failed operation leaves delivered water unknown, never zero",
+      "expected": "delivered null with uncertain equal to reserved",
+      "observed": {
+        "stage": "FAILED",
+        "water": {
+          "reserved_ml": 1500,
+          "delivered_ml": null,
+          "uncertain_ml": 1500,
+          "unit": "mL",
+          "state": "UNKNOWN",
+          "reason_code": null
+        }
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "R2B-27",
+      "name": "window A and window B progress independently in all four combinations",
+      "expected": "A_OK_B_FAIL, A_FAIL_B_OK, A_PENDING_B_CONFIRMED, BOTH_UNKNOWN",
+      "observed": [
+        {
+          "case": "A_OK_B_FAIL",
+          "a": "CONFIRMED",
+          "b": "FAILED",
+          "expected": [
+            "CONFIRMED",
+            "FAILED"
+          ]
+        },
+        {
+          "case": "A_FAIL_B_OK",
+          "a": "FAILED",
+          "b": "CONFIRMED",
+          "expected": [
+            "FAILED",
+            "CONFIRMED"
+          ]
+        },
+        {
+          "case": "A_PENDING_B_CONFIRMED",
+          "a": "AUTHORIZED",
+          "b": "CONFIRMED",
+          "expected": [
+            "AUTHORIZED",
+            "CONFIRMED"
+          ]
+        },
+        {
+          "case": "BOTH_UNKNOWN",
+          "a": "UNKNOWN",
+          "b": "UNKNOWN",
+          "expected": [
+            "UNKNOWN",
+            "UNKNOWN"
+          ]
+        }
+      ],
+      "result": "PASS"
+    },
+    {
+      "control_id": "R2B-28",
+      "name": "stop cancels without inventing a measurement and a second stop conflicts",
+      "expected": "CANCELLED with unknown delivery, then 409 CONFLICT",
+      "observed": {
+        "stop": 200,
+        "stage": "CANCELLED",
+        "water": {
+          "reserved_ml": 1500,
+          "delivered_ml": null,
+          "uncertain_ml": 1500,
+          "unit": "mL",
+          "state": "UNKNOWN",
+          "reason_code": null
+        },
+        "second": 409,
+        "code": "CONFLICT"
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "R2B-29",
+      "name": "a capture is requested, then captured, and never reports an image itself",
+      "expected": "REQUESTED/PENDING then CAPTURED",
+      "observed": {
+        "status": 200,
+        "pending": "REQUESTED",
+        "captured": "CAPTURED"
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "R2B-30",
+      "name": "an upload with an identity that disagrees with the capture is rejected",
+      "expected": "422 INVALID_INPUT with a semantic reason",
+      "observed": {
+        "status": 422,
+        "code": "INVALID_INPUT",
+        "message": "the upload crop session does not match the recorded capture"
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "R2B-31",
+      "name": "a receipt is not a diagnosis and the inference job is a separate record",
+      "expected": "201 receipt-only with a job identity held in mock state",
+      "observed": {
+        "status": 201,
+        "diagnosis_status": "NOT_DIAGNOSED_RECEIPT_ONLY",
+        "inference_job_id": null,
+        "jobs": [
+          "job-0001"
+        ]
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "R2B-32",
+      "name": "an abstained inference presents INCONCLUSIVE without a label or prescription",
+      "expected": "INCONCLUSIVE, null confidence, no prescription",
+      "observed": {
+        "status": 200,
+        "prediction": {
+          "label": {
+            "raw_class": null,
+            "display": null
+          },
+          "confidence": null,
+          "confidence_unit": "PROBABILITY_0_TO_1",
+          "status": "INCONCLUSIVE",
+          "model_version": "cucumber-model-v1.0.0",
+          "model_status": "DEVELOPMENT_ONLY_EXTERNAL_VALIDATION_PENDING"
+        },
+        "advisory": {
+          "state": "UNAVAILABLE",
+          "reason_code": "SOURCE_UNAVAILABLE",
+          "guidance_status": null,
+          "text": null,
+          "reviewed": null,
+          "prescription_generated": false,
+          "automatic_treatment": false,
+          "diagnosis_confirmed": false
+        }
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "R2B-33",
+      "name": "automation pause is observed and recovery is an explicit state",
+      "expected": "PAUSED then RUNNING",
+      "observed": {
+        "pause": 200,
+        "paused": "PAUSED",
+        "observed": "PAUSED",
+        "recovered": "RUNNING"
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "R2B-34",
+      "name": "alert acknowledge and resolve are transitions with a conflict on repeat",
+      "expected": "ACKNOWLEDGED, RESOLVED, then 409 CONFLICT",
+      "observed": {
+        "ack": 200,
+        "resolve": 200,
+        "repeat": 409,
+        "code": "CONFLICT"
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "R2B-35",
+      "name": "a duplicate idempotency key is refused deterministically",
+      "expected": "200 then 409 DUPLICATE_OPERATION",
+      "observed": {
+        "first": 200,
+        "second": 409,
+        "code": "DUPLICATE_OPERATION"
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "R2B-36",
+      "name": "telemetry history stays a synthetic read-only surface",
+      "expected": "200 with the PROPOSED_MOCK_ONLY classification",
+      "observed": {
+        "status": 200,
+        "classification": "PROPOSED_MOCK_ONLY"
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "R2B-37",
+      "name": "the unresolved field bindings stay fail-closed",
+      "expected": "18 blocked bindings with a fail-closed rule",
+      "observed": {
+        "count": 18,
+        "total": 112,
+        "fail_closed": true
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "R2B-38",
+      "name": "the mock has no MQTT, database, camera or model dependency and no invented physics",
+      "expected": "no forbidden import or fabricated quantity name",
+      "observed": {
+        "sources": [],
+        "values": []
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "R2B-39",
+      "name": "every journey step that mutates state is explicit about its journey context",
+      "expected": "actuation steps declare a journey header",
+      "observed": {
+        "actuation_steps": 11
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "R2B-40",
+      "name": "the nineteen R2A ceiling-and-refusal controls are retained",
+      "expected": "19/19",
+      "observed": {
+        "count": 19,
+        "passed": 19,
+        "verdict": "CONTROLS_PASS"
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "R2B-41",
+      "name": "all six journeys and the lifecycle scenarios pass over loopback",
+      "expected": "6 journeys and 12 lifecycle scenarios, 0 failing steps",
+      "observed": {
+        "journeys": 6,
+        "lifecycle": 12,
+        "steps": 208,
+        "failures": 0,
+        "passed": true
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "R2B-42",
+      "name": "the six journeys are not the same journey repeated",
+      "expected": "six distinct environment/stage/selection tuples",
+      "observed": [
+        "greenhouse/EXISTING_CULTIVATION/NOT_APPLICABLE",
+        "greenhouse/PRE_PLANTING/RANKED_ALTERNATIVES",
+        "greenhouse/PRE_PLANTING/SELECTED_CROP",
+        "open_field/EXISTING_CULTIVATION/NOT_APPLICABLE",
+        "open_field/PRE_PLANTING/RANKED_ALTERNATIVES",
+        "open_field/PRE_PLANTING/SELECTED_CROP"
+      ],
+      "result": "PASS"
+    },
+    {
+      "control_id": "R2B-43",
+      "name": "the sample loopback client runs all six journeys with a meaningful exit code",
+      "expected": "exit 0 and \"6 journeys executed, 0 failed\"",
+      "observed": {
+        "exit_code": 0,
+        "summary": "SAMPLE CLIENT: 6 journeys executed, 0 failed"
+      },
+      "result": "PASS"
+    }
+  ],
+  "verdict": "R2B_QUALIFIED"
+}

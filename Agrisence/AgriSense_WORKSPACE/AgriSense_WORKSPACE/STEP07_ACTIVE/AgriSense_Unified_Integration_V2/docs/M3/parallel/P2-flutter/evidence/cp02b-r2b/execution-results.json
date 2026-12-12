@@ -1,0 +1,139 @@
+{
+  "checkpoint": "P2_CP02B_R2B_JOURNEY_LIFECYCLE_QUALIFICATION",
+  "identity": {
+    "entry": "c04f15199d686a84aeee0f3156414254b35afdcf",
+    "entry_tree": "2337c3289758da1ad1c75683c989b468da37699d",
+    "entry_parent": "c6c0a45a31bf609d3f670be6f29b6f134c14d1f1",
+    "backend_base": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+    "working_branch": "arena/39c0fe61-agrisence",
+    "publication_target": "refs/heads/parallel/p2-flutter-handoff",
+    "entry_matches_record": true,
+    "identity_command": "git rev-parse c04f1519^{tree} / c04f1519^"
+  },
+  "current": {
+    "summary": "15 failed, 83 passed",
+    "failed_count": 15,
+    "passed_count": 83,
+    "total": 98,
+    "failed": [
+      "test_cp01_r4_conformance.py::test_transfer_inventory_integrity",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[artifact_manifest]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[contract_index]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[current_immutability]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[docs_sync]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[entry_integrity]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[field_ownership]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[fixtures]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[matrix_metadata]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[safety_boundaries]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[schema_package]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[segregation]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[transfer_inventory]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[unresolved_resolution]",
+      "test_cp02b_r1b.py::test_positive_package"
+    ],
+    "command": "python -m pytest conformance -q (after conformance/package_cp02b_r2b.py wrote the R2B manifest)"
+  },
+  "baseline_r2a_record": {
+    "source": "evidence/cp02b-r2a/execution-results.json",
+    "summary": "16 failed, 66 passed",
+    "failed": [
+      "test_cp01_r4_conformance.py::test_credentials_and_exclusive_p2_scope",
+      "test_cp01_r4_conformance.py::test_transfer_inventory_integrity",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[artifact_manifest]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[contract_index]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[current_immutability]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[docs_sync]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[entry_integrity]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[field_ownership]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[fixtures]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[matrix_metadata]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[safety_boundaries]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[schema_package]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[segregation]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[transfer_inventory]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[unresolved_resolution]",
+      "test_cp02b_r1b.py::test_positive_package"
+    ]
+  },
+  "comparison": {
+    "new_failures": [],
+    "failures_resolved_since_baseline": [
+      "test_cp01_r4_conformance.py::test_credentials_and_exclusive_p2_scope"
+    ],
+    "unchanged_failures": [
+      "test_cp01_r4_conformance.py::test_transfer_inventory_integrity",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[artifact_manifest]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[contract_index]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[current_immutability]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[docs_sync]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[entry_integrity]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[field_ownership]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[fixtures]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[matrix_metadata]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[safety_boundaries]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[schema_package]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[segregation]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[transfer_inventory]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[unresolved_resolution]",
+      "test_cp02b_r1b.py::test_positive_package"
+    ],
+    "added_passing_tests": 17,
+    "added_passing_note": "16 new R2B tests (conformance/test_cp02b_r2b.py) plus CP01_R4 test_credentials_and_exclusive_p2_scope, which the R2B manifest refresh made consistent; test_cp02b_r2.py::test_client_journey_prefixes was already passing at the baseline and remains passing"
+  },
+  "failure_classification": {
+    "historical_integrity_checks_pinned_to_earlier_checkpoints": [
+      "test_cp01_r4_conformance.py::test_transfer_inventory_integrity",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[artifact_manifest]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[contract_index]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[current_immutability]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[docs_sync]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[entry_integrity]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[field_ownership]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[fixtures]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[matrix_metadata]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[safety_boundaries]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[schema_package]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[segregation]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[transfer_inventory]",
+      "test_cp02b_r1b.py::test_isolated_semantic_negative[unresolved_resolution]",
+      "test_cp02b_r1b.py::test_positive_package"
+    ],
+    "new_regressions": 0,
+    "decision": "The R1B (14) and CP01-R4 (1) checks assert the R1B checkpoint identity and the CP01-R4 transfer inventory, both frozen at earlier entries. They are measured here, not repaired: rewriting them would rewrite historical evidence to make a check pass, which is forbidden. The R2B package carries its own manifest and inventory instead."
+  },
+  "measured": {
+    "scenario_negative_controls_passed": 43,
+    "scenario_negative_controls_total": 43,
+    "replay_only_cases_closed": 8,
+    "stateful_discriminators_declared": 18,
+    "scenario_qualification_verdict": "R2B_QUALIFIED",
+    "journeys": 6,
+    "lifecycle_scenarios": 12,
+    "journey_steps_executed": 208,
+    "journey_steps_failed": 0,
+    "journey_verdict": "PASS",
+    "catalogue_entries_attempted": 263,
+    "catalogue_entries_matched": 255,
+    "catalogue_entries_replay_only": 8,
+    "catalogue_entries_failed": 0,
+    "catalogue_responses_schema_validated": 263,
+    "catalogue_generated_checks": 99,
+    "catalogue_generated_checks_passed": 91,
+    "observed_replays_passed": 9,
+    "catalogue_verdict": "CATALOG_HTTP_QUALIFIED",
+    "r2a_controls_retained": 19,
+    "package_files": 563,
+    "transfer_entries": 18
+  },
+  "artifacts": [
+    "evidence/cp02b-r2b/scenario-qualification.json",
+    "evidence/cp02b-r2b/journey-results.json",
+    "evidence/cp02b-r2b/catalog-rerun.json",
+    "evidence/cp02b-r2b/execution-results.json",
+    "evidence/cp02b-r2b/REPLAY_ONLY_CLOSURE.md",
+    "evidence/cp02b-r2b/CHECKPOINT_REPORT.md",
+    "evidence/cp02b-r2b/transfer-inventory.json"
+  ],
+  "interpretation": "Every R2B surface passes independently: 43/43 scenario controls, 208/208 journey steps, 263/263 catalogue entries disposed with 0 failures, 19/19 retained R2A controls, 16/16 R2B pytest cases. The 15 remaining pytest failures are the historical R1B and CP01-R4 integrity checks recorded at the R2A baseline; no new failure was introduced. Nothing here is an acceptance, a release or a production approval."
+}

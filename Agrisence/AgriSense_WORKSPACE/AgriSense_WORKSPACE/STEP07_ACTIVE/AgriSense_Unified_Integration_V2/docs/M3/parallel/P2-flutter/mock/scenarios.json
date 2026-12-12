@@ -1,14 +1,3980 @@
 {
-  "version": "0.1.0-partial",
-  "classification": "PROPOSED_MOCK_ONLY",
+  "schema_version": "2.0.0",
+  "checkpoint": "P2_CP02B_R2B_JOURNEY_LIFECYCLE_QUALIFICATION",
+  "classification": "MOCK_ONLY",
   "production_approved": false,
-  "limitations": "Read-only context prefixes only; these do not implement complete journeys, scientific recommendations, actuations, or missing screen responses. No observed-current claim. Approval required for all proposals.",
+  "actual_backend_implementation_claim": false,
+  "description": "Ordered, runnable synthetic journeys. Every step is a real loopback HTTP request to the mock; state comes from mock/scenario_state.py, never from a recorded failure fixture.",
+  "modes": {
+    "replay": {
+      "header": "X-Mock-Mode",
+      "value": "replay",
+      "default": true,
+      "proves": "deterministic fixture replay of recorded synthetic responses only",
+      "does_not_prove": "authorization, lifecycle progression or any generated behaviour"
+    },
+    "scenario": {
+      "header": "X-Mock-Mode",
+      "value": "scenario",
+      "proves": "state-derived synthetic sessions, refusals and lifecycle progression",
+      "does_not_prove": "any real backend behaviour, identity or hardware effect"
+    },
+    "explicit_fixture_selector": "X-Mock-Fixture",
+    "journey_header": "X-Mock-Journey",
+    "state_control_header": "X-Mock-Scenario"
+  },
+  "preconditions": [
+    "default",
+    "membership-suspended",
+    "credential-rotated",
+    "session-expired",
+    "session-revoked",
+    "session-other-owner",
+    "alert-foreign-owner",
+    "farmer-role"
+  ],
+  "journey_header_values": [
+    "J1",
+    "J2",
+    "J3",
+    "J4",
+    "J5",
+    "J6"
+  ],
+  "stateful_discriminators": [
+    "login establishes a session that later requests depend on",
+    "logout invalidates the session so reuse is refused",
+    "refresh enforces expiry and revocation preconditions",
+    "scope is checked on path, body and stored resource identity",
+    "role gates operator surfaces; no header grants a role",
+    "membership suspension refuses scoped reads",
+    "alert ownership is checked against the stored alert",
+    "pre-planting never actuates; open field never vents",
+    "irrigation and window lifecycles advance only on explicit events",
+    "reserved, delivered and uncertain water stay distinct; unknown is never zero",
+    "window A and window B progress independently",
+    "a capture, an upload receipt and an inference job are three distinct records",
+    "an abstained inference presents INCONCLUSIVE with no label",
+    "alert acknowledge and resolve are state transitions with conflict detection",
+    "pause and recovery are explicit scheduler states",
+    "duplicate idempotency keys are refused deterministically",
+    "reset is local-only and requires an explicit header",
+    "fixture selection cannot bypass stateful scenario checks"
+  ],
   "journeys": [
-    {"id":"J1","environment":"open_field","stage":"preplant_selected","fixtures":["G01-FARMS-LIST-V1__success__happy_path","G01-UNITS-LIST-V1__success__happy_path"],"missing":"selected-crop preplant screen is unavailable pending approved contract"},
-    {"id":"J2","environment":"open_field","stage":"preplant_ranked","fixtures":["G01-FARMS-LIST-V1__success__happy_path","G01-UNITS-LIST-V1__success__happy_path"],"missing":"ranked-crop preplant screen is unavailable pending approved contract"},
-    {"id":"J3","environment":"open_field","stage":"existing_cultivation","fixtures":["G01-FARMS-LIST-V1__success__happy_path","G01-UNITS-LIST-V1__success__happy_path","G01-SESSIONS-LIST-V1__success__unknown_or_unavailable_value"],"missing":"remaining cultivation and pump flow not implemented"},
-    {"id":"J4","environment":"greenhouse","stage":"preplant_selected","fixtures":["G01-FARMS-LIST-V1__success__happy_path","G01-UNITS-LIST-V1__success__happy_path"],"missing":"selected-crop preplant screen is unavailable pending approved contract"},
-    {"id":"J5","environment":"greenhouse","stage":"preplant_ranked","fixtures":["G01-FARMS-LIST-V1__success__happy_path","G01-UNITS-LIST-V1__success__happy_path"],"missing":"ranked-crop preplant screen is unavailable pending approved contract"},
-    {"id":"J6","environment":"greenhouse","stage":"existing_cultivation","fixtures":["G01-FARMS-LIST-V1__success__happy_path","G01-UNITS-LIST-V1__success__happy_path","G01-SESSIONS-LIST-V1__success__happy_path"],"missing":"remaining cultivation, windows and pump flow not implemented"}
+    {
+      "id": "J1",
+      "title": "Open field — Pre-planting — Selected crop",
+      "environment": "open_field",
+      "stage": "PRE_PLANTING",
+      "selection": "SELECTED_CROP",
+      "presentation": "plant_selected_crop",
+      "presentation_outcomes": [
+        "one selected crop is presented with its suitability score and limiting factors",
+        "the ranked alternative list is collapsed; only the selected crop is offered for confirmation",
+        "the persisted record is the only side effect; no actuator command is offered"
+      ],
+      "screens": [
+        "SCR-A01",
+        "SCR-B01",
+        "SCR-B02",
+        "SCR-B05",
+        "SCR-B06",
+        "SCR-C01",
+        "SCR-C03"
+      ],
+      "contracts": [
+        "G01-AUTH-LOGIN-V1",
+        "G01-MEMBERSHIPS-V1",
+        "G01-FARMS-LIST-V1",
+        "G01-UNITS-LIST-V1",
+        "G01-SESSIONS-LIST-V1",
+        "G06-PREPLANT-PERSIST-V1",
+        "G02-PUMP-INTENT-V1",
+        "G02-VENT-INTENT-V1"
+      ],
+      "precondition": "default",
+      "journey_header": "J1",
+      "steps": [
+        {
+          "step": 1,
+          "kind": "STATE_SETUP",
+          "method": "POST",
+          "path": "/mock/scenario/state",
+          "expect_status": 200,
+          "note": "reset deterministic synthetic state to the documented precondition",
+          "body": {
+            "precondition": "default"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "expect": {
+            "/precondition": "default"
+          },
+          "auth": false
+        },
+        {
+          "step": 2,
+          "kind": "LOGIN",
+          "method": "POST",
+          "path": "/api/v2/auth/login",
+          "expect_status": 200,
+          "note": "synthetic sign-in establishes the session state every later step depends on",
+          "body": {
+            "identifier": "farmer@example.invalid",
+            "credential": "synthetic-not-a-secret",
+            "device_label": "synthetic-journey-client"
+          },
+          "auth": false,
+          "expect": {
+            "/data/session/auth_session_id": "ses-0001",
+            "/data/session/status": "ACTIVE"
+          }
+        },
+        {
+          "step": 3,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/api/v2/auth/memberships",
+          "expect_status": 200,
+          "note": "the signed-in synthetic membership is readable",
+          "query": {
+            "include_inactive": "false"
+          },
+          "auth": true,
+          "journey_context": true
+        },
+        {
+          "step": 4,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/api/v2/farms",
+          "expect_status": 200,
+          "note": "the synthetic farm catalogue is scoped to the session",
+          "auth": true,
+          "journey_context": true,
+          "expect_contains": {
+            "pointer": "/data/farms",
+            "match": {
+              "farm_id": "farm-nile-delta-01"
+            }
+          }
+        },
+        {
+          "step": 5,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/api/v2/farms/farm-nile-delta-01/units",
+          "expect_status": 200,
+          "note": "unit catalogue for the in-scope farm",
+          "query": {
+            "environment": "open_field"
+          },
+          "auth": true,
+          "journey_context": true,
+          "expect_contains": {
+            "pointer": "/data/units",
+            "match": {
+              "unit_id": "unit-open-field-01"
+            }
+          }
+        },
+        {
+          "step": 6,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/api/v2/units/unit-open-field-01/crop-sessions",
+          "expect_status": 200,
+          "note": "crop sessions for unit-open-field-01",
+          "query": {
+            "status": "ACTIVE"
+          },
+          "auth": true,
+          "journey_context": true,
+          "expect": {
+            "/data/environment": "open_field"
+          }
+        },
+        {
+          "step": 7,
+          "kind": "PERSIST",
+          "method": "POST",
+          "path": "/api/v2/units/unit-open-field-01/pre-planting/records",
+          "expect_status": 201,
+          "note": "persist the pre-planting evaluation for the single selected crop; no equipment is actuated",
+          "request_from": "G06-PREPLANT-PERSIST-V1__success__happy_path",
+          "body_overrides": {
+            "crop_session_id": "cs-lettuce-2026a",
+            "selected_crop_id": "lettuce"
+          },
+          "auth": true,
+          "journey_context": true,
+          "expect": {
+            "/data/record/selected_crop_id": "lettuce",
+            "/data/record/crop_session_id": "cs-lettuce-2026a",
+            "/data/safety/actuation_permitted": false
+          }
+        },
+        {
+          "step": 8,
+          "kind": "REFUSAL",
+          "method": "POST",
+          "path": "/api/v2/units/unit-open-field-01/irrigation/intent",
+          "expect_status": 403,
+          "note": "irrigation intent is requested and pending; submission is not confirmation",
+          "request_from": "G02-PUMP-INTENT-V1__success__happy_path",
+          "body_overrides": {
+            "crop_session_id": "cs-lettuce-2026a"
+          },
+          "auth": true,
+          "journey_context": true,
+          "expect": {
+            "/error/code": "UNAUTHORIZED_SCOPE"
+          }
+        },
+        {
+          "step": 9,
+          "kind": "REFUSAL",
+          "method": "POST",
+          "path": "/api/v2/units/unit-open-field-01/ventilation/a/intent",
+          "expect_status": 403,
+          "note": "an open-field unit exposes no greenhouse ventilation control",
+          "request_from": "G02-VENT-INTENT-V1__success__happy_path",
+          "body_overrides": {
+            "crop_session_id": "cs-lettuce-2026a"
+          },
+          "auth": true,
+          "journey_context": true,
+          "expect": {
+            "/error/code": "UNAUTHORIZED_SCOPE"
+          }
+        },
+        {
+          "step": 10,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/mock/scenario/state",
+          "expect_status": 200,
+          "note": "final synthetic state: no operation was created",
+          "auth": true,
+          "expect": {
+            "/operations": {},
+            "/windows/a/stage": null,
+            "/scheduler/state": "RUNNING"
+          }
+        }
+      ],
+      "failure_branches": [
+        "E1 irrigation refused (pre-planting never actuates)",
+        "E2 ventilation refused (open field has no windows)"
+      ],
+      "final_state": {
+        "scheduler": "RUNNING",
+        "window_a": "NONE",
+        "window_b": "NONE",
+        "irrigation": "NONE",
+        "persisted_records": 1
+      },
+      "unavailable": [
+        "greenhouse_ventilation_controls",
+        "pump_or_valve_actuation",
+        "climate_model_forecast",
+        "disease_image_inference"
+      ]
+    },
+    {
+      "id": "J2",
+      "title": "Open field — Pre-planting — Ranked alternatives",
+      "environment": "open_field",
+      "stage": "PRE_PLANTING",
+      "selection": "RANKED_ALTERNATIVES",
+      "presentation": "recommend_crop",
+      "presentation_outcomes": [
+        "at least two alternatives are presented with deterministic ranks and scores",
+        "the score is a 0-100 coverage-adjusted basis, never a probability claim",
+        "no client-side re-ranking: the order presented is the order received",
+        "the persisted record exists only after the user confirms one alternative"
+      ],
+      "screens": [
+        "SCR-A01",
+        "SCR-B01",
+        "SCR-B02",
+        "SCR-B06",
+        "SCR-C02",
+        "SCR-C03"
+      ],
+      "contracts": [
+        "G01-AUTH-LOGIN-V1",
+        "G01-MEMBERSHIPS-V1",
+        "G01-FARMS-LIST-V1",
+        "G01-UNITS-LIST-V1",
+        "G01-SESSIONS-LIST-V1",
+        "G06-PREPLANT-PERSIST-V1",
+        "G02-PUMP-INTENT-V1"
+      ],
+      "precondition": "default",
+      "journey_header": "J2",
+      "steps": [
+        {
+          "step": 1,
+          "kind": "STATE_SETUP",
+          "method": "POST",
+          "path": "/mock/scenario/state",
+          "expect_status": 200,
+          "note": "reset deterministic synthetic state to the documented precondition",
+          "body": {
+            "precondition": "default"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "expect": {
+            "/precondition": "default"
+          },
+          "auth": false
+        },
+        {
+          "step": 2,
+          "kind": "LOGIN",
+          "method": "POST",
+          "path": "/api/v2/auth/login",
+          "expect_status": 200,
+          "note": "synthetic sign-in establishes the session state every later step depends on",
+          "body": {
+            "identifier": "farmer@example.invalid",
+            "credential": "synthetic-not-a-secret",
+            "device_label": "synthetic-journey-client"
+          },
+          "auth": false,
+          "expect": {
+            "/data/session/auth_session_id": "ses-0001",
+            "/data/session/status": "ACTIVE"
+          }
+        },
+        {
+          "step": 3,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/api/v2/auth/memberships",
+          "expect_status": 200,
+          "note": "the signed-in synthetic membership is readable",
+          "query": {
+            "include_inactive": "false"
+          },
+          "auth": true,
+          "journey_context": true
+        },
+        {
+          "step": 4,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/api/v2/farms",
+          "expect_status": 200,
+          "note": "the synthetic farm catalogue is scoped to the session",
+          "auth": true,
+          "journey_context": true,
+          "expect_contains": {
+            "pointer": "/data/farms",
+            "match": {
+              "farm_id": "farm-nile-delta-01"
+            }
+          }
+        },
+        {
+          "step": 5,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/api/v2/farms/farm-nile-delta-01/units",
+          "expect_status": 200,
+          "note": "unit catalogue for the in-scope farm",
+          "query": {
+            "environment": "open_field"
+          },
+          "auth": true,
+          "journey_context": true,
+          "expect_contains": {
+            "pointer": "/data/units",
+            "match": {
+              "unit_id": "unit-open-field-01"
+            }
+          }
+        },
+        {
+          "step": 6,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/api/v2/units/unit-open-field-01/crop-sessions",
+          "expect_status": 200,
+          "note": "crop sessions for unit-open-field-01",
+          "query": {
+            "status": "ACTIVE"
+          },
+          "auth": true,
+          "journey_context": true,
+          "expect": {
+            "/data/environment": "open_field"
+          }
+        },
+        {
+          "step": 7,
+          "kind": "PERSIST",
+          "method": "POST",
+          "path": "/api/v2/units/unit-open-field-01/pre-planting/records",
+          "expect_status": 201,
+          "note": "persist the pre-planting evaluation after the ranked list is presented; the user confirms rank 1",
+          "request_from": "G06-PREPLANT-PERSIST-V1__success__happy_path",
+          "body_overrides": {
+            "crop_session_id": "cs-lettuce-2026a",
+            "selected_crop_id": "lettuce"
+          },
+          "auth": true,
+          "journey_context": true,
+          "expect": {
+            "/data/record/selected_crop_id": "lettuce"
+          },
+          "expect_contains": {
+            "pointer": "/data/recommendations",
+            "match": {
+              "rank": 1,
+              "crop": {
+                "crop_id": "tomato"
+              }
+            }
+          },
+          "expect_length": [
+            {
+              "pointer": "/data/recommendations",
+              "minimum": 2
+            }
+          ]
+        },
+        {
+          "step": 8,
+          "kind": "REFUSAL",
+          "method": "POST",
+          "path": "/api/v2/units/unit-open-field-01/irrigation/intent",
+          "expect_status": 403,
+          "note": "irrigation intent is requested and pending; submission is not confirmation",
+          "request_from": "G02-PUMP-INTENT-V1__success__happy_path",
+          "body_overrides": {
+            "crop_session_id": "cs-lettuce-2026a"
+          },
+          "auth": true,
+          "journey_context": true,
+          "expect": {
+            "/error/code": "UNAUTHORIZED_SCOPE"
+          }
+        },
+        {
+          "step": 9,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/mock/scenario/state",
+          "expect_status": 200,
+          "note": "final synthetic state: ranking and persistence only",
+          "auth": true,
+          "expect": {
+            "/operations": {},
+            "/scheduler/state": "RUNNING"
+          }
+        }
+      ],
+      "failure_branches": [
+        "E1 irrigation refused (pre-planting never actuates)"
+      ],
+      "final_state": {
+        "scheduler": "RUNNING",
+        "window_a": "NONE",
+        "window_b": "NONE",
+        "irrigation": "NONE",
+        "persisted_records": 1
+      },
+      "unavailable": [
+        "greenhouse_ventilation_controls",
+        "pump_or_valve_actuation",
+        "client_side_crop_ranking"
+      ]
+    },
+    {
+      "id": "J3",
+      "title": "Open field — Existing cultivation",
+      "environment": "open_field",
+      "stage": "EXISTING_CULTIVATION",
+      "selection": "NOT_APPLICABLE",
+      "presentation": "monitor_existing_crop",
+      "presentation_outcomes": [
+        "R3 monitoring stays separate from R4 irrigation records and from the optional R5 advisory",
+        "an accepted intent shows the authorized stage, never a claim that water was delivered",
+        "delivered volume appears only after the confirmed stage; before that it is unknown",
+        "no greenhouse ventilation affordance is rendered for an open-field unit"
+      ],
+      "screens": [
+        "SCR-A01",
+        "SCR-B01",
+        "SCR-B02",
+        "SCR-B04",
+        "SCR-D01",
+        "SCR-D03",
+        "SCR-D04",
+        "SCR-E01",
+        "SCR-G01",
+        "SCR-G02",
+        "SCR-G03",
+        "SCR-H02"
+      ],
+      "contracts": [
+        "G01-AUTH-LOGIN-V1",
+        "G01-MEMBERSHIPS-V1",
+        "G01-FARMS-LIST-V1",
+        "G01-UNITS-LIST-V1",
+        "G01-SESSIONS-LIST-V1",
+        "G02-TELEMETRY-HISTORY-V1",
+        "G02-SCHEDULER-JOBS-V1",
+        "G04-ALERTS-LIST-V1",
+        "G02-PUMP-INTENT-V1",
+        "G02-PUMP-STOP-V1",
+        "G02-VENT-INTENT-V1",
+        "G02-AUTOMATION-STATUS-V1"
+      ],
+      "precondition": "default",
+      "journey_header": "J3",
+      "steps": [
+        {
+          "step": 1,
+          "kind": "STATE_SETUP",
+          "method": "POST",
+          "path": "/mock/scenario/state",
+          "expect_status": 200,
+          "note": "reset deterministic synthetic state to the documented precondition",
+          "body": {
+            "precondition": "default"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "expect": {
+            "/precondition": "default"
+          },
+          "auth": false
+        },
+        {
+          "step": 2,
+          "kind": "LOGIN",
+          "method": "POST",
+          "path": "/api/v2/auth/login",
+          "expect_status": 200,
+          "note": "synthetic sign-in establishes the session state every later step depends on",
+          "body": {
+            "identifier": "farmer@example.invalid",
+            "credential": "synthetic-not-a-secret",
+            "device_label": "synthetic-journey-client"
+          },
+          "auth": false,
+          "expect": {
+            "/data/session/auth_session_id": "ses-0001",
+            "/data/session/status": "ACTIVE"
+          }
+        },
+        {
+          "step": 3,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/api/v2/auth/memberships",
+          "expect_status": 200,
+          "note": "the signed-in synthetic membership is readable",
+          "query": {
+            "include_inactive": "false"
+          },
+          "auth": true,
+          "journey_context": true
+        },
+        {
+          "step": 4,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/api/v2/farms",
+          "expect_status": 200,
+          "note": "the synthetic farm catalogue is scoped to the session",
+          "auth": true,
+          "journey_context": true,
+          "expect_contains": {
+            "pointer": "/data/farms",
+            "match": {
+              "farm_id": "farm-nile-delta-01"
+            }
+          }
+        },
+        {
+          "step": 5,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/api/v2/farms/farm-nile-delta-01/units",
+          "expect_status": 200,
+          "note": "unit catalogue for the in-scope farm",
+          "query": {
+            "environment": "open_field"
+          },
+          "auth": true,
+          "journey_context": true,
+          "expect_contains": {
+            "pointer": "/data/units",
+            "match": {
+              "unit_id": "unit-open-field-01"
+            }
+          }
+        },
+        {
+          "step": 6,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/api/v2/units/unit-open-field-01/crop-sessions",
+          "expect_status": 200,
+          "note": "crop sessions for unit-open-field-01",
+          "query": {
+            "status": "ACTIVE"
+          },
+          "auth": true,
+          "journey_context": true,
+          "expect": {
+            "/data/environment": "open_field"
+          }
+        },
+        {
+          "step": 7,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/api/v2/units/unit-open-field-01/readings/history",
+          "expect_status": 200,
+          "note": "telemetry history for the open-field unit before any operation",
+          "query": {
+            "sensor_id": "sen-soil-moisture-01",
+            "feature_key": "soil_moisture_pct",
+            "max_points": 60
+          },
+          "auth": true,
+          "journey_context": true
+        },
+        {
+          "step": 8,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/api/v2/units/unit-open-field-01/scheduler/jobs",
+          "expect_status": 200,
+          "note": "scheduler jobs visible before the manual override",
+          "auth": true,
+          "journey_context": true
+        },
+        {
+          "step": 9,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/api/v2/units/unit-open-field-01/alerts",
+          "expect_status": 200,
+          "note": "alerts visible before the operation",
+          "query": {
+            "status": "OPEN"
+          },
+          "auth": true,
+          "journey_context": true
+        },
+        {
+          "step": 10,
+          "kind": "INTENT",
+          "method": "POST",
+          "path": "/api/v2/units/unit-open-field-01/irrigation/intent",
+          "expect_status": 202,
+          "note": "irrigation intent is requested and pending; submission is not confirmation",
+          "request_from": "G02-PUMP-INTENT-V1__success__happy_path",
+          "body_overrides": {
+            "crop_session_id": "cs-lettuce-2026a"
+          },
+          "auth": true,
+          "journey_context": true,
+          "expect": {
+            "/data/intent/intent_id": "int-0001",
+            "/data/intent/lifecycle/stage": "REQUESTED"
+          }
+        },
+        {
+          "step": 11,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-0001/advance",
+          "expect_status": 200,
+          "note": "authorization is an explicit deterministic event",
+          "body": {
+            "event": "AUTHORIZE"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "auth": false,
+          "journey_context": false,
+          "expect": {
+            "/operation/stage": "AUTHORIZED"
+          }
+        },
+        {
+          "step": 12,
+          "kind": "LIFECYCLE_READ",
+          "method": "GET",
+          "path": "/mock/scenario/operations/int-0001",
+          "expect_status": 200,
+          "note": "reserved water is stated; delivered water is unknown before confirmation",
+          "auth": true,
+          "journey_context": true,
+          "expect": {
+            "/operation/stage": "AUTHORIZED",
+            "/operation/water/reserved_ml": 1500,
+            "/operation/water/delivered_ml": null,
+            "/operation/water/state": "RESERVED"
+          }
+        },
+        {
+          "step": 13,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-0001/advance",
+          "expect_status": 200,
+          "note": "deterministic event DISPATCH advances exactly one stage",
+          "body": {
+            "event": "DISPATCH"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "auth": true,
+          "expect": {
+            "/operation/stage": "DISPATCHED"
+          }
+        },
+        {
+          "step": 14,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-0001/advance",
+          "expect_status": 200,
+          "note": "deterministic event ACKNOWLEDGE advances exactly one stage",
+          "body": {
+            "event": "ACKNOWLEDGE"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "auth": true,
+          "expect": {
+            "/operation/stage": "ACKNOWLEDGED"
+          }
+        },
+        {
+          "step": 15,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-0001/advance",
+          "expect_status": 200,
+          "note": "deterministic event CONFIRM advances exactly one stage",
+          "body": {
+            "event": "CONFIRM"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "auth": true,
+          "expect": {
+            "/operation/stage": "CONFIRMED"
+          }
+        },
+        {
+          "step": 16,
+          "kind": "LIFECYCLE_READ",
+          "method": "GET",
+          "path": "/mock/scenario/operations/int-0001",
+          "expect_status": 200,
+          "note": "confirmed delivery is reported as measured synthetic volume, uncertain volume is zero",
+          "auth": true,
+          "expect": {
+            "/operation/stage": "CONFIRMED",
+            "/operation/water/delivered_ml": 1500,
+            "/operation/water/uncertain_ml": 0,
+            "/operation/water/state": "KNOWN"
+          }
+        },
+        {
+          "step": 17,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/api/v2/units/unit-open-field-01/readings/history",
+          "expect_status": 200,
+          "note": "post-operation telemetry read; the mock never fabricates a physical change",
+          "query": {
+            "sensor_id": "sen-soil-moisture-01",
+            "feature_key": "soil_moisture_pct",
+            "max_points": 60
+          },
+          "auth": true,
+          "journey_context": true
+        },
+        {
+          "step": 18,
+          "kind": "REFUSAL",
+          "method": "POST",
+          "path": "/api/v2/units/unit-open-field-01/irrigation/stop",
+          "expect_status": 409,
+          "note": "stopping a terminal intent is a conflict, not a silent success",
+          "body": {
+            "intent_id": "int-0001",
+            "reason_code": "OPERATOR_STOP",
+            "note": null
+          },
+          "auth": true,
+          "journey_context": true,
+          "expect": {
+            "/error/code": "CONFLICT"
+          }
+        },
+        {
+          "step": 19,
+          "kind": "REFUSAL",
+          "method": "POST",
+          "path": "/api/v2/units/unit-open-field-01/ventilation/a/intent",
+          "expect_status": 403,
+          "note": "open-field ventilation stays refused in an existing-cultivation journey",
+          "request_from": "G02-VENT-INTENT-V1__success__happy_path",
+          "body_overrides": {
+            "crop_session_id": "cs-lettuce-2026a"
+          },
+          "auth": true,
+          "journey_context": true,
+          "expect": {
+            "/error/code": "UNAUTHORIZED_SCOPE"
+          }
+        },
+        {
+          "step": 20,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/api/v2/units/unit-open-field-01/automation/status",
+          "expect_status": 200,
+          "note": "scheduler state after the operation",
+          "auth": true,
+          "journey_context": true,
+          "expect": {
+            "/data/scheduler/state": "RUNNING"
+          }
+        },
+        {
+          "step": 21,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/mock/scenario/state",
+          "expect_status": 200,
+          "note": "final synthetic state",
+          "auth": true,
+          "expect": {
+            "/operations/int-0001/stage": "CONFIRMED",
+            "/windows/a/stage": null,
+            "/scheduler/state": "RUNNING"
+          }
+        }
+      ],
+      "failure_branches": [
+        "E1 stop of a terminal intent is refused with CONFLICT",
+        "E2 ventilation refused (open field has no windows)"
+      ],
+      "final_state": {
+        "scheduler": "RUNNING",
+        "window_a": "NONE",
+        "window_b": "NONE",
+        "irrigation": "CONFIRMED"
+      },
+      "unavailable": [
+        "greenhouse_ventilation_controls",
+        "rule3_greenhouse_ventilation",
+        "greenhouse_climate_prediction",
+        "live_hardware_pump_actuation"
+      ]
+    },
+    {
+      "id": "J4",
+      "title": "Greenhouse — Pre-planting — Selected crop",
+      "environment": "greenhouse",
+      "stage": "PRE_PLANTING",
+      "selection": "SELECTED_CROP",
+      "presentation": "plant_selected_crop",
+      "presentation_outcomes": [
+        "the selected crop is presented with suitability and limiting factors",
+        "capture is offered as synthetic scouting input, never as a diagnosis",
+        "no ventilation or irrigation control is offered before a crop session is active"
+      ],
+      "screens": [
+        "SCR-A01",
+        "SCR-B01",
+        "SCR-B02",
+        "SCR-B05",
+        "SCR-B06",
+        "SCR-C01",
+        "SCR-C03"
+      ],
+      "contracts": [
+        "G01-AUTH-LOGIN-V1",
+        "G01-MEMBERSHIPS-V1",
+        "G01-FARMS-LIST-V1",
+        "G01-UNITS-LIST-V1",
+        "G01-SESSIONS-LIST-V1",
+        "G06-PREPLANT-PERSIST-V1",
+        "G03-CAMERA-CAPTURE-V1",
+        "G02-PUMP-INTENT-V1",
+        "G02-VENT-INTENT-V1"
+      ],
+      "precondition": "default",
+      "journey_header": "J4",
+      "steps": [
+        {
+          "step": 1,
+          "kind": "STATE_SETUP",
+          "method": "POST",
+          "path": "/mock/scenario/state",
+          "expect_status": 200,
+          "note": "reset deterministic synthetic state to the documented precondition",
+          "body": {
+            "precondition": "default"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "expect": {
+            "/precondition": "default"
+          },
+          "auth": false
+        },
+        {
+          "step": 2,
+          "kind": "LOGIN",
+          "method": "POST",
+          "path": "/api/v2/auth/login",
+          "expect_status": 200,
+          "note": "synthetic sign-in establishes the session state every later step depends on",
+          "body": {
+            "identifier": "farmer@example.invalid",
+            "credential": "synthetic-not-a-secret",
+            "device_label": "synthetic-journey-client"
+          },
+          "auth": false,
+          "expect": {
+            "/data/session/auth_session_id": "ses-0001",
+            "/data/session/status": "ACTIVE"
+          }
+        },
+        {
+          "step": 3,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/api/v2/auth/memberships",
+          "expect_status": 200,
+          "note": "the signed-in synthetic membership is readable",
+          "query": {
+            "include_inactive": "false"
+          },
+          "auth": true,
+          "journey_context": true
+        },
+        {
+          "step": 4,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/api/v2/farms",
+          "expect_status": 200,
+          "note": "the synthetic farm catalogue is scoped to the session",
+          "auth": true,
+          "journey_context": true,
+          "expect_contains": {
+            "pointer": "/data/farms",
+            "match": {
+              "farm_id": "farm-nile-delta-01"
+            }
+          }
+        },
+        {
+          "step": 5,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/api/v2/farms/farm-nile-delta-01/units",
+          "expect_status": 200,
+          "note": "unit catalogue for the in-scope farm",
+          "query": {
+            "environment": "greenhouse"
+          },
+          "auth": true,
+          "journey_context": true,
+          "expect_contains": {
+            "pointer": "/data/units",
+            "match": {
+              "unit_id": "unit-greenhouse-01"
+            }
+          }
+        },
+        {
+          "step": 6,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/api/v2/units/unit-greenhouse-01/crop-sessions",
+          "expect_status": 200,
+          "note": "crop sessions for unit-greenhouse-01",
+          "query": {
+            "status": "ACTIVE"
+          },
+          "auth": true,
+          "journey_context": true,
+          "expect": {
+            "/data/environment": "greenhouse"
+          }
+        },
+        {
+          "step": 7,
+          "kind": "PERSIST",
+          "method": "POST",
+          "path": "/api/v2/units/unit-greenhouse-01/pre-planting/records",
+          "expect_status": 201,
+          "note": "persist the pre-planting evaluation for the single selected greenhouse crop",
+          "request_from": "G06-PREPLANT-PERSIST-V1__success__happy_path",
+          "auth": true,
+          "journey_context": true,
+          "expect": {
+            "/data/record/selected_crop_id": "tomato",
+            "/data/safety/actuation_permitted": false
+          }
+        },
+        {
+          "step": 8,
+          "kind": "CAMERA",
+          "method": "POST",
+          "path": "/api/v2/units/unit-greenhouse-01/camera/capture",
+          "expect_status": 200,
+          "note": "a synthetic capture request is recorded; no real camera is used",
+          "request_from": "G03-CAMERA-CAPTURE-V1__success__happy_path",
+          "auth": true,
+          "journey_context": true,
+          "expect": {
+            "/data/capture/capture_id": "cap-0001",
+            "/data/capture/status": "REQUESTED"
+          }
+        },
+        {
+          "step": 9,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/cap-0001/advance",
+          "expect_status": 200,
+          "note": "the capture reaches the captured state deterministically",
+          "body": {
+            "event": "CAPTURE"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "auth": true,
+          "expect": {
+            "/record/identifier": "cap-0001",
+            "/record/state": "CAPTURED"
+          }
+        },
+        {
+          "step": 10,
+          "kind": "REFUSAL",
+          "method": "POST",
+          "path": "/api/v2/units/unit-greenhouse-01/irrigation/intent",
+          "expect_status": 403,
+          "note": "irrigation intent is requested and pending; submission is not confirmation",
+          "request_from": "G02-PUMP-INTENT-V1__success__happy_path",
+          "auth": true,
+          "journey_context": true,
+          "expect": {
+            "/error/code": "UNAUTHORIZED_SCOPE"
+          }
+        },
+        {
+          "step": 11,
+          "kind": "REFUSAL",
+          "method": "POST",
+          "path": "/api/v2/units/unit-greenhouse-01/ventilation/a/intent",
+          "expect_status": 403,
+          "note": "a greenhouse pre-planting journey still exposes no window actuation",
+          "request_from": "G02-VENT-INTENT-V1__success__happy_path",
+          "auth": true,
+          "journey_context": true,
+          "expect": {
+            "/error/code": "UNAUTHORIZED_SCOPE"
+          }
+        },
+        {
+          "step": 12,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/mock/scenario/state",
+          "expect_status": 200,
+          "note": "final synthetic state",
+          "auth": true,
+          "expect": {
+            "/operations": {},
+            "/captures/cap-0001/status": "CAPTURED"
+          }
+        }
+      ],
+      "failure_branches": [
+        "E1 irrigation refused (pre-planting never actuates)",
+        "E2 ventilation refused (pre-planting never actuates)"
+      ],
+      "final_state": {
+        "scheduler": "RUNNING",
+        "window_a": "NONE",
+        "window_b": "NONE",
+        "irrigation": "NONE",
+        "captures": {
+          "cap-0001": "CAPTURED"
+        }
+      },
+      "unavailable": [
+        "pump_or_valve_actuation",
+        "window_a_b_actuation",
+        "climate_cycle_actuation"
+      ]
+    },
+    {
+      "id": "J5",
+      "title": "Greenhouse — Pre-planting — Ranked alternatives",
+      "environment": "greenhouse",
+      "stage": "PRE_PLANTING",
+      "selection": "RANKED_ALTERNATIVES",
+      "presentation": "recommend_crop",
+      "presentation_outcomes": [
+        "the ranked list is presented with deterministic scores and is not re-ordered client-side",
+        "a capture and an upload receipt are offered; neither is presented as a diagnosis",
+        "an abstained inference shows INCONCLUSIVE with no label, no confidence and no prescription"
+      ],
+      "screens": [
+        "SCR-A01",
+        "SCR-B01",
+        "SCR-B02",
+        "SCR-B06",
+        "SCR-C02",
+        "SCR-C03"
+      ],
+      "contracts": [
+        "G01-AUTH-LOGIN-V1",
+        "G01-MEMBERSHIPS-V1",
+        "G01-FARMS-LIST-V1",
+        "G01-UNITS-LIST-V1",
+        "G01-SESSIONS-LIST-V1",
+        "G06-PREPLANT-PERSIST-V1",
+        "G03-CAMERA-CAPTURE-V1",
+        "G03-IMAGE-UPLOAD-V1",
+        "G03-DISEASE-JOB-V1",
+        "G02-PUMP-INTENT-V1"
+      ],
+      "precondition": "default",
+      "journey_header": "J5",
+      "steps": [
+        {
+          "step": 1,
+          "kind": "STATE_SETUP",
+          "method": "POST",
+          "path": "/mock/scenario/state",
+          "expect_status": 200,
+          "note": "reset deterministic synthetic state to the documented precondition",
+          "body": {
+            "precondition": "default"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "expect": {
+            "/precondition": "default"
+          },
+          "auth": false
+        },
+        {
+          "step": 2,
+          "kind": "LOGIN",
+          "method": "POST",
+          "path": "/api/v2/auth/login",
+          "expect_status": 200,
+          "note": "synthetic sign-in establishes the session state every later step depends on",
+          "body": {
+            "identifier": "farmer@example.invalid",
+            "credential": "synthetic-not-a-secret",
+            "device_label": "synthetic-journey-client"
+          },
+          "auth": false,
+          "expect": {
+            "/data/session/auth_session_id": "ses-0001",
+            "/data/session/status": "ACTIVE"
+          }
+        },
+        {
+          "step": 3,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/api/v2/auth/memberships",
+          "expect_status": 200,
+          "note": "the signed-in synthetic membership is readable",
+          "query": {
+            "include_inactive": "false"
+          },
+          "auth": true,
+          "journey_context": true
+        },
+        {
+          "step": 4,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/api/v2/farms",
+          "expect_status": 200,
+          "note": "the synthetic farm catalogue is scoped to the session",
+          "auth": true,
+          "journey_context": true,
+          "expect_contains": {
+            "pointer": "/data/farms",
+            "match": {
+              "farm_id": "farm-nile-delta-01"
+            }
+          }
+        },
+        {
+          "step": 5,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/api/v2/farms/farm-nile-delta-01/units",
+          "expect_status": 200,
+          "note": "unit catalogue for the in-scope farm",
+          "query": {
+            "environment": "greenhouse"
+          },
+          "auth": true,
+          "journey_context": true,
+          "expect_contains": {
+            "pointer": "/data/units",
+            "match": {
+              "unit_id": "unit-greenhouse-01"
+            }
+          }
+        },
+        {
+          "step": 6,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/api/v2/units/unit-greenhouse-01/crop-sessions",
+          "expect_status": 200,
+          "note": "crop sessions for unit-greenhouse-01",
+          "query": {
+            "status": "ACTIVE"
+          },
+          "auth": true,
+          "journey_context": true,
+          "expect": {
+            "/data/environment": "greenhouse"
+          }
+        },
+        {
+          "step": 7,
+          "kind": "PERSIST",
+          "method": "POST",
+          "path": "/api/v2/units/unit-greenhouse-01/pre-planting/records",
+          "expect_status": 201,
+          "note": "persist after the ranked list is presented; rank 1 is confirmed",
+          "request_from": "G06-PREPLANT-PERSIST-V1__success__happy_path",
+          "auth": true,
+          "journey_context": true,
+          "expect": {
+            "/data/record/selected_crop_id": "tomato"
+          },
+          "expect_length": [
+            {
+              "pointer": "/data/recommendations",
+              "minimum": 2
+            }
+          ]
+        },
+        {
+          "step": 8,
+          "kind": "CAMERA",
+          "method": "POST",
+          "path": "/api/v2/units/unit-greenhouse-01/camera/capture",
+          "expect_status": 200,
+          "note": "synthetic capture for greenhouse scouting",
+          "request_from": "G03-CAMERA-CAPTURE-V1__success__happy_path",
+          "auth": true,
+          "journey_context": true,
+          "expect": {
+            "/data/capture/capture_id": "cap-0001"
+          }
+        },
+        {
+          "step": 9,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/cap-0001/advance",
+          "expect_status": 200,
+          "note": "capture reaches the captured state",
+          "body": {
+            "event": "CAPTURE"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "auth": true,
+          "expect": {
+            "/record/state": "CAPTURED"
+          }
+        },
+        {
+          "step": 10,
+          "kind": "UPLOAD",
+          "method": "POST",
+          "path": "/api/v2/units/unit-greenhouse-01/disease/uploads",
+          "expect_status": 201,
+          "note": "the image is received as a receipt; the receipt is not a diagnosis",
+          "request_from": "G03-IMAGE-UPLOAD-V1__success__happy_path",
+          "auth": true,
+          "journey_context": true,
+          "expect": {
+            "/data/upload/receipt_id": "rcp-0001",
+            "/data/upload/diagnosis_status": "NOT_DIAGNOSED_RECEIPT_ONLY",
+            "/data/upload/inference_job_id": null
+          }
+        },
+        {
+          "step": 11,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/job-0001/advance",
+          "expect_status": 200,
+          "note": "the synthetic inference job starts",
+          "body": {
+            "event": "RUN"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "auth": true,
+          "expect": {
+            "/record/state": "RUNNING"
+          }
+        },
+        {
+          "step": 12,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/job-0001/advance",
+          "expect_status": 200,
+          "note": "the model abstains instead of inventing a classification",
+          "body": {
+            "event": "SUCCEED",
+            "outcome": "INCONCLUSIVE"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "auth": true,
+          "expect": {
+            "/record/state": "SUCCEEDED",
+            "/record/outcome": "INCONCLUSIVE"
+          }
+        },
+        {
+          "step": 13,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/api/v2/units/unit-greenhouse-01/disease/jobs/job-0001",
+          "expect_status": 200,
+          "note": "the abstained job presents no label and no confidence",
+          "auth": true,
+          "journey_context": true,
+          "expect": {
+            "/data/job/state": "SUCCEEDED",
+            "/data/prediction/status": "INCONCLUSIVE",
+            "/data/prediction/confidence": null,
+            "/data/rule5/advisory/prescription_generated": false,
+            "/data/rule5/advisory/diagnosis_confirmed": false
+          }
+        },
+        {
+          "step": 14,
+          "kind": "REFUSAL",
+          "method": "POST",
+          "path": "/api/v2/units/unit-greenhouse-01/irrigation/intent",
+          "expect_status": 403,
+          "note": "irrigation intent is requested and pending; submission is not confirmation",
+          "request_from": "G02-PUMP-INTENT-V1__success__happy_path",
+          "auth": true,
+          "journey_context": true,
+          "expect": {
+            "/error/code": "UNAUTHORIZED_SCOPE"
+          }
+        },
+        {
+          "step": 15,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/mock/scenario/state",
+          "expect_status": 200,
+          "note": "final synthetic state",
+          "auth": true,
+          "expect": {
+            "/operations": {},
+            "/jobs/job-0001/state": "SUCCEEDED",
+            "/jobs/job-0001/outcome": "INCONCLUSIVE"
+          }
+        }
+      ],
+      "failure_branches": [
+        "E1 irrigation refused (pre-planting never actuates)"
+      ],
+      "final_state": {
+        "scheduler": "RUNNING",
+        "window_a": "NONE",
+        "window_b": "NONE",
+        "irrigation": "NONE",
+        "jobs": {
+          "job-0001": "SUCCEEDED/INCONCLUSIVE"
+        }
+      },
+      "unavailable": [
+        "pump_or_valve_actuation",
+        "window_a_b_actuation",
+        "client_side_crop_ranking"
+      ]
+    },
+    {
+      "id": "J6",
+      "title": "Greenhouse — Existing cultivation",
+      "environment": "greenhouse",
+      "stage": "EXISTING_CULTIVATION",
+      "selection": "NOT_APPLICABLE",
+      "presentation": "monitor_existing_crop",
+      "presentation_outcomes": [
+        "irrigation shows requested, authorized, dispatched, acknowledged and confirmed as distinct stages",
+        "window A and window B report independent outcomes (A confirmed, B failed)",
+        "a capture is not an image receipt and a receipt is not a diagnosis",
+        "a classification always carries its development-only model status and no prescription",
+        "pause and recovery are explicit states; no offline cache is claimed by the mock"
+      ],
+      "screens": [
+        "SCR-A01",
+        "SCR-B01",
+        "SCR-B02",
+        "SCR-B03",
+        "SCR-B04",
+        "SCR-D02",
+        "SCR-D03",
+        "SCR-D04",
+        "SCR-D05",
+        "SCR-E01",
+        "SCR-E02",
+        "SCR-E03",
+        "SCR-E04",
+        "SCR-F01",
+        "SCR-F02",
+        "SCR-F03",
+        "SCR-F04",
+        "SCR-G01",
+        "SCR-G02",
+        "SCR-G03",
+        "SCR-G04",
+        "SCR-H01",
+        "SCR-H02",
+        "SCR-H03",
+        "SCR-I01"
+      ],
+      "contracts": [
+        "G01-AUTH-LOGIN-V1",
+        "G01-MEMBERSHIPS-V1",
+        "G01-FARMS-LIST-V1",
+        "G01-UNITS-LIST-V1",
+        "G01-SESSIONS-LIST-V1",
+        "G02-AUTOMATION-STATUS-V1",
+        "G02-SCHEDULER-JOBS-V1",
+        "G02-PUMP-INTENT-V1",
+        "G02-VENT-INTENT-V1",
+        "G03-CAMERA-CAPTURE-V1",
+        "G03-IMAGE-UPLOAD-V1",
+        "G03-DISEASE-JOB-V1",
+        "G04-ALERTS-LIST-V1",
+        "G04-ALERTS-ACK-V1",
+        "G04-ALERTS-RESOLVE-V1",
+        "G02-AUTOMATION-PAUSE-V1",
+        "G04-NOTIF-PREFS-V1",
+        "G01-REPORTS-EXPORT-V1"
+      ],
+      "precondition": "default",
+      "journey_header": "J6",
+      "steps": [
+        {
+          "step": 1,
+          "kind": "STATE_SETUP",
+          "method": "POST",
+          "path": "/mock/scenario/state",
+          "expect_status": 200,
+          "note": "reset deterministic synthetic state to the documented precondition",
+          "body": {
+            "precondition": "default"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "expect": {
+            "/precondition": "default"
+          },
+          "auth": false
+        },
+        {
+          "step": 2,
+          "kind": "LOGIN",
+          "method": "POST",
+          "path": "/api/v2/auth/login",
+          "expect_status": 200,
+          "note": "synthetic sign-in establishes the session state every later step depends on",
+          "body": {
+            "identifier": "farmer@example.invalid",
+            "credential": "synthetic-not-a-secret",
+            "device_label": "synthetic-journey-client"
+          },
+          "auth": false,
+          "expect": {
+            "/data/session/auth_session_id": "ses-0001",
+            "/data/session/status": "ACTIVE"
+          }
+        },
+        {
+          "step": 3,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/api/v2/auth/memberships",
+          "expect_status": 200,
+          "note": "the signed-in synthetic membership is readable",
+          "query": {
+            "include_inactive": "false"
+          },
+          "auth": true,
+          "journey_context": true
+        },
+        {
+          "step": 4,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/api/v2/farms",
+          "expect_status": 200,
+          "note": "the synthetic farm catalogue is scoped to the session",
+          "auth": true,
+          "journey_context": true,
+          "expect_contains": {
+            "pointer": "/data/farms",
+            "match": {
+              "farm_id": "farm-nile-delta-01"
+            }
+          }
+        },
+        {
+          "step": 5,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/api/v2/farms/farm-nile-delta-01/units",
+          "expect_status": 200,
+          "note": "unit catalogue for the in-scope farm",
+          "query": {
+            "environment": "greenhouse"
+          },
+          "auth": true,
+          "journey_context": true,
+          "expect_contains": {
+            "pointer": "/data/units",
+            "match": {
+              "unit_id": "unit-greenhouse-01"
+            }
+          }
+        },
+        {
+          "step": 6,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/api/v2/units/unit-greenhouse-01/crop-sessions",
+          "expect_status": 200,
+          "note": "crop sessions for unit-greenhouse-01",
+          "query": {
+            "status": "ACTIVE"
+          },
+          "auth": true,
+          "journey_context": true,
+          "expect": {
+            "/data/environment": "greenhouse"
+          }
+        },
+        {
+          "step": 7,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/api/v2/units/unit-greenhouse-01/automation/status",
+          "expect_status": 200,
+          "note": "scheduler and automation state before any operation",
+          "auth": true,
+          "journey_context": true,
+          "expect": {
+            "/data/scheduler/state": "RUNNING"
+          }
+        },
+        {
+          "step": 8,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/api/v2/units/unit-greenhouse-01/scheduler/jobs",
+          "expect_status": 200,
+          "note": "scheduled jobs for the active crop session",
+          "query": {
+            "state": "SCHEDULED",
+            "page_size": 20
+          },
+          "auth": true,
+          "journey_context": true
+        },
+        {
+          "step": 9,
+          "kind": "INTENT",
+          "method": "POST",
+          "path": "/api/v2/units/unit-greenhouse-01/irrigation/intent",
+          "expect_status": 202,
+          "note": "irrigation intent is requested and pending; submission is not confirmation",
+          "request_from": "G02-PUMP-INTENT-V1__success__happy_path",
+          "auth": true,
+          "journey_context": true,
+          "expect": {
+            "/data/intent/intent_id": "int-0001",
+            "/data/intent/lifecycle/stage": "REQUESTED"
+          }
+        },
+        {
+          "step": 10,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-0001/advance",
+          "expect_status": 200,
+          "note": "authorization is an explicit deterministic event",
+          "body": {
+            "event": "AUTHORIZE"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "auth": false,
+          "journey_context": false,
+          "expect": {
+            "/operation/stage": "AUTHORIZED"
+          }
+        },
+        {
+          "step": 11,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-0001/advance",
+          "expect_status": 200,
+          "note": "irrigation DISPATCH",
+          "body": {
+            "event": "DISPATCH"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "auth": true,
+          "expect": {
+            "/operation/stage": "DISPATCHED"
+          }
+        },
+        {
+          "step": 12,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-0001/advance",
+          "expect_status": 200,
+          "note": "irrigation ACKNOWLEDGE",
+          "body": {
+            "event": "ACKNOWLEDGE"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "auth": true,
+          "expect": {
+            "/operation/stage": "ACKNOWLEDGED"
+          }
+        },
+        {
+          "step": 13,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-0001/advance",
+          "expect_status": 200,
+          "note": "irrigation CONFIRM",
+          "body": {
+            "event": "CONFIRM"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "auth": true,
+          "expect": {
+            "/operation/stage": "CONFIRMED"
+          }
+        },
+        {
+          "step": 14,
+          "kind": "INTENT",
+          "method": "POST",
+          "path": "/api/v2/units/unit-greenhouse-01/ventilation/a/intent",
+          "expect_status": 200,
+          "note": "window A intent requested",
+          "request_from": "G02-VENT-INTENT-V1__success__happy_path",
+          "auth": true,
+          "journey_context": true,
+          "expect": {
+            "/data/window/window_id": "a",
+            "/data/window/confirmed_position/state": "UNKNOWN",
+            "/data/window/confirmed_position/position": null
+          }
+        },
+        {
+          "step": 15,
+          "kind": "INTENT",
+          "method": "POST",
+          "path": "/api/v2/units/unit-greenhouse-01/ventilation/b/intent",
+          "expect_status": 200,
+          "note": "window B intent requested independently of window A",
+          "request_from": "G02-VENT-INTENT-V1__success__happy_path",
+          "body_overrides": {
+            "target": "CLOSED"
+          },
+          "auth": true,
+          "journey_context": true,
+          "expect": {
+            "/data/window/window_id": "b"
+          }
+        },
+        {
+          "step": 16,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-win-a/advance",
+          "expect_status": 200,
+          "note": "window A AUTHORIZE",
+          "body": {
+            "event": "AUTHORIZE"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "auth": true
+        },
+        {
+          "step": 17,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-win-a/advance",
+          "expect_status": 200,
+          "note": "window A DISPATCH",
+          "body": {
+            "event": "DISPATCH"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "auth": true
+        },
+        {
+          "step": 18,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-win-a/advance",
+          "expect_status": 200,
+          "note": "window A ACKNOWLEDGE",
+          "body": {
+            "event": "ACKNOWLEDGE"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "auth": true
+        },
+        {
+          "step": 19,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-win-a/advance",
+          "expect_status": 200,
+          "note": "window A CONFIRM",
+          "body": {
+            "event": "CONFIRM"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "auth": true
+        },
+        {
+          "step": 20,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-win-b/advance",
+          "expect_status": 200,
+          "note": "window B AUTHORIZE",
+          "body": {
+            "event": "AUTHORIZE"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "auth": true
+        },
+        {
+          "step": 21,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-win-b/advance",
+          "expect_status": 200,
+          "note": "window B DISPATCH",
+          "body": {
+            "event": "DISPATCH"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "auth": true
+        },
+        {
+          "step": 22,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-win-b/advance",
+          "expect_status": 200,
+          "note": "window B FAIL",
+          "body": {
+            "event": "FAIL"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "auth": true
+        },
+        {
+          "step": 23,
+          "kind": "LIFECYCLE_READ",
+          "method": "GET",
+          "path": "/mock/scenario/operations/int-win-a",
+          "expect_status": 200,
+          "note": "window A is confirmed, window B is failed: the two windows are independent",
+          "auth": true,
+          "expect": {
+            "/operation/stage": "CONFIRMED",
+            "/operation/window_id": "a"
+          }
+        },
+        {
+          "step": 24,
+          "kind": "LIFECYCLE_READ",
+          "method": "GET",
+          "path": "/mock/scenario/operations/int-win-b",
+          "expect_status": 200,
+          "note": "window B failure",
+          "auth": true,
+          "expect": {
+            "/operation/stage": "FAILED",
+            "/operation/window_id": "b"
+          }
+        },
+        {
+          "step": 25,
+          "kind": "CAMERA",
+          "method": "POST",
+          "path": "/api/v2/units/unit-greenhouse-01/camera/capture",
+          "expect_status": 200,
+          "note": "synthetic capture",
+          "request_from": "G03-CAMERA-CAPTURE-V1__success__happy_path",
+          "auth": true,
+          "journey_context": true,
+          "expect": {
+            "/data/capture/capture_id": "cap-0001"
+          }
+        },
+        {
+          "step": 26,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/cap-0001/advance",
+          "expect_status": 200,
+          "note": "capture completes",
+          "body": {
+            "event": "CAPTURE"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "auth": true,
+          "expect": {
+            "/record/state": "CAPTURED"
+          }
+        },
+        {
+          "step": 27,
+          "kind": "UPLOAD",
+          "method": "POST",
+          "path": "/api/v2/units/unit-greenhouse-01/disease/uploads",
+          "expect_status": 201,
+          "note": "upload receipt",
+          "request_from": "G03-IMAGE-UPLOAD-V1__success__happy_path",
+          "auth": true,
+          "journey_context": true,
+          "expect": {
+            "/data/upload/receipt_id": "rcp-0001",
+            "/data/upload/diagnosis_status": "NOT_DIAGNOSED_RECEIPT_ONLY"
+          }
+        },
+        {
+          "step": 28,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/job-0001/advance",
+          "expect_status": 200,
+          "note": "inference starts",
+          "body": {
+            "event": "RUN"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "auth": true
+        },
+        {
+          "step": 29,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/job-0001/advance",
+          "expect_status": 200,
+          "note": "inference completes with a synthetic development-only classification",
+          "body": {
+            "event": "SUCCEED",
+            "outcome": "CLASSIFIED"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "auth": true
+        },
+        {
+          "step": 30,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/api/v2/units/unit-greenhouse-01/disease/jobs/job-0001",
+          "expect_status": 200,
+          "note": "the classification is presented with its development-only model status",
+          "auth": true,
+          "journey_context": true,
+          "expect": {
+            "/data/job/state": "SUCCEEDED",
+            "/data/prediction/status": "CLASSIFIED",
+            "/data/prediction/model_status": "VALIDATION_BLOCKED_DEVELOPMENT_ONLY",
+            "/data/rule5/advisory/prescription_generated": false
+          }
+        },
+        {
+          "step": 31,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/api/v2/units/unit-greenhouse-01/alerts",
+          "expect_status": 200,
+          "note": "alerts for the unit",
+          "query": {
+            "status": "OPEN"
+          },
+          "auth": true,
+          "journey_context": true
+        },
+        {
+          "step": 32,
+          "kind": "ALERT",
+          "method": "POST",
+          "path": "/api/v2/alerts/alt-0002/acknowledge",
+          "expect_status": 200,
+          "note": "alert acknowledged",
+          "request_from": "G04-ALERTS-ACK-V1__success__happy_path",
+          "auth": true,
+          "journey_context": true,
+          "expect": {
+            "/data/alert/status": "ACKNOWLEDGED"
+          }
+        },
+        {
+          "step": 33,
+          "kind": "ALERT",
+          "method": "POST",
+          "path": "/api/v2/alerts/alt-0002/resolve",
+          "expect_status": 200,
+          "note": "alert resolved",
+          "request_from": "G04-ALERTS-RESOLVE-V1__success__happy_path",
+          "auth": true,
+          "journey_context": true,
+          "expect": {
+            "/data/alert/status": "RESOLVED"
+          }
+        },
+        {
+          "step": 34,
+          "kind": "REFUSAL",
+          "method": "POST",
+          "path": "/api/v2/alerts/alt-0002/resolve",
+          "expect_status": 409,
+          "note": "resolving a resolved alert is a conflict",
+          "request_from": "G04-ALERTS-RESOLVE-V1__success__happy_path",
+          "auth": true,
+          "journey_context": true,
+          "expect": {
+            "/error/code": "CONFLICT"
+          }
+        },
+        {
+          "step": 35,
+          "kind": "SCHEDULER",
+          "method": "POST",
+          "path": "/api/v2/units/unit-greenhouse-01/automation/pause",
+          "expect_status": 200,
+          "note": "automation pauses for maintenance",
+          "body": {
+            "reason_code": "MAINTENANCE",
+            "duration_seconds": 3600,
+            "note": null
+          },
+          "auth": true,
+          "journey_context": true,
+          "expect": {
+            "/data/scheduler/state": "PAUSED",
+            "/data/scheduler/paused_until_utc": "2026-12-12T10:00:00Z",
+            "/data/pause/intent_id": "int-pause-0001"
+          }
+        },
+        {
+          "step": 36,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/api/v2/units/unit-greenhouse-01/automation/status",
+          "expect_status": 200,
+          "note": "automation status reflects the pause",
+          "auth": true,
+          "journey_context": true,
+          "expect": {
+            "/data/scheduler/state": "PAUSED"
+          }
+        },
+        {
+          "step": 37,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-pause-0001/advance",
+          "expect_status": 200,
+          "note": "the pause is released by an explicit deterministic event, not by a wall clock",
+          "body": {
+            "event": "RESUME"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "auth": true,
+          "expect": {
+            "/record/state": "RUNNING"
+          }
+        },
+        {
+          "step": 38,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/api/v2/units/unit-greenhouse-01/automation/status",
+          "expect_status": 200,
+          "note": "automation recovered to running",
+          "auth": true,
+          "journey_context": true,
+          "expect": {
+            "/data/scheduler/state": "RUNNING"
+          }
+        },
+        {
+          "step": 39,
+          "kind": "PREFERENCES",
+          "method": "PUT",
+          "path": "/api/v2/users/me/notification-preferences",
+          "expect_status": 200,
+          "note": "notification preferences are stored",
+          "request_from": "G04-NOTIF-PREFS-V1__success__happy_path",
+          "auth": true,
+          "journey_context": true
+        },
+        {
+          "step": 40,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/api/v2/units/unit-greenhouse-01/reports",
+          "expect_status": 200,
+          "note": "report export for the period",
+          "query": {
+            "period_start_utc": "2026-12-01T00:00:00Z",
+            "period_end_utc": "2026-12-12T00:00:00Z",
+            "report_kind": "SUMMARY"
+          },
+          "auth": true,
+          "journey_context": true
+        },
+        {
+          "step": 41,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/mock/scenario/state",
+          "expect_status": 200,
+          "note": "final synthetic state",
+          "auth": true,
+          "expect": {
+            "/operations/int-0001/stage": "CONFIRMED",
+            "/operations/int-win-a/stage": "CONFIRMED",
+            "/operations/int-win-b/stage": "FAILED",
+            "/scheduler/state": "RUNNING",
+            "/alerts/alt-0002/status": "RESOLVED"
+          }
+        }
+      ],
+      "failure_branches": [
+        "E1 window B fails while window A succeeds",
+        "E2 resolving a resolved alert is a conflict",
+        "E3 maintenance pause blocks automation until recovery"
+      ],
+      "final_state": {
+        "scheduler": "RUNNING",
+        "window_a": "CONFIRMED",
+        "window_b": "FAILED",
+        "irrigation": "CONFIRMED",
+        "alerts": {
+          "alt-0002": "RESOLVED"
+        }
+      },
+      "unavailable": [
+        "live_hardware_pump_actuation_until_commissioned",
+        "live_window_a_b_actuation_until_commissioned",
+        "climate_model_for_unconfigured_crops"
+      ]
+    }
+  ],
+  "lifecycle_scenarios": [
+    {
+      "id": "L1",
+      "title": "pending submission is not physical confirmation",
+      "journey_context": "J6",
+      "steps": [
+        {
+          "step": 1,
+          "kind": "STATE_SETUP",
+          "method": "POST",
+          "path": "/mock/scenario/state",
+          "expect_status": 200,
+          "note": "reset synthetic state to the default precondition",
+          "auth": false,
+          "journey_context": false,
+          "body": {
+            "precondition": "default"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "expect": {
+            "/precondition": "default"
+          }
+        },
+        {
+          "step": 2,
+          "kind": "LOGIN",
+          "method": "POST",
+          "path": "/api/v2/auth/login",
+          "expect_status": 200,
+          "note": "synthetic sign-in",
+          "auth": false,
+          "journey_context": false,
+          "body": {
+            "identifier": "farmer@example.invalid",
+            "credential": "synthetic-not-a-secret",
+            "device_label": "synthetic-journey-client"
+          },
+          "expect": {
+            "/data/session/auth_session_id": "ses-0001"
+          }
+        },
+        {
+          "step": 3,
+          "kind": "INTENT",
+          "method": "POST",
+          "path": "/api/v2/units/unit-greenhouse-01/irrigation/intent",
+          "expect_status": 202,
+          "note": "irrigation intent",
+          "auth": true,
+          "journey_context": "J6",
+          "request_from": "G02-PUMP-INTENT-V1__success__happy_path",
+          "body_overrides": {
+            "crop_session_id": "cs-tomato-2026a"
+          },
+          "expect": {
+            "/data/intent/intent_id": "int-0001"
+          }
+        },
+        {
+          "step": 4,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-0001/advance",
+          "expect_status": 200,
+          "note": "authorization is an explicit deterministic event",
+          "body": {
+            "event": "AUTHORIZE"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "auth": false,
+          "journey_context": false,
+          "expect": {
+            "/operation/stage": "AUTHORIZED"
+          }
+        },
+        {
+          "step": 5,
+          "kind": "LIFECYCLE_READ",
+          "method": "GET",
+          "path": "/mock/scenario/operations/int-0001",
+          "expect_status": 200,
+          "note": "an authorized intent carries no delivered volume",
+          "auth": true,
+          "journey_context": false,
+          "expect": {
+            "/operation/stage": "AUTHORIZED",
+            "/operation/water/delivered_ml": null,
+            "/operation/water/state": "RESERVED"
+          }
+        }
+      ],
+      "final_state": {
+        "int-0001": "AUTHORIZED"
+      }
+    },
+    {
+      "id": "L2",
+      "title": "successful progression to confirmed",
+      "journey_context": "J6",
+      "steps": [
+        {
+          "step": 1,
+          "kind": "STATE_SETUP",
+          "method": "POST",
+          "path": "/mock/scenario/state",
+          "expect_status": 200,
+          "note": "reset synthetic state to the default precondition",
+          "auth": false,
+          "journey_context": false,
+          "body": {
+            "precondition": "default"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "expect": {
+            "/precondition": "default"
+          }
+        },
+        {
+          "step": 2,
+          "kind": "LOGIN",
+          "method": "POST",
+          "path": "/api/v2/auth/login",
+          "expect_status": 200,
+          "note": "synthetic sign-in",
+          "auth": false,
+          "journey_context": false,
+          "body": {
+            "identifier": "farmer@example.invalid",
+            "credential": "synthetic-not-a-secret",
+            "device_label": "synthetic-journey-client"
+          },
+          "expect": {
+            "/data/session/auth_session_id": "ses-0001"
+          }
+        },
+        {
+          "step": 3,
+          "kind": "INTENT",
+          "method": "POST",
+          "path": "/api/v2/units/unit-greenhouse-01/irrigation/intent",
+          "expect_status": 202,
+          "note": "irrigation intent",
+          "auth": true,
+          "journey_context": "J6",
+          "request_from": "G02-PUMP-INTENT-V1__success__happy_path",
+          "body_overrides": {
+            "crop_session_id": "cs-tomato-2026a"
+          },
+          "expect": {
+            "/data/intent/intent_id": "int-0001"
+          }
+        },
+        {
+          "step": 4,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-0001/advance",
+          "expect_status": 200,
+          "note": "authorization is an explicit deterministic event",
+          "body": {
+            "event": "AUTHORIZE"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "auth": false,
+          "journey_context": false,
+          "expect": {
+            "/operation/stage": "AUTHORIZED"
+          }
+        },
+        {
+          "step": 5,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-0001/advance",
+          "expect_status": 200,
+          "note": "deterministic event DISPATCH",
+          "auth": true,
+          "journey_context": false,
+          "body": {
+            "event": "DISPATCH"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "expect": {
+            "/operation/stage": "DISPATCHED"
+          }
+        },
+        {
+          "step": 6,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-0001/advance",
+          "expect_status": 200,
+          "note": "deterministic event ACKNOWLEDGE",
+          "auth": true,
+          "journey_context": false,
+          "body": {
+            "event": "ACKNOWLEDGE"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "expect": {
+            "/operation/stage": "ACKNOWLEDGED"
+          }
+        },
+        {
+          "step": 7,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-0001/advance",
+          "expect_status": 200,
+          "note": "deterministic event CONFIRM",
+          "auth": true,
+          "journey_context": false,
+          "body": {
+            "event": "CONFIRM"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "expect": {
+            "/operation/stage": "CONFIRMED"
+          }
+        },
+        {
+          "step": 8,
+          "kind": "LIFECYCLE_READ",
+          "method": "GET",
+          "path": "/mock/scenario/operations/int-0001",
+          "expect_status": 200,
+          "note": "measured synthetic delivery is reported",
+          "auth": true,
+          "journey_context": false,
+          "expect": {
+            "/operation/water/delivered_ml": 1500,
+            "/operation/water/uncertain_ml": 0,
+            "/operation/water/state": "KNOWN"
+          }
+        }
+      ],
+      "final_state": {
+        "int-0001": "CONFIRMED"
+      }
+    },
+    {
+      "id": "L3",
+      "title": "failure leaves delivered water unknown",
+      "journey_context": "J6",
+      "steps": [
+        {
+          "step": 1,
+          "kind": "STATE_SETUP",
+          "method": "POST",
+          "path": "/mock/scenario/state",
+          "expect_status": 200,
+          "note": "reset synthetic state to the default precondition",
+          "auth": false,
+          "journey_context": false,
+          "body": {
+            "precondition": "default"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "expect": {
+            "/precondition": "default"
+          }
+        },
+        {
+          "step": 2,
+          "kind": "LOGIN",
+          "method": "POST",
+          "path": "/api/v2/auth/login",
+          "expect_status": 200,
+          "note": "synthetic sign-in",
+          "auth": false,
+          "journey_context": false,
+          "body": {
+            "identifier": "farmer@example.invalid",
+            "credential": "synthetic-not-a-secret",
+            "device_label": "synthetic-journey-client"
+          },
+          "expect": {
+            "/data/session/auth_session_id": "ses-0001"
+          }
+        },
+        {
+          "step": 3,
+          "kind": "INTENT",
+          "method": "POST",
+          "path": "/api/v2/units/unit-greenhouse-01/irrigation/intent",
+          "expect_status": 202,
+          "note": "irrigation intent",
+          "auth": true,
+          "journey_context": "J6",
+          "request_from": "G02-PUMP-INTENT-V1__success__happy_path",
+          "body_overrides": {
+            "crop_session_id": "cs-tomato-2026a"
+          },
+          "expect": {
+            "/data/intent/intent_id": "int-0001"
+          }
+        },
+        {
+          "step": 4,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-0001/advance",
+          "expect_status": 200,
+          "note": "authorization is an explicit deterministic event",
+          "body": {
+            "event": "AUTHORIZE"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "auth": false,
+          "journey_context": false,
+          "expect": {
+            "/operation/stage": "AUTHORIZED"
+          }
+        },
+        {
+          "step": 5,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-0001/advance",
+          "expect_status": 200,
+          "note": "deterministic event DISPATCH",
+          "auth": true,
+          "journey_context": false,
+          "body": {
+            "event": "DISPATCH"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          }
+        },
+        {
+          "step": 6,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-0001/advance",
+          "expect_status": 200,
+          "note": "deterministic event FAIL",
+          "auth": true,
+          "journey_context": false,
+          "body": {
+            "event": "FAIL"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "expect": {
+            "/operation/stage": "FAILED"
+          }
+        },
+        {
+          "step": 7,
+          "kind": "LIFECYCLE_READ",
+          "method": "GET",
+          "path": "/mock/scenario/operations/int-0001",
+          "expect_status": 200,
+          "note": "unknown delivery is never coerced to zero",
+          "auth": true,
+          "journey_context": false,
+          "expect": {
+            "/operation/stage": "FAILED",
+            "/operation/reason_code": "CONTROLLER_FAULT",
+            "/operation/water/delivered_ml": null,
+            "/operation/water/uncertain_ml": 1500,
+            "/operation/water/state": "UNKNOWN"
+          }
+        }
+      ],
+      "final_state": {
+        "int-0001": "FAILED"
+      }
+    },
+    {
+      "id": "L4",
+      "title": "stop before delivery cancels without inventing a measurement",
+      "journey_context": "J6",
+      "steps": [
+        {
+          "step": 1,
+          "kind": "STATE_SETUP",
+          "method": "POST",
+          "path": "/mock/scenario/state",
+          "expect_status": 200,
+          "note": "reset synthetic state to the default precondition",
+          "auth": false,
+          "journey_context": false,
+          "body": {
+            "precondition": "default"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "expect": {
+            "/precondition": "default"
+          }
+        },
+        {
+          "step": 2,
+          "kind": "LOGIN",
+          "method": "POST",
+          "path": "/api/v2/auth/login",
+          "expect_status": 200,
+          "note": "synthetic sign-in",
+          "auth": false,
+          "journey_context": false,
+          "body": {
+            "identifier": "farmer@example.invalid",
+            "credential": "synthetic-not-a-secret",
+            "device_label": "synthetic-journey-client"
+          },
+          "expect": {
+            "/data/session/auth_session_id": "ses-0001"
+          }
+        },
+        {
+          "step": 3,
+          "kind": "INTENT",
+          "method": "POST",
+          "path": "/api/v2/units/unit-greenhouse-01/irrigation/intent",
+          "expect_status": 202,
+          "note": "irrigation intent",
+          "auth": true,
+          "journey_context": "J6",
+          "request_from": "G02-PUMP-INTENT-V1__success__happy_path",
+          "body_overrides": {
+            "crop_session_id": "cs-tomato-2026a"
+          },
+          "expect": {
+            "/data/intent/intent_id": "int-0001"
+          }
+        },
+        {
+          "step": 4,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-0001/advance",
+          "expect_status": 200,
+          "note": "authorization is an explicit deterministic event",
+          "body": {
+            "event": "AUTHORIZE"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "auth": false,
+          "journey_context": false,
+          "expect": {
+            "/operation/stage": "AUTHORIZED"
+          }
+        },
+        {
+          "step": 5,
+          "kind": "INTENT",
+          "method": "POST",
+          "path": "/api/v2/units/unit-greenhouse-01/irrigation/stop",
+          "expect_status": 200,
+          "note": "stop a non-terminal intent",
+          "auth": true,
+          "journey_context": true,
+          "body": {
+            "intent_id": "int-0001",
+            "reason_code": "OPERATOR_STOP",
+            "note": null
+          },
+          "expect": {
+            "/data/intent/lifecycle/stage": "CANCELLED"
+          }
+        },
+        {
+          "step": 6,
+          "kind": "LIFECYCLE_READ",
+          "method": "GET",
+          "path": "/mock/scenario/operations/int-0001",
+          "expect_status": 200,
+          "note": "cancelled delivery stays unknown",
+          "auth": true,
+          "journey_context": false,
+          "expect": {
+            "/operation/stage": "CANCELLED",
+            "/operation/water/delivered_ml": null,
+            "/operation/water/uncertain_ml": 1500
+          }
+        }
+      ],
+      "final_state": {
+        "int-0001": "CANCELLED"
+      }
+    },
+    {
+      "id": "L5",
+      "title": "expiry yields an unknown outcome",
+      "journey_context": "J6",
+      "steps": [
+        {
+          "step": 1,
+          "kind": "STATE_SETUP",
+          "method": "POST",
+          "path": "/mock/scenario/state",
+          "expect_status": 200,
+          "note": "reset synthetic state to the default precondition",
+          "auth": false,
+          "journey_context": false,
+          "body": {
+            "precondition": "default"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "expect": {
+            "/precondition": "default"
+          }
+        },
+        {
+          "step": 2,
+          "kind": "LOGIN",
+          "method": "POST",
+          "path": "/api/v2/auth/login",
+          "expect_status": 200,
+          "note": "synthetic sign-in",
+          "auth": false,
+          "journey_context": false,
+          "body": {
+            "identifier": "farmer@example.invalid",
+            "credential": "synthetic-not-a-secret",
+            "device_label": "synthetic-journey-client"
+          },
+          "expect": {
+            "/data/session/auth_session_id": "ses-0001"
+          }
+        },
+        {
+          "step": 3,
+          "kind": "INTENT",
+          "method": "POST",
+          "path": "/api/v2/units/unit-greenhouse-01/irrigation/intent",
+          "expect_status": 202,
+          "note": "irrigation intent",
+          "auth": true,
+          "journey_context": "J6",
+          "request_from": "G02-PUMP-INTENT-V1__success__happy_path",
+          "body_overrides": {
+            "crop_session_id": "cs-tomato-2026a"
+          },
+          "expect": {
+            "/data/intent/intent_id": "int-0001"
+          }
+        },
+        {
+          "step": 4,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-0001/advance",
+          "expect_status": 200,
+          "note": "authorization is an explicit deterministic event",
+          "body": {
+            "event": "AUTHORIZE"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "auth": false,
+          "journey_context": false,
+          "expect": {
+            "/operation/stage": "AUTHORIZED"
+          }
+        },
+        {
+          "step": 5,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-0001/advance",
+          "expect_status": 200,
+          "note": "deterministic event DISPATCH",
+          "auth": true,
+          "journey_context": false,
+          "body": {
+            "event": "DISPATCH"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          }
+        },
+        {
+          "step": 6,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-0001/advance",
+          "expect_status": 200,
+          "note": "deterministic event EXPIRE",
+          "auth": true,
+          "journey_context": false,
+          "body": {
+            "event": "EXPIRE"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "expect": {
+            "/operation/stage": "UNKNOWN"
+          }
+        },
+        {
+          "step": 7,
+          "kind": "LIFECYCLE_READ",
+          "method": "GET",
+          "path": "/mock/scenario/operations/int-0001",
+          "expect_status": 200,
+          "note": "expired delivery is unknown",
+          "auth": true,
+          "journey_context": false,
+          "expect": {
+            "/operation/stage": "UNKNOWN",
+            "/operation/water/delivered_ml": null,
+            "/operation/water/state": "UNKNOWN"
+          }
+        }
+      ],
+      "final_state": {
+        "int-0001": "UNKNOWN"
+      }
+    },
+    {
+      "id": "L6",
+      "title": "duplicate conflict on a terminal operation",
+      "journey_context": "J6",
+      "steps": [
+        {
+          "step": 1,
+          "kind": "STATE_SETUP",
+          "method": "POST",
+          "path": "/mock/scenario/state",
+          "expect_status": 200,
+          "note": "reset synthetic state to the default precondition",
+          "auth": false,
+          "journey_context": false,
+          "body": {
+            "precondition": "default"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "expect": {
+            "/precondition": "default"
+          }
+        },
+        {
+          "step": 2,
+          "kind": "LOGIN",
+          "method": "POST",
+          "path": "/api/v2/auth/login",
+          "expect_status": 200,
+          "note": "synthetic sign-in",
+          "auth": false,
+          "journey_context": false,
+          "body": {
+            "identifier": "farmer@example.invalid",
+            "credential": "synthetic-not-a-secret",
+            "device_label": "synthetic-journey-client"
+          },
+          "expect": {
+            "/data/session/auth_session_id": "ses-0001"
+          }
+        },
+        {
+          "step": 3,
+          "kind": "INTENT",
+          "method": "POST",
+          "path": "/api/v2/units/unit-greenhouse-01/irrigation/intent",
+          "expect_status": 202,
+          "note": "irrigation intent",
+          "auth": true,
+          "journey_context": "J6",
+          "request_from": "G02-PUMP-INTENT-V1__success__happy_path",
+          "body_overrides": {
+            "crop_session_id": "cs-tomato-2026a"
+          },
+          "expect": {
+            "/data/intent/intent_id": "int-0001"
+          }
+        },
+        {
+          "step": 4,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-0001/advance",
+          "expect_status": 200,
+          "note": "authorization is an explicit deterministic event",
+          "body": {
+            "event": "AUTHORIZE"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "auth": false,
+          "journey_context": false,
+          "expect": {
+            "/operation/stage": "AUTHORIZED"
+          }
+        },
+        {
+          "step": 5,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-0001/advance",
+          "expect_status": 200,
+          "note": "deterministic event DISPATCH",
+          "auth": true,
+          "journey_context": false,
+          "body": {
+            "event": "DISPATCH"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          }
+        },
+        {
+          "step": 6,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-0001/advance",
+          "expect_status": 200,
+          "note": "deterministic event ACKNOWLEDGE",
+          "auth": true,
+          "journey_context": false,
+          "body": {
+            "event": "ACKNOWLEDGE"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          }
+        },
+        {
+          "step": 7,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-0001/advance",
+          "expect_status": 200,
+          "note": "deterministic event CONFIRM",
+          "auth": true,
+          "journey_context": false,
+          "body": {
+            "event": "CONFIRM"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          }
+        },
+        {
+          "step": 8,
+          "kind": "REFUSAL",
+          "method": "POST",
+          "path": "/api/v2/units/unit-greenhouse-01/irrigation/stop",
+          "expect_status": 409,
+          "note": "a terminal intent cannot be stopped",
+          "auth": true,
+          "journey_context": true,
+          "body": {
+            "intent_id": "int-0001",
+            "reason_code": "OPERATOR_STOP",
+            "note": null
+          },
+          "expect": {
+            "/error/code": "CONFLICT"
+          }
+        },
+        {
+          "step": 9,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-0001/advance",
+          "expect_status": 422,
+          "note": "a terminal operation rejects a further transition",
+          "auth": true,
+          "journey_context": false,
+          "body": {
+            "event": "CONFIRM"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          }
+        }
+      ],
+      "final_state": {
+        "int-0001": "CONFIRMED"
+      }
+    },
+    {
+      "id": "L7",
+      "title": "window A confirmed while window B fails",
+      "journey_context": "J6",
+      "steps": [
+        {
+          "step": 1,
+          "kind": "STATE_SETUP",
+          "method": "POST",
+          "path": "/mock/scenario/state",
+          "expect_status": 200,
+          "note": "reset synthetic state to the default precondition",
+          "auth": false,
+          "journey_context": false,
+          "body": {
+            "precondition": "default"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "expect": {
+            "/precondition": "default"
+          }
+        },
+        {
+          "step": 2,
+          "kind": "LOGIN",
+          "method": "POST",
+          "path": "/api/v2/auth/login",
+          "expect_status": 200,
+          "note": "synthetic sign-in",
+          "auth": false,
+          "journey_context": false,
+          "body": {
+            "identifier": "farmer@example.invalid",
+            "credential": "synthetic-not-a-secret",
+            "device_label": "synthetic-journey-client"
+          },
+          "expect": {
+            "/data/session/auth_session_id": "ses-0001"
+          }
+        },
+        {
+          "step": 3,
+          "kind": "INTENT",
+          "method": "POST",
+          "path": "/api/v2/units/unit-greenhouse-01/ventilation/a/intent",
+          "expect_status": 200,
+          "note": "window a intent",
+          "auth": true,
+          "journey_context": true,
+          "request_from": "G02-VENT-INTENT-V1__success__happy_path",
+          "body_overrides": {
+            "target": "OPEN"
+          },
+          "expect": {
+            "/data/window/window_id": "a"
+          }
+        },
+        {
+          "step": 4,
+          "kind": "INTENT",
+          "method": "POST",
+          "path": "/api/v2/units/unit-greenhouse-01/ventilation/b/intent",
+          "expect_status": 200,
+          "note": "window b intent",
+          "auth": true,
+          "journey_context": true,
+          "request_from": "G02-VENT-INTENT-V1__success__happy_path",
+          "body_overrides": {
+            "target": "CLOSED"
+          },
+          "expect": {
+            "/data/window/window_id": "b"
+          }
+        },
+        {
+          "step": 5,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-win-a/advance",
+          "expect_status": 200,
+          "note": "deterministic event AUTHORIZE",
+          "auth": true,
+          "journey_context": false,
+          "body": {
+            "event": "AUTHORIZE"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          }
+        },
+        {
+          "step": 6,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-win-a/advance",
+          "expect_status": 200,
+          "note": "deterministic event DISPATCH",
+          "auth": true,
+          "journey_context": false,
+          "body": {
+            "event": "DISPATCH"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          }
+        },
+        {
+          "step": 7,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-win-a/advance",
+          "expect_status": 200,
+          "note": "deterministic event ACKNOWLEDGE",
+          "auth": true,
+          "journey_context": false,
+          "body": {
+            "event": "ACKNOWLEDGE"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          }
+        },
+        {
+          "step": 8,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-win-a/advance",
+          "expect_status": 200,
+          "note": "deterministic event CONFIRM",
+          "auth": true,
+          "journey_context": false,
+          "body": {
+            "event": "CONFIRM"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          }
+        },
+        {
+          "step": 9,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-win-b/advance",
+          "expect_status": 200,
+          "note": "deterministic event AUTHORIZE",
+          "auth": true,
+          "journey_context": false,
+          "body": {
+            "event": "AUTHORIZE"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          }
+        },
+        {
+          "step": 10,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-win-b/advance",
+          "expect_status": 200,
+          "note": "deterministic event DISPATCH",
+          "auth": true,
+          "journey_context": false,
+          "body": {
+            "event": "DISPATCH"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          }
+        },
+        {
+          "step": 11,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-win-b/advance",
+          "expect_status": 200,
+          "note": "deterministic event FAIL",
+          "auth": true,
+          "journey_context": false,
+          "body": {
+            "event": "FAIL"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          }
+        },
+        {
+          "step": 12,
+          "kind": "LIFECYCLE_READ",
+          "method": "GET",
+          "path": "/mock/scenario/operations/int-win-a",
+          "expect_status": 200,
+          "note": "window A confirmed",
+          "auth": true,
+          "journey_context": false,
+          "expect": {
+            "/operation/stage": "CONFIRMED"
+          }
+        },
+        {
+          "step": 13,
+          "kind": "LIFECYCLE_READ",
+          "method": "GET",
+          "path": "/mock/scenario/operations/int-win-b",
+          "expect_status": 200,
+          "note": "window B failed independently",
+          "auth": true,
+          "journey_context": false,
+          "expect": {
+            "/operation/stage": "FAILED"
+          }
+        }
+      ],
+      "final_state": {
+        "window_a": "CONFIRMED",
+        "window_b": "FAILED"
+      }
+    },
+    {
+      "id": "L8",
+      "title": "window A fails while window B confirms",
+      "journey_context": "J6",
+      "steps": [
+        {
+          "step": 1,
+          "kind": "STATE_SETUP",
+          "method": "POST",
+          "path": "/mock/scenario/state",
+          "expect_status": 200,
+          "note": "reset synthetic state to the default precondition",
+          "auth": false,
+          "journey_context": false,
+          "body": {
+            "precondition": "default"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "expect": {
+            "/precondition": "default"
+          }
+        },
+        {
+          "step": 2,
+          "kind": "LOGIN",
+          "method": "POST",
+          "path": "/api/v2/auth/login",
+          "expect_status": 200,
+          "note": "synthetic sign-in",
+          "auth": false,
+          "journey_context": false,
+          "body": {
+            "identifier": "farmer@example.invalid",
+            "credential": "synthetic-not-a-secret",
+            "device_label": "synthetic-journey-client"
+          },
+          "expect": {
+            "/data/session/auth_session_id": "ses-0001"
+          }
+        },
+        {
+          "step": 3,
+          "kind": "INTENT",
+          "method": "POST",
+          "path": "/api/v2/units/unit-greenhouse-01/ventilation/a/intent",
+          "expect_status": 200,
+          "note": "window a intent",
+          "auth": true,
+          "journey_context": true,
+          "request_from": "G02-VENT-INTENT-V1__success__happy_path",
+          "body_overrides": {
+            "target": "OPEN"
+          },
+          "expect": {
+            "/data/window/window_id": "a"
+          }
+        },
+        {
+          "step": 4,
+          "kind": "INTENT",
+          "method": "POST",
+          "path": "/api/v2/units/unit-greenhouse-01/ventilation/b/intent",
+          "expect_status": 200,
+          "note": "window b intent",
+          "auth": true,
+          "journey_context": true,
+          "request_from": "G02-VENT-INTENT-V1__success__happy_path",
+          "body_overrides": {
+            "target": "OPEN"
+          },
+          "expect": {
+            "/data/window/window_id": "b"
+          }
+        },
+        {
+          "step": 5,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-win-a/advance",
+          "expect_status": 200,
+          "note": "deterministic event AUTHORIZE",
+          "auth": true,
+          "journey_context": false,
+          "body": {
+            "event": "AUTHORIZE"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          }
+        },
+        {
+          "step": 6,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-win-a/advance",
+          "expect_status": 200,
+          "note": "deterministic event DISPATCH",
+          "auth": true,
+          "journey_context": false,
+          "body": {
+            "event": "DISPATCH"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          }
+        },
+        {
+          "step": 7,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-win-a/advance",
+          "expect_status": 200,
+          "note": "deterministic event FAIL",
+          "auth": true,
+          "journey_context": false,
+          "body": {
+            "event": "FAIL"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          }
+        },
+        {
+          "step": 8,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-win-b/advance",
+          "expect_status": 200,
+          "note": "deterministic event AUTHORIZE",
+          "auth": true,
+          "journey_context": false,
+          "body": {
+            "event": "AUTHORIZE"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          }
+        },
+        {
+          "step": 9,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-win-b/advance",
+          "expect_status": 200,
+          "note": "deterministic event DISPATCH",
+          "auth": true,
+          "journey_context": false,
+          "body": {
+            "event": "DISPATCH"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          }
+        },
+        {
+          "step": 10,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-win-b/advance",
+          "expect_status": 200,
+          "note": "deterministic event ACKNOWLEDGE",
+          "auth": true,
+          "journey_context": false,
+          "body": {
+            "event": "ACKNOWLEDGE"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          }
+        },
+        {
+          "step": 11,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-win-b/advance",
+          "expect_status": 200,
+          "note": "deterministic event CONFIRM",
+          "auth": true,
+          "journey_context": false,
+          "body": {
+            "event": "CONFIRM"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          }
+        },
+        {
+          "step": 12,
+          "kind": "LIFECYCLE_READ",
+          "method": "GET",
+          "path": "/mock/scenario/operations/int-win-a",
+          "expect_status": 200,
+          "note": "window A failed",
+          "auth": true,
+          "journey_context": false,
+          "expect": {
+            "/operation/stage": "FAILED"
+          }
+        },
+        {
+          "step": 13,
+          "kind": "LIFECYCLE_READ",
+          "method": "GET",
+          "path": "/mock/scenario/operations/int-win-b",
+          "expect_status": 200,
+          "note": "window B confirmed",
+          "auth": true,
+          "journey_context": false,
+          "expect": {
+            "/operation/stage": "CONFIRMED"
+          }
+        }
+      ],
+      "final_state": {
+        "window_a": "FAILED",
+        "window_b": "CONFIRMED"
+      }
+    },
+    {
+      "id": "L9",
+      "title": "window A pending while window B is confirmed",
+      "journey_context": "J6",
+      "steps": [
+        {
+          "step": 1,
+          "kind": "STATE_SETUP",
+          "method": "POST",
+          "path": "/mock/scenario/state",
+          "expect_status": 200,
+          "note": "reset synthetic state to the default precondition",
+          "auth": false,
+          "journey_context": false,
+          "body": {
+            "precondition": "default"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "expect": {
+            "/precondition": "default"
+          }
+        },
+        {
+          "step": 2,
+          "kind": "LOGIN",
+          "method": "POST",
+          "path": "/api/v2/auth/login",
+          "expect_status": 200,
+          "note": "synthetic sign-in",
+          "auth": false,
+          "journey_context": false,
+          "body": {
+            "identifier": "farmer@example.invalid",
+            "credential": "synthetic-not-a-secret",
+            "device_label": "synthetic-journey-client"
+          },
+          "expect": {
+            "/data/session/auth_session_id": "ses-0001"
+          }
+        },
+        {
+          "step": 3,
+          "kind": "INTENT",
+          "method": "POST",
+          "path": "/api/v2/units/unit-greenhouse-01/ventilation/a/intent",
+          "expect_status": 200,
+          "note": "window a intent",
+          "auth": true,
+          "journey_context": true,
+          "request_from": "G02-VENT-INTENT-V1__success__happy_path",
+          "body_overrides": {
+            "target": "OPEN"
+          },
+          "expect": {
+            "/data/window/window_id": "a"
+          }
+        },
+        {
+          "step": 4,
+          "kind": "INTENT",
+          "method": "POST",
+          "path": "/api/v2/units/unit-greenhouse-01/ventilation/b/intent",
+          "expect_status": 200,
+          "note": "window b intent",
+          "auth": true,
+          "journey_context": true,
+          "request_from": "G02-VENT-INTENT-V1__success__happy_path",
+          "body_overrides": {
+            "target": "OPEN"
+          },
+          "expect": {
+            "/data/window/window_id": "b"
+          }
+        },
+        {
+          "step": 5,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-win-a/advance",
+          "expect_status": 200,
+          "note": "deterministic event AUTHORIZE",
+          "auth": true,
+          "journey_context": false,
+          "body": {
+            "event": "AUTHORIZE"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          }
+        },
+        {
+          "step": 6,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-win-b/advance",
+          "expect_status": 200,
+          "note": "deterministic event AUTHORIZE",
+          "auth": true,
+          "journey_context": false,
+          "body": {
+            "event": "AUTHORIZE"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          }
+        },
+        {
+          "step": 7,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-win-b/advance",
+          "expect_status": 200,
+          "note": "deterministic event DISPATCH",
+          "auth": true,
+          "journey_context": false,
+          "body": {
+            "event": "DISPATCH"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          }
+        },
+        {
+          "step": 8,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-win-b/advance",
+          "expect_status": 200,
+          "note": "deterministic event ACKNOWLEDGE",
+          "auth": true,
+          "journey_context": false,
+          "body": {
+            "event": "ACKNOWLEDGE"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          }
+        },
+        {
+          "step": 9,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-win-b/advance",
+          "expect_status": 200,
+          "note": "deterministic event CONFIRM",
+          "auth": true,
+          "journey_context": false,
+          "body": {
+            "event": "CONFIRM"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          }
+        },
+        {
+          "step": 10,
+          "kind": "LIFECYCLE_READ",
+          "method": "GET",
+          "path": "/mock/scenario/operations/int-win-a",
+          "expect_status": 200,
+          "note": "window A still authorized",
+          "auth": true,
+          "journey_context": false,
+          "expect": {
+            "/operation/stage": "AUTHORIZED",
+            "/operation/window_id": "a"
+          }
+        },
+        {
+          "step": 11,
+          "kind": "LIFECYCLE_READ",
+          "method": "GET",
+          "path": "/mock/scenario/operations/int-win-b",
+          "expect_status": 200,
+          "note": "window B confirmed",
+          "auth": true,
+          "journey_context": false,
+          "expect": {
+            "/operation/stage": "CONFIRMED"
+          }
+        }
+      ],
+      "final_state": {
+        "window_a": "AUTHORIZED",
+        "window_b": "CONFIRMED"
+      }
+    },
+    {
+      "id": "L10",
+      "title": "both windows unknown",
+      "journey_context": "J6",
+      "steps": [
+        {
+          "step": 1,
+          "kind": "STATE_SETUP",
+          "method": "POST",
+          "path": "/mock/scenario/state",
+          "expect_status": 200,
+          "note": "reset synthetic state to the default precondition",
+          "auth": false,
+          "journey_context": false,
+          "body": {
+            "precondition": "default"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "expect": {
+            "/precondition": "default"
+          }
+        },
+        {
+          "step": 2,
+          "kind": "LOGIN",
+          "method": "POST",
+          "path": "/api/v2/auth/login",
+          "expect_status": 200,
+          "note": "synthetic sign-in",
+          "auth": false,
+          "journey_context": false,
+          "body": {
+            "identifier": "farmer@example.invalid",
+            "credential": "synthetic-not-a-secret",
+            "device_label": "synthetic-journey-client"
+          },
+          "expect": {
+            "/data/session/auth_session_id": "ses-0001"
+          }
+        },
+        {
+          "step": 3,
+          "kind": "INTENT",
+          "method": "POST",
+          "path": "/api/v2/units/unit-greenhouse-01/ventilation/a/intent",
+          "expect_status": 200,
+          "note": "window a intent",
+          "auth": true,
+          "journey_context": true,
+          "request_from": "G02-VENT-INTENT-V1__success__happy_path",
+          "body_overrides": {
+            "target": "OPEN"
+          },
+          "expect": {
+            "/data/window/window_id": "a"
+          }
+        },
+        {
+          "step": 4,
+          "kind": "INTENT",
+          "method": "POST",
+          "path": "/api/v2/units/unit-greenhouse-01/ventilation/b/intent",
+          "expect_status": 200,
+          "note": "window b intent",
+          "auth": true,
+          "journey_context": true,
+          "request_from": "G02-VENT-INTENT-V1__success__happy_path",
+          "body_overrides": {
+            "target": "OPEN"
+          },
+          "expect": {
+            "/data/window/window_id": "b"
+          }
+        },
+        {
+          "step": 5,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-win-a/advance",
+          "expect_status": 200,
+          "note": "deterministic event AUTHORIZE",
+          "auth": true,
+          "journey_context": false,
+          "body": {
+            "event": "AUTHORIZE"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          }
+        },
+        {
+          "step": 6,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-win-a/advance",
+          "expect_status": 200,
+          "note": "deterministic event DISPATCH",
+          "auth": true,
+          "journey_context": false,
+          "body": {
+            "event": "DISPATCH"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          }
+        },
+        {
+          "step": 7,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-win-a/advance",
+          "expect_status": 200,
+          "note": "deterministic event EXPIRE",
+          "auth": true,
+          "journey_context": false,
+          "body": {
+            "event": "EXPIRE"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          }
+        },
+        {
+          "step": 8,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-win-b/advance",
+          "expect_status": 200,
+          "note": "deterministic event AUTHORIZE",
+          "auth": true,
+          "journey_context": false,
+          "body": {
+            "event": "AUTHORIZE"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          }
+        },
+        {
+          "step": 9,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-win-b/advance",
+          "expect_status": 200,
+          "note": "deterministic event DISPATCH",
+          "auth": true,
+          "journey_context": false,
+          "body": {
+            "event": "DISPATCH"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          }
+        },
+        {
+          "step": 10,
+          "kind": "LIFECYCLE_EVENT",
+          "method": "POST",
+          "path": "/mock/scenario/operations/int-win-b/advance",
+          "expect_status": 200,
+          "note": "deterministic event EXPIRE",
+          "auth": true,
+          "journey_context": false,
+          "body": {
+            "event": "EXPIRE"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          }
+        },
+        {
+          "step": 11,
+          "kind": "LIFECYCLE_READ",
+          "method": "GET",
+          "path": "/mock/scenario/operations/int-win-a",
+          "expect_status": 200,
+          "note": "window A unknown",
+          "auth": true,
+          "journey_context": false,
+          "expect": {
+            "/operation/stage": "UNKNOWN"
+          }
+        },
+        {
+          "step": 12,
+          "kind": "LIFECYCLE_READ",
+          "method": "GET",
+          "path": "/mock/scenario/operations/int-win-b",
+          "expect_status": 200,
+          "note": "window B unknown",
+          "auth": true,
+          "journey_context": false,
+          "expect": {
+            "/operation/stage": "UNKNOWN"
+          }
+        }
+      ],
+      "final_state": {
+        "window_a": "UNKNOWN",
+        "window_b": "UNKNOWN"
+      }
+    },
+    {
+      "id": "L11",
+      "title": "refused actuation creates no operation",
+      "journey_context": "J1",
+      "steps": [
+        {
+          "step": 1,
+          "kind": "STATE_SETUP",
+          "method": "POST",
+          "path": "/mock/scenario/state",
+          "expect_status": 200,
+          "note": "reset synthetic state to the default precondition",
+          "auth": false,
+          "journey_context": false,
+          "body": {
+            "precondition": "default"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "expect": {
+            "/precondition": "default"
+          }
+        },
+        {
+          "step": 2,
+          "kind": "LOGIN",
+          "method": "POST",
+          "path": "/api/v2/auth/login",
+          "expect_status": 200,
+          "note": "synthetic sign-in",
+          "auth": false,
+          "journey_context": false,
+          "body": {
+            "identifier": "farmer@example.invalid",
+            "credential": "synthetic-not-a-secret",
+            "device_label": "synthetic-journey-client"
+          },
+          "expect": {
+            "/data/session/auth_session_id": "ses-0001"
+          }
+        },
+        {
+          "step": 3,
+          "kind": "REFUSAL",
+          "method": "POST",
+          "path": "/api/v2/units/unit-open-field-01/irrigation/intent",
+          "expect_status": 403,
+          "note": "pre-planting actuation refused",
+          "auth": true,
+          "journey_context": false,
+          "request_from": "G02-PUMP-INTENT-V1__success__happy_path",
+          "body_overrides": {
+            "crop_session_id": "cs-lettuce-2026a"
+          },
+          "expect": {
+            "/error/code": "UNAUTHORIZED_SCOPE"
+          }
+        },
+        {
+          "step": 4,
+          "kind": "READ",
+          "method": "GET",
+          "path": "/mock/scenario/state",
+          "expect_status": 200,
+          "note": "no operation was recorded",
+          "auth": true,
+          "journey_context": false,
+          "expect": {
+            "/operations": {}
+          }
+        }
+      ],
+      "final_state": {
+        "irrigation": "NONE"
+      }
+    },
+    {
+      "id": "L12",
+      "title": "capture and receipt identities must agree",
+      "journey_context": "J6",
+      "steps": [
+        {
+          "step": 1,
+          "kind": "STATE_SETUP",
+          "method": "POST",
+          "path": "/mock/scenario/state",
+          "expect_status": 200,
+          "note": "reset synthetic state to the default precondition",
+          "auth": false,
+          "journey_context": false,
+          "body": {
+            "precondition": "default"
+          },
+          "headers": {
+            "X-Mock-Scenario": "apply-local-only"
+          },
+          "expect": {
+            "/precondition": "default"
+          }
+        },
+        {
+          "step": 2,
+          "kind": "LOGIN",
+          "method": "POST",
+          "path": "/api/v2/auth/login",
+          "expect_status": 200,
+          "note": "synthetic sign-in",
+          "auth": false,
+          "journey_context": false,
+          "body": {
+            "identifier": "farmer@example.invalid",
+            "credential": "synthetic-not-a-secret",
+            "device_label": "synthetic-journey-client"
+          },
+          "expect": {
+            "/data/session/auth_session_id": "ses-0001"
+          }
+        },
+        {
+          "step": 3,
+          "kind": "CAMERA",
+          "method": "POST",
+          "path": "/api/v2/units/unit-greenhouse-01/camera/capture",
+          "expect_status": 200,
+          "note": "synthetic capture",
+          "auth": true,
+          "journey_context": false,
+          "request_from": "G03-CAMERA-CAPTURE-V1__success__happy_path",
+          "expect": {
+            "/data/capture/capture_id": "cap-0001"
+          }
+        },
+        {
+          "step": 4,
+          "kind": "REFUSAL",
+          "method": "POST",
+          "path": "/api/v2/units/unit-greenhouse-01/disease/uploads",
+          "expect_status": 422,
+          "note": "an upload naming a different crop session than the capture is rejected",
+          "auth": true,
+          "journey_context": false,
+          "request_from": "G03-IMAGE-UPLOAD-V1__success__happy_path",
+          "body_overrides": {
+            "capture_id": "cap-0001",
+            "crop_session_id": "cs-lettuce-2026a"
+          },
+          "expect": {
+            "/error/code": "INVALID_INPUT"
+          }
+        },
+        {
+          "step": 5,
+          "kind": "REFUSAL",
+          "method": "POST",
+          "path": "/api/v2/units/unit-greenhouse-01/disease/uploads",
+          "expect_status": 404,
+          "note": "an upload naming an unknown capture is refused",
+          "auth": true,
+          "journey_context": false,
+          "request_from": "G03-IMAGE-UPLOAD-V1__success__happy_path",
+          "body_overrides": {
+            "capture_id": "cap-9999"
+          },
+          "expect": {
+            "/error/code": "RESOURCE_NOT_FOUND"
+          }
+        }
+      ],
+      "final_state": {
+        "captures": {
+          "cap-0001": "REQUESTED"
+        }
+      }
+    }
   ]
 }

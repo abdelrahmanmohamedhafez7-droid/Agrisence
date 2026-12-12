@@ -41,16 +41,27 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
+from jsonschema import Draft202012Validator, FormatChecker
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'conformance'))
+sys.path.insert(0, str(ROOT / 'mock'))
 from validate_cp02b_r1b import ERROR_CODES, UNAVAILABLE_CODES, Context, canonical  # noqa: E402
 from audit_cp02b_r2a import (  # noqa: E402
     AUTHORIZED_FARMS, AUTHORIZED_UNITS, ECHO_RULES, OTHER_FARMS, OTHER_UNITS,
     resolve as resolve_pointer,
 )
+from scenario_state import (  # noqa: E402
+    MOCK_NAMESPACE, PRECONDITIONS, ScenarioState, FIXED_ACTOR_TOKEN, stamp,
+)
+import scenario_responses  # noqa: E402
 
-CHECKPOINT = 'P2_CP02B_R2A_MOCK_CONTRACT_QUALIFICATION'
-MOCK_VERSION = '2.0.0'
+CHECKPOINT = 'P2_CP02B_R2B_JOURNEY_LIFECYCLE_QUALIFICATION'
+MOCK_VERSION = '3.0.0'
+SCENARIO_SCHEMA_PATH = 'mock/scenario-schemas.json'
+SCENARIO_HEADER = 'X-Mock-Mode'
+SCENARIO_MODE_VALUE = 'scenario'
+REPLAY_MODE_VALUE = 'replay'
 PROTOCOL_SCHEMA_ID = 'urn:agrisense:p2:mock:protocol-error:1.0.0'
 PROTOCOL_SCHEMA_PATH = 'mock/protocol-error-schema.json'
 VALID_SYNTHETIC_TOKEN = 'Bearer mock-access-token-0001'
@@ -120,6 +131,8 @@ for contract in CONTRACTS:
     ROUTES.append((contract, re.compile('^' + pattern + '$')))
 
 PROTOCOL_SCHEMA = json.loads((ROOT / PROTOCOL_SCHEMA_PATH).read_text(encoding='utf-8'))
+SCENARIO_SCHEMA = json.loads((ROOT / SCENARIO_SCHEMA_PATH).read_text(encoding='utf-8'))
+JOURNEY_CATALOGUE = json.loads((ROOT / 'mock/scenarios.json').read_text(encoding='utf-8'))
 
 
 def identity_violations(contract, fixture, request):
@@ -204,6 +217,16 @@ def first_error(schema_ref, instance):
     error = errors[0]
     pointer = '/' + '/'.join(str(part) for part in error.absolute_path)
     return pointer, error.message
+
+
+def echo_payload(body, request):
+    """Correlation echo for generated scenario bodies; never changes a data value."""
+    if isinstance(body, dict):
+        for name, header in (('request_id', 'x-request-id'),
+                             ('correlation_id', 'x-correlation-id')):
+            if name in body and request['headers'].get(header):
+                body[name] = request['headers'][header]
+    return body
 
 
 def request_violation(schema_ref, request):
@@ -389,7 +412,12 @@ class Handler(BaseHTTPRequestHandler):
                                                 [{'pointer': '', 'issue': self.command}])
             return self.send_json(200, {
                 'environment': 'MOCK_ONLY',
-                'mode': 'fixture-replay',
+                'mode': 'fixture-replay+stateful-scenario',
+                'modes': ['replay', 'scenario'],
+                'mode_selector': 'X-Mock-Mode: replay|scenario',
+                'scenario_namespace': MOCK_NAMESPACE,
+                'scenario_preconditions': list(PRECONDITIONS),
+                'journeys': [journey['id'] for journey in JOURNEY_CATALOGUE['journeys']],
                 'checkpoint': CHECKPOINT,
                 'mock_version': MOCK_VERSION,
                 'protocol_schema_id': PROTOCOL_SCHEMA_ID,
@@ -411,8 +439,12 @@ class Handler(BaseHTTPRequestHandler):
                                                 'explicit X-Mock-Reset: reset-local-only is required')
             with self.server.lock:
                 self.server.operations.clear()
+                self.server.scenario.reset()
             return self.send_json(200, {'environment': 'MOCK_ONLY', 'reset': 'local-only',
+                                        'scenario_state': 'reset',
                                         'production_approved': False})
+        if url.path.startswith('/mock/scenario/'):
+            return self.handle_scenario(url)
         return self.handle_contract(url)
 
     def handle_contract(self, url):
@@ -478,6 +510,19 @@ class Handler(BaseHTTPRequestHandler):
                 for name, value in reference_fixture['request']['query'].items():
                     if name not in request['query'] and name not in REQUIRED_QUERY[contract['contract_id']]:
                         request['query'][name] = value
+        mode = (self.headers.get(SCENARIO_HEADER) or '').strip().lower()
+        if mode and mode not in (REPLAY_MODE_VALUE, SCENARIO_MODE_VALUE):
+            return self.send_protocol_error(
+                'FIXTURE_INPUT_MISMATCH', 422, 'the requested mock mode is not registered',
+                [{'pointer': '/headers/x-mock-mode', 'issue': 'expected replay or scenario'}])
+        if mode == SCENARIO_MODE_VALUE:
+            if self.headers.get('X-Mock-Fixture'):
+                return self.send_protocol_error(
+                    'FIXTURE_INPUT_MISMATCH', 422,
+                    'fixture selection cannot be combined with stateful scenario mode',
+                    [{'pointer': '/headers/x-mock-fixture',
+                      'issue': 'fixture selection may not bypass stateful scenario authorization'}])
+            return self.handle_scenario_contract(contract, request)
         selected = self.headers.get('X-Mock-Fixture')
         if selected:
             fixture = FIXTURES.get(selected)
@@ -694,6 +739,438 @@ class Handler(BaseHTTPRequestHandler):
             'data': fixture['response'],
         })
 
+    # ------------------------------------------------------------------ scenario surfaces
+    def send_scenario(self, name, document):
+        schema = SCENARIO_SCHEMA['schemas'][name]
+        validator = Draft202012Validator(schema, format_checker=FormatChecker(formats=['date-time']))
+        errors = sorted(validator.iter_errors(document), key=lambda error: list(error.absolute_path))
+        if errors:
+            error = errors[0]
+            return self.send_protocol_error(
+                'INTERNAL_INVALID_MOCK_FIXTURE', 500,
+                'the mock scenario response does not satisfy its own schema',
+                [{'pointer': '/' + '/'.join(str(part) for part in error.absolute_path),
+                  'issue': error.message[:150]}])
+        return self.send_json(200, document)
+
+    def session_snapshot(self):
+        state = self.server.scenario
+        headers = {name: self.headers[name] for name in CURRENT_TOKEN_HEADERS
+                   if self.headers.get(name) is not None}
+        actor, refusal = state.authenticate(headers)
+        return {
+            'environment': 'MOCK_ONLY', 'mode': 'scenario', 'namespace': MOCK_NAMESPACE,
+            'schema_version': '1.0.0', 'production_approved': False,
+            'actual_backend_implementation_claim': False,
+            'authenticated': actor is not None,
+            'reason_code': refusal[0] if refusal else None,
+            'precondition': state.precondition,
+            'preconditions_available': list(PRECONDITIONS),
+            'session': ({'auth_session_id': actor['session_id'],
+                         'status': actor['session']['status']} if actor else None),
+            'account': ({'account_id': actor['account_id'],
+                         'identifier': actor['account']['identifier'],
+                         'display_name': actor['account']['display_name']} if actor else None),
+            'role': actor['account']['role'] if actor else None,
+            'membership': actor['account']['membership'] if actor else None,
+            'farms': list(actor['account']['farms']) if actor else [],
+            'units': list(actor['account']['units']) if actor else [],
+            'alert_ids': sorted(state.alerts),
+        }
+
+    def state_snapshot(self):
+        state = self.server.scenario
+        return {
+            'environment': 'MOCK_ONLY', 'mode': 'scenario', 'namespace': MOCK_NAMESPACE,
+            'schema_version': '1.0.0', 'production_approved': False,
+            'actual_backend_implementation_claim': False,
+            'precondition': state.precondition,
+            'accounts': {account_id: {'role': account['role'],
+                                      'membership': account['membership'],
+                                      'farms': list(account['farms']),
+                                      'units': list(account['units'])}
+                         for account_id, account in state.accounts.items()},
+            'sessions': state.sessions,
+            'operations': state.operations,
+            'windows': state.windows,
+            'captures': state.captures,
+            'uploads': state.uploads,
+            'jobs': state.jobs,
+            'alerts': state.alerts,
+            'scheduler': state.scheduler,
+            'notifications': state.notifications,
+            'timeline': state.timeline,
+        }
+
+    def operation_document(self, record):
+        water = dict(record.get('water') or {'reserved_ml': None, 'delivered_ml': None,
+                                             'uncertain_ml': None})
+        if record['kind'] == 'WINDOW':
+            water_state = 'NOT_APPLICABLE'
+        elif record['stage'] == 'CONFIRMED':
+            water_state = 'KNOWN'
+        elif water.get('delivered_ml') is None and water.get('uncertain_ml') is None and \
+                water.get('reserved_ml') is not None:
+            water_state = 'RESERVED'
+        elif water.get('delivered_ml') is None and water.get('uncertain_ml') is None:
+            water_state = 'NOT_APPLICABLE'
+        elif water.get('delivered_ml') is None:
+            water_state = 'UNKNOWN'
+        elif water.get('uncertain_ml'):
+            water_state = 'PARTIAL'
+        else:
+            water_state = 'KNOWN'
+        document = {
+            'environment': 'MOCK_ONLY', 'mode': 'scenario', 'namespace': MOCK_NAMESPACE,
+            'schema_version': '1.0.0', 'production_approved': False,
+            'actual_backend_implementation_claim': False,
+            'provenance': 'SYNTHETIC_STATEFUL_SCENARIO',
+            'operation': {
+                'operation_id': record['operation_id'],
+                'kind': record['kind'],
+                'unit_id': record.get('unit_id'),
+                'window_id': record.get('window_id'),
+                'target': record.get('target'),
+                'stage': record['stage'],
+                'reason_code': record.get('reason_code'),
+                'history': record['history'],
+                'physical_state_is_synthetic': True,
+                'water': {'reserved_ml': water.get('reserved_ml'),
+                          'delivered_ml': water.get('delivered_ml'),
+                          'uncertain_ml': water.get('uncertain_ml'),
+                          'unit': 'mL',
+                          'state': water_state,
+                          'reason_code': None},
+            },
+        }
+        return document
+
+    @staticmethod
+    def scenario_record(state, identifier):
+        if identifier in state.operations:
+            return 'operation', state.operations[identifier]
+        if identifier in state.pauses:
+            return 'pause', state.pauses[identifier]
+        if identifier in state.captures:
+            return 'capture', state.captures[identifier]
+        if identifier in state.jobs:
+            return 'job', state.jobs[identifier]
+        return None, None
+
+    def lifecycle_document(self, kind, record):
+        if kind == 'pause':
+            document = {'identifier': record['identifier'], 'kind': 'PAUSE', 'unit_id': None,
+                        'crop_session_id': None, 'crop_id': None, 'capture_id': None,
+                        'receipt_id': None, 'state': record['state'],
+                        'outcome': None, 'reason_code': record.get('reason_code'),
+                        'history': [{'event': 'PAUSED', 'at_utc': stamp(0)},
+                                    {'event': record['state'],
+                                     'at_utc': record.get('resolved_at_utc') or stamp(1)}]}
+        elif kind == 'capture':
+            history = [{'event': 'REQUESTED', 'at_utc': stamp(0)}]
+            if record['status'] not in ('REQUESTED', 'PENDING'):
+                history.append({'event': record['status'],
+                                'at_utc': record.get('captured_at_utc') or stamp(1)})
+            document = {'identifier': record['capture_id'], 'kind': 'CAPTURE',
+                        'unit_id': record.get('unit_id'),
+                        'crop_session_id': record.get('crop_session_id'),
+                        'crop_id': record.get('crop_id'), 'capture_id': record['capture_id'],
+                        'receipt_id': record.get('receipt_id'), 'state': record['status'],
+                        'outcome': None, 'reason_code': None, 'history': history}
+        else:
+            document = {'identifier': record['job_id'], 'kind': 'INFERENCE_JOB',
+                        'unit_id': record.get('unit_id'),
+                        'crop_session_id': record.get('crop_session_id'),
+                        'crop_id': record.get('crop_id'),
+                        'capture_id': record.get('capture_id'),
+                        'receipt_id': record.get('receipt_id'), 'state': record['state'],
+                        'outcome': record.get('outcome'),
+                        'reason_code': record.get('reason_code'),
+                        'history': [{'event': 'QUEUED', 'at_utc': stamp(0)},
+                                    {'event': record['state'], 'at_utc': stamp(2)}]}
+        document['physical_state_is_synthetic'] = True
+        return {'environment': 'MOCK_ONLY', 'mode': 'scenario', 'namespace': MOCK_NAMESPACE,
+                'schema_version': '1.0.0', 'production_approved': False,
+                'actual_backend_implementation_claim': False,
+                'provenance': 'SYNTHETIC_STATEFUL_SCENARIO', 'record': document}
+
+    def handle_scenario(self, url):
+        state = self.server.scenario
+        path = url.path
+        if path == '/mock/scenario/session':
+            if self.command != 'GET':
+                return self.send_protocol_error('METHOD_NOT_ALLOWED', 405,
+                                                'the mock scenario session surface is GET only')
+            return self.send_scenario('session', self.session_snapshot())
+        if path == '/mock/scenario/state':
+            if self.command == 'GET':
+                return self.send_scenario('state', self.state_snapshot())
+            if self.command != 'POST':
+                return self.send_protocol_error('METHOD_NOT_ALLOWED', 405,
+                                                'the mock scenario state surface is GET or POST')
+            if self.headers.get('X-Mock-Scenario') != 'apply-local-only':
+                return self.send_protocol_error(
+                    'RESET_DENIED', 403,
+                    'explicit X-Mock-Scenario: apply-local-only is required')
+            body_state = self.read_body()
+            if body_state['problem'] or not isinstance(body_state['value'], dict):
+                return self.send_protocol_error(
+                    'MALFORMED_JSON_BODY', 400,
+                    'a JSON body naming a documented precondition is required')
+            name = body_state['value'].get('precondition')
+            if not state.apply_precondition(name):
+                return self.send_protocol_error(
+                    'FIXTURE_INPUT_MISMATCH', 422, 'unknown synthetic precondition',
+                    [{'pointer': '/precondition', 'issue': 'not a documented precondition'}])
+            with self.server.lock:
+                for key in [item for item in self.server.operations if item.startswith('idem:')]:
+                    self.server.operations.pop(key, None)
+            return self.send_scenario('state', self.state_snapshot())
+        if path == '/mock/scenario/journeys':
+            if self.command != 'GET':
+                return self.send_protocol_error('METHOD_NOT_ALLOWED', 405,
+                                                'the mock journey catalogue is GET only')
+            journeys = [{'id': journey['id'], 'environment': journey['environment'],
+                         'stage': journey['stage'], 'selection': journey['selection'],
+                         'steps': len(journey['steps']),
+                         'contracts': journey['contracts'],
+                         'unavailable': journey.get('unavailable', [])}
+                        for journey in JOURNEY_CATALOGUE['journeys']]
+            return self.send_scenario('journeyCatalogue', {
+                'environment': 'MOCK_ONLY', 'mode': 'scenario', 'namespace': MOCK_NAMESPACE,
+                'schema_version': '1.0.0', 'production_approved': False,
+                'actual_backend_implementation_claim': False, 'journeys': journeys})
+        match = re.fullmatch(r'/mock/scenario/operations/([A-Za-z0-9-]+)', path)
+        if match:
+            if self.command != 'GET':
+                return self.send_protocol_error('METHOD_NOT_ALLOWED', 405,
+                                                'the mock operation surface is GET only')
+            kind, record = self.scenario_record(state, match.group(1))
+            if kind is None:
+                return self.send_protocol_error('UNKNOWN_ROUTE', 404,
+                                                'no synthetic operation has that identifier')
+            if kind != 'operation':
+                return self.send_protocol_error(
+                    'UNKNOWN_ROUTE', 404,
+                    'that identifier is a capture or inference job, not an equipment operation')
+            return self.send_scenario('operation', self.operation_document(record))
+        match = re.fullmatch(r'/mock/scenario/lifecycles/([A-Za-z0-9-]+)', path)
+        if match:
+            if self.command != 'GET':
+                return self.send_protocol_error('METHOD_NOT_ALLOWED', 405,
+                                                'the mock lifecycle surface is GET only')
+            kind, record = self.scenario_record(state, match.group(1))
+            if kind is None:
+                return self.send_protocol_error('UNKNOWN_ROUTE', 404,
+                                                'no synthetic lifecycle record has that identifier')
+            if kind == 'operation':
+                return self.send_scenario('operation', self.operation_document(record))
+            return self.send_scenario('lifecycle', self.lifecycle_document(kind, record))
+        match = re.fullmatch(r'/mock/scenario/operations/([A-Za-z0-9-]+)/advance', path)
+        if match:
+            if self.command != 'POST':
+                return self.send_protocol_error('METHOD_NOT_ALLOWED', 405,
+                                                'the mock operation advance surface is POST only')
+            if self.headers.get('X-Mock-Scenario') != 'apply-local-only':
+                return self.send_protocol_error(
+                    'RESET_DENIED', 403,
+                    'explicit X-Mock-Scenario: apply-local-only is required')
+            body_state = self.read_body()
+            if body_state['problem'] or not isinstance(body_state['value'], dict):
+                return self.send_protocol_error('MALFORMED_JSON_BODY', 400,
+                                                'a JSON body naming a deterministic event is required')
+            identifier = match.group(1)
+            kind, record = self.scenario_record(state, identifier)
+            if kind is None:
+                return self.send_protocol_error('UNKNOWN_ROUTE', 404,
+                                                'no synthetic operation has that identifier')
+            result = state.advance(identifier, body_state['value'].get('event'),
+                                   body_state['value'])
+            if result is None or 'error' in result:
+                return self.send_protocol_error(
+                    'FIXTURE_INPUT_MISMATCH', 422,
+                    'the requested deterministic transition is refused',
+                    [{'pointer': '/event',
+                      'issue': (result or {}).get('error', 'unknown synthetic identifier')}])
+            if kind == 'operation':
+                return self.send_scenario('operation', self.operation_document(result))
+            return self.send_scenario('lifecycle', self.lifecycle_document(kind, result))
+        return self.send_protocol_error('UNKNOWN_ROUTE', 404,
+                                        'no mock scenario surface matches this path')
+
+    REFUSAL_FALLBACKS = {
+        'UNAUTHENTICATED': ('UNAUTHENTICATED', 'INVALID_INPUT'),
+        'SESSION_EXPIRED': ('SESSION_EXPIRED', 'UNAUTHENTICATED', 'INVALID_INPUT'),
+        'INVALID_CREDENTIALS': ('INVALID_CREDENTIALS', 'INVALID_INPUT'),
+        'UNAUTHORIZED_SCOPE': ('UNAUTHORIZED_SCOPE', 'UNAUTHENTICATED', 'INVALID_INPUT'),
+        'RESOURCE_NOT_FOUND': ('RESOURCE_NOT_FOUND', 'UNAUTHORIZED_SCOPE', 'INVALID_INPUT'),
+        'CONFLICT': ('CONFLICT', 'DUPLICATE_OPERATION', 'INVALID_INPUT'),
+        'DUPLICATE_OPERATION': ('DUPLICATE_OPERATION', 'CONFLICT', 'INVALID_INPUT'),
+        'INVALID_INPUT': ('INVALID_INPUT',),
+    }
+
+    def send_scenario_refusal(self, contract, refusal):
+        """Express a synthetic refusal with a code this contract actually declares."""
+        code, message, pointer, issue = refusal
+        candidates = self.REFUSAL_FALLBACKS.get(code, (code,))
+        chosen = declared_code(contract, list(candidates))
+        if chosen is None:
+            return self.send_protocol_error(
+                'UNDECLARED_CONTRACT_ERROR', 500,
+                'the mock refused to present a refusal this contract does not declare',
+                [{'pointer': '/error/code', 'issue': f'{code} is not declared'}])
+        if chosen != code:
+            message = f'{message} (the contract declares this refusal as {chosen})'
+        return self.send_contract_error(contract, chosen, message, pointer, issue)
+
+    def handle_scenario_contract(self, contract, request):
+        """Scenario mode order: authentication, request shape, authorization, journey, idempotency."""
+        state = self.server.scenario
+        actor = None
+        if contract['authentication_required']:
+            actor, refusal = state.authenticate(request['headers'])
+            if refusal:
+                return self.send_scenario_refusal(contract, refusal)
+        reference = contract['schemas'].get('request') or contract['schemas'].get('no-body')
+        pointer, message = request_violation(reference['schema_id'], request)
+        if pointer is not None:
+            return self.send_contract_error(contract, 'INVALID_INPUT',
+                                            'the request does not satisfy the proposed request schema',
+                                            pointer, message)
+        if actor is not None:
+            refusal = state.authorize(contract['contract_id'], request, actor)
+            if refusal:
+                return self.send_scenario_refusal(contract, refusal)
+        journey = (self.headers.get('X-Mock-Journey') or '').strip().upper() or None
+        if actor is not None:
+            refusal = state.journey_refusal(contract['contract_id'], request, journey)
+            if refusal:
+                return self.send_scenario_refusal(contract, refusal)
+            key = request['headers'].get('x-idempotency-key')
+            if key and contract['idempotent']:
+                fingerprint = canonical([contract['contract_id'], request['path_params'],
+                                         request['query'],
+                                         request.get('body')]).decode('utf-8')
+                with self.server.lock:
+                    previous = self.server.operations.get('idem:' + key)
+                    if previous is not None:
+                        if previous == fingerprint:
+                            code = declared_code(contract, ['DUPLICATE_OPERATION', 'CONFLICT'])
+                            if code:
+                                return self.send_contract_error(
+                                    contract, code,
+                                    'the idempotency key already recorded this operation',
+                                    '/headers/x-idempotency-key', 'duplicate operation',
+                                    related_resource_id=key)
+                        code = declared_code(contract, ['CONFLICT', 'DUPLICATE_OPERATION'])
+                        if code:
+                            return self.send_contract_error(
+                                contract, code,
+                                'the idempotency key was already used for a different operation',
+                                '/headers/x-idempotency-key', 'conflicting operation')
+                    self.server.operations['idem:' + key] = fingerprint
+        refusal, payload = self.scenario_contract_response(contract, request, actor, journey)
+        if refusal:
+            return self.send_scenario_refusal(contract, refusal)
+        status, body = payload
+        body = echo_payload(body, request)
+        kind = 'success' if status < 300 else ('pending' if status == 202 else 'success')
+        schema_ref = contract['schemas'][kind]
+        pointer, message = first_error(schema_ref['schema_id'], body)
+        if pointer is not None:
+            return self.send_protocol_error(
+                'INTERNAL_INVALID_MOCK_FIXTURE', 500,
+                'the synthetic scenario response does not satisfy the contract schema',
+                [{'pointer': pointer, 'issue': message[:150]}])
+        return self.send_json(status, body)
+
+    def scenario_contract_response(self, contract, request, actor, journey):
+        state = self.server.scenario
+        state.journey = journey
+        cid = contract['contract_id']
+        fixtures = FIXTURES
+        if cid == 'G01-AUTH-LOGIN-V1':
+            result, refusal = state.login(request.get('body') or {})
+            if refusal:
+                return refusal, None
+            actor = {'session_id': result['session_id'], 'account_id': result['account_id'],
+                     'account': state.accounts[result['account_id']]}
+            return None, scenario_responses.login_response(fixtures, state, actor, request)
+        if cid == 'G01-AUTH-LOGOUT-V1':
+            result, refusal = state.logout(request.get('body') or {}, actor)
+            if refusal:
+                return refusal, None
+            return None, scenario_responses.logout_response(fixtures, state, result, request)
+        if cid == 'G01-AUTH-REFRESH-V1':
+            result, refusal = state.refresh(request.get('body') or {})
+            if refusal:
+                return refusal, None
+            return None, scenario_responses.refresh_response(fixtures, state, result, request)
+        if cid == 'G02-PUMP-INTENT-V1':
+            record = state.create_irrigation(request, actor)
+            return None, scenario_responses.irrigation_intent_response(fixtures, state, record,
+                                                                       request)
+        if cid == 'G02-PUMP-STOP-V1':
+            record, refusal = state.stop_irrigation(request, actor)
+            if refusal:
+                return refusal, None
+            return None, scenario_responses.irrigation_stop_response(fixtures, state, record,
+                                                                     request)
+        if cid == 'G02-VENT-INTENT-V1':
+            record, refusal = state.create_window(request, actor)
+            if refusal:
+                return refusal, None
+            return None, scenario_responses.window_intent_response(fixtures, state, record, request)
+        if cid == 'G03-CAMERA-CAPTURE-V1':
+            record = state.create_capture(request, actor)
+            return None, scenario_responses.capture_response(fixtures, state, record, request)
+        if cid == 'G03-CAMERA-CAPTURE-STATUS-V1':
+            capture = state.captures.get(request['path_params'].get('capture_id'))
+            if capture is None:
+                return ('RESOURCE_NOT_FOUND',
+                        'the addressed synthetic capture does not exist',
+                        '/path_params/capture_id', 'unknown synthetic capture'), None
+            if capture['account'] != actor['account_id']:
+                return ('UNAUTHORIZED_SCOPE', 'the synthetic session is not authorized for this scope',
+                        '/path_params/capture_id', 'capture owned by another synthetic account'), None
+            return None, scenario_responses.capture_status_response(fixtures, state, capture,
+                                                                    request)
+        if cid == 'G03-IMAGE-UPLOAD-V1':
+            record, refusal = state.register_upload(request, actor)
+            if refusal:
+                return refusal, None
+            job, refusal = state.create_job({'body': {'receipt_id': record['receipt_id']}}, actor)
+            if refusal:
+                return refusal, None
+            record['job_id'] = job['job_id']
+            return None, scenario_responses.upload_response(fixtures, state, record, request)
+        if cid == 'G03-DISEASE-JOB-V1':
+            job = state.jobs.get(request['path_params'].get('job_id'))
+            if job is None:
+                return ('RESOURCE_NOT_FOUND',
+                        'the addressed synthetic inference job does not exist',
+                        '/path_params/job_id', 'unknown synthetic inference job'), None
+            if job['account'] != actor['account_id']:
+                return ('UNAUTHORIZED_SCOPE', 'the synthetic session is not authorized for this scope',
+                        '/path_params/job_id', 'job owned by another synthetic account'), None
+            return None, scenario_responses.job_response(fixtures, state, job, request)
+        if cid in ('G04-ALERTS-ACK-V1', 'G04-ALERTS-RESOLVE-V1'):
+            alert, refusal = state.authorize_alert(request['path_params'].get('alert_id'), actor)
+            if refusal:
+                return refusal, None
+            action = 'acknowledge' if cid == 'G04-ALERTS-ACK-V1' else 'resolve'
+            if action == 'resolve' and alert['status'] == 'RESOLVED':
+                return ('CONFLICT', 'the synthetic alert is already resolved',
+                        '/path_params/alert_id', 'terminal synthetic alert'), None
+            alert['status'] = 'ACKNOWLEDGED' if action == 'acknowledge' else 'RESOLVED'
+            return None, scenario_responses.alert_response(fixtures, cid, alert, request, action)
+        if cid == 'G02-AUTOMATION-PAUSE-V1':
+            record = state.pause_scheduler(request, actor)
+            return None, scenario_responses.pause_response(fixtures, state, record, request)
+        if cid == 'G06-PREPLANT-PERSIST-V1':
+            return None, scenario_responses.preplant_response(fixtures, cid, request, state)
+        return None, scenario_responses.read_response(fixtures, cid, request, actor, state)
+
     do_GET = do_POST = do_PUT = do_PATCH = do_DELETE = dispatch
 
 
@@ -701,6 +1178,7 @@ def build_server(host, port):
     server = ThreadingHTTPServer((host, port), Handler)
     server.daemon_threads = True
     server.operations = {}
+    server.scenario = ScenarioState(FIXTURES)
     server.lock = threading.Lock()
     return server
 
@@ -709,13 +1187,17 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--host', default='127.0.0.1')
     parser.add_argument('--port', type=int, default=8765)
-    parser.add_argument('--scenario', choices=['fixture-replay'], default='fixture-replay')
+    parser.add_argument('--mode', choices=['both', 'replay', 'scenario'], default='both',
+                        help='advertised mode label; the mode itself is negotiated per request '
+                             'with X-Mock-Mode')
     args = parser.parse_args(argv)
     if args.host != '127.0.0.1' or not 1024 <= args.port <= 65535:
         parser.error('mock requires 127.0.0.1 as the loopback bind address and a port from 1024 to 65535')
     server = build_server(args.host, args.port)
+    server.mode_label = args.mode
     print(json.dumps({'environment': 'MOCK_ONLY', 'bind': f'{args.host}:{args.port}',
-                      'checkpoint': CHECKPOINT, 'mock_version': MOCK_VERSION,
+                      'mode_label': args.mode, 'checkpoint': CHECKPOINT,
+                      'mock_version': MOCK_VERSION,
                       'proposed_contract_count': len(CONTRACTS),
                       'synthetic_fixture_count': len(FIXTURES)}), flush=True)
 

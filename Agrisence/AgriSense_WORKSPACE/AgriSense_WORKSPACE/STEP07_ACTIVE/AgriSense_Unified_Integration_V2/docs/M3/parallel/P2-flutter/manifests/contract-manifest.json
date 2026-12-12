@@ -112,7 +112,7 @@
     "baseline_proposed_fixtures": 263,
     "http_happy_contracts": 27,
     "observed_replays": 9,
-    "journeys": "6 incomplete read-only prefixes",
+    "journeys": "6 journeys executed end to end over loopback HTTP (208 ordered steps, 0 failing; evidence/cp02b-r2b/journey-results.json)",
     "pytest": "13 passed",
     "evidence": "evidence/cp02b-r2/execution-results.json",
     "production_approved": false

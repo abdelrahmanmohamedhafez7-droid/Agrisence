@@ -1,8 +1,8 @@
 {
-  "manifest": "P2 CP02B-R2A artifact integrity manifest",
-  "checkpoint": "P2_CP02B_R2A_MOCK_CONTRACT_QUALIFICATION",
-  "entry": "c6c0a45a31bf609d3f670be6f29b6f134c14d1f1",
-  "entry_tree": "1d15391472083f0c88cda610b2b002da304836bd",
+  "manifest": "P2 CP02B-R2B artifact integrity manifest",
+  "checkpoint": "P2_CP02B_R2B_JOURNEY_LIFECYCLE_QUALIFICATION",
+  "entry": "c04f15199d686a84aeee0f3156414254b35afdcf",
+  "entry_tree": "2337c3289758da1ad1c75683c989b468da37699d",
   "backend_base": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "manifest_self_hash": "NOT_RECORDED_SELF_REFERENTIAL",
   "excluded_from_self": [
@@ -12,14 +12,14 @@
   "project_accepted": false,
   "external_team_released": false,
   "merge_performed": false,
-  "artifact_count": 552,
-  "total_bytes_excluding_manifest": 4973713,
+  "artifact_count": 566,
+  "total_bytes_excluding_manifest": 5595779,
   "artifacts": [
     {
       "path": "CHANGELOG.md",
-      "bytes": 11804,
-      "sha256": "d986f939d70e45da3f9f424789c8185c96300afa676f937b1752e72497323035",
-      "git_blob": "ca507b8ee1544d999c2e72ad30fb9aeed0c16aaf"
+      "bytes": 16902,
+      "sha256": "ca51c53b2ce9982581f8e75143163e5d02dbf95a03629896109f9f8f7325f266",
+      "git_blob": "9868131ac10efaafdcd71cdb92da597dddf3a1f9"
     },
     {
       "path": "DESIGN_SYSTEM_AR_EN.md",
@@ -29,9 +29,9 @@
     },
     {
       "path": "FLUTTER_TEAM_IMPLEMENTATION_AND_INTEGRATION_GUIDE.md",
-      "bytes": 21235,
-      "sha256": "1c39396907d98ae5f670e2eb6882be0d42967aa727d32370102c4abaafb0a931",
-      "git_blob": "76546dda7337b4a0b062e3de8fa501ce4a50e4e1"
+      "bytes": 22137,
+      "sha256": "d5409ef620d054b0523cd536bdeb353f9b9731933023125bee1ea3968e5bf1fd",
+      "git_blob": "0e6f2d13ea6d701452ffaca0e0c70cc82ffe01cc"
     },
     {
       "path": "FUTURE_CONTRACTS.md",
@@ -41,21 +41,21 @@
     },
     {
       "path": "HANDOFF_MANIFEST.json",
-      "bytes": 6715,
-      "sha256": "3fd0dad840a4c22f4c742083cea209bac5c7f3a0c8681a48e7c48363af2a6a63",
-      "git_blob": "1d55eaf833d3e5cde6c3ec3ede461cb48712bedf"
+      "bytes": 7871,
+      "sha256": "400beb9bdc133e3ba158916cd8fbf2803a46e0ce4474b32e831570f212d40de7",
+      "git_blob": "38e965486790f39b0d0ca16654d4c1e374236978"
     },
     {
       "path": "README.md",
-      "bytes": 6953,
-      "sha256": "3edcc2b975cb001c6fa1fa3491af385be198fc1c60a9e37fbaaa34814e93713a",
-      "git_blob": "de31a4b564efd7e5445f16706259f55a33842ba3"
+      "bytes": 7301,
+      "sha256": "4196fc978616a0e24437c3de14a55285f6639de817e3487580eeea7cfcbfd608",
+      "git_blob": "b7d62d521834844c856c4dfedadc401887a64cd0"
     },
     {
       "path": "RECOVERY.md",
-      "bytes": 4286,
-      "sha256": "717875d67380393e95c3a9736c4933ea460a39a6372566e30efc2eda46c215f1",
-      "git_blob": "cb8f4012eae2a0a9b39d0b169c88058e19ec7432"
+      "bytes": 4578,
+      "sha256": "33231c85db5a76352f95b171d551311744a1fb649d0894efa11f09d45e218e53",
+      "git_blob": "fcd6d6daa27476fd2011e1732b3648e717ab629e"
     },
     {
       "path": "SCREEN_FLOW_AND_CONFORMANCE_MATRIX.md",
@@ -71,15 +71,15 @@
     },
     {
       "path": "STATUS.json",
-      "bytes": 5156,
-      "sha256": "e581a3a2594c850af5812886ba70870eb6124d2fd5421f7c206a46418edf63ca",
-      "git_blob": "39af4acb13c73ad8fa15187ffcb346c7036a4850"
+      "bytes": 6791,
+      "sha256": "438d4a1f1654787ff38f5b4f87a19a06025cfa1bed5c24876914611c9ae1a497",
+      "git_blob": "5bb8caaa4fddd9689455e71c511a8299d5c2118e"
     },
     {
       "path": "STATUS.md",
-      "bytes": 5929,
-      "sha256": "5b98bede3f12fbb1e9606e7e9752d17d547951fac1e0c06782518ad60d8c3f68",
-      "git_blob": "ee03cccee99ba870d23fed2b19c075f66aedac72"
+      "bytes": 6657,
+      "sha256": "862aa29966a9dac9dbebbd8c9a6ad2717cb6d223dcf759959cf6eb744986ef66",
+      "git_blob": "1512c9b9a51f8356749da471d08784c9d7031203"
     },
     {
       "path": "architecture/FLUTTER_APPLICATION_ARCHITECTURE.md",
@@ -124,10 +124,22 @@
       "git_blob": "4f81b7753e80e7bfc8183d71b6db25aea6e447e1"
     },
     {
+      "path": "conformance/journey_runner_cp02b_r2b.py",
+      "bytes": 15270,
+      "sha256": "2f749beb0506010d976547293af2e11f1e598d7c81e5b342ecf151ab8f0d1d53",
+      "git_blob": "fc3dbb8f039d8cc0cefb9a3d7dfa163103c01f4c"
+    },
+    {
       "path": "conformance/package_cp02b_r2a.py",
       "bytes": 6867,
       "sha256": "1868cb812015c2402bdd42e0ef357f415ecf73c2fba2b2db442483fdc5669f6a",
       "git_blob": "4a3b4498fac6b483820067cb7bd47a2036f9ccdd"
+    },
+    {
+      "path": "conformance/package_cp02b_r2b.py",
+      "bytes": 6694,
+      "sha256": "96f1fa900508b4d8dd53a43bef583894c7802a9ab6e033c0ec35fc4c4d712ee5",
+      "git_blob": "fe1e8cc8973620c2157a2173e68a6310246298f3"
     },
     {
       "path": "conformance/repair_cp02b_r2a_fixtures.py",
@@ -143,9 +155,9 @@
     },
     {
       "path": "conformance/sample_contract_client.py",
-      "bytes": 3107,
-      "sha256": "f33da1941235c0dfe67c30a5103c71b289cf36fafeabde3b32ca1498a9e45730",
-      "git_blob": "72488775cdf9b2bd4b07ed6943e05d6535a7cf6c"
+      "bytes": 9310,
+      "sha256": "786b15410062fbde682474f1f15a66d8087bace1e58f1c06a52cf3b0b2c57a89",
+      "git_blob": "fd56fa79710b40afaf3ec8113b8d8a957b533999"
     },
     {
       "path": "conformance/test_cp01_r4_conformance.py",
@@ -173,15 +185,21 @@
     },
     {
       "path": "conformance/test_cp02b_r2.py",
-      "bytes": 11355,
-      "sha256": "d5ff04f0b81b8123df9453db80133a09c9e4849aedfdf54c3d08c1890f296c39",
-      "git_blob": "ded390b6388baa0acf4f24687cf96756cdea922c"
+      "bytes": 11613,
+      "sha256": "abdf83415c9a1ac5a2b9af57090f110c43b48ed0e8875ceee958b5dd0be12eed",
+      "git_blob": "b8d16d37ce26a218cd739c21c2286c853c69115c"
     },
     {
       "path": "conformance/test_cp02b_r2a.py",
       "bytes": 5066,
       "sha256": "e9b12366e9790baa136f200c5887a419bbe5ed2459539c3c41a9b1b9398dd771",
       "git_blob": "893c38980470449879fc823f6d9dcaa6d98a29dd"
+    },
+    {
+      "path": "conformance/test_cp02b_r2b.py",
+      "bytes": 12390,
+      "sha256": "201bf4a97286fa06265461df1f4f3245ea79639fdf346ff6a4e86d547d07825c",
+      "git_blob": "1d6c498928f7b8f78c64c287f034042a175eea5b"
     },
     {
       "path": "conformance/validate_cp01_r4.py",
@@ -218,6 +236,12 @@
       "bytes": 27203,
       "sha256": "a205c8f7bafdbdf5a84a54ce1fa09f86e7c075ad5eb7be16f826621c8cb3d2fa",
       "git_blob": "3cbb0b6513815cd5a238ff447773f3baf4504628"
+    },
+    {
+      "path": "conformance/validate_cp02b_r2b.py",
+      "bytes": 44380,
+      "sha256": "4aa07813e587e5a2f5758c9a5f63f2ddddca10e8b5d962689e610e4977efc523",
+      "git_blob": "c550b88277b49bbbabbf86beb6b06c6f3a68ee0f"
     },
     {
       "path": "contracts/SCREEN_FIELD_BINDING_GUIDE.md",
@@ -608,6 +632,48 @@
       "bytes": 30773,
       "sha256": "b76b27499cb3c0aff79c795732e687351684626ab1a27eb3f235d1172af05fb7",
       "git_blob": "aa63a1fb1a955b54656702feea7b77779b4e8090"
+    },
+    {
+      "path": "evidence/cp02b-r2b/CHECKPOINT_REPORT.md",
+      "bytes": 14045,
+      "sha256": "edfb10a52cd25fc14419775c20ecba8bc3bd85aae9a452d5daa85335162645cf",
+      "git_blob": "fd7df2301288a10c9c1bf062db7e3261190a7454"
+    },
+    {
+      "path": "evidence/cp02b-r2b/REPLAY_ONLY_CLOSURE.md",
+      "bytes": 3410,
+      "sha256": "a7a968728092105f824fbecea2c48866e5f4ae428b02e93281e1db8692159a7b",
+      "git_blob": "7e64e81e4070c75853af87c6afee8383a4958566"
+    },
+    {
+      "path": "evidence/cp02b-r2b/catalog-rerun.json",
+      "bytes": 173557,
+      "sha256": "4e53d35c525b5878f0bc0da78c4525742e116a8b13ac5c96ce70931b1fe60876",
+      "git_blob": "c34fba28cfe24a4a15a5fd4139055b0131b299a1"
+    },
+    {
+      "path": "evidence/cp02b-r2b/execution-results.json",
+      "bytes": 8173,
+      "sha256": "db313a3d1619bd2b039e64894773e687df04676db9842f366c5a61dd91012ff0",
+      "git_blob": "e78bb9e7d99ee022313072340607be6bc05568f4"
+    },
+    {
+      "path": "evidence/cp02b-r2b/journey-results.json",
+      "bytes": 72846,
+      "sha256": "1ecded8e1914c7afdabda4c1d0f69bcb4f7ad818e3540e6e70f4bc039962452a",
+      "git_blob": "081674f50cd2baef38e88c59e53d63dfa2c0eaf3"
+    },
+    {
+      "path": "evidence/cp02b-r2b/scenario-qualification.json",
+      "bytes": 17904,
+      "sha256": "39170da0edb9ab45830cd7cc4eee8b87618d2682b8e286fb549da26184272888",
+      "git_blob": "28351ee52f385a3ffbbf61297e86a54319816deb"
+    },
+    {
+      "path": "evidence/cp02b-r2b/transfer-inventory.json",
+      "bytes": 8026,
+      "sha256": "69fc66113a7d668d593acc318c90dd369a1a37d9f1dabe8dc8d07cb9dfad3b05",
+      "git_blob": "8b7d94af0b14e58eea5f99c0a77326a489b2d171"
     },
     {
       "path": "evidence/cp02b/STATUS.md",
@@ -2285,9 +2351,9 @@
     },
     {
       "path": "integration/ENVIRONMENT_CONFIGURATION.md",
-      "bytes": 1085,
-      "sha256": "2d8eafc184cc2c0b567a99465524a5b2ff5954b736515066656abc9c208b5ca4",
-      "git_blob": "f4294a7d6407ee29dc17409db07f199d3bc7ef5e"
+      "bytes": 2870,
+      "sha256": "7d68f610c4eaae957c72afd05ae06ae2d5a334a48e4cdc505e6455f50c088f33",
+      "git_blob": "47991a41ec3a06e8297d16a4c9d8b8934a96b3b3"
     },
     {
       "path": "journeys/journey-rule-model-applicability.md",
@@ -2297,9 +2363,9 @@
     },
     {
       "path": "manifests/contract-manifest.json",
-      "bytes": 4830,
-      "sha256": "dbd3c8a2a1d092442d4e9d52372732b00fbc07d2e9558cab4c077e7fd01e4249",
-      "git_blob": "cafb3b8b3637cf8ebf849fe351efd54f996c8dd5"
+      "bytes": 4920,
+      "sha256": "6ee22ed46c917b01ad835301521c016092b8d303d2b75c4129d312342d640d45",
+      "git_blob": "9cbac28fefef1ed9467b790e46d64500b9616080"
     },
     {
       "path": "manifests/source-manifest.json",
@@ -2309,15 +2375,15 @@
     },
     {
       "path": "mock/README.md",
-      "bytes": 5981,
-      "sha256": "fc5905fe8f02021fc414d2aeead2a35809cc23551569d7508dd7d94ee9cd2874",
-      "git_blob": "81d7f0429a665e4fda77b2b506f805815a3a2afa"
+      "bytes": 10405,
+      "sha256": "dd000c6ba8f568bfeaf587ca81fa500d4020c6cdd9fc11a1f39dc359e6980eee",
+      "git_blob": "4fcf5489b24e7c7baa33c466bbdcbc286f638cf2"
     },
     {
       "path": "mock/SCENARIO_MATRIX.md",
-      "bytes": 1565,
-      "sha256": "cb7b8b5337816ecbf44d1793576f3c35fdfc954f408e3be03bce8323c22f2071",
-      "git_blob": "5c115c2bb4f0fdf20fd8cd9d7fe75c9e6ed84547"
+      "bytes": 10063,
+      "sha256": "4234036ea7422cf34e715928ee17f959bbf8bafa22b8b68e932b67d1df6bc480",
+      "git_blob": "166512429fc2d7ca8e2a2755eaeb737a4f0dc6a7"
     },
     {
       "path": "mock/protocol-error-schema.json",
@@ -2332,16 +2398,34 @@
       "git_blob": "ef32b36405b1ce31b1c7c020e7c5800f8faa4dcc"
     },
     {
+      "path": "mock/scenario-schemas.json",
+      "bytes": 15367,
+      "sha256": "cfa34638c5324ddd0dc20c9d1b664862d7880717b5b787ad1f4dd57ab6a0e228",
+      "git_blob": "73e0d535c167ed717deabbf10b8be75679dc35c3"
+    },
+    {
+      "path": "mock/scenario_responses.py",
+      "bytes": 17545,
+      "sha256": "1dfd5c3db6cd3f8b2afb31633c5809dbec6b853383b69ad4c5d5b3f291ffc644",
+      "git_blob": "c0e0c004efd5c9755ccd837d83bded3851f9e015"
+    },
+    {
+      "path": "mock/scenario_state.py",
+      "bytes": 34162,
+      "sha256": "6c265fa00da55ce336f3847830b8e8e367843b4e1b4ad31dc38ed0ee18ca3762",
+      "git_blob": "914ce60d057601594dd0128e61400728050999da"
+    },
+    {
       "path": "mock/scenarios.json",
-      "bytes": 1930,
-      "sha256": "ddf9ff8900103ee0ea1c26313c4836ef7f439c14fe21c77363c627cc592cbca4",
-      "git_blob": "4a357e200d2b93554defe0d571f7d22bf8557d74"
+      "bytes": 120614,
+      "sha256": "cfb26333d6f380a85548869378fa2b5ff49d9802d479155a6ae58e3b8e0324f1",
+      "git_blob": "4fc81fe268309357afa82adb147a78932051e899"
     },
     {
       "path": "mock/server.py",
-      "bytes": 37180,
-      "sha256": "545538c28264bee1ac2e55d0b5b2c774680387a9d624dedd4600cce38fbb2dda",
-      "git_blob": "50dc38aaf9bf4130682bb8829ab120772e0e1185"
+      "bytes": 65376,
+      "sha256": "f605187f8d2671b6e7f7959a63dccd80f5c01907f9ad6de622534e1b8ff0b737",
+      "git_blob": "4b0f031722af4d0d146dafafd820462afe5c7c4b"
     },
     {
       "path": "schemas/current/ActivateOverrideIn.json",
