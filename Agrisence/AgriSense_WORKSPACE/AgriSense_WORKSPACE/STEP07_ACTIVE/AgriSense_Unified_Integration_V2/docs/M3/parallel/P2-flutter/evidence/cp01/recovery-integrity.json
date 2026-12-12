@@ -1,0 +1,12 @@
+{
+  "capture_kind": "pre-checkout recovery copy and independent SHA-256 inventory",
+  "captured_before_checkout": true,
+  "checkout_or_branch_switch_performed": false,
+  "recovery_copy_path_outside_checkout": "/tmp/p2-cp01-r1-recovery.MDhbCZ/recovery/P2-flutter",
+  "recovery_sha256_inventory_path": "/tmp/p2-cp01-r1-recovery.MDhbCZ/live-sha256.txt",
+  "recovery_sha256_inventory_digest": "81b9342767c97ad60aa8574a14c4f36b7e5d7d338a3f85ca157427e0579f632c",
+  "preexisting_files_copied": 17,
+  "current_and_recovery_inventory_matched": true,
+  "existing_artifact_manifest_entries_verified": 16,
+  "note": "Temporary /tmp recovery artifacts are not guaranteed to persist beyond this sandbox."
+}

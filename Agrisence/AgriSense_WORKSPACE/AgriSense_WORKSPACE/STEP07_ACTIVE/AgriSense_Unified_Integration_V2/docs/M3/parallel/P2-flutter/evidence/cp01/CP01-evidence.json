@@ -1,0 +1,102 @@
+{
+  "evidence_id": "P2-CP01-runtime-001",
+  "checkpoint": "CP01",
+  "state": "DEVELOPMENT_CHECKPOINT_REVIEW_REQUIRED",
+  "backend_base": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "backend_tree": "2857740bc8733b6db5336f855138c854a476c451",
+  "execution": {
+    "kind": "in-process FastAPI TestClient / ASGI; no live server or network",
+    "import_status": "SUCCESS",
+    "testclient_status": "SUCCESS",
+    "source_module": "api.app from pinned checkout",
+    "python": "3.11.2",
+    "packages": {
+      "fastapi": "0.168.0",
+      "starlette": "1.10.0",
+      "pydantic": "2.14.4",
+      "httpx": "0.29.0",
+      "python-multipart": "0.0.34",
+      "Pillow": "13.0.0",
+      "numpy": "NOT_INSTALLED",
+      "torch": "NOT_INSTALLED",
+      "uvicorn": "NOT_INSTALLED"
+    },
+    "isolation": {
+      "fresh_temp_sqlite": true,
+      "db_path_under_scratch": true,
+      "irrigation_timezone": "UTC",
+      "cors_origins": "empty",
+      "torch_threads": 1,
+      "broker_network_device_notification": "not contacted",
+      "physical_actuation": "disabled; no actuator call"
+    },
+    "warning": "Starlette deprecation warning: httpx usage with starlette.testclient; requests still completed. Environment differs from repository Python target and lacks model dependencies."
+  },
+  "openapi": {
+    "status": "EXTRACTED",
+    "version": "3.1.0",
+    "api_version": "1.2.4",
+    "paths": 48,
+    "operations": 56,
+    "operations_by_method": {"GET": 27, "POST": 21, "PUT": 4, "DELETE": 4},
+    "component_schemas": 22,
+    "expanded_runtime_route_objects": 57,
+    "schema_visible_runtime_operations": 56,
+    "schema_hidden_runtime_routes": [{"method":"GET","path":"/health","handler":"legacy_disease_health","include_in_schema":false}],
+    "all_schema_visible_route_pairs_match_openapi": true,
+    "raw_json_scratch_source": "/tmp/agrisense-p2-cp01-runtime-final.4WcOMh/OPENAPI_CURRENT.json",
+    "raw_json_p2_path": "contracts/openapi-current.json",
+    "raw_json_bytes": 106799,
+    "raw_json_bundled_in_p2": true,
+    "raw_sha256": "8c86923bf41a9c2d5d220ca948dafe1fb1dc46c963aa5a8faeda5089df431cf8"
+  },
+  "requests": [
+    {"method":"GET","path":"/api/v1/health","status":200,"classification":"IMPLEMENTED_VERIFIED","scope":"exact isolated in-process request only"},
+    {"method":"GET","path":"/api/v1/iot/status","status":200,"classification":"IMPLEMENTED_VERIFIED","scope":"disabled/disconnected status; no connection attempt"},
+    {"method":"GET","path":"/api/v1/iot/contracts","status":200,"classification":"IMPLEMENTED_VERIFIED","scope":"example-only contract response, not real telemetry"},
+    {"method":"GET","path":"/api/v1/providers","status":200,"classification":"IMPLEMENTED_VERIFIED","scope":"temporary configuration only"},
+    {"method":"GET","path":"/api/v1/profiles/crops","status":200,"classification":"IMPLEMENTED_VERIFIED","scope":"catalog read only; not model eligibility"},
+    {"method":"GET","path":"/api/v1/models/registry","status":200,"classification":"IMPLEMENTED_VERIFIED","scope":"registry response; no model loading/inference"},
+    {"method":"GET","path":"/api/v1/workflow/plan","status":200,"classification":"IMPLEMENTED_VERIFIED","scope":"plan response; no workflow execution"},
+    {"method":"GET","path":"/api/v1/integration/status","status":200,"classification":"IMPLEMENTED_VERIFIED","scope":"integration status only"},
+    {
+      "method":"POST",
+      "path":"/api/v1/workflow/evaluate",
+      "status":422,
+      "request":{"environment":"open_field","scenario":"recommend_crop","not_a_workflow_field":true},
+      "response_detail_type":"extra_forbidden",
+      "handler_reached":false,
+      "buffered_readings_before":0,
+      "buffered_readings_after":0,
+      "assertion_passed":true,
+      "classification":"IMPLEMENTED_VERIFIED",
+      "scope":"strict request validation only; not a positive workflow result"
+    }
+  ],
+  "source_inventory": {
+    "pinned_endpoint_inventory_method_path_count": 56,
+    "a4_flutter_inventory_count": 57,
+    "a4_route_comparison": "57 exact method/path matches with 57 pinned runtime registrations, including hidden GET /health; intermediate decorator-only workflow paths required the /api/v1 router mount prefix",
+    "a4_broader_route_count": 61,
+    "a4_route_count_scopes_differ": true,
+    "workflow_paths": ["/api/v1/workflow/evaluate", "/api/v1/workflow/monitor"]
+  },
+  "a4_read_only_record": {
+    "final_ref": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+    "candidate_parent": "884d0ad769297132d64eda3f93afd378e87b37f2",
+    "package_version": "0.1.0-a4.draft",
+    "flutter_status": "STATIC_INVENTORY_ONLY",
+    "strict_execution": {"passed":35,"failed":0,"skipped":0},
+    "manifest_files_verified": 76,
+    "json_files_parsed": 70,
+    "a4_copied_or_rerun": false
+  },
+  "acceptance": {"lane_accepted":false,"project_accepted":false},
+  "unsafe_operations_executed": false,
+  "notes": [
+    "No live API, Flutter/Dart runtime, model inference, image request, broker, notification, device, or physical actuator path was tested.",
+    "No mutation, destructive, reload, override, transition, or simulator lifecycle route was called.",
+    "Full raw OpenAPI JSON is included in the P2 root with a verified SHA-256; temporary scratch is only the original extraction source.",
+    "A4 35/0/0 evidence is not P2 interoperability acceptance."
+  ]
+}

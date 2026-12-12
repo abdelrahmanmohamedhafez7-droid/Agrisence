@@ -1,0 +1,59 @@
+{
+  "additionalProperties": false,
+  "description": "Explicit weather-safety evidence for one scope.\n\nHazard state is an explicit label, never a numeric threshold. Scope and\nevidence are bound to the request's farm/plot scope (never inferred).",
+  "properties": {
+    "hazard_state": {
+      "title": "Hazard State",
+      "type": "string"
+    },
+    "provenance": {
+      "title": "Provenance",
+      "type": "string"
+    },
+    "quality": {
+      "title": "Quality",
+      "type": "string"
+    },
+    "rain_mm": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Rain Mm"
+    },
+    "scope": {
+      "additionalProperties": true,
+      "title": "Scope",
+      "type": "object"
+    },
+    "timestamp": {
+      "format": "date-time",
+      "title": "Timestamp",
+      "type": "string"
+    },
+    "wind_speed_m_s": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Wind Speed M S"
+    }
+  },
+  "required": [
+    "provenance",
+    "hazard_state",
+    "quality",
+    "timestamp",
+    "scope"
+  ],
+  "title": "VentWeatherSafetyIn",
+  "type": "object"
+}

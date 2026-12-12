@@ -1,0 +1,60 @@
+{
+  "additionalProperties": true,
+  "description": "Flexible input with backward-compatible legacy feature fields.\n\n`farm` and `plot` optionally pin the climate-buffer scope. They are NOT an\nauthentication boundary: they select which in-memory six-sample buffer is\nread/written, keeping unrelated farms/plots from mixing climate history.",
+  "properties": {
+    "external": {
+      "additionalProperties": true,
+      "title": "External",
+      "type": "object"
+    },
+    "farm": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Farm"
+    },
+    "features": {
+      "additionalProperties": true,
+      "title": "Features",
+      "type": "object"
+    },
+    "plot": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Plot"
+    },
+    "sensors": {
+      "additionalProperties": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Sensors",
+      "type": "object"
+    },
+    "timestamp": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Timestamp"
+    }
+  },
+  "title": "ReadingIn",
+  "type": "object"
+}

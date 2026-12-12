@@ -1,0 +1,110 @@
+{
+  "manifest": "P2 CP01 pinned-source and provenance manifest",
+  "source_of_truth": {
+    "backend_commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+    "backend_tree": "2857740bc8733b6db5336f855138c854a476c451",
+    "policy": "Read source at this exact base; do not follow Central or move this base."
+  },
+  "pinned_source_blobs": [
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+      "use": "Primary FastAPI app routes, schema models, status handlers and OpenAPI generation."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/unified_workflow.py",
+      "blob": "448f4a6886b82eeddbf38cc2b6f895c36f25c849",
+      "use": "Unified workflow request models and evaluate/monitor handlers; router mount prefix reconciled."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/agrisense/api.py",
+      "use": "Disease API and image validation routes inspected.",
+      "blob": "e9c8084498353f2f21e910a047a6fd201c714136"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/config/workflow_graph.json",
+      "use": "Six environment/scenario journey sequences and optional-node policy.",
+      "blob": "78699d1d2da93a4d07b05ec379962a2fb3f84e06"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/config/profiles_dynamic_draft.json",
+      "use": "Crop catalog enabled/archive and greenhouse support counts.",
+      "blob": "784b4dd61dc9f178c0392b257b537f6d152749b8"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/config/crop_models.json",
+      "use": "Climate crop-to-pipeline enablement (tomato and cucumber).",
+      "blob": "c833c5e5ee55de09a30f282265344fb6b8f79b90"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/config/model_config.json",
+      "use": "Climate input/cadence/horizon and deployment policy.",
+      "blob": "9818ec3049375970a3a593aa3b58fc827fa61f50"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/config/feature_mapping.json",
+      "use": "Source-to-feature unit/encoding mapping and documentation gaps.",
+      "blob": "72f16262b6ef7e33b5284d3f700044acf17e16af"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/model_registry.json",
+      "use": "Active disease models, classes, confidence units, preprocessing and release status.",
+      "blob": "0b002bfc617017c78a62a191ca0b6881887b97ac"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/OWNER_HARDWARE_INVENTORY_V2.json",
+      "blob": "fcd4ba2314a0c6f4c7cea2cb14d1d98d820bb1a3",
+      "use": "Owner BOM intention, uncommissioned status, safety and measurement limitations."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_unified_workflow_phase3.py",
+      "use": "Static journey/workflow acceptance coverage reviewed, not rerun as CP01.",
+      "blob": "694c2ec20afe6fcc489e9351db141644c8b43594"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_unified_workflow_v2.py",
+      "use": "Static workflow scenario tests reviewed, not rerun as CP01.",
+      "blob": "b75e99649888436f54607d633343f4c544451a13"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_m3_b_real_models.py",
+      "use": "Model/cycle/test intent inspected; no model suite rerun in CP01.",
+      "blob": "b50ad76c494e5527047d48d60b8f2292557bf3d3"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_m3_e_vent_api_integration.py",
+      "use": "Vent simulation lifecycle test names/coverage inspected; no mutation campaign rerun.",
+      "blob": "8c97b8722e37defabca93026548082d2b80e24dc"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_m3_e_workflow_vent.py",
+      "use": "Rule 3/Rule 4 independence, windows and workflow safety tests inspected.",
+      "blob": "68f05c3b01c5f1ecb2ffdfa0a3bc13b442f52e49"
+    }
+  ],
+  "a4_provenance": {
+    "final_ref": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+    "candidate_parent": "884d0ad769297132d64eda3f93afd378e87b37f2",
+    "reviewed_paths": [
+      "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/INTEGRATION_PREPARATION_REPORT.md",
+      "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/packages/flutter/PACKAGE_MANIFEST.json",
+      "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/packages/flutter/README.md",
+      "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/packages/flutter/endpoints/flutter-endpoint-inventory.json",
+      "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/evidence/a4-final-bounded-patch/execution-record.txt"
+    ],
+    "review_mode": "read-only",
+    "outcome": "No A4 source files copied, changed, merged, cherry-picked or rerun."
+  },
+  "runtime_method": {
+    "kind": "temporary in-process import and FastAPI TestClient; no live server",
+    "source_module": "api.app from pinned backend checkout",
+    "scratch": "/tmp/agrisense-p2-cp01-runtime-final.4WcOMh/ (outside repository; may not persist)",
+    "limitations": "Temporary dependency versions differ from repository target; model packages unavailable; full generated OpenAPI JSON was copied to the P2 root and hash-recorded."
+  },
+  "not_sources_of_truth": [
+    "A4 mock responses are not current backend truth.",
+    "Crop catalog eligibility is not climate or disease model availability.",
+    "Hardware inventory is an intended BOM, not commissioning proof.",
+    "Temporary TestClient success is not production or Flutter interoperability."
+  ]
+}

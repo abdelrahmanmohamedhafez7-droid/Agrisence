@@ -1,0 +1,62 @@
+{
+  "additionalProperties": false,
+  "description": "Explicit synthetic-state initialization request.",
+  "properties": {
+    "event_id": {
+      "title": "Event Id",
+      "type": "string"
+    },
+    "farm": {
+      "title": "Farm",
+      "type": "string"
+    },
+    "initialization_evidence": {
+      "additionalProperties": true,
+      "title": "Initialization Evidence",
+      "type": "object"
+    },
+    "plot": {
+      "title": "Plot",
+      "type": "string"
+    },
+    "quality": {
+      "default": "ok",
+      "title": "Quality",
+      "type": "string"
+    },
+    "simulation": {
+      "title": "Simulation",
+      "type": "boolean"
+    },
+    "simulation_confirmed": {
+      "title": "Simulation Confirmed",
+      "type": "boolean"
+    },
+    "state": {
+      "title": "State",
+      "type": "string"
+    },
+    "window": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Window"
+    }
+  },
+  "required": [
+    "event_id",
+    "farm",
+    "plot",
+    "state",
+    "initialization_evidence",
+    "simulation",
+    "simulation_confirmed"
+  ],
+  "title": "InitializeVentIn",
+  "type": "object"
+}

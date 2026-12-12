@@ -1,0 +1,78 @@
+{
+  "additionalProperties": false,
+  "description": "Read-only Rule 3 evaluation request (never a mutation).",
+  "properties": {
+    "air_rh": {
+      "$ref": "#/components/schemas/VentMeasurementIn"
+    },
+    "air_t": {
+      "$ref": "#/components/schemas/VentMeasurementIn"
+    },
+    "crop": {
+      "title": "Crop",
+      "type": "string"
+    },
+    "environment": {
+      "default": "greenhouse",
+      "title": "Environment",
+      "type": "string"
+    },
+    "farm": {
+      "title": "Farm",
+      "type": "string"
+    },
+    "outside_rh": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/VentMeasurementIn"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "outside_t": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/VentMeasurementIn"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "plot": {
+      "title": "Plot",
+      "type": "string"
+    },
+    "stage": {
+      "title": "Stage",
+      "type": "string"
+    },
+    "weather_safety": {
+      "$ref": "#/components/schemas/VentWeatherSafetyIn"
+    },
+    "window": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Window"
+    }
+  },
+  "required": [
+    "farm",
+    "plot",
+    "crop",
+    "stage",
+    "air_t",
+    "air_rh",
+    "weather_safety"
+  ],
+  "title": "EvaluateVentIn",
+  "type": "object"
+}

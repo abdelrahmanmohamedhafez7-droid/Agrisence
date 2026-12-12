@@ -1,0 +1,115 @@
+{
+  "additionalProperties": false,
+  "description": "Create a movement-authority operation from server-recomputed evidence.",
+  "properties": {
+    "air_rh": {
+      "$ref": "#/components/schemas/VentMeasurementIn"
+    },
+    "air_t": {
+      "$ref": "#/components/schemas/VentMeasurementIn"
+    },
+    "crop": {
+      "title": "Crop",
+      "type": "string"
+    },
+    "desired_state": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Desired State"
+    },
+    "environment": {
+      "default": "greenhouse",
+      "title": "Environment",
+      "type": "string"
+    },
+    "event_id": {
+      "title": "Event Id",
+      "type": "string"
+    },
+    "farm": {
+      "title": "Farm",
+      "type": "string"
+    },
+    "manual_override_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Manual Override Id"
+    },
+    "outside_rh": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/VentMeasurementIn"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "outside_t": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/VentMeasurementIn"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "plot": {
+      "title": "Plot",
+      "type": "string"
+    },
+    "simulation": {
+      "title": "Simulation",
+      "type": "boolean"
+    },
+    "simulation_confirmed": {
+      "title": "Simulation Confirmed",
+      "type": "boolean"
+    },
+    "stage": {
+      "title": "Stage",
+      "type": "string"
+    },
+    "weather_safety": {
+      "$ref": "#/components/schemas/VentWeatherSafetyIn"
+    },
+    "window": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Window"
+    }
+  },
+  "required": [
+    "event_id",
+    "farm",
+    "plot",
+    "crop",
+    "stage",
+    "air_t",
+    "air_rh",
+    "weather_safety",
+    "simulation",
+    "simulation_confirmed"
+  ],
+  "title": "CreateVentOperationIn",
+  "type": "object"
+}

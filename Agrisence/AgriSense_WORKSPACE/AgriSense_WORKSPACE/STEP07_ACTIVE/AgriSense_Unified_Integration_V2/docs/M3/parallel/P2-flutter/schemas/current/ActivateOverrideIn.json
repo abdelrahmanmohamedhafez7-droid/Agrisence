@@ -1,0 +1,60 @@
+{
+  "additionalProperties": false,
+  "description": "CP04A persistent manual override activation (simulation-only).\n\n``window`` is REQUIRED and explicit — 'a', 'b' or 'group'; a\nwindowless request is rejected by validation and never silently\nexpanded to both windows. ``operator`` is DECLARED simulation\ncontext, never authenticated authorization.",
+  "properties": {
+    "duration_s": {
+      "title": "Duration S",
+      "type": "number"
+    },
+    "event_id": {
+      "title": "Event Id",
+      "type": "string"
+    },
+    "farm": {
+      "title": "Farm",
+      "type": "string"
+    },
+    "operator": {
+      "title": "Operator",
+      "type": "string"
+    },
+    "plot": {
+      "title": "Plot",
+      "type": "string"
+    },
+    "reason": {
+      "title": "Reason",
+      "type": "string"
+    },
+    "requested_position": {
+      "title": "Requested Position",
+      "type": "string"
+    },
+    "simulation": {
+      "title": "Simulation",
+      "type": "boolean"
+    },
+    "simulation_confirmed": {
+      "title": "Simulation Confirmed",
+      "type": "boolean"
+    },
+    "window": {
+      "title": "Window",
+      "type": "string"
+    }
+  },
+  "required": [
+    "event_id",
+    "farm",
+    "plot",
+    "window",
+    "requested_position",
+    "operator",
+    "reason",
+    "duration_s",
+    "simulation",
+    "simulation_confirmed"
+  ],
+  "title": "ActivateOverrideIn",
+  "type": "object"
+}

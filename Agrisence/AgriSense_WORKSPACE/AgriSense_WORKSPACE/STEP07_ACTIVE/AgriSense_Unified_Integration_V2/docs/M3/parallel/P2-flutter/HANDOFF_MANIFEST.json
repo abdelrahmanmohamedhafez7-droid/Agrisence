@@ -1,0 +1,134 @@
+{
+  "checkpoint": "P2_CP01_R1_DURABLE_PUBLICATION",
+  "artifact_root": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/",
+  "source_base": {
+    "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+    "tree": "2857740bc8733b6db5336f855138c854a476c451",
+    "parent": "a3ee12cd525292a9c8678ed53597bb0321155aba"
+  },
+  "a4_reference": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+  "publication_target": {
+    "ref": "refs/heads/parallel/p2-flutter-handoff",
+    "precondition_head": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+    "precondition_matches_base": true,
+    "published_cp01_commit": null,
+    "remote_write_performed": false
+  },
+  "integrity_manifest": "manifests/artifact-manifest.json",
+  "required_artifact_filename_mappings": [
+    {
+      "required_path": "README.md",
+      "provided_path": "README.md",
+      "status": "EXACT_PATH"
+    },
+    {
+      "required_path": "STATUS.md",
+      "provided_path": "STATUS.md",
+      "status": "EXACT_PATH"
+    },
+    {
+      "required_path": "STATUS.json",
+      "provided_path": "STATUS.json",
+      "status": "ADDED_FOR_R1_CURRENT_RECEIPT"
+    },
+    {
+      "required_path": "HANDOFF_MANIFEST.json",
+      "provided_path": "HANDOFF_MANIFEST.json",
+      "status": "ADDED_FOR_R1_CANONICAL_PATH_MAP"
+    },
+    {
+      "required_path": "CHANGELOG.md",
+      "provided_path": "CHANGELOG.md",
+      "status": "ADDED_CP01_R1_HISTORY"
+    },
+    {
+      "required_path": "RECOVERY.md",
+      "provided_path": "RECOVERY.md",
+      "status": "EXACT_PATH"
+    },
+    {
+      "required_path": "SOURCE_PROVENANCE.json",
+      "provided_path": "SOURCE_PROVENANCE.json",
+      "status": "BYTE_IDENTICAL_COPY_OF_manifests/source-manifest.json"
+    },
+    {
+      "required_path": "A4_REUSE_AND_COMPATIBILITY_REPORT.md",
+      "provided_path": "compatibility/A4-reuse-and-compatibility.md",
+      "status": "JUSTIFIED_FILENAME_MAPPING",
+      "justification": "Same complete read-only A4 reuse/compatibility report; preserved original path."
+    },
+    {
+      "required_path": "API_ENDPOINT_INVENTORY.json",
+      "provided_path": "contracts/endpoint-inventory.json",
+      "status": "JUSTIFIED_FILENAME_MAPPING",
+      "justification": "Same complete 56-operation OpenAPI inventory plus explicit schema-hidden source route; preserved original path."
+    },
+    {
+      "required_path": "OPENAPI_CURRENT.json",
+      "provided_path": "contracts/openapi-current.json",
+      "status": "JUSTIFIED_FILENAME_MAPPING",
+      "justification": "Complete raw generated OpenAPI file; exact SHA-256 recorded."
+    },
+    {
+      "required_path": "CONTRACT_MANIFEST.json",
+      "provided_path": "manifests/contract-manifest.json",
+      "status": "JUSTIFIED_FILENAME_MAPPING",
+      "justification": "Same current OpenAPI/schema/fixture contract manifest."
+    },
+    {
+      "required_path": "CURRENT_FUTURE_CONTRACT_GAP_MATRIX.md",
+      "provided_path": "gaps/current-future-gap-matrix.md",
+      "status": "JUSTIFIED_FILENAME_MAPPING",
+      "justification": "Same current/future/blocked contract gap matrix."
+    },
+    {
+      "required_path": "JOURNEY_RULE_MODEL_APPLICABILITY.md",
+      "provided_path": "journeys/journey-rule-model-applicability.md",
+      "status": "JUSTIFIED_FILENAME_MAPPING",
+      "justification": "Same six-journey, rule/model applicability and safety analysis."
+    },
+    {
+      "required_path": "schemas/current/",
+      "provided_path": "schemas/current/",
+      "status": "ADDED_VERBATIM_COMPONENT_EXTRACTIONS",
+      "justification": "22 JSON component-schema objects serialized from the pinned raw OpenAPI plus mapping manifest."
+    },
+    {
+      "required_path": "fixtures/current/",
+      "provided_path": "fixtures/current/README.md",
+      "status": "NO_CURRENT_FIXTURE_FILES",
+      "justification": "No reusable P2 fixtures were established; README records zero fixture files and references the observed negative evidence."
+    },
+    {
+      "required_path": "evidence/cp01/",
+      "provided_path": "evidence/cp01/",
+      "status": "ADDED_RAW_AND_COPIED_CP01_EVIDENCE"
+    }
+  ],
+  "contract_snapshot": {
+    "openapi_version": "3.1.0",
+    "api_version": "1.2.4",
+    "paths": 48,
+    "operations": 56,
+    "schemas": 22,
+    "registered_source_routes": 57,
+    "schema_hidden_route": "GET /health"
+  },
+  "fixture_status": {
+    "verified_current_fixture_files": 0,
+    "note": "No fixture fabricated or promoted; exact negative validation is evidence only."
+  },
+  "acceptance": {
+    "lane_accepted": false,
+    "project_accepted": false
+  },
+  "scope": {
+    "changed_paths": "CP01 artifact paths are confined to the P2 owned root; the active branch pre-existing F04 commit is separately recorded as out of scope and was not published.",
+    "shared_source_changed": false,
+    "a4_changed_or_rerun": false,
+    "flutter_runtime_verified": false,
+    "physical_actuation_performed": false
+  },
+  "publication_blocker": "The fixed active Arena branch cannot be published to the distinct P2 ref from this allocation; its existing commit directly above the pinned base adds/modifies three F04 Central evidence paths outside the P2-only change boundary. No branch switch, alternate branch creation, or push was attempted.",
+  "next_action": "INDEPENDENT_P2_CENTRAL_CP01_REVIEW_AFTER_DESIGNATED_BRANCH_PUBLICATION"
+}

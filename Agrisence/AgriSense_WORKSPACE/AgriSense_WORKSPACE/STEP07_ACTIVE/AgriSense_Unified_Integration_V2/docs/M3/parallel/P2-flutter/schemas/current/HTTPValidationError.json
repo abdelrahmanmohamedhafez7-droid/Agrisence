@@ -1,0 +1,13 @@
+{
+  "properties": {
+    "detail": {
+      "items": {
+        "$ref": "#/components/schemas/ValidationError"
+      },
+      "title": "Detail",
+      "type": "array"
+    }
+  },
+  "title": "HTTPValidationError",
+  "type": "object"
+}

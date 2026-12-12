@@ -1,0 +1,97 @@
+{
+  "captured_at_utc": "2026-12-12T15:42:53Z",
+  "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
+  "origin_redacted": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+  "remote_heads_before_count": 30,
+  "remote_heads_before_inventory": "remote-refs-prepublication.txt",
+  "remote_refs_changed_since_inventory": false,
+  "remote_ref_changes_since_inventory": {
+    "added_or_changed": {},
+    "removed": []
+  },
+  "target_ref": "refs/heads/parallel/p2-flutter-handoff",
+  "git_ls_remote_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "authenticated_github_api_readback": {
+    "status": "SUCCESS",
+    "ref": "refs/heads/parallel/p2-flutter-handoff",
+    "sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+    "object_type": "commit"
+  },
+  "target_equals_expected_base": true,
+  "expected_base": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "expected_base_tree": "2857740bc8733b6db5336f855138c854a476c451",
+  "expected_base_parent": "a3ee12cd525292a9c8678ed53597bb0321155aba",
+  "target_tree": "2857740bc8733b6db5336f855138c854a476c451",
+  "target_parent": "a3ee12cd525292a9c8678ed53597bb0321155aba",
+  "fetch_status": "SUCCESS",
+  "fetch_head": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "base_ancestry": "PASS",
+  "local_allocation": {
+    "branch": "arena/62c0e77d-agrisence",
+    "branch_status": "active",
+    "head": "d62fd8313f1ff9d566c381ac1e784a943cdc9d33",
+    "tree": "fa6eb64b967191f623cd9d77be261beb8df5e14b",
+    "parent": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+    "shallow": false,
+    "tracked_or_staged_changes": 0,
+    "untracked_status_entries": 56,
+    "all_untracked_paths_within_p2": true
+  },
+  "existing_head_commit_changed_paths": [
+    "A\tAgrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/13_FINAL_REGRESSION.md",
+    "M\tAgrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/99_EVIDENCE_MANIFEST.txt",
+    "A\tAgrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/junit-g8-full-population.xml"
+  ],
+  "checkpoint_commit_created": false,
+  "push_exit_code": "NOT_EXECUTED",
+  "remote_refs_written": 0,
+  "reason": "Publishing the fixed Arena branch would include three already-committed F04 Central evidence paths outside the P2 owned root. No checkout/branch switch was performed; therefore no commit was built on the clean target base and no push was attempted.",
+  "openapi_file": {
+    "path": "contracts/openapi-current.json",
+    "bytes": 106799,
+    "sha256": "8c86923bf41a9c2d5d220ca948dafe1fb1dc46c963aa5a8faeda5089df431cf8"
+  },
+  "next_action": "INDEPENDENT_P2_CENTRAL_CP01_REVIEW_AFTER_DESIGNATED_BRANCH_PUBLICATION",
+  "post_addition_local_validation": {
+    "result": "PASS",
+    "regular_files_in_p2_package": 56,
+    "json_files_parsed": 37,
+    "artifact_manifest_entries": 55,
+    "artifact_hashes_and_byte_counts_verified": 55,
+    "artifact_manifest_self_hash": "NOT_APPLICABLE_BY_DESIGN",
+    "pinned_source_paths_and_blob_ids_verified": 15,
+    "a4_manifest_artifacts_size_and_sha_verified": 76,
+    "a4_json_artifacts_parsed": 70,
+    "raw_openapi": {
+      "version": "3.1.0",
+      "bytes": 106799,
+      "sha256": "8c86923bf41a9c2d5d220ca948dafe1fb1dc46c963aa5a8faeda5089df431cf8"
+    },
+    "contract": {
+      "paths": 48,
+      "operations": 56,
+      "method_counts": {
+        "GET": 27,
+        "POST": 21,
+        "PUT": 4,
+        "DELETE": 4
+      },
+      "component_schemas": 22
+    },
+    "component_schema_files_equal_raw_openapi_objects": 22,
+    "routes": {
+      "registered": 57,
+      "openapi_visible": 56,
+      "hidden": [
+        {
+          "method": "GET",
+          "path": "/health"
+        }
+      ],
+      "a4_route_set_exact_match": 57
+    },
+    "retained_testclient_evidence": "8 read-only GETs returned 200; one extra-field WorkflowRequest POST returned 422 before handler; climate buffer unchanged; not rerun",
+    "credential_pattern_scan": "PASS_NO_HIGH_CONFIDENCE_CREDENTIALS_FOUND",
+    "runtime_campaign_repeated": false
+  }
+}

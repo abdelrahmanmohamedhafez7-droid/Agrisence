@@ -1,0 +1,47 @@
+{
+  "properties": {
+    "crop_type": {
+      "title": "Crop Type",
+      "type": "string"
+    },
+    "file": {
+      "contentMediaType": "application/octet-stream",
+      "format": "binary",
+      "title": "File",
+      "type": "string"
+    },
+    "model_version": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Model Version"
+    },
+    "setting": {
+      "default": "greenhouse",
+      "title": "Setting",
+      "type": "string"
+    },
+    "stage": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Stage"
+    }
+  },
+  "required": [
+    "file",
+    "crop_type"
+  ],
+  "title": "Body_disease_predict_api_v1_disease_predict_post",
+  "type": "object"
+}

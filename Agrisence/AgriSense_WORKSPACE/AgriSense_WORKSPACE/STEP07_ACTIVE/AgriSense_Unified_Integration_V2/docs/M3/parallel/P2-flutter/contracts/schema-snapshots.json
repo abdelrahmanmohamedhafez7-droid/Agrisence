@@ -1,0 +1,161 @@
+{
+  "artifact": "Focused pinned-source schema snapshots for P2 CP01",
+  "source_commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "openapi_version": "3.1.0",
+  "api_version": "1.2.4",
+  "schema_total_in_extracted_openapi": 22,
+  "snapshot_kind": "review summary projected from imported app.openapi(); not a verbatim JSON Schema/OpenAPI file",
+  "full_raw_openapi_in_p2": true,
+  "raw_openapi_path": "contracts/openapi-current.json",
+  "raw_openapi_bytes": 106799,
+  "raw_openapi_sha256": "8c86923bf41a9c2d5d220ca948dafe1fb1dc46c963aa5a8faeda5089df431cf8",
+  "nullability_and_constraints_note": "This summary includes only the explicitly transcribed fields, required lists, enums, strictness, and constraints shown below. For omitted field-level nullability/defaults/format constraints, consult the complete generated contracts/openapi-current.json included beside this file. Do not infer constraints from a field name.",
+  "component_schema_names": [
+    "ActivateOverrideIn",
+    "Body_disease_predict_api_v1_disease_predict_post",
+    "Body_monitor_with_optional_image_api_v1_workflow_monitor_post",
+    "ConfirmedIrrigationIn",
+    "CreatePumpOperationIn",
+    "CreateVentOperationIn",
+    "CycleContext",
+    "CycleVentSafetyIn",
+    "EvaluateVentIn",
+    "HTTPValidationError",
+    "InitializeVentIn",
+    "IrrigationStateIn",
+    "ObserveVentSafetyIn",
+    "PrePlantingRequest",
+    "ReadingIn",
+    "ReleaseOverrideIn",
+    "TransitionPumpOperationIn",
+    "TransitionVentIn",
+    "ValidationError",
+    "VentMeasurementIn",
+    "VentWeatherSafetyIn",
+    "WorkflowRequest"
+  ],
+  "focused_schemas": [
+    {
+      "name": "PrePlantingRequest",
+      "additionalProperties": false,
+      "required": ["environment", "soil"],
+      "properties": ["environment", "farm", "greenhouse_observations", "growing_medium", "measurement_methods", "plot", "soil", "soil_type", "target_crop", "weather", "weather_latitude", "weather_longitude", "weather_region", "weather_source"],
+      "known_constraints": {"environment_pattern": "^(open_field|greenhouse)$"},
+      "meaning": "Rule 1/2 pre-planting request; no actuation."
+    },
+    {
+      "name": "WorkflowRequest",
+      "additionalProperties": false,
+      "required": ["environment", "scenario"],
+      "properties": ["climate_context", "crop", "disease_model_version", "environment", "farm", "farm_region", "greenhouse_capability", "greenhouse_observations", "growing_medium", "irrigation", "measurement_methods", "month", "planting_date", "planting_intent", "plot", "run_climate_cycle", "scenario", "soil", "soil_type", "stage", "weather", "weather_latitude", "weather_longitude", "weather_region", "weather_source"],
+      "known_constraints": {"environment_enum": ["open_field", "greenhouse"], "scenario_enum": ["recommend_crop", "plant_selected_crop", "monitor_existing_crop"], "run_climate_cycle_default": false, "stage_default": "vegetative"},
+      "meaning": "Unified evaluate request; extra top-level properties are rejected."
+    },
+    {
+      "name": "CycleContext",
+      "required": ["crop", "stage"],
+      "properties": ["crop", "devices", "environment", "farm", "irrigation", "local_datetime", "lux_series", "medium", "moisture_method", "plot", "ppfd_series", "soil_analysis", "soil_moisture", "stage", "ventilation_safety", "water_level"],
+      "known_constraints": {"environment_default": "greenhouse"},
+      "meaning": "Existing-crop cycle context. This route was not called; it may consume scoped buffered climate history and other state."
+    },
+    {
+      "name": "ReadingIn",
+      "additionalProperties": true,
+      "required": [],
+      "properties": ["external", "farm", "features", "plot", "sensors", "timestamp"],
+      "meaning": "Backward-compatible flexible climate-reading input. Farm/plot partition buffer scope, not authentication. Additional properties are allowed; unit mapping must still follow the validated registry/feature contract."
+    },
+    {
+      "name": "CreatePumpOperationIn",
+      "additionalProperties": false,
+      "required": ["event_id", "crop", "stage", "environment", "medium", "moisture_method", "simulation", "simulation_confirmed", "moisture", "dose"],
+      "properties": ["actual_flow_ml", "crop", "dose", "environment", "event_id", "farm", "low_tank_pct", "medium", "moisture", "moisture_method", "payload", "plot", "require_flow_feedback", "simulation", "simulation_confirmed", "stage", "water_level", "water_source"],
+      "meaning": "Software-only simulated pump operation. Server recomputes Rule 4 and derives authority parameters; caller-proposed dose/limits/runtime/flow/tolerance are not accepted as authority. Both simulation opt-in booleans are required. Not a farmer/public action."
+    },
+    {
+      "name": "TransitionPumpOperationIn",
+      "additionalProperties": false,
+      "required": ["event_id", "event_type", "expected_version", "simulation", "simulation_confirmed"],
+      "properties": ["event_id", "event_type", "evidence", "expected_version", "farm", "plot", "simulation", "simulation_confirmed"],
+      "meaning": "Simulation state-machine transition only; strict version and double opt-in checks. Mutation was not called."
+    },
+    {
+      "name": "VentMeasurementIn",
+      "additionalProperties": false,
+      "required": ["value", "unit", "timestamp", "quality", "source"],
+      "properties": ["quality", "source", "timestamp", "unit", "value"],
+      "known_constraints": {"timestamp_format": "date-time", "value_type": "number"},
+      "meaning": "Explicit measurement provenance and units are required; no unit or source may be inferred."
+    },
+    {
+      "name": "VentWeatherSafetyIn",
+      "additionalProperties": false,
+      "required": ["provenance", "hazard_state", "quality", "timestamp", "scope"],
+      "properties": ["hazard_state", "provenance", "quality", "rain_mm", "scope", "timestamp", "wind_speed_m_s"],
+      "meaning": "Explicit scoped weather-safety evidence; hazard is a label, not an inferred numeric threshold."
+    },
+    {
+      "name": "EvaluateVentIn",
+      "additionalProperties": false,
+      "required": ["farm", "plot", "crop", "stage", "air_t", "air_rh", "weather_safety"],
+      "properties": ["air_rh", "air_t", "crop", "environment", "farm", "outside_rh", "outside_t", "plot", "stage", "weather_safety", "window"],
+      "meaning": "Read-only Rule 3 simulation evaluation; environment defaults to greenhouse. Not proof of physical control."
+    },
+    {
+      "name": "CreateVentOperationIn",
+      "additionalProperties": false,
+      "required": ["event_id", "farm", "plot", "crop", "stage", "air_t", "air_rh", "weather_safety", "simulation", "simulation_confirmed"],
+      "properties": ["air_rh", "air_t", "crop", "desired_state", "environment", "event_id", "farm", "manual_override_id", "outside_rh", "outside_t", "plot", "simulation", "simulation_confirmed", "stage", "weather_safety", "window"],
+      "meaning": "Simulation-only lifecycle operation created from server-recomputed evidence; no physical actuator adapter is enabled."
+    },
+    {
+      "name": "TransitionVentIn",
+      "additionalProperties": false,
+      "required": ["event_id", "event_type", "expected_version", "farm", "plot", "simulation", "simulation_confirmed"],
+      "properties": ["air_rh", "air_t", "event_id", "event_type", "evidence", "evidence_timestamp", "expected_version", "farm", "outside_rh", "outside_t", "plot", "provenance", "reason", "reported_quality", "reported_state", "simulation", "simulation_confirmed", "weather_safety", "window"],
+      "known_constraints": {"event_allowlist": ["acknowledge", "movement_start", "result_pending", "confirm", "fail", "cancel"]},
+      "meaning": "Simulation lifecycle event; report/confirmation is not physical truth. Window A and Window B remain independently scoped."
+    },
+    {
+      "name": "ObserveVentSafetyIn",
+      "additionalProperties": false,
+      "required": ["farm", "plot", "air_t", "air_rh", "weather_safety"],
+      "properties": ["air_rh", "air_t", "farm", "outside_rh", "outside_t", "plot", "weather_safety", "window"],
+      "meaning": "Simulation service observation input; no observation route was called in CP01."
+    },
+    {
+      "name": "ActivateOverrideIn",
+      "additionalProperties": false,
+      "required": ["event_id", "farm", "plot", "window", "requested_position", "operator", "reason", "duration_s", "simulation", "simulation_confirmed"],
+      "properties": ["duration_s", "event_id", "farm", "operator", "plot", "reason", "requested_position", "simulation", "simulation_confirmed", "window"],
+      "meaning": "Persistent manual override is explicitly simulation-only. Operator is declared context, not authenticated authorization. A window is explicit; no silent expansion to both."
+    },
+    {
+      "name": "Body_disease_predict_api_v1_disease_predict_post",
+      "required": ["file", "crop_type"],
+      "properties": ["crop_type", "file", "model_version", "setting", "stage"],
+      "known_constraints": {"file_content_media_type": "application/octet-stream / binary", "setting_default": "greenhouse"},
+      "meaning": "Multipart image inference request; not itself a diagnosis or a public login contract."
+    },
+    {
+      "name": "Body_monitor_with_optional_image_api_v1_workflow_monitor_post",
+      "required": ["request_json"],
+      "properties": ["file", "request_json"],
+      "meaning": "Multipart monitor request; optional image plus serialized WorkflowRequest; no monitor execution in CP01."
+    },
+    {
+      "name": "IrrigationStateIn",
+      "required": ["crop", "state"],
+      "properties": ["crop", "farm", "medium", "moisture_method", "plot", "state"],
+      "meaning": "State persistence route is protected for trusted internal adapter use; not a public farmer write."
+    },
+    {
+      "name": "ConfirmedIrrigationIn",
+      "required": ["crop", "event_id", "timestamp", "delivered_ml"],
+      "properties": ["crop", "delivered_ml", "event_id", "farm", "medium", "moisture_method", "moisture_vwc_pct", "plot", "timestamp"],
+      "known_constraints": {"delivered_ml_exclusive_minimum": 0, "moisture_vwc_pct_range": [0, 100], "timestamp_format": "date-time"},
+      "meaning": "Records measured delivery via trusted internal adapter. A recommendation is not a measured delivery."
+    }
+  ],
+  "fixture_policy": "No positive or negative fixture is promoted from A4. The one negative validation request is recorded as observed evidence, not a reusable successful-workflow fixture. See fixtures/README.md."
+}

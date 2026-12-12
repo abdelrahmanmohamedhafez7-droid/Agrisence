@@ -1,0 +1,179 @@
+{
+  "properties": {
+    "crop": {
+      "title": "Crop",
+      "type": "string"
+    },
+    "devices": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Devices"
+    },
+    "environment": {
+      "default": "greenhouse",
+      "title": "Environment",
+      "type": "string"
+    },
+    "farm": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Farm"
+    },
+    "irrigation": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Irrigation"
+    },
+    "local_datetime": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Local Datetime"
+    },
+    "lux_series": {
+      "anyOf": [
+        {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Lux Series"
+    },
+    "medium": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Medium"
+    },
+    "moisture_method": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Moisture Method"
+    },
+    "plot": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Plot"
+    },
+    "ppfd_series": {
+      "anyOf": [
+        {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Ppfd Series"
+    },
+    "soil_analysis": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Soil Analysis"
+    },
+    "soil_moisture": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Soil Moisture"
+    },
+    "stage": {
+      "title": "Stage",
+      "type": "string"
+    },
+    "ventilation_safety": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/CycleVentSafetyIn"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "water_level": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Water Level"
+    }
+  },
+  "required": [
+    "crop",
+    "stage"
+  ],
+  "title": "CycleContext",
+  "type": "object"
+}

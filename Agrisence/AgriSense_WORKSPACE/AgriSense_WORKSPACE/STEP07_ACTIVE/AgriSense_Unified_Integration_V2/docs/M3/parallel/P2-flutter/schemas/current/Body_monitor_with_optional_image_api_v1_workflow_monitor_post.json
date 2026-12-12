@@ -1,0 +1,26 @@
+{
+  "properties": {
+    "file": {
+      "anyOf": [
+        {
+          "contentMediaType": "application/octet-stream",
+          "format": "binary",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "File"
+    },
+    "request_json": {
+      "title": "Request Json",
+      "type": "string"
+    }
+  },
+  "required": [
+    "request_json"
+  ],
+  "title": "Body_monitor_with_optional_image_api_v1_workflow_monitor_post",
+  "type": "object"
+}

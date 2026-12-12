@@ -1,0 +1,63 @@
+{
+  "additionalProperties": false,
+  "description": "Read-only observation; operation context comes from the server.",
+  "properties": {
+    "air_rh": {
+      "$ref": "#/components/schemas/VentMeasurementIn"
+    },
+    "air_t": {
+      "$ref": "#/components/schemas/VentMeasurementIn"
+    },
+    "farm": {
+      "title": "Farm",
+      "type": "string"
+    },
+    "outside_rh": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/VentMeasurementIn"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "outside_t": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/VentMeasurementIn"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "plot": {
+      "title": "Plot",
+      "type": "string"
+    },
+    "weather_safety": {
+      "$ref": "#/components/schemas/VentWeatherSafetyIn"
+    },
+    "window": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Window"
+    }
+  },
+  "required": [
+    "farm",
+    "plot",
+    "air_t",
+    "air_rh",
+    "weather_safety"
+  ],
+  "title": "ObserveVentSafetyIn",
+  "type": "object"
+}

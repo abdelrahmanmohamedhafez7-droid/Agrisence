@@ -1,0 +1,36 @@
+{
+  "additionalProperties": false,
+  "description": "One measurement in a vent-simulation request.\n\nExplicit value/unit/timestamp/quality/source — never inferred; units and\nquality are preserved verbatim into the service. Outside units and bad\ntimestamps/qualities fail fast at the HTTP boundary.",
+  "properties": {
+    "quality": {
+      "title": "Quality",
+      "type": "string"
+    },
+    "source": {
+      "title": "Source",
+      "type": "string"
+    },
+    "timestamp": {
+      "format": "date-time",
+      "title": "Timestamp",
+      "type": "string"
+    },
+    "unit": {
+      "title": "Unit",
+      "type": "string"
+    },
+    "value": {
+      "title": "Value",
+      "type": "number"
+    }
+  },
+  "required": [
+    "value",
+    "unit",
+    "timestamp",
+    "quality",
+    "source"
+  ],
+  "title": "VentMeasurementIn",
+  "type": "object"
+}

@@ -1,0 +1,63 @@
+{
+  "properties": {
+    "crop": {
+      "title": "Crop",
+      "type": "string"
+    },
+    "farm": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Farm"
+    },
+    "medium": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Medium"
+    },
+    "moisture_method": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Moisture Method"
+    },
+    "plot": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Plot"
+    },
+    "state": {
+      "additionalProperties": true,
+      "title": "State",
+      "type": "object"
+    }
+  },
+  "required": [
+    "crop",
+    "state"
+  ],
+  "title": "IrrigationStateIn",
+  "type": "object"
+}

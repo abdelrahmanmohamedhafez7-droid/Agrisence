@@ -1,0 +1,87 @@
+{
+  "properties": {
+    "crop": {
+      "title": "Crop",
+      "type": "string"
+    },
+    "delivered_ml": {
+      "exclusiveMinimum": 0.0,
+      "title": "Delivered Ml",
+      "type": "number"
+    },
+    "event_id": {
+      "title": "Event Id",
+      "type": "string"
+    },
+    "farm": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Farm"
+    },
+    "medium": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Medium"
+    },
+    "moisture_method": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Moisture Method"
+    },
+    "moisture_vwc_pct": {
+      "anyOf": [
+        {
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Moisture Vwc Pct"
+    },
+    "plot": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Plot"
+    },
+    "timestamp": {
+      "format": "date-time",
+      "title": "Timestamp",
+      "type": "string"
+    }
+  },
+  "required": [
+    "crop",
+    "event_id",
+    "timestamp",
+    "delivered_ml"
+  ],
+  "title": "ConfirmedIrrigationIn",
+  "type": "object"
+}

@@ -1,0 +1,4058 @@
+{
+  "components": {
+    "schemas": {
+      "ActivateOverrideIn": {
+        "additionalProperties": false,
+        "description": "CP04A persistent manual override activation (simulation-only).\n\n``window`` is REQUIRED and explicit — 'a', 'b' or 'group'; a\nwindowless request is rejected by validation and never silently\nexpanded to both windows. ``operator`` is DECLARED simulation\ncontext, never authenticated authorization.",
+        "properties": {
+          "duration_s": {
+            "title": "Duration S",
+            "type": "number"
+          },
+          "event_id": {
+            "title": "Event Id",
+            "type": "string"
+          },
+          "farm": {
+            "title": "Farm",
+            "type": "string"
+          },
+          "operator": {
+            "title": "Operator",
+            "type": "string"
+          },
+          "plot": {
+            "title": "Plot",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "requested_position": {
+            "title": "Requested Position",
+            "type": "string"
+          },
+          "simulation": {
+            "title": "Simulation",
+            "type": "boolean"
+          },
+          "simulation_confirmed": {
+            "title": "Simulation Confirmed",
+            "type": "boolean"
+          },
+          "window": {
+            "title": "Window",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event_id",
+          "farm",
+          "plot",
+          "window",
+          "requested_position",
+          "operator",
+          "reason",
+          "duration_s",
+          "simulation",
+          "simulation_confirmed"
+        ],
+        "title": "ActivateOverrideIn",
+        "type": "object"
+      },
+      "Body_disease_predict_api_v1_disease_predict_post": {
+        "properties": {
+          "crop_type": {
+            "title": "Crop Type",
+            "type": "string"
+          },
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "format": "binary",
+            "title": "File",
+            "type": "string"
+          },
+          "model_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Version"
+          },
+          "setting": {
+            "default": "greenhouse",
+            "title": "Setting",
+            "type": "string"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage"
+          }
+        },
+        "required": [
+          "file",
+          "crop_type"
+        ],
+        "title": "Body_disease_predict_api_v1_disease_predict_post",
+        "type": "object"
+      },
+      "Body_monitor_with_optional_image_api_v1_workflow_monitor_post": {
+        "properties": {
+          "file": {
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File"
+          },
+          "request_json": {
+            "title": "Request Json",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_json"
+        ],
+        "title": "Body_monitor_with_optional_image_api_v1_workflow_monitor_post",
+        "type": "object"
+      },
+      "ConfirmedIrrigationIn": {
+        "properties": {
+          "crop": {
+            "title": "Crop",
+            "type": "string"
+          },
+          "delivered_ml": {
+            "exclusiveMinimum": 0.0,
+            "title": "Delivered Ml",
+            "type": "number"
+          },
+          "event_id": {
+            "title": "Event Id",
+            "type": "string"
+          },
+          "farm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Farm"
+          },
+          "medium": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Medium"
+          },
+          "moisture_method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Moisture Method"
+          },
+          "moisture_vwc_pct": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Moisture Vwc Pct"
+          },
+          "plot": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plot"
+          },
+          "timestamp": {
+            "format": "date-time",
+            "title": "Timestamp",
+            "type": "string"
+          }
+        },
+        "required": [
+          "crop",
+          "event_id",
+          "timestamp",
+          "delivered_ml"
+        ],
+        "title": "ConfirmedIrrigationIn",
+        "type": "object"
+      },
+      "CreatePumpOperationIn": {
+        "additionalProperties": false,
+        "description": "Inbound create payload for a software-only simulated pump operation.\n\nCarries the decision inputs only: the server re-evaluates the common\nRule 4 decision (atomic recomputation) and derives every authority\nparameter — dose, limits, runtime, flow, tolerance — from that validated\ndecision. Caller-supplied dose, limits, runtime, flow or tolerance are\nnot accepted (extra fields are forbidden). Requires the software-only\nsimulation double opt-in (both literal booleans must be true).",
+        "properties": {
+          "actual_flow_ml": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actual Flow Ml"
+          },
+          "crop": {
+            "title": "Crop",
+            "type": "string"
+          },
+          "dose": {
+            "additionalProperties": true,
+            "title": "Dose",
+            "type": "object"
+          },
+          "environment": {
+            "title": "Environment",
+            "type": "string"
+          },
+          "event_id": {
+            "title": "Event Id",
+            "type": "string"
+          },
+          "farm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Farm"
+          },
+          "low_tank_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Low Tank Pct"
+          },
+          "medium": {
+            "title": "Medium",
+            "type": "string"
+          },
+          "moisture": {
+            "additionalProperties": true,
+            "title": "Moisture",
+            "type": "object"
+          },
+          "moisture_method": {
+            "title": "Moisture Method",
+            "type": "string"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "title": "Payload",
+            "type": "object"
+          },
+          "plot": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plot"
+          },
+          "require_flow_feedback": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Require Flow Feedback"
+          },
+          "simulation": {
+            "title": "Simulation",
+            "type": "boolean"
+          },
+          "simulation_confirmed": {
+            "title": "Simulation Confirmed",
+            "type": "boolean"
+          },
+          "stage": {
+            "title": "Stage",
+            "type": "string"
+          },
+          "water_level": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Water Level"
+          },
+          "water_source": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Water Source"
+          }
+        },
+        "required": [
+          "event_id",
+          "crop",
+          "stage",
+          "environment",
+          "medium",
+          "moisture_method",
+          "simulation",
+          "simulation_confirmed",
+          "moisture",
+          "dose"
+        ],
+        "title": "CreatePumpOperationIn",
+        "type": "object"
+      },
+      "CreateVentOperationIn": {
+        "additionalProperties": false,
+        "description": "Create a movement-authority operation from server-recomputed evidence.",
+        "properties": {
+          "air_rh": {
+            "$ref": "#/components/schemas/VentMeasurementIn"
+          },
+          "air_t": {
+            "$ref": "#/components/schemas/VentMeasurementIn"
+          },
+          "crop": {
+            "title": "Crop",
+            "type": "string"
+          },
+          "desired_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Desired State"
+          },
+          "environment": {
+            "default": "greenhouse",
+            "title": "Environment",
+            "type": "string"
+          },
+          "event_id": {
+            "title": "Event Id",
+            "type": "string"
+          },
+          "farm": {
+            "title": "Farm",
+            "type": "string"
+          },
+          "manual_override_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manual Override Id"
+          },
+          "outside_rh": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VentMeasurementIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "outside_t": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VentMeasurementIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "plot": {
+            "title": "Plot",
+            "type": "string"
+          },
+          "simulation": {
+            "title": "Simulation",
+            "type": "boolean"
+          },
+          "simulation_confirmed": {
+            "title": "Simulation Confirmed",
+            "type": "boolean"
+          },
+          "stage": {
+            "title": "Stage",
+            "type": "string"
+          },
+          "weather_safety": {
+            "$ref": "#/components/schemas/VentWeatherSafetyIn"
+          },
+          "window": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window"
+          }
+        },
+        "required": [
+          "event_id",
+          "farm",
+          "plot",
+          "crop",
+          "stage",
+          "air_t",
+          "air_rh",
+          "weather_safety",
+          "simulation",
+          "simulation_confirmed"
+        ],
+        "title": "CreateVentOperationIn",
+        "type": "object"
+      },
+      "CycleContext": {
+        "properties": {
+          "crop": {
+            "title": "Crop",
+            "type": "string"
+          },
+          "devices": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Devices"
+          },
+          "environment": {
+            "default": "greenhouse",
+            "title": "Environment",
+            "type": "string"
+          },
+          "farm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Farm"
+          },
+          "irrigation": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Irrigation"
+          },
+          "local_datetime": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Local Datetime"
+          },
+          "lux_series": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lux Series"
+          },
+          "medium": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Medium"
+          },
+          "moisture_method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Moisture Method"
+          },
+          "plot": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plot"
+          },
+          "ppfd_series": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ppfd Series"
+          },
+          "soil_analysis": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Soil Analysis"
+          },
+          "soil_moisture": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Soil Moisture"
+          },
+          "stage": {
+            "title": "Stage",
+            "type": "string"
+          },
+          "ventilation_safety": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CycleVentSafetyIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "water_level": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Water Level"
+          }
+        },
+        "required": [
+          "crop",
+          "stage"
+        ],
+        "title": "CycleContext",
+        "type": "object"
+      },
+      "CycleVentSafetyIn": {
+        "additionalProperties": false,
+        "description": "Explicit safety evidence; model features do not supply provenance.",
+        "properties": {
+          "air_rh": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VentMeasurementIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "air_t": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VentMeasurementIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "outside_rh": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VentMeasurementIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "outside_t": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VentMeasurementIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "weather_safety": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VentWeatherSafetyIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "window": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window"
+          }
+        },
+        "title": "CycleVentSafetyIn",
+        "type": "object"
+      },
+      "EvaluateVentIn": {
+        "additionalProperties": false,
+        "description": "Read-only Rule 3 evaluation request (never a mutation).",
+        "properties": {
+          "air_rh": {
+            "$ref": "#/components/schemas/VentMeasurementIn"
+          },
+          "air_t": {
+            "$ref": "#/components/schemas/VentMeasurementIn"
+          },
+          "crop": {
+            "title": "Crop",
+            "type": "string"
+          },
+          "environment": {
+            "default": "greenhouse",
+            "title": "Environment",
+            "type": "string"
+          },
+          "farm": {
+            "title": "Farm",
+            "type": "string"
+          },
+          "outside_rh": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VentMeasurementIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "outside_t": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VentMeasurementIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "plot": {
+            "title": "Plot",
+            "type": "string"
+          },
+          "stage": {
+            "title": "Stage",
+            "type": "string"
+          },
+          "weather_safety": {
+            "$ref": "#/components/schemas/VentWeatherSafetyIn"
+          },
+          "window": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window"
+          }
+        },
+        "required": [
+          "farm",
+          "plot",
+          "crop",
+          "stage",
+          "air_t",
+          "air_rh",
+          "weather_safety"
+        ],
+        "title": "EvaluateVentIn",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "InitializeVentIn": {
+        "additionalProperties": false,
+        "description": "Explicit synthetic-state initialization request.",
+        "properties": {
+          "event_id": {
+            "title": "Event Id",
+            "type": "string"
+          },
+          "farm": {
+            "title": "Farm",
+            "type": "string"
+          },
+          "initialization_evidence": {
+            "additionalProperties": true,
+            "title": "Initialization Evidence",
+            "type": "object"
+          },
+          "plot": {
+            "title": "Plot",
+            "type": "string"
+          },
+          "quality": {
+            "default": "ok",
+            "title": "Quality",
+            "type": "string"
+          },
+          "simulation": {
+            "title": "Simulation",
+            "type": "boolean"
+          },
+          "simulation_confirmed": {
+            "title": "Simulation Confirmed",
+            "type": "boolean"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          },
+          "window": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window"
+          }
+        },
+        "required": [
+          "event_id",
+          "farm",
+          "plot",
+          "state",
+          "initialization_evidence",
+          "simulation",
+          "simulation_confirmed"
+        ],
+        "title": "InitializeVentIn",
+        "type": "object"
+      },
+      "IrrigationStateIn": {
+        "properties": {
+          "crop": {
+            "title": "Crop",
+            "type": "string"
+          },
+          "farm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Farm"
+          },
+          "medium": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Medium"
+          },
+          "moisture_method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Moisture Method"
+          },
+          "plot": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plot"
+          },
+          "state": {
+            "additionalProperties": true,
+            "title": "State",
+            "type": "object"
+          }
+        },
+        "required": [
+          "crop",
+          "state"
+        ],
+        "title": "IrrigationStateIn",
+        "type": "object"
+      },
+      "ObserveVentSafetyIn": {
+        "additionalProperties": false,
+        "description": "Read-only observation; operation context comes from the server.",
+        "properties": {
+          "air_rh": {
+            "$ref": "#/components/schemas/VentMeasurementIn"
+          },
+          "air_t": {
+            "$ref": "#/components/schemas/VentMeasurementIn"
+          },
+          "farm": {
+            "title": "Farm",
+            "type": "string"
+          },
+          "outside_rh": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VentMeasurementIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "outside_t": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VentMeasurementIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "plot": {
+            "title": "Plot",
+            "type": "string"
+          },
+          "weather_safety": {
+            "$ref": "#/components/schemas/VentWeatherSafetyIn"
+          },
+          "window": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window"
+          }
+        },
+        "required": [
+          "farm",
+          "plot",
+          "air_t",
+          "air_rh",
+          "weather_safety"
+        ],
+        "title": "ObserveVentSafetyIn",
+        "type": "object"
+      },
+      "PrePlantingRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "environment": {
+            "pattern": "^(open_field|greenhouse)$",
+            "title": "Environment",
+            "type": "string"
+          },
+          "farm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Farm"
+          },
+          "greenhouse_observations": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Greenhouse Observations"
+          },
+          "growing_medium": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Growing Medium"
+          },
+          "measurement_methods": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Measurement Methods",
+            "type": "object"
+          },
+          "plot": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plot"
+          },
+          "soil": {
+            "additionalProperties": true,
+            "title": "Soil",
+            "type": "object"
+          },
+          "soil_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Soil Type"
+          },
+          "target_crop": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Crop"
+          },
+          "weather": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weather"
+          },
+          "weather_latitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weather Latitude"
+          },
+          "weather_longitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weather Longitude"
+          },
+          "weather_region": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weather Region"
+          },
+          "weather_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weather Source"
+          }
+        },
+        "required": [
+          "environment",
+          "soil"
+        ],
+        "title": "PrePlantingRequest",
+        "type": "object"
+      },
+      "ReadingIn": {
+        "additionalProperties": true,
+        "description": "Flexible input with backward-compatible legacy feature fields.\n\n`farm` and `plot` optionally pin the climate-buffer scope. They are NOT an\nauthentication boundary: they select which in-memory six-sample buffer is\nread/written, keeping unrelated farms/plots from mixing climate history.",
+        "properties": {
+          "external": {
+            "additionalProperties": true,
+            "title": "External",
+            "type": "object"
+          },
+          "farm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Farm"
+          },
+          "features": {
+            "additionalProperties": true,
+            "title": "Features",
+            "type": "object"
+          },
+          "plot": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plot"
+          },
+          "sensors": {
+            "additionalProperties": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Sensors",
+            "type": "object"
+          },
+          "timestamp": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timestamp"
+          }
+        },
+        "title": "ReadingIn",
+        "type": "object"
+      },
+      "ReleaseOverrideIn": {
+        "additionalProperties": false,
+        "description": "CP04A override release — idempotent by event_id, version-checked,\nscope-isolated (CP04A-R3): declared farm/plot/window must exactly\nmatch the stored override.",
+        "properties": {
+          "event_id": {
+            "title": "Event Id",
+            "type": "string"
+          },
+          "expected_version": {
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "farm": {
+            "title": "Farm",
+            "type": "string"
+          },
+          "operator": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operator"
+          },
+          "plot": {
+            "title": "Plot",
+            "type": "string"
+          },
+          "simulation": {
+            "title": "Simulation",
+            "type": "boolean"
+          },
+          "simulation_confirmed": {
+            "title": "Simulation Confirmed",
+            "type": "boolean"
+          },
+          "window": {
+            "title": "Window",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event_id",
+          "farm",
+          "plot",
+          "window",
+          "expected_version",
+          "simulation",
+          "simulation_confirmed"
+        ],
+        "title": "ReleaseOverrideIn",
+        "type": "object"
+      },
+      "TransitionPumpOperationIn": {
+        "additionalProperties": false,
+        "description": "Inbound transition payload for a software-only simulated pump operation.\n\nEvery mutation re-verifies the persisted authorized software-only\nsimulation context (double opt-in literals + resource match). Strict types:\nno bools as versions, no numeric-string coercion, no silent inf/nan.",
+        "properties": {
+          "event_id": {
+            "title": "Event Id",
+            "type": "string"
+          },
+          "event_type": {
+            "title": "Event Type",
+            "type": "string"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence"
+          },
+          "expected_version": {
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "farm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Farm"
+          },
+          "plot": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plot"
+          },
+          "simulation": {
+            "title": "Simulation",
+            "type": "boolean"
+          },
+          "simulation_confirmed": {
+            "title": "Simulation Confirmed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "event_id",
+          "event_type",
+          "expected_version",
+          "simulation",
+          "simulation_confirmed"
+        ],
+        "title": "TransitionPumpOperationIn",
+        "type": "object"
+      },
+      "TransitionVentIn": {
+        "additionalProperties": false,
+        "description": "One lifecycle transition for a simulated vent operation.\n\nEvent-specific allowlist: acknowledge/movement_start/result_pending/\nconfirm/fail/cancel — nothing else. Unsupported lifecycle events and\nunexpected fields are rejected at the HTTP boundary.",
+        "properties": {
+          "air_rh": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VentMeasurementIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "air_t": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VentMeasurementIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "event_id": {
+            "title": "Event Id",
+            "type": "string"
+          },
+          "event_type": {
+            "title": "Event Type",
+            "type": "string"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence"
+          },
+          "evidence_timestamp": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Timestamp"
+          },
+          "expected_version": {
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "farm": {
+            "title": "Farm",
+            "type": "string"
+          },
+          "outside_rh": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VentMeasurementIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "outside_t": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VentMeasurementIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "plot": {
+            "title": "Plot",
+            "type": "string"
+          },
+          "provenance": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provenance"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "reported_quality": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reported Quality"
+          },
+          "reported_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reported State"
+          },
+          "simulation": {
+            "title": "Simulation",
+            "type": "boolean"
+          },
+          "simulation_confirmed": {
+            "title": "Simulation Confirmed",
+            "type": "boolean"
+          },
+          "weather_safety": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VentWeatherSafetyIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "window": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window"
+          }
+        },
+        "required": [
+          "event_id",
+          "event_type",
+          "expected_version",
+          "farm",
+          "plot",
+          "simulation",
+          "simulation_confirmed"
+        ],
+        "title": "TransitionVentIn",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "VentMeasurementIn": {
+        "additionalProperties": false,
+        "description": "One measurement in a vent-simulation request.\n\nExplicit value/unit/timestamp/quality/source — never inferred; units and\nquality are preserved verbatim into the service. Outside units and bad\ntimestamps/qualities fail fast at the HTTP boundary.",
+        "properties": {
+          "quality": {
+            "title": "Quality",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "timestamp": {
+            "format": "date-time",
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "value",
+          "unit",
+          "timestamp",
+          "quality",
+          "source"
+        ],
+        "title": "VentMeasurementIn",
+        "type": "object"
+      },
+      "VentWeatherSafetyIn": {
+        "additionalProperties": false,
+        "description": "Explicit weather-safety evidence for one scope.\n\nHazard state is an explicit label, never a numeric threshold. Scope and\nevidence are bound to the request's farm/plot scope (never inferred).",
+        "properties": {
+          "hazard_state": {
+            "title": "Hazard State",
+            "type": "string"
+          },
+          "provenance": {
+            "title": "Provenance",
+            "type": "string"
+          },
+          "quality": {
+            "title": "Quality",
+            "type": "string"
+          },
+          "rain_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rain Mm"
+          },
+          "scope": {
+            "additionalProperties": true,
+            "title": "Scope",
+            "type": "object"
+          },
+          "timestamp": {
+            "format": "date-time",
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "wind_speed_m_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wind Speed M S"
+          }
+        },
+        "required": [
+          "provenance",
+          "hazard_state",
+          "quality",
+          "timestamp",
+          "scope"
+        ],
+        "title": "VentWeatherSafetyIn",
+        "type": "object"
+      },
+      "WorkflowRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "climate_context": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Climate Context"
+          },
+          "crop": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Crop"
+          },
+          "disease_model_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disease Model Version"
+          },
+          "environment": {
+            "enum": [
+              "open_field",
+              "greenhouse"
+            ],
+            "title": "Environment",
+            "type": "string"
+          },
+          "farm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Farm"
+          },
+          "farm_region": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Farm Region"
+          },
+          "greenhouse_capability": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Greenhouse Capability"
+          },
+          "greenhouse_observations": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Greenhouse Observations"
+          },
+          "growing_medium": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Growing Medium"
+          },
+          "irrigation": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Irrigation"
+          },
+          "measurement_methods": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Measurement Methods",
+            "type": "object"
+          },
+          "month": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Month"
+          },
+          "planting_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planting Date"
+          },
+          "planting_intent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planting Intent"
+          },
+          "plot": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plot"
+          },
+          "run_climate_cycle": {
+            "default": false,
+            "title": "Run Climate Cycle",
+            "type": "boolean"
+          },
+          "scenario": {
+            "enum": [
+              "recommend_crop",
+              "plant_selected_crop",
+              "monitor_existing_crop"
+            ],
+            "title": "Scenario",
+            "type": "string"
+          },
+          "soil": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Soil"
+          },
+          "soil_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Soil Type"
+          },
+          "stage": {
+            "default": "vegetative",
+            "title": "Stage",
+            "type": "string"
+          },
+          "weather": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weather"
+          },
+          "weather_latitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weather Latitude"
+          },
+          "weather_longitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weather Longitude"
+          },
+          "weather_region": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weather Region"
+          },
+          "weather_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weather Source"
+          }
+        },
+        "required": [
+          "environment",
+          "scenario"
+        ],
+        "title": "WorkflowRequest",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "Modular agriculture API with pre-planting Rule 1/2 and existing-crop greenhouse prediction/Rule 3/4 workflows. Model inference is used only by the monitoring cycle. Hardware actuation is disabled.",
+    "title": "AgriSense AI API",
+    "version": "1.2.4"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/": {
+      "get": {
+        "operationId": "root__get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Root"
+      }
+    },
+    "/api/v1/components": {
+      "get": {
+        "operationId": "unified_component_status_api_v1_components_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Unified Component Status",
+        "tags": [
+          "Component Lifecycle"
+        ]
+      }
+    },
+    "/api/v1/config": {
+      "get": {
+        "operationId": "config_api_v1_config_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Config"
+      }
+    },
+    "/api/v1/cycle": {
+      "post": {
+        "operationId": "run_cycle_api_v1_cycle_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CycleContext"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Run Cycle"
+      }
+    },
+    "/api/v1/disease/predict": {
+      "post": {
+        "operationId": "disease_predict_api_v1_disease_predict_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_disease_predict_api_v1_disease_predict_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Disease Predict"
+      }
+    },
+    "/api/v1/guidance/coverage": {
+      "get": {
+        "operationId": "coverage_api_v1_guidance_coverage_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Coverage"
+      }
+    },
+    "/api/v1/health": {
+      "get": {
+        "operationId": "health_api_v1_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health"
+      }
+    },
+    "/api/v1/image-guidance/{crop_type}": {
+      "get": {
+        "operationId": "get_image_guidance_api_v1_image_guidance__crop_type__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "crop_type",
+            "required": true,
+            "schema": {
+              "title": "Crop Type",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Image Guidance"
+      }
+    },
+    "/api/v1/integration/status": {
+      "get": {
+        "operationId": "unified_integration_status_api_v1_integration_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Unified Integration Status",
+        "tags": [
+          "Unified Workflow"
+        ]
+      }
+    },
+    "/api/v1/iot/contracts": {
+      "get": {
+        "description": "Versioned future-device message shape; illustrative, not real data.",
+        "operationId": "iot_contracts_api_v1_iot_contracts_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Iot Contracts"
+      }
+    },
+    "/api/v1/iot/status": {
+      "get": {
+        "description": "Read-only commissioned-hardware status; no connection attempts.",
+        "operationId": "iot_status_api_v1_iot_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Iot Status"
+      }
+    },
+    "/api/v1/irrigation/confirmed-dose": {
+      "post": {
+        "description": "Record measured delivered water; a recommendation alone is never recorded.\n\nThis is deliberately a genuinely-trusted path: farm/plot is an explicit\npersistence partition, NOT an authentication boundary. Normal untrusted\ncallers can never reach this endpoint — without the configured trusted\nadapter token they get 403 and no authoritative delivery event is written.\nA simulation recommendation is never recorded here — only measured deliveries.",
+        "operationId": "record_confirmed_irrigation_api_v1_irrigation_confirmed_dose_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmedIrrigationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Record Confirmed Irrigation"
+      }
+    },
+    "/api/v1/irrigation/state": {
+      "get": {
+        "description": "Read the authoritative state for the requested farm/plot scope.\n\nRead-only by contract: a read or future-dated query can never rewrite\nauthoritative irrigation history or reset usage. Rollover is derived from\nthe trusted clock and the event-derived authoritative record only; the\n`local_datetime` query selector is a read-only hint and is never persisted.\nFuture-dated selector values are rejected (rollover uses the trusted clock).",
+        "operationId": "get_irrigation_state_api_v1_irrigation_state_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "crop",
+            "required": true,
+            "schema": {
+              "title": "Crop",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "medium",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Medium"
+            }
+          },
+          {
+            "in": "query",
+            "name": "moisture_method",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Moisture Method"
+            }
+          },
+          {
+            "in": "query",
+            "name": "local_datetime",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Local Datetime"
+            }
+          },
+          {
+            "in": "query",
+            "name": "farm",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Farm"
+            }
+          },
+          {
+            "in": "query",
+            "name": "plot",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Plot"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Irrigation State"
+      },
+      "put": {
+        "description": "Persist a validated state snapshot supplied by the TRUSTED internal adapter.\n\nThis is deliberately a genuinely-trusted path: farm/plot scope is an\nexplicit persistence partition, NOT an authentication boundary. Normal\nuntrusted callers can never reach this endpoint — without the configured\ntrusted adapter token they get 403, and without the token they can never\nlower daily/cycle counters, change cooldown history, or forge last-dose\ninformation. Omitting farm/plot selects the legacy/unscoped key for\nbackward compatibility.",
+        "operationId": "put_irrigation_state_api_v1_irrigation_state_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IrrigationStateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Irrigation State"
+      }
+    },
+    "/api/v1/models": {
+      "get": {
+        "operationId": "models_api_v1_models_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Models"
+      }
+    },
+    "/api/v1/models/crops": {
+      "get": {
+        "description": "List crop-specific prediction pipelines available to the runtime.",
+        "operationId": "get_crop_model_registry_api_v1_models_crops_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Crop Model Registry"
+      }
+    },
+    "/api/v1/models/crops/{crop_id}": {
+      "delete": {
+        "operationId": "delete_crop_model_api_v1_models_crops__crop_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "crop_id",
+            "required": true,
+            "schema": {
+              "title": "Crop Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Crop Model"
+      },
+      "put": {
+        "operationId": "upsert_crop_model_api_v1_models_crops__crop_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "crop_id",
+            "required": true,
+            "schema": {
+              "title": "Crop Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Spec",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Upsert Crop Model"
+      }
+    },
+    "/api/v1/models/registry": {
+      "get": {
+        "description": "Expose configured model roles and installed adapter families.",
+        "operationId": "get_model_registry_api_v1_models_registry_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Model Registry"
+      }
+    },
+    "/api/v1/models/reload": {
+      "post": {
+        "description": "Reload crop-to-pipeline configuration without restarting the API.",
+        "operationId": "reload_crop_models_api_v1_models_reload_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Reload Crop Models"
+      }
+    },
+    "/api/v1/pre-planting/evaluate": {
+      "post": {
+        "description": "Rule 1 + Rule 2 crop discovery/assessment; independent from ML cycle.",
+        "operationId": "evaluate_pre_planting_api_v1_pre_planting_evaluate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrePlantingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Evaluate Pre Planting"
+      }
+    },
+    "/api/v1/profiles/crops": {
+      "get": {
+        "operationId": "list_crops_api_v1_profiles_crops_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Crops"
+      }
+    },
+    "/api/v1/profiles/crops/{crop_id}": {
+      "delete": {
+        "operationId": "delete_crop_api_v1_profiles_crops__crop_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "crop_id",
+            "required": true,
+            "schema": {
+              "title": "Crop Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Crop"
+      },
+      "get": {
+        "operationId": "get_crop_api_v1_profiles_crops__crop_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "crop_id",
+            "required": true,
+            "schema": {
+              "title": "Crop Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Crop"
+      },
+      "put": {
+        "description": "Add or replace a crop profile after full schema validation.",
+        "operationId": "upsert_crop_api_v1_profiles_crops__crop_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "crop_id",
+            "required": true,
+            "schema": {
+              "title": "Crop Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Profile",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Upsert Crop"
+      }
+    },
+    "/api/v1/profiles/reload": {
+      "post": {
+        "operationId": "reload_profiles_api_v1_profiles_reload_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Reload Profiles"
+      }
+    },
+    "/api/v1/providers": {
+      "get": {
+        "operationId": "get_api_providers_api_v1_providers_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Api Providers"
+      }
+    },
+    "/api/v1/pump-simulation/accounting": {
+      "get": {
+        "description": "Accounting for one canonical (farm, plot) simulation resource.\n\nResource identity is the canonical farm/plot scope only (single-resource\nper plot). Crop/medium/method/environment deliberately do NOT participate\nin resource identity — they are descriptive metadata, not a reset boundary.",
+        "operationId": "get_pump_simulation_accounting_api_v1_pump_simulation_accounting_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "farm",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Farm"
+            }
+          },
+          {
+            "in": "query",
+            "name": "plot",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Plot"
+            }
+          },
+          {
+            "in": "query",
+            "name": "resource_key_query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Resource Key Query"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Pump Simulation Accounting",
+        "tags": [
+          "Pump Simulation"
+        ]
+      }
+    },
+    "/api/v1/pump-simulation/operations": {
+      "get": {
+        "operationId": "list_pump_simulation_operations_api_v1_pump_simulation_operations_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "resource_key_query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Resource Key Query"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Pump Simulation Operations",
+        "tags": [
+          "Pump Simulation"
+        ]
+      },
+      "post": {
+        "description": "Create a persistent, software-only simulated pump operation.\n\nAtomic server-side recomputation of the common Rule 4 decision from the\nsupplied decision inputs. The created operation binds the server-derived\nrecommendation (dose, limits, runtime, flow, tolerance), never caller-\nproposed values. Transactional, idempotent by event_id, isolated per\n(farm, plot) scope. Requires the software-only simulation double opt-in.",
+        "operationId": "create_pump_simulation_operation_api_v1_pump_simulation_operations_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePumpOperationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Pump Simulation Operation",
+        "tags": [
+          "Pump Simulation"
+        ]
+      }
+    },
+    "/api/v1/pump-simulation/operations/{operation_id}": {
+      "get": {
+        "operationId": "get_pump_simulation_operation_api_v1_pump_simulation_operations__operation_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operation_id",
+            "required": true,
+            "schema": {
+              "title": "Operation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Pump Simulation Operation",
+        "tags": [
+          "Pump Simulation"
+        ]
+      }
+    },
+    "/api/v1/pump-simulation/operations/{operation_id}/transitions": {
+      "post": {
+        "description": "Record one lifecycle transition for a simulated pump operation.\n\nStrict state-machine transitions: acknowledge -> start -> stop -> confirm,\nplus explicit fail/cancel paths. Idempotent by event_id; the caller must\nsupply the expected_version to prevent replay/concurrency abuse. Every\nmutation re-verifies the persisted authorized software-only simulation\ncontext (double opt-in literals + resource/crop/medium/method/environment match).",
+        "operationId": "record_pump_simulation_transition_api_v1_pump_simulation_operations__operation_id__transitions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operation_id",
+            "required": true,
+            "schema": {
+              "title": "Operation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransitionPumpOperationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Record Pump Simulation Transition",
+        "tags": [
+          "Pump Simulation"
+        ]
+      }
+    },
+    "/api/v1/readings": {
+      "delete": {
+        "operationId": "clear_readings_api_v1_readings_delete",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "farm",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Farm"
+            }
+          },
+          {
+            "in": "query",
+            "name": "plot",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Plot"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Clear Readings"
+      },
+      "post": {
+        "operationId": "add_reading_api_v1_readings_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadingIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Reading"
+      }
+    },
+    "/api/v1/readings/batch": {
+      "post": {
+        "description": "Upload chronological samples. A cadence restart returns HTTP 202 and\nstops processing the rest of the batch; earlier samples may be discarded.",
+        "operationId": "add_readings_batch_api_v1_readings_batch_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "items": {
+                  "$ref": "#/components/schemas/ReadingIn"
+                },
+                "maxItems": 100,
+                "minItems": 1,
+                "title": "Items",
+                "type": "array"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Readings Batch"
+      }
+    },
+    "/api/v1/rules/5/evaluate": {
+      "post": {
+        "operationId": "evaluate_disease_rule_only_api_v1_rules_5_evaluate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Payload",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Evaluate Disease Rule Only",
+        "tags": [
+          "Disease Guidance"
+        ]
+      }
+    },
+    "/api/v1/sensors/mapping": {
+      "get": {
+        "operationId": "get_feature_mapping_api_v1_sensors_mapping_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Feature Mapping"
+      }
+    },
+    "/api/v1/sensors/registry": {
+      "get": {
+        "operationId": "get_sensor_registry_api_v1_sensors_registry_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Sensor Registry"
+      }
+    },
+    "/api/v1/sensors/registry/{sensor_id}": {
+      "delete": {
+        "operationId": "delete_sensor_api_v1_sensors_registry__sensor_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sensor_id",
+            "required": true,
+            "schema": {
+              "title": "Sensor Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Sensor"
+      },
+      "put": {
+        "description": "Register or update a physical/logical sensor source.",
+        "operationId": "upsert_sensor_api_v1_sensors_registry__sensor_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sensor_id",
+            "required": true,
+            "schema": {
+              "title": "Sensor Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Spec",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Upsert Sensor"
+      }
+    },
+    "/api/v1/sensors/reload": {
+      "post": {
+        "description": "Reload registry/mapping after the JSON files have been edited.",
+        "operationId": "reload_sensor_configuration_api_v1_sensors_reload_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Reload Sensor Configuration"
+      }
+    },
+    "/api/v1/vent-simulation/evaluate": {
+      "post": {
+        "operationId": "evaluate_vent_simulation_api_v1_vent_simulation_evaluate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvaluateVentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Evaluate Vent Simulation",
+        "tags": [
+          "Vent Simulation"
+        ]
+      }
+    },
+    "/api/v1/vent-simulation/initialize": {
+      "post": {
+        "operationId": "initialize_vent_simulation_api_v1_vent_simulation_initialize_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InitializeVentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Initialize Vent Simulation",
+        "tags": [
+          "Vent Simulation"
+        ]
+      }
+    },
+    "/api/v1/vent-simulation/operations": {
+      "post": {
+        "operationId": "create_vent_simulation_operation_api_v1_vent_simulation_operations_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateVentOperationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Vent Simulation Operation",
+        "tags": [
+          "Vent Simulation"
+        ]
+      }
+    },
+    "/api/v1/vent-simulation/operations/{operation_id}": {
+      "get": {
+        "operationId": "get_vent_simulation_operation_api_v1_vent_simulation_operations__operation_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operation_id",
+            "required": true,
+            "schema": {
+              "title": "Operation Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "farm",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Farm"
+            }
+          },
+          {
+            "in": "query",
+            "name": "plot",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Plot"
+            }
+          },
+          {
+            "in": "query",
+            "name": "window",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Window"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Vent Simulation Operation",
+        "tags": [
+          "Vent Simulation"
+        ]
+      }
+    },
+    "/api/v1/vent-simulation/operations/{operation_id}/safety": {
+      "post": {
+        "operationId": "observe_vent_operation_safety_api_v1_vent_simulation_operations__operation_id__safety_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operation_id",
+            "required": true,
+            "schema": {
+              "title": "Operation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObserveVentSafetyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Observe Vent Operation Safety",
+        "tags": [
+          "Vent Simulation"
+        ]
+      }
+    },
+    "/api/v1/vent-simulation/operations/{operation_id}/transitions": {
+      "post": {
+        "operationId": "transition_vent_simulation_operation_api_v1_vent_simulation_operations__operation_id__transitions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operation_id",
+            "required": true,
+            "schema": {
+              "title": "Operation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransitionVentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Transition Vent Simulation Operation",
+        "tags": [
+          "Vent Simulation"
+        ]
+      }
+    },
+    "/api/v1/vent-simulation/overrides": {
+      "get": {
+        "description": "Read-only override listing filtered by normalized scope (CP04A).",
+        "operationId": "list_vent_overrides_api_v1_vent_simulation_overrides_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "farm",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Farm"
+            }
+          },
+          {
+            "in": "query",
+            "name": "plot",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Plot"
+            }
+          },
+          {
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Scope"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Vent Overrides",
+        "tags": [
+          "Vent Simulation"
+        ]
+      },
+      "post": {
+        "description": "Activate a persistent manual override (CP04A, simulation-only).",
+        "operationId": "activate_vent_override_api_v1_vent_simulation_overrides_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActivateOverrideIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Activate Vent Override",
+        "tags": [
+          "Vent Simulation"
+        ]
+      }
+    },
+    "/api/v1/vent-simulation/overrides/{override_id}": {
+      "get": {
+        "description": "Read-only override status — never mutates storage (CP04A).",
+        "operationId": "get_vent_override_api_v1_vent_simulation_overrides__override_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "override_id",
+            "required": true,
+            "schema": {
+              "title": "Override Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "farm",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Farm"
+            }
+          },
+          {
+            "in": "query",
+            "name": "plot",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Plot"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Vent Override",
+        "tags": [
+          "Vent Simulation"
+        ]
+      }
+    },
+    "/api/v1/vent-simulation/overrides/{override_id}/release": {
+      "post": {
+        "description": "Release an active override — idempotent, version-checked (CP04A).",
+        "operationId": "release_vent_override_api_v1_vent_simulation_overrides__override_id__release_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "override_id",
+            "required": true,
+            "schema": {
+              "title": "Override Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReleaseOverrideIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Release Vent Override",
+        "tags": [
+          "Vent Simulation"
+        ]
+      }
+    },
+    "/api/v1/vent-simulation/state": {
+      "get": {
+        "operationId": "get_vent_simulation_state_api_v1_vent_simulation_state_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "farm",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Farm"
+            }
+          },
+          {
+            "in": "query",
+            "name": "plot",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Plot"
+            }
+          },
+          {
+            "in": "query",
+            "name": "window",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Window"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Vent Simulation State",
+        "tags": [
+          "Vent Simulation"
+        ]
+      }
+    },
+    "/api/v1/workflow/dependencies": {
+      "get": {
+        "operationId": "workflow_active_dependencies_api_v1_workflow_dependencies_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Workflow Active Dependencies",
+        "tags": [
+          "Unified Workflow"
+        ]
+      }
+    },
+    "/api/v1/workflow/evaluate": {
+      "post": {
+        "description": "Six scenario groups; 10 concrete crop/environment acceptance cases.",
+        "operationId": "evaluate_workflow_api_v1_workflow_evaluate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Evaluate Workflow",
+        "tags": [
+          "Unified Workflow"
+        ]
+      }
+    },
+    "/api/v1/workflow/monitor": {
+      "post": {
+        "description": "Single monitoring response with optional real disease-model inference.\n\nrequest_json must match WorkflowRequest with monitor_existing_crop scenario.\nCalls the existing V1.5 disease endpoint function rather than re-implementing\npreprocessing, confidence gates, guidance mapping or model version selection.",
+        "operationId": "monitor_with_optional_image_api_v1_workflow_monitor_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_monitor_with_optional_image_api_v1_workflow_monitor_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Monitor With Optional Image",
+        "tags": [
+          "Unified Workflow"
+        ]
+      }
+    },
+    "/api/v1/workflow/plan": {
+      "get": {
+        "operationId": "read_workflow_plan_api_v1_workflow_plan_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Read Workflow Plan",
+        "tags": [
+          "Unified Workflow"
+        ]
+      }
+    }
+  }
+}

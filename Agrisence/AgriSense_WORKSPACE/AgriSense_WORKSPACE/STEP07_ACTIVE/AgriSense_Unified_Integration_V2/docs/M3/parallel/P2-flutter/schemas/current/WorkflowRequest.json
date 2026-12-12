@@ -1,0 +1,271 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "climate_context": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Climate Context"
+    },
+    "crop": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Crop"
+    },
+    "disease_model_version": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Disease Model Version"
+    },
+    "environment": {
+      "enum": [
+        "open_field",
+        "greenhouse"
+      ],
+      "title": "Environment",
+      "type": "string"
+    },
+    "farm": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Farm"
+    },
+    "farm_region": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Farm Region"
+    },
+    "greenhouse_capability": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Greenhouse Capability"
+    },
+    "greenhouse_observations": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Greenhouse Observations"
+    },
+    "growing_medium": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Growing Medium"
+    },
+    "irrigation": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Irrigation"
+    },
+    "measurement_methods": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Measurement Methods",
+      "type": "object"
+    },
+    "month": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Month"
+    },
+    "planting_date": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Planting Date"
+    },
+    "planting_intent": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Planting Intent"
+    },
+    "plot": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Plot"
+    },
+    "run_climate_cycle": {
+      "default": false,
+      "title": "Run Climate Cycle",
+      "type": "boolean"
+    },
+    "scenario": {
+      "enum": [
+        "recommend_crop",
+        "plant_selected_crop",
+        "monitor_existing_crop"
+      ],
+      "title": "Scenario",
+      "type": "string"
+    },
+    "soil": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Soil"
+    },
+    "soil_type": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Soil Type"
+    },
+    "stage": {
+      "default": "vegetative",
+      "title": "Stage",
+      "type": "string"
+    },
+    "weather": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Weather"
+    },
+    "weather_latitude": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Weather Latitude"
+    },
+    "weather_longitude": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Weather Longitude"
+    },
+    "weather_region": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Weather Region"
+    },
+    "weather_source": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Weather Source"
+    }
+  },
+  "required": [
+    "environment",
+    "scenario"
+  ],
+  "title": "WorkflowRequest",
+  "type": "object"
+}

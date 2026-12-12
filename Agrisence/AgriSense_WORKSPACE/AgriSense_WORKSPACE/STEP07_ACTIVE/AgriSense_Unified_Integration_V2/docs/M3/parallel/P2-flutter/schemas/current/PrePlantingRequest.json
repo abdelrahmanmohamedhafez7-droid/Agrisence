@@ -1,0 +1,151 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "environment": {
+      "pattern": "^(open_field|greenhouse)$",
+      "title": "Environment",
+      "type": "string"
+    },
+    "farm": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Farm"
+    },
+    "greenhouse_observations": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Greenhouse Observations"
+    },
+    "growing_medium": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Growing Medium"
+    },
+    "measurement_methods": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Measurement Methods",
+      "type": "object"
+    },
+    "plot": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Plot"
+    },
+    "soil": {
+      "additionalProperties": true,
+      "title": "Soil",
+      "type": "object"
+    },
+    "soil_type": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Soil Type"
+    },
+    "target_crop": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Target Crop"
+    },
+    "weather": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Weather"
+    },
+    "weather_latitude": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Weather Latitude"
+    },
+    "weather_longitude": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Weather Longitude"
+    },
+    "weather_region": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Weather Region"
+    },
+    "weather_source": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Weather Source"
+    }
+  },
+  "required": [
+    "environment",
+    "soil"
+  ],
+  "title": "PrePlantingRequest",
+  "type": "object"
+}

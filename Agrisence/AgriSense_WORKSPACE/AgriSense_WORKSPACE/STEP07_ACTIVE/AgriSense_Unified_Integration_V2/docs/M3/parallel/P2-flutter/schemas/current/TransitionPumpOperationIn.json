@@ -1,0 +1,69 @@
+{
+  "additionalProperties": false,
+  "description": "Inbound transition payload for a software-only simulated pump operation.\n\nEvery mutation re-verifies the persisted authorized software-only\nsimulation context (double opt-in literals + resource match). Strict types:\nno bools as versions, no numeric-string coercion, no silent inf/nan.",
+  "properties": {
+    "event_id": {
+      "title": "Event Id",
+      "type": "string"
+    },
+    "event_type": {
+      "title": "Event Type",
+      "type": "string"
+    },
+    "evidence": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Evidence"
+    },
+    "expected_version": {
+      "title": "Expected Version",
+      "type": "integer"
+    },
+    "farm": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Farm"
+    },
+    "plot": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Plot"
+    },
+    "simulation": {
+      "title": "Simulation",
+      "type": "boolean"
+    },
+    "simulation_confirmed": {
+      "title": "Simulation Confirmed",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "event_id",
+    "event_type",
+    "expected_version",
+    "simulation",
+    "simulation_confirmed"
+  ],
+  "title": "TransitionPumpOperationIn",
+  "type": "object"
+}

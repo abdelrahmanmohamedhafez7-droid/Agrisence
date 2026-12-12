@@ -1,0 +1,146 @@
+{
+  "additionalProperties": false,
+  "description": "Inbound create payload for a software-only simulated pump operation.\n\nCarries the decision inputs only: the server re-evaluates the common\nRule 4 decision (atomic recomputation) and derives every authority\nparameter — dose, limits, runtime, flow, tolerance — from that validated\ndecision. Caller-supplied dose, limits, runtime, flow or tolerance are\nnot accepted (extra fields are forbidden). Requires the software-only\nsimulation double opt-in (both literal booleans must be true).",
+  "properties": {
+    "actual_flow_ml": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Actual Flow Ml"
+    },
+    "crop": {
+      "title": "Crop",
+      "type": "string"
+    },
+    "dose": {
+      "additionalProperties": true,
+      "title": "Dose",
+      "type": "object"
+    },
+    "environment": {
+      "title": "Environment",
+      "type": "string"
+    },
+    "event_id": {
+      "title": "Event Id",
+      "type": "string"
+    },
+    "farm": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Farm"
+    },
+    "low_tank_pct": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Low Tank Pct"
+    },
+    "medium": {
+      "title": "Medium",
+      "type": "string"
+    },
+    "moisture": {
+      "additionalProperties": true,
+      "title": "Moisture",
+      "type": "object"
+    },
+    "moisture_method": {
+      "title": "Moisture Method",
+      "type": "string"
+    },
+    "payload": {
+      "additionalProperties": true,
+      "title": "Payload",
+      "type": "object"
+    },
+    "plot": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Plot"
+    },
+    "require_flow_feedback": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Require Flow Feedback"
+    },
+    "simulation": {
+      "title": "Simulation",
+      "type": "boolean"
+    },
+    "simulation_confirmed": {
+      "title": "Simulation Confirmed",
+      "type": "boolean"
+    },
+    "stage": {
+      "title": "Stage",
+      "type": "string"
+    },
+    "water_level": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Water Level"
+    },
+    "water_source": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Water Source"
+    }
+  },
+  "required": [
+    "event_id",
+    "crop",
+    "stage",
+    "environment",
+    "medium",
+    "moisture_method",
+    "simulation",
+    "simulation_confirmed",
+    "moisture",
+    "dose"
+  ],
+  "title": "CreatePumpOperationIn",
+  "type": "object"
+}

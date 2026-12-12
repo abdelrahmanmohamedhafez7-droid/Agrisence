@@ -1,0 +1,69 @@
+{
+  "additionalProperties": false,
+  "description": "Explicit safety evidence; model features do not supply provenance.",
+  "properties": {
+    "air_rh": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/VentMeasurementIn"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "air_t": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/VentMeasurementIn"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "outside_rh": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/VentMeasurementIn"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "outside_t": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/VentMeasurementIn"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "weather_safety": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/VentWeatherSafetyIn"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "window": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Window"
+    }
+  },
+  "title": "CycleVentSafetyIn",
+  "type": "object"
+}

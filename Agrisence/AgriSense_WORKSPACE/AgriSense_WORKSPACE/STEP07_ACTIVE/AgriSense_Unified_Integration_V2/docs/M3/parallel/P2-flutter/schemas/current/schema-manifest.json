@@ -1,0 +1,120 @@
+{
+  "artifact": "P2 CP01 current OpenAPI component schema extraction",
+  "source_openapi": "../../contracts/openapi-current.json",
+  "source_commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "openapi_version": "3.1.0",
+  "schema_count": 22,
+  "extraction": "Each file is a JSON serialization of the correspondingly named object at #/components/schemas/<name> in the raw OpenAPI. These are structurally extracted representations, not byte-identical substrings or a new contract version.",
+  "schemas": [
+    {
+      "name": "ActivateOverrideIn",
+      "path": "ActivateOverrideIn.json",
+      "openapi_pointer": "#/components/schemas/ActivateOverrideIn"
+    },
+    {
+      "name": "Body_disease_predict_api_v1_disease_predict_post",
+      "path": "Body_disease_predict_api_v1_disease_predict_post.json",
+      "openapi_pointer": "#/components/schemas/Body_disease_predict_api_v1_disease_predict_post"
+    },
+    {
+      "name": "Body_monitor_with_optional_image_api_v1_workflow_monitor_post",
+      "path": "Body_monitor_with_optional_image_api_v1_workflow_monitor_post.json",
+      "openapi_pointer": "#/components/schemas/Body_monitor_with_optional_image_api_v1_workflow_monitor_post"
+    },
+    {
+      "name": "ConfirmedIrrigationIn",
+      "path": "ConfirmedIrrigationIn.json",
+      "openapi_pointer": "#/components/schemas/ConfirmedIrrigationIn"
+    },
+    {
+      "name": "CreatePumpOperationIn",
+      "path": "CreatePumpOperationIn.json",
+      "openapi_pointer": "#/components/schemas/CreatePumpOperationIn"
+    },
+    {
+      "name": "CreateVentOperationIn",
+      "path": "CreateVentOperationIn.json",
+      "openapi_pointer": "#/components/schemas/CreateVentOperationIn"
+    },
+    {
+      "name": "CycleContext",
+      "path": "CycleContext.json",
+      "openapi_pointer": "#/components/schemas/CycleContext"
+    },
+    {
+      "name": "CycleVentSafetyIn",
+      "path": "CycleVentSafetyIn.json",
+      "openapi_pointer": "#/components/schemas/CycleVentSafetyIn"
+    },
+    {
+      "name": "EvaluateVentIn",
+      "path": "EvaluateVentIn.json",
+      "openapi_pointer": "#/components/schemas/EvaluateVentIn"
+    },
+    {
+      "name": "HTTPValidationError",
+      "path": "HTTPValidationError.json",
+      "openapi_pointer": "#/components/schemas/HTTPValidationError"
+    },
+    {
+      "name": "InitializeVentIn",
+      "path": "InitializeVentIn.json",
+      "openapi_pointer": "#/components/schemas/InitializeVentIn"
+    },
+    {
+      "name": "IrrigationStateIn",
+      "path": "IrrigationStateIn.json",
+      "openapi_pointer": "#/components/schemas/IrrigationStateIn"
+    },
+    {
+      "name": "ObserveVentSafetyIn",
+      "path": "ObserveVentSafetyIn.json",
+      "openapi_pointer": "#/components/schemas/ObserveVentSafetyIn"
+    },
+    {
+      "name": "PrePlantingRequest",
+      "path": "PrePlantingRequest.json",
+      "openapi_pointer": "#/components/schemas/PrePlantingRequest"
+    },
+    {
+      "name": "ReadingIn",
+      "path": "ReadingIn.json",
+      "openapi_pointer": "#/components/schemas/ReadingIn"
+    },
+    {
+      "name": "ReleaseOverrideIn",
+      "path": "ReleaseOverrideIn.json",
+      "openapi_pointer": "#/components/schemas/ReleaseOverrideIn"
+    },
+    {
+      "name": "TransitionPumpOperationIn",
+      "path": "TransitionPumpOperationIn.json",
+      "openapi_pointer": "#/components/schemas/TransitionPumpOperationIn"
+    },
+    {
+      "name": "TransitionVentIn",
+      "path": "TransitionVentIn.json",
+      "openapi_pointer": "#/components/schemas/TransitionVentIn"
+    },
+    {
+      "name": "ValidationError",
+      "path": "ValidationError.json",
+      "openapi_pointer": "#/components/schemas/ValidationError"
+    },
+    {
+      "name": "VentMeasurementIn",
+      "path": "VentMeasurementIn.json",
+      "openapi_pointer": "#/components/schemas/VentMeasurementIn"
+    },
+    {
+      "name": "VentWeatherSafetyIn",
+      "path": "VentWeatherSafetyIn.json",
+      "openapi_pointer": "#/components/schemas/VentWeatherSafetyIn"
+    },
+    {
+      "name": "WorkflowRequest",
+      "path": "WorkflowRequest.json",
+      "openapi_pointer": "#/components/schemas/WorkflowRequest"
+    }
+  ]
+}

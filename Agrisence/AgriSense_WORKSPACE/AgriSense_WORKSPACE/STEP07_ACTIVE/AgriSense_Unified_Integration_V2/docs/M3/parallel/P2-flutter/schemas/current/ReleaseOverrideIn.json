@@ -1,0 +1,56 @@
+{
+  "additionalProperties": false,
+  "description": "CP04A override release — idempotent by event_id, version-checked,\nscope-isolated (CP04A-R3): declared farm/plot/window must exactly\nmatch the stored override.",
+  "properties": {
+    "event_id": {
+      "title": "Event Id",
+      "type": "string"
+    },
+    "expected_version": {
+      "title": "Expected Version",
+      "type": "integer"
+    },
+    "farm": {
+      "title": "Farm",
+      "type": "string"
+    },
+    "operator": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Operator"
+    },
+    "plot": {
+      "title": "Plot",
+      "type": "string"
+    },
+    "simulation": {
+      "title": "Simulation",
+      "type": "boolean"
+    },
+    "simulation_confirmed": {
+      "title": "Simulation Confirmed",
+      "type": "boolean"
+    },
+    "window": {
+      "title": "Window",
+      "type": "string"
+    }
+  },
+  "required": [
+    "event_id",
+    "farm",
+    "plot",
+    "window",
+    "expected_version",
+    "simulation",
+    "simulation_confirmed"
+  ],
+  "title": "ReleaseOverrideIn",
+  "type": "object"
+}

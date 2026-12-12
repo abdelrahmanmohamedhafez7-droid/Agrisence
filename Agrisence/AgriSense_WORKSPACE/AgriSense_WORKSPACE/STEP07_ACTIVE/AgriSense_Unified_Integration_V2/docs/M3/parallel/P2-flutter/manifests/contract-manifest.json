@@ -1,0 +1,62 @@
+{
+  "manifest": "P2 CP01 contract manifest",
+  "backend_base": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "openapi": {
+    "status": "EXTRACTED_FROM_PINNED_IMPORT",
+    "version": "3.1.0",
+    "api_version": "1.2.4",
+    "paths": 48,
+    "operations": 56,
+    "operations_by_method": {"GET": 27, "POST": 21, "PUT": 4, "DELETE": 4},
+    "component_schemas": 22,
+    "runtime_registered_method_path_routes": 57,
+    "runtime_schema_visible_operations": 56,
+    "runtime_schema_hidden_routes": [{"method":"GET","path":"/health","handler":"legacy_disease_health"}],
+    "raw_full_document_in_owned_root": true,
+    "raw_document_path": "contracts/openapi-current.json",
+    "raw_document_bytes": 106799,
+    "raw_document_sha256": "8c86923bf41a9c2d5d220ca948dafe1fb1dc46c963aa5a8faeda5089df431cf8",
+    "durable_inventory": "contracts/endpoint-inventory.json",
+    "durable_focused_schema_summary": "contracts/schema-snapshots.json",
+    "availability_record": "contracts/openapi-availability.md"
+  },
+  "component_schemas": [
+    "ActivateOverrideIn",
+    "Body_disease_predict_api_v1_disease_predict_post",
+    "Body_monitor_with_optional_image_api_v1_workflow_monitor_post",
+    "ConfirmedIrrigationIn",
+    "CreatePumpOperationIn",
+    "CreateVentOperationIn",
+    "CycleContext",
+    "CycleVentSafetyIn",
+    "EvaluateVentIn",
+    "HTTPValidationError",
+    "InitializeVentIn",
+    "IrrigationStateIn",
+    "ObserveVentSafetyIn",
+    "PrePlantingRequest",
+    "ReadingIn",
+    "ReleaseOverrideIn",
+    "TransitionPumpOperationIn",
+    "TransitionVentIn",
+    "ValidationError",
+    "VentMeasurementIn",
+    "VentWeatherSafetyIn",
+    "WorkflowRequest"
+  ],
+  "fixture_state": {
+    "p2_positive_fixtures": 0,
+    "p2_negative_fixture_files": 0,
+    "p2_failure_fixture_files": 0,
+    "observed_validation_examples": 1,
+    "note": "The observed 422 negative control is in CP01 evidence only; it is not represented as a reusable fixture or positive application payload. A4 fixtures were not copied or promoted."
+  },
+  "security_and_safety_notes": [
+    "OpenAPI routes are not a public authorization contract.",
+    "The internal trusted-adapter token is not public authentication.",
+    "Pump/vent lifecycle contracts are simulation-only.",
+    "Physical hardware and actuation are disabled/not commissioned.",
+    "Window A and Window B remain separate; requests do not prove physical position."
+  ],
+  "completeness_note": "The full raw OpenAPI document is included and hash-recorded. Response schemas and source-level error behavior remain incomplete in the generated contract; see contracts/openapi-availability.md and contracts/error-contract.md."
+}

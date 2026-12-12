@@ -1,0 +1,174 @@
+{
+  "additionalProperties": false,
+  "description": "One lifecycle transition for a simulated vent operation.\n\nEvent-specific allowlist: acknowledge/movement_start/result_pending/\nconfirm/fail/cancel — nothing else. Unsupported lifecycle events and\nunexpected fields are rejected at the HTTP boundary.",
+  "properties": {
+    "air_rh": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/VentMeasurementIn"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "air_t": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/VentMeasurementIn"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "event_id": {
+      "title": "Event Id",
+      "type": "string"
+    },
+    "event_type": {
+      "title": "Event Type",
+      "type": "string"
+    },
+    "evidence": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Evidence"
+    },
+    "evidence_timestamp": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Evidence Timestamp"
+    },
+    "expected_version": {
+      "title": "Expected Version",
+      "type": "integer"
+    },
+    "farm": {
+      "title": "Farm",
+      "type": "string"
+    },
+    "outside_rh": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/VentMeasurementIn"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "outside_t": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/VentMeasurementIn"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "plot": {
+      "title": "Plot",
+      "type": "string"
+    },
+    "provenance": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Provenance"
+    },
+    "reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Reason"
+    },
+    "reported_quality": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Reported Quality"
+    },
+    "reported_state": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Reported State"
+    },
+    "simulation": {
+      "title": "Simulation",
+      "type": "boolean"
+    },
+    "simulation_confirmed": {
+      "title": "Simulation Confirmed",
+      "type": "boolean"
+    },
+    "weather_safety": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/VentWeatherSafetyIn"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "window": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Window"
+    }
+  },
+  "required": [
+    "event_id",
+    "event_type",
+    "expected_version",
+    "farm",
+    "plot",
+    "simulation",
+    "simulation_confirmed"
+  ],
+  "title": "TransitionVentIn",
+  "type": "object"
+}
