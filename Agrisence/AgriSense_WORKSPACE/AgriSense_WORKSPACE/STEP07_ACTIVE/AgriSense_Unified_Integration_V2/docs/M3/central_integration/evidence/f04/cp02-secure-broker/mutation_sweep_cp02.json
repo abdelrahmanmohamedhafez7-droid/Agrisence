@@ -1,0 +1,222 @@
+[
+ {
+  "mutant": "M1_bytes_carrier",
+  "file": "iot/f04_transport.py",
+  "status": "KILLED",
+  "exit_code": 1,
+  "summary": "4 failed, 135 passed in 7.63s"
+ },
+ {
+  "mutant": "M2_broker_claim",
+  "file": "iot/f04_principal.py",
+  "status": "KILLED",
+  "exit_code": 1,
+  "summary": "9 failed, 130 passed in 7.15s"
+ },
+ {
+  "mutant": "M3_sim_env_guard",
+  "file": "iot/f04_transport.py",
+  "status": "KILLED",
+  "exit_code": 1,
+  "summary": "2 failed, 137 passed in 7.00s"
+ },
+ {
+  "mutant": "M4_cwd_preflight",
+  "file": "iot/f04_gateway.py",
+  "status": "KILLED",
+  "exit_code": 1,
+  "summary": "2 failed, 137 passed in 6.73s"
+ },
+ {
+  "mutant": "M5_f01_precheck",
+  "file": "iot/f04_gateway.py",
+  "status": "KILLED",
+  "exit_code": 1,
+  "summary": "1 failed, 138 passed in 6.16s"
+ },
+ {
+  "mutant": "M6_dispatch_bypass",
+  "file": "iot/f04_gateway.py",
+  "status": "KILLED",
+  "exit_code": 1,
+  "summary": "1 failed, 138 passed in 6.56s"
+ },
+ {
+  "mutant": "M7_wrong_kind_routing",
+  "file": "iot/f04_gateway.py",
+  "status": "KILLED",
+  "exit_code": 1,
+  "summary": "1 failed, 138 passed in 6.59s"
+ },
+ {
+  "mutant": "M8_principal_environ",
+  "file": "iot/f04_principal.py",
+  "status": "KILLED",
+  "exit_code": 1,
+  "summary": "1 failed, 138 passed in 6.63s"
+ },
+ {
+  "mutant": "R1_receipt_authority",
+  "file": "iot/f04_gateway.py",
+  "status": "KILLED",
+  "exit_code": 1,
+  "summary": "1 failed, 138 passed in 6.81s"
+ },
+ {
+  "mutant": "R2_f02_current_revalidation",
+  "file": "iot/f04_connected_authority.py",
+  "status": "KILLED",
+  "exit_code": 1,
+  "summary": "4 failed, 135 passed in 6.86s"
+ },
+ {
+  "mutant": "R3_claim_validation",
+  "file": "iot/f04_gateway.py",
+  "status": "KILLED",
+  "exit_code": 1,
+  "summary": "1 failed, 138 passed in 6.65s"
+ },
+ {
+  "mutant": "R4_issued_wire_binding",
+  "file": "iot/f04_gateway.py",
+  "status": "KILLED",
+  "exit_code": 1,
+  "summary": "1 failed, 138 passed in 6.75s"
+ },
+ {
+  "mutant": "R5_unknown_nonretry",
+  "file": "iot/f04_gateway.py",
+  "status": "KILLED",
+  "exit_code": 1,
+  "summary": "1 failed, 138 passed in 6.54s"
+ },
+ {
+  "mutant": "R6_startup_enforcement",
+  "file": "iot/f04_gateway.py",
+  "status": "KILLED",
+  "exit_code": 1,
+  "summary": "2 failed, 137 passed in 6.78s"
+ },
+ {
+  "mutant": "R7_post_consumption_recheck",
+  "file": "iot/f04_connected_authority.py",
+  "status": "KILLED",
+  "exit_code": 1,
+  "summary": "1 failed, 138 passed in 7.00s"
+ },
+ {
+  "mutant": "R8_topic_correspondence",
+  "file": "iot/f04_gateway.py",
+  "status": "KILLED",
+  "exit_code": 1,
+  "summary": "1 failed, 138 passed in 7.24s"
+ },
+ {
+  "mutant": "C1_lease_ordering",
+  "file": "iot/f04_connected_authority.py",
+  "status": "KILLED",
+  "exit_code": 1,
+  "summary": "1 failed, 138 passed in 6.96s"
+ },
+ {
+  "mutant": "C2_complete_projection",
+  "file": "iot/f04_gateway.py",
+  "status": "KILLED",
+  "exit_code": 1,
+  "summary": "2 failed, 137 passed in 7.14s"
+ },
+ {
+  "mutant": "C3_caller_frame_refused",
+  "file": "iot/f04_gateway.py",
+  "status": "KILLED",
+  "exit_code": 1,
+  "summary": "1 failed, 138 passed in 6.79s"
+ },
+ {
+  "mutant": "C4_attestation_single_use",
+  "file": "iot/f04_broker_verifier.py",
+  "status": "KILLED",
+  "exit_code": 1,
+  "summary": "1 failed, 138 passed in 7.18s"
+ },
+ {
+  "mutant": "C5_attestation_required",
+  "file": "iot/f04_principal.py",
+  "status": "KILLED",
+  "exit_code": 1,
+  "summary": "5 failed, 134 passed in 7.35s"
+ },
+ {
+  "mutant": "C6_broker_decision_required",
+  "file": "iot/f04_broker_verifier.py",
+  "status": "KILLED",
+  "exit_code": 1,
+  "summary": "1 failed, 138 passed in 7.03s"
+ },
+ {
+  "mutant": "C7_mutual_tls_required",
+  "file": "iot/f04_broker_verifier.py",
+  "status": "KILLED",
+  "exit_code": 1,
+  "summary": "1 failed, 138 passed in 7.02s"
+ },
+ {
+  "mutant": "C8_enrollment_required",
+  "file": "iot/f04_broker_verifier.py",
+  "status": "KILLED",
+  "exit_code": 1,
+  "summary": "2 failed, 137 passed in 7.21s"
+ },
+ {
+  "mutant": "C9_expiry_is_remaining_lifetime",
+  "file": "iot/f04_transport.py",
+  "status": "KILLED",
+  "exit_code": 1,
+  "summary": "1 failed, 138 passed in 8.05s"
+ },
+ {
+  "mutant": "C10_command_kind_is_command",
+  "file": "iot/f04_gateway.py",
+  "status": "KILLED",
+  "exit_code": 1,
+  "summary": "1 failed, 138 passed in 7.16s"
+ },
+ {
+  "mutant": "C11_broker_env_separate",
+  "file": "iot/f04_principal.py",
+  "status": "KILLED",
+  "exit_code": 1,
+  "summary": "1 failed, 138 passed in 6.92s"
+ },
+ {
+  "mutant": "C12_journal_username_required",
+  "file": "iot/f04_mqtt_principal.py",
+  "status": "KILLED",
+  "exit_code": 1,
+  "summary": "1 failed, 138 passed in 6.96s"
+ },
+ {
+  "mutant": "S1_mqtt311_connect_kwargs",
+  "file": "iot/f04_mqtt_adapter.py",
+  "status": "KILLED",
+  "exit_code": 1,
+  "summary": "1 failed, 7 passed in 9.64s",
+  "note": "3.1.1 path reverted to forwarding MQTT5-only clean_start/properties; paho raises 'Clean start only applies to MQTT V5' so the 3.1.1 broker control fails."
+ },
+ {
+  "mutant": "S3_acl_device_read_scope",
+  "file": "scripts/f04_broker/broker_harness.py",
+  "status": "KILLED",
+  "exit_code": 1,
+  "summary": "1 failed, 12 passed in 15.17s",
+  "note": "Per-device down-topic read widened to fleet wildcard; d1 receives d2's command."
+ },
+ {
+  "mutant": "S4_acl_device_write_scope",
+  "file": "scripts/f04_broker/broker_harness.py",
+  "status": "KILLED",
+  "exit_code": 1,
+  "summary": "1 failed, 12 passed in 27.78s",
+  "note": "Per-device up-topic write widened to fleet wildcard; the broker no longer records a denial for the cross-namespace publish."
+ }
+]
