@@ -236,5 +236,18 @@
     "No GUI implementation was produced in R1; engineering_gui/ remains the future implementation root.",
     "No test was executed against the canonical backend.",
     "No modularity (MOD-01…MOD-12), G05, or G06 acceptance is claimed."
-  ]
+  ],
+  "r1_gates": {
+    "R1_CORRECTIONS_COMPLETE": true,
+    "R1_APPLICABLE_FOCUSED_CHECKS_PASS": true,
+    "R1_PUBLICATION_READBACK_PASS": true,
+    "R1_OUT_OF_SCOPE_CHANGES": 0,
+    "evidence": {
+      "corrections": "evidence/P3-01-R1/INDEPENDENT_REVIEW_CORRECTIONS.md (R1-C01 to R1-C05)",
+      "focused_checks": "evidence/P3-01-R1/VALIDATION_RESULTS.json (31 checks, exit 0)",
+      "readback": "STATUS.md §10.3; evidence/P3-01/02_REMOTE_INVENTORY.md §3.1",
+      "out_of_scope": "git status after the revision commits shows changes only under docs/M3/parallel/P3-engineering-gui/"
+    },
+    "note": "The gate booleans record structural and publication checks. They are not a claim of runtime verification, backend acceptance, or physical commissioning."
+  }
 }

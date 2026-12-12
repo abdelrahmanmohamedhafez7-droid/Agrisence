@@ -58,13 +58,13 @@
     },
     {
       "path": "STATUS.json",
-      "bytes": 11082,
-      "sha256": "61d89b69e0941a9b4f2eaee663f1b5e7f9fe4e5276fcf419a2119b4380096a4f"
+      "bytes": 11846,
+      "sha256": "cf12d2e643962f2bf10572fffd31eb505c6c07ccc597a5d3d6de859c72c9e721"
     },
     {
       "path": "STATUS.md",
-      "bytes": 17617,
-      "sha256": "3e86f4cfb4e845efcb29fea48402c37f18498d89ae118825f7882ce1c0c25699"
+      "bytes": 17880,
+      "sha256": "20de1aa081200a0d9104790867aa8bbe5b3d4b468b69bd023a5f35a0ac5389fe"
     },
     {
       "path": "evidence/P3-01-R1/INDEPENDENT_REVIEW_CORRECTIONS.md",

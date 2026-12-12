@@ -174,7 +174,11 @@ an authorized acceptance process changes them.
 Independent review accepted the discovery package's publication integrity,
 scope, provenance and historical evidence, and conditionally accepted its
 content. Five targeted corrections were required. They are applied here without
-repeating discovery or re-running the A4 campaign.
+repeating discovery or re-running the A4 campaign. The revision's gate results
+are recorded in `STATUS.json` (`r1_gates`): corrections complete, applicable
+focused checks passing, publication readback passing, and zero out-of-scope
+changes. The readback gate refers to the published revision, not to this
+section.
 
 ### R1-C01 — Strict read-only semantics
 
