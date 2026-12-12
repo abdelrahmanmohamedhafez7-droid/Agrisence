@@ -37,7 +37,7 @@
       "authorization": "Bearer mock-access-token-0001"
     },
     "body": {
-      "crop_session_id": "cs-tomato-2026a",
+      "crop_session_id": "cs-tomato-9999",
       "selected_crop_id": "tomato",
       "evaluation": {
         "evaluated_at_utc": "2026-12-12T08:55:00Z",
@@ -96,6 +96,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "json-sorted-keys-compact-utf8",
-    "sha256": "14200a5c382c335f775fb50e86a82a0f3bbc437d3558e21713bb34870a993761"
+    "sha256": "26bd669cb8bae1dc321ec3c4f25cf636c5f599ebd5fd759355be7b8f11878fc4"
   }
 }

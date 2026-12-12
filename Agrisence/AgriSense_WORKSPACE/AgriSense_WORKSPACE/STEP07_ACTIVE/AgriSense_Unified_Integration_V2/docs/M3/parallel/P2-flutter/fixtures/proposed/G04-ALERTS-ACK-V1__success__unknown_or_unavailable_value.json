@@ -17,7 +17,7 @@
   "scenario": "UNKNOWN_OR_UNAVAILABLE_VALUE",
   "applicable_screen": "SCR-H02",
   "http_method": "POST",
-  "mock_path": "/api/v2/alerts/alt-0002/acknowledge",
+  "mock_path": "/api/v2/alerts/alt-0004/acknowledge",
   "expected_status": 200,
   "scope": {
     "scope_level": "UNIT",
@@ -34,7 +34,7 @@
   "request_validation": "VALID",
   "request": {
     "path_params": {
-      "alert_id": "alt-0002"
+      "alert_id": "alt-0004"
     },
     "query": {},
     "headers": {
@@ -103,6 +103,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "json-sorted-keys-compact-utf8",
-    "sha256": "6773cc4fb35036e321e31e52556d29b0a324706b92e77fa9fb7cb42c69302452"
+    "sha256": "6c426cfabc892688e025e94a74db0c8a12a2702a688e1ea759f82c5917e78b2c"
   }
 }

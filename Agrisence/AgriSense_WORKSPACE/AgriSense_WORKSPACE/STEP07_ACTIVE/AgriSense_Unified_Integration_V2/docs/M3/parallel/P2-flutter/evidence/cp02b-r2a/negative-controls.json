@@ -1,0 +1,277 @@
+{
+  "checkpoint": "P2_CP02B_R2A_MOCK_CONTRACT_QUALIFICATION",
+  "mode": "loopback HTTP ceiling-and-refusal controls",
+  "control_count": 19,
+  "control_pass_count": 19,
+  "control_fail_count": 0,
+  "server_exit_code": 0,
+  "controls": [
+    {
+      "control_id": "CTL-01",
+      "name": "unsafe bind refused",
+      "expected": "non-zero exit and a loopback requirement on stderr",
+      "observed": {
+        "exit_code": 2,
+        "stderr": "--port PORT]\n                 [--scenario {fixture-replay}]\nserver.py: error: mock requires 127.0.0.1 as the loopback bind address and a port from 1024 to 65535"
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "CTL-02",
+      "name": "unknown route refused",
+      "expected": "404 UNKNOWN_ROUTE in the mock protocol schema, no contract envelope, no live fallback",
+      "observed": {
+        "status": 404,
+        "code": "UNKNOWN_ROUTE",
+        "protocol_schema": "urn:agrisense:p2:mock:protocol-error:1.0.0",
+        "live_fallback_used": false,
+        "contract_envelope": false
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "CTL-03",
+      "name": "wrong method refused",
+      "expected": "405 METHOD_NOT_ALLOWED listing the registered methods",
+      "observed": {
+        "status": 405,
+        "code": "METHOD_NOT_ALLOWED",
+        "details": [
+          {
+            "pointer": "",
+            "issue": "allowed: GET"
+          }
+        ]
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "CTL-04",
+      "name": "malformed JSON refused with the contract error schema",
+      "expected": "422 INVALID_INPUT, contract-specific envelope for G01-AUTH-LOGIN-V1",
+      "observed": {
+        "status": 422,
+        "code": "INVALID_INPUT",
+        "contract_id": "G01-AUTH-LOGIN-V1",
+        "category": "VALIDATION",
+        "pointer": "/body"
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "CTL-05",
+      "name": "unsupported content type refused",
+      "expected": "422 INVALID_INPUT naming the content type, or 415 in the protocol schema",
+      "observed": {
+        "status": 422,
+        "code": "INVALID_INPUT",
+        "pointer": "/headers/content-type"
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "CTL-06",
+      "name": "missing required property refused",
+      "expected": "422 INVALID_INPUT with the missing property named in the pointer",
+      "observed": {
+        "status": 422,
+        "code": "INVALID_INPUT",
+        "pointer": "/body/identifier",
+        "issue": "'identifier' is a required property"
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "CTL-07",
+      "name": "wrong response type refused before send",
+      "expected": "the strict validator reports a violation, so the adapter refuses to send",
+      "observed": {
+        "pointer": "/data/window/execution_authority",
+        "message": "'BACKEND_ONLY' was expected",
+        "clean_fixture_pointer": null
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "CTL-08",
+      "name": "impossible timestamp refused",
+      "expected": "every substituted timestamp is rejected by the response schema",
+      "observed": {
+        "pointers": {
+          "february_31": "/data/window/expires_at_utc",
+          "hour_25": "/data/window/expires_at_utc",
+          "non_utc_offset": "/data/window/expires_at_utc",
+          "no_z_suffix": "/data/window/expires_at_utc"
+        }
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "CTL-09",
+      "name": "unauthorized unit scope refused",
+      "expected": "403 UNAUTHORIZED_SCOPE for the catalogue unit owned by another farm",
+      "observed": {
+        "status": 403,
+        "code": "UNAUTHORIZED_SCOPE",
+        "pointer": "/path_params/unit_id"
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "CTL-10",
+      "name": "malformed path parameter refused",
+      "expected": "422 INVALID_INPUT, not a resource lookup and not a 200",
+      "observed": {
+        "status": 422,
+        "code": "INVALID_INPUT",
+        "pointer": "/path_params/unit_id"
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "CTL-11",
+      "name": "duplicate and conflicting operations refused",
+      "expected": "200 then 409 DUPLICATE_OPERATION then 409 CONFLICT",
+      "observed": {
+        "first": [
+          200,
+          null
+        ],
+        "duplicate": [
+          409,
+          "DUPLICATE_OPERATION"
+        ],
+        "conflict": [
+          409,
+          "CONFLICT"
+        ]
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "CTL-12",
+      "name": "pre-planting actuation refused",
+      "expected": "403 UNAUTHORIZED_SCOPE citing the pre-planting journey, never a 200 intent",
+      "observed": {
+        "status": 403,
+        "code": "UNAUTHORIZED_SCOPE",
+        "issue": "pre-planting actuation refused"
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "CTL-13",
+      "name": "open-field ventilation refused",
+      "expected": "403 UNAUTHORIZED_SCOPE citing the missing greenhouse capability",
+      "observed": {
+        "status": 403,
+        "code": "UNAUTHORIZED_SCOPE",
+        "issue": "open-field ventilation refused"
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "CTL-14",
+      "name": "window identity mismatch refused",
+      "expected": "422 FIXTURE_INPUT_MISMATCH, no window A payload under a window B path",
+      "observed": {
+        "status": 422,
+        "code": "FIXTURE_INPUT_MISMATCH",
+        "fixture_id": "G02-VENT-INTENT-V1__success__happy_path",
+        "declared_window": "a",
+        "requested_window": "b"
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "CTL-15",
+      "name": "coupled window A/B false success refused",
+      "expected": "the recorded fixture passes its identity rules, and a rewritten window identity is rejected rather than served",
+      "observed": {
+        "recorded_violations": [],
+        "corrupted_pointer": "/data/window",
+        "corrupted_message": "Additional properties are not allowed ('coupled_window' was unexpected)"
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "CTL-16",
+      "name": "capture identity mismatch refused",
+      "expected": "404 RESOURCE_NOT_FOUND for cap-9999 and cap-0001 echoed for cap-0001",
+      "observed": {
+        "status": 404,
+        "code": "RESOURCE_NOT_FOUND",
+        "happy_status": 200,
+        "served_capture_id": "cap-0001"
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "CTL-17",
+      "name": "receipt is not a diagnosis",
+      "expected": "no diagnosis keys on any receipt, a diagnosis only on the disease-job contract, and no classification while the job is not finished",
+      "observed": {
+        "receipt_diagnosis_keys": {
+          "G03-CAMERA-CAPTURE-V1": [],
+          "G03-IMAGE-UPLOAD-V1": []
+        },
+        "job_keys": [
+          "job",
+          "prediction",
+          "rule5"
+        ],
+        "job_prediction_classified": "CLASSIFIED",
+        "pending_state": "RUNNING",
+        "pending_prediction": null,
+        "pending_diagnosis_confirmed": false
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "CTL-18",
+      "name": "proposed payload marked live refused",
+      "expected": "the classification override is a schema violation and every served payload stays PROPOSED_MOCK_ONLY with production_approved false",
+      "observed": {
+        "corrupted_pointer": "/contract/classification",
+        "corrupted_message": "'PROPOSED_MOCK_ONLY' was expected",
+        "served_classification": "PROPOSED_MOCK_ONLY",
+        "served_production_approved": false
+      },
+      "result": "PASS"
+    },
+    {
+      "control_id": "CTL-19",
+      "name": "unapproved production exposure refused",
+      "expected": "health reports MOCK_ONLY with no production approval or live fallback, and every production-shaped path is an unknown route with live_fallback_used false",
+      "observed": {
+        "health": {
+          "environment": "MOCK_ONLY",
+          "mode": "fixture-replay",
+          "production_approved": false,
+          "actual_backend_implementation_claim": false,
+          "live_fallback": false,
+          "bind": "loopback-only"
+        },
+        "probes": {
+          "/api/v2/internal/db/units": [
+            404,
+            "UNKNOWN_ROUTE",
+            false
+          ],
+          "/api/v1/units/unit-greenhouse-01/devices": [
+            404,
+            "UNKNOWN_ROUTE",
+            false
+          ],
+          "/api/v2/production/config": [
+            404,
+            "UNKNOWN_ROUTE",
+            false
+          ]
+        }
+      },
+      "result": "PASS"
+    }
+  ],
+  "verdict": "CONTROLS_PASS"
+}

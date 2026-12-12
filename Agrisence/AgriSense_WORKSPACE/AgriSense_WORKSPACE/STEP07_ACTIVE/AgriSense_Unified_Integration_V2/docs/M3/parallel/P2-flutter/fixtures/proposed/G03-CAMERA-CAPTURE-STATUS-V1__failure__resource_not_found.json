@@ -17,7 +17,7 @@
   "scenario": "RESOURCE_NOT_FOUND",
   "applicable_screen": "SCR-G01",
   "http_method": "GET",
-  "mock_path": "/api/v2/units/unit-greenhouse-01/camera/captures/cap-0001",
+  "mock_path": "/api/v2/units/unit-greenhouse-01/camera/captures/cap-9999",
   "expected_status": 404,
   "scope": null,
   "schema_refs": {
@@ -28,7 +28,7 @@
   "request": {
     "path_params": {
       "unit_id": "unit-greenhouse-01",
-      "capture_id": "cap-0001"
+      "capture_id": "cap-9999"
     },
     "query": {},
     "headers": {
@@ -71,6 +71,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "json-sorted-keys-compact-utf8",
-    "sha256": "f31627a905363b8981d9c99162ea74c37d86ecbb764c44c9a0aad07a11f49c5d"
+    "sha256": "b088529e0ad0256f754ea6c4c027a85b91a1d250734d3dba42887ab057ba55b2"
   }
 }

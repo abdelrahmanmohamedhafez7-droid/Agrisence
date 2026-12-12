@@ -17,7 +17,7 @@
   "scenario": "UNAUTHORIZED_SCOPE",
   "applicable_screen": "SCR-D04",
   "http_method": "GET",
-  "mock_path": "/api/v2/units/unit-greenhouse-01/readings/history",
+  "mock_path": "/api/v2/units/unit-other-99/readings/history",
   "expected_status": 403,
   "scope": null,
   "schema_refs": {
@@ -27,7 +27,7 @@
   "request_validation": "VALID",
   "request": {
     "path_params": {
-      "unit_id": "unit-greenhouse-01"
+      "unit_id": "unit-other-99"
     },
     "query": {
       "sensor_id": "sen-bme280-01",
@@ -76,6 +76,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "json-sorted-keys-compact-utf8",
-    "sha256": "9a55daa92979116a726004158905462697f4a5c09dfc4f883339c2d343c06285"
+    "sha256": "44ad64d7cda5309f1a0f89e7e8f70f78896d147ed0327fcb579fa478d7e60b53"
   }
 }

@@ -37,7 +37,6 @@
       "unit_id": "unit-greenhouse-01"
     },
     "query": {
-      "status": "OPEN",
       "page_size": 50
     },
     "headers": {
@@ -141,6 +140,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "json-sorted-keys-compact-utf8",
-    "sha256": "d365575577f0e177b825544b565eb4544cff8dbd2f3756b360d3f724a9158f67"
+    "sha256": "046bbf799139502c54700a2704ba721c511dddb69649b42fafd7bd604185015d"
   }
 }

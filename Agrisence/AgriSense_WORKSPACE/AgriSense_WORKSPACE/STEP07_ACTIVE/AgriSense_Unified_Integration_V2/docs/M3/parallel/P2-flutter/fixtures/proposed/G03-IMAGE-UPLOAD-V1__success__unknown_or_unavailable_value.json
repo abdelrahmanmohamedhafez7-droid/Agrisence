@@ -79,14 +79,14 @@
       },
       "data": {
         "upload": {
-          "receipt_id": "rcp-0002",
-          "capture_id": "cap-0002",
+          "receipt_id": "rcp-0003",
+          "capture_id": "cap-0001",
           "crop_session_id": "cs-tomato-2026a",
           "crop_id": "tomato",
           "received_at_utc": "2026-12-12T09:00:00Z",
-          "content_type": "image/png",
-          "content_length_bytes": 1048576,
-          "sha256": "8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4",
+          "content_type": "image/jpeg",
+          "content_length_bytes": 245760,
+          "sha256": "3a7bd3e2360a3d29eea436fcfb7e44c735d117c42d1c1835420b6b9942dd4f1b",
           "diagnosis_status": "NOT_DIAGNOSED_RECEIPT_ONLY",
           "inference_job_id": null,
           "integrity": {
@@ -100,6 +100,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "json-sorted-keys-compact-utf8",
-    "sha256": "069beafc6c1b288aa00cad45a7bb9ee56337bae27933ac61f40e8de81ef4e7e6"
+    "sha256": "9f3790566f70e4e4c0c9009def0dbb5284545228503f7430467ad95c55cdb4fc"
   }
 }

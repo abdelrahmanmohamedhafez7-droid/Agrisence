@@ -17,7 +17,7 @@
   "scenario": "RESOURCE_NOT_FOUND",
   "applicable_screen": "SCR-B02",
   "http_method": "GET",
-  "mock_path": "/api/v2/farms/farm-nile-delta-01/units",
+  "mock_path": "/api/v2/farms/farm-missing-99/units",
   "expected_status": 404,
   "scope": null,
   "schema_refs": {
@@ -27,7 +27,7 @@
   "request_validation": "VALID",
   "request": {
     "path_params": {
-      "farm_id": "farm-nile-delta-01"
+      "farm_id": "farm-missing-99"
     },
     "query": {
       "page_size": 50
@@ -72,6 +72,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "json-sorted-keys-compact-utf8",
-    "sha256": "6001bf72bdd7af12c9fd58dc6232a1e64e100a650ea11874c8102aa0c2d97e07"
+    "sha256": "9cfaf7ef13745aac1dcadebdade12b7ee873f976b4ee6799a022d8f12a7f13c3"
   }
 }

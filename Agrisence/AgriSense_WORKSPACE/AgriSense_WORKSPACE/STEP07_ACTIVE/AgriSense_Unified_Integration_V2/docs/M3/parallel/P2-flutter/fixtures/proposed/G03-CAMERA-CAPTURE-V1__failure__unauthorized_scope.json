@@ -17,7 +17,7 @@
   "scenario": "UNAUTHORIZED_SCOPE",
   "applicable_screen": "SCR-G01",
   "http_method": "POST",
-  "mock_path": "/api/v2/units/unit-greenhouse-01/camera/capture",
+  "mock_path": "/api/v2/units/unit-other-99/camera/capture",
   "expected_status": 403,
   "scope": null,
   "schema_refs": {
@@ -27,7 +27,7 @@
   "request_validation": "VALID",
   "request": {
     "path_params": {
-      "unit_id": "unit-greenhouse-01"
+      "unit_id": "unit-other-99"
     },
     "query": {},
     "headers": {
@@ -76,6 +76,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "json-sorted-keys-compact-utf8",
-    "sha256": "205118a59246789b8e84f6007b2b601229e50d3b8af34a1043ec6e00f261c47b"
+    "sha256": "0bfd52672bb367c2eceac95734dfae87b3bf0714fb0d699ae7cf889a3ba7a7ec"
   }
 }

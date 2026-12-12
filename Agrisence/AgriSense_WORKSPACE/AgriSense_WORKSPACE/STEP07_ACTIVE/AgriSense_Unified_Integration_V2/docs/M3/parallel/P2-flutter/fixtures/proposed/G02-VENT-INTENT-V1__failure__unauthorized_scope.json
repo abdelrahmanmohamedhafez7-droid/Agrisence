@@ -17,7 +17,7 @@
   "scenario": "UNAUTHORIZED_SCOPE",
   "applicable_screen": "SCR-F02",
   "http_method": "POST",
-  "mock_path": "/api/v2/units/unit-greenhouse-01/ventilation/a/intent",
+  "mock_path": "/api/v2/units/unit-other-99/ventilation/a/intent",
   "expected_status": 403,
   "scope": null,
   "schema_refs": {
@@ -27,7 +27,7 @@
   "request_validation": "VALID",
   "request": {
     "path_params": {
-      "unit_id": "unit-greenhouse-01",
+      "unit_id": "unit-other-99",
       "window_id": "a"
     },
     "query": {},
@@ -78,6 +78,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "json-sorted-keys-compact-utf8",
-    "sha256": "4a07fbefca97c8d497349a9d2e89a8c85fb03877ce784a3883eff328e945c440"
+    "sha256": "340bc54f5089314fcd2f5ef909d0b8210f85ad3cfa58ee724055427fdff1c4d4"
   }
 }

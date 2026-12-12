@@ -17,7 +17,7 @@
   "scenario": "UNAUTHORIZED_SCOPE",
   "applicable_screen": "SCR-B04",
   "http_method": "GET",
-  "mock_path": "/api/v2/units/unit-greenhouse-01/crop-sessions",
+  "mock_path": "/api/v2/units/unit-other-99/crop-sessions",
   "expected_status": 403,
   "scope": null,
   "schema_refs": {
@@ -27,7 +27,7 @@
   "request_validation": "VALID",
   "request": {
     "path_params": {
-      "unit_id": "unit-greenhouse-01"
+      "unit_id": "unit-other-99"
     },
     "query": {
       "status": "ACTIVE",
@@ -73,6 +73,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "json-sorted-keys-compact-utf8",
-    "sha256": "8ff6bb9e224388e6febfb946df3fd5e1b81e27fabc5a89b84b7ba33da703e5b8"
+    "sha256": "cc1dedb890561ea4599cfc116c1aa1e2932f0c322a227be7055cf9709fe69628"
   }
 }

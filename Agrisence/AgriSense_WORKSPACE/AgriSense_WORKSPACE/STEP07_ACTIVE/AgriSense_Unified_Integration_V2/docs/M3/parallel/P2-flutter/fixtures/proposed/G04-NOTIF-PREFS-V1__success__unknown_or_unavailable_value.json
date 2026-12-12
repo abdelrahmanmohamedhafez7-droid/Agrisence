@@ -94,6 +94,11 @@
             "minimum_severity": "HIGH"
           },
           {
+            "channel": "SMS",
+            "enabled": false,
+            "minimum_severity": "CRITICAL"
+          },
+          {
             "channel": "EMAIL",
             "enabled": true,
             "minimum_severity": "MEDIUM"
@@ -104,6 +109,12 @@
             "channel": "PUSH",
             "provider_status": "AVAILABLE",
             "last_delivery_at_utc": "2026-12-11T09:00:00Z",
+            "failure_code": null
+          },
+          {
+            "channel": "SMS",
+            "provider_status": "UNAVAILABLE",
+            "last_delivery_at_utc": null,
             "failure_code": null
           },
           {
@@ -120,6 +131,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "json-sorted-keys-compact-utf8",
-    "sha256": "2cfa903b45822bd246deda936699350e1597db0e84dae74da78848ccac11bf8c"
+    "sha256": "a97d61e44070b0cca03ebe676f049584ee88e6e5fec44a4ab095132826bb1163"
   }
 }

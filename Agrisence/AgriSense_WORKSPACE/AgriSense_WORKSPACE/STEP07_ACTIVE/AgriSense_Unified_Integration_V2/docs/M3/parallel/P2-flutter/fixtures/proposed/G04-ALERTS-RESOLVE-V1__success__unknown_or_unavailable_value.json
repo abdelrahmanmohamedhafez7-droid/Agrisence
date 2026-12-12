@@ -17,7 +17,7 @@
   "scenario": "UNKNOWN_OR_UNAVAILABLE_VALUE",
   "applicable_screen": "SCR-H02",
   "http_method": "POST",
-  "mock_path": "/api/v2/alerts/alt-0002/resolve",
+  "mock_path": "/api/v2/alerts/alt-0005/resolve",
   "expected_status": 200,
   "scope": {
     "scope_level": "UNIT",
@@ -34,7 +34,7 @@
   "request_validation": "VALID",
   "request": {
     "path_params": {
-      "alert_id": "alt-0002"
+      "alert_id": "alt-0005"
     },
     "query": {},
     "headers": {
@@ -44,7 +44,7 @@
       "authorization": "Bearer mock-access-token-0001"
     },
     "body": {
-      "resolution_code": "FIXED",
+      "resolution_code": "NOT_ACTIONABLE",
       "note": null
     }
   },
@@ -104,6 +104,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "json-sorted-keys-compact-utf8",
-    "sha256": "832c2e3ad5f24b28e6e6e640dfea8d560f4fcb5fbc614e03b8e19530f7f64843"
+    "sha256": "b208d08ff32067433b5a902eeee02931e7d6cc96e46d5ba4e7b7284b436aacee"
   }
 }

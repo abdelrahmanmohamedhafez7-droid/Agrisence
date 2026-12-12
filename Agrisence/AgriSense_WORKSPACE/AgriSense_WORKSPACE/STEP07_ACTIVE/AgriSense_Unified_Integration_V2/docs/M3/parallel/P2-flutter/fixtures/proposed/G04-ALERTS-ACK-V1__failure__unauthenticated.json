@@ -34,7 +34,7 @@
       "x-request-id": "req-00000218",
       "x-correlation-id": "cor-00000218",
       "x-idempotency-key": "idem-00000218",
-      "authorization": "Bearer mock-access-token-0001"
+      "authorization": "Bearer mock-access-token-9999"
     },
     "body": {
       "note": null
@@ -74,6 +74,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "json-sorted-keys-compact-utf8",
-    "sha256": "30ea560d8e07f5d5a4addd08dfc22f5245e4f4557efae87d75ce356e4dcaf789"
+    "sha256": "fb9a369cb0971c9aecb83103579db73bd540cd10969b209958cb4118794d999a"
   }
 }

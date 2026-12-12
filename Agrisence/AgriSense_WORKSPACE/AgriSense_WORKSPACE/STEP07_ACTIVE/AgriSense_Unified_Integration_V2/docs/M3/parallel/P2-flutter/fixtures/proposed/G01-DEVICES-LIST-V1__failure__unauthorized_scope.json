@@ -17,7 +17,7 @@
   "scenario": "UNAUTHORIZED_SCOPE",
   "applicable_screen": "SCR-B03",
   "http_method": "GET",
-  "mock_path": "/api/v2/units/unit-greenhouse-01/devices",
+  "mock_path": "/api/v2/units/unit-other-99/devices",
   "expected_status": 403,
   "scope": null,
   "schema_refs": {
@@ -27,7 +27,7 @@
   "request_validation": "VALID",
   "request": {
     "path_params": {
-      "unit_id": "unit-greenhouse-01"
+      "unit_id": "unit-other-99"
     },
     "query": {
       "page_size": 50
@@ -72,6 +72,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "json-sorted-keys-compact-utf8",
-    "sha256": "153805694015faf1858fdfbabb47b120d0402d16247bd39afe77fad2ec713aa2"
+    "sha256": "be728186935feda95a78c64f7b9e6a77bcd90e8f11aad8d51af59483cea389c5"
   }
 }

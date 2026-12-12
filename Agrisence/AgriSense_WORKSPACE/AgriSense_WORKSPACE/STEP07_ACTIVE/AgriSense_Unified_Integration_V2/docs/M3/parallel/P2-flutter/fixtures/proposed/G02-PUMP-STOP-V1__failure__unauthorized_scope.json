@@ -17,7 +17,7 @@
   "scenario": "UNAUTHORIZED_SCOPE",
   "applicable_screen": "SCR-E04",
   "http_method": "POST",
-  "mock_path": "/api/v2/units/unit-greenhouse-01/irrigation/stop",
+  "mock_path": "/api/v2/units/unit-other-99/irrigation/stop",
   "expected_status": 403,
   "scope": null,
   "schema_refs": {
@@ -27,7 +27,7 @@
   "request_validation": "VALID",
   "request": {
     "path_params": {
-      "unit_id": "unit-greenhouse-01"
+      "unit_id": "unit-other-99"
     },
     "query": {},
     "headers": {
@@ -76,6 +76,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "json-sorted-keys-compact-utf8",
-    "sha256": "70d17cd9af092af6e9e7b16c74811623cced0ae180e98ff2d19f8fccffe7a8f7"
+    "sha256": "de9aac42bec1d744fb8e157bca40b90b4194911bd96a292f06f1d5103abc1427"
   }
 }

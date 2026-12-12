@@ -17,7 +17,7 @@
   "scenario": "UNAUTHORIZED_SCOPE",
   "applicable_screen": "SCR-C01",
   "http_method": "POST",
-  "mock_path": "/api/v2/units/unit-greenhouse-01/pre-planting/records",
+  "mock_path": "/api/v2/units/unit-other-99/pre-planting/records",
   "expected_status": 403,
   "scope": null,
   "schema_refs": {
@@ -27,7 +27,7 @@
   "request_validation": "VALID",
   "request": {
     "path_params": {
-      "unit_id": "unit-greenhouse-01"
+      "unit_id": "unit-other-99"
     },
     "query": {},
     "headers": {
@@ -96,6 +96,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "json-sorted-keys-compact-utf8",
-    "sha256": "703c3f1945a5c4226c8f26083e5030503c124682746ac61e689095165b155680"
+    "sha256": "eceeecef373b2ade52ff69585df9c298cbe0fb58cbc50e8c61e002aacef89bc8"
   }
 }

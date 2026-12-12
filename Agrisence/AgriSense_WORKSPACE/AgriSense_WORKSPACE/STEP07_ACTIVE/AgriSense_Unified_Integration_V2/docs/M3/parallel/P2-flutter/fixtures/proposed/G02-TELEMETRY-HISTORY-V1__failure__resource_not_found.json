@@ -17,7 +17,7 @@
   "scenario": "RESOURCE_NOT_FOUND",
   "applicable_screen": "SCR-D04",
   "http_method": "GET",
-  "mock_path": "/api/v2/units/unit-greenhouse-01/readings/history",
+  "mock_path": "/api/v2/units/unit-missing-99/readings/history",
   "expected_status": 404,
   "scope": null,
   "schema_refs": {
@@ -27,7 +27,7 @@
   "request_validation": "VALID",
   "request": {
     "path_params": {
-      "unit_id": "unit-greenhouse-01"
+      "unit_id": "unit-missing-99"
     },
     "query": {
       "sensor_id": "sen-bme280-01",
@@ -76,6 +76,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "json-sorted-keys-compact-utf8",
-    "sha256": "7ded86e4ca19d80f47901365a1a06f75a6626ea89e86b25e2c7d5879d8c024a7"
+    "sha256": "2be74304df0b87ee99171eaa2d0cecd3b5d5157121811d89355041e57f5fba73"
   }
 }

@@ -40,7 +40,7 @@
     "body": {
       "target": "OPEN",
       "reason_code": "OPERATOR_REQUEST",
-      "crop_session_id": "cs-tomato-2026a",
+      "crop_session_id": "cs-tomato-9999",
       "note": null
     }
   },
@@ -78,6 +78,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "json-sorted-keys-compact-utf8",
-    "sha256": "a185fa08018203221e1c742bae66e91058bcf769bc8fb11af4d5f4177d8343b1"
+    "sha256": "b54fb452f7f108569174e34885e0379b42ed101b1529707a18532db63a9f83f2"
   }
 }

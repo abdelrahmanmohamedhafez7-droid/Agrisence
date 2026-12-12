@@ -98,8 +98,8 @@
         "record": {
           "record_id": "rec-0002",
           "persisted_at_utc": "2026-12-12T09:00:00Z",
-          "crop_session_id": null,
-          "selected_crop_id": "pepper"
+          "crop_session_id": "cs-tomato-2026a",
+          "selected_crop_id": "tomato"
         },
         "suitability": {
           "verdict": "UNKNOWN",
@@ -155,6 +155,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "json-sorted-keys-compact-utf8",
-    "sha256": "17bbca891f6d4c2c2c1f93a273fc7dadab56550a4a2adab2c8e2f04b4f7681c5"
+    "sha256": "9202e90fb78be0d2468d43b5f2dfc57c3ccd5e553329a3189033f6f370d576ee"
   }
 }

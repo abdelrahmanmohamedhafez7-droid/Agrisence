@@ -79,7 +79,7 @@
       "data": {
         "window": {
           "window_id": "b",
-          "requested_target": "CLOSED",
+          "requested_target": "OPEN",
           "lifecycle": {
             "stage": "REQUESTED",
             "timestamps": {
@@ -117,6 +117,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "json-sorted-keys-compact-utf8",
-    "sha256": "a28c75bf88a2415c6c7bf1a2b1b954f94d60978f30b1f82c49f44c14e0b75379"
+    "sha256": "a64bbefa62912e22fd3092641c913691dc41dc147fc84843528acecf5cf58ed9"
   }
 }

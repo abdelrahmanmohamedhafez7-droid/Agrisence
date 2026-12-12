@@ -17,7 +17,7 @@
   "scenario": "RESOURCE_NOT_FOUND",
   "applicable_screen": "SCR-H02",
   "http_method": "POST",
-  "mock_path": "/api/v2/alerts/alt-0002/resolve",
+  "mock_path": "/api/v2/alerts/alt-9999/resolve",
   "expected_status": 404,
   "scope": null,
   "schema_refs": {
@@ -27,7 +27,7 @@
   "request_validation": "VALID",
   "request": {
     "path_params": {
-      "alert_id": "alt-0002"
+      "alert_id": "alt-9999"
     },
     "query": {},
     "headers": {
@@ -75,6 +75,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "json-sorted-keys-compact-utf8",
-    "sha256": "4bd3a3798f6f443f45f7914a0f4146a43b4867e5e05ee7bcc9e612ca04448901"
+    "sha256": "6d31a97d4574964d914590e055b1b5dd3fc7372176da0a5ea8f2d27fe3998682"
   }
 }

@@ -77,9 +77,9 @@
       "data": {
         "unit_id": "unit-greenhouse-01",
         "sensor_id": "sen-bme280-01",
-        "feature_key": "VentLee",
-        "unit": null,
-        "unit_status": "TRAINING_UNIT_NOT_DOCUMENTED",
+        "feature_key": "Tair",
+        "unit": "°C",
+        "unit_status": "EXPECTED_TRAINING_UNIT",
         "series": [
           {
             "timestamp_utc": "2026-12-12T08:58:00Z",
@@ -104,6 +104,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "json-sorted-keys-compact-utf8",
-    "sha256": "9f83fab15f116104b1570f60f23f2c701e8f3aca00c24ce4f3ba62f378f7eccd"
+    "sha256": "8ddc24f614861a278a7bcbde0204ff1d887f25b444b7d8c00b2b99533976b9c7"
   }
 }

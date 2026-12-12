@@ -1,37 +1,46 @@
 {
   "lane": "P2",
-  "checkpoint": "P2_CP02B_R2_MOCK_IMPLEMENTATION",
-  "status": "PARTIAL_NOT_QUALIFIED",
+  "checkpoint": "P2_CP02B_R2A_MOCK_CONTRACT_QUALIFICATION",
+  "status": "SYNTHETIC_MOCK_CONTRACT_QUALIFIED_PENDING_CENTRAL_REVIEW",
   "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
   "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-  "subject_sha": "bf6bd0807774c9263e3a6aa161b09cc89897ede7",
+  "subject_sha": "c6c0a45a31bf609d3f670be6f29b6f134c14d1f1",
+  "subject_tree": "1d15391472083f0c88cda610b2b002da304836bd",
+  "subject_parent": "bf6bd0807774c9263e3a6aa161b09cc89897ede7",
   "publication_target": "refs/heads/parallel/p2-flutter-handoff",
-  "source_arena_branch": "arena/bead2eba-agrisence",
+  "source_arena_branch": "arena/39c0fe61-agrisence",
   "input_patch_sha256": null,
-  "input_patch_note": "R1B is an uncommitted working-tree package, so no patch file was produced. The entry-to-package delta is recorded in evidence/cp02b-r1b/transfer-inventory.json.",
+  "input_patch_note": "R2A is an uncommitted working-tree package, so no patch file was produced. The entry-to-package delta is recorded in evidence/cp02b-r2a/transfer-inventory.json.",
   "lane_accepted": false,
   "project_accepted": false,
   "external_team_released": false,
   "merge_performed": false,
+  "r2_complete": false,
   "completed": [
-    "Entry integrity recorded at 82ea7df529cdcadc9f05894243866b8c24ead3f9: 120 package files, artifact manifest 119/119, four historical transfer inventories re-verified against the commits they produced",
-    "128 proposed mock-only JSON Schemas (14 common, 114 contract) and 263 synthetic fixtures for the 27 proposed G01-G06 contracts",
-    "All 61 FUTURE_PROPOSED bindings owned and typed against the proposed schemas; 18 multi-candidate owners resolved in R1B",
-    "36 UNRESOLVED_FAIL_CLOSED bindings classified A-F against the pinned backend source; the binding matrix was not changed",
-    "CP02B-R1B validator: 14 of 14 verification items pass; 13 of 13 isolated semantic negatives fail exactly their target item"
+    "Fixture semantic audit measured against the entry commit c6c0a45a31bf609d3f670be6f29b6f134c14d1f1: 83 defects on 78 of 263 fixtures at the entry (185 consistent); 0 defects and verdict CONSISTENT in the package",
+    "78 fixtures corrected byte-for-byte with old and new SHA-256 per fixture, classified NEGATIVE_PRECONDITION 64, RESPONSE_VALUE 7, ADDRESSED_RESOURCE 6, REQUEST_CONSTRAINT 1; the 9 observed current fixtures were not modified",
+    "Single mock adapter mock/server.py v2.0.0: exact parameterised routing for all 27 proposed contracts, synthetic authentication, farm/unit scope, referential catalogue, request-schema validation, deterministic fixture selection, request/response identity re-verification, strict timestamps, duplicate and conflict handling, and an explicit MOCK_ONLY provenance block",
+    "Contract-specific error schemas validated before send (mock/protocol-error-schema.json is a separate versioned MOCK_PROTOCOL_ONLY schema for unresolved protocol failures); no contract error is sent with an undeclared code and no invalid operation returns 200",
+    "Data-driven loopback HTTP exercise of all 263 synthetic fixtures: 263 attempted, 255 matched the recorded outcome, 8 recorded refusals that a deterministic adapter cannot derive from the request are replayed with an explicit fixture and a stated reason, 0 failed, 0 not executed, 263 responses schema-validated",
+    "9 of 9 observed current fixtures replayed with exact payload equality and the OBSERVED_CURRENT_FIXTURE_REPLAY provenance echo",
+    "19 of 19 semantic negative controls pass (unsafe bind, unknown route, wrong method, malformed JSON, content type, missing property, wrong response type, impossible timestamp, unauthorized scope, wrong path parameter, duplicate/conflict, pre-plant actuation, open-field ventilation, window identity mismatch, coupled window A/B false success, capture identity mismatch, receipt is not a diagnosis, proposed marked live, unapproved production exposure)",
+    "Coordination records corrected: STATUS.md/json no longer carry R1B text, the next action is P2_CP02B_R2B_JOURNEY_LIFECYCLE_QUALIFICATION, and no acceptance or merge flag was raised"
   ],
   "remaining": [
-    "Complete R2 implementation, full six journeys and state machines, fixture semantic corrections, all required exact-reason negative controls, catalog HTTP coverage, sample client, and qualification before any R3 work."
+    "R2B journey lifecycle qualification: the six journeys are still read-only prefixes and are not qualified scenarios",
+    "R2 as a whole remains incomplete and unaccepted; no R3 or CP03 work may begin from this checkpoint"
   ],
   "test_results": [
-    "R2 partial pytest 13 passed; 27 proposed happy fixtures and 9 observed fixture replays through loopback",
-    "263 synthetic fixtures statically schema-validated with strict formats",
-    "historical R1A 10 and R1B 15 pytest passed on immutable snapshots"
+    "CP02B-R2A pytest: conformance/test_cp02b_r2a.py 27 passed; conformance/test_cp02b_r2.py 13 passed after four superseded R2 expectations were updated",
+    "Fixture semantic audit: 263 fixtures, 263 schema-valid, 263 semantically consistent, 0 defects, verdict CONSISTENT",
+    "Catalogue HTTP runner: 263/263 entries disposed, 255 PASS, 8 REPLAY_ONLY, 0 FAIL, 0 NOT_EXECUTED, 9/9 observed replays",
+    "Mock contract negative controls: 19/19 PASS",
+    "CP02B-R1B checkpoint-pinned tests remain failing exactly as they already failed at the entry commit (they assert the R1B checkpoint text and manifest identity); measured, not regressed — see evidence/cp02b-r2a/execution-results.json"
   ],
   "blockers": [
-    "R2 is not complete or qualified: six journeys are incomplete prefixes; baseline semantic fixture mismatches fail closed; lifecycle, error schema, semantic controls and client coverage remain incomplete."
+    "R2 is not complete: R2B journey lifecycle qualification is outstanding, and no lane, project, external-team or merge acceptance exists."
   ],
-  "next_action": "P2_CP02B_R3_INTEGRATION_QUALIFICATION",
+  "next_action": "P2_CP02B_R2B_JOURNEY_LIFECYCLE_QUALIFICATION",
   "general_central_review_required": false,
   "owner_action_required": false,
   "field_mapping_counts": {
@@ -41,5 +50,22 @@
     "local_ui_state_proposed": 9,
     "future_proposed": 61,
     "unresolved_fail_closed": 18
+  },
+  "measured": {
+    "fixture_count": 263,
+    "fixture_defects_at_entry": 83,
+    "fixture_defects_in_package": 0,
+    "fixtures_corrected": 78,
+    "proposed_contracts": 27,
+    "proposed_schemas": 128,
+    "observed_fixtures_preserved": 9,
+    "http_entries_exercised": 263,
+    "http_entries_matched": 255,
+    "http_entries_replay_only": 8,
+    "http_entries_failed": 0,
+    "responses_schema_validated": 263,
+    "observed_replays_passed": 9,
+    "negative_controls_passed": 19,
+    "negative_controls_total": 19
   }
 }

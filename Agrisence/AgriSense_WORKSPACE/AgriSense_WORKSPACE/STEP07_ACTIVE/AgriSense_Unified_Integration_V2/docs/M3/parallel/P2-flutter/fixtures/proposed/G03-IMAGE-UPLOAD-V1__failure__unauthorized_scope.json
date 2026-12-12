@@ -17,7 +17,7 @@
   "scenario": "UNAUTHORIZED_SCOPE",
   "applicable_screen": "SCR-G02",
   "http_method": "POST",
-  "mock_path": "/api/v2/units/unit-greenhouse-01/disease/uploads",
+  "mock_path": "/api/v2/units/unit-other-99/disease/uploads",
   "expected_status": 403,
   "scope": null,
   "schema_refs": {
@@ -27,7 +27,7 @@
   "request_validation": "VALID",
   "request": {
     "path_params": {
-      "unit_id": "unit-greenhouse-01"
+      "unit_id": "unit-other-99"
     },
     "query": {},
     "headers": {
@@ -79,6 +79,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "json-sorted-keys-compact-utf8",
-    "sha256": "504421e9173e9d51cd297cf292a3dd74f2f0796030da27aaeead3dbca9cadc58"
+    "sha256": "aaadd14d25a525f64309ce270b348871fe34b6575453397e0794ac253cad4b06"
   }
 }

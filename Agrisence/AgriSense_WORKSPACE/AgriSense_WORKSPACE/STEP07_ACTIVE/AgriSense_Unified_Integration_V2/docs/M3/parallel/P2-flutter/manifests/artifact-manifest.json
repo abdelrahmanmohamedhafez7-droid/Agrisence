@@ -1,21 +1,25 @@
 {
-  "manifest": "P2 CP02B-R2 partial artifact integrity manifest",
-  "checkpoint": "P2_CP02B_R2_MOCK_IMPLEMENTATION",
+  "manifest": "P2 CP02B-R2A artifact integrity manifest",
+  "checkpoint": "P2_CP02B_R2A_MOCK_CONTRACT_QUALIFICATION",
+  "entry": "c6c0a45a31bf609d3f670be6f29b6f134c14d1f1",
+  "entry_tree": "1d15391472083f0c88cda610b2b002da304836bd",
   "backend_base": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-  "entry": "bf6bd0807774c9263e3a6aa161b09cc89897ede7",
-  "entry_tree": "b9d6b8818984191e6a084d4b8cbebc9e33ac576f",
   "manifest_self_hash": "NOT_RECORDED_SELF_REFERENTIAL",
+  "excluded_from_self": [
+    "manifests/artifact-manifest.json"
+  ],
   "lane_accepted": false,
   "project_accepted": false,
   "external_team_released": false,
-  "artifact_count": 534,
-  "total_bytes_excluding_manifest": 3455246,
+  "merge_performed": false,
+  "artifact_count": 552,
+  "total_bytes_excluding_manifest": 4973713,
   "artifacts": [
     {
       "path": "CHANGELOG.md",
-      "bytes": 7801,
-      "sha256": "8c521b74fee2e0e470ae07c09583a4444217b24b48fde23280794e04f930ab17",
-      "git_blob": "84a35bd0dc73f235d7be908cadce6ff6a26c8522"
+      "bytes": 11804,
+      "sha256": "d986f939d70e45da3f9f424789c8185c96300afa676f937b1752e72497323035",
+      "git_blob": "ca507b8ee1544d999c2e72ad30fb9aeed0c16aaf"
     },
     {
       "path": "DESIGN_SYSTEM_AR_EN.md",
@@ -37,9 +41,9 @@
     },
     {
       "path": "HANDOFF_MANIFEST.json",
-      "bytes": 5285,
-      "sha256": "2539bd0fb10c38ba157e1cffb70ed7e966262b1215b374285bdbfdbf64ac8973",
-      "git_blob": "c5493d19754aeec9f516f83d1bbe14dabbcbc667"
+      "bytes": 6715,
+      "sha256": "3fd0dad840a4c22f4c742083cea209bac5c7f3a0c8681a48e7c48363af2a6a63",
+      "git_blob": "1d55eaf833d3e5cde6c3ec3ede461cb48712bedf"
     },
     {
       "path": "README.md",
@@ -67,15 +71,15 @@
     },
     {
       "path": "STATUS.json",
-      "bytes": 2600,
-      "sha256": "f190bbe6e2425d7e4761c50872f06ba51bf5bc5da94471dff44d0557e17984b6",
-      "git_blob": "c52a3d59e59507d52d07fece991e15eb5c1ce81e"
+      "bytes": 5156,
+      "sha256": "e581a3a2594c850af5812886ba70870eb6124d2fd5421f7c206a46418edf63ca",
+      "git_blob": "39af4acb13c73ad8fa15187ffcb346c7036a4850"
     },
     {
       "path": "STATUS.md",
-      "bytes": 2809,
-      "sha256": "7633b2770d30e99ed0ef5f6ae5cbc9ebb3af5e10961bcdd9fadc5793592244ee",
-      "git_blob": "319f288fdf0d47b4615d418d80e86a34fd81f5e3"
+      "bytes": 5929,
+      "sha256": "5b98bede3f12fbb1e9606e7e9752d17d547951fac1e0c06782518ad60d8c3f68",
+      "git_blob": "ee03cccee99ba870d23fed2b19c075f66aedac72"
     },
     {
       "path": "architecture/FLUTTER_APPLICATION_ARCHITECTURE.md",
@@ -96,10 +100,46 @@
       "git_blob": "f50c0a27904f23df52775d991b232f2650cbf246"
     },
     {
+      "path": "conformance/audit_cp02b_r2a.py",
+      "bytes": 54372,
+      "sha256": "61fa2a564b87ef9457b6058faa3cf73770bdb0c5f4daccbb914fac74491dc036",
+      "git_blob": "55a4dec2566eee411d7eab2aab89df9626b951b2"
+    },
+    {
+      "path": "conformance/catalog_runner_cp02b_r2a.py",
+      "bytes": 17237,
+      "sha256": "30ed6bd9f047ee6dbaca109112266b1369000a7cac35440eeb35318d858dfaf0",
+      "git_blob": "f6d230dcfa3f6282fd78889a75510b30c140128f"
+    },
+    {
       "path": "conformance/cp01_runtime_probe.py",
       "bytes": 20905,
       "sha256": "9656b56808bec5d79d8abba0bbb5f22319e8c525cdd5b1dfd757337935ec41ec",
       "git_blob": "b6a8b5005083cdcd2b5fb87d2ee8ccb7db72be93"
+    },
+    {
+      "path": "conformance/evidence_cp02b_r2a.py",
+      "bytes": 14151,
+      "sha256": "61fd99ef77bb3d946c95a1f6802e00d92d867c26203c040fef6a578425258620",
+      "git_blob": "4f81b7753e80e7bfc8183d71b6db25aea6e447e1"
+    },
+    {
+      "path": "conformance/package_cp02b_r2a.py",
+      "bytes": 6867,
+      "sha256": "1868cb812015c2402bdd42e0ef357f415ecf73c2fba2b2db442483fdc5669f6a",
+      "git_blob": "4a3b4498fac6b483820067cb7bd47a2036f9ccdd"
+    },
+    {
+      "path": "conformance/repair_cp02b_r2a_fixtures.py",
+      "bytes": 19738,
+      "sha256": "bbe98fcefe25bf6d4b246f81984d2b4b75f997ed16a7bb4df1377523d3d10bcb",
+      "git_blob": "0c47694304a4e03057287a085152d430809bf641"
+    },
+    {
+      "path": "conformance/results_cp02b_r2a.py",
+      "bytes": 7999,
+      "sha256": "294a7e36c37d4449124ec66f3247b4fc0a0064d4234b91d02d4c29abfe1f9a49",
+      "git_blob": "8ba35c54d3276c36ff4f3deff7c231a4d89d875a"
     },
     {
       "path": "conformance/sample_contract_client.py",
@@ -133,9 +173,15 @@
     },
     {
       "path": "conformance/test_cp02b_r2.py",
-      "bytes": 10001,
-      "sha256": "056d9f9200a8d50dd927039ce501ad67f9962fdd0b6eabd6a8b7a7640a0fe551",
-      "git_blob": "a036dfb8f880e8cbeeb8d69f526e4acb433a52b2"
+      "bytes": 11355,
+      "sha256": "d5ff04f0b81b8123df9453db80133a09c9e4849aedfdf54c3d08c1890f296c39",
+      "git_blob": "ded390b6388baa0acf4f24687cf96756cdea922c"
+    },
+    {
+      "path": "conformance/test_cp02b_r2a.py",
+      "bytes": 5066,
+      "sha256": "e9b12366e9790baa136f200c5887a419bbe5ed2459539c3c41a9b1b9398dd771",
+      "git_blob": "893c38980470449879fc823f6d9dcaa6d98a29dd"
     },
     {
       "path": "conformance/validate_cp01_r4.py",
@@ -166,6 +212,12 @@
       "bytes": 2247,
       "sha256": "da00cb4a0ae189c38ebd396f3fcba8f16305f72343bd1f062d9a59272edf62c0",
       "git_blob": "8452d411a997db589115dea8707177ca2385cc9c"
+    },
+    {
+      "path": "conformance/validate_cp02b_r2a.py",
+      "bytes": 27203,
+      "sha256": "a205c8f7bafdbdf5a84a54ce1fa09f86e7c075ad5eb7be16f826621c8cb3d2fa",
+      "git_blob": "3cbb0b6513815cd5a238ff447773f3baf4504628"
     },
     {
       "path": "contracts/SCREEN_FIELD_BINDING_GUIDE.md",
@@ -504,6 +556,60 @@
       "git_blob": "b11ec32bb38e2275d2466f51375c67a959d9bd8b"
     },
     {
+      "path": "evidence/cp02b-r2a/CHECKPOINT_REPORT.md",
+      "bytes": 17133,
+      "sha256": "559724200262cd3f4ad47117bd2d6338fd085c63f6ad052f4fb64dce33f6e192",
+      "git_blob": "a46488ad84ac3f8ff2d52b61217be46d486fd554"
+    },
+    {
+      "path": "evidence/cp02b-r2a/FIXTURE_SEMANTIC_AUDIT.md",
+      "bytes": 40391,
+      "sha256": "a734e952e818cbb23c6737206b229163061372cf4d0e7eb18cc5a56c68cd50f4",
+      "git_blob": "1de732371b5415f3e822ce33f715e062692330fa"
+    },
+    {
+      "path": "evidence/cp02b-r2a/catalog-results.json",
+      "bytes": 173557,
+      "sha256": "7a5da983982831e099a0351d9d5c9954c98822f018b9690f0ce44d48ef57466b",
+      "git_blob": "a9513c84db1f151314772c6681c915b8eddbe6e4"
+    },
+    {
+      "path": "evidence/cp02b-r2a/execution-results.json",
+      "bytes": 4302,
+      "sha256": "b29dae6e6d5b084c82036e112f3e37570d76998332fff1f97c73e4160a475dbf",
+      "git_blob": "e20e2da162a47abb26fec581208b298fff7c8d44"
+    },
+    {
+      "path": "evidence/cp02b-r2a/fixture-corrections.json",
+      "bytes": 294835,
+      "sha256": "6f5b7b38f96e14452139594fda708d88c108613b7e326f7afc0efe59dbc31d86",
+      "git_blob": "36e0a1e6a963a2247f3f3a8a0487dc2fb94e4c50"
+    },
+    {
+      "path": "evidence/cp02b-r2a/fixture-semantic-audit-baseline.json",
+      "bytes": 261081,
+      "sha256": "131fa49e3fb00f2e4607bd9c0d005568345cc81d561106d9cf3b2573c306a9fa",
+      "git_blob": "1ee09e5d8733ea658124771d41840faabf137bd7"
+    },
+    {
+      "path": "evidence/cp02b-r2a/fixture-semantic-audit.json",
+      "bytes": 488341,
+      "sha256": "e8fc7db6f6a73c38951f3658c54c08a6b2d289531713b2c7518408eb831b081d",
+      "git_blob": "ec62560535d60646a52f39070823d1b303ba0aad"
+    },
+    {
+      "path": "evidence/cp02b-r2a/negative-controls.json",
+      "bytes": 8752,
+      "sha256": "637635a4d094ba6af9ae9a4b889b93e982a546ee7f76a3d058617b3af5ae39b1",
+      "git_blob": "eb557339d73903c769224e7f5e23db88b6426f7f"
+    },
+    {
+      "path": "evidence/cp02b-r2a/transfer-inventory.json",
+      "bytes": 30773,
+      "sha256": "b76b27499cb3c0aff79c795732e687351684626ab1a27eb3f235d1172af05fb7",
+      "git_blob": "aa63a1fb1a955b54656702feea7b77779b4e8090"
+    },
+    {
       "path": "evidence/cp02b/STATUS.md",
       "bytes": 1518,
       "sha256": "7a31a7c5be531e04c9670e83190ea91c1bf0a8dcc6a7ea2d5ddd90957f341913",
@@ -644,14 +750,14 @@
     {
       "path": "fixtures/proposed/G01-AUTH-LOGOUT-V1__failure__resource_not_found.json",
       "bytes": 2551,
-      "sha256": "9a579bb181e192f7ee647046536615e659bf748f1adda5194f2aeabc0f9ad28e",
-      "git_blob": "8dc2dbd7e2a0ff7fd066b56456e4dcaa0a3579db"
+      "sha256": "63d9421e62e7c8fe9a6b1bf199c3f442e0ec36a3f120ed6a9444fc1a339e4e01",
+      "git_blob": "5a7366dae1925beb5dc909c615ab928c20bd0a1f"
     },
     {
       "path": "fixtures/proposed/G01-AUTH-LOGOUT-V1__failure__unauthenticated.json",
       "bytes": 2554,
-      "sha256": "110074f5a9c22fca14ceb62fb839438f95cd0ee6f6627a018d63f0020a1f8ea4",
-      "git_blob": "d802b1f8970b2a7e9903e579cc0de2da9016f704"
+      "sha256": "b14d6e4ce745a7e34b65db8911aa3554c669f202a6aae576bdfb58f2dbf31ac9",
+      "git_blob": "64a58c24e197182b8cfb1293376d7943da1faefd"
     },
     {
       "path": "fixtures/proposed/G01-AUTH-LOGOUT-V1__failure__unauthorized_scope.json",
@@ -751,21 +857,21 @@
     },
     {
       "path": "fixtures/proposed/G01-DEVICES-LIST-V1__failure__resource_not_found.json",
-      "bytes": 2510,
-      "sha256": "1bdc4002cea624c2154b992f6dc87dc89ca6a81a448ae10ad95c1e1cd83f2893",
-      "git_blob": "40245114d67a77c40f4106e0243df35c34397708"
+      "bytes": 2504,
+      "sha256": "704ee2b9f40a31fd44da9a938402b832fdc6a19d80347561e9783f3efc414f39",
+      "git_blob": "6ce8aa85a7164700b155f9e76375ea95e3148109"
     },
     {
       "path": "fixtures/proposed/G01-DEVICES-LIST-V1__failure__unauthenticated.json",
       "bytes": 2513,
-      "sha256": "af54289eff3c52a4d4d28a80d592893feb71acf7f63010ab7e9f0dcce7fe6f76",
-      "git_blob": "0f33501775f89f1cc0b93a2bf09f349537dbb6f1"
+      "sha256": "7c810b0880aee1b3e4c11d60d8273f195827f1cf9d3e22c9847341426db78027",
+      "git_blob": "54d10c43699eb19c6c487f970d0b54beec4a40d2"
     },
     {
       "path": "fixtures/proposed/G01-DEVICES-LIST-V1__failure__unauthorized_scope.json",
-      "bytes": 2511,
-      "sha256": "c95ebe41ce012e7470b79e92515f39f5a02ce9f850478decb31068594f4336ad",
-      "git_blob": "0604b6232bf53171f63fc5db9cb1cf81066da124"
+      "bytes": 2501,
+      "sha256": "f69c593f5079a1b7f9c533a379a99a9ce665056493fd6bb6ee6cec8a06f9a53a",
+      "git_blob": "206c4daab16609ad054a44f312ad8850e25aab82"
     },
     {
       "path": "fixtures/proposed/G01-DEVICES-LIST-V1__failure__unsupported_capability.json",
@@ -806,8 +912,8 @@
     {
       "path": "fixtures/proposed/G01-FARMS-LIST-V1__failure__unauthenticated.json",
       "bytes": 2433,
-      "sha256": "5646282a29fd1ea897dffd519c452c7d5b8c8995bd6817cb67e13209155f7241",
-      "git_blob": "319c12aa41768ab1a4dbe272774d04fcb7b45cae"
+      "sha256": "2881892caa1f6844fc10f495f79eac207c1cbaf5bee0cece6c9be7905b1a91ca",
+      "git_blob": "99c4b9e1f625ce41258ba18ebfa4320d57e88c7c"
     },
     {
       "path": "fixtures/proposed/G01-FARMS-LIST-V1__failure__unauthorized_scope.json",
@@ -853,21 +959,21 @@
     },
     {
       "path": "fixtures/proposed/G01-IMAGE-HISTORY-V1__failure__resource_not_found.json",
-      "bytes": 2522,
-      "sha256": "cb687fd622b2c698537e403d31d39526a66f692479ca360a392270c4e26f8925",
-      "git_blob": "31e96ba0eb5d244446668b383f5699480eab2428"
+      "bytes": 2516,
+      "sha256": "b44c3322374a636bd4889c72d740b613e01d1de66a0f32a3d81bf2b8e9756584",
+      "git_blob": "11a2813e32d07d7a9254e8be09faa849ea8519f8"
     },
     {
       "path": "fixtures/proposed/G01-IMAGE-HISTORY-V1__failure__unauthenticated.json",
       "bytes": 2525,
-      "sha256": "70713adf3045d365f8ac50a7832fdc83f2dfe543ed09acd2d2cde79aed0daea1",
-      "git_blob": "607daa2dde9e9492a56182608dd71dbc4baa8e4e"
+      "sha256": "0baeaa05b821f42f953611c4e4baa543073286bb4980000d6c73446be80a0dbf",
+      "git_blob": "351076291d91c7f6e56839cce80b7ae4dd01e98e"
     },
     {
       "path": "fixtures/proposed/G01-IMAGE-HISTORY-V1__failure__unauthorized_scope.json",
-      "bytes": 2523,
-      "sha256": "cc282a7db4d24889b5ff48bdcac7ef2148a8ba7e7e87c50d284ec28bbaff9afb",
-      "git_blob": "2fba373acd1aa01877c173166f3d4756c93ab9a4"
+      "bytes": 2513,
+      "sha256": "728467a96e453719e3fb6d577e2315e41341b529405d873fb368b7f627d1fbb4",
+      "git_blob": "ee6ee4aa70e963328a443984556e0e3f8e2bcd3b"
     },
     {
       "path": "fixtures/proposed/G01-IMAGE-HISTORY-V1__failure__unsupported_capability.json",
@@ -908,8 +1014,8 @@
     {
       "path": "fixtures/proposed/G01-MEMBERSHIPS-V1__failure__unauthenticated.json",
       "bytes": 2482,
-      "sha256": "fb31b2e78ce26d7493654d6ddf93ad8371d36c3ad50c3e4f601b67d74df5ea1f",
-      "git_blob": "ba97a1b8c6f34ea82a09c3d49cf29f53a20021bf"
+      "sha256": "4eb8eb448e729031bf90a25e70393bfd58479bd782c72826e0c3492f76932380",
+      "git_blob": "9e86e9c57bb26ded008f7177f78e85466ba516b5"
     },
     {
       "path": "fixtures/proposed/G01-MEMBERSHIPS-V1__failure__unauthorized_scope.json",
@@ -955,21 +1061,21 @@
     },
     {
       "path": "fixtures/proposed/G01-REPORTS-EXPORT-V1__failure__resource_not_found.json",
-      "bytes": 2627,
-      "sha256": "87d4929883bf4abbd80568456cc0160783df23c37480fdfe2e0ac2b47f8c9d5e",
-      "git_blob": "a1a6a2ecfde8111a8bdc77a2a4298da5b8e470cc"
+      "bytes": 2621,
+      "sha256": "883d0f3882a5923f444a69620dcd5d97f2ad587c5ab5bdde6f818c8c6dcb299f",
+      "git_blob": "93f9d22e89fc702c492d711071d7a2a6474b0878"
     },
     {
       "path": "fixtures/proposed/G01-REPORTS-EXPORT-V1__failure__unauthenticated.json",
       "bytes": 2630,
-      "sha256": "5ecd6e3168e0842153eead4aab89578980237b4dda52aa1cc755f6640697d7c8",
-      "git_blob": "88f70b8272de10246033f131c52a7dd677d731a1"
+      "sha256": "e8a3e35c234b58c37500ba90ec090894f1eac1d1a2d2cd58add2da3a7bf8735d",
+      "git_blob": "65e39388a5b21da46e50fb42479acfdf4a6a5e4f"
     },
     {
       "path": "fixtures/proposed/G01-REPORTS-EXPORT-V1__failure__unauthorized_scope.json",
-      "bytes": 2628,
-      "sha256": "06f9f322ad322adbf313d6362850fa89ba5d7ac960377cc53629f17316464e32",
-      "git_blob": "268bbde85fa8c34e9560567a8a33395389f81c98"
+      "bytes": 2618,
+      "sha256": "623c72018e190f08e3735b36c5711c5902aec347ac519a9fc801f7b0e941b5ca",
+      "git_blob": "792bda97052726dadd64c44151f610a2b009faa4"
     },
     {
       "path": "fixtures/proposed/G01-REPORTS-EXPORT-V1__failure__unsupported_capability.json",
@@ -1015,21 +1121,21 @@
     },
     {
       "path": "fixtures/proposed/G01-SESSIONS-LIST-V1__failure__resource_not_found.json",
-      "bytes": 2546,
-      "sha256": "1077e00b3189bde40245da44e2dd2b4f344428d89eabdb95a69ff28ed64adfaf",
-      "git_blob": "1b4c13c60d195b6f6c3e72b41eae08aea4a0775e"
+      "bytes": 2540,
+      "sha256": "cd9a60d62849293ed706f93d565a16ed839ea2f840f1b1e6943bec3dcd5b8e80",
+      "git_blob": "2f0913782cd2acbafad2a2f87ceec6e3140e9984"
     },
     {
       "path": "fixtures/proposed/G01-SESSIONS-LIST-V1__failure__unauthenticated.json",
       "bytes": 2550,
-      "sha256": "35093e0a837d99e9404631fd5ed650fa3fb64013c555474b418b3d5f410c9be4",
-      "git_blob": "86f14eb9327f3e620a51692480ceaef156ecb1b5"
+      "sha256": "4ab10244b36fd9e35664446a968626ed746a18a0f4210aed11458a3946a797c5",
+      "git_blob": "91f0c7046397f8256f1b43c2f4b33479c645029f"
     },
     {
       "path": "fixtures/proposed/G01-SESSIONS-LIST-V1__failure__unauthorized_scope.json",
-      "bytes": 2548,
-      "sha256": "35d9cd1116ba796676473068a59fd1d87e08da609820a1e8d50e959e5fd9313c",
-      "git_blob": "2f1c154fbb066d5717bad18f10e50ef62bfeb614"
+      "bytes": 2538,
+      "sha256": "d6d8e331787d79f608533c4b5e810385c058a36541b8f4f8e323471f732a0808",
+      "git_blob": "6ead94e581a5a2d859df9ff0e5d6d3ef8b40657d"
     },
     {
       "path": "fixtures/proposed/G01-SESSIONS-LIST-V1__failure__unsupported_capability.json",
@@ -1069,21 +1175,21 @@
     },
     {
       "path": "fixtures/proposed/G01-UNITS-LIST-V1__failure__resource_not_found.json",
-      "bytes": 2499,
-      "sha256": "57f2d5f1c2b0d84f83cf304473eac87b731f5cc61b1137b4b419e2e1a7942e18",
-      "git_blob": "80730e2b2df0ccc682f9c68700bf919fa55f3576"
+      "bytes": 2493,
+      "sha256": "4649ee5ed6f908aacc6eee7541f7573bd7fa918524ad63bebdc0e3333c6748a5",
+      "git_blob": "09418433bed0766538a8b08284c5a589e2812eb9"
     },
     {
       "path": "fixtures/proposed/G01-UNITS-LIST-V1__failure__unauthenticated.json",
       "bytes": 2501,
-      "sha256": "cda2eecb5abdb3464bdc675f2952584600c7838574c579f5d52976d58ce74bc0",
-      "git_blob": "f261c82b51d18820fdcea88a6d69e5c0501e2f3c"
+      "sha256": "97f9cf5252c8ab76536398afd56925b220ba65010a3afd924f997823c0a0df29",
+      "git_blob": "addf88f19c7bc97403ddb53b4e04769a3524962a"
     },
     {
       "path": "fixtures/proposed/G01-UNITS-LIST-V1__failure__unauthorized_scope.json",
-      "bytes": 2499,
-      "sha256": "cdfe45a1d3b5e30ec63a0f5f413df95a3c21fd21717e0b36521e23b35633f263",
-      "git_blob": "93703c4e06d2a596efa52a935e5af038b939299a"
+      "bytes": 2489,
+      "sha256": "b24ea022c66be4eb577068639b8f0d6e569f0ce016fb45ca8b0f811283d45c54",
+      "git_blob": "e5717ea6ad1380f48db7d491e194aed9ae838747"
     },
     {
       "path": "fixtures/proposed/G01-UNITS-LIST-V1__failure__unsupported_capability.json",
@@ -1135,21 +1241,21 @@
     },
     {
       "path": "fixtures/proposed/G02-AUTOMATION-PAUSE-V1__failure__resource_not_found.json",
-      "bytes": 2669,
-      "sha256": "7c8ab2d8b3d0e10dbfaaa8d0c6951892dfee3c066a011efd3434ead912eb745b",
-      "git_blob": "b59f28fadc62a025f8289a26876b5b43a8af2dc5"
+      "bytes": 2663,
+      "sha256": "9f6753bd6661995c0a2ea34fb1748fd60dcb3df7ed22bfa69163a7caa03b4850",
+      "git_blob": "e982007d9d46ffad05397066527f44375ac3a145"
     },
     {
       "path": "fixtures/proposed/G02-AUTOMATION-PAUSE-V1__failure__unauthenticated.json",
       "bytes": 2671,
-      "sha256": "9f66052e8288378cc3a9a0a889549fe9e9d7761d7200077c1cfbb4b799bafdf4",
-      "git_blob": "63e0af2dbfabf683fe70a4c4625f1400bb00d314"
+      "sha256": "8a5ccbaa1173bca4cdfd181efd2897a1a02cbd3cee7484f66e0e0cdb5bfa15fc",
+      "git_blob": "7855d32394b63759b5ff95fac426141307eff2bc"
     },
     {
       "path": "fixtures/proposed/G02-AUTOMATION-PAUSE-V1__failure__unauthorized_scope.json",
-      "bytes": 2669,
-      "sha256": "d60992bdba1267c087d8a55b3e79c666611b66a6f2613d93cca807fe54cf8d59",
-      "git_blob": "a086c4099482de16483ddccc2652d93d5743c1a8"
+      "bytes": 2659,
+      "sha256": "14c8181b0c342a0078dda2c1d322de35f7a4ba5daeaeee44c931a57d64b31c6d",
+      "git_blob": "f947e6f18c4c219687cf3a54f23606f6087c3b5d"
     },
     {
       "path": "fixtures/proposed/G02-AUTOMATION-PAUSE-V1__failure__unsupported_capability.json",
@@ -1189,21 +1295,21 @@
     },
     {
       "path": "fixtures/proposed/G02-AUTOMATION-STATUS-V1__failure__resource_not_found.json",
-      "bytes": 2518,
-      "sha256": "c4f02c2550c3d4e534a237a33ce1ef892fc2570e5978e4439fc5b4ec34ad9bc2",
-      "git_blob": "6c540bb2f5fe6227b56dd6ab0d5accb8f9b6a0a3"
+      "bytes": 2512,
+      "sha256": "e9e180b9f8707a80209ab4cd1c262729ddc631ade7e8670ea9d74e98b0348b4d",
+      "git_blob": "5877dd1f3eeeac13da3deab42f5bda17c97822f6"
     },
     {
       "path": "fixtures/proposed/G02-AUTOMATION-STATUS-V1__failure__unauthenticated.json",
       "bytes": 2521,
-      "sha256": "672799ce8f58dd94f1cea81a8bb734dd6f80889e6ea735ef1f6b7e5e6a911062",
-      "git_blob": "a8c6ffd81d4e27f590dafdf3395d407e04173870"
+      "sha256": "ed72c9f59f422ea630c2e8eaaeea681c3a116268e8d6e8f15f1b2134d256bd80",
+      "git_blob": "3bb99ada7915870eb708ba1e5aa835088894484e"
     },
     {
       "path": "fixtures/proposed/G02-AUTOMATION-STATUS-V1__failure__unauthorized_scope.json",
-      "bytes": 2519,
-      "sha256": "70a78549aec5dcfbcbeaf04fbe12a2f2a90c332f85481b11c40861262cd853df",
-      "git_blob": "eb16bb4288d2b7cd2a4976f6f02efee3715849da"
+      "bytes": 2509,
+      "sha256": "cf890b7ec4f9e32a0b96d63e50d733900c3971fda23da80e6a027720bc25363b",
+      "git_blob": "91f0ece67a6db24d127a72810b618e3bfc3fb9b7"
     },
     {
       "path": "fixtures/proposed/G02-AUTOMATION-STATUS-V1__failure__unsupported_capability.json",
@@ -1255,21 +1361,21 @@
     },
     {
       "path": "fixtures/proposed/G02-PUMP-INTENT-V1__failure__resource_not_found.json",
-      "bytes": 2719,
-      "sha256": "be5baf69cec0f06d9e9ca4ab9cd408356138336c0de0c6aa3a8f0355b60c3905",
-      "git_blob": "f8a089126f348e74ae2c24a36edb66c2bb3d0557"
+      "bytes": 2718,
+      "sha256": "3fea0b4fce398c9ecf9773a3d9121779154f81a73aaf1e3da8f6c98974f57058",
+      "git_blob": "9bc45844dd5a266a937138bb122e96085fc64e0b"
     },
     {
       "path": "fixtures/proposed/G02-PUMP-INTENT-V1__failure__unauthenticated.json",
       "bytes": 2723,
-      "sha256": "bf94b63bc31d9886720eff3492ff06f4a7af23140edeede087a60e5e082ef76d",
-      "git_blob": "d1299e68eaf24cae9b535c7f05ea2df27d231e06"
+      "sha256": "667373b87c135429587fef98c475915421e03112459a1f0aa8c1a64bbd1a54ed",
+      "git_blob": "fe59831cfb3eb9ecc9c03883860da710fef51dea"
     },
     {
       "path": "fixtures/proposed/G02-PUMP-INTENT-V1__failure__unauthorized_scope.json",
-      "bytes": 2721,
-      "sha256": "16ab0daa536d063d02e51cd1469ad249b4b8088ca6b35fb1f5e420880ac896fa",
-      "git_blob": "0fe59e229cbb4ff9623d4acb740427b906ed6a21"
+      "bytes": 2711,
+      "sha256": "a09d69ecdbd43ee9410bb2380ae2a0d103bbfb2111c270707b17dd173610e109",
+      "git_blob": "4c35305870cdebc54c4d46cccec1ed9c91b592df"
     },
     {
       "path": "fixtures/proposed/G02-PUMP-INTENT-V1__failure__unsupported_capability.json",
@@ -1291,9 +1397,9 @@
     },
     {
       "path": "fixtures/proposed/G02-PUMP-INTENT-V1__success__unknown_or_unavailable_value.json",
-      "bytes": 3871,
-      "sha256": "0ce4d03ee11dd4b13315762bfee8558b84280f2c5bf0cfb9fd694a8bd77da2db",
-      "git_blob": "3046dee90d9422d88d3bff02cc65e1e44dcd0e95"
+      "bytes": 3868,
+      "sha256": "e29c2b9c874b983086cd2be3c9ee8403d97e0c18069bb814950c46a8c72f3657",
+      "git_blob": "ad271c4346214d06c26597d889b963ab95772dea"
     },
     {
       "path": "fixtures/proposed/G02-PUMP-INTENT-V1__unavailable__provider_degraded.json",
@@ -1328,20 +1434,20 @@
     {
       "path": "fixtures/proposed/G02-PUMP-STOP-V1__failure__resource_not_found.json",
       "bytes": 2630,
-      "sha256": "da2961d5c50d1b1c62fe277b03cce6b7536765af46093ac4d9f00e6812eb9812",
-      "git_blob": "a0fc2c9fe8a9c26488300696b2f3c0662a93e7d1"
+      "sha256": "36b2193ab164f48bea6e015c4b9c81050368056ef44579160512287f34f8e5f2",
+      "git_blob": "b9ff07c40950c6a06ac9b877f09555d0977761db"
     },
     {
       "path": "fixtures/proposed/G02-PUMP-STOP-V1__failure__unauthenticated.json",
       "bytes": 2633,
-      "sha256": "cf80804b2e98ac322cb96ccf15868acc7e11712de1e27e154fb61ceb58d01ba1",
-      "git_blob": "0252a12a536498912f56e4f1c0184cf3818f66b6"
+      "sha256": "b45f5dd1b060ac5200dcf325bb4bbe8259fdd6557b6e467539e8e1dc990141cd",
+      "git_blob": "aab13c13d515a9a0de381d5fcd2e77a094d6434c"
     },
     {
       "path": "fixtures/proposed/G02-PUMP-STOP-V1__failure__unauthorized_scope.json",
-      "bytes": 2631,
-      "sha256": "b16781ed6495d22ac1189f17c52b7307ff1e9b153c0b0c406326e82c4e0f6322",
-      "git_blob": "1022cdf39ae5815225a6ad6800837d3ba7d70730"
+      "bytes": 2621,
+      "sha256": "356dbabc6bb79721349bb8051395767f580dd4ffb984b5e55f318658ebcf73c4",
+      "git_blob": "889b3b706c08733451b0e84d34f99a1dbd1aaf51"
     },
     {
       "path": "fixtures/proposed/G02-PUMP-STOP-V1__failure__unsupported_capability.json",
@@ -1357,9 +1463,9 @@
     },
     {
       "path": "fixtures/proposed/G02-PUMP-STOP-V1__success__unknown_or_unavailable_value.json",
-      "bytes": 3921,
-      "sha256": "fecdf5dfc885ce82dee6126e0bff80b502ded2f78bbc5a6c98c6fc6fce8b0500",
-      "git_blob": "0a59f04803bfd3ab193a4a87eaf262a9b5ce12ed"
+      "bytes": 3918,
+      "sha256": "2b652452c036c1ff317dda2ec4a4980942433e32ba4eadae36844c73c9ee3897",
+      "git_blob": "011be1c696b1ea595086dab3c08154f364fb8130"
     },
     {
       "path": "fixtures/proposed/G02-PUMP-STOP-V1__unavailable__provider_degraded.json",
@@ -1381,21 +1487,21 @@
     },
     {
       "path": "fixtures/proposed/G02-SCHEDULER-JOBS-V1__failure__resource_not_found.json",
-      "bytes": 2527,
-      "sha256": "6fb861a42d619a0d7823c0f9529baacf024d089f3e8ed2eb8537268c76e40f0e",
-      "git_blob": "5eb7ffa9779546cfe819f6eb441284cdcab13245"
+      "bytes": 2521,
+      "sha256": "4c041afb6350aa8e83124aec76c9d8ed1ee2b2fc628f919a50d105864a79ea9d",
+      "git_blob": "a632ac545925fd42a44ea40e8e7d87f73f73b35a"
     },
     {
       "path": "fixtures/proposed/G02-SCHEDULER-JOBS-V1__failure__unauthenticated.json",
       "bytes": 2530,
-      "sha256": "465fb5674de12d98433211f450f244b7d31e1bd0092f5ce7e9bf156647ac195e",
-      "git_blob": "b419dc6bce590c833dbb38e4be8c35424ac8fc16"
+      "sha256": "2d1418ff2fb812c541062c77b99aedfa72800bb166a5459890224ae1e39609e5",
+      "git_blob": "8aaabd7e7cb4c31741b5d8438a8ba237b4d00eec"
     },
     {
       "path": "fixtures/proposed/G02-SCHEDULER-JOBS-V1__failure__unauthorized_scope.json",
-      "bytes": 2528,
-      "sha256": "61f49ce0e4b599f580a8a003d4efcf39315a6af683ce1dbac522e4c4e7d14e23",
-      "git_blob": "dda9dc67cd15f5125ca3052e2e9193e24f6326a7"
+      "bytes": 2518,
+      "sha256": "5a6bcceacf98af86ae32db2ba0e57e056175e3eee388801c88cf5ee4144f47b0",
+      "git_blob": "23cc6c321f0ce429ff2de4c814ef77adfdbc4792"
     },
     {
       "path": "fixtures/proposed/G02-SCHEDULER-JOBS-V1__failure__unsupported_capability.json",
@@ -1435,21 +1541,21 @@
     },
     {
       "path": "fixtures/proposed/G02-TELEMETRY-HISTORY-V1__failure__resource_not_found.json",
-      "bytes": 2693,
-      "sha256": "187b8702d0d8f330ec59c63c946a7793c322286c26773600938a4d73d765de89",
-      "git_blob": "7e5b4d1e696f4d2979d69da18fc236c4ab19284d"
+      "bytes": 2687,
+      "sha256": "07795aa1a90a728d342c0ceebf84670b844755fbc4a50ef28abc12f4c2a6f7c7",
+      "git_blob": "219f2706c730ca509cedf48d86958efa4f0e07f1"
     },
     {
       "path": "fixtures/proposed/G02-TELEMETRY-HISTORY-V1__failure__unauthenticated.json",
       "bytes": 2696,
-      "sha256": "ac1e02be60f0433c8edb530d75ac76cd20d7a83988e3aec443fbeb0845a80611",
-      "git_blob": "dd2ae480a1a77b58c1f4e0f8e0c1fa1e48b89e1f"
+      "sha256": "1462183dc999062178b66583e2175c0a6151c858a77d2670ae56463d3d98f5c7",
+      "git_blob": "cc50002634a96ea82e328417473b6cb8d4714e3e"
     },
     {
       "path": "fixtures/proposed/G02-TELEMETRY-HISTORY-V1__failure__unauthorized_scope.json",
-      "bytes": 2694,
-      "sha256": "df904085d1c0834896b83622f094d9e339ee844ceb68cf233e11c5c51f5906bc",
-      "git_blob": "12ea8e4de294834e8b078c63397461610e478222"
+      "bytes": 2684,
+      "sha256": "a1ba754148f72cfc618f961361d3fc15a4acd877b2a3fff7d60a62b5f779edce",
+      "git_blob": "f1d64df71419413e80eef2f8213fe78ad6633880"
     },
     {
       "path": "fixtures/proposed/G02-TELEMETRY-HISTORY-V1__failure__unsupported_capability.json",
@@ -1465,9 +1571,9 @@
     },
     {
       "path": "fixtures/proposed/G02-TELEMETRY-HISTORY-V1__success__unknown_or_unavailable_value.json",
-      "bytes": 3434,
-      "sha256": "27b3c542271f777c3ce22353d392db13b57bbbeec36ccd685510d69902fb3f4f",
-      "git_blob": "2c4603f14020f0611156bc82bddeda6074da0a10"
+      "bytes": 3426,
+      "sha256": "2922d76cae90e5b02e7f91cbdbd25a3f669744ad9992444bf7dd6529dd4a7de7",
+      "git_blob": "b1e778b72683ce08c38d769cd7f1f9bf626ce352"
     },
     {
       "path": "fixtures/proposed/G02-TELEMETRY-HISTORY-V1__unavailable__provider_degraded.json",
@@ -1501,21 +1607,21 @@
     },
     {
       "path": "fixtures/proposed/G02-VENT-INTENT-V1__failure__resource_not_found.json",
-      "bytes": 2709,
-      "sha256": "f2c9e3314aaa23fd2fd477321d754ad37c968563e861e4c1c38ac1f1e23bc948",
-      "git_blob": "373180a652ab3973f8f64d332ad67846f5f7783e"
+      "bytes": 2708,
+      "sha256": "870db8fd8f6a8317163cf858e0152abbe7b026c86fefbab6b4edcb33e1ab3913",
+      "git_blob": "e8fc72e1da858f1412086fd245aefe3936b6fe6f"
     },
     {
       "path": "fixtures/proposed/G02-VENT-INTENT-V1__failure__unauthenticated.json",
       "bytes": 2712,
-      "sha256": "daa1cd6e0d2dd367a4210300b5beae4b569acd4e228298392d7475a49fd9d220",
-      "git_blob": "34df70c9539df6192ef18562e21b7c982c4fb17a"
+      "sha256": "b6364400d2a133c77883f6ea9d81f89d197ae707336525cdccf8b5deb4f868a9",
+      "git_blob": "72a9f0ff6b027a7836c96bd393ff95460562945f"
     },
     {
       "path": "fixtures/proposed/G02-VENT-INTENT-V1__failure__unauthorized_scope.json",
-      "bytes": 2710,
-      "sha256": "61ea87a6ded1fa06a37d1412edbca6c82fe145444fcf8149d336255506cf026c",
-      "git_blob": "305f188495ed393b50ec05147136c258788600fe"
+      "bytes": 2700,
+      "sha256": "ba00f16f10a5992f45473c8cb24b113bd37437fb21e40428136d18b85e88307b",
+      "git_blob": "fe3a4fb4de589e28766fbdd25ab4eb0ac71816ac"
     },
     {
       "path": "fixtures/proposed/G02-VENT-INTENT-V1__failure__unsupported_capability.json",
@@ -1525,9 +1631,9 @@
     },
     {
       "path": "fixtures/proposed/G02-VENT-INTENT-V1__pending__pending_operation.json",
-      "bytes": 3910,
-      "sha256": "f8fd786eb5576529534782f747a6d16433f53d0ce999213d182ab5ce83cac39c",
-      "git_blob": "79b8a719ff96e2d340e676563939d7ff2bdeb4a6"
+      "bytes": 3908,
+      "sha256": "b3c79605fdfb5da8d3e6d87a88d310bda1dbef3088995bff895e862bad7cd0e9",
+      "git_blob": "7b52c0fbe334aec3fe2c2e05c6ab0f0e78f9a079"
     },
     {
       "path": "fixtures/proposed/G02-VENT-INTENT-V1__success__happy_path.json",
@@ -1562,20 +1668,20 @@
     {
       "path": "fixtures/proposed/G03-CAMERA-CAPTURE-STATUS-V1__failure__resource_not_found.json",
       "bytes": 2577,
-      "sha256": "123427a9b90b8e9dd9d090d90d4b178a61502988386e6726db9e0c9d56cc1108",
-      "git_blob": "e48c9729fe5fadeaf289914473f2f1fe7f90b16a"
+      "sha256": "cd2500c70fec6b96855a19b09cc0cd39c32d18155e3f3e73bb81b3189da98a07",
+      "git_blob": "2bdce7ece7adfe4f151275985b4f3ab85aa53e63"
     },
     {
       "path": "fixtures/proposed/G03-CAMERA-CAPTURE-STATUS-V1__failure__unauthenticated.json",
       "bytes": 2580,
-      "sha256": "35ff62e8d43ce7d309aacd67864697ee95a8c37319492b69c27960c49f05a1bf",
-      "git_blob": "869e6ae720e796075915c44ca5110af4a32da60c"
+      "sha256": "f41b5e2a21a7b846ae23245a3372c597d42852a9e1d69e6aec03408f58594642",
+      "git_blob": "ab1a72d7a7a94144efea3f2c7851580547a92505"
     },
     {
       "path": "fixtures/proposed/G03-CAMERA-CAPTURE-STATUS-V1__failure__unauthorized_scope.json",
-      "bytes": 2578,
-      "sha256": "aa28b733e3fb5a2684445a5e79ce07fa773caecbac887917fe2140be77faf095",
-      "git_blob": "7d2a5a801a6cbcedd8419062f069b2a89eb46f53"
+      "bytes": 2568,
+      "sha256": "333a7cf8915ee26d074dd3bf0776dbbf86e34ad0e0556cdd1a0d9b945cca628e",
+      "git_blob": "7b1b68475e4b31f86b881f8fe8651e2d62088878"
     },
     {
       "path": "fixtures/proposed/G03-CAMERA-CAPTURE-STATUS-V1__failure__unsupported_capability.json",
@@ -1586,8 +1692,8 @@
     {
       "path": "fixtures/proposed/G03-CAMERA-CAPTURE-STATUS-V1__pending__pending_operation.json",
       "bytes": 3119,
-      "sha256": "adb46e8639f42fccd3c4b103499bb4b261aca6b7b686d3aebcd216fad0fb941b",
-      "git_blob": "e27580e6a3b2966c19fdf79a29a99091f7139d15"
+      "sha256": "bd8345454948765e9b5cb42799d215febd47b409883c6915193a61a9cddf6e5e",
+      "git_blob": "ea89b3ef16c5a333cb96bb079a421c6d52efcad7"
     },
     {
       "path": "fixtures/proposed/G03-CAMERA-CAPTURE-STATUS-V1__success__happy_path.json",
@@ -1598,8 +1704,8 @@
     {
       "path": "fixtures/proposed/G03-CAMERA-CAPTURE-STATUS-V1__success__unknown_or_unavailable_value.json",
       "bytes": 3157,
-      "sha256": "ff5ba15d9250f274217eedc82f5e395a548089d9ce374bb66e39dc83e7f6dc79",
-      "git_blob": "1222f876a593017f68a78dd1fa4ede53aa28c07c"
+      "sha256": "1508c50fd055b2ab6a9505146a91444e1a2ef2127d8c84e849715176b3de19ec",
+      "git_blob": "96aedb0067b2bedf9c1e53fac2928b1344f12f97"
     },
     {
       "path": "fixtures/proposed/G03-CAMERA-CAPTURE-STATUS-V1__unavailable__provider_degraded.json",
@@ -1633,21 +1739,21 @@
     },
     {
       "path": "fixtures/proposed/G03-CAMERA-CAPTURE-V1__failure__resource_not_found.json",
-      "bytes": 2671,
-      "sha256": "a326a6530ff0cca6146b48110ec55b2486e5adad5401a0f3dbf96e0a063905ba",
-      "git_blob": "3d5703d13e66f2444ffff0bbec0732c78c5b90ec"
+      "bytes": 2670,
+      "sha256": "dd1df7c6ba4834afca39c6626d53324ef1133e64b4bb756ef80deba37150fbad",
+      "git_blob": "3a3a5672eab2c8ec12b1a97269de275f843cf9da"
     },
     {
       "path": "fixtures/proposed/G03-CAMERA-CAPTURE-V1__failure__unauthenticated.json",
       "bytes": 2674,
-      "sha256": "51e557fd7ce4ad83fe35a21a83ca722fc6575560072a03497d423d3e23956f4d",
-      "git_blob": "ea07393c331b5ceb7734916c2f926159650920bd"
+      "sha256": "bc044c54d53f91835268c0305d3e2ec516271e233b7e5616398ff804a9289115",
+      "git_blob": "194e60276acb9801b973e2cbebacc38bc6fe1935"
     },
     {
       "path": "fixtures/proposed/G03-CAMERA-CAPTURE-V1__failure__unauthorized_scope.json",
-      "bytes": 2672,
-      "sha256": "71ba1573c4f9e690d0a7f510890b1dd46577972488aa40af6e2e109c4efc45f4",
-      "git_blob": "b23a1d74b2b5d0e097d7d9b0389fca940b2118b1"
+      "bytes": 2662,
+      "sha256": "48a7a4a83e35595df0361e93e7888c9133839a87c5a8f02d15ee82259dfce313",
+      "git_blob": "f07f02ce86c50a3b80e1addb44724d76a456df25"
     },
     {
       "path": "fixtures/proposed/G03-CAMERA-CAPTURE-V1__failure__unsupported_capability.json",
@@ -1694,20 +1800,20 @@
     {
       "path": "fixtures/proposed/G03-DISEASE-JOB-V1__failure__resource_not_found.json",
       "bytes": 2520,
-      "sha256": "51da6ce75e147e7999306297723184d149893b3007084dff1ff412124ac1cc46",
-      "git_blob": "ca9c2a3faae9c5700641be05968b1ebab9fd4efd"
+      "sha256": "dda1ba698a6a2975a77d5f6f606407bd28e08a4747447d514bfe7f8ec7c5a209",
+      "git_blob": "baa83824c55ad244930bc89b4b4a38ec931d4db8"
     },
     {
       "path": "fixtures/proposed/G03-DISEASE-JOB-V1__failure__unauthenticated.json",
       "bytes": 2523,
-      "sha256": "4544320baf9bd790bc47d082c609a90ea74c6cf63835b9f38da450c8e02e6267",
-      "git_blob": "fb3e9ea13185774b72cabb5904da38331db53e8a"
+      "sha256": "11fdd9dd447c82023dbfdcb9a119879d2f3329ed0f55f6b83371ec4f58095968",
+      "git_blob": "429d4c4366d2736cbba7baeee98e4fd61f5e1e61"
     },
     {
       "path": "fixtures/proposed/G03-DISEASE-JOB-V1__failure__unauthorized_scope.json",
-      "bytes": 2521,
-      "sha256": "2091ee8aee985153f1eed6db7fbad37e365954ea789c6a74b54b475661ed79c6",
-      "git_blob": "ba040728eab549ef7a6c7e12ac57d9e2e0977eda"
+      "bytes": 2511,
+      "sha256": "eac89b76de0fd966f1361565f7cb2996110323e81a97b54b825f2713871d6e1b",
+      "git_blob": "0c1de069ef09216e7d18891f18b59f1209473d06"
     },
     {
       "path": "fixtures/proposed/G03-DISEASE-JOB-V1__failure__unsupported_capability.json",
@@ -1718,8 +1824,8 @@
     {
       "path": "fixtures/proposed/G03-DISEASE-JOB-V1__pending__pending_operation.json",
       "bytes": 3456,
-      "sha256": "d175476e30e066d099c6709e3fdaef3239ac65c4a948ae7b91fcdb9c76655bd0",
-      "git_blob": "aad08ea1c8d165e4773babf1d410ac58fbc54b7a"
+      "sha256": "159c04901f49aa563b84fe830d4e0406feba2869792d7bc5ea9acc62f2d9e712",
+      "git_blob": "be3824027b3d197174d59925699df97cb8eb6750"
     },
     {
       "path": "fixtures/proposed/G03-DISEASE-JOB-V1__success__happy_path.json",
@@ -1730,8 +1836,8 @@
     {
       "path": "fixtures/proposed/G03-DISEASE-JOB-V1__success__unknown_or_unavailable_value.json",
       "bytes": 3829,
-      "sha256": "2ceaa29c5704030f3a7ad63225044e6821dfdc8dc8443626a81a4e6d261f9cc9",
-      "git_blob": "fd5e5e06c94634986987c82a6533c1056b5cf892"
+      "sha256": "ec8739556f0c7b858a3ee38944fc2cc232456fe171410334000a65d4b8257ce1",
+      "git_blob": "6e99428128e1302cae483956e13c82ca762c062a"
     },
     {
       "path": "fixtures/proposed/G03-DISEASE-JOB-V1__unavailable__provider_degraded.json",
@@ -1766,20 +1872,20 @@
     {
       "path": "fixtures/proposed/G03-IMAGE-UPLOAD-V1__failure__resource_not_found.json",
       "bytes": 2817,
-      "sha256": "3268385bd6254ea29ff1c9b74ddb3a47166ffee9bf46f58ad7131b688b94fe7f",
-      "git_blob": "22a9596880b54e57143b6ee471888c2b737ef27e"
+      "sha256": "3bf1e4df1173f87fde4e531f13aaaed959627ace8aca3c6a7621a50e583a8a77",
+      "git_blob": "53f41e77e37be79058934d1515c69180b85ac781"
     },
     {
       "path": "fixtures/proposed/G03-IMAGE-UPLOAD-V1__failure__unauthenticated.json",
       "bytes": 2820,
-      "sha256": "a544a684daa375038316b6e38b3d631195d493aed62814e50134cf4c6b568e5d",
-      "git_blob": "069cfd440deae709a80f73b57aba494e79219c52"
+      "sha256": "487546cb37ca8fcf38fdc2422a839f0aad80977d0c694f2b117d2ae101f44830",
+      "git_blob": "59567503ad72f481ab30a03eda2e04d068b45ef0"
     },
     {
       "path": "fixtures/proposed/G03-IMAGE-UPLOAD-V1__failure__unauthorized_scope.json",
-      "bytes": 2818,
-      "sha256": "78b659d0c87c3c4905cd6a71aa450ec5ae90ec9dc8a98b13c5f60614fab3a296",
-      "git_blob": "005dde235f9f7ab35c2025a2b9a3927eb74436dd"
+      "bytes": 2808,
+      "sha256": "0a299ea8844f1edf28ef0c6f7ff7129d89d3af023a303b29ee4441769c442684",
+      "git_blob": "890903f9e37d04b110899845417a38662fa8f96e"
     },
     {
       "path": "fixtures/proposed/G03-IMAGE-UPLOAD-V1__failure__unsupported_capability.json",
@@ -1796,8 +1902,8 @@
     {
       "path": "fixtures/proposed/G03-IMAGE-UPLOAD-V1__success__unknown_or_unavailable_value.json",
       "bytes": 3527,
-      "sha256": "071e8131a76ff7f639670ab87c8974412d59453105b215508215b20e0c3da951",
-      "git_blob": "bec407fd62f71de7b7dc07c8db19c01775ba1621"
+      "sha256": "b9aebe0e14f5e194ea5f587fc4550d44755cc091cb373800b7829ae9f1b20936",
+      "git_blob": "cab52f201f4ec8abd4b9dbe2daabbcd1f6a1262d"
     },
     {
       "path": "fixtures/proposed/G03-IMAGE-UPLOAD-V1__unavailable__provider_degraded.json",
@@ -1832,14 +1938,14 @@
     {
       "path": "fixtures/proposed/G04-ALERTS-ACK-V1__failure__resource_not_found.json",
       "bytes": 2544,
-      "sha256": "3ef467564acebaf7b4b6a4763eca87c4b094ff13337b965a4aa6c41a46ec813a",
-      "git_blob": "1f62213dd470cb6a7a7c49374eb1ea2698bb3534"
+      "sha256": "81f7013aadb807a0963df3149e4d618cbb121730d516ff95d6d8993de0902a49",
+      "git_blob": "754fa0481c30e82f7dbc26da04acb0aaaa1cff85"
     },
     {
       "path": "fixtures/proposed/G04-ALERTS-ACK-V1__failure__unauthenticated.json",
       "bytes": 2547,
-      "sha256": "66bff754022dfbbb072e0abba9f46a5e172756dc9a6a7c68b3ff0535650932d5",
-      "git_blob": "e855fce9710f1d647ce50cb38aebada442be993d"
+      "sha256": "d2b13a2914e0cc54a098f99c7e467557214b04af74247e4094aeba29bde7a6ca",
+      "git_blob": "a41b4f2a3f8d2f2c9764e30c7b19d3ff99cbea6c"
     },
     {
       "path": "fixtures/proposed/G04-ALERTS-ACK-V1__failure__unauthorized_scope.json",
@@ -1862,8 +1968,8 @@
     {
       "path": "fixtures/proposed/G04-ALERTS-ACK-V1__success__unknown_or_unavailable_value.json",
       "bytes": 3494,
-      "sha256": "2c60f34415ba26edb387eb519f4ee6dd76dd37814200373aa50f601cfee39acc",
-      "git_blob": "58131aedacfd20d1f99d8a2483a4e23d3723a5b6"
+      "sha256": "5897994c4ffcfd182162e5c3ec0950a3f8768ede93a7d2507e1f51907a58e66e",
+      "git_blob": "dfb4f6804e91d072cd45a13e17da2fedc4e0d415"
     },
     {
       "path": "fixtures/proposed/G04-ALERTS-ACK-V1__unavailable__provider_degraded.json",
@@ -1885,21 +1991,21 @@
     },
     {
       "path": "fixtures/proposed/G04-ALERTS-LIST-V1__failure__resource_not_found.json",
-      "bytes": 2528,
-      "sha256": "e45ba703e83bd0588b857446661c917cf44f0ae2f4aa989aee96354c0a412c7b",
-      "git_blob": "f110dd9787844e3aee7251cde0ba689bc163f161"
+      "bytes": 2522,
+      "sha256": "017f4697a2c88305e5acc606b8a5225737371ca46b54fe5ca9e0e4462aab530c",
+      "git_blob": "2e9de3fba595deebf26012e839adf105b1633c70"
     },
     {
       "path": "fixtures/proposed/G04-ALERTS-LIST-V1__failure__unauthenticated.json",
       "bytes": 2531,
-      "sha256": "afd70dbe5a49e558849fe8e5423b13382e37327455cca7e4c8deeba8a9c48c47",
-      "git_blob": "23694c5fb7b69eaf47c5e8fac08088f0a91ac444"
+      "sha256": "9e70f7ca27ccf83d90ac7dbb7916ebbf46d6bf1145c8b4e16befca586af2fcd0",
+      "git_blob": "8049a5d784e1df18e7605d00325189370b60e2c9"
     },
     {
       "path": "fixtures/proposed/G04-ALERTS-LIST-V1__failure__unauthorized_scope.json",
-      "bytes": 2529,
-      "sha256": "5d77a66aac18f4780d578d9ec03702bf8a6a9e4d3ddd070670f5566301cd00ac",
-      "git_blob": "a562a2e1238906c6c82d90ac5e82a0363b4a605b"
+      "bytes": 2519,
+      "sha256": "2cf8100a8c7719a0c20950cceeeaa0f0d201bd5631722b53f47f77f847507b28",
+      "git_blob": "b6d5026ae8351cb49b2898a7377636c2d53c2713"
     },
     {
       "path": "fixtures/proposed/G04-ALERTS-LIST-V1__failure__unsupported_capability.json",
@@ -1909,9 +2015,9 @@
     },
     {
       "path": "fixtures/proposed/G04-ALERTS-LIST-V1__success__happy_path.json",
-      "bytes": 4852,
-      "sha256": "53f9ba9604754cb5dea1b15e70bd888e0ef7fa2ed76d366188198fee885861f4",
-      "git_blob": "40c914148cdd23964d1be2fa67b337ad9309fde9"
+      "bytes": 4828,
+      "sha256": "b91f802357aab081b297e60356855a10e1df62ecd2ac5eeaee7a9b496753986c",
+      "git_blob": "b747ec5132d007398fe2be3767797d2a54350b9e"
     },
     {
       "path": "fixtures/proposed/G04-ALERTS-LIST-V1__success__unknown_or_unavailable_value.json",
@@ -1952,14 +2058,14 @@
     {
       "path": "fixtures/proposed/G04-ALERTS-RESOLVE-V1__failure__resource_not_found.json",
       "bytes": 2594,
-      "sha256": "abd0a15f6caefd80cb09104efdafc42d30f608a562b391e791b4732fdb175806",
-      "git_blob": "b0c44e0a3b796830854b81d5bb897fd21a6196a5"
+      "sha256": "0615a4c1a0aad70b15112eee6a3a630b3f78f9feb33b9d5013d1691ee496df55",
+      "git_blob": "616ef24d191d044bc3a684d6a09318368d14c4b5"
     },
     {
       "path": "fixtures/proposed/G04-ALERTS-RESOLVE-V1__failure__unauthenticated.json",
       "bytes": 2597,
-      "sha256": "fe91a0986daa0b8e2250f675fd10f3b940ffea8458535c51adde55b457a9a5af",
-      "git_blob": "da49f4a9a4f09030fc31d41860f0bc5565db6f55"
+      "sha256": "8b2151803779a7a955e831d9bb1ffe495d0aa2ed68b17e136aaee36bda2cfa56",
+      "git_blob": "43f870db70fd1840a230983d6446e29dad0b6145"
     },
     {
       "path": "fixtures/proposed/G04-ALERTS-RESOLVE-V1__failure__unauthorized_scope.json",
@@ -1981,9 +2087,9 @@
     },
     {
       "path": "fixtures/proposed/G04-ALERTS-RESOLVE-V1__success__unknown_or_unavailable_value.json",
-      "bytes": 3570,
-      "sha256": "480a6d100adf1b7400d828c6c5deb02947c38232e32a2537f1cfa56e6cb30862",
-      "git_blob": "2870ccd8f3e4e84340128bf51f464e41eaad6ee9"
+      "bytes": 3579,
+      "sha256": "7a99ecda21a3a019c08c6312cfa051dab3d9a407805f9b7d1ec3bc28a4b0097a",
+      "git_blob": "355ff75ce2f5507432cd4180736eb53697670583"
     },
     {
       "path": "fixtures/proposed/G04-ALERTS-RESOLVE-V1__unavailable__provider_degraded.json",
@@ -2012,8 +2118,8 @@
     {
       "path": "fixtures/proposed/G04-NOTIF-PREFS-V1__failure__unauthenticated.json",
       "bytes": 2883,
-      "sha256": "bd924215280ff0d7c630313f97ba4e268e9d6b49a0e04955ae6737bcea75f377",
-      "git_blob": "84ae6a68b6e8428d961f12f18d967b15625296c0"
+      "sha256": "944344545ce74cb77cf8180c74493fa07f24d6fc333432b327067add7fd258ae",
+      "git_blob": "795f12b4af609df3c2d6e493e8dc4eb3ce484e80"
     },
     {
       "path": "fixtures/proposed/G04-NOTIF-PREFS-V1__failure__unsupported_capability.json",
@@ -2029,9 +2135,9 @@
     },
     {
       "path": "fixtures/proposed/G04-NOTIF-PREFS-V1__success__unknown_or_unavailable_value.json",
-      "bytes": 3651,
-      "sha256": "75bef824e2662b7f61ef3139d8d54cd377b4176d4a4abfeb4b493d56cc6b24cc",
-      "git_blob": "6d85e0092a50649f029ccd59fe473fd4a8f3ff02"
+      "bytes": 3955,
+      "sha256": "cc6ad68d1aef7b5fa35bbef0c9aae3e27b19574ab4e90290d5d4939d486654fb",
+      "git_blob": "c740dde1f470b53af0651f16934cbfbea39a77c9"
     },
     {
       "path": "fixtures/proposed/G04-NOTIF-PREFS-V1__unavailable__provider_degraded.json",
@@ -2054,8 +2160,8 @@
     {
       "path": "fixtures/proposed/G05-COMPONENTS-ROLLOUT-V1__failure__unauthenticated.json",
       "bytes": 2493,
-      "sha256": "ff213f4b3d0821d2316e0e8fd991ce133a9a212918a04318a2881c0b00cb6ac9",
-      "git_blob": "c4c3d4aaa7d1df4773bbf0c1fd8a2d3c87699e35"
+      "sha256": "1700abd6dcdb78a2816b385ff77075d1d4c5b42d3665fe33163f4fd5f3e73fc4",
+      "git_blob": "de62dad50b1bbc90a6f596f59fdcb1a5993cbe89"
     },
     {
       "path": "fixtures/proposed/G05-COMPONENTS-ROLLOUT-V1__failure__unauthorized_scope.json",
@@ -2113,21 +2219,21 @@
     },
     {
       "path": "fixtures/proposed/G06-PREPLANT-PERSIST-V1__failure__resource_not_found.json",
-      "bytes": 3221,
-      "sha256": "c13d7a45632166ab92506432016002736bc4c9d4b72c44f8c6237ee4f40d547b",
-      "git_blob": "8edec0976757f921fdcce60234c40e1be378b669"
+      "bytes": 3220,
+      "sha256": "917cd597270c466f25e99e728650fa092bf87b976252d3afc7f4aa12eabd8ece",
+      "git_blob": "3dfe34dea36a88ff0eae76bc0c4d4800020a004f"
     },
     {
       "path": "fixtures/proposed/G06-PREPLANT-PERSIST-V1__failure__unauthenticated.json",
       "bytes": 3225,
-      "sha256": "ca104a4bdb125d661f8bb1a397c28ae382c09065385b68b3bde0ce3827feade4",
-      "git_blob": "6bdbbf8d694f7b3f2aad82d9d61cb065f8b09975"
+      "sha256": "6f75f10e2018e009b364201f415bd139061776e0a8aba8ca5dfa22ad17a1abc8",
+      "git_blob": "b70284b7d0e9b49674688ec07341de6c07b6c265"
     },
     {
       "path": "fixtures/proposed/G06-PREPLANT-PERSIST-V1__failure__unauthorized_scope.json",
-      "bytes": 3223,
-      "sha256": "4151d1f497d48f2942c3a1f5bdddd15854a83bfab9ac6b04f618cbcfab90a5a5",
-      "git_blob": "b83952e955b185109fa1d209232c8a302c9cf35e"
+      "bytes": 3213,
+      "sha256": "8cece5d1104eee83e1eb17e372a8fd179b6dea0f3104e04fd195f6d9d9b135b8",
+      "git_blob": "dd9b018b869a4ea66d4f6cd333fdd7b891437fb7"
     },
     {
       "path": "fixtures/proposed/G06-PREPLANT-PERSIST-V1__failure__unsupported_capability.json",
@@ -2143,9 +2249,9 @@
     },
     {
       "path": "fixtures/proposed/G06-PREPLANT-PERSIST-V1__success__unknown_or_unavailable_value.json",
-      "bytes": 5074,
-      "sha256": "7b1ce58e7c18a1df31bb9c4385cf189df59ee02201e18329b557756a6fdf4641",
-      "git_blob": "01e6ebbe6ec84b4b6cc6044a1abdd6916111e79a"
+      "bytes": 5087,
+      "sha256": "1fa4462ab02a0481823f3b0ee1048e71ffc861b586953a7f6e4a6f45ed3bcd81",
+      "git_blob": "beb56487f778f9eec20a0e0848fd41ee9218d3e3"
     },
     {
       "path": "fixtures/proposed/G06-PREPLANT-PERSIST-V1__unavailable__provider_degraded.json",
@@ -2168,8 +2274,8 @@
     {
       "path": "fixtures/proposed/fixture-manifest.json",
       "bytes": 252201,
-      "sha256": "5170496479765f3248ad32141b1254a7dc2328f695b68c37c8f957dc1545a027",
-      "git_blob": "2f1684565b6e4333a9bd848a0298a0cf1623eb05"
+      "sha256": "ec86d9367dd81787d2a838a1809d09323b40a024bff68fdc0b92384ffe527166",
+      "git_blob": "faa6eaebf4470fdcbec9730a15b043a73e8b8e91"
     },
     {
       "path": "gaps/current-future-gap-matrix.md",
@@ -2203,15 +2309,21 @@
     },
     {
       "path": "mock/README.md",
-      "bytes": 3462,
-      "sha256": "382f0d3059832047cb7fbea83fffc3074f469fd988928e0dc0c1bc0b5a74b936",
-      "git_blob": "3bdb2164b50eeee1637628894908bc1030be6b9f"
+      "bytes": 5981,
+      "sha256": "fc5905fe8f02021fc414d2aeead2a35809cc23551569d7508dd7d94ee9cd2874",
+      "git_blob": "81d7f0429a665e4fda77b2b506f805815a3a2afa"
     },
     {
       "path": "mock/SCENARIO_MATRIX.md",
       "bytes": 1565,
       "sha256": "cb7b8b5337816ecbf44d1793576f3c35fdfc954f408e3be03bce8323c22f2071",
       "git_blob": "5c115c2bb4f0fdf20fd8cd9d7fe75c9e6ed84547"
+    },
+    {
+      "path": "mock/protocol-error-schema.json",
+      "bytes": 4901,
+      "sha256": "f32d448c5baf0674f5f4de84b416da28a0836d539caed6568a8e50d527000830",
+      "git_blob": "ad1e86a29f4e02d83a008ecba65cddb9d0f58656"
     },
     {
       "path": "mock/requirements.txt",
@@ -2227,9 +2339,9 @@
     },
     {
       "path": "mock/server.py",
-      "bytes": 10436,
-      "sha256": "dbc13edba12020ea940c4130690353c449fc05b9a4f22ab4555c6daf1f5c062e",
-      "git_blob": "4bc1c6f1db22a5eefadc536c38e92532134fafb5"
+      "bytes": 37180,
+      "sha256": "545538c28264bee1ac2e55d0b5b2c774680387a9d624dedd4600cce38fbb2dda",
+      "git_blob": "50dc38aaf9bf4130682bb8829ab120772e0e1185"
     },
     {
       "path": "schemas/current/ActivateOverrideIn.json",

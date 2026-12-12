@@ -17,7 +17,7 @@
   "scenario": "UNAUTHORIZED_SCOPE",
   "applicable_screen": "SCR-H02",
   "http_method": "GET",
-  "mock_path": "/api/v2/units/unit-greenhouse-01/alerts",
+  "mock_path": "/api/v2/units/unit-other-99/alerts",
   "expected_status": 403,
   "scope": null,
   "schema_refs": {
@@ -27,7 +27,7 @@
   "request_validation": "VALID",
   "request": {
     "path_params": {
-      "unit_id": "unit-greenhouse-01"
+      "unit_id": "unit-other-99"
     },
     "query": {
       "status": "OPEN",
@@ -73,6 +73,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "json-sorted-keys-compact-utf8",
-    "sha256": "22491db17aed5546c48fe3651a4850020e3f9c46495bf8ba7ad454134b4cb2b7"
+    "sha256": "f48955599ea7a4988a1f977dbf10e85b2e111ef038b8a216a51b5c77d37fc212"
   }
 }

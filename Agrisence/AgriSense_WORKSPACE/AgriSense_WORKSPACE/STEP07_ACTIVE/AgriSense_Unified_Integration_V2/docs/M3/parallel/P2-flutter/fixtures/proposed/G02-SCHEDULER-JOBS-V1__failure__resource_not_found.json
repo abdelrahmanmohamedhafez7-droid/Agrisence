@@ -17,7 +17,7 @@
   "scenario": "RESOURCE_NOT_FOUND",
   "applicable_screen": "SCR-H01",
   "http_method": "GET",
-  "mock_path": "/api/v2/units/unit-greenhouse-01/scheduler/jobs",
+  "mock_path": "/api/v2/units/unit-missing-99/scheduler/jobs",
   "expected_status": 404,
   "scope": null,
   "schema_refs": {
@@ -27,7 +27,7 @@
   "request_validation": "VALID",
   "request": {
     "path_params": {
-      "unit_id": "unit-greenhouse-01"
+      "unit_id": "unit-missing-99"
     },
     "query": {
       "page_size": 50
@@ -72,6 +72,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "json-sorted-keys-compact-utf8",
-    "sha256": "141d5b0fd8877eb9da851b12d3b50f9de023fa7a1b6162275ee136c500759a23"
+    "sha256": "57acc3de7def5a5ad4b10bbe35b1c3582544cc3f75c18da88c44e7a3a8bf1af1"
   }
 }

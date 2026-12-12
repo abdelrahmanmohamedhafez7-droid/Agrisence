@@ -35,7 +35,7 @@
       "authorization": "Bearer mock-access-token-0001"
     },
     "body": {
-      "auth_session_id": "ses-0001",
+      "auth_session_id": "ses-9999",
       "revoke_all_sessions": true
     }
   },
@@ -73,6 +73,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "json-sorted-keys-compact-utf8",
-    "sha256": "4d1ee35e933505fb99d3a2d7c74d95245d08456cb8f92dc26909f2aed49eb1ec"
+    "sha256": "5e6d55fa56832228a95c2ad0eca35c60b4b8cbd87755aba4bc26cb9ccf7166a4"
   }
 }

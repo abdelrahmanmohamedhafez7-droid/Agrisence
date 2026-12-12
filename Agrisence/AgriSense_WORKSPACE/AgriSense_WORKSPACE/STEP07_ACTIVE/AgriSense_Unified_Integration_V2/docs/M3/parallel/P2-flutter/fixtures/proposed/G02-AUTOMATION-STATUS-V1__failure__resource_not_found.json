@@ -17,7 +17,7 @@
   "scenario": "RESOURCE_NOT_FOUND",
   "applicable_screen": "SCR-H01",
   "http_method": "GET",
-  "mock_path": "/api/v2/units/unit-greenhouse-01/automation/status",
+  "mock_path": "/api/v2/units/unit-missing-99/automation/status",
   "expected_status": 404,
   "scope": null,
   "schema_refs": {
@@ -27,7 +27,7 @@
   "request_validation": "VALID",
   "request": {
     "path_params": {
-      "unit_id": "unit-greenhouse-01"
+      "unit_id": "unit-missing-99"
     },
     "query": {},
     "headers": {
@@ -70,6 +70,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "json-sorted-keys-compact-utf8",
-    "sha256": "6a4e1fa7b0ec9666f8cdb49520a5b3c24547fe0e062a9abe21073ea2d2d29c31"
+    "sha256": "f61180c80b591ba7c9da8b20ba960b6be479fd8fd7421ac2a8d48707d6448713"
   }
 }

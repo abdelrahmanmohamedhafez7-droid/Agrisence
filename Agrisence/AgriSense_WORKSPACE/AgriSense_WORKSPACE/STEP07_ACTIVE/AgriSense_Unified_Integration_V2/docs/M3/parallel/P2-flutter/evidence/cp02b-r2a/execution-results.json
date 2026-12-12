@@ -1,0 +1,75 @@
+{
+  "checkpoint": "P2_CP02B_R2A_MOCK_CONTRACT_QUALIFICATION",
+  "identity": {
+    "entry": "c6c0a45a31bf609d3f670be6f29b6f134c14d1f1",
+    "entry_tree": "1d15391472083f0c88cda610b2b002da304836bd",
+    "entry_parent": "bf6bd0807774c9263e3a6aa161b09cc89897ede7",
+    "entry_matches_record": true
+  },
+  "current": {
+    "summary": "16 failed, 66 passed",
+    "failed": [
+      "conformance/test_cp01_r4_conformance.py::test_credentials_and_exclusive_p2_scope",
+      "conformance/test_cp01_r4_conformance.py::test_transfer_inventory_integrity",
+      "conformance/test_cp02b_r1b.py::test_isolated_semantic_negative[artifact_manifest]",
+      "conformance/test_cp02b_r1b.py::test_isolated_semantic_negative[contract_index]",
+      "conformance/test_cp02b_r1b.py::test_isolated_semantic_negative[current_immutability]",
+      "conformance/test_cp02b_r1b.py::test_isolated_semantic_negative[docs_sync]",
+      "conformance/test_cp02b_r1b.py::test_isolated_semantic_negative[entry_integrity]",
+      "conformance/test_cp02b_r1b.py::test_isolated_semantic_negative[field_ownership]",
+      "conformance/test_cp02b_r1b.py::test_isolated_semantic_negative[fixtures]",
+      "conformance/test_cp02b_r1b.py::test_isolated_semantic_negative[matrix_metadata]",
+      "conformance/test_cp02b_r1b.py::test_isolated_semantic_negative[safety_boundaries]",
+      "conformance/test_cp02b_r1b.py::test_isolated_semantic_negative[schema_package]",
+      "conformance/test_cp02b_r1b.py::test_isolated_semantic_negative[segregation]",
+      "conformance/test_cp02b_r1b.py::test_isolated_semantic_negative[transfer_inventory]",
+      "conformance/test_cp02b_r1b.py::test_isolated_semantic_negative[unresolved_resolution]",
+      "conformance/test_cp02b_r1b.py::test_positive_package"
+    ],
+    "errors": [],
+    "exit_code": 1
+  },
+  "entry_snapshot": {
+    "summary": "14 failed, 29 passed",
+    "failed": [
+      "conformance/test_cp02b_r1b.py::test_isolated_semantic_negative[artifact_manifest]",
+      "conformance/test_cp02b_r1b.py::test_isolated_semantic_negative[contract_index]",
+      "conformance/test_cp02b_r1b.py::test_isolated_semantic_negative[current_immutability]",
+      "conformance/test_cp02b_r1b.py::test_isolated_semantic_negative[docs_sync]",
+      "conformance/test_cp02b_r1b.py::test_isolated_semantic_negative[entry_integrity]",
+      "conformance/test_cp02b_r1b.py::test_isolated_semantic_negative[field_ownership]",
+      "conformance/test_cp02b_r1b.py::test_isolated_semantic_negative[fixtures]",
+      "conformance/test_cp02b_r1b.py::test_isolated_semantic_negative[matrix_metadata]",
+      "conformance/test_cp02b_r1b.py::test_isolated_semantic_negative[safety_boundaries]",
+      "conformance/test_cp02b_r1b.py::test_isolated_semantic_negative[schema_package]",
+      "conformance/test_cp02b_r1b.py::test_isolated_semantic_negative[segregation]",
+      "conformance/test_cp02b_r1b.py::test_isolated_semantic_negative[transfer_inventory]",
+      "conformance/test_cp02b_r1b.py::test_isolated_semantic_negative[unresolved_resolution]",
+      "conformance/test_cp02b_r1b.py::test_positive_package"
+    ],
+    "errors": [],
+    "exit_code": 1,
+    "snapshot_root": "entry commit archive, git repository not present",
+    "ignored": [
+      "conformance/test_cp01_r4_conformance.py"
+    ]
+  },
+  "git_dependent_baseline": {
+    "measured_at": "c6c0a45a31bf609d3f670be6f29b6f134c14d1f1",
+    "entry_mock_readme_matches_credential_pattern": true,
+    "credential_patterns_matched": [
+      "Authorization:\\s*Bearer\\s+[A-Za-z0-9._-]{16,}"
+    ],
+    "cp01_r4_inventory_entries": 33,
+    "cp01_r4_to_entry_changed_files": 469,
+    "cp01_r4_inventory_already_mismatched_at_entry": true,
+    "conclusion": "both Git-dependent CP02B-R1A/CP01-R4 checks already fail at the entry commit, before any R2A byte was written",
+    "tests": [
+      "conformance/test_cp01_r4_conformance.py::test_credentials_and_exclusive_p2_scope",
+      "conformance/test_cp01_r4_conformance.py::test_transfer_inventory_integrity"
+    ]
+  },
+  "new_failures": [],
+  "failures_resolved_since_entry": [],
+  "interpretation": "Failures present in both runs are pre-existing at the entry commit; they are the checkpoint-pinned CP02B-R1B records that the R2 and R2A checkpoints superseded and this checkpoint does not re-author."
+}

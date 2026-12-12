@@ -34,7 +34,7 @@
       "x-request-id": "req-00000123",
       "x-correlation-id": "cor-00000123",
       "x-idempotency-key": "idem-00000123",
-      "authorization": "Bearer mock-access-token-0001"
+      "authorization": "Bearer mock-access-token-9999"
     },
     "body": {
       "crop_session_id": "cs-tomato-2026a",
@@ -78,6 +78,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "json-sorted-keys-compact-utf8",
-    "sha256": "625c2843598f8d6b1dc9bb5304532c737602d46f42a68ed97e6ca53a26bd178f"
+    "sha256": "c41e914ccd4cc58923c7439a73b13b04776a4ea880f7b6a972f8882520070c5c"
   }
 }

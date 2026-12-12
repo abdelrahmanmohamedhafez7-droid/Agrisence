@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agrisense:p2:mock:protocol-error:1.0.0",
+  "title": "AgriSense P2 local mock protocol error",
+  "description": "Versioned protocol-level error envelope. It is used only when no registered proposed contract can express the failure (an unknown route, an unsupported method, a fixture that cannot be addressed, or an invalid mock fixture). It is never presented as a contract failure or unavailable response, it carries no secret, filesystem path or internal exception detail, and it approves nothing.",
+  "x-classification": "MOCK_PROTOCOL_ONLY",
+  "x-production-approved": false,
+  "x-actual-backend-implementation-claim": false,
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["mock_protocol", "request_id", "error", "provenance"],
+  "properties": {
+    "mock_protocol": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["protocol_schema_id", "schema_version", "classification", "environment",
+                   "production_approved", "actual_backend_implementation_claim"],
+      "properties": {
+        "protocol_schema_id": {"const": "urn:agrisense:p2:mock:protocol-error:1.0.0"},
+        "schema_version": {"const": "1.0.0"},
+        "classification": {"const": "MOCK_PROTOCOL_ONLY"},
+        "environment": {"const": "MOCK_ONLY"},
+        "production_approved": {"const": false},
+        "actual_backend_implementation_claim": {"const": false}
+      }
+    },
+    "request_id": {"type": "string", "pattern": "^req-[a-z0-9][a-z0-9-]{7,63}$"},
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "http_status", "message", "retryable", "details"],
+      "properties": {
+        "code": {
+          "enum": [
+            "UNKNOWN_ROUTE",
+            "METHOD_NOT_ALLOWED",
+            "UNKNOWN_FIXTURE",
+            "FIXTURE_INPUT_MISMATCH",
+            "REPLAY_MODE_REQUIRED",
+            "REPLAY_REQUEST_MISMATCH",
+            "RESET_DENIED",
+            "UNSUPPORTED_MEDIA_TYPE",
+            "MALFORMED_JSON_BODY",
+            "INVALID_BODY_FRAMING",
+            "INTERNAL_INVALID_MOCK_FIXTURE",
+            "UNDECLARED_CONTRACT_ERROR"
+          ]
+        },
+        "http_status": {"enum": [400, 403, 404, 405, 409, 415, 422, 500]},
+        "message": {"type": "string", "minLength": 1, "maxLength": 300},
+        "retryable": {"const": false},
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["pointer", "issue"],
+            "properties": {
+              "pointer": {"type": "string", "maxLength": 200},
+              "issue": {"type": "string", "minLength": 1, "maxLength": 300}
+            }
+          }
+        }
+      },
+      "allOf": [
+        {"if": {"properties": {"code": {"const": "UNKNOWN_ROUTE"}}},
+         "then": {"properties": {"http_status": {"const": 404}}}},
+        {"if": {"properties": {"code": {"const": "METHOD_NOT_ALLOWED"}}},
+         "then": {"properties": {"http_status": {"const": 405}}}},
+        {"if": {"properties": {"code": {"const": "UNKNOWN_FIXTURE"}}},
+         "then": {"properties": {"http_status": {"const": 400}}}},
+        {"if": {"properties": {"code": {"const": "FIXTURE_INPUT_MISMATCH"}}},
+         "then": {"properties": {"http_status": {"const": 422}}}},
+        {"if": {"properties": {"code": {"const": "REPLAY_MODE_REQUIRED"}}},
+         "then": {"properties": {"http_status": {"const": 403}}}},
+        {"if": {"properties": {"code": {"const": "REPLAY_REQUEST_MISMATCH"}}},
+         "then": {"properties": {"http_status": {"const": 422}}}},
+        {"if": {"properties": {"code": {"const": "RESET_DENIED"}}},
+         "then": {"properties": {"http_status": {"const": 403}}}},
+        {"if": {"properties": {"code": {"const": "UNSUPPORTED_MEDIA_TYPE"}}},
+         "then": {"properties": {"http_status": {"const": 415}}}},
+        {"if": {"properties": {"code": {"const": "MALFORMED_JSON_BODY"}}},
+         "then": {"properties": {"http_status": {"const": 400}}}},
+        {"if": {"properties": {"code": {"const": "INVALID_BODY_FRAMING"}}},
+         "then": {"properties": {"http_status": {"const": 400}}}},
+        {"if": {"properties": {"code": {"const": "INTERNAL_INVALID_MOCK_FIXTURE"}}},
+         "then": {"properties": {"http_status": {"const": 500}}}},
+        {"if": {"properties": {"code": {"const": "UNDECLARED_CONTRACT_ERROR"}}},
+         "then": {"properties": {"http_status": {"const": 500}}}}
+      ]
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["environment", "mode", "live_fallback_used"],
+      "properties": {
+        "environment": {"const": "MOCK_ONLY"},
+        "mode": {"const": "fixture-replay"},
+        "live_fallback_used": {"const": false}
+      }
+    }
+  }
+}

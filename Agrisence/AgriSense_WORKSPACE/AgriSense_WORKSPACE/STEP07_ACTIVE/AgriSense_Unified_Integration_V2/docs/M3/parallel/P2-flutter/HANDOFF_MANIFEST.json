@@ -1,5 +1,5 @@
 {
-  "checkpoint": "P2_CP02B_R2_MOCK_IMPLEMENTATION",
+  "checkpoint": "P2_CP02B_R2A_MOCK_CONTRACT_QUALIFICATION",
   "artifact_root": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/",
   "source_base": {
     "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
@@ -28,7 +28,7 @@
   },
   "publication_target": {
     "ref": "refs/heads/parallel/p2-flutter-handoff",
-    "current_remote_head": "82ea7df529cdcadc9f05894243866b8c24ead3f9",
+    "current_remote_head": "c6c0a45a31bf609d3f670be6f29b6f134c14d1f1",
     "cp02a_patch_ready": true,
     "cp02a_transfer_inventory": "evidence/cp02a/transfer-inventory.json",
     "remote_write_performed_by_allocation": false
@@ -91,18 +91,22 @@
     "external_team_released": false
   },
   "scope": {
-    "changed_paths": "All CP02B-R1B changes are confined exclusively to docs/M3/parallel/P2-flutter/.",
+    "changed_paths": "All CP02B-R2A changes are confined exclusively to docs/M3/parallel/P2-flutter/.",
     "shared_source_changed": false,
     "a4_changed_or_rerun": false,
     "flutter_runtime_verified": false,
-    "proposed_contract_mock_server_implemented": false,
+    "proposed_contract_mock_server_implemented": true,
     "fixture_replay_loopback_adapter_present": true,
     "fixture_replay_loopback_adapter": "mock/server.py",
     "physical_actuation_performed": false,
     "proposed_schemas_authored": true,
-    "proposed_fixtures_authored": true
+    "proposed_fixtures_authored": true,
+    "mock_adapter_version": "2.0.0",
+    "mock_loopback_only": true,
+    "contract_specific_error_schema_enforced": true,
+    "protocol_error_schema": "mock/protocol-error-schema.json"
   },
-  "next_action": "INDEPENDENT_P2_CENTRAL_CP02B_R1B_REVIEW",
+  "next_action": "P2_CP02B_R2B_JOURNEY_LIFECYCLE_QUALIFICATION",
   "field_qualification": "112 mappings, 40 screens: 9 observed, 1 presentation-derived, 5 local UI state, 61 proposed (owned and typed against proposed schemas), 36 unresolved fail-closed (classified A-F, not re-categorized); not an accepted backend contract",
   "r2_partial": {
     "entry": "bf6bd0807774c9263e3a6aa161b09cc89897ede7",
@@ -124,5 +128,39 @@
     "pytest": "13 passed",
     "evidence": "evidence/cp02b-r2/execution-results.json",
     "production_approved": false
+  },
+  "r2a_entry": {
+    "commit": "c6c0a45a31bf609d3f670be6f29b6f134c14d1f1",
+    "tree": "1d15391472083f0c88cda610b2b002da304836bd",
+    "parent": "bf6bd0807774c9263e3a6aa161b09cc89897ede7",
+    "working_branch": "arena/39c0fe61-agrisence",
+    "transfer_inventory": "evidence/cp02b-r2a/transfer-inventory.json",
+    "report": "evidence/cp02b-r2a/CHECKPOINT_REPORT.md",
+    "qualification": "evidence/cp02b-r2a/FIXTURE_SEMANTIC_AUDIT.md"
+  },
+  "r2a_snapshot": {
+    "proposed_contracts": 27,
+    "synthetic_fixtures": 263,
+    "fixtures_corrected": 78,
+    "fixture_defects_at_entry": 83,
+    "fixture_defects_in_package": 0,
+    "catalogue_entries_exercised": 263,
+    "catalogue_entries_matched": 255,
+    "catalogue_entries_replay_only": 8,
+    "catalogue_entries_failed": 0,
+    "responses_schema_validated": 263,
+    "observed_replays_passed": 9,
+    "negative_controls_passed": 19,
+    "negative_controls_total": 19,
+    "r2_complete": false,
+    "backend_routes_added": 0,
+    "runtime_verified": false,
+    "physical_actuation_performed": false
+  },
+  "r2a_partial": {
+    "status": "R2A_QUALIFIED_R2B_OUTSTANDING",
+    "journeys_qualified": 0,
+    "journeys_present_as_read_only_prefixes": 6,
+    "r2_complete": false
   }
 }

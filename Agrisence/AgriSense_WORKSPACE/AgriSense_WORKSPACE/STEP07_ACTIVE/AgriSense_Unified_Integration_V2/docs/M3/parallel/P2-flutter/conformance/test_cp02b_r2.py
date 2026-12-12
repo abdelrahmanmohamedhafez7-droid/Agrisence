@@ -65,10 +65,15 @@ def test_timestamp_strict():
     assert list(obj.iter_errors({}))
 
 def test_negative_http(server):
+    """R2A supersession: the generic fail() envelope was replaced by the contract error schema, so a
+    malformed body is now a validated INVALID_INPUT contract error and an unknown path stays a mock
+    protocol error with its own versioned schema."""
     assert call(server,'/not-real')[1]['error']['code']=='UNKNOWN_ROUTE'
-    assert call(server,'/api/v2/auth/login','POST',raw=b'{')[1]['error']['code']=='MALFORMED_JSON'
-    assert call(server,'/api/v2/farms/other/units','GET',{'x-request-id':'req-00000001','authorization':'Bearer mock-access-token-0001'})[1]['error']['code']=='UNAUTHORIZED_SCOPE'
-    assert call(server,'/api/v2/units/unit-open-field-01/vent/windows/a/intents','POST')[0] in (401,403,404)
+    status,body=call(server,'/api/v2/auth/login','POST',raw=b'{')
+    assert status==422 and body['error']['code']=='INVALID_INPUT' and body['contract']['contract_id']=='G01-AUTH-LOGIN-V1'
+    assert call(server,'/api/v2/farms/farm-other-99/units','GET',{'x-request-id':'req-00000001','authorization':'Bearer mock-access-token-0001'})[1]['error']['code']=='UNAUTHORIZED_SCOPE'
+    assert call(server,'/api/v2/farms/other/units','GET',{'x-request-id':'req-00000001','authorization':'Bearer mock-access-token-0001'})[0]==422
+    assert call(server,'/api/v2/units/unit-open-field-01/ventilation/a/intent','POST')[0] in (401,403,404)
 
 def test_unsafe_bind():
     p=subprocess.run([sys.executable,str(ROOT/'mock/server.py'),'--host','0.0.0.0'],capture_output=True,text=True,timeout=10)
@@ -97,12 +102,14 @@ def test_response_type_rejected():
     assert ctx.first_error(f['schema_refs']['response'],f['response']['body']) is not None
 
 def test_preplant_and_open_field_denied(server):
+    """R2A supersession: the bespoke PREPLANT_ACTUATION_FORBIDDEN / OPEN_FIELD_VENTILATION_FORBIDDEN
+    codes were undeclared by the contract index, so the refusals are now the declared
+    UNAUTHORIZED_SCOPE with distinct, documented reasons."""
     f=json.loads((ROOT/'fixtures/proposed/G02-VENT-INTENT-V1__success__happy_path.json').read_text());h=dict(f['request']['headers'],**{'X-Mock-Journey':'J4'})
     c=next(c for c in json.loads((ROOT/'contracts/proposed/contract-index.json').read_text())['contracts'] if c['contract_id']==f['contract_id']);p=c['path'].replace('{unit_id}','unit-greenhouse-01').replace('{window_id}','a')
-    code,data=call(server,p,'POST',h,f['request']['body']);assert code==403 and data['error']['code']=='PREPLANT_ACTUATION_FORBIDDEN'
+    code,data=call(server,p,'POST',h,f['request']['body']);assert code==403 and data['error']['code']=='UNAUTHORIZED_SCOPE' and 'pre-planting' in data['error']['details'][0]['issue']
     p=p.replace('unit-greenhouse-01','unit-open-field-01');h['X-Mock-Journey']='J3'
-    code,data=call(server,p,'POST',h,f['request']['body']);assert code==403 and data['error']['code']=='OPEN_FIELD_VENTILATION_FORBIDDEN'
-
+    code,data=call(server,p,'POST',h,f['request']['body']);assert code==403 and data['error']['code']=='UNAUTHORIZED_SCOPE' and 'open-field' in data['error']['details'][0]['issue']
 
 def test_duplicates_and_conflicts(server):
     assert call(server,'/mock/reset','POST',{'X-Mock-Reset':'reset-local-only'})[0]==200
@@ -117,12 +124,14 @@ def test_duplicates_and_conflicts(server):
     code, data=request('G02-VENT-INTENT-V1','idem-r2-00001');assert code==409 and data['error']['code']=='CONFLICT'
 
 def test_inconsistent_window_fixture_fails_closed(server):
-    fid='G02-VENT-INTENT-V1__pending__pending_operation';f=json.loads((ROOT/'fixtures/proposed'/f'{fid}.json').read_text());r=f['request']
-    c=next(c for c in json.loads((ROOT/'contracts/proposed/contract-index.json').read_text())['contracts'] if c['contract_id']==f['contract_id']);p=c['path']
-    for k,val in r['path_params'].items():p=p.replace('{'+k+'}',val)
+    """R2A supersession: the pending window-B fixture is now request-consistent, so the fail-closed
+    property is measured where it still belongs - a window-A fixture can never answer a window-B
+    request."""
+    fid='G02-VENT-INTENT-V1__success__happy_path';f=json.loads((ROOT/'fixtures/proposed'/f'{fid}.json').read_text());r=f['request']
+    c=next(c for c in json.loads((ROOT/'contracts/proposed/contract-index.json').read_text())['contracts'] if c['contract_id']==f['contract_id'])
+    p=c['path'].replace('{unit_id}',r['path_params']['unit_id']).replace('{window_id}','b')
     h=dict(r['headers'],**{'X-Mock-Fixture':fid,'X-Mock-Journey':'J6'});code,data=call(server,p,'POST',h,r['body'])
-    assert code==409 and data['error']['code']=='INCONSISTENT_FIXTURE'
-
+    assert code==422 and data['error']['code']=='FIXTURE_INPUT_MISMATCH'
 
 def test_camera_receipt_is_not_diagnosis(server):
     fid='G03-IMAGE-UPLOAD-V1__success__happy_path';f=json.loads((ROOT/'fixtures/proposed'/f'{fid}.json').read_text());r=f['request']
@@ -133,8 +142,12 @@ def test_camera_receipt_is_not_diagnosis(server):
     assert data['data']['upload']['inference_job_id'] is None
 
 def test_camera_mismatched_resource_fails_closed(server):
-    fid='G03-CAMERA-CAPTURE-STATUS-V1__success__unknown_or_unavailable_value';f=json.loads((ROOT/'fixtures/proposed'/f'{fid}.json').read_text());r=f['request']
-    c=next(c for c in json.loads((ROOT/'contracts/proposed/contract-index.json').read_text())['contracts'] if c['contract_id']==f['contract_id']);p=c['path']
-    for k,val in r['path_params'].items():p=p.replace('{'+k+'}',val)
-    h=dict(r['headers'],**{'X-Mock-Fixture':fid});code,data=call(server,p,c['method'],h)
-    assert code==409 and data['error']['code']=='INCONSISTENT_FIXTURE'
+    """R2A supersession: resource identity is refused by the synthetic referential catalogue and by
+    fixture/request identity, not by the removed INCONSISTENT_FIXTURE code."""
+    fid='G03-CAMERA-CAPTURE-STATUS-V1__success__happy_path';f=json.loads((ROOT/'fixtures/proposed'/f'{fid}.json').read_text());r=f['request']
+    c=next(c for c in json.loads((ROOT/'contracts/proposed/contract-index.json').read_text())['contracts'] if c['contract_id']==f['contract_id'])
+    p=c['path'].replace('{unit_id}',r['path_params']['unit_id']).replace('{capture_id}','cap-9999')
+    code,data=call(server,p,c['method'],dict(r['headers'],**{'X-Mock-Fixture':fid}))
+    assert code==422 and data['error']['code']=='FIXTURE_INPUT_MISMATCH'
+    code,data=call(server,p,c['method'],r['headers'])
+    assert code==404 and data['error']['code']=='RESOURCE_NOT_FOUND'

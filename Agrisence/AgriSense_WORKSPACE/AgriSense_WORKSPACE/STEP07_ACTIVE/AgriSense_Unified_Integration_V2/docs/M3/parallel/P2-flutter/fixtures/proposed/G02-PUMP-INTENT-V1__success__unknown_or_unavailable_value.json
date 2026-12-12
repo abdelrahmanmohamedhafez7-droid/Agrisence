@@ -93,7 +93,7 @@
             }
           },
           "expires_at_utc": "2026-12-12T09:15:00Z",
-          "trigger": "SCHEDULED",
+          "trigger": "MANUAL",
           "authorized_volume": {
             "value": 1250.0,
             "unit": "mL",
@@ -112,6 +112,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "json-sorted-keys-compact-utf8",
-    "sha256": "b1e048ba1c4875f67b7caca10ce8252b839b917b983a0dcde2b1dca4bfacf9bd"
+    "sha256": "34dd33bdd613caf9e7c39995d5c42a55cfd570c5f2f825955c04ebf2b19b092e"
   }
 }

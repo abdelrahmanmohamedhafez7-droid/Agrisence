@@ -37,7 +37,7 @@
       "authorization": "Bearer mock-access-token-0001"
     },
     "body": {
-      "capture_id": "cap-0001",
+      "capture_id": "cap-9999",
       "crop_session_id": "cs-tomato-2026a",
       "crop_id": "tomato",
       "content_type": "image/jpeg",
@@ -79,6 +79,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "json-sorted-keys-compact-utf8",
-    "sha256": "1d72bc918323b1e60adbc40d3cf7aa4257f0d21d400450cc213c5263066bc09f"
+    "sha256": "1302d71a986261581757112c6a4377a817905f5730834e3c3145b6dadce814f4"
   }
 }

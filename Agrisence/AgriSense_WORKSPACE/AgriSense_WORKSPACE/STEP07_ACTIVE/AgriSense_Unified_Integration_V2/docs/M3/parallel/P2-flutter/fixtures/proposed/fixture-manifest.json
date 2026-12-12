@@ -291,9 +291,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G01-AUTH-LOGOUT-V1:request:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G01-AUTH-LOGOUT-V1:failure:1.0.0"
       },
-      "integrity_sha256": "44b598dccab67746348516ae69a2158a17186d0aafc2a03df0d699391c2d9e82",
+      "integrity_sha256": "e6f5614b95a3a6f876ee80c302a4a2c41ae55d35584a7b10e60229e24fca3726",
       "bytes": 2554,
-      "sha256": "110074f5a9c22fca14ceb62fb839438f95cd0ee6f6627a018d63f0020a1f8ea4"
+      "sha256": "b14d6e4ce745a7e34b65db8911aa3554c669f202a6aae576bdfb58f2dbf31ac9"
     },
     {
       "fixture_id": "G01-AUTH-LOGOUT-V1__failure__unauthorized_scope",
@@ -335,9 +335,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G01-AUTH-LOGOUT-V1:request:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G01-AUTH-LOGOUT-V1:failure:1.0.0"
       },
-      "integrity_sha256": "4d1ee35e933505fb99d3a2d7c74d95245d08456cb8f92dc26909f2aed49eb1ec",
+      "integrity_sha256": "5e6d55fa56832228a95c2ad0eca35c60b4b8cbd87755aba4bc26cb9ccf7166a4",
       "bytes": 2551,
-      "sha256": "9a579bb181e192f7ee647046536615e659bf748f1adda5194f2aeabc0f9ad28e"
+      "sha256": "63d9421e62e7c8fe9a6b1bf199c3f442e0ec36a3f120ed6a9444fc1a339e4e01"
     },
     {
       "fixture_id": "G01-AUTH-LOGOUT-V1__failure__unsupported_capability",
@@ -709,9 +709,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G01-MEMBERSHIPS-V1:no-body:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G01-MEMBERSHIPS-V1:failure:1.0.0"
       },
-      "integrity_sha256": "e2d224b9e55fe6ba8fbf5e8c408d69af934cc23148e3a5aad6775704bd08a89f",
+      "integrity_sha256": "4702d1bda066d53864c5759b2bc132c12e81dbf190387b0c615d57ca4eb1335b",
       "bytes": 2482,
-      "sha256": "fb31b2e78ce26d7493654d6ddf93ad8371d36c3ad50c3e4f601b67d74df5ea1f"
+      "sha256": "4eb8eb448e729031bf90a25e70393bfd58479bd782c72826e0c3492f76932380"
     },
     {
       "fixture_id": "G01-MEMBERSHIPS-V1__failure__unauthorized_scope",
@@ -885,9 +885,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G01-FARMS-LIST-V1:no-body:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G01-FARMS-LIST-V1:failure:1.0.0"
       },
-      "integrity_sha256": "d703ed4171a429008b539446ddfdfdcb2f6ddaee8f684e26138bb9ab2d215970",
+      "integrity_sha256": "6201ea902ba9e491780d07f73e90687c9e1431846bfdbd3863e7c825aae2d74c",
       "bytes": 2433,
-      "sha256": "5646282a29fd1ea897dffd519c452c7d5b8c8995bd6817cb67e13209155f7241"
+      "sha256": "2881892caa1f6844fc10f495f79eac207c1cbaf5bee0cece6c9be7905b1a91ca"
     },
     {
       "fixture_id": "G01-FARMS-LIST-V1__failure__unauthorized_scope",
@@ -1061,9 +1061,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G01-UNITS-LIST-V1:no-body:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G01-UNITS-LIST-V1:failure:1.0.0"
       },
-      "integrity_sha256": "9b6e56c2603ab8e36a3181504dd734719e3125f949302dc1c19b0ca228b8806c",
+      "integrity_sha256": "386edd920e612dabac92df0f5e5ccea6ec6cf8822660ced511e37920c7c8856c",
       "bytes": 2501,
-      "sha256": "cda2eecb5abdb3464bdc675f2952584600c7838574c579f5d52976d58ce74bc0"
+      "sha256": "97f9cf5252c8ab76536398afd56925b220ba65010a3afd924f997823c0a0df29"
     },
     {
       "fixture_id": "G01-UNITS-LIST-V1__failure__unauthorized_scope",
@@ -1083,9 +1083,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G01-UNITS-LIST-V1:no-body:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G01-UNITS-LIST-V1:failure:1.0.0"
       },
-      "integrity_sha256": "04e10667fcbc644a8122eae18802ec6fb4a585d13f6f61d9fe4233094b85ade5",
-      "bytes": 2499,
-      "sha256": "cdfe45a1d3b5e30ec63a0f5f413df95a3c21fd21717e0b36521e23b35633f263"
+      "integrity_sha256": "74dc1043ba38491d56f2c3ae2910df66da36520aea117f9ea319665a732230a9",
+      "bytes": 2489,
+      "sha256": "b24ea022c66be4eb577068639b8f0d6e569f0ce016fb45ca8b0f811283d45c54"
     },
     {
       "fixture_id": "G01-UNITS-LIST-V1__failure__resource_not_found",
@@ -1105,9 +1105,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G01-UNITS-LIST-V1:no-body:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G01-UNITS-LIST-V1:failure:1.0.0"
       },
-      "integrity_sha256": "6001bf72bdd7af12c9fd58dc6232a1e64e100a650ea11874c8102aa0c2d97e07",
-      "bytes": 2499,
-      "sha256": "57f2d5f1c2b0d84f83cf304473eac87b731f5cc61b1137b4b419e2e1a7942e18"
+      "integrity_sha256": "9cfaf7ef13745aac1dcadebdade12b7ee873f976b4ee6799a022d8f12a7f13c3",
+      "bytes": 2493,
+      "sha256": "4649ee5ed6f908aacc6eee7541f7573bd7fa918524ad63bebdc0e3333c6748a5"
     },
     {
       "fixture_id": "G01-UNITS-LIST-V1__failure__unsupported_capability",
@@ -1259,9 +1259,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G01-DEVICES-LIST-V1:no-body:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G01-DEVICES-LIST-V1:failure:1.0.0"
       },
-      "integrity_sha256": "b5e1d8e5b24f0fc0add2004d2fd97254adba94e1e046e6de7f63cab5bd07016d",
+      "integrity_sha256": "91ad8e664680de2e2d51c72cf26d228b1064c245e23dbe3805b234e18944aeab",
       "bytes": 2513,
-      "sha256": "af54289eff3c52a4d4d28a80d592893feb71acf7f63010ab7e9f0dcce7fe6f76"
+      "sha256": "7c810b0880aee1b3e4c11d60d8273f195827f1cf9d3e22c9847341426db78027"
     },
     {
       "fixture_id": "G01-DEVICES-LIST-V1__failure__unauthorized_scope",
@@ -1281,9 +1281,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G01-DEVICES-LIST-V1:no-body:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G01-DEVICES-LIST-V1:failure:1.0.0"
       },
-      "integrity_sha256": "153805694015faf1858fdfbabb47b120d0402d16247bd39afe77fad2ec713aa2",
-      "bytes": 2511,
-      "sha256": "c95ebe41ce012e7470b79e92515f39f5a02ce9f850478decb31068594f4336ad"
+      "integrity_sha256": "be728186935feda95a78c64f7b9e6a77bcd90e8f11aad8d51af59483cea389c5",
+      "bytes": 2501,
+      "sha256": "f69c593f5079a1b7f9c533a379a99a9ce665056493fd6bb6ee6cec8a06f9a53a"
     },
     {
       "fixture_id": "G01-DEVICES-LIST-V1__failure__resource_not_found",
@@ -1303,9 +1303,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G01-DEVICES-LIST-V1:no-body:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G01-DEVICES-LIST-V1:failure:1.0.0"
       },
-      "integrity_sha256": "42f1006b6c506085e98dc4a683f24c13242502db6c967b09ccdb904892153f34",
-      "bytes": 2510,
-      "sha256": "1bdc4002cea624c2154b992f6dc87dc89ca6a81a448ae10ad95c1e1cd83f2893"
+      "integrity_sha256": "4983bacaf837c07219ef70a876f4932a1d177bcb833c5277dc0c977a2c571f58",
+      "bytes": 2504,
+      "sha256": "704ee2b9f40a31fd44da9a938402b832fdc6a19d80347561e9783f3efc414f39"
     },
     {
       "fixture_id": "G01-DEVICES-LIST-V1__failure__unsupported_capability",
@@ -1465,9 +1465,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G01-SESSIONS-LIST-V1:no-body:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G01-SESSIONS-LIST-V1:failure:1.0.0"
       },
-      "integrity_sha256": "e260204af15bb8881c280d33c91541cc9c4f9c6ecf6caca2fad9fdc4907b24f6",
+      "integrity_sha256": "9e4db98b0733e078205cba47374d2ea8b0c15267765a10f2f776ea0dcafe45ef",
       "bytes": 2550,
-      "sha256": "35093e0a837d99e9404631fd5ed650fa3fb64013c555474b418b3d5f410c9be4"
+      "sha256": "4ab10244b36fd9e35664446a968626ed746a18a0f4210aed11458a3946a797c5"
     },
     {
       "fixture_id": "G01-SESSIONS-LIST-V1__failure__unauthorized_scope",
@@ -1489,9 +1489,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G01-SESSIONS-LIST-V1:no-body:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G01-SESSIONS-LIST-V1:failure:1.0.0"
       },
-      "integrity_sha256": "8ff6bb9e224388e6febfb946df3fd5e1b81e27fabc5a89b84b7ba33da703e5b8",
-      "bytes": 2548,
-      "sha256": "35d9cd1116ba796676473068a59fd1d87e08da609820a1e8d50e959e5fd9313c"
+      "integrity_sha256": "cc1dedb890561ea4599cfc116c1aa1e2932f0c322a227be7055cf9709fe69628",
+      "bytes": 2538,
+      "sha256": "d6d8e331787d79f608533c4b5e810385c058a36541b8f4f8e323471f732a0808"
     },
     {
       "fixture_id": "G01-SESSIONS-LIST-V1__failure__resource_not_found",
@@ -1513,9 +1513,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G01-SESSIONS-LIST-V1:no-body:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G01-SESSIONS-LIST-V1:failure:1.0.0"
       },
-      "integrity_sha256": "373766929b11d79ed5dca4a831ee771a40d8e0ecbec32ae8569c9af44a846a8b",
-      "bytes": 2546,
-      "sha256": "1077e00b3189bde40245da44e2dd2b4f344428d89eabdb95a69ff28ed64adfaf"
+      "integrity_sha256": "b15535576dc1fb2240bf46050e795e3cb13d63df67a69391225b467a050f612a",
+      "bytes": 2540,
+      "sha256": "cd9a60d62849293ed706f93d565a16ed839ea2f840f1b1e6943bec3dcd5b8e80"
     },
     {
       "fixture_id": "G01-SESSIONS-LIST-V1__failure__unsupported_capability",
@@ -1673,9 +1673,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G01-IMAGE-HISTORY-V1:no-body:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G01-IMAGE-HISTORY-V1:failure:1.0.0"
       },
-      "integrity_sha256": "d6df17818f9345d5d47f3a9b734cd0f37d633216b3c20dae58ea47b530991a55",
+      "integrity_sha256": "33c5b1295b43ceec00c5b088aeef1ab5d8a95b422ef044471489b0ee5675944e",
       "bytes": 2525,
-      "sha256": "70713adf3045d365f8ac50a7832fdc83f2dfe543ed09acd2d2cde79aed0daea1"
+      "sha256": "0baeaa05b821f42f953611c4e4baa543073286bb4980000d6c73446be80a0dbf"
     },
     {
       "fixture_id": "G01-IMAGE-HISTORY-V1__failure__unauthorized_scope",
@@ -1695,9 +1695,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G01-IMAGE-HISTORY-V1:no-body:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G01-IMAGE-HISTORY-V1:failure:1.0.0"
       },
-      "integrity_sha256": "388d114924c335280ac19b38f3f317daa428fa774672fc67ff1b7f364fa4bdd8",
-      "bytes": 2523,
-      "sha256": "cc282a7db4d24889b5ff48bdcac7ef2148a8ba7e7e87c50d284ec28bbaff9afb"
+      "integrity_sha256": "a29d27d0eaa7371e203baf6c5d0f664dc6d2f78585bf7481974262aeaeb0f7b1",
+      "bytes": 2513,
+      "sha256": "728467a96e453719e3fb6d577e2315e41341b529405d873fb368b7f627d1fbb4"
     },
     {
       "fixture_id": "G01-IMAGE-HISTORY-V1__failure__resource_not_found",
@@ -1717,9 +1717,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G01-IMAGE-HISTORY-V1:no-body:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G01-IMAGE-HISTORY-V1:failure:1.0.0"
       },
-      "integrity_sha256": "d7de6271de2694bf70ad25af3c28828cbd6996b1702211af02711b3c625ea5ec",
-      "bytes": 2522,
-      "sha256": "cb687fd622b2c698537e403d31d39526a66f692479ca360a392270c4e26f8925"
+      "integrity_sha256": "4bf9946f2f1485337d1b3bfbcde390dc3b49fb1f93a33e57707ee7befddb1295",
+      "bytes": 2516,
+      "sha256": "b44c3322374a636bd4889c72d740b613e01d1de66a0f32a3d81bf2b8e9756584"
     },
     {
       "fixture_id": "G01-IMAGE-HISTORY-V1__failure__unsupported_capability",
@@ -1893,9 +1893,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G01-REPORTS-EXPORT-V1:no-body:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G01-REPORTS-EXPORT-V1:failure:1.0.0"
       },
-      "integrity_sha256": "bc43fcfcca2b79776f1a7b66947975e3fd5cc41df2080b0331140f8bceae710c",
+      "integrity_sha256": "adac6f609327aa8a566f4b847f3165433100eccc6847690fca1964bb9a259a91",
       "bytes": 2630,
-      "sha256": "5ecd6e3168e0842153eead4aab89578980237b4dda52aa1cc755f6640697d7c8"
+      "sha256": "e8a3e35c234b58c37500ba90ec090894f1eac1d1a2d2cd58add2da3a7bf8735d"
     },
     {
       "fixture_id": "G01-REPORTS-EXPORT-V1__failure__unauthorized_scope",
@@ -1915,9 +1915,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G01-REPORTS-EXPORT-V1:no-body:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G01-REPORTS-EXPORT-V1:failure:1.0.0"
       },
-      "integrity_sha256": "4bd3df7e9b278b4cdb01f3175f448dc9be274a82d06724e4f254e99d1df5f678",
-      "bytes": 2628,
-      "sha256": "06f9f322ad322adbf313d6362850fa89ba5d7ac960377cc53629f17316464e32"
+      "integrity_sha256": "0f1fbbfbbee0d72ce051635d393e6731a432ec15dd510267d6b8076e17665ae0",
+      "bytes": 2618,
+      "sha256": "623c72018e190f08e3735b36c5711c5902aec347ac519a9fc801f7b0e941b5ca"
     },
     {
       "fixture_id": "G01-REPORTS-EXPORT-V1__failure__resource_not_found",
@@ -1937,9 +1937,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G01-REPORTS-EXPORT-V1:no-body:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G01-REPORTS-EXPORT-V1:failure:1.0.0"
       },
-      "integrity_sha256": "e1c60508dc191c617fffc4196a33ab531a80c87aecfe71f845ad87bcc07cfda1",
-      "bytes": 2627,
-      "sha256": "87d4929883bf4abbd80568456cc0160783df23c37480fdfe2e0ac2b47f8c9d5e"
+      "integrity_sha256": "32a1e93de80a4a52fd902d598c1285d4cfdd2c38a19c1ff684cea8030ab3eb91",
+      "bytes": 2621,
+      "sha256": "883d0f3882a5923f444a69620dcd5d97f2ad587c5ab5bdde6f818c8c6dcb299f"
     },
     {
       "fixture_id": "G01-REPORTS-EXPORT-V1__failure__unsupported_capability",
@@ -2091,9 +2091,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G02-AUTOMATION-STATUS-V1:no-body:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G02-AUTOMATION-STATUS-V1:failure:1.0.0"
       },
-      "integrity_sha256": "cce9e2c9568e48c19e7d8b98a9016f19f174b45d4febedf62b09eca1ab7f1027",
+      "integrity_sha256": "5b0beb2f1e89ac0e8da8afd7caee353dd3acdfd31b22edafec7e8d0110ce2089",
       "bytes": 2521,
-      "sha256": "672799ce8f58dd94f1cea81a8bb734dd6f80889e6ea735ef1f6b7e5e6a911062"
+      "sha256": "ed72c9f59f422ea630c2e8eaaeea681c3a116268e8d6e8f15f1b2134d256bd80"
     },
     {
       "fixture_id": "G02-AUTOMATION-STATUS-V1__failure__unauthorized_scope",
@@ -2113,9 +2113,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G02-AUTOMATION-STATUS-V1:no-body:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G02-AUTOMATION-STATUS-V1:failure:1.0.0"
       },
-      "integrity_sha256": "b05c50462b51c08d6ce0e68fe2257a6ce04d80eab22b5f5b58ecbc011fc13b99",
-      "bytes": 2519,
-      "sha256": "70a78549aec5dcfbcbeaf04fbe12a2f2a90c332f85481b11c40861262cd853df"
+      "integrity_sha256": "33466d443e3ffca27616b2cc57101953e5cfaadef8ff84ff1f7fc668f109cc72",
+      "bytes": 2509,
+      "sha256": "cf890b7ec4f9e32a0b96d63e50d733900c3971fda23da80e6a027720bc25363b"
     },
     {
       "fixture_id": "G02-AUTOMATION-STATUS-V1__failure__resource_not_found",
@@ -2135,9 +2135,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G02-AUTOMATION-STATUS-V1:no-body:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G02-AUTOMATION-STATUS-V1:failure:1.0.0"
       },
-      "integrity_sha256": "6a4e1fa7b0ec9666f8cdb49520a5b3c24547fe0e062a9abe21073ea2d2d29c31",
-      "bytes": 2518,
-      "sha256": "c4f02c2550c3d4e534a237a33ce1ef892fc2570e5978e4439fc5b4ec34ad9bc2"
+      "integrity_sha256": "f61180c80b591ba7c9da8b20ba960b6be479fd8fd7421ac2a8d48707d6448713",
+      "bytes": 2512,
+      "sha256": "e9e180b9f8707a80209ab4cd1c262729ddc631ade7e8670ea9d74e98b0348b4d"
     },
     {
       "fixture_id": "G02-AUTOMATION-STATUS-V1__failure__unsupported_capability",
@@ -2289,9 +2289,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G02-SCHEDULER-JOBS-V1:no-body:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G02-SCHEDULER-JOBS-V1:failure:1.0.0"
       },
-      "integrity_sha256": "c78a029c6e8310bb4d175df9d0e0ff870d4e74a93c9553324b1958e9c16e8de1",
+      "integrity_sha256": "f3121c87ee383303b4e169461560c0d63d03338040f6fb1507451ae79c0468a3",
       "bytes": 2530,
-      "sha256": "465fb5674de12d98433211f450f244b7d31e1bd0092f5ce7e9bf156647ac195e"
+      "sha256": "2d1418ff2fb812c541062c77b99aedfa72800bb166a5459890224ae1e39609e5"
     },
     {
       "fixture_id": "G02-SCHEDULER-JOBS-V1__failure__unauthorized_scope",
@@ -2311,9 +2311,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G02-SCHEDULER-JOBS-V1:no-body:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G02-SCHEDULER-JOBS-V1:failure:1.0.0"
       },
-      "integrity_sha256": "862730ed31be16e9496e74ef5020a541d14a71277e24a3c4b44e747c16c4d5d4",
-      "bytes": 2528,
-      "sha256": "61f49ce0e4b599f580a8a003d4efcf39315a6af683ce1dbac522e4c4e7d14e23"
+      "integrity_sha256": "256dae1485e856e9c1910e0ceabb66d8d51f8855ed200ee6b717dc6a8d04fd22",
+      "bytes": 2518,
+      "sha256": "5a6bcceacf98af86ae32db2ba0e57e056175e3eee388801c88cf5ee4144f47b0"
     },
     {
       "fixture_id": "G02-SCHEDULER-JOBS-V1__failure__resource_not_found",
@@ -2333,9 +2333,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G02-SCHEDULER-JOBS-V1:no-body:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G02-SCHEDULER-JOBS-V1:failure:1.0.0"
       },
-      "integrity_sha256": "141d5b0fd8877eb9da851b12d3b50f9de023fa7a1b6162275ee136c500759a23",
-      "bytes": 2527,
-      "sha256": "6fb861a42d619a0d7823c0f9529baacf024d089f3e8ed2eb8537268c76e40f0e"
+      "integrity_sha256": "57acc3de7def5a5ad4b10bbe35b1c3582544cc3f75c18da88c44e7a3a8bf1af1",
+      "bytes": 2521,
+      "sha256": "4c041afb6350aa8e83124aec76c9d8ed1ee2b2fc628f919a50d105864a79ea9d"
     },
     {
       "fixture_id": "G02-SCHEDULER-JOBS-V1__failure__unsupported_capability",
@@ -2487,9 +2487,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G02-AUTOMATION-PAUSE-V1:request:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G02-AUTOMATION-PAUSE-V1:failure:1.0.0"
       },
-      "integrity_sha256": "00ba98ba55d62bb7dbf5563046ba3983b51fe1c76a1997ece5a56f59510d39cd",
+      "integrity_sha256": "062fdab1d57b227c2df9b33b049b44d14cb1b9c7863736e424d61d855406aaac",
       "bytes": 2671,
-      "sha256": "9f66052e8288378cc3a9a0a889549fe9e9d7761d7200077c1cfbb4b799bafdf4"
+      "sha256": "8a5ccbaa1173bca4cdfd181efd2897a1a02cbd3cee7484f66e0e0cdb5bfa15fc"
     },
     {
       "fixture_id": "G02-AUTOMATION-PAUSE-V1__failure__unauthorized_scope",
@@ -2509,9 +2509,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G02-AUTOMATION-PAUSE-V1:request:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G02-AUTOMATION-PAUSE-V1:failure:1.0.0"
       },
-      "integrity_sha256": "fabe2f7ac6e790a40bb9ac0c99108368564e13da443b5464f968678d1b9d9f31",
-      "bytes": 2669,
-      "sha256": "d60992bdba1267c087d8a55b3e79c666611b66a6f2613d93cca807fe54cf8d59"
+      "integrity_sha256": "7e839e1cb64bb30930543fc1e09f597341d75fa6e163a1b4ea860af701ba7a9f",
+      "bytes": 2659,
+      "sha256": "14c8181b0c342a0078dda2c1d322de35f7a4ba5daeaeee44c931a57d64b31c6d"
     },
     {
       "fixture_id": "G02-AUTOMATION-PAUSE-V1__failure__resource_not_found",
@@ -2531,9 +2531,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G02-AUTOMATION-PAUSE-V1:request:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G02-AUTOMATION-PAUSE-V1:failure:1.0.0"
       },
-      "integrity_sha256": "12d549c32a54e4ef28e880e5deae76a536a9f76dae1c659db0587c01d79659ef",
-      "bytes": 2669,
-      "sha256": "7c8ab2d8b3d0e10dbfaaa8d0c6951892dfee3c066a011efd3434ead912eb745b"
+      "integrity_sha256": "0dd0bba6804aa11a1980a4c7b1603886d03c293bc238d827816776ba0791488b",
+      "bytes": 2663,
+      "sha256": "9f6753bd6661995c0a2ea34fb1748fd60dcb3df7ed22bfa69163a7caa03b4850"
     },
     {
       "fixture_id": "G02-AUTOMATION-PAUSE-V1__failure__unsupported_capability",
@@ -2685,9 +2685,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G02-PUMP-INTENT-V1:request:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G02-PUMP-INTENT-V1:success:1.0.0"
       },
-      "integrity_sha256": "b1e048ba1c4875f67b7caca10ce8252b839b917b983a0dcde2b1dca4bfacf9bd",
-      "bytes": 3871,
-      "sha256": "0ce4d03ee11dd4b13315762bfee8558b84280f2c5bf0cfb9fd694a8bd77da2db"
+      "integrity_sha256": "34dd33bdd613caf9e7c39995d5c42a55cfd570c5f2f825955c04ebf2b19b092e",
+      "bytes": 3868,
+      "sha256": "e29c2b9c874b983086cd2be3c9ee8403d97e0c18069bb814950c46a8c72f3657"
     },
     {
       "fixture_id": "G02-PUMP-INTENT-V1__pending__pending_operation",
@@ -2751,9 +2751,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G02-PUMP-INTENT-V1:request:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G02-PUMP-INTENT-V1:failure:1.0.0"
       },
-      "integrity_sha256": "625c2843598f8d6b1dc9bb5304532c737602d46f42a68ed97e6ca53a26bd178f",
+      "integrity_sha256": "c41e914ccd4cc58923c7439a73b13b04776a4ea880f7b6a972f8882520070c5c",
       "bytes": 2723,
-      "sha256": "bf94b63bc31d9886720eff3492ff06f4a7af23140edeede087a60e5e082ef76d"
+      "sha256": "667373b87c135429587fef98c475915421e03112459a1f0aa8c1a64bbd1a54ed"
     },
     {
       "fixture_id": "G02-PUMP-INTENT-V1__failure__unauthorized_scope",
@@ -2773,9 +2773,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G02-PUMP-INTENT-V1:request:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G02-PUMP-INTENT-V1:failure:1.0.0"
       },
-      "integrity_sha256": "cdb177455480c93f9ae288666fa48d1735f348bddbcc42ddea6c7e66463a791a",
-      "bytes": 2721,
-      "sha256": "16ab0daa536d063d02e51cd1469ad249b4b8088ca6b35fb1f5e420880ac896fa"
+      "integrity_sha256": "2f93829244caa27b8d1e74b5b89aa19443d645d93ba01cf33f880467cf3cf075",
+      "bytes": 2711,
+      "sha256": "a09d69ecdbd43ee9410bb2380ae2a0d103bbfb2111c270707b17dd173610e109"
     },
     {
       "fixture_id": "G02-PUMP-INTENT-V1__failure__resource_not_found",
@@ -2795,9 +2795,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G02-PUMP-INTENT-V1:request:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G02-PUMP-INTENT-V1:failure:1.0.0"
       },
-      "integrity_sha256": "11db17e4240a5f3f0a977d32fe259772d362cf84832a95b7a30ce393de377740",
-      "bytes": 2719,
-      "sha256": "be5baf69cec0f06d9e9ca4ab9cd408356138336c0de0c6aa3a8f0355b60c3905"
+      "integrity_sha256": "dfa0cfe427289aa681bf88eda86f2516c4e946e115dd21f1596024cba050bb0c",
+      "bytes": 2718,
+      "sha256": "3fea0b4fce398c9ecf9773a3d9121779154f81a73aaf1e3da8f6c98974f57058"
     },
     {
       "fixture_id": "G02-PUMP-INTENT-V1__failure__unsupported_capability",
@@ -2949,9 +2949,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G02-PUMP-STOP-V1:request:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G02-PUMP-STOP-V1:success:1.0.0"
       },
-      "integrity_sha256": "ce6e30d6c6236d6c7320b7fcae6e7b9f46e5be1c26a1ed60945ff9234c1d9694",
-      "bytes": 3921,
-      "sha256": "fecdf5dfc885ce82dee6126e0bff80b502ded2f78bbc5a6c98c6fc6fce8b0500"
+      "integrity_sha256": "442000be5cb51e3da17233284592c3d513148dae753ddede7887e21c199f5bce",
+      "bytes": 3918,
+      "sha256": "2b652452c036c1ff317dda2ec4a4980942433e32ba4eadae36844c73c9ee3897"
     },
     {
       "fixture_id": "G02-PUMP-STOP-V1__failure__invalid_input",
@@ -2993,9 +2993,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G02-PUMP-STOP-V1:request:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G02-PUMP-STOP-V1:failure:1.0.0"
       },
-      "integrity_sha256": "2e7a6e89795110bb08e03b259b42127d4219f1fd7c62636d20818cb0f7685658",
+      "integrity_sha256": "44c2e1dfc7f7803fcc948489519c178c00f0f5be445091b3e44fb83dd1fc3470",
       "bytes": 2633,
-      "sha256": "cf80804b2e98ac322cb96ccf15868acc7e11712de1e27e154fb61ceb58d01ba1"
+      "sha256": "b45f5dd1b060ac5200dcf325bb4bbe8259fdd6557b6e467539e8e1dc990141cd"
     },
     {
       "fixture_id": "G02-PUMP-STOP-V1__failure__unauthorized_scope",
@@ -3015,9 +3015,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G02-PUMP-STOP-V1:request:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G02-PUMP-STOP-V1:failure:1.0.0"
       },
-      "integrity_sha256": "70d17cd9af092af6e9e7b16c74811623cced0ae180e98ff2d19f8fccffe7a8f7",
-      "bytes": 2631,
-      "sha256": "b16781ed6495d22ac1189f17c52b7307ff1e9b153c0b0c406326e82c4e0f6322"
+      "integrity_sha256": "de9aac42bec1d744fb8e157bca40b90b4194911bd96a292f06f1d5103abc1427",
+      "bytes": 2621,
+      "sha256": "356dbabc6bb79721349bb8051395767f580dd4ffb984b5e55f318658ebcf73c4"
     },
     {
       "fixture_id": "G02-PUMP-STOP-V1__failure__resource_not_found",
@@ -3037,9 +3037,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G02-PUMP-STOP-V1:request:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G02-PUMP-STOP-V1:failure:1.0.0"
       },
-      "integrity_sha256": "ba02776ae403e3e1e8f466887ef78e58f61e361085afee8775fd8df0e067ae06",
+      "integrity_sha256": "299879d0f07d8617e1174b869abc5f75f80fa075b2fd9b9a07da6fba7de95f56",
       "bytes": 2630,
-      "sha256": "da2961d5c50d1b1c62fe277b03cce6b7536765af46093ac4d9f00e6812eb9812"
+      "sha256": "36b2193ab164f48bea6e015c4b9c81050368056ef44579160512287f34f8e5f2"
     },
     {
       "fixture_id": "G02-PUMP-STOP-V1__failure__unsupported_capability",
@@ -3216,9 +3216,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G02-VENT-INTENT-V1:request:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G02-VENT-INTENT-V1:pending:1.0.0"
       },
-      "integrity_sha256": "a28c75bf88a2415c6c7bf1a2b1b954f94d60978f30b1f82c49f44c14e0b75379",
-      "bytes": 3910,
-      "sha256": "f8fd786eb5576529534782f747a6d16433f53d0ce999213d182ab5ce83cac39c"
+      "integrity_sha256": "a64bbefa62912e22fd3092641c913691dc41dc147fc84843528acecf5cf58ed9",
+      "bytes": 3908,
+      "sha256": "b3c79605fdfb5da8d3e6d87a88d310bda1dbef3088995bff895e862bad7cd0e9"
     },
     {
       "fixture_id": "G02-VENT-INTENT-V1__failure__invalid_input",
@@ -3262,9 +3262,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G02-VENT-INTENT-V1:request:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G02-VENT-INTENT-V1:failure:1.0.0"
       },
-      "integrity_sha256": "4443ca350b75c796d798424b41452eafbc408645166c3f6f4dadf90749cac288",
+      "integrity_sha256": "f3ea9f0b43cb78b0822a4172ea34b30b781d59d22af7172c9eb508d11cb517d0",
       "bytes": 2712,
-      "sha256": "daa1cd6e0d2dd367a4210300b5beae4b569acd4e228298392d7475a49fd9d220"
+      "sha256": "b6364400d2a133c77883f6ea9d81f89d197ae707336525cdccf8b5deb4f868a9"
     },
     {
       "fixture_id": "G02-VENT-INTENT-V1__failure__unauthorized_scope",
@@ -3285,9 +3285,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G02-VENT-INTENT-V1:request:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G02-VENT-INTENT-V1:failure:1.0.0"
       },
-      "integrity_sha256": "4a07fbefca97c8d497349a9d2e89a8c85fb03877ce784a3883eff328e945c440",
-      "bytes": 2710,
-      "sha256": "61ea87a6ded1fa06a37d1412edbca6c82fe145444fcf8149d336255506cf026c"
+      "integrity_sha256": "340bc54f5089314fcd2f5ef909d0b8210f85ad3cfa58ee724055427fdff1c4d4",
+      "bytes": 2700,
+      "sha256": "ba00f16f10a5992f45473c8cb24b113bd37437fb21e40428136d18b85e88307b"
     },
     {
       "fixture_id": "G02-VENT-INTENT-V1__failure__resource_not_found",
@@ -3308,9 +3308,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G02-VENT-INTENT-V1:request:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G02-VENT-INTENT-V1:failure:1.0.0"
       },
-      "integrity_sha256": "a185fa08018203221e1c742bae66e91058bcf769bc8fb11af4d5f4177d8343b1",
-      "bytes": 2709,
-      "sha256": "f2c9e3314aaa23fd2fd477321d754ad37c968563e861e4c1c38ac1f1e23bc948"
+      "integrity_sha256": "b54fb452f7f108569174e34885e0379b42ed101b1529707a18532db63a9f83f2",
+      "bytes": 2708,
+      "sha256": "870db8fd8f6a8317163cf858e0152abbe7b026c86fefbab6b4edcb33e1ab3913"
     },
     {
       "fixture_id": "G02-VENT-INTENT-V1__failure__unsupported_capability",
@@ -3467,9 +3467,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G02-TELEMETRY-HISTORY-V1:no-body:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G02-TELEMETRY-HISTORY-V1:success:1.0.0"
       },
-      "integrity_sha256": "9f83fab15f116104b1570f60f23f2c701e8f3aca00c24ce4f3ba62f378f7eccd",
-      "bytes": 3434,
-      "sha256": "27b3c542271f777c3ce22353d392db13b57bbbeec36ccd685510d69902fb3f4f"
+      "integrity_sha256": "8ddc24f614861a278a7bcbde0204ff1d887f25b444b7d8c00b2b99533976b9c7",
+      "bytes": 3426,
+      "sha256": "2922d76cae90e5b02e7f91cbdbd25a3f669744ad9992444bf7dd6529dd4a7de7"
     },
     {
       "fixture_id": "G02-TELEMETRY-HISTORY-V1__failure__invalid_input",
@@ -3511,9 +3511,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G02-TELEMETRY-HISTORY-V1:no-body:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G02-TELEMETRY-HISTORY-V1:failure:1.0.0"
       },
-      "integrity_sha256": "e217be836e2a847db230dffa636ba3a2fb09fde05e465ff824d24e9e96477035",
+      "integrity_sha256": "ea1823aa7d90fd9c18dc90c7aaf5c9b8192011095df4574c1b427dadf1dadbed",
       "bytes": 2696,
-      "sha256": "ac1e02be60f0433c8edb530d75ac76cd20d7a83988e3aec443fbeb0845a80611"
+      "sha256": "1462183dc999062178b66583e2175c0a6151c858a77d2670ae56463d3d98f5c7"
     },
     {
       "fixture_id": "G02-TELEMETRY-HISTORY-V1__failure__unauthorized_scope",
@@ -3533,9 +3533,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G02-TELEMETRY-HISTORY-V1:no-body:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G02-TELEMETRY-HISTORY-V1:failure:1.0.0"
       },
-      "integrity_sha256": "9a55daa92979116a726004158905462697f4a5c09dfc4f883339c2d343c06285",
-      "bytes": 2694,
-      "sha256": "df904085d1c0834896b83622f094d9e339ee844ceb68cf233e11c5c51f5906bc"
+      "integrity_sha256": "44ad64d7cda5309f1a0f89e7e8f70f78896d147ed0327fcb579fa478d7e60b53",
+      "bytes": 2684,
+      "sha256": "a1ba754148f72cfc618f961361d3fc15a4acd877b2a3fff7d60a62b5f779edce"
     },
     {
       "fixture_id": "G02-TELEMETRY-HISTORY-V1__failure__resource_not_found",
@@ -3555,9 +3555,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G02-TELEMETRY-HISTORY-V1:no-body:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G02-TELEMETRY-HISTORY-V1:failure:1.0.0"
       },
-      "integrity_sha256": "7ded86e4ca19d80f47901365a1a06f75a6626ea89e86b25e2c7d5879d8c024a7",
-      "bytes": 2693,
-      "sha256": "187b8702d0d8f330ec59c63c946a7793c322286c26773600938a4d73d765de89"
+      "integrity_sha256": "2be74304df0b87ee99171eaa2d0cecd3b5d5157121811d89355041e57f5fba73",
+      "bytes": 2687,
+      "sha256": "07795aa1a90a728d342c0ceebf84670b844755fbc4a50ef28abc12f4c2a6f7c7"
     },
     {
       "fixture_id": "G02-TELEMETRY-HISTORY-V1__failure__unsupported_capability",
@@ -3731,9 +3731,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-V1:request:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-V1:failure:1.0.0"
       },
-      "integrity_sha256": "9eb08d62dcd39b9a6500ddcbb6e9eeede60c093bf54d7f354e296ed99ddd1452",
+      "integrity_sha256": "305d0d055473b26009099c2736b0280af5d552affbc586ce52151818f4f78b8b",
       "bytes": 2674,
-      "sha256": "51e557fd7ce4ad83fe35a21a83ca722fc6575560072a03497d423d3e23956f4d"
+      "sha256": "bc044c54d53f91835268c0305d3e2ec516271e233b7e5616398ff804a9289115"
     },
     {
       "fixture_id": "G03-CAMERA-CAPTURE-V1__failure__unauthorized_scope",
@@ -3753,9 +3753,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-V1:request:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-V1:failure:1.0.0"
       },
-      "integrity_sha256": "205118a59246789b8e84f6007b2b601229e50d3b8af34a1043ec6e00f261c47b",
-      "bytes": 2672,
-      "sha256": "71ba1573c4f9e690d0a7f510890b1dd46577972488aa40af6e2e109c4efc45f4"
+      "integrity_sha256": "0bfd52672bb367c2eceac95734dfae87b3bf0714fb0d699ae7cf889a3ba7a7ec",
+      "bytes": 2662,
+      "sha256": "48a7a4a83e35595df0361e93e7888c9133839a87c5a8f02d15ee82259dfce313"
     },
     {
       "fixture_id": "G03-CAMERA-CAPTURE-V1__failure__resource_not_found",
@@ -3775,9 +3775,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-V1:request:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-V1:failure:1.0.0"
       },
-      "integrity_sha256": "a298fbfbc41d766a2d850e1dee30989f6f79bec9666bb25293336abd8821e65e",
-      "bytes": 2671,
-      "sha256": "a326a6530ff0cca6146b48110ec55b2486e5adad5401a0f3dbf96e0a063905ba"
+      "integrity_sha256": "8d26ef0bd6f6dce50482e8d9e64bea7f94fd06618800800877359a0feb42e0b0",
+      "bytes": 2670,
+      "sha256": "dd1df7c6ba4834afca39c6626d53324ef1133e64b4bb756ef80deba37150fbad"
     },
     {
       "fixture_id": "G03-CAMERA-CAPTURE-V1__failure__unsupported_capability",
@@ -3929,9 +3929,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-STATUS-V1:no-body:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-STATUS-V1:success:1.0.0"
       },
-      "integrity_sha256": "62aaab3e2f591a94e2d8c7fa7fe1d7a534ef662fb3d6a5ed3f56b3d0cfd63e29",
+      "integrity_sha256": "8e069ec2222a9f253eaa68dfcc65a23dfde53649685db6975652b76a00b54b7d",
       "bytes": 3157,
-      "sha256": "ff5ba15d9250f274217eedc82f5e395a548089d9ce374bb66e39dc83e7f6dc79"
+      "sha256": "1508c50fd055b2ab6a9505146a91444e1a2ef2127d8c84e849715176b3de19ec"
     },
     {
       "fixture_id": "G03-CAMERA-CAPTURE-STATUS-V1__pending__pending_operation",
@@ -3951,9 +3951,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-STATUS-V1:no-body:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-STATUS-V1:pending:1.0.0"
       },
-      "integrity_sha256": "b6c70c9258960fdfd6066e083bd0a7779c033a9b3d975b53cf57a7077c512ece",
+      "integrity_sha256": "8db047c4361160e44ad7430cb6559d303492f85bc08b446089999f5969208c99",
       "bytes": 3119,
-      "sha256": "adb46e8639f42fccd3c4b103499bb4b261aca6b7b686d3aebcd216fad0fb941b"
+      "sha256": "bd8345454948765e9b5cb42799d215febd47b409883c6915193a61a9cddf6e5e"
     },
     {
       "fixture_id": "G03-CAMERA-CAPTURE-STATUS-V1__failure__invalid_input",
@@ -3995,9 +3995,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-STATUS-V1:no-body:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-STATUS-V1:failure:1.0.0"
       },
-      "integrity_sha256": "9e0e3147b9a5433677e5171e449373f12c9951f1cf635ea7b3cef894054e4915",
+      "integrity_sha256": "8a8ef9d35a0313e00540fd687546b34c16017cd3a1747ae86c8a13b4b40942fb",
       "bytes": 2580,
-      "sha256": "35ff62e8d43ce7d309aacd67864697ee95a8c37319492b69c27960c49f05a1bf"
+      "sha256": "f41b5e2a21a7b846ae23245a3372c597d42852a9e1d69e6aec03408f58594642"
     },
     {
       "fixture_id": "G03-CAMERA-CAPTURE-STATUS-V1__failure__unauthorized_scope",
@@ -4017,9 +4017,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-STATUS-V1:no-body:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-STATUS-V1:failure:1.0.0"
       },
-      "integrity_sha256": "89c4c40d3533ada0f7cb90165d253b21bb5b0d7be21250d79ee948b4360bbaa0",
-      "bytes": 2578,
-      "sha256": "aa28b733e3fb5a2684445a5e79ce07fa773caecbac887917fe2140be77faf095"
+      "integrity_sha256": "136c04e919e04b45a64c4849d8c609a8b90652eedef190e19f6b83bbd50752ec",
+      "bytes": 2568,
+      "sha256": "333a7cf8915ee26d074dd3bf0776dbbf86e34ad0e0556cdd1a0d9b945cca628e"
     },
     {
       "fixture_id": "G03-CAMERA-CAPTURE-STATUS-V1__failure__resource_not_found",
@@ -4039,9 +4039,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-STATUS-V1:no-body:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G03-CAMERA-CAPTURE-STATUS-V1:failure:1.0.0"
       },
-      "integrity_sha256": "f31627a905363b8981d9c99162ea74c37d86ecbb764c44c9a0aad07a11f49c5d",
+      "integrity_sha256": "b088529e0ad0256f754ea6c4c027a85b91a1d250734d3dba42887ab057ba55b2",
       "bytes": 2577,
-      "sha256": "123427a9b90b8e9dd9d090d90d4b178a61502988386e6726db9e0c9d56cc1108"
+      "sha256": "cd2500c70fec6b96855a19b09cc0cd39c32d18155e3f3e73bb81b3189da98a07"
     },
     {
       "fixture_id": "G03-CAMERA-CAPTURE-STATUS-V1__failure__unsupported_capability",
@@ -4149,9 +4149,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G03-IMAGE-UPLOAD-V1:request:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G03-IMAGE-UPLOAD-V1:success:1.0.0"
       },
-      "integrity_sha256": "069beafc6c1b288aa00cad45a7bb9ee56337bae27933ac61f40e8de81ef4e7e6",
+      "integrity_sha256": "9f3790566f70e4e4c0c9009def0dbb5284545228503f7430467ad95c55cdb4fc",
       "bytes": 3527,
-      "sha256": "071e8131a76ff7f639670ab87c8974412d59453105b215508215b20e0c3da951"
+      "sha256": "b9aebe0e14f5e194ea5f587fc4550d44755cc091cb373800b7829ae9f1b20936"
     },
     {
       "fixture_id": "G03-IMAGE-UPLOAD-V1__failure__invalid_input",
@@ -4193,9 +4193,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G03-IMAGE-UPLOAD-V1:request:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G03-IMAGE-UPLOAD-V1:failure:1.0.0"
       },
-      "integrity_sha256": "7e69c2c56a4d7c5b7c36a3c7acbfd02fcd12ba1307bfe9989845af6a0dc66ff5",
+      "integrity_sha256": "e694d5c5b6ec924c332cf214f839b70180b51682aece3dc28fcf3bed9d16a30e",
       "bytes": 2820,
-      "sha256": "a544a684daa375038316b6e38b3d631195d493aed62814e50134cf4c6b568e5d"
+      "sha256": "487546cb37ca8fcf38fdc2422a839f0aad80977d0c694f2b117d2ae101f44830"
     },
     {
       "fixture_id": "G03-IMAGE-UPLOAD-V1__failure__unauthorized_scope",
@@ -4215,9 +4215,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G03-IMAGE-UPLOAD-V1:request:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G03-IMAGE-UPLOAD-V1:failure:1.0.0"
       },
-      "integrity_sha256": "504421e9173e9d51cd297cf292a3dd74f2f0796030da27aaeead3dbca9cadc58",
-      "bytes": 2818,
-      "sha256": "78b659d0c87c3c4905cd6a71aa450ec5ae90ec9dc8a98b13c5f60614fab3a296"
+      "integrity_sha256": "aaadd14d25a525f64309ce270b348871fe34b6575453397e0794ac253cad4b06",
+      "bytes": 2808,
+      "sha256": "0a299ea8844f1edf28ef0c6f7ff7129d89d3af023a303b29ee4441769c442684"
     },
     {
       "fixture_id": "G03-IMAGE-UPLOAD-V1__failure__resource_not_found",
@@ -4237,9 +4237,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G03-IMAGE-UPLOAD-V1:request:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G03-IMAGE-UPLOAD-V1:failure:1.0.0"
       },
-      "integrity_sha256": "1d72bc918323b1e60adbc40d3cf7aa4257f0d21d400450cc213c5263066bc09f",
+      "integrity_sha256": "1302d71a986261581757112c6a4377a817905f5730834e3c3145b6dadce814f4",
       "bytes": 2817,
-      "sha256": "3268385bd6254ea29ff1c9b74ddb3a47166ffee9bf46f58ad7131b688b94fe7f"
+      "sha256": "3bf1e4df1173f87fde4e531f13aaaed959627ace8aca3c6a7621a50e583a8a77"
     },
     {
       "fixture_id": "G03-IMAGE-UPLOAD-V1__failure__unsupported_capability",
@@ -4391,9 +4391,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G03-DISEASE-JOB-V1:no-body:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G03-DISEASE-JOB-V1:success:1.0.0"
       },
-      "integrity_sha256": "f6b3dd4131a5a3a5ba9ead3b9b63c1e539bc073dced9b637448af28180dc5479",
+      "integrity_sha256": "9973f358f58380ec4ea42708dd5c417d3bd54920e1aae0290c1d5c2c3d2ba37e",
       "bytes": 3829,
-      "sha256": "2ceaa29c5704030f3a7ad63225044e6821dfdc8dc8443626a81a4e6d261f9cc9"
+      "sha256": "ec8739556f0c7b858a3ee38944fc2cc232456fe171410334000a65d4b8257ce1"
     },
     {
       "fixture_id": "G03-DISEASE-JOB-V1__pending__pending_operation",
@@ -4413,9 +4413,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G03-DISEASE-JOB-V1:no-body:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G03-DISEASE-JOB-V1:pending:1.0.0"
       },
-      "integrity_sha256": "e527325da07ab1dd6680b618bcb99488e373bb6d616c9186df265ac941bf916a",
+      "integrity_sha256": "c28606935b504a6f9d8f2a67859174789f31c549e064f8acaaaf4a0939974100",
       "bytes": 3456,
-      "sha256": "d175476e30e066d099c6709e3fdaef3239ac65c4a948ae7b91fcdb9c76655bd0"
+      "sha256": "159c04901f49aa563b84fe830d4e0406feba2869792d7bc5ea9acc62f2d9e712"
     },
     {
       "fixture_id": "G03-DISEASE-JOB-V1__failure__invalid_input",
@@ -4457,9 +4457,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G03-DISEASE-JOB-V1:no-body:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G03-DISEASE-JOB-V1:failure:1.0.0"
       },
-      "integrity_sha256": "2bc6b8eacf224152ee84a42aa3025e028793827557ec3caf28661d517c3bebc9",
+      "integrity_sha256": "77e95523c61e64cd756cbf619a463a1cacb668e5a4bc699f742d2915650c9069",
       "bytes": 2523,
-      "sha256": "4544320baf9bd790bc47d082c609a90ea74c6cf63835b9f38da450c8e02e6267"
+      "sha256": "11fdd9dd447c82023dbfdcb9a119879d2f3329ed0f55f6b83371ec4f58095968"
     },
     {
       "fixture_id": "G03-DISEASE-JOB-V1__failure__unauthorized_scope",
@@ -4479,9 +4479,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G03-DISEASE-JOB-V1:no-body:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G03-DISEASE-JOB-V1:failure:1.0.0"
       },
-      "integrity_sha256": "663f73d54fd35b68212f1f30a46a6577ffc69c9cc0fbe1b58e3111d953d23e04",
-      "bytes": 2521,
-      "sha256": "2091ee8aee985153f1eed6db7fbad37e365954ea789c6a74b54b475661ed79c6"
+      "integrity_sha256": "3fe27d0b7aff5c6e75c849d0bff6b81eee0117e280de660f2e40f44b2ad3361b",
+      "bytes": 2511,
+      "sha256": "eac89b76de0fd966f1361565f7cb2996110323e81a97b54b825f2713871d6e1b"
     },
     {
       "fixture_id": "G03-DISEASE-JOB-V1__failure__resource_not_found",
@@ -4501,9 +4501,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G03-DISEASE-JOB-V1:no-body:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G03-DISEASE-JOB-V1:failure:1.0.0"
       },
-      "integrity_sha256": "8dd03b5614c0bf15b5216118efba7096e31ce0161ae02d992434150fdbae22c3",
+      "integrity_sha256": "a3b9a962bb7a866d63c6ef166eb6f674f1c8233eb407e8fc8275fdfc59b63d26",
       "bytes": 2520,
-      "sha256": "51da6ce75e147e7999306297723184d149893b3007084dff1ff412124ac1cc46"
+      "sha256": "dda1ba698a6a2975a77d5f6f606407bd28e08a4747447d514bfe7f8ec7c5a209"
     },
     {
       "fixture_id": "G03-DISEASE-JOB-V1__failure__unsupported_capability",
@@ -4591,9 +4591,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G04-ALERTS-LIST-V1:no-body:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G04-ALERTS-LIST-V1:success:1.0.0"
       },
-      "integrity_sha256": "d365575577f0e177b825544b565eb4544cff8dbd2f3756b360d3f724a9158f67",
-      "bytes": 4852,
-      "sha256": "53f9ba9604754cb5dea1b15e70bd888e0ef7fa2ed76d366188198fee885861f4"
+      "integrity_sha256": "046bbf799139502c54700a2704ba721c511dddb69649b42fafd7bd604185015d",
+      "bytes": 4828,
+      "sha256": "b91f802357aab081b297e60356855a10e1df62ecd2ac5eeaee7a9b496753986c"
     },
     {
       "fixture_id": "G04-ALERTS-LIST-V1__success__unknown_or_unavailable_value",
@@ -4663,9 +4663,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G04-ALERTS-LIST-V1:no-body:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G04-ALERTS-LIST-V1:failure:1.0.0"
       },
-      "integrity_sha256": "3f78d14ed45a22eaa5898a46e4f3b6f3f0ad90d3fcc80d6cb16be501a7d3ff37",
+      "integrity_sha256": "095fb0e85b1626454198fc1d17beea612642d16577cf0117bea707acb89aeec3",
       "bytes": 2531,
-      "sha256": "afd70dbe5a49e558849fe8e5423b13382e37327455cca7e4c8deeba8a9c48c47"
+      "sha256": "9e70f7ca27ccf83d90ac7dbb7916ebbf46d6bf1145c8b4e16befca586af2fcd0"
     },
     {
       "fixture_id": "G04-ALERTS-LIST-V1__failure__unauthorized_scope",
@@ -4687,9 +4687,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G04-ALERTS-LIST-V1:no-body:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G04-ALERTS-LIST-V1:failure:1.0.0"
       },
-      "integrity_sha256": "22491db17aed5546c48fe3651a4850020e3f9c46495bf8ba7ad454134b4cb2b7",
-      "bytes": 2529,
-      "sha256": "5d77a66aac18f4780d578d9ec03702bf8a6a9e4d3ddd070670f5566301cd00ac"
+      "integrity_sha256": "f48955599ea7a4988a1f977dbf10e85b2e111ef038b8a216a51b5c77d37fc212",
+      "bytes": 2519,
+      "sha256": "2cf8100a8c7719a0c20950cceeeaa0f0d201bd5631722b53f47f77f847507b28"
     },
     {
       "fixture_id": "G04-ALERTS-LIST-V1__failure__resource_not_found",
@@ -4711,9 +4711,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G04-ALERTS-LIST-V1:no-body:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G04-ALERTS-LIST-V1:failure:1.0.0"
       },
-      "integrity_sha256": "4d4fb97326758d0a488cfc0d252fa12e010ea0f1276916ce5563163d928b7769",
-      "bytes": 2528,
-      "sha256": "e45ba703e83bd0588b857446661c917cf44f0ae2f4aa989aee96354c0a412c7b"
+      "integrity_sha256": "ece0c2691703457dfca2542c88698ddea3fe4b048ebdaaafb223164630c067d1",
+      "bytes": 2522,
+      "sha256": "017f4697a2c88305e5acc606b8a5225737371ca46b54fe5ca9e0e4462aab530c"
     },
     {
       "fixture_id": "G04-ALERTS-LIST-V1__failure__unsupported_capability",
@@ -4827,9 +4827,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G04-ALERTS-ACK-V1:request:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G04-ALERTS-ACK-V1:success:1.0.0"
       },
-      "integrity_sha256": "6773cc4fb35036e321e31e52556d29b0a324706b92e77fa9fb7cb42c69302452",
+      "integrity_sha256": "6c426cfabc892688e025e94a74db0c8a12a2702a688e1ea759f82c5917e78b2c",
       "bytes": 3494,
-      "sha256": "2c60f34415ba26edb387eb519f4ee6dd76dd37814200373aa50f601cfee39acc"
+      "sha256": "5897994c4ffcfd182162e5c3ec0950a3f8768ede93a7d2507e1f51907a58e66e"
     },
     {
       "fixture_id": "G04-ALERTS-ACK-V1__failure__invalid_input",
@@ -4871,9 +4871,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G04-ALERTS-ACK-V1:request:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G04-ALERTS-ACK-V1:failure:1.0.0"
       },
-      "integrity_sha256": "30ea560d8e07f5d5a4addd08dfc22f5245e4f4557efae87d75ce356e4dcaf789",
+      "integrity_sha256": "fb9a369cb0971c9aecb83103579db73bd540cd10969b209958cb4118794d999a",
       "bytes": 2547,
-      "sha256": "66bff754022dfbbb072e0abba9f46a5e172756dc9a6a7c68b3ff0535650932d5"
+      "sha256": "d2b13a2914e0cc54a098f99c7e467557214b04af74247e4094aeba29bde7a6ca"
     },
     {
       "fixture_id": "G04-ALERTS-ACK-V1__failure__unauthorized_scope",
@@ -4915,9 +4915,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G04-ALERTS-ACK-V1:request:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G04-ALERTS-ACK-V1:failure:1.0.0"
       },
-      "integrity_sha256": "6dbe1a028433a8113c063c83b0e579f111a81602700debdadd957bbf2030450d",
+      "integrity_sha256": "60ea66b8fbc2a79143dfbc1a8274ceeec4fd02a2f43ff2ee8ae4a34635cf16e6",
       "bytes": 2544,
-      "sha256": "3ef467564acebaf7b4b6a4763eca87c4b094ff13337b965a4aa6c41a46ec813a"
+      "sha256": "81f7013aadb807a0963df3149e4d618cbb121730d516ff95d6d8993de0902a49"
     },
     {
       "fixture_id": "G04-ALERTS-ACK-V1__failure__unsupported_capability",
@@ -5069,9 +5069,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G04-ALERTS-RESOLVE-V1:request:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G04-ALERTS-RESOLVE-V1:success:1.0.0"
       },
-      "integrity_sha256": "832c2e3ad5f24b28e6e6e640dfea8d560f4fcb5fbc614e03b8e19530f7f64843",
-      "bytes": 3570,
-      "sha256": "480a6d100adf1b7400d828c6c5deb02947c38232e32a2537f1cfa56e6cb30862"
+      "integrity_sha256": "b208d08ff32067433b5a902eeee02931e7d6cc96e46d5ba4e7b7284b436aacee",
+      "bytes": 3579,
+      "sha256": "7a99ecda21a3a019c08c6312cfa051dab3d9a407805f9b7d1ec3bc28a4b0097a"
     },
     {
       "fixture_id": "G04-ALERTS-RESOLVE-V1__failure__invalid_input",
@@ -5113,9 +5113,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G04-ALERTS-RESOLVE-V1:request:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G04-ALERTS-RESOLVE-V1:failure:1.0.0"
       },
-      "integrity_sha256": "62e73240490af9f546a0f0c4122d24ef47979d453511850807a5cbf063dd4861",
+      "integrity_sha256": "642724ea3133a3f9decfb124a32764adad6ebf564bff5e289c70f6b788a2da97",
       "bytes": 2597,
-      "sha256": "fe91a0986daa0b8e2250f675fd10f3b940ffea8458535c51adde55b457a9a5af"
+      "sha256": "8b2151803779a7a955e831d9bb1ffe495d0aa2ed68b17e136aaee36bda2cfa56"
     },
     {
       "fixture_id": "G04-ALERTS-RESOLVE-V1__failure__unauthorized_scope",
@@ -5157,9 +5157,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G04-ALERTS-RESOLVE-V1:request:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G04-ALERTS-RESOLVE-V1:failure:1.0.0"
       },
-      "integrity_sha256": "4bd3a3798f6f443f45f7914a0f4146a43b4867e5e05ee7bcc9e612ca04448901",
+      "integrity_sha256": "6d31a97d4574964d914590e055b1b5dd3fc7372176da0a5ea8f2d27fe3998682",
       "bytes": 2594,
-      "sha256": "abd0a15f6caefd80cb09104efdafc42d30f608a562b391e791b4732fdb175806"
+      "sha256": "0615a4c1a0aad70b15112eee6a3a630b3f78f9feb33b9d5013d1691ee496df55"
     },
     {
       "fixture_id": "G04-ALERTS-RESOLVE-V1__failure__unsupported_capability",
@@ -5311,9 +5311,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G04-NOTIF-PREFS-V1:request:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G04-NOTIF-PREFS-V1:success:1.0.0"
       },
-      "integrity_sha256": "2cfa903b45822bd246deda936699350e1597db0e84dae74da78848ccac11bf8c",
-      "bytes": 3651,
-      "sha256": "75bef824e2662b7f61ef3139d8d54cd377b4176d4a4abfeb4b493d56cc6b24cc"
+      "integrity_sha256": "a97d61e44070b0cca03ebe676f049584ee88e6e5fec44a4ab095132826bb1163",
+      "bytes": 3955,
+      "sha256": "cc6ad68d1aef7b5fa35bbef0c9aae3e27b19574ab4e90290d5d4939d486654fb"
     },
     {
       "fixture_id": "G04-NOTIF-PREFS-V1__failure__invalid_input",
@@ -5355,9 +5355,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G04-NOTIF-PREFS-V1:request:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G04-NOTIF-PREFS-V1:failure:1.0.0"
       },
-      "integrity_sha256": "33e5f9a7d82c1e5c5d022172e2df88e951928a95a06c4d948c4e0e7a198ce997",
+      "integrity_sha256": "e9026c8e23243d1fa8d85f045857fed50548b08f5a062ab610b2f8c4a9a04a7f",
       "bytes": 2883,
-      "sha256": "bd924215280ff0d7c630313f97ba4e268e9d6b49a0e04955ae6737bcea75f377"
+      "sha256": "944344545ce74cb77cf8180c74493fa07f24d6fc333432b327067add7fd258ae"
     },
     {
       "fixture_id": "G04-NOTIF-PREFS-V1__failure__unsupported_capability",
@@ -5531,9 +5531,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G05-COMPONENTS-ROLLOUT-V1:no-body:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G05-COMPONENTS-ROLLOUT-V1:failure:1.0.0"
       },
-      "integrity_sha256": "93a0dd104436e7ad5a4ffb5915edfe0d8c9c9d4900e7fab1cd8d23dd7d476ba5",
+      "integrity_sha256": "52516e6e0fecb6e3f1fb9cadb88619aa29a61d6a419fdb6d6098eac50a62a75c",
       "bytes": 2493,
-      "sha256": "ff213f4b3d0821d2316e0e8fd991ce133a9a212918a04318a2881c0b00cb6ac9"
+      "sha256": "1700abd6dcdb78a2816b385ff77075d1d4c5b42d3665fe33163f4fd5f3e73fc4"
     },
     {
       "fixture_id": "G05-COMPONENTS-ROLLOUT-V1__failure__unauthorized_scope",
@@ -5665,9 +5665,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G06-PREPLANT-PERSIST-V1:request:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G06-PREPLANT-PERSIST-V1:success:1.0.0"
       },
-      "integrity_sha256": "17bbca891f6d4c2c2c1f93a273fc7dadab56550a4a2adab2c8e2f04b4f7681c5",
-      "bytes": 5074,
-      "sha256": "7b1ce58e7c18a1df31bb9c4385cf189df59ee02201e18329b557756a6fdf4641"
+      "integrity_sha256": "9202e90fb78be0d2468d43b5f2dfc57c3ccd5e553329a3189033f6f370d576ee",
+      "bytes": 5087,
+      "sha256": "1fa4462ab02a0481823f3b0ee1048e71ffc861b586953a7f6e4a6f45ed3bcd81"
     },
     {
       "fixture_id": "G06-PREPLANT-PERSIST-V1__failure__invalid_input",
@@ -5711,9 +5711,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G06-PREPLANT-PERSIST-V1:request:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G06-PREPLANT-PERSIST-V1:failure:1.0.0"
       },
-      "integrity_sha256": "cc86cf3d8a7a64638a64268660338a6d9cb79544f630797499570d429c3b7af9",
+      "integrity_sha256": "ba66804566900da1698730ffb783afbb57a694bbbc81366823b54eb43d9ad364",
       "bytes": 3225,
-      "sha256": "ca104a4bdb125d661f8bb1a397c28ae382c09065385b68b3bde0ce3827feade4"
+      "sha256": "6f75f10e2018e009b364201f415bd139061776e0a8aba8ca5dfa22ad17a1abc8"
     },
     {
       "fixture_id": "G06-PREPLANT-PERSIST-V1__failure__unauthorized_scope",
@@ -5734,9 +5734,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G06-PREPLANT-PERSIST-V1:request:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G06-PREPLANT-PERSIST-V1:failure:1.0.0"
       },
-      "integrity_sha256": "703c3f1945a5c4226c8f26083e5030503c124682746ac61e689095165b155680",
-      "bytes": 3223,
-      "sha256": "4151d1f497d48f2942c3a1f5bdddd15854a83bfab9ac6b04f618cbcfab90a5a5"
+      "integrity_sha256": "eceeecef373b2ade52ff69585df9c298cbe0fb58cbc50e8c61e002aacef89bc8",
+      "bytes": 3213,
+      "sha256": "8cece5d1104eee83e1eb17e372a8fd179b6dea0f3104e04fd195f6d9d9b135b8"
     },
     {
       "fixture_id": "G06-PREPLANT-PERSIST-V1__failure__resource_not_found",
@@ -5757,9 +5757,9 @@
         "request": "urn:agrisense:p2:proposed:contract:G06-PREPLANT-PERSIST-V1:request:1.0.0",
         "response": "urn:agrisense:p2:proposed:contract:G06-PREPLANT-PERSIST-V1:failure:1.0.0"
       },
-      "integrity_sha256": "14200a5c382c335f775fb50e86a82a0f3bbc437d3558e21713bb34870a993761",
-      "bytes": 3221,
-      "sha256": "c13d7a45632166ab92506432016002736bc4c9d4b72c44f8c6237ee4f40d547b"
+      "integrity_sha256": "26bd669cb8bae1dc321ec3c4f25cf636c5f599ebd5fd759355be7b8f11878fc4",
+      "bytes": 3220,
+      "sha256": "917cd597270c466f25e99e728650fa092bf87b976252d3afc7f4aa12eabd8ece"
     },
     {
       "fixture_id": "G06-PREPLANT-PERSIST-V1__failure__unsupported_capability",

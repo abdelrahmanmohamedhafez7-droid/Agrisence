@@ -32,7 +32,7 @@
       "x-request-id": "req-00000012",
       "x-correlation-id": "cor-00000012",
       "x-idempotency-key": "idem-00000012",
-      "authorization": "Bearer mock-access-token-0001"
+      "authorization": "Bearer mock-access-token-9999"
     },
     "body": {
       "auth_session_id": "ses-0001",
@@ -73,6 +73,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "json-sorted-keys-compact-utf8",
-    "sha256": "44b598dccab67746348516ae69a2158a17186d0aafc2a03df0d699391c2d9e82"
+    "sha256": "e6f5614b95a3a6f876ee80c302a4a2c41ae55d35584a7b10e60229e24fca3726"
   }
 }

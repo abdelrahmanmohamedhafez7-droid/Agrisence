@@ -17,7 +17,7 @@
   "scenario": "RESOURCE_NOT_FOUND",
   "applicable_screen": "SCR-I01",
   "http_method": "GET",
-  "mock_path": "/api/v2/units/unit-greenhouse-01/reports",
+  "mock_path": "/api/v2/units/unit-missing-99/reports",
   "expected_status": 404,
   "scope": null,
   "schema_refs": {
@@ -27,7 +27,7 @@
   "request_validation": "VALID",
   "request": {
     "path_params": {
-      "unit_id": "unit-greenhouse-01"
+      "unit_id": "unit-missing-99"
     },
     "query": {
       "period_start_utc": "2026-12-11T09:00:00Z",
@@ -74,6 +74,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "json-sorted-keys-compact-utf8",
-    "sha256": "e1c60508dc191c617fffc4196a33ab531a80c87aecfe71f845ad87bcc07cfda1"
+    "sha256": "32a1e93de80a4a52fd902d598c1285d4cfdd2c38a19c1ff684cea8030ab3eb91"
   }
 }

@@ -76,7 +76,7 @@
       },
       "data": {
         "intent": {
-          "intent_id": "int-0002",
+          "intent_id": "int-0001",
           "crop_session_id": "cs-tomato-2026a",
           "lifecycle": {
             "stage": "UNKNOWN",
@@ -91,7 +91,7 @@
             }
           },
           "expires_at_utc": null,
-          "trigger": "SCHEDULED",
+          "trigger": "MANUAL",
           "authorized_volume": {
             "value": null,
             "unit": null,
@@ -115,6 +115,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "json-sorted-keys-compact-utf8",
-    "sha256": "ce6e30d6c6236d6c7320b7fcae6e7b9f46e5be1c26a1ed60945ff9234c1d9694"
+    "sha256": "442000be5cb51e3da17233284592c3d513148dae753ddede7887e21c199f5bce"
   }
 }

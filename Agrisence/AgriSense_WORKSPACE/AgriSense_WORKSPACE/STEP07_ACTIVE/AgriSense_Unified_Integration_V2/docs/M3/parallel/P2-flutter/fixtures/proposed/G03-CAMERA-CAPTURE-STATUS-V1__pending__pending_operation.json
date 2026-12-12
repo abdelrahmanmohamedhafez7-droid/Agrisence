@@ -17,7 +17,7 @@
   "scenario": "PENDING_OPERATION",
   "applicable_screen": "SCR-G01",
   "http_method": "GET",
-  "mock_path": "/api/v2/units/unit-greenhouse-01/camera/captures/cap-0001",
+  "mock_path": "/api/v2/units/unit-greenhouse-01/camera/captures/cap-0003",
   "expected_status": 200,
   "scope": {
     "scope_level": "UNIT",
@@ -35,7 +35,7 @@
   "request": {
     "path_params": {
       "unit_id": "unit-greenhouse-01",
-      "capture_id": "cap-0001"
+      "capture_id": "cap-0003"
     },
     "query": {},
     "headers": {
@@ -89,6 +89,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "json-sorted-keys-compact-utf8",
-    "sha256": "b6c70c9258960fdfd6066e083bd0a7779c033a9b3d975b53cf57a7077c512ece"
+    "sha256": "8db047c4361160e44ad7430cb6559d303492f85bc08b446089999f5969208c99"
   }
 }

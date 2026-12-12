@@ -17,7 +17,7 @@
   "scenario": "UNAUTHORIZED_SCOPE",
   "applicable_screen": "SCR-G03",
   "http_method": "GET",
-  "mock_path": "/api/v2/units/unit-greenhouse-01/disease/jobs/job-0001",
+  "mock_path": "/api/v2/units/unit-other-99/disease/jobs/job-0001",
   "expected_status": 403,
   "scope": null,
   "schema_refs": {
@@ -27,7 +27,7 @@
   "request_validation": "VALID",
   "request": {
     "path_params": {
-      "unit_id": "unit-greenhouse-01",
+      "unit_id": "unit-other-99",
       "job_id": "job-0001"
     },
     "query": {},
@@ -71,6 +71,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "json-sorted-keys-compact-utf8",
-    "sha256": "663f73d54fd35b68212f1f30a46a6577ffc69c9cc0fbe1b58e3111d953d23e04"
+    "sha256": "3fe27d0b7aff5c6e75c849d0bff6b81eee0117e280de660f2e40f44b2ad3361b"
   }
 }
