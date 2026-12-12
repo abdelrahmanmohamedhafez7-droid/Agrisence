@@ -1,0 +1,15 @@
+Build exit 0; final probe exit 0. Initial launcher path and C probe include errors were fixed in P1-owned script only; repeat did not rebuild installed GLVND.
+a1eba2ee9cbf4711d2ee7dd28b35b9d9a3609c526f9afdd4eeb8375e0d6beab7  /home/user/p1-runtime/candidate-p102/cp03-gl-check-first.log
+9f6204ca0518a9a850f42028c79951e2edb4bef6d5c953e44eeb2ec7f5148952  /home/user/p1-runtime/candidate-p102/cp03-gl-check-second.log
+950878699666a2aa6ca04d7b9c7258ace8cfe6ccf544d25afcd756dbc744aa38  /home/user/p1-runtime/candidate-p102/cp03-gl-check.log
+b1a271592fc327bf08bb7176111c81da02826355f24575e0ce0b25dad2ccceb0  /home/user/p1-runtime/candidate-p102/cp03-gl-first-attempt.log
+7e2cfb39c25ed714220ff17684127c569cf58fcb9c2d489edf5543543577f336  /home/user/p1-runtime/candidate-p102/cp03-gl.log
+Project version: 1.6.0
+Run-time dependency x11 found: YES 1.0
+Run-time dependency xext found: YES 1.0
+1534356475	/home/user/p1-runtime/candidate-p102
+Filesystem     1024-blocks    Used Available Capacity Mounted on
+/dev/root         21323168 3058116  17986524      15% /
+               total        used        free      shared  buff/cache   available
+Mem:            3939         360        1338           1        2511        3579
+Swap:              0           0           0

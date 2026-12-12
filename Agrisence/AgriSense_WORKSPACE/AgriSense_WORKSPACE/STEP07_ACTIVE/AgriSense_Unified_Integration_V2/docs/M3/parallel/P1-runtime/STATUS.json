@@ -1,21 +1,19 @@
 {
   "lane": "P1",
-  "checkpoint": "P1-02-CP02",
+  "checkpoint": "P1-02-CP03",
   "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-  "subject_sha": "d9afea99d1945f54eec22c9f08cddc4af9ad3acf",
-  "subject_role": "Published CP01 entry, not the containing commit",
+  "subject_sha": "0af2fcb8b87f36c1b7740a77374ec14573182a99",
+  "subject_role": "Published CP02 entry, not containing commit",
   "status": "DEVELOPMENT_CHECKPOINT",
   "lane_accepted": false,
   "project_accepted": false,
   "completed": [
-    "CP02-A verified and cached all 11 archives",
-    "CP02-B exact build-tools freeze"
+    "CP03-B native foundation and functional libffi passed",
+    "CP03-C canonical CPython 3.12.12 native identities, ctypes and critical linkage passed",
+    "CP03-D GLVND 1.6.0 build, real X11 linkage and headless GLX symbol probe passed"
   ],
   "remaining": [
-    "CP02-B native foundation",
-    "CP02-C",
-    "CP02-D",
-    "CP02-E",
+    "Uncompleted CP03 stages",
     "P1-03 through P1-05",
     "RT02 and Central regression"
   ],
@@ -24,16 +22,18 @@
     "a3_final": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
     "a3_tested_candidate": "697f140e8cdc3cb4715f5704aedce6ba84b636c0",
     "general_central": "d62fd8313f1ff9d566c381ac1e784a943cdc9d33",
-    "published_cp01": "d9afea99d1945f54eec22c9f08cddc4af9ad3acf"
+    "published_cp01": "d9afea99d1945f54eec22c9f08cddc4af9ad3acf",
+    "published_cp02": "0af2fcb8b87f36c1b7740a77374ec14573182a99"
   },
-  "test_results": "evidence/CP02-A/validation.txt",
+  "test_results": "evidence/CP03-B/foundation-probes.txt",
   "blockers": [
-    "Canonical native runtime not yet established"
+    "Canonical same-runtime qualification incomplete"
   ],
-  "next_action": "Run the pinned native foundation recipe against the verified private cache; retain build logs and gate CPython on functional libffi",
+  "next_action": "CP03-E: establish canonical packages using the pinned runtime.sh order, then verify freeze, PTH, imports and same-runtime preflight",
   "general_central_review_required": true,
   "owner_action_required": false,
   "published_cp01": "d9afea99d1945f54eec22c9f08cddc4af9ad3acf",
   "cp01_development_accepted": true,
-  "runtime_qualified": false
+  "runtime_qualified": false,
+  "published_cp02": "0af2fcb8b87f36c1b7740a77374ec14573182a99"
 }

@@ -1,0 +1,22 @@
+0
+0
+libffi8:amd64	3.4.4-1
+f49fc7045d930af653d73aa480b645b296399a6205002215894d90de4de8355a  /home/user/p1-runtime/candidate-p102/deps/include/ffi.h
+45e4fd2585aaed711e4fa3d1377b70c8e54dcdc56bdf402fa23a8816d19cc58a  /home/user/p1-runtime/candidate-p102/deps/include/ffitarget.h
+983e72b7e964f3db43fe8a3dc8b338e731fade6ca38df6867aebb58186aaeb68  /usr/lib/x86_64-linux-gnu/libffi.so.8
+	libffi.so.8 => /lib/x86_64-linux-gnu/libffi.so.8 (0x00007fc8635e4000)
+ffi_call result=42
+checking for suffix of executables...
+checking for suffix of object files... o
+checking for --with-suffix...
+checking for libffi... yes
+checking for ffi_prep_cif_var... yes
+checking for ffi_prep_closure_loc... yes
+checking for ffi_closure_alloc... yes
+checking for sched_setaffinity... yes
+MODULE__CTYPES_STATE=yes
+LIBFFI_CFLAGS='-I/home/user/p1-runtime/candidate-p102/deps/include'
+LIBFFI_LIBS='-L/home/user/p1-runtime/candidate-p102/deps/lib -lffi -ldl'
+MODULE__CTYPES_STATE=yes
+cb30ca0b82eb8e93f97ab8c8f15f40c64ab181c1dcb2cc485ba302da37b3dbc1  /home/user/p1-runtime/candidate-p102/cp03-configure.log
+6ed1121508c102539b41b9da310872d8d9d9f935552ee94a18aa47226439f0e8  /home/user/p1-runtime/candidate-p102/cp03-python.log

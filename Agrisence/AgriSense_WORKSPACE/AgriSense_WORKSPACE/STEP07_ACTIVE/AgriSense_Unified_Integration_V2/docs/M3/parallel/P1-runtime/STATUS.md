@@ -1,5 +1,7 @@
-# P1-02-CP02 — local development
+# P1-02-CP03 — local development
 
-Authenticated published CP01: `d9afea99d1945f54eec22c9f08cddc4af9ad3acf`, exact original candidate tree. CP02-A verified 11 archive bodies and inspected the Chromium X11/XCB header subset. Native runtime qualification is incomplete. No Arena remote write.
+Published CP02: `0af2fcb8b87f36c1b7740a77374ec14573182a99`. No Arena remote write.
 
-Next: Run the pinned native foundation recipe against the verified private cache; retain build logs and gate CPython on functional libffi.
+Completed: CP03-B native foundation and functional libffi passed; CP03-C canonical CPython 3.12.12 native identities, ctypes and critical linkage passed; CP03-D GLVND 1.6.0 build, real X11 linkage and headless GLX symbol probe passed.
+
+Next: CP03-E: establish canonical packages using the pinned runtime.sh order, then verify freeze, PTH, imports and same-runtime preflight. Runtime not qualified.

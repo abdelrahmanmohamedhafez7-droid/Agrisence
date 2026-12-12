@@ -1,0 +1,19 @@
+archive SHA-256 checks: 11/11; native recipe exit: 0; foundation functional checks exit: 0
+3935452b81705e2ceb287810000b95efdc19fc3c05521546675780afa722e635  /home/user/p1-runtime/candidate-p102/cp03-native.log
+gcc -O2 -fPIC -Wall -c bzlib.c
+rm -f libbz2.a
+ar cq libbz2.a blocksort.o huffman.o crctable.o randtable.o compress.o decompress.o bzlib.o
+ranlib libbz2.a
++ cp bzlib.h /home/user/p1-runtime/candidate-p102/deps/include/
++ cp libbz2.a /home/user/p1-runtime/candidate-p102/deps/lib/
++ cp -R /home/user/p1-runtime/candidate-p102/src/xz/src/liblzma/api/lzma /home/user/p1-runtime/candidate-p102/deps/include/
++ cp /home/user/p1-runtime/candidate-p102/src/xz/src/liblzma/api/lzma.h /home/user/p1-runtime/candidate-p102/deps/include/
++ ln -sf /usr/lib/x86_64-linux-gnu/liblzma.so.5 /home/user/p1-runtime/candidate-p102/deps/lib/liblzma.so
++ cp /home/user/p1-runtime/candidate-p102/src/ffi/include/ffi.h.in /home/user/p1-runtime/candidate-p102/src/ffi/include/ffi.h.in.orig
+Filesystem     1024-blocks    Used Available Capacity Mounted on
+/dev/root         21323168 2314592  18730048      11% /
+Filesystem      Inodes IUsed   IFree IUse% Mounted on
+/dev/root      5714800 43617 5671183    1% /
+               total        used        free      shared  buff/cache   available
+Mem:            3939         344        2109           1        1733        3595
+Swap:              0           0           0

@@ -1,4 +1,5 @@
 # Changes
 
+- P1-02-CP03: CP03-B native foundation and functional libffi passed; CP03-C canonical CPython 3.12.12 native identities, ctypes and critical linkage passed; CP03-D GLVND 1.6.0 build, real X11 linkage and headless GLX symbol probe passed.
 - P1-02-CP02: authenticated published CP01; verified and cached all 11 source archives; added private intake orchestration. Exact build-tools freeze verified.
 - P1-01-CP01: authenticated entry, pinned source ledger, allocation probes, discrepancy analysis and bounded recovery plan. Arena publication was not attempted; Central published the exact tree independently.

@@ -646,5 +646,6 @@
     "Broker sources deferred to P1-03",
     "Model artifacts deferred to P1-04"
   ],
-  "cp02_a_receipts": "evidence/CP02-A/archive-intake.json"
+  "cp02_a_receipts": "evidence/CP02-A/archive-intake.json",
+  "cp03_reuse_receipt": "evidence/CP03-B/native-build.txt"
 }
