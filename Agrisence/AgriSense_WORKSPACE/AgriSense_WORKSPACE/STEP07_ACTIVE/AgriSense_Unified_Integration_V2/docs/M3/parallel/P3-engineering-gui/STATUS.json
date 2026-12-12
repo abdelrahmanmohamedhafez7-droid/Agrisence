@@ -1,0 +1,142 @@
+{
+  "schema": "p3-engineering-gui/status/v1",
+  "checkpoint": "P3-01_DISCOVERY_AND_CAPABILITY_MATRIX",
+  "assignment": "Assignment 01 — P3-01 Discovery and Capability Matrix",
+  "lane": "P3 — Engineering GUI & Simulator Studio (independent of Flutter and firmware)",
+  "final_disposition": "P3_01_DISCOVERY_PUBLISHED_PENDING_INDEPENDENT_REVIEW",
+  "disposition_reasons": [
+    "All twelve required artefacts plus evidence/P3-01/ were produced under the exclusive delivery root.",
+    "Repository identity, remote inventory and source provenance were independently re-verified before any edit.",
+    "Capability classifications are derived from source inspection and use only the six permitted values.",
+    "No GUI implementation, simulator implementation, backend change, or A4 merge was performed.",
+    "Independent review has not yet adjudicated the classifications, the reuse decisions, or the architecture proposal."
+  ],
+  "acceptance_flags": {
+    "lane_accepted": false,
+    "project_accepted": false,
+    "production_ready": false,
+    "physical_commissioning_performed": false
+  },
+  "identity": {
+    "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
+    "remote_url": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+    "branch": "arena/596f9a6f-agrisence",
+    "head_commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+    "head_tree": "2857740bc8733b6db5336f855138c854a476c451",
+    "parent_commit": "a3ee12cd525292a9c8678ed53597bb0321155aba",
+    "worktree_clean_at_entry": true,
+    "tracked_files_at_entry": 4705,
+    "shallow_at_entry": true,
+    "shallow_boundary_after_recovery": "a3ee12cd525292a9c8678ed53597bb0321155aba",
+    "remote_heads_at_entry": 29,
+    "remote_tags_at_entry": 0,
+    "target_ref": "refs/heads/parallel/p3-engineering-gui",
+    "target_sha_at_entry": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+    "target_equals_head_at_entry": true,
+    "publication_mode": "fast-forward only; no force-push, no merge, no PR, no tag"
+  },
+  "active_backend_root": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+  "delivery_root": "docs/M3/parallel/P3-engineering-gui/",
+  "delivery_root_relative_to": "ACTIVE_BACKEND_ROOT",
+  "files_under_delivery_root": {
+    "status_markdown": "STATUS.md",
+    "status_json": "STATUS.json",
+    "handoff_manifest": "HANDOFF_MANIFEST.json",
+    "changelog": "CHANGELOG.md",
+    "recovery": "RECOVERY.md",
+    "discovery_report": "P3_01_DISCOVERY_REPORT.md",
+    "source_provenance": "SOURCE_PROVENANCE.json",
+    "a4_reuse_assessment": "A4_PROTOTYPE_REUSE_ASSESSMENT.md",
+    "feature_contract_matrix": "FEATURE_CONTRACT_MATRIX.json",
+    "scenario_test_matrix": "SCENARIO_TEST_MATRIX.md",
+    "architecture_proposal": "P3_ARCHITECTURE_PROPOSAL.md",
+    "read_only_adapter_allowlist": "READ_ONLY_ADAPTER_ALLOWLIST.json",
+    "evidence_directory": "evidence/P3-01/"
+  },
+  "evidence_files": [
+    "evidence/P3-01/01_ENTRY_IDENTITY.md",
+    "evidence/P3-01/02_REMOTE_INVENTORY.md",
+    "evidence/P3-01/03_SOURCE_VERIFICATION.md",
+    "evidence/P3-01/04_TOOLCHAIN.md",
+    "evidence/P3-01/05_FOCUSED_VALIDATION.md",
+    "evidence/P3-01/06_SCOPE_VERIFICATION.md",
+    "evidence/P3-01/07_KNOWN_LIMITATIONS.md"
+  ],
+  "capability_summary": {
+    "total_records": 99,
+    "by_status": {
+      "IMPLEMENTED_VERIFIED": 0,
+      "IMPLEMENTED_NOT_VERIFIED": 66,
+      "SIMULATION_ONLY": 15,
+      "PROPOSED_MOCK_ONLY": 0,
+      "BLOCKED": 17,
+      "NOT_APPLICABLE": 1
+    },
+    "functional_areas": 9,
+    "journeys_covered": ["J1", "J2", "J3", "J4", "J5", "J6"],
+    "channels_covered": 15,
+    "note": "No record was upgraded on the basis of a filename, a documentation claim, a test count, or route presence alone."
+  },
+  "validation": {
+    "a4_checker": {
+      "command": "python3 conformance/check_gui_prototype.py <a4_extraction> <backend_root>",
+      "result": "checks_run=563 failures=0",
+      "exit_code": 0,
+      "scope": "A4 conformance suite, run against a read-only extraction of commit 40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9; not an audit of the canonical backend"
+    },
+    "a4_self_test": {
+      "command": "python3 conformance/check_gui_prototype.py <a4_extraction> <backend_root> --self-test",
+      "result": "4/4 negative controls detected",
+      "exit_code": 0
+    },
+    "a4_node_smoke": {
+      "command": "node conformance/tools/gui_smoke_test.cjs <a4_extraction>",
+      "result": "checks=81 failures=0",
+      "exit_code": 0,
+      "scope": "DOM-stub runtime proof; not a real-browser test"
+    },
+    "backend_import_smoke": {
+      "status": "NOT_RUN",
+      "reason": "fastapi, pydantic, uvicorn, httpx and pytest are not installed in the execution environment (limitation L-01)"
+    },
+    "backend_test_suite": {
+      "status": "NOT_RUN",
+      "reason": "pytest is not installed; full regression is out of scope for discovery and was not attempted"
+    },
+    "real_browser_render": {
+      "status": "NOT_RUN",
+      "reason": "No browser or headless browser binary is present (limitation L-02)"
+    }
+  },
+  "known_limitations": [
+    "L-01: no backend Python runtime available",
+    "L-02: no browser binary available",
+    "L-03: shallow checkout required one non-destructive deepen",
+    "L-04: A4 absent from the P3 base; inspected only at its immutable commit",
+    "L-05: no MQTT broker, no ESP32 toolchain",
+    "L-06: F04 G8 PARTIALLY_QUALIFIED; GLVND blocked",
+    "L-07: F04 G7 retains the camera blocker",
+    "L-08: F04 G5 CAPTURE_ADMISSION_BLOCKER",
+    "L-09: F04 G3 is a simulator; no physical sensor read",
+    "L-10: F04 CP02-R1 H3 caveat",
+    "L-11: M3-B-RUNTIME-EXCEPTION-001 open",
+    "L-12: A4 matrix states STATIC_INVENTORY_ONLY",
+    "L-13: historical acceptance records not re-run"
+  ],
+  "documented_inconsistencies": [
+    "I-01: soil_ec unit mS/cm (simulator) vs µS/cm (inventory)",
+    "I-02: humidity '%' (simulator) vs '%RH' (model contract)",
+    "I-03: raw_adc bit depth and reference voltage undocumented",
+    "I-04: 15 physical channels vs 7 logical REST sources are not one-to-one",
+    "I-05: V3 crop-count statement vs 20 profile entries (18 active + 2 archived)",
+    "I-06: 2 climate-model crops vs 20 crop profiles"
+  ],
+  "non_claims": [
+    "No backend route, schema, migration, or registry entry was added.",
+    "No database was opened for write; no broker launched; no device addressed.",
+    "No A4 file was merged, cherry-picked, or copied into the delivery root.",
+    "No engineering_gui/ directory was created.",
+    "No test was executed against the canonical backend.",
+    "No modularity (MOD-01…MOD-12), G05, or G06 acceptance is claimed."
+  ]
+}

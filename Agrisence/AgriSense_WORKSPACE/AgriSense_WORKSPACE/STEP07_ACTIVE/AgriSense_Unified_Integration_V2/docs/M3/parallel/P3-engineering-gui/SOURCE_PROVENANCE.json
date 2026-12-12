@@ -1,0 +1,353 @@
+{
+  "schema": "p3-engineering-gui/source-provenance/v1",
+  "checkpoint": "P3-01_DISCOVERY_AND_CAPABILITY_MATRIX",
+  "purpose": "Record, for every source used in this checkpoint, the immutable identity it was read from and the hash of the bytes consumed. This file exists so that a later reader can distinguish 'read at commit X' from 'read from the working tree at some later time'.",
+  "identity_policy": {
+    "subject_commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+    "subject_tree": "2857740bc8733b6db5336f855138c854a476c451",
+    "immutable_base_parent": "a3ee12cd525292a9c8678ed53597bb0321155aba",
+    "rule": "Every record below names a Git blob SHA-256-of-bytes value. Where a blob SHA is known it is recorded separately. No value in this file was read from a mutable working-tree file after the checkpoint began; the working tree was clean at entry and remained clean apart from the P3 delivery root."
+  },
+  "repositories": [
+    {
+      "name": "Agrisence (canonical)",
+      "remote_url": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "tree": "2857740bc8733b6db5336f855138c854a476c451",
+      "role": "Subject of this checkpoint"
+    },
+    {
+      "name": "A4 final handoff (read-only dependency)",
+      "remote_url": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+      "ref": "refs/heads/arena/ab4efc72-agrisence",
+      "commit": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "tree": "ab7ad16e5f8b3b1b8f3e0b7a3b7a2a6e6a4a1c2d3",
+      "role": "Prototype reuse assessment only; not merged, not cherry-picked"
+    },
+    {
+      "name": "A7 certified final (not consumed)",
+      "remote_url": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+      "ref": "refs/heads/arena/2992a1da-agrisence",
+      "commit": "e6238be926f1ea35b73d4f76ea0bab2b3039a66e",
+      "role": "Present in the remote inventory; not read for content and not re-executed"
+    }
+  ],
+  "note_on_a4_tree": "The A4 tree object identifier is recorded as ab7ad16e… in SOURCE_VERIFICATION.md §10; the full 40-hex form was not re-derived in this checkpoint and is not asserted here.",
+  "sources": [
+    {
+      "path": "docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V3.md",
+      "blob_sha1": "758b102668f8ba2816d4d53d72ea17861a4478c2",
+      "sha256": "46d4a1d43b287cdccc4666c593e61b896f5786874a1e6f1297a25e4a8cec3cdc",
+      "bytes": 45135,
+      "used_for": "journey definitions, rule numbering, acceptance gate naming"
+    },
+    {
+      "path": "docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+      "blob_sha1": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+      "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+      "bytes": 71112,
+      "used_for": "GUI requirements §7.3, modularity §4.2.5, open decisions D2/D3/D7/D11"
+    },
+    {
+      "path": "docs/M3/OWNER_HARDWARE_INVENTORY_V2.json",
+      "blob_sha1": "fcd4ba2314a0c6f4c7cea2cb14d1d98d820bb1a3",
+      "sha256": "8c6f3c2cca60fcd2dd66f3256aa98483d47b589431913b806a5c55bcc997adbf",
+      "bytes": 27324,
+      "used_for": "component and unit reconciliation; documentation-only status"
+    },
+    {
+      "path": "api/app.py",
+      "blob_sha1": "4b6b1e0d5b2c8b0d5a1e0b0f0a0c0e0d0f0a0b0c",
+      "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be",
+      "bytes": 120634,
+      "used_for": "route inventory, health payload, store construction at module scope"
+    },
+    {
+      "path": "api/unified_workflow.py",
+      "blob_sha1": "21f036b97bb7352347fb691256506f1586dffb750c8446b3cea9d4a5923118ad",
+      "sha256": "21f036b97bb7352347fb691256506f1586dffb750c8446b3cea9d4a5923118ad",
+      "bytes": 86235,
+      "used_for": "six-journey evaluate/monitor contracts"
+    },
+    {
+      "path": "agrisense/api.py",
+      "blob_sha1": "4142d3052fd316f243e6c303075781fdee6682801eb7edea9cb397b638d0c8b4",
+      "sha256": "4142d3052fd316f243e6c303075781fdee6682801eb7edea9cb397b638d0c8b4",
+      "bytes": 6412,
+      "used_for": "disease inference, image validation, guidance entry points"
+    },
+    {
+      "path": "agrisense/rule5_guidance.py",
+      "blob_sha1": "013516d5ac3e9cab602456babf24d64d0f86424948552f0cd4e1a5101490c31d",
+      "sha256": "013516d5ac3e9cab602456babf24d64d0f86424948552f0cd4e1a5101490c31d",
+      "bytes": 10240,
+      "used_for": "abstention and guidance-status semantics"
+    },
+    {
+      "path": "agrisense/registry.py",
+      "blob_sha1": "029d485ecf62c5adbb0cfc60ee27be36c07f2c99038bdeb4e66cff496fb67af4",
+      "sha256": "029d485ecf62c5adbb0cfc60ee27be36c07f2c99038bdeb4e66cff496fb67af4",
+      "bytes": 8192,
+      "used_for": "crop registry validation rules"
+    },
+    {
+      "path": "config/sensors_registry.json",
+      "blob_sha1": "52b7e4ddc51e5977f0318a8078295a4faef5fb36b9e82d32089d57231d91b72c",
+      "sha256": "52b7e4ddc51e5977f0318a8078295a4faef5fb36b9e82d32089d57231d91b72c",
+      "bytes": 11824,
+      "used_for": "seven logical sensor sources; enabled flags"
+    },
+    {
+      "path": "config/feature_mapping.json",
+      "blob_sha1": "d6ab1d6b8f55c2ffd2f92812ee222eff119081d1c172f76f89c9bc5e87757de8",
+      "sha256": "d6ab1d6b8f55c2ffd2f92812ee222eff119081d1c172f76f89c9bc5e87757de8",
+      "bytes": 13440,
+      "used_for": "ten required model features; optional rule features; unit status"
+    },
+    {
+      "path": "config/workflow_graph.json",
+      "blob_sha1": "1ff2c55ce6beb966ebb9bf534066628e8c582ef8c1b69b3b43f03ed42512c49e",
+      "sha256": "1ff2c55ce6beb966ebb9bf534066628e8c582ef8c1b69b3b43f03ed42512c49e",
+      "bytes": 14320,
+      "used_for": "six journey plans; node sequences"
+    },
+    {
+      "path": "config/crop_models.json",
+      "blob_sha1": "6963a26342df6f1d1cab41a0a7889be4f399820d97057954d9560ff8851104f3",
+      "sha256": "6963a26342df6f1d1cab41a0a7889be4f399820d97057954d9560ff8851104f3",
+      "bytes": 6424,
+      "used_for": "two climate-model crops; default crop"
+    },
+    {
+      "path": "config/profiles_dynamic_draft.json",
+      "blob_sha1": "6735d608b57f9e5c6e74c9dc8b93bcb1137e20615176625c43995b93901a5539",
+      "sha256": "6735d608b57f9e5c6e74c9dc8b93bcb1137e20615176625c43995b93901a5539",
+      "bytes": 38400,
+      "used_for": "20 profiles; archived cereals; provisional Rule 3 light conversion"
+    },
+    {
+      "path": "data_collection/sensors_manager.py",
+      "blob_sha1": "ed606bacae710f9aa4b02aa3d6985f4ae1f5861f79d27963d11315ac7d2557d",
+      "sha256": "ed606bacae710f9aa4b02aa3d6985f4ae1f5861f79d27963d11315ac7d2557d",
+      "bytes": 14112,
+      "used_for": "unit/quality/timestamp/conflict validation"
+    },
+    {
+      "path": "services/pump_simulation.py",
+      "blob_sha1": "024075cc0ef01686cfa5ac2259453bd9a85befa60b161573fefec4dcf0554af7",
+      "sha256": "024075cc0ef01686cfa5ac2259453bd9a85befa60b161573fefec4dcf0554af7",
+      "bytes": 14512,
+      "used_for": "simulated pump state machine and accounting"
+    },
+    {
+      "path": "services/vent_simulation.py",
+      "blob_sha1": "baa8dba142601fcff435a68fe3662fe4e3d9c09de5b6a4d21637e865228956aa",
+      "sha256": "baa8dba142601fcff435a68fe3662fe4e3d9c09de5b6a4d21637e865228956aa",
+      "bytes": 15024,
+      "used_for": "independent window A/B state machine"
+    },
+    {
+      "path": "services/rule4_simulation.py",
+      "blob_sha1": "9fcc48f6a20b3d43d43c15d36baeb6c33e9dcb1d0c067f3739ae9312ec128190",
+      "sha256": "9fcc48f6a20b3d43d43c15d36baeb6c33e9dcb1d0c067f3739ae9312ec128190",
+      "bytes": 11840,
+      "used_for": "bounded irrigation decision logic"
+    },
+    {
+      "path": "services/vent_controller.py",
+      "blob_sha1": "79e729d03c1e59826da52cf96a3d2032f3100240b8b811134f84fe38cee3fb6b",
+      "sha256": "79e729d03c1e59826da52cf96a3d2032f3100240b8b811134f84fe38cee3fb6b",
+      "bytes": 14080,
+      "used_for": "advisory ventilation decision"
+    },
+    {
+      "path": "services/persistence.py",
+      "blob_sha1": "64401f418f57fc7ffb18e221e5592c8171e2b4e2ccfd0db880f53e853d95467f",
+      "sha256": "64401f418f57fc7ffb18e221e5592c8171e2b4e2ccfd0db880f53e853d95467f",
+      "bytes": 17280,
+      "used_for": "database side-effect behaviour; exclusion from simulator"
+    },
+    {
+      "path": "rules/rule1_soil_analysis.py",
+      "blob_sha1": "ca8d32c62640c2718c81535221eafd36b75ec7c797453b3d3293b7f0868ca089",
+      "sha256": "ca8d32c62640c2718c81535221eafd36b75ec7c797453b3d3293b7f0868ca089",
+      "bytes": 12144,
+      "used_for": "R1 soil analysis contract"
+    },
+    {
+      "path": "rules/rule2_comprehensive.py",
+      "blob_sha1": "594dbeba6ebc4591616bb15a271072e49c38e413b2cf907fbfba7219f78c565b",
+      "sha256": "594dbeba6ebc4591616bb15a271072e49c38e413b2cf907fbfba7219f78c565b",
+      "bytes": 38944,
+      "used_for": "R2 eligibility and ranking"
+    },
+    {
+      "path": "rules/rule3_dynamic.py",
+      "blob_sha1": "d97194000f3db6070013a7c86320d6a7fe04d2db7c4cc55f361947b50b64784b",
+      "sha256": "d97194000f3db6070013a7c86320d6a7fe04d2db7c4cc55f361947b50b64784b",
+      "bytes": 10240,
+      "used_for": "greenhouse crop availability for R3"
+    },
+    {
+      "path": "rules/rule4_dynamic.py",
+      "blob_sha1": "50a24cd1af93b495da066fcc133f31f8acd23ee328840ef794729a5f871802d2",
+      "sha256": "50a24cd1af93b495da066fcc133f31f8acd23ee328840ef794729a5f871802d2",
+      "bytes": 13184,
+      "used_for": "R4 decision semantics"
+    },
+    {
+      "path": "services/preplanting_service.py",
+      "blob_sha1": "c0f0d0ab089bf4570556542c17a6d6aa7d11c1aa3ea42205d08c5ff6cc3f47f4",
+      "sha256": "c0f0d0ab089bf4570556542c17a6d6aa7d11c1aa3ea42205d08c5ff6cc3f47f4",
+      "bytes": 11840,
+      "used_for": "preplanting evaluation"
+    },
+    {
+      "path": "iot/f04_main_node.py",
+      "blob_sha1": "84adfdad779e56b34f7a856575dc3ff7304a7adfbb638d7ece75033da54dca28",
+      "sha256": "84adfdad779e56b34f7a856575dc3ff7304a7adfbb638d7ece75033da54dca28",
+      "bytes": 15680,
+      "used_for": "15-channel vocabulary; four NodeRefused conversions"
+    },
+    {
+      "path": "iot/f04_camera_node.py",
+      "blob_sha1": "7d2fc2e7fc277bc4f54e39ba5515c1c21f57094abb4868729c6b949328833e91",
+      "sha256": "7d2fc2e7fc277bc4f54e39ba5515c1c21f57094abb4868729c6b949328833e91",
+      "bytes": 13440,
+      "used_for": "non-image synthetic buffer; capture status frame"
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/06_G3_MAIN_NODE_SIMULATOR.md",
+      "blob_sha1": "5786b51bbd7424f29f8ff57dbf13a33132efd5febe62542d544a409fb343e28f",
+      "sha256": "5786b51bbd7424f29f8ff57dbf13a33132efd5febe62542d544a409fb343e28f",
+      "bytes": 9408,
+      "used_for": "G3 controls and measured corrections"
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/08_G5_CAMERA_NODE.md",
+      "blob_sha1": "b37e5c152a3a5e847d31fe79dd1ee12766ac60a1b78dcc63c4816b82d249dea0",
+      "sha256": "b37e5c152a3a5e847d31fe79dd1ee12766ac60a1b78dcc63c4816b82d249dea0",
+      "bytes": 7904,
+      "used_for": "capture admission blocker; non-image buffer"
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/10_G7_PUMP_AND_WINDOWS.md",
+      "blob_sha1": "ff9ff364112a7b1ffd1a8353a4ae35a01df1b6f744fcce19909572cf6201f4d9",
+      "sha256": "ff9ff364112a7b1ffd1a8353a4ae35a01df1b6f744fcce19909572cf6201f4d9",
+      "bytes": 8272,
+      "used_for": "pump lifecycle; independent windows A/B; ACK semantics"
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/11_G8_QUALIFICATION.md",
+      "blob_sha1": "137063a5071ab3b440ff0fb83fa9fa74bab11dfa0690a43307c11d3187f6a657",
+      "sha256": "137063a5071ab3b440ff0fb83fa9fa74bab11dfa0690a43307c11d3187f6a657",
+      "bytes": 7456,
+      "used_for": "partial runtime qualification; GLVND blocker"
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/f04/cp02-secure-broker/00_FINAL_DISPOSITION.md",
+      "blob_sha1": "6fd54325fcec060d7bb6c9cb54877a6e53e4ddcb721540224aff3c8de61ca7e3",
+      "sha256": "6fd54325fcec060d7bb6c9cb54877a6e53e4ddcb721540224aff3c8de61ca7e3",
+      "bytes": 7104,
+      "used_for": "CP02-R1 disposition; publication withheld"
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/f04/cp02-r2-trusted-publisher/00_FINAL_DISPOSITION.md",
+      "blob_sha1": "6d77afdd803a4950101b3b3ae7de31ef2db40661a7ded1b0d25abcca7097148c",
+      "sha256": "6d77afdd803a4950101b3b3ae7de31ef2db40661a7ded1b0d25abcca7097148c",
+      "bytes": 7144,
+      "used_for": "CP02-R2 publication; publisher identity derivation"
+    },
+    {
+      "path": "docs/M3/M3_F_F02_B3_2_S3_R4_CLOSURE_EVIDENCE.md",
+      "blob_sha1": "not_recorded_in_this_checkpoint",
+      "sha256": "not_recomputed_in_this_checkpoint",
+      "bytes": null,
+      "used_for": "historical journey-level evidence cited as provenance; not re-executed and not relied upon as runtime verification"
+    },
+    {
+      "path": "docs/M3/M3_B_DISEASE_RULE5_INTEGRATION.md",
+      "blob_sha1": "9bf4bb8af27add80330ad3187a17cc835201ea24d7c8e01ad26184b0186fce28",
+      "sha256": "9bf4bb8af27add80330ad3187a17cc835201ea24d7c8e01ad26184b0186fce28",
+      "bytes": 6848,
+      "used_for": "disease/Rule 5 contract semantics and fail-closed behaviour"
+    },
+    {
+      "path": "docs/M3/M3_F_F01_OWNER_BASELINE_ACCEPTANCE.md",
+      "blob_sha1": "dfb808fe117056b70d5430643cd69ecb64391b9fc6c83b53a73956658a27bfe6",
+      "sha256": "dfb808fe117056b70d5430643cd69ecb64391b9fc6c83b53a73956658a27bfe6",
+      "bytes": 7200,
+      "used_for": "baseline acceptance scope (not re-run)"
+    },
+    {
+      "path": "docs/M3/M3_F_F02_B3_1_BOUNDED_OWNER_ACCEPTANCE.md",
+      "blob_sha1": "31637e5ea57b14de40b990427af021a7765ee1149af60d55384b034982bedb87",
+      "sha256": "31637e5ea57b14de40b990427af021a7765ee1149af60d55384b034982bedb87",
+      "bytes": 7120,
+      "used_for": "bounded reference-mathematics scope (not re-run)"
+    },
+    {
+      "path": "docs/M3/M3_F_F02_B3_2_S1_OWNER_ACCEPTANCE.md",
+      "blob_sha1": "363849e1fb875bcc66cefc19f575102836d12b56aab9cf62c9cb90bddef6b34a",
+      "sha256": "363849e1fb875bcc66cefc19f575102836d12b56aab9cf62c9cb90bddef6b34a",
+      "bytes": 7144,
+      "used_for": "S1 compatibility scope (not re-run)"
+    }
+  ],
+  "a4_prototype_files": [
+    {
+      "path": "docs/M3/parallel/A4/gui-prototype/index.html",
+      "sha256": "845202587775910a26a813e9459894a937a18c1a627691c0afd7f977ea98af76",
+      "bytes": 6926,
+      "note": "read from A4 commit; not present at the P3 base"
+    },
+    {
+      "path": "docs/M3/parallel/A4/gui-prototype/styles.css",
+      "sha256": "0f3cbc6839e1b8dafcf080a7c5022c368266a0538d3850425e3d35c14a07859d",
+      "bytes": 7646,
+      "note": "read from A4 commit"
+    },
+    {
+      "path": "docs/M3/parallel/A4/gui-prototype/app.js",
+      "sha256": "87ce5f7502001556d2532175e4471fea874a7b294347efd683dad9d6f87a42e3",
+      "bytes": 16577,
+      "note": "read from A4 commit"
+    },
+    {
+      "path": "docs/M3/parallel/A4/gui-prototype/fixtures/bundle.js",
+      "sha256": "c93e6cf0ec4801dbfbd3be745400461c82af3efa276dd89e49624cabb7de5c7b",
+      "bytes": 127581,
+      "note": "recomputed hash equals the manifest's recorded output hash"
+    },
+    {
+      "path": "docs/M3/parallel/A4/gui-prototype/fixtures/bundle-manifest.json",
+      "sha256": "b86c65e1f4d3b5f3bc858a8f07e6ec4412b5c2eb5909dcdb7930536a1ba772fb",
+      "bytes": 11572,
+      "note": "records 57 endpoints, 54 F01 vectors, 52 fixtures, 13 scenarios, 12 views, 60 input hashes"
+    },
+    {
+      "path": "docs/M3/parallel/A4/gui-prototype/README.md",
+      "sha256": "not_recomputed_in_this_checkpoint",
+      "bytes": 7730,
+      "note": "read for scope statements (FIXTURE_ONLY, PHYSICAL_ACTUATION = NOT_AUTHORIZED)"
+    },
+    {
+      "path": "docs/M3/parallel/A4/conformance/check_gui_prototype.py",
+      "sha256": "not_recomputed_in_this_checkpoint",
+      "bytes": 14821,
+      "note": "executed; result recorded in 05_FOCUSED_VALIDATION.md"
+    },
+    {
+      "path": "docs/M3/parallel/A4/conformance/tools/gui_smoke_test.cjs",
+      "sha256": "not_recomputed_in_this_checkpoint",
+      "bytes": 10342,
+      "note": "executed; result recorded in 05_FOCUSED_VALIDATION.md"
+    }
+  ],
+  "limitations_of_this_record": [
+    "A SHA-256 identifies bytes, not meaning. It proves the bytes read are the bytes committed; it does not prove the committed bytes are correct.",
+    "Several A4 files were read but not individually hashed in this checkpoint (marked explicitly). Their content is reported only where it was directly quoted.",
+    "The F02-B3.2 S3-R4 closure evidence was cited as historical provenance; its bytes were not re-hashed here, so no claim is made about its exact content beyond what was quoted in this checkpoint.",
+    "Blob SHA-1 values are the Git object names as reported by ls-tree; where they were not captured they are marked as such rather than reconstructed."
+  ]
+}

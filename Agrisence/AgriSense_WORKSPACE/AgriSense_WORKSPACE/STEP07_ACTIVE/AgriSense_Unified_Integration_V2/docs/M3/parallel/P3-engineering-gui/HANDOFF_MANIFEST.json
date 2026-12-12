@@ -1,0 +1,105 @@
+{
+  "schema": "p3-engineering-gui/handoff-manifest/v1",
+  "checkpoint": "P3-01_DISCOVERY_AND_CAPABILITY_MATRIX",
+  "subject_commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "note": "This manifest lists every artefact in the delivery root except itself. It is self-excluding because its own hash depends on its own content; a reader can recompute all other entries and detect any drift.",
+  "verification": {
+    "method": "sha256sum and stat -c%s recomputed independently; all entries matched at authoring time",
+    "scope": "files only; directories are not listed"
+  },
+  "counts": {
+    "files": 18
+  },
+  "files": [
+    {
+      "path": "A4_PROTOTYPE_REUSE_ASSESSMENT.md",
+      "bytes": 10563,
+      "sha256": "3b36b0da26197cc9b4a26ad109d0f84461fb646d4cc2602a5d9a94b12b0f120f"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 2963,
+      "sha256": "1f1a6592bc31b39b2f42dffbe091ad7289f85fe6d12401a283e16c7565fb73c0"
+    },
+    {
+      "path": "FEATURE_CONTRACT_MATRIX.json",
+      "bytes": 164979,
+      "sha256": "85c7fd5562a6aab991534009a0b4dcca56b92c2352170c4d622dca81d4e76e6c"
+    },
+    {
+      "path": "P3_01_DISCOVERY_REPORT.md",
+      "bytes": 29984,
+      "sha256": "72667660e11429fcd94f5d4c4fc394699030963506e4b5bf9ae5a581318d21cd"
+    },
+    {
+      "path": "P3_ARCHITECTURE_PROPOSAL.md",
+      "bytes": 16382,
+      "sha256": "f02bcfde0eaaedb09fb79e2a66a7ed89d819429cf9aeeea8b0a769324d1cdbbd"
+    },
+    {
+      "path": "READ_ONLY_ADAPTER_ALLOWLIST.json",
+      "bytes": 12592,
+      "sha256": "85c1f098b78e03ff77ad8a99a1e9eb0269fe93315dd5f5edb4a77735ea6e38ad"
+    },
+    {
+      "path": "RECOVERY.md",
+      "bytes": 5700,
+      "sha256": "cc8fd5a62092fb280f66f48f7ad8615aeb7c49ed0800420c3be0d14180a314dc"
+    },
+    {
+      "path": "SCENARIO_TEST_MATRIX.md",
+      "bytes": 25416,
+      "sha256": "4fd3e0d36d3ae6c9170ad0a87e78da9180dd51c7c5509e8298aaa01c9862a6b5"
+    },
+    {
+      "path": "SOURCE_PROVENANCE.json",
+      "bytes": 17012,
+      "sha256": "c6e6757d6734f9ed8622859f8997c717c907432bd778a2cd39e15bbea918b982"
+    },
+    {
+      "path": "STATUS.json",
+      "bytes": 6693,
+      "sha256": "a3d6ea520dcc5c6f6568c1a50539db08b05ab994eac4a9343a84b2b682dd91f2"
+    },
+    {
+      "path": "STATUS.md",
+      "bytes": 8936,
+      "sha256": "70d525fc81fa4a135ae374b5e13068d042060a3a4bbd282a0f4375fddeb8143e"
+    },
+    {
+      "path": "evidence/P3-01/01_ENTRY_IDENTITY.md",
+      "bytes": 4214,
+      "sha256": "a5ba0b0f9c5a7310f8d81fa125ca3789eac4cb6dd4598bf05714c4b6bf775d54"
+    },
+    {
+      "path": "evidence/P3-01/02_REMOTE_INVENTORY.md",
+      "bytes": 4060,
+      "sha256": "91e03f4f4335468bac1b6a855ad51879af23db39b3ddf048f7e73c4fabe49f16"
+    },
+    {
+      "path": "evidence/P3-01/03_SOURCE_VERIFICATION.md",
+      "bytes": 16092,
+      "sha256": "162440d14059d9c41bb1c819fd22a2d713d58cfeff0c0b651e4cbe8ffb0896e2"
+    },
+    {
+      "path": "evidence/P3-01/04_TOOLCHAIN.md",
+      "bytes": 3195,
+      "sha256": "68e005ffbbd17106020005d9d703598210351cbdf960fe696cca5c78f8fddff9"
+    },
+    {
+      "path": "evidence/P3-01/05_FOCUSED_VALIDATION.md",
+      "bytes": 8574,
+      "sha256": "26cfb747c22c2d4e97eb7a2e4abab7e47503a5da43e37e882278d4196acef41c"
+    },
+    {
+      "path": "evidence/P3-01/06_SCOPE_VERIFICATION.md",
+      "bytes": 2570,
+      "sha256": "23a6670764987ed9b052e168fc61a04cbd5c389f1f5d1a024ac19f390a3fc9fb"
+    },
+    {
+      "path": "evidence/P3-01/07_KNOWN_LIMITATIONS.md",
+      "bytes": 5450,
+      "sha256": "d91605f4b23e512a0a12dc8861a3912686fc6870293c315a9815eeb59fb77c34"
+    }
+  ]
+}

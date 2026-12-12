@@ -1,0 +1,66 @@
+# P3-01 Changelog
+
+Chronological record of changes inside `docs/M3/parallel/P3-engineering-gui/`.
+Entries are grouped by authoring phase; each phase lists the artefacts it
+produced and the reason.
+
+## Phase 0 — Entry verification (no files written)
+
+Before any artefact was authored, the checkpoint re-verified the live repository
+state: remote URL, branch, HEAD, tree, parent, worktree cleanliness, shallowness,
+and the remote head inventory. The checkout was shallow at entry; one
+non-destructive `git fetch --deepen=1 origin` was required to resolve `HEAD^`.
+No history was rewritten.
+
+Outcome: entry gate PASS. See `evidence/P3-01/01_ENTRY_IDENTITY.md`.
+
+## Phase 1 — Evidence scaffolding
+
+Created `evidence/P3-01/` and the seven evidence documents:
+
+1. `01_ENTRY_IDENTITY.md` — identity, ancestry, dependency objects, hygiene.
+2. `02_REMOTE_INVENTORY.md` — 29-head inventory at entry, classification, post-publication readback placeholder.
+3. `03_SOURCE_VERIFICATION.md` — route inventory, source hashes, per-source verification.
+4. `04_TOOLCHAIN.md` — measured runtime and tooling facts.
+5. `05_FOCUSED_VALIDATION.md` — exact commands, exit codes, observed output.
+6. `06_SCOPE_VERIFICATION.md` — proof of exclusive path scope.
+7. `07_KNOWN_LIMITATIONS.md` — limitations, blockers, inconsistencies.
+
+## Phase 2 — Contract data
+
+* `FEATURE_CONTRACT_MATRIX.json` — 99 feature records across nine functional
+  areas. Generated deterministically from a single source table and then
+  validated: JSON parses; all 25 fields present on every record; all status
+  values within the six-value vocabulary; feature IDs unique; every journey
+  reference resolves; all six journeys and all 15 channels represented.
+* `SCENARIO_TEST_MATRIX.md` — 36 planned scenarios (S01–S36). None was executed.
+
+## Phase 3 — Assessment and proposal
+
+* `A4_PROTOTYPE_REUSE_ASSESSMENT.md` — selective reuse decisions for twelve
+  prototype elements.
+* `P3_ARCHITECTURE_PROPOSAL.md` — design proposal with six open questions.
+* `READ_ONLY_ADAPTER_ALLOWLIST.json` — proposed allowlist; introduces no endpoint.
+
+## Phase 4 — Provenance and status
+
+* `SOURCE_PROVENANCE.json` — 40 source records with blob identifiers, SHA-256 and
+  byte counts, plus eight A4 prototype file records.
+* `STATUS.md` and `STATUS.json` — human-readable and machine-readable status.
+* `P3_01_DISCOVERY_REPORT.md` — narrative discovery report.
+
+## Phase 5 — Recovery and handoff
+
+* `RECOVERY.md` — recovery procedures.
+* `HANDOFF_MANIFEST.json` — byte-level inventory of the immutable artefacts.
+
+## Phase 6 — Publication
+
+* One commit on `arena/596f9a6f-agrisence`, published to
+  `refs/heads/parallel/p3-engineering-gui` by fast-forward.
+* No merge commit, no force-push, no tag, no PR.
+
+## Post-publication
+
+No changes are recorded after publication in this checkpoint. Any correction
+would be a new commit; the previously published commit is never rewritten.

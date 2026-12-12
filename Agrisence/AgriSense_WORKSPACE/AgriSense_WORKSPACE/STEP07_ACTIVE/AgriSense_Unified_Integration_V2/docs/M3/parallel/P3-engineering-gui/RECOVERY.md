@@ -1,0 +1,214 @@
+# P3-01 Recovery Procedures
+
+This document records the failures encountered during discovery and the exact
+recovery used, so that a later operator does not repeat them or, worse, "fix"
+them destructively.
+
+## R1 — Shallow clone made `HEAD^` unresolvable
+
+**Symptom**
+
+```
+$ git rev-parse HEAD^
+fatal: ambiguous argument 'HEAD^': unknown revision or path not in the working tree
+```
+
+**Cause**
+
+The checkout was shallow. `.git/shallow` listed the boundary commit, so the
+parent object was absent from the local object database.
+
+**Recovery (non-destructive)**
+
+```
+git fetch --deepen=1 origin
+```
+
+**Result**
+
+`HEAD^` resolved to `a3ee12cd525292a9c8678ed53597bb0321155aba`, which matches
+`EXPECTED_BASE_PARENT`. `.git/shallow` now contains only that parent. The
+repository remains shallow; no history was rewritten, and no force-push was
+issued.
+
+**What not to do**
+
+Do not run `git reset --hard`, `git clean -fdx`, or a shallow-clone deletion to
+"fix" a shallow repository. Each destroys worktree state or local objects.
+
+## R2 — A4 path not found from the P3 base
+
+**Symptom**
+
+```
+$ git ls-tree -r HEAD -- <backend>/docs/M3/parallel/A4
+(0 entries)
+$ ls <backend>/docs/M3/parallel/A4
+No such file or directory
+```
+
+**Cause**
+
+A4 exists only on the immutable A4 branch
+(`arena/ab4efc72-agrisence`, commit `40ed0c3f…`). It is not an ancestor of the
+P3 base. Its absence is expected; the assignment anticipated it.
+
+**Recovery**
+
+1. Fetch the A4 ref read-only:
+   `git fetch origin refs/heads/arena/ab4efc72-agrisence:refs/remotes/origin/arena/ab4efc72-agrisence`
+2. Extract the tree into a private scratch directory (never into the delivery
+   root):
+   `git archive 40ed0c3f… -- "$R/docs/M3/parallel/A4" | tar -x -C .p3scratch/a4 --strip-components=4`
+
+**Result**
+
+157 files extracted; SHA-256 of the prototype files matched the A4 manifest.
+Nothing was merged or cherry-picked.
+
+## R3 — Wrong path prefix in `git archive`
+
+**Symptom**
+
+```
+fatal: pathspec 'docs/M3/parallel/A4' did not match any files
+```
+
+**Cause**
+
+A4 paths are prefixed with the full repository path
+`Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/`.
+A bare `docs/M3/...` pathspec resolves relative to the repository root, not
+relative to `ACTIVE_BACKEND_ROOT`.
+
+**Recovery**
+
+Re-ran `git archive` with the fully prefixed path. The earlier failed command
+extracted nothing and changed nothing.
+
+## R4 — Objects missing after `git cat-file -t`
+
+**Symptom**
+
+```
+$ git cat-file -t 40ed0c3f…
+fatal: could not get object info
+$ git cat-file -t e6238be9…
+fatal: could not get object info
+```
+
+**Cause**
+
+The commits existed on the remote but their objects had not been fetched.
+
+**Recovery**
+
+Fetched the two refs explicitly. Both objects then resolved as `commit`.
+
+## R5 — Scratch directory polluting `git status`
+
+**Symptom**
+
+After extracting A4 into `.p3scratch/`, `git status --porcelain` reported
+untracked content.
+
+**Cause**
+
+`.p3scratch/` was inside the repository working tree and not ignored.
+
+**Recovery**
+
+Added `.p3scratch/` to `.git/info/exclude` (a local, untracked file; not part of
+any commit). `git status --porcelain=v1` returned to empty. The scratch tree was
+never staged.
+
+**Note**
+
+`.git/info/exclude` is a local file. A fresh clone will not have it. Any future
+scratch work must repeat this step or use a directory outside the repository.
+
+## R6 — Missing Python packages
+
+**Symptom**
+
+```
+ModuleNotFoundError: No module named 'fastapi'
+```
+
+and likewise for `pydantic`, `uvicorn`, `httpx`, `pytest`.
+
+**Cause**
+
+The execution environment is a minimal Python 3.11.2 image; the backend
+dependency set is not installed.
+
+**Recovery**
+
+None attempted. Installing a dependency stack solely to complete discovery is
+explicitly out of scope, and no package index was sanctioned for this task. The
+absence of a runtime is recorded as limitation L-01 rather than worked around.
+
+**Consequence**
+
+No backend import, route smoke test, or test-suite execution is claimed anywhere
+in this checkpoint.
+
+## R7 — No browser binary
+
+**Symptom**
+
+`ls /usr/bin | grep -iE 'chrom|firefox|webkit'` returned no matches.
+
+**Cause**
+
+No browser or headless browser is installed.
+
+**Recovery**
+
+None attempted. The A4 prototype was exercised through its shipped Node
+DOM-stub smoke test instead. Real-browser layout, reflow, zoom, and
+assistive-technology behaviour are explicitly **not** verified (limitation
+L-02).
+
+## R8 — Network access restricted
+
+**Symptom**
+
+Only a fixed set of outbound hosts is reachable; package indexes and the
+device-network path are not.
+
+**Cause**
+
+Sandbox network policy.
+
+**Recovery**
+
+No network-dependent step was required. All evidence came from local Git object
+content and the authenticated remote. No install was attempted.
+
+## R9 — `not recorded` fields in provenance
+
+**Symptom**
+
+Some artefacts (for example the A4 README and the conformance scripts) were read
+and executed but not individually hashed.
+
+**Cause**
+
+Hashing was applied to the artefacts that carry behavioural weight; the others
+were consumed for scope statements and execution results.
+
+**Recovery / disposition**
+
+Those records are marked `"sha256": "not_recomputed_in_this_checkpoint"` rather
+than being assigned a fabricated value. A fabricated hash would be worse than an
+absent one: it would look verifiable and not be.
+
+## R10 — Forbidden: rewriting published history
+
+**Rule**
+
+If a defect is found after publication, publish a **new commit**. Never
+`git reset`, `git commit --amend` on a published commit, or force-push the target
+branch. The published commit is evidence; correcting it in place destroys the
+record of what was reviewed.
