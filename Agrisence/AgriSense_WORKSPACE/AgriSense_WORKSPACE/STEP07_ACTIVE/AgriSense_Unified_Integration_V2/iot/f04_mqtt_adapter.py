@@ -101,6 +101,15 @@ class BrokerConfig:
     tls_minimum: str = 'TLSv1.2'
     username: str | None = None    # gateway's own broker credential
     password: str | None = None
+    #: MQTT 5 Session Expiry Interval, in seconds. WITHOUT this the broker discards
+    #: the session at disconnect and a "reconnect" is really a fresh session -- which
+    #: is why ``session_present`` came back False in the first CP02 attempt. Its
+    #: absence is a fact about the session, not a detail: a resumed session and a
+    #: lost one are different states and R2/R3 must be able to tell them apart.
+    session_expiry_s: int = 300
+    #: ``clean_start`` (MQTT 5 ``Clean Start``). False asks to resume; the BROKER
+    #: decides, and ``session_present`` reports its decision.
+    clean_start: bool = False
 
     def __post_init__(self):
         if self.protocol not in PROTOCOL_SEMANTICS:
@@ -246,6 +255,17 @@ class MqttTransport(TransportPort):
         if self._config.username is not None:
             client.username_pw_set(self._config.username, self._config.password)
 
+        connect_properties = None
+        if self._config.protocol == MQTT_VERSION_5:
+            try:
+                from paho.mqtt.packettypes import PacketTypes
+                from paho.mqtt.properties import Properties
+                connect_properties = Properties(PacketTypes.CONNECT)
+                connect_properties.SessionExpiryInterval = \
+                    int(self._config.session_expiry_s)
+            except Exception:                         # noqa: BLE001
+                connect_properties = None
+
         client.on_connect = self._on_connect
         client.on_message = self._on_message
         client.on_publish = self._on_publish
@@ -255,7 +275,9 @@ class MqttTransport(TransportPort):
         self._client = client
         try:
             client.connect(self._config.host, int(self._config.port),
-                           keepalive=30)
+                           keepalive=30,
+                           clean_start=self._config.clean_start,
+                           properties=connect_properties)
         except Exception as exc:                      # noqa: BLE001
             self._connect_error = f'{type(exc).__name__}: {exc}'
             raise MqttTransportUnavailable(
@@ -283,6 +305,13 @@ class MqttTransport(TransportPort):
             'protocol': self._config.protocol,
             'protocol_semantics': self.protocol_semantics,
             'session_present': self._session_present,
+            'clean_start_requested': self._config.clean_start,
+            'session_expiry_s': self._config.session_expiry_s,
+            'session_semantics_note': (
+                'MQTT 5: session_present is the broker\'s decision; a False value '
+                'means the session was NOT resumed and a reconnect must not be '
+                'reported as one. MQTT 3.1.1 has no Session Expiry Interval, so on '
+                '3.1.1 this adapter does not claim session persistence at all'),
             'negotiated': dict(self._negotiated),
             'network_facing': True,
         }
@@ -429,7 +458,18 @@ class MqttTransport(TransportPort):
         does not hold a live challenge cannot have its message converted, because the
         verifier will refuse the evidence.
         """
-        challenge = self._verifier.issue_challenge(connection_id=connection_id or '')
+        if not connection_id:
+            # No broker-attributable publisher for this delivery. Most commonly a
+            # RETAINED message replayed to a fresh subscriber: nothing published it
+            # in this connection's lifetime, so the broker has no authenticated
+            # subject to name. Refusing is the only honest outcome -- a retained
+            # device message is not a live observation.
+            raise MqttTransportRefused(
+                f'the broker could not attest a publisher for {message.topic!r}: '
+                f'the delivery has no live authenticated connection '
+                f'(retain={message.retain}); a retained or unattributable message '
+                f'is not a live observation')
+        challenge = self._verifier.issue_challenge(connection_id=connection_id)
         try:
             verified = self._verifier.verify(
                 evidence, nonce=challenge['nonce'],
