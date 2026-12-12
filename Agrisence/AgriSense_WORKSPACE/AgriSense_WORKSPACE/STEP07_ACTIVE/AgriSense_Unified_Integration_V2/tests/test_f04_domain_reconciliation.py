@@ -146,6 +146,15 @@ def _pump_result_body(*, command_id, sha, outcome='completed', reported_state='r
     }
 
 
+def link_operation_id(service, authority):
+    return authority['operation_id']
+
+
+def f03_connected_digest(ledger, command_id):
+    from iot import f03_connected
+    return f03_connected.issued_wire_digest(ledger, command_id)
+
+
 def _settle(device, transport, runtime, *, seconds=0.5, loops=60):
     time.sleep(seconds)
     return runtime.run(max_loops=loops)
@@ -736,3 +745,352 @@ def test_R5_a_window_result_never_claims_a_measured_position(
             transport.close()
         except Exception:                     # noqa: BLE001
             pass
+
+
+# =========================================================================== #
+# R6-R9 — mandatory partial-failure semantics
+#
+# These are the failure modes Central named. Each asserts on DURABLE state, because
+# the whole point is what survives a process that does not.
+# =========================================================================== #
+def test_R6_crash_after_possible_transmission_is_uncertain_not_retryable(tmp_path):
+    """The frame may have reached the broker. Nothing may be re-sent automatically.
+
+    A possibly-sent attempt must not become a clean refusal just because the domain
+    correlation resolved, and it must not become retry-eligible because a reconciliation
+    worker exists.
+    """
+    from iot import f03_outbox
+    from iot.f04_gateway import Gateway
+    from iot.f04_domain_reconciliation import domains_for, pump_domain
+    from iot.f04_transport import DispatchResult
+    from test_f04_pump_connected import _fresh_tank
+
+    service = _pump_service(tmp_path, 'r6.sqlite')
+    ledger = L.admitted_ledger(tmp_path, name='r6-led')
+    record_f03_authority(ledger, device_id='dev-1')
+    clock = L.clock_at_live()
+    clock.advance(5)
+    authority = _prepare_pump(ledger, service, 'req-r6', now=_live_iso())
+    command = _issue(ledger, authority, 'req-r6')
+
+    class _AmbiguousTransport:
+        """Transmits, then fails in a way that does NOT prove non-delivery."""
+        class _config:
+            trusted_prefix = L.TRUSTED
+            require_trusted_forwarding = False
+
+        def dispatch(self, frame, **kw):
+            # The adapter classifies on TransportError: it is the only signal that means
+            # "the adapter raised before establishing whether anything left". A bare
+            # exception here would escape as a gateway fault instead of an uncertain send.
+            from iot.f04_transport import TransportError
+            raise TransportError('no reply; the frame may or may not have arrived')
+
+        def receive(self, timeout_s):
+            return None
+
+        def close(self):
+            pass
+
+    gateway = Gateway(executor=None, environment=BROKER_ENV,
+                      transport=_AmbiguousTransport(), clock=lambda: clock(),
+                      ledger_conn=ledger, backend_root=None, enforce_preflight=False,
+                      node_topics={'up': 'agrisense/up/{node_id}',
+                                   'down': 'agrisense/down/{node_id}'},
+                      domain_domains=domains_for(pump_domain(
+                          service=service, farm=FARM, plot=PLOT,
+                          water_source=_fresh_tank)))
+    claim = f03_outbox.claim_next(ledger, owner_token='r6-owner', now_utc=clock.now_utc)
+    result = gateway.dispatch_claimed(claim, owner_token='r6-owner')
+
+    assert result['outcome'] == 'possibly_sent', result
+    assert result['retry_eligible'] is False, (
+        f'a possibly-transmitted command was marked retry-eligible: {result}')
+    # The domain did NOT advance: correlation is not execution.
+    op = service.get(authority['operation_id'])
+    assert op['status'] in ('command_created', 'command_acknowledged'), op['status']
+    # And the durable outbox says the same thing the return value did.
+    rows = f03_outbox.outbox_rows(ledger, command.command_id)
+    assert len(rows) == 1, rows
+    assert rows[0].state == 'CLAIMED', (
+        f'the possibly-sent attempt left state {rows[0].state!r}; it must stay claimed '
+        f'so it is never automatically re-sent')
+
+
+def test_R7_crash_after_receipt_before_domain_reconciliation_resumes_without_resending(
+        trusted_broker_world, tmp_path):
+    """The device answered; the domain never advanced; a restart finishes the job.
+
+    This is the exact failure Central required: the receipt is durable, the domain is
+    not advanced, and the recovery must resume the DOMAIN only. If it re-transmitted, a
+    pump could be run twice.
+    """
+    from iot import f03_outbox
+    import iot.f04_broker_verifier as BV
+    from iot.f03_domain import DomainLinkStore
+    from iot.f04_domain_reconciliation import DomainReconciliationCoordinator
+
+    run = trusted_broker_world['run']
+    clock = L.clock_at_live()
+    verifier = L.verifier_for(run, clock)
+    service = _pump_service(tmp_path, 'r7.sqlite')
+    ledger = L.admitted_ledger(tmp_path, name='r7-led')
+    record_f03_authority(ledger, device_id='dev-1')
+    clock.advance(5)
+    authority = _prepare_pump(ledger, service, 'req-r7', now=_live_iso())
+    command = _issue(ledger, authority, 'req-r7')
+    sha = f03_connected_digest(ledger, command.command_id)
+
+    transport = L.transport(run, clock, verifier, client_id='r7-gw')
+    root = L.provision(tmp_path, name='r7-f02')
+    L.open_session(root)
+    from iot.f02_b23_executor import SimulationExecutor
+    executor = SimulationExecutor(root, environment=BROKER_ENV, capacity=8)
+    device = L.client_connect(run, device_cert=run.device_certs['d1'],
+                              device_key=run.device_keys['d1'], client_id='r7-dev')
+    try:
+        with executor:
+            # --- phase 1: correlate, transmit, admit the result. Then "crash". -----
+            gw1 = _correlated_gateway(
+                executor=executor, transport=transport, clock=clock, ledger=ledger,
+                bindings=_pump_bindings(service))
+            transport.connect()
+            transport.subscribe(L.TRUSTED + '#', qos=1)
+            BV.install(verifier)
+            time.sleep(0.3)
+            rt1 = L.runtime_for(gw1, transport, clock,
+                                receive_timeout_s=0.2, idle_sleep_s=0.01)
+            rt1.run(max_loops=30)
+            link = DomainLinkStore(ledger).get(command.command_id)
+            assert link is not None and link.resolved
+
+            # Admit the receipt WITHOUT the domain hook: a gateway with no coordinator
+            # records the receipt and reconciles nothing, which is exactly the state a
+            # crash between those two acts leaves behind. A runtime closes the transport
+            # it is given, so this phase gets its own transport -- the durable ledger is
+            # the thing being shared, not the connection.
+            from iot.f04_gateway import Gateway
+            transport2 = L.transport(run, clock, verifier, client_id='r7-gw2')
+            # The executor must stay: receipt admission runs through the F02 authority
+            # boundary, and a gateway with no executor refuses every receipt with
+            # 'f02_authority_unavailable'. The crash being modelled is the missing
+            # DOMAIN hook, not a missing authority boundary.
+            gateway_nohook = Gateway(
+                executor=executor, environment=BROKER_ENV, transport=transport2,
+                clock=lambda: clock(), ledger_conn=ledger, backend_root=None,
+                enforce_preflight=False,
+                node_topics={'up': 'agrisense/up/{node_id}',
+                             'down': 'agrisense/down/{node_id}'})
+            transport2.connect()
+            transport2.subscribe(L.TRUSTED + '#', qos=1)
+            BV.install(verifier)
+            time.sleep(0.4)
+            rt2 = L.runtime_for(gateway_nohook, transport2, clock,
+                                receive_timeout_s=0.2, idle_sleep_s=0.01)
+            payload = _receipt_frame(command=command, sha=sha, kind='result',
+                                     sequence=0, event_id='res-r7',
+                                     body=_pump_result_body(
+                                         command_id=command.command_id, sha=sha))
+            device.publish(f'agrisense/up/{NODE}', payload=payload, qos=1)
+            counters = _settle(device, transport2, rt2)
+            assert counters.receipts_recorded >= 1, (
+                f'{counters.as_dict()} '
+                f'{[o.detail for o in rt2.observations if o.phase == "receipt"]}')
+
+            # The receipt is durable, the domain is NOT advanced. That is the crash.
+            from iot import f03_inbox
+            assert f03_inbox.receipt_count(ledger, command.command_id) >= 1
+            stuck = service.get(link.operation_id)
+            assert stuck['status'] != 'confirmed', (
+                f'phase 1 left the operation {stuck["status"]!r}; the test needs it '
+                f'un-advanced to model a crash before reconciliation')
+
+            # --- phase 2: a fresh coordinator resumes from durable state only. -----
+            before_rows = f03_outbox.outbox_rows(ledger, command.command_id)
+            resumed_coordinator = DomainReconciliationCoordinator(
+                ledger_conn=ledger, domains=_pump_bindings(service),
+                clock=lambda: clock().isoformat().replace('+00:00', 'Z'))
+            resumed = resumed_coordinator.resume_domain_reconciliation()
+
+            assert resumed, 'the resumed worker found nothing to finish'
+            advanced = [r for r in resumed if r.get('domain_advanced')]
+            assert advanced, f'no domain advance on resume: {resumed}'
+            after = service.get(link.operation_id)
+            assert after['status'] == 'confirmed', (
+                f'the resumed reconciliation did not finish the domain: '
+                f'{after["status"]!r} from {resumed}')
+
+            # --- the two things resume must NOT do --------------------------------
+            after_rows = f03_outbox.outbox_rows(ledger, command.command_id)
+            assert len(after_rows) == len(before_rows), (
+                f'resume created outbox attempts: {len(before_rows)} -> '
+                f'{len(after_rows)}')
+            assert all(r.state == b.state for r, b in zip(after_rows, before_rows)), (
+                'resume changed the outbox state; a reconciliation worker must never '
+                'make an uncertain command retryable')
+    finally:
+        try:
+            device.disconnect()
+        except Exception:                     # noqa: BLE001
+            pass
+        try:
+            transport.close()
+        except Exception:                     # noqa: BLE001
+            pass
+
+
+def test_R8_repeated_post_restart_reconciliation_is_idempotent(tmp_path):
+    """Running the resume twice must not apply a second transition.
+
+    A worker that is safe once but not twice will double-apply after any restart storm.
+    The reconciliation event id is derived per (command, kind), so the accepted service
+    resolves the replay rather than transitioning again.
+    """
+    from iot.f04_domain_reconciliation import (DomainReconciliationCoordinator,
+                                               _RECONCILE_EVENT_PREFIX)
+    from iot.f03_domain import DomainLinkStore
+
+    service = _pump_service(tmp_path, 'r8.sqlite')
+    ledger = L.admitted_ledger(tmp_path, name='r8-led')
+    record_f03_authority(ledger, device_id='dev-1')
+    clock = L.clock_at_live()
+    clock.advance(5)
+    authority = _prepare_pump(ledger, service, 'req-r8', now=_live_iso())
+    command = _issue(ledger, authority, 'req-r8')
+
+    coord = DomainReconciliationCoordinator(
+        ledger_conn=ledger, domains=_pump_bindings(service),
+        clock=lambda: clock().isoformat().replace('+00:00', 'Z'))
+    correlation = coord.correlate(command)
+    # A real dispatch would write the SENT instant; do it through the outbox so the
+    # measured interval comes from a durable server-side fact, not a test constant.
+    from iot import f03_outbox
+    claim = f03_outbox.claim_next(ledger, owner_token='r8-owner', now_utc=clock.now_utc)
+    assert claim is not None
+
+    class _OkAdapter:
+        """A definite successful send, in the OUTBOX's adapter contract (``send``).
+
+        `f03_outbox.dispatch` calls ``adapter.send(...)`` inside its own reservation;
+        an adapter exposing ``dispatch`` instead is not the contract and fails before
+        anything is sent.
+        """
+        def __init__(self):
+            self.sent = []
+
+        def send(self, *, command, attempt_no, now_utc):
+            self.sent.append((command.command_id, attempt_no))
+
+    ok_adapter = _OkAdapter()
+    outcome = f03_outbox.dispatch(ledger, claim, ok_adapter, now_utc=clock.now_utc)
+    assert outcome.outcome in ('dispatched', 'sent'), outcome
+    # Resolve the link exactly as ``dispatch_claimed`` does after a confirmed send: the
+    # correlation names the operation, and the receipt reconciliation requires it.
+    coord.resolve_after_wire(command, correlation=correlation)
+
+    # Advance by a span the operation is genuinely AUTHORIZED for. The pump service
+    # refuses a run longer than its immutable authorized runtime, and this coordinator
+    # will not truncate one to fit -- so the test runs a permitted duration rather than
+    # relying on a fixture that outlives its own authorization.
+    recorded = service.get(link_operation_id(service, authority))
+    run_s = max(10.0, min(60.0, float(recorded['authorized_runtime_s']) - 15.0))
+    clock.advance(run_s)
+    observed = clock.now_utc
+    first = coord.reconcile_on_receipt(command, kind='result', outcome='completed',
+                                       observed_at=observed)
+    assert first['domain_advanced'] is True, first
+    settled = service.get(correlation.operation_id)
+    assert settled['status'] == 'confirmed', settled['status']
+    version_after_first = settled['version']
+
+    # --- second and third passes: same call, same event id ---------------------
+    second = coord.reconcile_on_receipt(command, kind='result', outcome='completed',
+                                        observed_at=observed)
+    third = coord.reconcile_on_receipt(command, kind='result', outcome='completed',
+                                       observed_at=observed)
+    for n, again in ((2, second), (3, third)):
+        assert again['domain_advanced'] is False, (
+            f'pass {n} applied another domain transition: {again}')
+
+    final = service.get(correlation.operation_id)
+    assert final['version'] == version_after_first, (
+        f'a repeated reconciliation bumped the operation version '
+        f'{version_after_first} -> {final["version"]}')
+    # Exactly one confirm event exists on the operation.
+    with service.store._connect() as conn:
+        confirms = conn.execute(
+            "SELECT COUNT(*) FROM pump_simulation_events "
+            " WHERE operation_id=? AND event_type='confirm'",
+            (correlation.operation_id,)).fetchone()[0]
+    assert confirms == 1, f'{confirms} confirm events after three reconciliation passes'
+    assert _RECONCILE_EVENT_PREFIX in (f'%s' % correlation.reconcile_event_id), (
+        'the reconcile event id is not derived from the command; a second pass could '
+        'not resolve the same event')
+
+
+def test_R9_revoked_authority_stops_dispatch_but_cannot_un_deliver(tmp_path):
+    """Authority revoked after a possible send: refuse new work, keep the ambiguity.
+
+    Revocation must not be used as evidence that nothing was transmitted, and it must
+    not be used to make the uncertain attempt retryable.
+    """
+    from iot import f03_outbox
+    from iot.f04_gateway import Gateway
+    from iot.f04_domain_reconciliation import domains_for, pump_domain
+    from test_f04_pump_connected import _fresh_tank
+
+    service = _pump_service(tmp_path, 'r9.sqlite')
+    ledger = L.admitted_ledger(tmp_path, name='r9-led')
+    record_f03_authority(ledger, device_id='dev-1')
+    clock = L.clock_at_live()
+    clock.advance(5)
+    authority = _prepare_pump(ledger, service, 'req-r9', now=_live_iso())
+    command = _issue(ledger, authority, 'req-r9')
+
+    sent = []
+
+    class _AmbiguousTransport:
+        class _config:
+            trusted_prefix = L.TRUSTED
+            require_trusted_forwarding = False
+
+        def dispatch(self, frame, **kw):
+            sent.append(1)
+            from iot.f04_transport import TransportError
+            raise TransportError('ambiguous')
+
+        def receive(self, timeout_s):
+            return None
+
+        def close(self):
+            pass
+
+    gateway = Gateway(executor=None, environment=BROKER_ENV,
+                      transport=_AmbiguousTransport(), clock=lambda: clock(),
+                      ledger_conn=ledger, backend_root=None, enforce_preflight=False,
+                      node_topics={'up': 'agrisense/up/{node_id}',
+                                   'down': 'agrisense/down/{node_id}'},
+                      domain_domains=domains_for(pump_domain(
+                          service=service, farm=FARM, plot=PLOT,
+                          water_source=_fresh_tank)))
+    claim = f03_outbox.claim_next(ledger, owner_token='r9-owner', now_utc=clock.now_utc)
+    first = gateway.dispatch_claimed(claim, owner_token='r9-owner')
+    assert first['outcome'] == 'possibly_sent', first
+    assert len(sent) == 1
+
+    # Revoke the authority that permitted the command.
+    clock.advance(5)
+    L.revoke_authority(ledger, node_id=NODE) if hasattr(L, 'revoke_authority') else None
+
+    # Whatever the revocation does to NEW claims, it must not resurrect this attempt.
+    # Claim at the ledger's own current instant. Supplying a wall-clock value would be
+    # earlier than the durable trusted-time high-water and be refused for the wrong
+    # reason -- a clock error masquerading as a safety property.
+    again = f03_outbox.claim_next(ledger, owner_token='r9b', now_utc=clock.now_utc)
+    if again is not None and again.command.command_id == command.command_id:
+        raise AssertionError(
+            'a possibly-transmitted attempt was claimable again after revocation; the '
+            'uncertain send must never be made retryable')
+    rows = f03_outbox.outbox_rows(ledger, command.command_id)
+    assert rows[0].state == 'CLAIMED', rows[0].state

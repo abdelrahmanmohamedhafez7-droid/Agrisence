@@ -75,6 +75,40 @@ def _window_lane_from_resource_key(resource_key: str) -> Optional[str]:
     return None
 
 
+def _receipt_verdict(kind: str, payload_json):
+    """The device's own outcome, read back from the DURABLE receipt payload.
+
+    A resumed reconciliation must be driven by what the device actually said, which is
+    the stored payload -- not by a caller's re-description of it after the restart.
+    """
+    import json
+    try:
+        body = json.loads(payload_json) if isinstance(payload_json, (str, bytes)) else {}
+    except (TypeError, ValueError):
+        return None
+    if not isinstance(body, dict):
+        return None
+    if kind == 'ack':
+        return body.get('status')
+    return body.get('outcome')
+
+
+def _receipt_observed_at(payload_json):
+    """The device-attested instant, from the durable payload."""
+    import json
+    try:
+        body = json.loads(payload_json) if isinstance(payload_json, (str, bytes)) else {}
+    except (TypeError, ValueError):
+        return None
+    if not isinstance(body, dict):
+        return None
+    # The inbox stores the accepted payload shape, where the device instant is
+    # ``observed_at_utc``. Reading ``observed_at`` returned None and the resume then
+    # reported ``no_measured_interval`` -- an honest refusal, but for the wrong reason,
+    # and it would have left every post-restart reconciliation unfinished.
+    return body.get('observed_at_utc') or body.get('observed_at')
+
+
 def _read_operation(binding, operation_id: str, *, now=None):
     """Read one operation through ITS OWN owner's API.
 
@@ -481,6 +515,77 @@ class DomainReconciliationCoordinator:
         return result
 
     # -- restart recovery --------------------------------------------------- #
+    def resume_domain_reconciliation(self, *, limit: int = 100) -> list:
+        """Resume DOMAIN reconciliation from durable receipts, after a crash.
+
+        The failure this exists for: the receipt was admitted and is durable, the
+        process died before the domain advanced. Nothing on the wire needs to happen
+        again -- the device already told us. So this walks the durable links, finds
+        those whose domain operation is not in a terminal state, and replays the
+        receipt-driven reconciliation.
+
+        Three hard limits, each of which is the point:
+
+        * it NEVER transmits. No outbox row is read, claimed or sent here.
+        * it NEVER marks anything retry-eligible. The outbox's own state is untouched.
+        * it is driven by the DURABLE receipt payload, not by a caller's summary of it,
+          so a restart cannot change what the device said.
+
+        Replays are idempotent because the reconciliation event id is derived from the
+        command id and the receipt kind: a second pass resolves the same event.
+        """
+        from iot import f03_inbox, f03_ledger as ledger_mod
+
+        resumed = []
+        for row in self._unfinished_links(limit=limit):
+            command_id, operation_id, resource_key = row
+            try:
+                command = ledger_mod.get_command(self._conn, command_id)
+            except Exception as exc:                  # noqa: BLE001
+                resumed.append({'command_id': command_id, 'outcome': 'command_unreadable',
+                                'detail': f'{type(exc).__name__}'})
+                continue
+            if command is None:
+                resumed.append({'command_id': command_id, 'outcome': 'no_durable_command'})
+                continue
+            receipts = f03_inbox.receipts_for(self._conn, command_id)
+            if not receipts:
+                # The link is resolved but no receipt ever arrived. There is nothing to
+                # reconcile FROM: inventing a result would fabricate exactly the physical
+                # fact this module refuses to fabricate.
+                resumed.append({'command_id': command_id, 'outcome': 'no_receipt',
+                                'domain_resumable': False})
+                continue
+            for receipt_id, kind, _sha, payload_json, _received, applied in receipts:
+                if not applied:
+                    continue
+                verdict = _receipt_verdict(kind, payload_json)
+                observed_at = _receipt_observed_at(payload_json)
+                try:
+                    result = self.reconcile_on_receipt(
+                        command, kind=kind, outcome=verdict,
+                        observed_at=observed_at)
+                except DomainReconciliationRefused as exc:
+                    resumed.append({'command_id': command_id, 'kind': kind,
+                                    'outcome': 'refused', 'reason': exc.reason})
+                    continue
+                except Exception as exc:              # noqa: BLE001
+                    resumed.append({'command_id': command_id, 'kind': kind,
+                                    'outcome': 'unfinished',
+                                    'detail': f'{type(exc).__name__}: {str(exc)[:120]}'})
+                    continue
+                resumed.append({'command_id': command_id, 'kind': kind,
+                                'outcome': result.get('axis'),
+                                'domain_advanced': result.get('domain_advanced'),
+                                'status': result.get('status')})
+        return resumed
+
+    def _unfinished_links(self, *, limit: int) -> list:
+        rows = self._conn.execute(
+            'SELECT command_id, operation_id, resource_key FROM f03_domain_link '
+            ' WHERE resolved=1 ORDER BY command_id LIMIT ?', (limit,)).fetchall()
+        return [tuple(r) for r in rows]
+
     def unfinished_reconciliations(self) -> list:
         """Commands whose wire step has an outcome but whose domain step has not run.
 
@@ -608,6 +713,32 @@ def reconcile_pump(*, link, kind, outcome, event_id, binding, now_utc,
                 'reason': f'the device reported {observed_at!r} at or before the send '
                           f'instant {sent_at!r}; there is no execution interval and '
                           f'none will be invented'}
+
+    # The operation's authorized runtime is immutable and is NOT widened to fit the
+    # observed interval. If the device reports a longer run than it was authorized for,
+    # that is a real discrepancy: the operation is failed on the service's own terms,
+    # and the flow fault is reported. Quietly truncating the duration to the limit would
+    # record a run that did not happen, which is the fabrication this module refuses.
+    try:
+        authorized_runtime = float(
+            service._authorized_runtime_from_snapshot(
+                service.get(link.operation_id)))
+    except Exception:                                 # noqa: BLE001
+        authorized_runtime = None
+    if authorized_runtime is not None and elapsed > authorized_runtime:
+        after = service.transition(
+            link.operation_id, event_type='fail', event_id=f'{event_id}:overrun',
+            expected_version=service.get(link.operation_id)['version'],
+            evidence={'source': 'f04_coordinator', 'quality': 'fault'},
+            farm=binding['farm'], plot=binding['plot'],
+            simulation=True, simulation_confirmed=True, now=t_end)
+        return {'domain_advanced': True, 'axis': 'measured_run_exceeded_authorization',
+                'status': after.get('status'), 'device_outcome': outcome,
+                'measured_interval_s': elapsed,
+                'authorized_runtime_s': authorized_runtime,
+                'reason': 'the device reported a run longer than the operation was '
+                          'authorized for; the operation is failed rather than having '
+                          'its duration truncated to fit'}
 
     steps = []
     record = service.get(link.operation_id, now=now_dt)
