@@ -84,23 +84,23 @@ No unrelated failure was counted as a kill.
 | Item | Value |
 |---|---|
 | Merge base | `9c7f748259ee19f7634b79a1fe3b891a67b5bbf0` |
-| HEAD | `fb42770e5b3169f119c3c89234cf106c8376a11c` |
-| Tree | `65897ee3d7b5f7281ba99d4b6fc51056e737f0ca` |
-| Commits | **9** (8 carried R1 + 1 R2), **0 merges** |
-| Delta | 49 files, +10002 / −256 |
+| HEAD | `fe03f35872540146a63efd653f87fe1f9477854f` |
+| Tree | `c7d1e8d4621de8b0291bfb96cc9aceaef1267daf` |
+| Commits | **10** (8 carried R1 + 2 R2), **0 merges** |
+| Delta | 50 files |
 | A7 | refs `e6238be9` / `f0ec82ad`, plugin blob `5f28c654…` — **untouched; 0 A7 paths in delta** |
 | Plugin artefact | `7b2ecec4fa64be8c96888124d3928b3fdb3cd58184ce2402c8009c576cc8da33` |
 | A3 runtime | `75d305cf99…` MATCH (123 entries) |
 | mosquitto / paho / Python | 2.0.23 / 2.1.0 / 3.12.12 |
-| Recovery bundle | `cp02-candidate-recovery.bundle`, 189916 B, `330c832bfea5b99bcbb8306754c6a78b03b7bf9574b58cd9065da05e6fd3dfa6` |
+| Recovery bundle | `cp02-candidate-recovery.bundle`, 195708 B, `d00a00d71d4172d9bc1d30aa2a8c90a1421ce45304ae290d030f8dd06c4d7ee8` |
 
 ## 8. Publication readback (independent clone, not the working repo)
 
 | Readback | Result |
 |---|---|
-| Ref tip | `fb42770e5b31…` — **matches** |
-| Tree | `65897ee3d7b5…` — **matches** |
-| Commits / merges | 9 / 0 — **matches** |
+| Ref tip | `fe03f3587254…` — **matches** |
+| Tree | `c7d1e8d4621d…` — **matches** |
+| Commits / merges | 10 / 0 — **matches** |
 | Linear descendant of merge base | **yes** |
 | Evidence bytes (`01_…MECHANISM.md`) | `793c14b02573…` — **identical** to the tested file |
 | Plugin source `.c` | `aa5248c0c97f…` — **identical** |
